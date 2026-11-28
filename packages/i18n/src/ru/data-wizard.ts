@@ -49,6 +49,10 @@ export const data_wizard: Record<string, string> = {
   Handles: 'Ручки',
   'Hole spacing 128 mm for bars (typical); check your handle.':
     'Межосевое расстояние 128 мм для ручек-скоб (типично); проверьте свою ручку.',
+  'One mounting hole per knob. Check the knob before drilling.':
+    'Для каждой ручки-кнопки нужно одно крепёжное отверстие. Проверьте ручку перед сверлением.',
+  'Push latches do not need handle holes in the front. Check the latch instructions.':
+    'Для нажимных защёлок отверстия под ручки в фасаде не нужны. См. инструкцию к защёлке.',
   'Underside above the floor': 'Низ над полом',
   'Back panel@@wizard': 'Задняя стенка',
   Top: 'Крышка',

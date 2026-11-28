@@ -73,6 +73,22 @@ describe.each(WIDTHS)('New-piece wizard at %ipx (find-it, ADR-191)', (width) => 
     expect(within(answers).getByText(/Plinth height: 80 mm/)).toBeTruthy();
     await user.click(within(answers).getByRole('button', { name: 'Edit Doors' }));
     expect(within(wiz).getByRole('heading', { name: 'Doors' })).toBeTruthy();
+    const barHint = 'Hole spacing 128 mm for bars (typical); check your handle.';
+    const knobHint = 'One mounting hole per knob. Check the knob before drilling.';
+    const pushHint =
+      'Push latches do not need handle holes in the front. Check the latch instructions.';
+    const handles = within(within(wiz).getByRole('radiogroup', { name: 'Handles' }));
+    expect(within(wiz).getByText(barHint)).toBeTruthy();
+    await user.click(handles.getByRole('radio', { name: 'Knob' }));
+    expect(within(wiz).getByText(knobHint)).toBeTruthy();
+    expect(within(wiz).queryByText(barHint)).toBeNull();
+    await user.click(handles.getByRole('radio', { name: 'Push to open' }));
+    expect(within(wiz).getByText(pushHint)).toBeTruthy();
+    expect(within(wiz).queryByText(knobHint)).toBeNull();
+    expect(within(wiz).queryByText(barHint)).toBeNull();
+    await user.click(handles.getByRole('radio', { name: 'Bar' }));
+    expect(within(wiz).getByText(barHint)).toBeTruthy();
+    expect(within(wiz).queryByText(pushHint)).toBeNull();
     await user.click(within(rail).getByRole('button', { name: 'Review' }));
     expect(within(wiz).getByText('No problems found.')).toBeTruthy();
     await user.click(within(wiz).getByRole('button', { name: 'Create piece' }));

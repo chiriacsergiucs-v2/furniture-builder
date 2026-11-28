@@ -49,6 +49,8 @@ export interface FieldDef {
   /** The value while the answer is missing, from the other resolved answers (ADR-191). */
   fill?: (a: Answers) => AnswerValue;
   help?: string;
+  /** Inline help that follows the selected value in a segmented choice, with `help` as the fallback. */
+  helpByValue?: Record<string, string>;
   options?: Option[];
   /** List fields: how many entries (compartments). */
   count?: (a: Answers) => number;
