@@ -336,6 +336,11 @@ export const ru_shell = {
     ' С тех пор оно менялось в редакторе; эти изменения будут заменены.',
   'About this step': 'Об этом шаге',
   Parts: 'Детали',
+  'Finished depth: {depth} mm ({difference} mm more than entered).':
+    'Итоговая глубина: {depth} мм (на {difference} мм больше введённой).',
+  'Finished depth: {depth} mm ({difference} mm less than entered).':
+    'Итоговая глубина: {depth} мм (на {difference} мм меньше введённой).',
+  'Finished depth: {depth} mm.': 'Итоговая глубина: {depth} мм.',
   'from the built model': 'из построенной модели',
   '{parts} parts · {sizes} different cut sizes · {pieces} pieces to cut':
     '{parts|# деталь|# детали|# деталей} · {sizes|# размер|# размера|# размеров} раскроя · {pieces|# заготовка|# заготовки|# заготовок}',

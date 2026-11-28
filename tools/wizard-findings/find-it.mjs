@@ -40,8 +40,8 @@ try {
     };
 
     await page.goto(url);
-    await page.getByRole('link', { name: /Catalog/ }).click();
-    await page.getByRole('button', { name: 'New piece', exact: true }).click();
+    await page.getByRole('button', { name: 'New single piece', exact: true }).click();
+    await page.getByRole('button', { name: /^New piece, step by step/ }).click();
     const wiz = page.getByRole('dialog', { name: 'New piece' });
     await wiz.getByRole('heading', { name: 'Type' }).waitFor();
 
@@ -117,6 +117,32 @@ try {
     await next.click();
     const focused = await page.evaluate(() => document.activeElement?.textContent ?? '');
     check('Next moves the focus to the step heading', focused === 'Size', focused);
+
+    const depthBox = wiz.getByRole('textbox', { name: /Depth/i });
+    const depthDescription = () =>
+      depthBox.evaluate((input) =>
+        (input.getAttribute('aria-describedby') ?? '')
+          .split(/\s+/)
+          .map((id) => input.ownerDocument.getElementById(id)?.textContent?.trim())
+          .join(' '),
+      );
+    const standardDepth = 'Finished depth: 468 mm (18 mm more than entered).';
+    check(
+      '450 mm entered depth has the 468 mm finished depth as its accessible description',
+      (await depthBox.inputValue()) === '450' && (await depthDescription()) === standardDepth,
+    );
+    const board = wiz.getByRole('radiogroup', { name: 'Board' });
+    await board.getByRole('radio', { name: /^PAL 16 white/ }).click();
+    check(
+      '16 mm board updates finished depth to 466 mm without changing the input',
+      (await depthBox.inputValue()) === '450' &&
+        (await depthDescription()) === 'Finished depth: 466 mm (16 mm more than entered).',
+    );
+    await board.getByRole('radio', { name: /^PAL 18 white/ }).click();
+    check(
+      'restoring the 18 mm board restores the finished depth',
+      (await depthDescription()) === standardDepth,
+    );
 
     // 6: Width "abc": the box is invalid, the error under it, once.
     const widthBox = wiz.getByRole('textbox', { name: /^Width/ });

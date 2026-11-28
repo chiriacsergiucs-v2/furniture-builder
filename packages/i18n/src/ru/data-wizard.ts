@@ -10,8 +10,8 @@ export const data_wizard: Record<string, string> = {
   Back: 'Задняя стенка',
   Frame: 'Каркас',
   Review: 'Проверка',
-  'Overall size in whole millimetres (width, height from the floor, depth). Until you change them, sizes and name follow the type you picked.':
-    'Габариты в целых миллиметрах (ширина, высота от пола, глубина). Пока вы их не измените, размеры и название следуют выбранному типу.',
+  'Enter dimensions in whole millimetres. Height is measured from the floor. Compare the finished depth with your available space. Until you change them, sizes and name follow the type you picked.':
+    'Укажите размеры в целых миллиметрах. Высота измеряется от пола. Сравните итоговую глубину с доступным пространством. Пока вы их не измените, размеры и название зависят от выбранного типа.',
   'What kind of construction. The next steps ask only what applies to it.':
     'Какая конструкция. Следующие шаги спрашивают только то, что к ней относится.',
   'Vertical dividers split the inside into compartments, left to right.':
