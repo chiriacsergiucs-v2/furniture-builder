@@ -30,6 +30,13 @@ describe.each(WIDTHS)('New-piece wizard at %ipx (find-it, ADR-191)', (width) => 
     await user.click(within(wiz).getByRole('button', { name: 'Next' }));
     expect(within(wiz).getByRole('button', { name: 'Use defaults' })).toBeTruthy();
 
+    const finishedDepth = 'Finished depth: 468 mm (18 mm more than entered).';
+    const depthBox = within(wiz).getByRole('textbox', {
+      name: /^Depth/,
+      description: finishedDepth,
+    }) as HTMLInputElement;
+    expect(depthBox.value).toBe('450');
+
     // 3 and 8: a size typo gives exactly one problem, no 0 mm model, and the preview says what to do.
     const widthBox = within(wiz).getByRole('textbox', { name: /^Width/ });
     await user.clear(widthBox);
@@ -69,10 +76,25 @@ describe.each(WIDTHS)('New-piece wizard at %ipx (find-it, ADR-191)', (width) => 
     const answers = within(wiz).getByRole('region', { name: 'Answers' });
     expect(within(answers).getByText(/Cabinet \(closed box\)/)).toBeTruthy();
     expect(within(answers).getByText(/Board: PAL 18 white/)).toBeTruthy();
+    const sizeAnswer = () => within(wiz).getByRole('button', { name: 'Edit Size' }).closest('li');
+    expect(sizeAnswer()?.textContent).toContain(finishedDepth);
     expect(within(answers).getByText(/Handles: Bar/)).toBeTruthy();
     expect(within(answers).getByText(/Plinth height: 80 mm/)).toBeTruthy();
     await user.click(within(answers).getByRole('button', { name: 'Edit Doors' }));
     expect(within(wiz).getByRole('heading', { name: 'Doors' })).toBeTruthy();
+    const doors = within(wiz).getByRole('radiogroup', { name: 'Doors' });
+    await user.click(within(doors).getByRole('radio', { name: 'None' }));
+    await user.click(within(rail).getByRole('button', { name: 'Review' }));
+    expect(sizeAnswer()?.textContent).toContain('Finished depth: 450 mm.');
+    expect(within(wiz).getByRole('complementary', { name: 'Preview' }).textContent).toContain(
+      '× 450 mm',
+    );
+    await user.click(within(wiz).getByRole('button', { name: 'Edit Doors' }));
+    await user.click(
+      within(within(wiz).getByRole('radiogroup', { name: 'Doors' })).getByRole('radio', {
+        name: 'Pair',
+      }),
+    );
     await user.click(within(rail).getByRole('button', { name: 'Review' }));
     expect(within(wiz).getByText('No problems found.')).toBeTruthy();
     await user.click(within(wiz).getByRole('button', { name: 'Create piece' }));

@@ -37,6 +37,7 @@ import {
   type Problem,
 } from '../core/wizard/engine';
 import {
+  BASICS,
   boardsVersion,
   compartmentsOf,
   contentText,
@@ -91,16 +92,18 @@ function IntInput({
     onChange(text.trim() !== '' && Number.isFinite(n) ? n : text);
   };
   const id = useId();
-  const described = error ? `${id}-err` : errorId;
+  const invalid = error ? `${id}-err` : errorId;
+  const hintId = hint ? `${id}-hint` : undefined;
+  const described = [invalid, hintId].filter(Boolean).join(' ') || undefined;
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <div className={`mm wz-int ${described ? 'invalid' : ''}`}>
+      <div className={`mm wz-int ${invalid ? 'invalid' : ''}`}>
         <input
           id={id}
           inputMode="numeric"
           value={text}
-          aria-invalid={described ? true : undefined}
+          aria-invalid={invalid ? true : undefined}
           aria-describedby={described}
           onChange={(e) => setText(e.target.value)}
           onBlur={commit}
@@ -115,7 +118,11 @@ function IntInput({
           {error}
         </p>
       )}
-      {hint && <p className="hint">{hint}</p>}
+      {hint && (
+        <p className="hint" id={hintId}>
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -230,6 +237,7 @@ function FieldInput({
   set,
   problems,
   quiet,
+  sizeHint,
 }: {
   f: FieldDef;
   a: Answers;
@@ -237,6 +245,7 @@ function FieldInput({
   set: (id: string, v: AnswerValue) => void;
   problems: string[];
   quiet?: boolean;
+  sizeHint?: string;
 }) {
   const errIds = problems.map((_, k) => `wz-${f.id}-err${k ? `-${k}` : ''}`);
   const invalid = problems.length > 0 && !quiet ? errIds.join(' ') : undefined;
@@ -275,7 +284,7 @@ function FieldInput({
           }
           value={v}
           unit={f.unit && t('mm')}
-          hint={help}
+          hint={sizeHint ?? help}
           error={problems.length ? problems.join(' ') : undefined}
           onChange={(x) => set(f.id, x)}
         />
@@ -731,6 +740,28 @@ function Wizard({
   const step = steps[i];
   const fields = visibleFields(step, a);
   const c = check(a);
+  const enteredDepth = r.depth;
+  const finishedDepth = c.model?.bounds.d;
+  let depthHint: string | undefined;
+  if (
+    typeof enteredDepth === 'number' &&
+    finishedDepth !== undefined &&
+    steps.some((s) => s.id === BASICS && visibleFields(s, a).some((f) => f.id === 'depth'))
+  ) {
+    const difference = finishedDepth - enteredDepth;
+    depthHint =
+      difference > 0
+        ? t('Finished depth: {depth} mm ({difference} mm more than entered).', {
+            depth: finishedDepth,
+            difference,
+          })
+        : difference < 0
+          ? t('Finished depth: {depth} mm ({difference} mm less than entered).', {
+              depth: finishedDepth,
+              difference: -difference,
+            })
+          : t('Finished depth: {depth} mm.', { depth: finishedDepth });
+  }
   const stepProblems = c.problems.filter((p) => p.step === step.id);
   // Problems not shown under a field of this step (never hidden, ADR-008).
   const otherProblems = stepProblems.filter(
@@ -907,6 +938,7 @@ function Wizard({
               set={set}
               problems={stepProblems.filter((p) => p.field === f.id).map((p) => p.message)}
               quiet={typeUntouched}
+              sizeHint={step.id === BASICS && f.id === 'depth' ? depthHint : undefined}
             />
           ))}
           {otherProblems.length > 0 && <ProblemList problems={otherProblems} />}
@@ -939,6 +971,12 @@ function Wizard({
                                   (f) => `${tr(f.reviewLabel ?? f.label)}: ${valueText(f, a, r)}`,
                                 )
                                 .join(' · ')}
+                          {s.id === BASICS && depthHint && (
+                            <>
+                              <br />
+                              {depthHint}
+                            </>
+                          )}
                         </span>
                         <button
                           type="button"
