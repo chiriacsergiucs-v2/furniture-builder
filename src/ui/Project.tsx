@@ -1728,6 +1728,9 @@ function RoomSection() {
   const [shapeChoice, setShape] = useState<RoomShape>('rectangle');
   const shape = room?.shape?.kind ?? shapeChoice;
   const [sizes, setSizes] = useState<ShapeSizes>(() => suggestRoomSize(pm?.pieces ?? []));
+  const [walking, setWalking] = useState(false);
+  const wallPick = useDesign((s) => s.roomWall);
+  const pickWall = useDesign((s) => s.selectRoomWall);
   const make = (sh: RoomShape, sz: ShapeSizes) =>
     setRoom({
       height: room?.height ?? DEFAULT_ROOM_HEIGHT,
@@ -1757,6 +1760,7 @@ function RoomSection() {
   const Sum = flat ? 'div' : 'summary';
   return (
     <section className="section room" aria-label={t('Room')}>
+      {walking && <WalkWalls start={sizes} onDone={() => setWalking(false)} />}
       {!room ? (
         // Not set: one hint and the two ways in (ADR-160); the shape is chosen once the room exists.
         <>
@@ -1776,6 +1780,10 @@ function RoomSection() {
             <button type="button" className="btn ghost" onClick={startDraw}>
               <Icon name="pencil" className="sm" />
               {t('Draw the room')}
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setWalking(true)}>
+              <Icon name="sliders" className="sm" />
+              {t('Type the walls')}
             </button>
           </div>
         </>
@@ -1912,6 +1920,17 @@ function RoomSection() {
                       max={30000}
                       onChange={(v) => setRoom(setWallLength(room, i, v))}
                     />
+                    <button
+                      type="button"
+                      className="btn ghost"
+                      aria-pressed={wallPick === i}
+                      onClick={() => pickWall(wallPick === i ? null : i)}
+                    >
+                      {wallPick === i
+                        ? t('Done editing wall {n}', { n: i + 1 })
+                        : t('Edit wall {n}', { n: i + 1 })}
+                    </button>
+                    {wallPick === i && <WallTools room={room} wall={i} />}
                     <WallBackground room={room} wall={i} projectId={project.id} />
                   </li>
                 ))}
@@ -1920,6 +1939,10 @@ function RoomSection() {
               <button type="button" className="btn ghost" onClick={startDraw}>
                 <Icon name="pencil" className="sm" />
                 {t('Draw the room again')}
+              </button>
+              <button type="button" className="btn ghost" onClick={() => setWalking(true)}>
+                <Icon name="sliders" className="sm" />
+                {t('Type the walls')}
               </button>
               <RoomFeatures room={room} onChange={setRoom} />
               {room.features.some((f) => f.kind === 'outlet') && (
@@ -1953,5 +1976,7 @@ function RoomSection() {
     </section>
   );
 }
+
+import { WalkWalls, WallTools } from './RoomWalls';
 
 export * from './RoomDrawings';

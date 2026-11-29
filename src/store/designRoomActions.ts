@@ -1,6 +1,7 @@
 import { modelDrop, moveModelTo } from '../core/modelPlace';
 import { moveItems } from '../core/selection';
 import { closeOutline, DEFAULT_ROOM_HEIGHT, keepWallFinishes, snapCorner } from '../core/room';
+import { mergeWalls, moveWall, splitWall, walkOutline } from '../core/roomEdit';
 import { PROJECT_SCHEMA, tapPosition } from '../core/project';
 import type { State, StoreHelpers } from './designState';
 
@@ -13,6 +14,9 @@ type RoomActions = Pick<
   | 'addRoomCorner'
   | 'finishDrawRoom'
   | 'cancelDrawRoom'
+  | 'selectRoomWall'
+  | 'editRoomWall'
+  | 'setRoomFromWalls'
   | 'dropModel'
   | 'startScalePlan'
   | 'addScalePoint'
@@ -83,6 +87,41 @@ export function roomActions(h: StoreHelpers): RoomActions {
       return true;
     },
     cancelDrawRoom: () => set({ drawingRoom: null }),
+    selectRoomWall: (i) => set({ roomWall: i }),
+    editRoomWall: (op, i, value, opts) => {
+      const p = get().project;
+      if (!p?.room) return null;
+      const base = opts?.base ?? p.room;
+      const res =
+        op === 'move'
+          ? moveWall(base, i, value)
+          : op === 'split'
+            ? splitWall(base, i, value)
+            : mergeWalls(base, i);
+      if (res.reason) return res.reason;
+      if (res.room === p.room) return null;
+      commitProject({ ...p, room: res.room, schemaVersion: PROJECT_SCHEMA }, undefined, {
+        amend: opts?.amend,
+        also: { roomWall: res.wall ?? i },
+      });
+      return null;
+    },
+    setRoomFromWalls: (steps) => {
+      const p = get().project;
+      const { outline, issues } = walkOutline(steps);
+      if (!p || issues.length) return false;
+      commitProject({
+        ...p,
+        room: {
+          height: p.room?.height ?? DEFAULT_ROOM_HEIGHT,
+          features: p.room?.features ?? [],
+          outline,
+          ...keepWallFinishes(p.room?.walls, outline),
+        },
+        schemaVersion: PROJECT_SCHEMA,
+      });
+      return true;
+    },
     dropModel: (id, dx, dz, snap) => {
       const p = get().project;
       const pieces = get().projectModel?.pieces;

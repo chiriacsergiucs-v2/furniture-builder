@@ -12,6 +12,7 @@ import type { SizeField } from '../core/pieceSize';
 import type { WidthSplit } from '../core/groupSize';
 import type { MoveToAction } from '../core/moveTo';
 import type { Pt, Room } from '../core/room';
+import type { WalkStep } from '../core/roomEdit';
 import type {
   Project,
   ProjectItem,
@@ -123,6 +124,8 @@ export interface State {
   placingItemId: string | null;
   /** Corners tapped so far while drawing the room on the plan (ADR-059), or null. */
   drawingRoom: Pt[] | null;
+  /** The room wall being edited (ADR-308): its index in the room's outline, or none. */
+  roomWall: number | null;
   /** Editing one variant of a local template (ADR-034); the piece open before comes back afterwards. */
   templateEdit: {
     template: LocalTemplate;
@@ -496,6 +499,21 @@ export interface State {
   /** Close the drawn outline into the room (keeps height and features); false when fewer than three corners. */
   finishDrawRoom: () => boolean;
   cancelDrawRoom: () => void;
+  /** Select a room wall to edit, or none (ADR-308). */
+  selectRoomWall: (i: number | null) => void;
+  /**
+   * Edit a room wall (ADR-308): move it by `value` mm into the room (negative = out), split it `value` mm from its
+   * start, or join it with the next wall. Moves are made from `base`, the room as it was when a drag began, and
+   * `amend` joins the step before, so a drag is one undo step. Returns why nothing changed, or null.
+   */
+  editRoomWall: (
+    op: 'move' | 'split' | 'merge',
+    i: number,
+    value: number,
+    opts?: { base?: Room; amend?: boolean },
+  ) => string | null;
+  /** Make a room from typed walls (ADR-308); false while the walls are not a closed room. */
+  setRoomFromWalls: (steps: WalkStep[]) => boolean;
   /**
    * Move a 3D model dragged on the plan (`dx`, `dz` plan mm) or in Move mode (ADR-208): the same drop either way,
    * snapping with `snap`, lifted off a piece; one undo step. Nothing happens when it would not move.

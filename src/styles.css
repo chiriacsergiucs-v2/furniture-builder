@@ -2308,6 +2308,50 @@ td.note {
   stroke-width: 4;
   pointer-events: none;
 }
+/* The selected room wall's handle on the plan (ADR-308). */
+.wall-handle {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wall-handle .wall-selected {
+  stroke: var(--primary);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.wall-handle .wall-hit {
+  fill: transparent;
+  cursor: grab;
+}
+.wall-handle.moving .wall-hit {
+  cursor: grabbing;
+}
+.wall-handle .wall-knob {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.wall-handle .wall-drag-label {
+  fill: var(--ink);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4;
+  pointer-events: none;
+}
+.room-outline .wall-tap {
+  stroke: transparent;
+  cursor: pointer;
+  vector-effect: none;
+}
+.walk-preview {
+  width: 100%;
+  max-height: 160px;
+  color: var(--primary);
+}
 /* Assembly steps (ADR-174). */
 .assembly .assembly-steps {
   list-style: none;
