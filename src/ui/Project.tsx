@@ -39,7 +39,8 @@ import {
 } from '../store/libraryStore';
 import type { ProjectTemplate } from '../core/projectTemplate';
 import { useDesign } from '../store/designStore';
-import { Group, InfoTip, MmField, Segmented, Select, Toggle } from './controls';
+import { ErrorAlert, Group, InfoTip, MmField, Segmented, Select, Toggle } from './controls';
+import { holdScan } from './roomScanHold';
 import { useCanvas } from './CanvasEditor';
 import { WallBackground } from './WallBackground';
 import { RoomFeatures } from './RoomFeatures';
@@ -58,6 +59,7 @@ import {
   shapeOutline,
   suggestRoomSize,
   wallLength,
+  type Room,
   type RoomShape,
   type ShapeSizes,
 } from '../core/room';
@@ -1729,6 +1731,64 @@ function RoomSection() {
   const shape = room?.shape?.kind ?? shapeChoice;
   const [sizes, setSizes] = useState<ShapeSizes>(() => suggestRoomSize(pm?.pieces ?? []));
   const [walking, setWalking] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  type Scanned = {
+    file: string;
+    room: Room;
+    scene: Parameters<typeof holdScan>[2];
+    rotationDeg: number;
+    straightened: { wall: number; deg: number }[];
+    wallPictures: boolean;
+  };
+  // A preview or its problems belong to one project and one room: they show only while both are unchanged, and a read
+  // that finishes after either changed is dropped.
+  const [scan, setScan] = useState<{
+    id: string;
+    room: Room | undefined;
+    scanned: Scanned | null;
+    problems: string[];
+  } | null>(null);
+  const live = scan && scan.id === project.id && scan.room === room ? scan : null;
+  const scanned = live?.scanned ?? null;
+  const scanProblems = live?.problems ?? [];
+  const scanToken = useRef(0);
+  const latest = useRef({ id: project.id, room });
+  useEffect(() => {
+    latest.current = { id: project.id, room };
+  });
+  const scanInput = useRef<HTMLInputElement>(null);
+  // A 3D model as the room: read lazily, measured and shown; the room is made only when the user confirms.
+  const readScan = async (file: File) => {
+    const from = { id: project.id, room };
+    const token = ++scanToken.current;
+    setScanning(true);
+    setScan(null);
+    let bytes: ArrayBuffer | undefined;
+    let problems: string[] = [];
+    let result: Awaited<ReturnType<typeof import('../persist/gltfRoom').scanToRoom>> | undefined;
+    try {
+      bytes = await file.arrayBuffer();
+    } catch {
+      problems = [t('{file} could not be read as a 3D model.', { file: file.name })];
+    }
+    if (bytes) {
+      try {
+        const { scanToRoom } = await import('../persist/gltfRoom');
+        result = await scanToRoom(bytes, file.name);
+      } catch (e) {
+        console.error('room scan failed', e);
+        problems = [t('The 3D model could not be turned into a room.')];
+      }
+    }
+    if (token !== scanToken.current) return;
+    setScanning(false);
+    if (latest.current.id !== from.id || latest.current.room !== from.room) return;
+    setScan({
+      ...from,
+      scanned: result?.ok ? { file: file.name, ...result } : null,
+      problems: result && !result.ok ? result.problems : problems,
+    });
+  };
   const wallPick = useDesign((s) => s.roomWall);
   const pickWall = useDesign((s) => s.selectRoomWall);
   const make = (sh: RoomShape, sz: ShapeSizes) =>
@@ -1785,7 +1845,81 @@ function RoomSection() {
               <Icon name="sliders" className="sm" />
               {t('Type the walls')}
             </button>
+            <input
+              ref={scanInput}
+              type="file"
+              accept=".glb,model/gltf-binary"
+              hidden
+              aria-label={t('3D model file for the room')}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) void readScan(f);
+              }}
+            />
+            <button
+              type="button"
+              className="btn ghost"
+              disabled={scanning}
+              onClick={() => scanInput.current?.click()}
+            >
+              <Icon name="upload" className="sm" />
+              {scanning ? t('Reading the 3D model…') : t('Import room from 3D model')}
+            </button>
           </div>
+          {scanProblems.map((p, k) => (
+            <ErrorAlert key={`${k}-${p}`} message={p} />
+          ))}
+          {scanned && (
+            <div className="room-scan" role="group" aria-label={t('Room from the 3D model')}>
+              <p>
+                {t('{file}: {w} × {d} × {h} mm', {
+                  file: scanned.file,
+                  w: Math.max(...scanned.room.outline.map((p) => p[0])),
+                  d: Math.max(...scanned.room.outline.map((p) => p[1])),
+                  h: scanned.room.height,
+                })}
+              </p>
+              <p className="hint">
+                {t(
+                  'Measured at mid-height from the model. Walls are straight lines; wall thickness is ignored.',
+                )}
+              </p>
+              {scanned.straightened.map((w) => (
+                <p key={w.wall} className="hint warn">
+                  {t('Wall {n} turned {a}° onto its axis.', { n: w.wall, a: w.deg })}
+                </p>
+              ))}
+              {!scanned.wallPictures && (
+                <p className="hint">
+                  {t(
+                    "The model's walls cannot be matched to this room, so wall pictures from it are not offered.",
+                  )}
+                </p>
+              )}
+              <div className="split-actions">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setRoom(scanned.room);
+                    if (scanned.wallPictures)
+                      holdScan(project.id, scanned.room, scanned.scene, scanned.rotationDeg);
+                    setScan(null);
+                    useUi.getState().setNotice({
+                      ok: true,
+                      text: t('Room made from the 3D model.'),
+                    });
+                  }}
+                >
+                  {t('Use this room')}
+                </button>
+                <button type="button" className="btn ghost" onClick={() => setScan(null)}>
+                  {t('Cancel')}
+                </button>
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <>

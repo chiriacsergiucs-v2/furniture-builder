@@ -2032,3 +2032,39 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-629: Room from 3D model: wall picture render not proven in a real browser
+
+- Status: Open
+- Origin: N457, room GLB import, 2026-11-29
+- Missing: renderWallImage (src/persist/gltfRoom.ts) is mocked in tests/find-it/room-glb.test.tsx because jsdom has no WebGL; the 0.5 m camera near/far values and the 100 px/m size are untested on a real scan.
+- Request: gbl importer for the room. Also allly wall background.
+- Questions: Is a real scan file available to test with?
+- Suggested pick: Add tools/room-glb/find-it.mjs against the production build in Chromium with a synthetic box-room GLB; check the wall picture pixels.
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-630: Room from 3D model: scans with door or window openings, thick walls, instanced or skinned meshes are refused or ignored
+
+- Status: Open
+- Origin: N457, room GLB import, 2026-11-29
+- Missing: footprintFromSegments refuses a mid-height slice with a door gap or a branch (src/core/roomScan.ts); wall thickness is ignored (G-626); InstancedMesh, skinned and morph meshes are skipped in the vertex walk; the room can be imported only when the project has no room yet.
+- Request: Add glb importer for the room
+- Questions: Slice at which height for rooms with doors: above the door head? Should import replace an existing room?
+- Suggested pick: Slice above door height only after the user gives it; allow replace after a confirm dialog.
+- Work: Medium-high
+- Impact: Medium
+- Necessity: Medium
+
+### G-631: Room from 3D model: height heuristic, large-scan speed, silent drops, held scan not saved
+
+- Status: Open
+- Origin: N457, room GLB import, review 2026-11-29
+- Missing: Floor and ceiling are the two largest vertex-height groups, so an open-top scan or a big shelf can give a wrong height that is shown but not flagged (src/core/roomScan.ts:92-101); mergeCollinear is O(n^2) and scanToRoom runs synchronously on up to 500k triangles, unmeasured (roomScan.ts:150-173, gltfRoom.ts:38-85); NaN vertices, bad indices and degenerate segments are dropped without a count; the held scan is memory only so the wall-picture button disappears after a reload or project switch and the replaced scene is not disposed (src/ui/roomScanHold.ts); pictures above 4096 px are scaled down without telling the user.
+- Request: gbl importer for the room. Also allly wall background.
+- Questions: Are scans above a few hundred thousand triangles expected? Should the scan be kept on the device (needs an ADR and a Dexie version)?
+- Suggested pick: Warn when the two levels are not clear; move the scan to a worker if a measured scan freezes the page; leave storing the scan out until asked.
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low-medium

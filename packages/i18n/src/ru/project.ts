@@ -1,5 +1,20 @@
 /** Russian text for project (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_project = {
+  'The 3D model could not be turned into a room.': 'Не удалось построить комнату из 3D-модели.',
+  'The model uses instanced or skinned meshes, which a room import does not support.':
+    'Модель использует инстансированные или скиннинговые меши; импорт комнаты их не поддерживает.',
+  'Wall {n} turned {a}° onto its axis.': 'Стена {n} повёрнута на {a}° на свою ось.',
+  "The model's walls cannot be matched to this room, so wall pictures from it are not offered.":
+    'Стены модели не удалось сопоставить с этой комнатой, поэтому изображения стен из неё не предлагаются.',
+  '3D model file for the room': 'Файл 3D-модели для комнаты',
+  'Reading the 3D model…': 'Чтение 3D-модели…',
+  'Import room from 3D model': 'Импортировать комнату из 3D-модели',
+  'Room from the 3D model': 'Комната из 3D-модели',
+  '{file}: {w} × {d} × {h} mm': '{file}: {w} × {d} × {h} мм',
+  'Measured at mid-height from the model. Walls are straight lines; wall thickness is ignored.':
+    'Измерено по модели на половине высоты. Стены — прямые линии; толщина стен не учитывается.',
+  'Room made from the 3D model.': 'Комната создана из 3D-модели.',
+  'Use this room': 'Использовать эту комнату',
   Retry: 'Повторить',
   'The project template could not be exported.': 'Не удалось экспортировать шаблон проекта.',
   'The project template could not be deleted from this device.':
