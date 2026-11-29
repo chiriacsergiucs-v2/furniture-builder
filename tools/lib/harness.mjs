@@ -40,6 +40,9 @@ function sheetEditorUnlessChosen() {
   try {
     if (localStorage.getItem('fb:canvasEditor') === null)
       localStorage.setItem('fb:canvasEditor', 'off');
+    // Scripts written before ADR-310 test the step-by-step wizard; the one form is the default since then and has its
+    // own script (tools/wizard-rework), which sets the flag itself.
+    if (localStorage.getItem('fb:newWizard') === null) localStorage.setItem('fb:newWizard', 'off');
   } catch {
     /* storage blocked: the app falls back to its default */
   }
