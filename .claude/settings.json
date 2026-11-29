@@ -57,5 +57,16 @@
       "Bash(pnpm docs:check)",
       "Bash(pnpm exec vitest:*)"
     ]
+  },
+  "extraKnownMarketplaces": {
+    "knowledge-work-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/knowledge-work-plugins"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "design@knowledge-work-plugins": true
   }
 }
