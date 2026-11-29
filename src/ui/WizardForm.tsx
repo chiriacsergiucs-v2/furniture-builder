@@ -1,0 +1,274 @@
+/**
+ * The New-piece wizard as one live form (ADR-310), behind the device flag `fb:newWizard`: the type radios and the
+ * type's cards first, then every visible step as a section, the Checks last, a jump index over them, a preview that
+ * stays in view (a strip on a phone, a side column on a desktop) and the commit button in the footer from the start.
+ * Fields, cards, problems and the commit are the step-by-step wizard's own (`wizardParts.tsx`); every option, range,
+ * size and problem comes from the wizard engine (ADR-004), and every problem is listed under Checks (ADR-008).
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { Design } from '../core/types';
+import {
+  REVIEW,
+  TYPE,
+  check,
+  fieldOptions,
+  nextOpenStep,
+  resolve,
+  visibleFields,
+  visibleSteps,
+  withType,
+} from '../core/wizard/engine';
+import type { Answers, AnswerValue, StepDef } from '../core/wizard/types';
+import { t, tr } from '@furniture-builder/i18n';
+import type { WizardDraft } from '../store/uiStore';
+import { ErrorAlert, InfoTip, Steps } from './controls';
+import { Icon } from './icons';
+import {
+  AnswersList,
+  FieldInput,
+  PartsSummary,
+  PreviewPicture,
+  ProblemList,
+  commitLabel,
+  useCommit,
+  useWizardBoards,
+} from './wizardParts';
+
+export function WizardForm({
+  onCreated,
+  from,
+  toProject,
+  dirtyRef,
+  draftRef,
+}: {
+  onCreated: () => void;
+  from: Design | null;
+  toProject: boolean;
+  dirtyRef: { current: boolean };
+  draftRef: { current: WizardDraft | null };
+}) {
+  // The board choices and a reopened piece's answers (ADR-164, ADR-194).
+  const reopened = useWizardBoards(from);
+  const [a, setA] = useState<Answers>(() => reopened ?? {});
+  // Sections the user answered, or a card covered: "done" in the jump index while they have no error.
+  const [done, setDone] = useState<Set<string>>(
+    () => new Set(reopened ? visibleSteps(reopened).map((s) => s.id) : []),
+  );
+  const r = resolve(a);
+  const steps = visibleSteps(a);
+  const c = check(a);
+  // Before a type is chosen only the type radios and the Checks show: the other sections belong to a type.
+  const sections = steps.filter((s) => s.id !== REVIEW && (s.id === TYPE || !!a.type));
+  const hasError = (id: string) => c.problems.some((p) => p.step === id && p.severity === 'error');
+  const typeUntouched = !a.type;
+
+  const dirtyNow = JSON.stringify(resolve(a)) !== JSON.stringify(resolve({}));
+  useEffect(() => {
+    dirtyRef.current = dirtyNow;
+    return () => {
+      dirtyRef.current = false;
+    };
+  }, [dirtyRef, dirtyNow]);
+
+  // The session's draft of a new piece (ADR-211), the same shape as the stepper's: its step is the first open section.
+  useEffect(() => {
+    draftRef.current = from
+      ? null
+      : { answers: a, stepId: nextOpenStep(a, TYPE, done), done: [...done] };
+  }, [draftRef, from, a, done]);
+
+  // A jump scrolls to the section and moves the focus to its heading, which announces it (ADR-194), after the render
+  // that shows it (a type pick adds the sections first).
+  const root = useRef<HTMLDivElement>(null);
+  const [jumped, setJumped] = useState<{ id: string; n: number } | null>(null);
+  useEffect(() => {
+    if (!jumped) return;
+    root.current?.querySelector(`#wzs-${jumped.id}`)?.scrollIntoView({ block: 'start' });
+    root.current?.querySelector<HTMLElement>(`#wzf-${jumped.id}`)?.focus({ preventScroll: true });
+  }, [jumped]);
+  const jump = (id: string) => setJumped((j) => ({ id, n: (j?.n ?? 0) + 1 }));
+
+  const markDone = (ids: string[]) => setDone((prev) => new Set([...prev, ...ids]));
+  /** A new type keeps only the Size answers it can use (ADR-191); the sections start over. */
+  const set = (id: string, v: AnswerValue) => {
+    if (id === 'type') {
+      setA((prev) => withType(prev, String(v)));
+      setDone(new Set([TYPE]));
+      return;
+    }
+    setA((prev) => ({ ...prev, [id]: v }));
+    const owner = steps.find((s) => s.fields.some((f) => f.id === id));
+    if (owner) markDone([owner.id]);
+  };
+  /** The section after `id`, or the Checks. */
+  const after = (b: Answers, id: string) => {
+    const list = visibleSteps(b);
+    return list[Math.min(list.findIndex((s) => s.id === id) + 1, list.length - 1)].id;
+  };
+  /** "Use {first type}" while no type is chosen (ADR-194): the first type with its defaults, then its first section. */
+  const pickFirstType = (step: StepDef) => {
+    const b = withType(a, fieldOptions(step.fields[0], a)[0]?.value ?? '');
+    setA(b);
+    setDone(new Set([TYPE]));
+    jump(after(b, TYPE));
+  };
+  /** "Use defaults" puts one section back to the type's defaults, as the stepper's footer button does. */
+  const resetSection = (step: StepDef) => {
+    setA(
+      Object.fromEntries(Object.entries(a).filter(([k]) => !step.fields.some((f) => f.id === k))),
+    );
+    markDone([step.id]);
+  };
+  // One tap makes one piece (ADR-248).
+  const { create, busy, saveError } = useCommit({ from, toProject, onCreated });
+  const blocked = !c.design || c.errors > 0 || busy;
+  const why = c.errors ? t('Fix the problems listed under Checks first') : undefined;
+
+  const heading = (s: StepDef, title: string) => {
+    const h = (
+      <h3 id={`wzf-${s.id}`} tabIndex={-1}>
+        {title}
+      </h3>
+    );
+    return s.help ? (
+      <div className="info-row">
+        {h}
+        <InfoTip label={t('About this step')} align="start">
+          {tr(s.help)}
+        </InfoTip>
+      </div>
+    ) : (
+      h
+    );
+  };
+  const review = steps.find((s) => s.id === REVIEW);
+
+  return (
+    <div className="wizard wz-form" ref={root}>
+      <Steps
+        label={t('Jump to section')}
+        current={jumped?.id}
+        onSelect={jump}
+        steps={[...sections, ...(review ? [review] : [])].map((s) => ({
+          id: s.id,
+          label: s.id === REVIEW ? t('Checks') : tr(s.title),
+          // A section with an error is not done, whatever was answered (ADR-191).
+          done: s.id !== REVIEW && done.has(s.id) && !hasError(s.id),
+          tone:
+            s.id === REVIEW
+              ? c.errors
+                ? 'error'
+                : undefined
+              : hasError(s.id) && !(s.id === TYPE && typeUntouched)
+                ? 'error'
+                : undefined,
+        }))}
+      />
+      <div className="wz-body">
+        {/* First in the page so it can stay at the top on a phone (a strip); a side column on a desktop. */}
+        <aside className="wz-preview wz-strip" aria-label={t('Preview')}>
+          {c.model && c.design && c.model.panels.length > 0 ? (
+            <PreviewPicture model={c.model} materials={c.design.materials} name={c.design.name} />
+          ) : (
+            <p className="hint">
+              {a.type ? t('Fix the marked fields.') : t('Choose a type to see the piece.')}
+            </p>
+          )}
+          <div className="wz-strip-text">
+            <p className="num">
+              {c.model
+                ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
+                    '{n} parts',
+                    { n: c.model.panels.length },
+                  )}`
+                : ''}
+            </p>
+          </div>
+        </aside>
+        <div className="wz-main">
+          {sections.map((s) => {
+            const fields = visibleFields(s, a);
+            const problems = c.problems.filter((p) => p.step === s.id);
+            // Problems not shown under a field of this section (never hidden, ADR-008).
+            const others = problems.filter(
+              (p) => !p.field || !fields.some((f) => f.id === p.field),
+            );
+            const isType = s.id === TYPE;
+            const firstType = isType ? fieldOptions(s.fields[0], a)[0] : undefined;
+            const title = tr(s.title);
+            return (
+              <section
+                key={s.id}
+                id={`wzs-${s.id}`}
+                className="wz-section"
+                aria-labelledby={`wzf-${s.id}`}
+              >
+                <div className="wz-section-head">
+                  {heading(s, title)}
+                  {!isType && (
+                    <button
+                      type="button"
+                      className="btn sm outline"
+                      aria-label={t('Use defaults: {step}', { step: title })}
+                      onClick={() => resetSection(s)}
+                    >
+                      {t('Use defaults')}
+                    </button>
+                  )}
+                </div>
+                {isType && !a.type && firstType && (
+                  <button
+                    type="button"
+                    className="btn outline wz-defaults"
+                    onClick={() => pickFirstType(s)}
+                  >
+                    {t('Use {label}', { label: tr(firstType.label) })}
+                  </button>
+                )}
+                {/* A field's problems sit under the field; the list keeps the section's other problems (ADR-194). */}
+                {fields.map((f) => (
+                  <FieldInput
+                    key={f.id}
+                    f={f}
+                    a={a}
+                    r={r}
+                    set={set}
+                    problems={problems.filter((p) => p.field === f.id).map((p) => p.message)}
+                    quiet={isType && typeUntouched}
+                  />
+                ))}
+                {others.length > 0 && <ProblemList problems={others} />}
+              </section>
+            );
+          })}
+          {review && (
+            <section id={`wzs-${REVIEW}`} className="wz-section" aria-labelledby={`wzf-${REVIEW}`}>
+              {heading({ ...review, help: undefined }, t('Checks'))}
+              <ProblemList problems={c.problems} />
+              {a.type && (
+                <>
+                  <AnswersList a={a} r={r} steps={steps} onEdit={jump} />
+                  <PartsSummary c={c} />
+                </>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
+      {a.type && why && <p className="hint warn wz-why">{why}</p>}
+      <ErrorAlert message={saveError} />
+      <div className="wizard-footer wz-form-footer">
+        <button
+          type="button"
+          className="btn primary"
+          disabled={blocked}
+          title={why}
+          onClick={() => void create(a)}
+        >
+          <Icon name="plus" className="sm" />
+          {commitLabel(from, toProject)}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -436,6 +436,7 @@ export const ru_shell = {
   'New piece form (preview)': 'Форма нового изделия (предпросмотр)',
   'on: one form with a live preview': 'вкл.: одна форма с живым предпросмотром',
   'off: the step-by-step wizard': 'выкл.: пошаговый мастер',
+  'Use defaults: {step}': 'Взять значения по умолчанию: {step}',
   'Selection path': 'Путь выбора',
   Overview: 'Обзор',
   // The edit bar and the jump index (ADR-295).

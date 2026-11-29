@@ -4347,6 +4347,54 @@ button.tile:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* The New-piece wizard as one form (ADR-310): every step a section, the preview first in the page so it can stay in
+   view, the commit button alone in the footer. */
+.wz-form .wz-preview {
+  grid-column: 2;
+  grid-row: 1;
+}
+.wz-form .wz-main {
+  grid-column: 1;
+  grid-row: 1;
+  gap: var(--s-5);
+}
+.wz-strip-text {
+  display: grid;
+  gap: var(--s-1);
+  justify-items: center;
+  min-width: 0;
+}
+.wz-strip-text .num {
+  margin: 0;
+}
+.wz-section {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  scroll-margin-top: var(--s-4);
+}
+.wz-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.wz-section-head h3 {
+  font-size: var(--fs-lg);
+  margin: 0;
+}
+.wz-section > .btn,
+.wz-cards-toggle {
+  justify-self: start;
+  min-height: 44px;
+}
+.wz-form-footer {
+  justify-content: flex-end;
+}
+.wz-form-footer .btn {
+  min-height: 44px;
+}
 .wz-reopen {
   display: flex;
   align-items: center;
