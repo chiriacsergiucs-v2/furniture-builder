@@ -18,7 +18,7 @@
   mm. An opening the model does not show clearly is not made, and the preview says how many were found. The model has no
   embedded images (186 flat-colour materials, 487 boxes), so "image" means the wall picture rendered from the model.
 - Project profile: CLAUDE.md (rules); `.claude/skills/goal-runner/SKILL.md` (format); `.github/workflows/ci.yml` and
-  `package.json` (checks); `docs/backlog.md` and `pnpm next-id` (N459, G-632 next); `burst` toggle on (CLAUDE.md
+  `package.json` (checks); `docs/backlog.md` and `pnpm next-id` (next free ids); `burst` toggle on (CLAUDE.md
   Toggleable rules); `pnpm regress <word>` runs `tools/*/find-it*.mjs` in Chromium (CLAUDE.md Commands).
 - Build skill: debug (+ build, add-tests) — rule 4: a known bug first (images not read), then the feature. No ADR: no
   change to `Room`, schemaVersion or Dexie; `RoomFeature` (`src/core/room.ts:29`) already has door and window.
