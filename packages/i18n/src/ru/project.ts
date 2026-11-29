@@ -1,5 +1,25 @@
 /** Russian text for project (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_project = {
+  '{d|# door|# doors} and {w|# window|# windows} found in the model.':
+    'В модели найдено: {d|# дверь|# двери|# дверей} и {w|# окно|# окна|# окон}.',
+  'No doors or windows were looked for: the model could not be matched to this room.':
+    'Двери и окна не искались: модель не удалось сопоставить с этой комнатой.',
+  'The search for doors and windows failed.': 'Поиск дверей и окон не удался.',
+  '{n|# shape looked like an opening but was not a clear rectangle.|# shapes looked like openings but were not clear rectangles.}':
+    '{n|# форма похожа на проём, но не является чётким прямоугольником.|# формы похожи на проёмы, но не являются чёткими прямоугольниками.|# форм похожи на проёмы, но не являются чёткими прямоугольниками.}',
+  '{n|# wall could not be searched for openings.|# walls could not be searched for openings.}':
+    '{n|# стену не удалось проверить на проёмы.|# стены не удалось проверить на проёмы.|# стен не удалось проверить на проёмы.}',
+  '{label} on wall {n} was left out: {why}': 'Проём «{label}» на стене {n} пропущен: {why}',
+  'The wall pictures were not drawn because the room changed.':
+    'Изображения стен не нарисованы, потому что комната изменилась.',
+  'Drawn before that: {walls}.': 'До этого нарисованы: {walls}.',
+  'None were drawn before that.': 'До этого ни одно не было нарисовано.',
+  'The wall pictures were not drawn because the model is no longer held for this room.':
+    'Изображения стен не нарисованы: модель для этой комнаты больше не хранится.',
+  'Wall pictures are drawn from the shapes and colours of the model, because a 3D file carries no images.':
+    'Изображения стен рисуются по формам и цветам модели, потому что 3D-файл не содержит изображений.',
+  '{n} of {m} wall pictures drawn.': 'Нарисовано изображений стен: {n} из {m}.',
+  'Drawing wall {n} of {m}': 'Рисование стены {n} из {m}',
   'The 3D model could not be turned into a room.': 'Не удалось построить комнату из 3D-модели.',
   'The model uses instanced or skinned meshes, which a room import does not support.':
     'Модель использует инстансированные или скиннинговые меши; импорт комнаты их не поддерживает.',

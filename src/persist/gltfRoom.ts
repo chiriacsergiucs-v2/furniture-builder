@@ -16,9 +16,11 @@ import {
   type Object3D,
 } from 'three';
 import { t } from '@furniture-builder/i18n';
+import { newId } from '../core/design';
 import { checkGltf } from '../core/model3d';
 import type { Pt } from '../core/outline';
-import type { Room } from '../core/room';
+import { validateRoom, type Room, type RoomFeature } from '../core/room';
+import { openingsFromTriangles, type OpeningsResult } from '../core/roomOpenings';
 import { footprintFromFloor } from '../core/roomFloor';
 import {
   footprintFromSegments,
@@ -40,6 +42,16 @@ export type ScanResult =
       straightened: { wall: number; deg: number }[];
       /** False when the scan's frame could not be found: the room is fine, wall pictures are not offered. */
       wallPictures: boolean;
+      /**
+       * Doors and windows found in the model and kept as room features; the reasons the room checks refused some
+       * (`dropped`); and what the search could not tell: shapes that were not clear rectangles (`rejected`), walls it
+       * could not search (`unread`), or the search itself failing (`failed`).
+       */
+      openings: Pick<OpeningsResult, 'rejected' | 'unread' | 'failed'> & {
+        doors: number;
+        windows: number;
+        dropped: string[];
+      };
       /** Where the outline came from: the wall slice, or the floor when the walls do not close. */
       source: 'walls' | 'floor';
     }
@@ -79,6 +91,58 @@ function floorTriangles(positions: Float32Array, idx: number[], floorM: number):
       );
   }
   return out;
+}
+
+/** World triangles, nine numbers each, from the walked vertices and indices. */
+function worldTriangles(positions: Float32Array, idx: number[]): Float32Array {
+  const out = new Float32Array(Math.floor(idx.length / 3) * 9);
+  for (let i = 0; i + 2 < idx.length; i += 3)
+    for (let k = 0; k < 3; k++)
+      for (let c = 0; c < 3; c++) out[i * 3 + k * 3 + c] = positions[idx[i + k] * 3 + c];
+  return out;
+}
+
+/**
+ * The openings as room features (ids, labels and depth as the room editor makes them). One that the room checks refuse
+ * is left out and counted, never thrown.
+ */
+function openingFeatures(
+  room: Room,
+  found: OpeningsResult['openings'],
+): { room: Room; doors: number; windows: number; dropped: string[] } {
+  let next = room;
+  let doors = 0,
+    windows = 0;
+  const dropped: string[] = [];
+  // A problem the room already has is not the opening's fault.
+  const base = new Set(validateRoom(room));
+  for (const o of found) {
+    const n = (o.kind === 'door' ? doors : windows) + 1;
+    const label = `${o.kind === 'door' ? 'Door' : 'Window'} ${n}`;
+    const f: RoomFeature = {
+      id: newId(),
+      kind: o.kind,
+      wall: o.wall,
+      from: o.from,
+      width: o.width,
+      sill: o.kind === 'door' ? 0 : o.sill,
+      height: o.height,
+      depth: 0,
+      label,
+    };
+    const trial = { ...next, features: [...next.features, f] };
+    const added = validateRoom(trial).filter((d) => !base.has(d));
+    if (added.length)
+      dropped.push(
+        t('{label} on wall {n} was left out: {why}', { label, n: o.wall + 1, why: added[0] }),
+      );
+    else {
+      next = trial;
+      if (o.kind === 'door') doors++;
+      else windows++;
+    }
+  }
+  return { room: next, doors, windows, dropped };
 }
 
 export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<ScanResult> {
@@ -160,10 +224,34 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     if (!made.ok) return { ok: false, problems: made.problems };
     // Where the plan's corner sits in the scan; without it the wall pictures are simply not offered.
     const originM = floorOrigin ?? scanOrigin(segments, foot.outline, foot.rotationDeg);
-    if (originM) frames.set(scene, { rotationDeg: foot.rotationDeg, originM, floorM: h.floorM });
+    const frame: ScanFrame | undefined = originM
+      ? { rotationDeg: foot.rotationDeg, originM, floorM: h.floorM }
+      : undefined;
+    if (frame) frames.set(scene, frame);
+    // Doors and windows from the model's shapes; with no frame the model cannot be placed on the plan, so none.
+    const search = frame
+      ? openingsFromTriangles(
+          worldTriangles(positions, idx),
+          frame,
+          foot.outline,
+          h.floorM,
+          h.ceilingM,
+        )
+      : undefined;
+    const withOpenings = search
+      ? openingFeatures(made.room, search.openings)
+      : { room: made.room, doors: 0, windows: 0, dropped: [] as string[] };
     return {
       ok: true,
-      room: made.room,
+      room: withOpenings.room,
+      openings: {
+        doors: withOpenings.doors,
+        windows: withOpenings.windows,
+        dropped: withOpenings.dropped,
+        rejected: search?.rejected ?? 0,
+        unread: search?.unread ?? 0,
+        failed: search?.failed ?? false,
+      },
       scene,
       rotationDeg: foot.rotationDeg,
       straightened: foot.straightened,

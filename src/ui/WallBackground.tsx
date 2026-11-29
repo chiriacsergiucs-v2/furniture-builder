@@ -9,7 +9,9 @@ import { Icon } from './icons';
 import { StraightenPhoto } from './StraightenPhoto';
 import { applyWallFinish } from './wallFinishTarget';
 import { useUi } from '../store/uiStore';
+import { useDesign } from '../store/designStore';
 import { heldScanFor } from './roomScanHold';
+import { wallFromModel } from './wallFromModel';
 
 /** Starting paint colour for a wall: the grey the 3D view shows walls in. */
 const WALL_GREY = '#c9cdc8';
@@ -80,22 +82,17 @@ export function WallBackground({
     const token = ++operation.current;
     setDrawing(true);
     setProblem(null);
-    let r: { ok: true; file: File } | { ok: false; problem: string };
-    try {
-      const { drawWall } = await import('../persist/gltfRoom');
-      r = await drawWall(held.scene, room, wall, held.rotationDeg);
-    } catch (e) {
-      console.error('wall picture from the model failed', e);
-      r = { ok: false, problem: t('The 3D model could not draw this wall.') };
-    }
+    const r = await wallFromModel(
+      projectId,
+      room,
+      wall,
+      held,
+      () => token !== operation.current || useDesign.getState().project?.id !== projectId,
+    );
     setDrawing(false);
     // Cancelled by another choice or by unmount: nothing to report.
-    if (token !== operation.current) return;
-    if (!r.ok) {
-      setProblem(`${r.problem} ${t('{name} keeps its current background.', { name })}`);
-      return;
-    }
-    await pick(r.file);
+    if ('stale' in r) return;
+    if (!r.ok) setProblem(`${r.problem} ${t('{name} keeps its current background.', { name })}`);
   };
   return (
     <div className="wall-bg">

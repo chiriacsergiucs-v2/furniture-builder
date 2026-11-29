@@ -3,27 +3,37 @@
 // by role and visible text: Room → Import room from 3D model → the measured size and "Use this room" → the room is
 // set → Wall 1 → "Use the model's wall as background". jsdom has no WebGL, so `renderWallImage` is mocked at the
 // module boundary (src/persist/gltfRoom) with a small PNG; the scan itself (checkGltf, GLTFLoader, the core) is real.
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { WIDTHS, openSheet, renderApp } from './setup';
+import { cadRoomTriangles, glbFromTriangles } from './room-fixture';
 
-const gate = vi.hoisted(() => ({ wait: undefined as Promise<void> | undefined }));
+const gate = vi.hoisted(() => ({
+  wait: undefined as Promise<void> | undefined,
+  calls: [] as number[],
+  fail: undefined as number | undefined,
+}));
 
 vi.mock('../../src/persist/gltfRoom', async (orig) => ({
   ...(await orig<typeof import('../../src/persist/gltfRoom')>()),
-  drawWall: async (_s: unknown, _r: unknown, wall: number) => ({
-    ok: true,
-    file: await (async () => {
-      await gate.wait;
-      return new File(
-        [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0])],
-        `wall-${wall + 1}.png`,
-        {
-          type: 'image/png',
-        },
-      );
-    })(),
-  }),
+  drawWall: async (_s: unknown, _r: unknown, wall: number) => {
+    gate.calls.push(wall);
+    if (gate.fail === wall)
+      return { ok: false, problem: 'Nothing of the 3D model was drawn on this wall.' };
+    return {
+      ok: true,
+      file: await (async () => {
+        await gate.wait;
+        return new File(
+          [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0])],
+          `wall-${wall + 1}.png`,
+          {
+            type: 'image/png',
+          },
+        );
+      })(),
+    };
+  },
 }));
 
 /** A box room 4000 × 3000 × 2500 mm as a GLB: 8 vertices, 12 triangles (floor, ceiling and four walls). */
@@ -99,6 +109,9 @@ function roomGlb(): File {
 }
 
 async function start(width: number) {
+  gate.calls.length = 0;
+  gate.fail = undefined;
+  gate.wait = undefined;
   const { user } = await renderApp(width);
   // Picture import without a real canvas (as tests/find-it/room-surfaces.test.tsx does).
   (globalThis as { createImageBitmap?: unknown }).createImageBitmap = async () => ({
@@ -147,11 +160,23 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     expect(Math.max(...room.outline.map((p) => p[0]))).toBe(4000);
     expect(Math.max(...room.outline.map((p) => p[1]))).toBe(3000);
 
+    // Every wall is drawn on confirm, one after another, and the notice counts them.
+    expect(
+      await screen.findByText(/Room made from the 3D model\. 4 of 4 wall pictures drawn\./),
+    ).toBeTruthy();
+    expect(gate.calls).toEqual([0, 1, 2, 3]);
+    for (let w = 0; w < 4; w++)
+      expect(
+        useDesign.getState().project!.room!.walls?.find((x) => x.wall === w)?.image,
+      ).toBeTruthy();
+
+    // The per-wall button still redraws one wall.
+    gate.calls.length = 0;
     await openSheet(user, panel);
     await user.click(
-      await screen.findByRole('button', { name: "Use the model's wall as background for Wall 1" }),
+      await screen.findByRole('button', { name: "Use the model's wall as background for Wall 3" }),
     );
-    await waitFor(() => expect(useDesign.getState().project!.room!.walls?.[0]?.image).toBeTruthy());
+    await waitFor(() => expect(gate.calls).toEqual([2]));
   });
 
   it('a wall button is freed when the background is changed while the wall is still being drawn', async () => {
@@ -159,6 +184,7 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     await user.upload(within(panel).getByLabelText('3D model file for the room'), roomGlb());
     const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
     await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    await screen.findByText(/4 of 4 wall pictures drawn/);
     await openSheet(user, panel);
     let release!: () => void;
     gate.wait = new Promise<void>((r) => (release = r));
@@ -181,5 +207,79 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: 'Room from the 3D model' })).toBeNull(),
     );
+  });
+
+  it('a wall that cannot be drawn keeps its background and says why; the others still get pictures', async () => {
+    const { user, panel } = await start(width);
+    gate.fail = 1;
+    await user.upload(within(panel).getByLabelText('3D model file for the room'), roomGlb());
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    expect(await screen.findByText(/3 of 4 wall pictures drawn/)).toBeTruthy();
+    expect(gate.calls).toEqual([0, 1, 2, 3]);
+    const alert = await screen.findByText(
+      /Wall 2: Nothing of the 3D model was drawn on this wall\./,
+    );
+    expect(alert.textContent).toMatch(/Wall 2 keeps its current background\./);
+    const { useDesign } = await import('../../src/store/designStore');
+    const walls = useDesign.getState().project!.room!.walls ?? [];
+    expect(walls.find((x) => x.wall === 1)).toBeUndefined();
+    for (const w of [0, 2, 3]) expect(walls.find((x) => x.wall === w)?.image).toBeTruthy();
+  });
+
+  it('the preview names the doors and windows found, and that pictures come from shapes and colours', async () => {
+    const { user, panel } = await start(width);
+    await user.upload(
+      within(panel).getByLabelText('3D model file for the room'),
+      glbFromTriangles(cadRoomTriangles()),
+    );
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    expect(within(group).getByText('0 doors and 1 window found in the model.')).toBeTruthy();
+    expect(
+      within(group).getByText(
+        'Wall pictures are drawn from the shapes and colours of the model, because a 3D file carries no images.',
+      ),
+    ).toBeTruthy();
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    const { useDesign } = await import('../../src/store/designStore');
+    await waitFor(() => expect(useDesign.getState().project!.room?.features).toHaveLength(1));
+    expect(useDesign.getState().project!.room!.features[0].kind).toBe('window');
+  });
+
+  it('the preview says when a shape looked like an opening but was not a clear rectangle', async () => {
+    const { user, panel } = await start(width);
+    await user.upload(
+      within(panel).getByLabelText('3D model file for the room'),
+      glbFromTriangles(cadRoomTriangles(1.2)),
+    );
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    expect(within(group).getByText('0 doors and 0 windows found in the model.')).toBeTruthy();
+    expect(
+      within(group).getByText('1 shape looked like an opening but was not a clear rectangle.'),
+    ).toBeTruthy();
+  });
+
+  it('stops quietly when the project changes during the run, names what was drawn, and drops the unused picture', async () => {
+    const { user, panel } = await start(width);
+    await user.upload(within(panel).getByLabelText('3D model file for the room'), roomGlb());
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    const { useDesign } = await import('../../src/store/designStore');
+    const { db } = await import('../../src/persist/db');
+    let release!: () => void;
+    gate.wait = new Promise<void>((r) => (release = r));
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    await waitFor(() => expect(gate.calls).toEqual([0]));
+    // Another project is open when the first wall finishes.
+    const project = useDesign.getState().project!;
+    act(() => useDesign.setState({ project: { ...project, id: 'other-project' } }));
+    release();
+    gate.wait = undefined;
+    expect(
+      await screen.findByText(
+        /The wall pictures were not drawn because the room changed\. None were drawn before that\./,
+      ),
+    ).toBeTruthy();
+    expect(gate.calls).toEqual([0]);
+    await waitFor(async () => expect(await db.images.count()).toBe(0));
   });
 });
