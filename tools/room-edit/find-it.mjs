@@ -159,8 +159,16 @@ for (const width of [1280, 390]) {
   await splitAt.press('Enter');
   await click(tools.getByRole('button', { name: 'Split the wall' }));
   check(width, 'Split the wall adds a wall', (await walls()) === n0 + 1);
+  await undo();
+  check(width, 'one Undo removes the split', (await walls()) === n0);
+  await click(tools.getByRole('button', { name: 'Split the wall' }));
+  check(width, 'Split the wall adds a wall again', (await walls()) === n0 + 1);
   await click(tools.getByRole('button', { name: 'Join with the next wall' }));
   check(width, 'Join with the next wall removes it again', (await walls()) === n0);
+  await undo();
+  check(width, 'one Undo brings the joined wall back', (await walls()) === n0 + 1);
+  await undo();
+  check(width, 'a second Undo removes the split again', (await walls()) === n0);
 
   // 5. The plan handle: drag "Move wall 1" down; one Undo reverts the whole drag.
   const handle = plan.first().getByRole('slider', { name: 'Move wall 1' });

@@ -1,7 +1,8 @@
 # ADR-308: Type the walls to make a room, and move, split and join walls (plan and 3D)
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-11-29
+- Implemented: 2026-11-29 (Type the walls, move/split/join walls (plan handle, 3D Move walls); CI run 46237960687 green)
 - Depends on: ADR-014, ADR-058, ADR-059, ADR-146
 - Design: docs/ui-design.md
 - Backlog: N455
@@ -60,11 +61,11 @@ then easier editing of any wall, including drag in 3D where it helps. Research a
 
 ## Done when
 
-- [ ] `walkOutline` makes a rectangle and an L from typed walls and reports bad lengths (tests).
-- [ ] `moveWall`, `splitWall`, `mergeWalls` keep walls straight, features in place and finishes on their walls (tests).
-- [ ] A refused edit shows its reason; bad outlines show `outlineIssues`; nothing is clamped (tests, find-it).
-- [ ] Type the walls is found by its text at 390 and 1280 px and makes a closed room (find-it).
-- [ ] Edit wall › Move in / Split / Join work from the wall list and one undo reverts each (find-it).
-- [ ] Dragging the plan handle moves the wall and one undo reverts the drag (find-it).
-- [ ] 3D Move walls drags a wall, one finger does not orbit, Undo reverts it (find-it, 390 and 1280 px).
-- [ ] Cut list, CSV and Fusion output are unchanged for a room edit (no `room` in `cutlist.ts`, `csv.ts`, `fusion.ts`).
+- [x] `walkOutline` makes a rectangle and an L from typed walls and reports bad lengths (tests).
+- [x] `moveWall`, `splitWall`, `mergeWalls` keep walls straight, features in place and finishes on their walls (tests).
+- [x] A refused edit shows its reason; bad outlines show `outlineIssues`; nothing is clamped (tests, find-it).
+- [x] Type the walls is found by its text at 390 and 1280 px and makes a closed room (find-it).
+- [x] Edit wall › Move in / Split / Join work from the wall list and one undo reverts each (find-it).
+- [x] Dragging the plan handle moves the wall and one undo reverts the drag (find-it).
+- [x] 3D Move walls drags a wall, one finger does not orbit, Undo reverts it (find-it, 390 and 1280 px).
+- [x] Cut list, CSV and Fusion output are unchanged for a room edit (no `room` in `cutlist.ts`, `csv.ts`, `fusion.ts`).
