@@ -107,7 +107,7 @@ export function scanOrigin(
 }
 
 /** Wall `i` as a flat picture: the camera frame in plan metres (x, z; y up from the floor), the size it must cover. */
-export interface WallView {
+interface WallView {
   /** Centre of the wall rectangle: x, y (up), z in metres. */
   centre: [number, number, number];
   /** Unit step into the room, and to the right when seen from inside. */

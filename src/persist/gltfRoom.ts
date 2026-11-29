@@ -130,7 +130,7 @@ const IN_FRONT_M = 0.5;
 const BEHIND_M = 0.5;
 const CLEAR = '#c9cdc8';
 
-export type WallDrawing = { ok: true; file: File } | { ok: false; problem: string };
+type WallDrawing = { ok: true; file: File } | { ok: false; problem: string };
 
 /** True when some sampled pixel differs from the clear colour: the model was drawn into the picture. */
 function drawn(gl: WebGLRenderingContext | WebGL2RenderingContext, w: number, h: number): boolean {
