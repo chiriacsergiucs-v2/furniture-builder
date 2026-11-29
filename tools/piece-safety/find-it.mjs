@@ -40,6 +40,8 @@ for (const width of widths) {
     hasTouch: phone,
     isMobile: phone,
   });
+  // The grouped catalog page is tested here; the finder is the default since ADR-291 and has its own script.
+  await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   const errors = [];
