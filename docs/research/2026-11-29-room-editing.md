@@ -99,11 +99,11 @@ Fit: P = phone-first, O = offline, M = integer mm. Effort S/M/L in this repo.
 | Move one wall, neighbours follow | Floorplanner (drag walls), RoomSketcher | yes | yes | yes | M | **build** |
 | Split a wall, join two | Floorplanner | yes | yes | yes | S | **build** |
 | Refuse with a message | RoomSketcher | yes | yes | yes | S | **build** |
-| Wall thickness | Planner 5D, RoomSketcher, Floorplanner | yes | yes | needs a value | M | no: G-625 |
+| Wall thickness | Planner 5D, RoomSketcher, Floorplanner | yes | yes | needs a value | M | no: G-626 |
 | Angle of a wall, 15° snap | Floorplanner, RoomSketcher | yes | yes | not mm | L | no: G-428 |
 | Plan handle on the selected wall | Floorplanner | yes | yes | yes | S | **build** |
 | 3D drag of a wall | none found | risky | yes | yes | M | **build, as a mode** |
-| Typing while dragging | SketchUp | no hover input on a phone | yes | yes | M | no: G-626 |
+| Typing while dragging | SketchUp | no hover input on a phone | yes | yes | M | no: G-627 |
 
 **Decided** (override any):
 
@@ -116,7 +116,7 @@ Fit: P = phone-first, O = offline, M = integer mm. Effort S/M/L in this repo.
    3D as an opt-in mode (Move walls) that the user turns on, so orbit stays the default one-finger gesture.
 4. **Angles are not built**: every wall stays parallel to x or z, so the 15° angle default does not apply; angled walls stay
    G-428 and need their own ADR (ADR-003/004). Length and move snap is 10 mm (default kept).
-5. **Wall thickness is not built**: its default is an unknown physical fact (ADR-010), asked in G-625.
+5. **Wall thickness is not built**: its default is an unknown physical fact (ADR-010), asked in G-626.
 6. **One umbrella ADR (ADR-308)**, one branch, one pull request, slices as commits, as asked.
 
 ## 4. Edit rules

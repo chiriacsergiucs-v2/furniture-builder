@@ -5,7 +5,7 @@
 - Implemented: 2026-11-29 (Type the walls, move/split/join walls (plan handle, 3D Move walls); CI run 46237960687 green)
 - Depends on: ADR-014, ADR-058, ADR-059, ADR-146
 - Design: docs/ui-design.md
-- Backlog: N455
+- Backlog: N456
 - Acceptance: browser
 
 ## Context
@@ -45,13 +45,13 @@ then easier editing of any wall, including drag in 3D where it helps. Research a
   hard way on a phone.
 - **Angled walls with 15° snap**: need a new geometry model (ADR-003, ADR-004, G-428); a different ADR.
 - **3D drag only**: a finger on a perspective view cannot hit 10 mm; the plan handle and the typed amount stay.
-- **Wall thickness**: not modelled and its default is an unknown physical fact (ADR-010); asked, not picked (G-625).
+- **Wall thickness**: not modelled and its default is an unknown physical fact (ADR-010); asked, not picked (G-626).
 
 ## Scope
 
 - In scope: items 1–6 above; Russian text for every new string; find-it scripts per slice.
-- Out of scope: wall thickness (G-625), angled walls (G-428), numeric entry while dragging (G-626), a real-phone check of the
-  3D drag against orbit (G-627).
+- Out of scope: wall thickness (G-626), angled walls (G-428), numeric entry while dragging (G-627), a real-phone check of the
+  3D drag against orbit (G-628).
 
 ## Consequences
 

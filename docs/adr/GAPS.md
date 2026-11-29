@@ -1979,7 +1979,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-625: Room walls have no thickness
+### G-626: Room walls have no thickness
 
 - Status: Open
 - Origin: ADR-308, 2026-11-29
@@ -1993,7 +1993,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: A wall's thickness cannot be set or seen.
 - Fix: A new ADR for an optional per-wall thickness once the user gives the value.
 
-### G-626: No numeric entry while dragging a wall
+### G-627: No numeric entry while dragging a wall
 
 - Status: Open
 - Origin: ADR-308, 2026-11-29
@@ -2007,7 +2007,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: No inline typing during a wall drag.
 - Fix: Keep Move by; add an inline field only if asked.
 
-### G-627: 3D wall drag not checked on a real phone
+### G-628: 3D wall drag not checked on a real phone
 
 - Status: Open
 - Origin: ADR-308, 2026-11-29
@@ -2020,3 +2020,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Medium
 - Issue: Touch behaviour of the 3D wall drag is unverified on a device.
 - Fix: Check on a phone, adjust the pointer handling if needed.
+
+### G-625: prompt-to-goal skill and the room and wall goal file are written but not run
+
+- Status: Open
+- Origin: N455, PR #376, user 2026-11-29
+- Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository; the 19 check commands of goals/room-wall-editing.md have not been run
+- Request: a clean skill that can be used on any repo and on any user prompt
+- Questions: none
+- Suggested pick: Run prompt-to-goal on one prompt here, then run goal-runner goals/room-wall-editing.md on the user's word
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
