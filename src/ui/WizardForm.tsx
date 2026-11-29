@@ -233,7 +233,7 @@ export function WizardForm({
           <div className="wz-strip-text">
             <p className="num">{sizeLine}</p>
             {/* Read out politely once typing pauses, not on every keystroke. */}
-            <p className="sr-only" aria-live="polite">
+            <p className="sr-only" role="status" aria-live="polite">
               {spokenSize}
             </p>
             {/* Every problem of every section is counted here and listed under Checks (ADR-008). */}

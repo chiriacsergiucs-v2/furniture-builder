@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Find-it for the New-piece wizard as one live form (ADR-310), in jsdom (ADR-108): from the bare app, by role and
-// visible text, at 390 and 1280 px. Flag off (`fb:newWizard` unset): the step-by-step wizard as before. Flag on: the
+// visible text, at 390 and 1280 px. Flag off (`fb:newWizard` off, as `setup.tsx` sets it): the step-by-step wizard as before. Flag on: the
 // sections by heading, every construction type created from the footer button, the strip's size and problem count, the
 // type's cards and a later section's cards, the draft, a reopened piece's "Update piece" and Add to project.
 // Layout (the sticky strip, no sideways scroll) is checked in the browser script `tools/wizard-rework/find-it.mjs`.
@@ -99,9 +99,20 @@ describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)',
     await user.click(within(wiz).getByRole('button', { name: 'Use Cabinet (closed box)' }));
     expect(document.activeElement).toBe(within(wiz).getByRole('heading', { name: 'Size' }));
     // The visible size line, plus a polite twin for screen readers once typing pauses.
-    expect(within(strip).getAllByText(/^\d+ × \d+ × \d+ mm · \d+ parts$/).length).toBeGreaterThan(
-      0,
-    );
+    const sizeRe = /^\d+ × \d+ × \d+ mm · \d+ parts$/;
+    const visible = within(strip)
+      .getAllByText(sizeRe)
+      .find((el) => !el.hasAttribute('aria-live'))!;
+    const spoken = within(strip).getByRole('status');
+    // The polite twin catches up once the answers settle, then holds while the user types.
+    await waitFor(() => expect(spoken.textContent).toBe(visible.textContent), { timeout: 3000 });
+    const said = spoken.textContent;
+    const depth = within(section(wiz, 'Size')).getByRole('textbox', { name: /^Depth/ });
+    await user.clear(depth);
+    await user.type(depth, '400[Tab]');
+    expect(visible.textContent).not.toBe(said);
+    expect(spoken.textContent).toBe(said);
+    await waitFor(() => expect(spoken.textContent).toBe(visible.textContent), { timeout: 3000 });
     expect(within(strip).getByRole('button', { name: 'No problems found.' })).toBeTruthy();
 
     // A size typo: one problem under the field, counted in the strip, listed under Checks; the commit waits.
