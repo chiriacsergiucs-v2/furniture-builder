@@ -22,7 +22,7 @@ import {
 export const WALL_STEP: Mm = 10;
 
 /** The result of a wall edit: the room, and why nothing changed when it did not. */
-export interface RoomEdit {
+interface RoomEdit {
   room: Room;
   reason?: string;
   /** The index, in the edited room, of the wall that was edited (moving a wall can add step walls before it). */
