@@ -11,6 +11,7 @@ import {
   REVIEW,
   TYPE,
   check,
+  editedSinceWizard,
   fieldOptions,
   nextOpenStep,
   resolve,
@@ -22,7 +23,7 @@ import {
 import { generatorAt, type Suggestion } from '../core/wizard/suggest';
 import type { Answers, AnswerValue, StepDef } from '../core/wizard/types';
 import { t, tr } from '@furniture-builder/i18n';
-import type { WizardDraft } from '../store/uiStore';
+import { useUi, type WizardDraft } from '../store/uiStore';
 import { ErrorAlert, InfoTip, Steps } from './controls';
 import { Icon } from './icons';
 import {
@@ -59,6 +60,7 @@ export function WizardForm({
   );
   // Sections whose "Suggestions for this step" is open: their cards are computed only then.
   const [cardsOpen, setCardsOpen] = useState<Set<string>>(() => new Set());
+  const edited = !!from && editedSinceWizard(from, reopened);
   const r = resolve(a);
   const steps = visibleSteps(a);
   const c = check(a);
@@ -76,6 +78,9 @@ export function WizardForm({
   }, [dirtyRef, dirtyNow]);
 
   // The session's draft of a new piece (ADR-211), the same shape as the stepper's: its step is the first open section.
+  const draft = useUi((s) => s.wizardDraft);
+  const setDraft = useUi((s) => s.setWizardDraft);
+  const [offerDraft, setOfferDraft] = useState(() => !from && !!draft);
   useEffect(() => {
     draftRef.current = from
       ? null
@@ -105,6 +110,17 @@ export function WizardForm({
     setA((prev) => ({ ...prev, [id]: v }));
     const owner = steps.find((s) => s.fields.some((f) => f.id === id));
     if (owner) markDone([owner.id]);
+  };
+  const continueDraft = () => {
+    if (!draft) return;
+    setA(draft.answers);
+    setDone(new Set(draft.done));
+    setOfferDraft(false);
+    jump(draft.stepId);
+  };
+  const startOver = () => {
+    setDraft(null);
+    setOfferDraft(false);
   };
   /** The section after `id`, or the Checks. */
   const after = (b: Answers, id: string) => {
@@ -204,7 +220,8 @@ export function WizardForm({
             </p>
           )}
           <div className="wz-strip-text">
-            <p className="num">
+            {/* The size line, read out politely as answers change. */}
+            <p className="num" aria-live="polite">
               {c.model
                 ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
                     '{n} parts',
@@ -229,6 +246,34 @@ export function WizardForm({
           </div>
         </aside>
         <div className="wz-main">
+          {from && (
+            <p className={`alert ${edited ? 'warning' : 'info'}`} role="status">
+              <Icon name={edited ? 'alert-triangle' : 'info'} className="sm" />
+              <span>
+                {t(
+                  'Reopened with the answers it was made from. “Update piece” replaces “{name}” in place.',
+                  { name: from.name },
+                )}
+                {edited
+                  ? t(' It was changed in the editor since; those changes will be replaced.')
+                  : ''}
+              </span>
+            </p>
+          )}
+          {offerDraft && draft && (
+            <div className="alert info wz-draft" role="status">
+              <Icon name="info" className="sm" />
+              <span>{t('You have a draft of a new piece from earlier in this session.')}</span>
+              <span className="wz-draft-actions">
+                <button type="button" className="btn sm primary" onClick={continueDraft}>
+                  {t('Continue where you left off')}
+                </button>
+                <button type="button" className="btn sm" onClick={startOver}>
+                  {t('Start over')}
+                </button>
+              </span>
+            </div>
+          )}
           {sections.map((s) => {
             const fields = visibleFields(s, a);
             const problems = c.problems.filter((p) => p.step === s.id);
