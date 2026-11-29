@@ -370,4 +370,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-306](../adr-done/ADR-306-split-the-types-and-project-hubs-into-domain-files.md) | Split the types and project hubs into domain files | ADR-279 | ✅ Implemented |
 | [ADR-307](../adr-done/ADR-307-definition-lists-of-variables-and-materials-a-piece-links-to.md) | Definition lists of variables and materials a piece links to | ADR-124, ADR-166, ADR-170 | ✅ Implemented |
 | [ADR-308](../adr-done/ADR-308-type-the-walls-to-make-a-room-and-move-split-and-join-walls.md) | Type the walls to make a room, and move, split and join walls (plan and 3D) | ADR-014, ADR-058, ADR-059, ADR-146 | ✅ Implemented |
-| [ADR-309](ADR-309-edit-an-imported-3d-model-s-meshes-in-a-separate-tool-and-do.md) | Edit an imported 3D model's meshes in a separate tool and download a new glb | ADR-014, ADR-076, ADR-102 | Pending |
+| [ADR-309](../adr-done/ADR-309-edit-an-imported-3d-model-s-meshes-in-a-separate-tool-and-do.md) | Edit an imported 3D model's meshes in a separate tool and download a new glb | ADR-014, ADR-076, ADR-102 | ✅ Implemented |

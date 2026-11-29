@@ -1,7 +1,8 @@
 # ADR-309: Edit an imported 3D model's meshes in a separate tool and download a new glb
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-11-29
+- Implemented: 2026-11-29 (built and verified on branch; CI run 46277092716 green on ccf6032; Chromium script 46 of 46)
 - Depends on: ADR-014, ADR-076, ADR-102
 - Design: docs/ui-design.md (Add a piece, My 3D models)
 - Acceptance: browser
@@ -62,11 +63,11 @@ Nothing changes a mesh inside a file.
 
 ## Done when
 
-- [ ] `tests/mesh-edit.test.ts`: move, turn and scale compose to the expected matrix; bad input gives a diagnostic and no throw.
-- [ ] `tests/find-it/mesh-edit.test.tsx` (390 and 1280 px): My 3D models shows **Edit meshes**, the dialog lists the nodes, a typed move changes the picked node's fields, Undo and Reset restore it.
-- [ ] A bad value (text, 0 or less) shows its diagnostic and changes nothing (covered by the find-it test).
-- [ ] The downloaded file is a valid `.glb`: `checkGltf` accepts it and the picked node has the typed offset (covered by a test with a synthetic model).
-- [ ] The stored model, the project and the Dexie tables are unchanged after editing and downloading (covered by a test).
-- [ ] The tool and three stay lazy: `tests/bundle-boundary.test.ts` passes.
-- [ ] `tools/mesh-edit/find-it.mjs` in Chromium: import a model, pick a mesh by tap, move it, download, re-read the file and find the offset.
-- [ ] Every new text has its Russian entry (`pnpm typecheck`).
+- [x] `tests/mesh-edit.test.ts`: move, turn and scale compose to the expected matrix; bad input gives a diagnostic and no throw.
+- [x] `tests/find-it/mesh-edit.test.tsx` (390 and 1280 px): My 3D models shows **Edit meshes**, the dialog lists the nodes, a typed move changes the picked node's fields, Undo and Reset restore it.
+- [x] A bad value (text, 0 or less) shows its diagnostic and changes nothing (covered by the find-it test).
+- [x] The downloaded file is a valid `.glb`: `checkGltf` accepts it and the picked node has the typed offset (covered by a test with a synthetic model).
+- [x] The stored model, the project and the Dexie tables are unchanged after editing and downloading (covered by a test).
+- [x] The tool and three stay lazy: `tests/bundle-boundary.test.ts` passes.
+- [x] `tools/mesh-edit/find-it.mjs` in Chromium: import a model, pick a mesh by tap, move it, download, re-read the file and find the offset.
+- [x] Every new text has its Russian entry (`pnpm typecheck`).
