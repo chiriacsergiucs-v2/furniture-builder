@@ -169,14 +169,29 @@ export const ru_viewer = {
   'This model has no nodes to edit.': 'В этой модели нет узлов для правки.',
   'Edit the picked node': 'Правка выбранного узла',
   'Picked: {name}': 'Выбрано: {name}',
-  'Now: move {x}, {y}, {z} mm; turn {deg}°; scale {sx}, {sy}, {sz}':
-    'Сейчас: сдвиг {x}, {y}, {z} мм; поворот {deg}°; масштаб {sx}, {sy}, {sz}',
-  'What you type is added to the node as it is now; leave a field empty to keep it. Move is along the model’s x, y, z; turn is about the vertical axis; scale is a factor above 0.':
-    'Введённое добавляется к узлу как он есть сейчас; пустое поле оставляет значение. Сдвиг идёт по осям x, y, z модели, поворот — вокруг вертикальной оси, масштаб — коэффициент больше 0.',
+  'The 3D tool could not be loaded.': 'Не удалось загрузить 3D-инструмент.',
+  'Nothing to apply.': 'Нечего применять.',
+  'Download started: {name}.': 'Скачивание начато: {name}.',
+  'Position: {x}, {y}, {z} mm': 'Положение: {x}, {y}, {z} мм',
+  'Rotation (Euler, order YXZ): {x}°, {y}°, {z}°':
+    'Поворот (углы Эйлера, порядок YXZ): {x}°, {y}°, {z}°',
+  'Scale: {x}, {y}, {z}': 'Масштаб: {x}, {y}, {z}',
+  'What you type is added to the node as it is now; leave a field empty to keep it.':
+    'Введённое добавляется к узлу как он есть сейчас; пустое поле оставляет значение.',
+  'Move is along the parent’s x, y, z axes; turn is about the node’s own vertical axis; scale is a factor along the node’s own axes.':
+    'Сдвиг идёт по осям x, y, z родителя; поворот — вокруг собственной вертикальной оси узла; масштаб — коэффициент по собственным осям узла.',
+  'The new file is written by three.js and may leave out parts of the model that three.js does not load, such as unknown extensions, animations and skins; what differs is listed after the download. The stored model and the original file are not changed.':
+    'Новый файл записывает three.js, и в нём может не быть частей модели, которые three.js не загружает: неизвестных расширений, анимаций и скинов; отличия перечислены после скачивания. Сохранённая модель и исходный файл не меняются.',
+  'Not the same as the original:': 'Отличия от оригинала:',
+  'Animations are not exported ({n} left out).': 'Анимации не экспортируются (пропущено: {n}).',
+  'Skins are not exported ({n} left out).': 'Скины не экспортируются (пропущено: {n}).',
+  'The new file has {a} nodes; the original has {b}.':
+    'В новом файле узлов: {a}; в оригинале: {b}.',
+  'The new file has {a} meshes; the original has {b}.':
+    'В новом файле мешей: {a}; в оригинале: {b}.',
+  'Node names changed by three.js: {list}.': 'Имена узлов изменены three.js: {list}.',
   'Nothing is picked yet.': 'Пока ничего не выбрано.',
   'Download edited .glb': 'Скачать изменённый .glb',
-  'The new file is written by three.js and may leave out parts of the model that three.js does not load, such as unknown extensions. The stored model and the original file are not changed.':
-    'Новый файл записывает three.js, и в нём может не быть частей модели, которые three.js не загружает, например неизвестных расширений. Сохранённая модель и исходный файл не меняются.',
   'The edited file did not pass the check: {problem}':
     'Изменённый файл не прошёл проверку: {problem}',
   'The edited file could not be written: {message}':

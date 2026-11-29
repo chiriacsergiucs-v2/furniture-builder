@@ -26,14 +26,17 @@ Nothing changes a mesh inside a file.
   touched; nothing is stored: no Dexie change, no schema change.
 - **Pick a mesh:** a list of the model's named nodes (the tree, for phones) and a tap on the mesh in the tool's 3D
   view; the picked mesh is highlighted.
-- **Move, turn, scale** the picked node, by typed values: move in whole mm along x, y and z of the model, turn in
-  whole degrees about the vertical axis, scale as a factor above 0 (one value, or per axis). Wrong input (not a
-  number, 0 or less, over the software limit) is a diagnostic next to the field and changes nothing (ADR-008).
-  Transforms are applied to the node's own matrix, so children follow it.
-- **Undo, redo and Reset** within the tool session (a plain list of applied edits; nothing persisted).
+- **Move, turn, scale** the picked node, by typed values: move in whole mm along the x, y and z axes of the node's
+  parent, turn in whole degrees about the node's own vertical axis, scale as a factor above 0 along the node's own axes
+  (one value, or per axis). Wrong input (not a number, 0 or less, over the software limit) is a diagnostic next to the
+  field and changes nothing (ADR-008). The node's position, rotation and scale are edited one by one, never as a matrix
+  product, so the result never has shear; a node that already has shear or a zero-size axis is refused with a message.
+  Children follow the node. The tool shows the node's position (mm), its rotation as Euler angles (order YXZ) and its
+  scale, never a single "turn" number.
+- **Undo, redo and Reset** within the tool session (a plain list of applied edits holding each node's position, rotation and scale, restored exactly; nothing persisted). An edit that changes nothing is not recorded.
 - **Download:** **Download edited .glb** writes a new file with three's own GLTFExporter (already used for
   Export scene, ADR-206), binary, embedded buffers. The original file and the stored model are never overwritten.
-  The result passes `checkGltf` ([ADR-076](../adr-done/ADR-076-import-3d-models-from-the-device-as-display-only-items.md)) again.
+  Hidden nodes are exported too. After the download the dialog lists what the new file lacks (animations, skins, changed node names, counts that differ). The result passes `checkGltf` ([ADR-076](../adr-done/ADR-076-import-3d-models-from-the-device-as-display-only-items.md)) again.
 - **Pure core** `src/core/meshEdit.ts`: composes move, turn and scale into one node matrix in glTF units and mm,
   validates input, never throws. The tool glue is lazy (`src/viewer/meshEditor.tsx`, dynamic import only).
 

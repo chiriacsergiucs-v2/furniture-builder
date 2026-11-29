@@ -5,10 +5,13 @@
  * Matrix convention: 16 numbers, column-major, as three.js and glTF store a node matrix (translation in elements
  * 12, 13, 14; the node's x, y, z axes are columns 0-2).
  *
- * Composition: `new local = T(move / 1000, in the PARENT frame) · local · R(turn about the node's own y axis) ·
- * S(scale along the node's own axes)`. So the move shifts the node in its parent (whole millimetres become metres),
- * while the turn and the scale act about the node's own origin. A positive turn is counter-clockwise seen from +y
- * (three's `rotation.y`), so a turn of 90 degrees maps +x to -z.
+ * Composition (translation, rotation and scale are edited one by one, never as a matrix product, so the result is
+ * always exactly a translation, a rotation and a scale, with no shear): the node's matrix is split into T (column 3),
+ * S (the lengths of the three axis columns, the x one negative when the node is mirrored) and R (the normalised
+ * columns); then `T' = T + move / 1000` in the PARENT's axes (whole millimetres become metres), `R' = R · Ry(turn)`
+ * about the node's OWN vertical axis, `S' = S ⊙ scale` along the node's OWN axes. A positive turn is counter-clockwise
+ * seen from +y (three's `rotation.y`), so a turn of 90 degrees maps +x to -z. A matrix that already has shear, or an
+ * axis of zero length, cannot be split: it is returned unchanged with a problem.
  *
  * Limits are software parameters, not physical facts (ADR-010): a typed value outside them is a problem shown to
  * the user, never clamped silently (ADR-008). Nothing here throws.
@@ -140,26 +143,74 @@ function cosSin(deg: number): [number, number] {
   return [Math.cos(r), Math.sin(r)];
 }
 
-/** The node's local matrix with the edit applied (see the header for the order). Bad input comes back as a copy. */
-export function applyEdit(local: number[], edit: MeshEdit): number[] {
-  const m = Array.isArray(local) ? local.slice() : [];
+const EPS = 1e-9;
+const dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+
+/**
+ * The node's local matrix with the edit applied (see the header for the order), or the problem that stops it: values
+ * that are not finite, a matrix that is not a 4x4 transform, a zero-length axis, or shear. Never throws.
+ */
+export function tryEdit(
+  local: number[],
+  edit: MeshEdit,
+): { ok: true; matrix: number[] } | { ok: false; problem: string } {
+  const bad = (problem: string) => ({ ok: false as const, problem });
   try {
+    const m = local;
     const nums = [...edit.move, edit.turnDeg, ...edit.scale];
-    if (m.length !== 16 || !m.every(Number.isFinite) || !nums.every(Number.isFinite)) return m;
+    if (
+      !Array.isArray(m) ||
+      m.length !== 16 ||
+      !m.every(Number.isFinite) ||
+      !nums.every(Number.isFinite)
+    )
+      return bad(t('The values could not be read.'));
+    if (
+      Math.abs(m[3]!) > EPS ||
+      Math.abs(m[7]!) > EPS ||
+      Math.abs(m[11]!) > EPS ||
+      Math.abs(m[15]! - 1) > EPS
+    )
+      return bad(t('This node has a transform that cannot be edited here (shear or no size).'));
+    const cols = [0, 4, 8].map((o) => [m[o]!, m[o + 1]!, m[o + 2]!]);
+    const len = cols.map((c) => Math.hypot(c[0]!, c[1]!, c[2]!));
+    if (len.some((l) => !(l > EPS)))
+      return bad(t('This node has a transform that cannot be edited here (shear or no size).'));
+    const [c0, c1, c2] = cols as [number[], number[], number[]];
+    const det =
+      c0[0]! * (c1[1]! * c2[2]! - c1[2]! * c2[1]!) -
+      c0[1]! * (c1[0]! * c2[2]! - c1[2]! * c2[0]!) +
+      c0[2]! * (c1[0]! * c2[1]! - c1[1]! * c2[0]!);
+    // A mirrored node keeps its mirror on the x axis.
+    const sc = [det < 0 ? -len[0]! : len[0]!, len[1]!, len[2]!];
+    const r = cols.map((c, i) => c.map((v) => v / sc[i]!));
+    // Rotation columns must be orthonormal; otherwise the matrix has shear.
+    if (
+      Math.abs(dot(r[0]!, r[1]!)) > 1e-6 ||
+      Math.abs(dot(r[0]!, r[2]!)) > 1e-6 ||
+      Math.abs(dot(r[1]!, r[2]!)) > 1e-6
+    )
+      return bad(t('This node has a transform that cannot be edited here (shear or no size).'));
     const [c, s] = cosSin(edit.turnDeg);
     const out = m.slice();
-    for (let r = 0; r < 4; r++) {
-      const a0 = m[r]!;
-      const a2 = m[8 + r]!;
-      out[r] = (c * a0 - s * a2) * edit.scale[0];
-      out[4 + r] = m[4 + r]! * edit.scale[1];
-      out[8 + r] = (s * a0 + c * a2) * edit.scale[2];
+    for (let k = 0; k < 3; k++) {
+      out[k] = (c * r[0]![k]! - s * r[2]![k]!) * (sc[0]! * edit.scale[0]);
+      out[4 + k] = r[1]![k]! * (sc[1]! * edit.scale[1]);
+      out[8 + k] = (s * r[0]![k]! + c * r[2]![k]!) * (sc[2]! * edit.scale[2]);
     }
     out[12] = m[12]! + edit.move[0] / 1000;
     out[13] = m[13]! + edit.move[1] / 1000;
     out[14] = m[14]! + edit.move[2] / 1000;
-    return out.every(Number.isFinite) ? out : m;
+    return out.every(Number.isFinite)
+      ? { ok: true, matrix: out }
+      : bad(t('The values could not be read.'));
   } catch {
-    return m;
+    return bad(t('The values could not be read.'));
   }
+}
+
+/** `tryEdit`'s matrix, or an unchanged copy of the input when there is a problem. */
+export function applyEdit(local: number[], edit: MeshEdit): number[] {
+  const r = tryEdit(local, edit);
+  return r.ok ? r.matrix : Array.isArray(local) ? local.slice() : [];
 }

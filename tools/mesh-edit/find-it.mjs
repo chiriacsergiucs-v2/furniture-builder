@@ -115,7 +115,8 @@ for (const width of [1280, 390]) {
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const click = async (loc) => {
     await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 5000 }).catch(() => loc.dispatchEvent('click'));
+    // A real click must work: no fallback that fires the event by script.
+    await loc.click({ timeout: 5000 });
   };
 
   // 1. Bare app → new project → Add a piece → My 3D models → import the file.
@@ -231,9 +232,9 @@ for (const width of [1280, 390]) {
   await click(list.getByRole('button', { name: tapped, exact: true }));
 
   // 5. Move it by a typed value: Move x 100 mm.
-  const readout = dlg.getByText(/^Now: move /);
+  const readout = dlg.getByText(/^Position: /);
   const read = async () => {
-    const m = /^Now: move (-?[\d.]+), (-?[\d.]+), (-?[\d.]+) mm/.exec(
+    const m = /^Position: (-?[\d.]+), (-?[\d.]+), (-?[\d.]+) mm/.exec(
       (await readout.textContent()) ?? '',
     );
     return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
@@ -255,6 +256,24 @@ for (const width of [1280, 390]) {
     await dlg.getByRole('alert').filter({ hasText: 'whole number' }).isVisible(),
   );
   await dlg.getByLabel('Move y').fill('');
+
+  // Undo restores the original position exactly, Redo applies the move again (read from the fields).
+  await dlg.getByRole('button', { name: 'Undo', exact: true }).click();
+  const undone = await read();
+  check(
+    width,
+    'Undo restores the original position',
+    !!start && !!undone && undone.every((v, k) => v === start[k]),
+    `${undone}`,
+  );
+  await dlg.getByRole('button', { name: 'Redo', exact: true }).click();
+  const redone = await read();
+  check(
+    width,
+    'Redo applies the move again',
+    !!moved && !!redone && redone.every((v, k) => v === moved[k]),
+    `${redone}`,
+  );
 
   // 6. Download the edited file, read it back and find the node's offset.
   const [download] = await Promise.all([
@@ -287,10 +306,40 @@ for (const width of [1280, 390]) {
     near(off),
     `${off} want ${want}`,
   );
+  // The file keeps every node, and the nodes that were not edited keep their transform (no rotation or scale added).
+  const srcOffsets = json.nodes.map((n) => n.translation ?? [0, 0, 0]);
+  const wantAll = srcOffsets.map((o) =>
+    start && o.every((v, k) => Math.abs(v - start[k] / 1000) < 1e-6) ? want : o,
+  );
+  const gotAll = nodes.map(offsetOf);
+  const key = (o) => JSON.stringify(o.map((v) => Math.round(v * 1e6) / 1e6));
+  check(
+    width,
+    'the file keeps all 4 nodes',
+    nodes.length === json.nodes.length,
+    `${nodes.length} of ${json.nodes.length}`,
+  );
+  check(
+    width,
+    'the nodes that were not picked keep their offsets',
+    JSON.stringify(wantAll.map(key).sort()) === JSON.stringify(gotAll.map(key).sort()),
+    `${gotAll.map(key).sort()} vs ${wantAll.map(key).sort()}`,
+  );
+  check(
+    width,
+    'no node got a rotation or scale it did not have',
+    nodes.every(
+      (n) =>
+        !n.rotation &&
+        !n.scale &&
+        (!n.matrix ||
+          [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0].every((v, k) => Math.abs(n.matrix[k] - v) < 1e-9)),
+    ),
+  );
   check(
     width,
     'the saved note is shown',
-    await dlg.getByText('Saved Cabinet-edited.glb.').isVisible(),
+    await dlg.getByText('Download started: Cabinet-edited.glb.').isVisible(),
   );
   await page.screenshot({ path: `${out}/mesh-edit-${width}.png` }).catch(() => {});
 

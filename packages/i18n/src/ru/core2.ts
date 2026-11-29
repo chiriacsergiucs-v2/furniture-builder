@@ -767,4 +767,6 @@ export const ru_core2 = {
   'Scale must be a number above 0.': 'Масштаб должен быть числом больше 0.',
   'Scale must be between {min} and {max}.': 'Масштаб должен быть от {min} до {max}.',
   'The values could not be read.': 'Значения не удалось прочитать.',
+  'This node has a transform that cannot be edited here (shear or no size).':
+    'У этого узла преобразование, которое здесь нельзя править (перекос или нулевой размер).',
 } satisfies Record<string, string>;

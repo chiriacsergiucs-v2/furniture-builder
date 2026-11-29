@@ -55,12 +55,20 @@ export default function MeshEditDialog({
       const file = `${model.name}.${model.format}`;
       const check = checkGltf(file, new Uint8Array(model.bytes));
       if (!check.ok) return live && setLoad({ state: 'failed', text: check.problem });
+      let scene: Scene;
       try {
-        const scene = await import('../viewer/meshEditScene');
+        scene = await import('../viewer/meshEditScene');
+      } catch (e) {
+        console.error('The mesh editor chunk could not be loaded', e);
+        if (live) setLoad({ state: 'failed', text: t('The 3D tool could not be loaded.') });
+        return;
+      }
+      try {
         made = await scene.openSession(model.bytes);
         if (live) setLoad({ state: 'ready', session: made, scene });
         else made.dispose();
-      } catch {
+      } catch (e) {
+        console.error('The model could not be opened for editing', e);
         if (live)
           setLoad({
             state: 'failed',
@@ -108,12 +116,15 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
   // Bumped after every change to the session, so the readout and the buttons read it again.
   const [rev, setRev] = useState(0);
   const [noGl, setNoGl] = useState(false);
+  const [lost, setLost] = useState<string[]>([]);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const idBase = useId();
 
   useEffect(() => {
-    const c = host.current ? scene.mountCanvas(host.current, session, pick) : null;
+    if (!host.current) return;
+    const c = scene.mountCanvas(host.current, session, pick);
     canvas.current = c;
+    // null from mountCanvas means WebGL itself is missing.
     setNoGl(!c);
     return () => {
       c?.dispose();
@@ -123,8 +134,8 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
   }, [scene, session]);
 
   function pick(id: number) {
+    // What was typed stays in the fields: a stray tap on another mesh must not lose it.
     setPicked(id);
-    setText(BLANK);
     setNote(null);
     canvas.current?.select(id);
   }
@@ -141,24 +152,29 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
   const problems = parsed.ok ? [] : parsed.problems;
   const problemOf = (f: EditField) => problems.find((p) => p.field === f)?.text;
 
+  const neutral = parsed.ok && isNeutral(parsed.edit);
   const apply = () => {
-    if (picked === null || !parsed.ok || isNeutral(parsed.edit)) return;
-    if (session.apply(picked, parsed.edit)) {
-      setText(BLANK);
-      setNote(null);
-      setRev((r) => r + 1);
-    }
+    if (picked === null || !parsed.ok) return;
+    if (neutral) return setNote({ ok: false, text: t('Nothing to apply.') });
+    const r = session.apply(picked, parsed.edit);
+    if (r.status === 'problem') return setNote({ ok: false, text: r.problem });
+    if (r.status === 'same') return setNote({ ok: false, text: t('Nothing to apply.') });
+    setText(BLANK);
+    setNote(null);
+    setLost([]);
+    setRev((x) => x + 1);
   };
   const step = (f: () => boolean) => {
     if (f()) {
       setNote(null);
+      setLost([]);
       setRev((r) => r + 1);
     }
   };
   const download = async () => {
     const file = `${model.name}-edited.glb`;
     try {
-      const bytes = await session.exportGlb();
+      const { bytes, lost: left } = await session.exportGlb();
       const check = checkGltf(file, new Uint8Array(bytes));
       if (!check.ok) {
         setNote({
@@ -168,9 +184,14 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
         return;
       }
       const url = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
-      Object.assign(document.createElement('a'), { href: url, download: file }).click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setNote({ ok: true, text: t('Saved {name}.', { name: file }) });
+      const a = Object.assign(document.createElement('a'), { href: url, download: file });
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setNote({ ok: true, text: t('Download started: {name}.', { name: file }) });
+      setLost(left);
     } catch (e) {
       setNote({
         ok: false,
@@ -223,19 +244,28 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
           <>
             <h3>{t('Picked: {name}', { name: nodeName(pickedNode) })}</h3>
             <p className="hint num" role="status">
-              {t('Now: move {x}, {y}, {z} mm; turn {deg}°; scale {sx}, {sy}, {sz}', {
-                x: now.move[0],
-                y: now.move[1],
-                z: now.move[2],
-                deg: now.turnDeg,
-                sx: now.scale[0],
-                sy: now.scale[1],
-                sz: now.scale[2],
+              {t('Position: {x}, {y}, {z} mm', {
+                x: now.position[0],
+                y: now.position[1],
+                z: now.position[2],
               })}
+              <br />
+              {t('Rotation (Euler, order YXZ): {x}°, {y}°, {z}°', {
+                x: now.rotation[0],
+                y: now.rotation[1],
+                z: now.rotation[2],
+              })}
+              <br />
+              {t('Scale: {x}, {y}, {z}', { x: now.scale[0], y: now.scale[1], z: now.scale[2] })}
             </p>
             <p className="hint">
               {t(
-                'What you type is added to the node as it is now; leave a field empty to keep it. Move is along the model’s x, y, z; turn is about the vertical axis; scale is a factor above 0.',
+                'What you type is added to the node as it is now; leave a field empty to keep it.',
+              )}
+            </p>
+            <p className="hint">
+              {t(
+                'Move is along the parent’s x, y, z axes; turn is about the node’s own vertical axis; scale is a factor along the node’s own axes.',
               )}
             </p>
             <div className="dims3">
@@ -277,7 +307,7 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
           <button
             type="button"
             className="btn sm primary"
-            disabled={picked === null}
+            disabled={picked === null || !parsed.ok}
             onClick={apply}
           >
             {t('Apply')}
@@ -320,13 +350,23 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
       </div>
       <p className="hint">
         {t(
-          'The new file is written by three.js and may leave out parts of the model that three.js does not load, such as unknown extensions. The stored model and the original file are not changed.',
+          'The new file is written by three.js and may leave out parts of the model that three.js does not load, such as unknown extensions, animations and skins; what differs is listed after the download. The stored model and the original file are not changed.',
         )}
       </p>
       {note && (
         <p className={note.ok ? 'hint' : 'alert error'} role={note.ok ? 'status' : 'alert'}>
           {note.text}
         </p>
+      )}
+      {lost.length > 0 && (
+        <div className="hint" role="status">
+          <p>{t('Not the same as the original:')}</p>
+          <ul>
+            {lost.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

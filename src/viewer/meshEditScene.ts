@@ -9,9 +9,12 @@ import {
   Box3,
   BoxHelper,
   DirectionalLight,
+  Euler,
   HemisphereLight,
+  Matrix4,
   Mesh,
   PerspectiveCamera,
+  Quaternion,
   Raycaster,
   Scene,
   Vector2,
@@ -23,7 +26,8 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { parseGltf } from '../persist/gltf';
-import { applyEdit, type MeshEdit } from '../core/meshEdit';
+import { t } from '@furniture-builder/i18n';
+import { tryEdit, type MeshEdit } from '../core/meshEdit';
 
 /** One node of the model as the list shows it. `index` numbers the nodes from 1 in file order, for unnamed ones. */
 interface EditNode {
@@ -34,33 +38,42 @@ interface EditNode {
   isMesh: boolean;
 }
 
+/** A node's position, rotation and scale, assigned back as they were (no matrix round trip). */
+interface Trs {
+  p: Vector3;
+  q: Quaternion;
+  s: Vector3;
+}
+
 /** One applied edit, kept for Undo and Redo. */
 interface Step {
   id: number;
-  before: number[];
-  after: number[];
+  before: Trs;
+  after: Trs;
 }
+
+/** What `apply` did: changed the node, found nothing to change, or was refused with the core's problem. */
+type ApplyResult =
+  { status: 'applied' } | { status: 'same' } | { status: 'problem'; problem: string };
 
 interface MeshSession {
   nodes: EditNode[];
-  /** The node's local translation in whole-number-friendly millimetres, turn about y in degrees and scale factors. */
+  /** The node's own values: position in mm, Euler rotation in degrees (order YXZ), scale factors. */
   fields(id: number): {
-    move: [number, number, number];
-    turnDeg: number;
+    position: [number, number, number];
+    rotation: [number, number, number];
     scale: [number, number, number];
   };
-  /** Applies one edit to the node's matrix; false when the node is unknown. */
-  apply(id: number, edit: MeshEdit): boolean;
+  apply(id: number, edit: MeshEdit): ApplyResult;
   undo(): boolean;
   redo(): boolean;
-  /** Restores every node's original matrix and empties both stacks. */
+  /** Restores every node's original position, rotation and scale and empties both stacks. */
   reset(): void;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly edits: number;
-  /** The new file, binary with embedded buffers. */
-  exportGlb(): Promise<ArrayBuffer>;
-  /** Called after every change of a matrix, so the canvas can draw again. */
+  /** The new file, binary with embedded buffers, and what the new file lacks compared with the original. */
+  exportGlb(): Promise<{ bytes: ArrayBuffer; lost: string[] }>;
+  /** Called after every change of a node, so the canvas can draw again. */
   onChange: (() => void) | undefined;
   /** The parsed model root, for the canvas. */
   readonly root: Object3D;
@@ -89,8 +102,67 @@ function disposeTree(root: Object3D) {
   });
 }
 
+type Json = {
+  nodes?: { name?: unknown }[];
+  meshes?: unknown[];
+  animations?: unknown[];
+  skins?: unknown[];
+};
+
+/** The JSON of a .glb or .gltf, or null when it cannot be read. */
+function jsonOf(buf: ArrayBuffer): Json | null {
+  try {
+    const u = new Uint8Array(buf);
+    const dv = new DataView(buf);
+    const glb = u.byteLength >= 20 && dv.getUint32(0, true) === 0x46546c67;
+    const text = new TextDecoder().decode(glb ? u.subarray(20, 20 + dv.getUint32(12, true)) : u);
+    return JSON.parse(text) as Json;
+  } catch {
+    return null;
+  }
+}
+
+/** What the new file lacks compared with the original: counts of nodes, meshes, animations and skins, and names. */
+function lostIn(source: Json | null, made: ArrayBuffer): string[] {
+  const out = jsonOf(made);
+  if (!source || !out) return [];
+  const n = (j: Json, k: 'nodes' | 'meshes' | 'animations' | 'skins') =>
+    Array.isArray(j[k]) ? j[k].length : 0;
+  const lost: string[] = [];
+  if (n(source, 'animations'))
+    lost.push(t('Animations are not exported ({n} left out).', { n: n(source, 'animations') }));
+  if (n(source, 'skins'))
+    lost.push(t('Skins are not exported ({n} left out).', { n: n(source, 'skins') }));
+  if (n(source, 'nodes') !== n(out, 'nodes'))
+    lost.push(
+      t('The new file has {a} nodes; the original has {b}.', {
+        a: n(out, 'nodes'),
+        b: n(source, 'nodes'),
+      }),
+    );
+  if (n(source, 'meshes') !== n(out, 'meshes'))
+    lost.push(
+      t('The new file has {a} meshes; the original has {b}.', {
+        a: n(out, 'meshes'),
+        b: n(source, 'meshes'),
+      }),
+    );
+  const names = new Set((out.nodes ?? []).map((x) => x.name));
+  const changed = (source.nodes ?? []).flatMap((x) =>
+    typeof x.name === 'string' && x.name && !names.has(x.name) ? [x.name] : [],
+  );
+  if (changed.length)
+    lost.push(
+      t('Node names changed by three.js: {list}.', {
+        list: changed.slice(0, 5).join(', ') + (changed.length > 5 ? ', …' : ''),
+      }),
+    );
+  return lost;
+}
+
 /** Parses the model's bytes into an editing session. Rejects when three cannot read the file. */
 export async function openSession(bytes: ArrayBuffer): Promise<MeshSession> {
+  const source = jsonOf(bytes);
   const root = await parseGltf(bytes.slice(0));
   root.updateMatrixWorld(true);
   const objects: Object3D[] = [];
@@ -114,64 +186,90 @@ export async function openSession(bytes: ArrayBuffer): Promise<MeshSession> {
     }
   };
   walk(root, 0);
-  const local = (o: Object3D) => {
-    o.updateMatrix();
-    return o.matrix.toArray();
-  };
-  const original = objects.map(local);
+  const snap = (o: Object3D): Trs => ({
+    p: o.position.clone(),
+    q: o.quaternion.clone(),
+    s: o.scale.clone(),
+  });
+  const original = objects.map(snap);
   const done: Step[] = [];
   const undone: Step[] = [];
-  const set = (id: number, m: number[]) => {
+  const assign = (id: number, v: Trs) => {
     const o = objects[id];
-    o.matrix.fromArray(m);
-    o.matrix.decompose(o.position, o.quaternion, o.scale);
+    o.position.copy(v.p);
+    o.quaternion.copy(v.q);
+    o.scale.copy(v.s);
     o.updateMatrixWorld(true);
-    session.onChange?.();
   };
+  const same = (a: Trs, b: Trs) => a.p.equals(b.p) && a.q.equals(b.q) && a.s.equals(b.s);
   const session: MeshSession = {
     nodes,
     fields(id) {
       const o = objects[id];
+      const e = new Euler().setFromQuaternion(o.quaternion, 'YXZ');
       return {
-        move: [
+        position: [
           round(o.position.x * 1000, 2),
           round(o.position.y * 1000, 2),
           round(o.position.z * 1000, 2),
         ],
-        turnDeg: round((o.rotation.y * 180) / Math.PI, 2),
+        rotation: [
+          round((e.x * 180) / Math.PI, 2),
+          round((e.y * 180) / Math.PI, 2),
+          round((e.z * 180) / Math.PI, 2),
+        ],
         scale: [round(o.scale.x, 4), round(o.scale.y, 4), round(o.scale.z, 4)],
       };
     },
     apply(id, edit) {
-      if (!objects[id]) return false;
-      const before = local(objects[id]);
-      const after = applyEdit(before, edit);
+      const o = objects[id];
+      if (!o) return { status: 'same' };
+      o.updateMatrix();
+      const r = tryEdit(o.matrix.toArray(), edit);
+      if (!r.ok) return { status: 'problem', problem: r.problem };
+      const after: Trs = { p: new Vector3(), q: new Quaternion(), s: new Vector3() };
+      new Matrix4().fromArray(r.matrix).decompose(after.p, after.q, after.s);
+      const before = snap(o);
+      // Equal to a rounding error: nothing to record (and the redo stack stays).
+      const tiny = (a: number, b: number) => Math.abs(a - b) < 1e-12;
+      if (
+        tiny(before.p.x, after.p.x) &&
+        tiny(before.p.y, after.p.y) &&
+        tiny(before.p.z, after.p.z) &&
+        tiny(before.s.x, after.s.x) &&
+        tiny(before.s.y, after.s.y) &&
+        tiny(before.s.z, after.s.z) &&
+        tiny(Math.abs(before.q.dot(after.q)), 1)
+      )
+        return { status: 'same' };
       done.push({ id, before, after });
       undone.length = 0;
-      set(id, after);
-      return true;
+      assign(id, after);
+      session.onChange?.();
+      return { status: 'applied' };
     },
     undo() {
       const s = done.pop();
       if (!s) return false;
       undone.push(s);
-      set(s.id, s.before);
+      assign(s.id, s.before);
+      session.onChange?.();
       return true;
     },
     redo() {
       const s = undone.pop();
       if (!s) return false;
       done.push(s);
-      set(s.id, s.after);
+      assign(s.id, s.after);
+      session.onChange?.();
       return true;
     },
     reset() {
       done.length = 0;
       undone.length = 0;
-      original.forEach((m, id) => {
+      original.forEach((v, id) => {
         const o = objects[id];
-        o.matrix.fromArray(m);
-        o.matrix.decompose(o.position, o.quaternion, o.scale);
+        if (!same(snap(o), v)) assign(id, v);
       });
       root.updateMatrixWorld(true);
       session.onChange?.();
@@ -182,14 +280,15 @@ export async function openSession(bytes: ArrayBuffer): Promise<MeshSession> {
     get canRedo() {
       return undone.length > 0;
     },
-    get edits() {
-      return done.length;
-    },
     async exportGlb() {
-      // The root's children, so the file keeps the model's own top-level nodes (no extra "Scene" node).
-      const out = await new GLTFExporter().parseAsync(root.children.slice(), { binary: true });
+      // The root's children, so the file keeps the model's own top-level nodes (no extra "Scene" node); hidden nodes
+      // are listed in the tool, so they are exported too.
+      const out = await new GLTFExporter().parseAsync(root.children.slice(), {
+        binary: true,
+        onlyVisible: false,
+      });
       if (!(out instanceof ArrayBuffer)) throw new Error('not binary');
-      return out;
+      return { bytes: out, lost: lostIn(source, out) };
     },
     onChange: undefined,
     root,

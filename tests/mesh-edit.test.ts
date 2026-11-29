@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyEdit,
+  tryEdit,
   isNeutral,
   NEUTRAL_EDIT,
   parseEdit,
@@ -58,7 +59,7 @@ describe('applyEdit', () => {
     close(applyEdit(m, edit({ scale: [2, 1, 1] })), mul(m, diag(2, 1, 1)));
   });
 
-  it('composes T(move, parent) · local · R(turn, own) · S(scale, own) on a translated, 30 degree node', () => {
+  it('composes T(move, parent) · local · R(turn, own) · S(scale, own) on a translated, 30 degree node (unscaled)', () => {
     const local = mul(trans(1, 2, 3), rotY(30));
     const e = edit({ move: [500, -250, 100], turnDeg: 45, scale: [2, 1, 0.5] });
     const expected = mul(mul(mul(trans(0.5, -0.25, 0.1), local), rotY(45)), diag(2, 1, 0.5));
@@ -66,6 +67,35 @@ describe('applyEdit', () => {
     // the node's own origin only moves by the parent-frame offset; turn and scale leave it in place
     const r = applyEdit(local, e);
     expect(r.slice(12, 15)).toEqual([1.5, 1.75, 3.1]);
+  });
+
+  it('a node with non-uniform scale then a turn stays a scale and a rotation: no shear', () => {
+    const r = applyEdit(diag(2, 1, 1), edit({ turnDeg: 45 }));
+    const col = (o: number) => r.slice(o, o + 3);
+    expect(Math.hypot(...col(0))).toBeCloseTo(2, 12);
+    expect(Math.hypot(...col(4))).toBeCloseTo(1, 12);
+    expect(Math.hypot(...col(8))).toBeCloseTo(1, 12);
+    const n0 = col(0).map((v) => v / 2);
+    close([...n0, 0, ...col(4), 0, ...col(8), 0, 0, 0, 0, 1], rotY(45));
+    // scaling a scaled node multiplies the scale, along its own axes
+    close(applyEdit(diag(2, 1, 1), edit({ scale: [3, 1, 1] })), diag(6, 1, 1));
+    // and a mirrored node stays mirrored
+    close(applyEdit(diag(-2, 1, 1), edit({ scale: [3, 1, 1] })), diag(-6, 1, 1));
+  });
+
+  it('a singular or sheared matrix is a problem and comes back unchanged', () => {
+    const singular = diag(0, 1, 1);
+    const a = tryEdit(singular, edit({ move: [1, 0, 0] }));
+    expect(a.ok).toBe(false);
+    if (!a.ok) expect(a.problem.length).toBeGreaterThan(0);
+    expect(applyEdit(singular, edit({ move: [1, 0, 0] }))).toEqual(singular);
+    const shear = [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    expect(tryEdit(shear, edit({ turnDeg: 90 })).ok).toBe(false);
+    expect(applyEdit(shear, edit({ turnDeg: 90 }))).toEqual(shear);
+    const nan = I.slice();
+    nan[0] = NaN;
+    expect(tryEdit(nan, NEUTRAL_EDIT).ok).toBe(false);
+    expect(tryEdit(I, NEUTRAL_EDIT).ok).toBe(true);
   });
 
   it('a bad matrix comes back as an unchanged copy and never throws', () => {
