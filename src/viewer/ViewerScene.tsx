@@ -51,6 +51,7 @@ import {
   floorRect,
   roomDisplayBoxes,
   wallFinish,
+  wallLength,
   type Room,
   type WallFinish,
   type WallRect,
@@ -67,6 +68,7 @@ import {
 } from '../core/wallPicture';
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
 import { useAdjustWall, usePictureDrag, usePicturePreview } from './wallPictureDrag';
+import { useWallDrag, useWallLive } from './wallDrag';
 import { pieceBoxToRoom, type PlacedPiece } from '../core/project';
 import { aabbOf } from '../core/shape';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
@@ -951,10 +953,13 @@ export function LockAnchors({
  */
 export function RoomWalls({
   adjusting,
+  movingWalls = false,
   snapOn,
   room: given,
 }: {
   adjusting: boolean;
+  /** Move walls (ADR-308): a tap chooses a wall, a press on the chosen wall drags it. */
+  movingWalls?: boolean;
   snapOn: boolean;
   /** A value set's room copy (ADR-167) instead of the project's room. */
   room?: Room;
@@ -967,6 +972,9 @@ export function RoomWalls({
   const [chosen, choose] = useAdjustWall();
   const live = usePicturePreview();
   const press = usePictureDrag(snapOn);
+  const pressWall = useWallDrag();
+  const wallSel = useDesign((s) => s.roomWall);
+  const selectWall = useDesign((s) => s.selectRoomWall);
   // Leaving the 3D view forgets the chosen wall: its handles are never mounted with a new canvas, where their DOM
   // overlay (drei Html) fails to unmount cleanly.
   useEffect(() => () => choose(null), [choose]);
@@ -993,7 +1001,7 @@ export function RoomWalls({
         const f = wallFinish(room, w);
         const tex = f?.image ? textures.get(pictureKey(f.image)) : undefined;
         const patches = splitSpan(boxSpan(room, w, b), tex ? rectOf(w) : null);
-        const pickable = adjusting && !!f?.image;
+        const pickable = (adjusting && !!f?.image) || movingWalls;
         return patches.map((pt, k) => (
           <WallPatchMesh
             // A new mesh when its picture arrives: a material does not pick up a map added after its first frame.
@@ -1005,7 +1013,10 @@ export function RoomWalls({
               pickable
                 ? (e) => {
                     e.stopPropagation();
-                    if (chosen !== w) choose(w);
+                    if (movingWalls) {
+                      if (wallSel !== w) selectWall(w);
+                      else pressWall(e.nativeEvent, w);
+                    } else if (chosen !== w) choose(w);
                     else press(e.nativeEvent, w, 'move');
                   }
                 : null
@@ -1025,12 +1036,28 @@ export function RoomWalls({
       {adjusting && chosen !== null && rectOf(chosen) && (
         <PictureHandles room={room} wall={chosen} rect={rectOf(chosen)!} press={press} />
       )}
+      {movingWalls && wallSel !== null && wallSel < room.outline.length && (
+        <ChosenWallBar room={room} wall={wallSel} />
+      )}
       {boxes.obstacles.map((b, i) => mesh(b, `o${i}`, '#b3261e', 0.35))}
       {boxes.walls.length > 0 && <RoomFloor room={room} />}
     </>
   );
 }
 const NO_WALLS: WallFinish[] = [];
+
+/** The wall chosen in Move walls (ADR-308): a thin coloured bar along its top edge, just inside the room. */
+function ChosenWallBar({ room, wall }: { room: Room; wall: number }) {
+  const len = wallLength(room, wall);
+  return (
+    <Line
+      points={[onWallAt(room, wall, 0, room.height, 4), onWallAt(room, wall, len, room.height, 4)]}
+      color={SELECT}
+      lineWidth={6}
+      raycast={() => null}
+    />
+  );
+}
 
 /** Wall coordinates (mm along from the left end, up from the floor, out into the room) → scene position. */
 function onWallAt(
@@ -1163,6 +1190,33 @@ function PictureHandles({
         </Html>
       ))}
     </>
+  );
+}
+
+/** What Move walls is doing (ADR-308): a hint until a wall is chosen, then the wall's length and, live, its move. */
+export function WallNote() {
+  const wall = useDesign((s) => s.roomWall);
+  const room = useDesign((s) => s.project?.room);
+  const live = useWallLive();
+  if (!room || wall === null || wall >= room.outline.length)
+    return (
+      <span className="plan-drag-note three-drag-note" role="status">
+        {t('Tap a wall to choose it, then drag it.')}
+      </span>
+    );
+  return (
+    <span className="plan-drag-note three-drag-note" role="status">
+      {live?.wall === wall
+        ? t('Wall {n}: moved {by} mm · length {len} mm', {
+            n: wall + 1,
+            by: live.by,
+            len: live.len,
+          })
+        : t('Wall {n}: length {len} mm. Drag it to move it.', {
+            n: wall + 1,
+            len: wallLength(room, wall),
+          })}
+    </span>
   );
 }
 

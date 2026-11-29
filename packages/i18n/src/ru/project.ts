@@ -367,4 +367,38 @@ export const ru_project = {
     ' Протягивание по пустому месту выбирает все изделия, которых касается рамка.',
   // The connection ticks on the plan and the room front view, hidden from screen readers (ADR-224).
   'Connection ticks': 'Отметки соединений',
+  'Move a wall by a whole number of mm.': 'Сдвигайте стену на целое число мм.',
+  'Split inside the wall: a whole number of mm above 0 and below {len}.':
+    'Делите внутри стены: целое число мм больше 0 и меньше {len}.',
+  '{name} is across that point. Move it or split elsewhere.':
+    '«{name}» пересекает эту точку. Сдвиньте его или разделите в другом месте.',
+  'Remove the picture on this wall first.': 'Сначала уберите картинку на этой стене.',
+  'Only two walls in a straight line can be joined.':
+    'Объединить можно только две стены на одной прямой.',
+  'The two walls have different backgrounds. Make them the same first.':
+    'У двух стен разный фон. Сначала сделайте его одинаковым.',
+  'Wall {n} must be a whole number of mm above 0.':
+    'Стена {n} должна быть целым числом мм больше 0.',
+  'Outline of the typed walls': 'Контур введённых стен',
+  'Type the walls': 'Ввести стены',
+  'Type each wall as you measure it and say which way it turns. The last wall closes the room.':
+    'Вводите каждую стену, как вы её измерили, и укажите, куда она поворачивает. Последняя стена замыкает комнату.',
+  'Then turn': 'Затем поворот',
+  'Add a wall': 'Добавить стену',
+  'Remove the last wall': 'Убрать последнюю стену',
+  'Wall {n} closes the room: {len} mm': 'Стена {n} замыкает комнату: {len} мм',
+  'Make the room': 'Создать комнату',
+  'Edit wall {n}': 'Изменить стену {n}',
+  'Done editing wall {n}': 'Готово со стеной {n}',
+  'Move by': 'Сдвинуть на',
+  'Move in': 'Сдвинуть внутрь',
+  'Move out': 'Сдвинуть наружу',
+  'Split at (mm from the start)': 'Разделить на (мм от начала)',
+  'Split the wall': 'Разделить стену',
+  'Join with the next wall': 'Объединить со следующей стеной',
+  'Move wall {n}': 'Сдвинуть стену {n}',
+  'Drag to move the wall in 10 mm steps. Undo puts it back. Pieces and openings stay where they are.':
+    'Тяните, чтобы сдвинуть стену шагом 10 мм. Отмена вернёт её. Изделия и проёмы остаются на месте.',
+  'Wall {n} · {len} mm · moved {by} mm': 'Стена {n} · {len} мм · сдвинута на {by} мм',
+  'Tap to edit wall {n}': 'Нажмите, чтобы изменить стену {n}',
 } satisfies Record<string, string>;

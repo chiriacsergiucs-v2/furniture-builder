@@ -8,7 +8,7 @@ import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { S } from './pieceDrag';
 
 /** A tiny store outside React state (as the Move ghost): a pointer move re-renders only what reads it. */
-function store<T>(start: T) {
+export function store<T>(start: T) {
   let now = start;
   const ls = new Set<() => void>();
   return {

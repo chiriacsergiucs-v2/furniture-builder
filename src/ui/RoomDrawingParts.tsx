@@ -2,13 +2,14 @@
  * Pieces the room drawings (RoomDrawings.tsx) share with the project editor (Project.tsx): in their own module so
  * neither file imports the other in a cycle (G-485).
  */
-import { useMemo, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { boxCentre } from '../core/geometry';
 import { pieceBoxToRoom, rotationOf, type PlacedPiece, type Project } from '../core/project';
 import { connectionSeams } from '../core/connections';
 import { selectionBox } from '../core/selectPath';
-import type { WallFinish } from '../core/room';
+import { wallEnds, wallInward, wallLength, type Room, type WallFinish } from '../core/room';
+import { snapStep } from '../core/roomEdit';
 import { useDesign } from '../store/designStore';
 import { turnedFootprint, type TurnGesture } from '../shared/planDrag';
 import { InfoTip } from './controls';
@@ -192,5 +193,109 @@ export function SelectTip({ box = false }: { box?: boolean }) {
       )}
       {box && t(' A drag on empty space selects every piece it touches.')}
     </InfoTip>
+  );
+}
+
+/**
+ * The handle of the selected room wall on the plan (ADR-308): drag it across the room to move the wall, in 10 mm
+ * steps, with the wall's new distance shown. A drag is one undo step. A 44 px touch target round the knob; the page
+ * does not scroll while it is held (`touch-action: none`).
+ */
+export function WallHandle({
+  room,
+  wall,
+  fs,
+  toRoom,
+}: {
+  room: Room;
+  wall: number;
+  fs: number;
+  toRoom: (e: { clientX: number; clientY: number }) => { x: number; z: number } | null;
+}) {
+  const edit = useDesign((s) => s.editRoomWall);
+  /** The room and wall as they were when the drag began, and where the pointer was. */
+  const g = useRef<{
+    base: Room;
+    wall: number;
+    id: number;
+    x: number;
+    z: number;
+    by: number;
+    made: boolean;
+  } | null>(null);
+  const [by, setBy] = useState<number | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
+  const [a, b] = wallEnds(room, wall);
+  const mx = (a[0] + b[0]) / 2,
+    mz = (a[1] + b[1]) / 2;
+  const [nx, nz] = wallInward(room, wall);
+  const hx = mx + nx * fs * 2.2,
+    hz = mz + nz * fs * 2.2;
+  return (
+    <g className={`wall-handle${by !== null ? ' moving' : ''}`}>
+      <line className="wall-selected" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
+      <g
+        role="slider"
+        tabIndex={-1}
+        aria-label={t('Move wall {n}', { n: wall + 1 })}
+        aria-valuenow={by ?? 0}
+        aria-valuetext={t('{mm} mm', { mm: by ?? 0 })}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          const p = toRoom(e);
+          if (!p) return;
+          e.stopPropagation();
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          g.current = { base: room, wall, id: e.pointerId, x: p.x, z: p.z, by: 0, made: false };
+          setWhy(null);
+        }}
+        onPointerMove={(e) => {
+          const d = g.current;
+          const p = toRoom(e);
+          if (!d || !p || e.pointerId !== d.id) return;
+          const [ix, iz] = wallInward(d.base, d.wall);
+          const v = snapStep((p.x - d.x) * ix + (p.z - d.z) * iz);
+          if (v === d.by) return;
+          const reason = edit('move', d.wall, v, { base: d.base, amend: d.made });
+          setWhy(reason);
+          if (reason) return;
+          d.by = v;
+          d.made = d.made || v !== 0;
+          setBy(v);
+        }}
+        onPointerUp={(e) => {
+          if (g.current?.id !== e.pointerId) return;
+          e.stopPropagation();
+          g.current = null;
+          setBy(null);
+        }}
+        onPointerCancel={() => {
+          g.current = null;
+          setBy(null);
+        }}
+      >
+        <title>
+          {t(
+            'Drag to move the wall in 10 mm steps. Undo puts it back. Pieces and openings stay where they are.',
+          )}
+        </title>
+        <circle className="wall-hit" cx={hx} cy={hz} r={fs * 3.4} />
+        <circle className="wall-knob" cx={hx} cy={hz} r={fs * 1.1} />
+      </g>
+      {by !== null && (
+        <text className="wall-drag-label" x={hx + fs * 1.6} y={hz - fs * 1.6} fontSize={fs * 1.2}>
+          {t('Wall {n} · {len} mm · moved {by} mm', {
+            n: wall + 1,
+            len: wallLength(room, wall),
+            by,
+          })}
+        </text>
+      )}
+      {why && (
+        <text className="wall-drag-label" x={mx} y={mz} fontSize={fs} textAnchor="middle">
+          {why}
+        </text>
+      )}
+    </g>
   );
 }

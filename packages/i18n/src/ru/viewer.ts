@@ -180,6 +180,14 @@ export const ru_viewer = {
   'Tap a wall with a picture, then drag the picture to shift it or its handles to stretch it':
     'Коснитесь стены с картинкой, затем перетащите картинку, чтобы сдвинуть её, или маркеры, чтобы растянуть',
   'Adjust wall picture': 'Настроить картинку стены',
+  'Move walls': 'Двигать стены',
+  'Turn off Exploded 3D to move walls': 'Выключите разнесённый 3D-вид, чтобы двигать стены',
+  'Tap a wall to choose it, then drag it across the floor to move the wall. Pieces and openings stay where they are; problems show in the checks':
+    'Коснитесь стены, чтобы выбрать её, затем перетащите по полу, чтобы сдвинуть стену. Изделия и проёмы остаются на месте; проблемы видны в проверках',
+  'Tap a wall to choose it, then drag it.': 'Коснитесь стены, чтобы выбрать её, затем перетащите.',
+  'Wall {n}: moved {by} mm · length {len} mm': 'Стена {n}: сдвиг {by} мм · длина {len} мм',
+  'Wall {n}: length {len} mm. Drag it to move it.':
+    'Стена {n}: длина {len} мм. Перетащите, чтобы сдвинуть.',
   'Snap within {n} mm to walls and neighbours; hold Alt to place freely':
     'Привязка в пределах {n} мм к стенам и соседям; удерживайте Alt для свободной расстановки',
   Snap: 'Привязка',

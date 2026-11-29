@@ -15,6 +15,7 @@ import {
   OrbitQuality,
   Panels,
   PictureNote,
+  WallNote,
   ProblemBoxes,
   ResizeNote,
   RoomLight,
@@ -43,6 +44,7 @@ import { createPortal } from 'react-dom';
 import { explode } from '../core/explode';
 import { t } from '@furniture-builder/i18n';
 import { setPictureFit, useAdjustMode, useAdjustWall } from './wallPictureDrag';
+import { useMoveWalls } from './wallDrag';
 import { union } from '../core/geometry';
 import { aabbOf } from '../core/shape';
 import { useDesign } from '../store/designStore';
@@ -205,6 +207,10 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
   const [adjustOn, setAdjustOn] = useAdjustMode();
   const adjusting = adjustOn && hasPicture && !exploded && !rendering && !tapping && !isolating;
   const [adjustWall] = useAdjustWall();
+  // Moving a room wall from 3D (ADR-308): only one of Move, Adjust wall picture and Move walls is on.
+  const hasWalls = useDesign((s) => inProject && !!s.project?.room);
+  const [wallsOn, setWallsOn] = useMoveWalls();
+  const movingWalls = wallsOn && hasWalls && !exploded && !rendering && !tapping && !isolating;
   const turnId = useDesign((s) =>
     inProject && s.selectedItemId && s.project?.items.some((i) => i.id === s.selectedItemId)
       ? s.selectedItemId
@@ -318,7 +324,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
         )}
         {view.mode === 'project' && !exploded && !isolating && (
           <>
-            <RoomWalls adjusting={adjusting} snapOn={snapOn} />
+            <RoomWalls adjusting={adjusting} movingWalls={movingWalls} snapOn={snapOn} />
             <SetRoomWalls />
           </>
         )}
@@ -357,12 +363,12 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
           ))}
         </div>
       )}
-      {!(hasPieces || hasPicture) && !rendering && !preview && (
+      {!(hasPieces || hasPicture || hasWalls) && !rendering && !preview && (
         <div className="three-tools" role="toolbar" aria-label={t('3D view tools')}>
           <ThreeMore name={view.title} />
         </div>
       )}
-      {(hasPieces || hasPicture) && !rendering && (
+      {(hasPieces || hasPicture || hasWalls) && !rendering && (
         <div className="three-tools" role="toolbar" aria-label={t('Place pieces in 3D')}>
           {!preview && <ThreeMore name={view.title} />}
           {hasPieces && (
@@ -381,6 +387,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               onClick={() => {
                 setMoveOn(!moving);
                 setAdjustOn(false);
+                setWallsOn(false);
               }}
             >
               {t('Move')}
@@ -414,12 +421,36 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               onClick={() => {
                 setAdjustOn(!adjusting);
                 setMoveOn(false);
+                setWallsOn(false);
               }}
             >
               {t('Adjust wall picture')}
             </button>
           )}
           {hasPicture && <ExplodedWhy tool="picture" />}
+          {hasWalls && (
+            <button
+              type="button"
+              className="btn sm outline walls-toggle"
+              aria-pressed={movingWalls}
+              disabled={exploded}
+              title={
+                exploded
+                  ? t('Turn off Exploded 3D to move walls')
+                  : t(
+                      'Tap a wall to choose it, then drag it across the floor to move the wall. Pieces and openings stay where they are; problems show in the checks',
+                    )
+              }
+              onClick={() => {
+                setWallsOn(!movingWalls);
+                setMoveOn(false);
+                setAdjustOn(false);
+              }}
+            >
+              {t('Move walls')}
+            </button>
+          )}
+          {hasWalls && <ExplodedWhy tool="walls" />}
           {adjusting && adjustWall !== null && (
             <button
               type="button"
@@ -556,6 +587,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
         </div>
       )}
       {adjusting && <PictureNote />}
+      {movingWalls && <WallNote />}
       {moving && <DragNote snapOn={snapOn} />}
       {moving && <ResizeNote />}
       {moving && <HeightNote />}

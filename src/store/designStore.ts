@@ -485,6 +485,7 @@ export const useDesign = create<State>((rawSet, get) => {
     sessionBase: null,
     placingItemId: null,
     drawingRoom: null,
+    roomWall: null,
     scalingPlan: null,
     scaleSamePoint: false,
     templateEdit: null,

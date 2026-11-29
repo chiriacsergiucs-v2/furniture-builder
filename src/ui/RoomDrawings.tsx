@@ -92,6 +92,7 @@ import {
   SelectTip,
   TurnHandle,
   useSpaceInRoom,
+  WallHandle,
 } from './RoomDrawingParts';
 
 /** Screen point → room mm on the plan (x along the back wall, z away from it). */
@@ -154,6 +155,8 @@ export function RoomPlan({
   const placing = pm.pieces.find((pc) => pc.item.id === placingId);
   const room = useDesign((s) => s.project?.room);
   const drawing = useDesign((s) => s.drawingRoom);
+  const wallPick = useDesign((s) => s.roomWall);
+  const pickRoomWall = useDesign((s) => s.selectRoomWall);
   const addCorner = useDesign((s) => s.addRoomCorner);
   const scaling = useDesign((s) => s.scalingPlan);
   const addScalePoint = useDesign((s) => s.addScalePoint);
@@ -467,7 +470,12 @@ export function RoomPlan({
         {project && <SetTags project={project} pm={pm} fs={fs} />}
         {room ? (
           <>
-            <RoomOutline room={room} fs={fs} traced={!!pictureRect && !planPicture?.hidden} />
+            <RoomOutline
+              room={room}
+              fs={fs}
+              traced={!!pictureRect && !planPicture?.hidden}
+              pick={tapping ? undefined : pickRoomWall}
+            />
             {/* A value set's room copy at its origin (ADR-167). */}
             {project &&
               setRooms(project).map((sr) => (
@@ -808,6 +816,10 @@ export function RoomPlan({
             aria-label={t('Selected space inside the piece')}
           />
         )}
+        {/* The handle of the selected room wall (ADR-308). */}
+        {room && wallPick !== null && wallPick < room.outline.length && !tapping && (
+          <WallHandle room={room} wall={wallPick} fs={fs} toRoom={toRoom} />
+        )}
         {/* The turn handle of the one selected piece (ADR-169); last in the drawing, so nothing covers its knob. */}
         {turnPc && (
           <TurnHandle
@@ -892,7 +904,18 @@ function SetTags({ project, pm, fs }: { project: Project; pm: ProjectModel; fs: 
 }
 
 /** The room on the plan (ADR-058/0056): walls with their numbers, door swings, windows and obstacles. */
-function RoomOutline({ room, fs, traced }: { room: Room; fs: number; traced?: boolean }) {
+function RoomOutline({
+  room,
+  fs,
+  traced,
+  pick,
+}: {
+  room: Room;
+  fs: number;
+  traced?: boolean;
+  /** Tap a wall to choose it for editing (ADR-308); absent while a tap mode is on. */
+  pick?: (i: number) => void;
+}) {
   const n = room.outline.length;
   return (
     <g className="room-outline">
@@ -908,6 +931,22 @@ function RoomOutline({ room, fs, traced }: { room: Room; fs: number; traced?: bo
         return (
           <g key={i}>
             <line className="wall" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
+            {pick && (
+              <line
+                className="wall-tap"
+                x1={a[0]}
+                y1={a[1]}
+                x2={b[0]}
+                y2={b[1]}
+                strokeWidth={fs * 1.6}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  pick(i);
+                }}
+              >
+                <title>{t('Tap to edit wall {n}', { n: i + 1 })}</title>
+              </line>
+            )}
             <text
               className="wall-label"
               x={(a[0] + b[0]) / 2}
