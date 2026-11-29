@@ -512,7 +512,11 @@ export const STEPS: StepDef[] = [
           { value: 'knob', label: 'Knob@@wizard' },
           { value: 'push', label: 'Push to open' },
         ],
-        help: 'Hole spacing 128 mm for bars (typical); check your handle.',
+        helpByValue: {
+          bar: 'Hole spacing 128 mm for bars (typical); check your handle.',
+          knob: 'One mounting hole per knob. Check the knob before drilling.',
+          push: 'Push latches do not need handle holes in the front. Check the latch instructions.',
+        },
       },
     ],
     apply: (a, d) =>

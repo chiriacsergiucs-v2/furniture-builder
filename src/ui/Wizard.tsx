@@ -248,7 +248,10 @@ function FieldInput({
     help: o.help && tr(o.help),
   }));
   const label = tr(f.label);
-  const help = f.help && tr(f.help);
+  const choiceHelp =
+    f.helpByValue && opts.some((o) => o.value === v) ? f.helpByValue[String(v)] : undefined;
+  const helpText = choiceHelp ?? f.help;
+  const help = helpText && tr(helpText);
   const { min, max } = fieldRange(f, a);
   switch (f.kind) {
     case 'text':
@@ -315,7 +318,11 @@ function FieldInput({
             onChange={(x) => set(f.id, x)}
             wrap={opts.length === 5}
           />
-          {help && <p className="hint">{help}</p>}
+          {help && (
+            <p className="hint" aria-live={f.helpByValue ? 'polite' : undefined}>
+              {help}
+            </p>
+          )}
           {under}
         </>
       ) : (

@@ -18,6 +18,7 @@ function wizardTexts(): string[] {
     for (const f of s.fields) {
       add(f.label);
       add(f.help);
+      Object.values(f.helpByValue ?? {}).forEach(add);
       for (const o of f.options ?? []) {
         add(o.label);
         add(o.help);
