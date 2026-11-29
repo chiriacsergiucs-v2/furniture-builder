@@ -15,6 +15,16 @@ import { validateRoom } from '../src/core/room';
 import { cadRoomTriangles } from './find-it/room-fixture';
 
 const scene = vi.hoisted(() => ({ current: undefined as unknown }));
+const search = vi.hoisted(() => ({ override: undefined as unknown }));
+vi.mock('../src/core/roomOpenings', async (orig) => {
+  const real = await orig<typeof import('../src/core/roomOpenings')>();
+  return {
+    ...real,
+    openingsFromTriangles: (...a: Parameters<typeof real.openingsFromTriangles>) =>
+      (search.override as ReturnType<typeof real.openingsFromTriangles> | undefined) ??
+      real.openingsFromTriangles(...a),
+  };
+});
 vi.mock('../src/persist/gltf', () => ({ parseGltf: async () => scene.current }));
 vi.mock('../src/core/model3d', async (orig) => ({
   ...(await orig<typeof import('../src/core/model3d')>()),
@@ -173,7 +183,14 @@ describe('room scan glue', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.source).toBe('floor');
-    expect(r.openings).toEqual({ doors: 0, windows: 1, dropped: 0 });
+    expect(r.openings).toEqual({
+      doors: 0,
+      windows: 1,
+      dropped: [],
+      rejected: 0,
+      unread: 0,
+      failed: false,
+    });
     expect(r.room.features).toHaveLength(1);
     const f = r.room.features[0];
     expect(f.kind).toBe('window');
@@ -191,5 +208,33 @@ describe('room scan glue', () => {
     ]);
     expect(f.label).toBe('Window 1');
     expect(validateRoom(r.room)).toEqual([]);
+  });
+
+  it("keeps the room check's reason for an opening it refuses, and says when the search failed", async () => {
+    const root = new Group();
+    root.add(new Mesh(soup(cadRoomTriangles()), mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    try {
+      // A width that is not whole millimetres is refused by validateRoom: its reason is kept.
+      search.override = {
+        openings: [{ wall: 0, from: 100, width: 1000.5, sill: 900, height: 1200, kind: 'window' }],
+        rejected: 2,
+        unread: 1,
+        failed: false,
+      };
+      const r = await scanToRoom(new ArrayBuffer(8), 'cad.glb');
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.room.features).toEqual([]);
+      expect(r.openings.windows).toBe(0);
+      expect(r.openings.dropped).toEqual(['Window 1 on wall 1 was left out: Invalid room feature']);
+      expect([r.openings.rejected, r.openings.unread, r.openings.failed]).toEqual([2, 1, false]);
+      search.override = { openings: [], rejected: 0, unread: 0, failed: true };
+      const f = await scanToRoom(new ArrayBuffer(8), 'cad.glb');
+      expect(f.ok && f.openings.failed).toBe(true);
+    } finally {
+      search.override = undefined;
+    }
   });
 });

@@ -113,8 +113,9 @@ function world(tris: Tri[], f: ScanFrame): number[] {
   return out;
 }
 
-const find = (tris: Tri[], f: ScanFrame = FRAME) =>
+const run = (tris: Tri[], f: ScanFrame = FRAME) =>
   openingsFromTriangles(world(tris, f), f, OUTLINE, f.floorM, f.floorM + HEIGHT / 1000);
+const find = (tris: Tri[], f: ScanFrame = FRAME) => run(tris, f).openings;
 
 /** The four walls of the room, wall `i` taken from `pieces[i]` (a solid wall when absent). */
 const room = (pieces: Record<number, Piece[]> = {}, flip = false): Tri[] =>
@@ -175,6 +176,40 @@ describe('openingsFromTriangles', () => {
     // An L: the window with its upper right quarter filled.
     const l: Piece[] = [...gapped(0, 1000, 2200, 900, 2100), [1600, 2200, 1500, 2100]];
     expect(find(room({ 0: l }))).toEqual([]);
+  });
+
+  it('counts what looked like an opening but was not clear, and the walls it could not search', () => {
+    // Too narrow, and an L: two shapes rejected, nothing found, nothing failed.
+    const l: Piece[] = [...gapped(0, 1000, 2200, 900, 2100), [1600, 2200, 1500, 2100]];
+    expect(run(room({ 0: l }))).toMatchObject({
+      openings: [],
+      rejected: 1,
+      unread: 0,
+      failed: false,
+    });
+    expect(run(room({ 0: gapped(0, 1000, 1250, 900, 2100) }))).toMatchObject({
+      openings: [],
+      rejected: 1,
+      failed: false,
+    });
+    // A wall that is not along x or z cannot be searched.
+    const diagonal: [number, number][] = [
+      [0, 0],
+      [4000, 0],
+      [4000, 3000],
+      [1000, 3000],
+      [0, 2000],
+    ];
+    expect(openingsFromTriangles(world(room(), FRAME), FRAME, diagonal, 0, 2.6)).toMatchObject({
+      unread: 1,
+      failed: false,
+    });
+    // A clean window: nothing rejected, nothing unread.
+    expect(run(room({ 0: gapped(0, 1000, 2200, 900, 2100) }))).toMatchObject({
+      rejected: 0,
+      unread: 0,
+      failed: false,
+    });
   });
 
   it('keeps a gap that glass fills flush in the wall plane hidden (documented): the glass covers the gap', () => {
@@ -244,32 +279,46 @@ describe('openingsFromTriangles', () => {
       o: unknown = OUTLINE,
       fl: unknown = 0,
       c: unknown = 2.6,
-    ) => (openingsFromTriangles as (...a: unknown[]) => unknown)(tris, f, o, fl, c);
-    expect(ok([])).toEqual([]);
-    expect(ok(null)).toEqual([]);
-    expect(ok(undefined)).toEqual([]);
-    expect(ok(t.slice(0, t.length - 1))).toEqual([]);
-    expect(ok(t.map(() => NaN))).toEqual([]);
-    expect(ok(t, null)).toEqual([]);
-    expect(ok(t, { rotationDeg: NaN, originM: [0, 0], floorM: 0 })).toEqual([]);
-    expect(ok(t, FRAME, [])).toEqual([]);
-    expect(ok(t, FRAME, null)).toEqual([]);
+    ) =>
+      (openingsFromTriangles as (...a: unknown[]) => ReturnType<typeof openingsFromTriangles>)(
+        tris,
+        f,
+        o,
+        fl,
+        c,
+      );
+    // Bad input says it failed; "none found" is a different answer.
+    expect(ok(null).failed).toBe(true);
+    expect(ok(t, null).failed).toBe(true);
+    expect(ok(t, FRAME, []).failed).toBe(true);
+    expect(ok(t, FRAME, OUTLINE, NaN).failed).toBe(true);
+    expect(find(room())).toEqual([]);
+    expect(run(room()).failed).toBe(false);
+    expect(ok([]).openings).toEqual([]);
+    expect(ok(null).openings).toEqual([]);
+    expect(ok(undefined).openings).toEqual([]);
+    expect(ok(t.slice(0, t.length - 1)).openings).toEqual([]);
+    expect(ok(t.map(() => NaN)).openings).toEqual([]);
+    expect(ok(t, null).openings).toEqual([]);
+    expect(ok(t, { rotationDeg: NaN, originM: [0, 0], floorM: 0 }).openings).toEqual([]);
+    expect(ok(t, FRAME, []).openings).toEqual([]);
+    expect(ok(t, FRAME, null).openings).toEqual([]);
     expect(
       ok(t, FRAME, [
         [0, NaN],
         [1, 1],
         [2, 2],
-      ]),
+      ]).openings,
     ).toEqual([]);
-    expect(ok(t, FRAME, OUTLINE, NaN)).toEqual([]);
-    expect(ok(t, FRAME, OUTLINE, 2.6, 0)).toEqual([]);
-    expect(ok({ length: 9 })).toEqual([]);
+    expect(ok(t, FRAME, OUTLINE, NaN).openings).toEqual([]);
+    expect(ok(t, FRAME, OUTLINE, 2.6, 0).openings).toEqual([]);
+    expect(ok({ length: 9 }).openings).toEqual([]);
   });
 
   it('skips a triangle with a bad number and still reads the rest', () => {
     const t = world(room({ 0: gapped(0, 1000, 2200, 900, 2100) }), FRAME);
     expect(
-      openingsFromTriangles([...t, NaN, 0, 0, 1, 1, 1, 2, 2, 2], FRAME, OUTLINE, 0, 2.6),
+      openingsFromTriangles([...t, NaN, 0, 0, 1, 1, 1, 2, 2, 2], FRAME, OUTLINE, 0, 2.6).openings,
     ).toHaveLength(1);
   });
 });

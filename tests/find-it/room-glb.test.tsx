@@ -3,7 +3,7 @@
 // by role and visible text: Room → Import room from 3D model → the measured size and "Use this room" → the room is
 // set → Wall 1 → "Use the model's wall as background". jsdom has no WebGL, so `renderWallImage` is mocked at the
 // module boundary (src/persist/gltfRoom) with a small PNG; the scan itself (checkGltf, GLTFLoader, the core) is real.
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { WIDTHS, openSheet, renderApp } from './setup';
 import { cadRoomTriangles, glbFromTriangles } from './room-fixture';
@@ -244,5 +244,42 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     const { useDesign } = await import('../../src/store/designStore');
     await waitFor(() => expect(useDesign.getState().project!.room?.features).toHaveLength(1));
     expect(useDesign.getState().project!.room!.features[0].kind).toBe('window');
+  });
+
+  it('the preview says when a shape looked like an opening but was not a clear rectangle', async () => {
+    const { user, panel } = await start(width);
+    await user.upload(
+      within(panel).getByLabelText('3D model file for the room'),
+      glbFromTriangles(cadRoomTriangles(1.2)),
+    );
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    expect(within(group).getByText('0 doors and 0 windows found in the model.')).toBeTruthy();
+    expect(
+      within(group).getByText('1 shape looked like an opening but was not a clear rectangle.'),
+    ).toBeTruthy();
+  });
+
+  it('stops quietly when the project changes during the run, names what was drawn, and drops the unused picture', async () => {
+    const { user, panel } = await start(width);
+    await user.upload(within(panel).getByLabelText('3D model file for the room'), roomGlb());
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    const { useDesign } = await import('../../src/store/designStore');
+    const { db } = await import('../../src/persist/db');
+    let release!: () => void;
+    gate.wait = new Promise<void>((r) => (release = r));
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    await waitFor(() => expect(gate.calls).toEqual([0]));
+    // Another project is open when the first wall finishes.
+    const project = useDesign.getState().project!;
+    act(() => useDesign.setState({ project: { ...project, id: 'other-project' } }));
+    release();
+    gate.wait = undefined;
+    expect(
+      await screen.findByText(
+        /The wall pictures were not drawn because the room changed\. None were drawn before that\./,
+      ),
+    ).toBeTruthy();
+    expect(gate.calls).toEqual([0]);
+    await waitFor(async () => expect(await db.images.count()).toBe(0));
   });
 });

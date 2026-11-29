@@ -40,6 +40,7 @@ import {
 import type { ProjectTemplate } from '../core/projectTemplate';
 import { useDesign } from '../store/designStore';
 import { ErrorAlert, Group, InfoTip, MmField, Segmented, Select, Toggle } from './controls';
+import type { ScanResult } from '../persist/gltfRoom';
 import { heldScanFor, holdScan } from './roomScanHold';
 import { wallsFromModel } from './wallFromModel';
 import { useCanvas } from './CanvasEditor';
@@ -1741,7 +1742,7 @@ function RoomSection() {
     straightened: { wall: number; deg: number }[];
     wallPictures: boolean;
     source: 'walls' | 'floor';
-    openings: { doors: number; windows: number; dropped: number };
+    openings: Extract<ScanResult, { ok: true }>['openings'];
   };
   // A preview or its problems belong to one project and one room: they show only while both are unchanged, and a read
   // that finishes after either changed is dropped.
@@ -1757,8 +1758,14 @@ function RoomSection() {
   const scanToken = useRef(0);
   // Walls drawn from the model after "Use this room": progress and the reason each failed wall gives. A project switch
   // or unmount stops the loop (the stale checks, as in WallBackground).
-  const [wallRun, setWallRun] = useState<{ n: number; of: number } | null>(null);
-  const [wallProblems, setWallProblems] = useState<string[]>([]);
+  // Kept with their project id, so another project's room section never shows them.
+  const [wallRunState, setWallRun] = useState<{ id: string; n: number; of: number } | null>(null);
+  const [wallProblemState, setWallProblems] = useState<{ id: string; list: string[] }>({
+    id: '',
+    list: [],
+  });
+  const wallRun = wallRunState?.id === project.id ? wallRunState : null;
+  const wallProblems = wallProblemState.id === project.id ? wallProblemState.list : [];
   const wallRunToken = useRef(0);
   useEffect(
     () => () => {
@@ -1768,20 +1775,42 @@ function RoomSection() {
   );
   const drawAllWalls = async () => {
     const projectId = project.id;
+    const made = t('Room made from the 3D model.');
     const now = useDesign.getState().project?.room;
     const held = now && heldScanFor(projectId, now);
-    if (!now || !held) return;
+    if (!now || !held) {
+      useUi.getState().setNotice({
+        ok: false,
+        text: `${made} ${t('The wall pictures were not drawn because the model is no longer held for this room.')}`,
+      });
+      return;
+    }
     const token = ++wallRunToken.current;
     const stale = () =>
       token !== wallRunToken.current || useDesign.getState().project?.id !== projectId;
-    setWallProblems([]);
-    const r = await wallsFromModel(projectId, now, held, stale, (n, of) => setWallRun({ n, of }));
+    setWallProblems({ id: projectId, list: [] });
+    const r = await wallsFromModel(projectId, now, held, stale, (n, of) =>
+      setWallRun({ id: projectId, n, of }),
+    );
     if (token === wallRunToken.current) setWallRun(null);
-    if (r.stopped) return;
-    setWallProblems(r.problems);
+    // The reasons of the walls that failed stay visible even when the run stopped.
+    setWallProblems({ id: projectId, list: r.problems });
+    if (r.stopped) {
+      useUi.getState().setNotice({
+        ok: false,
+        text: `${t('The wall pictures were not drawn because the room changed.')} ${
+          r.done.length
+            ? t('Drawn before that: {walls}.', {
+                walls: r.done.map((w) => t('Wall {n}', { n: w })).join(', '),
+              })
+            : t('None were drawn before that.')
+        }`,
+      });
+      return;
+    }
     useUi.getState().setNotice({
       ok: r.drawn === r.total,
-      text: `${t('Room made from the 3D model.')} ${t('{n} of {m} wall pictures drawn.', { n: r.drawn, m: r.total })}`,
+      text: `${made} ${t('{n} of {m} wall pictures drawn.', { n: r.drawn, m: r.total })}`,
     });
   };
   const latest = useRef({ id: project.id, room });
@@ -1924,26 +1953,45 @@ function RoomSection() {
                   )}
                 </p>
               )}
-              <p>
-                {scanned.wallPictures
-                  ? t('{d|# door|# doors} and {w|# window|# windows} found in the model.', {
-                      d: scanned.openings.doors,
-                      w: scanned.openings.windows,
-                    })
-                  : t(
-                      'No doors or windows were looked for: the model could not be matched to this room.',
-                    )}
-              </p>
-              {scanned.openings.dropped > 0 && (
+              {scanned.openings.failed ? (
+                <p className="hint warn" role="status">
+                  {t('The search for doors and windows failed.')}
+                </p>
+              ) : (
+                <p>
+                  {scanned.wallPictures
+                    ? t('{d|# door|# doors} and {w|# window|# windows} found in the model.', {
+                        d: scanned.openings.doors,
+                        w: scanned.openings.windows,
+                      })
+                    : t(
+                        'No doors or windows were looked for: the model could not be matched to this room.',
+                      )}
+                </p>
+              )}
+              {scanned.openings.rejected > 0 && (
                 <p className="hint warn">
                   {t(
-                    '{n|# opening was|# openings were} left out because the room checks did not accept it.',
+                    '{n|# shape looked like an opening but was not a clear rectangle.|# shapes looked like openings but were not clear rectangles.}',
+                    { n: scanned.openings.rejected },
+                  )}
+                </p>
+              )}
+              {scanned.openings.unread > 0 && (
+                <p className="hint warn">
+                  {t(
+                    '{n|# wall could not be searched for openings.|# walls could not be searched for openings.}',
                     {
-                      n: scanned.openings.dropped,
+                      n: scanned.openings.unread,
                     },
                   )}
                 </p>
               )}
+              {scanned.openings.dropped.map((d, k) => (
+                <p key={`${k}-${d}`} className="hint warn">
+                  {d}
+                </p>
+              ))}
               {scanned.wallPictures && (
                 <p className="hint">
                   {t(
@@ -1972,7 +2020,7 @@ function RoomSection() {
                     if (scanned.wallPictures)
                       holdScan(project.id, scanned.room, scanned.scene, scanned.rotationDeg);
                     setScan(null);
-                    setWallProblems([]);
+                    setWallProblems({ id: project.id, list: [] });
                     if (scanned.wallPictures) void drawAllWalls();
                     else
                       useUi.getState().setNotice({

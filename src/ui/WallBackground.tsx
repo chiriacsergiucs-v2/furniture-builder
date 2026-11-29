@@ -9,6 +9,7 @@ import { Icon } from './icons';
 import { StraightenPhoto } from './StraightenPhoto';
 import { applyWallFinish } from './wallFinishTarget';
 import { useUi } from '../store/uiStore';
+import { useDesign } from '../store/designStore';
 import { heldScanFor } from './roomScanHold';
 import { wallFromModel } from './wallFromModel';
 
@@ -81,7 +82,13 @@ export function WallBackground({
     const token = ++operation.current;
     setDrawing(true);
     setProblem(null);
-    const r = await wallFromModel(projectId, room, wall, held, () => token !== operation.current);
+    const r = await wallFromModel(
+      projectId,
+      room,
+      wall,
+      held,
+      () => token !== operation.current || useDesign.getState().project?.id !== projectId,
+    );
     setDrawing(false);
     // Cancelled by another choice or by unmount: nothing to report.
     if ('stale' in r) return;

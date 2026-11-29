@@ -1,6 +1,7 @@
 import { t } from '@furniture-builder/i18n';
 import type { Room, WallFinish } from '../core/room';
 import { importImage } from '../persist/images';
+import { deleteImages } from '../store/libraryStore';
 import { applyWallFinish } from './wallFinishTarget';
 import { heldScanFor } from './roomScanHold';
 
@@ -32,18 +33,30 @@ export async function wallFromModel(
   if (isStale()) return { stale: true };
   if (!drawn.ok) return drawn;
   const r = await importImage(drawn.file);
-  if (isStale()) return { stale: true };
   if (!r.ok) return { ok: false, problem: r.problem };
+  // The picture was just stored under a new id and nothing refers to it yet, so a wall that does not take it can drop
+  // it without touching any other wall's picture.
+  const drop = async () => {
+    try {
+      await deleteImages([r.image.id]);
+    } catch (e) {
+      console.error('could not remove an unused wall picture', e);
+    }
+  };
+  if (isStale()) {
+    await drop();
+    return { stale: true };
+  }
   const next: Omit<WallFinish, 'wall'> = {
     colour: r.color,
     image: { id: r.image.id, name: r.image.name },
   };
-  return applyWallFinish(projectId, room, wall, next)
-    ? { ok: true }
-    : {
-        ok: false,
-        problem: t('The prepared picture was not applied because its wall or background changed.'),
-      };
+  if (applyWallFinish(projectId, room, wall, next)) return { ok: true };
+  await drop();
+  return {
+    ok: false,
+    problem: t('The prepared picture was not applied because its wall or background changed.'),
+  };
 }
 
 /**
@@ -56,20 +69,20 @@ export async function wallsFromModel(
   held: Pick<Held, 'scene' | 'rotationDeg'>,
   isStale: () => boolean,
   onWall: (n: number, of: number) => void,
-): Promise<{ drawn: number; total: number; problems: string[]; stopped: boolean }> {
+): Promise<{ drawn: number; total: number; done: number[]; problems: string[]; stopped: boolean }> {
   const total = room.outline.length;
   const problems: string[] = [];
-  let drawn = 0;
+  const done: number[] = [];
   for (let w = 0; w < total; w++) {
-    if (isStale()) return { drawn, total, problems, stopped: true };
+    if (isStale()) return { drawn: done.length, total, done, problems, stopped: true };
     onWall(w + 1, total);
     const r = await wallFromModel(projectId, room, w, held, isStale);
-    if ('stale' in r) return { drawn, total, problems, stopped: true };
-    if (r.ok) drawn++;
+    if ('stale' in r) return { drawn: done.length, total, done, problems, stopped: true };
+    if (r.ok) done.push(w + 1);
     else
       problems.push(
         `${t('Wall {n}', { n: w + 1 })}: ${r.problem} ${t('{name} keeps its current background.', { name: t('Wall {n}', { n: w + 1 }) })}`,
       );
   }
-  return { drawn, total, problems, stopped: false };
+  return { drawn: done.length, total, done, problems, stopped: false };
 }

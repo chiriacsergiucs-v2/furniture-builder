@@ -83,7 +83,27 @@ function reach(open: (p: number) => boolean, from: number, step: 1 | -1, limit: 
   return p;
 }
 
-function wallOpenings(room: Room, wall: number, tris: number[], heightMm: number): Opening[] {
+/**
+ * What the search found and what it could not tell: `rejected` regions looked like openings but were not clear
+ * rectangles or were smaller than `MIN_OPENING`; `unread` walls were not searched (not axis-parallel, or no faces in the
+ * wall plane); `failed` means the search itself could not run (bad input or an unexpected error), so "none found" is
+ * not an answer. The result never throws.
+ */
+export interface OpeningsResult {
+  openings: Opening[];
+  rejected: number;
+  unread: number;
+  failed: boolean;
+}
+
+const NONE: OpeningsResult = { openings: [], rejected: 0, unread: 0, failed: true };
+
+function wallOpenings(
+  room: Room,
+  wall: number,
+  tris: ArrayLike<number>,
+  heightMm: number,
+): { out: Opening[]; rejected: number; unread: boolean } {
   const [a, b] = [room.outline[wall], room.outline[(wall + 1) % room.outline.length]];
   const len = wallLength(room, wall);
   const d: Pt = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
@@ -104,7 +124,7 @@ function wallOpenings(room: Room, wall: number, tris: number[], heightMm: number
     )
       faces.push(tri);
   }
-  if (faces.length === 0) return [];
+  if (faces.length === 0) return { out: [], rejected: 0, unread: true };
   const nu = Math.ceil(len / CELL),
     nv = Math.ceil(heightMm / CELL);
   const covered = new Uint8Array(nu * nv);
@@ -123,6 +143,7 @@ function wallOpenings(room: Room, wall: number, tris: number[], heightMm: number
   const seen = new Uint8Array(nu * nv);
   const stack = new Int32Array(nu * nv);
   const out: Opening[] = [];
+  let rejected = 0;
   for (let start = 0; start < nu * nv; start++) {
     if (covered[start] || seen[start]) continue;
     let sp = 0,
@@ -154,8 +175,16 @@ function wallOpenings(room: Room, wall: number, tris: number[], heightMm: number
     }
     // A missing wall or corner piece, not an opening: open to the top or to either end of the wall.
     if (cu0 === 0 || cu1 === nu - 1 || cv1 === nv - 1) continue;
+    // Too small in either direction: a crack, not an opening; skipped before the costly re-measure.
+    if (cu1 - cu0 + 1 < MIN_OPENING / CELL || cv1 - cv0 + 1 < MIN_OPENING / CELL) {
+      rejected++;
+      continue;
+    }
     const box = (cu1 - cu0 + 1) * (cv1 - cv0 + 1);
-    if (count / box < MIN_FILL) continue;
+    if (count / box < MIN_FILL) {
+      rejected++;
+      continue;
+    }
     // Re-measure the edges to the millimetre along the middle row and column of the region.
     const midU = ((cu0 + cu1 + 1) / 2) * CELL,
       midV = ((cv0 + cv1 + 1) / 2) * CELL;
@@ -182,7 +211,10 @@ function wallOpenings(room: Room, wall: number, tris: number[], heightMm: number
     if (vBottom <= FLOOR_BAND) vBottom = 0;
     const width = u1 - u0,
       height = vTop - vBottom;
-    if (width < MIN_OPENING || height < MIN_OPENING) continue;
+    if (width < MIN_OPENING || height < MIN_OPENING) {
+      rejected++;
+      continue;
+    }
     out.push({
       wall,
       from: u0,
@@ -192,7 +224,7 @@ function wallOpenings(room: Room, wall: number, tris: number[], heightMm: number
       kind: vBottom === 0 ? 'door' : 'window',
     });
   }
-  return out;
+  return { out, rejected, unread: false };
 }
 
 /**
@@ -207,7 +239,7 @@ export function openingsFromTriangles(
   outline: Pt[],
   floorM: number,
   ceilingM: number,
-): Opening[] {
+): OpeningsResult {
   try {
     if (
       !tris ||
@@ -225,32 +257,48 @@ export function openingsFromTriangles(
       !finite(ceilingM) ||
       !(ceilingM > floorM)
     )
-      return [];
-    for (const p of outline) if (!Array.isArray(p) || !finite(p[0]) || !finite(p[1])) return [];
+      return NONE;
+    for (const p of outline) if (!Array.isArray(p) || !finite(p[0]) || !finite(p[1])) return NONE;
     const heightMm = Math.round((ceilingM - floorM) * 1000);
-    // Plan millimetres: x, z, then height above the floor, three corners per triangle. A triangle with a bad number
-    // is dropped.
-    const plan: number[] = [];
+    // Plan millimetres: x, z, then height above the floor, three corners per triangle, in one typed array (a big
+    // scan has millions of triangles). A triangle with a bad number is dropped.
+    const buf = new Float64Array(tris.length);
+    let n = 0;
     for (let i = 0; i < tris.length; i += 9) {
-      const t: number[] = [];
-      for (let k = 0; k < 3; k++) {
+      let ok = true;
+      for (let k = 0; k < 3 && ok; k++) {
         const [x, y, z] = [tris[i + 3 * k], tris[i + 3 * k + 1], tris[i + 3 * k + 2]];
-        if (!finite(x) || !finite(y) || !finite(z)) break;
+        if (!finite(x) || !finite(y) || !finite(z)) {
+          ok = false;
+          break;
+        }
         const [px, pz] = worldToPlan(frame, x, z);
-        t.push(px, pz, (y - floorM) * 1000);
+        buf[n + 3 * k] = px;
+        buf[n + 3 * k + 1] = pz;
+        buf[n + 3 * k + 2] = (y - floorM) * 1000;
       }
-      if (t.length === 9) plan.push(...t);
+      if (ok) n += 9;
     }
+    const plan = buf.subarray(0, n);
     const room: Room = { height: heightMm, outline, features: [] };
     const all: Opening[] = [];
+    let rejected = 0,
+      unread = 0;
     for (let w = 0; w < outline.length; w++) {
       const [a, b] = [outline[w], outline[(w + 1) % outline.length]];
       // Only walls along x or z with a length (ADR-059).
-      if (!((a[0] === b[0]) !== (a[1] === b[1]))) continue;
-      all.push(...wallOpenings(room, w, plan, heightMm));
+      if (!((a[0] === b[0]) !== (a[1] === b[1]))) {
+        unread++;
+        continue;
+      }
+      const r = wallOpenings(room, w, plan, heightMm);
+      all.push(...r.out);
+      rejected += r.rejected;
+      if (r.unread) unread++;
     }
-    return all.sort((p, q) => p.wall - q.wall || p.from - q.from);
+    all.sort((p, q) => p.wall - q.wall || p.from - q.from);
+    return { openings: all, rejected, unread, failed: false };
   } catch {
-    return [];
+    return NONE;
   }
 }

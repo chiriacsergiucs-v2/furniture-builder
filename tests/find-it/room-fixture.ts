@@ -7,14 +7,15 @@ function quad(a: number[], b: number[], c: number[], d: number[]): number[] {
   return [...a, ...b, ...c, ...a, ...c, ...d];
 }
 
-export function cadRoomTriangles(): number[] {
+/** `windowEnd` is where the window gap ends along x (2 m: a window 1000 mm wide; 1.2 m: a 200 mm crack). */
+export function cadRoomTriangles(windowEnd = 2): number[] {
   const [w, d, h] = [4, 3, 2.5];
   const t: number[] = [];
   // Wall along z = 0 with the window gap: left, right, below, above.
   t.push(...quad([0, 0, 0], [1, 0, 0], [1, h, 0], [0, h, 0]));
-  t.push(...quad([2, 0, 0], [w, 0, 0], [w, h, 0], [2, h, 0]));
-  t.push(...quad([1, 0, 0], [2, 0, 0], [2, 0.9, 0], [1, 0.9, 0]));
-  t.push(...quad([1, 2.1, 0], [2, 2.1, 0], [2, h, 0], [1, h, 0]));
+  t.push(...quad([windowEnd, 0, 0], [w, 0, 0], [w, h, 0], [windowEnd, h, 0]));
+  t.push(...quad([1, 0, 0], [windowEnd, 0, 0], [windowEnd, 0.9, 0], [1, 0.9, 0]));
+  t.push(...quad([1, 2.1, 0], [windowEnd, 2.1, 0], [windowEnd, h, 0], [1, h, 0]));
   // The other three walls, whole.
   t.push(...quad([w, 0, 0], [w, 0, d], [w, h, d], [w, h, 0]));
   t.push(...quad([w, 0, d], [0, 0, d], [0, h, d], [w, h, d]));

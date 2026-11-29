@@ -234,6 +234,7 @@ for (const width of [1280, 390]) {
 
   const n = Number(total) || 0;
   console.log(`WALLS ${width}px: ${n}`);
+  const stats = [];
   for (let w = 1; w <= n; w++) {
     const img = page.getByRole('img', { name: `Picture on Wall ${w}` }).first();
     const has = await img.count();
@@ -264,6 +265,7 @@ for (const width of [1280, 390]) {
         })
         .catch(() => null);
     }
+    stats.push(px);
     console.log(`WALL ${width}px ${w}: picture=${has > 0} ${px ? JSON.stringify(px) : ''}`);
     check(
       width,
@@ -272,6 +274,53 @@ for (const width of [1280, 390]) {
       px ? `clear ${px.clear.toFixed(3)}, ${px.buckets} colours, ${px.w}x${px.h}` : 'no picture',
     );
   }
+  // The window wall is the one whose picture shows the gap (clear colour) and has the most colours.
+  const windowWall =
+    stats.reduce((best, s, k) => (s && s.buckets > (stats[best]?.buckets ?? -1) ? k : best), 0) + 1;
+  const plain = stats.filter((_, k) => k + 1 !== windowWall && stats[k]);
+  check(
+    width,
+    'the window wall picture has more colours than every plain wall, and shows the gap',
+    plain.length > 0 &&
+      plain.every((s) => stats[windowWall - 1].buckets > s.buckets) &&
+      stats[windowWall - 1].clear > 0.05,
+    `Wall ${windowWall}: ${stats[windowWall - 1]?.buckets} colours, clear ${stats[windowWall - 1]?.clear?.toFixed(3)}`,
+  );
+  // The window's numbers as the room editor shows them: wall, 1000 along (or 2000 when the wall runs the other way),
+  // width 1000, sill 900, height 1200 mm.
+  const win = page.getByRole('group', { name: 'Window 1' });
+  const field = async (label) =>
+    Number(
+      await win
+        .getByLabel(label, { exact: true })
+        .inputValue()
+        .catch(() => NaN),
+    );
+  const on = await win
+    .getByLabel('On', { exact: true })
+    .evaluate((e) => e.options[e.selectedIndex].text)
+    .catch(() => '');
+  const [from, width_, sill, height] = [
+    await field("From the wall's start"),
+    await field('Width'),
+    await field('Sill height'),
+    await field('Height'),
+  ];
+  console.log(
+    `WINDOW ${width}px: on=${on} from=${from} width=${width_} sill=${sill} height=${height}`,
+  );
+  check(
+    width,
+    'Window 1 is on the wall whose picture shows the gap',
+    on === `Wall ${windowWall}`,
+    on,
+  );
+  check(
+    width,
+    'Window 1 numbers: from 1000 or 2000, width 1000, sill 900, height 1200',
+    [1000, 2000].includes(from) && width_ === 1000 && sill === 900 && height === 1200,
+    `${from}, ${width_}, ${sill}, ${height}`,
+  );
   await page.screenshot({ path: `${out}/room-glb-${width}.png`, fullPage: !phone }).catch(() => {});
   check(
     width,
