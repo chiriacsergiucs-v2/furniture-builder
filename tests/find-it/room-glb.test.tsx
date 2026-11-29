@@ -1,0 +1,185 @@
+// @vitest-environment jsdom
+// Find-it for "Import room from 3D model" (GLB as the room), in jsdom (ADR-108), at 1280 and 390 px, from the bare app
+// by role and visible text: Room → Import room from 3D model → the measured size and "Use this room" → the room is
+// set → Wall 1 → "Use the model's wall as background". jsdom has no WebGL, so `renderWallImage` is mocked at the
+// module boundary (src/persist/gltfRoom) with a small PNG; the scan itself (checkGltf, GLTFLoader, the core) is real.
+import { screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { WIDTHS, openSheet, renderApp } from './setup';
+
+const gate = vi.hoisted(() => ({ wait: undefined as Promise<void> | undefined }));
+
+vi.mock('../../src/persist/gltfRoom', async (orig) => ({
+  ...(await orig<typeof import('../../src/persist/gltfRoom')>()),
+  drawWall: async (_s: unknown, _r: unknown, wall: number) => ({
+    ok: true,
+    file: await (async () => {
+      await gate.wait;
+      return new File(
+        [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0])],
+        `wall-${wall + 1}.png`,
+        {
+          type: 'image/png',
+        },
+      );
+    })(),
+  }),
+}));
+
+/** A box room 4000 × 3000 × 2500 mm as a GLB: 8 vertices, 12 triangles (floor, ceiling and four walls). */
+function roomGlb(): File {
+  const [w, d, h] = [4, 3, 2.5];
+  const v = [
+    [0, 0, 0],
+    [w, 0, 0],
+    [w, 0, d],
+    [0, 0, d],
+    [0, h, 0],
+    [w, h, 0],
+    [w, h, d],
+    [0, h, d],
+  ].flat();
+  const q = (i: number, j: number, k: number, l: number) => [i, j, k, i, k, l];
+  const idx = [
+    ...q(0, 1, 2, 3),
+    ...q(4, 5, 6, 7),
+    ...q(0, 1, 5, 4),
+    ...q(1, 2, 6, 5),
+    ...q(2, 3, 7, 6),
+    ...q(3, 0, 4, 7),
+  ];
+  const pos = new Float32Array(v);
+  const ind = new Uint16Array(idx);
+  const bin = new Uint8Array(pos.byteLength + ind.byteLength);
+  bin.set(new Uint8Array(pos.buffer), 0);
+  bin.set(new Uint8Array(ind.buffer), pos.byteLength);
+  const json = {
+    asset: { version: '2.0' },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+    accessors: [
+      {
+        bufferView: 0,
+        componentType: 5126,
+        count: 8,
+        type: 'VEC3',
+        min: [0, 0, 0],
+        max: [w, h, d],
+      },
+      { bufferView: 1, componentType: 5123, count: idx.length, type: 'SCALAR' },
+    ],
+    bufferViews: [
+      { buffer: 0, byteOffset: 0, byteLength: pos.byteLength },
+      { buffer: 0, byteOffset: pos.byteLength, byteLength: ind.byteLength },
+    ],
+    buffers: [{ byteLength: bin.byteLength }],
+  };
+  const pad = (b: Uint8Array, fill: number) => {
+    const n = (4 - (b.byteLength % 4)) % 4;
+    const o = new Uint8Array(b.byteLength + n).fill(fill);
+    o.set(b);
+    return o;
+  };
+  const j = pad(new TextEncoder().encode(JSON.stringify(json)), 0x20);
+  const b = pad(bin, 0);
+  const out = new Uint8Array(12 + 8 + j.byteLength + 8 + b.byteLength);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546c67, true);
+  dv.setUint32(4, 2, true);
+  dv.setUint32(8, out.byteLength, true);
+  dv.setUint32(12, j.byteLength, true);
+  dv.setUint32(16, 0x4e4f534a, true);
+  out.set(j, 20);
+  dv.setUint32(20 + j.byteLength, b.byteLength, true);
+  dv.setUint32(24 + j.byteLength, 0x004e4942, true);
+  out.set(b, 28 + j.byteLength);
+  return new File([out], 'box-room.glb', { type: 'model/gltf-binary' });
+}
+
+async function start(width: number) {
+  const { user } = await renderApp(width);
+  // Picture import without a real canvas (as tests/find-it/room-surfaces.test.tsx does).
+  (globalThis as { createImageBitmap?: unknown }).createImageBitmap = async () => ({
+    width: 800,
+    height: 600,
+    close() {},
+  });
+  HTMLCanvasElement.prototype.getContext = (() => ({
+    drawImage() {},
+    getImageData: () => ({ data: new Uint8ClampedArray([120, 130, 140, 255]) }),
+  })) as never;
+  HTMLCanvasElement.prototype.toBlob = function (cb: BlobCallback) {
+    cb(new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' }));
+  };
+  Object.defineProperty(ArrayBuffer, Symbol.hasInstance, {
+    configurable: true,
+    value: (v: unknown) => Object.prototype.toString.call(v) === '[object ArrayBuffer]',
+  });
+
+  let n = 0;
+  URL.createObjectURL = (() => `blob:picture-${++n}`) as never;
+  URL.revokeObjectURL = () => {};
+  await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
+  const create = await screen.findByRole('dialog');
+  await user.click(within(create).getByRole('button', { name: 'Create project' }));
+  const panel = await screen.findByRole('complementary', { name: 'Compose' });
+  await openSheet(user, panel);
+  return { user, panel };
+}
+
+describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
+  it('Import room from 3D model → measured size → Use this room → wall background from the model', async () => {
+    const { user, panel } = await start(width);
+    expect(within(panel).getByRole('button', { name: 'Import room from 3D model' })).toBeTruthy();
+    await user.upload(within(panel).getByLabelText('3D model file for the room'), roomGlb());
+
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    expect(within(group).getByText('box-room.glb: 4000 × 3000 × 2500 mm')).toBeTruthy();
+    const { useDesign } = await import('../../src/store/designStore');
+    expect(useDesign.getState().project!.room).toBeUndefined();
+
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    await waitFor(() => expect(useDesign.getState().project!.room?.height).toBe(2500));
+    const room = useDesign.getState().project!.room!;
+    expect(room.outline).toHaveLength(4);
+    expect(Math.max(...room.outline.map((p) => p[0]))).toBe(4000);
+    expect(Math.max(...room.outline.map((p) => p[1]))).toBe(3000);
+
+    await openSheet(user, panel);
+    await user.click(
+      await screen.findByRole('button', { name: "Use the model's wall as background for Wall 1" }),
+    );
+    await waitFor(() => expect(useDesign.getState().project!.room!.walls?.[0]?.image).toBeTruthy());
+  });
+
+  it('a wall button is freed when the background is changed while the wall is still being drawn', async () => {
+    const { user, panel } = await start(width);
+    await user.upload(within(panel).getByLabelText('3D model file for the room'), roomGlb());
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    await openSheet(user, panel);
+    let release!: () => void;
+    gate.wait = new Promise<void>((r) => (release = r));
+    const name = "Use the model's wall as background for Wall 1";
+    await user.click(await screen.findByRole('button', { name }));
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true),
+    );
+    await user.selectOptions(screen.getByLabelText('Wall 1 background'), 'Colour');
+    expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(false);
+    release();
+    gate.wait = undefined;
+  });
+
+  it('the preview is dropped when the room is made another way', async () => {
+    const { user, panel } = await start(width);
+    await user.upload(within(panel).getByLabelText('3D model file for the room'), roomGlb());
+    await screen.findByRole('group', { name: 'Room from the 3D model' });
+    await user.click(within(panel).getByRole('button', { name: 'Add the room' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: 'Room from the 3D model' })).toBeNull(),
+    );
+  });
+});

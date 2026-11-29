@@ -9,6 +9,7 @@ import { Icon } from './icons';
 import { StraightenPhoto } from './StraightenPhoto';
 import { applyWallFinish } from './wallFinishTarget';
 import { useUi } from '../store/uiStore';
+import { heldScanFor } from './roomScanHold';
 
 /** Starting paint colour for a wall: the grey the 3D view shows walls in. */
 const WALL_GREY = '#c9cdc8';
@@ -36,6 +37,7 @@ export function WallBackground({
   // Picture chosen but none added yet: the wall keeps what it had until a picture arrives.
   const [wantPicture, setWantPicture] = useState(false);
   const [straightening, setStraightening] = useState(false);
+  const [drawing, setDrawing] = useState(false);
   const operation = useRef(0);
   useEffect(
     () => () => {
@@ -71,6 +73,30 @@ export function WallBackground({
     // A new picture covers the whole wall (ADR-146, G-284).
     set({ colour: r.color, image: { id: r.image.id, name: r.image.name } });
   };
+  const held = heldScanFor(projectId, room);
+  // The model's own wall as this wall's picture, drawn when asked (the model is held in memory, not saved).
+  const fromModel = async () => {
+    if (!held) return;
+    const token = ++operation.current;
+    setDrawing(true);
+    setProblem(null);
+    let r: { ok: true; file: File } | { ok: false; problem: string };
+    try {
+      const { drawWall } = await import('../persist/gltfRoom');
+      r = await drawWall(held.scene, room, wall, held.rotationDeg);
+    } catch (e) {
+      console.error('wall picture from the model failed', e);
+      r = { ok: false, problem: t('The 3D model could not draw this wall.') };
+    }
+    setDrawing(false);
+    // Cancelled by another choice or by unmount: nothing to report.
+    if (token !== operation.current) return;
+    if (!r.ok) {
+      setProblem(`${r.problem} ${t('{name} keeps its current background.', { name })}`);
+      return;
+    }
+    await pick(r.file);
+  };
   return (
     <div className="wall-bg">
       <Select
@@ -84,6 +110,7 @@ export function WallBackground({
         onChange={(v) => {
           operation.current++;
           setBusy(false);
+          setDrawing(false);
           setProblem(null);
           setWantPicture(v === 'picture');
           if (v === 'none') set(undefined);
@@ -140,6 +167,17 @@ export function WallBackground({
             )}
           </span>
         </p>
+      )}
+      {held && (
+        <button
+          type="button"
+          className="btn sm outline"
+          disabled={drawing || busy}
+          aria-label={t("Use the model's wall as background for {name}", { name })}
+          onClick={() => void fromModel()}
+        >
+          {drawing ? t('Drawing the wall…') : t("Use the model's wall as background")}
+        </button>
       )}
       <ErrorAlert message={problem} />
       {img && (

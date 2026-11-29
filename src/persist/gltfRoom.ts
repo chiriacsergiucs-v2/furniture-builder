@@ -1,0 +1,243 @@
+/**
+ * A GLB as the room (glue only, loaded only when a room model is imported): the file is checked, read with three's
+ * loader (src/persist/gltf.ts), walked into world space and handed to the pure core (src/core/roomScan.ts), which
+ * decides the outline and height. `renderWallImage` draws one wall of the same model as a flat picture for the wall
+ * background (ADR-145, ADR-146). Nothing here is stored; nothing is requested from the network (ADR-002).
+ */
+import {
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Mesh,
+  OrthographicCamera,
+  Scene,
+  Vector3,
+  WebGLRenderer,
+  type Object3D,
+} from 'three';
+import { t } from '@furniture-builder/i18n';
+import { checkGltf } from '../core/model3d';
+import type { Room } from '../core/room';
+import {
+  footprintFromSegments,
+  heightFromVertices,
+  roomFromScan,
+  sliceTriangles,
+  type Segment,
+} from '../core/roomScan';
+import { scanOrigin, wallView, type ScanFrame } from '../core/roomScanFrame';
+import { parseGltf } from './gltf';
+
+export type ScanResult =
+  | {
+      ok: true;
+      room: Room;
+      scene: Object3D;
+      rotationDeg: number;
+      /** Walls turned onto their axis (outline numbering, from 1) and by how many degrees. */
+      straightened: { wall: number; deg: number }[];
+      /** False when the scan's frame could not be found: the room is fine, wall pictures are not offered. */
+      wallPictures: boolean;
+    }
+  | { ok: false; problems: string[] };
+
+/** What the wall renderer needs besides the scene: kept per scene, never saved. */
+const frames = new WeakMap<Object3D, ScanFrame>();
+
+export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<ScanResult> {
+  try {
+    const ok = checkGltf(fileName, new Uint8Array(bytes));
+    if (!ok.ok) return { ok: false, problems: [ok.problem] };
+    let scene: Object3D;
+    try {
+      scene = await parseGltf(bytes);
+    } catch {
+      return {
+        ok: false,
+        problems: [t('{file} could not be read as a 3D model.', { file: fileName })],
+      };
+    }
+    scene.updateMatrixWorld(true);
+    let unsupported = false;
+    // World-space vertices of every mesh, one triangle list.
+    const pos: number[] = [];
+    const idx: number[] = [];
+    const v = new Vector3();
+    scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      // A hidden mesh (or one under a hidden node) is not part of the room.
+      for (let a: Object3D | null = o; a; a = a.parent) if (!a.visible) return;
+      if (
+        (o as { isInstancedMesh?: boolean }).isInstancedMesh ||
+        (o as { isSkinnedMesh?: boolean }).isSkinnedMesh
+      ) {
+        unsupported = true;
+        return;
+      }
+      const g = o.geometry;
+      const p = g.attributes.position;
+      if (!p) return;
+      const base = pos.length / 3;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+        pos.push(v.x, v.y, v.z);
+      }
+      if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i));
+      else for (let i = 0; i < p.count; i++) idx.push(base + i);
+    });
+    if (unsupported)
+      return {
+        ok: false,
+        problems: [
+          t('The model uses instanced or skinned meshes, which a room import does not support.'),
+        ],
+      };
+    const positions = Float32Array.from(pos);
+    const ys = new Float32Array(positions.length / 3);
+    for (let i = 0; i < ys.length; i++) ys[i] = positions[i * 3 + 1];
+    const h = heightFromVertices(ys);
+    if (!h.ok) return { ok: false, problems: [h.problem] };
+    const segments: Segment[] = sliceTriangles(
+      positions,
+      Uint32Array.from(idx),
+      h.floorM + (h.ceilingM - h.floorM) / 2,
+    );
+    const foot = footprintFromSegments(segments);
+    if (!foot.ok) return { ok: false, problems: foot.problems };
+    const made = roomFromScan(h.floorM, h.ceilingM, foot.outline);
+    if (!made.ok) return { ok: false, problems: made.problems };
+    // Where the plan's corner sits in the scan; without it the wall pictures are simply not offered.
+    const originM = scanOrigin(segments, foot.outline, foot.rotationDeg);
+    if (originM) frames.set(scene, { rotationDeg: foot.rotationDeg, originM, floorM: h.floorM });
+    return {
+      ok: true,
+      room: made.room,
+      scene,
+      rotationDeg: foot.rotationDeg,
+      straightened: foot.straightened,
+      wallPictures: !!originM,
+    };
+  } catch (e) {
+    console.error('scanToRoom failed', e);
+    return { ok: false, problems: [t('The 3D model could not be turned into a room.')] };
+  }
+}
+
+/** Longest picture side in pixels, before the graphics card's own limits. */
+const MAX_SIDE = 4096;
+/** Camera distance in front of the wall and depth drawn behind it, in metres: the wall and what stands against it. */
+const IN_FRONT_M = 0.5;
+const BEHIND_M = 0.5;
+const CLEAR = '#c9cdc8';
+
+export type WallDrawing = { ok: true; file: File } | { ok: false; problem: string };
+
+/** True when some sampled pixel differs from the clear colour: the model was drawn into the picture. */
+function drawn(gl: WebGLRenderingContext | WebGL2RenderingContext, w: number, h: number): boolean {
+  const px = new Uint8Array(4);
+  const [r, g, b] = [0xc9, 0xcd, 0xc8];
+  const steps = 24;
+  for (let i = 0; i < steps; i++)
+    for (let j = 0; j < steps; j++) {
+      gl.readPixels(
+        Math.min(w - 1, Math.floor(((i + 0.5) * w) / steps)),
+        Math.min(h - 1, Math.floor(((j + 0.5) * h) / steps)),
+        1,
+        1,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        px,
+      );
+      if (Math.abs(px[0] - r) > 2 || Math.abs(px[1] - g) > 2 || Math.abs(px[2] - b) > 2)
+        return true;
+    }
+  return false;
+}
+
+/**
+ * Wall `wall` of the room seen from inside as a PNG: its left end at the left edge, the floor at the bottom, so the
+ * picture covers the whole wall exactly (ADR-146, no fit). `pxPerMetre` is 100 unless the wall is too large for one
+ * canvas or the graphics card. A problem names the cause: no frame, no WebGL, nothing drawn, or an unknown failure.
+ */
+export async function drawWall(
+  scene: Object3D,
+  room: Room,
+  wall: number,
+  rotationDeg: number,
+  pxPerMetre = 100,
+): Promise<WallDrawing> {
+  const fail = (problem: string): WallDrawing => ({ ok: false, problem });
+  const frame = frames.get(scene);
+  if (!frame || wall < 0 || wall >= room.outline.length)
+    return fail(t('The 3D model could not draw this wall.'));
+  const view = wallView(room, wall);
+  const canvas = document.createElement('canvas');
+  let renderer: WebGLRenderer | undefined;
+  try {
+    try {
+      renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    } catch {
+      return fail(t('Drawing a wall from the 3D model needs WebGL, which is not available here.'));
+    }
+    const gl = renderer.getContext();
+    const limit = Math.min(
+      MAX_SIDE,
+      Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || MAX_SIDE,
+      Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || MAX_SIDE,
+    );
+    const scale = Math.min(pxPerMetre, limit / Math.max(view.widthM, view.heightM));
+    const w = Math.max(1, Math.floor(view.widthM * scale)),
+      hpx = Math.max(1, Math.floor(view.heightM * scale));
+    renderer.setSize(w, hpx, false);
+    renderer.setClearColor(CLEAR, 1);
+    const stage = new Scene();
+    stage.add(new HemisphereLight('#ffffff', '#9aa09a', 2));
+    // Plan frame: turn the model like the footprint was turned (three's rotation.y is the same turn), shift its
+    // corner to the plan's 0, 0 and its floor to y 0.
+    const holder = new Group();
+    holder.add(scene.clone(true));
+    holder.rotation.y = ((rotationDeg ?? frame.rotationDeg) * Math.PI) / 180;
+    holder.position.set(-frame.originM[0], -frame.floorM, -frame.originM[1]);
+    stage.add(holder);
+    const [cx, cy, cz] = view.centre;
+    // The sun shines from inside the room onto this wall, whatever its direction.
+    const sun = new DirectionalLight('#ffffff', 1.5);
+    sun.position.set(cx + view.inward[0] * 2, cy + 2, cz + view.inward[1] * 2);
+    sun.target.position.set(cx, cy, cz);
+    stage.add(sun, sun.target);
+    const cam = new OrthographicCamera(
+      -view.widthM / 2,
+      view.widthM / 2,
+      view.heightM / 2,
+      -view.heightM / 2,
+      0.001,
+      IN_FRONT_M + BEHIND_M,
+    );
+    cam.position.set(cx + view.inward[0] * IN_FRONT_M, cy, cz + view.inward[1] * IN_FRONT_M);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(cx, cy, cz);
+    renderer.render(stage, cam);
+    if (!drawn(gl, w, hpx)) return fail(t('Nothing of the 3D model was drawn on this wall.'));
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
+    if (!blob) return fail(t('The 3D model could not draw this wall.'));
+    return { ok: true, file: new File([blob], `wall-${wall + 1}.png`, { type: 'image/png' }) };
+  } catch (e) {
+    console.error('drawWall failed', e);
+    return fail(t('The 3D model could not draw this wall.'));
+  } finally {
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+  }
+}
+
+/** `drawWall`, as the file or undefined (the contract of the first slice). */
+export async function renderWallImage(
+  scene: Object3D,
+  room: Room,
+  wall: number,
+  rotationDeg: number,
+  pxPerMetre = 100,
+): Promise<File | undefined> {
+  const r = await drawWall(scene, room, wall, rotationDeg, pxPerMetre);
+  return r.ok ? r.file : undefined;
+}

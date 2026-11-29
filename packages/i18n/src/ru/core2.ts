@@ -741,4 +741,16 @@ export const ru_core2 = {
   'at most {n} pieces': 'не более {n} кусков',
   'sizes must be whole mm from 1 to 20 000': 'размеры — целые мм от 1 до 20 000',
   'Invalid leftovers for {name}: {problem}': 'Неверные остатки для {name}: {problem}',
+  'The scan has no two clear floor and ceiling levels.':
+    'В скане нет двух чётких уровней пола и потолка.',
+  'The scan has no usable walls at this height.': 'На этой высоте в скане нет пригодных стен.',
+  'The scan walls at mid-height do not close into one loop: a wall is open or joins more than two walls.':
+    'Стены скана на середине высоты не замыкаются в один контур: стена разомкнута или соединяет больше двух стен.',
+  'The scan has more than one separate wall loop; import one room at a time.':
+    'В скане больше одного отдельного контура стен; импортируйте по одной комнате.',
+  'Wall {n} is {a}° off the room axes (more than {max}°), so it was not changed.':
+    'Стена {n} отклонена от осей комнаты на {a}° (больше {max}°), поэтому она не менялась.',
+  'The scan walls do not alternate between the two axes, so they cannot close square.':
+    'Стены скана не чередуются по двум осям, поэтому не замыкаются под прямым углом.',
+  'The ceiling of the scan is not above its floor.': 'Потолок скана не выше его пола.',
 } satisfies Record<string, string>;

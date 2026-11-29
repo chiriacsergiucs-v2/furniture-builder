@@ -1,5 +1,13 @@
 /** Russian text for viewer (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_viewer = {
+  'Drawing a wall from the 3D model needs WebGL, which is not available here.':
+    'Для рисования стены по 3D-модели нужен WebGL, он здесь недоступен.',
+  'Nothing of the 3D model was drawn on this wall.':
+    'На этой стене ничего из 3D-модели не нарисовано.',
+  'The 3D model could not draw this wall.': 'Не удалось нарисовать эту стену по 3D-модели.',
+  "Use the model's wall as background for {name}": 'Использовать стену модели как фон для {name}',
+  'Drawing the wall…': 'Рисование стены…',
+  "Use the model's wall as background": 'Использовать стену модели как фон',
   // Shared
   'Fill wall': 'Заполнить стену',
   'Make the picture cover the whole wall': 'Растянуть картинку на всю стену',
