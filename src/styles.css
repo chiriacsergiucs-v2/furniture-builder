@@ -4367,6 +4367,13 @@ button.tile:hover {
 .wz-strip-text .num {
   margin: 0;
 }
+.wz-strip-text .btn {
+  min-height: 44px;
+}
+.wz-strip-text .btn.wz-count-error {
+  color: var(--error);
+  border-color: var(--error);
+}
 .wz-section {
   display: grid;
   gap: var(--s-3);
@@ -4394,6 +4401,45 @@ button.tile:hover {
 }
 .wz-form-footer .btn {
   min-height: 44px;
+}
+@media (max-width: 760px) {
+  /* The phone strip (ADR-310): picture, size and the problem count stay at the top of the dialog body while the
+     sections scroll under it; a jump lands a section's heading just under it. */
+  .wz-form .wz-preview.wz-strip {
+    grid-column: auto;
+    grid-row: auto;
+    position: sticky;
+    /* The body's top padding: the strip meets the dialog header, so nothing shows above it. */
+    top: calc(-1 * var(--s-4));
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2);
+    box-shadow: var(--shadow-1);
+  }
+  .wz-form .wz-strip img {
+    flex: none;
+    width: auto;
+    max-width: 30%;
+    max-height: 64px;
+  }
+  .wz-form .wz-strip > .hint {
+    flex: 1;
+  }
+  .wz-form .wz-strip-text {
+    justify-items: start;
+  }
+  .wz-form .wz-main {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .wz-section {
+    scroll-margin-top: 120px;
+  }
+  .wz-form-footer .btn {
+    flex: 1;
+  }
 }
 .wz-reopen {
   display: flex;

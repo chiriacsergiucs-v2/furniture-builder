@@ -183,6 +183,20 @@ export function WizardForm({
                   )}`
                 : ''}
             </p>
+            {/* Every problem of every section is counted here and listed under Checks (ADR-008). */}
+            <button
+              type="button"
+              className={`btn sm ${c.errors ? 'wz-count-error' : ''}`}
+              onClick={() => jump(REVIEW)}
+            >
+              <Icon
+                name={c.errors ? 'alert-circle' : c.warnings ? 'alert-triangle' : 'check'}
+                className="sm"
+              />
+              {c.problems.length
+                ? t('Checks: {n|# problem|# problems}', { n: c.problems.length })
+                : t('No problems found.')}
+            </button>
           </div>
         </aside>
         <div className="wz-main">
