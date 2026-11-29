@@ -24,6 +24,8 @@ const TYPES = [
 for (const width of [1440, 375]) {
   const phone = width < 500;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 812 : 900 } });
+  // The grouped catalog page, whose header holds "New piece"; the finder (the default since ADR-291) has its own scripts.
+  await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
