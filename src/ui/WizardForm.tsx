@@ -187,6 +187,17 @@ export function WizardForm({
     );
   };
   const review = steps.find((s) => s.id === REVIEW);
+  // Before a type is chosen the type error stays quiet (ADR-191): counted and listed, not shown as red.
+  const quietErrors = typeUntouched;
+  const sizeLine = c.model
+    ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
+        '{n} parts',
+        {
+          n: c.model.panels.length,
+        },
+      )}`
+    : '';
+  const spokenSize = useSettled(sizeLine, 700);
 
   return (
     <div className="wizard wz-form" ref={root}>
@@ -201,7 +212,7 @@ export function WizardForm({
           done: s.id !== REVIEW && done.has(s.id) && !hasError(s.id),
           tone:
             s.id === REVIEW
-              ? c.errors
+              ? c.errors && !typeUntouched
                 ? 'error'
                 : undefined
               : hasError(s.id) && !(s.id === TYPE && typeUntouched)
@@ -220,23 +231,27 @@ export function WizardForm({
             </p>
           )}
           <div className="wz-strip-text">
-            {/* The size line, read out politely as answers change. */}
-            <p className="num" aria-live="polite">
-              {c.model
-                ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
-                    '{n} parts',
-                    { n: c.model.panels.length },
-                  )}`
-                : ''}
+            <p className="num">{sizeLine}</p>
+            {/* Read out politely once typing pauses, not on every keystroke. */}
+            <p className="sr-only" aria-live="polite">
+              {spokenSize}
             </p>
             {/* Every problem of every section is counted here and listed under Checks (ADR-008). */}
             <button
               type="button"
-              className={`btn sm ${c.errors ? 'wz-count-error' : ''}`}
+              className={`btn sm ${quietErrors ? '' : c.errors ? 'wz-count-error' : ''}`}
               onClick={() => jump(REVIEW)}
             >
               <Icon
-                name={c.errors ? 'alert-circle' : c.warnings ? 'alert-triangle' : 'check'}
+                name={
+                  quietErrors
+                    ? 'info'
+                    : c.errors
+                      ? 'alert-circle'
+                      : c.warnings
+                        ? 'alert-triangle'
+                        : 'check'
+                }
                 className="sm"
               />
               {c.problems.length
@@ -393,4 +408,14 @@ export function WizardForm({
       </div>
     </div>
   );
+}
+
+/** The value once it has stopped changing for `ms`; a screen reader hears one line per pause, not per keystroke. */
+function useSettled(value: string, ms: number): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(id);
+  }, [value, ms]);
+  return settled;
 }

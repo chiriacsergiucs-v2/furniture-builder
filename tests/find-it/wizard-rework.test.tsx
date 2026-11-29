@@ -92,9 +92,16 @@ describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)',
     expect(within(section(wiz, 'Type')).getByText('Choose a construction type.').className).toBe(
       'hint',
     );
+    // Before a type is chosen the strip counts the problem but does not show it as an error (ADR-191).
+    expect(
+      within(strip).getByRole('button', { name: 'Checks: 1 problem' }).className,
+    ).not.toContain('wz-count-error');
     await user.click(within(wiz).getByRole('button', { name: 'Use Cabinet (closed box)' }));
     expect(document.activeElement).toBe(within(wiz).getByRole('heading', { name: 'Size' }));
-    expect(within(strip).getByText(/^\d+ × \d+ × \d+ mm · \d+ parts$/)).toBeTruthy();
+    // The visible size line, plus a polite twin for screen readers once typing pauses.
+    expect(within(strip).getAllByText(/^\d+ × \d+ × \d+ mm · \d+ parts$/).length).toBeGreaterThan(
+      0,
+    );
     expect(within(strip).getByRole('button', { name: 'No problems found.' })).toBeTruthy();
 
     // A size typo: one problem under the field, counted in the strip, listed under Checks; the commit waits.
@@ -104,6 +111,9 @@ describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)',
     const message = 'Width must be a whole number from 200 to 3000 mm.';
     expect(widthBox.getAttribute('aria-invalid')).toBe('true');
     expect(within(section(wiz, 'Size')).getAllByText(message)).toHaveLength(1);
+    expect(within(strip).getByRole('button', { name: 'Checks: 1 problem' }).className).toContain(
+      'wz-count-error',
+    );
     await user.click(within(strip).getByRole('button', { name: 'Checks: 1 problem' }));
     expect(document.activeElement).toBe(within(wiz).getByRole('heading', { name: 'Checks' }));
     expect(within(section(wiz, 'Checks')).getByText(message)).toBeTruthy();
