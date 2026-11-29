@@ -753,4 +753,11 @@ export const ru_core2 = {
   'The scan walls do not alternate between the two axes, so they cannot close square.':
     'Стены скана не чередуются по двум осям, поэтому не замыкаются под прямым углом.',
   'The ceiling of the scan is not above its floor.': 'Потолок скана не выше его пола.',
+  'The scan has no floor to take the room from.':
+    'В скане нет пола, по которому можно построить комнату.',
+  'The floor edge is slanted or ragged, so it does not make straight walls along two axes.':
+    'Край пола косой или рваный, поэтому из него не получаются прямые стены по двум осям.',
+  'The scan floor is too large to read.': 'Пол скана слишком велик для чтения.',
+  'The scan has more than one separate floor area; import one room at a time.':
+    'В скане несколько отдельных участков пола; импортируйте по одной комнате.',
 } satisfies Record<string, string>;

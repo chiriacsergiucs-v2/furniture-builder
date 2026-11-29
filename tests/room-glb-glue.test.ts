@@ -2,6 +2,7 @@
 // The lazy glue (src/persist/gltfRoom.ts) with the file reader stood in: hidden meshes are skipped, instanced meshes
 // are refused with a problem, the frame decides whether wall pictures are offered, and drawing without WebGL says so.
 import {
+  BoxGeometry,
   BufferGeometry,
   BufferAttribute,
   Group,
@@ -88,5 +89,70 @@ describe('room scan glue', () => {
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.problems.join(' ')).toMatch(/instanced or skinned/);
+  });
+
+  // A CAD-made room (user 2026-11-29): separate wall boxes with one side open, boards for a floor and furniture at table
+  // height. No closed wall ring and more vertices at table height than at the wall tops.
+  function cadRoom() {
+    const root = new Group();
+    const box = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+      const m = new Mesh(new BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      root.add(m);
+    };
+    box(5.28, 2.6, 0.14, 2.5, 1.3, -0.07); // north wall
+    box(5.28, 2.6, 0.14, 2.5, 1.3, 4.07); // south wall
+    box(0.14, 2.6, 4, -0.07, 1.3, 2); // west wall; the east side is open
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 4; c++) {
+        const [x0, x1] = [c * 1.25 + (c ? 0.001 : 0), (c + 1) * 1.25 - (c < 3 ? 0.001 : 0)];
+        const [z0, z1] = [r * (4 / 3) + (r ? 0.001 : 0), (r + 1) * (4 / 3) - (r < 2 ? 0.001 : 0)];
+        box(x1 - x0, 0.008, z1 - z0, (x0 + x1) / 2, -0.004, (z0 + z1) / 2);
+      }
+    for (let i = 0; i < 15; i++) box(0.1, 0.1, 0.1, 1 + i * 0.2, 0.9, 1 + (i % 3) * 0.5);
+    return root;
+  }
+
+  it('takes the room from the floor when the walls do not close, and its height from the wall tops', async () => {
+    scene.current = cadRoom();
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'cad-room.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('floor');
+    expect(r.room.height).toBe(2600);
+    expect(r.room.outline).toEqual([
+      [0, 0],
+      [5000, 0],
+      [5000, 4000],
+      [0, 4000],
+    ]);
+    expect(r.wallPictures).toBe(true);
+  });
+
+  it('reads the same room when the whole scene is mirrored', async () => {
+    const root = cadRoom();
+    root.scale.x = -1;
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'cad-room.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('floor');
+    expect(r.room.outline).toEqual([
+      [0, 0],
+      [5000, 0],
+      [5000, 4000],
+      [0, 4000],
+    ]);
+  });
+
+  it('keeps the wall slice when the walls do close', async () => {
+    const root = new Group();
+    root.add(new Mesh(geo(RECT, 0, 2.5), mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
+    expect(r.ok && r.source).toBe('walls');
   });
 });

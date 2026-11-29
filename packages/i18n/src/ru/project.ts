@@ -11,6 +11,8 @@ export const ru_project = {
   'Import room from 3D model': 'Импортировать комнату из 3D-модели',
   'Room from the 3D model': 'Комната из 3D-модели',
   '{file}: {w} × {d} × {h} mm': '{file}: {w} × {d} × {h} мм',
+  'The walls of the model do not close, so the outline was taken from its floor. Check the sizes before you use it.':
+    'Стены модели не замкнуты, поэтому контур взят по её полу. Проверьте размеры, прежде чем использовать его.',
   'Measured at mid-height from the model. Walls are straight lines; wall thickness is ignored.':
     'Измерено по модели на половине высоты. Стены — прямые линии; толщина стен не учитывается.',
   'Room made from the 3D model.': 'Комната создана из 3D-модели.',
