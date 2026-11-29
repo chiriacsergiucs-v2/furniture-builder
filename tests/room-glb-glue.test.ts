@@ -52,6 +52,8 @@ const RECT: [number, number][] = [
   [0, 3],
 ];
 const mat = new MeshBasicMaterial();
+/** The corners in a fixed order: which corner a scan starts from is not what these tests are about. */
+const sorted = (pts: number[][]) => pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 
 function soup(tris: number[]) {
   const g = new BufferGeometry();
@@ -138,6 +140,7 @@ describe('room scan glue', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.source).toBe('floor');
+    expect(r.sliceMm).toBeNull();
     expect(r.room.height).toBe(2600);
     expect(r.room.outline).toEqual([
       [0, 0],
@@ -165,6 +168,169 @@ describe('room scan glue', () => {
     ]);
   });
 
+  // A wall ring (user 2026-11-29): one mesh, an outer loop and an inner loop (the inner box has flipped winding), the
+  // inner face 6000 x 5000 mm minus 0.2 m walls. Furniture touches the inner wall.
+  function prism(
+    x0: number,
+    z0: number,
+    x1: number,
+    z1: number,
+    y0: number,
+    y1: number,
+    inward: boolean,
+  ) {
+    // Side faces; (p, q) walked counter-clockwise has its normal on the left (inside), clockwise on the right (outside).
+    const walk: [number, number][] = inward
+      ? [
+          [x0, z0],
+          [x1, z0],
+          [x1, z1],
+          [x0, z1],
+        ]
+      : [
+          [x0, z0],
+          [x0, z1],
+          [x1, z1],
+          [x1, z0],
+        ];
+    const out: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const [p, q] = [walk[i], walk[(i + 1) % 4]];
+      out.push(p[0], y0, p[1], q[0], y0, q[1], q[0], y1, q[1]);
+      out.push(p[0], y0, p[1], q[0], y1, q[1], p[0], y1, p[1]);
+    }
+    return out;
+  }
+  const ringTris = (y0: number, y1: number) => [
+    ...prism(0, 0, 6, 5, y0, y1, false),
+    ...prism(0.2, 0.2, 5.8, 4.8, y0, y1, true),
+  ];
+  const INNER = [
+    [0, 0],
+    [5600, 0],
+    [5600, 4600],
+    [0, 4600],
+  ];
+  function furniture(root: Group) {
+    const b = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+      const m = new Mesh(new BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      root.add(m);
+    };
+    b(1, 0.8, 1, 0.7, 0.4, 0.7); // touches the west and north inner faces
+    b(0.8, 2, 0.8, 5.4, 1, 4.4); // a wardrobe in the south-east corner
+    b(1.5, 0.45, 0.9, 3, 0.225, 4.35); // a sofa against the south wall
+  }
+
+  it('reads the inner face of one wall ring, with furniture against it, at mid-height', async () => {
+    const root = new Group();
+    root.add(new Mesh(soup(ringTris(0, 2.6)), mat));
+    furniture(root);
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'ring.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('walls');
+    expect(r.sliceMm).toBe(1300);
+    expect(r.room.height).toBe(2600);
+    expect(sorted(r.room.outline)).toEqual(sorted(INNER));
+  });
+
+  // Windows cut the ring at mid-height: a low ring, a high ring and pillars between them close nowhere at 1.3 m.
+  function windowRoom() {
+    const root = new Group();
+    root.add(new Mesh(soup(ringTris(0, 0.9)), mat));
+    root.add(new Mesh(soup(ringTris(2.1, 2.6)), mat));
+    for (const [x, z] of [
+      [0.1, 0.1],
+      [5.9, 0.1],
+      [5.9, 4.9],
+      [0.1, 4.9],
+      [3, 0.1],
+    ]) {
+      const m = new Mesh(new BoxGeometry(0.2, 1.2, 0.2), mat);
+      m.position.set(x, 1.5, z);
+      root.add(m);
+    }
+    furniture(root);
+    return root;
+  }
+
+  it('reads the ring at a lower height when the windows break it at mid-height', async () => {
+    scene.current = windowRoom();
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'windows.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('walls');
+    expect(r.sliceMm).toBe(390);
+    expect(r.room.height).toBe(2600);
+    expect(sorted(r.room.outline)).toEqual(sorted(INNER));
+  });
+
+  it('reads the same ring under a mirrored parent', async () => {
+    const root = windowRoom();
+    root.scale.x = -1;
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'windows.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('walls');
+    expect(r.sliceMm).toBe(390);
+    expect(sorted(r.room.outline)).toEqual(sorted(INNER));
+  });
+
+  // The ring is checked against the floor (src/core/roomWalls.ts): a piece of furniture or a sky box is not the room.
+  const floorQuad = (x0: number, z0: number, x1: number, z1: number) => [
+    ...[x0, 0, z0, x0, 0, z1, x1, 0, z1],
+    ...[x0, 0, z0, x1, 0, z1, x1, 0, z0],
+  ];
+  async function scanOf(...parts: number[][]) {
+    const root = new Group();
+    for (const p of parts) root.add(new Mesh(soup(p), mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    return scanToRoom(new ArrayBuffer(8), 'ring.glb');
+  }
+
+  it('takes a ring whose area matches the floor', async () => {
+    const r = await scanOf(ringTris(0, 2.6), floorQuad(0.2, 0.2, 5.8, 4.8));
+    expect(r.ok && r.source).toBe('walls');
+  });
+
+  it('does not take a hollow cabinet-sized ring when the floor is much larger', async () => {
+    const cabinet = [
+      ...prism(1, 1, 2.2, 2.2, 0, 2.6, false),
+      ...prism(1.1, 1.1, 2.1, 2.1, 0, 2.6, true),
+    ];
+    const r = await scanOf(cabinet, floorQuad(0, 0, 6, 5));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('floor');
+    expect(r.sliceMm).toBeNull();
+    expect(r.room.outline).toEqual([
+      [0, 0],
+      [6000, 0],
+      [6000, 5000],
+      [0, 5000],
+    ]);
+  });
+
+  it('does not take a sky-box-like huge inward box with a normal floor', async () => {
+    const r = await scanOf(prism(-10, -10, 10, 10, 0, 2.6, true), floorQuad(0, 0, 6, 5));
+    expect(r.ok && r.source).toBe('floor');
+  });
+
+  it('reads one outward-faced sheet by the mid-height slice (the second try)', async () => {
+    const r = await scanOf(prism(0, 0, 4, 3, 0, 2.5, false));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('walls');
+    expect(r.sliceMm).toBe(Math.round(2.5 * 500));
+  });
+
   it('keeps the wall slice when the walls do close', async () => {
     const root = new Group();
     root.add(new Mesh(geo(RECT, 0, 2.5), mat));
@@ -172,6 +338,7 @@ describe('room scan glue', () => {
     const { scanToRoom } = await import('../src/persist/gltfRoom');
     const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
     expect(r.ok && r.source).toBe('walls');
+    expect(r.ok && r.sliceMm).toBe(1250);
   });
 
   it('a CAD room with a window gap gives one window with exact wall, from, width, sill and height', async () => {
@@ -182,7 +349,9 @@ describe('room scan glue', () => {
     const r = await scanToRoom(new ArrayBuffer(8), 'cad.glb');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.source).toBe('floor');
+    // One closed shell with a window: its ring is whole below the sill, so the walls are read at 15 % of the height.
+    expect(r.source).toBe('walls');
+    expect(r.sliceMm).toBe(375);
     expect(r.openings).toEqual({
       doors: 0,
       windows: 1,

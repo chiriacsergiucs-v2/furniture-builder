@@ -130,6 +130,10 @@ something, write "not found in the repo" instead of inferring it. An empty or mi
 - `Stop`: `scripts/reply_length_hook.py` blocks a reply once when it is longer than 150 words (fenced code does not count),
   so replies stay short (N315, user: "Lower your verbosity", "Keep it short, concise"). A reply that the user asked for as a
   deliverable (a report, an audit, an explanation) starts with `[long]` and passes.
+- `extraKnownMarketplaces` and `enabledPlugins`: the Anthropic `knowledge-work-plugins` marketplace and its `design` plugin
+  (skills `design:design-critique`, `design:accessibility-review`, `design:ux-copy` and others) load in every session
+  (user 2026-11-29, N464: the install card did not show, "Repo settings.json"). Its bundled connectors stay off until
+  connected in claude.ai.
 - `permissions.allow`: only the checks in _Commands_ (`pnpm format`, `format:check`, `typecheck`, `lint`, `test`, `build`,
   `build:ci`, `docs:check`, `pnpm exec vitest`) run without a prompt (user 2026-11-15). `pnpm browser:capture` is not
   listed (toggle `browser-on-demand`). Editing this file needs the user's request.

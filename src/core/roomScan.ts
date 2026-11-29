@@ -2,10 +2,11 @@
  * A GLB room scan as the room (goals/room-glb-import.md, docs/research/2026-11-29-glb-room-import.md). Pure code: the
  * lazy glue reads the file and hands arrays in; this file turns them into a validated `Room`. It never throws.
  *
- * Walls have no thickness (docs/adr/GAPS.md:1986): the glue slices the scan at mid-height between the floor and the
- * ceiling (`heightFromVertices`, then `sliceTriangles` at (floor + ceiling) / 2), so the slice meets the inner wall
- * faces and the footprint is the inner one. A door or window opening at that height leaves a gap in the loop, and the
- * import is refused with a problem instead of guessing.
+ * Walls have no thickness (docs/adr/GAPS.md:1986): the glue slices the scan between the floor and the ceiling
+ * (`heightFromVertices`, then `sliceTriangles`), so the slice meets the inner wall faces and the footprint is the inner
+ * one. A wall ring is read mesh by mesh at the height where it closes (src/core/roomWalls.ts); otherwise every mesh is
+ * sliced together at mid-height as the second try. A door or window opening at that height leaves a gap in the loop, and the import is
+ * refused with a problem instead of guessing.
  *
  * World units in are metres, y up; units out are integer millimetres (ADR-003). The whole footprint is turned
  * rigidly by one angle so the main wall direction is axis-parallel (ADR-059). A wall still more than the tolerance
@@ -30,24 +31,32 @@ const LEVEL_MIN_SHARE = 0.05;
 const LEVEL_TOP_SHARE = 0.005;
 const LEVEL_TOP_VERTICES = 4;
 /** Segment ends and chain nodes closer than this many metres (0.5 mm) are the same point. */
-const JOIN_M = 0.0005;
+export const JOIN_M = 0.0005;
 /** Walls off their axis by less than this many degrees are not reported as straightened (rounding noise). */
 const STRAIGHTENED_MIN_DEG = 0.05;
 
 export type Segment = [number, number, number, number];
 
-/** Segments (x1, z1, x2, z2) where triangles cross the horizontal plane at height `y` (metres). */
+/**
+ * Segments (x1, z1, x2, z2) where triangles cross the horizontal plane at height `y` (metres). Each segment runs in the
+ * direction (-nz, nx), where (nx, nz) is the horizontal part of its triangle's outward normal, so the solid is on the
+ * left of travel in the (x, z) plane (x right, z up); callers that ignore the order are not affected. `range` is the
+ * triangles `[from, to)` to slice (a mesh's own triangles); all of them when omitted.
+ */
 export function sliceTriangles(
   positions: Float32Array,
   indices: Uint32Array | null,
   y: number,
+  range?: [number, number],
 ): Segment[] {
   const out: Segment[] = [];
   if (!positions || !Number.isFinite(y)) return out;
   const nv = Math.floor(positions.length / 3);
   const nt = Math.floor((indices ? indices.length : nv) / 3);
   const at = (k: number) => (indices ? indices[k] : k);
-  for (let i = 0; i < nt; i++) {
+  const from = Math.max(0, range ? Math.floor(range[0]) : 0);
+  const to = Math.min(nt, range ? Math.floor(range[1]) : nt);
+  for (let i = from; i < to; i++) {
     const v = [at(3 * i), at(3 * i + 1), at(3 * i + 2)];
     if (v.some((k) => !(k >= 0 && k < nv))) continue;
     const pts: [number, number][] = [];
@@ -69,8 +78,19 @@ export function sliceTriangles(
       pts.length === 2 &&
       pts.flat().every(Number.isFinite) &&
       (pts[0][0] !== pts[1][0] || pts[0][1] !== pts[1][1])
-    )
+    ) {
+      // Horizontal part of (b - a) x (c - a): the outward normal for a counter-clockwise triangle.
+      const [a, b, c] = [v[0] * 3, v[1] * 3, v[2] * 3];
+      const nx =
+        (positions[b + 1] - positions[a + 1]) * (positions[c + 2] - positions[a + 2]) -
+        (positions[b + 2] - positions[a + 2]) * (positions[c + 1] - positions[a + 1]);
+      const nz =
+        (positions[b] - positions[a]) * (positions[c + 1] - positions[a + 1]) -
+        (positions[b + 1] - positions[a + 1]) * (positions[c] - positions[a]);
+      const along = (pts[1][0] - pts[0][0]) * -nz + (pts[1][1] - pts[0][1]) * nx;
+      if (along < 0) pts.reverse();
       out.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
+    }
   }
   return out;
 }
@@ -128,7 +148,7 @@ function chain(segments: Segment[]): { pts: [number, number][] } | { problem: st
     if (n.adj.size !== 2)
       return {
         problem: t(
-          'The scan walls at mid-height do not close into one loop: a wall is open or joins more than two walls.',
+          'The scan walls do not close into one loop: a wall is open or joins more than two walls.',
         ),
       };
   const start = nodes.keys().next().value as string;

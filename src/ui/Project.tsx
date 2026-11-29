@@ -1742,6 +1742,7 @@ function RoomSection() {
     straightened: { wall: number; deg: number }[];
     wallPictures: boolean;
     source: 'walls' | 'floor';
+    sliceMm: number | null;
     openings: Extract<ScanResult, { ok: true }>['openings'];
   };
   // A preview or its problems belong to one project and one room: they show only while both are unchanged, and a read
@@ -1942,9 +1943,14 @@ function RoomSection() {
                 })}
               </p>
               <p className="hint">
-                {t(
-                  'Measured at mid-height from the model. Walls are straight lines; wall thickness is ignored.',
-                )}
+                {scanned.source === 'floor'
+                  ? t(
+                      "Taken from the model's floor. Walls are straight lines; wall thickness is ignored.",
+                    )
+                  : t(
+                      "Measured from the model's walls {n} mm above the floor. Walls are straight lines; wall thickness is ignored.",
+                      { n: scanned.sliceMm ?? 0 },
+                    )}
               </p>
               {scanned.source === 'floor' && (
                 <p className="hint warn">

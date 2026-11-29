@@ -432,6 +432,12 @@ export const ru_shell = {
   'Catalog finder (preview)': 'Поиск по каталогу (предпросмотр)',
   'on: search and filters': 'вкл.: поиск и фильтры',
   'off: the grouped catalog': 'выкл.: каталог по группам',
+  // The New-piece wizard as one form (ADR-310).
+  'New piece form (preview)': 'Форма нового изделия (предпросмотр)',
+  'on: one form with a live preview': 'вкл.: одна форма с живым предпросмотром',
+  'off: the step-by-step wizard': 'выкл.: пошаговый мастер',
+  'Use defaults: {step}': 'Взять значения по умолчанию: {step}',
+  'Suggestions for this step': 'Предложения для этого шага',
   'Selection path': 'Путь выбора',
   Overview: 'Обзор',
   // The edit bar and the jump index (ADR-295).

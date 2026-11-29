@@ -97,6 +97,9 @@ export async function renderApp(width: number) {
   localStorage.setItem('fb:canvasEditor', 'off');
   // The grouped catalog page is tested here; the finder is the default and has its own tests and browser script.
   localStorage.setItem('fb:catalogFinder', 'off');
+  // The step-by-step wizard is tested here; the one form is the default since ADR-310 and has its own tests
+  // (tests/find-it/wizard-rework.test.tsx), which set the flag before this runs.
+  if (localStorage.getItem('fb:newWizard') === null) localStorage.setItem('fb:newWizard', 'off');
   // The languages stored on the device (ADR-153, ADR-157), read before the app's modules, and the chosen language's
   // dictionary loaded before them (ADR-229), as main.tsx does.
   const { langReady } = await import('../../src/langInit');

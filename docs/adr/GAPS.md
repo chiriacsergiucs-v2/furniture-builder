@@ -1979,6 +1979,18 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
+### G-625: prompt-to-goal skill is written but not run
+
+- Status: Open
+- Origin: N455, PR #376, user 2026-11-29
+- Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository
+- Request: a clean skill that can be used on any repo and on any user prompt
+- Questions: none
+- Suggested pick: Run prompt-to-goal on one prompt here, then run goal-runner on the goal it writes on the user's word
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-626: Room walls have no thickness
 
 - Status: Open
@@ -2020,18 +2032,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Medium
 - Issue: Touch behaviour of the 3D wall drag is unverified on a device.
 - Fix: Check on a phone, adjust the pointer handling if needed.
-
-### G-625: prompt-to-goal skill is written but not run
-
-- Status: Open
-- Origin: N455, PR #376, user 2026-11-29
-- Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository
-- Request: a clean skill that can be used on any repo and on any user prompt
-- Questions: none
-- Suggested pick: Run prompt-to-goal on one prompt here, then run goal-runner on the goal it writes on the user's word
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
 
 ### G-629: Room from 3D model: wall picture render not proven in a real browser
 
@@ -2091,4 +2091,28 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Suggested pick: Delete or hide a mesh next (clears clutter from CAD scenes), then recolour; store and room link only on request (needs an ADR and a Dexie version).
 - Work: Medium
 - Impact: Medium
+- Necessity: Low-medium
+
+### G-634: tests/find-it/mesh-edit.test.tsx failed once in the full suite, passes alone
+
+- Status: Open
+- Origin: N461, 2026-11-29
+- Missing: 'Download started: Cabinet-edited.glb' was not found in one full-suite run (agent report); the same file passes alone (12 of 12) and the next full run passed (348 files). Cause not found: a timing race under load is suspected, unproven.
+- Request: Fix this error (living-room-v11-contrast.glb)
+- Questions: Does it fail in CI? A waitFor timeout, or a real race in the download note?
+- Suggested pick: If it fails again in CI, find the race in src/ui/MeshEditDialog.tsx (download note) before raising the test timeout.
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-635: Room from 3D model: wall ring height rule, fallback to other loops, slice speed
+
+- Status: Open
+- Origin: N461, review 2026-11-29
+- Missing: The ring height is the fraction whose biggest hole loop has the largest area, so a model with recesses can pick a non-representative height (src/core/roomWalls.ts); if the best loop fails footprintFromSegments (an off-axis bay) no other loop or height is tried; slicing is 9 height passes over every triangle with per-triangle allocations and no y-range culling, likely seconds on a phone for 500k triangles (unmeasured).
+- Request: Fix this error (living-room-v11-contrast.glb)
+- Questions: Is the first valid fraction in preference order better than the largest area? Are 500k-triangle room files expected on phones?
+- Suggested pick: Take the first fraction in preference order whose loop passes footprintFromSegments, then try the next loop; cull meshes by y-range before slicing.
+- Work: Medium
+- Impact: Low-medium
 - Necessity: Low-medium
