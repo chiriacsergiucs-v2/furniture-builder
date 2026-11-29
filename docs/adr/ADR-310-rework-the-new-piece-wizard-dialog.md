@@ -25,7 +25,7 @@ margin is under the 10 % gate, so the user picked: "C1′ One live form" (AskUse
 ## Decision
 
 Behind a device flag `fb:newWizard` (`src/store/useNewWizard.ts`, the same pattern as `src/store/useCanvasEditor.ts`,
-off by default, a switch in More), the wizard dialog renders one live form:
+a switch in More; on by default since the user's pick 2026-11-29, "On by default, old behind switch"), the wizard dialog renders one live form:
 
 1. **Flag and frame.** `WizardDialog` keeps its close guard, draft, reopen and Add to project; with the flag on it hosts
    the new form, with the flag off the old stepper unchanged.
@@ -53,8 +53,8 @@ stored answers (`Design.wizard.answers`), the draft shape and Dexie do not chang
 ## Scope
 
 - In scope: the wizard dialog body and footer, the flag and its More switch, the find-it tests.
-- Out of scope: the entry points (New, Project "Add a piece", Catalog "New piece"); turning the flag on by default
-  (asked at the end, `ui-rework` step 5); Android Back asking before close (no history entry exists today, spec
+- Out of scope: the entry points (New, Project "Add a piece", Catalog "New piece"); removing the stepper (the user
+  kept it behind the switch, 2026-11-29); Android Back asking before close (no history entry exists today, spec
   _Doubt log_).
 
 ## Consequences
@@ -67,11 +67,12 @@ stored answers (`Design.wizard.answers`), the draft shape and Dexie do not chang
 
 ## Done when
 
-- [ ] The flag `fb:newWizard` exists, off by default, with a switch in More; flag off shows the old stepper unchanged.
-- [ ] Flag on: every construction type renders as one form with its sections, and creates a piece from the footer.
-- [ ] The preview strip stays in view on a phone and shows the problem count; Checks lists every problem.
-- [ ] The type's cards show under the type radios; a later step's cards open from its section; a card fills the form.
-- [ ] Reopen ("Update piece"), Add to project and the draft work with the flag on.
-- [ ] Every new text has its Russian entry (`pnpm typecheck`).
-- [ ] Find-it passes from the bare app: `tests/find-it/wizard-rework.test.tsx` at 390 and 1280 px and
+- [x] The flag `fb:newWizard` exists, on by default (user 2026-11-29), with a switch in More; flag off shows the old
+      stepper unchanged.
+- [x] Flag on: every construction type renders as one form with its sections, and creates a piece from the footer.
+- [x] The preview strip stays in view on a phone and shows the problem count; Checks lists every problem.
+- [x] The type's cards show under the type radios; a later step's cards open from its section; a card fills the form.
+- [x] Reopen ("Update piece"), Add to project and the draft work with the flag on.
+- [x] Every new text has its Russian entry (`pnpm typecheck`).
+- [x] Find-it passes from the bare app: `tests/find-it/wizard-rework.test.tsx` at 390 and 1280 px and
       `tools/wizard-rework/find-it.mjs` at 360 and 390 px, flag off and on; the earlier wizard scripts still pass.
