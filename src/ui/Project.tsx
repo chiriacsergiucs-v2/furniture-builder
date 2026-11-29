@@ -40,7 +40,8 @@ import {
 import type { ProjectTemplate } from '../core/projectTemplate';
 import { useDesign } from '../store/designStore';
 import { ErrorAlert, Group, InfoTip, MmField, Segmented, Select, Toggle } from './controls';
-import { holdScan } from './roomScanHold';
+import { heldScanFor, holdScan } from './roomScanHold';
+import { wallsFromModel } from './wallFromModel';
 import { useCanvas } from './CanvasEditor';
 import { WallBackground } from './WallBackground';
 import { RoomFeatures } from './RoomFeatures';
@@ -1740,6 +1741,7 @@ function RoomSection() {
     straightened: { wall: number; deg: number }[];
     wallPictures: boolean;
     source: 'walls' | 'floor';
+    openings: { doors: number; windows: number; dropped: number };
   };
   // A preview or its problems belong to one project and one room: they show only while both are unchanged, and a read
   // that finishes after either changed is dropped.
@@ -1753,6 +1755,35 @@ function RoomSection() {
   const scanned = live?.scanned ?? null;
   const scanProblems = live?.problems ?? [];
   const scanToken = useRef(0);
+  // Walls drawn from the model after "Use this room": progress and the reason each failed wall gives. A project switch
+  // or unmount stops the loop (the stale checks, as in WallBackground).
+  const [wallRun, setWallRun] = useState<{ n: number; of: number } | null>(null);
+  const [wallProblems, setWallProblems] = useState<string[]>([]);
+  const wallRunToken = useRef(0);
+  useEffect(
+    () => () => {
+      wallRunToken.current++;
+    },
+    [],
+  );
+  const drawAllWalls = async () => {
+    const projectId = project.id;
+    const now = useDesign.getState().project?.room;
+    const held = now && heldScanFor(projectId, now);
+    if (!now || !held) return;
+    const token = ++wallRunToken.current;
+    const stale = () =>
+      token !== wallRunToken.current || useDesign.getState().project?.id !== projectId;
+    setWallProblems([]);
+    const r = await wallsFromModel(projectId, now, held, stale, (n, of) => setWallRun({ n, of }));
+    if (token === wallRunToken.current) setWallRun(null);
+    if (r.stopped) return;
+    setWallProblems(r.problems);
+    useUi.getState().setNotice({
+      ok: r.drawn === r.total,
+      text: `${t('Room made from the 3D model.')} ${t('{n} of {m} wall pictures drawn.', { n: r.drawn, m: r.total })}`,
+    });
+  };
   const latest = useRef({ id: project.id, room });
   useEffect(() => {
     latest.current = { id: project.id, room };
@@ -1893,6 +1924,33 @@ function RoomSection() {
                   )}
                 </p>
               )}
+              <p>
+                {scanned.wallPictures
+                  ? t('{d|# door|# doors} and {w|# window|# windows} found in the model.', {
+                      d: scanned.openings.doors,
+                      w: scanned.openings.windows,
+                    })
+                  : t(
+                      'No doors or windows were looked for: the model could not be matched to this room.',
+                    )}
+              </p>
+              {scanned.openings.dropped > 0 && (
+                <p className="hint warn">
+                  {t(
+                    '{n|# opening was|# openings were} left out because the room checks did not accept it.',
+                    {
+                      n: scanned.openings.dropped,
+                    },
+                  )}
+                </p>
+              )}
+              {scanned.wallPictures && (
+                <p className="hint">
+                  {t(
+                    'Wall pictures are drawn from the shapes and colours of the model, because a 3D file carries no images.',
+                  )}
+                </p>
+              )}
               {scanned.straightened.map((w) => (
                 <p key={w.wall} className="hint warn">
                   {t('Wall {n} turned {a}° onto its axis.', { n: w.wall, a: w.deg })}
@@ -1914,10 +1972,13 @@ function RoomSection() {
                     if (scanned.wallPictures)
                       holdScan(project.id, scanned.room, scanned.scene, scanned.rotationDeg);
                     setScan(null);
-                    useUi.getState().setNotice({
-                      ok: true,
-                      text: t('Room made from the 3D model.'),
-                    });
+                    setWallProblems([]);
+                    if (scanned.wallPictures) void drawAllWalls();
+                    else
+                      useUi.getState().setNotice({
+                        ok: true,
+                        text: t('Room made from the 3D model.'),
+                      });
                   }}
                 >
                   {t('Use this room')}
@@ -1933,6 +1994,14 @@ function RoomSection() {
         <>
           {/* Set once, edited rarely: a closed fold whose summary names the room (ADR-160). Wall warnings stay
               outside it. */}
+          {wallRun && (
+            <p className="hint" role="status">
+              {t('Drawing wall {n} of {m}', { n: wallRun.n, m: wallRun.of })}
+            </p>
+          )}
+          {wallProblems.map((p, k) => (
+            <ErrorAlert key={`${k}-${p}`} message={p} />
+          ))}
           <Fold className={`group room-fold${flat ? ' flat' : ''}`}>
             <Sum className={flat ? 'group-title' : undefined}>
               <span className="room-sum">

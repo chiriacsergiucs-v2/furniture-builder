@@ -11,6 +11,8 @@ import {
   MeshBasicMaterial,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { validateRoom } from '../src/core/room';
+import { cadRoomTriangles } from './find-it/room-fixture';
 
 const scene = vi.hoisted(() => ({ current: undefined as unknown }));
 vi.mock('../src/persist/gltf', () => ({ parseGltf: async () => scene.current }));
@@ -40,6 +42,12 @@ const RECT: [number, number][] = [
   [0, 3],
 ];
 const mat = new MeshBasicMaterial();
+
+function soup(tris: number[]) {
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(Float32Array.from(tris), 3));
+  return g;
+}
 
 describe('room scan glue', () => {
   it('skips a hidden mesh, offers wall pictures, and drawing without WebGL names the cause', async () => {
@@ -154,5 +162,34 @@ describe('room scan glue', () => {
     const { scanToRoom } = await import('../src/persist/gltfRoom');
     const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
     expect(r.ok && r.source).toBe('walls');
+  });
+
+  it('a CAD room with a window gap gives one window with exact wall, from, width, sill and height', async () => {
+    const root = new Group();
+    root.add(new Mesh(soup(cadRoomTriangles()), mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'cad.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('floor');
+    expect(r.openings).toEqual({ doors: 0, windows: 1, dropped: 0 });
+    expect(r.room.features).toHaveLength(1);
+    const f = r.room.features[0];
+    expect(f.kind).toBe('window');
+    // The wall along z = 0 and the window's distance from that wall's start corner.
+    const o = r.room.outline;
+    const wall = o.findIndex((a, i) => a[1] === 0 && o[(i + 1) % o.length][1] === 0);
+    expect(f.wall).toBe(wall);
+    const forward = o[wall][0] < o[(wall + 1) % o.length][0];
+    expect([f.from, f.width, f.sill, f.height, f.depth]).toEqual([
+      forward ? 1000 : 2000,
+      1000,
+      900,
+      1200,
+      0,
+    ]);
+    expect(f.label).toBe('Window 1');
+    expect(validateRoom(r.room)).toEqual([]);
   });
 });

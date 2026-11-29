@@ -1,5 +1,15 @@
 /** Russian text for project (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_project = {
+  '{d|# door|# doors} and {w|# window|# windows} found in the model.':
+    'В модели найдено: {d|# дверь|# двери|# дверей} и {w|# окно|# окна|# окон}.',
+  'No doors or windows were looked for: the model could not be matched to this room.':
+    'Двери и окна не искались: модель не удалось сопоставить с этой комнатой.',
+  '{n|# opening was|# openings were} left out because the room checks did not accept it.':
+    '{n|# проём пропущен|# проёма пропущено|# проёмов пропущено}: проверки комнаты их не приняли.',
+  'Wall pictures are drawn from the shapes and colours of the model, because a 3D file carries no images.':
+    'Изображения стен рисуются по формам и цветам модели, потому что 3D-файл не содержит изображений.',
+  '{n} of {m} wall pictures drawn.': 'Нарисовано изображений стен: {n} из {m}.',
+  'Drawing wall {n} of {m}': 'Рисование стены {n} из {m}',
   'The 3D model could not be turned into a room.': 'Не удалось построить комнату из 3D-модели.',
   'The model uses instanced or skinned meshes, which a room import does not support.':
     'Модель использует инстансированные или скиннинговые меши; импорт комнаты их не поддерживает.',
