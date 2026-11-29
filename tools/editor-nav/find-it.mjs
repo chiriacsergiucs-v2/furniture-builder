@@ -31,6 +31,8 @@ for (const width of [1280, 390]) {
     hasTouch: phone,
     isMobile: phone,
   });
+  // The grouped catalog page is tested here; the finder is the default since ADR-291 and has its own script.
+  await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   const errors = [];
@@ -115,13 +117,18 @@ for (const width of [1280, 390]) {
   await page.goto(url);
   await page.waitForTimeout(500);
 
-  // 1. Bare app, nothing open: Gaps and Research have no Back to the editor.
+  // 1. Bare app, nothing open: Information and guides, and the Gaps page reached from it (MoreMenu.tsx: Gaps is on
+  // the Information page since the More menu was trimmed), have no Back to the editor.
   for (const [item, main] of [
-    [/^Gaps/, 'Gaps'],
     [/^Information and guides/, 'Information and guides'],
+    [/^Gaps/, 'Gaps'],
   ]) {
-    await more();
-    await click(page.getByRole('button', { name: item }));
+    if (main === 'Gaps') {
+      await click(page.getByRole('button', { name: item }));
+    } else {
+      await more();
+      await click(page.getByRole('button', { name: item }));
+    }
     const m = page.getByRole('main', { name: main });
     await m.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
     check(
