@@ -5534,6 +5534,39 @@ button.tile:hover {
   flex: 1;
   min-width: 0;
 }
+.my-models .model-row {
+  flex-wrap: wrap;
+}
+/* Edit meshes (ADR-309): the tool's own 3D canvas, node list and actions; nothing wider than the dialog. */
+.mesh-edit {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.mesh-canvas {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.mesh-canvas:empty {
+  display: none;
+}
+.mesh-nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+  max-height: 200px;
+  overflow: auto;
+}
+.mesh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
 .my-models .glyph img {
   width: 36px;
   height: 36px;

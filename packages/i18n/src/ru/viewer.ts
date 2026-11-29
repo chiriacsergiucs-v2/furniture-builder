@@ -149,6 +149,38 @@ export const ru_viewer = {
     'Техника, мойки или декор из файла .glb или .gltf на этом устройстве, до 30 МБ и 500 000 треугольников. Только для показа: не раскраивается, не оценивается и не покупается. Ничего не загружается.',
   'Importing…': 'Импорт…',
   'Import 3D model': 'Импортировать 3D-модель',
+
+  // Edit meshes (ui/MeshEditDialog.tsx)
+  'Edit meshes': 'Править меши',
+  'Edit the meshes of {name}': 'Править меши модели {name}',
+  'Edit meshes: {name}': 'Правка мешей: {name}',
+  'Node {n}': 'Узел {n}',
+  'Move x': 'Сдвиг по x',
+  'Move y': 'Сдвиг по y',
+  'Move z': 'Сдвиг по z',
+  'Scale x': 'Масштаб по x',
+  'Scale y': 'Масштаб по y',
+  'Scale z': 'Масштаб по z',
+  'The 3D view needs WebGL, which is not available here. Pick a node from the list.':
+    '3D-виду нужен WebGL, он здесь недоступен. Выберите узел в списке.',
+  'Tap a mesh in the 3D view or a node in the list to pick it. Drag to look around.':
+    'Нажмите на меш в 3D-виде или на узел в списке, чтобы выбрать его. Тяните, чтобы осмотреться.',
+  'Nodes of the model': 'Узлы модели',
+  'This model has no nodes to edit.': 'В этой модели нет узлов для правки.',
+  'Edit the picked node': 'Правка выбранного узла',
+  'Picked: {name}': 'Выбрано: {name}',
+  'Now: move {x}, {y}, {z} mm; turn {deg}°; scale {sx}, {sy}, {sz}':
+    'Сейчас: сдвиг {x}, {y}, {z} мм; поворот {deg}°; масштаб {sx}, {sy}, {sz}',
+  'What you type is added to the node as it is now; leave a field empty to keep it. Move is along the model’s x, y, z; turn is about the vertical axis; scale is a factor above 0.':
+    'Введённое добавляется к узлу как он есть сейчас; пустое поле оставляет значение. Сдвиг идёт по осям x, y, z модели, поворот — вокруг вертикальной оси, масштаб — коэффициент больше 0.',
+  'Nothing is picked yet.': 'Пока ничего не выбрано.',
+  'Download edited .glb': 'Скачать изменённый .glb',
+  'The new file is written by three.js and may leave out parts of the model that three.js does not load, such as unknown extensions. The stored model and the original file are not changed.':
+    'Новый файл записывает three.js, и в нём может не быть частей модели, которые three.js не загружает, например неизвестных расширений. Сохранённая модель и исходный файл не меняются.',
+  'The edited file did not pass the check: {problem}':
+    'Изменённый файл не прошёл проверку: {problem}',
+  'The edited file could not be written: {message}':
+    'Не удалось записать изменённый файл: {message}',
   '{n} triangles': 'треугольников: {n}',
   '{name} (3D model), {w} by {d} mm': '{name} (3D-модель), {w} на {d} мм',
   '{name} (3D model), {w} wide, {h} high': '{name} (3D-модель), ширина {w}, высота {h}',
