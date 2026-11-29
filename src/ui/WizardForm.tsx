@@ -14,10 +14,12 @@ import {
   fieldOptions,
   nextOpenStep,
   resolve,
+  stepsWriting,
   visibleFields,
   visibleSteps,
   withType,
 } from '../core/wizard/engine';
+import { generatorAt, type Suggestion } from '../core/wizard/suggest';
 import type { Answers, AnswerValue, StepDef } from '../core/wizard/types';
 import { t, tr } from '@furniture-builder/i18n';
 import type { WizardDraft } from '../store/uiStore';
@@ -29,6 +31,7 @@ import {
   PartsSummary,
   PreviewPicture,
   ProblemList,
+  Suggestions,
   commitLabel,
   useCommit,
   useWizardBoards,
@@ -54,6 +57,8 @@ export function WizardForm({
   const [done, setDone] = useState<Set<string>>(
     () => new Set(reopened ? visibleSteps(reopened).map((s) => s.id) : []),
   );
+  // Sections whose "Suggestions for this step" is open: their cards are computed only then.
+  const [cardsOpen, setCardsOpen] = useState<Set<string>>(() => new Set());
   const r = resolve(a);
   const steps = visibleSteps(a);
   const c = check(a);
@@ -94,6 +99,7 @@ export function WizardForm({
     if (id === 'type') {
       setA((prev) => withType(prev, String(v)));
       setDone(new Set([TYPE]));
+      setCardsOpen(new Set());
       return;
     }
     setA((prev) => ({ ...prev, [id]: v }));
@@ -119,6 +125,29 @@ export function WizardForm({
     );
     markDone([step.id]);
   };
+  const closeCards = (id: string) =>
+    setCardsOpen((prev) => new Set([...prev].filter((x) => x !== id)));
+  const toggleCards = (id: string) =>
+    setCardsOpen((prev) =>
+      prev.has(id) ? new Set([...prev].filter((x) => x !== id)) : new Set([...prev, id]),
+    );
+  /** A card stores only the keys its axes write; the steps it covers are done; the form moves to the next open one. */
+  const use = (stepId: string, s: Suggestion) => {
+    const gen = generatorAt(a, stepId);
+    const covered = stepsWriting(s.answers, gen ? gen.axes.flatMap((ax) => ax.writes) : []);
+    const nowDone = new Set([...done, stepId, ...covered]);
+    setA(s.answers);
+    setDone(nowDone);
+    closeCards(stepId);
+    jump(nextOpenStep(s.answers, stepId, nowDone));
+  };
+  /** "Continue by hand": the cards close, the section counts as seen, the form moves to the next section. */
+  const byHand = (stepId: string) => {
+    markDone([stepId]);
+    closeCards(stepId);
+    jump(after(a, stepId));
+  };
+
   // One tap makes one piece (ADR-248).
   const { create, busy, saveError } = useCommit({ from, toProject, onCreated });
   const blocked = !c.design || c.errors > 0 || busy;
@@ -209,6 +238,7 @@ export function WizardForm({
             );
             const isType = s.id === TYPE;
             const firstType = isType ? fieldOptions(s.fields[0], a)[0] : undefined;
+            const hasCards = !!a.type && !!generatorAt(a, s.id);
             const title = tr(s.title);
             return (
               <section
@@ -252,6 +282,39 @@ export function WizardForm({
                   />
                 ))}
                 {others.length > 0 && <ProblemList problems={others} />}
+                {/* The type's cards show under the type radios; a later section's open on request. */}
+                {hasCards && isType && (
+                  <Suggestions
+                    key={`${s.id}-${String(a.type)}`}
+                    a={a}
+                    stepId={s.id}
+                    onUse={(x) => use(s.id, x)}
+                    onBlank={() => byHand(s.id)}
+                  />
+                )}
+                {hasCards && !isType && (
+                  <button
+                    type="button"
+                    className="btn sm outline wz-cards-toggle"
+                    aria-expanded={cardsOpen.has(s.id)}
+                    onClick={() => toggleCards(s.id)}
+                  >
+                    <Icon
+                      name={cardsOpen.has(s.id) ? 'chevron-up' : 'chevron-down'}
+                      className="sm"
+                    />
+                    {t('Suggestions for this step')}
+                  </button>
+                )}
+                {hasCards && !isType && cardsOpen.has(s.id) && (
+                  <Suggestions
+                    key={s.id}
+                    a={a}
+                    stepId={s.id}
+                    onUse={(x) => use(s.id, x)}
+                    onBlank={() => byHand(s.id)}
+                  />
+                )}
               </section>
             );
           })}
