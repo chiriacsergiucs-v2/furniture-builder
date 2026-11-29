@@ -1,6 +1,6 @@
 ---
 name: prompt-to-goal
-description: Turn any simple user prompt into a goal file that a goal runner can drive to verified completion, in any repository. Reads the project's current definitions first (instructions, skills, agents, checks, modes, ledgers), then compiles the prompt once, self-critiques it, grounds it in the code, chooses the project's own skills and agents, asks on the first run (research opt in/out, overrides, unknown facts), derives ordered checks with fix agents, self-validates, dry-runs on a random sample and delivers the goal as text. Use when the user says "prompt to goal", "make this a goal", "turn this prompt into a goal file" or gives a prompt and asks for goal-runner structure. Do not use when a goal file already exists (run it), or when the input is a question, a lookup, a typo or a one-file change (answer or do it directly).
+description: Turn any simple user prompt into a goal file that a goal runner can drive to verified completion, in any repository. Reads the project's current definitions first (instructions, skills, agents, checks, modes, ledgers), then compiles the prompt once, self-critiques it, grounds it in the code, chooses the project's own skills and agents, asks on the first run (research opt in/out, overrides, unknown facts), derives ordered checks with fix agents, self-validates, dry-runs on a random sample and writes the goal file, pushes it and opens a ready pull request, and delivers the goal as text. Use when the user says "prompt to goal", "make this a goal", "turn this prompt into a goal file" or gives a prompt and asks for goal-runner structure. Do not use when a goal file already exists (run it), or when the input is a question, a lookup, a typo or a one-file change (answer or do it directly).
 ---
 
 # Prompt to goal — any prompt in, goal file out, in any repository
@@ -9,8 +9,10 @@ This skill carries no project knowledge. Everything about how a project builds, 
 work is read from the project at the start of every run (step 2) and never reused from an earlier run or from
 memory, because those definitions change. The project's own instructions win over this skill.
 
-Two rules exist because of past lapses: the goal is delivered as text and nothing is saved, committed, pushed or run
-without the user's word; and a function or file is cited only after it has been read. This skill never edits itself.
+Two rules exist because of past lapses: the goal file is written to disk, committed, pushed and opened as a ready pull
+request when the run ends (user 2026-11-29: "Update the skill to actually write the prompt and open a pr set to ready
+when done"; before that the goal was only text and nothing was saved); the goal runner is never run without the user's
+word; and a function or file is cited only after it has been read. A run never edits this file.
 
 ## Input
 
@@ -18,7 +20,7 @@ A user prompt of any size or kind, from one line to a few paragraphs.
 
 ## Output
 
-A goal file, given as text in the reply. If the project's goal runner defines its own format, use that format;
+A goal file, written to the goal path (step 15) and also given as text in the reply. If the project's goal runner defines its own format, use that format;
 otherwise this one:
 
 ```text
@@ -188,7 +190,11 @@ otherwise this one:
     that applies to it (a citation, a check, a marker, a stop condition, a question), without asking. The findings
     change only the goal: this file is never edited by a run. Report "Dry run: <kind> → <skill>; N findings; M applied
     to the goal", naming each change.
-18. **Deliver.** Give the goal as text. Save it, commit, push or run the goal runner only on the user's word.
+18. **Deliver.** Write the goal file to its path and run the project's formatter on it. Commit it alone on the
+    session branch (the project's attribution and commit rules apply), push, and open a pull request marked **ready**,
+    not draft (the project's PR template and body rules apply; where a PR for the branch is already open, mark it ready
+    instead). Do not run the goal runner, merge, or enable auto-merge without the user's word. Reply with the goal as
+    text, the file path and the PR link. If push or PR creation is refused, say so and stop; never work around it.
 
 ## Done when
 
@@ -200,4 +206,4 @@ otherwise this one:
 - [ ] Every check has its statement, `- Command:` or `- Evidence:`, and `- Fix agent:` on separate lines.
 - [ ] Skill-step overrides and unknown facts were asked, not assumed.
 - [ ] The dry run ran and every finding that applies is in the goal and named in the reply.
-- [ ] Nothing was saved, committed or run without the user's word, and this file was not edited.
+- [ ] The goal file is on disk, committed and pushed, and a ready (not draft) pull request is open; the goal runner was not run without the user's word, and this file was not edited by the run.
