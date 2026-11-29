@@ -2021,14 +2021,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: Touch behaviour of the 3D wall drag is unverified on a device.
 - Fix: Check on a phone, adjust the pointer handling if needed.
 
-### G-625: prompt-to-goal skill and the room and wall goal file are written but not run
+### G-625: prompt-to-goal skill is written but not run
 
 - Status: Open
 - Origin: N455, PR #376, user 2026-11-29
-- Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository; the 19 check commands of goals/room-wall-editing.md have not been run
+- Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository
 - Request: a clean skill that can be used on any repo and on any user prompt
 - Questions: none
-- Suggested pick: Run prompt-to-goal on one prompt here, then run goal-runner goals/room-wall-editing.md on the user's word
+- Suggested pick: Run prompt-to-goal on one prompt here, then run goal-runner on the goal it writes on the user's word
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
