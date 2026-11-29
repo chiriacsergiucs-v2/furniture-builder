@@ -150,6 +150,12 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
 
     const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
     expect(within(group).getByText('box-room.glb: 4000 × 3000 × 2500 mm')).toBeTruthy();
+    expect(
+      within(group).getByText(
+        "Measured from the model's walls 1250 mm above the floor. Walls are straight lines; wall thickness is ignored.",
+      ),
+    ).toBeTruthy();
+    expect(within(group).queryByText(/do not close/)).toBeNull();
     const { useDesign } = await import('../../src/store/designStore');
     expect(useDesign.getState().project!.room).toBeUndefined();
 
@@ -244,6 +250,28 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     const { useDesign } = await import('../../src/store/designStore');
     await waitFor(() => expect(useDesign.getState().project!.room?.features).toHaveLength(1));
     expect(useDesign.getState().project!.room!.features[0].kind).toBe('window');
+  });
+
+  it('the preview says where the outline came from when the walls do not close: the floor, with a warning', async () => {
+    const { user, panel } = await start(width);
+    // The CAD room without its west wall (the seventh quad, 18 numbers): no ring closes at any height.
+    const open = cadRoomTriangles();
+    open.splice(6 * 18, 18);
+    await user.upload(
+      within(panel).getByLabelText('3D model file for the room'),
+      glbFromTriangles(open),
+    );
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    expect(
+      within(group).getByText(
+        "Taken from the model's floor. Walls are straight lines; wall thickness is ignored.",
+      ),
+    ).toBeTruthy();
+    expect(
+      within(group).getByText(
+        'The walls of the model do not close, so the outline was taken from its floor. Check the sizes before you use it.',
+      ),
+    ).toBeTruthy();
   });
 
   it('the preview says when a shape looked like an opening but was not a clear rectangle', async () => {

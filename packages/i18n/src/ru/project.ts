@@ -33,8 +33,10 @@ export const ru_project = {
   '{file}: {w} × {d} × {h} mm': '{file}: {w} × {d} × {h} мм',
   'The walls of the model do not close, so the outline was taken from its floor. Check the sizes before you use it.':
     'Стены модели не замкнуты, поэтому контур взят по её полу. Проверьте размеры, прежде чем использовать его.',
-  'Measured at mid-height from the model. Walls are straight lines; wall thickness is ignored.':
-    'Измерено по модели на половине высоты. Стены — прямые линии; толщина стен не учитывается.',
+  "Measured from the model's walls {n} mm above the floor. Walls are straight lines; wall thickness is ignored.":
+    'Измерено по стенам модели на высоте {n} мм над полом. Стены — прямые линии; толщина стен не учитывается.',
+  "Taken from the model's floor. Walls are straight lines; wall thickness is ignored.":
+    'Взято по полу модели. Стены — прямые линии; толщина стен не учитывается.',
   'Room made from the 3D model.': 'Комната создана из 3D-модели.',
   'Use this room': 'Использовать эту комнату',
   Retry: 'Повторить',
