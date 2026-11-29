@@ -4620,3 +4620,15 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-636: Three browser find-it scripts fail on main: editor-nav, piece-safety, texts-and-controls
+
+- Status: Done (N463: the three scripts updated to the current UI; `pnpm regress editor-nav piece-safety texts-and-controls --no-build` 3/3 passed 2026-11-29)
+- Origin: N462 goal run 2026-11-29 (pnpm regress on the branch and on main d06ca71)
+- Missing: tools/editor-nav (waits for button /^Gaps/), tools/piece-safety (dialog .start-group .row-btn), tools/texts-and-controls (radiogroup 'Group by') time out at 30 s on the production build of main d06ca71 and of this branch alike; stale against UI changes before ADR-310
+- Request: keep every browser find-it script green (R3)
+- Questions: none
+- Suggested pick: update each script to the current UI in its own change
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
