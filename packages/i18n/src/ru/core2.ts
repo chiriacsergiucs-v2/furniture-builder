@@ -744,8 +744,8 @@ export const ru_core2 = {
   'The scan has no two clear floor and ceiling levels.':
     'В скане нет двух чётких уровней пола и потолка.',
   'The scan has no usable walls at this height.': 'На этой высоте в скане нет пригодных стен.',
-  'The scan walls at mid-height do not close into one loop: a wall is open or joins more than two walls.':
-    'Стены скана на середине высоты не замыкаются в один контур: стена разомкнута или соединяет больше двух стен.',
+  'The scan walls do not close into one loop: a wall is open or joins more than two walls.':
+    'Стены скана не замыкаются в один контур: стена разомкнута или соединяет больше двух стен.',
   'The scan has more than one separate wall loop; import one room at a time.':
     'В скане больше одного отдельного контура стен; импортируйте по одной комнате.',
   'Wall {n} is {a}° off the room axes (more than {max}°), so it was not changed.':
@@ -769,4 +769,6 @@ export const ru_core2 = {
   'The values could not be read.': 'Значения не удалось прочитать.',
   'This node has a transform that cannot be edited here (shear or no size).':
     'У этого узла преобразование, которое здесь нельзя править (перекос или нулевой размер).',
+  'The wall ring found in the model does not match its floor, so it was not used as the outline.':
+    'Кольцо стен, найденное в модели, не совпадает с её полом, поэтому контур по нему не взят.',
 } satisfies Record<string, string>;

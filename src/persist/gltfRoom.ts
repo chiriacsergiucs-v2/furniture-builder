@@ -22,6 +22,7 @@ import type { Pt } from '../core/outline';
 import { validateRoom, type Room, type RoomFeature } from '../core/room';
 import { openingsFromTriangles, type OpeningsResult } from '../core/roomOpenings';
 import { footprintFromFloor } from '../core/roomFloor';
+import { ringMatchesFloor, roomWallLoop } from '../core/roomWalls';
 import {
   footprintFromSegments,
   heightFromVertices,
@@ -52,8 +53,10 @@ export type ScanResult =
         windows: number;
         dropped: string[];
       };
-      /** Where the outline came from: the wall slice, or the floor when the walls do not close. */
+      /** Where the outline came from: the walls, or the floor when the walls do not close. */
       source: 'walls' | 'floor';
+      /** Height above the floor (whole mm) where the walls were read; null when the outline is from the floor. */
+      sliceMm: number | null;
     }
   | { ok: false; problems: string[] };
 
@@ -163,6 +166,8 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     // World-space vertices of every mesh, one triangle list.
     const pos: number[] = [];
     const idx: number[] = [];
+    // Each mesh's triangles, [from, to) in `idx`, so a mesh can be sliced alone.
+    const ranges: [number, number][] = [];
     const v = new Vector3();
     scene.traverse((o) => {
       if (!(o instanceof Mesh)) return;
@@ -186,6 +191,7 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
       // A mirrored node turns every triangle inside out: swap two corners so up-facing means up in the world.
       const flip = o.matrixWorld.determinant() < 0;
       const count = g.index ? g.index.count : p.count;
+      ranges.push([idx.length / 3, idx.length / 3 + Math.floor(count / 3)]);
       for (let i = 0; i + 2 < count; i += 3) {
         const at = (k: number) => base + (g.index ? g.index.getX(i + k) : i + k);
         if (flip) idx.push(at(0), at(2), at(1));
@@ -204,18 +210,52 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     for (let i = 0; i < ys.length; i++) ys[i] = positions[i * 3 + 1];
     const h = heightFromVertices(ys);
     if (!h.ok) return { ok: false, problems: [h.problem] };
-    const segments: Segment[] = sliceTriangles(
-      positions,
-      Uint32Array.from(idx),
-      h.floorM + (h.ceilingM - h.floorM) / 2,
+    const indices = Uint32Array.from(idx);
+    // (a) The wall ring of one mesh, its inner face, at the height where it closes.
+    const ring = roomWallLoop(h.floorM, h.ceilingM, (y) =>
+      ranges.map((r) => sliceTriangles(positions, indices, y, r)),
     );
-    let foot: FootResult = footprintFromSegments(segments);
+    let segments: Segment[] = [];
+    let foot: FootResult = { ok: false, problems: [] };
     let floorOrigin: [number, number] | undefined;
     let source: 'walls' | 'floor' = 'walls';
+    let sliceMm: number | null = null;
+    const problems: string[] = [];
+    // The floor, computed once and only when it is needed.
+    let floorFoot: ReturnType<typeof footprintFromFloor> | undefined;
+    const floorOf = () =>
+      (floorFoot ??= footprintFromFloor(floorTriangles(positions, idx, h.floorM)));
+    // A wall outline is taken only when it is about as large as the floor, when there is one (roomWalls.ts header).
+    const take = (segs: Segment[], mm: number) => {
+      const f = footprintFromSegments(segs);
+      if (!f.ok) {
+        problems.push(...f.problems);
+        return;
+      }
+      const fl = floorOf();
+      if (fl.ok && !ringMatchesFloor(f.outline, fl.outline)) {
+        problems.push(
+          t(
+            'The wall ring found in the model does not match its floor, so it was not used as the outline.',
+          ),
+        );
+        return;
+      }
+      foot = f;
+      segments = segs;
+      sliceMm = mm;
+    };
+    if (ring) take(ring.segments, ring.aboveFloorMm);
+    // (b) Every mesh together at mid-height (a closed shell).
+    if (!foot.ok)
+      take(
+        sliceTriangles(positions, indices, h.floorM + (h.ceilingM - h.floorM) / 2),
+        Math.round((h.ceilingM - h.floorM) * 500),
+      );
     if (!foot.ok) {
-      // The walls do not close (separate wall boxes, open sides): the floor still shows the room.
-      const fl = footprintFromFloor(floorTriangles(positions, idx, h.floorM));
-      if (!fl.ok) return { ok: false, problems: [...foot.problems, ...fl.problems] };
+      // (c) The walls do not close (separate wall boxes, open sides): the floor still shows the room.
+      const fl = floorOf();
+      if (!fl.ok) return { ok: false, problems: [...new Set([...problems, ...fl.problems])] };
       foot = fl;
       floorOrigin = fl.originM;
       source = 'floor';
@@ -257,6 +297,7 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
       straightened: foot.straightened,
       wallPictures: !!originM,
       source,
+      sliceMm,
     };
   } catch (e) {
     console.error('scanToRoom failed', e);
