@@ -64,7 +64,8 @@ export default function MeshEditDialog({
         return;
       }
       try {
-        made = await scene.openSession(model.bytes);
+        const { parseGltf } = await import('../persist/gltf');
+        made = await scene.openSession(model.bytes, parseGltf);
         if (live) setLoad({ state: 'ready', session: made, scene });
         else made.dispose();
       } catch (e) {

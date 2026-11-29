@@ -25,7 +25,6 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { parseGltf } from '../persist/gltf';
 import { t } from '@furniture-builder/i18n';
 import { tryEdit, type MeshEdit } from '../core/meshEdit';
 
@@ -160,10 +159,17 @@ function lostIn(source: Json | null, made: ArrayBuffer): string[] {
   return lost;
 }
 
-/** Parses the model's bytes into an editing session. Rejects when three cannot read the file. */
-export async function openSession(bytes: ArrayBuffer): Promise<MeshSession> {
+/**
+ * Parses the model's bytes into an editing session. The reader (`parseGltf`, src/persist/gltf.ts) is passed in by the
+ * dialog because src/viewer imports nothing from src/persist (tests/layering.test.ts, G-497). Rejects when three cannot
+ * read the file.
+ */
+export async function openSession(
+  bytes: ArrayBuffer,
+  parse: (bytes: ArrayBuffer) => Promise<Object3D>,
+): Promise<MeshSession> {
   const source = jsonOf(bytes);
-  const root = await parseGltf(bytes.slice(0));
+  const root = await parse(bytes.slice(0));
   root.updateMatrixWorld(true);
   const objects: Object3D[] = [];
   const nodes: EditNode[] = [];

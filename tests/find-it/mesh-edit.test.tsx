@@ -325,7 +325,8 @@ describe('the edit session (no WebGL needed)', () => {
       value: (v: unknown) => Object.prototype.toString.call(v) === '[object ArrayBuffer]',
     });
     const { openSession } = await import('../../src/viewer/meshEditScene');
-    return openSession(bytes.slice().buffer);
+    const { parseGltf } = await import('../../src/persist/gltf');
+    return openSession(bytes.slice().buffer, parseGltf);
   };
 
   it('Undo and Redo restore position, rotation and scale bit for bit; a no-op records nothing', async () => {
