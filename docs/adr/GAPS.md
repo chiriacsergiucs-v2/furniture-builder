@@ -1978,3 +1978,45 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-625: Room walls have no thickness
+
+- Status: Open
+- Origin: ADR-308, 2026-11-29
+- Missing: Walls are lines; the room's inside size is the outline and no wall has a thickness, so a wall cannot be 100 mm or 250 mm thick on the plan or in 3D (src/core/room.ts Room, roomDisplayBoxes draws a fixed 20 mm shell).
+- Request: Room editing task 2026-11-29: edit length, height, thickness, angle, split, delete (thickness named in the research list).
+- Questions: What default wall thickness, if any, and may it differ per wall? (physical fact, ADR-010; not picked)
+- Suggested pick: You give the thickness; Claude adds an optional per-wall thickness in a new room field with its own ADR and schemaVersion. (estimate: effort +20 %, value +10 %)
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low
+- Issue: A wall's thickness cannot be set or seen.
+- Fix: A new ADR for an optional per-wall thickness once the user gives the value.
+
+### G-626: No numeric entry while dragging a wall
+
+- Status: Open
+- Origin: ADR-308, 2026-11-29
+- Missing: While a wall is dragged on the plan or in 3D only the snapped distance moved is shown; a value cannot be typed mid-drag. The typed Move by field in Edit wall does the exact case.
+- Request: Research list 2026-11-29: numeric entry while dragging.
+- Questions: Is the typed Move by field enough, or should a drag open an inline field?
+- Suggested pick: Keep the typed field (works on a phone keyboard without a hovering input). (estimate: effort +0 %, value +0 %)
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+- Issue: No inline typing during a wall drag.
+- Fix: Keep Move by; add an inline field only if asked.
+
+### G-627: 3D wall drag not checked on a real phone
+
+- Status: Open
+- Origin: ADR-308, 2026-11-29
+- Missing: Move walls in 3D is checked in Chromium emulation only; one finger on the wall versus orbit and two-finger pan on a real phone is not.
+- Request: Research list 2026-11-29: how a wall drag avoids clashing with orbit and pan on touch.
+- Questions: Can you try Move walls on your phone and say if a finger drag orbits or moves the wall?
+- Suggested pick: You test on the device; Claude fixes what you report. (estimate: effort +5 %, value +10 %)
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+- Issue: Touch behaviour of the 3D wall drag is unverified on a device.
+- Fix: Check on a phone, adjust the pointer handling if needed.

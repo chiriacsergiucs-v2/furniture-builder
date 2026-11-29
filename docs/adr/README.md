@@ -369,3 +369,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-305](../adr-done/ADR-305-move-deleted-projects-and-pieces-to-a-30-day-recently-delete.md) | Move deleted projects and pieces to a 30-day Recently deleted list | ADR-012, ADR-078 | ✅ Implemented |
 | [ADR-306](../adr-done/ADR-306-split-the-types-and-project-hubs-into-domain-files.md) | Split the types and project hubs into domain files | ADR-279 | ✅ Implemented |
 | [ADR-307](../adr-done/ADR-307-definition-lists-of-variables-and-materials-a-piece-links-to.md) | Definition lists of variables and materials a piece links to | ADR-124, ADR-166, ADR-170 | ✅ Implemented |
+| [ADR-308](ADR-308-type-the-walls-to-make-a-room-and-move-split-and-join-walls.md) | Type the walls to make a room, and move, split and join walls (plan and 3D) | ADR-014, ADR-058, ADR-059, ADR-146 | Pending |
