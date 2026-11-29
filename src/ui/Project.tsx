@@ -1739,6 +1739,7 @@ function RoomSection() {
     rotationDeg: number;
     straightened: { wall: number; deg: number }[];
     wallPictures: boolean;
+    source: 'walls' | 'floor';
   };
   // A preview or its problems belong to one project and one room: they show only while both are unchanged, and a read
   // that finishes after either changed is dropped.
@@ -1885,6 +1886,13 @@ function RoomSection() {
                   'Measured at mid-height from the model. Walls are straight lines; wall thickness is ignored.',
                 )}
               </p>
+              {scanned.source === 'floor' && (
+                <p className="hint warn">
+                  {t(
+                    'The walls of the model do not close, so the outline was taken from its floor. Check the sizes before you use it.',
+                  )}
+                </p>
+              )}
               {scanned.straightened.map((w) => (
                 <p key={w.wall} className="hint warn">
                   {t('Wall {n} turned {a}° onto its axis.', { n: w.wall, a: w.deg })}

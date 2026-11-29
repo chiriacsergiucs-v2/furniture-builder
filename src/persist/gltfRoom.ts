@@ -17,7 +17,9 @@ import {
 } from 'three';
 import { t } from '@furniture-builder/i18n';
 import { checkGltf } from '../core/model3d';
+import type { Pt } from '../core/outline';
 import type { Room } from '../core/room';
+import { footprintFromFloor } from '../core/roomFloor';
 import {
   footprintFromSegments,
   heightFromVertices,
@@ -38,11 +40,46 @@ export type ScanResult =
       straightened: { wall: number; deg: number }[];
       /** False when the scan's frame could not be found: the room is fine, wall pictures are not offered. */
       wallPictures: boolean;
+      /** Where the outline came from: the wall slice, or the floor when the walls do not close. */
+      source: 'walls' | 'floor';
     }
   | { ok: false; problems: string[] };
 
+/** Floor surfaces are looked for this many metres above and below the measured floor level (software parameter). */
+const FLOOR_WINDOW_M = 0.05;
+
 /** What the wall renderer needs besides the scene: kept per scene, never saved. */
 const frames = new WeakMap<Object3D, ScanFrame>();
+
+type FootResult =
+  | { ok: true; outline: Pt[]; rotationDeg: number; straightened: { wall: number; deg: number }[] }
+  | { ok: false; problems: string[] };
+
+/** Up-facing flat triangles near the floor level, as `footprintFromFloor` wants them: y, x1, z1, x2, z2, x3, z3. */
+function floorTriangles(positions: Float32Array, idx: number[], floorM: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i + 2 < idx.length; i += 3) {
+    const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3];
+    const y = positions[a + 1];
+    if (Math.abs(positions[b + 1] - y) > 1e-5 || Math.abs(positions[c + 1] - y) > 1e-5) continue;
+    if (Math.abs(y - floorM) > FLOOR_WINDOW_M) continue;
+    // Normal y of (b - a) x (c - a): positive faces up.
+    const ny =
+      (positions[b + 2] - positions[a + 2]) * (positions[c] - positions[a]) -
+      (positions[b] - positions[a]) * (positions[c + 2] - positions[a + 2]);
+    if (ny > 0)
+      out.push(
+        y,
+        positions[a],
+        positions[a + 2],
+        positions[b],
+        positions[b + 2],
+        positions[c],
+        positions[c + 2],
+      );
+  }
+  return out;
+}
 
 export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<ScanResult> {
   try {
@@ -82,8 +119,14 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
         v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
         pos.push(v.x, v.y, v.z);
       }
-      if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i));
-      else for (let i = 0; i < p.count; i++) idx.push(base + i);
+      // A mirrored node turns every triangle inside out: swap two corners so up-facing means up in the world.
+      const flip = o.matrixWorld.determinant() < 0;
+      const count = g.index ? g.index.count : p.count;
+      for (let i = 0; i + 2 < count; i += 3) {
+        const at = (k: number) => base + (g.index ? g.index.getX(i + k) : i + k);
+        if (flip) idx.push(at(0), at(2), at(1));
+        else idx.push(at(0), at(1), at(2));
+      }
     });
     if (unsupported)
       return {
@@ -102,12 +145,21 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
       Uint32Array.from(idx),
       h.floorM + (h.ceilingM - h.floorM) / 2,
     );
-    const foot = footprintFromSegments(segments);
-    if (!foot.ok) return { ok: false, problems: foot.problems };
+    let foot: FootResult = footprintFromSegments(segments);
+    let floorOrigin: [number, number] | undefined;
+    let source: 'walls' | 'floor' = 'walls';
+    if (!foot.ok) {
+      // The walls do not close (separate wall boxes, open sides): the floor still shows the room.
+      const fl = footprintFromFloor(floorTriangles(positions, idx, h.floorM));
+      if (!fl.ok) return { ok: false, problems: [...foot.problems, ...fl.problems] };
+      foot = fl;
+      floorOrigin = fl.originM;
+      source = 'floor';
+    }
     const made = roomFromScan(h.floorM, h.ceilingM, foot.outline);
     if (!made.ok) return { ok: false, problems: made.problems };
     // Where the plan's corner sits in the scan; without it the wall pictures are simply not offered.
-    const originM = scanOrigin(segments, foot.outline, foot.rotationDeg);
+    const originM = floorOrigin ?? scanOrigin(segments, foot.outline, foot.rotationDeg);
     if (originM) frames.set(scene, { rotationDeg: foot.rotationDeg, originM, floorM: h.floorM });
     return {
       ok: true,
@@ -116,6 +168,7 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
       rotationDeg: foot.rotationDeg,
       straightened: foot.straightened,
       wallPictures: !!originM,
+      source,
     };
   } catch (e) {
     console.error('scanToRoom failed', e);

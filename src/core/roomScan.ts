@@ -24,9 +24,11 @@ export const OFF_AXIS_TOLERANCE_DEG = 2;
 
 /** Software parameters of the level search, not physical facts: vertices within this many metres share a level. */
 const LEVEL_GAP_M = 0.02;
-/** Each of the two levels holds at least this share of the vertices, and together at least `LEVELS_SHARE`. */
+/** The floor level holds at least this share of the vertices. */
 const LEVEL_MIN_SHARE = 0.05;
-const LEVELS_SHARE = 0.5;
+/** The ceiling level (and any level that may be the floor) holds at least this share and number of the vertices. */
+const LEVEL_TOP_SHARE = 0.005;
+const LEVEL_TOP_VERTICES = 4;
 /** Segment ends and chain nodes closer than this many metres (0.5 mm) are the same point. */
 const JOIN_M = 0.0005;
 /** Walls off their axis by less than this many degrees are not reported as straightened (rounding noise). */
@@ -91,14 +93,14 @@ export function heightFromVertices(
     else groups.push([v[i]]);
   }
   if (groups.length < 2) return bad;
-  const top = [...groups].sort((a, b) => b.length - a.length).slice(0, 2);
-  const [lo, hi] = top[0][0] <= top[1][0] ? [top[0], top[1]] : [top[1], top[0]];
-  if (
-    lo.length / v.length < LEVEL_MIN_SHARE ||
-    hi.length / v.length < LEVEL_MIN_SHARE ||
-    (lo.length + hi.length) / v.length < LEVELS_SHARE
-  )
-    return bad;
+  // The floor is the lowest level with a real share of the vertices and the ceiling the highest one: a CAD room with
+  // furniture has more vertices at table height than at its wall tops, so "the two biggest levels" picked a table.
+  const share = (g: number[]) => g.length / v.length;
+  const real = groups.filter((g) => share(g) >= LEVEL_TOP_SHARE && g.length >= LEVEL_TOP_VERTICES);
+  if (real.length < 2) return bad;
+  const lo = real[0],
+    hi = real[real.length - 1];
+  if (share(lo) < LEVEL_MIN_SHARE) return bad;
   const median = (g: number[]) => g[Math.floor(g.length / 2)];
   return { ok: true, floorM: median(lo), ceilingM: median(hi) };
 }
