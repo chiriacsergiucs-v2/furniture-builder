@@ -1,7 +1,8 @@
 # ADR-310: Rework the New-piece wizard dialog as one live form
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-11-29
+- Implemented: 2026-11-29
 - Depends on: ADR-044, ADR-046, ADR-107, ADR-118, ADR-191, ADR-194
 - Design: docs/research/2026-11-29-wizard-rework.md, https://claude.ai/artifact/283A73JEF7YPfwWnpzCJWE
 - Backlog: N462
