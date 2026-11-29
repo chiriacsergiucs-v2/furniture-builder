@@ -760,4 +760,13 @@ export const ru_core2 = {
   'The scan floor is too large to read.': 'Пол скана слишком велик для чтения.',
   'The scan has more than one separate floor area; import one room at a time.':
     'В скане несколько отдельных участков пола; импортируйте по одной комнате.',
+  'Move must be a whole number of millimetres.': 'Сдвиг должен быть целым числом миллиметров.',
+  'Turn must be a whole number of degrees.': 'Поворот должен быть целым числом градусов.',
+  'Move must be within ±{max} mm.': 'Сдвиг должен быть в пределах ±{max} мм.',
+  'Turn must be within ±{max} degrees.': 'Поворот должен быть в пределах ±{max} градусов.',
+  'Scale must be a number above 0.': 'Масштаб должен быть числом больше 0.',
+  'Scale must be between {min} and {max}.': 'Масштаб должен быть от {min} до {max}.',
+  'The values could not be read.': 'Значения не удалось прочитать.',
+  'This node has a transform that cannot be edited here (shear or no size).':
+    'У этого узла преобразование, которое здесь нельзя править (перекос или нулевой размер).',
 } satisfies Record<string, string>;

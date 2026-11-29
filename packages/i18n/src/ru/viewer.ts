@@ -149,6 +149,53 @@ export const ru_viewer = {
     'Техника, мойки или декор из файла .glb или .gltf на этом устройстве, до 30 МБ и 500 000 треугольников. Только для показа: не раскраивается, не оценивается и не покупается. Ничего не загружается.',
   'Importing…': 'Импорт…',
   'Import 3D model': 'Импортировать 3D-модель',
+
+  // Edit meshes (ui/MeshEditDialog.tsx)
+  'Edit meshes': 'Править меши',
+  'Edit the meshes of {name}': 'Править меши модели {name}',
+  'Edit meshes: {name}': 'Правка мешей: {name}',
+  'Node {n}': 'Узел {n}',
+  'Move x': 'Сдвиг по x',
+  'Move y': 'Сдвиг по y',
+  'Move z': 'Сдвиг по z',
+  'Scale x': 'Масштаб по x',
+  'Scale y': 'Масштаб по y',
+  'Scale z': 'Масштаб по z',
+  'The 3D view needs WebGL, which is not available here. Pick a node from the list.':
+    '3D-виду нужен WebGL, он здесь недоступен. Выберите узел в списке.',
+  'Tap a mesh in the 3D view or a node in the list to pick it. Drag to look around.':
+    'Нажмите на меш в 3D-виде или на узел в списке, чтобы выбрать его. Тяните, чтобы осмотреться.',
+  'Nodes of the model': 'Узлы модели',
+  'This model has no nodes to edit.': 'В этой модели нет узлов для правки.',
+  'Edit the picked node': 'Правка выбранного узла',
+  'Picked: {name}': 'Выбрано: {name}',
+  'The 3D tool could not be loaded.': 'Не удалось загрузить 3D-инструмент.',
+  'Nothing to apply.': 'Нечего применять.',
+  'Download started: {name}.': 'Скачивание начато: {name}.',
+  'Position: {x}, {y}, {z} mm': 'Положение: {x}, {y}, {z} мм',
+  'Rotation (Euler, order YXZ): {x}°, {y}°, {z}°':
+    'Поворот (углы Эйлера, порядок YXZ): {x}°, {y}°, {z}°',
+  'Scale: {x}, {y}, {z}': 'Масштаб: {x}, {y}, {z}',
+  'What you type is added to the node as it is now; leave a field empty to keep it.':
+    'Введённое добавляется к узлу как он есть сейчас; пустое поле оставляет значение.',
+  'Move is along the parent’s x, y, z axes; turn is about the node’s own vertical axis; scale is a factor along the node’s own axes.':
+    'Сдвиг идёт по осям x, y, z родителя; поворот — вокруг собственной вертикальной оси узла; масштаб — коэффициент по собственным осям узла.',
+  'The new file is written by three.js and may leave out parts of the model that three.js does not load, such as unknown extensions, animations and skins; what differs is listed after the download. The stored model and the original file are not changed.':
+    'Новый файл записывает three.js, и в нём может не быть частей модели, которые three.js не загружает: неизвестных расширений, анимаций и скинов; отличия перечислены после скачивания. Сохранённая модель и исходный файл не меняются.',
+  'Not the same as the original:': 'Отличия от оригинала:',
+  'Animations are not exported ({n} left out).': 'Анимации не экспортируются (пропущено: {n}).',
+  'Skins are not exported ({n} left out).': 'Скины не экспортируются (пропущено: {n}).',
+  'The new file has {a} nodes; the original has {b}.':
+    'В новом файле узлов: {a}; в оригинале: {b}.',
+  'The new file has {a} meshes; the original has {b}.':
+    'В новом файле мешей: {a}; в оригинале: {b}.',
+  'Node names changed by three.js: {list}.': 'Имена узлов изменены three.js: {list}.',
+  'Nothing is picked yet.': 'Пока ничего не выбрано.',
+  'Download edited .glb': 'Скачать изменённый .glb',
+  'The edited file did not pass the check: {problem}':
+    'Изменённый файл не прошёл проверку: {problem}',
+  'The edited file could not be written: {message}':
+    'Не удалось записать изменённый файл: {message}',
   '{n} triangles': 'треугольников: {n}',
   '{name} (3D model), {w} by {d} mm': '{name} (3D-модель), {w} на {d} мм',
   '{name} (3D model), {w} wide, {h} high': '{name} (3D-модель), ширина {w}, высота {h}',

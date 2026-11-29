@@ -1,5 +1,5 @@
 import { POSITION_MAX, POSITION_MIN } from '../core/limits';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   makeModelItem,
   modelYaw,
@@ -39,6 +39,9 @@ import { modelDrop } from '../core/modelPlace';
 import { placementBases } from '../core/project';
 import type { ModelPlacement } from '../core/model3d';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+
+// Edit meshes (ADR-309): its own dialog and its own three scene, loaded when it is opened (ADR-014).
+const MeshEditDialog = lazy(() => import('./MeshEditDialog'));
 
 /**
  * Display-only 3D models in a project (ADR-076): the library under Add a piece → My 3D models, the selected model's
@@ -359,6 +362,7 @@ export function MyModels({ onDone }: { onDone: () => void }) {
   const [rows, setRows] = useState<StoredModel[]>([]);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState<{ ok: boolean; text: string }[]>([]);
+  const [editing, setEditing] = useState<StoredModel | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const updateProject = useDesign((s) => s.updateProject);
   const select = useDesign((s) => s.selectItem);
@@ -495,6 +499,14 @@ export function MyModels({ onDone }: { onDone: () => void }) {
               </button>
               <button
                 type="button"
+                className="btn sm outline"
+                title={t('Edit the meshes of {name}', { name: r.name })}
+                onClick={() => setEditing(r)}
+              >
+                {t('Edit meshes')}
+              </button>
+              <button
+                type="button"
                 className="btn sm ghost"
                 aria-label={t('Delete {name}', { name: r.name })}
                 onClick={() => void remove(r)}
@@ -504,6 +516,11 @@ export function MyModels({ onDone }: { onDone: () => void }) {
             </li>
           ))}
         </ul>
+      )}
+      {editing && (
+        <Suspense fallback={null}>
+          <MeshEditDialog model={editing} onClose={() => setEditing(null)} />
+        </Suspense>
       )}
     </section>
   );
