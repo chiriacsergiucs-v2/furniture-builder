@@ -19,6 +19,7 @@ import { useAssistant } from '../../store/assistantStore';
 import { useUi } from '../../store/uiStore';
 import { useCanvasEditor } from '../../store/useCanvasEditor';
 import { useCatalogFinder } from '../../store/useCatalogFinder';
+import { useNewWizard } from '../../store/useNewWizard';
 import { LanguageMenu } from './LanguageMenu';
 import { AppearanceDialog } from '../Appearance';
 import { t } from '@furniture-builder/i18n';
@@ -48,6 +49,7 @@ export function MoreMenu({
 }) {
   const [canvasEditor, setCanvasEditor] = useCanvasEditor();
   const [catalogFinder, setCatalogFinder] = useCatalogFinder();
+  const [newWizard, setNewWizard] = useNewWizard();
   const ref = useRef<HTMLDetailsElement>(null);
   const design = useDesign((s) => s.design);
   const model = useDesign((s) => s.model);
@@ -343,6 +345,20 @@ export function MoreMenu({
             {t('Catalog finder (preview)')}{' '}
             <small>
               {catalogFinder ? t('on: search and filters') : t('off: the grouped catalog')}
+            </small>
+          </button>
+          {/* The New-piece wizard as one live form, a preview behind a device flag (ADR-310). */}
+          <button
+            type="button"
+            aria-pressed={newWizard}
+            onClick={run(() => setNewWizard(!newWizard))}
+          >
+            <Icon name="sliders" />
+            {t('New piece form (preview)')}{' '}
+            <small>
+              {newWizard
+                ? t('on: one form with a live preview')
+                : t('off: the step-by-step wizard')}
             </small>
           </button>
           <span className="menu-sep" aria-hidden="true" />
