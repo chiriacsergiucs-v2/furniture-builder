@@ -1,3 +1,4 @@
+import { Icon } from '../icons';
 import { t } from '@furniture-builder/i18n';
 import { formatMoney } from '../../core/prices';
 import { useDesign } from '../../store/designStore';
@@ -38,6 +39,7 @@ export function EstimateChip({ compact = false }: { compact?: boolean }) {
       }}
     >
       {compact && !none ? amount : full}
+      <Icon name="chevron-right" className="sm" />
     </button>
   );
 }

@@ -364,6 +364,16 @@ export function AppBar({
           )}
         </nav>
         {page === 'editor' && <EditorPath setPage={setPage} />}
+        {/* These pages are reached from the More menu and are not one of the three places, so the bar names them. */}
+        {(page === 'optimizer' || page === 'info' || page === 'gaps') && (
+          <span className="bar-page-title" aria-hidden="true">
+            {page === 'optimizer'
+              ? t('Cut list optimizer')
+              : page === 'info'
+                ? t('Information and guides')
+                : 'Gaps'}
+          </span>
+        )}
         <SaveStatus shown={page === 'editor'} />
         {page === 'editor' && !phone && <ModeSwitch phone={phone} />}
         {page === 'editor' && !phone && <EstimateChip />}
