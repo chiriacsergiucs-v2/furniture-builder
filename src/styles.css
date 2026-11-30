@@ -8413,16 +8413,20 @@ fieldset.group-locked {
   padding-inline: var(--s-3);
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--ink);
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
 }
+.finder-filters select {
+  padding-inline-end: var(--s-6);
+  text-overflow: ellipsis;
+}
 .finder-filters select.on,
 .chip-toggle.on {
   border-color: var(--primary);
-  background: var(--primary-soft);
+  background-color: var(--primary-soft);
 }
 .chip-toggle:focus-visible,
 .finder-filters select:focus-visible,
