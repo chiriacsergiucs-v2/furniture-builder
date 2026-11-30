@@ -4693,6 +4693,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Low-medium
 
+### G-643: Editor Compose panel (1280 px) leaves two thirds of the left column empty
+
+- Status: Done (N469: the Compose panel has a 'See the parts' row (part count) that opens Build & Preview, Parts; capture 2026-11-30 at 1280)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: After Structure and 'Edit the interior' the column is blank down to the bottom
+- Request: Use the column for the piece's key facts or shrink it
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Show size, material and part count there, or narrow the column; needs the user's pick of content
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low
+
 ### G-644: Optimizer: inputs stretch across the full 1280 px, the page has no cards and an empty Result
 
 - Status: Done (N468: Optimizer capped at 960 px with framed sections; capture 2026-11-30 at 1280)
@@ -4716,6 +4728,18 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Low-medium
+
+### G-646: Information page: feature counts touch their labels, entries are long and show ADR ids
+
+- Status: Done (N469: ADR numbers hidden behind 'Show ADR numbers'; capture 2026-11-30; the long entry text is the feature tree, changed only when the user asks (CLAUDE.md))
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: Counts now have a gap (N468); still open: at 1280 px long paragraphs end in lists such as 'ADR-173, ADR-177, ADR-193'
+- Request: Readable feature list for users
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Add a gap before the count, shorten entries, hide ADR ids behind a toggle
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low
 
 ### G-647: Catalog (1280 px): Templates, Saved, Brands, Highlights stretch across the whole page
 

@@ -8636,3 +8636,14 @@ fieldset.group-locked {
   flex: 0 0 auto;
   width: fit-content;
 }
+
+/* G-646: ADR numbers on the Information page stay hidden until the switch is on. */
+.info-page .adr-ids {
+  display: none;
+}
+.info-page.show-adrs .adr-ids {
+  display: inline;
+}
+.info-adrs {
+  margin-bottom: var(--s-2);
+}
