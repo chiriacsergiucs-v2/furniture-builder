@@ -363,6 +363,7 @@ export const ru_info = {
   'Problem messages translated': 'Сообщения о проблемах переведены',
   'Print language: Romanian, Russian or English': 'Язык печати: румынский, русский или английский',
   Information: 'Информация',
+  'Show ADR numbers': 'Показать номера ADR',
   'Information and guides page': 'Страница «Информация и руководства»',
   'Feature Research': 'Исследование функций',
   'Gaps page': 'Страница пробелов',

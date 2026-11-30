@@ -295,9 +295,6 @@ export function ProjectsPage({
 
   return (
     <main className="home-page projects-page" aria-label={t('Projects')}>
-      <DeviceOnlyNotice
-        signIn={configured && !signedIn ? () => setAccountDialog('sign-in') : undefined}
-      />
       <header className="home-hero">
         <div className="info-row">
           <h1>{t('Projects')}</h1>
@@ -335,6 +332,10 @@ export function ProjectsPage({
         </div>
       </header>
 
+      {/* Under the actions, so the banner never pushes Create a new project off a phone screen (G-648). */}
+      <DeviceOnlyNotice
+        signIn={configured && !signedIn ? () => setAccountDialog('sign-in') : undefined}
+      />
       <section className="home-section" aria-labelledby="home-projects">
         <div className="home-section-head">
           <h2
@@ -383,7 +384,7 @@ export function ProjectsPage({
             )}
             {pieces.length > 0 && (
               <>
-                <h3 className="list-head">{t('Single pieces')}</h3>
+                {projects.length > 0 && <h3 className="list-head">{t('Single pieces')}</h3>}
                 <ul className="library">
                   {pieces
                     .filter((r) => !hidden.has(`designs:${r.id}`))

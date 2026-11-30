@@ -163,6 +163,7 @@ export const ru_inspector = {
   'Edit back-wall wing': 'Изменить крыло у задней стены',
   'Edit side-wall wing': 'Изменить крыло у боковой стены',
   Panels: 'Панели',
+  'See the parts': 'Посмотреть детали',
   '{n|# part|# parts}': '{n|# деталь|# детали|# деталей}',
   'About loose panels': 'Об отдельных панелях',
   'Parts known by their cut sizes. They go to the cut list and sheets. Parts with a known place are built where they sit; the rest lie in a pile beside them.':

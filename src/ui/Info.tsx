@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FEATURES, type FeatureDomain } from './info/features';
 import { t } from '@furniture-builder/i18n';
 import { Icon } from './icons';
@@ -19,7 +20,7 @@ function Domain({ d, open }: { d: FeatureDomain; open: boolean }) {
             <li key={f.name}>
               <strong>{t(f.name)}</strong>
               {f.detail && <> — {t(f.detail)}</>}{' '}
-              <small className="hint">{f.adrs.join(', ')}</small>
+              <small className="hint adr-ids">{f.adrs.join(', ')}</small>
             </li>
           ))}
         </ul>
@@ -47,9 +48,14 @@ export function InfoPage({
   onGaps?: () => void;
 }) {
   const wide = !useMediaQuery(PHONE);
+  // The ADR numbers are for the people who build the app; they stay out of the way until asked for.
+  const [showAdrs, setShowAdrs] = useState(false);
   const total = FEATURES.reduce((n, d) => n + count(d), 0);
   return (
-    <main className="catalog-page info-page" aria-label={t('Information and guides')}>
+    <main
+      className={`catalog-page info-page${showAdrs ? ' show-adrs' : ''}`}
+      aria-label={t('Information and guides')}
+    >
       <header className="catalog-head">
         <div>
           <h1>{t('Information and guides')}</h1>
@@ -77,6 +83,14 @@ export function InfoPage({
       </header>
       <section aria-labelledby="info-features">
         <h2 id="info-features">{t('Features')}</h2>
+        <label className="toggle info-adrs">
+          <input
+            type="checkbox"
+            checked={showAdrs}
+            onChange={(e) => setShowAdrs(e.target.checked)}
+          />
+          {t('Show ADR numbers')}
+        </label>
         {FEATURES.map((d) => (
           <Domain key={d.name} d={d} open={wide} />
         ))}

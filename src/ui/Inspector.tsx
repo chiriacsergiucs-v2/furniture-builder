@@ -285,6 +285,7 @@ function ComposeStart() {
     [lockedKeysText],
   );
   const setSettingsOpen = useUi((s) => s.setSettingsOpen);
+  const partCount = useDesign((s) => s.model.panels.length);
   const roots = productRoots(prod);
   return (
     <div className="inspector compose-start">
@@ -325,6 +326,25 @@ function ComposeStart() {
           <Icon name="chevron-right" className="chev sm" />
         </button>
       ))}
+      {roots.length > 0 && (
+        <button
+          type="button"
+          className="row-btn"
+          onClick={() => {
+            useUi.getState().setMode('build');
+            useDesign.getState().setTab('parts');
+          }}
+        >
+          <span className="glyph">
+            <Icon name="layers" />
+          </span>
+          <span>
+            <strong>{t('See the parts')}</strong>
+            <span className="sub">{t('{n|# part|# parts}', { n: partCount })}</span>
+          </span>
+          <Icon name="chevron-right" className="chev sm" />
+        </button>
+      )}
       {!roots.length && (
         <button type="button" className="btn outline" onClick={() => setSettingsOpen(true)}>
           <Icon name="sliders" className="sm" />

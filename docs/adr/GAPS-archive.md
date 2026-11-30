@@ -4632,3 +4632,147 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-638: Catalog: the room chips fix (N466) is not visible; the default page is the finder grid
+
+- Status: Done (N468: the room filter is the finder's own 'All rooms' select; the grouped-page chips stay for the grouped page; fresh capture 2026-11-30 shows the finder)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: The sticky room chips added in N466 sit in the grouped catalog page, but the finder grid is the default, so users never see them
+- Request: Make Catalog room chips sticky and one scrolling row
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Move the change to the finder page or drop it from the grouped page; fresh capture to confirm
+- Work: Low
+- Impact: Low-medium
+- Necessity: Low
+
+### G-639: Editor desktop: the Checks tab still wraps to a second row at 1280 px
+
+- Status: Done (N468: --out 440px from 1200 px; capture 2026-11-30 shows all six result tabs on one row at 1280)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: The results tabs (Parts, Sheets, Hardware, Assembly, Shopping, Checks) still wrap in the right column after N466's smaller type
+- Request: Keep all six result tabs on one row beside the drawing
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Shorten labels, widen the column, or scroll the row; deliberate wrap since N82 on phones
+- Work: Low
+- Impact: Low-medium
+- Necessity: Low
+
+### G-640: Editor parts table: 'I own this...' text next to each part name reads as clutter
+
+- Status: Done (N468: 'I own this…' is a small underlined text action under the part name (fine pointer); capture 2026-11-30)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: Each Part cell shows a grey name plus a link-like 'I own this...' that wraps and has no label or column
+- Request: Parts table readable at a glance
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Move it into a labelled column or an icon button with a tooltip
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-641: Editor phone: top row holds a lone save dot and icons, the name row below looks like plain text
+
+- Status: Done (N468: the name row has a visible field border on a phone; capture 2026-11-30 at 390 px)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: At 390 px the first bar row has the save dot at the far left and five icons, the project name is on a separate row with no edit affordance
+- Request: Name clearly editable, bar balanced
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Show the name beside the dot or give it an underline and pencil; group Settings and Material in one menu
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Low
+
+### G-642: Editor desktop: 'No prices yet' pill, Compose/Cut List switch and the results tabs stack three navigation levels
+
+- Status: Done (N468: the estimate chip carries a chevron, so it reads as a button that opens Shopping; capture 2026-11-30)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: The bar has a filled pill that reads like a button, the mode switch, and the results tabs beside the drawing
+- Request: One clear place to switch views
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Decide the pill's role (status or button) and fold the mode switch and tabs into one pattern
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-643: Editor Compose panel (1280 px) leaves two thirds of the left column empty
+
+- Status: Done (N469: the Compose panel has a 'See the parts' row (part count) that opens Build & Preview, Parts; capture 2026-11-30 at 1280)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: After Structure and 'Edit the interior' the column is blank down to the bottom
+- Request: Use the column for the piece's key facts or shrink it
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Show size, material and part count there, or narrow the column; needs the user's pick of content
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low
+
+### G-644: Optimizer: inputs stretch across the full 1280 px, the page has no cards and an empty Result
+
+- Status: Done (N468: Optimizer capped at 960 px with framed sections; capture 2026-11-30 at 1280)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: Fields run 300 to 1250 px wide, sections have no frames unlike Projects and Catalog, and Result shows only one grey line; Back sits top-right at 1280 and under the intro at 390
+- Request: Optimizer feels like the other pages
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Cap the width near 960 px, frame Board, Parts and Result as cards, keep Back in one place
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Low
+
+### G-645: Optimizer, Information and Gaps: no place is highlighted in the top bar or bottom nav
+
+- Status: Done (N468: the bar names Optimizer, Information and Gaps; capture 2026-11-30 at 1280 and 390)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: On these three pages Projects, Catalog and Editor all look inactive, so the user cannot tell where they are
+- Request: A current place is always marked
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Mark the place they were reached from, or show the page name in the bar
+- Work: Low
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-646: Information page: feature counts touch their labels, entries are long and show ADR ids
+
+- Status: Done (N469: ADR numbers hidden behind 'Show ADR numbers'; capture 2026-11-30; the long entry text is the feature tree, changed only when the user asks (CLAUDE.md))
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: Counts now have a gap (N468); still open: at 1280 px long paragraphs end in lists such as 'ADR-173, ADR-177, ADR-193'
+- Request: Readable feature list for users
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Add a gap before the count, shorten entries, hide ADR ids behind a toggle
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low
+
+### G-647: Catalog (1280 px): Templates, Saved, Brands, Highlights stretch across the whole page
+
+- Status: Done (N468: the source switch is as wide as its labels; capture 2026-11-30 at 1280)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: The source switch fills the full width and the selected pill covers only a quarter of it, with large empty click areas
+- Request: Compact segmented control
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Size the control to its labels and left-align it
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-648: Projects on a phone: the backup banner pushes Create a new project down about 290 px
+
+- Status: Done (N468: the backup banner sits under the actions and the duplicate 'Single pieces' heading is gone; capture 2026-11-30 at 390)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: With saved pieces, the 'Back up to a folder' banner sits above the title and the primary action starts near y=270
+- Request: Primary action visible without scrolling past a banner
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Collapse the banner to one line or move it under the list; also merge 'Choose a project' with 'Single pieces'
+- Work: Low
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-649: Catalog on a phone: some tile pictures looked blank in the full-page capture (unverified)
+
+- Status: Done (not a fault: pictures load when scrolled into view (scrolled capture 2026-11-30 at 390 shows Desk, Nightstand, Coffee table, End table); the blank tiles came from the full-page capture)
+- Origin: Fresh capture of all pages (390 and 1280 px), user 2026-11-30: 'Run it on all pages, the output issues, save them all as gaps'
+- Missing: Desk, Nightstand, Coffee table and End table show empty picture areas at 390 px; may be lazy loading in the capture, not a real fault
+- Request: Every tile shows its picture
+- Questions: Fixed only from the screenshots and the code, not run in a browser after the fix.
+- Suggested pick: Check by scrolling in a real browser; add a placeholder while pictures load
+- Work: Low
+- Impact: Low
+- Necessity: Low
