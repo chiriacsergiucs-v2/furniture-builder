@@ -2116,3 +2116,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low-medium
 - Necessity: Low-medium
+
+### G-637: Main-pages critique: items not fixed (Editor Compose panel, tile density, find-it, visual check)
+
+- Status: Open
+- Origin: N466, user 2026-11-30: 'Fix all' after the main-pages design critique
+- Missing: Left Compose panel at 1280 px is still one card with empty space; Catalog tile density (stale capture, not re-checked); six-icon phone editor bar not reduced; no find-it test or fresh capture for the changed pages
+- Request: Fix all critique priorities in one pull request
+- Questions: Fresh browser:capture was not run (user answered Stop to the capture question, then Fix all)
+- Suggested pick: Fix from code; capture and find-it after merge on request
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low
