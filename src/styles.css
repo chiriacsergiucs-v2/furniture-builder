@@ -3315,6 +3315,23 @@ table.buy {
   flex-wrap: wrap;
   gap: var(--s-1);
 }
+/* Inside the sticky toolbar the room chips stay in view and scroll sideways in one row. */
+.catalog-toolbar .group-index {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.catalog-toolbar .group-index::-webkit-scrollbar {
+  display: none;
+}
+.catalog-toolbar .group-index a {
+  flex: none;
+  white-space: nowrap;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
 .group-index a {
   padding: var(--s-1) var(--s-2);
   border: 1px solid var(--line);
@@ -3722,6 +3739,14 @@ ul.items {
 .home-section-head h2 {
   margin: 0;
   font-size: var(--fs-xl);
+}
+/* No projects yet: one framed message, not a bare heading over a grey line. */
+.home-section .empty.center.first-run {
+  border: 1px dashed var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  padding: var(--s-8) var(--s-4);
+  font-size: var(--fs-md);
 }
 .home-list {
   list-style: none;
@@ -5044,8 +5069,14 @@ button.tile:hover {
   /* Template mode (ADR-195): the variant, Save and Cancel take their own row under the tools, so no tool button
      covers Cancel at 390 px. */
   .bar:has(> .path.template),
-  .bar:has(> .path.piece) {
+  .bar:has(> .path.piece),
+  .bar:has(> .path) {
     flex-wrap: wrap;
+  }
+  /* The name of the open piece or project gets its own row, so the tools never cut it to "Chest of dr…". */
+  .bar > .path {
+    order: 1;
+    flex-basis: 100%;
   }
   .bar .path.piece {
     order: 1;
@@ -5952,6 +5983,13 @@ p > .info-tip {
 }
 .output .tabs button {
   padding-inline: var(--s-2);
+}
+/* Beside the drawing the six tabs share a narrow column: smaller type keeps "Checks" on the first row. */
+@media (min-width: 761px) {
+  .output .tabs button {
+    font-size: var(--fs-sm);
+    padding-inline: var(--s-1) var(--s-2);
+  }
 }
 /* The stage's view controls behind "Options" on a phone in Build & Preview (one toolbar row). */
 .view-options > summary {

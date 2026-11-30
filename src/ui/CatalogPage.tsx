@@ -590,7 +590,28 @@ export function CatalogPage({
           <GroupToggle value={grouping} onChange={setGrouping} short={phone} />
         )}
       </div>
-      {source === 'templates' && <div className="catalog-toolbar">{search}</div>}
+      {source === 'templates' && (
+        <div className="catalog-toolbar">
+          {search}
+          {/* The group chips live in the sticky toolbar so they stay in reach down the long list. */}
+          {!editing && groups.length > 0 && (
+            <nav className="group-index" aria-label={t('Jump to a group')}>
+              {groups.map((g) => (
+                <a
+                  key={g.key}
+                  href={`#cat-${g.key}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById(`cat-${g.key}`)?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  {g.label} <span className="count">{itemCount(g, q)}</span>
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      )}
       {source === 'templates' && (
         <CatalogActions phone={phone}>
           {safetyToggle}
@@ -601,29 +622,12 @@ export function CatalogPage({
       )}
       {alerts}
       {source === 'templates' && editing && templateEditor}
-      {source === 'templates' &&
-        !editing &&
-        (groups.length === 0 ? (
-          <p className="empty center">
-            <Icon name="search" />
-            {t('Nothing matches “{query}”.', { query })}
-          </p>
-        ) : (
-          <nav className="group-index" aria-label={t('Jump to a group')}>
-            {groups.map((g) => (
-              <a
-                key={g.key}
-                href={`#cat-${g.key}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById(`cat-${g.key}`)?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                {g.label} <span className="count">{itemCount(g, q)}</span>
-              </a>
-            ))}
-          </nav>
-        ))}
+      {source === 'templates' && !editing && groups.length === 0 && (
+        <p className="empty center">
+          <Icon name="search" />
+          {t('Nothing matches “{query}”.', { query })}
+        </p>
+      )}
       {source === 'templates' && !editing && grouping === 'room' && groups.length > 0 && (
         <p className="hint">
           {t(

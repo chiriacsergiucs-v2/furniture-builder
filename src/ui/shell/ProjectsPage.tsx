@@ -337,7 +337,12 @@ export function ProjectsPage({
 
       <section className="home-section" aria-labelledby="home-projects">
         <div className="home-section-head">
-          <h2 id="home-projects">{t('Choose a project')}</h2>
+          <h2
+            id="home-projects"
+            className={projects?.length === 0 && pieces.length === 0 ? 'sr-only' : undefined}
+          >
+            {t('Choose a project')}
+          </h2>
         </div>
         {msg && (
           <p className={`alert ${msg.ok ? 'info' : 'error'}`} role={msg.ok ? 'status' : 'alert'}>
@@ -348,7 +353,7 @@ export function ProjectsPage({
         {projects === null ? (
           <p className="loading">{t('Loading…')}</p>
         ) : projects.length === 0 && pieces.length === 0 ? (
-          <p className="empty center">
+          <p className="empty center first-run">
             <Icon name="folder" />
             {t('No projects saved yet. Create a new project or a single piece, or import a file.')}
           </p>
