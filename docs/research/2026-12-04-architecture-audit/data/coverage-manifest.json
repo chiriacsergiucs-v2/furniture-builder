@@ -1,5 +1,28 @@
 {
-  "analyzed": {},
+  "analyzed": {
+    "src/viewer/AR.tsx": "modules/viewer.md#f-ar",
+    "src/viewer/ExplodedWhy.tsx": "modules/viewer.md#f-explodedwhy",
+    "src/viewer/Viewer3D.tsx": "modules/viewer.md#f-viewer3d",
+    "src/viewer/ViewerScene.tsx": "modules/viewer.md#f-viewerscene",
+    "src/viewer/arPlace.ts": "modules/viewer.md#f-arplace",
+    "src/viewer/axisDrag.ts": "modules/viewer.md#f-axisdrag",
+    "src/viewer/catalogDrop.tsx": "modules/viewer.md#f-catalogdrop",
+    "src/viewer/dragGlue.ts": "modules/viewer.md#f-dragglue",
+    "src/viewer/exportScene.ts": "modules/viewer.md#f-exportscene",
+    "src/viewer/heightDrag.ts": "modules/viewer.md#f-heightdrag",
+    "src/viewer/meshEditScene.ts": "modules/viewer.md#f-mesheditscene",
+    "src/viewer/modelResize.ts": "modules/viewer.md#f-modelresize",
+    "src/viewer/orbiting.ts": "modules/viewer.md#f-orbiting",
+    "src/viewer/panelResources.ts": "modules/viewer.md#f-panelresources",
+    "src/viewer/pathtrace.ts": "modules/viewer.md#f-pathtrace",
+    "src/viewer/pathtraceGpu.ts": "modules/viewer.md#f-pathtracegpu",
+    "src/viewer/pieceDrag.ts": "modules/viewer.md#f-piecedrag",
+    "src/viewer/renderBridge.ts": "modules/viewer.md#f-renderbridge",
+    "src/viewer/sceneGeometry.tsx": "modules/viewer.md#f-scenegeometry",
+    "src/viewer/section.ts": "modules/viewer.md#f-section",
+    "src/viewer/wallDrag.ts": "modules/viewer.md#f-walldrag",
+    "src/viewer/wallPictureDrag.ts": "modules/viewer.md#f-wallpicturedrag"
+  },
   "complete": false,
   "deep": 381,
   "discovered": 3358,
@@ -1431,94 +1454,6 @@
     },
     {
       "path": "src/ui/wizardParts.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/AR.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/ExplodedWhy.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/Viewer3D.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/ViewerScene.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/arPlace.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/axisDrag.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/catalogDrop.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/dragGlue.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/exportScene.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/heightDrag.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/meshEditScene.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/modelResize.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/orbiting.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/panelResources.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/pathtrace.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/pathtraceGpu.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/pieceDrag.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/renderBridge.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/sceneGeometry.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/section.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/wallDrag.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/viewer/wallPictureDrag.ts",
       "reason": "stage 2 pending"
     },
     {

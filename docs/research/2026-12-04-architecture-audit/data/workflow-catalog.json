@@ -283,5 +283,288 @@
       "Selectors search project.items on every store change (DimensionField.tsx:19, :25) - theoretical",
       "commit() result ignored by updateParams/resizePiece; notice rendered in three places only (Inspector.tsx:223, RoomDrawings.tsx:173, ViewerScene.tsx:1985)"
     ]
+  },
+  {
+    "id": "space-edit",
+    "name": "Panel and space editing (divide, shelves, drawers, doors, handles)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "divide",
+        "line": 566
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "set",
+        "line": 563
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "updateSpace",
+        "line": 1300
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/design.ts",
+        "symbol": "mapProductSpace",
+        "line": 732
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "buildModel",
+        "line": 184
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "selectedId",
+        "line": 191
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveDesign",
+        "line": 76
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "Elevation",
+        "line": 90
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "diags",
+        "line": 562
+      }
+    ],
+    "failurePath": "An unknown space id is a silent no-op (design.ts:735, designStore.ts:1303); an unbuildable split is accepted and reported as diagnostics (build.ts:118, :155) which block exports; a locked piece or kit is refused with a notice that updateSpace does not return (designStore.ts:161, :1303); a generator exception is not caught in the store (designStore.ts:184) - whether one can occur was not established.",
+    "doc": "flows/flow-space-edit.md",
+    "issues": [
+      "Quadratic overlap check and full rebuild on every edit (build.ts:153) - cost not measured",
+      "buildModel generates and validates in one function (build.ts:92)",
+      "Refused space edit returns nothing to the caller (designStore.ts:1303, :1311)",
+      "stepCount makes a second set call (designStore.ts:1313)",
+      "Selector with a list search per store change (Inspector.tsx:560) - theoretical",
+      "buildModel called without try in the store (designStore.ts:184) while the wizard guards it (engine.ts:216)"
+    ]
+  },
+  {
+    "id": "material-select",
+    "name": "Material (board and edge band) selection",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/MaterialDialog.tsx",
+        "symbol": "apply",
+        "line": 115
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/MaterialDialog.tsx",
+        "symbol": "MaterialFields",
+        "line": 108
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designRunActions.ts",
+        "symbol": "applyMaterial",
+        "line": 181
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/finish.ts",
+        "symbol": "applyMaterial",
+        "line": 409
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "commitApplied",
+        "line": 240
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "projectPast",
+        "line": 375
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveProject",
+        "line": 94
+      },
+      {
+        "stage": "rendering",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/MaterialDialog.tsx",
+        "symbol": "msg",
+        "line": 131
+      }
+    ],
+    "failurePath": "Locked pieces are kept and listed as '{name}: locked' (designStore.ts:254); a full refusal comes back in skipped (designStore.ts:262); a board still in use cannot be removed and a sentence says so (designStore.ts:1328); a wrong thickness shows as a 'thickness' error (build.ts:137); an unreadable decor list is swallowed to an empty list (MaterialDialog.tsx:137).",
+    "doc": "flows/flow-material-select.md",
+    "issues": [
+      "UI calls buildModel for the part list although the store holds the model (MaterialDialog.tsx:65)",
+      "removeMaterial runs the whole-document validator to test one reference (designStore.ts:1328)",
+      "Part-board clearing written twice (designStore.ts:1146, designRunActions.ts:321)",
+      "Decor read failure is silent (MaterialDialog.tsx:137)",
+      "One store action with three scope branches and id string surgery (designRunActions.ts:209)"
+    ]
+  },
+  {
+    "id": "hardware-config",
+    "name": "Hardware configuration (handles, hardware products)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "setHardwareProduct",
+        "line": 647
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "setHardwareProduct",
+        "line": 524
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "setHardwareProduct",
+        "line": 1121
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/sellers/choices.ts",
+        "symbol": "withHardwareProduct",
+        "line": 11
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/cutlist.ts",
+        "symbol": "hardwareSummary",
+        "line": 121
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "past",
+        "line": 185
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveDesign",
+        "line": 76
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Output.tsx",
+        "symbol": "Hardware",
+        "line": 493
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/EstimateChip.tsx",
+        "symbol": "useEstimate",
+        "line": 13
+      }
+    ],
+    "failurePath": "A locked piece or kit refuses the commit with a notice (designStore.ts:161) but setHardwareProduct returns nothing, so the Shopping list cannot show the reason; a handle bar longer than its front is a warning and drills nothing (cabinet.ts:131); seller-catalog load failure was not traced.",
+    "doc": "flows/flow-hardware-config.md",
+    "issues": [
+      "A product choice changes no panel yet rebuilds the model (designStore.ts:184, :370)",
+      "Target document chosen by view state in three actions (designStore.ts:1123, :1129; designRunActions.ts:302)",
+      "Action returns no refusal reason (designStore.ts:1121)"
+    ]
+  },
+  {
+    "id": "drilling-config",
+    "name": "Drilling configuration (fastener edge distance to drilling positions)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Fasteners.tsx",
+        "symbol": "commit",
+        "line": 118
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Fasteners.tsx",
+        "symbol": "setChoice",
+        "line": 137
+      },
+      {
+        "stage": "state",
+        "file": "src/store/fastenerStore.ts",
+        "symbol": "set",
+        "line": 39
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/fasteners.ts",
+        "symbol": "fastenerEdgeOk",
+        "line": 313
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/fasteners.ts",
+        "symbol": "fixingPositions",
+        "line": 361
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/useView.ts",
+        "symbol": "makeView",
+        "line": 137
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/fastenerStore.ts",
+        "symbol": "failed",
+        "line": 52
+      },
+      {
+        "stage": "persistence",
+        "file": "src/store/fastenerStore.ts",
+        "symbol": "saveFastener",
+        "line": 41
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Output.tsx",
+        "symbol": "FixingSketch",
+        "line": 458
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Fasteners.tsx",
+        "symbol": "edgeOk",
+        "line": 209
+      }
+    ],
+    "failurePath": "An invalid count or distance is not saved (Fasteners.tsx:125-126) and the field is marked (Fasteners.tsx:209); a refused write shows 'The fastener could not be saved on this device.' and re-reads the list (fastenerStore.ts:41, :54); an unreadable list shows 'Your fastener list could not be read from this browser.' (fastenerStore.ts:35). No drilling editor (diameter, depth, pattern) is found in the repo.",
+    "doc": "flows/flow-drilling-config.md",
+    "issues": [
+      "buildModel per project item again for fixing notes (useView.ts:150)",
+      "Drilling notes depend on device-level fastener settings, mixed into the derived view (useView.ts:207)",
+      "Two access styles to persist from the store: facade and direct (fastenerStore.ts:5, priceStore.ts:7, libraryStore.ts:2)"
+    ]
   }
 ]

@@ -305,7 +305,8 @@
         "Icon",
         "Field",
         "AccountPanel",
-        "PrivacyNotice"
+        "PrivacyNotice",
+        "Dialog"
       ],
       "responsibility": "The account dialog body: sign in, sign up, reset, and the signed-in panel with the privacy notice.",
       "responsibilitySource": "inferred from name, props and JSX (not read in full)",
@@ -634,7 +635,9 @@
       "kind": "dialog",
       "parent": "MoreMenu",
       "otherParents": [],
-      "children": [],
+      "children": [
+        "Dialog"
+      ],
       "responsibility": "Appearance: change the theme variables (font sizes, gaps, paddings, corners, panel widths) and the accent and primary colours of the light and dark sets (G-588) for this device.",
       "responsibilitySource": "the source's own doc comment",
       "renderedWhen": "MoreMenu (src/ui/shell/MoreMenu.tsx:383): when `appearance`",
@@ -1072,6 +1075,7 @@
       "parent": "App",
       "otherParents": [],
       "children": [
+        "Dialog",
         "Consent",
         "Chat"
       ],
@@ -2190,6 +2194,7 @@
       "parent": "CatalogPage",
       "otherParents": [],
       "children": [
+        "Dialog",
         "CatalogSaveForm"
       ],
       "responsibility": "\"Save this piece as a template\" (ADR-195): the Save to catalog form (name, room, type, ADR-107) for the open piece; the confirmation links to the new family.",
@@ -2462,6 +2467,7 @@
         "FinderFilters",
         "FinderTile",
         "ShowMore",
+        "Dialog",
         "FamilyBlock"
       ],
       "responsibility": "The catalog finder (ADR-291): one title row with a Catalog actions button, the search and one row of filters that stay at the top, then each family once in a flat grid.",
@@ -2995,10 +3001,34 @@
       "endLine": 58,
       "exported": true,
       "kind": "dialog",
-      "parent": "NewDialog",
+      "parent": "AccountDialogState",
       "otherParents": [
+        "AppearanceDialog",
+        "AssistantDialog",
+        "SaveAsTemplate",
+        "FinderPage",
+        "NewDialog",
+        "EditHistory",
+        "MaterialDialog",
         "MeshEditDialog",
-        "ProductPicker"
+        "PieceSettingsDialog",
+        "ProductPicker",
+        "TemplateNameDialog",
+        "RenderDialog",
+        "ReplaceDialog",
+        "ReviewPackDialog",
+        "RoomFillDialog",
+        "SaveToCatalogDialog",
+        "SavedDataDialog",
+        "SettingsDialog",
+        "CopyCodeDialog",
+        "OpenFromCode",
+        "ShareLinkFor",
+        "SharedItemFor",
+        "StraightenPhoto",
+        "BindControl",
+        "WallFillDialog",
+        "WizardDialog"
       ],
       "children": [
         "SheetDialog",
@@ -3006,7 +3036,7 @@
       ],
       "responsibility": "Modal shell: header (title + close), scrolling body, optional footer for actions.",
       "responsibilitySource": "verified by reading",
-      "renderedWhen": "NewDialog (src/ui/Dialogs.tsx:117): unconditional | MeshEditDialog (src/ui/MeshEditDialog.tsx:87): unconditional | ProductPicker (src/ui/ProductPicker.tsx:157): unconditional",
+      "renderedWhen": "AccountDialogState (src/ui/AccountDialog.tsx:346): unconditional | AppearanceDialog (src/ui/Appearance.tsx:45): unconditional | AssistantDialog (src/ui/Assistant.tsx:172): unconditional | SaveAsTemplate (src/ui/CatalogPage.tsx:1058): unconditional | +23 more",
       "props": "{ open, onClose, title, children, footer, wide, info, backdropClose = true, inSheet = false, }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean; /** An `InfoTip` beside the title (ADR-113); Esc while it is open closes only the tip. */ info?: ReactNode; /** `false`: a click on the backdrop does not close the dialog (the wizard, ADR-191).…",
       "state": "none",
       "context": "none",
@@ -3030,7 +3060,7 @@
         "tests/find-it/phone-editor.test.tsx (App-level, matched by name)",
         "tests/find-it/sheet-esc-nested.test.tsx (App-level, matched by name)"
       ],
-      "extraction": "High: 51 lines, 1 store subscription(s), 0 local state(s); it reads the store itself, so it carries no prop coupling to its 3 renderer(s). (theoretical)"
+      "extraction": "High: 51 lines, 1 store subscription(s), 0 local state(s); it reads the store itself, so it carries no prop coupling to its 27 renderer(s). (theoretical)"
     },
     {
       "name": "SheetDialog",
@@ -4731,7 +4761,9 @@
       "kind": "dialog",
       "parent": "HistoryForProject",
       "otherParents": [],
-      "children": [],
+      "children": [
+        "Dialog"
+      ],
       "responsibility": "The named undo steps (ADR-123): earlier steps, now, and undone steps; tapping one goes back or forward to it.",
       "responsibilitySource": "the source's own doc comment",
       "renderedWhen": "HistoryForProject (src/ui/History.tsx:232): unconditional",
@@ -6509,6 +6541,7 @@
       "parent": "App",
       "otherParents": [],
       "children": [
+        "Dialog",
         "InfoTip",
         "MaterialFields"
       ],
@@ -7644,6 +7677,7 @@
       "parent": "ProjectPanel",
       "otherParents": [],
       "children": [
+        "Dialog",
         "Inspector",
         "MaterialsPanel",
         "FastenersPanel"
@@ -9208,6 +9242,7 @@
         "ProjectTemplateList"
       ],
       "children": [
+        "Dialog",
         "Toggle"
       ],
       "responsibility": "A failed write keeps the name and room choice available for retry (ADR-200).",
@@ -9397,6 +9432,7 @@
       "otherParents": [],
       "children": [
         "Icon",
+        "Dialog",
         "Segmented"
       ],
       "responsibility": "Render a picture (ADR-068): path-traces what the 3D view shows and saves it as a PNG on this device.",
@@ -9447,6 +9483,7 @@
       "parent": "PieceMenu",
       "otherParents": [],
       "children": [
+        "Dialog",
         "InfoTip",
         "Toggle",
         "Icon",
@@ -9507,6 +9544,7 @@
       "parent": "MoreMenu",
       "otherParents": [],
       "children": [
+        "Dialog",
         "InfoTip",
         "Icon"
       ],
@@ -10280,6 +10318,7 @@
         "MoreMenu"
       ],
       "children": [
+        "Dialog",
         "RoomFill"
       ],
       "responsibility": "The Fill the room dialog shell around RoomFill.",
@@ -11389,6 +11428,7 @@
       "parent": "PieceMenu",
       "otherParents": [],
       "children": [
+        "Dialog",
         "CatalogSaveForm"
       ],
       "responsibility": "\"Save to catalog\" on the selected project piece (ADR-107): name, room and type, then a new template on this device that the piece stays linked to.",
@@ -11579,6 +11619,7 @@
       "parent": "App",
       "otherParents": [],
       "children": [
+        "Dialog",
         "SavedDataPanel"
       ],
       "responsibility": "The same panel as a dialog, opened from the ⋯ menu, the device-only notice and the reminder.",
@@ -12200,6 +12241,7 @@
       "parent": "App",
       "otherParents": [],
       "children": [
+        "Dialog",
         "InfoTip",
         "Icon",
         "ProjectPanel",
@@ -12326,6 +12368,7 @@
       "parent": "MoreMenu",
       "otherParents": [],
       "children": [
+        "Dialog",
         "InfoTip",
         "Icon"
       ],
@@ -12378,6 +12421,7 @@
       "otherParents": [],
       "children": [
         "Icon",
+        "Dialog",
         "InfoTip",
         "ErrorAlert"
       ],
@@ -12420,6 +12464,7 @@
       "parent": "ShareLinkDialog",
       "otherParents": [],
       "children": [
+        "Dialog",
         "Icon",
         "ErrorAlert"
       ],
@@ -12473,6 +12518,7 @@
       "parent": "SharedItemDialog",
       "otherParents": [],
       "children": [
+        "Dialog",
         "ErrorAlert",
         "Icon",
         "Viewer3D"
@@ -12994,7 +13040,9 @@
       "kind": "canvas",
       "parent": "WallBackground",
       "otherParents": [],
-      "children": [],
+      "children": [
+        "Dialog"
+      ],
       "responsibility": "Straighten a wall photo taken at an angle (ADR-146): the whole photo, with four handles to drag onto the wall's corners in it.",
       "responsibilitySource": "the source's own doc comment",
       "renderedWhen": "WallBackground (src/ui/WallBackground.tsx:216): when `straightening && img && url && url !== 'missing'`",
@@ -13367,6 +13415,7 @@
         "RequestBindButton"
       ],
       "children": [
+        "Dialog",
         "InfoTip"
       ],
       "responsibility": "The ƒ button and its sheet: pick a variable or type a formula, or unbind (ADR-166, ADR-210).",
@@ -13950,6 +13999,7 @@
       "parent": "App",
       "otherParents": [],
       "children": [
+        "Dialog",
         "WallFill"
       ],
       "responsibility": "The Fill a wall dialog shell around WallFill.",
@@ -14045,6 +14095,7 @@
       "parent": "App",
       "otherParents": [],
       "children": [
+        "Dialog",
         "Wizard",
         "WizardForm"
       ],

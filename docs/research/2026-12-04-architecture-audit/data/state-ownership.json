@@ -489,7 +489,7 @@
       "name": "IndexedDB database furniture-builder, Dexie version 13, 16 tables (designs, projects, templates, researchDocs, researchMarks, images, decors, projectTemplates, prices, models, gapMarks, projectVersions, settings, accountLinks, bands, recentlyDeleted)",
       "class": "persistent",
       "scope": "device; one Dexie instance created at module load (db.ts:267)",
-      "persistedTo": "IndexedDB (db.ts:107, db.ts:246)",
+      "persistedTo": "IndexedDB (db.ts:107, db.ts:242)",
       "subscribers": [
         "src/store/libraryStore.ts:84",
         "src/persist/backup.ts:161",

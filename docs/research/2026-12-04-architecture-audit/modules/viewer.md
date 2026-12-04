@@ -115,7 +115,7 @@ together except four private helpers (`useDrillItem`, `YawGroup`, `onWallAt`, `b
 | 954–1305 | `RoomWalls`, `ChosenWallBar`, `onWallAt`, `wallTurn`, `WallPatchMesh`, `PictureHandles`, `WallNote`, `SetRoomWalls`, `PictureNote`, `RoomFloor` | The room subsystem: walls with pictures, floor, obstacles, picking for two edit modes, handles, notes, value-set room copies | `project.room`, `roomWall`, solid walls, picture URLs, two preview stores | `selectRoomWall` (`src/viewer/ViewerScene.tsx:1017`); starts wall drag and picture drag |
 | 1307–1366 | `Fit` | Camera: initial framing, fit requests, `OrbitControls`, press tracking | bounds, `fitRequest` | camera moves; `invalidate` |
 | 1373–1411 | `OrbitQuality`, `FloorShadow` | Quality control while the camera moves | orbit state | pixel ratio, shadow-map auto update (`src/viewer/ViewerScene.tsx:1383`) |
-| 1413–1726 | `Panels` | The boards: material and geometry choice, fade and focus rules, selection tint, tap and press handlers, pooling, edges | `useView`, 10 `useDesign` selectors, 2 `useUi` selectors, picture URLs | `tapPiece`, `tapItem`, `toggleItem` (`src/viewer/ViewerScene.tsx:1590`); `setLit` (`src/viewer/ViewerScene.tsx:1496`); pool sweeps |
+| 1413–1726 | `Panels` | The boards: material and geometry choice, fade and focus rules, selection tint, tap and press handlers, pooling, edges | `useView`, 12 `useDesign` selectors, 2 `useUi` selectors, picture URLs | `tapPiece`, `tapItem`, `toggleItem` (`src/viewer/ViewerScene.tsx:1590`); `setLit` (`src/viewer/ViewerScene.tsx:1496`); pool sweeps |
 | 1732–1766 | `PanelEdges`, `YawGroup` | Merged edge lines; yaw wrapper | props | line resolution writes (`src/viewer/ViewerScene.tsx:1738`) |
 | 1768–1890 | `ZONE_COLOR`, `ZoneBoxes`, `boxSegments`, `ProblemBoxes` | Overlays from checks: clearance zones, focused problem and repair preview | `projectModel.zones`, focused problem | none |
 | 1896–1904 | `yawed` | JSX helper: yaw wrapper for one panel | — | none |
@@ -257,7 +257,7 @@ The viewer has no single adapter: 12 of its 22 files import from `src/store` dir
 | File | Selectors (reactive) | `getState()` reads | Actions |
 | ---- | -------------------- | ------------------ | ------- |
 | `Viewer3D.tsx` | 18: `exploded` (`src/viewer/Viewer3D.tsx:91`), `selectedItemIds` (`src/viewer/Viewer3D.tsx:117`), `projectModel.extent`, `drillOn`, `emptyProject`, `projectModel.pieces` (`src/viewer/Viewer3D.tsx:152`), `hasPieces`, `tapping`, `multiSelect`, `setMultiSelect`, `hasPicture`, `hasWalls`, `turnId`, `turnItem`, `modelTurnId`, `turnModel`, `project.items` (`src/viewer/Viewer3D.tsx:233`), `hasRoom` | `design.id` during render (`src/viewer/Viewer3D.tsx:113`); selection on a missed tap (`src/viewer/Viewer3D.tsx:280`) | `select`, `selectItem`, `turnItem`, `turnModel`, `setMultiSelect` |
-| `ViewerScene.tsx` | `Panels`: 10 (`src/viewer/ViewerScene.tsx:1431` to `src/viewer/ViewerScene.tsx:1442`, `src/viewer/ViewerScene.tsx:1455`, `src/viewer/ViewerScene.tsx:1491`); others: `project` (5 components), `projectModel.pieces`, `.models`, `.zones`, `model`, `selectedId`, `roomWall`, `notice`, one piece by id (`src/viewer/ViewerScene.tsx:828`), one item by id (`src/viewer/ViewerScene.tsx:1956`) | — | `tapPiece`, `tapItem`, `toggleItem`, `selectItem`, `selectRoomWall` |
+| `ViewerScene.tsx` | `Panels`: 12 (`src/viewer/ViewerScene.tsx:1431` to `src/viewer/ViewerScene.tsx:1442`, `src/viewer/ViewerScene.tsx:1455`, `src/viewer/ViewerScene.tsx:1491`); others: `project` (5 components), `projectModel.pieces`, `.models`, `.zones`, `model`, `selectedId`, `roomWall`, `notice`, one piece by id (`src/viewer/ViewerScene.tsx:828`), one item by id (`src/viewer/ViewerScene.tsx:1956`) | — | `tapPiece`, `tapItem`, `toggleItem`, `selectItem`, `selectRoomWall` |
 | `pieceDrag.ts` | none | all of it (`src/viewer/pieceDrag.ts:133`, `src/viewer/pieceDrag.ts:155`, `src/viewer/pieceDrag.ts:209`) | `selectItem`, `dropModel`, `moveSelectionBy`, `dropItemAt` |
 | `heightDrag.ts`, `modelResize.ts`, `wallDrag.ts`, `wallPictureDrag.ts` | none | all of it | `setItemHeight`; `updateProject`; `editRoomWall`, `selectRoomWall`; `setRoom` |
 | `catalogDrop.tsx` | `project`, `projectModel.pieces` (`src/viewer/catalogDrop.tsx:62`) | — | none |
@@ -306,3 +306,420 @@ These survive unmounting the 3D view on purpose (for example Move stays on, `src
 also reachable from `src/ui`: `renderBridge` is imported statically by two ui files (section 1). S2-B owns the
 state-ownership JSON; these rows are for it.
 
+## 8. Re-render, rebuild and per-frame work
+
+Everything in this section is verified by reading for what the code does, and **theoretical (from reading)** for any
+cost. Render frequency and recalculation frequency are not measured (`unavailable` in `data/metrics.json`; a browser
+measurement is outside this batch).
+
+### What re-renders `Viewer3D`
+
+Any change of: the 18 `useDesign` selectors of section 7; the `useView` inputs; theme, look, rendering flag, AR state
+(`src/viewer/Viewer3D.tsx:92` to `src/viewer/Viewer3D.tsx:98`); Section (`src/viewer/Viewer3D.tsx:116`); Move, Snap,
+Adjust, chosen wall, Move walls, Solid walls, Clearances (`src/viewer/Viewer3D.tsx:197` to
+`src/viewer/Viewer3D.tsx:268`); local `moveToOpen`. No child of `Viewer3D` is wrapped in `React.memo` (a search of
+`src/viewer` for `memo(` finds nothing), so each re-render of `Viewer3D` re-runs every mounted scene component,
+`Panels` included.
+
+Pointer moves during a drag do **not** re-render `Viewer3D`: the ghost and the previews are module stores read only by
+the ghost and note components (`src/viewer/pieceDrag.ts:26`, `src/viewer/axisDrag.ts:10`). Orbiting does not either:
+the orbit state is read by `OrbitQuality` and `FloorShadow` only (`src/viewer/ViewerScene.tsx:1374`,
+`src/viewer/ViewerScene.tsx:1406`), and the pixel ratio is set on the renderer, not through canvas state, for that reason
+(`src/viewer/ViewerScene.tsx:1378`).
+
+### What rebuilds geometry and materials
+
+| Object | Built at | Rebuilt when | Key |
+| ------ | -------- | ------------ | --- |
+| The panel list | `src/viewer/Viewer3D.tsx:119` | `exploded`, the whole `view` object, `isolating`, `selectedIds` change. Exploded: `explode(view.pieces)` runs again on every new view object | `useMemo` deps |
+| Board box geometry | `src/viewer/panelResources.ts:112` | a size not in the pool appears; unused sizes are disposed after each commit (`src/viewer/ViewerScene.tsx:1692`) | `w x h x d` (`src/viewer/panelResources.ts:109`) |
+| Board material | `src/viewer/panelResources.ts:85` | a look not in the pool appears (colour, map, fade, finish, side, back); a selection tint is a different key (`src/viewer/ViewerScene.tsx:1552`) | `lookKey` (`src/viewer/panelResources.ts:77`) |
+| Profile extrusion | `src/viewer/sceneGeometry.tsx:34` | a new `Panel` object (the cache is keyed by object identity, `src/viewer/sceneGeometry.tsx:31`) | `WeakMap<Panel>` |
+| Crown, pelmet, shaped worktop edge | `src/viewer/sceneGeometry.tsx:123` | a new `Panel` object | `WeakMap<Panel>` (`src/viewer/sceneGeometry.tsx:77`) |
+| Picture geometry (own UVs) | `src/viewer/sceneGeometry.tsx:232` | `p` or `img` identity changes | `useMemo` |
+| Textures | `src/viewer/sceneGeometry.tsx:253` | the URL map identity or `repeat` changes | `useMemo` |
+| Merged edge lines | `src/viewer/panelResources.ts:204` | `panels` identity, `showFronts`, or the per-panel style string changes (`src/viewer/ViewerScene.tsx:1715`) | hand-rolled deps compare (`src/viewer/panelResources.ts:205`) |
+| Thin twins of the edges | `src/viewer/dragGlue.ts:163` | the `lines` array identity changes | effect deps |
+| Wall patch plane | `src/viewer/ViewerScene.tsx:1100` | patch width, height or picture rectangle changes | `useMemo` |
+| Room floor shape | `src/viewer/ViewerScene.tsx:1268` | outline identity or the picture rectangle's four numbers change | `useMemo` (deps written by hand, `src/viewer/ViewerScene.tsx:1284`) |
+| Model outline | `src/viewer/ViewerScene.tsx:712` | model size changes | `useMemo` |
+| Model scene clone | `src/viewer/ViewerScene.tsx:706` | the loaded scene changes | `useMemo` |
+| Occlusion composer | `src/viewer/ViewerScene.tsx:615` | renderer, scene or camera changes | `useMemo` |
+| Seam points | `src/viewer/ViewerScene.tsx:443`, `src/viewer/ViewerScene.tsx:453` | `project`, `pieces` or `only` change; the `Line` is re-keyed by all its points (`src/viewer/ViewerScene.tsx:470`) | `useMemo` + key |
+
+Whether `buildModel` and `buildProjectModel` return new `Panel` objects for unchanged boards was not read in this batch
+(S2-A). If they do, every model change makes every profile and shaped-edge panel miss the `WeakMap` caches.
+
+### What runs per drawn frame (`useFrame`)
+
+The canvas is `frameloop="demand"` (`src/viewer/Viewer3D.tsx:274`): a frame is drawn only after `invalidate()` or a
+React commit inside the canvas. Seven `useFrame` callbacks exist:
+
+| Callback | Work per frame |
+| -------- | -------------- |
+| `CountsAnchor` (`src/viewer/ViewerScene.tsx:503`) | one vector projection, then DOM reads (`offsetWidth`, `clientWidth`) and a style write in `placeCard` (`src/viewer/Viewer3D.tsx:183`) |
+| `Occlusion` (`src/viewer/ViewerScene.tsx:635`, priority 1) | draws the frame: composer with GTAO, or a plain render in AR or when the budget skips it |
+| `LockAnchors` (`src/viewer/ViewerScene.tsx:923`) | one projection and a style write per locked piece; sizes read once (`src/viewer/ViewerScene.tsx:934`) |
+| `OrbitQuality` (`src/viewer/ViewerScene.tsx:1389`) | while orbiting: `orbitFrame` and possibly `setPixelRatio` |
+| `FloorShadow` (`src/viewer/ViewerScene.tsx:1409`) | runs a queued thaw callback (`src/viewer/dragGlue.ts:136`) |
+| `PanelEdges` (`src/viewer/ViewerScene.tsx:1747`) | toggles `visible` on the edge lines and twins |
+| `ARBridge` (`src/viewer/AR.tsx:702`) | only in an XR frame: hit tests, anchor pose, drag, depth upload, light estimate |
+
+In addition drei's `ContactShadows` with `frames={Infinity}` (`src/viewer/ViewerScene.tsx:1410`) redraws the floor
+shadow in every drawn frame unless frozen; the freeze exists for that reason (`src/viewer/ViewerScene.tsx:1399`).
+
+## 9. Resources: creation and disposal
+
+Verified by reading. "Disposed" means a `dispose()` call exists on the path; whether GPU memory is actually freed was
+not observed.
+
+| Resource | Created | Disposed | Verdict |
+| -------- | ------- | -------- | ------- |
+| Pooled board materials and box geometries | `src/viewer/ViewerScene.tsx:1500` | swept after every commit (`src/viewer/ViewerScene.tsx:1692`), cleared on unmount (`src/viewer/ViewerScene.tsx:1696`); `Pool.sweep` (`src/viewer/panelResources.ts:44`) | covered; tested by `tests/viewer-resources.test.ts` |
+| Merged edge lines | `src/viewer/panelResources.ts:222` | on rebuild and on unmount (`src/viewer/panelResources.ts:234`, `src/viewer/ViewerScene.tsx:1736`) | covered |
+| Thin twins | `src/viewer/panelResources.ts:257` | effect cleanup (`src/viewer/dragGlue.ts:167`) | covered |
+| Edge outlines (`EdgesGeometry` temp) | `src/viewer/panelResources.ts:121` | at once (`src/viewer/panelResources.ts:123`) | covered |
+| Picture geometry | `src/viewer/sceneGeometry.tsx:232` | `src/viewer/sceneGeometry.tsx:247` | covered |
+| Textures (boards, walls, floor) | `src/viewer/sceneGeometry.tsx:259` | `src/viewer/sceneGeometry.tsx:267` | covered |
+| Object URLs for stored pictures | `src/store/useImageUrls.ts:15` | ref-counted: revoked when the last user releases (`src/store/refCountedUrls.ts:39`), or right after loading when already released (`src/store/refCountedUrls.ts:27`) | covered |
+| Wall patch plane, floor shape, model outline | `src/viewer/ViewerScene.tsx:1101`, `src/viewer/ViewerScene.tsx:1269`, `src/viewer/ViewerScene.tsx:712` | `src/viewer/ViewerScene.tsx:1113`, `src/viewer/ViewerScene.tsx:1285`, `src/viewer/ViewerScene.tsx:713` | covered (the inner `BoxGeometry` at `src/viewer/ViewerScene.tsx:712` is never disposed; it is never drawn, so it holds no GPU buffer: JS memory only) |
+| Environment texture | `src/viewer/ViewerScene.tsx:538` | `src/viewer/ViewerScene.tsx:546` | covered |
+| **Profile extrusions** | `src/viewer/sceneGeometry.tsx:49` | **no `dispose()` found**; held only by a `WeakMap` (`src/viewer/sceneGeometry.tsx:31`) | **gap (theoretical)**: garbage collection frees the JS object but a drawn geometry's GPU buffers are released by `dispose()`; a design with profiled boards leaves one undisposed geometry per replaced `Panel` |
+| **Crown / pelmet / shaped-edge geometry** | `src/viewer/sceneGeometry.tsx:129`, `src/viewer/sceneGeometry.tsx:223` | **no `dispose()` found**, including the three parts merged at `src/viewer/sceneGeometry.tsx:223` (never drawn themselves) | **gap (theoretical)**, same reasoning |
+| Occlusion composer | `src/viewer/ViewerScene.tsx:616` | `composer.dispose()` (`src/viewer/ViewerScene.tsx:630`) | partial (theoretical): three 0.187's `EffectComposer.dispose` frees its two render targets and copy pass (read in `node_modules/three/examples/jsm/postprocessing/EffectComposer.js`, lines 354–361) and does not call `dispose` on the added `GTAOPass` and `OutputPass` |
+| Model scene clone | `src/viewer/ViewerScene.tsx:706` | none needed: the clone shares geometry and materials with the cached parse (`src/persist/models.ts:98`) | covered here; the cache's own lifetime is S2-B's scope |
+| Inline JSX geometries and materials (`<boxGeometry>`, `<meshBasicMaterial>` …) | many, for example `src/viewer/ViewerScene.tsx:855` | by react-three-fiber on unmount (library behaviour, not read in this batch) | unverified |
+| AR preview, shadow, labels, occluder, depth texture | `src/viewer/AR.tsx:552`, `src/viewer/AR.tsx:914`, `src/viewer/AR.tsx:957`, `src/viewer/AR.tsx:1048` | `src/viewer/AR.tsx:392`, `src/viewer/AR.tsx:478`, `src/viewer/AR.tsx:895`, `src/viewer/AR.tsx:1092` | covered |
+| .glb and .usdz object URLs | `src/viewer/ViewerScene.tsx:249`, `src/viewer/AR.tsx:1192` | timed revoke: 1 s and 60 s (`src/viewer/ViewerScene.tsx:251`, `src/viewer/AR.tsx:1203`) | covered |
+| Path-trace renderer and tracer | `src/viewer/pathtrace.ts:129`, `src/viewer/pathtraceGpu.ts:15` | `job.dispose` (`src/viewer/pathtrace.ts:172`, `src/viewer/pathtraceGpu.ts:69`), called by the dialog (`src/ui/RenderDialog.tsx:62`) | covered. The WebGL engine also forces context loss (`src/viewer/pathtrace.ts:177`); the WebGPU one does not |
+| Path-trace scene extras: gradient environment, floor material | `src/viewer/pathtrace.ts:82`, `src/viewer/pathtrace.ts:114` | no `dispose()` found | small gap (theoretical): one texture and one material per render |
+| Last render object URL | `src/ui/RenderDialog.tsx:101` | revoked when replaced (`src/store/uiStore.ts:130`) | covered |
+| Mesh editor: parsed model, renderer, helper | `src/viewer/meshEditScene.ts:172`, `src/viewer/meshEditScene.ts:331`, `src/viewer/meshEditScene.ts:423` | `src/viewer/meshEditScene.ts:303`, `src/viewer/meshEditScene.ts:428` to `src/viewer/meshEditScene.ts:443`; the dialog calls both (`src/ui/MeshEditDialog.tsx:82`, `src/ui/MeshEditDialog.tsx:131`) | covered |
+| Window listeners of the four drag hooks | `src/viewer/pieceDrag.ts:266`, `src/viewer/axisDrag.ts:113`, `src/viewer/wallDrag.ts:152`, `src/viewer/wallPictureDrag.ts:191` | a `cleanup` ref run on end and on unmount (`src/viewer/pieceDrag.ts:125`, `src/viewer/axisDrag.ts:52`, `src/viewer/wallDrag.ts:55`, `src/viewer/wallPictureDrag.ts:99`) | covered. One exception path: the second-finger `resume` listeners of `pieceDrag` remove themselves only on the first finger's up or cancel (`src/viewer/pieceDrag.ts:239`); an unmount in between leaves them until then |
+
+## 10. Lazy loading and chunk boundaries
+
+Verified by reading the imports; chunk sizes are **not measured** ("bundle chunk sizes" and "per-module bundle
+contribution" are `unavailable` in `data/metrics.json`).
+
+| Boundary | Where | Loaded when |
+| -------- | ----- | ----------- |
+| The viewer (`Viewer3D` and everything it imports statically: `ViewerScene`, `AR`, all drag files, `panelResources`, `sceneGeometry`, drei, fiber, three and five `three/examples` modules, `src/viewer/ViewerScene.tsx:39`) | `src/ui/shell/ViewerSlot.tsx:7`, `src/ui/ShareDialogs.tsx:21` | the 3D view is first shown |
+| `exportScene` (GLTFExporter) | `src/viewer/ViewerScene.tsx:245` | Export scene is pressed |
+| `USDZExporter` | `src/viewer/AR.tsx:1180` | Export for AR is pressed |
+| `pathtrace` (three-gpu-pathtracer) | `src/ui/RenderDialog.tsx:79` | Start in the render dialog |
+| `pathtraceGpu` (`three/webgpu`, `three-gpu-pathtracer/webgpu`) | `src/viewer/pathtrace.ts:67` | a render starts with the WebGPU engine |
+| `meshEditScene` | `src/ui/MeshEditDialog.tsx:60`; the dialog itself is lazy (`src/ui/Models3D.tsx:44`) | Edit meshes opens |
+| glTF reader (`GLTFLoader`) | `src/persist/models.ts:21`, `src/ui/MeshEditDialog.tsx:67` | a model is imported, shown or edited |
+
+- Named vendor chunks: every module under `node_modules/three/` goes to `three`, `@react-three/*` (fiber and drei) to
+  `react-three` (`vite.config.ts:9`, `vite.config.ts:10`). Theoretical consequence, not checked against a build: the
+  dynamically imported `three/examples` exporters and `three/webgpu` match the same pattern, so they would be placed in
+  the one `three` chunk rather than in chunks of their own, and the dynamic imports above then defer only the app-side
+  wrapper code. `three-gpu-pathtracer` and `three-mesh-bvh` match no pattern and follow their importer.
+- The guard `tests/bundle-boundary.test.ts:26` checks that the `index` chunk has no `WebGLRenderer` and no static import
+  of a `three-` or `react-three-` chunk (`tests/bundle-boundary.test.ts:30`). It runs only when `dist/` exists
+  (`tests/bundle-boundary.test.ts:21`). It does not check the path tracer or the mesh editor chunk.
+- `renderBridge.ts` is statically imported by `src/ui/Assembly.tsx:41` and `src/ui/Output.tsx:25`. It imports only
+  types from three (`src/viewer/renderBridge.ts:2`), so this does not pull three into `index` (verified by reading the
+  import; the built chunk was not inspected).
+- `xatlas-web` is a dependency (`package.json:50`) with **no import found in the repo**: a search of all `.ts`, `.tsx`,
+  `.mjs` and `.js` files outside `node_modules` finds the name only in `package.json`. Whether `three-gpu-pathtracer`
+  needs it as a peer was not checked. Candidate for S2-G.
+- Version drift in a comment: `src/viewer/pathtraceGpu.ts:6` says three-gpu-pathtracer 0.0.27; `package.json:48`
+  pins 0.0.28.
+
+## 11. Pipeline: from a store change to pixels
+
+Ordered, with `file:symbol` at each step, for the usual case "a design or project value changes". Verified by reading;
+this list is the source for the `render-recalc-pipeline` diagram.
+
+1. **Action.** A store action computes the next document and model synchronously: `src/store/designStore.ts:commitProject`
+   (`src/store/designStore.ts:310`) calls `buildProjectModel`; design actions call `buildModel`
+   (`src/core/build.ts:22`). The store now holds `design`, `model`, `project`, `projectModel` (S2-B has the detail).
+2. **Subscription.** Zustand notifies the selectors. In the viewer: `src/store/useView.ts:useView`
+   (`src/store/useView.ts:199`) inside `Viewer3D` and `Panels`, plus the direct selectors of section 7.
+3. **View derivation.** `src/store/useView.ts:viewOf` (`src/store/useView.ts:129`) returns the shared `ViewData` or
+   calls `makeView` (`src/store/useView.ts:137`), which also derives cut list and hardware.
+4. **Viewer render.** `src/viewer/Viewer3D.tsx:Viewer3D` re-renders: `panels` memo (`src/viewer/Viewer3D.tsx:119`,
+   `explode` when exploded), `bounds` memo (`src/viewer/Viewer3D.tsx:127`), mode flags, and the JSX of the canvas
+   children (`src/viewer/Viewer3D.tsx:271`).
+5. **Panel mapping.** `src/viewer/ViewerScene.tsx:Panels` (`src/viewer/ViewerScene.tsx:1413`) runs for every panel:
+   visibility filter (`src/viewer/ViewerScene.tsx:1531`), look → `materialFor` → `Pool.get` / `makeMaterial`
+   (`src/viewer/ViewerScene.tsx:1506`), geometry choice → `boxFor` / `profileGeometry` / `followUpGeometry` /
+   `PictureGeometry` (`src/viewer/ViewerScene.tsx:1558`, `src/viewer/ViewerScene.tsx:1598`), an edge item with
+   `panelMatrix` (`src/viewer/ViewerScene.tsx:1572`), and one `<mesh>` element wrapped by `yawed`
+   (`src/viewer/ViewerScene.tsx:1896`).
+6. **Edges.** `src/viewer/ViewerScene.tsx:PanelEdges` → `src/viewer/panelResources.ts:MergedEdges.update`
+   (`src/viewer/panelResources.ts:204`): returns the old lines when the deps are equal, else disposes and merges again.
+7. **Other scene parts** render from their own selectors: `RoomWalls` (`src/viewer/ViewerScene.tsx:954`, geometry from
+   `roomDisplayBoxes`, `splitSpan`), `ModelItems` (`src/viewer/ViewerScene.tsx:644`), `SeamLines`, `ZoneBoxes`,
+   `ProblemBoxes`, `CatalogDrop`.
+8. **Reconcile.** react-three-fiber's reconciler applies the element diff to the three.js scene graph (create, update,
+   remove objects) and asks for a frame (library behaviour, not read in this batch).
+9. **Commit effects.** Pool sweep (`src/viewer/ViewerScene.tsx:1692`); thin twins rebuilt when the lines changed
+   (`src/viewer/dragGlue.ts:160`); line resolution set and `invalidate()` (`src/viewer/ViewerScene.tsx:1737`);
+   `setSeams`, `setLit`; `ARBridge` stores the new bounds (`src/viewer/AR.tsx:692`); `KeyLight` target
+   (`src/viewer/ViewerScene.tsx:561`).
+10. **Async arrivals** each call `invalidate()` or set state: textures (`src/viewer/sceneGeometry.tsx:259`), picture
+    URLs (`src/store/useImageUrls.ts:33`), model scenes (`src/viewer/ViewerScene.tsx:698`).
+11. **Frame, before draw.** The `useFrame` callbacks of section 8 run: `OrbitQuality`, `CountsAnchor`, `LockAnchors`,
+    `FloorShadow`, `PanelEdges`.
+12. **Draw.** Realistic look and not rendering a picture: `src/viewer/ViewerScene.tsx:Occlusion` draws through the
+    composer (`src/viewer/ViewerScene.tsx:635`). Otherwise react-three-fiber's default render draws; in the Simple look
+    drei `ContactShadows` draws its own pass (`src/viewer/ViewerScene.tsx:1410`).
+13. **Idle.** No further frame until the next `invalidate()` (`src/viewer/Viewer3D.tsx:274`).
+
+Variants: camera orbit skips steps 1–10 (OrbitControls `onChange` → `src/viewer/dragGlue.ts:79` →
+`src/viewer/orbiting.ts:68`, then frames). A drag preview skips steps 1–5: the module store notifies only the ghost and
+note components (`src/viewer/ViewerScene.tsx:1911`, `src/viewer/ViewerScene.tsx:1983`).
+
+## 12. Event flow of each drag handler
+
+Verified by reading. Common to all: the press handler adds listeners on `window`, the pointer is turned into a ray with
+a `Raycaster` and into millimetres, a core function computes the result, a module store shows the preview, a store action
+commits. Esc, a second pointer and `pointercancel` drop the drag.
+
+| Drag | Pointer event → handler | Screen → mm | Core function | Preview | Store action | Commit timing |
+| ---- | ----------------------- | ----------- | ------------- | ------- | ------------ | ------------- |
+| Move piece | mesh `onPointerDown` (`src/viewer/ViewerScene.tsx:1595`) → `press` (`src/viewer/pieceDrag.ts:147`) → `onMove` (`src/viewer/pieceDrag.ts:191`) → `onUp` (`src/viewer/pieceDrag.ts:202`) | `toFloor` (`src/viewer/pieceDrag.ts:104`) → `floorPoint` (`src/core/drag3d.ts:36`) | `floorDrop` (`src/core/drag3d.ts:77`), `isLocked`, `moveBlocked` for the ghost (`src/viewer/pieceDrag.ts:141`) | `setGhost` → `MoveGhost`, `DragNote` | `dropItemAt` (`src/viewer/pieceDrag.ts:223`), which calls `floorDrop` again (`src/store/designStore.ts:631`) | once, on release |
+| Move several | same | same | none in the viewer for the block | ghost of the pressed piece only | `moveSelectionBy` (`src/viewer/pieceDrag.ts:217`) | once |
+| Move model | group `onPointerDown` (`src/viewer/ViewerScene.tsx:733`) → same `press` | same | `modelDrop` (`src/core/drag3d.ts:105`) | ghost box (`src/viewer/ViewerScene.tsx:1915`) | `dropModel` (`src/viewer/pieceDrag.ts:212`), which calls `modelDrop` again (`src/store/designRoomActions.ts:129`) | once |
+| Resize model | DOM button `onPointerDown` (`src/viewer/ViewerScene.tsx:811`) → `useModelResize` (`src/viewer/modelResize.ts:26`) → `useAxisDrag` (`src/viewer/axisDrag.ts:67`) | `along` (`src/viewer/axisDrag.ts:55`) → `axisPoint` (`src/core/drag3d.ts:51`) | `dragResize` (`src/core/model3d.ts:163`) | `preview.set` → `ModelItems`, `ResizeNote` | `updateProject` (`src/viewer/modelResize.ts:45`) | once |
+| Height | DOM button (`src/viewer/ViewerScene.tsx:844`) → `useHeightDrag` (`src/viewer/heightDrag.ts:26`) → `useAxisDrag` | same | `dragHeight`, `snapWallHeight` (`src/viewer/heightDrag.ts:35`) | `preview.set` → `HeightHandle`, `HeightNote` | `setItemHeight` (`src/viewer/heightDrag.ts:46`) | once |
+| Wall picture | wall patch `onPointerDown` (`src/viewer/ViewerScene.tsx:1020`) or DOM handle (`src/viewer/ViewerScene.tsx:1185`) → `usePictureDrag` (`src/viewer/wallPictureDrag.ts:75`) | `onWall` (`src/viewer/wallPictureDrag.ts:102`) → `wallPlanePoint` (core) | `dragPicture` (`src/viewer/wallPictureDrag.ts:149`) | `preview.set` → `RoomWalls`, `PictureNote` | `setPictureFit` → `setRoom` (`src/viewer/wallPictureDrag.ts:64`) | once |
+| Move wall | wall patch `onPointerDown` (`src/viewer/ViewerScene.tsx:1018`) → `useWallDrag` (`src/viewer/wallDrag.ts:35`) | `onFloor` (`src/viewer/wallDrag.ts:58`): ray and floor plane intersected **in the viewer**, not through `floorPoint` | `wallInward`, `wallLength`, `snapStep`; `moveWall` inside the action | `live.set` → `WallNote` | `editRoomWall('move', …, { base, amend })` (`src/viewer/wallDrag.ts:101`) | **on every step**; restore by another commit |
+| Catalog drop | the piece list's drag (in `src/ui`) → `viewDropHit` (`src/store/pieceListStore.ts:40`) → the registered callback (`src/viewer/catalogDrop.tsx:50`) | `catalogDropPoint` (`src/viewer/catalogDrop.tsx:26`) → `floorPoint` | `dropNewPiece` for the preview (`src/viewer/catalogDrop.tsx:67`) | box mesh (`src/viewer/catalogDrop.tsx:75`) | in `src/ui/pieceDrag.ts` (not viewer code) | once |
+| Orbit (not an edit) | OrbitControls on the canvas (`src/viewer/ViewerScene.tsx:1351`) → `trackPresses` (`src/viewer/dragGlue.ts:47`) | — | — | — | none | — |
+
+Notes: `dropItemAt` and `dropModel` repeat the core call the ghost already made, from the same inputs (a redundant
+computation by design: the action does not trust the caller). The click that follows a press is suppressed by
+`drag.clicked()` and `pressWasDrag()` (`src/viewer/ViewerScene.tsx:1587`). While a pointer is down, the canvas does not
+raycast on move (`src/viewer/dragGlue.ts:36`).
+
+## 13. AR flow
+
+Verified by reading.
+
+1. `ARBridge` mounts inside the canvas and stores `gl`, `scene`, `bounds`, `pieces` in the module variable `live`
+   (`src/viewer/AR.tsx:692`). Not mounted in a shared item's preview (`src/viewer/Viewer3D.tsx:347`).
+2. `useARSupported` asks `navigator.xr.isSessionSupported('immersive-ar')` once per page (`src/viewer/AR.tsx:205`); the
+   ⋯ menu shows View in AR only then (`src/viewer/ViewerScene.tsx:204`).
+3. **Enter**: `enterAR(overlay)` (`src/viewer/AR.tsx:498`) requests the session with `hit-test` required and
+   `dom-overlay`, `anchors`, `depth-sensing`, `light-estimation` optional (`src/viewer/AR.tsx:503`), hands it to
+   `renderer.xr` (`src/viewer/AR.tsx:522`), requests hit-test sources (centre, two side rays, touch), adds the
+   `Preview`, hides every scene child that is not AR's own (`src/viewer/AR.tsx:308`), clears the background, sets state
+   `placing`.
+4. **Placing, per XR frame** (`src/viewer/AR.tsx:723`): nearest hit → `isFloorPose` → `trackFloor` / `steady` →
+   smoothed `spot`; in corner mode the wall rays → `wallsCorner`; `preview.update`; a queued tap → `onTap`
+   (`src/viewer/AR.tsx:408`).
+5. **Tap**: `placeAt` or `cornerPlacement` + `withWallGap` (all in `arPlace.ts`) → `place` (`src/viewer/AR.tsx:350`):
+   shows the scene, hides display-only meshes, adds shadow, labels and occluder, calls `apply` which writes the scene's
+   matrix (`src/viewer/AR.tsx:345`); state `placed`.
+6. **Placed, per XR frame** (`src/viewer/AR.tsx:707`): anchor pose → `anchorDelta` → `apply`; `dragFrame`
+   (`src/viewer/AR.tsx:1006`); `occlusionFrame` (`src/viewer/AR.tsx:1077`); `lightFrame` (`src/viewer/AR.tsx:1126`).
+7. **Overlay buttons** (`src/viewer/ViewerScene.tsx:281`) call `nudgeAR`, `turnAR`, `turnARStep`, `stepARWallGap`,
+   `cycleARSizes`, `toggleAROcclusion`, `placeARAgain`, `exitAR`; each changes `placement` or `ui` and calls `apply`.
+8. **Exit**: `exitAR` ends the session; the session's `end` event calls `restore` (`src/viewer/AR.tsx:563`), which
+   cancels sources, drops anchors, removes and disposes AR objects, shows what was hidden, resets the scene matrix and
+   state (`src/viewer/AR.tsx:456`). `ARBridge` unmounting also exits (`src/viewer/AR.tsx:697`).
+
+Coupling to the rest of the viewer: AR decides what is "display only" by whether an object has its own `raycast`
+property (`src/viewer/AR.tsx:305`); the path tracer uses the same test (`src/viewer/pathtrace.ts:100`). So
+`raycast={() => null}` on a mesh in `ViewerScene.tsx` carries two meanings: "not pickable" and "not furniture". This
+convention is undocumented outside those two comments and is not enforced by a type or a test found in this batch.
+While AR is on, `Occlusion` and `OrbitQuality` step aside by checking `gl.xr.isPresenting`
+(`src/viewer/ViewerScene.tsx:637`, `src/viewer/ViewerScene.tsx:1383`) and `FloorShadow` is unmounted
+(`src/viewer/Viewer3D.tsx:300`).
+
+## 14. Path-trace flow
+
+Verified by reading.
+
+1. `RenderDialog` is statically part of the app (`src/ui/App.tsx:13`); it detects the engine with
+   `detectEngine` (`src/shared/renderSupport.ts:36`) and WebGL 2 with `hasWebGL2` (`src/shared/renderSupport.ts:13`).
+2. Start → `import('../viewer/pathtrace')` → `startRender` (`src/ui/RenderDialog.tsx:79`).
+3. `startRender` (`src/viewer/pathtrace.ts:49`): `getStage()` (throws "Open the 3D view first." without a mounted
+   viewer), `setRendering(true)`, two animation frames so the viewer re-renders in the realistic look with no selection
+   (`src/viewer/Viewer3D.tsx:96`, `src/viewer/Viewer3D.tsx:318`).
+4. `prepareScene` (`src/viewer/pathtrace.ts:76`): clones the live scene, replaces lights with one sun aimed at the
+   furniture's bounding box, turns the shadow catcher into a real floor, clones the camera with the picture's aspect.
+5. Engine: WebGL 2 (`src/viewer/pathtrace.ts:125`) or, by dynamic import, WebGPU (`src/viewer/pathtraceGpu.ts:10`); each
+   makes its own renderer, renders one sample per animation frame, reports progress, resolves a PNG blob.
+6. `setRendering(false)` in `finally` (`src/viewer/pathtrace.ts:71`): the live view goes back to its look.
+7. The dialog shows the canvas, stores the PNG's object URL (`src/ui/RenderDialog.tsx:101`), disposes the job on stop,
+   close and unmount (`src/ui/RenderDialog.tsx:60`, `src/ui/RenderDialog.tsx:71`).
+
+The rendering flag is global and has two writers that set it to `false` unconditionally (`src/viewer/pathtrace.ts:71`,
+`src/viewer/exportScene.ts:46`); an export started during the two-frame wait of a render (or the reverse) would end the
+other's flag early (theoretical; both are user-started and short).
+
+## 15. Export flows
+
+- **Export scene (.glb)**: `ThreeMore` button → dynamic import → `exportSceneGlb` (`src/viewer/exportScene.ts:13`):
+  rendering flag on, two frames, clone the scene, drop lights, cameras, lines, points, the shadow catcher and invisible
+  meshes (`src/viewer/exportScene.ts:24`), `GLTFExporter.parseAsync` binary → `Blob` → download in `ThreeMore`
+  (`src/viewer/ViewerScene.tsx:247`). Reads the scene only. Unlike the USDZ export it does not drop the room's
+  display-only meshes: it filters by type and visibility, not by the `raycast` convention.
+- **Export for AR (.usdz)**: `exportUsdz` (`src/viewer/AR.tsx:1176`): new `Mesh` objects sharing geometry and material,
+  baked to world matrices, display-only and non-standard materials skipped (`src/viewer/AR.tsx:1185`); AR Quick Look
+  link or download.
+- **Stills for prints**: `Stage` registers a capture function that draws one frame and reads the canvas as PNG
+  (`src/viewer/ViewerScene.tsx:517`); `src/ui/Assembly.tsx:41` and `src/ui/Output.tsx:25` call `captureStill`.
+- File names: three different sanitizers (`src/viewer/ViewerScene.tsx:152`, `src/viewer/AR.tsx:1163`,
+  `src/shared/renderSupport.ts:24`), see section 18.
+
+## 16. The mesh editor (ADR-309)
+
+CLAUDE.md: the mesh editor "is its own lazy dialog and scene, never the project's 3D view, and writes only a downloaded
+file". Each part checked by reading:
+
+| Claim | Evidence | Result |
+| ----- | -------- | ------ |
+| Its own lazy dialog | `src/ui/Models3D.tsx:44` (`lazy(() => import('./MeshEditDialog'))`), mounted at `src/ui/Models3D.tsx:522` | holds |
+| Its own scene, loaded on demand | `src/ui/MeshEditDialog.tsx:60` imports `meshEditScene` dynamically; `mountCanvas` creates its own `WebGLRenderer`, `Scene`, camera and `OrbitControls` (`src/viewer/meshEditScene.ts:331`, `src/viewer/meshEditScene.ts:342`, `src/viewer/meshEditScene.ts:356`) | holds |
+| Never the project's 3D view | `meshEditScene.ts` imports three, i18n and `src/core/meshEdit` only (`src/viewer/meshEditScene.ts:8` to `src/viewer/meshEditScene.ts:29`): no react-three-fiber, no `renderBridge`, no store | holds |
+| Edits come from the pure core | `apply` → `tryEdit` (`src/viewer/meshEditScene.ts:234`, `src/core/meshEdit.ts:153`); the dialog parses typed text with `parseEdit` (`src/core/meshEdit.ts:110`) | holds |
+| Works on a copy of the bytes | `parse(bytes.slice(0))` (`src/viewer/meshEditScene.ts:172`) | holds |
+| Writes only a downloaded file | the one output path is `exportGlb` (`src/viewer/meshEditScene.ts:289`) → `checkGltf` again → `Blob` → `<a download>` (`src/ui/MeshEditDialog.tsx:178` to `src/ui/MeshEditDialog.tsx:193`). `MeshEditDialog.tsx` imports no store action and no persist writer (`src/ui/MeshEditDialog.tsx:1` to `src/ui/MeshEditDialog.tsx:7`); its only persist import is the reader `parseGltf` (`src/ui/MeshEditDialog.tsx:67`) | holds |
+| Undo and redo are its own | two arrays inside the session (`src/viewer/meshEditScene.ts:201`); the app's undo is not involved | holds |
+
+Observations:
+
+- ADR-309 names the glue file `src/viewer/meshEditor.tsx`
+  (`docs/adr-done/ADR-309-edit-an-imported-3d-model-s-meshes-in-a-separate-tool-and-do.md:42`). That file is not in the
+  repo; the code is `src/viewer/meshEditScene.ts` plus `src/ui/MeshEditDialog.tsx`.
+- `src/ui/MeshEditDialog.tsx:67` imports `src/persist/gltf` directly from `src/ui`, passed into the viewer as a function
+  because the viewer may not import persist (`src/viewer/meshEditScene.ts:163`). Whether ui → persist is allowed there
+  is S2-C's question.
+- `tests/find-it/mesh-edit.test.tsx` imports the session; `mountCanvas` needs WebGL and returns `null` without it
+  (`src/viewer/meshEditScene.ts:331`), so the canvas half is not exercised in jsdom (theoretical: the test file's
+  content was not read line by line).
+- The session mixes metres and millimetres at one seam only: fields are shown ×1000 (`src/viewer/meshEditScene.ts:218`).
+
+## 17. Geometry computed in the viewer (ADR-004)
+
+ADR-004: every view is a projection of `buildModel()`; never compute geometry in UI code. Most of what the viewer
+computes is a projection (mm → metres with `S`, `src/viewer/pieceDrag.ts:12`; box centre; yaw group). The items below
+go further. Verified by reading; the judgement of each is this batch's.
+
+| # | Where | What is computed | Judgement |
+| - | ----- | ---------------- | --------- |
+| G1 | `src/viewer/sceneGeometry.tsx:140` to `src/viewer/sceneGeometry.tsx:224` (`followUpGeometry`, worktop branch) | From `p.edgeProfile` it derives the worktop's outline, which outline points are "front" (`src/viewer/sceneGeometry.tsx:157`), a pulled-back top slab (`src/viewer/sceneGeometry.tsx:158`), clamped holes (`src/viewer/sceneGeometry.tsx:160`), the edge strip's extent along the front (`src/viewer/sceneGeometry.tsx:166`) and its section with a 12-step arc (`src/viewer/sceneGeometry.tsx:191`) | **The clearest case.** This is shape derivation from model parameters, not tessellation of a shape the core supplied. The comment calls it "display only" (`src/viewer/sceneGeometry.tsx:119`). No test imports the file. If the plan, a print or the cut list ever needs the same edge, it would be computed twice |
+| G2 | `src/viewer/wallDrag.ts:58` to `src/viewer/wallDrag.ts:69` and `src/viewer/wallDrag.ts:98` | Ray and floor-plane intersection, then the displacement projected on the wall's inward normal | Duplicates `floorPoint` (`src/core/drag3d.ts:36`) without its finite-number and reach checks (`src/core/drag3d.ts:40`, `src/core/drag3d.ts:42`); the three other floor drags use the core function. The projection on the normal is drag arithmetic that ADR-308 leaves to core `moveWall` for the result |
+| G3 | `src/viewer/ViewerScene.tsx:715` to `src/viewer/ViewerScene.tsx:726` | Per-axis scale of an imported model to fill its box, with a rule for flat sides | Presentation of a foreign mesh; the box is core's (`modelBox`). ADR-102 places this in the viewer. Acceptable; note that the rule is untested |
+| G4 | `src/viewer/ViewerScene.tsx:792`, `src/viewer/ViewerScene.tsx:834` | Anchor points of resize and height handles from a box | Projection |
+| G5 | `src/viewer/ViewerScene.tsx:1959` to `src/viewer/ViewerScene.tsx:1961` | Ghost offset = core drop position − item position, with `landingY` (core) | Projection (subtraction of two core values) |
+| G6 | `src/viewer/ViewerScene.tsx:404`, `src/viewer/ViewerScene.tsx:455` to `src/viewer/ViewerScene.tsx:459` | Selection outline 3 mm outside the box; seam line 2 mm in front, with the side chosen from the seam's ends | Display offsets. The seam's side rule reads core data but encodes which way is "front" in the viewer |
+| G7 | `src/viewer/ViewerScene.tsx:1063` to `src/viewer/ViewerScene.tsx:1077` | Wall coordinates → scene position and the wall's turn | Projection through core `wallToRoom`, `wallAxes` |
+| G8 | `src/viewer/ViewerScene.tsx:1268` to `src/viewer/ViewerScene.tsx:1281`, `src/viewer/ViewerScene.tsx:1106` | UVs of the floor and of a wall patch from core rectangles | Rendering |
+| G9 | `src/viewer/Viewer3D.tsx:256` to `src/viewer/Viewer3D.tsx:263`, `src/viewer/section.ts:34` | Section span and cut position | View-only (ADR-122) |
+| G10 | `src/viewer/Viewer3D.tsx:123`, `src/viewer/ViewerScene.tsx:1541`, `src/viewer/ViewerScene.tsx:1591`, `src/viewer/ViewerScene.tsx:1592`, `src/viewer/ViewerScene.tsx:1595`, `src/viewer/ViewerScene.tsx:1948` | The owning piece of a panel, by `nodeId.split(':')[0]` or a `startsWith` prefix | Not geometry, but a model convention (the id format of project panels) re-derived six times in the viewer instead of read from one core helper. A change of the id format breaks selection, isolate, drag and the ghost silently |
+| G11 | `src/viewer/arPlace.ts:1` to `src/viewer/arPlace.ts:320` | AR placement maths in metres | Not model geometry: it never reaches the design. Pure and tested; right place |
+| G12 | `src/viewer/panelResources.ts:134` to `src/viewer/panelResources.ts:157` | A panel's world matrix (yaw, tilt pivot) for the merged edges | Projection, but a second implementation of what the JSX does (section 18) |
+
+Not found: any viewer code that changes panel sizes, positions or counts of the built model, or feeds a computed value
+back into the design other than through the actions of section 6.
+
+## 18. Duplication inside the module
+
+Verified by reading. `pnpm dups` was not run by this batch (duplication is `unavailable` in `data/metrics.json`); S2-G
+owns the quantified list.
+
+| # | Duplicated thing | Copies |
+| - | ---------------- | ------ |
+| D1 | Pointer → normalized device coordinates → `Raycaster` → ray in mm | 5: `src/viewer/pieceDrag.ts:104`, `src/viewer/axisDrag.ts:55`, `src/viewer/wallDrag.ts:58`, `src/viewer/wallPictureDrag.ts:102`, `src/viewer/catalogDrop.tsx:26` (a sixth, in its own scene, at `src/viewer/meshEditScene.ts:396`) |
+| D2 | Gesture scaffold: add six `window` listeners, a `cleanup` ref, Esc / second pointer / cancel handling, Alt tracking | 4: `src/viewer/pieceDrag.ts:266`, `src/viewer/axisDrag.ts:113`, `src/viewer/wallDrag.ts:152`, `src/viewer/wallPictureDrag.ts:191`. They differ in real ways (commit timing, restore, what a second finger does), so a merge needs care |
+| D3 | Pause and resume OrbitControls through `get().controls` | 3: `src/viewer/pieceDrag.ts:85`, `src/viewer/wallDrag.ts:42`, `src/viewer/wallPictureDrag.ts:86` |
+| D4 | A tiny external store (value, listeners, `useSyncExternalStore`) | 7 shapes: `src/viewer/wallPictureDrag.ts:11` (`store`), `src/viewer/axisDrag.ts:13` (`previewStore`), `src/viewer/pieceDrag.ts:27` and `src/viewer/pieceDrag.ts:43` (two by hand), `src/viewer/renderBridge.ts:13` (by hand), and three on `createListeners` from `src/store/deviceValue` (`src/viewer/section.ts:23`, `src/viewer/orbiting.ts:17`, `src/viewer/AR.tsx:181`) |
+| D5 | "Turn children about a piece's vertical line" | 4 in JSX: `src/viewer/ViewerScene.tsx:1759` (`YawGroup`), `src/viewer/ViewerScene.tsx:1896` (`yawed`), `src/viewer/ViewerScene.tsx:1803` (inline in `ZoneBoxes`); 1 as a matrix: `src/viewer/panelResources.ts:138` |
+| D6 | Tilted panel placement about its pivot | 2: JSX at `src/viewer/ViewerScene.tsx:1660`, matrix at `src/viewer/panelResources.ts:146`. They must agree for edges to sit on their boards; nothing checks it |
+| D7 | Twelve edges of a box | 2: `src/viewer/ViewerScene.tsx:403`, `src/viewer/ViewerScene.tsx:1820` |
+| D8 | Translucent box mesh at a box centre | 6 or more: `src/viewer/ViewerScene.tsx:850`, `src/viewer/ViewerScene.tsx:983`, `src/viewer/ViewerScene.tsx:1787`, `src/viewer/ViewerScene.tsx:1853`, `src/viewer/ViewerScene.tsx:1918`, `src/viewer/ViewerScene.tsx:1967`, `src/viewer/catalogDrop.tsx:75` |
+| D9 | File-name sanitizer | 3: `src/viewer/ViewerScene.tsx:152`, `src/viewer/AR.tsx:1163`, `src/shared/renderSupport.ts:24` (the last two share one rule; the first uses another, so the same design name gives differently formed file names for .glb and .usdz) |
+| D10 | Extrude an outline with holes and place it by a matrix | 2: `src/viewer/sceneGeometry.tsx:39` to `src/viewer/sceneGeometry.tsx:71` and `src/viewer/sceneGeometry.tsx:79` (`placedExtrude`); the first could call the second |
+| D11 | `disposeTree` | 2: `src/viewer/AR.tsx:383`, `src/viewer/meshEditScene.ts:90` (different rules: the second also frees textures of any material slot) |
+| D12 | Path-trace job loop (`tick`, `cancel`, `dispose`, `done`) | 2: `src/viewer/pathtrace.ts:148` to `src/viewer/pathtrace.ts:179`, `src/viewer/pathtraceGpu.ts:36` to `src/viewer/pathtraceGpu.ts:75` |
+
+## 19. Performance notes (all theoretical)
+
+Every item is **theoretical (from reading)**. None was measured; none is claimed as an observed problem. The repo has
+one measuring script for this area, `tools/mobile-middle/drag-perf.mjs`, cited by the code's own comments
+(`src/viewer/orbiting.ts:59`); it was not run.
+
+| # | Risk | Evidence | What already limits it |
+| - | ---- | -------- | ---------------------- |
+| P1 | `Panels` re-runs for every panel on every `Viewer3D` re-render, including ones that change no board (a toolbar toggle, `moveToOpen`, Snap) | no `memo` in `src/viewer`; `Panels` is called with fresh props each time (`src/viewer/Viewer3D.tsx:315`); the per-panel body is `src/viewer/ViewerScene.tsx:1530` to `src/viewer/ViewerScene.tsx:1690` | Materials and box geometries come from pools, profile geometries from caches, so the reconciler sees unchanged props for unchanged boards. Cost left: element creation and diff, O(panels) |
+| P2 | In the Simple look each render allocates several `Matrix4` objects per panel for the edge items, even when the merged lines are reused | `src/viewer/ViewerScene.tsx:1574` to `src/viewer/ViewerScene.tsx:1580` builds items before `MergedEdges.update` decides (`src/viewer/panelResources.ts:205`); `panelMatrix` allocations at `src/viewer/panelResources.ts:136` to `src/viewer/panelResources.ts:155` | The expensive merge is skipped. `update` already takes a function for the items (`src/viewer/panelResources.ts:204`) but the caller builds the array eagerly |
+| P3 | Selecting a piece re-renders `Viewer3D` (it subscribes to `selectedItemIds`, `src/viewer/Viewer3D.tsx:117`) and so all of P1; tinted boards get new material keys | `src/viewer/ViewerScene.tsx:1552` | pool reuse for the untinted rest |
+| P4 | A tinted board creates two `Color` objects per render | `src/viewer/ViewerScene.tsx:1555` | only for selected boards |
+| P5 | `useView()` in the viewer derives cut list and hardware it does not use | section 7 | shared memo (`src/store/useView.ts:129`) |
+| P6 | Exploded view recomputes `explode` on every new view object | `src/viewer/Viewer3D.tsx:120` | only while Exploded is on |
+| P7 | Move walls runs a full project commit and model build on each 10 mm step of the drag | `src/viewer/wallDrag.ts:101` | steps, not every pointer move (`src/viewer/wallDrag.ts:100`) |
+| P8 | Per-frame layout reads in `placeCard` (`offsetWidth`, `offsetHeight`, `clientWidth`) | `src/viewer/Viewer3D.tsx:183`; called from `useFrame` (`src/viewer/ViewerScene.tsx:503`) | frames are on demand; `LockAnchors` already caches its sizes (`src/viewer/ViewerScene.tsx:934`) |
+| P9 | `shadowSignature` walks the whole scene and copies 16 numbers per mesh at each freeze and thaw | `src/viewer/orbiting.ts:294` | twice per camera move, not per frame |
+| P10 | Undisposed profile and shaped-edge geometries accumulate over a long session | section 9 | only designs with such boards |
+| P11 | `SeamLines` is re-keyed by a string of all its points on every render | `src/viewer/ViewerScene.tsx:470` | small arrays |
+| P12 | Wall patches: a new mesh key when a texture arrives remounts the mesh | `src/viewer/ViewerScene.tsx:1008` | once per picture |
+| P13 | A click on a board raycasts every board | react-three-fiber default; the move raycast is already skipped during drags (`src/viewer/dragGlue.ts:26`) | edges and overlays opt out with `raycast={() => null}` |
+
+Already built against performance risks (verified by reading, effect not measured here): on-demand frames, pooled
+materials and geometries (ADR-238), merged edge lines, the orbit budget (`src/viewer/orbiting.ts:187`), shadow freeze
+(`src/viewer/dragGlue.ts:94`), thin edge twins with pre-warmed shaders (`src/viewer/panelResources.ts:270`), drag
+previews outside React state.
+
+## 20. Extraction feasibility of the largest pieces
+
+Proposals only (ADR-016: no refactor without the user's word). "Do nothing" is weighed for each. None changes the model,
+the design document, the Dexie schema or the network boundary, so none needs an ADR by CLAUDE.md's rule; V8 would add a
+store action and should be checked against that rule when planned.
+
+| # | Piece | Must move | Must stay | What would break or needs care | Tests needed first | Verdict |
+| - | ----- | --------- | --------- | ------------------------------ | ------------------ | ------- |
+| V1 | `Viewer3D` toolbar (`src/viewer/Viewer3D.tsx:349` to `src/viewer/Viewer3D.tsx:598`) into a `ViewerTools` component | the two toolbars, the notes, mode-flag derivation (`src/viewer/Viewer3D.tsx:192` to `src/viewer/Viewer3D.tsx:237`), the R-key effect | the `<Canvas>` and what it mounts; `moving`, `adjusting`, `movingWalls` are needed on both sides, so they must be computed once (a hook) and passed to both | class names and visible text are what the browser find-it scripts look for; they must not change. The toolbar would re-render without re-rendering the canvas children, which is the gain (P1) | a jsdom test of the toolbar with a stubbed canvas (none exists: the viewer is mocked in `tests/find-it/setup.tsx:29`) | **reduces** (splits a 522-line function; removes a cause of P1). Low risk |
+| V2 | `ViewerScene.tsx` → one file per subsystem: room (`src/viewer/ViewerScene.tsx:954` to `src/viewer/ViewerScene.tsx:1305`), panels (`src/viewer/ViewerScene.tsx:1413` to `src/viewer/ViewerScene.tsx:1766`), models and handles (`src/viewer/ViewerScene.tsx:644` to `src/viewer/ViewerScene.tsx:876`), stage and lights and quality (`src/viewer/ViewerScene.tsx:512` to `src/viewer/ViewerScene.tsx:641`, `src/viewer/ViewerScene.tsx:1307` to `src/viewer/ViewerScene.tsx:1411`), overlays | the components, unchanged | the barrel: `Viewer3D.tsx` re-exports `ViewerScene` (`src/viewer/Viewer3D.tsx:610`) | `tests/view-store.test.ts:28` reads the two files' text and must read the new ones; the four shared helpers (`useDrillItem`, `YawGroup`/`yawed`, `onWallAt`, `boxSegments`) need a home; chunking is unchanged (all static imports of the same lazy entry) | none strictly (a move), but there is no test that renders any of it | **redistributes**: no logic is removed. Worth it only as the first step of V3–V5 or to cut merge conflicts; on its own "do nothing" is equal |
+| V3 | `Panels` per-board decisions → a pure function `boardLooks(panels, selection, focus, …)` returning plain data (visible, look, geometry kind, selected, faded) | `src/viewer/ViewerScene.tsx:1517` to `src/viewer/ViewerScene.tsx:1569` | JSX, pools, handlers | the fade rules read four sources (`fadeBox`, `litSet`, `focusLook`, `exploded`); the function's inputs must be exactly these or behaviour drifts | characterization test of the current rules first (which boards are faded, hidden, tinted for a fixed model and selection) | **reduces** complexity and makes the rules testable without WebGL. Medium risk; highest value in this module |
+| V4 | `ThreeMore` (`src/viewer/ViewerScene.tsx:159` to `src/viewer/ViewerScene.tsx:385`) → `AROverlay` + `ThreeMenu` | the overlay JSX next to `AR.tsx`'s actions | the menu | the overlay element must exist before `enterAR` is called with it (`src/viewer/ViewerScene.tsx:210`) and stays mounted while AR is off (`hidden`, `src/viewer/ViewerScene.tsx:276`) | `tests/room-surfaces-ar.test.tsx` covers the state, not this JSX | **redistributes**; small; do with V2 or not at all |
+| V5 | Room subsystem behind one component with its own file | as V2 | — | it reads two preview stores and two mode flags as props; `RoomWalls` is reused for value-set copies with flags off (`src/viewer/ViewerScene.tsx:1230`) | none exists | **redistributes** |
+| V6 | `AR.tsx` → session (`src/viewer/AR.tsx:221` to `src/viewer/AR.tsx:758`), objects (`src/viewer/AR.tsx:760` to `src/viewer/AR.tsx:1156`), `exportUsdz` | `exportUsdz` moves cleanly (it uses only `getStage`, `displayOnly`, `fileName`); object factories move if `ui`, `autoCorner`, `cornerSpot` are passed in instead of read from module scope (`src/viewer/AR.tsx:845`, `src/viewer/AR.tsx:862`) | the module-level session state | three test files import `AR` and read `arInternals`, `previewPlacement`, `currentPlacement` (`src/viewer/AR.tsx:905`, `src/viewer/AR.tsx:1156`); module state shared across files needs an explicit object | the existing AR tests are the safety net | **redistributes**, except moving `exportUsdz` beside `exportScene.ts` (**reduces** coupling: an export no longer lives in the session file). "Do nothing" is reasonable for the rest: the file is cohesive around one session and has measured churn 1 |
+| V7 | `S` out of `pieceDrag.ts` into a tiny `scale.ts` | the constant (`src/viewer/pieceDrag.ts:12`) | — | 10 importers change one line each; removes the reason `panelResources`, `sceneGeometry`, `arPlace`, `AR` import a drag file | none | **reduces** coupling (fan-in 10 on a drag hook becomes fan-in on a constant). Trivial |
+| V8 | One pointer-ray helper and one gesture scaffold (D1–D3) | the ray maths into one function; listeners into one hook | each drag's own rules | the four drags differ on purpose (section 18, D2); a wrong merge changes Esc, Alt or second-finger behaviour, which only browser scripts cover | per-drag behaviour tests in jsdom with a stub camera, before merging | D1 and D3: **reduces**. D2: **do nothing** until tests exist |
+| V9 | Worktop edge outline (G1) into `src/core` as plain polygons, the viewer only extruding | `src/viewer/sceneGeometry.tsx:141` to `src/viewer/sceneGeometry.tsx:221` minus the three.js calls | `placedExtrude`, merge, normals | must give the same triangles; integer mm in core versus the arc's fractional points (ADR-003: the arc is display tessellation, so it stays in the viewer or the core returns the control shape only) | a golden test of the current vertex positions for one worktop per face and kind | **reduces** an ADR-004 gap and makes it testable. Medium risk. "Do nothing" is acceptable while no other view draws the edge |
+| V10 | `renderBridge.ts` to `src/shared` or `src/store` | the file | — | 7 importers; `src/ui` would stop importing from `src/viewer` statically | none | **redistributes** (boundary clarity only) |
+
+## 21. Intended versus actual
+
+| Intended (source) | Actual (verified by reading) |
+| ----------------- | ---------------------------- |
+| "The viewer never edits a design; it only places project pieces with Move and Turn (ADR-093)" (`docs/architecture.md:23`) | Nine store-writing edit paths (E2–E10 of section 6): pieces, models, model size, height, wall picture, walls; plus the count card (E1) and the drop target (E11) |
+| CLAUDE.md's exception list: ADR-085, 093, 102, 122, 146, 169 | Code also implements ADR-203 item 9, ADR-303, ADR-308; ADR-169 has no viewer code (section 6) |
+| "`src/ui/Elevation.tsx`, …, `src/viewer/Viewer3D.tsx`" is the viewer (`docs/adr-done/ADR-014-the-front-elevation-is-the-editing-surface-3d-is-a-non-autho.md:33`) | 22 files; `Viewer3D.tsx` is the entry and toolbar; the scene is in `ViewerScene.tsx` |
+| The viewer imports nothing from `src/ui` (ADR-230) | Holds; enforced (`eslint.config.js:42`). The reverse static edge exists: `src/ui` → `src/viewer/renderBridge.ts` (2 files) |
+| The viewer imports nothing from `src/persist` | Holds; enforced (`tests/layering.test.ts:82`). It reaches persist through `src/store/libraryStore.ts:84` and through a function passed in by the dialog (`src/viewer/meshEditScene.ts:167`) |
+| Views never generate geometry (ADR-004) | Holds for the model; G1 and G2 of section 17 are computed in the viewer |
+| Mesh editor glue in `src/viewer/meshEditor.tsx` (ADR-309) | `src/viewer/meshEditScene.ts` and `src/ui/MeshEditDialog.tsx` |
+| Stays lazy, mounts only when visible (ADR-014) | Holds (section 6, finding 8) |
+
+Undocumented dependencies found: the `raycast`-property convention shared by AR and the path tracer (section 13); the
+panel id format `<pieceId>:<nodeId>` assumed in six places (G10); the mesh name `fb-shadow-catcher`
+(`src/viewer/renderBridge.ts:5`) matched by three consumers; the `controls` object of react-three-fiber's state used to
+pause orbiting (D3), which depends on `OrbitControls makeDefault` (`src/viewer/ViewerScene.tsx:1353`).
+
+## 22. Limitations and unverified items
+
+- No runtime observation of any kind: no frame times, render counts, memory, GPU resource counts or chunk sizes. Every
+  performance statement is theoretical (requirement 11; goal stop condition on browser measurement).
+- Stage 1 data used: `data/baseline.json`, `data/metrics.json`, `data/dependency-graph.json` (present when this batch
+  finished). `data/symbol-inventory.json` was not used; the export lists in section 2 come from reading the files.
+- Not read in this batch, so stated as unverified where used: whether `buildModel` / `buildProjectModel` reuse `Panel`
+  objects between builds (affects sections 8 and 9); react-three-fiber's disposal of JSX-created objects and its
+  invalidate-on-commit behaviour; the body of the test files (only their imports and, for two, a few lines were read);
+  the browser find-it scripts under `tools/` that drive the 3D tools; `src/core` functions beyond their signatures,
+  except `floorPoint`; the store actions beyond the lines cited.
+- `EffectComposer.dispose` was read in the installed three 0.187 package to support one row of section 9; that file is
+  outside the repo's tracked tree.
+- The mesh editor's "writes only a downloaded file" was verified by reading both files' imports and the single export
+  path, not by running it.
+- Counts given as "about" (AR module variables, scene parts mounted) are approximate by design; exact counts are
+  marked measured.
+- `pnpm dups` was not run; section 18 is from reading.
