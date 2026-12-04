@@ -14,7 +14,7 @@ reading" and cite the line.
 - Deep analysis (production TypeScript): **381** files, 108 734 lines, 95 645 logical lines,
   9 945 functions.
 - Inventory-only: **2 977** files, each with an `exclusionReason` (section 4).
-- Coverage of the deep set by an analysis document: 22 of 381 in the manifest at the time of writing
+- Coverage of the deep set by an analysis document: 81 of 381 in the manifest at the time of writing
   (`complete` = false); stage 2 fills it.
 
 ## 2. Files by kind
@@ -249,7 +249,7 @@ was found by the query named.
 | 2 | Packages today: `i18n` and `nesting`, each with its own `tests/` | holds (measured) | `packages/i18n/` 33 files (29 source, 2 tests), `packages/nesting/` 9 files (6 source, 1 test) |
 | 3 | `src/store` is the Zustand store | holds, with a detail (measured) | 11 of 41 store files import `zustand` (first: `src/store/designStore.ts:4`); 19 import `react` (hooks such as `src/store/useView.ts:1`), which the layout line does not mention |
 | 4 | `src/persist` is IndexedDB (Dexie) storage | partly (measured) | `dexie` is imported by 1 file (`src/persist/db.ts:1`); 3 of the 9 files import `three` for glTF reading (`src/persist/gltf.ts:7`, `src/persist/gltfRoom.ts:7`, type only at `src/persist/models.ts:94`), which the layout line does not mention |
-| 5 | `src/viewer` is the lazy three.js preview | holds for the heavy files (measured) | see [dependency-analysis.md](dependency-analysis.md#8-dynamic-import-boundaries); 2 UI files import `src/viewer/renderBridge.ts` statically (`src/ui/Assembly.tsx:41`, `src/ui/Output.tsx:25`) |
+| 5 | `src/viewer` is the lazy three.js preview | holds for the heavy files (measured) | see [dependency-analysis.md](dependency-analysis.md#9-dynamic-import-boundaries); 2 UI files import `src/viewer/renderBridge.ts` statically (`src/ui/Assembly.tsx:41`, `src/ui/Output.tsx:25`) |
 | 6 | `src/shared` imports nothing from the app | holds (measured) | both files have fan-out 0 |
 | 7 | `src/online` and `supabase/` (`functions/assistant`, `migrations/`) | holds (measured) | 7 files in `src/online/`; `supabase/` has 2 function files, 3 migrations, `config.toml`, `.gitignore` |
 | 8 | `tools/`: the catalog PDF extractor, find-it scripts, `tools/lib`, `tools/capture` | incomplete (measured) | also present and not named: `tools/sellers/` (5 files), `tools/supabase/` (3), `tools/regress.mjs`, `tools/catch-up/`, `tools/mobile-middle/`, `tools/architecture-audit/` (2 at the commit) |
@@ -261,7 +261,7 @@ was found by the query named.
 | 14 | (not in the layout) | not listed | `public/` (1 604 files), `goals/` (40 files), `src/main.tsx`, `src/langInit.ts`, `src/styles.css`, `csp.ts` and `index.html` have no line in the layout section; `goals/` is named only inside the `goal-runner` skill description |
 
 Other documentation compared with the code is in
-[dependency-analysis.md](dependency-analysis.md#7-layer-matrix-against-the-intended-rules) (the layer rules and
+[dependency-analysis.md](dependency-analysis.md#8-layer-matrix-against-the-intended-rules) (the layer rules and
 `docs/architecture.md`).
 
 ## 8. Machine-readable files

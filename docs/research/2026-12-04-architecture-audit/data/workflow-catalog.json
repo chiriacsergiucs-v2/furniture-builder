@@ -993,5 +993,417 @@
       "Each save fans out to four listeners (backup.ts:345, SavedData.tsx:54, History.tsx:271, client.ts:363)",
       "Whole-document put per edit (db.ts:287) - cost not measured"
     ]
+  },
+  {
+    "id": "backup-restore",
+    "name": "Backup to a folder or zip, and restore",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/persist/events.ts",
+        "symbol": "emitSavedChange",
+        "line": 30
+      },
+      {
+        "stage": "handler",
+        "file": "src/persist/backup.ts",
+        "symbol": "startAutoBackup",
+        "line": 344
+      },
+      {
+        "stage": "state",
+        "file": "src/persist/backup.ts",
+        "symbol": "takeDirty",
+        "line": 305
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/backup.ts",
+        "symbol": "changedFiles",
+        "line": 251
+      },
+      {
+        "stage": "calculation",
+        "file": "src/persist/backup.ts",
+        "symbol": "backupZip",
+        "line": 323
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/backup.ts",
+        "symbol": "backupNow",
+        "line": 296
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/backup.ts",
+        "symbol": "record",
+        "line": 168
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/SavedData.tsx",
+        "symbol": "SavedDataPanel",
+        "line": 83
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/SavedData.tsx",
+        "symbol": "BackupReminder",
+        "line": 448
+      }
+    ],
+    "failurePath": "No folder or lost permission records an error status (src/persist/backup.ts:299, :302); automatic backup runs only while permission is granted (:351). A write error records 'Backup failed: {why}' (:312). A restore storage failure rolls the transaction back and throws RestoreStopped(0) (:449).",
+    "doc": "flows/flow-backup-restore.md",
+    "issues": [
+      "restoreFiles puts rows directly, duplicating the row shape of saveDesign (backup.ts:433, db.ts:287)",
+      "Change clock does one getSetting and two setSetting per saved row (SavedData.tsx:57-59) - theoretical cost",
+      "A persistence listener (startChangeClock) lives in a UI file (SavedData.tsx:53)",
+      "Module-level mutable state: cache, timer, chosen, persistAsked (backup.ts:228, :339, :116, :92)"
+    ]
+  },
+  {
+    "id": "recently-deleted",
+    "name": "Delete, Recently deleted, restore, delete forever",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "remove",
+        "line": 150
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "listProjectVersions",
+        "line": 176
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "currentId",
+        "line": 164
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/db.ts",
+        "symbol": "moveToRecentlyDeleted",
+        "line": 372
+      },
+      {
+        "stage": "calculation",
+        "file": "src/persist/db.ts",
+        "symbol": "purgeRecentlyDeleted",
+        "line": 439
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/db.ts",
+        "symbol": "savedRows",
+        "line": 276
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "restoreRecentlyDeleted",
+        "line": 407
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/RecentlyDeleted.tsx",
+        "symbol": "RecentlyDeletedList",
+        "line": 22
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/App.tsx",
+        "symbol": "setNotice",
+        "line": 105
+      }
+    ],
+    "failurePath": "Restore of a missing or re-taken id returns a not-ok result shown in the list (src/ui/shell/RecentlyDeleted.tsx:80); a storage error shows the panel's error text (:70); a failed start-up purge is swallowed (src/ui/App.tsx:113).",
+    "doc": "flows/flow-recently-deleted.md",
+    "issues": [
+      "Deleting the open item rebuilds a fresh project in the page component (ProjectsPage.tsx:164) - fourth copy of new/save/open",
+      "remove is a 65-line handler mixing confirm, storage, store and navigation (ProjectsPage.tsx:150-215)",
+      "Start-up purge error swallowed (App.tsx:113)"
+    ]
+  },
+  {
+    "id": "import-file",
+    "name": "Import a design or project file",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "importFile",
+        "line": 300
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "importFile",
+        "line": 26
+      },
+      {
+        "stage": "domain",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "importDocument",
+        "line": 49
+      },
+      {
+        "stage": "calculation",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "takePictures",
+        "line": 94
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "saveProject",
+        "line": 101
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "openProject",
+        "line": 102
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/db.ts",
+        "symbol": "savedRows",
+        "line": 276
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "importFile",
+        "line": 133
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "catch",
+        "line": 117
+      }
+    ],
+    "failurePath": "Too large (src/ui/shell/importFile.ts:28), not JSON (:36) or invalid (:78) are refused with a message; any exception after validation returns 'That file could not be saved on this device.' (:117).",
+    "doc": "flows/flow-import-file.md",
+    "issues": [
+      "Catch-all labels every exception as a storage failure (importFile.ts:117)",
+      "Import logic (validate, re-id, persist, drive store) lives under src/ui/shell; three callers present results three ways",
+      "Third copy of new id/save/load in ShareDialogs.tsx:215-217",
+      "Design saved twice (see autosave)",
+      "Row saved before the store accepts it (importFile.ts:105-106) - theoretical"
+    ]
+  },
+  {
+    "id": "export-files",
+    "name": "Export files (design/project JSON, front SVG, Fusion script, review pack)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "run",
+        "line": 224
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "blocked",
+        "line": 59
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "useDesign",
+        "line": 54
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/models.ts",
+        "symbol": "withModels",
+        "line": 155
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/fusion.ts",
+        "symbol": "exportFusionPython",
+        "line": 47
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "download",
+        "line": 5
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "download",
+        "line": 5
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "downloadFrontSvg",
+        "line": 49
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "setNotice",
+        "line": 205
+      }
+    ],
+    "failurePath": "SVG and Fusion items are disabled while the piece has an error (src/ui/shell/MoreMenu.tsx:59); a JSON file that cannot be made shows a notice (:205, :232); an unmounted front view shows 'Open the piece in the editor first.' (:245). Fusion export has no try/catch (:256).",
+    "doc": "flows/flow-export-files.md",
+    "issues": [
+      "SVG export reads the DOM (.view.front .elevation svg, files.ts:50) instead of the model",
+      "Export gate tests the piece model only (MoreMenu.tsx:59) while other gates use view diagnostics (Output.tsx:138)",
+      "MoreMenu subscribes to design, model, project (MoreMenu.tsx:54-56) - re-render theoretical",
+      "Blob download pattern repeated in at least ten files (files.ts:6, Shopping.tsx:89, ReviewPack.tsx:16, SavedData.tsx:246, ...)",
+      "No error path on Fusion export (MoreMenu.tsx:256)"
+    ]
+  },
+  {
+    "id": "export-csv-print",
+    "name": "Cut-list CSV and printing",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Output.tsx",
+        "symbol": "setPrinting",
+        "line": 190
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Output.tsx",
+        "symbol": "blocked",
+        "line": 138
+      },
+      {
+        "stage": "state",
+        "file": "src/store/useView.ts",
+        "symbol": "useView",
+        "line": 199
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/cutlist.ts",
+        "symbol": "cutlist",
+        "line": 63
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/ro.ts",
+        "symbol": "cutlistCsvRo",
+        "line": 442
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/PrintHost.tsx",
+        "symbol": "PrintHost",
+        "line": 8
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "download",
+        "line": 5
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/PrintSheet.tsx",
+        "symbol": "PrintSheet",
+        "line": 27
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Output.tsx",
+        "symbol": "blocked",
+        "line": 138
+      }
+    ],
+    "failurePath": "Errors disable the buttons with a message (src/ui/Output.tsx:138). The print promise chain has no rejection handler (src/ui/shell/PrintHost.tsx:21) - theoretical stuck sheet. A bad price CSV reports unreadable lines (src/ui/Shopping.tsx:132).",
+    "doc": "flows/flow-export-csv-print.md",
+    "issues": [
+      "Client print sheet runs useEstimate which runs nesting (PrintClient.tsx:24, useEstimate.ts:51)",
+      "Print is a global flag plus an effect; caller never learns the result (Output.tsx:190, PrintHost.tsx:8)",
+      "No rejection handler on the print chain (PrintHost.tsx:21) - theoretical"
+    ]
+  },
+  {
+    "id": "share-code",
+    "name": "Share by code or link fragment (offline)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "CopyCodeDialog",
+        "line": 30
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "copy",
+        "line": 15
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/shareCode.ts",
+        "symbol": "encodeCode",
+        "line": 70
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/shareCode.ts",
+        "symbol": "decodeCode",
+        "line": 89
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "openCode",
+        "line": 113
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "useOpenLink",
+        "line": 208
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "saveDesign",
+        "line": 105
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "OpenFromCode",
+        "line": 120
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "openCode",
+        "line": 113
+      }
+    ],
+    "failurePath": "A code that is too long, damaged or not a design is refused by decodeCode (src/core/shareCode.ts:89) and the dialog shows the message (src/ui/ShareCode.tsx:113); after decoding, the import failure paths apply (src/ui/shell/importFile.ts:78, :117).",
+    "doc": "flows/flow-share-code.md",
+    "issues": [
+      "Four independent readers of location.hash (usePage.ts:5, Share.tsx:24, ShareCode.tsx:208, accountActions.ts:28)",
+      "useOpenLink is mounted by ProjectsPage (ProjectsPage.tsx:131), useShareLink by the shell (App.tsx:120)"
+    ]
   }
 ]

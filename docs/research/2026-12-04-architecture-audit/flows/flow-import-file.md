@@ -9,7 +9,7 @@
 | Stage | Where | Symbol | What happens |
 | --- | --- | --- | --- |
 | action | `src/ui/shell/MoreMenu.tsx:300` | file input | The user picks a `.json` file. |
-| handler | `src/ui/shell/importFile.ts:26` | `importFile` | Size limit (`src/ui/shell/importFile.ts:28`, 12), text read, `JSON.parse` in a try (`src/ui/shell/importFile.ts:36`). |
+| handler | `src/ui/shell/importFile.ts:26` | `importFile` | Size limit (`src/ui/shell/importFile.ts:28`, limit at `src/ui/shell/importFile.ts:12`), text read, `JSON.parse` in a try (`src/ui/shell/importFile.ts:36`). |
 | domain | `src/ui/shell/importFile.ts:49` | `importDocument` | Kind detection, then `validateProject` or `validateDesign` (`src/ui/shell/importFile.ts:78`). |
 | calculation | `src/ui/shell/importFile.ts:94` | `takePictures` | Embedded pictures and 3D models are moved into their tables (`src/ui/shell/importFile.ts:96`); the copy gets new ids. |
 | persistence | `src/ui/shell/importFile.ts:101` | `saveProject` | Or `saveDesign` (`src/ui/shell/importFile.ts:105`). |

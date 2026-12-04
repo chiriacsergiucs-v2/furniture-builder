@@ -15,12 +15,12 @@
 | calculation | `src/persist/db.ts:439` | `purgeRecentlyDeleted` | At start, rows older than 30 days are removed (`src/ui/App.tsx:102`). |
 | side-effect | `src/persist/db.ts:276` | `savedRows` | The delete is announced to backup and sync. |
 | persistence | `src/persist/db.ts:407` | `restoreRecentlyDeleted` | Restore puts the row back; `deleteForever` at `src/persist/db.ts:433`. |
-| rendering | `src/ui/shell/RecentlyDeleted.tsx:22` | `RecentlyDeleted` | The list, from `listRecentlyDeleted` (`src/persist/db.ts:397`). |
+| rendering | `src/ui/shell/RecentlyDeleted.tsx:22` | `RecentlyDeletedList` | The list, from `listRecentlyDeleted` (`src/persist/db.ts:397`). |
 | feedback | `src/ui/App.tsx:105` | `setNotice` | "… removed from Recently deleted." after a purge. |
 
 ## Failure path
 
-- Restore when the row is gone or its id is taken again: `restoreRecentlyDeleted` returns a reason and the list shows it (`src/ui/shell/RecentlyDeleted.tsx:80`).
+- Restore when the row is gone or its id is taken again: `restoreRecentlyDeleted` returns a result that is not `ok` and the list shows its message (`src/ui/shell/RecentlyDeleted.tsx:80`).
 - A storage error while listing or acting: caught, a message is shown in the panel (`src/ui/shell/RecentlyDeleted.tsx:70`).
 - A failed purge at start: swallowed (`src/ui/App.tsx:113`).
 
