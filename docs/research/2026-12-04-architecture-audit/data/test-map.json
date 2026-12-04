@@ -915,7 +915,7 @@
         "src/core/catalog/index.ts",
         "src/core/catalog/ro.ts"
       ],
-      "behaviour": "variants added by ADR-281",
+      "behaviour": "ADR-281: the six grown catalog families have the stated number of variants, each with a Romanian name; every insertable variant builds without an error diagnostic and no two variants of a family give the same panel list.",
       "project": "unit",
       "lines": 42,
       "cases": 0,
@@ -6718,11 +6718,12 @@
         "src/core/project.ts",
         "src/core/types.ts"
       ],
-      "behaviour": "sample project file",
+      "behaviour": "The Dormitor sample project file (tests/fixtures/mobila-dormitor.project.json), which the browser script tools/shapes/find-it.mjs imports, equals the generator output byte for byte and validates as a project; WRITE_SAMPLES=1 rewrites it.",
       "project": "unit",
       "lines": 21,
       "cases": 0,
       "tags": [
+        "golden:WRITE_SAMPLES",
         "reads-files"
       ],
       "helpers": [

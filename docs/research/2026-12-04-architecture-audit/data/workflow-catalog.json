@@ -135,5 +135,153 @@
       "Validator guarded in copyDesign (db.ts:464) but bare in listDesigns/loadDesign (db.ts:318, :325)",
       "Copy-refusal reason discarded (ProjectsPage.tsx:147)"
     ]
+  },
+  {
+    "id": "wizard-create",
+    "name": "Guided creation (New-piece wizard)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Dialogs.tsx",
+        "symbol": "onWizard",
+        "line": 128
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "set",
+        "line": 186
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "useState<Answers>",
+        "line": 129
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/wizard/engine.ts",
+        "symbol": "toDesign",
+        "line": 185
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/wizard/engine.ts",
+        "symbol": "check",
+        "line": 207
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/wizardParts.tsx",
+        "symbol": "setWizardBoards",
+        "line": 705
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/wizardParts.tsx",
+        "symbol": "saveDesign",
+        "line": 751
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "Steps",
+        "line": 229
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "create",
+        "line": 380
+      }
+    ],
+    "failurePath": "Invalid answers never throw: check() turns a build exception into the problem 'build-failed' (engine.ts:225) and the commit button is disabled (Wizard.tsx:378); a storage failure shows 'The piece could not be saved in this browser's storage.' (wizardParts.tsx:758); a locked project piece shows the refusal (wizardParts.tsx:743); an unreadable decor list is swallowed (wizardParts.tsx:700).",
+    "doc": "flows/flow-wizard-create.md",
+    "issues": [
+      "Piece saved twice on create: wizardParts.tsx:751 then autosave (designStore.ts:504, SaveStatus.tsx:72)",
+      "Update piece on a single piece clears undo history (wizardParts.tsx:753, designStore.ts:501)",
+      "setWizardBoards side effect inside useMemo; engine reads a module-level registry (wizardParts.tsx:702, engine.ts:209)",
+      "resolve()/check() recomputed every render (Wizard.tsx:142, :160) - theoretical",
+      "Two wizard UIs behind a device flag (Wizard.tsx:66, WizardForm.tsx:168)",
+      "Validation three times: engine.ts:219, designStore.ts:495, :498"
+    ]
+  },
+  {
+    "id": "dimension-change",
+    "name": "Change a dimension",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/controls.tsx",
+        "symbol": "MmField.commit",
+        "line": 66
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/PieceSize.tsx",
+        "symbol": "onChange",
+        "line": 53
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "resizePiece",
+        "line": 1191
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/pieceSize.ts",
+        "symbol": "resizeProduct",
+        "line": 68
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "commit",
+        "line": 150
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "past",
+        "line": 185
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveDesign",
+        "line": 76
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "Elevation",
+        "line": 90
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/controls.tsx",
+        "symbol": "seen",
+        "line": 59
+      }
+    ],
+    "failurePath": "A value that is not a whole number in range stays in the field marked invalid with 'Whole number from {min} to {max}.' (controls.tsx:64-65) and never reaches the store; a locked size disables the field (DimensionField.tsx:29) and commit() refuses with a notice (designStore.ts:161); an unbuildable size is accepted and shows as error diagnostics (build.ts:96); a failed save shows 'Not saved - browser storage unavailable' (SaveStatus.tsx:21).",
+    "doc": "flows/flow-dimension-change.md",
+    "issues": [
+      "buildModel is uncached and runs several times per edit (sizeLock.ts:81, designStore.ts:176, :184, projectPlace.ts:212, useView.ts:150) - cost not measured",
+      "Lock rule checked in three layers (DimensionField.tsx:19, designStore.ts:159, :327)",
+      "resizeItem duplicates commit's brand rule (designStore.ts:1203 vs :170)",
+      "Refusal reasons are translated strings re-parsed by regex (Inspector.tsx:201)",
+      "Selectors search project.items on every store change (DimensionField.tsx:19, :25) - theoretical",
+      "commit() result ignored by updateParams/resizePiece; notice rendered in three places only (Inspector.tsx:223, RoomDrawings.tsx:173, ViewerScene.tsx:1985)"
+    ]
   }
 ]
