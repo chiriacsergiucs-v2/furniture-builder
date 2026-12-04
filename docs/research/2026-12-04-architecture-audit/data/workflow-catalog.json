@@ -566,5 +566,222 @@
       "Drilling notes depend on device-level fastener settings, mixed into the derived view (useView.ts:207)",
       "Two access styles to persist from the store: facade and direct (fastenerStore.ts:5, priceStore.ts:7, libraryStore.ts:2)"
     ]
+  },
+  {
+    "id": "geometry-recalc",
+    "name": "Geometry recalculation (design to model to project model to derived views)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "commit",
+        "line": 150
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/designStore.ts",
+        "symbol": "resizeBlocked",
+        "line": 159
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/variableCore.ts",
+        "symbol": "applyDesignBindings",
+        "line": 649
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "pruneRunExtras",
+        "line": 356
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/store/useView.ts",
+        "symbol": "viewOf",
+        "line": 129
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/checkCounts.ts",
+        "symbol": "useCheckCounts",
+        "line": 12
+      }
+    ],
+    "failurePath": "A refused change sets notice and returns the reason (src/store/designStore.ts:161, :328); a project refusal after a piece-editor session restores the project from before the session (:335). No try/catch between UI handler and store around buildModel or buildProjectModel (:184, :370); set is the last step, so a throw would leave the previous state (theoretical, not reproduced).",
+    "doc": "flows/flow-geometry-recalc.md",
+    "issues": [
+      "buildModel is not memoised and runs several times per edit (build.ts:22, sizeLock.ts:81, designStore.ts:126, :184, projectPlace.ts:212, useView.ts:150)",
+      "commitProject is one closure of about 14 full-project passes for every change (designStore.ts:321-363)",
+      "Two models (design/model and project/projectModel) kept in step by hand: syncItem, drillView, settle, loadDrill (designStore.ts:265, :292, :303, :279)",
+      "Callers repeat schemaVersion and updatedAt that the commit sets again (designRoomActions.ts:56, designStore.ts:361, :1208, :362)",
+      "Derived views computed on the render path (useView.ts:132) - theoretical",
+      "Whole-object selectors re-render closed components on every commit (MoreMenu.tsx:54, EditorWork.tsx:204) - theoretical"
+    ]
+  },
+  {
+    "id": "selection",
+    "name": "Selection (front elevation, plan, 3D)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "onTap",
+        "line": 358
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "pointAt",
+        "line": 351
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "tapPiece",
+        "line": 519
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/selectPath.ts",
+        "symbol": "drill",
+        "line": 30
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/selectPath.ts",
+        "symbol": "pathAt",
+        "line": 17
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "withIds",
+        "line": 142
+      },
+      {
+        "stage": "persistence",
+        "file": "src/store/designStore.ts",
+        "symbol": "selectedId",
+        "line": 527
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "useShownId",
+        "line": 134
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "WHOLE",
+        "line": 304
+      }
+    ],
+    "failurePath": "A tap outside the piece is ignored (src/store/designStore.ts:521); a selection whose space disappears is reset to the whole piece (:113, :191); a removed project piece is dropped from the selection (:393). No path shows a message.",
+    "doc": "flows/flow-selection.md",
+    "issues": [
+      "Selecting a project piece rebuilds its model although projectModel already holds it (designStore.ts:280, :284)",
+      "selectItem makes two set calls with an intermediate state (designStore.ts:865, :868); ViewerScene.tsx:391 guards for it",
+      "Three selection vocabularies plus highlight, enteredId, pinnedId; withIds patches one invariant on every set (designStore.ts:142)",
+      "Tri-state selection as string | null | undefined converted by hand (designStore.ts:546-547)",
+      "Hit-testing per view (Elevation.tsx:352, selectPath.ts:129) sharing core drill"
+    ]
+  },
+  {
+    "id": "move-drag",
+    "name": "Manipulation: move mode, drags, turn, height (plan and 3D)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "onDown",
+        "line": 1595
+      },
+      {
+        "stage": "handler",
+        "file": "src/viewer/pieceDrag.ts",
+        "symbol": "press",
+        "line": 147
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/drag3d.ts",
+        "symbol": "floorPoint",
+        "line": 36
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "dropItemAt",
+        "line": 626
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/drag3d.ts",
+        "symbol": "floorDrop",
+        "line": 77
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "commitProject",
+        "line": 623
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveProject",
+        "line": 94
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "MoveGhost",
+        "line": 1910
+      },
+      {
+        "stage": "feedback",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "DragNote",
+        "line": 1982
+      }
+    ],
+    "failurePath": "A locked or blocked piece shows the reason in the drag note (src/viewer/pieceDrag.ts:143, src/viewer/ViewerScene.tsx:1992) and the store refuses at the drop with notice (src/store/designStore.ts:619). Cancelled pointer ends the gesture with nothing moved (pieceDrag.ts:225). placeAt drops a refused block move with no message (src/store/designRoomActions.ts:45).",
+    "doc": "flows/flow-move-drag.md",
+    "issues": [
+      "floorDrop computed per pointer move and again at the drop; blocked check in the viewer and in the store (pieceDrag.ts:141, :143; designStore.ts:631, :618)",
+      "Ten store actions repeat the same try/notice/commit shape (designStore.ts:604, :619, :645, :656, :674, :810, :822, :847, :902, :913)",
+      "Silent refusal in placeAt (designRoomActions.ts:45)",
+      "Every drop runs the whole commitProject pipeline - theoretical cost",
+      "Two gesture implementations: plan (RoomDrawings.tsx:604) and 3D (viewer/pieceDrag.ts:80)"
+    ]
   }
 ]

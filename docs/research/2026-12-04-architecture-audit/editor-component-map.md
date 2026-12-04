@@ -482,7 +482,7 @@ main.tsx start() src/main.tsx:34 — after `langReady` (src/main.tsx:35), dynami
         SheetSvg [canvas] src/ui/Sheets.tsx:283 — when (inside a callback or list map) → above
 ```
 
-Components the walk from `App` did not reach (measured):
+Children of a shared component, so not shown in the tree (measured):
 
 - `SheetDialog` src/ui/Dialog.tsx:61: Dialog (src/ui/Dialog.tsx:41): when `open`
 - `ModalDialog` src/ui/Dialog.tsx:125: Dialog (src/ui/Dialog.tsx:46): unconditional
@@ -628,7 +628,7 @@ Measured: 141 functions, cyclomatic sum 366, max 56 in `Elevation` (src/ui/Eleva
 
 ### src/ui/RunRequests.tsx (1163 lines)
 
-Kitchen run requests (worktops, crowns, pelmets, plinths, handles, sinks, hobs) as 15 components: seven forms rendered in the project panel (`WorktopOverhang`, `WorktopEdgeEdit`, `TrimEdit`, `AskRunParts`, `RunHandlesAndSinks`, `WorktopCorners`), four private typed-number inputs (`HeightField`, `TypedMm`, `OffsetMm`, `ProfileEditor`) that duplicate the draft-and-commit behaviour of `MmField` (src/ui/controls.tsx:21) with their own `useState` drafts, and two SVG overlays drawn inside the canvases (`PlanKitchenMarks` src/ui/RunRequests.tsx:1094, `FrontCutoutMarks` src/ui/RunRequests.tsx:1140). Forms and drawing overlays change for different reasons. `RunHandlesAndSinks` (src/ui/RunRequests.tsx:694) is 314 lines with 9 states. Inferred from declarations; bodies not read in full.
+Kitchen run requests (worktops, crowns, pelmets, plinths, handles, sinks, hobs) as 15 components: seven forms rendered in the project panel (`WorktopOverhang`, `WorktopEdgeEdit`, `TrimEdit`, `AskRunParts`, `RunHandlesAndSinks`, `WorktopCorners`), four private typed inputs (`HeightField`, `TypedMm`, `OffsetMm`, `ProfileEditor`) that exist because `MmField` takes a required number (src/ui/controls.tsx:37) while these sizes may be empty (no default, ADR-010); `OffsetMm` repeats the draft-sync pattern of `MmField` (src/ui/RunRequests.tsx:634 against src/ui/controls.tsx:56, verified by reading), and two SVG overlays drawn inside the canvases (`PlanKitchenMarks` src/ui/RunRequests.tsx:1094, `FrontCutoutMarks` src/ui/RunRequests.tsx:1140). Forms and drawing overlays change for different reasons. `RunHandlesAndSinks` (src/ui/RunRequests.tsx:694) is 314 lines with 9 states. Inferred from declarations; bodies not read in full.
 
 Measured: 129 functions, cyclomatic sum 315, max 29 in `AskRunParts` (src/ui/RunRequests.tsx:349), cognitive max 25, churn 1.
 
