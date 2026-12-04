@@ -1,0 +1,139 @@
+[
+  {
+    "id": "startup-reopen",
+    "name": "Start-up and reopening the last work",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/main.tsx",
+        "symbol": "start",
+        "line": 43
+      },
+      {
+        "stage": "handler",
+        "file": "src/main.tsx",
+        "symbol": "langReady",
+        "line": 35
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "useDesign",
+        "line": 140
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/db.ts",
+        "symbol": "loadProject",
+        "line": 354
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "openProject",
+        "line": 549
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/App.tsx",
+        "symbol": "startAutoBackup",
+        "line": 97
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "rememberLastProject",
+        "line": 841
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/App.tsx",
+        "symbol": "EditorWork",
+        "line": 157
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/App.tsx",
+        "symbol": "setNotice",
+        "line": 105
+      }
+    ],
+    "failurePath": "A row that no longer validates or a storage error leaves the placeholder piece with no message (SaveStatus.tsx:44-47, 53-57 swallow both); pristine stays false, so the autosave saves the placeholder and overwrites the remembered ids (SaveStatus.tsx:70-76, 88).",
+    "doc": "flows/flow-startup-reopen.md",
+    "issues": [
+      "Failed reopen is silent and the placeholder is then saved and remembered (src/ui/shell/SaveStatus.tsx:46, :70, :76, :88)",
+      "Start-up work split over main.tsx, App effects and the SaveStatus badge component",
+      "Placeholder model built on every start (theoretical cost)"
+    ]
+  },
+  {
+    "id": "project-create-open",
+    "name": "Create, open and duplicate a project or piece",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "create",
+        "line": 308
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "create",
+        "line": 114
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/projectDoc.ts",
+        "symbol": "newProject",
+        "line": 494
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveProject",
+        "line": 340
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "openProject",
+        "line": 549
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/events.ts",
+        "symbol": "emitSavedChange",
+        "line": 229
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/App.tsx",
+        "symbol": "onOpened",
+        "line": 135
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "Open now",
+        "line": 249
+      }
+    ],
+    "failurePath": "A failed save shows 'The project could not be saved in this browser's storage.' and nothing opens (ProjectsPage.tsx:124, Dialogs.tsx:109); an unreadable list shows 'Saved work could not be read from this browser.' (ProjectsPage.tsx:95); an unreadable row is listed but not openable (db.ts:318); a refused duplicate loses its specific reason (ProjectsPage.tsx:147).",
+    "doc": "flows/flow-project-create-open.md",
+    "issues": [
+      "new project -> save -> open written four times (ProjectsPage.tsx:119, :165; Dialogs.tsx:104, :237)",
+      "Every list read validates every stored document (db.ts:318, :350)",
+      "Validator guarded in copyDesign (db.ts:464) but bare in listDesigns/loadDesign (db.ts:318, :325)",
+      "Copy-refusal reason discarded (ProjectsPage.tsx:147)"
+    ]
+  }
+]
