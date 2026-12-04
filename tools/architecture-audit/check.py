@@ -422,10 +422,16 @@ def scope():
 
 
 def status():
+    """Progress derived from the files on disk, so a new session resumes from a checkpoint commit without redoing
+    work. "files complete" means every owned file exists, not that the stage gate passes: run stage<N> for that."""
+    done = total = 0
     for batch, files in BATCHES.items():
         have = sum((AUDIT / f).is_file() for f in files)
+        done += have == len(files)
+        total += have
         state = "pending" if have == 0 else "files complete" if have == len(files) else "in progress"
         print(f"{batch}  {state:14}  {have}/{len(files)}  missing: {', '.join(f for f in files if not (AUDIT / f).is_file()) or '-'}")
+    print(f"done {done} of {len(BATCHES)} batches, {total} of {sum(map(len, BATCHES.values()))} files")
 
 
 def main():

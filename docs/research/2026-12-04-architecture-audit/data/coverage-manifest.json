@@ -1,0 +1,1533 @@
+{
+  "analyzed": {},
+  "complete": false,
+  "deep": 381,
+  "discovered": 3358,
+  "inventoried": 3358,
+  "unanalyzed": [
+    {
+      "path": "packages/i18n/src/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/print-text.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/print.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/account.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/appearance.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/assistant.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/base.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/catalog.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/core.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/core2.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/data-catalog.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/data-parts.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/data-wizard.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/editors.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/flows.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/info.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/inspector.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/kitchen.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/material.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/prints.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/project.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/sellers.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/shell.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/surfaces.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/variables.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/viewer.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/ru/wizard.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/i18n/src/warning-text.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/nesting/src/client.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/nesting/src/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/nesting/src/place.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/nesting/src/types.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/nesting/src/validate.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "packages/nesting/src/worker.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/account.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/align.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/arrange.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/assembly.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/assistant.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/backup.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/backupReminder.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/boards.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/build.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/cabinet.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/brands/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/custom.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/decorBrands.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/furniture.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/helpers.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/kitchen.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/local.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/markdown.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/presets.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/printName.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/ro.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/roomPresets.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/storage.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/catalog/types.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/clamp.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/clearance.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/common.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/compat.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/connections.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/corner.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/counts.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/csv.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/cutlist.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/defLists.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/design.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/designTypes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/desk.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/diagnosticCodes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/drag3d.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/envelopes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/escapeHtml.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/explode.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/fasteners.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/finish.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/frame.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/fusion.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/gaps.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/geometry.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/groupMove.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/groupSize.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/guards.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/height.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/history.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/insertTemplate.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/kernelTypes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/kit.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/limits.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/linked.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/listValues.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/materialTypes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/materials.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/merge.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/meshEdit.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/model3d.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/modelPlace.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/modelTypes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/moveTo.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/nesting/fromDesign.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/nesting/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/optimizer.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/origin.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/outline.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/ownEdits.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/owned.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/panel.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/panelRoles.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/panelset.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/pieceLocks.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/pieceSize.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/placement.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/planPicture.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/prices.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/productTypes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/project.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectDoc.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectEstimate.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectModel.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectMove.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectPlace.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectProfiles.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectRuns.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectSettings.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectTemplate.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectValidate.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectVersion.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/projectWorktops.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/repairs.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/replace.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/reviewPack.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/ro.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roles.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/room.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomEdit.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomFloor.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomOpenings.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomScan.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomScanFrame.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomSurfaces.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomWalls.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/roomfill.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/rules.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/selectPath.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/selection.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/sellers/choices.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/sellers/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/sellers/types.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/setRoom.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/sets.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/shape.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/shareCode.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/shared.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/shopping-types.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/shopping.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/sizeLock.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/snap.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/snapshot.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/spaceNames.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/spaceTree.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/stagger.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/styles.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/surface.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/sync.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/template.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/templateRevision.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/types.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/varLimits.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/variableCore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/variables.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wallPicture.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wallfill.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wizard/axes.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wizard/engine.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wizard/registry.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wizard/steps.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wizard/suggest.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/wizard/types.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/core/zip.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/langInit.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/main.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/online/SellerPicture.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/online/client.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/online/fake.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/online/origins.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/online/sellerOrigins.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/online/sellerPictureFile.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/online/supabase.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/backup.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/db.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/events.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/gltf.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/gltfRoom.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/images.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/localPrefs.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/models.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/persist/projectTemplateFile.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/shared/planDrag.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/shared/renderSupport.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/accountActions.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/accountStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/assistantActions.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/assistantRun.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/assistantStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/clearances.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/confirmStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/designRoomActions.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/designRunActions.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/designState.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/designStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/designVariables.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/deviceValue.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/fastenerStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/focusedProblem.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/keepProportions.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/libraryStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/pieceListStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/priceStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/problemStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/refCountedUrls.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/saveToCatalog.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/templatesStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/themeColours.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/themeVars.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/uiStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useCanvasEditor.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useCatalogFinder.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useEntered.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useImageUrls.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useLook.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useMediaQuery.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useMoveAlone.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useNewWizard.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useSnap.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useSolidWalls.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useTheme.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/useView.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/versions.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/viewStore.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/store/wallPictures.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Account.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/AccountDialog.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/App.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Appearance.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Assembly.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Assistant.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/BoardBand.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/CanvasEditor.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Catalog.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/CatalogPage.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Clearances.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/CompatRules.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Confirm.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/CountStepper.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/DefinitionLists.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Dialog.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Dialogs.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/DimensionField.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Editors.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Elevation.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Fasteners.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/FindAction.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Gaps.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/History.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Info.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Inspector.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/KitPanel.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/MaterialDialog.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/MeshEditDialog.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Models3D.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/MoveTo.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Optimizer.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/OutletDistances.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Output.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/PieceList.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/PieceSettings.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/PieceSize.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/PrintClient.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/PrintSheet.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ProblemBanner.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ProductPicker.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Project.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ProjectSettings.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ProjectTemplates.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RenderDialog.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Replace.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ReviewPack.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RoomDrawingParts.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RoomDrawings.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RoomFeatures.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RoomFill.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RoomSurfaces.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RoomWalls.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/RunRequests.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/SaveToCatalog.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/SavedData.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Selection.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/SellerLinks.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Settings.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Share.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ShareCode.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ShareDialogs.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/SheetHandle.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Sheets.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Shopping.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/SizeShareField.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/StraightenPhoto.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/StructureTree.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/TemplateRevision.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Templates.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Variables.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/ViewOptions.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/WallBackground.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/WallBehind.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/WallFill.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/Wizard.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/WizardForm.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/catalogFinder.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/controls.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/cutTitle.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/editorShortcuts.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/fillParts.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/i18n.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/icons.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/info/features.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/pieceDrag.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/pieceLockHint.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/roomScanHold.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/selectionLabel.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/AppBar.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/EditorWork.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/EstimateChip.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/LanguageMenu.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/MoreMenu.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/PrintHost.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/ProjectsPage.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/RecentlyDeleted.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/SaveStatus.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/ViewerSlot.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/checkCounts.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/files.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/importFile.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/useCardHistory.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/useEditorShortcuts.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/shell/usePage.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/svgId.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/upLevel.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/useEstimate.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/useNesting.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/viewChoice.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/wallFinishTarget.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/wallFromModel.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/ui/wizardParts.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/AR.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/ExplodedWhy.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/Viewer3D.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/ViewerScene.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/arPlace.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/axisDrag.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/catalogDrop.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/dragGlue.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/exportScene.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/heightDrag.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/meshEditScene.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/modelResize.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/orbiting.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/panelResources.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/pathtrace.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/pathtraceGpu.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/pieceDrag.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/renderBridge.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/sceneGeometry.tsx",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/section.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/wallDrag.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "src/viewer/wallPictureDrag.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "supabase/functions/assistant/index.ts",
+      "reason": "stage 2 pending"
+    },
+    {
+      "path": "supabase/functions/assistant/prompt.ts",
+      "reason": "stage 2 pending"
+    }
+  ]
+}
