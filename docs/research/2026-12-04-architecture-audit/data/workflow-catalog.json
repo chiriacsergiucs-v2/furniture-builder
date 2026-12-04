@@ -112,7 +112,7 @@
         "stage": "side-effect",
         "file": "src/persist/events.ts",
         "symbol": "emitSavedChange",
-        "line": 229
+        "line": 30
       },
       {
         "stage": "rendering",

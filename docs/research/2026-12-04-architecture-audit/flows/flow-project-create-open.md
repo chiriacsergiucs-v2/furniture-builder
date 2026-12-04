@@ -14,7 +14,7 @@
 | persistence | `src/persist/db.ts:340` | `saveProject` | Saved **before** it opens (`src/ui/shell/ProjectsPage.tsx:122`); `savedRows` reports the write (`src/persist/db.ts:342`). |
 | state | `src/store/designStore.ts:549` | `openProject` | Replaces the project, clears both undo stacks, sets `sessionBase` (`src/store/designStore.ts:567`). |
 | calculation | `src/core/projectModel.ts:72` | `buildProjectModel` | Called from `openProject` (`src/store/designStore.ts:555`). |
-| side-effect | `src/persist/events.ts:229` | `emitSavedChange` | Folder backup and account upload listeners are queued. |
+| side-effect | `src/persist/events.ts:30` | `emitSavedChange` | Folder backup and account upload listeners are queued. |
 | rendering | `src/ui/App.tsx:135` | `onOpened` → `setPage('editor')` | The editor page shows the project. |
 | feedback | `src/ui/shell/ProjectsPage.tsx:249` | "Open now" chip | On the next visit to the list; no toast on success. |
 
