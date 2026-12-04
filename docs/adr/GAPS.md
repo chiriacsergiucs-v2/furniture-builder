@@ -2128,3 +2128,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low-medium
 - Necessity: Low
+
+### G-650: Architecture audit goal written, audit not run
+
+- Status: Open
+- Origin: goals/architecture-audit.md (N470)
+- Missing: The three stages of the audit: baseline and data, domain analyses, synthesis. Only the goal file, the gate checker and the requirements exist.
+- Request: Run it now (build the goal file); goal-runner runs only on the user's word
+- Questions: none
+- Suggested pick: Run stage 1 with: goal-runner goals/architecture-audit.md (AUDIT_STAGE=1)
+- Work: High
+- Impact: High
+- Necessity: Medium
+
+### G-651: Audit diagrams are linted, not rendered
+
+- Status: Open
+- Origin: goals/architecture-audit.md (N470)
+- Missing: Mermaid syntax validation by a renderer; tools/architecture-audit/check.py checks the diagram type, brackets and node references only
+- Request: Tooling: in-repo scripts only (user 2026-12-04); Mermaid is not in the repo
+- Questions: Allow a one-off Mermaid run to validate the diagrams?
+- Suggested pick: Structural lint, limit stated in limitations.md
+- Work: Low
+- Impact: Low
+- Necessity: Low
