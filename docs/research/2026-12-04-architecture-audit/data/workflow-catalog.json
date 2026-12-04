@@ -1405,5 +1405,214 @@
       "Four independent readers of location.hash (usePage.ts:5, Share.tsx:24, ShareCode.tsx:208, accountActions.ts:28)",
       "useOpenLink is mounted by ProjectsPage (ProjectsPage.tsx:131), useShareLink by the shell (App.tsx:120)"
     ]
+  },
+  {
+    "id": "account-sync",
+    "name": "Account sign-in and sync (opt-in, online)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/persist/events.ts",
+        "symbol": "emitSavedChange",
+        "line": 30
+      },
+      {
+        "stage": "handler",
+        "file": "src/online/client.ts",
+        "symbol": "onSavedChange",
+        "line": 363
+      },
+      {
+        "stage": "state",
+        "file": "src/online/client.ts",
+        "symbol": "sync",
+        "line": 197
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/sync.ts",
+        "symbol": "planSync",
+        "line": 68
+      },
+      {
+        "stage": "calculation",
+        "file": "src/online/client.ts",
+        "symbol": "localItems",
+        "line": 119
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/online/client.ts",
+        "symbol": "syncOnce",
+        "line": 213
+      },
+      {
+        "stage": "persistence",
+        "file": "src/online/client.ts",
+        "symbol": "storeLocal",
+        "line": 166
+      },
+      {
+        "stage": "rendering",
+        "file": "src/store/accountStore.ts",
+        "symbol": "online",
+        "line": 115
+      },
+      {
+        "stage": "feedback",
+        "file": "src/online/client.ts",
+        "symbol": "refreshStatus",
+        "line": 330
+      }
+    ],
+    "failurePath": "A failed round is caught (src/online/client.ts:312): items stay on the device and the status becomes offline or error, decided by navigator.onLine or by matching the error text (:313, :318, :319). A pulled record that fails validation is skipped with no message (:174, :261). initAccount catches a failed module load (src/store/accountActions.ts:52). Projects are not synced: not found in the repo (src/core/sync.ts:16).",
+    "doc": "flows/flow-account-sync.md",
+    "issues": [
+      "Each round reads and hashes the local library twice and lists remote records twice (client.ts:222-223, :332, :347)",
+      "A pull saves locally and so triggers the next round (client.ts:175, :363) - terminates when hashes match",
+      "No saved-change listener reloads the open editor document; a pulled open design can be overwritten by the next autosave - theoretical",
+      "Offline detected by error text, one a translated sentence (client.ts:318-319)",
+      "Projects are outside sync (sync.ts:16)",
+      "Module-level sync state (client.ts:193-194)"
+    ]
+  },
+  {
+    "id": "share-link",
+    "name": "Share link through the backend (opt-in, online)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Share.tsx",
+        "symbol": "ShareLinkDialog",
+        "line": 14
+      },
+      {
+        "stage": "handler",
+        "file": "src/online/client.ts",
+        "symbol": "createShare",
+        "line": 506
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/Share.tsx",
+        "symbol": "useShareLink",
+        "line": 24
+      },
+      {
+        "stage": "domain",
+        "file": "src/online/client.ts",
+        "symbol": "openShare",
+        "line": 540
+      },
+      {
+        "stage": "calculation",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "validateDesign",
+        "line": 146
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "newId",
+        "line": 215
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "saveDesign",
+        "line": 216
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Share.tsx",
+        "symbol": "SharedItemDialog",
+        "line": 43
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "diagnostics",
+        "line": 282
+      }
+    ],
+    "failurePath": "Offline when opening returns the offline message (src/online/client.ts:549); an invalid shared body is not opened (src/ui/ShareDialogs.tsx:146); a storage failure on 'Open a copy' is caught with a message (src/ui/ShareDialogs.tsx:226).",
+    "doc": "flows/flow-share-link.md",
+    "issues": [
+      "Separate copy of new id/save/load beside importDocument (ShareDialogs.tsx:215-217, importFile.ts:49)",
+      "URL fragment has four independent readers",
+      "Sixth copy of the error gate (ShareDialogs.tsx:282)"
+    ]
+  },
+  {
+    "id": "assistant",
+    "name": "Assistant (opt-in, signed in, through the backend)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Assistant.tsx",
+        "symbol": "onSubmit",
+        "line": 136
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/assistantStore.ts",
+        "symbol": "send",
+        "line": 80
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/online/client.ts",
+        "symbol": "askAssistant",
+        "line": 600
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/assistantActions.ts",
+        "symbol": "actionSpecs",
+        "line": 525
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/assistantRun.ts",
+        "symbol": "previewPlan",
+        "line": 58
+      },
+      {
+        "stage": "state",
+        "file": "src/store/assistantRun.ts",
+        "symbol": "applyPlan",
+        "line": 88
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Assistant.tsx",
+        "symbol": "PreviewCard",
+        "line": 33
+      },
+      {
+        "stage": "feedback",
+        "file": "src/store/assistantStore.ts",
+        "symbol": "previewPlan",
+        "line": 119
+      }
+    ],
+    "failurePath": "Signed out: 'Sign in to use the assistant.' (src/store/assistantStore.ts:88); backend error text becomes a chat line (:103); any exception becomes 'Check your connection and try again.' (:131); unreadable reply or rejected plan changes nothing (:107, :120); a document changed since the preview refuses Apply (src/store/assistantRun.ts:90); an exception during Apply restores the store (:107).",
+    "doc": "flows/flow-assistant.md",
+    "issues": [
+      "Preview runs the plan on the live store then restores state; effects outside store state are not rolled back (assistantRun.ts:63, :80; designStore.ts:277, :308) - theoretical",
+      "Plan runs twice: preview and apply (assistantRun.ts:63, :94)",
+      "Undo limit duplicated as literal -100 (assistantRun.ts:98, :103; designStore.ts:116)",
+      "One catch reports every exception as a connection problem (assistantStore.ts:131)",
+      "Hand-kept action catalogue and exclusion list (assistantActions.ts:93, :473)"
+    ]
   }
 ]

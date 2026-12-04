@@ -38,7 +38,7 @@ One gap in the enforcement (verified by reading): the import-cycle test scans `s
 ## `@furniture-builder/i18n`
 
 Measured: 29 source files, 8 784 lines, 34 functions, cyclomatic sum 120. 25 of the files are Russian tables
-(7 600 lines of data); the logic is `index.ts` (214 lines) and `print.ts` (156).
+(6 990 lines of data); the logic is `index.ts` (214 lines) and `print.ts` (156).
 
 ### What it exports
 
@@ -58,7 +58,7 @@ Measured: 29 source files, 8 784 lines, 34 functions, cyclomatic sum 120. 25 of 
   has no Russian entry fails the type check. This is how the translation rule of CLAUDE.md is enforced by
   `pnpm typecheck`.
 - **Lazy dictionary.** `loadDictionary('ru')` imports `./ru` dynamically once (`packages/i18n/src/index.ts:54`);
-  `packages/i18n/src/ru/index.ts:28` merges the area tables into `ru` and `ruData`.
+  `packages/i18n/src/ru/index.ts:30` and `packages/i18n/src/ru/index.ts:54` merge the area tables into `ru` and `ruData`.
 - **`t(key, params)`** (`packages/i18n/src/index.ts:122`): Russian text if loaded, else the English key without its
   `@@context`; placeholders and plurals by `format` (`packages/i18n/src/index.ts:74`).
 - **`tr(text)`** (`packages/i18n/src/index.ts:195`): for text that comes from data. In Russian it looks the text up,
@@ -85,12 +85,12 @@ warning in another language ([flows/core-print-export.md](../flows/core-print-ex
 
 ### Hotspot: `packages/i18n/src/index.ts`
 
-- **Who depends on it** (measured): 204 production files, the highest fan-in in the repository — 98 import edges
-  from `src/ui`, 81 from `src/core`, 11 from `src/store`, 8 from `src/viewer`, 6 from `src/persist`, 3 from
-  `src/online`, 2 from the app entry — plus 20 from tests. `t` is imported on 198 edges, `tr` on 61. It is reached
-  transitively by 284 production files.
+- **Who depends on it** (measured): 204 production files, the highest fan-in in the repository — 95 files
+  in `src/ui`, 78 in `src/core`, 11 in `src/store`, 8 in `src/viewer`, 6 in `src/persist`, 3 in `src/online`, 2 app
+  entry files and 1 inside the package — plus 19 test files. `t` is imported on 198 edges, `tr` on 61. It is
+  reached transitively by 283 production files.
 - **Why**: every visible text and every diagnostic message goes through it. Core renders messages at build time, so
-  81 core files, the generators included, import it (`src/core/build.ts:2`, `src/core/cabinet.ts:2`).
+  78 core files, the generators included, import it (`src/core/build.ts:2`, `src/core/cabinet.ts:2`).
 - **What it depends on**: `warning-text.ts` by value, the `ru` type.
 - **What would break if it were extracted**: it already is the extraction (ADR-280). The remaining coupling is
   behavioural, not structural:
@@ -122,9 +122,9 @@ if it is ever widened to `packages/`, does not surprise.
 
 ### Consumers of the lesser exports (measured)
 
-- `./print`: 15 production files — 10 import edges from core (`src/core/ro.ts:8`, `src/core/assembly.ts:26`,
+- `./print`: 15 production files — 6 in core (`src/core/ro.ts:8`, `src/core/assembly.ts:26`,
   `src/core/fasteners.ts:8`, `src/core/shopping.ts:17`, `src/core/reviewPack.ts:6`,
-  `src/core/catalog/printName.ts:6`), 8 from `src/ui`, 1 from the app entry.
+  `src/core/catalog/printName.ts:6`), 7 in `src/ui`, `src/langInit.ts` and 1 inside the package.
 - `./ru/*`: one production importer, `src/core/catalog/printName.ts:7`, which imports `data-catalog` statically
   (1 102 lines of Russian catalog text). Wherever `printName.ts` is bundled, that table is bundled with it, although
   the rest of the Russian dictionary is a lazy chunk (theoretical: chunk contents were not measured,
@@ -162,13 +162,13 @@ the types, `nest`, `DEFAULT_MAX_ATTEMPTS`, `SAFETY_MAX_MS`, `validateNest`) and 
 ### Dependencies (measured)
 
 - Imports: nothing outside the package.
-- Importers of `.`: 10 production files — 7 import edges from core (`src/core/nesting/index.ts:5` re-exports the
+- Importers of `.`: 10 production files — 6 in core (`src/core/nesting/index.ts:5` re-exports the
   whole package; `src/core/projectEstimate.ts:6` calls `nest`; the others import types), 3 from `src/ui`, 1 from
   `src/store` (type only).
-- Importers of `./client`: `src/ui` only (2 files, 4 edges). Core never imports the worker side, so core stays
+- Importers of `./client`: `src/ui` only (2 files). Core never imports the worker side, so core stays
   free of `Worker`.
 - Because `src/core/nesting/index.ts:5` re-exports the package, most of the app reaches the engine through core's
-  path; the package entry is reached transitively by 199 production files, through the project cycle
+  path; the package entry is reached transitively by 202 production files, through the project cycle
   (`src/core/projectProfiles.ts:15`).
 
 ### What would break if it changed
@@ -178,9 +178,9 @@ the types, `nest`, `DEFAULT_MAX_ATTEMPTS`, `SAFETY_MAX_MS`, `validateNest`) and 
   (named at `packages/nesting/src/place.ts:463`); any change to attempt order or scoring changes those layouts.
 - The package is the cleanest module in scope: no state except a clock read for the safety ceiling
   (`packages/nesting/src/place.ts:69`), no i18n (validator errors are English strings,
-  `packages/nesting/src/validate.ts:45`), one job per call.
+  `packages/nesting/src/validate.ts:46`), one job per call.
 
-### Two small mismatches (verified by reading)
+### Three small observations (verified by reading)
 
 1. The validator's header says it "Shares no code with the placer" (`packages/nesting/src/validate.ts:2`). The
    placer imports the one-line integer guard `int` from the validator (`packages/nesting/src/place.ts:21`,
@@ -190,7 +190,7 @@ the types, `nest`, `DEFAULT_MAX_ATTEMPTS`, `SAFETY_MAX_MS`, `validateNest`) and 
    `packages/nesting/src/place.ts:493`) is the one field of a result that differs between two runs of the same job
    and seed. A caller that compares or caches results by deep equality must leave it out (theoretical; no such
    caller was looked for).
-3. Validator errors are untranslated English strings (`packages/nesting/src/validate.ts:45`); whether the UI shows
+3. Validator errors are untranslated English strings (`packages/nesting/src/validate.ts:46`); whether the UI shows
    them to the user was not checked (UI scope).
 
 ## Per-file map
@@ -247,8 +247,8 @@ Columns as in [core.md](core.md#per-file-map).
 | `packages/nesting/src/worker.ts` | Worker entry: request to `nest` per job to reply. | `NestResponse` | package:nesting 1 | sets `self.onmessage` (`packages/nesting/src/worker.ts:21`) | no test imports it directly | 28 lines; max cyclomatic 3 (`ctx.onmessage`, line 21); longest function 8 lines; fan-in 1, fan-out 2; churn 0 | no |
 Tests inside the packages (measured by listing the folders): `packages/nesting/tests/nesting.test.ts` (291 lines),
 `packages/i18n/tests/i18n.test.ts` (60 lines), `packages/i18n/tests/print-text.test.ts` (26 lines). Most i18n
-behaviour is tested from the root `tests/` folder (20 test files import the package entry), and the nesting engine
-is also exercised through `src/core/nesting` (8 root test files import the bridge).
+behaviour is tested from the root `tests/` folder (19 test files import the package entry), and the nesting engine
+is also exercised through `src/core/nesting` (7 root test files import the bridge).
 
 ## Intended versus actual
 
@@ -271,7 +271,7 @@ No violation of the package rule was found.
 | 2 | Static import of a Russian table from core | `src/core/catalog/printName.ts:7` | Candidate (small): load it with the print tables. Benefit unmeasured, so low priority. |
 | 3 | Type-only cycle in `i18n` | `packages/i18n/src/warning-text.ts:10` | **Do nothing.** |
 | 4 | Header sentence of the validator | `packages/nesting/src/validate.ts:2` | Correct the sentence or move `int` to `types.ts`; either is a one-line change. |
-| 5 | Russian tables: 25 files, two named `core.ts` and `core2.ts` | `packages/i18n/src/ru/index.ts:28`; `core2.ts` has the highest churn in scope (13, measured) | **Do nothing**: one file per area exists "so changes do not collide" (`packages/i18n/src/ru/index.ts:2`); churn in a table is expected under the translation rule. |
+| 5 | Russian tables: 25 files, two named `core.ts` and `core2.ts` | `packages/i18n/src/ru/index.ts:30`; `core2.ts` has the highest churn in scope (13, measured) | **Do nothing**: one file per area exists "so changes do not collide" (`packages/i18n/src/ru/index.ts:2`); churn in a table is expected under the translation rule. |
 | 6 | The nesting package as a whole | no state, no outside import, own tests | **Do nothing.** It is the model for what a core package can look like. |
 
 ## Limitations
