@@ -34,7 +34,12 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 | over-engineered factories | 0 | 0 | 1 | 1 | — | — | — |
 | unreachable branches | 0 | 0 | 1 | 1 | — | — | — |
 | obsolete compatibility code | 0 | 0 | 1 | 1 | — | — | — |
-| **Total** | 11 | 13 | 5 | 29 | 904 | 355 | 0 |
+| dependency bloat | 1 | 1 | 3 | 5 | — | 76 | — |
+| barrel-file complexity | 1 | 1 | 0 | 2 | — | — | — |
+| oversized components | 2 | 1 | 0 | 3 | — | 40 | — |
+| oversized hooks | 0 | 1 | 0 | 1 | — | — | — |
+| documentation duplication | 3 | 0 | 0 | 3 | 362813 | — | — |
+| **Total** | 18 | 17 | 8 | 43 | 363717 | 471 | 0 |
 
 ## Dead files and symbols
 
@@ -139,7 +144,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Classification: **confirmed**
 - Files: `src/store/useCatalogFinder.ts`, `src/ui/Catalog.tsx`, `src/ui/CatalogPage.tsx`, `src/ui/ProductPicker.tsx`, `src/ui/MaterialDialog.tsx`, `tests/find-it/setup.tsx`
 - Symbols: `useCatalogFinder`, `StartGrouped`, `StartFinder`, `FinderPage`, `GroupToggle`, `useGrouping`
-- Evidence: On unless `'off'` is stored (src/store/useCatalogFinder.ts:15). Four components branch on it: Start from (src/ui/Catalog.tsx:267: `StartFinder` at src/ui/Catalog.tsx:332 or `StartGrouped` at src/ui/Catalog.tsx:396), the Catalog page (src/ui/CatalogPage.tsx:505 returns `FinderPage`, src/ui/CatalogPage.tsx:1541, else the grouped page that follows), the seller product picker (eight `finder` conditions from src/ui/ProductPicker.tsx:136 to src/ui/ProductPicker.tsx:256) and the material dialog (src/ui/MaterialDialog.tsx:158, src/ui/MaterialDialog.tsx:239, src/ui/MaterialDialog.tsx:519). The find-it setup forces it off (tests/find-it/setup.tsx:99) and 12 browser scripts set it off themselves (e.g. tools/catalog-flows/find-it.mjs:52).
+- Evidence: On unless `'off'` is stored (src/store/useCatalogFinder.ts:15). Four components branch on it: Start from (src/ui/Catalog.tsx:267: `StartFinder` at src/ui/Catalog.tsx:332 or `StartGrouped` at src/ui/Catalog.tsx:396), the Catalog page (src/ui/CatalogPage.tsx:505 returns `FinderPage`, src/ui/CatalogPage.tsx:1541, else the grouped page that follows), the seller product picker (eight `finder` conditions from src/ui/ProductPicker.tsx:136 to src/ui/ProductPicker.tsx:256) and the material dialog (src/ui/MaterialDialog.tsx:158, src/ui/MaterialDialog.tsx:239, src/ui/MaterialDialog.tsx:519). The find-it setup forces it off (tests/find-it/setup.tsx:99) and 11 browser scripts set it off themselves (e.g. tools/catalog-flows/find-it.mjs:52).
 - Dynamic use checked: Stage 1 graph (static, dynamic, glob and URL edges), ripgrep in src, packages, supabase, tests, tools/**/*.mjs, scripts and the configuration files. The grouped page shares `FamilyBlock`, `ShowMore` and `usePaged` with the finder (src/ui/CatalogPage.tsx:1691, src/ui/CatalogPage.tsx:1674), so only `StartGrouped` is cleanly separable by reading; how much of `CatalogPage` is grouped-only was not measured.
 - Reduction: 56 lines — `StartGrouped` only, src/ui/Catalog.tsx:396 to :451; the grouped Catalog page and the picker branches are not quantified
 
@@ -148,7 +153,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Classification: **confirmed**
 - Files: `src/store/useCanvasEditor.ts`, `src/ui/CanvasEditor.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/Elevation.tsx`, `src/ui/controls.tsx`, `src/ui/MoveTo.tsx`, `src/ui/Project.tsx`, `tests/find-it/setup.tsx`, `tools/lib/harness.mjs`
 - Symbols: `useCanvasEditor`, `useCanvas`
-- Evidence: On unless `'off'` is stored (src/store/useCanvasEditor.ts:15); `useCanvas()` is the flag and a phone width (src/ui/CanvasEditor.tsx:383). It is read in six components: 21 `canvas` conditions in `EditorWork` (from src/ui/shell/EditorWork.tsx:235, e.g. src/ui/shell/EditorWork.tsx:448, src/ui/shell/EditorWork.tsx:465, src/ui/shell/EditorWork.tsx:594), 12 in `Elevation` (from src/ui/Elevation.tsx:158), and flat-or-folded markup in src/ui/controls.tsx:355, src/ui/MoveTo.tsx:24 and src/ui/Project.tsx:1880. The find-it setup forces it off (tests/find-it/setup.tsx:97), the browser harness too (tools/lib/harness.mjs:41), and 14 browser scripts set it off themselves (e.g. tools/size-tags/find-it.mjs:22).
+- Evidence: On unless `'off'` is stored (src/store/useCanvasEditor.ts:15); `useCanvas()` is the flag and a phone width (src/ui/CanvasEditor.tsx:383). It is read in six components: about 20 `canvas` conditions in `EditorWork` (25 mentions of the word) (from src/ui/shell/EditorWork.tsx:235, e.g. src/ui/shell/EditorWork.tsx:448, src/ui/shell/EditorWork.tsx:465, src/ui/shell/EditorWork.tsx:594), 12 in `Elevation` (from src/ui/Elevation.tsx:158), and flat-or-folded markup in src/ui/controls.tsx:355, src/ui/MoveTo.tsx:24 and src/ui/Project.tsx:1880. The find-it setup forces it off (tests/find-it/setup.tsx:97), the browser harness too (tools/lib/harness.mjs:41), and 13 browser scripts name the key (most set it off) (e.g. tools/size-tags/find-it.mjs:22).
 - Dynamic use checked: Stage 1 graph (static, dynamic, glob and URL edges), ripgrep in src, packages, supabase, tests, tools/**/*.mjs, scripts and the configuration files. The non-canvas branches are not all 'old': the same conditions are false on a desktop, where the side panel is the only layout, so the phone-only sheet (peek row, sheet stops) is what the flag keeps and it could not be separated by reading. Needs a browser at 390 px to measure; not run (toggle `browser-on-demand`, on request only).
 - Reduction: not quantified — the phone sheet path is interleaved with the desktop layout
 
@@ -211,7 +216,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Classification: **probable**
 - Files: `src/ui/useNesting.ts`, `src/ui/Optimizer.tsx`
 - Symbols: `useNesting`, `useOptimize`
-- Evidence: `useNesting` (src/ui/useNesting.ts:19) and `useOptimize` (src/ui/Optimizer.tsx:40) both: debounce with a timer, number the request, create the worker lazily (src/ui/useNesting.ts:42, src/ui/Optimizer.tsx:60), wire `onmessage` and `onerror` with the same message text, fall back to `nest()` on the main thread in a `catch` (src/ui/useNesting.ts:48, src/ui/Optimizer.tsx:66) and terminate the worker on unmount (src/ui/useNesting.ts:57, src/ui/Optimizer.tsx:77). They differ in the delay (250 and 300 ms), the job list and the result shape.
+- Evidence: `useNesting` (src/ui/useNesting.ts:19) and `useOptimize` (src/ui/Optimizer.tsx:40) both: debounce with a timer, number the request, create the worker lazily (src/ui/useNesting.ts:42, src/ui/Optimizer.tsx:60), wire `onmessage` and `onerror` with the same message text, fall back to `nest()` on the main thread in a `catch` (src/ui/useNesting.ts:48, src/ui/Optimizer.tsx:66) and terminate the worker on unmount (src/ui/useNesting.ts:60, src/ui/Optimizer.tsx:79). They differ in the delay (250 and 300 ms), the job list and the result shape.
 - Dynamic use checked: Stage 1 graph (static, dynamic, glob and URL edges), ripgrep in src, packages, supabase, tests, tools/**/*.mjs, scripts and the configuration files. The worker is created through a URL (`packages/nesting/src/client.ts:9`), reached by both. Tests: none import either hook by name (graph). `scripts/dups.py` misses the pair because the lines differ slightly.
 - Reduction: 28 lines — about 28 of the 46 lines of `useOptimize`, by reading; an estimate
 
@@ -284,7 +289,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Classification: **unverified**
 - Files: `src/store/deviceValue.ts`, `src/core/wizard/engine.ts`
 - Symbols: `createListeners`
-- Evidence: Searched for factories, registries and generic layers: the only factory helper is `createListeners` (src/store/deviceValue.ts:5, 14 lines, 9 users) and the only registry is the wizard's construction-type registry (src/core/wizard/engine.ts:9), which the wizard reads by id at run time. Neither is larger than what uses it.
+- Evidence: Searched for factories, registries and generic layers: the only factory helper is `createListeners` (src/store/deviceValue.ts:5, 14 lines, used by 11 files) and the only registry is the wizard's construction-type registry (src/core/wizard/engine.ts:9), which the wizard reads by id at run time. Neither is larger than what uses it.
 - Dynamic use checked: ripgrep for `create*`/`make*`/`build*` declarations and for `registry`/`register(` in src and packages. A search by name cannot find an abstraction that is over-general in its types; that reading belongs to S2-A (type design).
 - Reduction: not quantified — nothing found
 
@@ -305,7 +310,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 
 - Classification: **unverified**
 - Files: `src/ui/CatalogPage.tsx`
-- Evidence: No `if (false)`, `if (true)`, `&& false`, `|| true`, `debugger`, `console.log/debug/info/trace`, TODO, FIXME, HACK or XXX in src, packages/*/src or supabase/functions (ripgrep, 0 hits each); `pnpm lint` covers `no-unreachable` (result under Limitations). The one branch that cannot run at the baseline is the brand list at src/ui/CatalogPage.tsx:472 (see the brand-entries candidate).
+- Evidence: No `if (false)`, `if (true)`, `&& false`, `|| true`, `debugger`, `console.log/debug/info/trace`, TODO, FIXME, HACK or XXX in src, packages/*/src or supabase/functions (ripgrep, 0 hits each); `pnpm lint` passes (it includes the ESLint recommended set, eslint.config.js:53, which has `no-unreachable`). The one branch that cannot run at the baseline is the brand list at src/ui/CatalogPage.tsx:472 (see the brand-entries candidate).
 - Dynamic use checked: Pattern search only. Branches made unreachable by types or by values that never occur at run time need a coverage run; no coverage provider is in the repository (goals/architecture-audit.md Context), so this is not measured.
 - Reduction: not quantified — no coverage tool
 
@@ -319,3 +324,134 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Evidence: `legacy(id)` (src/core/catalog/helpers.ts:153) builds a catalog variant from the older `templates` array (src/core/design.ts:356); 8 variants use it (for example src/core/catalog/storage.ts:50, src/core/catalog/furniture.ts:67, src/core/catalog/kitchen.ts:519). The array is still read directly by the store's first design (src/store/designStore.ts:456), the room fill (src/core/roomfill.ts:215), the assistant's action list (src/store/assistantActions.ts:87) and the print sheet (src/ui/PrintSheet.tsx:220).
 - Dynamic use checked: Stage 1 graph (static, dynamic, glob and URL edges), ripgrep in src, packages, supabase, tests, tools/**/*.mjs, scripts and the configuration files. Template ids are stored in saved designs' origins and in assistant plans, so the ids are a public interface (ADR-032 keeps them, src/core/catalog/helpers.ts:152). Two catalogues of starting pieces exist; whether one can go is a model question (ADR-011) and was not judged.
 - Reduction: not quantified — ids are stored in documents
+
+## Dependency bloat
+
+### BLOAT-030 — `three-mesh-bvh` and `xatlas-web` are declared but never imported
+
+- Classification: **unverified**
+- Files: `package.json`, `src/viewer/pathtrace.ts`, `src/viewer/pathtraceGpu.ts`
+- Symbols: `three-mesh-bvh`, `xatlas-web`
+- Evidence: package.json:49 and package.json:50 declare them; no file in src, packages, supabase, tests, tools or scripts imports either (ripgrep, 0 hits outside package.json). They are the peer dependencies of `three-gpu-pathtracer` (its package.json: `three-mesh-bvh >=0.9.17`, `xatlas-web ^0.1.0`), which is imported at src/viewer/pathtrace.ts:16 and src/viewer/pathtraceGpu.ts:2 and was added with them by ADR-068.
+- Dynamic use checked: ripgrep for both names; `node_modules/three-gpu-pathtracer/package.json` read for its peers. Whether the path tracer loads `xatlas-web` at run time on the paths this app uses was not traced inside the library. As peers they must stay declared while the path tracer stays; they are listed so nobody removes them on a 'no import' report.
+- Reduction: not quantified — not removable alone
+
+### BLOAT-031 — The path tracer: two engines, 489 kB of lazy chunks
+
+- Classification: **probable**
+- Files: `package.json`, `src/viewer/pathtrace.ts`, `src/viewer/pathtraceGpu.ts`, `src/ui/RenderDialog.tsx`
+- Symbols: `three-gpu-pathtracer`
+- Evidence: `three-gpu-pathtracer` (package.json:48) is reached only through `import('../viewer/pathtrace')` when the user presses Render (src/ui/RenderDialog.tsx:79) and the WebGPU engine through a second dynamic import (src/viewer/pathtrace.ts:67). The build gives `pathtrace` 208 432 bytes and `pathtraceGpu` 280 802 bytes (data/metrics.json, bundle), both lazy, neither in the entry.
+- Dynamic use checked: Both imports are dynamic and literal; the service worker precache list was not read, so whether these chunks are downloaded at install (offline rule) or on first use is not established here (S2-F / S2-D). The dependency is used; the question is only whether two engines are both wanted, which is the user's call.
+- Reduction: 76 lines — src/viewer/pathtraceGpu.ts (76 lines) if the WebGPU engine were dropped; a product decision, not a cleanup
+
+### BLOAT-032 — `@react-three/drei` is imported for four components
+
+- Classification: **unverified**
+- Files: `package.json`, `src/viewer/ViewerScene.tsx`
+- Symbols: `ContactShadows`, `Html`, `Line`, `OrbitControls`
+- Evidence: The only import of `@react-three/drei` (package.json:41) is src/viewer/ViewerScene.tsx:3: `ContactShadows, Html, Line, OrbitControls`. The build has a `react-three` chunk of 180 333 bytes and a `Line2` chunk of 43 959 bytes (data/metrics.json, bundle).
+- Dynamic use checked: Graph: one static edge, inside the lazy `Viewer3D` chunk (src/ui/shell/ViewerSlot.tsx:7). How many bytes drei itself contributes was not measured (per-module bundle contribution is under `unavailable` in data/metrics.json), and ADR-013 fixes drei as part of the stack. Listed as a measurement lead only.
+- Reduction: not quantified — per-module bytes not measured
+
+### BLOAT-033 — `@anthropic-ai/sdk` in devDependencies serves one evaluation script
+
+- Classification: **confirmed**
+- Files: `package.json`, `scripts/assistant-eval.mjs`, `supabase/functions/assistant/index.ts`
+- Symbols: `@anthropic-ai/sdk`
+- Evidence: package.json:54 declares it as a devDependency; its only importer in the Node workspace is a dynamic import in scripts/assistant-eval.mjs:36. The backend function imports its own copy by Deno specifier, `npm:@anthropic-ai/sdk@1.11.0` (supabase/functions/assistant/index.ts:7), so the version is pinned in two places. Nothing under src or packages imports it (graph), so it is not in the app bundle; the network-boundary rule (ADR-239) holds.
+- Dynamic use checked: Graph external edges; ripgrep for the name in every tracked source and configuration file. It is used, so not removable; the finding is the double pin and that an 'unused dependency' tool would flag it because the import is dynamic.
+- Reduction: not quantified — used
+
+### BLOAT-034 — Font files: legacy `.woff` copies shipped beside `.woff2`
+
+- Classification: **unverified**
+- Files: `src/main.tsx`, `package.json`
+- Symbols: `@fontsource/barlow`, `@fontsource/fira-sans`
+- Evidence: src/main.tsx:6 to src/main.tsx:15 import ten `@fontsource` stylesheets (four packages, package.json:37 to package.json:40). The build emits 20 `.woff2` files (279 912 bytes) and 20 `.woff` files (236 760 bytes) (data/metrics.json, bundle totals).
+- Dynamic use checked: Browsers pick one format from the `@font-face` `src` list at run time; whether the `.woff` files are precached by the service worker (and so downloaded by every install) was not read. No source line is involved; the lead is 236 760 bytes of assets.
+- Reduction: not quantified — asset bytes, not lines
+
+## Barrel-file complexity
+
+### BLOAT-035 — `src/core/project.ts` is a barrel that half the code bypasses
+
+- Classification: **confirmed**
+- Files: `src/core/project.ts`, `src/core/projectDoc.ts`, `src/core/projectPlace.ts`, `src/core/projectMove.ts`, `src/core/projectRuns.ts`, `src/core/projectModel.ts`, `src/core/projectValidate.ts`, `src/core/projectProfiles.ts`, `src/core/projectWorktops.ts`
+- Evidence: src/core/project.ts is 18 lines: eight `export * from` lines (src/core/project.ts:11 to src/core/project.ts:18) left by the pure-move split of 2026-11-10 (docs/research/2026-11-09-cleanup-audit.md:176). The graph has 55 production and 206 test edges into the barrel and 184 production edges straight into the eight parts (`projectDoc` 73, `projectPlace` 34, `projectMove` 28, `projectModel` 21, `projectWorktops` 9, `projectRuns` 8, `projectProfiles` 7, `projectValidate` 4). The same symbol therefore has two import paths, and a name's real owner is hidden from the 261 barrel importers. Four of the parts sit in one import cycle with `variables.ts` (data/dependency-graph.json, cycles).
+- Dynamic use checked: Graph edges by kind; `export *` re-exports were followed for the symbol analysis. Tests use the barrel almost exclusively, so removing it rewrites about 206 test imports; keeping it and forbidding direct part imports is the opposite, equally consistent choice. No lines to gain either way.
+- Reduction: not quantified — 18 lines; the cost is the two paths, not the size
+
+### BLOAT-036 — Five more `export *` pass-throughs left by file splits
+
+- Classification: **probable**
+- Files: `src/core/variables.ts`, `src/store/designStore.ts`, `src/viewer/Viewer3D.tsx`, `src/ui/Project.tsx`, `src/core/nesting/index.ts`, `src/core/catalog/index.ts`, `src/core/types.ts`
+- Evidence: `export * from './variableCore'` (src/core/variables.ts:43; 13 production importers of `variables`, 6 direct of `variableCore`), `export * from './designState'` (src/store/designStore.ts:110; 84 and 7), `export * from './ViewerScene'` (src/viewer/Viewer3D.tsx:610), `export * from './RoomDrawings'` (src/ui/Project.tsx:2247), `export * from '@furniture-builder/nesting'` (src/core/nesting/index.ts:5; no production file imports the package directly), `export * from './types'` (src/core/catalog/index.ts:14) and the type re-exports of src/core/types.ts:7 and src/core/types.ts:22 (160 production importers).
+- Dynamic use checked: Graph edges; the component files `Viewer3D.tsx` and `Project.tsx` re-export a whole sibling so that old import paths keep working, which also defeats React Fast Refresh's component-only rule (not verified in a dev run). `src/core/nesting/index.ts` is the documented bridge to the package (ADR-279) and `src/core/types.ts` the documented type entry; those two are deliberate.
+- Reduction: not quantified — a handful of lines; the cost is indirection
+
+## Oversized components
+
+### BLOAT-037 — `EditorWork`: the editor shell mixes six concerns in one 430-line component
+
+- Classification: **confirmed**
+- Files: `src/ui/shell/EditorWork.tsx`
+- Symbols: `EditorWork`
+- Evidence: `EditorWork` (src/ui/shell/EditorWork.tsx:190) is 430 lines, cyclomatic 86, with 11 `useState`, 5 effects, 5 refs and 12 store selectors (measured from the baseline file). Read in the source: the 2D/3D/Both view choice (src/ui/shell/EditorWork.tsx:228), the phone sheet stops (src/ui/shell/EditorWork.tsx:231), the canvas-editor card with its height, anchor and keyboard inset (src/ui/shell/EditorWork.tsx:253 to src/ui/shell/EditorWork.tsx:255), lens requests from the drawing (src/ui/shell/EditorWork.tsx:257), the output lenses (src/ui/shell/EditorWork.tsx:256) and the layout markup for both flag states (src/ui/shell/EditorWork.tsx:448).
+- Dynamic use checked: Not a removal candidate; nothing dynamic to check. Part of the size is the `fb:canvasEditor` double path. Splitability is S3-A's subject.
+- Reduction: not quantified — size alone is not a finding
+
+### BLOAT-038 — `CatalogPage`: data loading, file import/export, two layouts and paging in one 575-line component
+
+- Classification: **confirmed**
+- Files: `src/ui/CatalogPage.tsx`
+- Symbols: `CatalogPage`
+- Evidence: `CatalogPage` (src/ui/CatalogPage.tsx:100) is 575 lines with 8 `useState`, 3 effects, 11 `getState()` calls and 4 `await`s. It holds the source tabs (src/ui/CatalogPage.tsx:188), the template-file import with its error texts (src/ui/CatalogPage.tsx:258), the brand list (src/ui/CatalogPage.tsx:469), both the finder and the grouped layout (src/ui/CatalogPage.tsx:505) and grouping (src/ui/CatalogPage.tsx:176). The file is 1 734 lines with 13 more components in it.
+- Dynamic use checked: Loaded lazily as its own chunk (30 677 bytes, data/metrics.json). Not a removal candidate.
+- Reduction: not quantified — size alone is not a finding
+
+### BLOAT-039 — `RoomPlan`, `Elevation`, `Viewer3D`, `MaterialFields`, `RoomSection`: drawing, pointer handling and store writes in one function each
+
+- Classification: **probable**
+- Files: `src/ui/RoomDrawings.tsx`, `src/ui/Elevation.tsx`, `src/viewer/Viewer3D.tsx`, `src/ui/MaterialDialog.tsx`, `src/ui/Project.tsx`
+- Symbols: `RoomPlan`, `Elevation`, `Viewer3D`, `MaterialFields`, `RoomSection`
+- Evidence: Measured from the baseline files: `RoomPlan` src/ui/RoomDrawings.tsx:106, 757 lines, 26 store selectors, 4 `addEventListener`, 6 refs; `Elevation` src/ui/Elevation.tsx:90, 737 lines, 16 selectors, 5 layout effects; `Viewer3D` src/viewer/Viewer3D.tsx:87, 522 lines, cyclomatic 122, 19 selectors; `MaterialFields` src/ui/MaterialDialog.tsx:108, 501 lines, 12 `useState`, 9 `useMemo`; `RoomSection` src/ui/Project.tsx:1726, 518 lines, 7 `useState`, 5 `await`s (it also imports a room scan, src/ui/Project.tsx:1838). `Elevation` repeats its handle-hole drawing at src/ui/Elevation.tsx:490 and src/ui/Elevation.tsx:874 (`pnpm dups`, 10 blocks) and `Inspector.tsx` its Stands-on control at src/ui/Inspector.tsx:1310 and src/ui/Inspector.tsx:1803 (13 blocks).
+- Dynamic use checked: The mixed concerns are inferred from the hook and selector counts and the cited lines; the bodies were not read in full here (S2-C and S2-D own that reading). Not removal candidates.
+- Reduction: 40 lines — the two in-file repeats only: about 20 code lines in `Elevation.tsx` and 20 in `Inspector.tsx` (half of what `scripts/dups.py` covers)
+
+## Oversized hooks
+
+### BLOAT-040 — `usePieceDrag`: a 213-line hook with eight window listeners
+
+- Classification: **probable**
+- Files: `src/viewer/pieceDrag.ts`
+- Symbols: `usePieceDrag`
+- Evidence: `usePieceDrag` (src/viewer/pieceDrag.ts:80) is 213 lines with 2 effects, 4 refs, 8 `addEventListener` calls and 3 direct `getState()` reads: pointer capture, snapping, the Alt and Move-alone rule and the store write live in one closure. The next largest hooks are the two wall drags (136 and 135 lines, see the duplicate candidate); the other 79 hooks in src are under 100 lines (measured by brace matching from each `use*` declaration).
+- Dynamic use checked: Hook sizes are measured; the concerns are read from the counts and the hook's header, not from a full reading (S2-D). Not a removal candidate.
+- Reduction: not quantified — size alone is not a finding
+
+## Documentation duplication
+
+### BLOAT-041 — `docs/research/ui-capture`: 322 generated capture files, 25.7 MB
+
+- Classification: **confirmed**
+- Files: `docs/research/ui-capture`, `tools/capture/capture.mjs`, `tools/capture/flows3.mjs`, `CLAUDE.md`
+- Evidence: Of the 356 tracked files under docs/research, 322 are in `ui-capture/` (164 element-box JSON files with 362 813 lines, 158 PNG screenshots; 25 710 118 bytes), written by `pnpm browser:capture` (tools/capture/capture.mjs:12, tools/capture/flows3.mjs:22) and allowed to be committed (CLAUDE.md:99). Six files are byte-identical copies of another capture (same git blob). The remaining 34 files are the written research (637 179 bytes).
+- Dynamic use checked: ripgrep for `ui-capture` in src, tests, scripts and configuration: only the capture tools write there and nothing reads it at build or test time. Whether a design review or an open ADR still cites individual captures was not checked file by file; deleting is the user's decision (CLAUDE.md, Always pick: deleting files is asked).
+- Reduction: 362813 lines — JSON lines only (`git ls-tree` + `wc -l`); generated data, not source, so it is kept out of the code totals below
+
+### BLOAT-042 — Imported agent files describe another stack
+
+- Classification: **confirmed**
+- Files: `.claude/agents`, `CLAUDE.md`
+- Evidence: `.claude/agents` holds 41 files, 16 596 lines, imported from two kits (CLAUDE.md:66). 25 of them name Context7 (215 lines), 24 name `mcp__` tools (236 lines), 23 name Next.js or tRPC and 4 name Knip (128 lines) — tools the project guide says to skip (CLAUDE.md:171). This audit's own agent file required Knip and Context7 steps that do not exist here.
+- Dynamic use checked: ripgrep counts over `.claude/agents`. The files are loaded as agent definitions by the tool, so they are live configuration, and the kits' licences ask for their notices to stay; trimming them is editing third-party text. The cost is that every delegation must restate what to skip.
+- Reduction: not quantified — not judged line by line
+
+### BLOAT-043 — `CLAUDE.md` against the skills: little repeated text
+
+- Classification: **confirmed**
+- Files: `CLAUDE.md`, `.claude/skills/build/SKILL.md`, `.claude/skills/maker/SKILL.md`
+- Evidence: Measured as shared 10-word sequences: the two closest skills, `build` and `maker`, share 39 each with `CLAUDE.md` (5 998 words); `goal-runner` 14, `catch-up` 13, all others under 10. `docs/architecture.md` shares 5. The seven `ecc-*` guidance skills (3 393 lines) share one 162-sequence block with each other, their common header.
+- Dynamic use checked: Word-sequence overlap finds copied text, not rules restated in other words (the flow modes are described in `CLAUDE.md` and again in the `build`, `ff` and `auto` skills in different wording); that was not measured.
+- Reduction: not quantified — no significant copied text found

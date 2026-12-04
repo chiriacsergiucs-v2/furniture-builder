@@ -1,5 +1,62 @@
 {
   "analyzed": {
+    "src/online/SellerPicture.tsx": "modules/persist-online.md#per-file-table",
+    "src/online/client.ts": "modules/persist-online.md#per-file-table",
+    "src/online/fake.ts": "modules/persist-online.md#per-file-table",
+    "src/online/origins.ts": "modules/persist-online.md#per-file-table",
+    "src/online/sellerOrigins.ts": "modules/persist-online.md#per-file-table",
+    "src/online/sellerPictureFile.ts": "modules/persist-online.md#per-file-table",
+    "src/online/supabase.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/backup.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/db.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/events.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/gltf.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/gltfRoom.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/images.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/localPrefs.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/models.ts": "modules/persist-online.md#per-file-table",
+    "src/persist/projectTemplateFile.ts": "modules/persist-online.md#per-file-table",
+    "src/store/accountActions.ts": "modules/store.md#per-file-table",
+    "src/store/accountStore.ts": "modules/store.md#per-file-table",
+    "src/store/assistantActions.ts": "modules/store.md#per-file-table",
+    "src/store/assistantRun.ts": "modules/store.md#per-file-table",
+    "src/store/assistantStore.ts": "modules/store.md#per-file-table",
+    "src/store/clearances.ts": "modules/store.md#per-file-table",
+    "src/store/confirmStore.ts": "modules/store.md#per-file-table",
+    "src/store/designRoomActions.ts": "modules/store.md#per-file-table",
+    "src/store/designRunActions.ts": "modules/store.md#per-file-table",
+    "src/store/designState.ts": "modules/store.md#per-file-table",
+    "src/store/designStore.ts": "modules/store.md#per-file-table",
+    "src/store/designVariables.ts": "modules/store.md#per-file-table",
+    "src/store/deviceValue.ts": "modules/store.md#per-file-table",
+    "src/store/fastenerStore.ts": "modules/store.md#per-file-table",
+    "src/store/focusedProblem.ts": "modules/store.md#per-file-table",
+    "src/store/keepProportions.ts": "modules/store.md#per-file-table",
+    "src/store/libraryStore.ts": "modules/store.md#per-file-table",
+    "src/store/pieceListStore.ts": "modules/store.md#per-file-table",
+    "src/store/priceStore.ts": "modules/store.md#per-file-table",
+    "src/store/problemStore.ts": "modules/store.md#per-file-table",
+    "src/store/refCountedUrls.ts": "modules/store.md#per-file-table",
+    "src/store/saveToCatalog.ts": "modules/store.md#per-file-table",
+    "src/store/templatesStore.ts": "modules/store.md#per-file-table",
+    "src/store/themeColours.ts": "modules/store.md#per-file-table",
+    "src/store/themeVars.ts": "modules/store.md#per-file-table",
+    "src/store/uiStore.ts": "modules/store.md#per-file-table",
+    "src/store/useCanvasEditor.ts": "modules/store.md#per-file-table",
+    "src/store/useCatalogFinder.ts": "modules/store.md#per-file-table",
+    "src/store/useEntered.ts": "modules/store.md#per-file-table",
+    "src/store/useImageUrls.ts": "modules/store.md#per-file-table",
+    "src/store/useLook.ts": "modules/store.md#per-file-table",
+    "src/store/useMediaQuery.ts": "modules/store.md#per-file-table",
+    "src/store/useMoveAlone.ts": "modules/store.md#per-file-table",
+    "src/store/useNewWizard.ts": "modules/store.md#per-file-table",
+    "src/store/useSnap.ts": "modules/store.md#per-file-table",
+    "src/store/useSolidWalls.ts": "modules/store.md#per-file-table",
+    "src/store/useTheme.ts": "modules/store.md#per-file-table",
+    "src/store/useView.ts": "modules/store.md#per-file-table",
+    "src/store/versions.ts": "modules/store.md#per-file-table",
+    "src/store/viewStore.ts": "modules/store.md#per-file-table",
+    "src/store/wallPictures.ts": "modules/store.md#per-file-table",
     "src/viewer/AR.tsx": "modules/viewer.md#f-ar",
     "src/viewer/ExplodedWhy.tsx": "modules/viewer.md#f-explodedwhy",
     "src/viewer/Viewer3D.tsx": "modules/viewer.md#f-viewer3d",
@@ -21,7 +78,9 @@
     "src/viewer/sceneGeometry.tsx": "modules/viewer.md#f-scenegeometry",
     "src/viewer/section.ts": "modules/viewer.md#f-section",
     "src/viewer/wallDrag.ts": "modules/viewer.md#f-walldrag",
-    "src/viewer/wallPictureDrag.ts": "modules/viewer.md#f-wallpicturedrag"
+    "src/viewer/wallPictureDrag.ts": "modules/viewer.md#f-wallpicturedrag",
+    "supabase/functions/assistant/index.ts": "modules/persist-online.md#per-file-table",
+    "supabase/functions/assistant/prompt.ts": "modules/persist-online.md#per-file-table"
   },
   "complete": false,
   "deep": 381,
@@ -769,239 +828,11 @@
       "reason": "stage 2 pending"
     },
     {
-      "path": "src/online/SellerPicture.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/online/client.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/online/fake.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/online/origins.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/online/sellerOrigins.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/online/sellerPictureFile.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/online/supabase.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/backup.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/db.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/events.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/gltf.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/gltfRoom.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/images.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/localPrefs.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/models.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/persist/projectTemplateFile.ts",
-      "reason": "stage 2 pending"
-    },
-    {
       "path": "src/shared/planDrag.ts",
       "reason": "stage 2 pending"
     },
     {
       "path": "src/shared/renderSupport.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/accountActions.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/accountStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/assistantActions.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/assistantRun.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/assistantStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/clearances.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/confirmStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/designRoomActions.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/designRunActions.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/designState.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/designStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/designVariables.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/deviceValue.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/fastenerStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/focusedProblem.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/keepProportions.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/libraryStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/pieceListStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/priceStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/problemStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/refCountedUrls.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/saveToCatalog.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/templatesStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/themeColours.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/themeVars.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/uiStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useCanvasEditor.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useCatalogFinder.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useEntered.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useImageUrls.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useLook.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useMediaQuery.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useMoveAlone.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useNewWizard.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useSnap.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useSolidWalls.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useTheme.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/useView.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/versions.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/viewStore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/store/wallPictures.ts",
       "reason": "stage 2 pending"
     },
     {
@@ -1454,14 +1285,6 @@
     },
     {
       "path": "src/ui/wizardParts.tsx",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "supabase/functions/assistant/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "supabase/functions/assistant/prompt.ts",
       "reason": "stage 2 pending"
     }
   ]
