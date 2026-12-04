@@ -209,6 +209,11 @@ One flow (the `build` skill), three modes. The modes differ only in their gates,
 picks a mode by writing its word in the request (`ff`, `auto`); the word applies to that one request only and the next
 request is `normal` again. Precedence: the user's mode word › _Always pick_ › the default.
 
+Default while the `burst` toggle is on (user 2026-12-04: "set burst as default mode"; incident: PR #391 waited for a
+separate merge instruction although `burst` was on): a request with no mode word runs in burst mode (_Process_ › Burst
+mode: the `auto` path, its skips logged as debt, automerge on green CI), not `normal`. `normal` is the default only
+while `burst` is off. Every `auto` stop condition and hard rule still applies.
+
 |                     | normal (default)                            | `ff` (`ff` skill)                                                             | `auto` (`auto` skill)                     |
 | ------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
 | Questions           | only when confidence is low                 | only when confidence is low                                                   | none; a stop condition instead            |
@@ -309,13 +314,13 @@ skipped everywhere it is referenced (this file and the skills); the rule text st
 on restores it unchanged. A toggle can also be a permission: `browser-on-demand` **on** means the action is allowed when the user
 asks, never automatic.
 
-| Toggle                  | Rule                                                                                                                                          | State | Changed                                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
-| `snapshot-before-tests` | Process › Snapshot before tests: screenshots approved before checks                                                                           | off   | 2026-11-05, user: "set screenshots validation rule as inactive until further notice with possibility to turn back on"       |
-| `find-it-jsdom-default` | Delivery › R3: find-it tests default to jsdom; off = the browser script for every ADR                                                         | on    | 2026-11-05, user: "Do 2 and 3" (listed, state unchanged)                                                                    |
-| `browser-on-demand`     | Process › Browser on demand: run `pnpm browser:capture` (Playwright screenshots and element boxes at 390 and 1280 px) only when the user asks | on    | 2026-11-14, user: "Create a new feature which will allow you to run playwright, update the docs to allow it on user demand" |
-| `auto-open-pr`          | Git › Open the pull request automatically once an implementation is done and pushed                                                           | on    | 2026-11-07, user: "Autocreate autopush" (turned back on)                                                                    |
-| `burst`                 | Process › Burst mode: skip the slow steps while pushing fast; every skip is logged as debt                                                    | on    | 2026-11-16, user: "Burst on" (turned on; say "burst off" or "catch up" to pay the debt)                                     |
+| Toggle                  | Rule                                                                                                                                          | State | Changed                                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapshot-before-tests` | Process › Snapshot before tests: screenshots approved before checks                                                                           | off   | 2026-11-05, user: "set screenshots validation rule as inactive until further notice with possibility to turn back on"                                             |
+| `find-it-jsdom-default` | Delivery › R3: find-it tests default to jsdom; off = the browser script for every ADR                                                         | on    | 2026-11-05, user: "Do 2 and 3" (listed, state unchanged)                                                                                                          |
+| `browser-on-demand`     | Process › Browser on demand: run `pnpm browser:capture` (Playwright screenshots and element boxes at 390 and 1280 px) only when the user asks | on    | 2026-11-14, user: "Create a new feature which will allow you to run playwright, update the docs to allow it on user demand"                                       |
+| `auto-open-pr`          | Git › Open the pull request automatically once an implementation is done and pushed                                                           | on    | 2026-11-07, user: "Autocreate autopush" (turned back on)                                                                                                          |
+| `burst`                 | Process › Burst mode: skip the slow steps while pushing fast; every skip is logged as debt                                                    | on    | 2026-12-04, user: "set burst as default mode" (on since 2026-11-16 "Burst on"; now the default mode, _Flow modes_; say "burst off" or "catch up" to pay the debt) |
 
 ## Process (standing user rules)
 
