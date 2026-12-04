@@ -783,5 +783,215 @@
       "Every drop runs the whole commitProject pipeline - theoretical cost",
       "Two gesture implementations: plan (RoomDrawings.tsx:604) and 3D (viewer/pieceDrag.ts:80)"
     ]
+  },
+  {
+    "id": "undo-redo",
+    "name": "Undo and redo (piece and project)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/useEditorShortcuts.ts",
+        "symbol": "onKey",
+        "line": 29
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/useEditorShortcuts.ts",
+        "symbol": "undoRedo",
+        "line": 11
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "undo",
+        "line": 1346
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/designStore.ts",
+        "symbol": "keepSelection",
+        "line": 113
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "syncItem",
+        "line": 265
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/AppBar.tsx",
+        "symbol": "canUndo",
+        "line": 189
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/History.tsx",
+        "symbol": "jumpProject",
+        "line": 376
+      }
+    ],
+    "failurePath": "Nothing to undo returns silently (src/store/designStore.ts:1349); undoProject returns silently while a piece is being edited (:1042); jumpProject stops at the first step that changes nothing (:1068). No message on any path.",
+    "doc": "flows/flow-undo-redo.md",
+    "issues": [
+      "Stack choice (project vs piece) written in useEditorShortcuts.ts:11 and again in AppBar.tsx:200, :205, :189, :192",
+      "Piece undo makes two store updates: set then syncItem (designStore.ts:1350, :1359)",
+      "redo does not cap past to HISTORY (designStore.ts:1368)",
+      "jumpProject rebuilds the project model once per step (designStore.ts:1062)",
+      "Two histories with different features; assistant hard-codes -100 (assistantRun.ts:98)"
+    ]
+  },
+  {
+    "id": "validation",
+    "name": "Validation (model checks, document checks, feedback)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "commit",
+        "line": 150
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/designStore.ts",
+        "symbol": "buildModel",
+        "line": 184
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/build.ts",
+        "symbol": "runRules",
+        "line": 266
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "diagnostics",
+        "line": 95
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/Output.tsx",
+        "symbol": "blocked",
+        "line": 138
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveDesign",
+        "line": 286
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Output.tsx",
+        "symbol": "Checks",
+        "line": 543
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/checkCounts.ts",
+        "symbol": "useCheckCounts",
+        "line": 12
+      }
+    ],
+    "failurePath": "An error diagnostic is listed in Checks, counted, and blocks each export gate (src/ui/Output.tsx:138, src/ui/shell/MoreMenu.tsx:59). A refusal goes to useDesign.notice (src/store/designStore.ts:162), rendered in three places only. An invalid document is refused at import (src/ui/shell/importFile.ts:78).",
+    "doc": "flows/flow-validation.md",
+    "issues": [
+      "Error gate re-implemented in six UI files; core hasErrors (build.ts:276) has no caller",
+      "Two notice channels with different shapes (designStore notice string; uiStore notice object, App.tsx:41)",
+      "Refusal reason is translated text parsed back by regex (Inspector.tsx:201)",
+      "Checks always run with generation; bounds-only callers pay for them (sizeLock.ts:81, projectPlace.ts:212)",
+      "saveDesign does not validate (db.ts:286) - boundary note"
+    ]
+  },
+  {
+    "id": "autosave",
+    "name": "Persistence: autosave of the open design or project",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "SAVE_TEXT",
+        "line": 17
+      },
+      {
+        "stage": "domain",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "pristine",
+        "line": 72
+      },
+      {
+        "stage": "calculation",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "dirtyAt",
+        "line": 80
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "rememberLast",
+        "line": 70
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveDesign",
+        "line": 286
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "SaveStatus",
+        "line": 28
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "setSave",
+        "line": 78
+      }
+    ],
+    "failurePath": "A rejected put sets the status to failed (src/ui/shell/SaveStatus.tsx:78); the edit stays in memory and the next edit tries again. No retry timer, no app-wide notice.",
+    "doc": "flows/flow-autosave.md",
+    "issues": [
+      "Autosave lives in a React component (SaveStatus.tsx:66, :86)",
+      "No flush on pagehide/beforeunload (only Gaps.tsx:110 listens) - theoretical loss of the last 400 ms",
+      "Design saved twice after wizard and import (importFile.ts:105-106, wizardParts.tsx:751, designStore.ts:504)",
+      "Each save fans out to four listeners (backup.ts:345, SavedData.tsx:54, History.tsx:271, client.ts:363)",
+      "Whole-document put per edit (db.ts:287) - cost not measured"
+    ]
   }
 ]

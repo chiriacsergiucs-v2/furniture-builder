@@ -6,7 +6,7 @@ Report only: no code, test, configuration or dependency was changed, and nothing
 
 - **Symbol use (measured).** The stage 1 import graph (`data/dependency-graph.json`, TypeScript compiler API, edges carry the imported names) joined with `data/symbol-inventory.json`: for each export, the files that import that name, followed through `export *` re-exports, and the callers of the `online()` loader (`src/store/accountStore.ts:115`) for `src/online/client.ts`. A name reached only through a namespace or dynamic import falls back to a whole-word search of the importer. Each "no importer" result was then re-read with ripgrep by hand.
 - **The existing guard (measured).** `pnpm exec vitest run tests/dead-code.test.ts` (result under _Limitations_). Its blind spots, read from the source: it matches whole words anywhere in another file, comments and test titles included (`tests/dead-code.test.ts:15`, `tests/dead-code.test.ts:36`); it counts tests, `tools/` and `supabase/` as users (`tests/dead-code.test.ts:19`); it only sees `export function|const|let|class|type|interface|enum`, so `export { … } from`, `export *` and default exports are not checked (`tests/dead-code.test.ts:33`); it walks `src` only, so `packages/*/src` and `supabase/functions` are not checked (`tests/dead-code.test.ts:17`).
-- **Duplicates (measured).** `pnpm dups` (`scripts/dups.py`): 10-line windows of normalised non-comment lines in `src/` (`scripts/dups.py:20`), 216 duplicated blocks; `python3 -I scripts/dups.py packages supabase` reports 0. Each group was then read.
+- **Duplicates (measured).** `pnpm dups` (`scripts/dups.py`): 10-line windows of normalised non-comment lines in `src/` (`scripts/dups.py:17`), 216 duplicated blocks; `python3 -I scripts/dups.py packages supabase` reports 0. Each group was then read.
 - **Dependencies (measured).** Every `package.json` entry looked up in the graph's external edges and with ripgrep in `src`, `packages`, `supabase`, `tests`, `tools`, `scripts`, the Vite/ESLint/Vitest configuration and `index.html`; lazy or eager from the edge kind and the importing chunk.
 - **Sizes.** Line counts are physical lines (`wc -l`) of the baseline files unless a row says otherwise.
 - **Classification.** _confirmed_: read in the source and the dynamic-use checks below found nothing. _probable_: static evidence only, or a judgement the code supports. _unverified_: a lead that needs a run, a browser or the user's word. An item with only static evidence is never above probable, and no item is a recommendation to delete on that basis alone (requirement 10).
@@ -24,7 +24,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 | unused exports | 0 | 3 | 0 | 3 | — | — | — |
 | test-only exports | 2 | 1 | 0 | 3 | 14 | 46 | — |
 | obsolete feature flags | 4 | 0 | 0 | 4 | 332 | — | — |
-| duplicate components | 2 | 3 | 0 | 5 | 210 | 91 | — |
+| duplicate components | 2 | 3 | 0 | 5 | 135 | 91 | — |
 | duplicate calculations | 0 | 2 | 0 | 2 | — | 59 | — |
 | repeated transformations | 0 | 1 | 0 | 1 | — | — | — |
 | duplicate validation | 0 | 0 | 1 | 1 | — | — | — |
@@ -38,8 +38,17 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 | barrel-file complexity | 1 | 1 | 0 | 2 | — | — | — |
 | oversized components | 2 | 1 | 0 | 3 | — | 40 | — |
 | oversized hooks | 0 | 1 | 0 | 1 | — | — | — |
-| documentation duplication | 3 | 0 | 0 | 3 | 362813 | — | — |
-| **Total** | 18 | 17 | 8 | 43 | 363717 | 471 | 0 |
+| documentation duplication | 3 | 0 | 0 | 3 | — | — | — |
+| **Total** | 18 | 17 | 8 | 43 | 829 | 471 | 0 |
+
+Reading the totals:
+
+- The line totals are an upper bound of what the evidence could support, not a plan: 274 of the confirmed lines only move out of `src/` (the fake backend and the catalog document generator go to the tests or tools, net zero), and most of the rest waits for a decision by the user (retiring an old path behind a flag, retiring the catalog feed, replacing ADR-223).
+- Confirmed lines that are a plain repetition with no decision attached: 135 (the catalog rules written twice in `src/styles.css`), and even that needs a browser comparison before it is touched.
+- Generated capture data under `docs/research/ui-capture` (362 813 JSON lines, 25.7 MB) is reported in its candidate and kept out of the table.
+- Nothing in this audit was found by a tool that the 2026-11-09 guard would have failed on: `tests/dead-code.test.ts` passes at the baseline (3 tests), as does `pnpm lint`.
+
+The ten candidates that matter most are listed in the batch reply and are, in the order of the sections below: the test double in `src/online`, the three device flags and the test default that pins their old paths, the duplicated CSS block, the two wizards, the `project.ts` barrel, the pass-through `libraryStore`, the two nesting-worker hooks, and the capture output in `docs/research`.
 
 ## Dead files and symbols
 
@@ -174,7 +183,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Symbols: `Wizard`, `WizardForm`
 - Evidence: `pnpm dups`: 21 blocks, 75 code lines on each side: the import list (src/ui/Wizard.tsx:6 and src/ui/WizardForm.tsx:8), the props and first state (src/ui/Wizard.tsx:115 and src/ui/WizardForm.tsx:41), the dirty and draft effects (src/ui/Wizard.tsx:160 and src/ui/WizardForm.tsx:72) and the reopened and draft alerts (src/ui/Wizard.tsx:245 and src/ui/WizardForm.tsx:265). The fields, cards and commit are already shared in src/ui/wizardParts.tsx.
 - Dynamic use checked: Stage 1 graph (static, dynamic, glob and URL edges), ripgrep in src, packages, supabase, tests, tools/**/*.mjs, scripts and the configuration files. Both bodies are reachable at run time through the flag (src/ui/Wizard.tsx:67). The duplicate disappears with the old path (see the `fb:newWizard` candidate); extracting a shared hook first would be work on code that may be deleted.
-- Reduction: 75 lines — code lines `scripts/dups.py` covers on one side; counted inside the 276 lines of the flag candidate, not in addition
+- Reduction: not quantified — 75 code lines on one side (`scripts/dups.py`), already inside the 276 lines of the `fb:newWizard` candidate, so not counted again
 
 ### BLOAT-015 — Four on/off device stores written out in full
 
@@ -368,7 +377,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Classification: **unverified**
 - Files: `src/main.tsx`, `package.json`
 - Symbols: `@fontsource/barlow`, `@fontsource/fira-sans`
-- Evidence: src/main.tsx:6 to src/main.tsx:15 import ten `@fontsource` stylesheets (four packages, package.json:37 to package.json:40). The build emits 20 `.woff2` files (279 912 bytes) and 20 `.woff` files (236 760 bytes) (data/metrics.json, bundle totals).
+- Evidence: src/main.tsx:6 to src/main.tsx:15 import ten `@fontsource` stylesheets (four packages, package.json:35 to package.json:38). The build emits 20 `.woff2` files (279 912 bytes) and 20 `.woff` files (236 760 bytes) (data/metrics.json, bundle totals).
 - Dynamic use checked: Browsers pick one format from the `@font-face` `src` list at run time; whether the `.woff` files are precached by the service worker (and so downloaded by every install) was not read. No source line is involved; the lead is 236 760 bytes of assets.
 - Reduction: not quantified — asset bytes, not lines
 
@@ -397,7 +406,7 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Classification: **confirmed**
 - Files: `src/ui/shell/EditorWork.tsx`
 - Symbols: `EditorWork`
-- Evidence: `EditorWork` (src/ui/shell/EditorWork.tsx:190) is 430 lines, cyclomatic 86, with 11 `useState`, 5 effects, 5 refs and 12 store selectors (measured from the baseline file). Read in the source: the 2D/3D/Both view choice (src/ui/shell/EditorWork.tsx:228), the phone sheet stops (src/ui/shell/EditorWork.tsx:231), the canvas-editor card with its height, anchor and keyboard inset (src/ui/shell/EditorWork.tsx:253 to src/ui/shell/EditorWork.tsx:255), lens requests from the drawing (src/ui/shell/EditorWork.tsx:257), the output lenses (src/ui/shell/EditorWork.tsx:256) and the layout markup for both flag states (src/ui/shell/EditorWork.tsx:448).
+- Evidence: `EditorWork` (src/ui/shell/EditorWork.tsx:190) is 430 lines, cyclomatic 86, with 11 `useState`, 5 effects, 5 refs and 12 store selectors (measured from the baseline file). Read in the source: the 2D/3D/Both view choice (src/ui/shell/EditorWork.tsx:228), the phone sheet stops (src/ui/shell/EditorWork.tsx:231), the canvas-editor card with its height, anchor and keyboard inset (src/ui/shell/EditorWork.tsx:253 to src/ui/shell/EditorWork.tsx:255), lens requests from the drawing (src/ui/shell/EditorWork.tsx:259), the output lenses (src/ui/shell/EditorWork.tsx:257) and the layout markup for both flag states (src/ui/shell/EditorWork.tsx:448).
 - Dynamic use checked: Not a removal candidate; nothing dynamic to check. Part of the size is the `fb:canvasEditor` double path. Splitability is S3-A's subject.
 - Reduction: not quantified — size alone is not a finding
 
@@ -438,13 +447,13 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 - Files: `docs/research/ui-capture`, `tools/capture/capture.mjs`, `tools/capture/flows3.mjs`, `CLAUDE.md`
 - Evidence: Of the 356 tracked files under docs/research, 322 are in `ui-capture/` (164 element-box JSON files with 362 813 lines, 158 PNG screenshots; 25 710 118 bytes), written by `pnpm browser:capture` (tools/capture/capture.mjs:12, tools/capture/flows3.mjs:22) and allowed to be committed (CLAUDE.md:99). Six files are byte-identical copies of another capture (same git blob). The remaining 34 files are the written research (637 179 bytes).
 - Dynamic use checked: ripgrep for `ui-capture` in src, tests, scripts and configuration: only the capture tools write there and nothing reads it at build or test time. Whether a design review or an open ADR still cites individual captures was not checked file by file; deleting is the user's decision (CLAUDE.md, Always pick: deleting files is asked).
-- Reduction: 362813 lines — JSON lines only (`git ls-tree` + `wc -l`); generated data, not source, so it is kept out of the code totals below
+- Reduction: not quantified — 362 813 JSON lines and 158 images (`git ls-tree` + `wc -l`); generated data, not source, so it is kept out of the line totals
 
 ### BLOAT-042 — Imported agent files describe another stack
 
 - Classification: **confirmed**
 - Files: `.claude/agents`, `CLAUDE.md`
-- Evidence: `.claude/agents` holds 41 files, 16 596 lines, imported from two kits (CLAUDE.md:66). 25 of them name Context7 (215 lines), 24 name `mcp__` tools (236 lines), 23 name Next.js or tRPC and 4 name Knip (128 lines) — tools the project guide says to skip (CLAUDE.md:171). This audit's own agent file required Knip and Context7 steps that do not exist here.
+- Evidence: `.claude/agents` holds 41 files, 16 596 lines, imported from two kits (CLAUDE.md:68). 25 of them name Context7 (215 lines), 24 name `mcp__` tools (236 lines), 23 name Next.js or tRPC and 4 name Knip (128 lines) — tools the project guide says to skip (CLAUDE.md:155). This audit's own agent file required Knip and Context7 steps that do not exist here.
 - Dynamic use checked: ripgrep counts over `.claude/agents`. The files are loaded as agent definitions by the tool, so they are live configuration, and the kits' licences ask for their notices to stay; trimming them is editing third-party text. The cost is that every delegation must restate what to skip.
 - Reduction: not quantified — not judged line by line
 
@@ -452,6 +461,35 @@ Counts are candidates; lines are the summed `reduction` of the candidates that h
 
 - Classification: **confirmed**
 - Files: `CLAUDE.md`, `.claude/skills/build/SKILL.md`, `.claude/skills/maker/SKILL.md`
-- Evidence: Measured as shared 10-word sequences: the two closest skills, `build` and `maker`, share 39 each with `CLAUDE.md` (5 998 words); `goal-runner` 14, `catch-up` 13, all others under 10. `docs/architecture.md` shares 5. The seven `ecc-*` guidance skills (3 393 lines) share one 162-sequence block with each other, their common header.
+- Evidence: Measured as shared 10-word sequences: the two closest skills, `build` and `maker`, share 39 each with `CLAUDE.md` (5 998 words); `goal-runner` 14, `catch-up` 13, all others under 10. `docs/architecture.md` shares 5. The eight `ecc-*` guidance skills (3 738 lines) share one 162-sequence block with each other, their common header.
 - Dynamic use checked: Word-sequence overlap finds copied text, not rules restated in other words (the flow modes are described in `CLAUDE.md` and again in the `build`, `ff` and `auto` skills in different wording); that was not measured.
 - Reduction: not quantified — no significant copied text found
+
+## Not bloat
+
+Things that look removable to a static report and are required. None of them is a candidate.
+
+| What | Where | Why it stays |
+| --- | --- | --- |
+| Thirteen Dexie versions that repeat the whole table list (`pnpm dups`: 6 blocks, 77 code lines) | `src/persist/db.ts:111` to `src/persist/db.ts:242` | A shipped Dexie version is never edited (ADR-012); each version restates every table by Dexie's design. |
+| Tables of the retired Feature Research page, no longer read or written | `src/persist/db.ts:94`, `src/persist/db.ts:95`, `src/persist/db.ts:96`, `src/core/backup.ts:33`, `src/core/backup.ts:154` | Rows the app cannot read are never deleted, and backups must carry them (ADR-012). |
+| Readers and version gates for older design, project and template documents | `src/core/projectTemplate.ts:439` to `src/core/projectTemplate.ts:444`, `src/core/design.ts:1185`, `src/core/projectValidate.ts:191` | A new document shape keeps its old readers (ADR-011). No old-document reader is flagged anywhere in this audit. |
+| `ArgSpec` and `ActionSpec` declared in the backend function and again in the app | `supabase/functions/assistant/prompt.ts:11`, `src/core/assistant.ts:9` | The function is deployed on its own (Deno, `npm:` imports at `supabase/functions/assistant/index.ts:7`) and imports nothing from `src`; the app must not import the backend (ADR-002, ADR-239). Whether a test pins the two shapes together was not found in the repo. |
+| `three-mesh-bvh`, `xatlas-web` with no import | `package.json:49`, `package.json:50` | Peer dependencies of `three-gpu-pathtracer` (ADR-068). |
+| `@testing-library/dom`, `workbox-window` with no import | `package.json:56`, `package.json:76` | Peers of `@testing-library/react` and of `vite-plugin-pwa` (which serves `virtual:pwa-register`, `src/main.tsx:23`). |
+| `jsdom`, `playwright-core`, `prettier`, `fake-indexeddb` | `package.json:66`, `package.json:68`, `package.json:69`, `package.json:70` | The Vitest environment (`vite.config.ts:95`), the browser harness (`tools/lib/harness.mjs:7`), the format scripts (`package.json:23`) and 91 storage tests. |
+| The 2.7 MB seller catalog | `src/core/sellers/index.ts:21` | Loaded by a dynamic `?raw` import only when a seller list is opened; it is data, and its own lazy chunk. |
+| The Russian dictionaries repeat each other's shape | `packages/i18n/src/ru/index.ts:1` | Repetition by design; `scripts/dups.py:18` leaves them out, and the translation rule requires an entry per text. |
+| `HANDED_FIELDS`, used by no production code | `src/core/arrange.ts:38` | A checklist that `tests/arrange.test.ts:306` enforces against every product kind, so a new kind cannot be mirrored half-way. |
+| The remaining `RoomFill` / `WallFill` overlap (11 blocks, 38 code lines) | `src/ui/RoomFill.tsx:49`, `src/ui/WallFill.tsx:27` | Judged in the earlier audit: the shared parts moved to `src/ui/fillParts.tsx`, the rest differs for real (`docs/research/2026-11-09-cleanup-audit.md:158`). Not re-opened. |
+| Other `fb:` keys in localStorage | `src/langInit.ts:10`, `src/store/useTheme.ts:9`, `src/store/useLook.ts:10`, `src/store/useSnap.ts:10`, `src/store/useSolidWalls.ts:9`, `src/store/uiStore.ts:25`, `src/ui/CountStepper.tsx:12`, `src/ui/FindAction.tsx:140`, `src/store/designStore.ts:135`, `src/store/accountStore.ts:58`, `src/store/assistantStore.ts:19` | User preferences and session records, not feature flags: each selects a setting, not an old implementation. (`fb:lens` at `src/ui/CanvasEditor.tsx:407` is an event name, not a storage key.) |
+| `src/core/nesting/index.ts` re-exporting the package | `src/core/nesting/index.ts:5` | The documented bridge between the core and `@furniture-builder/nesting` (ADR-279); it also adds the cut-list bridge (`src/core/nesting/index.ts:19`). |
+
+## Limitations
+
+- **Static evidence.** Symbol use comes from the import graph and whole-word search. A type used through inference, a name built at run time, or a property reached through an object is not seen. Hence no "no importer" item is above probable.
+- **Not run:** a browser (the three flags' old paths, the duplicated CSS, the drags), a coverage tool (none in the repository), the deployed backend function, the service-worker precache list. Each affected candidate says so.
+- **Estimates.** Reductions marked "estimate" or "by reading" were counted by eye from the cited ranges; the exact ones say how they were counted.
+- **Not compared rule by rule:** the three large validators (duplicate validation), and how much of `CatalogPage` and `EditorWork` belongs only to an old flag path.
+- **Mixed concerns of large components** other than `EditorWork` and `CatalogPage` are inferred from measured hook and selector counts, not from a full reading; S2-C and S2-D own those files.
+- **Checks run for this batch:** `pnpm dups` (216 blocks in `src/`, 0 in `packages` and `supabase`), `pnpm exec vitest run tests/dead-code.test.ts` (3 passed), `pnpm lint` (exit 0). Nothing was installed and no file outside this document and its JSON was written.

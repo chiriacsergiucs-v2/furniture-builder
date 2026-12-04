@@ -46,7 +46,7 @@ Verified by reading the call sites found with `grep -rnE "\b(cutlist|projectCutl
    Intended and actual agree; it is an open gap, not a defect.
 2. **Output functions live in a profiles file** (verified by reading): `projectCutlist`, `projectHardware` and
    `projectNestingJobs` sit in `src/core/projectProfiles.ts`, whose header calls it "Moulding profiles and repair
-   fillers of a run" (`src/core/projectProfiles.ts:1`). They are the reason that file imports `buildProjectModel`
+   fillers of a run" (`src/core/projectProfiles.ts:3`). They are the reason that file imports `buildProjectModel`
    (`src/core/projectProfiles.ts:27`), which closes one of the three value cycles.
 3. **The default argument rebuilds the project** (verified by reading, cost theoretical):
    `projectNestingJobs(project)` with no other argument evaluates `projectCutlist(project)` and

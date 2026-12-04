@@ -316,7 +316,7 @@
     "classification": "confirmed",
     "evidence": "`pnpm dups`: 21 blocks, 75 code lines on each side: the import list (src/ui/Wizard.tsx:6 and src/ui/WizardForm.tsx:8), the props and first state (src/ui/Wizard.tsx:115 and src/ui/WizardForm.tsx:41), the dirty and draft effects (src/ui/Wizard.tsx:160 and src/ui/WizardForm.tsx:72) and the reopened and draft alerts (src/ui/Wizard.tsx:245 and src/ui/WizardForm.tsx:265). The fields, cards and commit are already shared in src/ui/wizardParts.tsx.",
     "dynamicUseChecked": "Stage 1 graph (static, dynamic, glob and URL edges), ripgrep in src, packages, supabase, tests, tools/**/*.mjs, scripts and the configuration files. Both bodies are reachable at run time through the flag (src/ui/Wizard.tsx:67). The duplicate disappears with the old path (see the `fb:newWizard` candidate); extracting a shared hook first would be work on code that may be deleted.",
-    "reduction": 75
+    "reduction": null
   },
   {
     "id": "BLOAT-015",
@@ -637,7 +637,7 @@
       "@fontsource/fira-sans"
     ],
     "classification": "unverified",
-    "evidence": "src/main.tsx:6 to src/main.tsx:15 import ten `@fontsource` stylesheets (four packages, package.json:37 to package.json:40). The build emits 20 `.woff2` files (279 912 bytes) and 20 `.woff` files (236 760 bytes) (data/metrics.json, bundle totals).",
+    "evidence": "src/main.tsx:6 to src/main.tsx:15 import ten `@fontsource` stylesheets (four packages, package.json:35 to package.json:38). The build emits 20 `.woff2` files (279 912 bytes) and 20 `.woff` files (236 760 bytes) (data/metrics.json, bundle totals).",
     "dynamicUseChecked": "Browsers pick one format from the `@font-face` `src` list at run time; whether the `.woff` files are precached by the service worker (and so downloaded by every install) was not read. No source line is involved; the lead is 236 760 bytes of assets.",
     "reduction": null
   },
@@ -689,7 +689,7 @@
       "EditorWork"
     ],
     "classification": "confirmed",
-    "evidence": "`EditorWork` (src/ui/shell/EditorWork.tsx:190) is 430 lines, cyclomatic 86, with 11 `useState`, 5 effects, 5 refs and 12 store selectors (measured from the baseline file). Read in the source: the 2D/3D/Both view choice (src/ui/shell/EditorWork.tsx:228), the phone sheet stops (src/ui/shell/EditorWork.tsx:231), the canvas-editor card with its height, anchor and keyboard inset (src/ui/shell/EditorWork.tsx:253 to src/ui/shell/EditorWork.tsx:255), lens requests from the drawing (src/ui/shell/EditorWork.tsx:257), the output lenses (src/ui/shell/EditorWork.tsx:256) and the layout markup for both flag states (src/ui/shell/EditorWork.tsx:448).",
+    "evidence": "`EditorWork` (src/ui/shell/EditorWork.tsx:190) is 430 lines, cyclomatic 86, with 11 `useState`, 5 effects, 5 refs and 12 store selectors (measured from the baseline file). Read in the source: the 2D/3D/Both view choice (src/ui/shell/EditorWork.tsx:228), the phone sheet stops (src/ui/shell/EditorWork.tsx:231), the canvas-editor card with its height, anchor and keyboard inset (src/ui/shell/EditorWork.tsx:253 to src/ui/shell/EditorWork.tsx:255), lens requests from the drawing (src/ui/shell/EditorWork.tsx:259), the output lenses (src/ui/shell/EditorWork.tsx:257) and the layout markup for both flag states (src/ui/shell/EditorWork.tsx:448).",
     "dynamicUseChecked": "Not a removal candidate; nothing dynamic to check. Part of the size is the `fb:canvasEditor` double path. Splitability is S3-A's subject.",
     "reduction": null
   },
@@ -756,7 +756,7 @@
     "classification": "confirmed",
     "evidence": "Of the 356 tracked files under docs/research, 322 are in `ui-capture/` (164 element-box JSON files with 362 813 lines, 158 PNG screenshots; 25 710 118 bytes), written by `pnpm browser:capture` (tools/capture/capture.mjs:12, tools/capture/flows3.mjs:22) and allowed to be committed (CLAUDE.md:99). Six files are byte-identical copies of another capture (same git blob). The remaining 34 files are the written research (637 179 bytes).",
     "dynamicUseChecked": "ripgrep for `ui-capture` in src, tests, scripts and configuration: only the capture tools write there and nothing reads it at build or test time. Whether a design review or an open ADR still cites individual captures was not checked file by file; deleting is the user's decision (CLAUDE.md, Always pick: deleting files is asked).",
-    "reduction": 362813
+    "reduction": null
   },
   {
     "id": "BLOAT-042",
@@ -767,7 +767,7 @@
     ],
     "symbols": [],
     "classification": "confirmed",
-    "evidence": "`.claude/agents` holds 41 files, 16 596 lines, imported from two kits (CLAUDE.md:66). 25 of them name Context7 (215 lines), 24 name `mcp__` tools (236 lines), 23 name Next.js or tRPC and 4 name Knip (128 lines) — tools the project guide says to skip (CLAUDE.md:171). This audit's own agent file required Knip and Context7 steps that do not exist here.",
+    "evidence": "`.claude/agents` holds 41 files, 16 596 lines, imported from two kits (CLAUDE.md:68). 25 of them name Context7 (215 lines), 24 name `mcp__` tools (236 lines), 23 name Next.js or tRPC and 4 name Knip (128 lines) — tools the project guide says to skip (CLAUDE.md:155). This audit's own agent file required Knip and Context7 steps that do not exist here.",
     "dynamicUseChecked": "ripgrep counts over `.claude/agents`. The files are loaded as agent definitions by the tool, so they are live configuration, and the kits' licences ask for their notices to stay; trimming them is editing third-party text. The cost is that every delegation must restate what to skip.",
     "reduction": null
   },
@@ -781,7 +781,7 @@
     ],
     "symbols": [],
     "classification": "confirmed",
-    "evidence": "Measured as shared 10-word sequences: the two closest skills, `build` and `maker`, share 39 each with `CLAUDE.md` (5 998 words); `goal-runner` 14, `catch-up` 13, all others under 10. `docs/architecture.md` shares 5. The seven `ecc-*` guidance skills (3 393 lines) share one 162-sequence block with each other, their common header.",
+    "evidence": "Measured as shared 10-word sequences: the two closest skills, `build` and `maker`, share 39 each with `CLAUDE.md` (5 998 words); `goal-runner` 14, `catch-up` 13, all others under 10. `docs/architecture.md` shares 5. The eight `ecc-*` guidance skills (3 738 lines) share one 162-sequence block with each other, their common header.",
     "dynamicUseChecked": "Word-sequence overlap finds copied text, not rules restated in other words (the flow modes are described in `CLAUDE.md` and again in the `build`, `ff` and `auto` skills in different wording); that was not measured.",
     "reduction": null
   }
