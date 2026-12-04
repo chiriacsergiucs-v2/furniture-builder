@@ -4,6 +4,7 @@
 //   node tools/architecture-audit/run.mjs               write the six data files
 //   node tools/architecture-audit/run.mjs --verify      regenerate in memory, exit 1 and name each file that differs
 //   node tools/architecture-audit/run.mjs --with-build  also run `pnpm build` and `pnpm dups` and store their numbers
+//   node tools/architecture-audit/run.mjs --with-history  recompute churn from the history this clone holds
 //
 // Everything except three sections of metrics.json is derived from the audited commit through git (the tree,
 // `git cat-file`, `git log`), never from the working tree, and is deterministic: sorted keys, sorted arrays, no clock.
@@ -14,8 +15,10 @@
 // `pnpm dups`). They depend on the machine and the working tree, so they are measured only by an explicit run
 // (`tools` on every writing run, the other two with --with-build), stored, and carried over unchanged by later runs.
 // --verify compares the git-derived parts only and takes these three sections from the stored file.
-// Churn depends on how much history the clone holds; a shallow clone is recorded in metrics.json (`method.history`,
-// `unavailable`), and a clone with a different depth will not verify against data written from this one.
+// Churn is a fourth environment section: it depends on how much history the clone holds (a shallow clone sees only
+// part of it). The per-file `churn`, `churnAdded` and `churnDeleted`, the `hotspots` built from them and the window
+// they came from (`method.history`: commits reachable, oldest commit date, shallow or not) are measured on the first
+// run and with --with-history, stored, and carried over by later runs; --verify takes them from the stored file.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -38,8 +41,8 @@ const AUDIT_DATE = '2026-12-04'; // the date of the audit request (goals/archite
 const SCRIPT_VERSION = '1';
 const flags = new Set(process.argv.slice(2));
 for (const f of flags)
-  if (!['--verify', '--with-build'].includes(f)) {
-    console.error(`unknown flag ${f}; usage: run.mjs [--verify | --with-build]`);
+  if (!['--verify', '--with-build', '--with-history'].includes(f)) {
+    console.error(`unknown flag ${f}; usage: run.mjs [--verify | --with-build | --with-history]`);
     process.exit(2);
   }
 
@@ -365,7 +368,21 @@ const graph = {
 };
 
 // ---- metrics -------------------------------------------------------------------------------------------------
-const churnData = churn(commit);
+const storedMetrics = readStored('metrics.json');
+// Churn is carried over from the stored file (see the header); a file the stored data does not know counts 0.
+const storedChurn = () => ({
+  files: new Map(
+    Object.entries(storedMetrics.files).map(([p, f]) => [
+      p,
+      { commits: f.churn, added: f.churnAdded, deleted: f.churnDeleted },
+    ]),
+  ),
+  history: storedMetrics.method.history,
+});
+const churnData =
+  storedMetrics?.method?.history && storedMetrics.files && !flags.has('--with-history')
+    ? storedChurn()
+    : churn(commit);
 const metricFiles = {};
 const allFunctions = [];
 for (const p of production) {
@@ -579,7 +596,6 @@ function measureDuplication() {
   };
 }
 
-const storedMetrics = readStored('metrics.json');
 const verify = flags.has('--verify');
 const environment = {
   tools: verify ? storedMetrics?.tools : measureTools(),
@@ -643,7 +659,9 @@ const metrics = {
       'camel-case word of the file name (a naming heuristic). loc is null for binary files; bytes is the blob size.',
     environmentSections:
       '`tools`, `bundle` and `duplication` are measured on the machine and working tree that ran the script (bundle and duplication only with ' +
-      '--with-build) and are carried over unchanged by later runs; --verify does not recompute them.',
+      '--with-build) and are carried over unchanged by later runs; --verify does not recompute them. Churn (`churn`, `churnAdded`, ' +
+      '`churnDeleted` per file, `hotspots`, `method.history`) is carried over the same way, because it depends on how much history the ' +
+      'clone holds; it is measured on the first run and with --with-history, over the window recorded in `method.history`.',
     history: churnData.history,
   },
   files: metricFiles,
