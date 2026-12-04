@@ -1,5 +1,188 @@
 {
   "analyzed": {
+    "packages/i18n/src/index.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/print-text.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/print.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/account.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/appearance.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/assistant.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/base.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/catalog.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/core.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/core2.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/data-catalog.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/data-parts.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/data-wizard.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/editors.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/flows.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/index.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/info.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/inspector.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/kitchen.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/material.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/prints.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/project.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/sellers.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/shell.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/surfaces.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/variables.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/viewer.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/ru/wizard.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/i18n/src/warning-text.ts": "modules/packages.md#files-of-packagesi18n",
+    "packages/nesting/src/client.ts": "modules/packages.md#files-of-packagesnesting",
+    "packages/nesting/src/index.ts": "modules/packages.md#files-of-packagesnesting",
+    "packages/nesting/src/place.ts": "modules/packages.md#files-of-packagesnesting",
+    "packages/nesting/src/types.ts": "modules/packages.md#files-of-packagesnesting",
+    "packages/nesting/src/validate.ts": "modules/packages.md#files-of-packagesnesting",
+    "packages/nesting/src/worker.ts": "modules/packages.md#files-of-packagesnesting",
+    "src/core/account.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/align.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/arrange.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/assembly.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/assistant.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/backup.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/backupReminder.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/boards.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/build.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/cabinet.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/catalog/brands/index.ts": "modules/core.md#catalog",
+    "src/core/catalog/custom.ts": "modules/core.md#catalog",
+    "src/core/catalog/decorBrands.ts": "modules/core.md#catalog",
+    "src/core/catalog/furniture.ts": "modules/core.md#catalog",
+    "src/core/catalog/helpers.ts": "modules/core.md#catalog",
+    "src/core/catalog/index.ts": "modules/core.md#catalog",
+    "src/core/catalog/kitchen.ts": "modules/core.md#catalog",
+    "src/core/catalog/local.ts": "modules/core.md#catalog",
+    "src/core/catalog/markdown.ts": "modules/core.md#catalog",
+    "src/core/catalog/presets.ts": "modules/core.md#catalog",
+    "src/core/catalog/printName.ts": "modules/core.md#catalog",
+    "src/core/catalog/ro.ts": "modules/core.md#catalog",
+    "src/core/catalog/roomPresets.ts": "modules/core.md#catalog",
+    "src/core/catalog/storage.ts": "modules/core.md#catalog",
+    "src/core/catalog/types.ts": "modules/core.md#catalog",
+    "src/core/clamp.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/clearance.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/common.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/compat.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/connections.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/corner.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/counts.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/csv.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/cutlist.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/defLists.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/design.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/designTypes.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/desk.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/diagnosticCodes.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/drag3d.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/envelopes.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/escapeHtml.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/explode.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/fasteners.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/finish.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/frame.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/fusion.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/gaps.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/geometry.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/groupMove.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/groupSize.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/guards.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/height.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/history.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/insertTemplate.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/kernelTypes.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/kit.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/limits.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/linked.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/listValues.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/materialTypes.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/materials.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/merge.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/meshEdit.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/model3d.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/modelPlace.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/modelTypes.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/moveTo.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/nesting/fromDesign.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/nesting/index.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/optimizer.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/origin.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/outline.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/ownEdits.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/owned.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/panel.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/panelRoles.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/panelset.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/pieceLocks.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/pieceSize.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/placement.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/planPicture.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/prices.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/productTypes.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/project.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectDoc.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectEstimate.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/projectModel.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectMove.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectPlace.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectProfiles.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectRuns.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectSettings.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectTemplate.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectValidate.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectVersion.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/projectWorktops.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/repairs.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/replace.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/reviewPack.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/ro.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/roles.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/room.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomEdit.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomFloor.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomOpenings.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomScan.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomScanFrame.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomSurfaces.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomWalls.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/roomfill.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/rules.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/selectPath.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/selection.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/sellers/choices.ts": "modules/core.md#seller-catalogs",
+    "src/core/sellers/index.ts": "modules/core.md#seller-catalogs",
+    "src/core/sellers/types.ts": "modules/core.md#seller-catalogs",
+    "src/core/setRoom.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/sets.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/shape.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/shareCode.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/shared.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/shopping-types.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/shopping.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/sizeLock.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/snap.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/snapshot.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/spaceNames.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/spaceTree.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/stagger.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/styles.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/surface.ts": "modules/core.md#design-document-and-editing-one-piece",
+    "src/core/sync.ts": "modules/core.md#device-account-and-other-pure-helpers",
+    "src/core/template.ts": "modules/core.md#output-cut-list-sheets-wording-exports",
+    "src/core/templateRevision.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/types.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/varLimits.ts": "modules/core.md#kernel-and-shared-types",
+    "src/core/variableCore.ts": "modules/core.md#model-generators-and-independent-checks",
+    "src/core/variables.ts": "modules/core.md#project-pieces-in-a-room",
+    "src/core/wallPicture.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/wallfill.ts": "modules/core.md#room-room-fill-and-display-models",
+    "src/core/wizard/axes.ts": "modules/core.md#new-piece-wizard",
+    "src/core/wizard/engine.ts": "modules/core.md#new-piece-wizard",
+    "src/core/wizard/registry.ts": "modules/core.md#new-piece-wizard",
+    "src/core/wizard/steps.ts": "modules/core.md#new-piece-wizard",
+    "src/core/wizard/suggest.ts": "modules/core.md#new-piece-wizard",
+    "src/core/wizard/types.ts": "modules/core.md#new-piece-wizard",
+    "src/core/zip.ts": "modules/core.md#device-account-and-other-pure-helpers",
     "src/online/SellerPicture.tsx": "modules/persist-online.md#per-file-table",
     "src/online/client.ts": "modules/persist-online.md#per-file-table",
     "src/online/fake.ts": "modules/persist-online.md#per-file-table",
@@ -87,738 +270,6 @@
   "discovered": 3358,
   "inventoried": 3358,
   "unanalyzed": [
-    {
-      "path": "packages/i18n/src/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/print-text.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/print.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/account.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/appearance.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/assistant.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/base.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/catalog.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/core.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/core2.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/data-catalog.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/data-parts.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/data-wizard.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/editors.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/flows.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/info.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/inspector.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/kitchen.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/material.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/prints.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/project.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/sellers.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/shell.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/surfaces.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/variables.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/viewer.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/ru/wizard.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/i18n/src/warning-text.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/nesting/src/client.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/nesting/src/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/nesting/src/place.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/nesting/src/types.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/nesting/src/validate.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "packages/nesting/src/worker.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/account.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/align.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/arrange.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/assembly.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/assistant.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/backup.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/backupReminder.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/boards.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/build.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/cabinet.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/brands/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/custom.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/decorBrands.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/furniture.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/helpers.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/kitchen.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/local.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/markdown.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/presets.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/printName.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/ro.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/roomPresets.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/storage.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/catalog/types.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/clamp.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/clearance.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/common.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/compat.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/connections.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/corner.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/counts.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/csv.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/cutlist.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/defLists.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/design.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/designTypes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/desk.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/diagnosticCodes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/drag3d.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/envelopes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/escapeHtml.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/explode.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/fasteners.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/finish.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/frame.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/fusion.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/gaps.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/geometry.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/groupMove.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/groupSize.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/guards.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/height.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/history.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/insertTemplate.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/kernelTypes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/kit.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/limits.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/linked.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/listValues.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/materialTypes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/materials.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/merge.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/meshEdit.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/model3d.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/modelPlace.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/modelTypes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/moveTo.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/nesting/fromDesign.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/nesting/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/optimizer.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/origin.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/outline.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/ownEdits.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/owned.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/panel.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/panelRoles.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/panelset.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/pieceLocks.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/pieceSize.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/placement.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/planPicture.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/prices.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/productTypes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/project.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectDoc.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectEstimate.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectModel.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectMove.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectPlace.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectProfiles.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectRuns.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectSettings.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectTemplate.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectValidate.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectVersion.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/projectWorktops.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/repairs.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/replace.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/reviewPack.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/ro.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roles.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/room.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomEdit.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomFloor.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomOpenings.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomScan.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomScanFrame.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomSurfaces.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomWalls.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/roomfill.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/rules.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/selectPath.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/selection.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/sellers/choices.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/sellers/index.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/sellers/types.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/setRoom.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/sets.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/shape.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/shareCode.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/shared.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/shopping-types.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/shopping.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/sizeLock.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/snap.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/snapshot.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/spaceNames.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/spaceTree.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/stagger.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/styles.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/surface.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/sync.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/template.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/templateRevision.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/types.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/varLimits.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/variableCore.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/variables.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wallPicture.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wallfill.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wizard/axes.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wizard/engine.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wizard/registry.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wizard/steps.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wizard/suggest.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/wizard/types.ts",
-      "reason": "stage 2 pending"
-    },
-    {
-      "path": "src/core/zip.ts",
-      "reason": "stage 2 pending"
-    },
     {
       "path": "src/langInit.ts",
       "reason": "stage 2 pending"
