@@ -1,0 +1,94 @@
+  x tools/ar/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/align-distribute/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/arrange/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/assembly/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/catalog-flows/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/clearances/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/compat-rules/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/connections-typed/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/catch-up/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/connections/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/control-rule/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/critique-bugs/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/count-stepper/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/divide-lens/find-it.mjs: locator.tap: Error: strict mode violation: getByRole('button', { name: 'Edit Bookcase' }) resolved to 2 elements:
+  x tools/drill-select/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/doubled-top/find-it.mjs: locator.click: Timeout 60000ms exceeded.
+  x tools/editor-modes/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/edge-band/find-it.mjs: locator.click: Timeout 60000ms exceeded.
+  x tools/editor-nav/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ensemble/find-it-adrs.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/drawer-shell/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ensemble/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/enter-undo/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/exploded-why/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/gaps/find-it.mjs: 1280px visible "Gaps" in the ⋯ More menu
+  x tools/gaps/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/home/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/fasteners/find-it.mjs: locator.click: Timeout 60000ms exceeded.
+  x tools/kitchen-corners/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/kitchen-follow-ups/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/lock-piece/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/look-render/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/material/find-it-bands.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/material/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/materials/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/merge/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/mesh-edit/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/model-size/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/models3d/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/move-3d/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/move-to/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/multi-select-views/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/multi-select/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/piece-editor-inputs/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/piece-list-drag/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/piece-size/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/plan-drag/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/piece-safety/find-it.mjs: 1280px wizard section ran — TimeoutError: locator.dispatchEvent: Timeout 30000ms exceeded.
+  x tools/plan-snap/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/piece-safety/find-it.mjs: 1280px angled outline section ran — TimeoutError: locator.click: Timeout 30000ms exceeded.
+  x tools/project-actions/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/piece-safety/find-it.mjs: 1280px model section ran — TimeoutError: locator.click: Timeout 30000ms exceeded.
+  x tools/prints-exports/find-it.mjs: locator.evaluate: Timeout 30000ms exceeded.
+  x tools/project-card/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/project-drill/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/repairs/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/piece-safety/find-it.mjs: 1280px delete section ran — TimeoutError: locator.dispatchEvent: Timeout 30000ms exceeded.
+  x tools/project-undo/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/replace/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/piece-safety/find-it.mjs: 390px Esc section ran — TimeoutError: locator.click: Timeout 30000ms exceeded.
+  x tools/results-collapse/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/room-glb/find-it.mjs: 390px "Import room from 3D model" is found
+  x tools/room-edit/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/room-surfaces/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/room-services/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/room-glb/find-it.mjs: 390px the preview shows the measured size
+  x tools/room-glb/find-it.mjs: 390px the preview names the window found
+  x tools/room-glb/find-it.mjs: 390px the preview says pictures come from shapes and colours
+  x tools/rotate-pack/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/selection-look/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/room-glb/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/settings-scroll/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/shell-shortcuts/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/shell/find-it.mjs: locator.waitFor: Timeout 30000ms exceeded.
+  x tools/shapes/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/side-panel/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/stage-card/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/start-new/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/template-revision/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/texts-and-controls/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/tool-row/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/trims/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/turn-handle/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ui-critique/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ui-polish/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ui-review/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ui-audit-3d/find-it.mjs: locator.dispatchEvent: Timeout 30000ms exceeded.
+  x tools/variables/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/viewer-profile/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/wall-background/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/wall-picture-fit/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/wizard-findings/find-it.mjs: locator.boundingBox: Timeout 30000ms exceeded.
+  x tools/wall-fill/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/wizard/find-it.mjs: locator.innerText: Timeout 30000ms exceeded.

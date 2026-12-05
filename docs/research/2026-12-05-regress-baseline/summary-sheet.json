@@ -1,0 +1,611 @@
+{
+  "url": "http://localhost:4173/furniture-builder/",
+  "results": [
+    {
+      "script": "tools/align-distribute/find-it.mjs",
+      "status": "fail",
+      "seconds": 34.5,
+      "log": "regress-report/align-distribute__find-it.log"
+    },
+    {
+      "script": "tools/ar/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.2,
+      "log": "regress-report/ar__find-it.log"
+    },
+    {
+      "script": "tools/arrange/find-it.mjs",
+      "status": "pass",
+      "seconds": 19.1,
+      "log": "regress-report/arrange__find-it.log"
+    },
+    {
+      "script": "tools/assembly/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.4,
+      "log": "regress-report/assembly__find-it.log"
+    },
+    {
+      "script": "tools/canvas-editor/find-it.mjs",
+      "status": "pass",
+      "seconds": 13.4,
+      "log": "regress-report/canvas-editor__find-it.log"
+    },
+    {
+      "script": "tools/catalog-drop-3d/find-it.mjs",
+      "status": "pass",
+      "seconds": 17,
+      "log": "regress-report/catalog-drop-3d__find-it.log"
+    },
+    {
+      "script": "tools/catalog-finder/find-it.mjs",
+      "status": "pass",
+      "seconds": 14.6,
+      "log": "regress-report/catalog-finder__find-it.log"
+    },
+    {
+      "script": "tools/catalog-flows/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.1,
+      "log": "regress-report/catalog-flows__find-it.log"
+    },
+    {
+      "script": "tools/catch-up/find-it.mjs",
+      "status": "pass",
+      "seconds": 89.7,
+      "log": "regress-report/catch-up__find-it.log"
+    },
+    {
+      "script": "tools/clearances/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.3,
+      "log": "regress-report/clearances__find-it.log"
+    },
+    {
+      "script": "tools/compat-rules/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.2,
+      "log": "regress-report/compat-rules__find-it.log"
+    },
+    {
+      "script": "tools/connections-typed/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.4,
+      "log": "regress-report/connections-typed__find-it.log"
+    },
+    {
+      "script": "tools/connections/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.8,
+      "log": "regress-report/connections__find-it.log"
+    },
+    {
+      "script": "tools/control-rule/find-it.mjs",
+      "status": "pass",
+      "seconds": 58.8,
+      "log": "regress-report/control-rule__find-it.log"
+    },
+    {
+      "script": "tools/count-stepper/find-it.mjs",
+      "status": "pass",
+      "seconds": 22.8,
+      "log": "regress-report/count-stepper__find-it.log"
+    },
+    {
+      "script": "tools/critique-bugs/find-it.mjs",
+      "status": "pass",
+      "seconds": 31.5,
+      "log": "regress-report/critique-bugs__find-it.log"
+    },
+    {
+      "script": "tools/divide-handles/find-it.mjs",
+      "status": "pass",
+      "seconds": 13.2,
+      "log": "regress-report/divide-handles__find-it.log"
+    },
+    {
+      "script": "tools/divide-lens/find-it.mjs",
+      "status": "fail",
+      "seconds": 4.9,
+      "log": "regress-report/divide-lens__find-it.log"
+    },
+    {
+      "script": "tools/doubled-top/find-it.mjs",
+      "status": "pass",
+      "seconds": 18.6,
+      "log": "regress-report/doubled-top__find-it.log"
+    },
+    {
+      "script": "tools/drawer-shell/find-it.mjs",
+      "status": "pass",
+      "seconds": 254.7,
+      "log": "regress-report/drawer-shell__find-it.log"
+    },
+    {
+      "script": "tools/drill-select/find-it.mjs",
+      "status": "fail",
+      "seconds": 44.9,
+      "log": "regress-report/drill-select__find-it.log"
+    },
+    {
+      "script": "tools/edge-band/find-it.mjs",
+      "status": "pass",
+      "seconds": 35.5,
+      "log": "regress-report/edge-band__find-it.log"
+    },
+    {
+      "script": "tools/editor-modes/find-it.mjs",
+      "status": "pass",
+      "seconds": 59.6,
+      "log": "regress-report/editor-modes__find-it.log"
+    },
+    {
+      "script": "tools/editor-nav/find-it.mjs",
+      "status": "fail",
+      "seconds": 69.2,
+      "log": "regress-report/editor-nav__find-it.log"
+    },
+    {
+      "script": "tools/ensemble/find-it-adrs.mjs",
+      "status": "fail",
+      "seconds": 34,
+      "log": "regress-report/ensemble__find-it-adrs.log"
+    },
+    {
+      "script": "tools/ensemble/find-it.mjs",
+      "status": "fail",
+      "seconds": 33,
+      "log": "regress-report/ensemble__find-it.log"
+    },
+    {
+      "script": "tools/enter-and-focus/find-it.mjs",
+      "status": "pass",
+      "seconds": 6.8,
+      "log": "regress-report/enter-and-focus__find-it.log"
+    },
+    {
+      "script": "tools/enter-undo/find-it.mjs",
+      "status": "fail",
+      "seconds": 39.9,
+      "log": "regress-report/enter-undo__find-it.log"
+    },
+    {
+      "script": "tools/exploded-why/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.5,
+      "log": "regress-report/exploded-why__find-it.log"
+    },
+    {
+      "script": "tools/fasteners/find-it.mjs",
+      "status": "pass",
+      "seconds": 27.6,
+      "log": "regress-report/fasteners__find-it.log"
+    },
+    {
+      "script": "tools/find-action/find-it.mjs",
+      "status": "pass",
+      "seconds": 16.1,
+      "log": "regress-report/find-action__find-it.log"
+    },
+    {
+      "script": "tools/gaps/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.2,
+      "log": "regress-report/gaps__find-it.log"
+    },
+    {
+      "script": "tools/home/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.4,
+      "log": "regress-report/home__find-it.log"
+    },
+    {
+      "script": "tools/kitchen-corners/find-it.mjs",
+      "status": "pass",
+      "seconds": 36.5,
+      "log": "regress-report/kitchen-corners__find-it.log"
+    },
+    {
+      "script": "tools/kitchen-follow-ups/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.1,
+      "log": "regress-report/kitchen-follow-ups__find-it.log"
+    },
+    {
+      "script": "tools/lock-piece/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.5,
+      "log": "regress-report/lock-piece__find-it.log"
+    },
+    {
+      "script": "tools/look-render/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.4,
+      "log": "regress-report/look-render__find-it.log"
+    },
+    {
+      "script": "tools/material/find-it-bands.mjs",
+      "status": "fail",
+      "seconds": 31.6,
+      "log": "regress-report/material__find-it-bands.log"
+    },
+    {
+      "script": "tools/material/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.6,
+      "log": "regress-report/material__find-it.log"
+    },
+    {
+      "script": "tools/materials/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.2,
+      "log": "regress-report/materials__find-it.log"
+    },
+    {
+      "script": "tools/merge/find-it.mjs",
+      "status": "pass",
+      "seconds": 10.7,
+      "log": "regress-report/merge__find-it.log"
+    },
+    {
+      "script": "tools/mesh-edit/find-it.mjs",
+      "status": "pass",
+      "seconds": 10.2,
+      "log": "regress-report/mesh-edit__find-it.log"
+    },
+    {
+      "script": "tools/mobile-middle/find-it.mjs",
+      "status": "fail",
+      "seconds": 156.7,
+      "log": "regress-report/mobile-middle__find-it.log"
+    },
+    {
+      "script": "tools/model-size/find-it.mjs",
+      "status": "pass",
+      "seconds": 36,
+      "log": "regress-report/model-size__find-it.log"
+    },
+    {
+      "script": "tools/models3d/find-it.mjs",
+      "status": "pass",
+      "seconds": 50.4,
+      "log": "regress-report/models3d__find-it.log"
+    },
+    {
+      "script": "tools/more-menu/find-it.mjs",
+      "status": "pass",
+      "seconds": 5.1,
+      "log": "regress-report/more-menu__find-it.log"
+    },
+    {
+      "script": "tools/move-3d/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.5,
+      "log": "regress-report/move-3d__find-it.log"
+    },
+    {
+      "script": "tools/move-to/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.2,
+      "log": "regress-report/move-to__find-it.log"
+    },
+    {
+      "script": "tools/multi-select-views/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.3,
+      "log": "regress-report/multi-select-views__find-it.log"
+    },
+    {
+      "script": "tools/multi-select/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.4,
+      "log": "regress-report/multi-select__find-it.log"
+    },
+    {
+      "script": "tools/nesting-package/find-it.mjs",
+      "status": "pass",
+      "seconds": 4.9,
+      "log": "regress-report/nesting-package__find-it.log"
+    },
+    {
+      "script": "tools/output-lenses/find-it.mjs",
+      "status": "pass",
+      "seconds": 14.1,
+      "log": "regress-report/output-lenses__find-it.log"
+    },
+    {
+      "script": "tools/piece-editor-inputs/find-it.mjs",
+      "status": "pass",
+      "seconds": 8.1,
+      "log": "regress-report/piece-editor-inputs__find-it.log"
+    },
+    {
+      "script": "tools/piece-list-drag/find-it.mjs",
+      "status": "fail",
+      "seconds": 40.4,
+      "log": "regress-report/piece-list-drag__find-it.log"
+    },
+    {
+      "script": "tools/piece-safety/find-it.mjs",
+      "status": "pass",
+      "seconds": 161.6,
+      "log": "regress-report/piece-safety__find-it.log"
+    },
+    {
+      "script": "tools/piece-size/find-it.mjs",
+      "status": "fail",
+      "seconds": 38.9,
+      "log": "regress-report/piece-size__find-it.log"
+    },
+    {
+      "script": "tools/pin-and-deep/find-it.mjs",
+      "status": "pass",
+      "seconds": 4.3,
+      "log": "regress-report/pin-and-deep__find-it.log"
+    },
+    {
+      "script": "tools/plan-drag/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.4,
+      "log": "regress-report/plan-drag__find-it.log"
+    },
+    {
+      "script": "tools/plan-snap/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.3,
+      "log": "regress-report/plan-snap__find-it.log"
+    },
+    {
+      "script": "tools/prints-exports/find-it.mjs",
+      "status": "pass",
+      "seconds": 85.9,
+      "log": "regress-report/prints-exports__find-it.log"
+    },
+    {
+      "script": "tools/problem-pins/find-it.mjs",
+      "status": "pass",
+      "seconds": 9.6,
+      "log": "regress-report/problem-pins__find-it.log"
+    },
+    {
+      "script": "tools/project-actions/find-it.mjs",
+      "status": "fail",
+      "seconds": 35.5,
+      "log": "regress-report/project-actions__find-it.log"
+    },
+    {
+      "script": "tools/project-card/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.4,
+      "log": "regress-report/project-card__find-it.log"
+    },
+    {
+      "script": "tools/project-drill/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.1,
+      "log": "regress-report/project-drill__find-it.log"
+    },
+    {
+      "script": "tools/project-undo/find-it.mjs",
+      "status": "pass",
+      "seconds": 44.5,
+      "log": "regress-report/project-undo__find-it.log"
+    },
+    {
+      "script": "tools/repairs/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.8,
+      "log": "regress-report/repairs__find-it.log"
+    },
+    {
+      "script": "tools/replace/find-it.mjs",
+      "status": "pass",
+      "seconds": 11.6,
+      "log": "regress-report/replace__find-it.log"
+    },
+    {
+      "script": "tools/results-collapse/find-it.mjs",
+      "status": "pass",
+      "seconds": 7.2,
+      "log": "regress-report/results-collapse__find-it.log"
+    },
+    {
+      "script": "tools/room-edit/find-it.mjs",
+      "status": "pass",
+      "seconds": 31.3,
+      "log": "regress-report/room-edit__find-it.log"
+    },
+    {
+      "script": "tools/room-glb/find-it.mjs",
+      "status": "pass",
+      "seconds": 9.4,
+      "log": "regress-report/room-glb__find-it.log"
+    },
+    {
+      "script": "tools/room-services/find-it.mjs",
+      "status": "pass",
+      "seconds": 17,
+      "log": "regress-report/room-services__find-it.log"
+    },
+    {
+      "script": "tools/room-surfaces/find-it.mjs",
+      "status": "fail",
+      "seconds": 32,
+      "log": "regress-report/room-surfaces__find-it.log"
+    },
+    {
+      "script": "tools/rotate-pack/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.7,
+      "log": "regress-report/rotate-pack__find-it.log"
+    },
+    {
+      "script": "tools/selection-look/find-it.mjs",
+      "status": "pass",
+      "seconds": 30.2,
+      "log": "regress-report/selection-look__find-it.log"
+    },
+    {
+      "script": "tools/settings-scroll/find-it.mjs",
+      "status": "pass",
+      "seconds": 8.1,
+      "log": "regress-report/settings-scroll__find-it.log"
+    },
+    {
+      "script": "tools/shapes/find-it.mjs",
+      "status": "pass",
+      "seconds": 43.4,
+      "log": "regress-report/shapes__find-it.log"
+    },
+    {
+      "script": "tools/shell-shortcuts/find-it.mjs",
+      "status": "pass",
+      "seconds": 8.5,
+      "log": "regress-report/shell-shortcuts__find-it.log"
+    },
+    {
+      "script": "tools/shell/find-it.mjs",
+      "status": "fail",
+      "seconds": 34.2,
+      "log": "regress-report/shell__find-it.log"
+    },
+    {
+      "script": "tools/side-panel/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.5,
+      "log": "regress-report/side-panel__find-it.log"
+    },
+    {
+      "script": "tools/size-tags/find-it.mjs",
+      "status": "pass",
+      "seconds": 14.5,
+      "log": "regress-report/size-tags__find-it.log"
+    },
+    {
+      "script": "tools/space-picks/find-it.mjs",
+      "status": "pass",
+      "seconds": 12,
+      "log": "regress-report/space-picks__find-it.log"
+    },
+    {
+      "script": "tools/stage-card/find-it.mjs",
+      "status": "fail",
+      "seconds": 44.8,
+      "log": "regress-report/stage-card__find-it.log"
+    },
+    {
+      "script": "tools/start-new/find-it.mjs",
+      "status": "pass",
+      "seconds": 13.2,
+      "log": "regress-report/start-new__find-it.log"
+    },
+    {
+      "script": "tools/template-revision/find-it.mjs",
+      "status": "fail",
+      "seconds": 33.1,
+      "log": "regress-report/template-revision__find-it.log"
+    },
+    {
+      "script": "tools/texts-and-controls/find-it.mjs",
+      "status": "fail",
+      "seconds": 35.7,
+      "log": "regress-report/texts-and-controls__find-it.log"
+    },
+    {
+      "script": "tools/tool-row/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.7,
+      "log": "regress-report/tool-row__find-it.log"
+    },
+    {
+      "script": "tools/touch-targets/find-it.mjs",
+      "status": "pass",
+      "seconds": 12.3,
+      "log": "regress-report/touch-targets__find-it.log"
+    },
+    {
+      "script": "tools/trims/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.6,
+      "log": "regress-report/trims__find-it.log"
+    },
+    {
+      "script": "tools/turn-handle/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.8,
+      "log": "regress-report/turn-handle__find-it.log"
+    },
+    {
+      "script": "tools/ui-audit-3d/find-it.mjs",
+      "status": "pass",
+      "seconds": 41.4,
+      "log": "regress-report/ui-audit-3d__find-it.log"
+    },
+    {
+      "script": "tools/ui-critique/find-it.mjs",
+      "status": "pass",
+      "seconds": 21.7,
+      "log": "regress-report/ui-critique__find-it.log"
+    },
+    {
+      "script": "tools/ui-polish/find-it.mjs",
+      "status": "fail",
+      "seconds": 40.6,
+      "log": "regress-report/ui-polish__find-it.log"
+    },
+    {
+      "script": "tools/ui-review/find-it.mjs",
+      "status": "fail",
+      "seconds": 35.4,
+      "log": "regress-report/ui-review__find-it.log"
+    },
+    {
+      "script": "tools/variables/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.3,
+      "log": "regress-report/variables__find-it.log"
+    },
+    {
+      "script": "tools/viewer-profile/find-it.mjs",
+      "status": "fail",
+      "seconds": 31.3,
+      "log": "regress-report/viewer-profile__find-it.log"
+    },
+    {
+      "script": "tools/wall-background/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.1,
+      "log": "regress-report/wall-background__find-it.log"
+    },
+    {
+      "script": "tools/wall-fill/find-it.mjs",
+      "status": "pass",
+      "seconds": 8.3,
+      "log": "regress-report/wall-fill__find-it.log"
+    },
+    {
+      "script": "tools/wall-picture-fit/find-it.mjs",
+      "status": "fail",
+      "seconds": 32.3,
+      "log": "regress-report/wall-picture-fit__find-it.log"
+    },
+    {
+      "script": "tools/wizard-findings/find-it.mjs",
+      "status": "fail",
+      "seconds": 6.2,
+      "log": "regress-report/wizard-findings__find-it.log"
+    },
+    {
+      "script": "tools/wizard-rework/find-it.mjs",
+      "status": "pass",
+      "seconds": 7.2,
+      "log": "regress-report/wizard-rework__find-it.log"
+    },
+    {
+      "script": "tools/wizard/find-it.mjs",
+      "status": "fail",
+      "seconds": 44,
+      "log": "regress-report/wizard__find-it.log"
+    }
+  ]
+}

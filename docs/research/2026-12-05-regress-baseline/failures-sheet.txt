@@ -1,0 +1,95 @@
+  x tools/ar/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/align-distribute/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/assembly/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/catalog-flows/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/clearances/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/compat-rules/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/connections-typed/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/connections/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/divide-lens/find-it.mjs: locator.tap: Error: strict mode violation: getByRole('button', { name: 'Edit Bookcase' }) resolved to 2 elements:
+  x tools/drill-select/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/editor-nav/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ensemble/find-it-adrs.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ensemble/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/exploded-why/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/enter-undo/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/gaps/find-it.mjs: 1280px visible "Gaps" in the ⋯ More menu
+  x tools/gaps/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/home/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/kitchen-follow-ups/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/lock-piece/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/look-render/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/material/find-it-bands.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/material/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/materials/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px editor flow (script error) — locator.waitFor: Timeout 10000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px 3D: quick-count card box is inside the viewport — card [0.0,784.0 390.0x82.9] viewport 390x844
+  x tools/mobile-middle/find-it.mjs: 320x640px edit bar exists at 320 px — no bar
+  x tools/mobile-middle/find-it.mjs: 390x844px piece: Edit panel (script error) — locator.click: Timeout 10000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px piece: no <details> in main.work with Settings open — 6 found
+  x tools/move-3d/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/move-to/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px piece: Results (script error) — locator.click: Timeout 10000ms exceeded.
+  x tools/multi-select-views/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px space: Edit panel (script error) — locator.click: Timeout 10000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px space: no <details> in main.work with Settings open — 6 found
+  x tools/multi-select/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px space: Results (script error) — locator.click: Timeout 10000ms exceeded.
+  x tools/mobile-middle/find-it.mjs: 390x844px Jump to section keeps one fixed order (piece vs space) — piece:  | space:
+  x tools/mobile-middle/find-it.mjs: 390x844px section "Structure" is reachable — not found
+  x tools/mobile-middle/find-it.mjs: 390x844px section "Divide this space" is reachable — not found
+  x tools/mobile-middle/find-it.mjs: 390x844px section "Contents" is reachable — not found
+  x tools/mobile-middle/find-it.mjs: 390x844px section "Doors and handles" is reachable — not found
+  x tools/mobile-middle/find-it.mjs: 390x844px section "Layouts" is reachable — not found
+  x tools/mobile-middle/find-it.mjs: 390x844px section "Hardware" is reachable — not found
+  x tools/mobile-middle/find-it.mjs: ED 390x844 editor flow (script error)
+  x tools/mobile-middle/find-it.mjs: ED 390x844 3D: quick-count card box is inside the viewport
+  x tools/mobile-middle/find-it.mjs: ED 320x640 edit bar exists at 320 px
+  x tools/mobile-middle/find-it.mjs: ED 390x844 piece: Edit panel (script error)
+  x tools/mobile-middle/find-it.mjs: ED 390x844 piece: no <details> in main.work with Settings open
+  x tools/mobile-middle/find-it.mjs: ED 390x844 piece: Results (script error)
+  x tools/mobile-middle/find-it.mjs: ED 390x844 space: Edit panel (script error)
+  x tools/mobile-middle/find-it.mjs: ED 390x844 space: no <details> in main.work with Settings open
+  x tools/mobile-middle/find-it.mjs: ED 390x844 space: Results (script error)
+  x tools/mobile-middle/find-it.mjs: ED 390x844 Jump to section keeps one fixed order (piece vs space)
+  x tools/mobile-middle/find-it.mjs: ED 390x844 section "Structure" is reachable
+  x tools/mobile-middle/find-it.mjs: ED 390x844 section "Divide this space" is reachable
+  x tools/mobile-middle/find-it.mjs: ED 390x844 section "Contents" is reachable
+  x tools/mobile-middle/find-it.mjs: ED 390x844 section "Doors and handles" is reachable
+  x tools/mobile-middle/find-it.mjs: ED 390x844 section "Layouts" is reachable
+  x tools/mobile-middle/find-it.mjs: ED 390x844 section "Hardware" is reachable
+  x tools/piece-list-drag/find-it.mjs: locator.boundingBox: Timeout 30000ms exceeded.
+  x tools/piece-size/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/plan-drag/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/plan-snap/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/project-actions/find-it.mjs: locator.waitFor: Timeout 30000ms exceeded.
+  x tools/project-card/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/project-drill/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/repairs/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/room-surfaces/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/rotate-pack/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/shell/find-it.mjs: locator.waitFor: Timeout 30000ms exceeded.
+  x tools/side-panel/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/stage-card/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/template-revision/find-it.mjs: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+  x tools/texts-and-controls/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/tool-row/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/trims/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/turn-handle/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ui-polish/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/ui-review/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/variables/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/viewer-profile/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/wizard-findings/find-it.mjs: 390px no horizontal page scroll on the Type step
+  x tools/wizard-findings/find-it.mjs: 390px no horizontal page scroll with the cards
+  x tools/wizard-findings/find-it.mjs: 390px no horizontal page scroll with a field error
+  x tools/wizard-findings/find-it.mjs: 390px no horizontal page scroll on Contents
+  x tools/wall-background/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/wall-picture-fit/find-it.mjs: locator.click: Timeout 30000ms exceeded.
+  x tools/wizard/find-it.mjs: 375px Cabinet (closed box): no sideways scroll in the wizard
+  x tools/wizard/find-it.mjs: 375px Open shelving: no sideways scroll in the wizard
+  x tools/wizard/find-it.mjs: 375px Table (leg frame): no sideways scroll in the wizard
+  x tools/wizard/find-it.mjs: 375px Bench (leg frame): no sideways scroll in the wizard
+  x tools/wizard/find-it.mjs: 375px Desk: no sideways scroll in the wizard
+  x tools/wizard/find-it.mjs: 375px Wardrobe: no sideways scroll in the wizard
+  x tools/wizard/find-it.mjs: 375px Bed: no sideways scroll in the wizard
