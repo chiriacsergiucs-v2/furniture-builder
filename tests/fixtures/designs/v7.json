@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 7,
+  "id": "upgrade-fixture",
+  "name": "Upgrade fixture",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "materials": [
+    {
+      "id": "pal18",
+      "name": "PAL 18 white",
+      "thickness": 18,
+      "grain": false,
+      "color": "#ecebe6",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "pal18oak",
+      "name": "PAL 18 oak",
+      "thickness": 18,
+      "grain": true,
+      "color": "#c9a36b",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "pal16",
+      "name": "PAL 16 white",
+      "thickness": 16,
+      "grain": false,
+      "color": "#f1f0ea",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "mdf18",
+      "name": "MDF 18 painted",
+      "thickness": 18,
+      "grain": false,
+      "color": "#b9c4c9",
+      "sheet": {
+        "length": 2440,
+        "width": 1220,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "hdf3",
+      "name": "HDF 3",
+      "thickness": 3,
+      "grain": false,
+      "color": "#a89a86",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    }
+  ],
+  "product": {
+    "kind": "cabinet",
+    "id": "id2",
+    "params": {
+      "width": 600,
+      "height": 720,
+      "depth": 560,
+      "bodyMaterialId": "pal18",
+      "frontMaterialId": "pal18",
+      "backMaterialId": "pal18",
+      "top": "over",
+      "back": "applied",
+      "backInset": 15,
+      "plinthHeight": 100,
+      "plinthSetback": 50,
+      "frontGap": 3,
+      "shelfSetback": 20,
+      "shelfClearance": 1,
+      "pinRowSetback": 37,
+      "drawers": {
+        "sideClearance": 13,
+        "verticalClearance": 30,
+        "rearClearance": 10,
+        "runnerLengths": [250, 300, 350, 400, 450, 500, 550, 600],
+        "boxMaterialId": "pal18",
+        "bottomMaterialId": "pal18"
+      },
+      "interior": {
+        "id": "sp1",
+        "kind": "split",
+        "axis": "x",
+        "children": [
+          {
+            "id": "sp2",
+            "kind": "shelves",
+            "count": 2
+          },
+          {
+            "id": "sp3",
+            "kind": "drawers",
+            "count": 2
+          }
+        ],
+        "sizes": [
+          {
+            "mode": "fr",
+            "value": 1
+          },
+          {
+            "mode": "fr",
+            "value": 1
+          }
+        ]
+      }
+    }
+  },
+  "cutting": {
+    "kerf": 4
+  }
+}
