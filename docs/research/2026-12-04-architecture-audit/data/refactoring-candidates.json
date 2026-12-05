@@ -39,7 +39,10 @@
     "verdict": "redistributes",
     "verdictReason": "The largest function in the file is 290 lines with cyclomatic 38 (measured); no function gets simpler by moving. Fan-in is 4 and the transitive dependents are 8 production files, so nothing outside notices. What improves is review size and merge conflicts on a file with churn 69. The two reducing steps hidden in the file are separate and small: a typed refusal in place of the notice regex (see Coupling kinds, implicit contracts) and one shared Stands-on control.",
     "doNothingWeighed": "Weighed. Do nothing costs only navigation in a 2354-line file; it is defensible. The split is worth doing only together with the sections test, which is the real gain (the file has no test of what each editor shows).",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-020"
+    ]
   },
   {
     "id": "RC-02",
@@ -76,7 +79,11 @@
     "verdict": "redistributes",
     "verdictReason": "Fan-in 4, transitive dependents 6 production files; cyclomatic max 43 and cognitive max 62 sit inside `RoomSection`, which a file move leaves as it is. The only step that removes something is pulling the scan orchestration out of the component: it takes the UI → persistence dynamic import and four awaits out of a render function and makes them testable.",
     "doNothingWeighed": "Weighed. With no test importing the file, do nothing is the safer choice until the sections test exists; the split is then cheap. Splitting first and testing later would be the wrong order.",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-010",
+      "AUD-020"
+    ]
   },
   {
     "id": "RC-03",
@@ -108,7 +115,12 @@
     "verdict": "redistributes",
     "verdictReason": "The decisions stay the same and stay together; they move from a component body into a hook. Transitive dependents: 2 production files. The measurable gain is testability (the controller has no test and cannot be reached without the whole app) and one real reduction, the module flag. The larger reduction is not a split at all: the component carries two device variants behind `fb:canvasEditor` (`src/ui/shell/EditorWork.tsx:235`), and removing one of them is a product decision (BLOAT-012 in [code-bloat-audit.md](code-bloat-audit.md)).",
     "doNothingWeighed": "Weighed. If the canvas flag is about to be retired either way, do nothing until then: half of the branches leave with the flag, and a hook cut now would be cut again.",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-011",
+      "AUD-020",
+      "AUD-025"
+    ]
   },
   {
     "id": "RC-04",
@@ -146,7 +158,9 @@
     "verdict": "do-nothing",
     "verdictReason": "Cohesive, small and simple by every measured number; 7 direct and 78 transitive production dependents come from four small exports (`useCanvas` 4 importers, `openLens` 2). A split would create files of one hook each.",
     "doNothingWeighed": "Chosen. The contracts it carries are recorded for the findings batch; a typed request (a field id in place of a label) is a change to the request shape, done where it is next touched, and not a split.",
-    "findings": []
+    "findings": [
+      "AUD-011"
+    ]
   },
   {
     "id": "RC-05",
@@ -206,7 +220,9 @@
     "verdict": "reduces",
     "verdictReason": "It removes dependencies and moves no code: a file with churn 56 (rank 9 among the hotspots) stops being a dependency of about 19 files that never used it, and its transitive dependents (39 production files today) shrink with it.",
     "doNothingWeighed": "Weighed. Do nothing leaves a false hotspot in every later measurement; the change is too cheap to defer.",
-    "findings": []
+    "findings": [
+      "AUD-010"
+    ]
   },
   {
     "id": "RC-07",
@@ -233,7 +249,10 @@
     "verdict": "redistributes",
     "verdictReason": "Fan-in 1, churn 22; the page is already isolated behind a lazy boundary, so nothing else is coupled to its size. The import function is the one part whose extraction adds a test seam.",
     "doNothingWeighed": "Weighed, and preferred until the catalog finder flag is decided: the removal (one layout) is the reduction, the split is not.",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-025"
+    ]
   },
   {
     "id": "RC-08",
@@ -269,7 +288,10 @@
     "verdict": "reduces",
     "verdictReason": "Six definitions of one rule become one, and a helper that is exported only for tests gets a production caller. No new abstraction is added; the helper exists.",
     "doNothingWeighed": "Weighed. Defensible: six one-line copies of a stable rule cost little. It is listed because the hard rule it implements (ADR-008) has no single enforcement point today, and the table test is worth having in either case.",
-    "findings": []
+    "findings": [
+      "AUD-014",
+      "AUD-030"
+    ]
   },
   {
     "id": "RC-09",
@@ -303,7 +325,9 @@
     "verdict": "reduces",
     "verdictReason": "A persistence rule that protects user data (never open what was not saved) gets one implementation and a unit test, and five components stop calling storage and the store in sequence.",
     "doNothingWeighed": "Weighed. The copies work; the cost is that the rule has to be remembered a sixth time.",
-    "findings": []
+    "findings": [
+      "AUD-015"
+    ]
   },
   {
     "id": "RC-10",
@@ -339,7 +363,11 @@
     "verdict": "reduces",
     "verdictReason": "It removes a component-lifetime dependency (no bar, no saving), a UI → store direct write and a UI → persistence orchestration, and it makes the most important side effect of the app testable without rendering. Nothing is added except the module that owns it.",
     "doNothingWeighed": "Weighed. The code is 112 lines, churn 1, and works. Do nothing is acceptable only if the characterization tests are still written, because today no unit test pins the start-up gate.",
-    "findings": []
+    "findings": [
+      "AUD-001",
+      "AUD-002",
+      "AUD-020"
+    ]
   },
   {
     "id": "RC-11",
@@ -377,7 +405,9 @@
     "verdict": "redistributes",
     "verdictReason": "Cyclomatic max is 23 and nesting max 2 (measured): the file is long, not tangled. Every action still goes through the same two commit functions and the same state object, so coupling is unchanged; 117 production files depend on the store transitively before and after. The gain is review size and fewer conflicts in the second most-churned file.",
     "doNothingWeighed": "Weighed. Do nothing is reasonable for the actions that use the closure variables and for the commit paths themselves. For the leaf families the move is cheap because the seam exists; a new seam would not be justified.",
-    "findings": []
+    "findings": [
+      "AUD-003"
+    ]
   },
   {
     "id": "RC-12",
@@ -425,7 +455,9 @@
     "verdict": "do-nothing",
     "verdictReason": "The function is 82 lines and reads top to bottom; its complexity is the domain rule order, which no extraction removes. Splitting it over files would hide the order that is its whole content.",
     "doNothingWeighed": "Chosen for the structure. Two things are still worth doing and are not splits: the golden that pins the order, and (after a measurement, which this audit did not make) skipping passes whose inputs did not change.",
-    "findings": []
+    "findings": [
+      "AUD-005"
+    ]
   },
   {
     "id": "RC-13",
@@ -463,7 +495,9 @@
     "verdict": "reduces",
     "verdictReason": "It removes two fields, two effects and two cross-store reads inside selectors, and closes the one-render window in which a pinned or entered id points at a space that no longer exists (theoretical; not reproduced). The alternative of splitting `useDesign` into a domain store and a session store was weighed and rejected: the commit paths set document, derived model and selection in one `set` (`src/store/designStore.ts:203`, `src/store/designStore.ts:388`), and that atomicity is what the tests count.",
     "doNothingWeighed": "Weighed. The effects work and the tests pass; the cost is the pattern being copied the next time a per-design id is added to `useUi`.",
-    "findings": []
+    "findings": [
+      "AUD-029"
+    ]
   },
   {
     "id": "RC-14",
@@ -494,7 +528,9 @@
     "verdict": "do-nothing",
     "verdictReason": "212 lines, cyclomatic max 10, one job (ADR-004: one projection shared by every panel). It is the single place where results are derived, with 12 direct and 26 transitive production dependents that all want exactly that.",
     "doNothingWeighed": "Chosen. The stored-versus-memo inconsistency stage 2 lists is a naming matter: the store keeps what edits need, this file keeps what only results need.",
-    "findings": []
+    "findings": [
+      "AUD-004"
+    ]
   },
   {
     "id": "RC-15",
@@ -529,7 +565,10 @@
     "verdict": "reduces",
     "verdictReason": "Step 1 removes a real dependency: 18 files that need an id stop depending on a 1662-line file with churn 52 and, through it, on catalog module state. Step 2 takes the validator and its catalog import out of the file the generators import, which shrinks what the model cluster carries. `design.ts` has 219 transitive production dependents by value edges; neither step lowers that number, but both lower what those dependents pull in.",
     "doNothingWeighed": "Weighed. Do nothing keeps a correct, well-tested file. The case against it is churn: the file is changed more than any core file except the barrel, and four unrelated reasons to change it share one history.",
-    "findings": []
+    "findings": [
+      "AUD-028",
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-16",
@@ -560,7 +599,9 @@
     "verdict": "redistributes",
     "verdictReason": "The decisions are the document fields; they neither shrink nor decouple when grouped. Fan-in of `src/core/projectValidate.ts` is 4 and its churn 9, so nothing waits on it. The golden corpus is the valuable part and is worth having with or without the sectioning.",
     "doNothingWeighed": "Weighed, and preferred for `validateProject` and `validateProjectTemplate`: low churn, pure, read top to bottom. For `validateDesign` the move in RC-15 is the moment to section it, not before.",
-    "findings": []
+    "findings": [
+      "AUD-028"
+    ]
   },
   {
     "id": "RC-17",
@@ -595,7 +636,10 @@
     "verdict": "redistributes",
     "verdictReason": "The geometry rules stay the same and stay coupled through the shared output and the opening context; extraction makes each branch readable and individually reviewable and lowers the per-function maximum, and does not remove a decision. It is still worth doing, because churn is 32 and every change is made inside one 1225-line closure, but it should be sold as readability and reviewability, not as decoupling.",
     "doNothingWeighed": "Weighed. Do nothing was the stage 2 verdict before churn was recomputed; it remains the right verdict until the model golden exists. After that, branch-by-branch extraction at the next functional change is the lowest-risk path; a dedicated rewrite is not justified.",
-    "findings": []
+    "findings": [
+      "AUD-028",
+      "AUD-023"
+    ]
   },
   {
     "id": "RC-18",
@@ -634,7 +678,9 @@
     "verdict": "redistributes",
     "verdictReason": "Type imports are erased, so the 11 type-only importers gain nothing at run time, and the 32 value importers mostly want the geometry, which still sits under the same re-export. The largest function is `roomChecks` (151 lines, `src/core/room.ts:531`) and the highest cyclomatic value, 62, is `validateRoom` (`src/core/room.ts:938`); a file split leaves both as they are. What a split buys is that a change to a check no longer shows as a change to the file that defines the document type.",
     "doNothingWeighed": "Weighed, and close. Stage 2 moved this file from \"do nothing\" to \"candidate\" on churn 22; re-read here, the split is harmless and cheap but changes no dependency that matters while core stays one package. Do it only together with a decision to cut the room into a package.",
-    "findings": []
+    "findings": [
+      "AUD-028"
+    ]
   },
   {
     "id": "RC-19",
@@ -703,7 +749,9 @@
     "verdict": "do-nothing",
     "verdictReason": "The two directions are one algorithm (place, then check what the placement shares). Injecting the function would replace a visible import with an invisible parameter, which is the kind of abstraction requirement 9 warns against.",
     "doNothingWeighed": "Chosen. `docs/architecture.md:90` should say that these files are one unit, as the guard already does (`tests/core-boundary.test.ts:302`).",
-    "findings": []
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-21",
@@ -741,7 +789,9 @@
     "verdict": "do-nothing",
     "verdictReason": "The group is hidden behind the barrel, has no consumer that needs one member without the others (21 production files import `projectMove.ts`, all inside features that move pieces), and is pinned by a guard. Untangling it produces a tidier graph and no change a consumer can observe, unless core is cut into packages.",
     "doNothingWeighed": "Chosen, conditionally: revisit only if the project cluster is to become a workspace package, where an internal cycle still would not block the cut.",
-    "findings": []
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-22",
@@ -779,7 +829,9 @@
     "verdict": "reduces",
     "verdictReason": "Two of the three back edges exist only because a general helper sits in a specific file; moving them removes dependencies without adding anything. The output functions leaving the profiles file also puts \"output is a projection of the model\" (ADR-004) into the import direction. The remaining three-file cycle is honest mutual recursion and is left alone.",
     "doNothingWeighed": "Weighed. Acceptable while the 16 files are treated as one module, which is the repository's stated position. The moves are cheap, so the question is only priority: low.",
-    "findings": []
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-23",
@@ -813,7 +865,9 @@
     "verdict": "reduces",
     "verdictReason": "The document type is the most imported file of the cluster; making it a leaf means \"depends on the project shape\" stops implying \"depends on the move, placement and model code\" in every graph and for any later package cut. No run-time behaviour is involved.",
     "doNothingWeighed": "Weighed. No run-time cost today; the gain is structural only. It is listed because it is the cheapest change with the widest effect on the graph.",
-    "findings": []
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-24",
@@ -849,7 +903,9 @@
     "verdict": "do-nothing",
     "verdictReason": "Fan-in 1, churn 17, 7 transitive production dependents: the file is isolated behind the lazy viewer and changes less often than the editor files. A split by component would redistribute 2009 lines with no proof of equivalence available in CI.",
     "doNothingWeighed": "Chosen. The item to carry forward is the missing proof, not the size: a browser gate for the viewer comes before any viewer refactoring.",
-    "findings": []
+    "findings": [
+      "AUD-016"
+    ]
   },
   {
     "id": "RC-25",
@@ -909,7 +965,9 @@
     "verdict": "do-nothing",
     "verdictReason": "The measured duplication is 31 lines; the cyclomatic maxima are 14, 9 and 12; an earlier audit already merged two of the family into `axisDrag`. The remaining size is the gesture itself.",
     "doNothingWeighed": "Chosen.",
-    "findings": []
+    "findings": [
+      "AUD-016"
+    ]
   },
   {
     "id": "RC-27",
@@ -941,7 +999,10 @@
     "verdict": "reduces",
     "verdictReason": "Removal is the only change in this list that deletes whole components: 389 or 421 lines (measured file sizes) and one flag. No split of either file would achieve as much.",
     "doNothingWeighed": "Weighed. Correct until the user decides; listed so the roadmap puts the decision before any work on either file.",
-    "findings": []
+    "findings": [
+      "AUD-025",
+      "AUD-021"
+    ]
   },
   {
     "id": "RC-28",
@@ -972,7 +1033,9 @@
     "verdict": "do-nothing",
     "verdictReason": "Cyclomatic max 5 (measured); the length is the schema history, which may not be edited. 10 production files import it directly, all through the allowed paths.",
     "doNothingWeighed": "Chosen.",
-    "findings": []
+    "findings": [
+      "AUD-031"
+    ]
   },
   {
     "id": "RC-29",
