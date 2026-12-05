@@ -77,41 +77,44 @@ Within a wave, units run in the order their `dependsOn` allows; units with no sh
 
 Resume rule: a unit marked done is not redone; continue at the first unit that is not done.
 
-| Unit  | Wave | Status                            | Evidence                                                                                            |
-| ----- | ---- | --------------------------------- | --------------------------------------------------------------------------------------------------- |
-| MU-01 | A    | done                              | `b81b3b77`; 3 files, 20 tests pass                                                                  |
-| MU-02 | A    | done                              | `508d3a7b`; goldens, 24 tests pass with MU-03                                                       |
-| MU-03 | A    | done                              | `508d3a7b`                                                                                          |
-| MU-04 | A    | done                              | `0dcc224d`; 162 tests pass                                                                          |
-| MU-05 | A    | in progress                       | `39e421a5` holds unverified work in progress; agent not finished                                    |
-| MU-33 | A    | done                              | `36fe0ea4`; 157 tests pass                                                                          |
-| MU-08 | A    | done                              | `5d31ea35`                                                                                          |
-| MU-11 | A    | partly                            | `5d31ea35`; panel ids done, safety flag left (G-659)                                                |
-| MU-30 | A    | done                              | `5d31ea35`                                                                                          |
-| MU-06 | A    | in progress                       | sheet run done on `e5d7ddb8`: 47 of 101 pass (not yet written to the repo); canvas run not finished |
-| MU-24 | A    | in progress                       | part A files in `39e421a5`, unverified; part B (browser) not started                                |
-| MU-09 | B    | todo                              |                                                                                                     |
-| MU-10 | B    | todo                              |                                                                                                     |
-| MU-12 | B    | todo                              |                                                                                                     |
-| MU-13 | B    | todo                              |                                                                                                     |
-| MU-14 | B    | todo                              |                                                                                                     |
-| MU-15 | B    | todo                              |                                                                                                     |
-| MU-17 | B    | todo                              |                                                                                                     |
-| MU-16 | B    | todo                              |                                                                                                     |
-| MU-07 | B    | todo                              |                                                                                                     |
-| MU-20 | B    | todo                              |                                                                                                     |
-| MU-21 | B    | todo                              |                                                                                                     |
-| MU-29 | B    | todo                              |                                                                                                     |
-| MU-27 | C    | todo                              |                                                                                                     |
-| MU-23 | C    | todo                              |                                                                                                     |
-| MU-26 | C    | todo                              |                                                                                                     |
-| MU-28 | C    | todo                              |                                                                                                     |
-| MU-22 | C    | todo                              |                                                                                                     |
-| MU-32 | D    | todo                              |                                                                                                     |
-| MU-25 | D    | waits for D11                     |                                                                                                     |
-| MU-18 | -    | not built (D10: wait for trigger) |                                                                                                     |
-| MU-19 | -    | not built (D10: wait for trigger) |                                                                                                     |
-| MU-31 | -    | not built (D6: leave the skip)    |                                                                                                     |
+| Unit  | Wave | Status                            | Evidence                                                                                                                                          |
+| ----- | ---- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MU-01 | A    | done                              | `b81b3b77`; 3 files, 20 tests pass                                                                                                                |
+| MU-02 | A    | done                              | `508d3a7b`; goldens, 24 tests pass with MU-03                                                                                                     |
+| MU-03 | A    | done                              | `508d3a7b`                                                                                                                                        |
+| MU-04 | A    | done                              | `0dcc224d`; 162 tests pass                                                                                                                        |
+| MU-05 | A    | done                              | `102ce695`; `tests/find-it` 122 files, 529 tests pass; 54 files opt in to the old side (96 calls)                                                 |
+| MU-33 | A    | done                              | `36fe0ea4`; 157 tests pass                                                                                                                        |
+| MU-08 | A    | done                              | `5d31ea35`                                                                                                                                        |
+| MU-11 | A    | partly                            | `5d31ea35`; panel ids done, safety flag left (G-659)                                                                                              |
+| MU-30 | A    | done                              | `5d31ea35`                                                                                                                                        |
+| MU-06 | A    | done                              | `c83bc55d`; `docs/research/2026-12-05-regress-baseline/`: sheet 47 of 101 pass, canvas 16 of 101                                                  |
+| MU-24 | A    | in progress                       | part A files committed unverified, agent stopped by the user ("Stop here") before its report; verify or redo part A; part B (browser) not started |
+| MU-09 | B    | todo                              |                                                                                                                                                   |
+| MU-10 | B    | todo                              |                                                                                                                                                   |
+| MU-12 | B    | todo                              |                                                                                                                                                   |
+| MU-13 | B    | todo                              |                                                                                                                                                   |
+| MU-14 | B    | todo                              |                                                                                                                                                   |
+| MU-15 | B    | todo                              |                                                                                                                                                   |
+| MU-17 | B    | todo                              |                                                                                                                                                   |
+| MU-16 | B    | todo                              |                                                                                                                                                   |
+| MU-07 | B    | todo                              |                                                                                                                                                   |
+| MU-20 | B    | todo                              |                                                                                                                                                   |
+| MU-21 | B    | todo                              |                                                                                                                                                   |
+| MU-29 | B    | todo                              |                                                                                                                                                   |
+| MU-27 | C    | todo                              |                                                                                                                                                   |
+| MU-23 | C    | todo                              |                                                                                                                                                   |
+| MU-26 | C    | todo                              |                                                                                                                                                   |
+| MU-28 | C    | todo                              |                                                                                                                                                   |
+| MU-22 | C    | todo                              |                                                                                                                                                   |
+| MU-32 | D    | todo                              |                                                                                                                                                   |
+| MU-25 | D    | waits for D11                     |                                                                                                                                                   |
+| MU-18 | -    | not built (D10: wait for trigger) |                                                                                                                                                   |
+| MU-19 | -    | not built (D10: wait for trigger) |                                                                                                                                                   |
+| MU-31 | -    | not built (D6: leave the skip)    |                                                                                                                                                   |
+
+Wave A still owes, before its pull request: MU-24, then `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build`,
+`pnpm docs:check` on the whole wave (not yet run together), the backlog row N472 update, and the pull request itself.
 
 ## Limits
 
