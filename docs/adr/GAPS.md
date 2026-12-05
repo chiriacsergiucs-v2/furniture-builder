@@ -2212,3 +2212,17 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-659: Board from a seller in Material: find-it and live check not run
+
+- Status: Open
+- Origin: N472
+- Missing: No find-it test for Material → Board from a seller and project Settings → Choose a board for parts…; no live check after deploy
+- Request: User 2026-12-05: Add to Material dialog, add material dialog to settings of project
+- Questions: None
+- Suggested pick: None
+- Work: Medium
+- Impact: Low
+- Necessity: Low-medium
+- Issue: Burst skipped the find-it test (the jsdom test needs the seller catalog in the product picker) and the live check
+- Fix: tests/find-it test at 390 and 1280 px finding both texts; open the live URL after the deploy
