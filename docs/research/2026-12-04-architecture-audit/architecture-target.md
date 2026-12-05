@@ -35,18 +35,19 @@ It is not a new architecture. The measured facts behind that choice:
 - The churn-ranked UI and viewer hotspots are leaves: 6 to 13 transitive production dependents each
   ([editor-splitability.md](editor-splitability.md), "Transitive impact of the top hotspots", measured). Their size
   is paid by whoever edits them, not by the rest of the code.
-- 12 of the 29 candidates end in "do nothing", 8 only redistribute lines, and 9 reduce something
-  ([editor-splitability.md](editor-splitability.md), "Result").
+- 10 of the 29 candidates end in "do nothing", 2 were not evaluated because their bodies were not read (RC-25,
+  RC-29), 8 only redistribute lines, and 9 reduce something ([editor-splitability.md](editor-splitability.md),
+  "Result").
 
 So the target has four parts:
 
 1. **Pin what already holds** (AD-01, AD-19): the layer directions that no rule enforces today go into the existing
    scan and lint, and the written architecture is corrected to match the code.
 2. **Remove dependencies that carry no behaviour** (AD-02, AD-03, AD-12): the `Dialog` re-export, the type-only join
-   of the 16-file core component, the cheap back edges of one core cycle, the `newId` leaf, one export-gate
-   predicate.
+   of the 16-file core component, then the cheap back edges of one core cycle, one export-gate predicate; and,
+   as a fan-in change that touches no cycle, the `newId` leaf.
 3. **Move four responsibilities to the owner that should have them** (AD-06, AD-07, AD-08, AD-10, AD-13): saving
-   and start-up reopen out of a component, "create, save, then open" into one workflow function, the pinned and
+   and start-up reopen out of a component, "save, then open" into one workflow function per document kind, the pinned and
    entered space ids next to the selection, every store write behind an action, edit refusals as a value.
 4. **Split large files only along seams that exist, tests first** (AD-11, AD-16, AD-17, AD-18), and leave the
    viewer, the drawings, the commit pipelines, the derived view, the storage file and the type barrel alone
@@ -117,10 +118,15 @@ immutable items and is not a purity problem.
 - The project document becomes a leaf of the type graph: `src/core/projectDoc.ts` imports the two variable types
   from the file that defines them (`src/core/variableCore.ts:22`) and declares `Connection` itself, re-exported from
   `src/core/connections.ts` (RC-23). No field changes, so no ADR and no `schemaVersion` change.
-- One value cycle shrinks: `materialKey`, `requestName` and the three project output functions move so that the
-  model builder and `src/core/variables.ts` leave cycle (c) (RC-22). The other two cycles stay (RC-20, RC-21).
+- After that, one value cycle shrinks: `materialKey`, `requestName` and the three project output functions move so
+  that the model builder and `src/core/variables.ts` leave cycle (c) (RC-22). RC-22 depends on RC-23: computed with
+  `python3 -I tools/architecture-audit/closure.py --scc` (edges changed, no code changed; theoretical), the guard's
+  16-file group becomes groups of 5, 5 and 3 after RC-23 and 5, 3 and 3 after both, while RC-22 alone leaves 12 and 3
+  with `src/core/variables.ts` still inside ([editor-splitability.md](editor-splitability.md), "Cycle simulation").
+  The other two cycles stay (RC-20, RC-21).
 - `newId` moves to a leaf file with no imports **(proposed)**, re-exported from `src/core/design.ts` (RC-15 step
-  1). The validation half of `src/core/design.ts` moves to its own file **(proposed)** behind a golden corpus (RC-15
+  1). This is a fan-in change (18 files import the file for the id helper alone, AUD-035); `src/core/design.ts` is in
+  no cycle, so it does not belong to the cycle work above. The validation half of `src/core/design.ts` moves to its own file **(proposed)** behind a golden corpus (RC-15
   step 2, AD-18), which also takes the upward catalog import (`src/core/design.ts:21`) out of the file the
   generators import.
 - The two UI-written module variables are recorded as named exceptions now and removed when their files are next
@@ -152,17 +158,20 @@ The type-file list of `tests/core-boundary.test.ts:411` gains `projectDoc` once 
 place ([architecture-current.md](architecture-current.md) section 5): state-less modules in `src/store`
 (`src/store/saveToCatalog.ts:1`, `src/store/versions.ts:1`, the facade at `src/store/libraryStore.ts:84`),
 components (`src/ui/shell/SaveStatus.tsx:38`, `src/ui/shell/SaveStatus.tsx:66`, `src/ui/shell/SaveStatus.tsx:86`),
-and UI helper files (`src/ui/shell/importFile.ts:26`). "Create a project, save it, open it only if the save worked"
-is written five times in components (RC-09).
+and UI helper files (`src/ui/shell/importFile.ts:26`). "Save a new document, open it only if the save worked" is
+written at twelve UI sites, nine for a project and three for a piece (RC-09 and AUD-015 give the list; the first
+version of this document counted five).
 
 **Target.** One rule, using a place that already exists:
 
 > A sequence that reads or writes storage **and** changes the open document is a function in `src/store`, not in a
 > component. Components call it and show its result.
 
-- `createAndOpenProject(make)` **(proposed)**, a workflow function in `src/store` beside `saveToCatalog.ts` and
-  `versions.ts`, replaces the five copies of the common three steps (RC-09, AD-06). Naming, in-flight guards and
-  dialog closing stay in the callers.
+- One workflow module in `src/store` beside `saveToCatalog.ts` and `versions.ts`, with one function per document
+  kind: `createAndOpenProject(make)` **(proposed)** for the nine project sites and `saveAndLoadDesign(design)`
+  **(proposed)** for the three piece sites (RC-09, AD-06, AUD-015). Naming, in-flight guards, dialog closing and the
+  wizard's "add to the open project" branch stay in the callers. The piece function loads with `fromStorage` after
+  its own save, so a new piece is written once, not twice (AUD-034).
 - Autosave and start-up reopen move to a store-level module, `src/store/autosave.ts` **(proposed)**, started once
   at app start (RC-10, AD-07; section 10).
 - `src/store` is described as what it is: the application layer between the domain and the UI (stores, device
@@ -171,8 +180,8 @@ is written five times in components (RC-09).
 
 **Stays.** `commit` and `commitProject` as the two pipelines; the ordered pass list of `commitProject`
 (`src/store/designStore.ts:321` to `src/store/designStore.ts:356`) is the domain rule order and is not split
-(RC-12). File import (`src/ui/shell/importFile.ts:26`) and the wizard commit stay where they are: neither was
-measured as a problem, and each has one caller chain.
+(RC-12). File import (`src/ui/shell/importFile.ts:26`) and the wizard commit stay where they are, since each has one caller
+chain; only their save-then-open step calls the workflow function.
 
 **Enforcement.** The rule "no `useDesign.setState` outside `src/store`" (section 6, AD-10) is the enforceable part.
 "No storage orchestration in a component" is a review rule; a scan for it would need to tell a read for display from
@@ -200,9 +209,12 @@ test, no component changing its props or its store reads:
 | `src/ui/CatalogPage.tsx` | The file import as a plain async function **(proposed)**; the two layouts as two components chosen by the flag. | RC-07 | redistributes; waits for the catalog-finder flag decision |
 | `src/ui/Dialogs.tsx` | Loses its role as the door to the dialog shell. | RC-06 | reduces |
 
-One addition that is not a split: an error boundary around the editor panels and the pages **(proposed)**, of the
-same shape as the one that exists for the 3D view (`src/ui/shell/ViewerSlot.tsx:23` to
-`src/ui/shell/ViewerSlot.tsx:30`). Today a render exception in a 300-line editor function has no boundary
+One addition that is not a split: an error boundary **(proposed)**, of the same shape as the one that exists for
+the 3D view (`src/ui/shell/ViewerSlot.tsx:23` to `src/ui/shell/ViewerSlot.tsx:30`). Its place, the same in AD-11 and
+AUD-018: inside `App`, around the page area (`src/ui/App.tsx:135`, `src/ui/App.tsx:137`) and around the editor
+(`src/ui/App.tsx:157`), below the top bar (`src/ui/App.tsx:126`), so the bar and the component that saves stay
+mounted. A catch on `start()` (`src/main.tsx:43`) is in scope as a second small change, because no boundary exists
+before the first render. Today a render exception in a 300-line editor function has no boundary
 ([review/pass-2.md](review/pass-2.md), major defect 6). Its fallback text goes through `t()` with its Russian entry
 (translation rule). It is part of AD-11 because the file moves are when a render error is most likely to be
 introduced.
@@ -228,8 +240,9 @@ behavioural contracts"). The ones the target acts on:
 | The UI writes the store without an action | `src/ui/Output.tsx:132`, `src/ui/ProjectSettings.tsx:39`, `src/ui/DefinitionLists.tsx:65`, `src/ui/shell/SaveStatus.tsx:60` | Two actions **(proposed)**: one that sets or clears the notice, one that marks the start-up placeholder pristine. | AD-10 |
 
 **Stays, as named contracts.** These channels work, have one producer and one consumer each, and replacing them
-would add a mechanism without removing a measured problem. The target only asks that they are written down in
-`docs/architecture.md` (AD-19):
+would add a mechanism without removing a measured problem. The target asks that they are written down in
+`docs/architecture.md` (AD-19) and that each one jsdom can see gets a contract test (AD-16). AUD-011 and AD-11 take
+the same position: document and test; the one channel replaced is the module flag in the table above.
 
 - The `fb:lens` window event (`src/ui/CanvasEditor.tsx:407`), the only custom DOM event in `src`.
 - The saved-change bus (`src/persist/events.ts:15`, `src/persist/events.ts:30`).
@@ -238,8 +251,10 @@ would add a mechanism without removing a measured problem. The target only asks 
 - The counter fields used as events (`src/store/uiStore.ts:153`).
 - The `#sheet-slot` lookup of the dialog shell (`src/ui/Dialog.tsx:37`).
 - The Escape order between the capture-phase listener (`src/ui/shell/EditorWork.tsx:304`) and the bubble-phase
-  listener (`src/ui/shell/useEditorShortcuts.ts:104`). A key router was weighed and is not proposed: no failing
-  case was reproduced, and the order is two lines.
+  listener (`src/ui/shell/useEditorShortcuts.ts:104`). These are two of 16 `keydown` registrations in `src`, and 23
+  lines test for `'Escape'` (counted with `git grep` in review pass 3); the order among all of them was not
+  established. A key router was weighed and is not proposed: no failing case is recorded in the documents read.
+  Whether one exists is untested, since nothing was run in this audit.
 - The panel id format `<item id>:<panel id>` (`src/core/projectPlace.ts:255`, parsed at
   `src/viewer/ViewerScene.tsx:1591`). A core helper that parses it would be a small reducing step; it is left to
   the findings batch because no candidate covers it.
@@ -313,8 +328,8 @@ one facade is `src/store/libraryStore.ts`, about 44 one-line pass-throughs to `s
 The nesting engine is reached through a package export; its worker is created inside the package
 (`packages/nesting/src/client.ts:9`).
 
-**Target.** No new interface types. The service surface of the app is three existing doors plus two proposed
-functions:
+**Target.** No new interface types. The service surface of the app is three existing doors plus the proposed
+functions below:
 
 | Service | Door | Status |
 | ------- | ---- | ------ |
@@ -322,8 +337,8 @@ functions:
 | Online features | `online()` at `src/store/accountStore.ts:115`, and the two lazy seller imports (`src/ui/ProductPicker.tsx:22`, `src/ui/SellerLinks.tsx:51`) | exists; stays |
 | Sheet layout | `@furniture-builder/nesting` and its `./client` export | exists; stays |
 | Open-document saving | `startAutosave(): () => void` and `useSaveState()` | **(proposed)**, AD-07 |
-| Create and open a project | `createAndOpenProject(make)` returning a result the caller shows | **(proposed)**, AD-06 |
-| Export gate | `hasErrors` (`src/core/build.ts:276`), widened to accept anything with `diagnostics`, used by the six UI sites | exists with no production caller; target gives it callers (RC-08, AD-12) |
+| Save, then open a new document | `createAndOpenProject(make)` for a project and `saveAndLoadDesign(design)` for a piece, each returning a result the caller shows; twelve call sites | **(proposed)**, AD-06, RC-09 |
+| Export gate | `hasErrors` (`src/core/build.ts:276`), widened to accept anything with `diagnostics`, used by the six gate sites: five that block an output and one that only warns. The six sites that count errors for display are not gates and stay as they are | exists with no production caller; target gives it callers (RC-08, AD-12, AUD-014) |
 
 **Stays.** Concrete imports. For one offline storage backend and one optional online backend, an interface per
 service would be an abstraction with one implementation each (the in-memory backend `src/online/fake.ts` is a test
@@ -443,17 +458,31 @@ reading:
 
 - `src/store/autosave.ts` **(proposed)** owns the start-up reopen, the two timers, the `started` gate and a small
   `saveState` value. `startAutosave()` **(proposed)** is called once where the other start-up work is started
-  (`src/ui/App.tsx:96`, beside `startAutoBackup` and `startChangeClock`). It subscribes to `useDesign` and compares
-  `dirtyAt` and `projectDirtyAt`, so the intermediate states of the assistant preview
-  (`src/store/assistantRun.ts:80`) do not trigger a write.
+  (`src/ui/App.tsx:96`, beside `startAutoBackup` and `startChangeClock`). It subscribes to `useDesign`.
+- **Open design problem** (verified by reading; behaviour not run, theoretical). How the module tells a change to
+  save from a state to ignore is not settled. An earlier version of this section said that comparing `dirtyAt` and
+  `projectDirtyAt` keeps the assistant preview from triggering a write; that is wrong. The preview runs its plan on
+  the live store and then restores the state (`src/store/assistantRun.ts:63`, `src/store/assistantRun.ts:80`). Each
+  previewed call goes through `commit`, which sets a new `dirtyAt` and `pristine: false`
+  (`src/store/designStore.ts:187`, `src/store/designStore.ts:188`), and a store subscriber is called for every
+  `set`, the intermediate ones included. Comparing `dirtyAt` detects those states; it does not skip them. Today the
+  autosave is a React effect (`src/ui/shell/SaveStatus.tsx:66`, `src/ui/shell/SaveStatus.tsx:83`); the preview is
+  synchronous, so the effect is expected to see only the restored state (not run). Guards that would work, by
+  reading only: (a) the subscriber only restarts a timer, and the decision is made when the timer fires, against the
+  store as it is then, writing only a document that differs from the one last written or loaded; (b) the preview
+  marks itself and the module ignores notifications while the mark is set. Neither was built or run. Characterization
+  case 8 of RC-10 (a preview that is not applied writes nothing) is written against today's component first and
+  decides between them.
 - `SaveStatus` keeps its markup, its texts and its `shown` prop and only reads `useSaveState()` **(proposed)**.
 - The rules move unchanged: a piece inside a project or a template edit is not written to the library
   (`src/ui/shell/SaveStatus.tsx:69`); a piece opened from storage and untouched is not written
   (`src/ui/shell/SaveStatus.tsx:72`); the project write also keeps a session version
   (`src/ui/shell/SaveStatus.tsx:93`); the 400 ms delay stays.
-- The failed-reopen chain is the one behaviour the move should change, and it is a decision for the user: the
-  smallest correction is to treat a failed reopen like "nothing to reopen" (mark the placeholder pristine, keep the
-  pointers) and show a notice. It is a behaviour change to saving and is kept as its own step with its own test.
+- The failed-reopen chain (AUD-001) is a behaviour to change after the move, not in it, and it is a decision for
+  the user: step 3 of AD-07, after the characterization cases (step 1) and the move with identical behaviour (step
+  2). The smallest correction is to treat a failed reopen like "nothing to reopen" (mark the placeholder pristine,
+  keep the pointers) and show a notice. It is a behaviour change to saving and is kept as its own step with its own
+  test. AUD-001 states the same step and order.
 - A flush on `pagehide` becomes possible once the timers are not tied to a component. It is a behaviour change to
   when rows are written and is a separate step that the user decides
   ([editor-splitability.md](editor-splitability.md), "Ordering constraints").
@@ -518,11 +547,11 @@ preceded by its characterization test on unchanged code:
 | Boundary | What is tested there | Means | New in the target |
 | -------- | -------------------- | ----- | ----------------- |
 | Core, pure | generators, checks, cut list, validation, upgrades | unit tests, fuzz, goldens | **(proposed)** validation golden and upgrade matrix (before RC-15 step 2, RC-16); model golden (before RC-17) |
-| Store, no rendering | actions, commit pipelines, undo, workflows | unit tests with the real store and fake timers | **(proposed)** surface list; autosave cases 1 to 7 of RC-10; `createAndOpenProject` with a failing save; pin and enter cleared in the same notification (RC-13); the working-copy invariant (AD-09); the `commitProject` pass-order golden (RC-12) |
-| UI logic, jsdom | hooks and pure helpers taken out of components | hook tests | **(proposed)** `useEditorSheet` trigger table; `editorCrumbs`; the room-scan function; the catalog import function; the export-gate table (RC-08) |
+| Store, no rendering | actions, commit pipelines, undo, workflows | unit tests with the real store and fake timers | **(proposed)** surface list; autosave cases 1 to 8 of RC-10 (case 8: an assistant preview writes nothing); `createAndOpenProject` and `saveAndLoadDesign` with a failing save; pin and enter cleared in the same notification (RC-13); the working-copy invariant (AD-09); the `commitProject` pass-order golden (RC-12) |
+| UI logic, jsdom | hooks and pure helpers taken out of components | hook tests | **(proposed)** `useEditorSheet` trigger table; `editorCrumbs`; the room-scan function; the catalog import function; the export-gate table (RC-08); one contract test per editor channel that stays (section 5, AUD-011) |
 | App, jsdom find-it | features found by role and visible text at 390 and 1280 px | `tests/find-it` | unchanged; which side of each device flag the default path exercises is stated per flag |
 | Layout, CSS, 3D | anything jsdom cannot see | the browser scripts, on request | unchanged; a before-and-after run is the precondition of any viewer or drawing split |
-| Structure | layers, packages, cycles, network, bundle, dead exports | source scans (`tests/core-boundary.test.ts:74`, `tests/layering.test.ts:71`, `tests/network-boundary.test.ts:40`, `tests/bundle-boundary.test.ts:26`, `tests/dead-code.test.ts:28`) | **(proposed)** the four layer cases and the `setState` case of section 8 |
+| Structure | layers, packages, cycles, network, bundle, dead exports | source scans (`tests/core-boundary.test.ts:74`, `tests/layering.test.ts:71`, `tests/network-boundary.test.ts:40`, `tests/bundle-boundary.test.ts:26`, `tests/dead-code.test.ts:28`) | **(proposed)** the four layer cases and the `setState` case of section 8; every schema table is in the backup list or in a commented exclusion list (AUD-017); a snapshot of the declared stores of every shipped Dexie version (AUD-031) |
 
 Rules that go with the table (from [testing-audit.md](testing-audit.md) section 7 and the ordering constraints of
 [editor-splitability.md](editor-splitability.md)): the characterization test merges while the code is unchanged; no
@@ -545,9 +574,9 @@ The do-nothing verdicts of batch S3-A, adopted without change:
 | `src/core/types.ts` barrel | RC-19 | The split is done (ADR-306); the barrel is what lets files move without touching 158 importers. |
 | Core cycle (a), placement and shared panels | RC-20 | One algorithm; breaking it replaces a visible import with an invisible parameter. |
 | Core cycle (b), move, selection, groups, connections | RC-21 | No consumer needs one member without the others; pinned by the guard. Reconsidered only if a package cut needs it (AD-04). |
-| `src/viewer/ViewerScene.tsx`, `src/viewer/Viewer3D.tsx`, the drag hooks | RC-24, RC-25, RC-26 | Isolated behind the lazy boundary; any change is invisible to CI. |
+| `src/viewer/ViewerScene.tsx`, `src/viewer/Viewer3D.tsx`, the drag hooks | RC-24, RC-25, RC-26 | Isolated behind the lazy boundary; any change is invisible to CI. `src/viewer/Viewer3D.tsx` (RC-25) was not evaluated: its body was not read. |
 | `src/persist/db.ts` | RC-28 | Its length is the schema history, which may not be edited (ADR-012). |
-| Large single-purpose core files | RC-29 | Fan-in 1 to 5; the complexity is the algorithm. |
+| Eleven large single-purpose files | RC-29 | Not evaluated in stage 3 (bodies not read); no change is proposed. Measured: fan-in 1 to 5 for nine of the eleven. |
 
 Further things the target leaves alone, weighed in the decisions:
 
@@ -582,6 +611,10 @@ the network boundary):
   target change would do is theoretical.
 - The layer edge counts of section 8 come from the stage 1 graph file and one `grep`; the graph was not
   regenerated.
+- The cycle results quoted in section 2 were computed from that graph file by
+  `tools/architecture-audit/closure.py`; no code was changed and the guard was not run.
+- The guards named for the autosave subscriber (section 10.1) were not built or run; that today's effect never sees
+  a previewed state is expected from the code and was not run either.
 - The citations of candidates' internals (RC-01 to RC-29) are taken from batch S3-A and were re-read only where
   this document quotes a line: `src/ui/shell/SaveStatus.tsx` in full, `src/store/designStore.ts` lines 100 to 220,
   262 to 400 and 441 to 474, `src/store/designState.ts` lines 55 to 135 and 528 to 560, `src/store/uiStore.ts`

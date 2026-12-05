@@ -22,15 +22,15 @@ flowchart LR
     DIALOGS["Dialogs.tsx: keeps the New dialog and the boards panel, loses the re-export, RC-06"]
     DIALOG["Dialog.tsx: the shell, imported directly by its users"]
     SAVE["shell/SaveStatus.tsx: keeps the badge markup and texts"]
-    CALLERS["shell/ProjectsPage.tsx, Dialogs.tsx, ProjectTemplates.tsx: five copies of save then open"]
+    CALLERS["Nine UI files, among them shell/ProjectsPage.tsx, Dialogs.tsx, ProjectTemplates.tsx: twelve sites of save then open"]
   end
   subgraph STORELAYER["src/store"]
     AUTOSAVE["PROPOSED autosave.ts: startAutosave and useSaveState, RC-10"]:::proposed
-    WORKFLOW["PROPOSED createAndOpenProject workflow function, RC-09"]:::proposed
+    WORKFLOW["PROPOSED createAndOpenProject and saveAndLoadDesign workflow functions, RC-09"]:::proposed
   end
   subgraph CORELAYER["src/core"]
     DESIGN["design.ts: keeps defaults, templates, tree operations, schema version, upgrade"]
-    IDLEAF["PROPOSED id leaf with newId, no imports, RC-15 step 1"]:::proposed
+    IDLEAF["PROPOSED id leaf with newId, no imports, RC-15 step 1, a fan-in change"]:::proposed
     VALIDFILE["PROPOSED design validation file beside projectValidate.ts, RC-15 step 2"]:::proposed
     PPROF["projectProfiles.ts: keeps profiles, loses the three output functions"]
     POUT["PROPOSED project output file above the model builder, RC-22"]:::proposed

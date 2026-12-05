@@ -14,7 +14,7 @@ flowchart TD
       DSTORE["useDesign: document, models, selection, history"]
       LIB["libraryStore facade to persist/db"]
       AUTOSAVE["PROPOSED src/store/autosave.ts: start-up reopen, save timers, save state"]:::proposed
-      WORKFLOW["PROPOSED createAndOpenProject: save, then open only if saved"]:::proposed
+      WORKFLOW["PROPOSED createAndOpenProject and saveAndLoadDesign: save, then open only if saved"]:::proposed
     end
     PERSIST["src/persist: Dexie rows, backup, pictures, models, device values"]
     ONLINE["src/online opt-in chunk: the only place that makes a request"]
@@ -46,7 +46,7 @@ flowchart TD
   VIEWER --> SHARED
   DSTORE --> BUILD
   DSTORE --> DOCS
-  AUTOSAVE -->|"subscribes, compares dirtyAt"| DSTORE
+  AUTOSAVE -->|"subscribes; how a change is told from a preview state is open, AD-07"| DSTORE
   AUTOSAVE --> LIB
   WORKFLOW --> LIB
   WORKFLOW --> DSTORE

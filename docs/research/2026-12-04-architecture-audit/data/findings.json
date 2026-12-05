@@ -1,10 +1,10 @@
 [
   {
     "id": "AUD-001",
-    "title": "A failed start-up reopen is swallowed and the placeholder piece is then saved over the last-open pointers",
-    "severity": "high",
+    "title": "A failed start-up reopen is swallowed; the placeholder piece is then saved and the last-open pointers are rewritten",
+    "severity": "medium",
     "confidence": "medium",
-    "confidenceBasis": "Every line of the chain was read in this batch; the outcome is derived from the code and was not run, so it is theoretical. Which storage errors reach the path in practice was not established.",
+    "confidenceBasis": "Every line of the chain was read; the outcome is derived from the code and was not run, so it is theoretical. Review pass 3 read the two loaders to see which outcomes reach the path: each resolves with nothing when the row is missing or does not validate, and can reject only when the database read itself fails (`src/persist/db.ts:323`, `src/persist/db.ts:354`). Not established: which of these happen on real devices and how often, and whether a failed read can be followed by a successful write in the same session.",
     "evidence": [
       {
         "file": "src/ui/shell/SaveStatus.tsx",
@@ -22,7 +22,7 @@
         "file": "src/ui/shell/SaveStatus.tsx",
         "line": 44,
         "symbol": "SaveStatus",
-        "note": "when `loadProject` resolves with nothing (`p` falsy), nothing opens and nothing is said; which rows the loader refuses was not read here"
+        "note": "when `loadProject` resolves with nothing (`p` falsy), nothing opens and nothing is said"
       },
       {
         "file": "src/ui/shell/SaveStatus.tsx",
@@ -71,19 +71,50 @@
         "line": 88,
         "symbol": "SaveStatus",
         "note": "the project effect writes `null` to the last-project pointer"
+      },
+      {
+        "file": "src/persist/db.ts",
+        "line": 354,
+        "symbol": "loadProject",
+        "note": "resolves with nothing when the row is missing or fails `validateProject` (line 356); the only await that can reject is the database read on line 355"
+      },
+      {
+        "file": "src/persist/db.ts",
+        "line": 323,
+        "symbol": "loadDesign",
+        "note": "the same for a piece (lines 324 and 325)"
+      },
+      {
+        "file": "src/persist/db.ts",
+        "line": 353,
+        "symbol": "loadProject",
+        "note": "\"corrupt rows are skipped, never deleted\": the row of the earlier work is not touched by a failed load"
+      },
+      {
+        "file": "src/persist/db.ts",
+        "line": 841,
+        "symbol": "rememberLastProject",
+        "note": "both pointers are localStorage values (lines 841 to 845), written whether or not IndexedDB works"
+      },
+      {
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "line": 78,
+        "symbol": "SaveStatus",
+        "note": "a failed placeholder save sets the badge to `failed`: the only message the path can give"
       }
     ],
     "rootCause": "The reopen promise chains treat three outcomes (opened, nothing to open, failed) as two: a rejection and a row that does not load both fall through to `done()`, and the flag that keeps the placeholder out of the library (`pristine`) is set only on the nothing-to-reopen branch. The guard comment at `src/ui/shell/SaveStatus.tsx:35` describes a protection the failed branch does not have.",
-    "affectedFunctionality": "Start-up on a device that has a last-open pointer whose row cannot be loaded or does not validate (reopen of the last project or the last piece).",
-    "consequences": "By reading, not run: after a failed project reopen a new placeholder piece is written to the library, the last-design pointer points at it and the last-project pointer is cleared; after a failed piece reopen the placeholder is written and the last-design pointer moved. The saved rows of the earlier work are not written by this path; what is lost is the pointer to them, and the user gets no message. The `started` guard therefore does not protect the last work on this path. Architecturally, the last-open pointers (localStorage) and the rows (IndexedDB) are two stores kept in step only by this component.",
-    "recommendation": "Give the failed outcome its own branch: leave both pointers as they are, set `pristine: true` so the placeholder is not saved until edited, and say that the last work could not be opened. This is step 2 of AD-07 and part of RC-10; it can land inside `SaveStatus` before any move (AUD-002), once the characterization cases exist.",
-    "alternatives": "(a) Do nothing: the cost is that a start-up storage failure silently replaces the pointer to the last work and adds a stray piece; the work itself stays in the Projects list. (b) Only add a message and keep the pointer logic: the user learns of it, the stray piece and the moved pointer remain. (c) Fix it only as part of the move to a store-level module (AUD-002): one change instead of two, but the fix then waits for the larger change.",
-    "effort": "S",
-    "migrationRisk": "low",
+    "affectedFunctionality": "Start-up on a device whose last-open pointer names a row that is missing, does not validate in this build, or cannot be read (reopen of the last project or the last piece).",
+    "consequences": "By reading, not run. What happens, case by case: (1) the row is missing: the pointer pointed at nothing, so nothing is lost; a placeholder piece is saved to the library. (2) The row exists but does not validate in this build: the row stays as it is, the pointer to it is cleared (project) or moved to the placeholder (piece), and a placeholder piece is saved. (3) The database read rejects: both pointers are still rewritten, because they are in localStorage; the placeholder save goes to the same database, and if it fails too the badge shows the failed state. In no case does this path overwrite or delete a saved row of the earlier work: the work stays in the Projects list. What is lost is the automatic return to it, with no message, and in cases 1 and 2 the library gains a stray piece. The `started` guard therefore does not do what its comment says on this path. Architecturally, the last-open pointers (localStorage) and the rows (IndexedDB) are two stores kept in step only by this component. **Severity.** Medium under the rule above: a user-visible defect derived by reading that loses no work. It was graded high before review pass 3 through the words \"or the pointer to it\"; that clause was removed from the high rule, because a pointer whose rows are intact and listed is not lost work.",
+    "recommendation": "Give the failed outcome its own branch: leave both pointers as they are, set `pristine: true` so the placeholder is not saved until edited, and say that the last work could not be opened. This is **step 3 of AD-07, on the user's decision**: it comes after the characterization cases (step 1, AUD-020) and after the move to a store-level module with identical behaviour (step 2, AUD-002, RC-10), as [architecture-target.md](architecture-target.md) section 10.1 and the node `AD07B` of the migration diagram say. It changes what is written at start-up, so it is not done on the maintainer's own initiative.",
+    "alternatives": "(a) Do nothing: the cost is that a failed reopen silently replaces the pointer to the last work and may add a stray piece; the work itself stays in the Projects list. (b) Only add a message and keep the pointer logic: the user learns of it, the stray piece and the moved pointer remain. (c) Fix it first, inside `SaveStatus`, before the move: possible once the characterization case exists, and it would shorten the life of the defect; it is not the order AD-07 chose (tests, then a move with identical behaviour, then behaviour changes), and it would change the component that step 2 must move unchanged. Choosing this order is the user's decision too.",
+    "effort": "M",
+    "migrationRisk": "medium",
     "expectedBenefit": "The pointer to the last work survives a failed reopen and the failure is visible. Removes the one path found where the start-up guard does not hold.",
-    "testing": "First, against the unchanged code, the RC-10 cases with fake timers, the real store and an in-memory IndexedDB: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when there is nothing to reopen; and a new case that pins today's behaviour when `loadProject` or `loadDesign` rejects or returns nothing (it records the stray save and the pointer writes). The fix flips that one case. No such test exists: no test imports `src/ui/shell/SaveStatus.tsx` and no test names the last-project pointer (searched with `git grep` in this batch).",
+    "testing": "First, against the unchanged code, the RC-10 cases with fake timers, the real store and an in-memory IndexedDB, among them: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when there is nothing to reopen; and a case that pins today's behaviour when `loadProject` or `loadDesign` rejects or returns nothing (it records the stray save and the pointer writes). The fix flips that one case. No such test exists: no test imports `src/ui/shell/SaveStatus.tsx` and no test names the last-project pointer (searched with `git grep`).",
     "dependsOn": [
-      "AUD-020"
+      "AUD-020",
+      "AUD-002"
     ],
     "relatedCandidates": [
       "RC-10"
@@ -101,7 +132,7 @@
       "total": 3.85
     },
     "scoreBasis": "judgement",
-    "scoreReasoning": "A small, local fix: high maintainability and testability gain for a data-safety path (the outcome becomes explicit and pinned), little structural change, no performance effect."
+    "scoreReasoning": "A small, local fix: maintainability and testability gain on the save path (the outcome becomes explicit and pinned), little structural change, no performance effect. The total is not near the top although this is the one defect on the save path a user could see: the total measures structural benefit, not urgency (see the note above the ranked table). Effort is M and risk medium because the change needs its characterization case first and changes behaviour on a user path on purpose."
   },
   {
     "id": "AUD-002",
@@ -156,20 +187,37 @@
         "line": 88,
         "symbol": "SaveStatus",
         "note": "`rememberLastProject(project?.id ?? null)` runs for every state without a project, a template edit included"
+      },
+      {
+        "file": "src/store/assistantRun.ts",
+        "line": 63,
+        "symbol": "previewPlan",
+        "note": "the assistant preview runs the plan on the live store (`runCalls`), then restores the whole state at line 80"
+      },
+      {
+        "file": "src/store/designStore.ts",
+        "line": 187,
+        "symbol": "commit",
+        "note": "each previewed call goes through `commit`, which sets `dirtyAt: Date.now()` and `pristine: false` (line 188): a store subscriber sees these intermediate states"
+      },
+      {
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "line": 83,
+        "symbol": "SaveStatus",
+        "note": "today the autosave is a React effect keyed on `design` and `dirtyAt`; whether it ever sees a previewed state was not run"
       }
     ],
     "rootCause": "Persistence of the open document is owned by a React component's lifetime instead of by the layer that owns the document. The store exposes `dirtyAt` and `projectDirtyAt`; the code that reacts to them was placed in the UI (the comment at `src/ui/shell/SaveStatus.tsx:26` records that it was moved out of `App` once already).",
     "affectedFunctionality": "Saving of every edit to a piece or a project, reopening the last work at start, the two last-open pointers, the save status text.",
     "consequences": "Verified by reading: the only writer of the open document exists while one component is mounted; removing or conditionally rendering it stops saving without any error. Theoretical (not run): an edit made in the last 400 ms before the tab is closed or hidden is not written, because no flush exists; the logic can be tested only by rendering the app shell, which is why no test imports it (AUD-020). The order \"reopen settles, then autosave\" is a `useState` flag local to the component.",
-    "recommendation": "AD-07 choice B, RC-10 (verdict reduces): move the three effects into a store-level module that subscribes to the store (the place where `src/store/versions.ts` already lives), started once from the entry; `SaveStatus` keeps only the badge. Add a flush when the page is hidden as a separate, later step. No ADR is needed (no model, schema or network change).",
+    "recommendation": "AD-07 choice B, RC-10 (verdict reduces): move the three effects into a store-level module that subscribes to the store (the place where `src/store/versions.ts` already lives), started once from the entry; `SaveStatus` keeps only the badge. This is step 2 of AD-07 and keeps behaviour identical, the failed-reopen chain of AUD-001 included. One design problem is open: a store subscriber is called for every `set`, so it sees the intermediate states of the assistant preview, which the preview then restores. Comparing `dirtyAt` does not skip them (it changes in them). Guards that would work, by reading and not run (theoretical): decide at the moment the timer fires, against the store as it is then, and write only if the document differs from the one last written or loaded; or have the preview mark itself and let the module ignore notifications while the mark is set. Which one is chosen is settled by the characterization case below. Add a flush when the page is hidden as a separate, later step. No ADR is needed (no model, schema or network change).",
     "alternatives": "(a) Do nothing: the cost is that the data-safety path stays untestable below the app shell and bound to the top bar. (b) Keep the component and add only the hidden-page flush: closes the 400 ms window, keeps the ownership problem. (c) A persistence service behind an interface with the store unaware of it: stronger boundary, more code than the two effects justify (AD-15 chooses no ports).",
     "effort": "M",
     "migrationRisk": "medium",
     "expectedBenefit": "Saving no longer depends on what is rendered; the reopen and autosave rules become unit-testable with fake timers; one owner for the two pointers.",
-    "testing": "The seven characterization cases of RC-10 against the unchanged component first (nothing written before the reopen settles; the placeholder is never saved; one write per burst, 400 ms after the last edit; a piece inside a project is not written to the library; the project path; the pointers; a failing save shows the failed state). The same cases must pass unchanged after the move.",
+    "testing": "The eight characterization cases of RC-10 against the unchanged component first (nothing written before the reopen settles; the placeholder is never saved; one write per burst, 400 ms after the last edit; a piece inside a project is not written to the library; the project path; the pointers; a failing save shows the failed state; an assistant preview that is not applied writes nothing). The same cases must pass unchanged after the move.",
     "dependsOn": [
-      "AUD-020",
-      "AUD-001"
+      "AUD-020"
     ],
     "relatedCandidates": [
       "RC-10"
@@ -279,13 +327,19 @@
         "file": "src/store/keepProportions.ts",
         "line": 13,
         "note": "a subscriber attached at import time"
+      },
+      {
+        "file": "src/store/uiStore.ts",
+        "line": 143,
+        "symbol": "setNotice",
+        "note": "the only action named `setNotice`; it belongs to `useUi` and sets a different field (`{ ok, text }`, `src/store/uiStore.ts:61`)"
       }
     ],
     "rootCause": "The store's rules (every edit through `commit` or `commitProject`, one `set` per edit) are comments. Zustand's `setState` is public, nothing lists the allowed writers, and the file grew to 1377 lines with helper state kept in closures because the actions that share it live in one function body.",
     "affectedFunctionality": "Every edit, undo and redo, selection, the autosave trigger, the assistant preview.",
     "consequences": "Verified by reading: four UI sites and one store-side module write state without an action. Because the built models are stored beside the documents (AUD-004), a direct `set` of a document would leave a stale model; today the direct writes touch `pristine`, `notice` and history only. Subscribers see intermediate states in the multi-`set` actions (`src/viewer/ViewerScene.tsx:391` guards for one of them, per the selector read there). Theoretical: splitting the actions over files changes undo granularity unless the two closure variables move with them.",
-    "recommendation": "AD-10 choice B and RC-11 (verdict redistributes): (1) a surface test that pins the sorted state keys and action names; (2) replace the four UI `setState` calls with named actions (`setPristine` for start-up, the existing notice action for the three others) and add a scan test that `useDesign.setState` appears only inside `src/store`; (3) only then move action families behind the helper seam that already exists (`src/store/designRunActions.ts`, `src/store/designRoomActions.ts`, `src/store/designVariables.ts`), keeping the commit paths and the closure variables in one module.",
-    "alternatives": "(a) Do nothing: the cost is that the write contract stays a comment and the next direct write of a document field produces a stale model with no failing test. (b) Only the scan test and the four action replacements, no file moves: most of the benefit, least risk. (c) Separate stores per concern (document, selection, view flags): AD-08 weighs it and keeps one store, because the single `set` per edit and undo folding assume one.",
+    "recommendation": "AD-10 choice B and RC-11 (verdict redistributes): (1) a surface test that pins the sorted state keys and action names; (2) replace the four UI `setState` calls with two new `useDesign` actions, as AD-10 proposes: one that marks the start-up placeholder pristine, and one that sets or clears `useDesign.notice` (no such action exists today: `notice` is only set inside other actions, for example `src/store/designStore.ts:162`). Do not use `useUi.setNotice` (`src/store/uiStore.ts:143`) for this: it writes the other notice channel, a result object of an import or export, which the target keeps separate ([architecture-target.md](architecture-target.md) section 6) and add a scan test that `useDesign.setState` appears only inside `src/store`; (3) only then move action families behind the helper seam that already exists (`src/store/designRunActions.ts`, `src/store/designRoomActions.ts`, `src/store/designVariables.ts`), keeping the commit paths and the closure variables in one module.",
+    "alternatives": "(a) Do nothing: the cost is that the write contract stays a comment and the next direct write of a document field produces a stale model with no failing test. (b) Only the scan test and the four action replacements, no file moves: most of the benefit, least risk. (c) Separate stores per concern (document, selection, view flags): option C of AD-08 weighs it and keeps one store, because the single `set` per edit and undo folding assume one.",
     "effort": "M",
     "migrationRisk": "medium",
     "expectedBenefit": "The contract becomes a failing test; the hotspot file can be split along an existing seam without changing behaviour.",
@@ -295,8 +349,7 @@
       "RC-11"
     ],
     "relatedDecisions": [
-      "AD-10",
-      "AD-08"
+      "AD-10"
     ],
     "scores": {
       "maintainability": 6,
@@ -488,7 +541,7 @@
     "affectedFunctionality": "Every project edit: add, move, resize, remove, link, bind, group, run and worktop changes, undo steps.",
     "consequences": "Verified by reading: all nineteen calls run for any change, whatever it touched. Theoretical: a pass moved, made conditional or made lazy changes which prune sees which state, and the existing per-rule tests may not notice; cost per edit grows with project size (not measured; `tests/project-edit-time.test.ts:83` holds one wall-clock assertion).",
     "recommendation": "RC-12 (verdict do-nothing for the structure) with the test it names, under AD-10 and AD-09: keep the 82-line function as it is; add a golden of the committed project for a sample project under a fixed list of edits that exercise links, sets, bindings, groups, connections, shared panels and run parts together. Optionally name the five prunes as one exported function so the store and `src/core/projectMove.ts` share it.",
-    "alternatives": "(a) Do nothing, no test: the cost is that the order stays a comment. (b) A declared pass table (name, needs, provides) run by a small driver: makes the order data, but adds an abstraction for one caller; R20 prefers the simpler golden. (c) Dirty flags so only affected passes run: a performance change with no measurement behind it and the highest regression risk.",
+    "alternatives": "(a) Do nothing, no test: the cost is that the order stays a comment. (b) A declared pass table (name, needs, provides) run by a small driver: makes the order data, but adds an abstraction for one caller; section 20 of [requirements.md](requirements.md) (\"Prefer simplification over new abstraction\") prefers the simpler golden. (c) Dirty flags so only affected passes run: a performance change with no measurement behind it and the highest regression risk.",
     "effort": "S",
     "migrationRisk": "low",
     "expectedBenefit": "The order becomes a failing test before anyone touches it; no code moves.",
@@ -661,7 +714,7 @@
     "title": "Sixteen core files form one allowed import-cycle group while the written architecture says they import one way",
     "severity": "medium",
     "confidence": "high",
-    "confidenceBasis": "The closing imports of the three value cycles and the guard's allow-list were read in this batch; the cycle sets themselves were computed by the stage 1 script and by the repository's own guard, not recomputed here.",
+    "confidenceBasis": "The closing imports of the three value cycles and the guard's allow-list were read. The cycle sets were recomputed in review pass 3 from `data/dependency-graph.json` with `python3 -I tools/architecture-audit/closure.py --scc`: three value cycles of 5, 5 and 3 files, one 16-file group when type edges count (the guard counts them), and `src/core/design.ts` in none.",
     "evidence": [
       {
         "file": "tests/core-boundary.test.ts",
@@ -718,17 +771,16 @@
     "rootCause": "The project model was split from one file into many (the barrel `src/core/project.ts` remains) without separating shared leaves first: document types, small helpers (`materialKey`, `requestName`) and the prune functions sit in files that also import their consumers. The guard records the result as an allowance instead of a direction.",
     "affectedFunctionality": "No behaviour. Affects the ability to layer, test in isolation or extract the project model (ADR-279 packages).",
     "consequences": "Verified by reading: the guard cannot detect a new back edge inside the group, because the group is allowed as a whole; the sentence in `docs/architecture.md` is false. Theoretical: module evaluation order inside a value cycle is fragile for top-level code; a package cut of the kernel needs the type join broken first (AD-04).",
-    "recommendation": "AD-03 choice B in the order RC-23 (make `src/core/projectDoc.ts` a type leaf), RC-22 (move the cheap back edges of the model cycle: `materialKey`, `requestName`), and RC-15 step 1 (an id leaf out of `src/core/design.ts`), each with the guard's allow-list edited to the smaller group in the same change. RC-20 and RC-21 are do-nothing: placement with shared and common panels is one algorithm, and no consumer needs a member of the move group alone.",
+    "recommendation": "AD-03 choice B, cycle part, in the order RC-23 (make `src/core/projectDoc.ts` a type leaf), then RC-22 (move the cheap back edges of the model cycle: `materialKey`, `requestName`, the output functions), each with the guard's allow-list edited in the same change. RC-22 needs RC-23 first for its effect on the guard's group. RC-20 and RC-21 are do-nothing: placement with shared and common panels is one algorithm, and no consumer needs a member of the move group alone. The id leaf (RC-15 step 1) is not part of this correction: `src/core/design.ts` is in no cycle; its reason is fan-in and is AUD-035.",
     "alternatives": "(a) Do nothing: the cost is a guard that only freezes the knot, and a false sentence in the architecture document (corrected under AUD-026 either way). (b) Break all three value cycles: RC-20 and RC-21 show this would replace visible imports with parameters for no consumer. (c) Extract the kernel as a workspace package now: AD-04 chooses not to; one ADR per package would be needed (ADR-279).",
     "effort": "M",
     "migrationRisk": "low",
-    "expectedBenefit": "A smaller allowed group (sixteen files to at most fifteen after RC-23, theoretical until a graph is regenerated), a guard that fails on new back edges in the freed files, and a true architecture sentence.",
+    "expectedBenefit": "A smaller allowed group. Computed with `python3 -I tools/architecture-audit/closure.py --scc`, which changes the edges as the candidates describe and changes no code: after RC-23 the 16-file group falls apart into the three value cycles (5, 5 and 3 files; `projectDoc`, `compat` and `sizeLock` are in none); after RC-23 and RC-22 the groups are 5, 3 and 3. RC-22 without RC-23 leaves groups of 12 and 3 under the guard's rule. Theoretical until the guard runs on changed code. The guard then fails on new back edges in the freed files, and the architecture sentence can be made true.",
     "testing": "None new for moves behind the barrel: `pnpm typecheck`, the cycle guard (edited to the smaller group in the same change) and `tests/project-rows-golden.test.ts:87` prove it. The model golden of AUD-023 is not required for these moves.",
     "dependsOn": [],
     "relatedCandidates": [
       "RC-23",
       "RC-22",
-      "RC-15",
       "RC-20",
       "RC-21"
     ],
@@ -753,7 +805,7 @@
     "title": "Layer directions that hold today are not enforced for `src/store`, `src/persist`, `src/online` and `src/shared`",
     "severity": "medium",
     "confidence": "high",
-    "confidenceBasis": "The lint blocks and the scan's rule function were read in this batch. That the directions hold today is a stage 1 graph measurement, not recomputed here.",
+    "confidenceBasis": "The lint blocks and both scans' rule functions were read. That the directions hold today was recomputed in review pass 3 from the edges of `data/dependency-graph.json` (production files): 0 edges of any kind from `src/store` to `src/ui` or `src/viewer`, from `src/persist` to `src/store`, `src/ui`, `src/viewer` or `src/online`, from `src/online` to `src/store`, `src/ui` or `src/viewer`, and from `src/shared` to anything.",
     "evidence": [
       {
         "file": "eslint.config.js",
@@ -775,14 +827,31 @@
         "file": "tests/layering.test.ts",
         "line": 55,
         "symbol": "violation",
-        "note": "the one further rule: `src/ui` may not import `src/persist/db`"
+        "note": "a second scan, rule 1: `src/ui` may not import `src/persist/db`"
+      },
+      {
+        "file": "tests/layering.test.ts",
+        "line": 57,
+        "symbol": "violation",
+        "note": "rule 2: no file outside `src/persist` may import the raw `db` handle (lines 57 to 62)"
+      },
+      {
+        "file": "tests/layering.test.ts",
+        "line": 63,
+        "symbol": "violation",
+        "note": "rule 3: `src/persist` may not import React"
+      },
+      {
+        "file": "tests/layering.test.ts",
+        "line": 82,
+        "note": "its second test: `src/viewer` imports nothing from `src/persist`"
       }
     ],
     "rootCause": "Boundary rules were added one incident at a time (core purity, packages, viewer to ui, ui to the database); the directions nobody has broken yet were never written as rules.",
     "affectedFunctionality": "No behaviour today. Affects every future import between the app layers.",
-    "consequences": "Verified by reading: nothing fails if `src/store` imports `src/ui`, if `src/persist` or `src/online` imports the store or the UI, or if `src/shared` imports the app (ADR-219 states that last rule). The first wrong import would land unnoticed and each later one makes the direction harder to restore.",
+    "consequences": "Verified by reading: nothing fails if `src/store` imports `src/ui`, if `src/persist` or `src/online` imports the store or the UI, or if `src/shared` imports the app (ADR-219 states that last rule). The persist and viewer sides are partly covered by `tests/layering.test.ts`: the UI cannot import `src/persist/db`, nobody outside `src/persist` can import the raw database handle, `src/persist` cannot import React, and the viewer cannot import `src/persist`. None of those four is one of the missing directions. The first wrong import would land unnoticed and each later one makes the direction harder to restore.",
     "recommendation": "AD-01 choice B: add the four cases to the existing scan (`tests/core-boundary.test.ts`) and the matching `no-restricted-imports` patterns to `eslint.config.js`, with one planted import per case in the scan's self-test. No RC is involved.",
-    "alternatives": "(a) Do nothing: free today, and the cost arrives with the first wrong import. (b) Only the scan, no lint: enforced in CI but not in the editor. (c) Workspace packages or a dependency tool as the boundary: far more machinery; no new dependency is allowed by the audit's terms.",
+    "alternatives": "(a) Do nothing: no cost was measured today (there is no such edge to fix); the cost would arrive with the first wrong import. (b) Only the scan, no lint: enforced in CI but not in the editor. (c) Workspace packages or a dependency tool as the boundary: far more machinery; no new dependency is allowed by the audit's terms.",
     "effort": "S",
     "migrationRisk": "low",
     "expectedBenefit": "Four true statements become failing tests at the cost of a few lines in two files that already hold such rules.",
@@ -806,7 +875,7 @@
   },
   {
     "id": "AUD-010",
-    "title": "`src/ui` has no feature boundaries, and two re-exports create dependencies that are not real",
+    "title": "Two re-exports in `src/ui` create dependencies that are not real (the missing feature folders are a separate matter, left as they are by AD-02)",
     "severity": "low",
     "confidence": "high",
     "confidenceBasis": "Both re-exports were read; the importer count of `src/ui/Dialogs.tsx` was made with `git grep` in this batch (22 import lines). That 21 of them use only the shell is a stage 3 (S3-A) statement not re-checked importer by importer.",
@@ -830,8 +899,8 @@
     ],
     "rootCause": "`src/ui` is a flat directory (plus `shell/` and `info/`) where features are file-name groups; when files were split, the old import paths were kept alive with re-exports instead of updating importers.",
     "affectedFunctionality": "No behaviour. Affects the measured fan-in of two hotspot files and what a reader concludes from the import graph.",
-    "consequences": "Verified by reading: importers of the generic dialog shell depend on a file of unrelated dialogs, and importers of room drawings can reach them through the project panel. The dependency graph therefore overstates how central `src/ui/Dialogs.tsx` is. The missing feature folders themselves have a small measured cost (AD-02) and are not proposed.",
-    "recommendation": "AD-02 (keep layers and flat files, remove the two accidental edges) with RC-06 (verdict reduces: importers of the shell import `src/ui/Dialog.tsx` directly, then the re-export is deleted) and the re-export part of RC-02.",
+    "consequences": "Verified by reading: importers of the generic dialog shell depend on a file of unrelated dialogs, and importers of room drawings can reach them through the project panel. The dependency graph therefore overstates how central `src/ui/Dialogs.tsx` is. The missing feature folders themselves have a small measured cost (AD-02); changing them is not part of this finding.",
+    "recommendation": "Two parts, kept apart. (1) The correction: RC-06 (verdict reduces: importers of the shell import `src/ui/Dialog.tsx` directly, then the re-export is deleted) and the re-export part of RC-02. The scores, the effort and the risk of this finding describe this part only. (2) Not a correction: `src/ui` has no feature folders. AD-02 chooses to leave that (its measured cost is small); it is the context in which the two edges appeared, and this finding does not ask to change it.",
     "alternatives": "(a) Do nothing: the cost is a false hotspot and two import paths for the same thing. (b) Feature folders with one public index each and an allow-list: AD-02 rejects it; editor, project and room are one screen and would need wide indexes. (c) Only a lint rule against new imports of the re-exports: stops growth, keeps the edges.",
     "effort": "S",
     "migrationRisk": "low",
@@ -862,7 +931,7 @@
     "title": "Editor components coordinate through untyped runtime channels: a window event, DOM ids, classes and labels, module flags and listener order",
     "severity": "medium",
     "confidence": "medium",
-    "confidenceBasis": "Each channel's producer and consumer lines were read in this batch and the Escape handlers were counted with `git grep` (23 code lines test for `'Escape'` in `src`). What breaks is derived from the code; nothing was run, so every breakage statement is theoretical.",
+    "confidenceBasis": "Each channel's producer and consumer lines were read. Counted with `git grep` in review pass 3: 23 lines in 21 files of `src` test for `'Escape'`, and 16 lines register a `keydown` listener with `addEventListener`. How many distinct handlers that makes, and the order in which they run, was not established. What breaks is derived from the code; nothing was run, so every breakage statement is theoretical.",
     "evidence": [
       {
         "file": "src/ui/CanvasEditor.tsx",
@@ -942,35 +1011,34 @@
     ],
     "rootCause": "The editor shell, the phone card and the dialogs grew as separate components with no shared coordinator for \"open this, focus that, is something modal open\"; each new need took the nearest global (the window, the DOM, a module variable) instead of a typed store field or prop.",
     "affectedFunctionality": "The phone canvas editor's card and focus jumps, dialogs shown in the phone sheet, the results lens, keyboard shortcuts and Escape, the piece-list drag onto the plan and 3D view.",
-    "consequences": "Verified by reading: none of these contracts is visible to the type checker or to the import graph, and no contract test was found for them (S3-A, re-checked here only for the lens event: no vitest test of `openLens` with a mounted listener was found). Theoretical: a relabelled or retranslated field stops receiving focus; a class rename in `src/styles.css` desynchronises the lens or the card; a dialog built without `dialog[open]` lets shortcuts through; the module flag read in render behaves differently when a render runs twice (`StrictMode` is on at `src/main.tsx:38`); 23 Escape handlers depend on capture and registration order.",
-    "recommendation": "Inside AD-11 and RC-03 (verdict redistributes: the phone sheet and card controller becomes one hook with explicit inputs): replace the module flag and the window event by store fields (the store already has a request counter, `sheetAsk`, read at `src/ui/shell/EditorWork.tsx:320`), pass the sheet slot as a ref or context instead of an id, and identify focus targets by a stable key instead of label text. RC-04 is do-nothing for the file but names the test that pins the label contract while it exists. Do not build a general event bus.",
-    "alternatives": "(a) Do nothing: the cost is that six silent contracts stay silent; each has broken nothing that is recorded in the repository documents read. (b) Keep the channels and add one contract test per channel (jsdom can test the event, the id and the flag; not the classes that depend on layout): cheapest protection, no code change. (c) A central command or event bus for the editor: a new abstraction for a handful of requests; R20 prefers the store fields that already exist.",
-    "effort": "M",
-    "migrationRisk": "medium",
-    "expectedBenefit": "Requests between editor parts become typed and testable; the dialog shell stops knowing the editor's DOM; a render no longer has a side effect on module state.",
-    "testing": "First: the hook test of RC-03 (for each trigger, the resulting sheet stop, with the canvas flag on and off, including the keep-closed flag) and the lens test of RC-04 (`openLens` then a mounted `useLensRequests` focuses the named control). These pin today's behaviour before any channel is replaced. Layout-bound parts (class queries) can be pinned only by the on-request browser scripts (AUD-022).",
-    "dependsOn": [
-      "AUD-020",
-      "AUD-025"
-    ],
+    "consequences": "Verified by reading: none of these contracts is visible to the type checker or to the import graph, and no contract test was found for them (S3-A, re-checked here only for the lens event: no vitest test of `openLens` with a mounted listener was found). Theoretical: a relabelled or retranslated field stops receiving focus; a class rename in `src/styles.css` desynchronises the lens or the card; a dialog built without `dialog[open]` lets shortcuts through; the module flag read in render behaves differently when a render runs twice (`StrictMode` is on at `src/main.tsx:38`); the Escape handling (23 lines that test for the key, 16 `keydown` listeners) depends on capture and registration order.",
+    "recommendation": "The same position as [architecture-target.md](architecture-target.md) section 5 and AD-11: the channels stay, as named contracts. Each has one producer and one consumer, no failing case was found in the documents read, and the code read gives no reason to replace them. (1) Write them down in `docs/architecture.md` (AD-19): the `fb:lens` window event, the `#sheet-slot` lookup, focus by label text, the `dialog[open]` test and the Escape order. (2) Add one contract test per channel that jsdom can see (AD-16): `openLens` with a mounted `useLensRequests` focuses the named control (the lens test of RC-04); a dialog opened while the sheet slot is shown renders inside it; a shortcut is ignored while a dialog is open. (3) One channel is replaced, as the target already says: the keep-sheet-closed module flag, which is read and cleared during render, becomes an argument of the action that makes the selection, inside RC-03 (AUD-027) and not before it. Replacing the window event, the slot id or the label lookup with store fields, refs or keys is not recommended: it would add a mechanism without removing a measured problem. Do not build a general event bus.",
+    "alternatives": "(a) Do nothing: the cost is that six silent contracts stay silent; each has broken nothing that is recorded in the repository documents read. (b) Replace the channels: store fields for the lens request and the flag (the store already has a request counter, `sheetAsk`, read at `src/ui/shell/EditorWork.tsx:320`), a ref or context for the sheet slot, a stable key for focus targets. This was the recommendation before review pass 3; it is typed and testable, but it changes three working mechanisms for no measured defect, and the target keeps them. (c) A central command or event bus for the editor: a new abstraction for a handful of requests; section 20 of [requirements.md](requirements.md) (\"Prefer simplification over new abstraction\") speaks against it.",
+    "effort": "S",
+    "migrationRisk": "low",
+    "expectedBenefit": "The contracts between editor parts are written down and a broken one fails a test; a render no longer has a side effect on module state once the flag is an argument.",
+    "testing": "The contract tests are the correction; each is written against the unchanged code. Layout-bound parts (the class queries `.output` and `.selected`) cannot be pinned in jsdom: only the on-request browser scripts see them, and no CI job runs those (ADR-015; see Retired ids). The flag change is covered by the hook test of RC-03.",
+    "dependsOn": [],
     "relatedCandidates": [
       "RC-03",
       "RC-04"
     ],
     "relatedDecisions": [
-      "AD-11"
+      "AD-11",
+      "AD-19",
+      "AD-16"
     ],
     "scores": {
-      "maintainability": 6,
-      "complexity": 5,
+      "maintainability": 4,
+      "complexity": 1,
       "testability": 6,
-      "coupling": 7,
-      "bloat": 1,
+      "coupling": 2,
+      "bloat": 0,
       "performance": 0,
-      "total": 4.85
+      "total": 2.7
     },
     "scoreBasis": "judgement",
-    "scoreReasoning": "The highest coupling score outside the cycles: hidden contracts become explicit; complexity and testability improve with them; no bloat or performance effect."
+    "scoreReasoning": "Documentation and protection: the contracts become written and tested, which is mostly a testability and maintainability gain. Only one channel is removed, so coupling and complexity barely move. Re-scored in review pass 3 when the recommendation changed from replacing the channels to documenting them."
   },
   {
     "id": "AUD-012",
@@ -1136,10 +1204,10 @@
   },
   {
     "id": "AUD-014",
-    "title": "The \"errors block export\" rule is written out in five UI gates plus two counters while the core predicate has no production caller; the document files are not gated",
+    "title": "The \"errors block export\" rule is written out at five blocking gates and one warning in the UI while the core predicate has no production caller; the document files are not gated",
     "severity": "medium",
     "confidence": "high",
-    "confidenceBasis": "All gate lines and the absence of a production caller of `hasErrors` were confirmed with `git grep` and by reading each line in this batch.",
+    "confidenceBasis": "Every site was read, and the list was made with `git grep -n \"severity === 'error'\" -- src packages` in review pass 3; the absence of a production caller of `hasErrors` was confirmed with `git grep`.",
     "evidence": [
       {
         "file": "src/core/build.ts",
@@ -1150,38 +1218,38 @@
       {
         "file": "src/ui/Output.tsx",
         "line": 138,
-        "note": "gate copy on the merged view"
+        "note": "blocking gate 1, on the merged view: `disabled={blocked}` at lines 166, 188 and 198"
       },
       {
         "file": "src/ui/Shopping.tsx",
         "line": 197,
-        "note": "gate copy on the merged view"
+        "note": "blocking gate 2, on the merged view (lines 257 and 278)"
       },
       {
         "file": "src/ui/Assembly.tsx",
         "line": 188,
-        "note": "gate copy on the main view"
+        "note": "blocking gate 3, on the main view (line 273)"
       },
       {
         "file": "src/ui/useNesting.ts",
         "line": 24,
         "symbol": "useNesting",
-        "note": "gate copy on the merged view"
+        "note": "blocking gate 4, on the merged view: no layout run starts (line 27)"
       },
       {
         "file": "src/ui/shell/MoreMenu.tsx",
         "line": 59,
-        "note": "gate copy on the piece model"
+        "note": "blocking gate 5, on the piece model"
       },
       {
         "file": "src/ui/ShareDialogs.tsx",
         "line": 282,
-        "note": "the same expression used for a warning, not a block"
+        "note": "the one warning: the same test shows a note about a shared design and blocks nothing"
       },
       {
         "file": "src/ui/ReviewPack.tsx",
         "line": 80,
-        "note": "an error count derived again for the review pack"
+        "note": "a counter, not a gate: the number of errors for a note (line 136)"
       },
       {
         "file": "src/ui/shell/MoreMenu.tsx",
@@ -1197,13 +1265,39 @@
         "file": "src/ui/shell/MoreMenu.tsx",
         "line": 242,
         "note": "front-view SVG: `disabled={blocked}`; the Fusion script the same at line 254"
+      },
+      {
+        "file": "src/ui/Output.tsx",
+        "line": 39,
+        "note": "counter: errors and warnings of the results header"
+      },
+      {
+        "file": "src/ui/CatalogPage.tsx",
+        "line": 82,
+        "note": "counter: errors of a catalog variant's built model"
+      },
+      {
+        "file": "src/ui/Inspector.tsx",
+        "line": 404,
+        "note": "counter: errors and warnings of the open piece"
+      },
+      {
+        "file": "src/ui/ShareDialogs.tsx",
+        "line": 285,
+        "note": "counter: the number inside the warning"
+      },
+      {
+        "file": "src/ui/shell/checkCounts.ts",
+        "line": 15,
+        "symbol": "useCheckCounts",
+        "note": "counter: the shell's error count, as a stable selector"
       }
     ],
     "rootCause": "ADR-008's rule has no single enforcement point: each output surface was built with its own inline test, and the helper written for it in core was never adopted.",
     "affectedFunctionality": "Cut list and print outputs, shopping list, assembly sheet, sheet layouts, the Files menu (SVG, Fusion script, JSON files), the review pack, shared designs.",
-    "consequences": "Verified by reading: a new output surface gets the rule only if its author copies the expression; the copies test different objects (merged view, main view, piece model). The `MoreMenu` copy tests the piece model, but its two gated buttons render only outside a project (`src/ui/shell/MoreMenu.tsx:220`), where the piece model is the right object, so no wrong result was found there. The design and project JSON files are downloadable with errors; the menu labels them \"to open on another device\" (`src/ui/shell/MoreMenu.tsx:210`), and whether they count as export under ADR-008 is not found in the repo documents read. That is a question for the user, not a defect stated here.",
-    "recommendation": "AD-12 choice B, RC-08 (verdict reduces): one predicate in core (keep `hasErrors`, add the merged-view form if needed), called by the five gates and the two counters; one table test that, with an error in the open piece and in the open project, each export, print and share control is disabled or carries the note. Record the user's answer on the JSON files beside the test.",
-    "alternatives": "(a) Do nothing: the cost is a hard rule enforced by copy and paste, and a dead helper. (b) Only the table test over today's copies: pins behaviour without touching code. (c) A single export service that every output goes through and that refuses on errors: a stronger boundary than five one-line gates need (AD-12 weighs and rejects it).",
+    "consequences": "Two words are used with one meaning each. A **gate** is a yes-or-no test, \"is there any diagnostic of severity error\", whose result disables an output or shows a warning: six sites, of which five block (cut list and prints, shopping list, assembly sheet, sheet layout, the piece's SVG and Fusion files) and one only warns (the shared design dialog). A **counter** is a number of errors shown to the user: six sites, none of which blocks anything. Verified by reading: a new output surface gets the rule only if its author copies the expression; the copies test different objects (merged view, main view, piece model). The `MoreMenu` copy tests the piece model, but its two gated buttons render only outside a project (`src/ui/shell/MoreMenu.tsx:220`), where the piece model is the right object, so no wrong result was found there. The design and project JSON files are downloadable with errors; the menu labels them \"to open on another device\" (`src/ui/shell/MoreMenu.tsx:210`), and whether they count as export under ADR-008 is not found in the repo documents read. That is a question for the user, not a defect stated here.",
+    "recommendation": "AD-12 choice B, RC-08 (verdict reduces): one predicate in core (keep `hasErrors`, add the merged-view form if needed), called by the six gate sites (the five blocking gates and the warning). The six counters are left as they are: a count is not this predicate and blocks nothing. Add one table test that, with an error in the open piece and in the open project, each export, print and share control is disabled or carries the note. Record the user's answer on the JSON files beside the test.",
+    "alternatives": "(a) Do nothing: the cost is a hard rule enforced by copy and paste, and a dead helper. (b) Only the table test over today's copies: pins behaviour without touching code. (c) A single export service that every output goes through and that refuses on errors: a stronger boundary than six one-line tests need (AD-12 weighs and rejects it).",
     "effort": "S",
     "migrationRisk": "low",
     "expectedBenefit": "One enforcement point for a hard rule; the test-only helper gets production callers; a new output surface is covered by the table.",
@@ -1229,63 +1323,77 @@
   },
   {
     "id": "AUD-015",
-    "title": "\"Create or import a document, save it, then open it\" is written out in ten UI places, and a created or imported piece is written twice",
+    "title": "\"Save a new document, then open it\" is written out at twelve UI sites: nine for a project, three for a piece",
     "severity": "medium",
     "confidence": "high",
-    "confidenceBasis": "Seven project sites and the import site were read in this batch; two further piece sites (`src/ui/ShareDialogs.tsx:216`, `src/ui/wizardParts.tsx:751`) are taken from the workflow catalogue and were not re-read, so the count of ten is seven read plus one read plus two reported.",
+    "confidenceBasis": "All twelve sites were read at the baseline in review pass 3, the two piece sites that the first version took from the workflow catalogue included, and the list was made with `git grep -n \"saveProject(\\|saveDesign(\" -- src`. The statement is about the code as written, so it follows from reading alone.",
     "evidence": [
       {
         "file": "src/ui/shell/ProjectsPage.tsx",
-        "line": 119,
-        "note": "new project, then `saveProject` at line 122 with its own error text"
+        "line": 122,
+        "note": "project site 1: new project (made at line 119), saved, opened at line 127, own error text"
       },
       {
         "file": "src/ui/shell/ProjectsPage.tsx",
-        "line": 165,
-        "note": "a fresh project after deleting the open one, saved at line 167"
+        "line": 167,
+        "note": "project site 2: a fresh project after deleting the open one (line 165), opened at line 172"
       },
       {
         "file": "src/ui/Dialogs.tsx",
-        "line": 104,
-        "note": "new project with a `saving` latch, saved at line 106"
+        "line": 106,
+        "note": "project site 3: new project (line 104) with a `saving` latch, opened at line 113"
       },
       {
         "file": "src/ui/Dialogs.tsx",
         "line": 237,
-        "note": "project from a template: save, then `openProject` at line 240"
-      },
-      {
-        "file": "src/ui/WallFill.tsx",
-        "line": 199,
-        "note": "save then open (line 200)"
-      },
-      {
-        "file": "src/ui/RoomFill.tsx",
-        "line": 393,
-        "note": "save then open (line 394)"
+        "note": "project site 4: project from a template, kept for a retry (line 236), opened at line 240"
       },
       {
         "file": "src/ui/ProjectTemplates.tsx",
         "line": 404,
-        "note": "save, then open through `useDesign.getState()` at line 406"
+        "note": "project site 5: project from a template, opened through `useDesign.getState()` at line 406"
+      },
+      {
+        "file": "src/ui/WallFill.tsx",
+        "line": 199,
+        "note": "project site 6: wall fill, opened at line 200"
+      },
+      {
+        "file": "src/ui/RoomFill.tsx",
+        "line": 393,
+        "note": "project site 7: room fill, opened at line 394"
+      },
+      {
+        "file": "src/ui/History.tsx",
+        "line": 312,
+        "note": "project site 8: a version restored as a new project (copy made at line 305), opened at line 313"
       },
       {
         "file": "src/ui/shell/importFile.ts",
         "line": 101,
         "symbol": "importDocument",
-        "note": "imported project: new id, save, open"
+        "note": "project site 9: an imported project with a new id, opened at line 102"
       },
       {
         "file": "src/ui/shell/importFile.ts",
         "line": 105,
         "symbol": "importDocument",
-        "note": "imported piece: new id, `saveDesign`, then `load(copy)` at line 106"
+        "note": "piece site 1: an imported piece with a new id, then `load(copy)` at line 106"
       },
       {
-        "file": "src/store/designStore.ts",
-        "line": 504,
-        "symbol": "load",
-        "note": "`pristine` is true only for `fromStorage`, so the freshly saved piece is saved again by autosave (`src/ui/shell/SaveStatus.tsx:72`)"
+        "file": "src/ui/ShareDialogs.tsx",
+        "line": 216,
+        "note": "piece site 2: a shared design saved as a copy, then `load(copy)` at line 217"
+      },
+      {
+        "file": "src/ui/wizardParts.tsx",
+        "line": 751,
+        "note": "piece site 3: the wizard's result, then `load` at line 753 (or `addPiece` into the open project at line 752)"
+      },
+      {
+        "file": "src/ui/Variables.tsx",
+        "line": 499,
+        "note": "not a site: a project copy is saved and not opened (the user is asked about the set at line 511)"
       },
       {
         "file": "src/ui/shell/importFile.ts",
@@ -1294,14 +1402,14 @@
         "note": "one `catch` reports any failure after validation as a storage failure"
       }
     ],
-    "rootCause": "There is no workflow function for \"make a document current\": the store has `openProject` and `load`, persistence has `saveProject` and `saveDesign`, and each UI entry point composes them itself with its own latch, error text and ordering.",
-    "affectedFunctionality": "New project (two entry points), project from a template (two), room fill, wall fill, deleting the open project, file import, opening a shared design, the wizard's result.",
-    "consequences": "Verified by reading: the rule \"saved before it opens; a failed save opens nothing\" (ADR-193, ADR-248, per the comment at `src/ui/shell/ProjectsPage.tsx:120`) is re-implemented per site, with different guards against a double tap and different error handling. A created or imported piece is written by the caller and again by autosave. Theoretical: a new entry point that opens before saving would let autosave race the first save.",
-    "recommendation": "AD-06 choice B, RC-09 (verdict reduces): one workflow function per document kind in `src/store` beside the facade (`createAndOpenProject(project)`, `saveAndLoadDesign(design)`), returning a result the caller turns into its own message; the piece variant passes `fromStorage` so the second write goes. No ADR is needed.",
-    "alternatives": "(a) Do nothing: the cost is ten copies of a data-safety ordering. (b) Only fix the double write by passing `{ fromStorage: true }` at the three piece sites: removes the extra write, keeps the copies. (c) A command layer between UI and store for every workflow: AD-06 rejects a new layer; the place (`src/store`) already holds two modules of this kind.",
-    "effort": "S",
+    "rootCause": "There is no workflow function for \"make a new document current\": the store has `openProject` and `load`, the facade has `saveProject` and `saveDesign`, and each UI entry point composes them itself with its own latch, error text and ordering.",
+    "affectedFunctionality": "New project (two entry points), project from a template (two), wall fill, room fill, deleting the open project, restoring a version as a new project, file import, opening a shared design, the wizard's result.",
+    "consequences": "Verified by reading: the rule \"saved before it opens; a failed save opens nothing\" (ADR-193, ADR-248, per the comment at `src/ui/shell/ProjectsPage.tsx:120`) is re-implemented per site, with different guards against a double tap and different error handling. The sites that were not in batch S3-A's count of five (wall fill, room fill, version restore, import and the three piece sites) carry the same rule. Theoretical: a new entry point that opens before saving would let autosave race the first save. The second write of a new piece is a different cause and is AUD-034.",
+    "recommendation": "AD-06 choice B, RC-09 (verdict reduces), with the scope of this finding: one workflow function per document kind in `src/store`, in one module beside the facade. `createAndOpenProject(make)` (proposed) serves the nine project sites; `saveAndLoadDesign(design)` (proposed; its home is the same module, RC-09 and AD-06) serves the three piece sites. Each returns a result that the caller turns into its own message. What differs per site stays in the caller: asking for a name, the in-flight latch, the project kept for a retry, and the wizard's branch that adds the piece to the open project. `src/ui/Variables.tsx:499` is out of scope: it saves and does not open. No ADR is needed.",
+    "alternatives": "(a) Do nothing: the cost is twelve copies of a data-safety ordering. (b) Only the five sites of the first RC-09 (the two in `ProjectsPage`, the two in `Dialogs`, `ProjectTemplates`): smaller, and it leaves seven copies of the same rule, which is why the scope was widened. (c) A command layer between UI and store for every workflow: AD-06 rejects a new layer; the place (`src/store`) already holds two modules of this kind.",
+    "effort": "M",
     "migrationRisk": "low",
-    "expectedBenefit": "One implementation of the save-before-open rule, unit-testable with a failing save; one write instead of two for a new or imported piece.",
+    "expectedBenefit": "One implementation of the save-before-open rule per document kind, unit-testable with a failing save.",
     "testing": "A unit test of each function with a failing save (nothing opens, the result says so) and a succeeding save (opened once, saved once). Through the app today: `tests/find-it/library-saves.test.tsx:1` and the store-level `tests/project-undo.test.ts:1`.",
     "dependsOn": [],
     "relatedCandidates": [
@@ -1316,11 +1424,11 @@
       "testability": 6,
       "coupling": 5,
       "bloat": 5,
-      "performance": 1,
-      "total": 5.05
+      "performance": 0,
+      "total": 4.95
     },
     "scoreBasis": "judgement",
-    "scoreReasoning": "Removes real duplication on a data-safety ordering: solid gains on five dimensions, one saved write as the small performance effect."
+    "scoreReasoning": "Removes real duplication on a data-safety ordering: solid gains on five dimensions and no performance effect (the saved write moved to AUD-034). Effort is M, not S: nine UI files change, one site at a time."
   },
   {
     "id": "AUD-016",
@@ -1373,7 +1481,7 @@
     "effort": "S",
     "migrationRisk": "low",
     "expectedBenefit": "The rule and the code say the same thing; later, the viewer stops building document values.",
-    "testing": "None for the documentation change. For the two actions: store-level tests of the new actions (resize one model, set a wall picture's fit) written first; the drag itself can only be checked by the on-request browser scripts (AUD-022).",
+    "testing": "None for the documentation change. For the two actions: store-level tests of the new actions (resize one model, set a wall picture's fit) written first; the drag itself can only be checked by the on-request browser scripts, which no CI job runs (ADR-015; see Retired ids).",
     "dependsOn": [
       "AUD-026"
     ],
@@ -1455,7 +1563,7 @@
     "rootCause": "The backup list was written when the backup was built (ADR-133, schema version 11) and nothing ties it to the schema: a later version can add a table without the backup, and no test compares the two lists.",
     "affectedFunctionality": "Folder and zip backup, restore on another device.",
     "consequences": "Verified by reading: four tables are outside the backup. For `settings` and `accountLinks` the schema comments give a reason to keep them on the device. For `bands` (the user's imported band list) and `recentlyDeleted` no reason was found; a restore on a new device would come back without the imported band list (theoretical, not run). The comment \"Every saved table\" is false as written.",
-    "recommendation": "No RC covers this (RC-28 is do-nothing for `src/persist/db.ts`); it sits beside AD-15. Ask the user whether `bands` and `recentlyDeleted` belong in the backup (an open question for `docs/backlog.md`, not decided here), then add a test that every table of the current schema is either in `BACKUP_TABLES` or in a short, commented exclusion list, so the next table forces the decision. Adding a table to the backup changes the backup file set, not the Dexie schema; whether that needs an ADR depends on whether the backup format counts as a document shape (ADR-011): say \"needs the user's ruling\".",
+    "recommendation": "No RC covers this (RC-28 is do-nothing for `src/persist/db.ts`). The test below is a structure test and belongs to AD-16; AD-15 (no change to how the UI reaches persistence) does not cover it. Ask the user whether `bands` and `recentlyDeleted` belong in the backup (an open question for `docs/backlog.md`, not decided here), then add a test that every table of the current schema is either in `BACKUP_TABLES` or in a short, commented exclusion list, so the next table forces the decision. Adding a table to the backup changes the backup file set, not the Dexie schema; whether that needs an ADR depends on whether the backup format counts as a document shape (ADR-011): say \"needs the user's ruling\".",
     "alternatives": "(a) Do nothing: the cost is a backup that silently omits newer tables and a comment that says otherwise. (b) Only correct the comment and list the exclusions: honest, still unenforced. (c) Derive the backup list from the schema with an exclusion list: the strongest, and the same test in another form.",
     "effort": "S",
     "migrationRisk": "low",
@@ -1464,7 +1572,7 @@
     "dependsOn": [],
     "relatedCandidates": [],
     "relatedDecisions": [
-      "AD-15"
+      "AD-16"
     ],
     "scores": {
       "maintainability": 5,
@@ -1516,12 +1624,22 @@
         "file": "src/main.tsx",
         "line": 43,
         "note": "`void start()`: a rejected language or app import is an unhandled rejection"
+      },
+      {
+        "file": "src/ui/App.tsx",
+        "line": 126,
+        "note": "the top bar, which holds the save badge, is rendered above the pages"
+      },
+      {
+        "file": "src/ui/App.tsx",
+        "line": 157,
+        "note": "the always-mounted editor, with no boundary"
       }
     ],
     "rootCause": "Error handling was added where a failure was expected (WebGL), not as a layer of the shell; React unmounts the whole tree on an uncaught render error, and the start-up promise has no catch.",
     "affectedFunctionality": "Every page and dialog outside the 3D view; start-up; lazy pages (catalog, gaps, info, optimizer).",
-    "consequences": "Theoretical, not run: an exception thrown while rendering any component outside the viewer, or a lazy chunk that fails to load, removes the whole app from the page with no message; a failed dictionary or app import at start leaves an empty page. The saved data is not affected by this path. Autosave lives inside the tree (AUD-002), so it stops with it.",
-    "recommendation": "No RC or AD covers this. Add one boundary at the shell (around the page area in `src/ui/App.tsx`) that shows a short message with a reload control and leaves the top bar mounted, and a catch on `start()` that writes a plain-text message into the root. Keep it to those two places.",
+    "consequences": "Theoretical, not run: an exception thrown while rendering any component outside the viewer, or a lazy chunk that fails to load, removes the whole app from the page with no message; a failed dictionary or app import at start leaves an empty page. The saved data is not affected by this path. Autosave lives inside the tree (AUD-002), so it stops with it; a boundary below the bar would keep it mounted (theoretical).",
+    "recommendation": "Part of AD-11, with the place stated once for both documents: one boundary component of the same shape as `ViewerBoundary`, used inside `App` in two places, around the page area (the Projects page at `src/ui/App.tsx:135` and the `Suspense` of the lazy pages at `src/ui/App.tsx:137`) and around the editor (`src/ui/App.tsx:157`). Both sit below the top bar (`src/ui/App.tsx:126`), so the bar stays mounted, and with it the component that saves (AUD-002). It shows a short message with a reload control; its text goes through `t()` with its Russian entry. The dialogs are not wrapped in this step. Also in scope, as a second small change: a catch on `start()` (`src/main.tsx:43`) that writes a plain message into the root, because no React boundary exists before the first render. AD-11 places the boundary before the editor file moves, since a move is when a render error is most likely to be introduced.",
     "alternatives": "(a) Do nothing: the cost is a blank page on any render error. (b) A boundary per page and per dialog: finer recovery, more components to keep. (c) A global `error` and `unhandledrejection` listener that shows a toast: catches non-render errors too, but cannot restore an unmounted tree.",
     "effort": "S",
     "migrationRisk": "low",
@@ -1529,7 +1647,9 @@
     "testing": "A jsdom test that renders the shell with a page component that throws, and one with a lazy import that rejects, and finds the message by role and text. The new text follows the translation rule.",
     "dependsOn": [],
     "relatedCandidates": [],
-    "relatedDecisions": [],
+    "relatedDecisions": [
+      "AD-11"
+    ],
     "scores": {
       "maintainability": 5,
       "complexity": 1,
@@ -1603,7 +1723,7 @@
   },
   {
     "id": "AUD-020",
-    "title": "The code that saves and reopens the user's work, and three large editor files (`EditorWork.tsx`, `Project.tsx`, `ViewerScene.tsx`), have no test that names them",
+    "title": "The code that saves and reopens the user's work, and three large editor files (`EditorWork.tsx`, `Project.tsx`, `ViewerScene.tsx`), are not pinned by any test that names them",
     "severity": "high",
     "confidence": "medium",
     "confidenceBasis": "\"No direct test import\" is the stage 1 and S2-F measurement (`data/test-map.json`), not recomputed. Confirmed in this batch by search: no file under `tests/` mentions `SaveStatus`, the last-project pointer functions, or a rejecting `loadProject` or `loadDesign`. It does not say the code is unexecuted by tests: app-level tests mount it.",
@@ -1641,13 +1761,28 @@
         "line": 88,
         "symbol": "renderApp",
         "note": "the app-level entry through which these files are reached"
+      },
+      {
+        "file": "tests/find-it/accounts.test.tsx",
+        "line": 44,
+        "note": "an app-level test that waits for the autosaved row"
+      },
+      {
+        "file": "tests/find-it/projects-delete-open.test.tsx",
+        "line": 41,
+        "note": "an app-level test that waits past the autosave delay"
+      },
+      {
+        "file": "tests/find-it/catch-up-editor.test.tsx",
+        "line": 73,
+        "note": "an app-level test that waits for the autosaved project"
       }
     ],
     "rootCause": "The test strategy is two-tier: core and storage are tested directly, the UI is tested from the top through the bare app (the find-it rule, R3). Logic that lives inside UI components, such as autosave timers and the sheet controller, is therefore reachable only through whole-app scenarios, and scenarios for failure paths were not written.",
     "affectedFunctionality": "Autosave, start-up reopen, the phone sheet and card behaviour, the project panel, the 3D scene.",
-    "consequences": "Verified by search: no test fails if the reopen-then-autosave order, the 400 ms debounce, the pointer writes or the failed-reopen behaviour change. Every correction in this register that moves code out of these files (AUD-001, AUD-002, AUD-011, AUD-027) has no proof of equivalence until characterization tests exist. This is the reason AD-16 puts the tests first.",
-    "recommendation": "AD-16 choice B: write the characterization tests the candidates name, before the changes they protect: the seven cases of RC-10 for save and reopen; the sheet-controller hook test of RC-03; the sections tests of RC-01 and RC-02 (ordered headings and field labels per selection). All in jsdom with the existing helper; no new dependency.",
-    "alternatives": "(a) Do nothing: the cost is that every later extraction is unproved, and the data-safety path stays unpinned. (b) Add a coverage provider to find unexecuted lines: a new dev dependency, which the audit's terms exclude and CLAUDE.md gates; it would also not pin behaviour. (c) Rely on the on-request browser scripts: they do not run in CI (AUD-022).",
+    "consequences": "Found by search, not by mutation: no test pins by name the reopen-then-autosave order, the 400 ms debounce, the pointer writes or the failed-reopen behaviour. That is weaker than \"no test would fail\". App-level tests exercise autosave end to end: one waits for the autosaved row (`tests/find-it/accounts.test.tsx:44`), one waits past the delay and checks that a deleted project is not written back (`tests/find-it/projects-delete-open.test.tsx:41`), one waits for the autosaved project to be listed (`tests/find-it/catch-up-editor.test.tsx:73`), and one reads the saved names back (`tests/find-it/library-saves.test.tsx:1`). Some changes to these behaviours would therefore fail a test; which ones was not established, because nobody ran a mutation. For the failed-reopen path no test was found at all. Every correction in this register that moves code out of these files (AUD-001, AUD-002, AUD-027) has no proof of equivalence until characterization tests exist; this is the reason AD-16 puts the tests first. **Severity.** High by the second clause of the rule and its tie-break: the failure paths of saving and the start-up gate are exercised by no CI test found, and three other corrections wait for these tests.",
+    "recommendation": "AD-16 choice B: write the characterization tests the candidates name, before the changes they protect: the eight cases of RC-10 for save and reopen; the sheet-controller hook test of RC-03; the sections tests of RC-01 and RC-02 (ordered headings and field labels per selection). All in jsdom with the existing helper; no new dependency.",
+    "alternatives": "(a) Do nothing: the cost is that every later extraction is unproved, and the data-safety path stays unpinned. (b) Add a coverage provider to find unexecuted lines: a new dev dependency, which the audit's terms exclude and CLAUDE.md gates; it would also not pin behaviour. (c) Rely on the on-request browser scripts: they do not run in CI (ADR-015; see Retired ids).",
     "effort": "M",
     "migrationRisk": "low",
     "expectedBenefit": "The data-safety path and the editor shell get pinned behaviour; the other findings become safe to act on.",
@@ -1676,10 +1811,10 @@
   },
   {
     "id": "AUD-021",
-    "title": "The jsdom acceptance helper turns three default features off and stubs the 3D view, so CI tests non-default UI",
-    "severity": "high",
+    "title": "The jsdom acceptance helper tests the non-default variant of the phone editor (at phone width), of the wizard and of the catalog page, and stubs the 3D view",
+    "severity": "medium",
     "confidence": "high",
-    "confidenceBasis": "The helper and the browser harness were read in this batch; the defaults were read in the three flag modules.",
+    "confidenceBasis": "The helper, the browser harness, the three flag modules and `useCanvas` were read. Counted with `git grep` in review pass 3: the three flag keys are set in two files under `tests/`, the helper and one test file.",
     "evidence": [
       {
         "file": "tests/find-it/setup.tsx",
@@ -1709,13 +1844,34 @@
         "line": 41,
         "symbol": "sheetEditorUnlessChosen",
         "note": "the browser harness also forces the sheet editor unless a script chose"
+      },
+      {
+        "file": "src/ui/CanvasEditor.tsx",
+        "line": 382,
+        "symbol": "useCanvas",
+        "note": "the canvas editor runs only when the flag is on and the screen is a phone (line 384): the helper's `off` changes nothing at 1280 px"
+      },
+      {
+        "file": "tests/find-it/wizard-rework.test.tsx",
+        "line": 26,
+        "note": "the only test file that sets a flag to `on` (the one-form wizard)"
+      },
+      {
+        "file": "tests/canvas-editor.test.ts",
+        "line": 1,
+        "note": "the canvas editor's own logic tests, outside find-it"
+      },
+      {
+        "file": "tests/catalog-finder.test.ts",
+        "line": 1,
+        "note": "the catalog finder's own logic tests, outside find-it"
       }
     ],
     "rootCause": "Each redesign (canvas editor, catalog finder, one-form wizard) shipped as the new default behind a device flag while the existing acceptance tests were kept on the old side by setting the flag in the shared helper, instead of being ported.",
     "affectedFunctionality": "The phone editor, the catalog page and the New-piece wizard as a first-time user gets them.",
-    "consequences": "Verified by reading: unless a test sets the flags itself (the helper's comments name `tests/find-it/wizard-rework.test.tsx` for the wizard), the find-it suite in CI exercises the variants that users reach only through a switch in More. The default phone editor's rendered behaviour is covered by on-request browser scripts (AUD-022). How many find-it tests override the flags was not counted. Theoretical: a regression in a default variant passes CI.",
+    "consequences": "Verified by reading. The claim is narrower than \"CI tests non-default UI\": at 1280 px the canvas-editor flag has no effect, so the desktop half of the find-it runs tests the default editor. What is on the non-default side is the phone editor at 390 px, and the wizard and the catalog page at both widths, except in the one test file that turns the one-form wizard on. The default sides are not untested: the wizard has that find-it file, and the canvas editor and the catalog finder have logic tests; their rendered behaviour at phone width is covered only by the on-request browser scripts, which no CI job runs (ADR-015; see Retired ids). Theoretical: a regression in the rendered default phone editor or catalog finder passes CI. **Severity.** Medium by the tie-break of the severity table: CI exercises part of each default, the helper's choice is deliberate and commented, and no other correction waits for this one (it waits for AUD-025).",
     "recommendation": "AD-16 with AD-17: after the user decides which side of each flag stays (AUD-025), port the acceptance tests to the kept side and delete the override from the helper; until then, make the helper's default the app's default and let the tests that need the old side opt in explicitly, one area at a time. The viewer stub stays (jsdom has no WebGL).",
-    "alternatives": "(a) Do nothing: the cost is that CI's acceptance suite keeps describing UI most users do not see. (b) Run the whole find-it suite twice, once per side: doubles the slowest part of CI and tests a variant that may be deleted. (c) Only add a handful of default-side smoke tests: cheap, partial.",
+    "alternatives": "(a) Do nothing: the cost is that CI's acceptance suite keeps describing, for the phone editor, the wizard and the catalog, the side users reach only through a switch. (b) Run the whole find-it suite twice, once per side: doubles the slowest part of CI and tests a variant that may be deleted. (c) Only add a handful of default-side smoke tests: cheap, partial.",
     "effort": "M",
     "migrationRisk": "low",
     "expectedBenefit": "CI's acceptance tests describe the shipped default; the flags can then be removed with tests on the kept side.",
@@ -1731,75 +1887,16 @@
       "AD-17"
     ],
     "scores": {
-      "maintainability": 7,
+      "maintainability": 5,
       "complexity": 2,
-      "testability": 9,
+      "testability": 7,
       "coupling": 2,
       "bloat": 1,
       "performance": 0,
-      "total": 4.35
+      "total": 3.45
     },
     "scoreBasis": "judgement",
-    "scoreReasoning": "A large testability gain for little structural change; the small bloat score is the override code that goes."
-  },
-  {
-    "id": "AUD-022",
-    "title": "Layout, CSS, WebGL and the 3D view are checked only by 101 browser scripts that no CI job runs",
-    "severity": "medium",
-    "confidence": "high",
-    "confidenceBasis": "The script count (101 files matching `tools/*/find-it*.mjs`) was counted in this batch, the runner's header was read, and the workflow files were searched for the runner and found without it. The pass state of the scripts at the baseline is unknown: none was run.",
-    "evidence": [
-      {
-        "file": "tools/regress.mjs",
-        "line": 1,
-        "note": "\"Regression run in a real browser, on request only (not in CI)\""
-      },
-      {
-        "file": "package.json",
-        "line": 31,
-        "note": "`pnpm regress` is the only entry point"
-      },
-      {
-        "file": "tests/find-it/setup.tsx",
-        "line": 24,
-        "note": "jsdom tests set a width (390 and 1280) but compute no layout"
-      },
-      {
-        "file": "tests/find-it/setup.tsx",
-        "line": 29,
-        "note": "and never render the real 3D view"
-      },
-      {
-        "file": ".github/workflows/ci.yml",
-        "line": 177,
-        "note": "the `test` job runs vitest only"
-      }
-    ],
-    "rootCause": "ADR-015 (no committed browser or end-to-end suite) is a user decision; the scripts exist as on-request tools, so by design nothing schedules them or records their result.",
-    "affectedFunctionality": "The hard rules \"no horizontal page scroll at 390 px\" and \"keyboard focus visible\", every drag in the drawings and in 3D, the 3D scene, CSS-dependent behaviour such as the lens and card.",
-    "consequences": "Verified by reading: two hard rules of CLAUDE.md and all viewer behaviour have no automatic check; a change to `src/viewer` or `src/styles.css` is invisible to CI. This is the stated reason RC-05, RC-24, RC-25 and RC-26 are do-nothing: there would be no proof of equivalence.",
-    "recommendation": "Under AD-16: no change to the policy (ADR-015 stands unless the user says otherwise). Record the pass state once, on the user's request (`pnpm regress`), so the scripts' baseline is known before any roadmap unit that touches layout or the viewer; name the scripts that a unit must run in that unit's acceptance.",
-    "alternatives": "(a) Do nothing: the cost is an unknown baseline for 101 scripts. (b) Run a small subset in CI: contradicts ADR-015 and needs the user's decision. (c) Add a WebGL-capable test renderer for the viewer: a new dependency, excluded by the audit's terms.",
-    "effort": "S",
-    "migrationRisk": "low",
-    "expectedBenefit": "A known baseline for the only checks of layout and 3D, at the cost of one on-request run.",
-    "testing": "None to write. The run of `pnpm regress` is the evidence; its `regress-report/summary.json` is the record.",
-    "dependsOn": [],
-    "relatedCandidates": [],
-    "relatedDecisions": [
-      "AD-16"
-    ],
-    "scores": {
-      "maintainability": 5,
-      "complexity": 1,
-      "testability": 7,
-      "coupling": 1,
-      "bloat": 0,
-      "performance": 0,
-      "total": 3.0
-    },
-    "scoreBasis": "judgement",
-    "scoreReasoning": "Testability and confidence only; nothing in the code changes."
+    "scoreReasoning": "A testability gain for little structural change, scored lower in review pass 3 because the gap is narrower than first stated; the small bloat score is the override code that goes."
   },
   {
     "id": "AUD-023",
@@ -2135,7 +2232,8 @@
     "testing": "The sections tests of RC-01 and RC-02 (for each product kind, selection and mode, the ordered headings and field labels) and the hook test of RC-03, all against the unchanged files; `tests/app-render-count.test.tsx:1` guards render counts across the moves.",
     "dependsOn": [
       "AUD-020",
-      "AUD-025"
+      "AUD-025",
+      "AUD-011"
     ],
     "relatedCandidates": [
       "RC-01",
@@ -2282,7 +2380,7 @@
     "consequences": "Verified by reading: for one render after such a change the stores disagree, and the hooks compute `valid` to hide it; the repair exists only while a component using the hook is mounted. A selector reads another store's state without subscribing to it. No wrong behaviour was found; each effect stops after one extra render (S2-E, re-read here).",
     "recommendation": "AD-08 choice B, RC-13 (verdict reduces): move the two ids (with their design ids) into `useDesign` so the commit, load and undo paths clear them in the same `set`; `hoverId` stays in `useUi`; the two effects and the cross-store selector go. No store is added or split.",
     "alternatives": "(a) Do nothing: the cost is two effects and a transient disagreement that is already handled. (b) Keep the fields in `useUi` and have the design store call a `useUi` action in its commit: one direction more between the stores (`src/store` internal), still two notifications. (c) One merged store: larger than needed.",
-    "effort": "S",
+    "effort": "M",
     "migrationRisk": "low",
     "expectedBenefit": "Selection context has one owner and is valid in every notification; two effects and their state are removed.",
     "testing": "Store-level tests first, with no component: after an edit that removes the pinned or entered space, after loading another piece and after undo, the id is null in the same notification. Today's component tests (`tests/enter-and-focus.test.tsx:45`, `tests/pin-and-deep.test.tsx:1`) must pass unchanged.",
@@ -2296,16 +2394,16 @@
       "AD-08"
     ],
     "scores": {
-      "maintainability": 5,
-      "complexity": 5,
+      "maintainability": 4,
+      "complexity": 4,
       "testability": 5,
-      "coupling": 5,
+      "coupling": 4,
       "bloat": 3,
-      "performance": 1,
-      "total": 4.4
+      "performance": 0,
+      "total": 3.7
     },
     "scoreBasis": "judgement",
-    "scoreReasoning": "Even, moderate gains from removing state and effects; small in scope."
+    "scoreReasoning": "Moderate gains from removing two fields, two effects and a cross-store read; small in scope. Re-graded in review pass 3: effort M, because the store-level tests come first (the register's own table), and lower scores, because no wrong behaviour was found and no speed gain was shown."
   },
   {
     "id": "AUD-030",
@@ -2413,8 +2511,8 @@
     ],
     "rootCause": "ADR-012's rule protects against a mistake that is easy to make in a 1000-line file of similar blocks, and the tests were written per upgrade, each with its own copy of an old schema, instead of one snapshot of every shipped block.",
     "affectedFunctionality": "Opening the saved database on any device that has an earlier version.",
-    "consequences": "Theoretical: an edit to an old block (an index added to version 7, say) passes every test found and changes what an upgrading device sees; Dexie's behaviour in that case was not tested here. The rule is one of the repository's hard rules about saved data.",
-    "recommendation": "Beside RC-28 (do-nothing for `src/persist/db.ts`) and AD-15: one test that reads the declared stores of every version of the database class and compares them with a committed snapshot, so an edit to a shipped block fails and a new version is an explicit snapshot addition. No change to `src/persist/db.ts`; no ADR (the schema does not change).",
+    "consequences": "Theoretical: an edit to an old block (an index added to version 7, say) passes every test found and changes what an upgrading device sees; Dexie's behaviour in that case was not tested here. The rule is one of the repository's hard rules about saved data. **Severity.** Medium by the tie-break of the severity table: upgrades are exercised in CI by per-version tests (`tests/backup.test.ts:365`, `tests/band-list.test.ts:222`), and no other correction in this register waits for this pin.",
+    "recommendation": "Beside RC-28 (do-nothing for `src/persist/db.ts`), under AD-16 (it is a structure test; AD-15 does not cover it): one test that reads the declared stores of every version of the database class and compares them with a committed snapshot, so an edit to a shipped block fails and a new version is an explicit snapshot addition. No change to `src/persist/db.ts`; no ADR (the schema does not change).",
     "alternatives": "(a) Do nothing: the cost is that a hard rule depends on review. (b) A lint or text scan that the lines of old blocks are unchanged against `origin/main`: works, but needs git in the test. (c) Move each version block to its own frozen file: an edit to shipped code, which the rule itself discourages.",
     "effort": "S",
     "migrationRisk": "low",
@@ -2425,7 +2523,7 @@
       "RC-28"
     ],
     "relatedDecisions": [
-      "AD-15"
+      "AD-16"
     ],
     "scores": {
       "maintainability": 4,
@@ -2567,5 +2665,141 @@
     },
     "scoreBasis": "judgement",
     "scoreReasoning": "A narrow coupling and load-size item; the performance score is a theoretical ceiling from a stage 1 byte count."
+  },
+  {
+    "id": "AUD-034",
+    "title": "A created or imported piece is written to the library twice: once by its caller and once by autosave",
+    "severity": "low",
+    "confidence": "medium",
+    "confidenceBasis": "The three callers, `load` and the autosave effect were read in review pass 3. That a second write follows is derived from the code and was not run (theoretical). Split from AUD-015 in review pass 3, so that each finding has one cause.",
+    "evidence": [
+      {
+        "file": "src/ui/shell/importFile.ts",
+        "line": 106,
+        "symbol": "importDocument",
+        "note": "`load(copy)` right after `saveDesign(copy)` (line 105), without `fromStorage`"
+      },
+      {
+        "file": "src/ui/ShareDialogs.tsx",
+        "line": 217,
+        "note": "the same after `saveDesign(copy)` at line 216"
+      },
+      {
+        "file": "src/ui/wizardParts.tsx",
+        "line": 753,
+        "note": "the same after `saveDesign(res.design)` at line 751"
+      },
+      {
+        "file": "src/store/designStore.ts",
+        "line": 504,
+        "symbol": "load",
+        "note": "`pristine` becomes true only when the caller passes `fromStorage`; `dirtyAt` is set to 0 (line 503)"
+      },
+      {
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "line": 72,
+        "symbol": "SaveStatus",
+        "note": "autosave skips only a pristine piece"
+      },
+      {
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "line": 80,
+        "symbol": "SaveStatus",
+        "note": "with `dirtyAt` 0 the delay is 0 ms, so the piece is saved again at once"
+      },
+      {
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "line": 65,
+        "symbol": "SaveStatus",
+        "note": "the comment names the case this path exists for: a freshly opened template, which no caller has saved"
+      }
+    ],
+    "rootCause": "`load` has one flag for \"this document is already in storage\", named after one caller (`fromStorage`). The three callers that have just saved the piece themselves do not pass it, so the store treats the piece as unsaved.",
+    "affectedFunctionality": "Importing a piece file, opening a shared design as a copy, finishing the New-piece wizard outside a project.",
+    "consequences": "By reading, not run (theoretical): one extra IndexedDB write of the same piece and one extra saved-change notification per created or imported piece. No wrong data was found: both writes hold the same piece. The cost was not measured.",
+    "recommendation": "Inside `saveAndLoadDesign(design)` (proposed, RC-09 and AD-06; see AUD-015): after its own successful save, load the piece with `{ fromStorage: true }`. `load` keeps its default, because a freshly opened template relies on the autosave write. A piece from an older file is then upgraded in storage only when it is next edited, as a reopened piece is today (`src/ui/shell/SaveStatus.tsx:71`).",
+    "alternatives": "(a) Do nothing: the cost is one redundant write per new piece. (b) Pass `{ fromStorage: true }` at the three sites without the workflow function: removes the write and keeps the three copies of AUD-015; it needs nothing else first. (c) Make `load` detect an already saved piece itself: it would have to read storage inside a synchronous store action.",
+    "effort": "S",
+    "migrationRisk": "low",
+    "expectedBenefit": "One write instead of two for a new or imported piece.",
+    "testing": "In the unit test of `saveAndLoadDesign`: after a succeeding save the piece is opened once and saved once (the autosave timer is advanced and no second write happens).",
+    "dependsOn": [
+      "AUD-015"
+    ],
+    "relatedCandidates": [
+      "RC-09"
+    ],
+    "relatedDecisions": [
+      "AD-06"
+    ],
+    "scores": {
+      "maintainability": 2,
+      "complexity": 1,
+      "testability": 2,
+      "coupling": 1,
+      "bloat": 1,
+      "performance": 1,
+      "total": 1.45
+    },
+    "scoreBasis": "judgement",
+    "scoreReasoning": "A contained redundancy: small gains everywhere; the performance point is one saved write and is a theoretical ceiling."
+  },
+  {
+    "id": "AUD-035",
+    "title": "`newId` lives in the 1662-line `src/core/design.ts`: 18 production files import that file for the id helper alone",
+    "severity": "low",
+    "confidence": "medium",
+    "confidenceBasis": "Counted in review pass 3 from the imported names on the edges of `data/dependency-graph.json` (stage 1 data, not re-derived from source): 75 production files import `src/core/design.ts`, 43 of them import `newId`, 18 import nothing else. The file's numbers are from `data/metrics.json`. `newId` and the catalog import were read.",
+    "evidence": [
+      {
+        "file": "src/core/design.ts",
+        "line": 28,
+        "symbol": "newId",
+        "note": "an 8-character id from the platform random source; it uses nothing else of the file"
+      },
+      {
+        "file": "src/core/design.ts",
+        "line": 21,
+        "note": "the file imports the catalog's room list, so every importer reaches `src/core/catalog/types.ts` through it"
+      },
+      {
+        "file": "src/core/design.ts",
+        "line": 1185,
+        "symbol": "validateDesign",
+        "note": "the file's largest function (cyclomatic 156, stage 1), unrelated to ids"
+      },
+      {
+        "file": "tests/core-boundary.test.ts",
+        "line": 325,
+        "note": "the transitive model rule lists `src/core/design.ts` and the catalog types file as allowances"
+      }
+    ],
+    "rootCause": "The id helper was written in the first document file and stayed there while the file grew to hold defaults, templates, tree operations and validation.",
+    "affectedFunctionality": "No behaviour. Affects what 18 files depend on in the import graph, and the fan-in of a hotspot (churn 52, stage 1).",
+    "consequences": "Measured: fan-in 75, the second highest in `src/core` after the types barrel. The 18 id-only importers depend, in the graph and for a reader, on a file that changes for four unrelated reasons, and through it on catalog module state. This is a fan-in matter, not a cycle: `src/core/design.ts` is in no import cycle (`python3 -I tools/architecture-audit/closure.py --scc`, first line). The file's 219 transitive production dependents (value edges) do not change with the correction; what the 18 files pull in does. No run-time or bundle effect was measured.",
+    "recommendation": "RC-15 step 1, under the leaf-module part of AD-03: `newId` in a leaf file with no imports, re-exported from `src/core/design.ts` so that no other import has to change; the 18 files import the leaf. It is independent of the cycle work of AUD-008 and of RC-15 step 2 (AUD-028).",
+    "alternatives": "(a) Do nothing: the cost is a hub whose fan-in overstates how many files need the document code. (b) Move it and update all 43 importers: more churn for the same graph result. (c) Split the whole file by concern: that is RC-15 step 2 and AUD-028, which needs goldens first.",
+    "effort": "S",
+    "migrationRisk": "low",
+    "expectedBenefit": "18 files stop depending on the document file; its fan-in falls to 57 if all 18 switch (75 less 18; theoretical until a graph is regenerated).",
+    "testing": "None new: an import-path change is proved by `pnpm typecheck` and `pnpm lint`; the allowance at `tests/core-boundary.test.ts:325` is reviewed in the same change.",
+    "dependsOn": [],
+    "relatedCandidates": [
+      "RC-15"
+    ],
+    "relatedDecisions": [
+      "AD-03"
+    ],
+    "scores": {
+      "maintainability": 3,
+      "complexity": 2,
+      "testability": 1,
+      "coupling": 4,
+      "bloat": 0,
+      "performance": 0,
+      "total": 1.95
+    },
+    "scoreBasis": "judgement",
+    "scoreReasoning": "A small, mechanical coupling reduction on a hub; little effect elsewhere."
   }
 ]

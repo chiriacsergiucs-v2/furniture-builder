@@ -122,3 +122,81 @@ agent (L53).
 
 Corrections (2026-12-05): the thirteen required corrections of the report; the outcome per correction is in the
 table the correction agent appended below.
+
+### Pass 3: outcome per correction (correction agent, 2026-12-05)
+
+How the corrections were made. For every row the code named by the reviewer was read again at the baseline, and
+every graph claim was recomputed from `data/dependency-graph.json` with `tools/architecture-audit/closure.py`
+(`tools/architecture-audit/closure.py:1`). `findings-register.md` and `data/findings.json` are written by one
+generator from one data set, and so are `editor-splitability.md` and `data/refactoring-candidates.json`, so each
+pair agrees by construction. The cross-references between findings, candidates and decisions were then checked in
+both directions by script (0 disagreements). No test of the application was run for these corrections; statements
+about run-time behaviour stay theoretical.
+
+Changes to the set of findings: 34 findings (0 critical, 2 high, 20 medium, 12 low). `AUD-022` is retired,
+`AUD-034` and `AUD-035` are new, `AUD-001` and `AUD-021` went from high to medium.
+
+Where the reviewer and the code disagree:
+
+- Major 8 says RC-22 has "the wrong effect". By value edges, which is what its title names ("Core value cycle (c)"),
+  RC-22 alone does what its text says: the cycle of five becomes a cycle of three and both the builder and
+  `variables.ts` leave it. The reviewer's 12 and 3 is right under the guard's rule, which also counts type edges
+  (`tests/core-boundary.test.ts:292`). Both results are now written down, and the dependence on RC-23 is stated for
+  the guard's rule.
+- Major 8 treats RC-21 as a candidate that would only give "a tidier graph". The simulation shows its first cut would
+  shrink a value cycle from five files to three, the same kind of effect as RC-22. The verdict stays do-nothing, with
+  the criterion stated; "explain" was chosen over "change".
+- Major 5 asks to lower AUD-015 to medium confidence because two sites "were not re-read". All twelve sites were read
+  in this pass, so by the register's rule the confidence is high, and the note says who read what and when.
+- Minor 4 says the register's table makes AUD-001 effort M. Read literally the table would make it L ("a decision by
+  the user before the first"). M was chosen and the table now says how a gating question for the user is counted.
+
+| Item | Outcome | What changed, and where |
+| ---- | ------- | ----------------------- |
+| Required 1 (major 1): AUD-001 against AD-07 | corrected | `findings-register.md` and `data/findings.json` AUD-001: the recommendation is "step 3 of AD-07, on the user's decision", after AUD-020 (tests) and AUD-002 (the move); "fix it first" is now alternative (c). Effort S to M, risk low to medium, `dependsOn` gains AUD-002 (and AUD-002 no longer depends on AUD-001). `architectural-decisions.md` AD-07 names AUD-001 and AUD-002 at their steps; `architecture-target.md` section 10.1 says the same; node `AD07B` of `diagrams/target/migration-dependencies.mmd` and its row in `diagrams/index.json` name AUD-001. Confidence basis rewritten: the two loaders were read (`src/persist/db.ts:323`, `src/persist/db.ts:354`). |
+| Required 2 (major 2, minor 6): the autosave subscriber | corrected | The sentence "compares `dirtyAt` so preview states do not trigger a write" is gone from `architecture-target.md` section 10.1, AD-07 and RC-10. In its place: what the code does (`src/store/assistantRun.ts:63`, `src/store/assistantRun.ts:80`, `src/store/designStore.ts:187`), stated as an open design problem, with two guards that would work by reading only (not built, not run). RC-10 gains characterization case 8 (an assistant preview that is not applied writes nothing) in the document and in `requiredTests`; AUD-002, AUD-020 and the target's section 11 say eight cases. "Nothing is added" in RC-10 and "adds nothing" in AD-03 now say what is added. The edge label in `diagrams/target/system-architecture.mmd` no longer says "compares dirtyAt". |
+| Required 3 (major 3): AUD-018 and AD-11 | corrected | AUD-018 is linked to AD-11 (`relatedDecisions`, both cross-reference tables, the "no decision" list). One place for the boundary in AUD-018, AD-11 and the target's section 4: inside `App`, around the page area and around the editor, below the top bar (`src/ui/App.tsx:126`, `src/ui/App.tsx:135`, `src/ui/App.tsx:157`); the catch on `start()` (`src/main.tsx:43`) is in scope in all three. |
+| Required 4 (major 4): AUD-011 against the target | corrected | The code gave no reason to replace the channels, so AUD-011 now takes the target's position: document them (AD-19), one contract test per channel that jsdom can see (AD-16), and only the render-time module flag is replaced, inside RC-03. Replacing the channels became alternative (b). Re-scored 4.85 to 2.70, effort M to S, risk medium to low, `dependsOn` emptied; AUD-027 now depends on AUD-011. AD-11 and the target's section 5 say the same. "23 Escape handlers" is now "23 lines in 21 files test for `'Escape'`, 16 lines register a `keydown` listener" (both counted with `git grep`), in AUD-011, the "Not findings" table and the target. |
+| Required 5 (major 5): save-then-open | corrected | One list of twelve sites, each read: nine for a project (with `src/ui/History.tsx:312`) and three for a piece; `src/ui/Variables.tsx:499` is listed as not a site (it saves and does not open). Same list and scope in AUD-015, RC-09 (title, files, facts 1 to 13), AD-06 and the target's sections 3, 7 and 11, and in three target diagrams. `saveAndLoadDesign(design)` (proposed) has a home: the RC-09 module, AD-06. The double write is its own finding, AUD-034. AUD-015: effort S to M, total 5.05 to 4.95, confidence stays high (see "disagree" above). |
+| Required 6 (major 6): AUD-003 | corrected | "The existing notice action" is replaced by two new `useDesign` actions as in AD-10, with a warning against `useUi.setNotice` (`src/store/uiStore.ts:143`), in AUD-003 and in AD-10's context. |
+| Required 7 (major 7): AUD-021 and the severity rule | corrected | AUD-021's title and consequences are narrowed to the phone editor at phone width and the wizard and catalog flags (`src/ui/CanvasEditor.tsx:382` read; the flag keys are set in two files under `tests/`, counted). The severity table has a tie-break for a missing check; under it AUD-020 stays high, AUD-021 is medium (total 4.35 to 3.45), AUD-031 stays medium with the reason written, and AUD-022 is retired. |
+| Required 8 (major 8): the cycles | corrected, with two differences from the reviewer (see above) | RC-15 is out of AUD-008 and out of the cycle part of AD-03; the id leaf has its own finding, AUD-035 (75 importers, 43 import `newId`, 18 import nothing else; recomputed). The simulation is `python3 -I tools/architecture-audit/closure.py --scc`; its algorithm and result table are in `editor-splitability.md` ("Cycle simulation"). Results under the guard's rule: RC-23 alone 5, 5, 3; RC-22 alone 12, 3; both 5, 3, 3. RC-22 is marked dependent on RC-23 in the document, in `independentlyDeployable`, in ordering constraints 3 and 4 and in the diagram node label (the edge RC23 to RC22 was already solid). The criterion that separates RC-22 and RC-23 from RC-21 is stated in "How to read", RC-21, RC-22, RC-23 and AD-03. |
+| Required 9 (minor 1): the export gate | corrected | One definition in RC-08, AD-12, the target's section 7 and AUD-014: a gate is the yes-or-no test (six sites: five block, one warns); a counter is a number shown (six sites, out of scope). Each site was read. |
+| Required 10 (minor 2): AUD-009 | corrected | The evidence lists the four rules `tests/layering.test.ts` enforces (lines 55, 57, 63 and 82) and the text says which directions stay unchecked. The zero-edge counts were recomputed. |
+| Required 11 (minor 3): decisions and findings | corrected | Every "Relates to" in `architectural-decisions.md` starts with its finding ids, and the summary table has a Findings column. The tests of AUD-017 and AUD-031 are under AD-16 (AD-15 says so). AD-08 is removed from AUD-003 (its option C is still cited in the text). Checked by script in both directions: finding to candidate, finding to decision, decision table to decision section, register tables to JSON. |
+| Required 12 (minors 4, 8, 9, 10; missing requirement on `dependsOn`) | corrected | Effort of AUD-001 and AUD-029 is M; AUD-029 re-scored 4.40 to 3.70. "R20" is written out as section 20 of the requirements in AUD-005 and AUD-011. AUD-022 is retired and listed under "Retired ids" with its facts. AUD-010's title and text separate the two-edge fix from the feature folders that AD-02 leaves. One sentence on why rank is not urgency sits above the ranked table. `dependsOn` added where one finding must precede another inside a shared candidate: AUD-001 on AUD-002, AUD-027 on AUD-011, AUD-034 on AUD-015. |
+| Required 13 (minors 5, 7): the script, RC-25 and RC-29 | corrected | The closure script is in the repository and was rerun with the same numbers; `editor-splitability.md` cites the path and the command. RC-25 and RC-29 are labelled "not evaluated (body not read)" in the document, the result table and the counts; the JSON keeps `verdict: "do-nothing"` with the reason in `verdictReason` and a `verdictNote` field. RC-29 was not split, because its files were not judged. |
+| Minor 1 | corrected | See required 9. |
+| Minor 2 | corrected | See required 10. |
+| Minor 3 | corrected | See required 11. |
+| Minor 4 | corrected | See required 12 and "disagree" above. |
+| Minor 5 | corrected | See required 13. The reasoning "fan-in 1 to 5, so nobody else pays" is no longer given as a verdict; RC-29 says low fan-in does not show that a file is fine inside. |
+| Minor 6 | corrected | See required 2. |
+| Minor 7 | corrected | See required 13. |
+| Minor 8 | corrected | See required 12. |
+| Minor 9 | corrected | AUD-022 is retired, not merged: its facts are under "Retired ids", the coverage gap is in AUD-021, and the five places that cited it now cite ADR-015 and "Retired ids". |
+| Minor 10 | corrected | See required 12. |
+| Unsupported claim 1: AUD-001 "high" | corrected by lowering it | Severity medium. The finding says case by case what is and is not lost: no saved row is overwritten or deleted, the automatic return to the last work is lost without a message, and a stray piece is saved when the row is missing or invalid. The words "or the pointer to it" left the high rule. Not established, and said so: which cases occur on real devices and how often. |
+| Unsupported claim 2: AUD-020 "no test fails" | corrected | Now "not pinned by name", with the app-level tests that exercise autosave cited (`tests/find-it/accounts.test.tsx:44`, `tests/find-it/projects-delete-open.test.tsx:41`, `tests/find-it/catch-up-editor.test.tsx:73`, `tests/find-it/library-saves.test.tsx:1`) and the statement that no mutation was run. |
+| Unsupported claim 3: the Escape line without "theoretical" | corrected | See required 4. |
+| Unsupported claim 4: "too cheap to defer" (RC-06), "free today" | corrected | RC-06: "judged small (S; its cost was not measured)". "Free today" was in AUD-009's alternative (a), not in AD-01: now "no cost was measured today". AD-01's reason says "judged one small change (effort S; not measured)". |
+| Unsupported claim 5: the Escape order "is two lines", "no failing case was reproduced" | corrected | The target's section 5 says the two listeners are two of 16, that no failing case is recorded in the documents read, and that whether one exists is untested. |
+
+Not corrected: nothing. Left as they are, on purpose: AD-17 still chooses "the user decides" (the reviewer calls it
+honest and asks for no change); the other files whose bodies were not read in full (`src/ui/Elevation.tsx`,
+`src/ui/RoomDrawings.tsx`, `src/ui/CatalogPage.tsx`, most of `src/viewer/ViewerScene.tsx`) keep their verdicts and
+stay listed under "Not verified" in `editor-splitability.md`, since the reviewer named only RC-25 and RC-29.
+
+Follow-up for the roadmap, which was written at the same time and which this agent may not edit. Read from
+`data/migration-plan.json` and `migration-roadmap.md` as they stood when these corrections ended:
+
+- MU-06 lists the retired `AUD-022`, so `check.py stage3` reports "unknown finding AUD-022" until the unit drops the id
+  (its work, one recorded `pnpm regress` run, is still described under "Retired ids").
+- `AUD-034` and `AUD-035` are in no unit.
+- MU-01 speaks of seven autosave cases (now eight, with the preview case) and MU-12 of a subscriber on `dirtyAt` (now
+  an open design problem).
+- MU-22 describes AUD-011 as replacing the channels with store fields (now: document, contract tests, and only the
+  module flag replaced).
+- The units for RC-09 and RC-08 should use the twelve sites and the six gate sites; RC-22 follows RC-23; the
+  failed-reopen fix is AD-07 step 3 and waits for the user.
+- Severities changed: AUD-001 and AUD-021 are medium.
