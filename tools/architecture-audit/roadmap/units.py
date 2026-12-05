@@ -5,6 +5,8 @@ CHECKS = ("Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format
 PICK = "The user picks this unit (ADR-016: no refactor or polish unless the user asks)."
 ROW = "One row in `docs/backlog.md` (id from `pnpm next-id`)."
 NOADR = "none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary)"
+FEAS = (" Feasibility is unproven: nothing in this unit was written or run by the audit, and its size is a "
+        "judgement (review pass 5).")
 
 U = []
 
@@ -15,23 +17,28 @@ def unit(**k):
     k.setdefault("decisions", [])
     k.setdefault("userDecisions", [])
     k.setdefault("adr", NOADR)
+    k.setdefault("keepId", False)
+    k.setdefault("ownProtection", "")
     U.append(k)
 
 
 # ---------------------------------------------------------------- baseline-protection
 unit(
     id="MU-01", title="Store and saving characterization tests", phase="baseline-protection", size="M",
-    scope="Tests only, written against the unchanged code: the save and reopen path, the store's public surface, "
-          "the commit pipeline of a project, the stored-model invariant and undo. Nothing under `src/` changes.",
+    scope="Tests only, written against the unchanged code: the save and reopen path, the store's public surface "
+          "and the commit pipeline of a project. Nothing under `src/` changes. The stored-model invariant and "
+          "the undo property test were part of this unit until review pass 5; they are MU-33 now, because they "
+          "need a hand-made call for every store action and no unit of the saving track waits for them.",
     files=[],
     newFiles=["tests/autosave-characterization.test.tsx", "tests/store-surface.test.ts",
-              "tests/commit-project-golden.test.ts", "tests/store-model-invariant.test.ts",
-              "tests/store-undo-property.test.ts"],
-    preconditions=PICK + " No other precondition: this is the first unit of the critical path.",
+              "tests/commit-project-golden.test.ts"],
+    preconditions=PICK + " No other precondition: this is the first unit of the critical path." + FEAS +
+                  " What is not known until the first run: which of the two set-ups below the autosave cases "
+                  "can use.",
     dependsOn=[],
     changes=[
-        "(proposed) `tests/autosave-characterization.test.tsx`: the eight cases of RC-10 with fake timers, the real "
-        "store and the rendered `SaveStatus` component: (1) nothing is written before the reopen settles; (2) the "
+        "(proposed) `tests/autosave-characterization.test.tsx`: the eight cases of RC-10 against the rendered "
+        "`SaveStatus` component, with time and storage controlled in one of the two ways of the next entry: (1) nothing is written before the reopen settles; (2) the "
         "placeholder is never saved when nothing is remembered; (3) one write per burst of edits, 400 ms after the "
         "last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a "
         "session version; (6) a failed write yields the failed state; (7) the last-project pointer during a "
@@ -39,6 +46,21 @@ unit(
         "(src/store/assistantRun.ts:63 to src/store/assistantRun.ts:80), with the timers run out, no row was "
         "written and no pointer changed, whether the document had unsaved edits before the preview or not (in "
         "the first case exactly the pre-preview document is written, once).",
+        "How time and storage are controlled in that file (theoretical: neither set-up was built or run; "
+        "testing-audit.md section 6.4). The combination has no precedent in the repository: two test files use "
+        "fake timers (tests/drag-glue.test.tsx:73, tests/orbiting.test.ts:99) and neither opens a database. "
+        "The fake IndexedDB schedules its work through `setImmediate`, which fake timers replace unless told "
+        "otherwise, so under `vi.useFakeTimers()` with no options every Dexie call would wait for the clock "
+        "(read in `node_modules`, not run). Approach 1: `vi.useFakeTimers({ toFake: ['setTimeout', "
+        "'clearTimeout', 'Date'] })` with the real store and the fake IndexedDB, for the cases that count "
+        "stored rows and pointers (2, 3, 4, 5, 7, 8); it works only if the fake IndexedDB still finds a real "
+        "`setImmediate`. Approach 2: `src/store/libraryStore.ts` mocked with promises the test resolves or "
+        "rejects itself (the way tests/audit-saving.test.tsx:11 mocks `src/persist/db.ts` and keeps the "
+        "original), with default fake timers. Case 1 (nothing written before the reopen settles), case 6 (a "
+        "failed write) and the failed-reopen case need a load or save promise the test controls, so they can "
+        "only be written with the mocked `libraryStore`; they then pin the calls made to the library store, not "
+        "what reaches IndexedDB. If approach 1 stalls on the unchanged code, every case uses approach 2 and the "
+        "pull request says so.",
         "(proposed) in the same file, one further case outside RC-10's eight, which records today's behaviour "
         "after a FAILED reopen (`loadProject` or `loadDesign` rejects, src/ui/shell/SaveStatus.tsx:46): what is "
         "written and which pointers change (AUD-001). It is a pin of known behaviour; MU-07 is the unit that "
@@ -48,13 +70,7 @@ unit(
         "(proposed) `tests/commit-project-golden.test.ts`: the committed project of a sample project after a "
         "fixed list of edits that exercise links, sets, bindings, groups, connections, shared panels and run "
         "parts together (RC-12), and an edit refused by a lock leaves the project identical.",
-        "(proposed) `tests/store-model-invariant.test.ts`: after every catalogued store action `model` deep-equals "
-        "`buildModel(design)`, `projectModel` equals `buildProjectModel(project)`, and the drilled piece equals "
-        "its project item (AUD-004); the action list comes from the catalogue `tests/assistant.test.ts` already "
-        "enumerates.",
-        "(proposed) `tests/store-undo-property.test.ts`: a seeded sequence of actions, undo all (deep equal to "
-        "the start), redo all (deep equal to the end).",
-        "(proposed) in the same file, a ninth case for the assistant preview: `previewPlan` commits on the live "
+        "(proposed) in `tests/autosave-characterization.test.tsx`, a ninth case for the assistant preview: `previewPlan` commits on the live "
         "store and then restores it (src/store/assistantRun.ts:60 to src/store/assistantRun.ts:80), so `dirtyAt` "
         "and `pristine` change in between; the case pins that a preview followed by the 400 ms delay writes "
         "nothing (review pass 3, major 2).",
@@ -72,12 +88,12 @@ unit(
         "Every new test passes on the commit before any later unit (the characterization rule of "
         "testing-audit.md section 6).",
         "`pnpm exec vitest run tests/autosave-characterization.test.tsx tests/store-surface.test.ts "
-        "tests/commit-project-golden.test.ts tests/store-model-invariant.test.ts "
-        "tests/store-undo-property.test.ts` exits 0.",
+        "tests/commit-project-golden.test.ts` exits 0.",
+        "The pull request states, per autosave case, which of the two set-ups it uses.",
         "`git diff --stat` of the pull request names no file under `src/`, `packages/` or `supabase/`.",
     ],
     tests=[
-        "New (this unit): the five proposed files above.",
+        "New (this unit): the three proposed files above.",
         "Existing, must stay green: `tests/store-shape.test.ts`, `tests/project-undo.test.ts`, "
         "`tests/place-and-undo.test.ts`, `tests/back-to-project-commit.test.ts`, `tests/assistant.test.ts`, "
         "`tests/find-it/library-saves.test.tsx`, `tests/audit-saving.test.tsx`, `tests/editing-flows.test.ts`, "
@@ -85,13 +101,102 @@ unit(
     ],
     improvement="No structural number changes (tests only). Measurable: test files that import "
                 "`src/ui/shell/SaveStatus.tsx` rise from 0 (measured, `data/test-map.json`) to 1; the store "
-                "surface, the pass order of `commitProject` and the stored-model invariant each get their first "
-                "pin (0 to 1 test each). Re-measure the first with `node tools/architecture-audit/run.mjs` "
+                "surface and the pass order of `commitProject` each get their first pin (0 to 1 test each). Re-measure the first with `node tools/architecture-audit/run.mjs` "
                 "against the merge commit (see 'How improvement is measured').",
     rollback="Revert the one pull request; only test files go. Independently revertible as long as no later unit "
-             "has merged; after MU-13 a revert removes its proof, so revert that first.",
-    findings=["AUD-020", "AUD-001", "AUD-002", "AUD-003", "AUD-004", "AUD-005"],
-    candidates=["RC-10", "RC-11", "RC-12", "RC-14"], decisions=["AD-16", "AD-07", "AD-09", "AD-10"],
+             "has merged; after MU-13 or MU-11 a revert removes its proof, so revert that first.",
+    findings=["AUD-020", "AUD-001", "AUD-002", "AUD-003", "AUD-005"],
+    candidates=["RC-10", "RC-11", "RC-12"], decisions=["AD-16", "AD-07", "AD-10"],
+)
+
+unit(
+    id="MU-33", keepId=True, title="Stored-model invariant and undo property tests", phase="baseline-protection",
+    size="L",
+    scope="Tests only, written against the unchanged code: the stored models equal the models built from their "
+          "sources after every store action, and undo and redo return the same documents. Split from MU-01 in "
+          "review pass 5 (its id continues after the last unit; no other id changed). Nothing under `src/` "
+          "changes.",
+    files=[],
+    newFiles=["tests/store-model-invariant.test.ts", "tests/store-undo-property.test.ts"],
+    preconditions=PICK + " Independent of every other unit." + FEAS + " What is not known until it is written: "
+                  "how many actions need state that one fixture cannot reach (a room, a run, a kit lock), and "
+                  "so how long the action table and its skip list are. The size L is for the hand-made calls: "
+                  "one per action.",
+    dependsOn=[],
+    changes=[
+        "(proposed) `tests/store-model-invariant.test.ts`: after each action of the test's own action table "
+        "`model` deep-equals `buildModel(design)`, `projectModel` equals `buildProjectModel(project)`, and the "
+        "drilled piece equals its project item (AUD-004).",
+        "The action table is written by hand. The assistant catalogue has 108 entries "
+        "(src/store/assistantActions.ts:93); an entry carries the name and type of each argument, not a value, "
+        "so each of the 108 needs a valid call made for the fixture (the id of a piece, of a space, of a run "
+        "part). Argument fixtures come from the test itself: a project of template pieces built the way "
+        "`twoPieces` builds one (tests/assistant.test.ts:19), an open piece loaded from a template "
+        "(tests/assistant.test.ts:56), and one function per action that takes the current state and returns "
+        "the arguments.",
+        "The excluded actions are added by hand. `EXCLUDED` (src/store/assistantActions.ts:473) has 47 names "
+        "the assistant may not call, and they include the paths that commit a whole document: `updateProject`, "
+        "`addPiece`, `addPieceAt`, `insertTemplate`, `replaceItem`, `linkTemplate`, `fillRoom`, `editItem`, "
+        "`backToProject`, `dropItemAt`, `placeAt`, `replaceDesign` and `restoreProjectTo`. Each gets a call in "
+        "the table; `load` and `openProject` set the fixture up and are checked after they run. The history "
+        "actions (`undo`, `redo`, `undoProject`, `redoProject`, `jumpProject`) are checked for the invariant "
+        "after each step of the undo test below. Every other excluded name (view state, gestures, internals) "
+        "gets either a call or one line in a skip list inside the test, with its reason; which of those write "
+        "a document was not read in this audit.",
+        "A completeness case: the test fails when a function-valued key of the store (listed the way "
+        "tests/assistant.test.ts:28 lists them) is in neither the table nor the skip list. From the merge of "
+        "this unit on, a pull request that adds a store action therefore adds its line here; that holds for any "
+        "work in the repository, not only for units of this plan.",
+        "(proposed) `tests/store-undo-property.test.ts`: a sequence of actions drawn from the same table by a "
+        "seeded generator written in the test (no new dependency; the seed is printed on failure), then undo "
+        "all and redo all. It compares `design` and `project`, not the whole state: `dirtyAt` and the history "
+        "arrays differ by construction.",
+        "Sequence length and the flows left out are named in the test. The history is capped at 100 steps "
+        "(`HISTORY`, src/store/designStore.ts:116; the piece history at src/store/designStore.ts:185, the "
+        "project history at src/store/designStore.ts:375), so a sequence is shorter than the cap (proposed: 30 "
+        "steps) and the number of undo calls is read from the length of the history array, not from the number "
+        "of actions (an amended commit, src/store/designStore.ts:366, adds no step). An edit to a piece drilled "
+        "into from the project editor does not push to `past` (src/store/designStore.ts:181, "
+        "src/store/designStore.ts:185); it is one project step, so the piece sequence (undone with `undo`) and "
+        "the project sequence (undone with `undoProject`) are separate cases and drilled edits run only in the "
+        "second. Left out, each with its reason in the test: actions that open or replace a document (`load`, "
+        "`openProject`, `replaceDesign`, `restoreProjectTo`; what they do to the history was not read), and "
+        "the assistant's `applyPlan`, which writes `past` itself (src/store/assistantRun.ts:98).",
+        "One further case pins the cap as it is (theoretical, from reading src/store/designStore.ts:185): after "
+        "101 one-step edits of a piece, undoing all returns the design as it was after the first edit, not the "
+        "start.",
+        ROW,
+    ],
+    nonGoals=[
+        "No production change. `src/store/useView.ts` and the build sites stay as they are (RC-14, AD-09: do "
+        "nothing).",
+        "No property-testing library and no other new dependency.",
+        "No change to `CATALOG` or `EXCLUDED` and none to `tests/assistant.test.ts`.",
+    ],
+    acceptance=[
+        CHECKS,
+        "Both tests pass on the commit before any later unit (the characterization rule of testing-audit.md "
+        "section 6).",
+        "`pnpm exec vitest run tests/store-model-invariant.test.ts tests/store-undo-property.test.ts` exits 0, "
+        "and the undo test run twice with the same seed makes the same sequence.",
+        "The pull request states the number of actions in the table and in the skip list.",
+        "A model rebuild skipped in one action in a scratch branch makes the invariant test fail (shown in the "
+        "pull request, not committed).",
+        "`git diff --stat` of the pull request names no file under `src/`, `packages/` or `supabase/`.",
+    ],
+    tests=[
+        "New (this unit): the two proposed files above.",
+        "Existing, must stay green: `tests/assistant.test.ts`, `tests/store-shape.test.ts`, "
+        "`tests/project-undo.test.ts`, `tests/place-and-undo.test.ts`, `tests/back-to-project-commit.test.ts`.",
+    ],
+    improvement="No structural number changes (tests only). Measurable: the stored-model invariant gets its "
+                "first pin (0 to 1 test); store actions run by an invariant test go from 0 to the number in the "
+                "table, stated in the pull request; undo is checked over sequences instead of one action at a "
+                "time (0 to 1 test).",
+    rollback="Revert the one pull request; only test files go. Independently revertible until MU-14, MU-15, "
+             "MU-16 or MU-25 merges; they rely on these pins.",
+    findings=["AUD-004", "AUD-003", "AUD-020"], candidates=["RC-14", "RC-11"],
+    decisions=["AD-16", "AD-09", "AD-10"],
 )
 
 unit(
@@ -102,12 +207,24 @@ unit(
     files=["package.json"],
     newFiles=["tests/model-golden.test.ts", "tests/validate-design-golden.test.ts",
               "tests/validate-project-golden.test.ts", "tests/upgrade-matrix.test.ts", "tests/fixtures/designs/"],
-    preconditions=PICK + " Independent of every other unit.",
+    preconditions=PICK + " Independent of every other unit." + FEAS + " The golden's determinism in "
+                  "particular is unproven until the test has run twice (see the acceptance).",
     dependsOn=[],
     changes=[
-        "(proposed) `tests/model-golden.test.ts`: the full ordered panel list (id, role, label, box, material, "
-        "bands, front and drawer fields) of every template, catalog variant and sample project, compared with a "
-        "committed JSON.",
+        "(proposed) `tests/model-golden.test.ts`: the full ordered panel list (id, normalised as the next entry "
+        "says, role, label, box, material, bands, front and drawer fields) of every template, catalog variant "
+        "and sample project, compared with a committed JSON.",
+        "Ids in the model golden (proposed, not built; testing-audit.md section 6.6). A panel id is built from "
+        "the id of its space (src/core/cabinet.ts:310) and space ids come from `newId`, which is random "
+        "(src/core/design.ts:28), so every call of a template or a catalog variant gives new ids and the list "
+        "cannot be committed as the model gives it. Proposed: normalise ids by order of appearance before "
+        "writing and before comparing, which is what the repository already does (tests/panel-front-kind.test.ts:74 "
+        "replaces them by `#1`, `#2` and so on; tests/project-rows-golden.test.ts:56 replaces item, run and "
+        "node ids by their place). The golden then pins the structure of an id and which panels share a space, "
+        "not the id text. The other options, both weaker here: stubbing `crypto.randomUUID` with a counter "
+        "makes the golden depend on the number and order of `newId` calls, so a refactor that creates a space "
+        "earlier fails it while the model is the same; committed fixture documents with fixed ids do not follow "
+        "a template that changes.",
         "(proposed) `tests/validate-design-golden.test.ts` and `tests/validate-project-golden.test.ts`: a corpus "
         "of broken documents and the exact ordered message list each validator returns.",
         "(proposed) `tests/upgrade-matrix.test.ts` with `tests/fixtures/designs/v<N>.json`: one stored design per "
@@ -128,6 +245,9 @@ unit(
         CHECKS,
         "The new tests pass on unchanged code; a deliberate one-millimetre change to one box in a scratch branch "
         "makes `tests/model-golden.test.ts` fail (shown in the pull request, not committed).",
+        "Determinism is checked by running the test twice on the unchanged code, in two separate processes, "
+        "with the write switch off the second time: the golden written by the first run passes in the second "
+        "(shown in the pull request).",
         "`FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` exits 0 (no geometry changes, run once to record "
         "the baseline the later core units compare with).",
         "`git diff --stat` names no file under `src/`.",
@@ -142,7 +262,7 @@ unit(
                 "from 0 (testing-audit.md section 6.6: none found) to 1; validators with a message golden rise "
                 "from 0 to 2; schema versions with a stored fixture rise from 0 to the number of readable versions.",
     rollback="Revert the pull request (tests, fixtures and one script line). Independently revertible until "
-             "MU-18 or MU-19 merges; they rely on these goldens.",
+             "MU-10, MU-18 or MU-19 merges; they rely on these goldens.",
     findings=["AUD-023", "AUD-028"], candidates=["RC-15", "RC-16", "RC-17"], decisions=["AD-16", "AD-18"],
 )
 
@@ -154,12 +274,19 @@ unit(
     files=[],
     newFiles=["tests/dexie-versions-snapshot.test.ts", "tests/backup-tables.test.ts"],
     preconditions=PICK + " Independent of every other unit. The backup test pins today's list; it does not need "
-                         "the user's answer on which tables belong in a backup (decision D8).",
+                         "the user's answer on which tables belong in a backup (decision D8)." + FEAS +
+                  " Whether the declared stores of every shipped version can be read from the database class "
+                  "without opening thirteen databases was not tried.",
     dependsOn=[],
     changes=[
         "(proposed) `tests/dexie-versions-snapshot.test.ts`: reads the declared stores of every version of the "
         "database class and compares them with a committed snapshot, so an edit to a shipped block fails and a "
         "new version is an explicit snapshot addition (AUD-031).",
+        "The snapshot is not the only place a new version edits, and the test's header comment says so: 14 "
+        "assertions in 11 test files hard-code the current version number (`git grep -n \"verno).toBe(13)\" -- "
+        "tests` at the baseline, for example tests/backup.test.ts:387, tests/band-list.test.ts:134 and "
+        "tests/history.test.ts:256). The pull request that adds version 14 also edits those lines. This unit "
+        "does not change them.",
         "(proposed) `tests/backup-tables.test.ts`: every table of the current schema is either in `BACKUP_TABLES` "
         "or in a short commented exclusion list inside the test; the four tables outside the backup today are "
         "listed there as 'not in the backup at the baseline, decision open' (AUD-017).",
@@ -199,7 +326,15 @@ unit(
     newFiles=["tests/inspector-sections.test.tsx", "tests/project-panel-sections.test.tsx",
               "tests/editor-sheet-triggers.test.tsx", "tests/lens-requests.test.tsx",
               "tests/sheet-slot-contract.test.tsx"],
-    preconditions=PICK + " Independent of every other unit.",
+    preconditions=PICK + " Independent of every other unit." + FEAS + " Unproven in particular: the rows of "
+                  "`tests/editor-sheet-triggers.test.tsx` that render `EditorWork` with the canvas editor. "
+                  "`src/ui/CanvasEditor.tsx` reads element boxes (`getBoundingClientRect`, "
+                  "src/ui/CanvasEditor.tsx:122, src/ui/CanvasEditor.tsx:374) and observes sizes when "
+                  "`ResizeObserver` exists (src/ui/CanvasEditor.tsx:342); jsdom computes no layout and returns "
+                  "zero boxes, so what the canvas editor renders there, and whether a sheet stop can be observed "
+                  "with the canvas flag on, is not known until the test is written. A row that cannot be "
+                  "observed in jsdom is listed in the pull request as 'browser only' and stays with the browser "
+                  "record of MU-06; it is not dropped without a word.",
     dependsOn=[],
     changes=[
         "(proposed) `tests/inspector-sections.test.tsx`: for each product kind x selection x mode, the ordered "
@@ -260,7 +395,15 @@ unit(
     newFiles=["tests/find-it/canvas-editor.test.tsx"],
     preconditions=PICK + " No decision on the variants is needed: both sides stay tested, the old side by "
                          "explicit opt-in. Which existing tests pass at the default is not known until the helper "
-                         "is switched (not verified in the audit), so the size is an upper bound.",
+                         "is switched (not verified in the audit), so the size is an upper bound." + FEAS +
+                  " For scale only, an estimate by `git grep -l` over the 120 `tests/find-it/*.test.tsx` files "
+                  "at the baseline, made in the correction of review pass 5 (a file that mentions a word is not "
+                  "a file that fails): 25 mention `catalog` (case ignored); 15 mention `New piece`, `wizard` or "
+                  "`startNew`; 66 mention `Compose`, `sheet` or `Sheet`, 27 of them call `openSheet`; 83 mention at "
+                  "least one of these; 119 use both widths (`WIDTHS`). The reviewer's own figures for the second "
+                  "and third group (36 and 54) were not reproduced with these patterns. Also unproven: that "
+                  "`tests/find-it/canvas-editor.test.tsx` can find the canvas editor's controls by role in "
+                  "jsdom, for the reason given in MU-04 (no layout, zero boxes).",
     dependsOn=[],
     changes=[
         "`tests/find-it/setup.tsx`: remove the three unconditional overrides (tests/find-it/setup.tsx:97, "
@@ -278,7 +421,8 @@ unit(
         "No production change and no deletion of a variant (MU-26, MU-27, MU-28, each on the user's decision).",
         "No change to the browser harness default (`tools/lib/harness.mjs`).",
         "Other find-it files under `tests/find-it/` are edited only when they fail at the default; they are not "
-        "listed in `files` because the list is unknown until the run (up to 121 files exist there).",
+        "listed in `files` because the list is unknown until the run (120 test files and two helper files exist "
+        "there at the baseline).",
     ],
     acceptance=[
         CHECKS,
@@ -291,7 +435,7 @@ unit(
     ],
     tests=[
         "New (this unit): `tests/find-it/canvas-editor.test.tsx`.",
-        "Existing, must stay green: the whole `tests/find-it` project (121 test files at the baseline), among "
+        "Existing, must stay green: the whole `tests/find-it` project (120 test files at the baseline), among "
         "them `tests/find-it/wizard-rework.test.tsx`, `tests/find-it/wizard.test.tsx`, "
         "`tests/find-it/catalog.test.tsx`, `tests/find-it/catalog-pagination.test.tsx`, "
         "`tests/find-it/library-saves.test.tsx`.",
@@ -307,19 +451,34 @@ unit(
 
 unit(
     id="MU-06", title="Record the browser scripts' pass state once", phase="baseline-protection", size="S",
-    scope="A recorded run of the on-request browser scripts, so every later unit that touches layout, CSS or the "
-          "3D view has a before list. No code changes. It serves the part of AUD-021 that jsdom cannot see (the "
+    scope="Two recorded runs of the on-request browser scripts, one per phone editor side, so every later unit "
+          "that touches layout, CSS or the 3D view has a before list for the side it keeps. No code changes. It serves the part of AUD-021 that jsdom cannot see (the "
           "canvas editor's layout at phone width); the policy that no CI job runs these scripts (ADR-015) is not "
           "a finding and does not change.",
     files=[],
-    newFiles=["docs/research/<date>-regress-baseline/summary.json", "docs/research/<date>-regress-baseline/README.md"],
+    newFiles=["docs/research/<date>-regress-baseline/summary-sheet.json",
+              "docs/research/<date>-regress-baseline/summary-canvas.json",
+              "docs/research/<date>-regress-baseline/README.md"],
     preconditions="user decision: D9, the user asks for the browser run (`pnpm regress` runs on request only; "
                   "toggle `browser-on-demand`). Needs a Chromium the harness can start.",
     dependsOn=[],
     changes=[
-        "Run `pnpm regress` on the then-current `main`; copy `regress-report/summary.json` and the failure list "
-        "into (proposed) `docs/research/<date>-regress-baseline/`, with the commit sha and the script count.",
-        "Scripts that fail at the baseline are listed as failing-before, not fixed here.",
+        "Run `pnpm regress` twice on the then-current `main`, because one run sees one side only. The harness "
+        "starts every page with the sheet editor and the step-by-step wizard unless the script chose for itself "
+        "(tools/lib/harness.mjs:39 to tools/lib/harness.mjs:48); a script that passes `appDefault`, or any "
+        "script when `CANVAS_DEFAULT=1` is set, gets the app's own defaults (tools/lib/harness.mjs:58). Run 1, "
+        "the sheet record: the default harness mode. Run 2, the canvas record: `CANVAS_DEFAULT=1 pnpm regress` "
+        "(the runner starts each script with no `env` option, so its own environment is passed on, "
+        "tools/regress.mjs:180; read, not run).",
+        "Copy each run's `regress-report/summary.json` and failure list into (proposed) "
+        "`docs/research/<date>-regress-baseline/`, with the commit sha, the script count and the number of "
+        "scripts that pass, per run.",
+        "The canvas record is expected to be largely red, and that is its content: the harness comment says "
+        "that 70 of 94 scripts timed out behind the canvas editor in the run of 2026-11-26 "
+        "(tools/lib/harness.mjs:35). That figure is the repository's comment, not a run of this audit. Scripts "
+        "that fail in either run are listed as failing-before for that side, not fixed here.",
+        "The sheet record is also the before list for everything that is not the phone editor (the 3D view, "
+        "the plan, prints): those scripts do not depend on the side.",
         ROW,
     ],
     nonGoals=[
@@ -328,12 +487,12 @@ unit(
     ],
     acceptance=[
         "`pnpm docs:check` exits 0.",
-        "The record names the commit, the number of scripts run (101 `find-it*.mjs` files at the audited baseline) and a "
-        "PASS or FAIL per script.",
+        "Each of the two records names the commit, the harness mode, the number of scripts run (101 "
+        "`find-it*.mjs` files at the audited baseline), a PASS or FAIL per script and the pass count.",
     ],
     tests=["None added. The run itself is the evidence: `tools/regress.mjs` and every `tools/*/find-it*.mjs`."],
     improvement="Measurable: browser scripts with a known pass state at a named commit go from 0 (not verified "
-                "in the audit, limitations.md) to the number run. Nothing structural changes.",
+                "in the audit, limitations.md) to the number run, once per side. Nothing structural changes.",
     rollback="Revert the pull request (documentation only). Independently revertible.",
     findings=["AUD-021"], decisions=["AD-16"], userDecisions=["D9"],
 )
@@ -357,8 +516,11 @@ unit(
            "src/ui/shell/useEditorShortcuts.ts", "src/ui/Inspector.tsx", "src/ui/RoomDrawings.tsx",
            "src/store/designStore.ts", "src/store/assistantRun.ts"],
     newFiles=["tests/export-gate.test.tsx", "tests/in-project-selector.test.ts"],
-    preconditions=PICK + " Independent of every other unit.",
-    dependsOn=[],
+    preconditions=PICK + " MU-04 merged: commit 3 replaces expressions in `src/ui/shell/EditorWork.tsx`, which no "
+                         "test imports at the baseline, and in `src/ui/Inspector.tsx`; MU-04's pins are their "
+                         "protection (review pass 5, major 4). Commits 1 and 2 do not need it and may be split "
+                         "off as an earlier pull request if the user wants them first.",
+    dependsOn=["MU-04"],
     changes=[
         "Commit 1 (RC-06): the 22 production importers and one test that take `Dialog` from `src/ui/Dialogs.tsx` "
         "import `src/ui/Dialog.tsx` directly; the re-export is deleted.",
@@ -399,7 +561,14 @@ unit(
         "blocked note is found by the text 'Fix the problems listed under Checks first'.",
     ],
     tests=[
-        "New, before the change they protect: `tests/export-gate.test.tsx`, `tests/in-project-selector.test.ts`.",
+        "Protection, commit by commit. Commit 1 changes import paths only: the type checker and the build "
+        "prove it, and a behaviour test adds nothing. Commit 2: `tests/export-gate.test.tsx` is written first "
+        "inside this unit and passes on the unchanged code; it is the pin of what the six gate sites block or "
+        "warn about. Commit 3: before (MU-04) `tests/editor-sheet-triggers.test.tsx` and "
+        "`tests/inspector-sections.test.tsx`, because the replaced expressions sit in the editor files; "
+        "`tests/in-project-selector.test.ts` covers the new selector and helper only, which do not exist "
+        "before, so it is not a characterization test. The store part of commit 3 exports a constant that "
+        "exists and adds one selector: no action and no state key changes, so MU-01 is not a dependency.",
         "Existing, must stay green: `tests/find-it/shell-shortcuts.test.tsx`, `tests/prints-exports-ui.test.tsx`, "
         "`tests/dead-code.test.ts`, the whole find-it project.",
     ],
@@ -455,13 +624,16 @@ unit(
         "(proposed) `tests/find-it/shell-error.test.tsx`: a page component that throws and a lazy import that "
         "rejects each show the message, found by role and visible text at 390 and 1280 px, with the top bar "
         "still present; the same for a throwing editor.",
-        "Unit: the sync status is `offline` for the typed offline error and `error` for any other; an import "
-        "whose open step throws reports today's message (recorded first).",
+        "Unit: the sync status is `offline` for the typed offline error and `error` for any other, as the "
+        "cases recorded first say; an import whose open step throws reports today's message (recorded first).",
         "`tests/network-boundary.test.ts` passes unchanged.",
     ],
     tests=[
-        "Before: an import test where the open step throws, recording today's message.",
-        "New: `tests/find-it/shell-error.test.tsx`; unit cases for the sync status.",
+        "Written first inside this unit, passing on the unchanged code before a production line changes: an "
+        "import test where the open step throws, recording today's message; unit cases that record today's "
+        "sync status for the offline error and for any other error (the two text tests, "
+        "src/online/client.ts:318). Both pass unchanged after the change.",
+        "New: `tests/find-it/shell-error.test.tsx`.",
         "Existing, must stay green: `tests/sync.test.ts`, `tests/supabase-adapter.test.ts`, "
         "`tests/network-boundary.test.ts`, `tests/bundle-boundary.test.ts`.",
     ],
@@ -469,6 +641,14 @@ unit(
                 "2 (page area, editor); decisions made by matching error text in `src/online/client.ts` fall from 2 to 0 "
                 "(`git grep`). No metric of the audit scripts is expected to move.",
     rollback="Revert the pull request. Independently revertible; no stored value is involved.",
+    ownProtection="No baseline unit covers `src/online/client.ts`, `src/ui/shell/importFile.ts` or the shell's "
+                  "start-up, so the unit carries its own pins: the import case and the sync-status cases, "
+                  "written first against the unchanged code. They are judged enough for the two corrections of "
+                  "AUD-019, which change how a decision is made and not its result. The boundary and the "
+                  "start-up catch add a handler where there is none, so there is no earlier handler behaviour "
+                  "to pin; what they must leave alone is the app with no error, which the find-it project "
+                  "renders. The catch in `src/main.tsx` is not reached by the find-it helper, which renders "
+                  "the app without the entry file: it stays unpinned.",
     findings=["AUD-018", "AUD-019"], decisions=["AD-11"],
 )
 
@@ -485,10 +665,12 @@ unit(
            "src/core/projectRuns.ts", "src/core/projectWorktops.ts", "src/core/design.ts",
            "tests/core-boundary.test.ts"],
     newFiles=["src/core/id.ts", "src/core/projectOutput.ts"],
-    preconditions=PICK + " Independent of every other unit. The result of each step was derived from the edge "
+    preconditions=PICK + " MU-02 merged (review pass 5, major 4): files of the model move, and the model golden "
+                         "is the one pin that sees a panel that moves but keeps its size; the row golden cannot "
+                         "(testing-audit.md section 6.6). The result of each step was derived from the edge "
                          "list and not confirmed by regenerating the graph (editor-splitability.md, 'Not "
                          "verified'), so each commit re-measures before the next.",
-    dependsOn=[],
+    dependsOn=["MU-02"],
     changes=[
         "Commit 1 (RC-23): `src/core/projectDoc.ts` imports the two variable types from the file that defines "
         "them and declares the `Connection` interface beside the document; `src/core/connections.ts` re-exports "
@@ -514,13 +696,15 @@ unit(
         CHECKS,
         "`pnpm exec vitest run tests/core-boundary.test.ts` passes after each commit with the allow-list equal to "
         "the smaller group, never a superset.",
-        "`tests/project-rows-golden.test.ts` and, if MU-02 has merged, `tests/model-golden.test.ts` are identical "
-        "(no golden regenerated in this pull request).",
+        "`tests/project-rows-golden.test.ts` and `tests/model-golden.test.ts` (MU-02) pass with their goldens "
+        "identical (no golden regenerated in this pull request).",
         "`FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` exits 0 (files of the model move).",
         "Every importing test passes unchanged (157 test files import `src/core/design.ts`, measured).",
     ],
     tests=[
-        "No new test: moves behind re-exports are proved by the type checker and the cycle guard (RC-22, RC-23).",
+        "Before (MU-02): `tests/model-golden.test.ts`.",
+        "No new test in this unit: moves behind re-exports are proved by the type checker and the cycle guard "
+        "(RC-22, RC-23); the golden is there for what those two cannot see.",
         "Existing, must stay green: `tests/core-boundary.test.ts`, `tests/project-rows-golden.test.ts`, "
         "`tests/fuzz.test.ts`, `tests/arrange.test.ts`, `tests/connections-typed.test.ts`.",
     ],
@@ -550,9 +734,11 @@ unit(
            "src/ui/WallFill.tsx", "src/ui/RoomFill.tsx", "src/ui/shell/importFile.ts", "src/ui/History.tsx",
            "src/ui/ShareDialogs.tsx", "src/ui/wizardParts.tsx", "src/store/libraryStore.ts"],
     newFiles=["src/store/openDocument.ts", "tests/open-document.test.ts"],
-    preconditions=PICK + " Independent of every other unit; it shares files with MU-08 and MU-09, so it is not "
-                         "in their parallel group.",
-    dependsOn=[],
+    preconditions=PICK + " MU-01 merged (review pass 5, major 4): commit 2 changes how often a piece is "
+                         "written, so the save path is pinned on the unchanged code first; if this unit landed "
+                         "before MU-01, MU-01 would record the changed behaviour as the baseline. It shares "
+                         "files with MU-08 and MU-09, so it is not in their parallel group.",
+    dependsOn=["MU-01"],
     changes=[
         "(proposed) `src/store/openDocument.ts` (beside `src/store/saveToCatalog.ts` and `src/store/versions.ts`, "
         "which are workflows already): `createAndOpenProject(project)` and `saveAndLoadDesign(design)`, each "
@@ -567,8 +753,9 @@ unit(
         "Commit 2 (AUD-034), the separate cause: a created or imported piece is written twice, once by its "
         "caller and once by autosave. Inside `saveAndLoadDesign`, after its own successful save, the piece is "
         "loaded with `{ fromStorage: true }` (pristine is set from it at src/store/designStore.ts:504). `load` "
-        "keeps its default, because a freshly opened template relies on the autosave write. Its own test: one "
-        "write per created or imported piece.",
+        "keeps its default, because a freshly opened template relies on the autosave write. Its own test is "
+        "written first against the unchanged code, where it records two writes per created or imported piece; "
+        "commit 2 changes that expectation to one, and the diff of the test shows only that.",
         "(proposed) `tests/open-document.test.ts`, written first: with a failing save nothing opens and the "
         "result says so; with a succeeding save the document is opened once and saved once.",
         "No visible text changes.",
@@ -585,10 +772,12 @@ unit(
         "Each entry point still shows the same message on a failed save and opens nothing; one tap makes one "
         "project (the existing guards stay).",
         "`tests/open-document.test.ts` passes; `tests/find-it/library-saves.test.tsx` passes unchanged.",
-        "If MU-01 has merged: `tests/autosave-characterization.test.tsx` passes unchanged.",
+        "`tests/autosave-characterization.test.tsx` (MU-01) passes with unchanged expectations after both "
+        "commits: none of its cases creates or imports a piece through the twelve sites.",
     ],
     tests=[
-        "New, first: `tests/open-document.test.ts`.",
+        "Before (MU-01): `tests/autosave-characterization.test.tsx`.",
+        "New, first: `tests/open-document.test.ts`, and in it the write-count case of commit 2.",
         "Existing, must stay green: `tests/find-it/library-saves.test.tsx`, `tests/project-undo.test.ts`, "
         "`tests/layering.test.ts`.",
     ],
@@ -637,7 +826,8 @@ unit(
         "`git grep -n \"split(':')\" -- src/viewer` prints nothing (5 lines at the baseline).",
         "`git grep -n \"setSafetyConfirmed\" -- src` prints nothing.",
         "A catalog test for a safety-regulated item with the confirmation on and off passes before and after.",
-        "On the user's request only (D9): `pnpm regress move-3d` PASS list equal to the list of MU-06. Without "
+        "On the user's request only (D9): `pnpm regress move-3d` PASS list equal to MU-06's sheet record (the "
+        "3D scripts do not depend on the phone editor side). Without "
         "it the viewer's behaviour is unverified and the reply says so.",
     ],
     tests=[
@@ -649,6 +839,16 @@ unit(
                 "module variables written by the UI fall from 2 to 1 (the wizard's stays until MU-26). No cycle "
                 "or fan-in number is expected to move.",
     rollback="Revert the pull request, or either of its two commits. No stored value is involved.",
+    ownProtection="No baseline unit covers `src/viewer`: jsdom has no WebGL, and the browser record (MU-06) is "
+                  "gated on D9, so an ungated unit cannot wait for it. The unit carries its own pins, written "
+                  "first against the unchanged code: `tests/panel-item-id.test.ts` records the id that "
+                  "`placeItem` gives (the item id, the separator, the node id) and what happens to an imported "
+                  "id that contains the separator; the catalog safety case records the answer with the "
+                  "confirmation on and off. They pin the producer and the new function. The five call sites in "
+                  "`src/viewer` are proved by the type checker only; what the 3D view does with them is "
+                  "unverified without D9, and the acceptance says so. Residual risk: a site that takes a "
+                  "different part of the id than the function returns, which the building session reads site "
+                  "by site.",
     findings=["AUD-013", "AUD-007"], decisions=["AD-05"],
 )
 
@@ -783,10 +983,16 @@ unit(
            "src/ui/ProjectSettings.tsx", "src/ui/DefinitionLists.tsx", "src/core/sizeLock.ts",
            "src/ui/Inspector.tsx", "src/ui/shell/MoreMenu.tsx", "tests/core-boundary.test.ts",
            "tests/size-lock-note.test.tsx"],
+    newFiles=["tests/refusal-kinds.test.tsx"],
     preconditions=PICK + " MU-01 and MU-13 merged (ordering constraint 5 of editor-splitability.md: surface "
-                         "test, RC-10, then the contract).",
-    dependsOn=["MU-01", "MU-13"],
+                         "test, RC-10, then the contract), and MU-33 merged: the unit adds actions and a state "
+                         "key on the paths the invariant test runs.",
+    dependsOn=["MU-01", "MU-13", "MU-33"],
     changes=[
+        "First commit, before any production change: (proposed) `tests/refusal-kinds.test.tsx`, a table of each "
+        "refusal form of `resizeBlocked`, in English and Russian, and whether `SizeLockNote` recognises it. It "
+        "is written against the unchanged regular-expression matcher and passes there. The later commit "
+        "switches recognition from text to kind, and the table's expected column does not change.",
         "The three notice writes (`src/ui/Output.tsx`, `src/ui/ProjectSettings.tsx`, "
         "`src/ui/DefinitionLists.tsx`) call the store's notice action.",
         "A scan case, with one planted call in the scan's self-test: `useDesign.setState` appears only inside "
@@ -795,7 +1001,8 @@ unit(
         "kit, binding, move); `SizeLockNote` tests the kind and the regular-expression matcher in "
         "`src/ui/Inspector.tsx` is deleted. Each refusal that is dropped today gets a recorded verdict: notice "
         "due or not.",
-        "The surface list of MU-01 gains the new state key in the same pull request.",
+        "The surface list of MU-01 gains the new state key, and the action table of MU-33 the new action, in "
+        "the same pull request.",
         ROW,
     ],
     nonGoals=[
@@ -812,12 +1019,16 @@ unit(
         "after MU-13).",
         "The scan's self-test fails when its planted call is removed from the expected list (the guard catches "
         "what it claims).",
-        "A table test: each refusal form of `resizeBlocked` is recognised by the note in English and Russian, "
-        "before (by text) and after (by kind).",
+        "`tests/refusal-kinds.test.tsx` passes on the first commit (recognition by text) and on the last (by "
+        "kind) with the same expected column.",
+        "`tests/store-model-invariant.test.ts` and `tests/store-undo-property.test.ts` (MU-33) pass; their "
+        "diff is the added table line.",
         "`tests/store-shape.test.ts` still counts one notification per edit.",
     ],
     tests=[
-        "Before: the refusal table against the unchanged matcher; `tests/store-surface.test.ts` (MU-01).",
+        "Before, first commit of this unit: `tests/refusal-kinds.test.tsx` against the unchanged matcher.",
+        "Before (MU-01): `tests/store-surface.test.ts`. Before (MU-33): `tests/store-model-invariant.test.ts`, "
+        "`tests/store-undo-property.test.ts`.",
         "Existing, must stay green: `tests/size-lock-note.test.tsx`, `tests/lock.test.ts`, "
         "`tests/param-locks.test.ts`, `tests/editing-flows.test.ts`, `tests/store-shape.test.ts`, "
         "`tests/core-boundary.test.ts`.",
@@ -836,9 +1047,10 @@ unit(
     files=["src/store/uiStore.ts", "src/store/useEntered.ts", "src/ui/Inspector.tsx",
            "src/store/designStore.ts", "src/store/designState.ts"],
     newFiles=["tests/selection-context.test.ts"],
-    preconditions=PICK + " MU-01 and MU-13 merged. It shares store files with MU-14, so the two are not in the "
-                         "same parallel group; either order works.",
-    dependsOn=["MU-01", "MU-13"],
+    preconditions=PICK + " MU-01, MU-13 and MU-33 merged (the unit changes the commit, load and undo paths, "
+                         "which the invariant and undo tests of MU-33 run). It shares store files with MU-14, "
+                         "so the two are not in the same parallel group; either order works.",
+    dependsOn=["MU-01", "MU-13", "MU-33"],
     changes=[
         "(proposed) `tests/selection-context.test.ts`, written first as store-level tests with no component: "
         "after an edit that removes the pinned or entered space, after loading another piece and after undo, the "
@@ -846,7 +1058,8 @@ unit(
         "arriving one effect later; the pull request states what it found.",
         "The two ids, with their design ids, join `useDesign`; the commit, load and undo paths clear them in the "
         "same `set`; the two repair effects and the cross-store selector go. `hoverId` stays in `useUi`.",
-        "The surface list of MU-01 gains the two keys and their actions in the same pull request.",
+        "The surface list of MU-01 gains the two keys and their actions, and the action table of MU-33 the "
+        "actions, in the same pull request.",
         ROW,
     ],
     nonGoals=[
@@ -863,6 +1076,8 @@ unit(
     ],
     tests=[
         "New, first: `tests/selection-context.test.ts`.",
+        "Before (MU-33): `tests/store-model-invariant.test.ts`, `tests/store-undo-property.test.ts`, which pass "
+        "with only the added table lines.",
         "Existing, must stay green: `tests/enter-and-focus.test.tsx`, `tests/pin-and-deep.test.tsx`, "
         "`tests/store-shape.test.ts`, `tests/app-render-count.test.tsx`.",
     ],
@@ -907,7 +1122,8 @@ unit(
         "1238 lines.",
     ],
     tests=[
-        "Before (MU-01): the four store pins named above.",
+        "Before (MU-01): `tests/store-surface.test.ts`, `tests/commit-project-golden.test.ts`. Before (MU-33): "
+        "`tests/store-model-invariant.test.ts`, `tests/store-undo-property.test.ts`.",
         "Existing, must stay green: `tests/store-shape.test.ts`, `tests/project-undo.test.ts`, "
         "`tests/place-and-undo.test.ts`, `tests/back-to-project-commit.test.ts`, `tests/assistant.test.ts`.",
     ],
@@ -1126,7 +1342,8 @@ unit(
         "`tests/find-it/param-locks.test.tsx` pass unchanged at 390 and 1280 px.",
         "`tests/room-scan.test.ts` passes.",
         "On the user's request (D9), since the plan's pointer geometry is invisible to jsdom: the plan drag "
-        "scripts of `pnpm regress` with a PASS list equal to MU-06's.",
+        "scripts of `pnpm regress` with a PASS list equal to MU-06's sheet record (the plan does not depend on "
+        "the phone editor side).",
     ],
     tests=[
         "Before (MU-04): `tests/project-panel-sections.test.tsx`.",
@@ -1155,7 +1372,8 @@ unit(
     preconditions="user decision: D5, which phone editor presentation stays (canvas editor or phone sheet). "
                   "MU-28 merged, because the removal deletes part of what this split would move (ordering "
                   "constraint 2). MU-04 merged. Convenient after MU-21 (the file reads names from the project "
-                  "panel).",
+                  "panel). Because MU-28 needs the browser record, this unit waits on D9 as well: if the user "
+                  "refuses browser runs, MU-28 is not built and neither is this unit.",
     dependsOn=["MU-04", "MU-09", "MU-28"],
     changes=[
         "(proposed) `src/ui/shell/editorCrumbs.ts`: `editorCrumbs(state)` builds the peek text and the "
@@ -1185,8 +1403,9 @@ unit(
         "`tests/editor-crumbs.test.ts` passes; `tests/lens-requests.test.tsx` and "
         "`tests/sheet-slot-contract.test.tsx` (MU-04) pass unchanged.",
         "`- Acceptance: browser` in the terms of CLAUDE.md, on the user's request (D9): the editor scripts of "
-        "`pnpm regress` (`canvas-editor`, `editor-nav`, `editor-modes`) with a PASS list equal to MU-06's, at "
-        "390 px.",
+        "`pnpm regress` (`canvas-editor`, `editor-nav`, `editor-modes`) with a PASS list equal to the list "
+        "MU-28 left for the kept side, at 390 px: MU-06's sheet record if the Compose sheet stays, MU-06's "
+        "canvas record (`CANVAS_DEFAULT=1`) if the canvas editor stays, each as changed by MU-28's port.",
     ],
     tests=[
         "Before (MU-04): `tests/editor-sheet-triggers.test.tsx`, `tests/lens-requests.test.tsx`, "
@@ -1385,10 +1604,10 @@ unit(
            "src/ui/Optimizer.tsx", "src/core/catalog/printName.ts", "src/viewer/sceneGeometry.tsx",
            "src/viewer/wallDrag.ts", "src/store/designRoomActions.ts"],
     preconditions="user decision: D11, after reading MU-24's record the user confirms or replaces the proposed "
-                  "thresholds and picks which eligible items, if any, are worth building. MU-24 and MU-01 "
+                  "thresholds and picks which eligible items, if any, are worth building. MU-24 and MU-33 "
                   "merged. An item whose number MU-24 did not measure is not built. The two viewer items "
                   "(geometry caches, wall drag) also need MU-24's part B, so D9.",
-    dependsOn=["MU-24", "MU-01"],
+    dependsOn=["MU-24", "MU-33"],
     changes=[
         "If eligible: the model built for the stagger refresh (src/store/designStore.ts:176) is reused for the "
         "store's model (src/store/designStore.ts:184), and `makeView` reuses the placed pieces' models instead "
@@ -1434,7 +1653,7 @@ unit(
     ],
     acceptance=[
         CHECKS,
-        "`tests/store-model-invariant.test.ts` (MU-01) passes unchanged; fixing notes are identical with and "
+        "`tests/store-model-invariant.test.ts` (MU-33) passes unchanged; fixing notes are identical with and "
         "without the model reuse (RC-14's test).",
         "`tests/nesting-golden.test.ts` is identical; a hook test shows two mounted consumers of the same view "
         "start one worker job.",
@@ -1450,7 +1669,7 @@ unit(
         "model changed.",
     ],
     tests=[
-        "Before: MU-24's counting and timing tests; `tests/store-model-invariant.test.ts`; the fixing-notes "
+        "Before: MU-24's counting and timing tests; `tests/store-model-invariant.test.ts` (MU-33); the fixing-notes "
         "comparison.",
         "Existing, must stay green: `tests/owned-view.test.tsx`, `tests/project-edit-time.test.ts`, "
         "`tests/nesting-golden.test.ts`, `tests/warning-print-names.test.tsx`, `tests/bundle-boundary.test.ts`, "
@@ -1578,7 +1797,9 @@ unit(
            "tests/find-it/setup.tsx"],
     preconditions="user decision: D5, which phone presentation stays, and D9, a browser run at 390 px "
                   "(BLOAT-012, removable: unverified, 'needs a browser at 390 px and the user's decision'). "
-                  "MU-05 and MU-06 merged. Proof step first: the kept side's find-it tests pass at the default; "
+                  "MU-05 and MU-06 merged. If the user refuses browser runs (D9), MU-06 records nothing and "
+                  "the browser acceptance of this unit cannot be met: the unit is then not built and both "
+                  "presentations stay, as does MU-22, which waits for it. Proof step first: the kept side's find-it tests pass at the default; "
                   "the deleted side removed in a scratch commit passes `pnpm typecheck`, `pnpm lint` and "
                   "`tests/dead-code.test.ts`; the editor browser scripts pass on that scratch build.",
     dependsOn=["MU-05", "MU-06"],
@@ -1605,13 +1826,19 @@ unit(
         "visible text on the kept presentation; at 1280 px the tests pass unchanged.",
         "`git grep -n \"fb:canvasEditor\" -- src tests` prints nothing.",
         "`- Acceptance: browser`: `pnpm regress canvas-editor editor-nav editor-modes tool-row touch-targets` "
-        "with a PASS list no shorter than MU-06's for the kept side; no horizontal page scroll at 390 px.",
+        "compared with the record of MU-06 for the kept side: the sheet record (default harness mode) if the "
+        "Compose sheet stays, the canvas record (`CANVAS_DEFAULT=1`) if the canvas editor stays. The PASS list "
+        "is no shorter than that record, and no horizontal page scroll at 390 px.",
+        "If the canvas editor stays, its record is expected to be largely red (MU-06), so 'no shorter' is a "
+        "weak bar on its own; the pull request then also lists, script by script, every script that passed in "
+        "the sheet record: ported to the canvas editor and passing, or deleted with the feature it tested.",
         "`tests/editor-sheet-triggers.test.tsx` (MU-04) passes for the kept side; its rows for the deleted side "
         "are removed in this pull request and the diff shows only that.",
     ],
     tests=[
         "Before: MU-04's trigger table for both sides; MU-05's `tests/find-it/canvas-editor.test.tsx`; MU-06's "
-        "PASS list.",
+        "two records, the kept side's as the list to match and the other as the list of scripts to port or "
+        "delete.",
         "Existing, must stay green: `tests/canvas-editor.test.ts`, `tests/app-render-count.test.tsx`, "
         "`tests/dead-code.test.ts`, the find-it project after the port.",
     ],
@@ -1678,6 +1905,12 @@ unit(
                 "from 2 to 0 (guard cases 0 to 2). `node tools/architecture-audit/run.mjs` shows the production "
                 "file count fall by up to 2.",
     rollback="Revert the pull request or a single commit: each item is independent.",
+    ownProtection="The two files that move are recorded as used only by tests (BLOAT-001, BLOAT-002; not "
+                  "re-checked here: the proof step does, and stops the item if a production reference exists), so no "
+                  "production behaviour moves and nothing can be characterized first. The protection is the "
+                  "tests that use the moved code, which pass from the new path, and for the build the two "
+                  "boundary tests named in the acceptance. The guard changes are pinned by their own planted "
+                  "cases.",
     findings=["AUD-030"], candidates=["RC-08"],
 )
 

@@ -3,7 +3,7 @@
 Baseline: commit `ddd58af97be690e57ab149caecd7488cc2e07fe9`. Every `path:line` below is valid for that commit, except citations of the audit's own scripts under `tools/architecture-audit/`, which are read from the working tree.
 
 This is a **proposal**. Nothing in it is decided or scheduled: the repository builds a refactor only when the user
-asks (ADR-016), so each of the 32 units below is something the user may pick, in whole, and each lands the way
+asks (ADR-016), so each of the 33 units below is something the user may pick, in whole, and each lands the way
 CLAUDE.md says work lands (one row in `docs/backlog.md`; an ADR only for a change to the model, the design document,
 the Dexie schema or the network boundary; the checks of _Verify before done_). No unit in this plan needs an ADR as
 written; each unit's non-goals name the neighbouring change that would.
@@ -12,9 +12,11 @@ The machine-readable plan is [data/migration-plan.json](data/migration-plan.json
 contract fields of `tools/architecture-audit/CONTRACTS.md` (`id`, `phase`, `scope`, `files`, `preconditions`,
 `dependsOn`, `changes`, `nonGoals`, `acceptance`, `tests`, `improvement`, `rollback`, `findings`) and these extra
 fields: `title`, `size`, `parallelGroup`, `gated`, `newFiles`, `editsProposed`, `userDecisions`, `candidates`,
-`decisions`, `adr`.
+`decisions`, `adr`, `ownProtection` (empty unless the unit edits production code with no baseline-protection unit
+before it; see 'Protection of the units that edit production code').
 
-Ids: `MU-NN` are units of this roadmap; `AUD-NNN` are findings of [findings-register.md](findings-register.md);
+Ids: `MU-NN` are units of this roadmap (MU-33 was added in review pass 5 and keeps the next free number, so the
+ids are not in phase order at that one place); `AUD-NNN` are findings of [findings-register.md](findings-register.md);
 `RC-NN` are candidates of [editor-splitability.md](editor-splitability.md); `AD-NN` are decisions of
 [architectural-decisions.md](architectural-decisions.md); `BLOAT-NNN` are rows of
 [code-bloat-audit.md](code-bloat-audit.md); `D1` to `D11` are the user decisions listed in this document. None of
@@ -28,7 +30,10 @@ them is a backlog id, a gap id or an ADR number of the repository.
   one row to `docs/backlog.md`; that file is left out of the lists and of the overlap check.
 - **Size** S, M or L is a judgement, with the meaning the findings register gives effort: S a few files or tests
   only; M one pull request that needs characterization tests first or touches one module widely; L a large test
-  port or a pull request that touches many files.
+  port or a pull request that touches many files. No size was checked by building anything.
+- **Feasibility.** A unit says what would be written; whether it can be written that way is unproven until it is.
+  Where the audit knows a specific doubt (fake timers with the fake IndexedDB, ids in a golden, the canvas editor
+  in jsdom), the unit's preconditions name it.
 - **Gated** means the unit's preconditions open with `user decision:`. A gated unit is never on the critical path.
 - **Expected improvement** names a number and how to count it. "Redistributes" means the unit moves complexity
   without removing any, as batch S3-A's verdict says. No unit promises a run-time gain: such statements are
@@ -50,45 +55,46 @@ against a later commit was not tried in this batch. Counts given as `git grep` c
 
 | Unit | Phase | Title | Findings | RC | AD | Depends on | Size | Group | Gate |
 | ---- | ----- | ----- | -------- | -- | -- | ---------- | ---- | ----- | ---- |
-| MU-01 | baseline-protection | Store and saving characterization tests | AUD-020, AUD-001, AUD-002, AUD-003, AUD-004, AUD-005 | RC-10, RC-11, RC-12, RC-14 | AD-16, AD-07, AD-09, AD-10 | none | M | P1 | no |
+| MU-01 | baseline-protection | Store and saving characterization tests | AUD-020, AUD-001, AUD-002, AUD-003, AUD-005 | RC-10, RC-11, RC-12 | AD-16, AD-07, AD-10 | none | M | P1 | no |
 | MU-02 | baseline-protection | Core goldens: full model, validation messages, upgrade matrix | AUD-023, AUD-028 | RC-15, RC-16, RC-17 | AD-16, AD-18 | none | M | P1 | no |
 | MU-03 | baseline-protection | Persistence pins: shipped Dexie versions and the backup table list | AUD-031, AUD-017 | RC-28 | AD-16 | none | S | P1 | no |
 | MU-04 | baseline-protection | Editor characterization tests (jsdom) | AUD-020, AUD-027, AUD-011 | RC-01, RC-02, RC-03, RC-04 | AD-16, AD-11 | none | L | P1 | no |
 | MU-05 | baseline-protection | Find-it helper tests the app's default UI | AUD-021, AUD-025, AUD-020 | RC-27 | AD-16, AD-17 | none | L | P1 | no |
 | MU-06 | baseline-protection | Record the browser scripts' pass state once | AUD-021 | none | AD-16 | none | S | P1 | D9 |
-| MU-07 | safe-cleanup | UI cleanup: the Dialog re-export, one export gate, named small rules | AUD-010, AUD-014, AUD-032, AUD-030 | RC-06, RC-08 | AD-02, AD-12, AD-10 | none | M | P5 | no |
+| MU-33 | baseline-protection | Stored-model invariant and undo property tests | AUD-004, AUD-003, AUD-020 | RC-14, RC-11 | AD-16, AD-09, AD-10 | none | L | P1 | no |
+| MU-07 | safe-cleanup | UI cleanup: the Dialog re-export, one export gate, named small rules | AUD-010, AUD-014, AUD-032, AUD-030 | RC-06, RC-08 | AD-02, AD-12, AD-10 | MU-04 | M | P5 | no |
 | MU-08 | safe-cleanup | Failure handling: one shell error boundary, typed failure kinds | AUD-018, AUD-019 | none | AD-11 | none | S | P1 | no |
-| MU-09 | dependency-untangling | Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in | AUD-008, AUD-035 | RC-23, RC-22, RC-15 | AD-03 | none | M | P1 | no |
-| MU-10 | dependency-untangling | Workflow functions: create or import, save, then open | AUD-015, AUD-034 | RC-09 | AD-06 | none | M | P2 | no |
+| MU-09 | dependency-untangling | Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in | AUD-008, AUD-035 | RC-23, RC-22, RC-15 | AD-03 | MU-02 | M | P2 | no |
+| MU-10 | dependency-untangling | Workflow functions: create or import, save, then open | AUD-015, AUD-034 | RC-09 | AD-06 | MU-01 | M | P2 | no |
 | MU-11 | dependency-untangling | Core contracts named for their callers: panel ids and the safety confirmation | AUD-013, AUD-007 | none | AD-05 | none | S | P1 | no |
 | MU-12 | state-ownership | Autosave and start-up reopen move to a store-level module | AUD-002, AUD-003 | RC-10 | AD-07, AD-10 | MU-01 | M | P2 | no |
 | MU-13 | state-ownership | A failed reopen no longer overwrites the last-open pointers | AUD-001 | RC-10 | AD-07 | MU-12 | S | P3 | D1 |
-| MU-14 | state-ownership | The store's write contract: actions only, a scan case, refusals as values | AUD-003, AUD-012 | RC-11 | AD-10, AD-13, AD-01 | MU-01, MU-12 | M | P3 | no |
-| MU-15 | state-ownership | The selection context has one owner | AUD-029, AUD-003 | RC-13 | AD-08 | MU-01, MU-12 | S | P4 | no |
+| MU-14 | state-ownership | The store's write contract: actions only, a scan case, refusals as values | AUD-003, AUD-012 | RC-11 | AD-10, AD-13, AD-01 | MU-01, MU-12, MU-33 | M | P3 | no |
+| MU-15 | state-ownership | The selection context has one owner | AUD-029, AUD-003 | RC-13 | AD-08 | MU-01, MU-12, MU-33 | S | P4 | no |
 | MU-16 | state-ownership | Action families move behind the existing helper seam | AUD-003 | RC-11 | AD-10 | MU-14, MU-15 | M | P6 | no |
 | MU-17 | state-ownership | Flush pending saves when the page is hidden | AUD-002 | RC-10 | AD-07 | MU-12 | S | P4 | D2 |
-| MU-18 | domain-extraction | Validation in its own file, validators in sections | AUD-028 | RC-15, RC-16 | AD-18 | MU-02 | M | P2 | D10 |
+| MU-18 | domain-extraction | Validation in its own file, validators in sections | AUD-028 | RC-15, RC-16 | AD-18 | MU-02 | M | P3 | D10 |
 | MU-19 | domain-extraction | The drawers branch of the cabinet generator becomes a function | AUD-028, AUD-023 | RC-17 | AD-18 | MU-02 | M | P2 | D10 |
 | MU-20 | editor-decomposition | One file per product editor | AUD-027, AUD-020 | RC-01 | AD-11 | MU-04, MU-08 | M | P2 | no |
 | MU-21 | editor-decomposition | The project panel file in four files, the room scan as a function | AUD-027, AUD-010, AUD-020 | RC-02 | AD-11, AD-02 | MU-04, MU-08 | M | P2 | no |
 | MU-22 | editor-decomposition | The phone sheet and card controller as one hook with typed inputs | AUD-027, AUD-020, AUD-025 | RC-03 | AD-11, AD-17 | MU-04, MU-08, MU-28 | M | P6 | D5 |
 | MU-23 | editor-decomposition | The catalog page: the file import as a function | AUD-027, AUD-025 | RC-07 | AD-11, AD-17 | MU-27 | S | P3 | D4 |
 | MU-24 | performance | Measure run-time cost before any optimisation | AUD-006, AUD-004, AUD-005, AUD-033 | none | AD-09 | none | M | P1 | no (part: D9) |
-| MU-25 | performance | Only the optimisations the measurement supports | AUD-004, AUD-005, AUD-006, AUD-033 | RC-14 | AD-09 | MU-24, MU-01 | M | P7 | D11, D9 |
+| MU-25 | performance | Only the optimisations the measurement supports | AUD-004, AUD-005, AUD-006, AUD-033 | RC-14 | AD-09 | MU-24, MU-33 | M | P7 | D11, D9 |
 | MU-26 | legacy-removal | One New-piece wizard | AUD-025, AUD-021, AUD-007 | RC-27 | AD-17, AD-05 | MU-05 | M | P6 | D3 |
 | MU-27 | legacy-removal | One catalog layout | AUD-025, AUD-021 | RC-07 | AD-17 | MU-05 | M | P2 | D4 |
 | MU-28 | legacy-removal | One phone editor presentation | AUD-025, AUD-021 | RC-03 | AD-17 | MU-05, MU-06 | L | P4 | D5, D9 |
 | MU-29 | legacy-removal | Test-only and unused code leaves production source; the guard sees it | AUD-030 | RC-08 | none | MU-07 | S | P6 | no |
-| MU-30 | architecture-enforcement | Guard cases for the layer directions that already hold | AUD-009 | none | AD-01 | none | S | P2 | no |
+| MU-30 | architecture-enforcement | Guard cases for the layer directions that already hold | AUD-009 | none | AD-01 | none | S | P1 | no |
 | MU-31 | architecture-enforcement | CI never skips the suite for a mixed pull request | AUD-024 | none | AD-16 | none | S | P1 | D6 |
 | MU-32 | architecture-enforcement | The written architecture matches the code | AUD-026, AUD-016, AUD-033, AUD-011 | none | AD-19, AD-14 | MU-09, MU-12, MU-14, MU-15, MU-30 | S | P5 | no (part: D7) |
 
-Units per phase: baseline-protection 6; safe-cleanup 2; dependency-untangling 3; state-ownership 6; domain-extraction 2; editor-decomposition 4; performance 2; legacy-removal 4; architecture-enforcement 3. Total 32; gated on a user decision: 12 (MU-06, MU-13, MU-17, MU-18, MU-19, MU-22, MU-23, MU-25, MU-26, MU-27, MU-28, MU-31).
+Units per phase: baseline-protection 7; safe-cleanup 2; dependency-untangling 3; state-ownership 6; domain-extraction 2; editor-decomposition 4; performance 2; legacy-removal 4; architecture-enforcement 3. Total 33; gated on a user decision: 12 (MU-06, MU-13, MU-17, MU-18, MU-19, MU-22, MU-23, MU-25, MU-26, MU-27, MU-28, MU-31).
 
 ## Sequencing rules applied
 
 1. **Severity first, then dependency, then the weighted total.** The register says the total ranks benefit, not
-   urgency. After review pass 3 two findings are high: AUD-020 (served by MU-01 and MU-04) and AUD-002 (MU-01, then
+   urgency. After review pass 3 two findings are high: AUD-020 (served by MU-01, MU-33 and MU-04) and AUD-002 (MU-01, then
    MU-12). They decide the start of the plan. AUD-001 and AUD-021 were high when this roadmap was first written and
    are medium now, so MU-05 is no longer one of the first three pull requests.
 2. **AUD-001 is not a first unit.** Its correction is step 3 of AD-07: a behaviour change of the data-safety path,
@@ -96,8 +102,11 @@ Units per phase: baseline-protection 6; safe-cleanup 2; dependency-untangling 3;
    is therefore gated on D1 and depends on MU-12. What comes first for AUD-001 is the test that pins today's
    behaviour (MU-01).
 3. **Tests before moves, without exception** (ordering constraint 1 of editor-splitability.md). Every unit that
-   moves code names the characterization test that merged before it, and no golden is regenerated in the pull
-   request that moves the code it pins.
+   edits production code either has a baseline-protection unit before it in `dependsOn`, or writes its own pin
+   first, against the unchanged code, and says why that is enough; no golden is regenerated in the pull request
+   that moves the code it pins. No acceptance line is conditional on whether another unit has merged (review pass
+   5 found two that were). The generator of this file fails when a unit that edits production code has neither;
+   the result is the table 'Protection of the units that edit production code'.
 4. **Units gated on a user decision stay off the critical path.** They are sized and ordered so they are ready; the
    plan does not wait for them.
 5. **No optimisation before a measurement.** MU-24 measures; MU-25 builds only what MU-24's record supports.
@@ -108,29 +117,29 @@ Units per phase: baseline-protection 6; safe-cleanup 2; dependency-untangling 3;
    unit that changes the code; at most a test or a text.
 8. **Grouped deliveries.** Units are grouped by area so that fewer, larger pull requests land; inside a unit the
    steps are separate commits where a step should be revertible alone.
-9. **No big-bang step.** The largest units are test ports (MU-04, MU-05, MU-28); no unit rewrites a module.
+9. **No big-bang step.** The largest units are tests and test ports (MU-04, MU-05, MU-33, MU-28); no unit rewrites
+   a module.
 
 ## Phase 1: Baseline protection and characterization tests
 
-Tests and records only. Nothing under `src/` changes in this phase. The five test units touch no common file and can all be open at once.
+Tests and records only. Nothing under `src/` changes in this phase. The six test units touch no common file and can all be open at once. None of them was written or run by the audit: that each can be written as described, and passes on the unchanged code, is unproven until it is built, and the sizes are judgement. MU-33 was split from MU-01 in review pass 5 and keeps the next free id, so it is listed last in this phase.
 
 ### MU-01: Store and saving characterization tests
 
-Phase `baseline-protection` · size M · parallel group P1 · not gated · findings AUD-020, AUD-001, AUD-002, AUD-003, AUD-004, AUD-005 · candidates RC-10, RC-11, RC-12, RC-14 · decisions AD-16, AD-07, AD-09, AD-10
+Phase `baseline-protection` · size M · parallel group P1 · not gated · findings AUD-020, AUD-001, AUD-002, AUD-003, AUD-005 · candidates RC-10, RC-11, RC-12 · decisions AD-16, AD-07, AD-10
 
-- **Scope.** Tests only, written against the unchanged code: the save and reopen path, the store's public surface, the commit pipeline of a project, the stored-model invariant and undo. Nothing under `src/` changes.
+- **Scope.** Tests only, written against the unchanged code: the save and reopen path, the store's public surface and the commit pipeline of a project. Nothing under `src/` changes. The stored-model invariant and the undo property test were part of this unit until review pass 5; they are MU-33 now, because they need a hand-made call for every store action and no unit of the saving track waits for them.
 - **Affected files.** No existing file is edited.
-  - Proposed new files: `tests/autosave-characterization.test.tsx`, `tests/store-surface.test.ts`, `tests/commit-project-golden.test.ts`, `tests/store-model-invariant.test.ts`, `tests/store-undo-property.test.ts`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). No other precondition: this is the first unit of the critical path.
+  - Proposed new files: `tests/autosave-characterization.test.tsx`, `tests/store-surface.test.ts`, `tests/commit-project-golden.test.ts`.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). No other precondition: this is the first unit of the critical path. Feasibility is unproven: nothing in this unit was written or run by the audit, and its size is a judgement (review pass 5). What is not known until the first run: which of the two set-ups below the autosave cases can use.
 - **Dependencies.** none.
 - **Proposed changes.**
-  - (proposed) `tests/autosave-characterization.test.tsx`: the eight cases of RC-10 with fake timers, the real store and the rendered `SaveStatus` component: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when nothing is remembered; (3) one write per burst of edits, 400 ms after the last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a session version; (6) a failed write yields the failed state; (7) the last-project pointer during a template edit; (8) the assistant preview: after `previewPlan` on an open piece and on an open project (src/store/assistantRun.ts:63 to src/store/assistantRun.ts:80), with the timers run out, no row was written and no pointer changed, whether the document had unsaved edits before the preview or not (in the first case exactly the pre-preview document is written, once).
+  - (proposed) `tests/autosave-characterization.test.tsx`: the eight cases of RC-10 against the rendered `SaveStatus` component, with time and storage controlled in one of the two ways of the next entry: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when nothing is remembered; (3) one write per burst of edits, 400 ms after the last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a session version; (6) a failed write yields the failed state; (7) the last-project pointer during a template edit; (8) the assistant preview: after `previewPlan` on an open piece and on an open project (src/store/assistantRun.ts:63 to src/store/assistantRun.ts:80), with the timers run out, no row was written and no pointer changed, whether the document had unsaved edits before the preview or not (in the first case exactly the pre-preview document is written, once).
+  - How time and storage are controlled in that file (theoretical: neither set-up was built or run; testing-audit.md section 6.4). The combination has no precedent in the repository: two test files use fake timers (tests/drag-glue.test.tsx:73, tests/orbiting.test.ts:99) and neither opens a database. The fake IndexedDB schedules its work through `setImmediate`, which fake timers replace unless told otherwise, so under `vi.useFakeTimers()` with no options every Dexie call would wait for the clock (read in `node_modules`, not run). Approach 1: `vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })` with the real store and the fake IndexedDB, for the cases that count stored rows and pointers (2, 3, 4, 5, 7, 8); it works only if the fake IndexedDB still finds a real `setImmediate`. Approach 2: `src/store/libraryStore.ts` mocked with promises the test resolves or rejects itself (the way tests/audit-saving.test.tsx:11 mocks `src/persist/db.ts` and keeps the original), with default fake timers. Case 1 (nothing written before the reopen settles), case 6 (a failed write) and the failed-reopen case need a load or save promise the test controls, so they can only be written with the mocked `libraryStore`; they then pin the calls made to the library store, not what reaches IndexedDB. If approach 1 stalls on the unchanged code, every case uses approach 2 and the pull request says so.
   - (proposed) in the same file, one further case outside RC-10's eight, which records today's behaviour after a FAILED reopen (`loadProject` or `loadDesign` rejects, src/ui/shell/SaveStatus.tsx:46): what is written and which pointers change (AUD-001). It is a pin of known behaviour; MU-13 is the unit that changes it, after the move and on the user's decision.
   - (proposed) `tests/store-surface.test.ts`: the sorted state keys and action names of `useDesign` against a committed list.
   - (proposed) `tests/commit-project-golden.test.ts`: the committed project of a sample project after a fixed list of edits that exercise links, sets, bindings, groups, connections, shared panels and run parts together (RC-12), and an edit refused by a lock leaves the project identical.
-  - (proposed) `tests/store-model-invariant.test.ts`: after every catalogued store action `model` deep-equals `buildModel(design)`, `projectModel` equals `buildProjectModel(project)`, and the drilled piece equals its project item (AUD-004); the action list comes from the catalogue `tests/assistant.test.ts` already enumerates.
-  - (proposed) `tests/store-undo-property.test.ts`: a seeded sequence of actions, undo all (deep equal to the start), redo all (deep equal to the end).
-  - (proposed) in the same file, a ninth case for the assistant preview: `previewPlan` commits on the live store and then restores it (src/store/assistantRun.ts:60 to src/store/assistantRun.ts:80), so `dirtyAt` and `pristine` change in between; the case pins that a preview followed by the 400 ms delay writes nothing (review pass 3, major 2).
+  - (proposed) in `tests/autosave-characterization.test.tsx`, a ninth case for the assistant preview: `previewPlan` commits on the live store and then restores it (src/store/assistantRun.ts:60 to src/store/assistantRun.ts:80), so `dirtyAt` and `pristine` change in between; the case pins that a preview followed by the 400 ms delay writes nothing (review pass 3, major 2).
   - Goldens are written by an explicit switch, never by the checking run (the rule AUD-023 asks for).
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
@@ -140,13 +149,14 @@ Phase `baseline-protection` · size M · parallel group P1 · not gated · findi
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - Every new test passes on the commit before any later unit (the characterization rule of testing-audit.md section 6).
-  - `pnpm exec vitest run tests/autosave-characterization.test.tsx tests/store-surface.test.ts tests/commit-project-golden.test.ts tests/store-model-invariant.test.ts tests/store-undo-property.test.ts` exits 0.
+  - `pnpm exec vitest run tests/autosave-characterization.test.tsx tests/store-surface.test.ts tests/commit-project-golden.test.ts` exits 0.
+  - The pull request states, per autosave case, which of the two set-ups it uses.
   - `git diff --stat` of the pull request names no file under `src/`, `packages/` or `supabase/`.
 - **Required tests.**
-  - New (this unit): the five proposed files above.
+  - New (this unit): the three proposed files above.
   - Existing, must stay green: `tests/store-shape.test.ts`, `tests/project-undo.test.ts`, `tests/place-and-undo.test.ts`, `tests/back-to-project-commit.test.ts`, `tests/assistant.test.ts`, `tests/find-it/library-saves.test.tsx`, `tests/audit-saving.test.tsx`, `tests/editing-flows.test.ts`, `tests/lock.test.ts`, `tests/param-locks.test.ts`, `tests/project-edit-time.test.ts`.
-- **Expected architectural improvement.** No structural number changes (tests only). Measurable: test files that import `src/ui/shell/SaveStatus.tsx` rise from 0 (measured, `data/test-map.json`) to 1; the store surface, the pass order of `commitProject` and the stored-model invariant each get their first pin (0 to 1 test each). Re-measure the first with `node tools/architecture-audit/run.mjs` against the merge commit (see 'How improvement is measured').
-- **Rollback.** Revert the one pull request; only test files go. Independently revertible as long as no later unit has merged; after MU-12 a revert removes its proof, so revert that first.
+- **Expected architectural improvement.** No structural number changes (tests only). Measurable: test files that import `src/ui/shell/SaveStatus.tsx` rise from 0 (measured, `data/test-map.json`) to 1; the store surface and the pass order of `commitProject` each get their first pin (0 to 1 test each). Re-measure the first with `node tools/architecture-audit/run.mjs` against the merge commit (see 'How improvement is measured').
+- **Rollback.** Revert the one pull request; only test files go. Independently revertible as long as no later unit has merged; after MU-12 or MU-10 a revert removes its proof, so revert that first.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ### MU-02: Core goldens: full model, validation messages, upgrade matrix
@@ -156,10 +166,11 @@ Phase `baseline-protection` · size M · parallel group P1 · not gated · findi
 - **Scope.** Tests and fixtures only for `src/core`: the pins that RC-15 step 2, RC-16 and RC-17 name as missing. Nothing under `src/` changes.
 - **Affected files.** `package.json`
   - Proposed new files: `tests/model-golden.test.ts`, `tests/validate-design-golden.test.ts`, `tests/validate-project-golden.test.ts`, `tests/upgrade-matrix.test.ts`, `tests/fixtures/designs/`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit. Feasibility is unproven: nothing in this unit was written or run by the audit, and its size is a judgement (review pass 5). The golden's determinism in particular is unproven until the test has run twice (see the acceptance).
 - **Dependencies.** none.
 - **Proposed changes.**
-  - (proposed) `tests/model-golden.test.ts`: the full ordered panel list (id, role, label, box, material, bands, front and drawer fields) of every template, catalog variant and sample project, compared with a committed JSON.
+  - (proposed) `tests/model-golden.test.ts`: the full ordered panel list (id, normalised as the next entry says, role, label, box, material, bands, front and drawer fields) of every template, catalog variant and sample project, compared with a committed JSON.
+  - Ids in the model golden (proposed, not built; testing-audit.md section 6.6). A panel id is built from the id of its space (src/core/cabinet.ts:310) and space ids come from `newId`, which is random (src/core/design.ts:28), so every call of a template or a catalog variant gives new ids and the list cannot be committed as the model gives it. Proposed: normalise ids by order of appearance before writing and before comparing, which is what the repository already does (tests/panel-front-kind.test.ts:74 replaces them by `#1`, `#2` and so on; tests/project-rows-golden.test.ts:56 replaces item, run and node ids by their place). The golden then pins the structure of an id and which panels share a space, not the id text. The other options, both weaker here: stubbing `crypto.randomUUID` with a counter makes the golden depend on the number and order of `newId` calls, so a refactor that creates a space earlier fails it while the model is the same; committed fixture documents with fixed ids do not follow a template that changes.
   - (proposed) `tests/validate-design-golden.test.ts` and `tests/validate-project-golden.test.ts`: a corpus of broken documents and the exact ordered message list each validator returns.
   - (proposed) `tests/upgrade-matrix.test.ts` with `tests/fixtures/designs/v<N>.json`: one stored design per `schemaVersion` upgrades to a committed result; upgrading a current document changes nothing.
   - `package.json`: one script that writes the goldens (the pattern of `catalog:snapshots`), so the checking run in CI never rewrites them (AUD-023).
@@ -171,13 +182,14 @@ Phase `baseline-protection` · size M · parallel group P1 · not gated · findi
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - The new tests pass on unchanged code; a deliberate one-millimetre change to one box in a scratch branch makes `tests/model-golden.test.ts` fail (shown in the pull request, not committed).
+  - Determinism is checked by running the test twice on the unchanged code, in two separate processes, with the write switch off the second time: the golden written by the first run passes in the second (shown in the pull request).
   - `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` exits 0 (no geometry changes, run once to record the baseline the later core units compare with).
   - `git diff --stat` names no file under `src/`.
 - **Required tests.**
   - New (this unit): the four proposed test files and the fixtures.
   - Existing, must stay green: `tests/fuzz.test.ts`, `tests/constructions.test.ts`, `tests/diagnostic-golden.test.ts`, `tests/project-rows-golden.test.ts`, `tests/panel-front-kind.test.ts`, `tests/snapshots.test.ts`, `tests/security-fixes.test.ts`.
 - **Expected architectural improvement.** No structural number changes (tests only). Measurable: goldens that pin every panel's box rise from 0 (testing-audit.md section 6.6: none found) to 1; validators with a message golden rise from 0 to 2; schema versions with a stored fixture rise from 0 to the number of readable versions.
-- **Rollback.** Revert the pull request (tests, fixtures and one script line). Independently revertible until MU-18 or MU-19 merges; they rely on these goldens.
+- **Rollback.** Revert the pull request (tests, fixtures and one script line). Independently revertible until MU-09, MU-18 or MU-19 merges; they rely on these goldens.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ### MU-03: Persistence pins: shipped Dexie versions and the backup table list
@@ -187,10 +199,11 @@ Phase `baseline-protection` · size S · parallel group P1 · not gated · findi
 - **Scope.** Two tests beside `src/persist`: the shipped version blocks of the database, and the tables the backup names against the tables of the current schema. Nothing under `src/` changes.
 - **Affected files.** No existing file is edited.
   - Proposed new files: `tests/dexie-versions-snapshot.test.ts`, `tests/backup-tables.test.ts`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit. The backup test pins today's list; it does not need the user's answer on which tables belong in a backup (decision D8).
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit. The backup test pins today's list; it does not need the user's answer on which tables belong in a backup (decision D8). Feasibility is unproven: nothing in this unit was written or run by the audit, and its size is a judgement (review pass 5). Whether the declared stores of every shipped version can be read from the database class without opening thirteen databases was not tried.
 - **Dependencies.** none.
 - **Proposed changes.**
   - (proposed) `tests/dexie-versions-snapshot.test.ts`: reads the declared stores of every version of the database class and compares them with a committed snapshot, so an edit to a shipped block fails and a new version is an explicit snapshot addition (AUD-031).
+  - The snapshot is not the only place a new version edits, and the test's header comment says so: 14 assertions in 11 test files hard-code the current version number (`git grep -n "verno).toBe(13)" -- tests` at the baseline, for example tests/backup.test.ts:387, tests/band-list.test.ts:134 and tests/history.test.ts:256). The pull request that adds version 14 also edits those lines. This unit does not change them.
   - (proposed) `tests/backup-tables.test.ts`: every table of the current schema is either in `BACKUP_TABLES` or in a short commented exclusion list inside the test; the four tables outside the backup today are listed there as 'not in the backup at the baseline, decision open' (AUD-017).
   - One open question in `docs/backlog.md` (which of the four tables belong in the backup), as CLAUDE.md asks for an undecided fact.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
@@ -214,7 +227,7 @@ Phase `baseline-protection` · size L · parallel group P1 · not gated · findi
 - **Scope.** Tests only for the editor files that have no importing test or no sections pin: `src/ui/Inspector.tsx`, `src/ui/Project.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/CanvasEditor.tsx`. Components are rendered directly with preset stores, not through the find-it helper, so this unit does not wait for MU-05.
 - **Affected files.** No existing file is edited.
   - Proposed new files: `tests/inspector-sections.test.tsx`, `tests/project-panel-sections.test.tsx`, `tests/editor-sheet-triggers.test.tsx`, `tests/lens-requests.test.tsx`, `tests/sheet-slot-contract.test.tsx`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit. Feasibility is unproven: nothing in this unit was written or run by the audit, and its size is a judgement (review pass 5). Unproven in particular: the rows of `tests/editor-sheet-triggers.test.tsx` that render `EditorWork` with the canvas editor. `src/ui/CanvasEditor.tsx` reads element boxes (`getBoundingClientRect`, src/ui/CanvasEditor.tsx:122, src/ui/CanvasEditor.tsx:374) and observes sizes when `ResizeObserver` exists (src/ui/CanvasEditor.tsx:342); jsdom computes no layout and returns zero boxes, so what the canvas editor renders there, and whether a sheet stop can be observed with the canvas flag on, is not known until the test is written. A row that cannot be observed in jsdom is listed in the pull request as 'browser only' and stays with the browser record of MU-06; it is not dropped without a word.
 - **Dependencies.** none.
 - **Proposed changes.**
   - (proposed) `tests/inspector-sections.test.tsx`: for each product kind x selection x mode, the ordered list of headings and field labels (accessible names) against a committed list, and the field to store action table (testing-audit.md section 6.1).
@@ -246,7 +259,7 @@ Phase `baseline-protection` · size L · parallel group P1 · not gated · findi
 - **Scope.** `tests/find-it/setup.tsx` and the find-it tests that today depend on its three forced flags. The interim step of AUD-021, which needs no decision on which variant stays.
 - **Affected files.** `tests/find-it/setup.tsx`, `tests/find-it/wizard-rework.test.tsx`
   - Proposed new files: `tests/find-it/canvas-editor.test.tsx`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). No decision on the variants is needed: both sides stay tested, the old side by explicit opt-in. Which existing tests pass at the default is not known until the helper is switched (not verified in the audit), so the size is an upper bound.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). No decision on the variants is needed: both sides stay tested, the old side by explicit opt-in. Which existing tests pass at the default is not known until the helper is switched (not verified in the audit), so the size is an upper bound. Feasibility is unproven: nothing in this unit was written or run by the audit, and its size is a judgement (review pass 5). For scale only, an estimate by `git grep -l` over the 120 `tests/find-it/*.test.tsx` files at the baseline, made in the correction of review pass 5 (a file that mentions a word is not a file that fails): 25 mention `catalog` (case ignored); 15 mention `New piece`, `wizard` or `startNew`; 66 mention `Compose`, `sheet` or `Sheet`, 27 of them call `openSheet`; 83 mention at least one of these; 119 use both widths (`WIDTHS`). The reviewer's own figures for the second and third group (36 and 54) were not reproduced with these patterns. Also unproven: that `tests/find-it/canvas-editor.test.tsx` can find the canvas editor's controls by role in jsdom, for the reason given in MU-04 (no layout, zero boxes).
 - **Dependencies.** none.
 - **Proposed changes.**
   - `tests/find-it/setup.tsx`: remove the three unconditional overrides (tests/find-it/setup.tsx:97, tests/find-it/setup.tsx:99, tests/find-it/setup.tsx:102) from `renderApp`; add an explicit option (for example `renderApp(width, { old: ['canvasEditor'] })`) that sets a named flag to its old side.
@@ -257,7 +270,7 @@ Phase `baseline-protection` · size L · parallel group P1 · not gated · findi
 - **Explicit non-goals.**
   - No production change and no deletion of a variant (MU-26, MU-27, MU-28, each on the user's decision).
   - No change to the browser harness default (`tools/lib/harness.mjs`).
-  - Other find-it files under `tests/find-it/` are edited only when they fail at the default; they are not listed in `files` because the list is unknown until the run (up to 121 files exist there).
+  - Other find-it files under `tests/find-it/` are edited only when they fail at the default; they are not listed in `files` because the list is unknown until the run (120 test files and two helper files exist there at the baseline).
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - `git grep -n "fb:canvasEditor\|fb:catalogFinder\|fb:newWizard" -- tests/find-it/setup.tsx` shows the flags only inside the opt-in option, not in the default path.
@@ -265,7 +278,7 @@ Phase `baseline-protection` · size L · parallel group P1 · not gated · findi
   - `tests/find-it/canvas-editor.test.tsx` finds the canvas editor's controls by role and visible text at 390 px with no flag set.
 - **Required tests.**
   - New (this unit): `tests/find-it/canvas-editor.test.tsx`.
-  - Existing, must stay green: the whole `tests/find-it` project (121 test files at the baseline), among them `tests/find-it/wizard-rework.test.tsx`, `tests/find-it/wizard.test.tsx`, `tests/find-it/catalog.test.tsx`, `tests/find-it/catalog-pagination.test.tsx`, `tests/find-it/library-saves.test.tsx`.
+  - Existing, must stay green: the whole `tests/find-it` project (120 test files at the baseline), among them `tests/find-it/wizard-rework.test.tsx`, `tests/find-it/wizard.test.tsx`, `tests/find-it/catalog.test.tsx`, `tests/find-it/catalog-pagination.test.tsx`, `tests/find-it/library-saves.test.tsx`.
 - **Expected architectural improvement.** Measurable: flags forced off for every find-it test fall from 3 to 0; the remaining explicit opt-ins are counted per flag with `git grep -c` and fall to 0 as MU-26 to MU-28 land. No production metric changes.
 - **Rollback.** Revert the pull request; test files only. Not independently revertible once MU-26, MU-27 or MU-28 has merged (they delete the old sides the reverted helper would force).
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
@@ -274,14 +287,16 @@ Phase `baseline-protection` · size L · parallel group P1 · not gated · findi
 
 Phase `baseline-protection` · size S · parallel group P1 · gated: D9 · findings AUD-021 · candidates none · decisions AD-16
 
-- **Scope.** A recorded run of the on-request browser scripts, so every later unit that touches layout, CSS or the 3D view has a before list. No code changes. It serves the part of AUD-021 that jsdom cannot see (the canvas editor's layout at phone width); the policy that no CI job runs these scripts (ADR-015) is not a finding and does not change.
+- **Scope.** Two recorded runs of the on-request browser scripts, one per phone editor side, so every later unit that touches layout, CSS or the 3D view has a before list for the side it keeps. No code changes. It serves the part of AUD-021 that jsdom cannot see (the canvas editor's layout at phone width); the policy that no CI job runs these scripts (ADR-015) is not a finding and does not change.
 - **Affected files.** No existing file is edited.
-  - Proposed new files: `docs/research/<date>-regress-baseline/summary.json`, `docs/research/<date>-regress-baseline/README.md`.
+  - Proposed new files: `docs/research/<date>-regress-baseline/summary-sheet.json`, `docs/research/<date>-regress-baseline/summary-canvas.json`, `docs/research/<date>-regress-baseline/README.md`.
 - **Preconditions.** user decision: D9, the user asks for the browser run (`pnpm regress` runs on request only; toggle `browser-on-demand`). Needs a Chromium the harness can start.
 - **Dependencies.** none.
 - **Proposed changes.**
-  - Run `pnpm regress` on the then-current `main`; copy `regress-report/summary.json` and the failure list into (proposed) `docs/research/<date>-regress-baseline/`, with the commit sha and the script count.
-  - Scripts that fail at the baseline are listed as failing-before, not fixed here.
+  - Run `pnpm regress` twice on the then-current `main`, because one run sees one side only. The harness starts every page with the sheet editor and the step-by-step wizard unless the script chose for itself (tools/lib/harness.mjs:39 to tools/lib/harness.mjs:48); a script that passes `appDefault`, or any script when `CANVAS_DEFAULT=1` is set, gets the app's own defaults (tools/lib/harness.mjs:58). Run 1, the sheet record: the default harness mode. Run 2, the canvas record: `CANVAS_DEFAULT=1 pnpm regress` (the runner starts each script with no `env` option, so its own environment is passed on, tools/regress.mjs:180; read, not run).
+  - Copy each run's `regress-report/summary.json` and failure list into (proposed) `docs/research/<date>-regress-baseline/`, with the commit sha, the script count and the number of scripts that pass, per run.
+  - The canvas record is expected to be largely red, and that is its content: the harness comment says that 70 of 94 scripts timed out behind the canvas editor in the run of 2026-11-26 (tools/lib/harness.mjs:35). That figure is the repository's comment, not a run of this audit. Scripts that fail in either run are listed as failing-before for that side, not fixed here.
+  - The sheet record is also the before list for everything that is not the phone editor (the 3D view, the plan, prints): those scripts do not depend on the side.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No browser suite in CI (ADR-015 stands).
@@ -289,16 +304,52 @@ Phase `baseline-protection` · size S · parallel group P1 · gated: D9 · findi
   - No change under `src/`, `tests/` or `tools/`.
 - **Acceptance criteria.**
   - `pnpm docs:check` exits 0.
-  - The record names the commit, the number of scripts run (101 `find-it*.mjs` files at the audited baseline) and a PASS or FAIL per script.
+  - Each of the two records names the commit, the harness mode, the number of scripts run (101 `find-it*.mjs` files at the audited baseline), a PASS or FAIL per script and the pass count.
 - **Required tests.**
   - None added. The run itself is the evidence: `tools/regress.mjs` and every `tools/*/find-it*.mjs`.
-- **Expected architectural improvement.** Measurable: browser scripts with a known pass state at a named commit go from 0 (not verified in the audit, limitations.md) to the number run. Nothing structural changes.
+- **Expected architectural improvement.** Measurable: browser scripts with a known pass state at a named commit go from 0 (not verified in the audit, limitations.md) to the number run, once per side. Nothing structural changes.
 - **Rollback.** Revert the pull request (documentation only). Independently revertible.
+- **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
+
+### MU-33: Stored-model invariant and undo property tests
+
+Phase `baseline-protection` · size L · parallel group P1 · not gated · findings AUD-004, AUD-003, AUD-020 · candidates RC-14, RC-11 · decisions AD-16, AD-09, AD-10
+
+- **Scope.** Tests only, written against the unchanged code: the stored models equal the models built from their sources after every store action, and undo and redo return the same documents. Split from MU-01 in review pass 5 (its id continues after the last unit; no other id changed). Nothing under `src/` changes.
+- **Affected files.** No existing file is edited.
+  - Proposed new files: `tests/store-model-invariant.test.ts`, `tests/store-undo-property.test.ts`.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit. Feasibility is unproven: nothing in this unit was written or run by the audit, and its size is a judgement (review pass 5). What is not known until it is written: how many actions need state that one fixture cannot reach (a room, a run, a kit lock), and so how long the action table and its skip list are. The size L is for the hand-made calls: one per action.
+- **Dependencies.** none.
+- **Proposed changes.**
+  - (proposed) `tests/store-model-invariant.test.ts`: after each action of the test's own action table `model` deep-equals `buildModel(design)`, `projectModel` equals `buildProjectModel(project)`, and the drilled piece equals its project item (AUD-004).
+  - The action table is written by hand. The assistant catalogue has 108 entries (src/store/assistantActions.ts:93); an entry carries the name and type of each argument, not a value, so each of the 108 needs a valid call made for the fixture (the id of a piece, of a space, of a run part). Argument fixtures come from the test itself: a project of template pieces built the way `twoPieces` builds one (tests/assistant.test.ts:19), an open piece loaded from a template (tests/assistant.test.ts:56), and one function per action that takes the current state and returns the arguments.
+  - The excluded actions are added by hand. `EXCLUDED` (src/store/assistantActions.ts:473) has 47 names the assistant may not call, and they include the paths that commit a whole document: `updateProject`, `addPiece`, `addPieceAt`, `insertTemplate`, `replaceItem`, `linkTemplate`, `fillRoom`, `editItem`, `backToProject`, `dropItemAt`, `placeAt`, `replaceDesign` and `restoreProjectTo`. Each gets a call in the table; `load` and `openProject` set the fixture up and are checked after they run. The history actions (`undo`, `redo`, `undoProject`, `redoProject`, `jumpProject`) are checked for the invariant after each step of the undo test below. Every other excluded name (view state, gestures, internals) gets either a call or one line in a skip list inside the test, with its reason; which of those write a document was not read in this audit.
+  - A completeness case: the test fails when a function-valued key of the store (listed the way tests/assistant.test.ts:28 lists them) is in neither the table nor the skip list. From the merge of this unit on, a pull request that adds a store action therefore adds its line here; that holds for any work in the repository, not only for units of this plan.
+  - (proposed) `tests/store-undo-property.test.ts`: a sequence of actions drawn from the same table by a seeded generator written in the test (no new dependency; the seed is printed on failure), then undo all and redo all. It compares `design` and `project`, not the whole state: `dirtyAt` and the history arrays differ by construction.
+  - Sequence length and the flows left out are named in the test. The history is capped at 100 steps (`HISTORY`, src/store/designStore.ts:116; the piece history at src/store/designStore.ts:185, the project history at src/store/designStore.ts:375), so a sequence is shorter than the cap (proposed: 30 steps) and the number of undo calls is read from the length of the history array, not from the number of actions (an amended commit, src/store/designStore.ts:366, adds no step). An edit to a piece drilled into from the project editor does not push to `past` (src/store/designStore.ts:181, src/store/designStore.ts:185); it is one project step, so the piece sequence (undone with `undo`) and the project sequence (undone with `undoProject`) are separate cases and drilled edits run only in the second. Left out, each with its reason in the test: actions that open or replace a document (`load`, `openProject`, `replaceDesign`, `restoreProjectTo`; what they do to the history was not read), and the assistant's `applyPlan`, which writes `past` itself (src/store/assistantRun.ts:98).
+  - One further case pins the cap as it is (theoretical, from reading src/store/designStore.ts:185): after 101 one-step edits of a piece, undoing all returns the design as it was after the first edit, not the start.
+  - One row in `docs/backlog.md` (id from `pnpm next-id`).
+- **Explicit non-goals.**
+  - No production change. `src/store/useView.ts` and the build sites stay as they are (RC-14, AD-09: do nothing).
+  - No property-testing library and no other new dependency.
+  - No change to `CATALOG` or `EXCLUDED` and none to `tests/assistant.test.ts`.
+- **Acceptance criteria.**
+  - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
+  - Both tests pass on the commit before any later unit (the characterization rule of testing-audit.md section 6).
+  - `pnpm exec vitest run tests/store-model-invariant.test.ts tests/store-undo-property.test.ts` exits 0, and the undo test run twice with the same seed makes the same sequence.
+  - The pull request states the number of actions in the table and in the skip list.
+  - A model rebuild skipped in one action in a scratch branch makes the invariant test fail (shown in the pull request, not committed).
+  - `git diff --stat` of the pull request names no file under `src/`, `packages/` or `supabase/`.
+- **Required tests.**
+  - New (this unit): the two proposed files above.
+  - Existing, must stay green: `tests/assistant.test.ts`, `tests/store-shape.test.ts`, `tests/project-undo.test.ts`, `tests/place-and-undo.test.ts`, `tests/back-to-project-commit.test.ts`.
+- **Expected architectural improvement.** No structural number changes (tests only). Measurable: the stored-model invariant gets its first pin (0 to 1 test); store actions run by an invariant test go from 0 to the number in the table, stated in the pull request; undo is checked over sequences instead of one action at a time (0 to 1 test).
+- **Rollback.** Revert the one pull request; only test files go. Independently revertible until MU-14, MU-15, MU-16 or MU-25 merges; they rely on these pins.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ## Phase 2: Safe cleanup
 
-MU-07 is three corrections the type checker or one new table test proves. MU-08 adds behaviour (an error message where there is none); AD-11 places it before the editor file moves. No structure moves in this phase.
+MU-07 is three corrections the type checker or one new table test proves; its third commit edits editor files, so the unit comes after MU-04. MU-08 adds behaviour (an error message where there is none); AD-11 places it before the editor file moves. No structure moves in this phase.
 
 ### MU-07: UI cleanup: the Dialog re-export, one export gate, named small rules
 
@@ -307,8 +358,8 @@ Phase `safe-cleanup` · size M · parallel group P5 · not gated · findings AUD
 - **Scope.** Three mechanical corrections in `src/ui` that the type checker proves: RC-06, RC-08 and the named rules of AUD-032. One pull request, one commit per correction. It touches many UI files by one line each, so it should be short-lived.
 - **Affected files.** `src/ui/Dialogs.tsx`, `src/ui/AccountDialog.tsx`, `src/ui/App.tsx`, `src/ui/Appearance.tsx`, `src/ui/Assistant.tsx`, `src/ui/CatalogPage.tsx`, `src/ui/History.tsx`, `src/ui/MaterialDialog.tsx`, `src/ui/PieceSettings.tsx`, `src/ui/ProjectTemplates.tsx`, `src/ui/RenderDialog.tsx`, `src/ui/Replace.tsx`, `src/ui/ReviewPack.tsx`, `src/ui/RoomFill.tsx`, `src/ui/SaveToCatalog.tsx`, `src/ui/SavedData.tsx`, `src/ui/Settings.tsx`, `src/ui/ShareCode.tsx`, `src/ui/ShareDialogs.tsx`, `src/ui/StraightenPhoto.tsx`, `src/ui/Variables.tsx`, `src/ui/WallFill.tsx`, `src/ui/Wizard.tsx`, `tests/find-it/shell-shortcuts.test.tsx`, `src/core/build.ts`, `src/ui/Output.tsx`, `src/ui/Shopping.tsx`, `src/ui/Assembly.tsx`, `src/ui/shell/MoreMenu.tsx`, `src/ui/useNesting.ts`, `src/ui/shell/AppBar.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/shell/useEditorShortcuts.ts`, `src/ui/Inspector.tsx`, `src/ui/RoomDrawings.tsx`, `src/store/designStore.ts`, `src/store/assistantRun.ts`
   - Proposed new files: `tests/export-gate.test.tsx`, `tests/in-project-selector.test.ts`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit.
-- **Dependencies.** none.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-04 merged: commit 3 replaces expressions in `src/ui/shell/EditorWork.tsx`, which no test imports at the baseline, and in `src/ui/Inspector.tsx`; MU-04's pins are their protection (review pass 5, major 4). Commits 1 and 2 do not need it and may be split off as an earlier pull request if the user wants them first.
+- **Dependencies.** MU-04.
 - **Proposed changes.**
   - Commit 1 (RC-06): the 22 production importers and one test that take `Dialog` from `src/ui/Dialogs.tsx` import `src/ui/Dialog.tsx` directly; the re-export is deleted.
   - Commit 2 (RC-08), test first: (proposed) `tests/export-gate.test.tsx`, a table that with an error diagnostic in the open piece and in the open project each export, print and share control is disabled or carries the note 'Fix the problems listed under Checks first'. Then `hasErrors` (src/core/build.ts:276) is widened to anything with `diagnostics` and called by the six gate sites: the five that block (src/ui/Output.tsx:138, src/ui/Shopping.tsx:197, src/ui/Assembly.tsx:188, src/ui/useNesting.ts:24, src/ui/shell/MoreMenu.tsx:59) and the one that warns (src/ui/ShareDialogs.tsx:282). The blocked-reason text gets one home.
@@ -329,7 +380,7 @@ Phase `safe-cleanup` · size M · parallel group P5 · not gated · findings AUD
   - `tests/export-gate.test.tsx` passes before commit 2's production change and unchanged after it.
   - Find-it: `tests/find-it/shell-shortcuts.test.tsx` and `tests/prints-exports-ui.test.tsx` pass; the blocked note is found by the text 'Fix the problems listed under Checks first'.
 - **Required tests.**
-  - New, before the change they protect: `tests/export-gate.test.tsx`, `tests/in-project-selector.test.ts`.
+  - Protection, commit by commit. Commit 1 changes import paths only: the type checker and the build prove it, and a behaviour test adds nothing. Commit 2: `tests/export-gate.test.tsx` is written first inside this unit and passes on the unchanged code; it is the pin of what the six gate sites block or warn about. Commit 3: before (MU-04) `tests/editor-sheet-triggers.test.tsx` and `tests/inspector-sections.test.tsx`, because the replaced expressions sit in the editor files; `tests/in-project-selector.test.ts` covers the new selector and helper only, which do not exist before, so it is not a characterization test. The store part of commit 3 exports a constant that exists and adds one selector: no action and no state key changes, so MU-01 is not a dependency.
   - Existing, must stay green: `tests/find-it/shell-shortcuts.test.tsx`, `tests/prints-exports-ui.test.tsx`, `tests/dead-code.test.ts`, the whole find-it project.
 - **Expected architectural improvement.** Reduces. Fan-in of `src/ui/Dialogs.tsx` falls from 22 (measured, `data/metrics.json`) to the number of real users (3 expected by RC-06, theoretical until run); production callers of `hasErrors` rise from 0 to 6 (the six gate sites); spelled-out gate expressions in `src/ui` fall from 6 to 0, piece-or-project expressions from 8 to 0 and media-query literals from 7 to 0 (counts made with `git grep` at the baseline in this batch). Fan-in is re-measured with `node tools/architecture-audit/run.mjs`.
 - **Rollback.** Revert the pull request, or one of its three commits: they are independent of each other. No stored value is involved.
@@ -358,12 +409,13 @@ Phase `safe-cleanup` · size S · parallel group P1 · not gated · findings AUD
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - (proposed) `tests/find-it/shell-error.test.tsx`: a page component that throws and a lazy import that rejects each show the message, found by role and visible text at 390 and 1280 px, with the top bar still present; the same for a throwing editor.
-  - Unit: the sync status is `offline` for the typed offline error and `error` for any other; an import whose open step throws reports today's message (recorded first).
+  - Unit: the sync status is `offline` for the typed offline error and `error` for any other, as the cases recorded first say; an import whose open step throws reports today's message (recorded first).
   - `tests/network-boundary.test.ts` passes unchanged.
 - **Required tests.**
-  - Before: an import test where the open step throws, recording today's message.
-  - New: `tests/find-it/shell-error.test.tsx`; unit cases for the sync status.
+  - Written first inside this unit, passing on the unchanged code before a production line changes: an import test where the open step throws, recording today's message; unit cases that record today's sync status for the offline error and for any other error (the two text tests, src/online/client.ts:318). Both pass unchanged after the change.
+  - New: `tests/find-it/shell-error.test.tsx`.
   - Existing, must stay green: `tests/sync.test.ts`, `tests/supabase-adapter.test.ts`, `tests/network-boundary.test.ts`, `tests/bundle-boundary.test.ts`.
+  - Protection without a baseline unit: No baseline unit covers `src/online/client.ts`, `src/ui/shell/importFile.ts` or the shell's start-up, so the unit carries its own pins: the import case and the sync-status cases, written first against the unchanged code. They are judged enough for the two corrections of AUD-019, which change how a decision is made and not its result. The boundary and the start-up catch add a handler where there is none, so there is no earlier handler behaviour to pin; what they must leave alone is the app with no error, which the find-it project renders. The catch in `src/main.tsx` is not reached by the find-it helper, which renders the app without the entry file: it stays unpinned.
 - **Expected architectural improvement.** Behaviour, not structure: render errors with a handler outside the 3D view go from 0 places to 2 (page area, editor); decisions made by matching error text in `src/online/client.ts` fall from 2 to 0 (`git grep`). No metric of the audit scripts is expected to move.
 - **Rollback.** Revert the pull request. Independently revertible; no stored value is involved.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
@@ -374,13 +426,13 @@ Import edges and implicit contracts. MU-09 is the only unit that edits the guard
 
 ### MU-09: Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in
 
-Phase `dependency-untangling` · size M · parallel group P1 · not gated · findings AUD-008, AUD-035 · candidates RC-23, RC-22, RC-15 · decisions AD-03
+Phase `dependency-untangling` · size M · parallel group P2 · not gated · findings AUD-008, AUD-035 · candidates RC-23, RC-22, RC-15 · decisions AD-03
 
 - **Scope.** Import-only steps in `src/core`. Two of them shrink the type-inclusive cycle group and must come in the order RC-23 then RC-22 (RC-22 is not independent). The third, RC-15 step 1, touches no cycle: `src/core/design.ts` is in none; it lowers the fan-in of a hub. One commit each; the guard's exact allow-list is edited to the smaller groups in the commit that makes them smaller.
 - **Affected files.** `src/core/projectDoc.ts`, `src/core/connections.ts`, `src/core/variables.ts`, `src/core/variableCore.ts`, `src/core/projectModel.ts`, `src/core/projectProfiles.ts`, `src/core/projectRuns.ts`, `src/core/projectWorktops.ts`, `src/core/design.ts`, `tests/core-boundary.test.ts`
   - Proposed new files: `src/core/id.ts`, `src/core/projectOutput.ts`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit. The result of each step was derived from the edge list and not confirmed by regenerating the graph (editor-splitability.md, 'Not verified'), so each commit re-measures before the next.
-- **Dependencies.** none.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-02 merged (review pass 5, major 4): files of the model move, and the model golden is the one pin that sees a panel that moves but keeps its size; the row golden cannot (testing-audit.md section 6.6). The result of each step was derived from the edge list and not confirmed by regenerating the graph (editor-splitability.md, 'Not verified'), so each commit re-measures before the next.
+- **Dependencies.** MU-02.
 - **Proposed changes.**
   - Commit 1 (RC-23): `src/core/projectDoc.ts` imports the two variable types from the file that defines them and declares the `Connection` interface beside the document; `src/core/connections.ts` re-exports it. No field changes.
   - Commit 2 (RC-22, only after commit 1): `materialKey` moves beside the material helpers, `requestName` beside the run request type, the three output functions into a (proposed) project output file above the builder; the allowed cycle list (tests/core-boundary.test.ts:300) is edited to the remaining three-file group.
@@ -395,11 +447,12 @@ Phase `dependency-untangling` · size M · parallel group P1 · not gated · fin
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - `pnpm exec vitest run tests/core-boundary.test.ts` passes after each commit with the allow-list equal to the smaller group, never a superset.
-  - `tests/project-rows-golden.test.ts` and, if MU-02 has merged, `tests/model-golden.test.ts` are identical (no golden regenerated in this pull request).
+  - `tests/project-rows-golden.test.ts` and `tests/model-golden.test.ts` (MU-02) pass with their goldens identical (no golden regenerated in this pull request).
   - `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` exits 0 (files of the model move).
   - Every importing test passes unchanged (157 test files import `src/core/design.ts`, measured).
 - **Required tests.**
-  - No new test: moves behind re-exports are proved by the type checker and the cycle guard (RC-22, RC-23).
+  - Before (MU-02): `tests/model-golden.test.ts`.
+  - No new test in this unit: moves behind re-exports are proved by the type checker and the cycle guard (RC-22, RC-23); the golden is there for what those two cannot see.
   - Existing, must stay green: `tests/core-boundary.test.ts`, `tests/project-rows-golden.test.ts`, `tests/fuzz.test.ts`, `tests/arrange.test.ts`, `tests/connections-typed.test.ts`.
 - **Expected architectural improvement.** Reduces. Cycles under the guard's rule (type edges counted, tests/core-boundary.test.ts:292): one group of 16 files as it is; after commit 1 (RC-23) groups of 5, 5 and 3 (13 files: `projectDoc`, `compat` and `sizeLock` are in none); after commit 2 (RC-22) groups of 5, 3 and 3 (11 files: `projectModel` and `variables` also leave). RC-23 changes no value cycle: it removes the type join, so the guard's one group becomes the three value cycles (5, 5, 3). By value edges RC-22 alone already turns the 5-file model cycle into 3, but under the guard's rule RC-22 alone gives 12 and 3, so it depends on RC-23. Source: the table 'Cycle simulation' of editor-splitability.md, computed with `python3 -I tools/architecture-audit/closure.py --scc`; theoretical until the code is changed and the guard run. Separately, not a cycle number (AUD-035): commit 3 lowers the fan-in of `src/core/design.ts`, which is in no cycle: 75 production importers, 43 of them import `newId`, 18 import nothing else and can leave.
 - **Rollback.** Revert the pull request, or its commits in reverse order: commit 2 is not revertible alone in the other direction (it needs commit 1), and commit 3 is independent of both. Documents and stored data are untouched.
@@ -412,12 +465,12 @@ Phase `dependency-untangling` · size M · parallel group P2 · not gated · fin
 - **Scope.** The sequence 'make a document, save it, open it on success' becomes one function per document kind in `src/store`, at all twelve sites: nine for a project, three for a piece (AUD-015). The piece double write is a separate finding (AUD-034), fixed in its own commit.
 - **Affected files.** `src/ui/shell/ProjectsPage.tsx`, `src/ui/Dialogs.tsx`, `src/ui/ProjectTemplates.tsx`, `src/ui/WallFill.tsx`, `src/ui/RoomFill.tsx`, `src/ui/shell/importFile.ts`, `src/ui/History.tsx`, `src/ui/ShareDialogs.tsx`, `src/ui/wizardParts.tsx`, `src/store/libraryStore.ts`
   - Proposed new files: `src/store/openDocument.ts`, `tests/open-document.test.ts`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit; it shares files with MU-07 and MU-08, so it is not in their parallel group.
-- **Dependencies.** none.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-01 merged (review pass 5, major 4): commit 2 changes how often a piece is written, so the save path is pinned on the unchanged code first; if this unit landed before MU-01, MU-01 would record the changed behaviour as the baseline. It shares files with MU-07 and MU-08, so it is not in their parallel group.
+- **Dependencies.** MU-01.
 - **Proposed changes.**
   - (proposed) `src/store/openDocument.ts` (beside `src/store/saveToCatalog.ts` and `src/store/versions.ts`, which are workflows already): `createAndOpenProject(project)` and `saveAndLoadDesign(design)`, each returning a result the caller turns into its own message.
   - Commit 1 (AUD-015), the duplicated sequence. Project sites (9): src/ui/Dialogs.tsx:106, src/ui/Dialogs.tsx:237, src/ui/History.tsx:312, src/ui/ProjectTemplates.tsx:404, src/ui/RoomFill.tsx:393, src/ui/WallFill.tsx:199, src/ui/shell/ProjectsPage.tsx:122, src/ui/shell/ProjectsPage.tsx:167, src/ui/shell/importFile.ts:101. Piece sites (3): src/ui/ShareDialogs.tsx:216, src/ui/shell/importFile.ts:105, src/ui/wizardParts.tsx:751. Each calls the function; what differs per site stays in the caller: asking for a name, the in-flight latch, the project kept for a retry, and the wizard's branch that adds the piece to the open project.
-  - Commit 2 (AUD-034), the separate cause: a created or imported piece is written twice, once by its caller and once by autosave. Inside `saveAndLoadDesign`, after its own successful save, the piece is loaded with `{ fromStorage: true }` (pristine is set from it at src/store/designStore.ts:504). `load` keeps its default, because a freshly opened template relies on the autosave write. Its own test: one write per created or imported piece.
+  - Commit 2 (AUD-034), the separate cause: a created or imported piece is written twice, once by its caller and once by autosave. Inside `saveAndLoadDesign`, after its own successful save, the piece is loaded with `{ fromStorage: true }` (pristine is set from it at src/store/designStore.ts:504). `load` keeps its default, because a freshly opened template relies on the autosave write. Its own test is written first against the unchanged code, where it records two writes per created or imported piece; commit 2 changes that expectation to one, and the diff of the test shows only that.
   - (proposed) `tests/open-document.test.ts`, written first: with a failing save nothing opens and the result says so; with a succeeding save the document is opened once and saved once.
   - No visible text changes.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
@@ -429,9 +482,10 @@ Phase `dependency-untangling` · size M · parallel group P2 · not gated · fin
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - Each entry point still shows the same message on a failed save and opens nothing; one tap makes one project (the existing guards stay).
   - `tests/open-document.test.ts` passes; `tests/find-it/library-saves.test.tsx` passes unchanged.
-  - If MU-01 has merged: `tests/autosave-characterization.test.tsx` passes unchanged.
+  - `tests/autosave-characterization.test.tsx` (MU-01) passes with unchanged expectations after both commits: none of its cases creates or imports a piece through the twelve sites.
 - **Required tests.**
-  - New, first: `tests/open-document.test.ts`.
+  - Before (MU-01): `tests/autosave-characterization.test.tsx`.
+  - New, first: `tests/open-document.test.ts`, and in it the write-count case of commit 2.
   - Existing, must stay green: `tests/find-it/library-saves.test.tsx`, `tests/project-undo.test.ts`, `tests/layering.test.ts`.
 - **Expected architectural improvement.** Reduces. UI sites that write the save-then-open sequence fall from 12 (nine project, three piece) to 0; `git grep -n "saveProject(\|saveDesign(" -- src/ui` prints 15 lines at the baseline: the twelve sites, the two autosave writes and `src/ui/Variables.tsx`. Separately (AUD-034): writes per created or imported piece fall from 2 to 1, shown by the test of commit 2.
 - **Rollback.** Revert the pull request or either commit. Independently revertible; the write functions do not change, so saved rows are untouched.
@@ -461,10 +515,11 @@ Phase `dependency-untangling` · size S · parallel group P1 · not gated · fin
   - `git grep -n "split(':')" -- src/viewer` prints nothing (5 lines at the baseline).
   - `git grep -n "setSafetyConfirmed" -- src` prints nothing.
   - A catalog test for a safety-regulated item with the confirmation on and off passes before and after.
-  - On the user's request only (D9): `pnpm regress move-3d` PASS list equal to the list of MU-06. Without it the viewer's behaviour is unverified and the reply says so.
+  - On the user's request only (D9): `pnpm regress move-3d` PASS list equal to MU-06's sheet record (the 3D scripts do not depend on the phone editor side). Without it the viewer's behaviour is unverified and the reply says so.
 - **Required tests.**
   - New, first: `tests/panel-item-id.test.ts`; the catalog safety case.
   - Existing, must stay green: `tests/catalog.test.ts`, `tests/drag3d.test.ts`, `tests/model-move-3d.test.ts`, `tests/core-boundary.test.ts`.
+  - Protection without a baseline unit: No baseline unit covers `src/viewer`: jsdom has no WebGL, and the browser record (MU-06) is gated on D9, so an ungated unit cannot wait for it. The unit carries its own pins, written first against the unchanged code: `tests/panel-item-id.test.ts` records the id that `placeItem` gives (the item id, the separator, the node id) and what happens to an imported id that contains the separator; the catalog safety case records the answer with the confirmation on and off. They pin the producer and the new function. The five call sites in `src/viewer` are proved by the type checker only; what the 3D view does with them is unverified without D9, and the acceptance says so. Residual risk: a site that takes a different part of the id than the function returns, which the building session reads site by site.
 - **Expected architectural improvement.** Reduces. Sites that take the composite id apart by hand fall from 5 to 0 (`git grep`); core module variables written by the UI fall from 2 to 1 (the wizard's stays until MU-26). No cycle or fan-in number is expected to move.
 - **Rollback.** Revert the pull request, or either of its two commits. No stored value is involved.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
@@ -546,14 +601,16 @@ Phase `state-ownership` · size M · parallel group P3 · not gated · findings 
 
 - **Scope.** Step 2 of AD-10 and AD-13: the remaining direct `setState` calls from `src/ui` become named actions, a scan test keeps it so, and an edit refusal carries its kind beside its text.
 - **Affected files.** `src/store/designStore.ts`, `src/store/designState.ts`, `src/ui/Output.tsx`, `src/ui/ProjectSettings.tsx`, `src/ui/DefinitionLists.tsx`, `src/core/sizeLock.ts`, `src/ui/Inspector.tsx`, `src/ui/shell/MoreMenu.tsx`, `tests/core-boundary.test.ts`, `tests/size-lock-note.test.tsx`
-  - Edits files created earlier in this plan: `tests/store-surface.test.ts`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-01 and MU-12 merged (ordering constraint 5 of editor-splitability.md: surface test, RC-10, then the contract).
-- **Dependencies.** MU-01, MU-12.
+  - Proposed new files: `tests/refusal-kinds.test.tsx`.
+  - Edits files created earlier in this plan: `tests/store-surface.test.ts`, `tests/store-model-invariant.test.ts`.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-01 and MU-12 merged (ordering constraint 5 of editor-splitability.md: surface test, RC-10, then the contract), and MU-33 merged: the unit adds actions and a state key on the paths the invariant test runs.
+- **Dependencies.** MU-01, MU-12, MU-33.
 - **Proposed changes.**
+  - First commit, before any production change: (proposed) `tests/refusal-kinds.test.tsx`, a table of each refusal form of `resizeBlocked`, in English and Russian, and whether `SizeLockNote` recognises it. It is written against the unchanged regular-expression matcher and passes there. The later commit switches recognition from text to kind, and the table's expected column does not change.
   - The three notice writes (`src/ui/Output.tsx`, `src/ui/ProjectSettings.tsx`, `src/ui/DefinitionLists.tsx`) call the store's notice action.
   - A scan case, with one planted call in the scan's self-test: `useDesign.setState` appears only inside `src/store` in production source (tests may still arrange state with it).
   - AD-13: the refusal reason is stored as a value beside the text (a small union such as size-lock, lock, kit, binding, move); `SizeLockNote` tests the kind and the regular-expression matcher in `src/ui/Inspector.tsx` is deleted. Each refusal that is dropped today gets a recorded verdict: notice due or not.
-  - The surface list of MU-01 gains the new state key in the same pull request.
+  - The surface list of MU-01 gains the new state key, and the action table of MU-33 the new action, in the same pull request.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No kind carried in `Diagnostic` or in any type of `src/core/types.ts`: that would need an ADR (ADR-011). The kind is store state, memory only.
@@ -564,10 +621,12 @@ Phase `state-ownership` · size M · parallel group P3 · not gated · findings 
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - `git grep -n "useDesign.setState" -- src/ui src/viewer` prints nothing (4 lines at the baseline, 3 after MU-12).
   - The scan's self-test fails when its planted call is removed from the expected list (the guard catches what it claims).
-  - A table test: each refusal form of `resizeBlocked` is recognised by the note in English and Russian, before (by text) and after (by kind).
+  - `tests/refusal-kinds.test.tsx` passes on the first commit (recognition by text) and on the last (by kind) with the same expected column.
+  - `tests/store-model-invariant.test.ts` and `tests/store-undo-property.test.ts` (MU-33) pass; their diff is the added table line.
   - `tests/store-shape.test.ts` still counts one notification per edit.
 - **Required tests.**
-  - Before: the refusal table against the unchanged matcher; `tests/store-surface.test.ts` (MU-01).
+  - Before, first commit of this unit: `tests/refusal-kinds.test.tsx` against the unchanged matcher.
+  - Before (MU-01): `tests/store-surface.test.ts`. Before (MU-33): `tests/store-model-invariant.test.ts`, `tests/store-undo-property.test.ts`.
   - Existing, must stay green: `tests/size-lock-note.test.tsx`, `tests/lock.test.ts`, `tests/param-locks.test.ts`, `tests/editing-flows.test.ts`, `tests/store-shape.test.ts`, `tests/core-boundary.test.ts`.
 - **Expected architectural improvement.** Reduces. Direct store writes from the UI fall to 0 and stay there by a guard case (guard cases for the store contract: 0 to 1); regular expressions that recognise a translated refusal fall from 1 matcher to 0. Counted with `git grep` and the guard's case list.
 - **Rollback.** Revert the pull request. Independently revertible until MU-16 merges. No stored value is involved.
@@ -580,13 +639,13 @@ Phase `state-ownership` · size S · parallel group P4 · not gated · findings 
 - **Scope.** RC-13 and AD-08: `pinnedId` and `enteredId` move from `useUi` into the selection fields of `useDesign` and are cleared where `selectedId` is cleared.
 - **Affected files.** `src/store/uiStore.ts`, `src/store/useEntered.ts`, `src/ui/Inspector.tsx`, `src/store/designStore.ts`, `src/store/designState.ts`
   - Proposed new files: `tests/selection-context.test.ts`.
-  - Edits files created earlier in this plan: `tests/store-surface.test.ts`.
-- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-01 and MU-12 merged. It shares store files with MU-14, so the two are not in the same parallel group; either order works.
-- **Dependencies.** MU-01, MU-12.
+  - Edits files created earlier in this plan: `tests/store-surface.test.ts`, `tests/store-model-invariant.test.ts`.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-01, MU-12 and MU-33 merged (the unit changes the commit, load and undo paths, which the invariant and undo tests of MU-33 run). It shares store files with MU-14, so the two are not in the same parallel group; either order works.
+- **Dependencies.** MU-01, MU-12, MU-33.
 - **Proposed changes.**
   - (proposed) `tests/selection-context.test.ts`, written first as store-level tests with no component: after an edit that removes the pinned or entered space, after loading another piece and after undo, the id is null in the same notification. Against today's code these are expected to show the repair arriving one effect later; the pull request states what it found.
   - The two ids, with their design ids, join `useDesign`; the commit, load and undo paths clear them in the same `set`; the two repair effects and the cross-store selector go. `hoverId` stays in `useUi`.
-  - The surface list of MU-01 gains the two keys and their actions in the same pull request.
+  - The surface list of MU-01 gains the two keys and their actions, and the action table of MU-33 the actions, in the same pull request.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No new store and no split of `useDesign` (that would change ADR-231 and need an ADR).
@@ -598,6 +657,7 @@ Phase `state-ownership` · size S · parallel group P4 · not gated · findings 
   - Find-it: pinning and entering a space is still found by its visible controls in the existing find-it tests at 390 and 1280 px.
 - **Required tests.**
   - New, first: `tests/selection-context.test.ts`.
+  - Before (MU-33): `tests/store-model-invariant.test.ts`, `tests/store-undo-property.test.ts`, which pass with only the added table lines.
   - Existing, must stay green: `tests/enter-and-focus.test.tsx`, `tests/pin-and-deep.test.tsx`, `tests/store-shape.test.ts`, `tests/app-render-count.test.tsx`.
 - **Expected architectural improvement.** Reduces. Stores that hold part of the selection context fall from 2 to 1 (plus pointer hover); effects that repair a stale id after the fact fall from 2 to 0 (RC-13). No fan-in number is promised: `src/store/uiStore.ts` has fan-in 32 (measured) and most importers stay.
 - **Rollback.** Revert the pull request. Independently revertible until MU-16 merges. No stored value is involved.
@@ -626,7 +686,7 @@ Phase `state-ownership` · size M · parallel group P6 · not gated · findings 
   - The 103 test files that import the store (measured) pass unchanged.
   - The longest function of `src/store/designStore.ts` in a regenerated `data/metrics.json` is shorter than 1238 lines.
 - **Required tests.**
-  - Before (MU-01): the four store pins named above.
+  - Before (MU-01): `tests/store-surface.test.ts`, `tests/commit-project-golden.test.ts`. Before (MU-33): `tests/store-model-invariant.test.ts`, `tests/store-undo-property.test.ts`.
   - Existing, must stay green: `tests/store-shape.test.ts`, `tests/project-undo.test.ts`, `tests/place-and-undo.test.ts`, `tests/back-to-project-commit.test.ts`, `tests/assistant.test.ts`.
 - **Expected architectural improvement.** Redistributes: the same decisions in more files; no complexity is removed. The one number that changes is review size: the creator function falls from 1238 lines (measured, longest function of `src/store/designStore.ts`); fan-in 83 and cyclomatic maximum 23 are expected to stay. Re-measure with `node tools/architecture-audit/run.mjs`.
 - **Rollback.** Revert the pull request, or single commits from the last one back. State shape and saved data are untouched.
@@ -665,7 +725,7 @@ Both units are 'on trigger' in AD-18: they are sized and ordered here so that th
 
 ### MU-18: Validation in its own file, validators in sections
 
-Phase `domain-extraction` · size M · parallel group P2 · gated: D10 · findings AUD-028 · candidates RC-15, RC-16 · decisions AD-18
+Phase `domain-extraction` · size M · parallel group P3 · gated: D10 · findings AUD-028 · candidates RC-15, RC-16 · decisions AD-18
 
 - **Scope.** RC-15 step 2 and RC-16, in that order, behind the goldens of MU-02: `validateDesign` moves as it is to its own file, then the validators become one function per document section, called in today's order.
 - **Affected files.** `src/core/design.ts`, `src/core/projectValidate.ts`, `src/core/projectTemplate.ts`
@@ -778,7 +838,7 @@ Phase `editor-decomposition` · size M · parallel group P2 · not gated · find
   - `tests/project-panel-sections.test.tsx` passes with its committed lists unchanged.
   - Find-it: `tests/find-it/selected-piece.test.tsx`, `tests/find-it/audit-room.test.tsx` and `tests/find-it/param-locks.test.tsx` pass unchanged at 390 and 1280 px.
   - `tests/room-scan.test.ts` passes.
-  - On the user's request (D9), since the plan's pointer geometry is invisible to jsdom: the plan drag scripts of `pnpm regress` with a PASS list equal to MU-06's.
+  - On the user's request (D9), since the plan's pointer geometry is invisible to jsdom: the plan drag scripts of `pnpm regress` with a PASS list equal to MU-06's sheet record (the plan does not depend on the phone editor side).
 - **Required tests.**
   - Before (MU-04): `tests/project-panel-sections.test.tsx`.
   - New, first: `tests/room-scan.test.ts`.
@@ -794,7 +854,7 @@ Phase `editor-decomposition` · size M · parallel group P6 · gated: D5 · find
 - **Scope.** RC-03 and AUD-011: `EditorWork` keeps layout and mounting; a pure function builds the peek text and breadcrumb; a hook owns the sheet stop, the follow rules, Escape and Back. The runtime channels of AUD-011 stay, documented and pinned by contract tests; only the render-time keep-sheet-closed module flag is replaced, by an argument.
 - **Affected files.** `src/ui/shell/EditorWork.tsx`, `src/store/uiStore.ts`, `src/ui/Project.tsx`
   - Proposed new files: `src/ui/shell/useEditorSheet.ts`, `src/ui/shell/editorCrumbs.ts`, `tests/editor-crumbs.test.ts`.
-- **Preconditions.** user decision: D5, which phone editor presentation stays (canvas editor or phone sheet). MU-28 merged, because the removal deletes part of what this split would move (ordering constraint 2). MU-04 merged. Convenient after MU-21 (the file reads names from the project panel).
+- **Preconditions.** user decision: D5, which phone editor presentation stays (canvas editor or phone sheet). MU-28 merged, because the removal deletes part of what this split would move (ordering constraint 2). MU-04 merged. Convenient after MU-21 (the file reads names from the project panel). Because MU-28 needs the browser record, this unit waits on D9 as well: if the user refuses browser runs, MU-28 is not built and neither is this unit.
 - **Dependencies.** MU-04, MU-08, MU-28.
 - **Proposed changes.**
   - (proposed) `src/ui/shell/editorCrumbs.ts`: `editorCrumbs(state)` builds the peek text and the breadcrumb from store state; (proposed) `tests/editor-crumbs.test.ts` for piece, project, multi-selection and drilled states.
@@ -810,7 +870,7 @@ Phase `editor-decomposition` · size M · parallel group P6 · gated: D5 · find
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - `tests/editor-sheet-triggers.test.tsx` (MU-04) passes with its table unchanged for the kept presentation.
   - `tests/editor-crumbs.test.ts` passes; `tests/lens-requests.test.tsx` and `tests/sheet-slot-contract.test.tsx` (MU-04) pass unchanged.
-  - `- Acceptance: browser` in the terms of CLAUDE.md, on the user's request (D9): the editor scripts of `pnpm regress` (`canvas-editor`, `editor-nav`, `editor-modes`) with a PASS list equal to MU-06's, at 390 px.
+  - `- Acceptance: browser` in the terms of CLAUDE.md, on the user's request (D9): the editor scripts of `pnpm regress` (`canvas-editor`, `editor-nav`, `editor-modes`) with a PASS list equal to the list MU-28 left for the kept side, at 390 px: MU-06's sheet record if the Compose sheet stays, MU-06's canvas record (`CANVAS_DEFAULT=1`) if the canvas editor stays, each as changed by MU-28's port.
 - **Required tests.**
   - Before (MU-04): `tests/editor-sheet-triggers.test.tsx`, `tests/lens-requests.test.tsx`, `tests/sheet-slot-contract.test.tsx`.
   - New: `tests/editor-crumbs.test.ts`.
@@ -896,8 +956,8 @@ Phase `performance` · size M · parallel group P7 · gated: D11, D9 · findings
 - **Scope.** Conditional on MU-24's record, item by item: reuse of an already built model in the store (AUD-004, BLOAT-021); one shared nesting result per derived view with one worker-run helper (AUD-006, BLOAT-019); deferring the shopping-list recompute that a nesting result triggers (AUD-006); viewer geometry caches that survive a commit, with the replaced geometry freed (AUD-004); the wall drag committing once instead of once per step (AUD-005); and loading the Russian print-name table with the print language (AUD-033). Each item is its own commit and is built only if MU-24's rule makes it eligible and the user picks it. The parse of the seller catalogue is measured in MU-24 and explicitly not an item here.
 - **Affected files.** `src/store/designStore.ts`, `src/store/useView.ts`, `src/ui/useNesting.ts`, `src/ui/useEstimate.ts`, `src/ui/Optimizer.tsx`, `src/core/catalog/printName.ts`, `src/viewer/sceneGeometry.tsx`, `src/viewer/wallDrag.ts`, `src/store/designRoomActions.ts`
   - Edits files created earlier in this plan: `tests/model-build-count.test.ts`, `tests/nesting-run-count.test.tsx`.
-- **Preconditions.** user decision: D11, after reading MU-24's record the user confirms or replaces the proposed thresholds and picks which eligible items, if any, are worth building. MU-24 and MU-01 merged. An item whose number MU-24 did not measure is not built. The two viewer items (geometry caches, wall drag) also need MU-24's part B, so D9.
-- **Dependencies.** MU-24, MU-01.
+- **Preconditions.** user decision: D11, after reading MU-24's record the user confirms or replaces the proposed thresholds and picks which eligible items, if any, are worth building. MU-24 and MU-33 merged. An item whose number MU-24 did not measure is not built. The two viewer items (geometry caches, wall drag) also need MU-24's part B, so D9.
+- **Dependencies.** MU-24, MU-33.
 - **Proposed changes.**
   - If eligible: the model built for the stagger refresh (src/store/designStore.ts:176) is reused for the store's model (src/store/designStore.ts:184), and `makeView` reuses the placed pieces' models instead of building every piece again (src/store/useView.ts:150).
   - If eligible: the chip and the Sheets tab share one nesting run per derived view (the memo idea `src/store/useView.ts` already uses); the two copies of the worker run share one helper; the stale comment is corrected. This saves a run only while a second consumer is mounted (src/ui/Sheets.tsx:19, src/ui/Shopping.tsx:108, src/ui/PrintClient.tsx:24): one screen mounts one chip (src/ui/shell/AppBar.tsx:379, src/ui/shell/EditorWork.tsx:588).
@@ -915,7 +975,7 @@ Phase `performance` · size M · parallel group P7 · gated: D11, D9 · findings
   - No change to the seller catalogue's loading (see the exclusion above).
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
-  - `tests/store-model-invariant.test.ts` (MU-01) passes unchanged; fixing notes are identical with and without the model reuse (RC-14's test).
+  - `tests/store-model-invariant.test.ts` (MU-33) passes unchanged; fixing notes are identical with and without the model reuse (RC-14's test).
   - `tests/nesting-golden.test.ts` is identical; a hook test shows two mounted consumers of the same view start one worker job.
   - If the deferral is built: a test that the estimate's final lines and totals are identical to today's once the deferred value has settled.
   - If a viewer item is built: `tests/viewer-resources.test.ts` passes, the matching `tools/viewer-profile/find-it.mjs` run is attached, and for the wall drag `tests/project-undo.test.ts` shows one undo step per drag, as today.
@@ -923,7 +983,7 @@ Phase `performance` · size M · parallel group P7 · gated: D11, D9 · findings
   - MU-24's tests are re-run and the record gets an 'after' column: the gain is stated as measured, with the same command, run count and machine or device class.
   - `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` exits 0 if any store or core path that builds a model changed.
 - **Required tests.**
-  - Before: MU-24's counting and timing tests; `tests/store-model-invariant.test.ts`; the fixing-notes comparison.
+  - Before: MU-24's counting and timing tests; `tests/store-model-invariant.test.ts` (MU-33); the fixing-notes comparison.
   - Existing, must stay green: `tests/owned-view.test.tsx`, `tests/project-edit-time.test.ts`, `tests/nesting-golden.test.ts`, `tests/warning-print-names.test.tsx`, `tests/bundle-boundary.test.ts`, `tests/viewer-resources.test.ts`, `tests/project-undo.test.ts`.
 - **Expected architectural improvement.** Theoretical until MU-24 has run: no gain is promised here. The numbers to compare are MU-24's own: model builds per edit, flow medians and 90th percentiles, worker jobs per settled edit, geometries made per commit, the time of a wall-drag step, and the first-load transfer. If the print-name item is built, the static import from `src/core/catalog/printName.ts` to the language table goes (1 core-to-table edge to 0, `node tools/architecture-audit/run.mjs`).
 - **Rollback.** Revert the pull request or a single commit: the items are independent of each other. No stored value is involved.
@@ -1000,7 +1060,7 @@ Phase `legacy-removal` · size L · parallel group P4 · gated: D5, D9 · findin
 - **Scope.** The phone side of AUD-025 (BLOAT-012): the phone presentation the user does not keep (the Compose sheet or the canvas editor) is deleted with its flag, its texts and their translations.
 - **Affected files.** `src/store/useCanvasEditor.ts`, `src/ui/CanvasEditor.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/Elevation.tsx`, `src/ui/shell/MoreMenu.tsx`, `packages/i18n/src/ru/editors.ts`, `tests/find-it/setup.tsx`
   - Edits files created earlier in this plan: `tests/editor-sheet-triggers.test.tsx`.
-- **Preconditions.** user decision: D5, which phone presentation stays, and D9, a browser run at 390 px (BLOAT-012, removable: unverified, 'needs a browser at 390 px and the user's decision'). MU-05 and MU-06 merged. Proof step first: the kept side's find-it tests pass at the default; the deleted side removed in a scratch commit passes `pnpm typecheck`, `pnpm lint` and `tests/dead-code.test.ts`; the editor browser scripts pass on that scratch build.
+- **Preconditions.** user decision: D5, which phone presentation stays, and D9, a browser run at 390 px (BLOAT-012, removable: unverified, 'needs a browser at 390 px and the user's decision'). MU-05 and MU-06 merged. If the user refuses browser runs (D9), MU-06 records nothing and the browser acceptance of this unit cannot be met: the unit is then not built and both presentations stay, as does MU-22, which waits for it. Proof step first: the kept side's find-it tests pass at the default; the deleted side removed in a scratch commit passes `pnpm typecheck`, `pnpm lint` and `tests/dead-code.test.ts`; the editor browser scripts pass on that scratch build.
 - **Dependencies.** MU-05, MU-06.
 - **Proposed changes.**
   - The non-kept presentation, `src/store/useCanvasEditor.ts` and the More-menu switch are deleted; deleted texts delete their Russian entries. The Russian file listed is the likely one; the building session names the files the deleted texts live in.
@@ -1015,10 +1075,11 @@ Phase `legacy-removal` · size L · parallel group P4 · gated: D5, D9 · findin
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - Find-it at 390 px, default flags: every editor feature the ported tests name is found by role and visible text on the kept presentation; at 1280 px the tests pass unchanged.
   - `git grep -n "fb:canvasEditor" -- src tests` prints nothing.
-  - `- Acceptance: browser`: `pnpm regress canvas-editor editor-nav editor-modes tool-row touch-targets` with a PASS list no shorter than MU-06's for the kept side; no horizontal page scroll at 390 px.
+  - `- Acceptance: browser`: `pnpm regress canvas-editor editor-nav editor-modes tool-row touch-targets` compared with the record of MU-06 for the kept side: the sheet record (default harness mode) if the Compose sheet stays, the canvas record (`CANVAS_DEFAULT=1`) if the canvas editor stays. The PASS list is no shorter than that record, and no horizontal page scroll at 390 px.
+  - If the canvas editor stays, its record is expected to be largely red (MU-06), so 'no shorter' is a weak bar on its own; the pull request then also lists, script by script, every script that passed in the sheet record: ported to the canvas editor and passing, or deleted with the feature it tested.
   - `tests/editor-sheet-triggers.test.tsx` (MU-04) passes for the kept side; its rows for the deleted side are removed in this pull request and the diff shows only that.
 - **Required tests.**
-  - Before: MU-04's trigger table for both sides; MU-05's `tests/find-it/canvas-editor.test.tsx`; MU-06's PASS list.
+  - Before: MU-04's trigger table for both sides; MU-05's `tests/find-it/canvas-editor.test.tsx`; MU-06's two records, the kept side's as the list to match and the other as the list of scripts to port or delete.
   - Existing, must stay green: `tests/canvas-editor.test.ts`, `tests/app-render-count.test.tsx`, `tests/dead-code.test.ts`, the find-it project after the port.
 - **Expected architectural improvement.** Reduces. Phone editor presentations fall from 2 to 1 and device flags by one; the branches of `EditorWork` (cyclomatic 86, measured) that choose a presentation go. Lines removed are not promised: BLOAT-012 carries no number.
 - **Rollback.** Revert the pull request. Not independently revertible once MU-22 has merged (revert MU-22 first). The test port is large, so a late revert conflicts with find-it tests written since.
@@ -1052,6 +1113,7 @@ Phase `legacy-removal` · size S · parallel group P6 · not gated · findings A
 - **Required tests.**
   - New: the two planted cases of the guard's self-test.
   - Existing, must stay green: `tests/dead-code.test.ts`, `tests/sync.test.ts`, `tests/catalog.test.ts`, `tests/network-boundary.test.ts`, `tests/bundle-boundary.test.ts`.
+  - Protection without a baseline unit: The two files that move are recorded as used only by tests (BLOAT-001, BLOAT-002; not re-checked here: the proof step does, and stops the item if a production reference exists), so no production behaviour moves and nothing can be characterized first. The protection is the tests that use the moved code, which pass from the new path, and for the build the two boundary tests named in the acceptance. The guard changes are pinned by their own planted cases.
 - **Expected architectural improvement.** Reduces production source, not the repository: up to 274 lines leave `src/` and arrive under `tests/` (net zero, as code-bloat-audit.md says); kinds of dead code the guard cannot see fall from 2 to 0 (guard cases 0 to 2). `node tools/architecture-audit/run.mjs` shows the production file count fall by up to 2.
 - **Rollback.** Revert the pull request or a single commit: each item is independent.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
@@ -1062,7 +1124,7 @@ Guards and the written architecture. MU-30 can land at any time, first included;
 
 ### MU-30: Guard cases for the layer directions that already hold
 
-Phase `architecture-enforcement` · size S · parallel group P2 · not gated · findings AUD-009 · candidates none · decisions AD-01
+Phase `architecture-enforcement` · size S · parallel group P1 · not gated · findings AUD-009 · candidates none · decisions AD-01
 
 - **Scope.** AD-01: the four directions that are true today and unenforced (`src/store`, `src/persist`, `src/online`, `src/shared`) become cases of the existing scan and lint rules.
 - **Affected files.** `tests/core-boundary.test.ts`, `eslint.config.js`
@@ -1149,24 +1211,29 @@ Phase `architecture-enforcement` · size S · parallel group P5 · not gated · 
 In words (the `dependsOn` arrays of the JSON are the same statements):
 
 - **The store and saving track is the critical path.** MU-01 (tests) comes before MU-12 (the identical move of
-  autosave). MU-12 comes before MU-14 (write contract) and MU-15 (selection context), because it replaces a direct
-  store write with an action and both change the surface that MU-01 pins. MU-14 and MU-15 share store files, so one
+  autosave) and before MU-10 (the workflow functions, whose second commit changes how often a piece is written).
+  MU-12 comes before MU-14 (write contract) and MU-15 (selection context), because it replaces a direct
+  store write with an action and both change the surface that MU-01 pins. MU-14 and MU-15 also wait for MU-33 (the
+  stored-model invariant and the undo property test), because they change the commit, load and undo paths. MU-14
+  and MU-15 share store files, so one
   follows the other, in either order. MU-16 (action families) needs both, so the surface is still while code moves.
   The two behaviour changes of saving, MU-13 and MU-17, hang off MU-12 and wait for the user.
-- **The core track is independent of the store track.** MU-02 (goldens) comes before MU-18 and MU-19. MU-09 needs
-  nothing before it; inside it RC-23 must precede RC-22 (under the guard's rule RC-22 alone leaves groups of 12 and
+- **The core track is independent of the store track.** MU-02 (goldens) comes before MU-09, MU-18 and MU-19. MU-09
+  needs the model golden because files of the model move (review pass 5); inside it RC-23 must precede RC-22 (under the guard's rule RC-22 alone leaves groups of 12 and
   3), and the id leaf (AUD-035) is an unrelated third commit. MU-18 and MU-09 both edit `src/core/design.ts`, so they are not
   open at the same time.
 - **The editor track starts with MU-04 and MU-08.** AD-11 places the error boundary (MU-08) before the editor file
-  moves. MU-20 and MU-21 need only those two and are independent of each other and of
+  moves. MU-07 (the UI cleanup) needs MU-04 for its third commit, which edits editor files. MU-20 and MU-21 need
+  only MU-04 and MU-08 and are independent of each other and of
   the store track. MU-22 and MU-23 come after the user's decision on their flag and after the removal unit for that
   flag (MU-28, MU-27).
 - **The removal track starts with MU-05,** which makes the find-it helper test the default UI and turns each old
   side into an explicit opt-in. MU-26, MU-27 and MU-28 each need MU-05 and their decision; MU-28 also needs the
-  browser record MU-06. All three edit `tests/find-it/setup.tsx`, so they land one after another; the audit
+  browser record MU-06 (two records, one per side; it compares with the kept side's). All three edit `tests/find-it/setup.tsx`, so they land one after another; the audit
   recommends the order wizard, catalog, phone editor (smallest first, AUD-025).
-- **Independent of everything before them:** MU-03, MU-06, MU-07, MU-08, MU-10, MU-11, MU-24, MU-30, MU-31. MU-29 needs MU-07
-  (which gives `hasErrors` its production callers). MU-25 needs MU-24 and MU-01.
+- **Independent of everything before them:** MU-03, MU-06, MU-08, MU-11, MU-24, MU-30, MU-31, MU-33. Of these MU-08
+  and MU-11 edit production code with no baseline unit before them; each writes its own pin first (see the table
+  below). MU-29 needs MU-07 (which gives `hasErrors` its production callers). MU-25 needs MU-24 and MU-33.
 - **MU-32 closes the roadmap:** it describes what MU-09, MU-12, MU-14, MU-15 and MU-30 changed.
 
 The diagram [diagrams/target/migration-dependencies.mmd](diagrams/target/migration-dependencies.mmd) was drawn by
@@ -1174,7 +1241,7 @@ batch S3-B from AD and RC ids. This roadmap follows it; the differences are:
 
 | Diagram | This roadmap | Why |
 | ------- | ------------ | --- |
-| `TESTS`, `SURF` and `GOLDV` are three nodes | MU-01 holds the save cases and the surface list; MU-02 the goldens; MU-04 the editor tests | grouped by area so that three sessions can write them at once |
+| `TESTS`, `SURF` and `GOLDV` are three nodes | MU-01 holds the save cases and the surface list; MU-33 the invariant and undo tests; MU-02 the goldens; MU-04 the editor tests | grouped by area so that three sessions can write them at once |
 | `RC10 --> AD07B` (one node for both behaviour changes) | MU-12, then MU-13 (failed reopen, D1) and MU-17 (`pagehide`, D2) as two units | two separate decisions; the order is the diagram's |
 | `USERFLAGS --> RC03` and `USERFLAGS --> RC07` directly; a removal node only for the wizard (`RC27`) | the removal units MU-28 and MU-27 sit between the decision and MU-22, MU-23 | ordering constraint 2: the removal deletes part of what the split would move; AUD-025 names all three flags |
 | `RC27 --> AD05` | the wizard half of AD-05 is inside MU-26; the catalog safety flag half is in MU-11, not gated | the two halves touch different files and only the wizard half waits for D3 |
@@ -1182,13 +1249,45 @@ batch S3-B from AD and RC ids. This roadmap follows it; the differences are:
 | `INDEP` holds RC-15 step 1; `RC23 --> RC22` | all three are commits of MU-09, in the order RC-23, RC-22, id leaf | one pull request for the import-only core steps; the id leaf stays independent as a commit and is not counted as a cycle change |
 | `GOLDV --> RC15B --> RC16` | one unit, MU-18, with RC-15 step 2 as its first commit | same order, one delivery |
 | `INDEP -.-> RC10` (RC-09 first is convenient) | no dependency between MU-10 and MU-12 | they share no file; either order |
+| not drawn | the edges MU-02 to MU-09, MU-01 to MU-10 and MU-04 to MU-07 | added in review pass 5 (protection before a move); the diagram was not redrawn |
 | not drawn | MU-03, MU-05, MU-06, MU-08, MU-11 (panel id), MU-24, MU-25, MU-27, MU-28, MU-29, MU-31 | the diagram draws AD and RC ids; these units come from findings with no candidate or decision, or from the bloat audit |
 
 ### Critical path
 
-Longest chain of units with no user decision on it: MU-01 → MU-12 → MU-14 → MU-16 (4 pull requests in sequence). MU-14 and MU-15 share store files, so in practice the chain is one longer: MU-01, MU-12, MU-14 and MU-15 (in either order), then MU-16. MU-32 can follow the later of MU-14 and MU-15.
+Longest chain of units with no user decision on it: MU-01 → MU-12 → MU-14 → MU-16 (4 pull requests in sequence). MU-14 and MU-15 share store files, so in practice the chain is one longer: MU-01, MU-12, MU-14 and MU-15 (in either order), then MU-16. MU-32 can follow the later of MU-14 and MU-15. MU-33 is not on the chain by length (MU-33, MU-14, MU-16 is three), but MU-14 and MU-15 wait for it and it is the largest of the store tests (size L, a judgement), so it is opened beside MU-01, not after MU-12.
 
 No chain that includes a gated unit is longer, so no user decision lengthens the plan; a decision only decides whether its own branch is built.
+
+### Protection of the units that edit production code
+
+Computed by the generator of this file from the JSON (review pass 5, major 4). A unit is listed when `files`, `newFiles` or `editsProposed` names a path under `src/`, `packages/` or `supabase/`. 'Baseline units before it' are the baseline-protection units in the closure of its `dependsOn`; 'own pin' is the unit's `ownProtection` text, printed in full under its required tests. The generator reports a problem when both are empty; none is. Whether a named test really catches a mistake in the move is not shown by this table: no test here exists yet.
+
+| Unit | Baseline units before it | Own pin, written first inside the unit |
+| ---- | ------------------------ | -------------------------------------- |
+| MU-07 | MU-04 | no |
+| MU-08 | none | yes (see its required tests) |
+| MU-09 | MU-02 | no |
+| MU-10 | MU-01 | no |
+| MU-11 | none | yes (see its required tests) |
+| MU-12 | MU-01 | no |
+| MU-13 | MU-01 | no |
+| MU-14 | MU-01, MU-33 | no |
+| MU-15 | MU-01, MU-33 | no |
+| MU-16 | MU-01, MU-33 | no |
+| MU-17 | MU-01 | no |
+| MU-18 | MU-02 | no |
+| MU-19 | MU-02 | no |
+| MU-20 | MU-04 | no |
+| MU-21 | MU-04 | no |
+| MU-22 | MU-04, MU-05, MU-06 | no |
+| MU-23 | MU-05 | no |
+| MU-25 | MU-33 | no |
+| MU-26 | MU-05 | no |
+| MU-27 | MU-05 | no |
+| MU-28 | MU-05, MU-06 | no |
+| MU-29 | MU-04 | yes (see its required tests) |
+
+By the same script: no unit that is not gated depends on a gated unit (the check that would report it is in the generator and printed no problem).
 
 ## Parallel pickup
 
@@ -1234,9 +1333,9 @@ EOF
 It prints (a star marks a unit gated on a user decision):
 
 ```text
-P1: MU-01 MU-02 MU-03 MU-04 MU-05 MU-06* MU-08 MU-09 MU-11 MU-24 MU-31*
-P2: MU-10 MU-12 MU-18* MU-19* MU-20 MU-21 MU-27* MU-30
-P3: MU-13* MU-14 MU-23*
+P1: MU-01 MU-02 MU-03 MU-04 MU-05 MU-06* MU-08 MU-11 MU-24 MU-30 MU-31* MU-33
+P2: MU-09 MU-10 MU-12 MU-19* MU-20 MU-21 MU-27*
+P3: MU-13* MU-14 MU-18* MU-23*
 P4: MU-15 MU-17* MU-28*
 P5: MU-07 MU-32
 P6: MU-16 MU-22* MU-26* MU-29
@@ -1245,9 +1344,9 @@ P7: MU-25*
 
 | Group | Units that can be open together | Notes |
 | ----- | ------------------------------- | ----- |
-| P1 | MU-01, MU-02, MU-03, MU-04, MU-05, MU-06, MU-08, MU-09, MU-11, MU-24, MU-31 | no decision needed: MU-01, MU-05, MU-04, MU-08, MU-02, MU-09, MU-24, MU-03, MU-11; when their decision is in: MU-06 (D9), MU-31 (D6) |
-| P2 | MU-10, MU-12, MU-18, MU-19, MU-20, MU-21, MU-27, MU-30 | no decision needed: MU-12, MU-30, MU-10, MU-20, MU-21; when their decision is in: MU-27 (D4), MU-18 (D10), MU-19 (D10) |
-| P3 | MU-13, MU-14, MU-23 | no decision needed: MU-14; when their decision is in: MU-13 (D1), MU-23 (D4) |
+| P1 | MU-01, MU-02, MU-03, MU-04, MU-05, MU-06, MU-08, MU-11, MU-24, MU-30, MU-31, MU-33 | no decision needed: MU-01, MU-04, MU-05, MU-33, MU-02, MU-08, MU-24, MU-30, MU-03, MU-11; when their decision is in: MU-06 (D9), MU-31 (D6) |
+| P2 | MU-09, MU-10, MU-12, MU-19, MU-20, MU-21, MU-27 | no decision needed: MU-12, MU-09, MU-10, MU-20, MU-21; when their decision is in: MU-27 (D4), MU-19 (D10) |
+| P3 | MU-13, MU-14, MU-18, MU-23 | no decision needed: MU-14; when their decision is in: MU-18 (D10), MU-13 (D1), MU-23 (D4) |
 | P4 | MU-15, MU-17, MU-28 | no decision needed: MU-15; when their decision is in: MU-28 (D5, D9), MU-17 (D2) |
 | P5 | MU-07, MU-32 | no decision needed: MU-07, MU-32 |
 | P6 | MU-16, MU-22, MU-26, MU-29 | no decision needed: MU-29, MU-16; when their decision is in: MU-26 (D3), MU-22 (D5) |
@@ -1256,7 +1355,8 @@ P7: MU-25*
 The three removal units (MU-26, MU-27, MU-28) all edit `tests/find-it/setup.tsx`, so they fall into three different
 groups; the computed placement follows who is waited for, while the recommended order among them is by size: wizard,
 catalog, phone editor (AUD-025). MU-07 (the UI cleanup) shares a line or two with MU-08, MU-12, MU-14 and MU-15, which other units wait for, so the
-computation places it after them; it can equally go first, before MU-08, and then MU-08 moves one group later.
+computation places it after them; it can equally go earlier, as soon as MU-04 has merged and before MU-08, and
+then MU-08 moves one group later.
 A group is the earliest point a unit can start, not a deadline: a unit may land later than its group, and then
 only has to avoid the files of whatever is open at that time. The check uses the listed paths only. Three known
 blind spots: MU-05 edits whichever find-it tests fail at the default (unknown until run), so new find-it tests in
@@ -1277,7 +1377,7 @@ textually.
 | D6 | Whether CI's test skip rule changes (it is a user rule). | MU-31 | the skip stays as it is |
 | D7 | Whether CLAUDE.md's layout lines and viewer exception list are edited. | none; part of MU-32 | MU-32 corrects `docs/architecture.md` only |
 | D8 | Which of the four tables outside the backup belong in it, and whether the backup format counts as a document shape (an ADR under ADR-011 if it does). | no unit of this plan (a later request, with the ADR ruling) | MU-03 pins today's list; no unit changes the backup |
-| D9 | A browser run on request (`pnpm regress`, the viewer profile, a phone-width check); toggle `browser-on-demand`. | MU-06, MU-25, MU-28; part of MU-24; optional acceptance step of MU-11, MU-17, MU-21, MU-22 | layout, CSS and 3D effects of any unit are 'unverified in a browser' and the reply says so |
+| D9 | A browser run on request (`pnpm regress`, the viewer profile, a phone-width check); toggle `browser-on-demand`. | MU-06, MU-25, MU-28; part of MU-24; optional acceptance step of MU-11, MU-17, MU-21, MU-22 | layout, CSS and 3D effects of any unit are 'unverified in a browser' and the reply says so; MU-06 records nothing, so MU-28 cannot meet its browser acceptance and is not built, and MU-22 waits with it |
 | D10 | Build the 'on trigger' core units now, or wait for the feature that next changes that code. | MU-18, MU-19 | the goldens of MU-02 exist and the code stays as it is (AD-18's choice A) |
 | D11 | After reading the measurement record: which optimisations, if any, are worth building. | MU-25 | nothing is optimised |
 
@@ -1290,8 +1390,8 @@ recommends asking them in the order wizard, catalog, phone editor.
 | ------- | -------- | ----- | ---- |
 | AUD-001 | medium | MU-01, MU-13 | MU-01 pins today's behaviour; MU-12 moves it unchanged; MU-13 changes it (AD-07 step 3), on D1, after the move |
 | AUD-002 | high | MU-01, MU-12, MU-17 | MU-17 (the flush) only on D2 |
-| AUD-003 | medium | MU-01, MU-12, MU-14, MU-15, MU-16 | MU-01 is the surface list; MU-14 the contract; MU-16 redistributes |
-| AUD-004 | medium | MU-01, MU-24, MU-25 | structure: do nothing (AD-09, RC-14); MU-01 adds the invariant test; MU-25 only if MU-24 measures a cost |
+| AUD-003 | medium | MU-01, MU-33, MU-12, MU-14, MU-15, MU-16 | MU-01 is the surface list; MU-33 the undo property test; MU-14 the contract; MU-16 redistributes |
+| AUD-004 | medium | MU-33, MU-24, MU-25 | structure: do nothing (AD-09, RC-14); MU-33 adds the invariant test; MU-25 only if MU-24 measures a cost |
 | AUD-005 | medium | MU-01, MU-24, MU-25 | structure: do nothing (RC-12); MU-01 adds the pass-order golden |
 | AUD-006 | low | MU-24, MU-25 | measurement first (MU-24); a change only on D11 |
 | AUD-007 | medium | MU-11, MU-26 | catalog safety flag in MU-11; wizard boards in MU-26 (D3) |
@@ -1307,8 +1407,8 @@ recommends asking them in the order wizard, catalog, phone editor.
 | AUD-017 | medium | MU-03 | MU-03 pins the list and forces the decision for the next table; changing what the backup holds: no unit (D8 and an ADR ruling) |
 | AUD-018 | medium | MU-08 | MU-08, part of AD-11: the page area and the editor, plus the start-up catch; before the editor file moves |
 | AUD-019 | low | MU-08 | the two named places in MU-08; the other catch-alls: no unit (left until touched, as the finding says) |
-| AUD-020 | high | MU-01, MU-04, MU-05, MU-20, MU-21, MU-22 | `src/viewer/ViewerScene.tsx` stays without a vitest pin (no WebGL in jsdom; a test renderer would be a new dependency): limitation |
-| AUD-021 | medium | MU-05, MU-06, MU-26, MU-27, MU-28 | MU-05 needs no decision; the opt-ins go with MU-26, MU-27, MU-28; MU-06 records, on request (D9), what jsdom cannot see |
+| AUD-020 | high | MU-01, MU-04, MU-05, MU-33, MU-20, MU-21, MU-22 | `src/viewer/ViewerScene.tsx` stays without a vitest pin (no WebGL in jsdom; a test renderer would be a new dependency): limitation |
+| AUD-021 | medium | MU-05, MU-06, MU-26, MU-27, MU-28 | MU-05 needs no decision; the opt-ins go with MU-26, MU-27, MU-28; MU-06 records, on request (D9), what jsdom cannot see, once per phone editor side |
 | AUD-023 | medium | MU-02, MU-19 |  |
 | AUD-024 | medium | MU-31 |  |
 | AUD-025 | medium | MU-05, MU-22, MU-23, MU-26, MU-27, MU-28 | complete only when D3, D4 and D5 are answered |
@@ -1317,7 +1417,7 @@ recommends asking them in the order wizard, catalog, phone editor.
 | AUD-028 | medium | MU-02, MU-18, MU-19 | MU-02 goldens; MU-18 and MU-19 on trigger (D10); RC-18 (`src/core/room.ts`): no unit, AD-18 chose do nothing |
 | AUD-029 | low | MU-15 |  |
 | AUD-030 | low | MU-07, MU-29 | MU-07 gives `hasErrors` its callers; MU-29 moves and guards |
-| AUD-031 | medium | MU-03 | MU-03, under AD-16 |
+| AUD-031 | medium | MU-03 | MU-03, under AD-16; a new Dexie version also edits the 14 hard-coded version assertions in 11 test files |
 | AUD-032 | low | MU-07 | named rules in MU-07; the duplicated CSS block: no unit until a browser comparison exists (BLOAT-017) |
 | AUD-033 | low | MU-24, MU-25, MU-32 | measured in MU-24; changed in MU-25 only if it matters; otherwise recorded as a known exception in MU-32 |
 | AUD-034 | low | MU-10 | the second commit of MU-10, inside `saveAndLoadDesign` |
@@ -1339,13 +1439,13 @@ Findings with no unit at all: none. Every finding has at least one unit; the par
 | RC-08 | reduces | MU-07, MU-29 | MU-07; MU-29 relies on it |
 | RC-09 | reduces | MU-10 | MU-10: twelve sites, then the piece double write (AUD-034) |
 | RC-10 | reduces | MU-01, MU-12, MU-13, MU-17 | MU-01 tests, MU-12 the move, MU-13 and MU-17 the behaviour changes |
-| RC-11 | redistributes | MU-01, MU-14, MU-16 | MU-01 surface list, MU-14 contract, MU-16 the slices |
+| RC-11 | redistributes | MU-01, MU-33, MU-14, MU-16 | MU-01 surface list, MU-33 invariant and undo tests, MU-14 contract, MU-16 the slices |
 | RC-12 | do-nothing | MU-01 | do-nothing for the structure; its golden is in MU-01 |
 | RC-13 | reduces | MU-15 |  |
-| RC-14 | do-nothing | MU-01, MU-25 | do-nothing; the invariant test beside it is in MU-01 |
+| RC-14 | do-nothing | MU-33, MU-25 | do-nothing; the invariant test beside it is in MU-33 |
 | RC-15 | reduces | MU-02, MU-09, MU-18 | step 1 (id leaf, AUD-035) in MU-09; step 2 in MU-18 behind MU-02's golden |
 | RC-16 | redistributes | MU-02, MU-18 |  |
-| RC-17 | redistributes | MU-02, MU-19 | MU-02 golden, MU-19 the drawers branch only |
+| RC-17 | redistributes | MU-02, MU-19 | MU-02 golden (ids normalised by order of appearance), MU-19 the drawers branch only |
 | RC-18 | redistributes | no unit | verdict redistributes, but AD-18 chose do nothing for `src/core/room.ts`: no unit |
 | RC-19 | do-nothing | no unit | do-nothing: no unit |
 | RC-20 | do-nothing | no unit | do-nothing: no unit |
@@ -1414,7 +1514,9 @@ Two findings are high after review pass 3, AUD-020 and AUD-002, and both start w
 1. **MU-01, store and saving characterization tests.** It serves both high findings (AUD-020, AUD-002), it is the
    first unit of the critical path, and it is worth having even if nothing after it is ever built (AD-07:
    alternative A is acceptable only with these tests). Its case 8 also decides the open design problem of the
-   autosave move, and its failed-reopen case pins what AUD-001 describes.
+   autosave move, and its failed-reopen case pins what AUD-001 describes. It is also the first place where the
+   plan meets an unproven set-up (fake timers with the fake IndexedDB, or a mocked `libraryStore`): what it finds
+   on the unchanged code is the first evidence about feasibility the plan gets.
 2. **MU-04, editor characterization tests,** open at the same time as MU-01 (group P1, no common file, no
    production code). It completes AUD-020 for the two editor files with no importing test, holds the contract tests
    of AUD-011, and unblocks the two ungated editor moves (MU-20, MU-21).
@@ -1428,6 +1530,12 @@ find-it test is written against a UI that is not the default; MU-08 and MU-30 ar
 ones. AUD-001 is medium now as well; D1 is still worth asking early, so that MU-13 can follow MU-12 without waiting,
 and D3 is the smallest of the three variant decisions.
 
+What changed in review pass 5 (testing): the three pull requests are the same. MU-01 is smaller: its invariant
+and undo tests are MU-33 now (size L), which is best opened beside MU-01 and MU-04 (group P1, no common file),
+because MU-14 and MU-15 wait for it. MU-02 (the core goldens) is no longer optional for the core cycles unit: MU-09
+depends on it, and MU-10 depends on MU-01. MU-07 (the UI cleanup) is no longer one of the cheap independent units:
+it waits for MU-04.
+
 ## Not verified in this batch
 
 - No test, build, lint, fuzz or browser script was run for this roadmap. Every statement about what a unit will
@@ -1436,7 +1544,16 @@ and D3 is the smallest of the three variant decisions.
   come from editor-splitability.md ("Cycle simulation", `tools/architecture-audit/closure.py`) and the findings
   register; this batch did not recompute them, and they are a simulation on the edge list.
 - Which existing find-it tests fail at the default flags (the size of MU-05 and of the ports in MU-26 to MU-28) is
-  unknown until the helper is switched.
+  unknown until the helper is switched. The grep counts in MU-05's preconditions are a scale, not a forecast.
+- **Feasibility of the baseline units (MU-01 to MU-05, MU-33) is unproven.** None was written or run. Named
+  doubts: fake timers together with the fake IndexedDB (MU-01; two approaches, both theoretical); the determinism
+  of the model golden with random ids (MU-02; normalisation proposed, checked only by running the test twice);
+  reading the declared stores of every shipped Dexie version (MU-03); the canvas editor in jsdom, which returns
+  zero boxes (MU-04 and the new find-it test of MU-05); the number of store actions that need a fixture of their
+  own (MU-33).
+- The browser record of MU-06 was not made. That the canvas record is largely red is read from a comment in
+  `tools/lib/harness.mjs`, and that `CANVAS_DEFAULT=1` reaches every script through `pnpm regress` is read from
+  `tools/regress.mjs`; neither was run.
 - Which of the two guards makes case 8 pass in a store subscriber without changing another case (MU-12) is an
   open design problem; neither guard was built or run, and the unit has a stop rule for it.
 - The core callers of the catalog capability check (MU-11), and the Russian table each new or deleted text lives in
@@ -1454,3 +1571,8 @@ and D3 is the smallest of the three variant decisions.
   of nine findings changed in the register. No finding id, unit id or dependency changed. The thresholds named in
   MU-24 are proposals except the one the repository records (10 ms, docs/backlog.md:489); nothing in either unit
   was run.
+- Regenerated again after review pass 5 (testing). MU-33 is new (split from MU-01; it keeps the next free id and no
+  other id changed). New dependencies: MU-09 on MU-02, MU-10 on MU-01, MU-07 on MU-04, MU-14 and MU-15 on MU-33;
+  MU-25 depends on MU-33 instead of MU-01. MU-06 records two runs. The two acceptance lines that were conditional
+  on another unit having merged are unconditional. The corrections were made by a correction agent that checked
+  each claim of the review against the repository; they were not reviewed by a further pass.

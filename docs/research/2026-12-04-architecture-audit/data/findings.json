@@ -111,7 +111,7 @@
     "effort": "M",
     "migrationRisk": "medium",
     "expectedBenefit": "The pointer to the last work survives a failed reopen and the failure is visible. Removes the one path found where the start-up guard does not hold.",
-    "testing": "First, against the unchanged code, the RC-10 cases with fake timers, the real store and an in-memory IndexedDB, among them: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when there is nothing to reopen; and a case that pins today's behaviour when `loadProject` or `loadDesign` rejects or returns nothing (it records the stray save and the pointer writes). The fix flips that one case. No such test exists: no test imports `src/ui/shell/SaveStatus.tsx` and no test names the last-project pointer (searched with `git grep`).",
+    "testing": "First, against the unchanged code, the RC-10 cases, with time and storage controlled in one of the two ways described under AUD-002 (theoretical, not run), among them: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when there is nothing to reopen; and a case that pins today's behaviour when `loadProject` or `loadDesign` rejects or returns nothing (it records the stray save and the pointer writes). The fix flips that one case. No such test exists: no test imports `src/ui/shell/SaveStatus.tsx` and no test names the last-project pointer (searched with `git grep`). Case (1) and the rejecting case need a load promise the test controls, so they are written with a mocked `src/store/libraryStore.ts`, not with the real store and IndexedDB; they pin the calls made to the library store.",
     "dependsOn": [
       "AUD-020",
       "AUD-002"
@@ -214,8 +214,8 @@
     "alternatives": "(a) Do nothing: the cost is that the data-safety path stays untestable below the app shell and bound to the top bar. (b) Keep the component and add only the hidden-page flush: closes the 400 ms window, keeps the ownership problem. (c) A persistence service behind an interface with the store unaware of it: stronger boundary, more code than the two effects justify (AD-15 chooses no ports).",
     "effort": "M",
     "migrationRisk": "medium",
-    "expectedBenefit": "Saving no longer depends on what is rendered; the reopen and autosave rules become unit-testable with fake timers; one owner for the two pointers.",
-    "testing": "The eight characterization cases of RC-10 against the unchanged component first (nothing written before the reopen settles; the placeholder is never saved; one write per burst, 400 ms after the last edit; a piece inside a project is not written to the library; the project path; the pointers; a failing save shows the failed state; an assistant preview that is not applied writes nothing). The same cases must pass unchanged after the move.",
+    "expectedBenefit": "Saving no longer depends on what is rendered; the reopen and autosave rules become unit-testable without rendering (with fake timers; the set-up is unproven, see item 13); one owner for the two pointers.",
+    "testing": "The eight characterization cases of RC-10 against the unchanged component first (nothing written before the reopen settles; the placeholder is never saved; one write per burst, 400 ms after the last edit; a piece inside a project is not written to the library; the project path; the pointers; a failing save shows the failed state; an assistant preview that is not applied writes nothing). The same cases must pass unchanged after the move. **How time and storage are controlled (theoretical; nothing was built or run; [testing-audit.md](testing-audit.md) section 6.4).** No test in the repository combines fake timers with the fake IndexedDB: `tests/drag-glue.test.tsx:73` and `tests/orbiting.test.ts:99` use fake timers and open no database. The fake IndexedDB schedules its work through `setImmediate`, which fake timers replace unless told otherwise, so with default fake timers every Dexie call would wait for the clock (read, not run). Two approaches: (1) `vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })` with the real store and the fake IndexedDB; (2) `src/store/libraryStore.ts` mocked with promises the test resolves or rejects itself, the way `tests/audit-saving.test.tsx:11` mocks `src/persist/db.ts`. The cases that need a load or save promise the test controls (nothing written before the reopen settles; a failing save; the failed reopen of AUD-001) can only be written with the mocked `libraryStore`, and then pin the calls made to it, not what reaches IndexedDB. Which approach each case uses is decided by the first run on the unchanged code (MU-01 of the roadmap).",
     "dependsOn": [
       "AUD-020"
     ],
@@ -343,7 +343,7 @@
     "effort": "M",
     "migrationRisk": "medium",
     "expectedBenefit": "The contract becomes a failing test; the hotspot file can be split along an existing seam without changing behaviour.",
-    "testing": "Before any move: the surface list (sorted state keys and action names against a committed list), the existing `tests/store-shape.test.ts:35` family (one notification per edit) extended to the actions that set twice so today's counts are pinned, and the scan test for `setState`. 103 test files import the store (stage 1 count, not recounted here) and act as the regression net.",
+    "testing": "Before any move: the surface list (sorted state keys and action names against a committed list), the existing `tests/store-shape.test.ts:35` family (one notification per edit) extended to the actions that set twice so today's counts are pinned, and the scan test for `setState`. 103 test files import the store (stage 1 count, not recounted here) and act as the regression net. The undo property test of [testing-audit.md](testing-audit.md) section 6.4 (proposed, not built; MU-33 of the roadmap) has two limits it must name. The history is capped at 100 steps (`src/store/designStore.ts:116`; the piece history at `src/store/designStore.ts:185`, the project history at `src/store/designStore.ts:375`), so a sequence has to be shorter than the cap for \"undo all\" to reach the start. An edit to a piece drilled into from the project editor does not push to `past` (`src/store/designStore.ts:181`); it is one project step, so piece sequences and project sequences are separate cases.",
     "dependsOn": [],
     "relatedCandidates": [
       "RC-11"
@@ -486,7 +486,7 @@
     "effort": "S",
     "migrationRisk": "low",
     "expectedBenefit": "The projection rule (ADR-004) and the two-copies rule become tested invariants; the repeated builds and the geometry churn are removed only if a measurement shows they matter.",
-    "testing": "The invariant test above, driven by the assistant action catalogue (`tests/assistant.test.ts:27` already enumerates the actions). If the per-item rebuild in `makeView` is changed: a test that fixing notes are identical before and after (RC-14).",
+    "testing": "The invariant test above (proposed, not built; MU-33 of the roadmap). The assistant catalogue is where its action list starts, not the whole list. `tests/assistant.test.ts:27` checks that every store action is in the catalogue (108 entries, `src/store/assistantActions.ts:93`) or in `EXCLUDED` (47 names, `src/store/assistantActions.ts:473`), and the excluded names include the paths that commit a whole document: `updateProject`, `addPiece`, `addPieceAt`, `insertTemplate`, `replaceItem`, `linkTemplate`, `fillRoom`, `editItem`, `backToProject`, `dropItemAt`, `placeAt`, `replaceDesign` and `restoreProjectTo`. The test adds those by hand; a test driven by the catalogue alone would skip them. A catalogue entry carries the name and type of each argument, not a value, so each action needs a hand-made valid call; the argument fixtures are a project of template pieces and an open piece built in the test (the pattern of `tests/assistant.test.ts:19`). The effort S of this finding was set before review pass 5 and does not count that action table; the roadmap sizes the unit that holds the test L (a judgement). If the per-item rebuild in `makeView` is changed: a test that fixing notes are identical before and after (RC-14).",
     "dependsOn": [],
     "relatedCandidates": [
       "RC-14"
@@ -2041,7 +2041,7 @@
     "effort": "M",
     "migrationRisk": "low",
     "expectedBenefit": "Generator and validator work becomes provable; the regeneration habit gets a review point.",
-    "testing": "This finding is the test. The golden is generated on the unchanged baseline and committed; integer millimetres make it exact (ADR-003).",
+    "testing": "This finding is the test. The golden is generated on the unchanged baseline and committed; integer millimetres make it exact (ADR-003). Panel ids cannot be committed as the model gives them: an id is built from the id of its space (`src/core/cabinet.ts:310`) and space ids are random (`src/core/design.ts:28`), so two runs give different ids. Proposed, not built: normalise ids by order of appearance before writing and before comparing, as `tests/panel-front-kind.test.ts:74` already does; the other options, a stub of `crypto.randomUUID` and committed fixture documents with fixed ids, are weighed in [testing-audit.md](testing-audit.md) section 6.6. \"Every panel's id\" in the title therefore means the structure of the id and which panels share a space, not its text. Determinism is checked by running the test twice on the unchanged code, in two separate processes, the second time with the write switch off.",
     "dependsOn": [],
     "relatedCandidates": [
       "RC-17"
@@ -2613,7 +2613,7 @@
     "effort": "S",
     "migrationRisk": "low",
     "expectedBenefit": "A hard data-safety rule becomes a failing test, for one small test file.",
-    "testing": "This finding is the test. It is written against the unchanged file and its first snapshot is the baseline's thirteen blocks.",
+    "testing": "This finding is the test. It is written against the unchanged file and its first snapshot is the baseline's thirteen blocks. A new Dexie version edits more than that snapshot: 14 assertions in 11 test files hard-code the current version number (`git grep -n \"verno).toBe(13)\" -- tests` at the baseline; `tests/backup.test.ts:387`, `tests/band-list.test.ts:134` and `tests/history.test.ts:256` are three of them), so the pull request that adds version 14 changes those lines too.",
     "dependsOn": [],
     "relatedCandidates": [
       "RC-28"

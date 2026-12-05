@@ -21,9 +21,13 @@ PHASE_TITLE = {
     "architecture-enforcement": "Architecture enforcement",
 }
 PHASE_NOTE = {
-    "baseline-protection": "Tests and records only. Nothing under `src/` changes in this phase. The five test "
-        "units touch no common file and can all be open at once.",
-    "safe-cleanup": "MU-08 is three corrections the type checker or one new table test proves. MU-09 adds "
+    "baseline-protection": "Tests and records only. Nothing under `src/` changes in this phase. The six test "
+        "units touch no common file and can all be open at once. None of them was written or run by the audit: "
+        "that each can be written as described, and passes on the unchanged code, is unproven until it is "
+        "built, and the sizes are judgement. MU-33 was split from MU-01 in review pass 5 and keeps the next "
+        "free id, so it is listed last in this phase.",
+    "safe-cleanup": "MU-08 is three corrections the type checker or one new table test proves; its third "
+        "commit edits editor files, so the unit comes after MU-04. MU-09 adds "
         "behaviour (an error message where there is none); AD-11 places it before the editor file moves. No "
         "structure moves in this phase.",
     "dependency-untangling": "Import edges and implicit contracts. MU-10 is the only unit that edits the guard's "
@@ -50,8 +54,8 @@ EDITS_PROPOSED = {  # files a unit edits that an earlier unit of this plan creat
     "MU-13": ["tests/autosave-characterization.test.tsx", "tests/store-surface.test.ts"],
     "MU-07": ["src/store/autosave.ts", "tests/autosave-characterization.test.tsx"],
     "MU-17": ["src/store/autosave.ts", "tests/autosave-characterization.test.tsx"],
-    "MU-14": ["tests/store-surface.test.ts"],
-    "MU-15": ["tests/store-surface.test.ts"],
+    "MU-14": ["tests/store-surface.test.ts", "tests/store-model-invariant.test.ts"],
+    "MU-15": ["tests/store-surface.test.ts", "tests/store-model-invariant.test.ts"],
     "MU-28": ["tests/editor-sheet-triggers.test.tsx"],
     "MU-25": ["tests/model-build-count.test.ts", "tests/nesting-run-count.test.tsx"],
 }
@@ -84,8 +88,16 @@ for u in units:
     u.setdefault("editsProposed", [])
 
 # ---- renumber in phase order
-units.sort(key=lambda u: (PHASES.index(u["phase"]), UM.U.index(next(x for x in UM.U if x["id"] == u["id"]))))
-MAP = {u["id"]: "MU-%02d" % (i + 1) for i, u in enumerate(units)}
+# A unit added after the first numbering (`keepId`) keeps its id and is listed last in its phase; the others are
+# numbered in phase order as before, so no published id changes when a unit is added.
+units.sort(key=lambda u: (PHASES.index(u["phase"]), u["keepId"],
+                          UM.U.index(next(x for x in UM.U if x["id"] == u["id"]))))
+MAP = {u["id"]: "MU-%02d" % (i + 1) for i, u in enumerate([x for x in units if not x["keepId"]])}
+for u in units:
+    if u["keepId"]:
+        if u["id"] in MAP.values() or u["id"] in MAP:
+            raise SystemExit("keepId unit %s collides with a numbered unit" % u["id"])
+        MAP[u["id"]] = u["id"]
 
 
 def rn(x):
@@ -164,6 +176,28 @@ group, members = {}, {}
 for u in units:
     if not u["gated"] and any(U[d]["gated"] for d in u["dependsOn"]):
         problems.append(f"{u['id']} is not gated but depends on a gated unit")
+
+
+
+def closure_of(i):
+    seen, todo = set(), list(U[i]["dependsOn"])
+    while todo:
+        d = todo.pop()
+        if d not in seen:
+            seen.add(d)
+            todo += U[d]["dependsOn"]
+    return seen
+
+
+PROD = ("src/", "packages/", "supabase/")
+protection = {}  # unit -> (baseline units before it, own protection text), for units that edit production code
+for u in units:
+    if not any(f.startswith(PROD) for f in u["files"] + u["newFiles"] + u["editsProposed"]):
+        continue
+    base_before = sorted(d for d in closure_of(u["id"]) if U[d]["phase"] == "baseline-protection")
+    protection[u["id"]] = (base_before, u["ownProtection"])
+    if not base_before and not u["ownProtection"]:
+        problems.append(f"{u['id']} edits production code with no baseline unit before it and no own protection")
 for i in sorted(ids, key=lambda i: (U[i]["gated"], -after[i], level[i], i)):
     g = max([group[d] for d in U[i]["dependsOn"]], default=0) + 1
     while any(touched(U[i]) & touched(U[j]) for j in members.get(g, [])):
@@ -189,8 +223,8 @@ longest_free = max((chain(i) for i in ids if not any(U[j]["gated"] for j in chai
 
 # ---- JSON
 KEYS = ["id", "title", "phase", "size", "parallelGroup", "gated", "scope", "files", "newFiles", "editsProposed",
-        "preconditions", "userDecisions", "dependsOn", "changes", "nonGoals", "acceptance", "tests", "improvement",
-        "rollback", "findings", "candidates", "decisions", "adr"]
+        "preconditions", "userDecisions", "dependsOn", "changes", "nonGoals", "acceptance", "tests", "ownProtection",
+        "improvement", "rollback", "findings", "candidates", "decisions", "adr"]
 out = [{k: u[k] for k in KEYS} for u in units]
 open(PKG + "/data/migration-plan.json", "w").write(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
 
@@ -227,9 +261,11 @@ The machine-readable plan is [data/migration-plan.json](data/migration-plan.json
 contract fields of `tools/architecture-audit/CONTRACTS.md` (`id`, `phase`, `scope`, `files`, `preconditions`,
 `dependsOn`, `changes`, `nonGoals`, `acceptance`, `tests`, `improvement`, `rollback`, `findings`) and these extra
 fields: `title`, `size`, `parallelGroup`, `gated`, `newFiles`, `editsProposed`, `userDecisions`, `candidates`,
-`decisions`, `adr`.
+`decisions`, `adr`, `ownProtection` (empty unless the unit edits production code with no baseline-protection unit
+before it; see 'Protection of the units that edit production code').
 
-Ids: `MU-NN` are units of this roadmap; `AUD-NNN` are findings of [findings-register.md](findings-register.md);
+Ids: `MU-NN` are units of this roadmap (MU-33 was added in review pass 5 and keeps the next free number, so the
+ids are not in phase order at that one place); `AUD-NNN` are findings of [findings-register.md](findings-register.md);
 `RC-NN` are candidates of [editor-splitability.md](editor-splitability.md); `AD-NN` are decisions of
 [architectural-decisions.md](architectural-decisions.md); `BLOAT-NNN` are rows of
 [code-bloat-audit.md](code-bloat-audit.md); `D1` to `D11` are the user decisions listed in this document. None of
@@ -243,7 +279,10 @@ them is a backlog id, a gap id or an ADR number of the repository.
   one row to `docs/backlog.md`; that file is left out of the lists and of the overlap check.
 - **Size** S, M or L is a judgement, with the meaning the findings register gives effort: S a few files or tests
   only; M one pull request that needs characterization tests first or touches one module widely; L a large test
-  port or a pull request that touches many files.
+  port or a pull request that touches many files. No size was checked by building anything.
+- **Feasibility.** A unit says what would be written; whether it can be written that way is unproven until it is.
+  Where the audit knows a specific doubt (fake timers with the fake IndexedDB, ids in a golden, the canvas editor
+  in jsdom), the unit's preconditions name it.
 - **Gated** means the unit's preconditions open with `user decision:`. A gated unit is never on the critical path.
 - **Expected improvement** names a number and how to count it. "Redistributes" means the unit moves complexity
   without removing any, as batch S3-A's verdict says. No unit promises a run-time gain: such statements are
@@ -276,7 +315,7 @@ w("")
 w(rn("""## Sequencing rules applied
 
 1. **Severity first, then dependency, then the weighted total.** The register says the total ranks benefit, not
-   urgency. After review pass 3 two findings are high: AUD-020 (served by MU-01 and MU-04) and AUD-002 (MU-01, then
+   urgency. After review pass 3 two findings are high: AUD-020 (served by MU-01, MU-33 and MU-04) and AUD-002 (MU-01, then
    MU-13). They decide the start of the plan. AUD-001 and AUD-021 were high when this roadmap was first written and
    are medium now, so MU-05 is no longer one of the first three pull requests.
 2. **AUD-001 is not a first unit.** Its correction is step 3 of AD-07: a behaviour change of the data-safety path,
@@ -284,8 +323,11 @@ w(rn("""## Sequencing rules applied
    is therefore gated on D1 and depends on MU-13. What comes first for AUD-001 is the test that pins today's
    behaviour (MU-01).
 3. **Tests before moves, without exception** (ordering constraint 1 of editor-splitability.md). Every unit that
-   moves code names the characterization test that merged before it, and no golden is regenerated in the pull
-   request that moves the code it pins.
+   edits production code either has a baseline-protection unit before it in `dependsOn`, or writes its own pin
+   first, against the unchanged code, and says why that is enough; no golden is regenerated in the pull request
+   that moves the code it pins. No acceptance line is conditional on whether another unit has merged (review pass
+   5 found two that were). The generator of this file fails when a unit that edits production code has neither;
+   the result is the table 'Protection of the units that edit production code'.
 4. **Units gated on a user decision stay off the critical path.** They are sized and ordered so they are ready; the
    plan does not wait for them.
 5. **No optimisation before a measurement.** MU-24 measures; MU-25 builds only what MU-24's record supports.
@@ -296,7 +338,8 @@ w(rn("""## Sequencing rules applied
    unit that changes the code; at most a test or a text.
 8. **Grouped deliveries.** Units are grouped by area so that fewer, larger pull requests land; inside a unit the
    steps are separate commits where a step should be revertible alone.
-9. **No big-bang step.** The largest units are test ports (MU-04, MU-05, MU-28); no unit rewrites a module."""))
+9. **No big-bang step.** The largest units are tests and test ports (MU-04, MU-05, MU-33, MU-28); no unit rewrites
+   a module."""))
 w("")
 
 n = 0
@@ -330,6 +373,8 @@ for p in PHASES:
         bullets(u["acceptance"])
         w("- **Required tests.**")
         bullets(u["tests"])
+        if u["ownProtection"]:
+            w(f"  - Protection without a baseline unit: {u['ownProtection']}")
         w(f"- **Expected architectural improvement.** {u['improvement']}")
         w(f"- **Rollback.** {u['rollback']}")
         w(f"- **ADR.** {u['adr']}.")
@@ -341,24 +386,29 @@ w("")
 w(rn("""In words (the `dependsOn` arrays of the JSON are the same statements):
 
 - **The store and saving track is the critical path.** MU-01 (tests) comes before MU-13 (the identical move of
-  autosave). MU-13 comes before MU-14 (write contract) and MU-15 (selection context), because it replaces a direct
-  store write with an action and both change the surface that MU-01 pins. MU-14 and MU-15 share store files, so one
+  autosave) and before MU-11 (the workflow functions, whose second commit changes how often a piece is written).
+  MU-13 comes before MU-14 (write contract) and MU-15 (selection context), because it replaces a direct
+  store write with an action and both change the surface that MU-01 pins. MU-14 and MU-15 also wait for MU-33 (the
+  stored-model invariant and the undo property test), because they change the commit, load and undo paths. MU-14
+  and MU-15 share store files, so one
   follows the other, in either order. MU-16 (action families) needs both, so the surface is still while code moves.
   The two behaviour changes of saving, MU-07 and MU-17, hang off MU-13 and wait for the user.
-- **The core track is independent of the store track.** MU-02 (goldens) comes before MU-18 and MU-19. MU-10 needs
-  nothing before it; inside it RC-23 must precede RC-22 (under the guard's rule RC-22 alone leaves groups of 12 and
+- **The core track is independent of the store track.** MU-02 (goldens) comes before MU-10, MU-18 and MU-19. MU-10
+  needs the model golden because files of the model move (review pass 5); inside it RC-23 must precede RC-22 (under the guard's rule RC-22 alone leaves groups of 12 and
   3), and the id leaf (AUD-035) is an unrelated third commit. MU-18 and MU-10 both edit `src/core/design.ts`, so they are not
   open at the same time.
 - **The editor track starts with MU-04 and MU-09.** AD-11 places the error boundary (MU-09) before the editor file
-  moves. MU-20 and MU-21 need only those two and are independent of each other and of
+  moves. MU-08 (the UI cleanup) needs MU-04 for its third commit, which edits editor files. MU-20 and MU-21 need
+  only MU-04 and MU-09 and are independent of each other and of
   the store track. MU-22 and MU-23 come after the user's decision on their flag and after the removal unit for that
   flag (MU-28, MU-27).
 - **The removal track starts with MU-05,** which makes the find-it helper test the default UI and turns each old
   side into an explicit opt-in. MU-26, MU-27 and MU-28 each need MU-05 and their decision; MU-28 also needs the
-  browser record MU-06. All three edit `tests/find-it/setup.tsx`, so they land one after another; the audit
+  browser record MU-06 (two records, one per side; it compares with the kept side's). All three edit `tests/find-it/setup.tsx`, so they land one after another; the audit
   recommends the order wizard, catalog, phone editor (smallest first, AUD-025).
-- **Independent of everything before them:** MU-03, MU-06, MU-08, MU-09, MU-11, MU-12, MU-24, MU-30, MU-31. MU-29 needs MU-08
-  (which gives `hasErrors` its production callers). MU-25 needs MU-24 and MU-01.
+- **Independent of everything before them:** MU-03, MU-06, MU-09, MU-12, MU-24, MU-30, MU-31, MU-33. Of these MU-09
+  and MU-12 edit production code with no baseline unit before them; each writes its own pin first (see the table
+  below). MU-29 needs MU-08 (which gives `hasErrors` its production callers). MU-25 needs MU-24 and MU-33.
 - **MU-32 closes the roadmap:** it describes what MU-10, MU-13, MU-14, MU-15 and MU-30 changed.
 
 The diagram [diagrams/target/migration-dependencies.mmd](diagrams/target/migration-dependencies.mmd) was drawn by
@@ -366,7 +416,7 @@ batch S3-B from AD and RC ids. This roadmap follows it; the differences are:
 
 | Diagram | This roadmap | Why |
 | ------- | ------------ | --- |
-| `TESTS`, `SURF` and `GOLDV` are three nodes | MU-01 holds the save cases and the surface list; MU-02 the goldens; MU-04 the editor tests | grouped by area so that three sessions can write them at once |
+| `TESTS`, `SURF` and `GOLDV` are three nodes | MU-01 holds the save cases and the surface list; MU-33 the invariant and undo tests; MU-02 the goldens; MU-04 the editor tests | grouped by area so that three sessions can write them at once |
 | `RC10 --> AD07B` (one node for both behaviour changes) | MU-13, then MU-07 (failed reopen, D1) and MU-17 (`pagehide`, D2) as two units | two separate decisions; the order is the diagram's |
 | `USERFLAGS --> RC03` and `USERFLAGS --> RC07` directly; a removal node only for the wizard (`RC27`) | the removal units MU-28 and MU-27 sit between the decision and MU-22, MU-23 | ordering constraint 2: the removal deletes part of what the split would move; AUD-025 names all three flags |
 | `RC27 --> AD05` | the wizard half of AD-05 is inside MU-26; the catalog safety flag half is in MU-12, not gated | the two halves touch different files and only the wizard half waits for D3 |
@@ -374,6 +424,7 @@ batch S3-B from AD and RC ids. This roadmap follows it; the differences are:
 | `INDEP` holds RC-15 step 1; `RC23 --> RC22` | all three are commits of MU-10, in the order RC-23, RC-22, id leaf | one pull request for the import-only core steps; the id leaf stays independent as a commit and is not counted as a cycle change |
 | `GOLDV --> RC15B --> RC16` | one unit, MU-18, with RC-15 step 2 as its first commit | same order, one delivery |
 | `INDEP -.-> RC10` (RC-09 first is convenient) | no dependency between MU-11 and MU-13 | they share no file; either order |
+| not drawn | the edges MU-02 to MU-10, MU-01 to MU-11 and MU-04 to MU-08 | added in review pass 5 (protection before a move); the diagram was not redrawn |
 | not drawn | MU-03, MU-05, MU-06, MU-09, MU-12 (panel id), MU-24, MU-25, MU-27, MU-28, MU-29, MU-31 | the diagram draws AD and RC ids; these units come from findings with no candidate or decision, or from the bloat audit |
 
 ### Critical path
@@ -381,7 +432,9 @@ batch S3-B from AD and RC ids. This roadmap follows it; the differences are:
 w(f"Longest chain of units with no user decision on it: {' → '.join(longest_free)} "
   f"({len(longest_free)} pull requests in sequence). " + rn("MU-14 and MU-15 share store files, so in practice the "
   "chain is one longer: MU-01, MU-13, MU-14 and MU-15 (in either order), then MU-16. MU-32 can follow the later of "
-  "MU-14 and MU-15."))
+  "MU-14 and MU-15. MU-33 is not on the chain by length (MU-33, MU-14, MU-16 is three), but MU-14 and MU-15 wait "
+  "for it and it is the largest of the store tests (size L, a judgement), so it is opened beside MU-01, not after "
+  "MU-13."))
 w("")
 if longest == longest_free:
     w("No chain that includes a gated unit is longer, so no user decision lengthens the plan; a decision only "
@@ -389,6 +442,26 @@ if longest == longest_free:
 else:
     w(f"Longest chain when gated units are counted: {' → '.join(longest)}. It is longer only because of a user "
       "decision, which is why it is not the critical path.")
+w("")
+w("### Protection of the units that edit production code")
+w("")
+w("Computed by the generator of this file from the JSON (review pass 5, major 4). A unit is listed when `files`, "
+  "`newFiles` or `editsProposed` names a path under `src/`, `packages/` or `supabase/`. 'Baseline units before it' are the "
+  "baseline-protection units in the closure of its `dependsOn`; 'own pin' is the unit's `ownProtection` text, "
+  "printed in full under its required tests. The generator reports a problem when both are empty; none is. "
+  "Whether a named test really catches a mistake in the move is not shown by this table: no test here exists "
+  "yet.")
+w("")
+w("| Unit | Baseline units before it | Own pin, written first inside the unit |")
+w("| ---- | ------------------------ | -------------------------------------- |")
+for u in units:
+    if u["id"] in protection:
+        b, own = protection[u["id"]]
+        w(f"| {u['id']} | {lst(b)} | {'yes (see its required tests)' if own else 'no'} |")
+w("")
+w("By the same script: no unit that is not gated depends on a gated unit (the check that would report it is in "
+  "the generator and printed no problem).")
+
 w("")
 
 # ---- parallel pickup
@@ -456,7 +529,8 @@ w("")
 w(rn("""The three removal units (MU-26, MU-27, MU-28) all edit `tests/find-it/setup.tsx`, so they fall into three different
 groups; the computed placement follows who is waited for, while the recommended order among them is by size: wizard,
 catalog, phone editor (AUD-025). MU-08 (the UI cleanup) shares a line or two with MU-09, MU-13, MU-14 and MU-15, which other units wait for, so the
-computation places it after them; it can equally go first, before MU-09, and then MU-09 moves one group later.
+computation places it after them; it can equally go earlier, as soon as MU-04 has merged and before MU-09, and
+then MU-09 moves one group later.
 A group is the earliest point a unit can start, not a deadline: a unit may land later than its group, and then
 only has to avoid the files of whatever is open at that time. The check uses the listed paths only. Three known
 blind spots: MU-05 edits whichever find-it tests fail at the default (unknown until run), so new find-it tests in
@@ -480,7 +554,8 @@ UNTIL = {
     "D6": "the skip stays as it is",
     "D7": "MU-32 corrects `docs/architecture.md` only",
     "D8": "MU-03 pins today's list; no unit changes the backup",
-    "D9": "layout, CSS and 3D effects of any unit are 'unverified in a browser' and the reply says so",
+    "D9": "layout, CSS and 3D effects of any unit are 'unverified in a browser' and the reply says so; MU-06 "
+          "records nothing, so MU-28 cannot meet its browser acceptance and is not built, and MU-22 waits with it",
     "D10": "the goldens of MU-02 exist and the code stays as it is (AD-18's choice A)",
     "D11": "nothing is optimised",
 }
@@ -513,8 +588,8 @@ FNOTE = {
     "AUD-015": "twelve sites (nine project, three piece) in the first commit of MU-11",
     "AUD-014": "six gate sites (five block, one warns) in MU-08; the counters are out of scope",
     "AUD-002": "MU-17 (the flush) only on D2",
-    "AUD-003": "MU-01 is the surface list; MU-14 the contract; MU-16 redistributes",
-    "AUD-004": "structure: do nothing (AD-09, RC-14); MU-01 adds the invariant test; MU-25 only if MU-24 measures a cost",
+    "AUD-003": "MU-01 is the surface list; MU-33 the undo property test; MU-14 the contract; MU-16 redistributes",
+    "AUD-004": "structure: do nothing (AD-09, RC-14); MU-33 adds the invariant test; MU-25 only if MU-24 measures a cost",
     "AUD-005": "structure: do nothing (RC-12); MU-01 adds the pass-order golden",
     "AUD-006": "measurement first (MU-24); a change only on D11",
     "AUD-007": "catalog safety flag in MU-12; wizard boards in MU-26 (D3)",
@@ -526,12 +601,12 @@ FNOTE = {
     "AUD-018": "MU-09, part of AD-11: the page area and the editor, plus the start-up catch; before the editor file moves",
     "AUD-019": "the two named places in MU-09; the other catch-alls: no unit (left until touched, as the finding says)",
     "AUD-020": "`src/viewer/ViewerScene.tsx` stays without a vitest pin (no WebGL in jsdom; a test renderer would be a new dependency): limitation",
-    "AUD-021": "MU-05 needs no decision; the opt-ins go with MU-26, MU-27, MU-28; MU-06 records, on request (D9), what jsdom cannot see",
+    "AUD-021": "MU-05 needs no decision; the opt-ins go with MU-26, MU-27, MU-28; MU-06 records, on request (D9), what jsdom cannot see, once per phone editor side",
     "AUD-025": "complete only when D3, D4 and D5 are answered",
     "AUD-027": "MU-20 and MU-21 ungated; MU-22 and MU-23 after D5 and D4",
     "AUD-028": "MU-02 goldens; MU-18 and MU-19 on trigger (D10); RC-18 (`src/core/room.ts`): no unit, AD-18 chose do nothing",
     "AUD-030": "MU-08 gives `hasErrors` its callers; MU-29 moves and guards",
-    "AUD-031": "MU-03, under AD-16",
+    "AUD-031": "MU-03, under AD-16; a new Dexie version also edits the 14 hard-coded version assertions in 11 test files",
     "AUD-032": "named rules in MU-08; the duplicated CSS block: no unit until a browser comparison exists (BLOAT-017)",
     "AUD-033": "measured in MU-24; changed in MU-25 only if it matters; otherwise recorded as a known exception in MU-32",
 }
@@ -557,7 +632,7 @@ CNOTE = {
     "RC-04": "do-nothing for the file; its lens test is in MU-04",
     "RC-05": "do-nothing: no unit",
     "RC-12": "do-nothing for the structure; its golden is in MU-01",
-    "RC-14": "do-nothing; the invariant test beside it is in MU-01",
+    "RC-14": "do-nothing; the invariant test beside it is in MU-33",
     "RC-15": "step 1 (id leaf, AUD-035) in MU-10; step 2 in MU-18 behind MU-02's golden",
     "RC-09": "MU-11: twelve sites, then the piece double write (AUD-034)",
     "RC-25": "not evaluated (body not read); recorded as do-nothing: no unit",
@@ -571,8 +646,8 @@ CNOTE = {
     "RC-07": "the import function in MU-23; the layout half is answered by the removal MU-27",
     "RC-03": "MU-04 tests, MU-28 removal, MU-22 the hook; channels stay, one module flag becomes an argument",
     "RC-10": "MU-01 tests, MU-13 the move, MU-07 and MU-17 the behaviour changes",
-    "RC-11": "MU-01 surface list, MU-14 contract, MU-16 the slices",
-    "RC-17": "MU-02 golden, MU-19 the drawers branch only",
+    "RC-11": "MU-01 surface list, MU-33 invariant and undo tests, MU-14 contract, MU-16 the slices",
+    "RC-17": "MU-02 golden (ids normalised by order of appearance), MU-19 the drawers branch only",
     "RC-08": "MU-08; MU-29 relies on it",
 }
 w("| Candidate | Verdict | Units | Note |")
@@ -639,7 +714,9 @@ Two findings are high after review pass 3, AUD-020 and AUD-002, and both start w
 1. **MU-01, store and saving characterization tests.** It serves both high findings (AUD-020, AUD-002), it is the
    first unit of the critical path, and it is worth having even if nothing after it is ever built (AD-07:
    alternative A is acceptable only with these tests). Its case 8 also decides the open design problem of the
-   autosave move, and its failed-reopen case pins what AUD-001 describes.
+   autosave move, and its failed-reopen case pins what AUD-001 describes. It is also the first place where the
+   plan meets an unproven set-up (fake timers with the fake IndexedDB, or a mocked `libraryStore`): what it finds
+   on the unchanged code is the first evidence about feasibility the plan gets.
 2. **MU-04, editor characterization tests,** open at the same time as MU-01 (group P1, no common file, no
    production code). It completes AUD-020 for the two editor files with no importing test, holds the contract tests
    of AUD-011, and unblocks the two ungated editor moves (MU-20, MU-21).
@@ -653,6 +730,12 @@ find-it test is written against a UI that is not the default; MU-09 and MU-30 ar
 ones. AUD-001 is medium now as well; D1 is still worth asking early, so that MU-07 can follow MU-13 without waiting,
 and D3 is the smallest of the three variant decisions.
 
+What changed in review pass 5 (testing): the three pull requests are the same. MU-01 is smaller: its invariant
+and undo tests are MU-33 now (size L), which is best opened beside MU-01 and MU-04 (group P1, no common file),
+because MU-14 and MU-15 wait for it. MU-02 (the core goldens) is no longer optional for the core cycles unit: MU-10
+depends on it, and MU-11 depends on MU-01. MU-08 (the UI cleanup) is no longer one of the cheap independent units:
+it waits for MU-04.
+
 ## Not verified in this batch
 
 - No test, build, lint, fuzz or browser script was run for this roadmap. Every statement about what a unit will
@@ -661,7 +744,16 @@ and D3 is the smallest of the three variant decisions.
   come from editor-splitability.md ("Cycle simulation", `tools/architecture-audit/closure.py`) and the findings
   register; this batch did not recompute them, and they are a simulation on the edge list.
 - Which existing find-it tests fail at the default flags (the size of MU-05 and of the ports in MU-26 to MU-28) is
-  unknown until the helper is switched.
+  unknown until the helper is switched. The grep counts in MU-05's preconditions are a scale, not a forecast.
+- **Feasibility of the baseline units (MU-01 to MU-05, MU-33) is unproven.** None was written or run. Named
+  doubts: fake timers together with the fake IndexedDB (MU-01; two approaches, both theoretical); the determinism
+  of the model golden with random ids (MU-02; normalisation proposed, checked only by running the test twice);
+  reading the declared stores of every shipped Dexie version (MU-03); the canvas editor in jsdom, which returns
+  zero boxes (MU-04 and the new find-it test of MU-05); the number of store actions that need a fixture of their
+  own (MU-33).
+- The browser record of MU-06 was not made. That the canvas record is largely red is read from a comment in
+  `tools/lib/harness.mjs`, and that `CANVAS_DEFAULT=1` reaches every script through `pnpm regress` is read from
+  `tools/regress.mjs`; neither was run.
 - Which of the two guards makes case 8 pass in a store subscriber without changing another case (MU-13) is an
   open design problem; neither guard was built or run, and the unit has a stop rule for it.
 - The core callers of the catalog capability check (MU-12), and the Russian table each new or deleted text lives in
@@ -678,7 +770,12 @@ and D3 is the smallest of the three variant decisions.
 - Regenerated again after review pass 4 (performance): MU-24 and MU-25 were rewritten, and the performance scores
   of nine findings changed in the register. No finding id, unit id or dependency changed. The thresholds named in
   MU-24 are proposals except the one the repository records (10 ms, docs/backlog.md:489); nothing in either unit
-  was run."""))
+  was run.
+- Regenerated again after review pass 5 (testing). MU-33 is new (split from MU-01; it keeps the next free id and no
+  other id changed). New dependencies: MU-10 on MU-02, MU-11 on MU-01, MU-08 on MU-04, MU-14 and MU-15 on MU-33;
+  MU-25 depends on MU-33 instead of MU-01. MU-06 records two runs. The two acceptance lines that were conditional
+  on another unit having merged are unconditional. The corrections were made by a correction agent that checked
+  each claim of the review against the repository; they were not reviewed by a further pass."""))
 w("")
 
 md = "\n".join(L)

@@ -258,10 +258,26 @@ overwritten (verified by reading, not run: `src/ui/shell/SaveStatus.tsx:46`, `sr
 | --- | --- | --- | --- |
 | Maintainability | same; saving stays a side effect of a badge | better: the policy has an owner that is not a component | mixed: the commit paths gain a side effect |
 | Complexity | same | same logic, one module; one UI → store write removed | higher: `commit` is synchronous and pure of storage today (`src/store/designStore.ts:150`) |
-| Testing | tests through a rendered component | fake timers and the real store, no rendering | every store test would need storage stubbed |
+| Testing | tests through a rendered component; time and storage set up as described below the table | the module tested with no rendering; the same set-up question (below the table) | every store test would need storage stubbed |
 | Performance | same | same expected; one store subscriber and the two timers (theoretical, not run) | unknown |
 | Migration risk | none | medium: the data-safety path; one commit switches, never two savers | high: touches the path every edit takes; ADR-231 describes that path |
 | Effort | S (tests only) | M, mostly tests | L |
+
+**How the save tests control time and storage (theoretical; nothing was built or run; review pass 5).** An earlier
+version of the table said "fake timers and the real store". The repository has no test that combines fake timers
+with the fake IndexedDB (`tests/drag-glue.test.tsx:73` and `tests/orbiting.test.ts:99` use fake timers and open no
+database), and the fake IndexedDB schedules its work through `setImmediate`, which fake timers replace unless told
+otherwise ([testing-audit.md](testing-audit.md) section 6.4). Two approaches, for (A) and for (B) alike:
+
+1. `vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })` with the real store and the fake
+   IndexedDB, for the cases that count stored rows and pointers.
+2. `src/store/libraryStore.ts` mocked with promises the test resolves or rejects itself, the way
+   `tests/audit-saving.test.tsx:11` mocks `src/persist/db.ts`. The cases that need a load or save promise the test
+   controls (nothing written before the reopen settles; a failing save; the failed reopen of AUD-001) can only be
+   written this way; they pin the calls made to the library store, not what reaches IndexedDB.
+
+Which one each case uses is decided by the first run on the unchanged code (MU-01 of
+[migration-roadmap.md](migration-roadmap.md)).
 
 **Chosen: B**, in three separate steps: (1) the eight characterization cases of RC-10 against the unchanged
 component; (2) the move, behaviour identical (AUD-002); (3) only on the user's decision, the two behaviour changes:
@@ -531,7 +547,8 @@ code over two stores: then an interface earns its cost.
 
 ## AD-16 — Testing boundary
 
-**Context.** 349 test files; 169 production files have no importing test; two editor files and the save component
+**Context.** 349 test files; 164 production files have no direct test import (169 before review pass 5 corrected
+the test map); two editor files and the save component
 among them ([testing-audit.md](testing-audit.md) section 4; RC-02, RC-03, RC-10). Find-it stubs the 3D view and
 forces three flags off (`tests/find-it/setup.tsx:29`, `tests/find-it/setup.tsx:97`). The browser scripts run on
 request only; a coverage provider is not in the repo.
@@ -543,13 +560,38 @@ request only; a coverage provider is not in the repo.
 | Testing | same | goldens, a surface list, fake-timer and hook tests (see [architecture-target.md](architecture-target.md) section 11) | broad, not targeted |
 | Performance | same | longer suite; not measured | much longer CI |
 | Migration risk | none for tests; high for every later move | low | conflicts with ADR-015 (no committed browser suite) and needs a new dependency |
-| Effort | none | M in total, S each | L |
+| Effort | none | S to L per test unit, a judgement (the roadmap sizes three of the seven baseline units L) | L |
 
 **Chosen: B.** Besides the candidates' characterization tests, three kinds of test that no candidate names belong
 here: the contract tests of the editor channels that stay (AUD-011); a test that every table of the current schema
 is in the backup list or in a commented exclusion list (AUD-017); and a snapshot of the declared stores of every
 shipped Dexie version (AUD-031). None changes production code. **Reason.** The tests are the cheap part of every
 other decision and the only thing that makes the "redistributes" candidates safe. (C) is excluded by the repository's own rules.
+
+**What is unproven about these tests (review pass 5; none was written or run).** "Cheap" above is a judgement
+about the tests as a share of each change, not a measured cost, and four set-ups have a known doubt:
+
+- **The autosave cases** need time and storage controlled together; the two approaches are under AD-07.
+- **The model golden** (AUD-023, RC-17) cannot list panel ids as the model gives them: an id is built from the id of
+  its space (`src/core/cabinet.ts:310`) and space ids are random (`src/core/design.ts:28`). Proposed: normalise ids
+  by order of appearance, as `tests/panel-front-kind.test.ts:74` already does; the other options (a stub of
+  `crypto.randomUUID`, committed fixture documents) are weighed in [testing-audit.md](testing-audit.md) section
+  6.6. Determinism is checked by running the test twice on the unchanged code, the second time with the write
+  switch off.
+- **The stored-model invariant test** (AUD-004) cannot be driven by the assistant catalogue alone: the 47 names in
+  `EXCLUDED` (`src/store/assistantActions.ts:473`) include `updateProject`, `addPiece`, `insertTemplate`,
+  `replaceItem`, `editItem`, `backToProject` and `fillRoom`, which the test adds by hand, and each of the 108
+  catalogue entries (`src/store/assistantActions.ts:93`) needs a hand-made valid call. The undo property test
+  names its sequence length (the history is capped at 100 steps, `src/store/designStore.ts:116`) and leaves
+  drilled edits to the project sequence (they do not push to `past`, `src/store/designStore.ts:181`).
+- **The editor tests that render the canvas editor in jsdom**: `src/ui/CanvasEditor.tsx` reads element boxes
+  (`src/ui/CanvasEditor.tsx:122`, `src/ui/CanvasEditor.tsx:374`) and observes sizes
+  (`src/ui/CanvasEditor.tsx:342`); jsdom returns zero boxes, so what can be observed there is not known until the
+  test is written.
+
+The Dexie snapshot (AUD-031) is not the only file a new version edits: 14 assertions in 11 test files hard-code
+the current version number (`git grep -n "verno).toBe(13)" -- tests` at the baseline, for example
+`tests/backup.test.ts:387`).
 
 **Relates to.** Findings: AUD-011, AUD-017, AUD-020, AUD-021, AUD-023, AUD-024, AUD-031. Every moving candidate: RC-01, RC-02, RC-03, RC-07, RC-08, RC-09, RC-10, RC-11, RC-13, RC-15,
 RC-16, RC-17; RC-12 (golden only). **ADR.** No ADR needed.
