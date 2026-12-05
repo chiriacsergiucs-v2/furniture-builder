@@ -1614,5 +1614,253 @@
       "One catch reports every exception as a connection problem (assistantStore.ts:131)",
       "Hand-kept action catalogue and exclusion list (assistantActions.ts:93, :473)"
     ]
+  },
+  {
+    "id": "view-3d",
+    "name": "Visualization and rendering (front elevation and the lazy 3D view)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/EditorWork.tsx",
+        "symbol": "mount3d",
+        "line": 336
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/ViewerSlot.tsx",
+        "symbol": "ViewerSlot",
+        "line": 42
+      },
+      {
+        "stage": "state",
+        "file": "src/store/useView.ts",
+        "symbol": "useView",
+        "line": 199
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "calculation",
+        "file": "src/viewer/Viewer3D.tsx",
+        "symbol": "panels",
+        "line": 119
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "setStage",
+        "line": 15
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "Panels",
+        "line": 1413
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/ViewerSlot.tsx",
+        "symbol": "NoViewer",
+        "line": 32
+      }
+    ],
+    "failurePath": "No WebGL: webglAvailable is false (src/ui/shell/ViewerSlot.tsx:14) and 3D is not offered. A render exception shows NoViewer through ViewerBoundary (src/ui/shell/ViewerSlot.tsx:25), which has no reset. A lazy chunk that fails to load lands in the same boundary (theoretical).",
+    "doc": "flows/flow-view-3d.md",
+    "issues": [
+      "Panels is one component with about twenty subscriptions mapping every mesh; no per-panel memo (ViewerScene.tsx:1428-1443, :1530) - re-render theoretical, not measured",
+      "panels memo depends on the whole view object (Viewer3D.tsx:124)",
+      "Module-level bridges between viewer and UI (renderBridge.ts:15, :26, :38; exportScene.ts:15)",
+      "ViewerScene.tsx is about 2,000 lines mixing selection, drag, room, walls, models, notes",
+      "ViewerBoundary cannot recover (ViewerSlot.tsx:25)"
+    ]
+  },
+  {
+    "id": "model-3d",
+    "name": "Imported 3D models (GLB in, GLB and USDZ out)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Models3D.tsx",
+        "symbol": "importFiles",
+        "line": 378
+      },
+      {
+        "stage": "handler",
+        "file": "src/persist/models.ts",
+        "symbol": "importModelFile",
+        "line": 24
+      },
+      {
+        "stage": "calculation",
+        "file": "src/persist/gltf.ts",
+        "symbol": "parseGltf",
+        "line": 21
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/models.ts",
+        "symbol": "importModelFile",
+        "line": 24
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/Models3D.tsx",
+        "symbol": "add",
+        "line": 394
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/models.ts",
+        "symbol": "loadModelScene",
+        "line": 100
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "clone",
+        "line": 706
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Models3D.tsx",
+        "symbol": "Imported",
+        "line": 385
+      }
+    ],
+    "failurePath": "Unreadable file, reader not loaded, not a 3D model, storage refused: four catches with four messages (src/persist/models.ts:38, :46, :71, :86). Export with the 3D view closed: 'Open the 3D view first.' (src/viewer/exportScene.ts:15). Unreadable models in an imported project file are listed as problems (src/persist/models.ts:197).",
+    "doc": "flows/flow-model-3d.md",
+    "issues": [
+      "src/persist depends on three (gltf.ts:19, models.ts:94)",
+      "GLB export needs the mounted viewer scene (exportScene.ts:15)",
+      "In-use list for delete gathered in the component including undo stacks (Models3D.tsx:417-422)"
+    ]
+  },
+  {
+    "id": "ar",
+    "name": "AR view (WebXR)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "onClick",
+        "line": 208
+      },
+      {
+        "stage": "handler",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "enterAR",
+        "line": 498
+      },
+      {
+        "stage": "state",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "live",
+        "line": 499
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/useView.ts",
+        "symbol": "useView",
+        "line": 199
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "exitAR",
+        "line": 674
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/Viewer3D.tsx",
+        "symbol": "Canvas",
+        "line": 271
+      },
+      {
+        "stage": "feedback",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "AR is not available",
+        "line": 501
+      }
+    ],
+    "failurePath": "No XR system or renderer: 'AR is not available on this device.' (src/viewer/AR.tsx:501). Refused session or failed setup: session ended, renderer restored, 'AR could not start on this device.' (src/viewer/AR.tsx:571, :574). Not run in this audit.",
+    "doc": "flows/flow-ar.md",
+    "issues": [
+      "Session state in module variables of a ~1,200-line file (AR.tsx:499, :675)",
+      "One catch and one message for every start failure (AR.tsx:571)"
+    ]
+  },
+  {
+    "id": "render",
+    "name": "Rendered picture (path tracing)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "start",
+        "line": 73
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "startRender",
+        "line": 79
+      },
+      {
+        "stage": "state",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "setRendering",
+        "line": 38
+      },
+      {
+        "stage": "domain",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "getStage",
+        "line": 18
+      },
+      {
+        "stage": "calculation",
+        "file": "src/viewer/pathtrace.ts",
+        "symbol": "startRender",
+        "line": 49
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "captureStill",
+        "line": 30
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "failed",
+        "line": 187
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "setState",
+        "line": 106
+      }
+    ],
+    "failurePath": "A tracer that cannot start is caught and the dialog shows the exception message (src/ui/RenderDialog.tsx:103, :106). Not run in this audit.",
+    "doc": "flows/flow-render.md",
+    "issues": [
+      "Render depends on the mounted viewer through module state (renderBridge.ts:18, :38)",
+      "Raw exception text shown untranslated (RenderDialog.tsx:106)"
+    ]
   }
 ]

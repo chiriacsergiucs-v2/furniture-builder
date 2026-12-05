@@ -142,7 +142,7 @@ Ways to change the selection (verified by reading unless marked):
 | Double click enters a divided space (mouse only) | `src/ui/Elevation.tsx:363` | `useUi.enter` then `select` (`src/ui/Elevation.tsx:371`) |
 | Hover preview | `src/ui/Elevation.tsx:375` | `useUi.setHover` (`src/ui/Elevation.tsx:380`) |
 | Keyboard on a space of the drawing | `src/ui/Elevation.tsx:441` | not read in full |
-| Tap a piece on the plan; modifier or Select mode toggles; same spot cycles stacked pieces | `src/ui/RoomDrawings.tsx:604` | `toggleItem` (`src/ui/RoomDrawings.tsx:615`), `selectItem` (`src/ui/RoomDrawings.tsx:630`), `tapItem` (`src/ui/RoomDrawings.tsx:632`) |
+| Tap a piece on the plan; modifier or Select mode toggles; same spot cycles stacked pieces | `src/ui/RoomDrawings.tsx:604` | `toggleItem` (`src/ui/RoomDrawings.tsx:615`), `select`, the component's name for the single-piece selection action (`src/ui/RoomDrawings.tsx:630`), `tapItem` (`src/ui/RoomDrawings.tsx:632`) |
 | Box on empty plan | `src/ui/RoomDrawings.tsx:416` to `src/ui/RoomDrawings.tsx:445` | `selectItems` (`src/ui/RoomDrawings.tsx:443`) |
 | Structure tree row | `src/ui/StructureTree.tsx:120`, `src/ui/StructureTree.tsx:148` | `select` |
 | Breadcrumb and Up one level | `src/ui/Inspector.tsx:512` to `src/ui/Inspector.tsx:529` | `select` |
@@ -192,7 +192,7 @@ rebuilds the model after the action (store internals: batch S2-B).
 | R, Shift+R, [ and ] on a focused piece | `src/ui/RoomDrawings.tsx:547` to `src/ui/RoomDrawings.tsx:567` | `turnItem`, `setRotation` |
 | Turn handle | `TurnHandle` (`src/ui/RoomDrawingParts.tsx:25`), commit at `src/ui/RoomDrawings.tsx:854` | `setRotation` |
 | Tap the plan while placing, drawing the room or scaling the picture | `src/ui/RoomDrawings.tsx:453` to `src/ui/RoomDrawings.tsx:461` | `addScalePoint`, `addRoomCorner`, `placeAt` |
-| Drag a wall unit up or down in the room front | `src/ui/RoomDrawings.tsx:1077` onward | `setItemHeight` (`src/ui/RoomDrawings.tsx:1079`) |
+| Drag a wall unit up or down in the room front | `src/ui/RoomDrawings.tsx:1077` onward | `setItemHeight` (selected at `src/ui/RoomDrawings.tsx:1079`, called on release at `src/ui/RoomDrawings.tsx:1136`) |
 | Drag a catalog item from the piece list | `dragSource` (`src/ui/pieceDrag.ts:141`), used at `src/ui/Project.tsx:1505` | on release over the plan or the 3D floor: `addPieceAt` (`src/ui/pieceDrag.ts:111`) |
 | Undo / redo buttons | `src/ui/shell/AppBar.tsx:200`, `src/ui/shell/AppBar.tsx:205` | `undoProject`/`undo`, `redoProject`/`redo` by `inProject` |
 | Edit this piece (project) | `src/ui/Project.tsx:514` | `useUi.askSheet('full')` → `EditorWork` sets the sheet stop (`src/ui/shell/EditorWork.tsx:320` to `src/ui/shell/EditorWork.tsx:325`) |
@@ -262,9 +262,8 @@ Assessment (theoretical): each channel is small and commented, and several exist
 not import the UI; a selection change must not open the sheet after Duplicate). Together they mean the canvas editor's
 card, the drawing and the panel are coupled through the DOM and module state in ways no type checks. The two with the
 weakest contract are `controlByLabel` (breaks silently if a label text changes or two fields share a label) and the
-`SizeLockNote` text match (breaks silently if a refusal message is reworded in the store but not here). No test that
-imports these functions directly was found for `controlByLabel` beyond `tests` importing `src/ui/CanvasEditor.tsx`
-(1 test file, measured; not read).
+`SizeLockNote` text match (breaks silently if a refusal message is reworded in the store but not here). One test file imports `src/ui/CanvasEditor.tsx` (`tests/canvas-editor.test.ts`, measured); whether it covers
+`controlByLabel` was not read.
 
 ## 7. Interaction dependency graph
 
@@ -336,9 +335,9 @@ More menu (`src/ui/shell/MoreMenu.tsx:330`, `src/ui/shell/MoreMenu.tsx:342`, `sr
 
 | Flag (key) | Hook | New variant (flag on, the default) | Old variant (flag off) | Where the switch is |
 | --- | --- | --- | --- | --- |
-| `fb:canvasEditor` | `useCanvasEditor` (`src/store/useCanvasEditor.ts:29`) | phone only: selection ladder, edit bar, card with jump index, output lens, Find an action, hints | phone bottom sheet with peek row and three stops | `canvas = canvasFlag && phone` (`src/ui/shell/EditorWork.tsx:236`), 13 uses in `EditorWork`; `useCanvas()` (`src/ui/CanvasEditor.tsx:383`) in `Elevation` (`src/ui/Elevation.tsx:158`), `Group` (`src/ui/controls.tsx:327`), `MoveToButtons` (`src/ui/MoveTo.tsx:13`), `RoomSection` (`src/ui/Project.tsx:1726`) |
+| `fb:canvasEditor` | `useCanvasEditor` (`src/store/useCanvasEditor.ts:29`) | phone only: selection ladder, edit bar, card with jump index, output lens, Find an action, hints | phone bottom sheet with peek row and three stops | `canvas = canvasFlag && phone` (`src/ui/shell/EditorWork.tsx:236`), 25 lines of `EditorWork` mention `canvas` (measured by text search); `useCanvas()` (`src/ui/CanvasEditor.tsx:383`) is called at `src/ui/Elevation.tsx:158`, `src/ui/controls.tsx:355`, `src/ui/MoveTo.tsx:24` and `src/ui/Project.tsx:1880` |
 | `fb:newWizard` | `useNewWizard` (`src/store/useNewWizard.ts:24`) | `WizardForm` (`src/ui/WizardForm.tsx:41`), one live form | `Wizard` (`src/ui/Wizard.tsx:114`), step by step | `const Body = newWizard ? WizardForm : Wizard` (`src/ui/Wizard.tsx:67`) |
-| catalog finder (key not read) | `useCatalogFinder` (`src/store/useCatalogFinder.ts:29`) | search-first layout: `FinderPage`, `StartFinder` | grouped layout: `StartGrouped` | `src/ui/Catalog.tsx:266`, `src/ui/CatalogPage.tsx:111`, also read in `src/ui/MaterialDialog.tsx:153` |
+| `fb:catalogFinder` (`src/store/useCatalogFinder.ts:10`) | `useCatalogFinder` (`src/store/useCatalogFinder.ts:29`) | search-first layout: `FinderPage`, `StartFinder` | grouped layout: `StartGrouped` | `src/ui/Catalog.tsx:266`, `src/ui/CatalogPage.tsx:111`, also read in `src/ui/MaterialDialog.tsx:153` |
 
 Consequences (measured where numbers are given, otherwise theoretical):
 
@@ -346,8 +345,8 @@ Consequences (measured where numbers are given, otherwise theoretical):
   (`src/ui/Wizard.tsx:114`, `src/ui/WizardForm.tsx:41`); they share `src/ui/wizardParts.tsx`. The old phone sheet is not
   a separate component: it is the `!canvas` branches inside `EditorWork` plus `SheetHandle` (`src/ui/SheetHandle.tsx:40`).
 - `useLens` once filtered the panel to one block; the filter is gone ("no per-block filtering", `src/ui/CanvasEditor.tsx:81`)
-  but `applyLens` is still exported (`src/ui/CanvasEditor.tsx:48`). Whether anything still calls it was not checked here;
-  it is a question for the bloat batch (S2-G).
+  but `applyLens` is still exported (`src/ui/CanvasEditor.tsx:48`). Text search finds no caller in `src`; its only
+  callers are in `tests/canvas-editor.test.ts:46` (measured). It is a candidate for the bloat batch (S2-G).
 - Removing a variant is a product decision recorded in the flags' own comments (`src/store/useNewWizard.ts:6`); this
   audit does not recommend it, only notes that each flag doubles the paths the find-it tests must cover.
 
@@ -452,15 +451,15 @@ request, `browser-on-demand`).
 - 120 `tests/find-it/*.test.tsx` files render the whole `App` at 390 and 1280 px in jsdom
   (`tests/find-it/setup.tsx:107`). They are the main protection and they bind to visible text and roles, so they survive
   moving a component between files.
-- Tests that import a UI file directly exist for 37 of the 117 TypeScript files in scope (measured). Of the eight largest
+- Tests that import a UI file directly exist for 40 of the 117 TypeScript files in scope (measured). Of the eight largest
   files: `src/ui/Inspector.tsx` 4 test files, `src/ui/Elevation.tsx` 4, `src/ui/CatalogPage.tsx` 1,
   `src/ui/RunRequests.tsx` 1, `src/ui/Editors.tsx` 1, `src/ui/Dialogs.tsx` 1, `src/ui/Project.tsx` 0,
   `src/ui/RoomDrawings.tsx` 0.
 - The pure parts are unit-tested: `src/shared/planDrag.ts` (1 file), `src/ui/viewChoice.ts` (2),
   `src/ui/editorShortcuts.ts` (1), `src/ui/CountStepper.tsx` `cardCorner` (`tests/card-corner.test.ts`).
 - Not protected by a direct test (measured: no test imports the file): `src/ui/shell/EditorWork.tsx`,
-  `src/ui/shell/useCardHistory.ts`, `src/ui/shell/useEditorShortcuts.ts`, `src/ui/pieceDrag.ts` (1 direct test exists,
-  measured), `src/ui/upLevel.ts`, `src/ui/wallFromModel.ts`. jsdom has no layout, so pointer geometry on the SVG
+  `src/ui/shell/useCardHistory.ts`, `src/ui/shell/useEditorShortcuts.ts`, `src/ui/upLevel.ts`, `src/ui/wallFromModel.ts`
+  (`src/ui/pieceDrag.ts` has one, `tests/catalog-drop-3d.test.ts`). jsdom has no layout, so pointer geometry on the SVG
   drawings, the sheet stops and the card anchor can only be exercised by the browser scripts in `tools/*/find-it.mjs`,
   which are not part of CI (`CLAUDE.md`, Commands).
 
@@ -492,5 +491,5 @@ Stated here for the synthesis batches; verdicts and tests belong to stage 3.
 - The selector scan cuts a selector at 140 characters and does not follow selectors defined outside the call.
 - `src/styles.css` was not analysed beyond counts; which rules implement the mode and sheet layouts was not traced.
 - The find-it test attribution is by file name.
-- The catalog finder's storage key, `SaveStatus`, `MaterialFields`, `RunHandlesAndSinks`, `RoomSection` beyond its
+- `SaveStatus`, `MaterialFields`, `RunHandlesAndSinks`, `RoomSection` beyond its
   outline, the fill wizards and `Gaps.tsx` were not read.

@@ -40,8 +40,8 @@ Reading (measured):
 - Branch density is highest in `core` (35.6 per 100 LLOC) and lowest in `package:i18n` (1.4), which is
   text tables. `ui` has more functions than `core` (4 072 against 3 892) with a lower sum: many small callbacks.
 - The cognitive sum is lower than the cyclomatic sum in every layer because a nested function starts again at
-  nesting 0 (a stated deviation of the approximation); it would be higher under the Sonar rules for callback-heavy
-  React code. Compare functions within this table, not with Sonar thresholds.
+  nesting 0 (a stated deviation of the approximation); under the Sonar rules it would be higher for callback-heavy
+  React code (theoretical). Compare functions within this table, not with Sonar thresholds.
 
 ## 2. Files
 
@@ -490,7 +490,7 @@ Reading (measured unless labelled):
 - `supabase-*.js` is 1 byte: this build had no backend configured, so the named chunk is empty (theoretical
   explanation; the size is measured). `sellerPictureFile`, `SellerPicture` and `sellerOrigins` are the online
   layer's lazy chunks.
-- The repository's own guard checks a different file than the one that grew: `tests/bundle-boundary.test.ts:16`
+- The repository's own guard checks a different file than the one that grew: `tests/bundle-boundary.test.ts:15`
   sets a budget of 1 884 648 bytes + 2 % for the `index-*.js` chunk and `tests/bundle-boundary.test.ts:26` looks
   for `WebGLRenderer` in it. At this commit `index-*.js` is 37 726 bytes and the first-screen code is in
   `App-*.js`, which the test does not read (verified by reading the test; sizes measured). The budget cannot fail
