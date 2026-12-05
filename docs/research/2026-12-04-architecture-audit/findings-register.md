@@ -59,7 +59,12 @@ improvement on that dimension that any single correction in this repository coul
 are those of requirement 15: maintainability 25%, complexity reduction 20%, testability 20%, coupling reduction 15%,
 bloat reduction 10%, performance 10%. `total` is the weighted sum, rounded to two decimals. **Every score is a
 judgement of this batch (`scoreBasis: "judgement"`); none is a measurement.** Each finding gives one line of reasoning
-for its scores. A performance score above 0 is always a theoretical ceiling, because nothing was timed.
+for its scores. A performance score above 0 is always a ceiling on an unmeasured effect, because this audit timed
+nothing; each such line says so, and names the mechanism the score rests on. A correction with no mechanism that
+could change run time or load size scores 0 on performance (review pass 4 lowered AUD-002, AUD-003, AUD-005, AUD-010
+and AUD-027 to 0 on this rule, and re-reasoned AUD-004, AUD-006, AUD-025 and AUD-033). The one timing that exists is
+not this audit's: the repository records a measurement of a 60-piece project edit in `docs/backlog.md:489` (N435,
+2026-11-27), quoted in AUD-004 and AUD-005 as recorded in the repository, not re-run.
 
 **Effort and migration risk** are stated apart and are not part of the total. Effort counts the finding's own
 correction: work that belongs to a finding it depends on is counted there. A question for the user that gates one
@@ -89,29 +94,29 @@ No recommendation states a hardware or physical fact.
 
 ## Ranked summary
 
-Rank is by `total` (highest first); ties are broken by severity, then by id. The total is a judgement of the benefit of the correction on the six weighted dimensions; it is not an order of urgency. **Why rank is not urgency:** the six dimensions reward structural benefit, so a wide clean-up or a correction that touches many dimensions scores above a small local fix, even when the small fix is the one a user could notice (AUD-001, the only defect on the save path a user could see, is at rank 12 of 34). Read the severity column for urgency: the high findings are AUD-002 and AUD-020.
+Rank is by `total` (highest first); ties are broken by severity, then by id. The total is a judgement of the benefit of the correction on the six weighted dimensions; it is not an order of urgency. **Why rank is not urgency:** the six dimensions reward structural benefit, so a wide clean-up or a correction that touches many dimensions scores above a small local fix, even when the small fix is the one a user could notice (AUD-001, the only defect on the save path a user could see, is at rank 11 of 34). Read the severity column for urgency: the high findings are AUD-002 and AUD-020.
 
 | Rank | Id | Title | Severity | Confidence | Total | Effort | Migration risk | RC | AD |
 | ---: | -- | ----- | -------- | ---------- | ----: | ------ | -------------- | -- | -- |
-| 1 | [AUD-025](#aud-025) | Three device flags keep two implementations of the wizard, the catalog and the phone editor alive, with the old sides still the tested ones | medium | high | 6.30 | L | medium | RC-27, RC-03, RC-07 | AD-17 |
-| 2 | [AUD-002](#aud-002) | Autosave and start-up reopen are effects of a status badge in the top bar | high | medium | 5.65 | M | medium | RC-10 | AD-07 |
+| 1 | [AUD-025](#aud-025) | Three device flags keep two implementations of the wizard, the catalog and the phone editor alive, with the old sides still the tested ones | medium | high | 6.20 | L | medium | RC-27, RC-03, RC-07 | AD-17 |
+| 2 | [AUD-002](#aud-002) | Autosave and start-up reopen are effects of a status badge in the top bar | high | medium | 5.55 | M | medium | RC-10 | AD-07 |
 | 3 | [AUD-015](#aud-015) | "Save a new document, then open it" is written out at twelve UI sites: nine for a project, three for a piece | medium | high | 4.95 | M | low | RC-09 | AD-06 |
-| 4 | [AUD-027](#aud-027) | Four editor files hold many components and concerns each: `Inspector.tsx`, `Project.tsx`, `EditorWork.tsx` and `CatalogPage.tsx` | medium | medium | 4.85 | L | medium | RC-01, RC-02, RC-03, RC-07 | AD-11 |
-| 5 | [AUD-003](#aud-003) | The design store has no enforced write contract: direct `setState` from outside, closure state beside the store, several `set` calls per action | medium | high | 4.80 | M | medium | RC-11 | AD-10 |
-| 6 | [AUD-020](#aud-020) | The code that saves and reopens the user's work, and three large editor files (`EditorWork.tsx`, `Project.tsx`, `ViewerScene.tsx`), are not pinned by any test that names them | high | medium | 4.70 | M | low | RC-10, RC-03, RC-01, RC-02 | AD-16 |
+| 4 | [AUD-027](#aud-027) | Four editor files hold many components and concerns each: `Inspector.tsx`, `Project.tsx`, `EditorWork.tsx` and `CatalogPage.tsx` | medium | medium | 4.75 | L | medium | RC-01, RC-02, RC-03, RC-07 | AD-11 |
+| 5 | [AUD-020](#aud-020) | The code that saves and reopens the user's work, and three large editor files (`EditorWork.tsx`, `Project.tsx`, `ViewerScene.tsx`), are not pinned by any test that names them | high | medium | 4.70 | M | low | RC-10, RC-03, RC-01, RC-02 | AD-16 |
+| 6 | [AUD-003](#aud-003) | The design store has no enforced write contract: direct `setState` from outside, closure state beside the store, several `set` calls per action | medium | high | 4.70 | M | medium | RC-11 | AD-10 |
 | 7 | [AUD-014](#aud-014) | The "errors block export" rule is written out at five blocking gates and one warning in the UI while the core predicate has no production caller; the document files are not gated | medium | high | 4.50 | S | low | RC-08 | AD-12 |
 | 8 | [AUD-008](#aud-008) | Sixteen core files form one allowed import-cycle group while the written architecture says they import one way | medium | high | 4.25 | M | low | RC-23, RC-22, RC-20, RC-21 | AD-03, AD-04 |
 | 9 | [AUD-012](#aud-012) | Edit refusals travel as translated sentences that the UI recognises with regular expressions; some refusals are dropped | medium | high | 4.10 | S | low | none | AD-13 |
 | 10 | [AUD-007](#aud-007) | Core modules hold state that the UI writes: the wizard's offered boards (set during render) and the catalog safety flag (set at import) | medium | high | 4.05 | S | low | none | AD-05 |
-| 11 | [AUD-004](#aud-004) | Built models and the open piece's working copy are stored beside their sources and kept in step by hand; some edits build a piece model more than once | medium | medium | 3.95 | S | low | RC-14 | AD-09 |
-| 12 | [AUD-001](#aud-001) | A failed start-up reopen is swallowed; the placeholder piece is then saved and the last-open pointers are rewritten | medium | medium | 3.85 | M | medium | RC-10 | AD-07 |
-| 13 | [AUD-028](#aud-028) | Document validation and the cabinet generator are single very large functions | medium | medium | 3.85 | L | high | RC-15, RC-16, RC-17, RC-18 | AD-18 |
+| 11 | [AUD-001](#aud-001) | A failed start-up reopen is swallowed; the placeholder piece is then saved and the last-open pointers are rewritten | medium | medium | 3.85 | M | medium | RC-10 | AD-07 |
+| 12 | [AUD-028](#aud-028) | Document validation and the cabinet generator are single very large functions | medium | medium | 3.85 | L | high | RC-15, RC-16, RC-17, RC-18 | AD-18 |
+| 13 | [AUD-004](#aud-004) | Built models and the open piece's working copy are stored beside their sources and kept in step by hand; some edits build a piece model more than once | medium | medium | 3.75 | S | low | RC-14 | AD-09 |
 | 14 | [AUD-029](#aud-029) | The selection context is split between two stores and repaired after the fact by effects | low | high | 3.70 | M | low | RC-13 | AD-08 |
 | 15 | [AUD-021](#aud-021) | The jsdom acceptance helper tests the non-default variant of the phone editor (at phone width), of the wizard and of the catalog page, and stubs the 3D view | medium | high | 3.45 | M | low | RC-27 | AD-16, AD-17 |
 | 16 | [AUD-023](#aud-023) | No golden pins the full generated model (every panel's id, role and box); the existing goldens are rewritten by the tests that check them | medium | medium | 3.45 | M | low | RC-17 | AD-16 |
 | 17 | [AUD-009](#aud-009) | Layer directions that hold today are not enforced for `src/store`, `src/persist`, `src/online` and `src/shared` | medium | high | 3.35 | S | low | none | AD-01 |
-| 18 | [AUD-005](#aud-005) | `commitProject` runs nineteen ordered passes on every project change and the order is an untested contract | medium | medium | 3.20 | S | low | RC-12 | AD-10, AD-09 |
-| 19 | [AUD-010](#aud-010) | Two re-exports in `src/ui` create dependencies that are not real (the missing feature folders are a separate matter, left as they are by AD-02) | low | high | 3.05 | S | low | RC-06, RC-02 | AD-02 |
+| 18 | [AUD-005](#aud-005) | `commitProject` runs up to nineteen ordered passes on every project change and the order is an untested contract | medium | medium | 3.10 | S | low | RC-12 | AD-10, AD-09 |
+| 19 | [AUD-010](#aud-010) | Two re-exports in `src/ui` create dependencies that are not real (the missing feature folders are a separate matter, left as they are by AD-02) | low | high | 2.95 | S | low | RC-06, RC-02 | AD-02 |
 | 20 | [AUD-017](#aud-017) | The backup's table list is a hand-kept constant: it names 12 of the 16 tables of the current schema | medium | medium | 2.90 | S | low | none | AD-16 |
 | 21 | [AUD-019](#aud-019) | Catch-all handlers report one fixed cause for any failure, and one decides "offline" by matching error text | low | high | 2.80 | S | low | none | none |
 | 22 | [AUD-011](#aud-011) | Editor components coordinate through untyped runtime channels: a window event, DOM ids, classes and labels, module flags and listener order | medium | medium | 2.70 | S | low | RC-03, RC-04 | AD-11, AD-19, AD-16 |
@@ -121,36 +126,36 @@ Rank is by `total` (highest first); ties are broken by severity, then by id. The
 | 26 | [AUD-018](#aud-018) | One error boundary exists, around the 3D view; a render error or a failed lazy page anywhere else has no handler | medium | medium | 2.20 | S | low | none | AD-11 |
 | 27 | [AUD-024](#aud-024) | CI can skip the test suite for a pull request: by the subject of its last commit, and by import-based selection for core-only changes | medium | medium | 2.20 | S | low | none | AD-16 |
 | 28 | [AUD-031](#aud-031) | "Never edit a shipped Dexie version" is a comment: no test pins the shipped version blocks | medium | medium | 2.20 | S | low | RC-28 | AD-16 |
-| 29 | [AUD-006](#aud-006) | The estimate chip starts a sheet-layout run after every edit, with one worker per hook instance | low | medium | 2.20 | S | low | none | none |
-| 30 | [AUD-032](#aud-032) | Small rules are repeated instead of named: the piece-or-project test, the phone breakpoint, the history cap, undo and redo, a block of CSS | low | high | 2.15 | S | low | none | AD-10 |
-| 31 | [AUD-033](#aud-033) | A core file imports one Russian text table statically, so core print names depend on a language table and the table ships to every session | low | medium | 2.10 | S | low | none | none |
-| 32 | [AUD-026](#aud-026) | `docs/architecture.md` and the layout lines of CLAUDE.md describe an earlier code base | low | high | 2.05 | S | low | none | AD-19 |
-| 33 | [AUD-035](#aud-035) | `newId` lives in the 1662-line `src/core/design.ts`: 18 production files import that file for the id helper alone | low | medium | 1.95 | S | low | RC-15 | AD-03 |
+| 29 | [AUD-032](#aud-032) | Small rules are repeated instead of named: the piece-or-project test, the phone breakpoint, the history cap, undo and redo, a block of CSS | low | high | 2.15 | S | low | none | AD-10 |
+| 30 | [AUD-026](#aud-026) | `docs/architecture.md` and the layout lines of CLAUDE.md describe an earlier code base | low | high | 2.05 | S | low | none | AD-19 |
+| 31 | [AUD-035](#aud-035) | `newId` lives in the 1662-line `src/core/design.ts`: 18 production files import that file for the id helper alone | low | medium | 1.95 | S | low | RC-15 | AD-03 |
+| 32 | [AUD-006](#aud-006) | The estimate chip starts a sheet-layout run after each settled change of the derived view (250 ms debounce, in a worker), with one worker per hook instance | low | medium | 1.90 | S | low | none | none |
+| 33 | [AUD-033](#aud-033) | A core file imports one Russian text table statically, so core print names depend on a language table and the table ships to every session | low | medium | 1.80 | S | low | none | none |
 | 34 | [AUD-034](#aud-034) | A created or imported piece is written to the library twice: once by its caller and once by autosave | low | medium | 1.45 | S | low | RC-09 | AD-06 |
 
 Scores per dimension (judgement, 0 to 10; see Method):
 
 | Id | Maintainability (25%) | Complexity (20%) | Testability (20%) | Coupling (15%) | Bloat (10%) | Performance (10%) | Total |
 | -- | --: | --: | --: | --: | --: | --: | --: |
-| AUD-025 | 8 | 7 | 6 | 4 | 9 | 2 | 6.30 |
-| AUD-002 | 7 | 5 | 9 | 6 | 1 | 1 | 5.65 |
+| AUD-025 | 8 | 7 | 6 | 4 | 9 | 1 | 6.20 |
+| AUD-002 | 7 | 5 | 9 | 6 | 1 | 0 | 5.55 |
 | AUD-015 | 6 | 5 | 6 | 5 | 5 | 0 | 4.95 |
-| AUD-027 | 7 | 6 | 5 | 4 | 2 | 1 | 4.85 |
-| AUD-003 | 6 | 5 | 6 | 6 | 1 | 1 | 4.80 |
+| AUD-027 | 7 | 6 | 5 | 4 | 2 | 0 | 4.75 |
 | AUD-020 | 8 | 2 | 10 | 2 | 0 | 0 | 4.70 |
+| AUD-003 | 6 | 5 | 6 | 6 | 1 | 0 | 4.70 |
 | AUD-014 | 6 | 4 | 6 | 4 | 4 | 0 | 4.50 |
 | AUD-008 | 6 | 5 | 3 | 7 | 1 | 0 | 4.25 |
 | AUD-012 | 5 | 4 | 5 | 5 | 3 | 0 | 4.10 |
 | AUD-007 | 5 | 3 | 6 | 6 | 1 | 0 | 4.05 |
-| AUD-004 | 4 | 4 | 5 | 3 | 3 | 4 | 3.95 |
 | AUD-001 | 6 | 3 | 6 | 3 | 1 | 0 | 3.85 |
 | AUD-028 | 5 | 6 | 5 | 2 | 1 | 0 | 3.85 |
+| AUD-004 | 4 | 4 | 5 | 3 | 3 | 2 | 3.75 |
 | AUD-029 | 4 | 4 | 5 | 4 | 3 | 0 | 3.70 |
 | AUD-021 | 5 | 2 | 7 | 2 | 1 | 0 | 3.45 |
 | AUD-023 | 6 | 1 | 8 | 1 | 0 | 0 | 3.45 |
 | AUD-009 | 6 | 1 | 3 | 7 | 0 | 0 | 3.35 |
-| AUD-005 | 4 | 2 | 7 | 2 | 0 | 1 | 3.20 |
-| AUD-010 | 4 | 3 | 2 | 5 | 2 | 1 | 3.05 |
+| AUD-005 | 4 | 2 | 7 | 2 | 0 | 0 | 3.10 |
+| AUD-010 | 4 | 3 | 2 | 5 | 2 | 0 | 2.95 |
 | AUD-017 | 5 | 1 | 5 | 3 | 0 | 0 | 2.90 |
 | AUD-019 | 4 | 3 | 4 | 2 | 1 | 0 | 2.80 |
 | AUD-011 | 4 | 1 | 6 | 2 | 0 | 0 | 2.70 |
@@ -160,11 +165,11 @@ Scores per dimension (judgement, 0 to 10; see Method):
 | AUD-018 | 5 | 1 | 3 | 1 | 0 | 0 | 2.20 |
 | AUD-024 | 4 | 1 | 5 | 0 | 0 | 0 | 2.20 |
 | AUD-031 | 4 | 0 | 6 | 0 | 0 | 0 | 2.20 |
-| AUD-006 | 2 | 2 | 1 | 2 | 2 | 6 | 2.20 |
 | AUD-032 | 3 | 2 | 1 | 2 | 5 | 0 | 2.15 |
-| AUD-033 | 2 | 1 | 1 | 4 | 2 | 4 | 2.10 |
 | AUD-026 | 6 | 1 | 0 | 1 | 2 | 0 | 2.05 |
 | AUD-035 | 3 | 2 | 1 | 4 | 0 | 0 | 1.95 |
+| AUD-006 | 2 | 2 | 1 | 2 | 2 | 3 | 1.90 |
+| AUD-033 | 2 | 1 | 1 | 4 | 2 | 1 | 1.80 |
 | AUD-034 | 2 | 1 | 2 | 1 | 1 | 1 | 1.45 |
 
 ## Findings
@@ -173,7 +178,7 @@ Scores per dimension (judgement, 0 to 10; see Method):
 
 **A failed start-up reopen is swallowed; the placeholder piece is then saved and the last-open pointers are rewritten**
 
-Rank 12 of 34. Candidates: RC-10. Decisions: AD-07.
+Rank 11 of 34. Candidates: RC-10. Decisions: AD-07.
 
 1. **Severity:** medium.
 2. **Confidence:** medium. Every line of the chain was read; the outcome is derived from the code and was not run, so it is theoretical. Review pass 3 read the two loaders to see which outcomes reach the path: each resolves with nothing when the row is missing or does not validate, and can reject only when the database read itself fails (`src/persist/db.ts:323`, `src/persist/db.ts:354`). Not established: which of these happen on real devices and how often, and whether a failed read can be followed by a successful write in the same session.
@@ -240,13 +245,13 @@ Rank 2 of 34. Candidates: RC-10. Decisions: AD-07.
 13. **Testing requirements:** The eight characterization cases of RC-10 against the unchanged component first (nothing written before the reopen settles; the placeholder is never saved; one write per burst, 400 ms after the last edit; a piece inside a project is not written to the library; the project path; the pointers; a failing save shows the failed state; an assistant preview that is not applied writes nothing). The same cases must pass unchanged after the move.
 14. **Depends on:** AUD-020.
 
-Scores (judgement): maintainability 7, complexity 5, testability 9, coupling 6, bloat 1, performance 1; total 5.65. The largest testability gain in the register (a data-safety path becomes testable without the shell), with a clear ownership and coupling gain; small bloat and performance effect.
+Scores (judgement): maintainability 7, complexity 5, testability 9, coupling 6, bloat 1, performance 0; total 5.55. The largest testability gain in the register (a data-safety path becomes testable without the shell), with a clear ownership and coupling gain; a small bloat effect. Performance 0 (was 1 before review pass 4): moving the three effects to a store-level module changes where the work runs, not how much of it runs.
 
 ### AUD-003
 
 **The design store has no enforced write contract: direct `setState` from outside, closure state beside the store, several `set` calls per action**
 
-Rank 5 of 34. Candidates: RC-11. Decisions: AD-10.
+Rank 6 of 34. Candidates: RC-11. Decisions: AD-10.
 
 1. **Severity:** medium.
 2. **Confidence:** high. Every cited line was read in this batch; the count of external `setState` writers was made with `git grep`.
@@ -279,105 +284,121 @@ Rank 5 of 34. Candidates: RC-11. Decisions: AD-10.
 13. **Testing requirements:** Before any move: the surface list (sorted state keys and action names against a committed list), the existing `tests/store-shape.test.ts:35` family (one notification per edit) extended to the actions that set twice so today's counts are pinned, and the scan test for `setState`. 103 test files import the store (stage 1 count, not recounted here) and act as the regression net.
 14. **Depends on:** none.
 
-Scores (judgement): maintainability 6, complexity 5, testability 6, coupling 6, bloat 1, performance 1; total 4.80. Benefit is even across maintainability, complexity, testability and coupling because the store is the most depended-on module; nothing is deleted and nothing gets faster.
+Scores (judgement): maintainability 6, complexity 5, testability 6, coupling 6, bloat 1, performance 0; total 4.70. Benefit is even across maintainability, complexity, testability and coupling because the store is the most depended-on module; nothing is deleted and nothing gets faster, so performance is 0 (was 1 before review pass 4, which contradicted this sentence).
 
 ### AUD-004
 
 **Built models and the open piece's working copy are stored beside their sources and kept in step by hand; some edits build a piece model more than once**
 
-Rank 11 of 34. Candidates: RC-14. Decisions: AD-09.
+Rank 13 of 34. Candidates: RC-14. Decisions: AD-09.
 
 1. **Severity:** medium.
-2. **Confidence:** medium. The fields, the build sites and the repeated builds were read; the builder call lines were counted with `git grep` (17 lines in `src/store`; stage 2 states 18 call sites). The cost per edit was not measured: every performance statement is theoretical.
+2. **Confidence:** medium. The fields, the build sites and the repeated builds were read; the builder call lines were counted with `git grep` at the baseline: 12 `buildModel(` and 4 `buildProjectModel(` lines in `src/store/designStore.ts`, 13 and 4 in `src/store` (the thirteenth is `src/store/useView.ts:150`), 17 in all. Stage 2 wrote "14 and 4, 18 call sites"; that count could not be reproduced and was corrected in review pass 4. How many builds an edit makes is a fact read from the code (the calculated table is in [modules/store.md](modules/store.md), ST-03); what they cost was not measured by this audit. A prior measurement of this path is recorded in the repository and was **not re-run by this audit**: `docs/backlog.md:489` (row N435, dated 2026-11-27) states, for a project of 60 pieces with one piece moved through the store (median of 21 edits), "commit 12.6-18.5 ms plus 1.2-1.6 ms per mounted `useView()` (one-mount total median of 5 runs 18.65 ms), over 10 ms", where 10 ms is the threshold of the user's pick quoted in the same row, and after the shared view was built "the commit itself stays over 10 ms". The harness is `tests/project-edit-time.test.ts:26` (`project60`); it prints its medians when `G487_LOG` is set (`tests/project-edit-time.test.ts:77`). The figure is a dated record from a shared machine (`docs/adr/GAPS-archive.md:3812`), not a current measurement. Since the commit that added the harness (a956bccd, 2026-11-27), `git log` to the baseline shows `src/store/useView.ts` and the test unchanged, one line added to `src/store/designStore.ts`, the placement code moved from `src/core/project.ts` to `src/core/projectPlace.ts` (commit 3378a946, ADR-306) and 24 commits that touch `src/core`, which were not compared pass by pass. That harness passes no fastener choice (`tests/project-edit-time.test.ts:42`), so the per-piece rebuild in `makeView` is outside the recorded figure.
 3. **Evidence** (each line read at the baseline in this batch unless the confidence note says otherwise):
    - `src/store/designState.ts:63` (`State`): `model` is a state field beside `design`
    - `src/store/designState.ts:84` (`State`): `projectModel` is a state field beside `project`
    - `src/store/designStore.ts:184` (`commit`): the model is set by hand at the write
-   - `src/store/designStore.ts:176` (`commit`): a staggered piece is built once here to refresh the rule, then again at line 184
+   - `src/store/designStore.ts:176` (`commit`): a staggered piece is built once here to refresh the rule, then again at line 184; a piece with no staggered rows skips this build (the `hasStagger` test on line 175)
    - `src/store/designStore.ts:370` (`commitProject`): the project model is set by hand at the write
-   - `src/store/designStore.ts:126` (`restagger`): `buildModel` per staggered item before the project engine runs
+   - `src/store/designStore.ts:126` (`restagger`): `buildModel` per staggered item before the project engine runs; items with no staggered rows are skipped on line 125
    - `src/store/designStore.ts:198` (`commit`): the drilled piece is copied into the project's embedded item
    - `src/store/designStore.ts:271`: the piece editor's copy is written back into the project item
-   - `src/store/designStore.ts:297` (`drillView`): the two copies are compared by identity to decide whether to reload
+   - `src/store/designStore.ts:297` (`drillView`): the two copies are compared by identity to decide whether to reload: when they are the same object `drillView` returns here and builds nothing; the build on line 300 runs only when the project commit changed the piece again
    - `src/store/useView.ts:123` (`shared`): one memo slot for the derived view
-   - `src/store/useView.ts:150` (`makeView`): `buildModel(item.design)` for every project item when fixings are configured
+   - `src/store/useView.ts:150` (`makeView`): `buildModel(item.design)` for every project item, uncached, on every new view while a fastener edge distance is typed (the condition is on line 148); with no edge typed the loop does not run
    - `src/ui/MaterialDialog.tsx:65` (`partRows`): a UI file calls `buildModel` for a part list
-4. **Files and symbols:** `src/store/designState.ts`, `src/store/designStore.ts`, `src/store/useView.ts`, `src/ui/MaterialDialog.tsx`. Symbols: `State`, `commit`, `commitProject`, `restagger`, `drillView`, `shared`, `makeView`, `partRows`.
+   - `src/core/projectPlace.ts:197` (`placeItem`): the project engine's piece build is cached by item object and options (ADR-221): a piece whose item object did not change is not built again; a moved piece is a new item object, so it is built again although its design is the same
+   - `src/core/projectRuns.ts:437` (`applyRunHandles`): a piece that a run handle covers gets a new item object inside every `buildProjectModel` call, so the cache cannot hit for it
+   - `src/core/sizeLock.ts:105` (`resizeBlocked`): the size-lock check builds the old and the new design only when the piece has locked axes; line 117 builds them only when a locked piece sits on it
+   - `src/core/build.ts:42` (`buildModel`): each call makes a new panel array from the generator's new panels: no panel object is shared between two builds
+   - `src/core/projectModel.ts:130` (`buildProjectModel`): every placed panel is copied into a new object on every call, cached pieces included
+   - `src/viewer/sceneGeometry.tsx:31` (`geoCache`): the viewer caches profile extrusions by `Panel` object (and shaped edges on line 77); with new panel objects after every commit these caches can hit only between commits
+4. **Files and symbols:** `src/store/designState.ts`, `src/store/designStore.ts`, `src/store/useView.ts`, `src/ui/MaterialDialog.tsx`, `src/core/projectPlace.ts`, `src/core/projectRuns.ts`, `src/core/sizeLock.ts`, `src/core/build.ts`, `src/core/projectModel.ts`, `src/viewer/sceneGeometry.tsx`. Symbols: `State`, `commit`, `commitProject`, `restagger`, `drillView`, `shared`, `makeView`, `partRows`, `placeItem`, `applyRunHandles`, `resizeBlocked`, `buildModel`, `buildProjectModel`, `geoCache`.
 5. **Root cause:** Derived data has no single place and no cache: `buildModel` is a pure function called wherever a model is needed, the two results that most readers use are stored as state and refreshed by each write path, and the piece being edited inside a project exists twice (the store's `design` and the item's embedded `design`).
 6. **Affected functionality:** Every edit (piece and project), undo and redo, the results panels (cut list, hardware, fixings), the material dialog.
-7. **Architectural consequences:** Verified by reading: correctness depends on every write path setting the model next to the document (ADR-004 is met by convention, with no invariant test found), and on three paths keeping the two copies of a piece equal. Theoretical, not measured: the number of piece builds per edit grows with the number of project items when fixings are on, and a staggered piece is built twice per edit.
-8. **Recommended correction:** AD-09 choice A (do nothing structural) plus one invariant test, and RC-14 (verdict do-nothing for `src/store/useView.ts`): keep the stored models and the single memo slot; add a test that after every catalogued store action `model` deep-equals `buildModel(design)` and `projectModel` equals `buildProjectModel(project)`, and that the drilled piece equals its project item. Separately and only with a measurement: reuse the model built for the stagger refresh, and reuse the placed pieces' models in `makeView` instead of rebuilding per item.
+7. **Architectural consequences:** Verified by reading: correctness depends on every write path setting the model next to the document (ADR-004 is met by convention, with no invariant test found), and on three paths keeping the two copies of a piece equal. Also verified by reading (a fact of the code; only its cost is unknown): how often a piece model is built depends on three conditions. (1) The size-lock check builds only when the changed piece has locked axes or carries a locked piece (`src/core/sizeLock.ts:105`, `src/core/sizeLock.ts:117`). (2) `drillView` builds only when the project commit changed the drilled piece again (`src/store/designStore.ts:297`). (3) The two project-wide builders are not alike: `buildProjectModel` builds only pieces whose item object changed, because `placeItem` is cached per item (`src/core/projectPlace.ts:197`), while `makeView` builds every piece again, uncached, on every project edit once a fastener edge distance is typed (`src/store/useView.ts:148` to `src/store/useView.ts:150`). The second is the one build count that grows with the number of pieces on every edit. A staggered piece is built twice per piece edit. A further code-evident part: every commit gives the viewer new `Panel` objects, for the open piece because `buildModel` allocates them (`src/core/build.ts:42`) and for a project because `buildProjectModel` copies every panel (`src/core/projectModel.ts:130`), so the viewer's two caches keyed by panel object (`src/viewer/sceneGeometry.tsx:31`, `src/viewer/sceneGeometry.tsx:77`) make the extruded geometry of every profiled or shaped board again after each commit, and no `dispose()` call for the replaced geometry was found in that file (the two calls there, on lines 247 and 267, are for picture geometry and textures; whether the renderer library frees a geometry it no longer draws was not read). Theoretical, not measured by this audit: what any of this costs per edit.
+8. **Recommended correction:** AD-09 choice A (do nothing structural) plus one invariant test, and RC-14 (verdict do-nothing for `src/store/useView.ts`): keep the stored models and the single memo slot; add a test that after every catalogued store action `model` deep-equals `buildModel(design)` and `projectModel` equals `buildProjectModel(project)`, and that the drilled piece equals its project item. Separately and only with a measurement (MU-24, then MU-25): reuse the model built for the stagger refresh; reuse the placed pieces' models in `makeView` instead of rebuilding per item; and, if the geometry churn is shown to matter, key the viewer's two geometry caches by something that survives a commit and free the replaced geometry. None of the three is recommended before MU-24.
 9. **Alternatives:** (a) Do nothing at all: the cost is that a stale model is possible with no failing test. (b) Derive the models in a selector with a memo instead of storing them: removes the invariant, but every reader then depends on memo identity, and undo would rebuild; AD-09 rejects it as more risk than benefit. (c) A cache inside `buildModel` keyed by design identity (as `src/core/projectPlace.ts:179` does for placed pieces): removes repeated builds, adds module state to core (see AUD-007).
 10. **Effort:** S.
 11. **Migration risk:** low.
-12. **Expected benefit:** The projection rule (ADR-004) and the two-copies rule become tested invariants; the repeated builds are removed only if a measurement shows they matter.
+12. **Expected benefit:** The projection rule (ADR-004) and the two-copies rule become tested invariants; the repeated builds and the geometry churn are removed only if a measurement shows they matter.
 13. **Testing requirements:** The invariant test above, driven by the assistant action catalogue (`tests/assistant.test.ts:27` already enumerates the actions). If the per-item rebuild in `makeView` is changed: a test that fixing notes are identical before and after (RC-14).
 14. **Depends on:** none.
 
-Scores (judgement): maintainability 4, complexity 4, testability 5, coupling 3, bloat 3, performance 4; total 3.95. Moderate on every dimension: the invariant test is the main gain; the performance score is a theoretical ceiling, not a measured saving.
+Scores (judgement): maintainability 4, complexity 4, testability 5, coupling 3, bloat 3, performance 2; total 3.75. Moderate on the four structural dimensions: the invariant test is the main gain. Performance 2 (was 4 before review pass 4): the recommended correction, do nothing structural plus an invariant test, scores 0 on performance by itself; the 2 scores only the optional step that waits for MU-24, reusing one built model for the stagger refresh and dropping the per-piece rebuild in `makeView`, whose mechanism is read in the code (one uncached `buildModel` per project piece per edit while a fastener edge distance is typed) and whose size is unknown: the harness behind N435 sets no fastener edge, so that rebuild is in no recorded figure. The performance score is a ceiling on an unmeasured effect, not a measured saving.
 
 ### AUD-005
 
-**`commitProject` runs nineteen ordered passes on every project change and the order is an untested contract**
+**`commitProject` runs up to nineteen ordered passes on every project change and the order is an untested contract**
 
 Rank 18 of 34. Candidates: RC-12. Decisions: AD-10, AD-09.
 
 1. **Severity:** medium.
-2. **Confidence:** medium. The nineteen calls were read and counted in this batch. That no test pins their order is an absence found by search (`git grep` for the pass order in `tests`), not a proof.
+2. **Confidence:** medium. The nineteen calls were read and counted in this batch. That no test pins their order is an absence found by search (`git grep` for the pass order in `tests`), not a proof. How much of the project each pass walks was not read (only `syncRef`, which is mapped over every item on line 323, and the engine's merge loop, `src/core/projectModel.ts:102`, were read as walking every piece), so "cost grows with project size" is established for those two and for the recorded total below, not pass by pass. A prior measurement of this path is recorded in the repository and was **not re-run by this audit**: `docs/backlog.md:489` (row N435, dated 2026-11-27) states, for a project of 60 pieces with one piece moved through the store (median of 21 edits), "commit 12.6-18.5 ms plus 1.2-1.6 ms per mounted `useView()` (one-mount total median of 5 runs 18.65 ms), over 10 ms", where 10 ms is the threshold of the user's pick quoted in the same row, and after the shared view was built "the commit itself stays over 10 ms". The harness is `tests/project-edit-time.test.ts:26` (`project60`); it prints its medians when `G487_LOG` is set (`tests/project-edit-time.test.ts:77`). The figure is a dated record from a shared machine (`docs/adr/GAPS-archive.md:3812`), not a current measurement. Since the commit that added the harness (a956bccd, 2026-11-27), `git log` to the baseline shows `src/store/useView.ts` and the test unchanged, one line added to `src/store/designStore.ts`, the placement code moved from `src/core/project.ts` to `src/core/projectPlace.ts` (commit 3378a946, ADR-306) and 24 commits that touch `src/core`, which were not compared pass by pass.
 3. **Evidence** (each line read at the baseline in this batch unless the confidence note says otherwise):
    - `src/store/designStore.ts:310` (`commitProject`): the function
    - `src/store/designStore.ts:321` (`commitProject`): pass 1: `propagateLinks`
    - `src/store/designStore.ts:323` (`commitProject`): pass 2: `syncRef` per item
-   - `src/store/designStore.ts:327` (`commitProject`): checks: `sizeLockBlocked`, `pieceLocksBlocked` (refusal before any later pass)
+   - `src/store/designStore.ts:327` (`commitProject`): checks: `sizeLockBlocked`, then `pieceLocksBlocked` on the right of `??`, so it is skipped when the first refuses; a refusal returns on line 338 before passes 5 to 19
    - `src/store/designStore.ts:345` (`commitProject`): `syncSets` then `applyPieceBindings`; the comment at `src/store/designStore.ts:342` states the order rule
    - `src/store/designStore.ts:346` (`commitProject`): `applyBindings`, `remakeAskedParts`
    - `src/store/designStore.ts:347` (`commitProject`): check: `heldByBinding`
    - `src/store/designStore.ts:349` (`commitProject`): `restagger`
    - `src/store/designStore.ts:356` (`commitProject`): five nested prune passes, inside `resolvePlacements`, `refreshRunParts`, `pruneWorktopJoints`, `pruneWorktopEdges` (lines 352 to 355)
    - `src/core/projectMove.ts:3`: three of the prune functions are also imported by the core move module, which closes a core cycle (AUD-008)
-4. **Files and symbols:** `src/store/designStore.ts`, `src/core/projectMove.ts`. Symbols: `commitProject`.
+   - `src/store/designStore.ts:120` (`restagger`): the pass's contract: "Same project back when no row changes"; the comments above `syncSets` (`src/core/sets.ts:196`), `applyBindings` (`src/core/variables.ts:74`) and `pruneGroups` (`src/core/projectDoc.ts:473`) state the same, so a pass that finds nothing to do returns its input
+   - `src/viewer/wallDrag.ts:101` (`useWallDrag`): the one caller found that commits during a drag: `editRoomWall` with `amend` on every changed 10 mm step (1 mm with Alt, line 99)
+   - `src/store/designRoomActions.ts:103` (`editRoomWall`): each such step is a whole `commitProject`, with a new project model and a new derived view
+4. **Files and symbols:** `src/store/designStore.ts`, `src/core/projectMove.ts`, `src/viewer/wallDrag.ts`, `src/store/designRoomActions.ts`. Symbols: `commitProject`, `restagger`, `useWallDrag`, `editRoomWall`.
 5. **Root cause:** The domain rules that must hold after any project change are expressed as a sequence of function calls whose order carries meaning (sets before bindings, piece bindings before project bindings, prunes inside-out); the order is documented in comments beside the calls and nowhere else.
-6. **Affected functionality:** Every project edit: add, move, resize, remove, link, bind, group, run and worktop changes, undo steps.
-7. **Architectural consequences:** Verified by reading: all nineteen calls run for any change, whatever it touched. Theoretical: a pass moved, made conditional or made lazy changes which prune sees which state, and the existing per-rule tests may not notice; cost per edit grows with project size (not measured; `tests/project-edit-time.test.ts:83` holds one wall-clock assertion).
+6. **Affected functionality:** Every project edit: add, move, resize, remove, link, bind, group, run and worktop changes, undo steps; and each step of a wall drag in the 3D view (Move walls), the one gesture found that commits while the pointer moves.
+7. **Architectural consequences:** Verified by reading: the calls run for any change, whatever it touched, with two exceptions that the code shows: the second lock check is skipped when the first refuses, and a refusal returns before passes 5 to 19. A pass with nothing to do returns the project it was given (the stated contract of `restagger`, and of `syncSets`, `applyBindings`, `applyPieceBindings`, `pruneGroups`, `resolvePlacements` and `refreshRunParts` in the comments above them, found by search in review pass 4; the bodies were not read). Also verified by reading: one gesture, the wall drag of the 3D view, runs the whole pipeline, the engine and a new derived view once per changed 10 mm step (`src/viewer/wallDrag.ts:101`), where the other viewer drags commit once on release ([modules/viewer.md](modules/viewer.md), section 6); it is the highest-frequency caller of this function found. Theoretical: a pass moved, made conditional or made lazy changes which prune sees which state, and the existing per-rule tests may not notice. Cost: not measured by this audit; the repository's own record (N435, see Confidence) puts the commit of one move in a 60-piece project at 12.6-18.5 ms on the machine and date of that record, which, if it still held, would be more than one step of a drag can spend inside a 60 Hz frame (16.7 ms, arithmetic). Whether it still holds, and what a wall-drag step costs, are measurement targets of MU-24, not findings.
 8. **Recommended correction:** RC-12 (verdict do-nothing for the structure) with the test it names, under AD-10 and AD-09: keep the 82-line function as it is; add a golden of the committed project for a sample project under a fixed list of edits that exercise links, sets, bindings, groups, connections, shared panels and run parts together. Optionally name the five prunes as one exported function so the store and `src/core/projectMove.ts` share it.
-9. **Alternatives:** (a) Do nothing, no test: the cost is that the order stays a comment. (b) A declared pass table (name, needs, provides) run by a small driver: makes the order data, but adds an abstraction for one caller; section 20 of [requirements.md](requirements.md) ("Prefer simplification over new abstraction") prefers the simpler golden. (c) Dirty flags so only affected passes run: a performance change with no measurement behind it and the highest regression risk.
+9. **Alternatives:** (a) Do nothing, no test: the cost is that the order stays a comment. (b) A declared pass table (name, needs, provides) run by a small driver: makes the order data, but adds an abstraction for one caller; section 20 of [requirements.md](requirements.md) ("Prefer simplification over new abstraction") prefers the simpler golden. (c) Dirty flags so only affected passes run: a performance change with no current measurement behind it (the one recorded figure, N435, is of the whole commit, not of any pass) and the highest regression risk. (d) Make the wall drag preview in a store of its own and commit on release, as the other viewer drags do: considered only if MU-24 shows a step is too slow (MU-25); it changes what the plan and the other panels show during the drag.
 10. **Effort:** S.
 11. **Migration risk:** low.
 12. **Expected benefit:** The order becomes a failing test before anyone touches it; no code moves.
 13. **Testing requirements:** The pass-order golden of RC-12, written against the unchanged store. It is also the precondition for any later change to the function.
 14. **Depends on:** none.
 
-Scores (judgement): maintainability 4, complexity 2, testability 7, coupling 2, bloat 0, performance 1; total 3.20. Almost entirely a testability gain; the structure is deliberately left alone, so complexity and coupling barely move.
+Scores (judgement): maintainability 4, complexity 2, testability 7, coupling 2, bloat 0, performance 0; total 3.10. Almost entirely a testability gain; the structure is deliberately left alone, so complexity and coupling barely move. Performance 0 (was 1 before review pass 4): the correction is a golden test, and the only alternative that would change run time, dirty flags, is rejected.
 
 ### AUD-006
 
-**The estimate chip starts a sheet-layout run after every edit, with one worker per hook instance**
+**The estimate chip starts a sheet-layout run after each settled change of the derived view (250 ms debounce, in a worker), with one worker per hook instance**
 
-Rank 29 of 34. Candidates: none. Decisions: none.
+Rank 32 of 34. Candidates: none. Decisions: none.
 
 1. **Severity:** low.
-2. **Confidence:** medium. The unconditional call, the two mount points and the per-instance worker were read. No run count or timing was taken: the cost is theoretical.
+2. **Confidence:** medium. The unconditional call, the debounce, the worker, the mount conditions of the two chips and the per-instance worker were read. No run count or timing was taken: the cost is theoretical.
 3. **Evidence** (each line read at the baseline in this batch unless the confidence note says otherwise):
    - `src/ui/useEstimate.ts:51` (`useEstimate`): `useNesting(true)`: always active
    - `src/ui/useNesting.ts:22` (`useNesting`): a worker reference per hook instance
-   - `src/ui/useNesting.ts:56` (`useNesting`): the effect re-runs whenever the derived view changes (250 ms debounce at line 54)
+   - `src/ui/useNesting.ts:56` (`useNesting`): the effect re-runs whenever the derived view changes; the run waits 250 ms (line 54) and the cleanup on line 55 cancels a waiting run, so a burst of edits gives one run after the last one
    - `src/ui/useNesting.ts:16` (`useNesting`): the comment still says "while the Sheets tab is open"
-   - `src/ui/shell/AppBar.tsx:379` (`AppBar`): the chip is mounted in the desktop bar on the editor page
-   - `src/ui/shell/EditorWork.tsx:590` (`EditorWork`): and a compact chip inside the editor
+   - `src/ui/shell/AppBar.tsx:379` (`AppBar`): the chip is mounted in the bar on the editor page only when the screen is not a phone (`!phone`; the query is on line 294)
+   - `src/ui/shell/EditorWork.tsx:590` (`EditorWork`): the compact chip is mounted only on a phone (`phone` on line 588; the same media query, line 215): the two chips exclude each other, so at most one is mounted
    - `src/ui/Optimizer.tsx:60` (`useOptimize`): a second copy of the worker run (debounce, request number, fallback) for the optimizer page
-4. **Files and symbols:** `src/ui/useEstimate.ts`, `src/ui/useNesting.ts`, `src/ui/shell/AppBar.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/Optimizer.tsx`. Symbols: `useEstimate`, `useNesting`, `AppBar`, `EditorWork`, `useOptimize`.
+   - `src/ui/useNesting.ts:27` (`useNesting`): no run while the view has an error diagnostic (`blocked`, line 24)
+   - `packages/nesting/src/client.ts:8` (`createNestWorker`): the layout runs in a Web Worker
+   - `src/ui/useNesting.ts:29` (`useNesting`): on the main thread, inside the timeout: `view.jobs()` builds the jobs
+   - `src/ui/useNesting.ts:32` (`useNesting`): on the main thread: a state change to `running`, and another on line 35 when the result arrives, each re-rendering the hook's consumer
+   - `src/ui/useNesting.ts:49` (`useNesting`): where a worker cannot be made, `nest` runs for every job on the main thread
+   - `src/ui/useEstimate.ts:93` (`useEstimate`): the shopping list is made again when the sheet counts change (`sheets` in the dependency list on line 110): a second derived pass per settled edit
+   - `src/ui/Sheets.tsx:19` (`Sheets`): a second hook instance, with its own worker, while the Sheets tab is mounted; the Shopping tab (`src/ui/Shopping.tsx:108`) and the client print sheet (`src/ui/PrintClient.tsx:24`) add one each through `useEstimate`
+4. **Files and symbols:** `src/ui/useEstimate.ts`, `src/ui/useNesting.ts`, `src/ui/shell/AppBar.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/Optimizer.tsx`, `packages/nesting/src/client.ts`, `src/ui/Sheets.tsx`. Symbols: `useEstimate`, `useNesting`, `AppBar`, `EditorWork`, `useOptimize`, `createNestWorker`, `Sheets`.
 5. **Root cause:** The estimate needs sheet counts, and the only source of sheet counts is the full nesting run; the hook that was written for an open tab was reused with `active` fixed to true.
 6. **Affected functionality:** The price and sheet estimate in the editor; the Sheets results; the optimizer page.
-7. **Architectural consequences:** Verified by reading: every change of the derived view schedules a nesting job while the editor is open, and each mounted consumer of `useNesting` owns its own worker. Theoretical: background CPU on a phone after each edit and duplicate runs when the Sheets tab is also open. Nothing was measured, so this is a candidate for measurement more than a proven cost. The stale comment is a small documentation defect.
-8. **Recommended correction:** No RC or AD covers this. First measure (on the user's request, toggle `browser-on-demand`): runs per edit and their duration on a mid-size project. If it matters: share one nesting result per derived view (the same memo idea as `src/store/useView.ts:129`) so the chip and the Sheets tab use one run, and fix the comment. The two copies of the worker run (BLOAT-019) can share one helper at the same time.
+7. **Architectural consequences:** Verified by reading: while the editor is open and the view has no error, each settled change of the derived view (250 ms after the last one) starts one layout job per mounted consumer of `useNesting`. On one screen that is one job for the chip, because the bar chip and the compact chip exclude each other by the phone media query; a second, third or fourth worker runs the same jobs only while the Sheets tab, the Shopping tab or the client print sheet is mounted as well. The layout itself is off the main thread. What stays on the main thread per run: building the jobs, two state changes, and the shopping list and estimate made again when the sheet counts arrive; without a worker, the whole layout. Theoretical: background CPU on a phone after each settled edit. Nothing was measured, so this is a candidate for measurement more than a proven cost. The stale comment is a small documentation defect.
+8. **Recommended correction:** No RC or AD covers this. First measure (on the user's request, toggle `browser-on-demand`): runs per settled edit, their duration, and the main-thread time of the parts named above, on a mid-size project (MU-24). If it matters: share one nesting result per derived view (the same memo idea as `src/store/useView.ts:129`) so the chip and the Sheets tab use one run, and fix the comment. Deferring the shopping-list recompute that the result triggers (`useDeferredValue` is used once in `src`, at `src/ui/wizardParts.tsx:546`, and nowhere on the edit path) is a separate, conditional item of MU-25: the saving is unmeasured and the estimate would show the earlier value for one more render. The two copies of the worker run (BLOAT-019) can share one helper at the same time.
 9. **Alternatives:** (a) Do nothing: the cost is unknown until measured; the comment stays wrong. (b) Compute the estimate from a cheaper sheet-count bound instead of a full layout: changes what the estimate shows, so it is a product decision. (c) Run only while the chip is visible: saves nothing while the editor page is open, which is where the chip shows.
 10. **Effort:** S.
 11. **Migration risk:** low.
-12. **Expected benefit:** At most one layout run per edit instead of one per consumer (theoretical); a correct comment.
+12. **Expected benefit:** At most one layout run per settled edit instead of one per mounted consumer (theoretical; it differs from today only while a second consumer is mounted); a correct comment.
 13. **Testing requirements:** A hook test that two mounted consumers of the same view start one worker job; the existing nesting golden (`tests/nesting-golden.test.ts:1`) keeps the results fixed.
 14. **Depends on:** none.
 
-Scores (judgement): maintainability 2, complexity 2, testability 1, coupling 2, bloat 2, performance 6; total 2.20. The only finding whose main dimension is performance, and that score is a theoretical ceiling; little else changes.
+Scores (judgement): maintainability 2, complexity 2, testability 1, coupling 2, bloat 2, performance 3; total 1.90. Still the finding whose largest score is performance, lowered from 6 in review pass 4: the run is debounced by 250 ms, the layout itself runs in a worker, and on one screen only one estimate chip is mounted, so the correction (one shared run per derived view) saves a second worker run only while the Sheets tab, the Shopping tab or the client print sheet is mounted beside the chip, plus whatever the main-thread parts cost (building the jobs, two state changes per run, the shopping list made again). None of this was timed. The performance score is a ceiling on an unmeasured effect, not a measured saving.
 
 ### AUD-007
 
@@ -495,7 +516,7 @@ Rank 19 of 34. Candidates: RC-06, RC-02. Decisions: AD-02.
 13. **Testing requirements:** None new: an import-path change is proved by `pnpm typecheck`, `pnpm lint` and the find-it suite.
 14. **Depends on:** none.
 
-Scores (judgement): maintainability 4, complexity 3, testability 2, coupling 5, bloat 2, performance 1; total 3.05. A small, mechanical coupling reduction; little effect elsewhere.
+Scores (judgement): maintainability 4, complexity 3, testability 2, coupling 5, bloat 2, performance 0; total 2.95. A small, mechanical coupling reduction; little effect elsewhere. Performance 0 (was 1 before review pass 4): removing two re-exports changes no work at run time, and no change of chunk content was shown.
 
 ### AUD-011
 
@@ -796,7 +817,7 @@ Scores (judgement): maintainability 4, complexity 3, testability 4, coupling 2, 
 
 **The code that saves and reopens the user's work, and three large editor files (`EditorWork.tsx`, `Project.tsx`, `ViewerScene.tsx`), are not pinned by any test that names them**
 
-Rank 6 of 34. Candidates: RC-10, RC-03, RC-01, RC-02. Decisions: AD-16.
+Rank 5 of 34. Candidates: RC-10, RC-03, RC-01, RC-02. Decisions: AD-16.
 
 1. **Severity:** high.
 2. **Confidence:** medium. "No direct test import" is the stage 1 and S2-F measurement (`data/test-map.json`), not recomputed. Confirmed in this batch by search: no file under `tests/` mentions `SaveStatus`, the last-project pointer functions, or a rejecting `loadProject` or `loadDesign`. It does not say the code is unexecuted by tests: app-level tests mount it.
@@ -943,13 +964,13 @@ Rank 1 of 34. Candidates: RC-27, RC-03, RC-07. Decisions: AD-17.
 13. **Testing requirements:** Before deleting a side: a find-it test of the kept variant at the app default (RC-27), for each area. The deletion itself is proved by `pnpm typecheck`, the dead-code guard and the ported find-it tests. Removing texts updates their translations in the same change (translation rule).
 14. **Depends on:** none.
 
-Scores (judgement): maintainability 8, complexity 7, testability 6, coupling 4, bloat 9, performance 2; total 6.30. The only finding that removes whole implementations: top bloat and complexity scores and a high maintainability score; the small performance score is less code in lazy chunks (theoretical).
+Scores (judgement): maintainability 8, complexity 7, testability 6, coupling 4, bloat 9, performance 1; total 6.20. The only finding that removes whole implementations: top bloat and complexity scores and a high maintainability score. Performance 1 (was 2 before review pass 4, with a wrong mechanism): the deleted sides are code of the `App` chunk, which every start loads (1 290 945 bytes in the audit build), and of the lazy `CatalogPage` chunk (30 677 bytes); how many of those bytes the deleted sides are is not measured, because the repository has no per-module bundle data. The performance score is a ceiling on an unmeasured effect, not a measured saving.
 
 ### AUD-026
 
 **`docs/architecture.md` and the layout lines of CLAUDE.md describe an earlier code base**
 
-Rank 32 of 34. Candidates: none. Decisions: AD-19.
+Rank 30 of 34. Candidates: none. Decisions: AD-19.
 
 1. **Severity:** low.
 2. **Confidence:** high. Each cited document line and its counterpart in the code were read or counted in this batch.
@@ -1002,13 +1023,13 @@ Rank 4 of 34. Candidates: RC-01, RC-02, RC-03, RC-07. Decisions: AD-11.
 13. **Testing requirements:** The sections tests of RC-01 and RC-02 (for each product kind, selection and mode, the ordered headings and field labels) and the hook test of RC-03, all against the unchanged files; `tests/app-render-count.test.tsx:1` guards render counts across the moves.
 14. **Depends on:** AUD-020, AUD-025, AUD-011.
 
-Scores (judgement): maintainability 7, complexity 6, testability 5, coupling 4, bloat 2, performance 1; total 4.85. High maintainability and complexity-per-file gain, discounted because the verdicts are redistributes: total complexity stays.
+Scores (judgement): maintainability 7, complexity 6, testability 5, coupling 4, bloat 2, performance 0; total 4.75. High maintainability and complexity-per-file gain, discounted because the verdicts are redistributes: total complexity stays. Performance 0 (was 1 before review pass 4): moving code between files of the same chunk has no speed mechanism.
 
 ### AUD-028
 
 **Document validation and the cabinet generator are single very large functions**
 
-Rank 13 of 34. Candidates: RC-15, RC-16, RC-17, RC-18. Decisions: AD-18.
+Rank 12 of 34. Candidates: RC-15, RC-16, RC-17, RC-18. Decisions: AD-18.
 
 1. **Severity:** medium.
 2. **Confidence:** medium. Function positions were read; lengths and cyclomatic numbers are stage 1 measurements read from `data/metrics.json`, not recomputed.
@@ -1089,7 +1110,7 @@ Rank 24 of 34. Candidates: RC-08. Decisions: none.
 13. **Testing requirements:** The guard's own test gains one planted test-only export and one planted unused re-export. The eight tests that import the fake backend must pass from the new path.
 14. **Depends on:** AUD-014.
 
-Scores (judgement): maintainability 3, complexity 2, testability 1, coupling 2, bloat 6, performance 1; total 2.35. A bloat finding: the bloat score leads, everything else is small.
+Scores (judgement): maintainability 3, complexity 2, testability 1, coupling 2, bloat 6, performance 1; total 2.35. A bloat finding: the bloat score leads, everything else is small. Performance 1: the items that sit in files the `App` chunk includes are bytes every start loads; whether the bundler already drops them, and how many bytes they are, is not measured. The performance score is a ceiling on an unmeasured effect, not a measured saving.
 
 ### AUD-031
 
@@ -1123,7 +1144,7 @@ Scores (judgement): maintainability 4, complexity 0, testability 6, coupling 0, 
 
 **Small rules are repeated instead of named: the piece-or-project test, the phone breakpoint, the history cap, undo and redo, a block of CSS**
 
-Rank 30 of 34. Candidates: none. Decisions: AD-10.
+Rank 29 of 34. Candidates: none. Decisions: AD-10.
 
 1. **Severity:** low.
 2. **Confidence:** high. Every count was made with `git grep`, `diff` or `wc` in this batch; the counts and what each one counts are given in the consequences.
@@ -1155,27 +1176,28 @@ Scores (judgement): maintainability 3, complexity 2, testability 1, coupling 2, 
 
 **A core file imports one Russian text table statically, so core print names depend on a language table and the table ships to every session**
 
-Rank 31 of 34. Candidates: none. Decisions: none.
+Rank 33 of 34. Candidates: none. Decisions: none.
 
 1. **Severity:** low.
-2. **Confidence:** medium. The import was read in this batch. The bundle effect (an 83 209-byte chunk statically imported by the `App` chunk) is the stage 1 measurement of a build, not rebuilt here.
+2. **Confidence:** medium. The import was read in this batch. The bundle effect (a chunk of 83 209 bytes, 21 015 gzip, statically imported by the `App` chunk) is the stage 1 measurement of the audit build ([limitations.md](limitations.md), L32), not rebuilt here. The size is therefore measured; what it costs on the wire was not.
 3. **Evidence** (each line read at the baseline in this batch unless the confidence note says otherwise):
    - `src/core/catalog/printName.ts:7`: `import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog'`
    - `src/core/catalog/printName.ts:6`: with the print language read from the i18n package
    - `packages/i18n/src/index.ts:56`: every other Russian table loads through one dynamic import
-4. **Files and symbols:** `src/core/catalog/printName.ts`, `packages/i18n/src/index.ts`. Symbols: none named (module-level statements).
+   - `vite.config.ts:46`: the precache glob takes every `js`, `css`, `html`, `svg` and `woff2` file up to 4 MiB (line 47), so this chunk is precached whether or not it is a static import
+4. **Files and symbols:** `src/core/catalog/printName.ts`, `packages/i18n/src/index.ts`, `vite.config.ts`. Symbols: none named (module-level statements).
 5. **Root cause:** Print names need the Russian catalog names whenever the print language is Russian, whatever the UI language, and the print language is not part of the lazy dictionary load; the table was imported directly where it was needed.
 6. **Affected functionality:** Catalog names on printed sheets and in the parts CSV (ADR-157); first-load size.
-7. **Architectural consequences:** Verified by reading: a core module's output depends on a specific language table, the one static exception to the lazy Russian dictionary. Measured in stage 1 (not here): the table is a separate chunk that the app chunk imports statically, so an English-only session downloads it. The service worker precaches the app, so the effect on a returning user is small (theoretical).
-8. **Recommended correction:** No RC or AD covers this. Only if first-load size is measured to matter: load the table with the print-language dictionary (a dynamic import keyed by the print language, awaited before printing) and pass the names into the core function as an argument, which also removes the core-to-table import. Otherwise record it as a known exception in the architecture document (AUD-026).
-9. **Alternatives:** (a) Do nothing: the cost is one static 83 kB chunk (stage 1 figure) and one exception to the i18n layering. (b) Document it only. (c) Move print naming out of core into the i18n package's print module: changes a layer boundary for one function.
+7. **Architectural consequences:** Verified by reading: a core module's output depends on a specific language table, the one static exception to the lazy Russian dictionary. Measured in stage 1 (not here): the table is a separate chunk that the app chunk imports statically, so an English-only session downloads it. The service worker precaches every script chunk (`vite.config.ts:46`), so a returning or installed user has the table either way; the only effect of the static import is 21 015 gzip bytes (audit build) in the first visit's download, 3.9% of the JavaScript needed before the first screen in that build. The 3D chunks are about 26 times that and load at once in the editor on a wide screen ([complexity-metrics.md](complexity-metrics.md), section 7.2), so this table is a small part of the load question.
+8. **Recommended correction:** No RC or AD covers this. Only if first-load time is measured to matter (MU-24 part B; the size is already measured): load the table with the print-language dictionary (a dynamic import keyed by the print language, awaited before printing) and pass the names into the core function as an argument, which also removes the core-to-table import. Otherwise record it as a known exception in the architecture document (AUD-026).
+9. **Alternatives:** (a) Do nothing: the cost is one static chunk of 83 209 bytes, 21 015 gzip (stage 1 figure, audit build) and one exception to the i18n layering. (b) Document it only. (c) Move print naming out of core into the i18n package's print module: changes a layer boundary for one function.
 10. **Effort:** S.
 11. **Migration risk:** low.
 12. **Expected benefit:** One exception fewer in core's dependencies and a smaller first load for sessions that never print in Russian (theoretical).
 13. **Testing requirements:** The print-language tests that cover catalog names (`tests/warning-print-names.test.tsx:1`) pinned first; then a test that the names are identical when passed in.
 14. **Depends on:** none.
 
-Scores (judgement): maintainability 2, complexity 1, testability 1, coupling 4, bloat 2, performance 4; total 2.10. A narrow coupling and load-size item; the performance score is a theoretical ceiling from a stage 1 byte count.
+Scores (judgement): maintainability 2, complexity 1, testability 1, coupling 4, bloat 2, performance 1; total 1.80. A narrow coupling and load-size item. Performance 1 (was 4 before review pass 4): the table is 83 209 bytes, 21 015 gzip (stage 1, audit build), which is 3.9% of the 544 640 gzip bytes of JavaScript needed before the first screen in that build, and the service worker precaches it for a returning or installed user either way; only its share of the first visit's download could change, and no load time was measured. The performance score is a ceiling on an unmeasured effect, not a measured saving.
 
 ### AUD-034
 
@@ -1196,7 +1218,7 @@ Rank 34 of 34. Candidates: RC-09. Decisions: AD-06.
 4. **Files and symbols:** `src/ui/shell/importFile.ts`, `src/ui/ShareDialogs.tsx`, `src/ui/wizardParts.tsx`, `src/store/designStore.ts`, `src/ui/shell/SaveStatus.tsx`. Symbols: `importDocument`, `load`, `SaveStatus`.
 5. **Root cause:** `load` has one flag for "this document is already in storage", named after one caller (`fromStorage`). The three callers that have just saved the piece themselves do not pass it, so the store treats the piece as unsaved.
 6. **Affected functionality:** Importing a piece file, opening a shared design as a copy, finishing the New-piece wizard outside a project.
-7. **Architectural consequences:** By reading, not run (theoretical): one extra IndexedDB write of the same piece and one extra saved-change notification per created or imported piece. No wrong data was found: both writes hold the same piece. The cost was not measured.
+7. **Architectural consequences:** By reading, not run (theoretical): one extra IndexedDB write of the same piece and one extra saved-change notification per created or imported piece. No wrong data was found: both writes hold the same piece. The cost was not measured (one write; MU-24 does not target it).
 8. **Recommended correction:** Inside `saveAndLoadDesign(design)` (proposed, RC-09 and AD-06; see AUD-015): after its own successful save, load the piece with `{ fromStorage: true }`. `load` keeps its default, because a freshly opened template relies on the autosave write. A piece from an older file is then upgraded in storage only when it is next edited, as a reopened piece is today (`src/ui/shell/SaveStatus.tsx:71`).
 9. **Alternatives:** (a) Do nothing: the cost is one redundant write per new piece. (b) Pass `{ fromStorage: true }` at the three sites without the workflow function: removes the write and keeps the three copies of AUD-015; it needs nothing else first. (c) Make `load` detect an already saved piece itself: it would have to read storage inside a synchronous store action.
 10. **Effort:** S.
@@ -1205,13 +1227,13 @@ Rank 34 of 34. Candidates: RC-09. Decisions: AD-06.
 13. **Testing requirements:** In the unit test of `saveAndLoadDesign`: after a succeeding save the piece is opened once and saved once (the autosave timer is advanced and no second write happens).
 14. **Depends on:** AUD-015.
 
-Scores (judgement): maintainability 2, complexity 1, testability 2, coupling 1, bloat 1, performance 1; total 1.45. A contained redundancy: small gains everywhere; the performance point is one saved write and is a theoretical ceiling.
+Scores (judgement): maintainability 2, complexity 1, testability 2, coupling 1, bloat 1, performance 1; total 1.45. A contained redundancy: small gains everywhere; the performance point is one saved IndexedDB write per created or imported piece. The performance score is a ceiling on an unmeasured effect, not a measured saving.
 
 ### AUD-035
 
 **`newId` lives in the 1662-line `src/core/design.ts`: 18 production files import that file for the id helper alone**
 
-Rank 33 of 34. Candidates: RC-15. Decisions: AD-03.
+Rank 31 of 34. Candidates: RC-15. Decisions: AD-03.
 
 1. **Severity:** low.
 2. **Confidence:** medium. Counted in review pass 3 from the imported names on the edges of `data/dependency-graph.json` (stage 1 data, not re-derived from source): 75 production files import `src/core/design.ts`, 43 of them import `newId`, 18 import nothing else. The file's numbers are from `data/metrics.json`. `newId` and the catalog import were read.
@@ -1262,7 +1284,11 @@ Things considered and rejected, with the reason. None has a live `AUD` id; one r
 | Bundle bytes per module | Stage 1 measured chunks, not modules | Not measurable with the tools in the repository. Only the one static table of AUD-033 is cited, with its stage 1 figure. |
 | Run-time order of the Escape handling | Counted with `git grep`: 23 lines in 21 files of `src` test for `'Escape'`, and 16 lines register a `keydown` listener; the number of distinct handlers and their order were not established | The order dependence is recorded inside AUD-011 as theoretical; it is not a finding of its own. |
 | Loss of an edit inside the 400 ms autosave window | No flush exists (searched) | Recorded inside AUD-002 as theoretical; no reproduction. |
-| Cost of the nineteen passes per project edit | One wall-clock assertion exists (`tests/project-edit-time.test.ts:83`) | Recorded inside AUD-005 as theoretical. |
+| Cost of the nineteen passes per project edit | Not measured by this audit. Recorded in the repository, not re-run: `docs/backlog.md:489` (N435, 2026-11-27) gives "commit 12.6-18.5 ms" for one move in a 60-piece project and "the commit itself stays over 10 ms"; the harness is `tests/project-edit-time.test.ts:26`, with one wall-clock assertion (`tests/project-edit-time.test.ts:83`, 150 ms) | Quoted inside AUD-004 and AUD-005 with its date and what changed since. It is a dated record of the whole commit, not of any pass; a current number is MU-24's first target. |
+| A project commit per step of the wall drag | Verified by reading: `src/viewer/wallDrag.ts:101` calls `editRoomWall` with `amend` on each changed 10 mm step, and `src/store/designRoomActions.ts:103` commits | A named, code-evident part of AUD-005 (its highest-frequency caller). The cost of a step is not measured: a measurement target of MU-24 and a conditional item of MU-25, not a finding of its own. |
+| Viewer geometry caches that cannot hit across a commit | Verified by reading: the caches are keyed by `Panel` object (`src/viewer/sceneGeometry.tsx:31`, `src/viewer/sceneGeometry.tsx:77`); `buildModel` makes new panels on every call (`src/core/build.ts:42`) and `buildProjectModel` copies every panel on every call (`src/core/projectModel.ts:130`) | A named, code-evident part of AUD-004 (a consequence of rebuilding the stored models). How much geometry is rebuilt, and whether GPU memory is held, was not measured: a measurement target of MU-24 and a conditional item of MU-25. |
+| Parse of the seller catalogue | The catalogue is one script chunk of 2 705 567 bytes (stage 1, audit build) loaded by a dynamic import as one string (`src/core/sellers/index.ts:21`, the `?raw` form) and parsed once with `JSON.parse` on the main thread (`src/core/sellers/index.ts:29`); the promise is kept (`src/core/sellers/index.ts:24`), so later uses do not parse again | Only its bytes are known. The main-thread time of that one parse, when a seller product is first needed, was not measured: a measurement target of MU-24. No correction is proposed. |
+| No deferred rendering on the edit path | Searched in review pass 4: `git grep -n "useDeferredValue\|startTransition" -- src packages` gives one use, `src/ui/wizardParts.tsx:546` | An absence, not a defect: the derived view is made inside the first render after an edit (`src/store/useView.ts:132`), and whether deferring any consumer would help is unknown until MU-24. |
 
 ### Retired ids
 
@@ -1326,7 +1352,8 @@ The duplication is part of AUD-032.
 
 ## Not verified in this batch
 
-- Nothing was run: no test, no build, no browser. Every run-time consequence is theoretical.
+- Nothing was run: no test, no build, no browser. Every run-time consequence is theoretical. The one timing quoted
+  (N435, in AUD-004 and AUD-005) is the repository's own record, not re-run here.
 - Stage 1 numbers quoted without recomputation: cyclomatic numbers and function lengths (AUD-027, AUD-028), "no
   direct test import" (AUD-020), the 83 209-byte
   chunk (AUD-033), the duplicate-block count of the two wizards (AUD-025), 103 test files importing the store

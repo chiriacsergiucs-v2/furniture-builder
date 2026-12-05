@@ -213,3 +213,33 @@ Follow-up for the roadmap, which was written at the same time and which this age
 
 Corrections (2026-12-05): the ten required corrections of the report; the outcome per correction is in the table the
 correction agent appended below.
+
+## Pass 5
+
+- Perspective: testing; also the final pass, judging the completion gates of requirement sections 17 to 20. Reviewer:
+  separate subagent (`ecc-pr-test-analyzer`), read-only, with a shell; it ran no test or build. Report:
+  [pass-5.md](pass-5.md).
+- Scope: the testing audit and test map, the tests named by the candidates, findings and roadmap, CI, and the package
+  as a whole. Passes 4 and 5 ran at the same time; pass 5 read the text before the pass 4 corrections.
+- Verdict: CONDITIONAL PASS. Critical 0, major 8, minor 9. The report states that no critical defect was found, so
+  the audit does not have to be reported as incomplete on that ground.
+- The reviewer's findings are its own; the main session did not re-verify them. The corrections were made by two
+  correction agents that re-checked each claim against the repository. They were not reviewed by a further pass.
+
+Corrections (2026-12-05), part 1: the testing audit, the test map and the testing diagram.
+
+| Pass 5 item | Correction |
+| --- | --- |
+| Major 8 | `T_SQL` moved from "Runs in CI" to the on-request group in `diagrams/current/testing-boundaries.mmd` and in the `testing-boundaries` entry of `diagrams/index.json`, after `git grep test-sql -- .github package.json` at the baseline found nothing. |
+| Minor 1 | `tools/architecture-audit/testmap.py` resolves package subpath exports (`./ru/*` included) and recomputed `protects`, `untestedProduction` and `untestedProductionDetail`: 164 files and 41 674 lines with no direct test import (was 169 and 44 040), `packages/i18n` 21 of 29; "untested" is defined once in `testing-audit.md` section 1 and excludes indirect exercise. |
+| Minor 2 | The `lines` field of all 349 test entries was recomputed as the newline count at the baseline; the total is 56 442 (was 56 791) and every per-type line count in `testing-audit.md` section 3 was replaced. |
+| Minor 3 | The ten Python `unittest` files run by `pnpm docs:check` (899 lines, 77 test methods) were added to the type table, a new section 3.10, the CI table and the map's new key `pythonTests`; the ship pull request path does not run them (`.github/workflows/ci.yml:114`). |
+| Minor 4 | Importer counts reconciled to the `protects` numbers 157 (`design.ts`), 125 (the barrel) and 73 (`build.ts`) in `testing-audit.md`, with the cause of the old 152/123/72 stated once; the two-widths sentence names `tests/find-it/sheet-esc-nested.test.tsx:10` as the single-width file (119 of 120 use `WIDTHS`). "121 test files" was in the roadmap, not here (see part 2). |
+| Minor 5 | Not applied: at the baseline `tests/fuzz.test.ts:685` is the `FUZZ_TIMEOUT` line and 684 is its comment, so the existing citation is correct. |
+| Minor 8 | Section 6.6 names `tests/snapshots.test.ts:18` as a partial pin: outlines of every drawn panel of the 150 insertable catalog variants in one view; it does not pin doors (left out by `hideDoors`, contrary to the reviewer's "front boxes"), ids, roles, bands, millimetre positions, templates or sample projects. |
+| Major 1 (`testing-audit.md` part) | Section 6.6 states that panel ids derive from random space ids (`src/core/cabinet.ts:310`, `src/core/design.ts:28`), gives three options (normalise by order of appearance, as `tests/panel-front-kind.test.ts:74` already does; stub `crypto.randomUUID`; fixed fixtures) and that determinism is checked by running the test twice; proposed, not built. |
+| Major 3 (`testing-audit.md` part) | Section 6.4 records the fake-timer and fake-indexeddb interaction as read and the two approaches (a `toFake` list; or a mocked `libraryStore` with deferred promises), both labelled theoretical and not run. |
+
+Where the repository contradicted the reviewer (part 1): the `FUZZ_TIMEOUT` line; the catalog pictures leave doors
+out; `tests/panel-front-kind.test.ts` already holds normalised panel ids; `src/core/design.ts:165` is the interior
+space of the corner defaults, not design creation.

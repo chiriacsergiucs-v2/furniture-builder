@@ -674,7 +674,11 @@ and D3 is the smallest of the three variant decisions.
 - This file was regenerated after the corrections of review pass 3 landed in the findings register, the
   candidates, the decisions and the target (34 findings; `AUD-022` retired; `AUD-034` and `AUD-035` new). Its
   cross-references were checked by the generator against `data/findings.json` and
-  `data/refactoring-candidates.json` as they stood then; a later change of an id needs the same edit here."""))
+  `data/refactoring-candidates.json` as they stood then; a later change of an id needs the same edit here.
+- Regenerated again after review pass 4 (performance): MU-24 and MU-25 were rewritten, and the performance scores
+  of nine findings changed in the register. No finding id, unit id or dependency changed. The thresholds named in
+  MU-24 are proposals except the one the repository records (10 ms, docs/backlog.md:489); nothing in either unit
+  was run."""))
 w("")
 
 md = "\n".join(L)

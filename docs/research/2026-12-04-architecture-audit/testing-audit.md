@@ -7,15 +7,42 @@ Every statement carries one of three labels: **measured** (a script or command c
 **verified by reading** (the cited lines were read), **theoretical** (a judgement or proposal, not observed).
 No test was run for this audit; nothing below says a test passes or fails.
 
+Corrected after review pass 5 (testing perspective): the import resolver, the line counts, the importer counts, the
+Python unit tests, the SQL script in the diagram, and the id and timer notes in section 6. The numbers of sections 3
+and 4 now come from [tools/architecture-audit/testmap.py](../../../tools/architecture-audit/testmap.py).
+
 ## 1. Method and its limits
 
 - **Measured.** A throwaway script (TypeScript compiler API, kept outside the repository) parsed the 349
   `*.test.ts` / `*.test.tsx` files of the commit: static imports, `export … from`, `import()`, `vi.mock` and
   `vi.importActual` targets, `describe` / `it` titles, the header comment, and string literals that name a tracked
   path. Relative specifiers and `@furniture-builder/*` specifiers were resolved to tracked files.
+- **Regenerating the numbers (measured, after review pass 5).** The first script did not resolve the package
+  subpath pattern `./ru/*` (packages/i18n/package.json:12), so five Russian tables that tests import as
+  `@furniture-builder/i18n/ru/<name>` (tests/category-labels.test.ts:4) were listed as having no test import. The
+  mechanical fields of the map are now recomputed by
+  [tools/architecture-audit/testmap.py](../../../tools/architecture-audit/testmap.py) (standard library only; it
+  reads every file from the baseline commit through `git ls-tree` and `git show`, and finds specifiers with regular
+  expressions). It resolves `@furniture-builder/<name>[/<subpath>]` through the `exports` of each
+  `packages/<name>/package.json`; the two packages declare `.`, `./print`, `./print-text`, `./ru/*`
+  (packages/i18n/package.json:8) and `.`, `./client` (packages/nesting/package.json:8).
+  `python3 -I tools/architecture-audit/testmap.py` prints every count of sections 3 and 4 and lists each difference
+  from the map; with `--write` it rewrites `protects`, `lines`, `helpers`, `mocks`, `untestedProduction`,
+  `untestedProductionDetail` and `pythonTests`. It never rewrites the hand-written `type`, `behaviour`, `project`,
+  `cases`, `tags` and `reads`, and it keeps the `reach` of a file from the existing entry. Against the first
+  script's output it changed the `protects` of eleven test files: nine gained one or more of the five Russian tables,
+  one gained a type-only `import('…')` (tests/find-it/piece-editor-inputs.test.tsx:90), and one gained a module
+  whose mock keeps the original and had been listed as a whole replacement (tests/audit-views.test.tsx:28).
 - **`protects`** in the map = production files the test imports (value or type), plus production files imported by
   the helpers it uses (`tests/helpers`, `tests/fixtures`, `tests/find-it/setup.tsx`), minus modules replaced whole
   by `vi.mock`. For guard and tooling tests it also lists the files and folders the test reads from disk.
+- **"Untested"**, wherever this document or the map uses the word or the list `untestedProduction`, means exactly:
+  **no test file imports it directly, including `vi.mock` / `importActual` targets.** That is: the file is in no
+  test's `protects`. A `vi.mock` that keeps the original module (its factory takes the original or calls
+  `importActual`, or it is `{ spy: true }`) counts as an import; a `vi.mock` that replaces the module whole does not,
+  and two files are on the list although tests name them, for that reason (`src/viewer/Viewer3D.tsx`,
+  `src/viewer/pathtrace.ts`). **Indirect exercise is not counted**: a file that runs because a find-it test renders
+  the whole app, or because a tested module calls it, stays on the list.
 - **`type`** is one primary class per file, assigned by hand from the file name, header and titles (section 3).
   `tags` are mechanical (uses fake IndexedDB, renders React, reads files, seeded fuzz, golden switch).
 - **Limits.**
@@ -25,8 +52,13 @@ No test was run for this audit; nothing below says a test passes or fails.
      `protects` name that entry and what they import directly, not every component they walk through. Which
      components a find-it file exercises is in its `behaviour` line only.
   3. `cases` counts `it()` / `test()` call sites with a literal title: 2241 (**measured**). `it.each` and
-     `describe.each` rows are not multiplied, so the number of executed cases is higher (every find-it file runs at
-     two widths, tests/find-it/setup.tsx:26).
+     `describe.each` rows are not multiplied, so the number of executed cases is higher: 119 of the 120 find-it
+     files use the two-width list `WIDTHS` (tests/find-it/setup.tsx:26), as the helper's header asks
+     (tests/find-it/setup.tsx:6). The exception is tests/find-it/sheet-esc-nested.test.tsx:10, which runs at
+     390 px only. Five of the 119 also have one or two cases at a single fixed width
+     (`audit-moving`, `audit-selection`, `mesh-edit`, `piece-editor-inputs`, `shell-shortcuts`). **Measured** by
+     grep for `WIDTHS` and for `renderApp(` with a literal width; whether every case of a file sits inside the
+     two-width block was not read file by file.
   4. The `behaviour` lines come from each file's header comment or its first titles; 349 files were not each read in
      full. The primary `type` of a file that mixes kinds (most do) is a judgement.
   5. **Test coverage % is not measured.** No coverage provider is installed (`package.json` has no
@@ -56,12 +88,12 @@ No test was run for this audit; nothing below says a test passes or fails.
 | Job | Runs | Skipped when |
 | --- | ---- | ------------ |
 | `ship-check` | reads the head commit subject and the changed paths; sets `skip`, `docs_only`, `core_only` | never |
-| `checks` | `pnpm lint` (.github/workflows/ci.yml:143), `pnpm format:check`, `pnpm typecheck`, `pnpm docs:check` (.github/workflows/ci.yml:161) | ship pull request; lint and typecheck skipped when docs-only |
+| `checks` | `pnpm lint` (.github/workflows/ci.yml:143), `pnpm format:check`, `pnpm typecheck`, `pnpm docs:check` (.github/workflows/ci.yml:161). `docs:check` is three commands: `scripts/check-docs.py`, then `unittest discover` over `scripts/`, then over `tools/catalog` (`package.json`, line 29): the ten Python unit test files of section 3.10 | ship pull request; lint and typecheck skipped when docs-only |
 | `test` | `pnpm test --shard=N/3` on a 3-way matrix, `fail-fast: false` (.github/workflows/ci.yml:184, .github/workflows/ci.yml:208) | ship pull request; docs-only |
 | `build` | `pnpm build:ci`, then three build guards with `REQUIRE_DIST=1` (.github/workflows/ci.yml:244) | ship pull request; docs-only |
 | `id-check` | `scripts/id_collision_hook.py --ci` (.github/workflows/ci.yml:222) | pushes to `main` |
 | `verify` | fails unless every job above succeeded, or was skipped for a docs-only change (.github/workflows/ci.yml:265) | ship pull request |
-| `ship-docs-check` | `scripts/check-docs.py` only (.github/workflows/ci.yml:114) | everything that is not a ship pull request |
+| `ship-docs-check` | `scripts/check-docs.py` only (.github/workflows/ci.yml:114); not `pnpm docs:check`, so the Python unit tests do not run | everything that is not a ship pull request |
 
 Shortcuts, each a place where less than the full suite gates a merge (**verified by reading**):
 
@@ -91,7 +123,10 @@ What does **not** run in CI (**verified by reading**):
   layout, CSS, WebGL and the 3D view.
 - The deep fuzz run (`FUZZ_N=30000`); CI runs the default size (tests/fuzz.test.ts:717).
 - `scripts/assistant-eval.mjs` (billed, needs a key, scripts/assistant-eval.mjs:6).
-- `tools/supabase/test-sql.sh` (the SQL tests of the backend).
+- `tools/supabase/test-sql.sh` (the SQL tests of the backend; it needs a local PostgreSQL,
+  tools/supabase/test-sql.sh:3). **Measured:** `git grep -n test-sql -- .github package.json` at the baseline
+  finds nothing. The diagram [diagrams/current/testing-boundaries.mmd](diagrams/current/testing-boundaries.mmd)
+  showed this script inside "Runs in CI" until review pass 5; it is now in the on-request group.
 - In the `test` job there is no `dist`, so the three build guards skip there (tests/bundle-boundary.test.ts:21,
   tests/precache.test.ts:23, tests/bundle-cyrillic.test.ts:45) and run for real only in the `build` job, where
   `REQUIRE_DIST` turns a missing build into a failure (tests/bundle-boundary.test.ts:18).
@@ -106,27 +141,36 @@ before a push and leaves the full suite to CI (CLAUDE.md, _Commands_). `vitest r
 
 | Type | Files | Lines | `it` sites | What it is here |
 | ---- | ----- | ----- | ---------- | --------------- |
-| component-find-it | 120 | 10 869 | 262 | jsdom acceptance through the whole app, by role and visible text, at 1280 and 390 px |
-| geometry | 47 | 13 820 | 668 | panel boxes, shapes, turned boxes, room scans, snapping, dragging, wall and room fill |
-| domain-calculation | 43 | 10 164 | 435 | cut list, hardware, shopping, prices, sellers, wizard engine, nesting, assembly, texts |
-| component | 28 | 5 022 | 192 | `.tsx` tests outside find-it: one component, or the app at one width, with stores preset |
-| integration | 24 | 5 338 | 239 | store actions over core and (fake) storage, no rendering: undo, locks, links, templates |
-| unit | 24 | 1 835 | 131 | one small pure module |
-| regression | 17 | 1 341 | 54 | pins of one reported fault (a G id, a security fix, a UI-audit item) |
-| persistence | 15 | 3 541 | 128 | Dexie upgrades, backup and restore, file round trips, `localStorage` |
-| guard | 15 | 1 654 | 65 | structure rules read from source, config or the build output |
-| golden | 6 | 718 | 16 | byte-for-byte comparison with a committed file |
-| performance | 6 | 811 | 30 | build counts, render counts, resource counts, one wall-clock bound |
-| tooling | 3 | 278 | 12 | tests of scripts in `tools/` and `scripts/` |
-| fuzz | 1 | 1 400 | 9 | seeded property tests of the geometry core |
+| component-find-it | 120 | 10 749 | 262 | jsdom acceptance through the whole app, by role and visible text, at 1280 and 390 px (one file at 390 px only, section 1) |
+| geometry | 47 | 13 773 | 668 | panel boxes, shapes, turned boxes, room scans, snapping, dragging, wall and room fill |
+| domain-calculation | 43 | 10 121 | 435 | cut list, hardware, shopping, prices, sellers, wizard engine, nesting, assembly, texts |
+| component | 28 | 4 994 | 192 | `.tsx` tests outside find-it: one component, or the app at one width, with stores preset |
+| integration | 24 | 5 314 | 239 | store actions over core and (fake) storage, no rendering: undo, locks, links, templates |
+| unit | 24 | 1 811 | 131 | one small pure module |
+| regression | 17 | 1 324 | 54 | pins of one reported fault (a G id, a security fix, a UI-audit item) |
+| persistence | 15 | 3 526 | 128 | Dexie upgrades, backup and restore, file round trips, `localStorage` |
+| guard | 15 | 1 639 | 65 | structure rules read from source, config or the build output |
+| golden | 6 | 712 | 16 | byte-for-byte comparison with a committed file |
+| performance | 6 | 805 | 30 | build counts, render counts, resource counts, one wall-clock bound |
+| tooling | 3 | 275 | 12 | tests of scripts in `tools/` and `scripts/` |
+| fuzz | 1 | 1 399 | 9 | seeded property tests of the geometry core |
 | end-to-end (browser) | 0 `*.test` files | — | — | 101 scripts under `tools/`, outside vitest and CI (section 2.2) |
+| Python unit tests (`unittest`) | 10 `test_*.py` files, not `*.test` files | 899 | 77 `def test_` | tests of the docs checker, the CI path matchers, the hooks, the ledgers and the catalog PDF extractor; run by `pnpm docs:check` in the `checks` job (section 3.10) |
 
-Total: 349 files, 56 791 lines counted by the script over the test files alone.
+Total of the vitest rows: 349 files, 56 442 lines, 2241 `it` sites. `Lines` is the newline count of each file at the
+baseline, the number `git show ddd58af97be690e57ab149caecd7488cc2e07fe9:<path> | wc -l` prints (**measured** by
+`testmap.py`). The first version of this table counted one line too many per file (56 791 in total); review pass 5
+found it, and every `lines` field of the map and every line count of this table was recomputed. The Python row is
+outside the total and outside `tests` in the map; its files are under the map's extra key `pythonTests`.
 
 ### 3.1 Unit, domain calculation and geometry
 
-- **Verified by reading the imports.** The pure core is tested without React: 152 test files import
-  `src/core/design.ts`, 123 the project barrel `src/core/project.ts`, 72 `src/core/build.ts`. The common shape is
+- **Measured** (`testmap.py`, from `protects`). The pure core is tested without React: 157 test files import
+  `src/core/design.ts`, 125 the project barrel `src/core/project.ts`, 73 `src/core/build.ts`. "Import" here is the
+  `protects` rule of section 1: by the test file itself or by a test helper it uses, with whole-module mocks left
+  out. (The first version of this document gave 152, 123 and 72 here and the map gave 157, 125 and 73: the lower
+  numbers left out the tests that reach the file only through a helper. The map's numbers are the ones used
+  everywhere in this document now.) The common shape is
   "make a design, call `buildModel`, assert panels, rows or diagnostics" (for example tests/core.test.ts:1 and the
   36 construction cases in tests/constructions.test.ts:1).
 - The nesting package is tested on its own (packages/nesting/tests/nesting.test.ts:200 is its seeded fuzz against
@@ -265,36 +309,71 @@ Each extraction plan should list the guard allowlists it has to edit.
 - No property-testing library is installed; generators and seeds are hand-written per file (**verified by
   reading** `package.json`). There is no shrinking: a failure reports the seed, not a minimal case.
 
+### 3.10 Python unit tests
+
+**Measured** from the baseline tree (`git ls-tree`, files named `test_*.py` under `scripts/` and `tools/catalog`);
+the subject of each file is from its header comment, **verified by reading** the first lines only. They are plain
+`unittest` files, not vitest files, so they are not keys of `tests` in the map; the map lists them under
+`pythonTests`. `pnpm docs:check` runs all ten (`package.json`, line 29), so they run in the `checks` job
+(.github/workflows/ci.yml:161), also for a docs-only pull request, and not for a ship pull request
+(.github/workflows/ci.yml:114 runs the checker alone).
+
+| File | Lines | `def test_` | Subject |
+| ---- | ----- | ----------- | ------- |
+| scripts/test_ci_core_only.py:1 | 78 | 4 | the core-only path matcher of the CI workflow, taken from the workflow text |
+| scripts/test_ci_docs_only.py:1 | 87 | 4 | the docs-only path matcher of the CI workflow |
+| scripts/test_dups.py:1 | 33 | 2 | the duplicate finder `scripts/dups.py` |
+| scripts/test_gaps.py:1 | 207 | 22 | the gaps ledger and its Stop hook |
+| scripts/test_id_collision_hook.py:1 | 100 | 8 | the id-collision hook |
+| scripts/test_ledger_gates.py:1 | 61 | 11 | `scripts/ledger_gates.py` |
+| scripts/test_no_retired_tool.py:1 | 59 | 4 | the retired-tool guard of `scripts/check-docs.py` |
+| scripts/test_reply_length_hook.py:1 | 40 | 5 | the reply-length Stop hook |
+| scripts/test_retired_name_hook.py:1 | 65 | 6 | the hook that blocks commit and push on a retired name |
+| tools/catalog/test_extract_pdf.py:1 | 169 | 11 | the catalog PDF extractor, on PDFs the test writes itself |
+
+Total: 10 files, 899 lines, 77 test methods (a count of `def test_` lines, not of executed cases). None of them
+protects a production source file; they protect the process tooling and two CI shortcuts of section 2.2.
+
 ## 4. Production files with no direct test import
 
-**Measured** (definition in section 1): 169 of 381 production source files (44 040 of 108 734 lines, `wc -l` at the baseline; the first version of this section counted one line too many per file, corrected after review pass 2) are in
-no test's `protects` list. This says "no direct test import". It does **not** say the file is untested or broken.
+**Measured** by `testmap.py` (definition of "untested" in section 1): 164 of 381 production source files (41 674 of
+108 734 lines, `wc -l` at the baseline) are in no test's `protects` list. This says "no direct test import". It does
+**not** say the file is never executed by a test, or broken. Two corrections were made to this section: after review
+pass 2 the production line counts (one line too many per file), and after review pass 5 the file count, which was
+169 files and 44 040 lines while the five Russian tables `data-catalog.ts` (1102 lines), `data-parts.ts`,
+`data-wizard.ts`, `catalog.ts` and `shell.ts` of `packages/i18n/src/ru/` were listed wrongly (section 1).
 
-| Reach of those 169 files | Files |
+| Reach of those 164 files | Files |
 | ------------------------ | ----- |
 | re-exported by a file that tests import (a barrel such as `src/core/project.ts` or the `export *` at src/store/designStore.ts:110) | 22 |
-| reachable through the imports of files that tests import | 145 |
+| reachable through the imports of files that tests import | 140 |
 | not reachable from any test import (`supabase/functions/assistant/index.ts`, `prompt.ts`) | 2 |
 
 | Area | No direct import / files | Lines |
 | ---- | ------------------------ | ----- |
 | `src/ui` | 75 / 113 | 21 097 |
 | `src/core` | 30 / 148 | 8 512 |
-| `packages/i18n` (mostly the Russian tables) | 26 / 29 | 7 236 |
+| `packages/i18n` (mostly the Russian tables) | 21 / 29 | 4 870 |
 | `src/viewer` | 13 / 22 | 4 137 |
 | `src/store` | 16 / 41 | 1 691 |
 | `packages/nesting` (imported through its index) | 5 / 6 | 999 |
 | `supabase/functions` | 2 / 2 | 313 |
 | `src/online` | 2 / 7 | 55 |
-| `src/persist`, `src/shared` | 0 / 11 | 0 |
+| `src/persist`, `src/shared`, `src/main.tsx`, `src/langInit.ts` | 0 / 13 | 0 |
+| Total | 164 / 381 | 41 674 |
+
+The reach of a file was classified by the first script and is kept as it was for the 164 files that remain; it was
+not derived again. `src/main.tsx` and `src/langInit.ts` were missing from the first version of the area table
+(its rows added up to 379 files); `src/main.tsx` is in a `protects` list because a guard reads it from disk, not
+because a test runs it (section 5, cause 7).
 
 The fifteen largest: `src/ui/Project.tsx` (2247), `src/viewer/ViewerScene.tsx` (2009), `src/ui/RoomDrawings.tsx`
-(1472), `packages/i18n/src/ru/data-catalog.ts` (1102), `src/core/catalog/furniture.ts` (1094),
-`src/ui/Variables.tsx` (791), `src/core/variableCore.ts` (777, re-exported), `packages/i18n/src/ru/core2.ts` (774),
-`src/ui/wizardParts.tsx` (769), `src/core/catalog/storage.ts` (736), `src/ui/Models3D.tsx` (713),
-`src/core/projectModel.ts` (672, re-exported), `src/ui/RoomFill.tsx` (672), `src/core/projectRuns.ts` (657,
-re-exported), `src/ui/Shopping.tsx` (653). The full list with the reach of each file is
-`untestedProductionDetail` in the map.
+(1472), `src/core/catalog/furniture.ts` (1094), `src/ui/Variables.tsx` (791), `src/core/variableCore.ts` (777,
+re-exported), `packages/i18n/src/ru/core2.ts` (774), `src/ui/wizardParts.tsx` (769),
+`src/core/catalog/storage.ts` (736), `src/ui/Models3D.tsx` (713), `src/core/projectModel.ts` (672, re-exported),
+`src/ui/RoomFill.tsx` (672), `src/core/projectRuns.ts` (657, re-exported), `src/ui/Shopping.tsx` (653),
+`src/ui/shell/EditorWork.tsx` (619). The full list with the reach of each file is `untestedProductionDetail` in
+the map.
 
 Reading of the table (**theoretical**): the core and storage layers are imported directly by their tests; the UI
 layer is tested from above, through the app. Two thirds of `src/ui` has no test that names it, so a UI file can be
@@ -390,20 +469,57 @@ run in this audit).
 The file already re-exports its state module (src/store/designStore.ts:110), so action families can move behind
 the same import path and the 103 importing tests keep working unchanged; that is the acceptance criterion.
 
+**Timers and storage in the autosave pins (theoretical; read, not run).** The autosave is two effects of
+`SaveStatus` that write after a `setTimeout` of 400 ms (src/ui/shell/SaveStatus.tsx:73,
+src/ui/shell/SaveStatus.tsx:90), so a test of "what is written and when" has to control time or wait for it. What
+the repository shows:
+
+- Two test files use fake timers (tests/drag-glue.test.tsx:73, tests/orbiting.test.ts:99; **measured** by grep for
+  `useFakeTimers` over the 349 test files). Neither imports the fake IndexedDB. 91 test files name it themselves
+  (**measured** by grep for `fake-indexeddb`), 88 of them as `fake-indexeddb/auto`, and the find-it files get it
+  from `renderApp`, which makes a fresh factory per run (tests/find-it/setup.tsx:90). No test combines the two, so
+  the combination has no precedent here.
+- The fake IndexedDB schedules every piece of its work through `queueTask`, which reads `globalThis.setImmediate`
+  at call time and falls back to the outer realm's `setImmediate` under jsdom, then to `scheduler.postTask`, then to
+  `setTimeout` (`node_modules/fake-indexeddb/build/esm/lib/scheduling.js`, lines 36 to 39, version 6.2.8). The
+  fake-timer option of vitest 4.1.12 documents that only `nextTick` and `queueMicrotask` are left real by default
+  (`toFake` in the type file under `node_modules/vitest/dist/chunks/`), so `vi.useFakeTimers()` with no options
+  replaces `setImmediate` too. Read together: under default fake timers every Dexie call would wait until the test
+  advances the clock, and a `waitFor` on a stored row would never see it. **Not run**; whether jsdom's fallback
+  path avoids the stall was not tried.
+- The tests that cover saving today use real timers and wait (tests/find-it/library-saves.test.tsx:40,
+  tests/audit-saving.test.tsx:77).
+
+Two approaches would work in principle; both are **theoretical** and neither was built or run:
+
+1. Fake only what the autosave needs: `vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })`, so
+   `setImmediate` stays real and the fake IndexedDB keeps running, then advance 400 ms and await the write. This
+   depends on `queueTask` finding a real `setImmediate` (first or second branch of the line cited above); if it
+   falls through to `setTimeout`, the stall is back.
+2. Take storage out: mock `src/store/libraryStore.ts` with promises the test resolves or rejects itself (as
+   tests/audit-saving.test.tsx:11 does for `src/persist/db.ts` with the original kept), and use default fake
+   timers. The cases that need a controllable promise in any case (nothing written before the reopen settles, a
+   failed write, a failed reopen) can only be written this way; they then pin the calls made to the library store,
+   not what reaches IndexedDB.
+
+A pin written either way must first pass on the unchanged code (the rule at the top of this section); that run is
+the check of this paragraph. One more difference to know when reading such a test: `src/main.tsx` renders the app
+inside `StrictMode` (src/main.tsx:38) and `renderApp` does not (tests/find-it/setup.tsx:109).
+
 ### 6.5 `src/core/design.ts`
 
 | Behaviour to pin | Proposed test | Exists today |
 | ---------------- | ------------- | ------------ |
 | `validateDesign` (src/core/design.ts:1185): the exact message list for a corpus of broken documents (each field set to a wrong type, a wrong range, a missing value) | `tests/validate-design-golden.test.ts` with a committed JSON | not found as a golden; rules are asserted one by one in feature tests |
 | `upgradeDesign` (src/core/design.ts:71): one stored document per `schemaVersion` 1 to 15 upgrades to a committed result | `tests/fixtures/designs/v<N>.json` and one matrix test | versions appear as literals in feature tests (section 3.5) |
-| The templates: each template's document | golden over `templates` | rows and hardware only (tests/project-rows-golden.test.ts:87), pictures (tests/snapshots.test.ts:23) |
-| The export surface used by 152 test files and 75 production files (fan-in, **measured**) | keep `design.ts` as the import path during a split; the 152 files passing unchanged is the criterion | tests/dead-code.test.ts:28 guards unused exports only |
+| The templates: each template's document | golden over `templates` | rows and hardware only (tests/project-rows-golden.test.ts:87); the committed pictures are of the catalog variants, not of `templates` (tests/snapshots.test.ts:18, section 6.6) |
+| The export surface used by 157 test files and 75 production files (fan-in, **measured**) | keep `design.ts` as the import path during a split; the 157 files passing unchanged is the criterion | tests/dead-code.test.ts:28 guards unused exports only |
 
 ### 6.6 `src/core/cabinet.ts`
 
 | Behaviour to pin | Proposed test | Exists today |
 | ---------------- | ------------- | ------------ |
-| The full panel list of every catalog variant, template and sample project: id, role, label, box, material, bands, front and drawer fields, in order | `tests/model-golden.test.ts` with a committed JSON written by its own switch | rows and hardware (tests/project-rows-golden.test.ts:87; it also checks that the features project takes every build option, tests/project-rows-golden.test.ts:93); panel front and drawer fields (tests/panel-front-kind.test.ts:107); diagnostics and clearances (tests/diagnostic-golden.test.ts:143). No golden that pins every panel's box was found in the headers and bodies read |
+| The full panel list of every catalog variant, template and sample project: id (normalised, see below), role, label, box, material, bands, front and drawer fields, in order | `tests/model-golden.test.ts` with a committed JSON written by its own switch (**proposed, not built**) | rows and hardware (tests/project-rows-golden.test.ts:87; it also checks that the features project takes every build option, tests/project-rows-golden.test.ts:93); panel front and drawer fields (tests/panel-front-kind.test.ts:107); diagnostics and clearances (tests/diagnostic-golden.test.ts:143); a partial pin of panel boxes in the catalog pictures (tests/snapshots.test.ts:18, see below). No golden that pins every panel's box in millimetres was found in the headers and bodies read |
 | Geometric invariants for random designs | tests/fuzz.test.ts:714 at `FUZZ_N=30000`, before and after | exists; CI runs the default size |
 | Construction options one by one | tests/constructions.test.ts:1 | exists (36 cases) |
 | Diagnostics are computed apart from the generator and stay the same | tests/diagnostic-golden.test.ts:143 | exists |
@@ -412,6 +528,60 @@ the same import path and the 103 importing tests keep working unchanged; that is
 The row golden groups equal parts, so a panel that moves but keeps its size is invisible to it; the fuzz test
 checks invariants, not positions. The model golden closes that gap and is the one missing pin before
 `buildCabinet` is cut into steps.
+
+**The partial pin that exists (verified by reading the test and `src/core/snapshot.ts`).** The first case of
+tests/snapshots.test.ts:18 builds every insertable catalog variant, draws it with `snapshotSvg` and compares the
+text with the committed `public/catalog/<variant>.svg` (150 files at the baseline, **measured**).
+
+- What it pins: for each drawn panel, the outline of its three visible faces in one fixed view from the front
+  right and above (src/core/snapshot.ts:12), fitted to 240 px and rounded to a tenth of a pixel
+  (src/core/snapshot.ts:312, src/core/snapshot.ts:315), the paint order (src/core/snapshot.ts:318) and the
+  material colour. So a panel that moves by more than the rounding, changes size, appears or disappears changes the
+  file, also when it keeps its size. For that view the sentence above about the row golden does not hold.
+- What it does not pin: doors, which the test leaves out by passing `hideDoors`
+  (tests/snapshots.test.ts:21, src/core/snapshot.ts:296); panel ids, roles, labels, bands, grain and hardware; the
+  position in millimetres (the picture is fitted to its own bounds, so a shift of the whole piece, or a move
+  smaller than the rounding at that scale, leaves the file the same); `templates`, the sample projects and the
+  catalog variants that are not insertable; project-level placement.
+- Review pass 5 described these pictures as showing "front boxes". The repository shows the opposite for doors
+  (they are filtered out); drawer fronts are drawn. The pin is of the carcass and inside, not of the door fronts.
+
+**Ids in the model golden (proposed, not built).** A golden that lists panel ids cannot be committed as the model
+gives them:
+
+- A panel id is built from the id of the space it belongs to (src/core/cabinet.ts:310).
+- Space ids come from `newId` (src/core/design.ts:28), which is the first eight characters of
+  `crypto.randomUUID()` (src/core/design.ts:30; a time-and-random fallback when that is missing); `makeSpace`
+  calls it by default (src/core/design.ts:102) and so do the corner unit defaults (src/core/design.ts:165) and
+  each template's `create` (for example src/core/design.ts:361). Review pass 5 calls line 165 "design creation";
+  at the baseline it is the interior space of `cornerDefaults`, which does not change the point. Every
+  call of a template or a catalog variant therefore gives new ids, and two runs of the same test give different
+  panel ids. **Verified by reading**; not run.
+- The existing goldens already meet this and solve it the first way below: tests/panel-front-kind.test.ts:74
+  replaces the random ids by `#1`, `#2`… in order of first use (its golden holds panel ids such as `#1/door/0`), and
+  tests/project-rows-golden.test.ts:56 replaces item, run and node ids by their place. Review pass 5 says these two
+  goldens carry no panel ids for templates; for the first that is not what the file shows: the ids are there,
+  normalised.
+
+Options for the model golden, each **theoretical**:
+
+1. **Normalise ids by order of appearance** before writing and before comparing, as the two tests above do. No
+   production code and no global is touched. The golden then pins the structure of an id (`<space>/<role>/<index>`)
+   and which panels share a space, not the id text. A normaliser that replaces by text can hit a false match in a
+   label; the one at tests/project-rows-golden.test.ts:65 limits itself to eight hexadecimal characters between
+   delimiters for that reason.
+2. **Stub `crypto.randomUUID`** with a counter for the test (`newId` reads it at call time,
+   src/core/design.ts:30). Ids become reproducible without a normaliser, but the golden then depends on the number
+   and order of `newId` calls: a refactor that creates a space earlier or later changes every later id while the
+   model is the same, which is a false failure for exactly the change the golden is meant to protect.
+3. **Fixed fixtures**: commit design documents with their ids (one JSON per template and variant) and build from
+   those. Ids are stable and readable, and the test no longer depends on `create`; but the fixtures do not follow a
+   template that changes, so a second test has to keep them equal to `create()` up to ids, which is option 1 again.
+
+Option 1 is the closest to what the repository already does. Whatever is chosen, **determinism is checked by
+running the test twice** on the unchanged code, in two separate processes, with the write switch off the second
+time: the golden written by the first run must pass in the second. A golden that passes only in the run that wrote
+it is the failure this section describes.
 
 ## 7. Where contract, invariant, property and golden tests would add protection
 
@@ -461,8 +631,9 @@ Severity is a judgement. Finding ids are assigned in stage 3; these are inputs.
    until the push to `main` (.github/workflows/ci.yml:204, tests/dead-code.test.ts:28). Theoretical; not run.
 6. **No full-model golden.** The pins are rows, hardware, diagnostics, clearances and panel kinds
    (tests/project-rows-golden.test.ts:87, tests/diagnostic-golden.test.ts:143,
-   tests/panel-front-kind.test.ts:107); none found for every panel's box. Verified by reading those three files'
-   headers and the grep in this session, not every line.
+   tests/panel-front-kind.test.ts:107); none found for every panel's box in millimetres. The catalog pictures are
+   a partial pin of panel outlines without doors (tests/snapshots.test.ts:18, section 6.6). Verified by reading
+   those files and the grep in this session, not every line of the first three.
 7. **Migration tests are scattered and have gaps by version.** Nine files open old Dexie versions; none found
    for versions 3 and 5 (tests/templates-local.test.ts:20, tests/surface.test.ts:179). Measured by grep.
 8. **Goldens are regenerated by the tests that check them**, three of them by one switch
@@ -473,7 +644,7 @@ Severity is a judgement. Finding ids are assigned in stage 3; these are inputs.
 10. **One wall-clock assertion** (tests/project-edit-time.test.ts:83) can fail on a slow runner. Theoretical.
 11. **Coverage is not measured**; there is no provider, so "which lines no test executes" cannot be answered
     from the repository. Verified by reading `package.json`.
-12. **Strengths to keep.** The core is tested without React through `buildModel` (72 files); boundaries are
+12. **Strengths to keep.** The core is tested without React through `buildModel` (73 files); boundaries are
     enforced twice, by ESLint and by tests (tests/core-boundary.test.ts:209); the find-it tests bind to roles and
     text, so they survive a move of code between files; the store has a de-facto action contract
     (tests/assistant.test.ts:27).
@@ -482,6 +653,13 @@ Severity is a judgement. Finding ids are assigned in stage 3; these are inputs.
 
 - No test, build or browser script was run. Statements about what CI runs come from reading the workflow file.
 - `protects` is import-based. Find-it files are mapped to the app entry, not to the components they exercise.
+- `testmap.py` finds imports with regular expressions, not a parser. It reproduced the first script's `protects`,
+  `helpers` and `mocks` for 338 of 349 files and differs in the eleven named in section 1; an import written in a
+  form its patterns do not match would be missed. `reach` and the hand-written fields are not recomputed.
+- The Python unit tests were listed and counted; only their header comments were read.
+- The corrections made after review pass 5 (sections 1, 2.2, 3, 3.10, 4, 6.4 and 6.6, the map and the diagram)
+  were not reviewed again by a separate reviewer. The id and timer paragraphs of section 6 are read from source,
+  not run.
 - Types were assigned by hand to 229 files from names, headers and titles; 120 find-it files by folder.
 - Store-hook counts are grep counts of `use<Store>(` call sites, not distinct selectors.
 - "Not found" for Dexie versions 3 and 5 and for a full-model golden comes from grep and from reading headers; a

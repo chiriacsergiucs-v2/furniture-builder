@@ -1866,13 +1866,8 @@
       },
       {
         "id": "T_DOCS",
-        "label": "Docs and id checks",
+        "label": "Docs check with the Python unit tests, and the id check",
         "ref": "scripts/check-docs.py"
-      },
-      {
-        "id": "T_SQL",
-        "label": "SQL test script",
-        "ref": "tools/supabase/test-sql.sh"
       },
       {
         "id": "MANUAL",
@@ -1893,6 +1888,11 @@
         "id": "T_FUZZBIG",
         "label": "Large fuzz run",
         "ref": "tests/fuzz.test.ts"
+      },
+      {
+        "id": "T_SQL",
+        "label": "SQL test script (on request, not in CI)",
+        "ref": "tools/supabase/test-sql.sh"
       },
       {
         "id": "SETUP",

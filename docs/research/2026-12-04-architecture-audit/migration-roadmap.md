@@ -73,8 +73,8 @@ against a later commit was not tried in this batch. Counts given as `git grep` c
 | MU-21 | editor-decomposition | The project panel file in four files, the room scan as a function | AUD-027, AUD-010, AUD-020 | RC-02 | AD-11, AD-02 | MU-04, MU-08 | M | P2 | no |
 | MU-22 | editor-decomposition | The phone sheet and card controller as one hook with typed inputs | AUD-027, AUD-020, AUD-025 | RC-03 | AD-11, AD-17 | MU-04, MU-08, MU-28 | M | P6 | D5 |
 | MU-23 | editor-decomposition | The catalog page: the file import as a function | AUD-027, AUD-025 | RC-07 | AD-11, AD-17 | MU-27 | S | P3 | D4 |
-| MU-24 | performance | Measure run-time cost before any optimisation | AUD-006, AUD-004, AUD-033 | none | AD-09 | none | M | P1 | no (part: D9) |
-| MU-25 | performance | Only the optimisations the measurement supports | AUD-004, AUD-006, AUD-033 | RC-14 | AD-09 | MU-24, MU-01 | M | P7 | D11 |
+| MU-24 | performance | Measure run-time cost before any optimisation | AUD-006, AUD-004, AUD-005, AUD-033 | none | AD-09 | none | M | P1 | no (part: D9) |
+| MU-25 | performance | Only the optimisations the measurement supports | AUD-004, AUD-005, AUD-006, AUD-033 | RC-14 | AD-09 | MU-24, MU-01 | M | P7 | D11, D9 |
 | MU-26 | legacy-removal | One New-piece wizard | AUD-025, AUD-021, AUD-007 | RC-27 | AD-17, AD-05 | MU-05 | M | P6 | D3 |
 | MU-27 | legacy-removal | One catalog layout | AUD-025, AUD-021 | RC-07 | AD-17 | MU-05 | M | P2 | D4 |
 | MU-28 | legacy-removal | One phone editor presentation | AUD-025, AUD-021 | RC-03 | AD-17 | MU-05, MU-06 | L | P4 | D5, D9 |
@@ -853,65 +853,79 @@ Begins with a measurement unit. Nothing was measured at run time in this audit (
 
 ### MU-24: Measure run-time cost before any optimisation
 
-Phase `performance` · size M · parallel group P1 · not gated · findings AUD-006, AUD-004, AUD-033 · candidates none · decisions AD-09
+Phase `performance` · size M · parallel group P1 · not gated · findings AUD-006, AUD-004, AUD-005, AUD-033 · candidates none · decisions AD-09
 
-- **Scope.** The measurement the audit could not make (limitations.md L24, gap G-656): how often the model is built and a sheet layout is started per edit, how long they take, and what the first load ships. Part A runs in the sandbox with Vitest; part B needs a browser. No production code changes.
-- **Affected files.** No existing file is edited.
-  - Proposed new files: `tests/model-build-count.test.ts`, `tests/nesting-run-count.test.tsx`, `docs/research/<date>-runtime-measurements.md`.
+- **Scope.** The measurement this audit did not make (limitations.md L24, gap G-656): how often the model is built and a sheet layout is started per edit, how long the named flows take, and what the first load ships. It starts from the measurement the repository already records and this audit did not re-run: docs/backlog.md:489 (N435, 2026-11-27) gives 'commit 12.6-18.5 ms plus 1.2-1.6 ms per mounted `useView()`' for one move in a 60-piece project, against the user's 10 ms threshold of that row, with the harness `tests/project-edit-time.test.ts`. Part A runs in the sandbox with Vitest and gives CPU timings and counts; part B needs a browser. No production code changes.
+- **Affected files.** `tests/project-edit-time.test.ts`
+  - Proposed new files: `tests/helpers/perf-fixtures.ts`, `tests/model-build-count.test.ts`, `tests/edit-flow-time.test.ts`, `tests/nesting-run-count.test.tsx`, `docs/research/<date>-runtime-measurements.md`.
 - **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Part B only: user decision: D9, the user asks for the browser run (toggle `browser-on-demand`). Part A has no precondition.
 - **Dependencies.** none.
 - **Proposed changes.**
-  - Part A, (proposed) `tests/model-build-count.test.ts`: with the core build functions wrapped by a module mock, the number of `buildModel` and `buildProjectModel` calls per catalogued store action on a mid-size sample project, written to the record (a measurement: it asserts only that numbers were read).
-  - Part A, (proposed) `tests/nesting-run-count.test.tsx`: worker jobs started per edit with the estimate chip and the Sheets tab mounted (AUD-006).
-  - Part B, on request: durations in a real browser on a mid-size project (model build per edit, nesting run per edit), `tools/viewer-profile/find-it.mjs` for draw calls and frame time, and the first-load chunk list from `pnpm build` with the size of the chunk that carries the Russian print-name table (AUD-033).
-  - (proposed) `docs/research/<date>-runtime-measurements.md`: the numbers, the machine, the commit, and for each of AUD-004, AUD-006 and AUD-033 the verdict 'matters' or 'does not matter' with the threshold the user accepts.
+  - Fixture, (proposed) `tests/helpers/perf-fixtures.ts`: `project60()` moved unchanged out of the existing harness (tests/project-edit-time.test.ts:26; 60 pieces of six kinds), which imports it back, plus the same builder at two more sizes: a small project of 6 pieces (one of each kind) and a large one of 240 (both sizes are proposed, not taken from the repository). One variant of each size has a piece with staggered rows, a piece with a profiled board and a piece with a locked size, so the conditional builds have something to act on.
+  - Flows, the same six in part A and part B: (1) a size edit of one project piece through the piece opened from the project (`commit`, then `commitProject`); (2) a move of one project piece (`updateItem`, the edit the existing harness times); (3) twenty consecutive 10 mm steps of a wall move as the 3D drag makes them (`editRoomWall` with `amend`, src/viewer/wallDrag.ts:101); (4) undo and redo of flow 2 (`undoProject`, `redoProject`); (5) opening the project (`openProject`, with nothing placed yet); (6) flow 2 again with a fastener edge distance typed, so that the per-piece rebuild in `makeView` (src/store/useView.ts:150) is inside the number, which it is not in N435's.
+  - Part A, counts, (proposed) `tests/model-build-count.test.ts`: with the core build functions wrapped by a module mock, the number of `buildModel` and `buildProjectModel` calls for each flow at each size, written to the record beside the calculated table of modules/store.md (ST-03); a difference between the two is itself a result. The same test counts, for a piece with a profiled board, how many extruded geometries `profileGeometry` makes anew after a commit (src/viewer/sceneGeometry.tsx:31).
+  - Part A, CPU timings, (proposed) `tests/edit-flow-time.test.ts`: the six flows through the real store in Node, timed with `performance.now()` as the existing harness does, split into the commit, `makeView` (through `viewOf`) and `shoppingList` (src/core/shopping.ts:139). Per flow and size: 5 warm-up edits, then 21 timed edits (the existing harness's numbers, tests/project-edit-time.test.ts:71 and tests/project-edit-time.test.ts:72), repeated for 5 runs (the run count N435 reports); the record gives the median and the 90th percentile of the 105 timed edits, and the CPU model, core count, Node version and whether the machine was shared. These are sandbox CPU timings: they show which part of an edit is large and how it grows from 6 to 60 to 240 pieces; they are not phone numbers. The existing harness is re-run with `G487_LOG=1` on the same machine, so today's number stands beside N435's.
+  - Part A, (proposed) `tests/nesting-run-count.test.tsx` (jsdom, fake timers, a stub `Worker` that records `postMessage`): layout jobs started per settled change of the derived view, that is after the 250 ms debounce (src/ui/useNesting.ts:54), with the estimate chip alone, with the chip and the Sheets tab, and with the chip, the Sheets tab and the Shopping tab mounted (AUD-006). Without the stub, jsdom has no `Worker` and the hook takes its synchronous fallback (src/ui/useNesting.ts:49), which the test times as the no-worker case. It also times `view.jobs()` (src/ui/useNesting.ts:29), the main-thread part of every run.
+  - Part B, on request (D9), in a real browser against `pnpm build && pnpm preview`: the six flows driven through the UI with the shared harness (`tools/lib/harness.mjs`), 21 timed repetitions after 5 warm-ups, median and 90th percentile. Device class: desktop Chromium with its CPU throttle at 4 times slowdown as a stated stand-in for a mid-range phone (proposed; the record names the multiplier and the host CPU and does not call the result a phone number), or a real phone if the user provides one, named by model. Also in part B: frame time during a piece drag and a wall drag (`tools/mobile-middle/drag-perf.mjs`, `tools/viewer-profile/find-it.mjs`); the count of live geometries the renderer reports before and after 50 edits of a piece with a profiled board; the time of the one `JSON.parse` of the seller catalogue at first use (src/core/sellers/index.ts:29); and the main-thread time of the shopping list made again when sheet counts arrive (src/ui/useEstimate.ts:93).
+  - Part B, first load: the list of requests and transferred bytes for a first visit with no service worker and for a return visit, at a phone width and at 1500 px or wider, where the editor opens with the 3D view and so fetches the 3D chunks at once (src/ui/viewChoice.ts:30, src/ui/shell/EditorWork.tsx:336). The build is made with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set as the deploy workflow sets them (.github/workflows/deploy.yml:55), or the live site is measured; a number from a build without them is labelled 'audit build' (limitations.md L32). The size of the chunk that carries the Russian print-name table is already measured (83 209 bytes, 21 015 gzip, audit build; AUD-033): only its wire time is open.
+  - Thresholds and the decision rule for MU-25, written into the record before any number is read. Recorded in the repository: 10 ms for one edit of a 60-piece project, the threshold of the user's pick in N435 (docs/backlog.md:489). Proposed, for the user to confirm or replace under D11, and labelled proposed in the record: the same 10 ms for flows 1, 2, 4 and 6 at 60 pieces on the part A machine; one frame at 60 Hz (16 ms, proposed) for the 90th percentile of a wall-drag step and of a piece-drag frame on the part B device class; no threshold is proposed for project open or first load (the record gives the numbers and the user decides). Rule: an item of MU-25 is eligible only if the flow it belongs to is over its threshold and the part the item removes, timed by itself in this unit (the per-piece builds of `makeView`, the second stagger build, the second worker run, the shopping-list recompute, the geometry made anew per commit, one wall-drag step), is the largest measured part of that flow or at least a quarter of it (the quarter is proposed). An item whose part was not measured is not eligible.
+  - (proposed) `docs/research/<date>-runtime-measurements.md`: N435's figures quoted as the earlier record with their date, then every number of this unit with the machine or device class, the commit, the command, the run count, the median and the 90th percentile; the thresholds marked recorded or proposed; and for each item of MU-25 the verdict 'eligible' or 'not eligible' by the rule above.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No optimisation and no production instrumentation; no telemetry (offline core); no profiler dependency.
-  - No budget assertion in CI: the two tests record, they do not gate.
-  - Numbers from a sandbox without a GPU are not presented as phone numbers (the script's own warning).
+  - No budget assertion in CI: the new tests record, they do not gate. The existing 150 ms bound (tests/project-edit-time.test.ts:83) is not tightened.
+  - Numbers from a sandbox without a GPU are not presented as phone numbers (the script's own warning), and a throttled desktop browser is not presented as a phone.
+  - No threshold is invented as a fact: the only threshold the repository records is N435's 10 ms; every other one in the record is marked proposed until the user confirms it.
 - **Acceptance criteria.**
-  - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm docs:check` exit 0; the two tests pass.
-  - The record states for every number: measured where, on which commit, by which command.
+  - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm docs:check` exit 0; the new tests pass, and `tests/project-edit-time.test.ts` passes with the fixture imported from the helper.
+  - The record states for every number: measured where, on which commit, by which command, how many runs, median and 90th percentile.
   - `git diff --stat` names no file under `src/`.
-  - If part B was not run, the record says 'not measured in a browser' for each such number and MU-25 stays blocked for the items that need it.
+  - The counts of `tests/model-build-count.test.ts` are compared with the calculated table of modules/store.md (ST-03) and every difference is explained in the record.
+  - If part B was not run, the record says 'not measured in a browser' for each such number and MU-25 stays blocked for the items that need it (the wall drag, the geometry caches, first load).
 - **Required tests.**
-  - New (this unit): `tests/model-build-count.test.ts`, `tests/nesting-run-count.test.tsx`.
-  - Existing, for comparison: `tests/project-edit-time.test.ts`, `tests/app-render-count.test.tsx`, `tests/nesting-golden.test.ts`.
-- **Expected architectural improvement.** No structural number changes. Measurable: run-time quantities with a recorded measurement go from 0 (`data/metrics.json` `unavailable`) to the number recorded; every 'theoretical' performance statement of AUD-004, AUD-006 and AUD-033 gets a measured verdict or stays theoretical by name.
-- **Rollback.** Revert the pull request (two tests and one document). Independently revertible until MU-25 merges.
+  - New (this unit): `tests/model-build-count.test.ts`, `tests/edit-flow-time.test.ts`, `tests/nesting-run-count.test.tsx`.
+  - Existing, the starting harness: `tests/project-edit-time.test.ts` (run with `G487_LOG=1` to print its medians). For comparison: `tests/app-render-count.test.tsx`, `tests/nesting-golden.test.ts`, `tests/precache.test.ts` (its recorded precache size, tests/precache.test.ts:17).
+- **Expected architectural improvement.** No structural number changes. Measurable: run-time quantities with a measurement made on the audited code go from 0 (`data/metrics.json` `unavailable`; N435 is an earlier record, not re-run) to the numbers recorded; every 'theoretical' performance statement of AUD-004, AUD-005, AUD-006 and AUD-033 gets a measured verdict or stays theoretical by name.
+- **Rollback.** Revert the pull request (tests, one helper and one document; the existing harness gets its fixture back). Independently revertible until MU-25 merges.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ### MU-25: Only the optimisations the measurement supports
 
-Phase `performance` · size M · parallel group P7 · gated: D11 · findings AUD-004, AUD-006, AUD-033 · candidates RC-14 · decisions AD-09
+Phase `performance` · size M · parallel group P7 · gated: D11, D9 · findings AUD-004, AUD-005, AUD-006, AUD-033 · candidates RC-14 · decisions AD-09
 
-- **Scope.** Conditional on MU-24's record: reuse of an already built model in the store (AUD-004, BLOAT-021), one shared nesting result per derived view with one worker-run helper (AUD-006, BLOAT-019), and loading the Russian print-name table with the print language (AUD-033). Each item is its own commit and is built only if MU-24 says it matters.
-- **Affected files.** `src/store/designStore.ts`, `src/store/useView.ts`, `src/ui/useNesting.ts`, `src/ui/useEstimate.ts`, `src/ui/Optimizer.tsx`, `src/core/catalog/printName.ts`
+- **Scope.** Conditional on MU-24's record, item by item: reuse of an already built model in the store (AUD-004, BLOAT-021); one shared nesting result per derived view with one worker-run helper (AUD-006, BLOAT-019); deferring the shopping-list recompute that a nesting result triggers (AUD-006); viewer geometry caches that survive a commit, with the replaced geometry freed (AUD-004); the wall drag committing once instead of once per step (AUD-005); and loading the Russian print-name table with the print language (AUD-033). Each item is its own commit and is built only if MU-24's rule makes it eligible and the user picks it. The parse of the seller catalogue is measured in MU-24 and explicitly not an item here.
+- **Affected files.** `src/store/designStore.ts`, `src/store/useView.ts`, `src/ui/useNesting.ts`, `src/ui/useEstimate.ts`, `src/ui/Optimizer.tsx`, `src/core/catalog/printName.ts`, `src/viewer/sceneGeometry.tsx`, `src/viewer/wallDrag.ts`, `src/store/designRoomActions.ts`
   - Edits files created earlier in this plan: `tests/model-build-count.test.ts`, `tests/nesting-run-count.test.tsx`.
-- **Preconditions.** user decision: D11, after reading MU-24's record the user picks which items, if any, are worth building. MU-24 and MU-01 merged. An item whose number MU-24 did not measure is not built.
+- **Preconditions.** user decision: D11, after reading MU-24's record the user confirms or replaces the proposed thresholds and picks which eligible items, if any, are worth building. MU-24 and MU-01 merged. An item whose number MU-24 did not measure is not built. The two viewer items (geometry caches, wall drag) also need MU-24's part B, so D9.
 - **Dependencies.** MU-24, MU-01.
 - **Proposed changes.**
-  - If measured to matter: the model built for the stagger refresh is reused, and `makeView` reuses the placed pieces' models instead of rebuilding per item.
-  - If measured to matter: the chip and the Sheets tab share one nesting run per derived view (the memo idea `src/store/useView.ts` already uses); the two copies of the worker run share one helper; the stale comment is corrected.
-  - If first-load size is measured to matter: the print-name table loads with the print-language dictionary and the names are passed into the core function as an argument, which also removes the core-to-table import.
+  - If eligible: the model built for the stagger refresh (src/store/designStore.ts:176) is reused for the store's model (src/store/designStore.ts:184), and `makeView` reuses the placed pieces' models instead of building every piece again (src/store/useView.ts:150).
+  - If eligible: the chip and the Sheets tab share one nesting run per derived view (the memo idea `src/store/useView.ts` already uses); the two copies of the worker run share one helper; the stale comment is corrected. This saves a run only while a second consumer is mounted (src/ui/Sheets.tsx:19, src/ui/Shopping.tsx:108, src/ui/PrintClient.tsx:24): one screen mounts one chip (src/ui/shell/AppBar.tsx:379, src/ui/shell/EditorWork.tsx:588).
+  - If eligible: the shopping list and the estimate take the sheet counts as a deferred value (src/ui/useEstimate.ts:93, src/ui/useEstimate.ts:110), so the recompute that a nesting result triggers does not block the next edit. React's `useDeferredValue` is already used once (src/ui/wizardParts.tsx:546). The estimate then shows the earlier sheet count for one more render; the pull request says so.
+  - If eligible (part B): the viewer's two geometry caches (src/viewer/sceneGeometry.tsx:31, src/viewer/sceneGeometry.tsx:77) are keyed by what the geometry is made from instead of by the `Panel` object, because every commit makes new panel objects (src/core/build.ts:42, src/core/projectModel.ts:130), and a geometry that no panel uses any more is freed, as the pools already do for box geometries (src/viewer/ViewerScene.tsx:1692). `Acceptance: browser`.
+  - If eligible (part B): the wall drag keeps its steps in a preview, as the other viewer drags do, and commits once on release, instead of one `commitProject` per changed 10 mm step (src/viewer/wallDrag.ts:101, src/store/designRoomActions.ts:103). During the drag the plan and the result panels then show the room as it was; that is a visible change the user accepts under D11 or the item is not built. `Acceptance: browser`.
+  - If first-load time is measured to matter: the print-name table loads with the print-language dictionary and the names are passed into the core function as an argument, which also removes the core-to-table import.
+  - Explicitly excluded, with the reason: the seller catalogue's parse. It is one `JSON.parse` of the 2 705 567-byte file per session (src/core/sellers/index.ts:29; the promise is kept, src/core/sellers/index.ts:24), asked for only when a line links a seller product (src/ui/useEstimate.ts:70). Moving it off the main thread would need a new worker and a copy of the parsed data between threads, whose cost is as unknown as the parse's. MU-24 times the parse; if the user finds it too slow, that is a new unit with its own decision, not a commit of this one.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
-  - No item without a number from MU-24.
+  - No item without a number from MU-24, and none that MU-24's rule does not make eligible.
   - No structural change to derived state (AD-09: do nothing; RC-14: do nothing for `src/store/useView.ts`'s shape).
   - No change to nesting results, to the model or to any document.
-  - No memoisation layer, cache library or new dependency.
+  - No memoisation layer, cache library or new dependency; no cache inside `buildModel`.
+  - No change to the seller catalogue's loading (see the exclusion above).
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - `tests/store-model-invariant.test.ts` (MU-01) passes unchanged; fixing notes are identical with and without the model reuse (RC-14's test).
   - `tests/nesting-golden.test.ts` is identical; a hook test shows two mounted consumers of the same view start one worker job.
+  - If the deferral is built: a test that the estimate's final lines and totals are identical to today's once the deferred value has settled.
+  - If a viewer item is built: `tests/viewer-resources.test.ts` passes, the matching `tools/viewer-profile/find-it.mjs` run is attached, and for the wall drag `tests/project-undo.test.ts` shows one undo step per drag, as today.
   - `tests/warning-print-names.test.tsx` passes; the names are identical when passed in.
-  - MU-24's two counting tests are re-run and the record gets an 'after' column: the gain is stated as measured, with the same command and machine.
+  - MU-24's tests are re-run and the record gets an 'after' column: the gain is stated as measured, with the same command, run count and machine or device class.
   - `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` exits 0 if any store or core path that builds a model changed.
 - **Required tests.**
-  - Before: MU-24's counting tests; `tests/store-model-invariant.test.ts`; the fixing-notes comparison.
-  - Existing, must stay green: `tests/owned-view.test.tsx`, `tests/project-edit-time.test.ts`, `tests/nesting-golden.test.ts`, `tests/warning-print-names.test.tsx`, `tests/bundle-boundary.test.ts`.
-- **Expected architectural improvement.** Theoretical until MU-24 has run: no gain is promised here. The numbers to compare are MU-24's own: model builds per edit, worker jobs per edit, and the first-load chunk size from `pnpm build`. If the print-name item is built, the static import from `src/core/catalog/printName.ts` to the language table goes (1 core-to-table edge to 0, `node tools/architecture-audit/run.mjs`).
+  - Before: MU-24's counting and timing tests; `tests/store-model-invariant.test.ts`; the fixing-notes comparison.
+  - Existing, must stay green: `tests/owned-view.test.tsx`, `tests/project-edit-time.test.ts`, `tests/nesting-golden.test.ts`, `tests/warning-print-names.test.tsx`, `tests/bundle-boundary.test.ts`, `tests/viewer-resources.test.ts`, `tests/project-undo.test.ts`.
+- **Expected architectural improvement.** Theoretical until MU-24 has run: no gain is promised here. The numbers to compare are MU-24's own: model builds per edit, flow medians and 90th percentiles, worker jobs per settled edit, geometries made per commit, the time of a wall-drag step, and the first-load transfer. If the print-name item is built, the static import from `src/core/catalog/printName.ts` to the language table goes (1 core-to-table edge to 0, `node tools/architecture-audit/run.mjs`).
 - **Rollback.** Revert the pull request or a single commit: the items are independent of each other. No stored value is involved.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
@@ -1237,7 +1251,7 @@ P7: MU-25*
 | P4 | MU-15, MU-17, MU-28 | no decision needed: MU-15; when their decision is in: MU-28 (D5, D9), MU-17 (D2) |
 | P5 | MU-07, MU-32 | no decision needed: MU-07, MU-32 |
 | P6 | MU-16, MU-22, MU-26, MU-29 | no decision needed: MU-29, MU-16; when their decision is in: MU-26 (D3), MU-22 (D5) |
-| P7 | MU-25 | when their decision is in: MU-25 (D11) |
+| P7 | MU-25 | when their decision is in: MU-25 (D11, D9) |
 
 The three removal units (MU-26, MU-27, MU-28) all edit `tests/find-it/setup.tsx`, so they fall into three different
 groups; the computed placement follows who is waited for, while the recommended order among them is by size: wizard,
@@ -1263,7 +1277,7 @@ textually.
 | D6 | Whether CI's test skip rule changes (it is a user rule). | MU-31 | the skip stays as it is |
 | D7 | Whether CLAUDE.md's layout lines and viewer exception list are edited. | none; part of MU-32 | MU-32 corrects `docs/architecture.md` only |
 | D8 | Which of the four tables outside the backup belong in it, and whether the backup format counts as a document shape (an ADR under ADR-011 if it does). | no unit of this plan (a later request, with the ADR ruling) | MU-03 pins today's list; no unit changes the backup |
-| D9 | A browser run on request (`pnpm regress`, the viewer profile, a phone-width check); toggle `browser-on-demand`. | MU-06, MU-28; part of MU-24; optional acceptance step of MU-11, MU-17, MU-21, MU-22 | layout, CSS and 3D effects of any unit are 'unverified in a browser' and the reply says so |
+| D9 | A browser run on request (`pnpm regress`, the viewer profile, a phone-width check); toggle `browser-on-demand`. | MU-06, MU-25, MU-28; part of MU-24; optional acceptance step of MU-11, MU-17, MU-21, MU-22 | layout, CSS and 3D effects of any unit are 'unverified in a browser' and the reply says so |
 | D10 | Build the 'on trigger' core units now, or wait for the feature that next changes that code. | MU-18, MU-19 | the goldens of MU-02 exist and the code stays as it is (AD-18's choice A) |
 | D11 | After reading the measurement record: which optimisations, if any, are worth building. | MU-25 | nothing is optimised |
 
@@ -1278,7 +1292,7 @@ recommends asking them in the order wizard, catalog, phone editor.
 | AUD-002 | high | MU-01, MU-12, MU-17 | MU-17 (the flush) only on D2 |
 | AUD-003 | medium | MU-01, MU-12, MU-14, MU-15, MU-16 | MU-01 is the surface list; MU-14 the contract; MU-16 redistributes |
 | AUD-004 | medium | MU-01, MU-24, MU-25 | structure: do nothing (AD-09, RC-14); MU-01 adds the invariant test; MU-25 only if MU-24 measures a cost |
-| AUD-005 | medium | MU-01 | structure: do nothing (RC-12); MU-01 adds the pass-order golden |
+| AUD-005 | medium | MU-01, MU-24, MU-25 | structure: do nothing (RC-12); MU-01 adds the pass-order golden |
 | AUD-006 | low | MU-24, MU-25 | measurement first (MU-24); a change only on D11 |
 | AUD-007 | medium | MU-11, MU-26 | catalog safety flag in MU-11; wizard boards in MU-26 (D3) |
 | AUD-008 | medium | MU-09 | RC-23 then RC-22 in MU-09 (RC-22 depends on RC-23 under the guard's rule); RC-20 and RC-21 stay (do nothing) |
@@ -1436,3 +1450,7 @@ and D3 is the smallest of the three variant decisions.
   candidates, the decisions and the target (34 findings; `AUD-022` retired; `AUD-034` and `AUD-035` new). Its
   cross-references were checked by the generator against `data/findings.json` and
   `data/refactoring-candidates.json` as they stood then; a later change of an id needs the same edit here.
+- Regenerated again after review pass 4 (performance): MU-24 and MU-25 were rewritten, and the performance scores
+  of nine findings changed in the register. No finding id, unit id or dependency changed. The thresholds named in
+  MU-24 are proposals except the one the repository records (10 ms, docs/backlog.md:489); nothing in either unit
+  was run.
