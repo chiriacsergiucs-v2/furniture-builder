@@ -16,12 +16,12 @@
 | side-effect | `src/store/designStore.ts:310` | `commitProject` | One undo step. |
 | persistence | `src/ui/shell/SaveStatus.tsx:86` | project autosave | The room is part of the project document. |
 | rendering | `src/ui/RoomDrawings.tsx:173` | plan | The plan and the 3D room redraw from the project model. |
-| feedback | `src/ui/RoomDrawings.tsx:173` | `notice` | A refused wall edit shows the store notice on the plan. |
+| feedback | `src/ui/RoomDrawings.tsx:173` | `notice` | Store refusals (locks, blocked moves) show on the plan; a refused wall edit returns its reason to the caller instead. |
 
 ## Failure path
 
 - Fewer than three corners: `finishDrawRoom` returns false and nothing changes (`src/store/designRoomActions.ts:75`).
-- A wall edit the geometry refuses: the reason is shown as the notice (`src/store/designRoomActions.ts:91`).
+- A wall edit the geometry refuses: `editRoomWall` returns the reason to its caller without setting the store notice (`src/store/designRoomActions.ts:101`); the caller shows it (caller not traced).
 - A double tap on the same corner is ignored (`src/store/designRoomActions.ts:70`).
 - `setRoom` with an invalid room: only `if (room)` guards the commit (`src/store/designRoomActions.ts:56`).
 

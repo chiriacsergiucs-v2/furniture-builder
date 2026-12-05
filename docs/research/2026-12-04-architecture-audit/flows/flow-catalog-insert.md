@@ -9,7 +9,7 @@
 | Stage | Where | Symbol | What happens |
 | --- | --- | --- | --- |
 | action | `src/ui/CatalogPage.tsx:166` | `take` | "Use this" on a catalog variant; in a project, a tap in Add a piece (`src/ui/Project.tsx:1440`). |
-| handler | `src/core/catalog/index.ts:36` | `insertVariant` | The variant becomes a design with a new id. |
+| handler | `src/core/catalog/index.ts:36` | `insertVariant` | The variant becomes a design; called by the catalog list (`src/ui/Catalog.tsx:380`). |
 | state | `src/store/designStore.ts:578` | `addPiece` | In a project: `makeItem` with the project settings, then `commitProject`. Outside a project: `load` (`src/ui/CatalogPage.tsx:168`). |
 | domain | `src/core/insertTemplate.ts:52` | `insertTemplate` | A saved set of pieces is inserted as a block (`src/store/designStore.ts:1091`). |
 | calculation | `src/core/drag3d.ts:77` | `floorDrop` | A drag into 3D computes the drop place while moving (`src/viewer/catalogDrop.tsx:67`) and `addPieceAt` commits it (`src/store/designStore.ts:586`). |

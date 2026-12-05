@@ -1862,5 +1862,547 @@
       "Render depends on the mounted viewer through module state (renderBridge.ts:18, :38)",
       "Raw exception text shown untranslated (RenderDialog.tsx:106)"
     ]
+  },
+  {
+    "id": "catalog-insert",
+    "name": "Catalog insert (a catalog or saved piece into a design or project)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/CatalogPage.tsx",
+        "symbol": "take",
+        "line": 166
+      },
+      {
+        "stage": "handler",
+        "file": "src/core/catalog/index.ts",
+        "symbol": "insertVariant",
+        "line": 36
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "addPiece",
+        "line": 578
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/insertTemplate.ts",
+        "symbol": "insertTemplate",
+        "line": 52
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/drag3d.ts",
+        "symbol": "floorDrop",
+        "line": 77
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 584
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/CatalogPage.tsx",
+        "symbol": "itemFacts",
+        "line": 79
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Project.tsx",
+        "symbol": "listDesigns",
+        "line": 1449
+      }
+    ],
+    "failurePath": "No project open: addPiece returns silently (src/store/designStore.ts:580). Saved pieces that cannot be read are reported in the list (src/ui/Project.tsx:1449). A template that inserts nothing returns an empty list (src/store/designStore.ts:1095). addPiece does not read the commit result (src/store/designStore.ts:583).",
+    "doc": "flows/flow-catalog-insert.md",
+    "issues": [
+      "addPiece ignores the commit result then sets selection: two updates (designStore.ts:583-584)",
+      "insertTemplate makes at least three store updates (designStore.ts:1096-1098)",
+      "Catalog page builds a model per variant for card facts (CatalogPage.tsx:79, :902) - cost not measured",
+      "Three ways to add a piece with three placement rules (addPiece, addPieceAt, insertTemplate + placeAt)"
+    ]
+  },
+  {
+    "id": "room-walls",
+    "name": "Room and walls (draw, edit, presets)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/RoomDrawings.tsx",
+        "symbol": "addRoomCorner",
+        "line": 160
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/designRoomActions.ts",
+        "symbol": "addRoomCorner",
+        "line": 64
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designRoomActions.ts",
+        "symbol": "finishDrawRoom",
+        "line": 73
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/roomEdit.ts",
+        "symbol": "moveWall",
+        "line": 54
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "commitProject",
+        "line": 310
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 86
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/RoomDrawings.tsx",
+        "symbol": "notice",
+        "line": 173
+      },
+      {
+        "stage": "feedback",
+        "file": "src/store/designRoomActions.ts",
+        "symbol": "reason",
+        "line": 101
+      }
+    ],
+    "failurePath": "Fewer than three corners: finishDrawRoom returns false (src/store/designRoomActions.ts:75). A refused wall edit returns its reason to the caller without setting the store notice (src/store/designRoomActions.ts:101). A repeated corner is ignored (:70).",
+    "doc": "flows/flow-room-walls.md",
+    "issues": [
+      "Callers set schemaVersion that commitProject sets again (designRoomActions.ts:56, :103, :121; designStore.ts:361)",
+      "finishDrawRoom makes two store updates and computes closeOutline twice (designRoomActions.ts:76-84)",
+      "Three ways to define a room, each its own action (designRoomActions.ts:52, :73, :109)"
+    ]
+  },
+  {
+    "id": "room-wall-fill",
+    "name": "Fill a wall or a room with suggested pieces",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/App.tsx",
+        "symbol": "onFillWall",
+        "line": 170
+      },
+      {
+        "stage": "handler",
+        "file": "src/core/wallfill.ts",
+        "symbol": "checkWall",
+        "line": 176
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/wallfill.ts",
+        "symbol": "suggestMixes",
+        "line": 839
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/wallfill.ts",
+        "symbol": "mixProject",
+        "line": 802
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/WallFill.tsx",
+        "symbol": "saveProject",
+        "line": 199
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/RoomFill.tsx",
+        "symbol": "openProject",
+        "line": 394
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/db.ts",
+        "symbol": "savedRows",
+        "line": 276
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/App.tsx",
+        "symbol": "onOpened",
+        "line": 177
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/WallFill.tsx",
+        "symbol": "catch",
+        "line": 203
+      }
+    ],
+    "failurePath": "A wall or room that cannot be filled lists its issues (src/core/wallfill.ts:176, src/core/roomfill.ts:444). A storage failure on Use is caught and the dialog shows the save error (src/ui/WallFill.tsx:203, src/ui/RoomFill.tsx:398).",
+    "doc": "flows/flow-room-wall-fill.md",
+    "issues": [
+      "Further copies of save project/open project/close/navigate (WallFill.tsx:199-202, RoomFill.tsx:393-394)",
+      "Each suggestion is a full project document (wallfill.ts:802) - cost not measured",
+      "Two parallel fill engines and dialogs (wallfill.ts, roomfill.ts)"
+    ]
+  },
+  {
+    "id": "project-templates",
+    "name": "Project templates and piece templates",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "SaveProjectTemplate",
+        "line": 118
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "templateFromProject",
+        "line": 157
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/projectTemplate.ts",
+        "symbol": "validateProjectTemplate",
+        "line": 434
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveProjectTemplate",
+        "line": 664
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectTemplate.ts",
+        "symbol": "projectFromTemplate",
+        "line": 301
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "openProject",
+        "line": 406
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "ProjectTemplateList",
+        "line": 179
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "setMsg",
+        "line": 163
+      }
+    ],
+    "failurePath": "Storage failures while saving or listing are caught and shown in the dialog or list (src/ui/ProjectTemplates.tsx:55, :207, :253). A dialog closed before the save returns leaves the project saved but not opened (:405).",
+    "doc": "flows/flow-project-templates.md",
+    "issues": [
+      "Another copy of new project/save/open (ProjectTemplates.tsx:400-406)",
+      "Template editing reuses the store's single design slot; autosave special-cases it (designStore.ts:1226, SaveStatus.tsx:69)",
+      "Component file owns storage calls, file export and navigation (ProjectTemplates.tsx:161, :340, :406)"
+    ]
+  },
+  {
+    "id": "cutlist-nesting",
+    "name": "Cut list, sheet layouts (nesting) and the stand-alone optimizer",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/useView.ts",
+        "symbol": "viewOf",
+        "line": 129
+      },
+      {
+        "stage": "state",
+        "file": "src/store/useView.ts",
+        "symbol": "makeView",
+        "line": 137
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/cutlist.ts",
+        "symbol": "cutlist",
+        "line": 63
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/nesting/fromDesign.ts",
+        "symbol": "nestingJobs",
+        "line": 8
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/useNesting.ts",
+        "symbol": "postMessage",
+        "line": 46
+      },
+      {
+        "stage": "calculation",
+        "file": "packages/nesting/src/place.ts",
+        "symbol": "nest",
+        "line": 476
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Sheets.tsx",
+        "symbol": "useNesting",
+        "line": 19
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/useNesting.ts",
+        "symbol": "error",
+        "line": 45
+      }
+    ],
+    "failurePath": "Design errors block the layout (src/ui/useNesting.ts:24, :27). A worker that cannot be created falls back to the main thread (:49); a worker error shows 'The sheet layout could not run in this browser.' (:45). A stale result is dropped by id (:34) but its job is not cancelled.",
+    "doc": "flows/flow-cutlist-nesting.md",
+    "issues": [
+      "Nesting runs after every edit with no sheet view open: useEstimate calls useNesting(true) and EstimateChip is always mounted (useEstimate.ts:51, EstimateChip.tsx:13, AppBar.tsx:379, EditorWork.tsx:590) - not measured",
+      "One worker and one run per hook instance (useNesting.ts:22; Sheets.tsx:19, Shopping.tsx:108, PrintClient.tsx:24)",
+      "Effect depends on the whole view (useNesting.ts:56) - theoretical",
+      "Superseded jobs are not cancelled - theoretical",
+      "Optimizer page repeats the worker logic (Optimizer.tsx:60, :67)",
+      "Project view rebuilds each piece for fixings (useView.ts:150)"
+    ]
+  },
+  {
+    "id": "shopping-prices",
+    "name": "Shopping list, prices and the estimate",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "storePrice",
+        "line": 117
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/priceStore.ts",
+        "symbol": "setPrice",
+        "line": 35
+      },
+      {
+        "stage": "state",
+        "file": "src/store/priceStore.ts",
+        "symbol": "usePrices",
+        "line": 20
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/shopping.ts",
+        "symbol": "shoppingList",
+        "line": 139
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/prices.ts",
+        "symbol": "estimate",
+        "line": 146
+      },
+      {
+        "stage": "persistence",
+        "file": "src/store/priceStore.ts",
+        "symbol": "savePrice",
+        "line": 37
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "parsePricesCsv",
+        "line": 132
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "useEstimate",
+        "line": 108
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "setMsg",
+        "line": 117
+      }
+    ],
+    "failurePath": "A price that cannot be saved shows 'The price could not be saved on this device.' (src/ui/Shopping.tsx:117) but the store keeps the unsaved price (src/store/priceStore.ts:36). Unreadable prices set state failed (src/store/priceStore.ts:32). Design errors block the exports (src/ui/Shopping.tsx:197).",
+    "doc": "flows/flow-shopping-prices.md",
+    "issues": [
+      "Optimistic price with no rollback (priceStore.ts:36-37)",
+      "Estimate drags nesting into every mounted consumer (useEstimate.ts:51)",
+      "load never retries after failed (priceStore.ts:24)"
+    ]
+  },
+  {
+    "id": "language-switch",
+    "name": "Language switch (app language and print language)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "switchLang",
+        "line": 21
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "writeLocal",
+        "line": 23
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "reload",
+        "line": 24
+      },
+      {
+        "stage": "state",
+        "file": "src/langInit.ts",
+        "symbol": "langReady",
+        "line": 29
+      },
+      {
+        "stage": "domain",
+        "file": "packages/i18n/src/index.ts",
+        "symbol": "loadDictionary",
+        "line": 54
+      },
+      {
+        "stage": "calculation",
+        "file": "src/main.tsx",
+        "symbol": "langReady",
+        "line": 35
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "writeLocal",
+        "line": 23
+      },
+      {
+        "stage": "rendering",
+        "file": "src/main.tsx",
+        "symbol": "start",
+        "line": 43
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "langFailed",
+        "line": 69
+      }
+    ],
+    "failurePath": "Local storage refuses the write: switchLang returns false and the menu shows an alert (src/ui/shell/LanguageMenu.tsx:23, :69). A Russian chunk that fails to load is an unhandled rejection: no catch in loadDictionary (packages/i18n/src/index.ts:56), langReady (src/langInit.ts:29) or void start() (src/main.tsx:43), so the page stays empty (not reproduced).",
+    "doc": "flows/flow-language-switch.md",
+    "issues": [
+      "A language change is a full page reload (LanguageMenu.tsx:24)",
+      "Two storage places for two language settings (LanguageMenu.tsx:23, :32)",
+      "Start-up awaits the dictionary with no catch (main.tsx:35, :43)"
+    ]
+  },
+  {
+    "id": "project-versions",
+    "name": "Project versions (History panel: save, restore, delete)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/History.tsx",
+        "symbol": "restoreVersion",
+        "line": 182
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/versions.ts",
+        "symbol": "restoreVersion",
+        "line": 32
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveProjectVersion",
+        "line": 520
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/versions.ts",
+        "symbol": "restoredProject",
+        "line": 38
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "restoreProjectTo",
+        "line": 1101
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/versions.ts",
+        "symbol": "keepSessionVersion",
+        "line": 23
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/History.tsx",
+        "symbol": "onSavedChange",
+        "line": 271
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/History.tsx",
+        "symbol": "restored",
+        "line": 182
+      }
+    ],
+    "failurePath": "A project changed or switched while the backup version was written: restoreVersion returns false (src/store/versions.ts:37). A version of another project: false (:34). A failed automatic session version is swallowed (src/ui/shell/SaveStatus.tsx:93).",
+    "doc": "flows/flow-project-versions.md",
+    "issues": [
+      "History.tsx subscribes to the persistence event bus directly (History.tsx:271)",
+      "Version logic split over store state, autosave component and versions.ts (designStore.ts:1106, SaveStatus.tsx:93, versions.ts:23)",
+      "Failed session version is silent (SaveStatus.tsx:93)"
+    ]
   }
 ]
