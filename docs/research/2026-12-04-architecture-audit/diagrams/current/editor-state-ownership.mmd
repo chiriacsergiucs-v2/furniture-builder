@@ -31,7 +31,7 @@ flowchart LR
   P_IDB["IndexedDB rows designs and projects"]
   P_LS["localStorage keys"]
   COMMIT["commit and commitProject, the only document writers"]
-  UI_EDIT["Editor components, 73 files call useDesign"]
+  UI_EDIT["Editor components, 60 files call the useDesign hook, 73 name the store"]
 
   UI_EDIT -->|"actions"| COMMIT
   COMMIT --> D_DOC

@@ -2129,18 +2129,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low-medium
 - Necessity: Low
 
-### G-650: Architecture audit goal written, audit not run
-
-- Status: Open
-- Origin: goals/architecture-audit.md (N470)
-- Missing: The rest of stage 3 of the audit: findings, roadmap, review passes 3 to 5, the executive summary and the stage 3 gate. Stages 1 and 2 passed their gates (2026-12-05); splitability and the target architecture are written, not reviewed; progress: `python3 -I tools/architecture-audit/check.py status`.
-- Request: Run it now (build the goal file); goal-runner runs only on the user's word
-- Questions: none
-- Suggested pick: Run stage 1 with: goal-runner goals/architecture-audit.md (AUDIT_STAGE=1)
-- Work: High
-- Impact: High
-- Necessity: Medium
-
 ### G-651: Audit diagrams are linted, not rendered
 
 - Status: Open
@@ -2198,5 +2186,29 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: none
 - Suggested pick: Measure in the performance phase of the roadmap, with the browser-on-demand toggle
 - Work: Medium
+- Impact: Low
+- Necessity: Low
+
+### G-657: Audit: corrections after review passes 3 to 5 not re-reviewed
+
+- Status: Open
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L63, L64, L72 (N470, review/specification-diff.md)
+- Missing: A further review of the corrections made after passes 3, 4 and 5. Passes 4 and 5 ran at the same time, and each reviewer applied one perspective to a sample, not all eleven duties to the whole package.
+- Request: Architecture audit specification, requirement 18 (review passes)
+- Questions: none
+- Suggested pick: Re-review the corrected synthesis documents before the first roadmap unit is built
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
+### G-658: Audit: partial cross-links and proposed-state diagrams
+
+- Status: Open
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L61, L69, L70, L71 (N470, review/specification-diff.md)
+- Missing: Finding-to-diagram links in the findings register; proposed-state diagrams beyond the five drawn; the per-file facts in human-readable tables (they are complete in JSON only); the migration-dependencies diagram redrawn for units MU-01 to MU-33.
+- Request: Architecture audit specification, requirement 14 and 17 (diagrams, documentation package)
+- Questions: none
+- Suggested pick: Redraw the migration-dependencies diagram when the first roadmap unit is picked; leave the rest
+- Work: Low-medium
 - Impact: Low
 - Necessity: Low

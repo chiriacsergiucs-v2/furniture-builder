@@ -39,7 +39,10 @@
     "verdict": "redistributes",
     "verdictReason": "The largest function in the file is 290 lines with cyclomatic 38 (measured); no function gets simpler by moving. Fan-in is 4 and the transitive dependents are 8 production files, so nothing outside notices. What improves is review size and merge conflicts on a file with churn 69. The two reducing steps hidden in the file are separate and small: a typed refusal in place of the notice regex (see Coupling kinds, implicit contracts) and one shared Stands-on control.",
     "doNothingWeighed": "Weighed. Do nothing costs only navigation in a 2354-line file; it is defensible. The split is worth doing only together with the sections test, which is the real gain (the file has no test of what each editor shows).",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-020"
+    ]
   },
   {
     "id": "RC-02",
@@ -76,7 +79,11 @@
     "verdict": "redistributes",
     "verdictReason": "Fan-in 4, transitive dependents 6 production files; cyclomatic max 43 and cognitive max 62 sit inside `RoomSection`, which a file move leaves as it is. The only step that removes something is pulling the scan orchestration out of the component: it takes the UI → persistence dynamic import and four awaits out of a render function and makes them testable.",
     "doNothingWeighed": "Weighed. With no test importing the file, do nothing is the safer choice until the sections test exists; the split is then cheap. Splitting first and testing later would be the wrong order.",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-010",
+      "AUD-020"
+    ]
   },
   {
     "id": "RC-03",
@@ -108,7 +115,12 @@
     "verdict": "redistributes",
     "verdictReason": "The decisions stay the same and stay together; they move from a component body into a hook. Transitive dependents: 2 production files. The measurable gain is testability (the controller has no test and cannot be reached without the whole app) and one real reduction, the module flag. The larger reduction is not a split at all: the component carries two device variants behind `fb:canvasEditor` (`src/ui/shell/EditorWork.tsx:235`), and removing one of them is a product decision (BLOAT-012 in [code-bloat-audit.md](code-bloat-audit.md)).",
     "doNothingWeighed": "Weighed. If the canvas flag is about to be retired either way, do nothing until then: half of the branches leave with the flag, and a hook cut now would be cut again.",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-011",
+      "AUD-020",
+      "AUD-025"
+    ]
   },
   {
     "id": "RC-04",
@@ -146,7 +158,9 @@
     "verdict": "do-nothing",
     "verdictReason": "Cohesive, small and simple by every measured number; 7 direct and 78 transitive production dependents come from four small exports (`useCanvas` 4 importers, `openLens` 2). A split would create files of one hook each.",
     "doNothingWeighed": "Chosen. The contracts it carries are recorded for the findings batch; a typed request (a field id in place of a label) is a change to the request shape, done where it is next touched, and not a split.",
-    "findings": []
+    "findings": [
+      "AUD-011"
+    ]
   },
   {
     "id": "RC-05",
@@ -205,8 +219,10 @@
     "rollback": "revert",
     "verdict": "reduces",
     "verdictReason": "It removes dependencies and moves no code: a file with churn 56 (rank 9 among the hotspots) stops being a dependency of about 19 files that never used it, and its transitive dependents (39 production files today) shrink with it.",
-    "doNothingWeighed": "Weighed. Do nothing leaves a false hotspot in every later measurement; the change is too cheap to defer.",
-    "findings": []
+    "doNothingWeighed": "Weighed. Do nothing leaves a false hotspot in every later measurement; the change is judged small (S; its cost was not measured), so nothing was found that argues for deferring it.",
+    "findings": [
+      "AUD-010"
+    ]
   },
   {
     "id": "RC-07",
@@ -233,11 +249,14 @@
     "verdict": "redistributes",
     "verdictReason": "Fan-in 1, churn 22; the page is already isolated behind a lazy boundary, so nothing else is coupled to its size. The import function is the one part whose extraction adds a test seam.",
     "doNothingWeighed": "Weighed, and preferred until the catalog finder flag is decided: the removal (one layout) is the reduction, the split is not.",
-    "findings": []
+    "findings": [
+      "AUD-027",
+      "AUD-025"
+    ]
   },
   {
     "id": "RC-08",
-    "title": "The export error gate written in six UI files",
+    "title": "The export error test written at six UI sites: five blocking gates and one warning",
     "files": [
       "src/core/build.ts",
       "src/ui/Output.tsx",
@@ -246,6 +265,7 @@
       "src/ui/shell/MoreMenu.tsx",
       "src/ui/useNesting.ts",
       "src/ui/ShareDialogs.tsx",
+      "src/ui/ReviewPack.tsx",
       "src/ui/shell/checkCounts.ts"
     ],
     "symbols": [
@@ -253,31 +273,40 @@
       "useCheckCounts",
       "blocked"
     ],
-    "currentResponsibilities": "Verified by reading. \"Any diagnostic of severity error\" is spelled out at `src/ui/Output.tsx:138`, `src/ui/Shopping.tsx:197`, `src/ui/Assembly.tsx:188`, `src/ui/shell/MoreMenu.tsx:59`, `src/ui/useNesting.ts:24` and `src/ui/ShareDialogs.tsx:282`. The core helper for exactly this (`src/core/build.ts:276`) has no caller in `src` or `packages` (grep for `hasErrors(` in this batch: no result). A store-level counter already exists for the shell (`src/ui/shell/checkCounts.ts:12`). Five copies read the shared view; the one in the More menu reads the piece model, because it gates the piece-only SVG and Fusion exports.",
-    "proposedResponsibilities": "One predicate, `hasErrors`, widened to take anything with `diagnostics`, used by all six sites; the blocked reason text (repeated at `src/ui/Shopping.tsx:199` and `src/ui/shell/MoreMenu.tsx:60`) beside it.",
+    "currentResponsibilities": "Verified by reading; the list was made with `git grep -n \"severity === 'error'\" -- src packages` in review pass 3. Two things are told apart. A **gate** is the yes-or-no test \"any diagnostic of severity error\", used to disable an output or to show a warning. It is spelled out at six sites in six files. Five block: `src/ui/Output.tsx:138`, `src/ui/Shopping.tsx:197`, `src/ui/Assembly.tsx:188`, `src/ui/shell/MoreMenu.tsx:59` and `src/ui/useNesting.ts:24`. One only warns and blocks nothing: `src/ui/ShareDialogs.tsx:282`. A **counter** is a number of errors shown to the user; it blocks nothing. There are six: `src/ui/Output.tsx:39`, `src/ui/ReviewPack.tsx:80`, `src/ui/CatalogPage.tsx:82`, `src/ui/Inspector.tsx:404`, `src/ui/ShareDialogs.tsx:285` and the shell's `src/ui/shell/checkCounts.ts:15`. The core helper for the gate (`src/core/build.ts:276`) has no caller in `src` or `packages` (grep for `hasErrors(`: no result). Five of the six gate sites read the shared view; the one in the More menu reads the piece model, because it gates the piece-only SVG and Fusion exports.",
+    "proposedResponsibilities": "One predicate, `hasErrors`, widened to take anything with `diagnostics`, used by the six gate sites (five blocking, one warning); the blocked reason text (repeated at `src/ui/Shopping.tsx:199` and `src/ui/shell/MoreMenu.tsx:60`) beside it. The six counters are out of scope: a count is not this predicate.",
     "mustMove": "nothing moves; six expressions become six calls.",
-    "mustRemain": "Which diagnostics each site passes (view or piece model): the More menu case is deliberate and must not be unified by accident.",
+    "mustRemain": "Which diagnostics each site passes (view or piece model): the More menu case is deliberate and must not be unified by accident. The six counters, as they are.",
     "publicInterface": "`hasErrors(m: { diagnostics: Diagnostic[] }): boolean` (a widening of the present parameter type; no ADR, since no type in `src/core/types.ts` changes).",
     "stateChanges": "none",
     "sideEffects": "none",
     "adapters": "none",
-    "requiredTests": "Protecting today: `hasErrors` is called by 2 test files ([code-bloat-audit.md](code-bloat-audit.md) BLOAT-007). Blocking through the app: `tests/prints-exports-ui.test.tsx:1`. Missing: One table test: with an error diagnostic in the open piece and in the open project, each export, print and share control is disabled or carries the note. Not found as one table in the repo. Regression acceptance: The table passes before and after; a grep for the spelled-out expression in `src/ui` finds none of the six sites.",
-    "risks": "Small. The value of the change is also small: each copy is one line. ADR-008 says errors block export and are never hidden, so the worth is in having one place that defines \"blocked\" when a seventh export is added.",
+    "requiredTests": "Protecting today: `hasErrors` is called by 2 test files ([code-bloat-audit.md](code-bloat-audit.md) BLOAT-007). Blocking through the app: `tests/prints-exports-ui.test.tsx:1`. Missing: One table test: with an error diagnostic in the open piece and in the open project, each export, print and share control is disabled or carries the note. Not found as one table in the repo. Regression acceptance: The table passes before and after; a grep for the spelled-out `some(...)` expression in `src/ui` finds none of the six gate sites (the counters, which use `filter` or `reduce`, remain).",
+    "risks": "Small. The value of the change is also small: each copy is one line. ADR-008 says errors block export and are never hidden, so the worth is in having one place that defines \"blocked\" when another export is added.",
     "complexity": "S (judgement).",
     "independentlyDeployable": "yes",
     "rollback": "revert",
     "verdict": "reduces",
-    "verdictReason": "Six definitions of one rule become one, and a helper that is exported only for tests gets a production caller. No new abstraction is added; the helper exists.",
+    "verdictReason": "Six copies of one yes-or-no rule become one, and a helper that is exported only for tests gets a production caller. No new abstraction is added; the helper exists.",
     "doNothingWeighed": "Weighed. Defensible: six one-line copies of a stable rule cost little. It is listed because the hard rule it implements (ADR-008) has no single enforcement point today, and the table test is worth having in either case.",
-    "findings": []
+    "findings": [
+      "AUD-014",
+      "AUD-030"
+    ]
   },
   {
     "id": "RC-09",
-    "title": "\"New project → save → open\" written five times",
+    "title": "\"Save a new document, then open it\" written at twelve UI sites",
     "files": [
       "src/ui/shell/ProjectsPage.tsx",
       "src/ui/Dialogs.tsx",
       "src/ui/ProjectTemplates.tsx",
+      "src/ui/WallFill.tsx",
+      "src/ui/RoomFill.tsx",
+      "src/ui/History.tsx",
+      "src/ui/shell/importFile.ts",
+      "src/ui/ShareDialogs.tsx",
+      "src/ui/wizardParts.tsx",
       "src/store/libraryStore.ts",
       "src/store/designStore.ts"
     ],
@@ -285,25 +314,31 @@
       "newProject",
       "projectFromTemplate",
       "saveProject",
-      "openProject"
+      "openProject",
+      "saveDesign",
+      "load",
+      "importDocument"
     ],
-    "currentResponsibilities": "Verified by reading. The sequence \"make a project, save it, and open it only if the save worked\" (ADR-193, ADR-248 in the comments) is written out, each time with its own copy of the failure text, at `src/ui/shell/ProjectsPage.tsx:119`, `src/ui/shell/ProjectsPage.tsx:165`, `src/ui/Dialogs.tsx:104`, `src/ui/Dialogs.tsx:237` and `src/ui/ProjectTemplates.tsx:400`. Each caller also carries its own guard against a second tap (`src/ui/Dialogs.tsx:102`, `src/ui/Dialogs.tsx:235`, `src/ui/ProjectTemplates.tsx:403`).",
-    "proposedResponsibilities": "One workflow function in `src/store` (the directory already holds workflows: `src/store/saveToCatalog.ts`, `src/store/versions.ts`), proposed `createAndOpenProject(make)`, which saves, opens on success and returns a result the caller shows.",
+    "currentResponsibilities": "Verified by reading every site in review pass 3; the list was made with `git grep -n \"saveProject(\\|saveDesign(\" -- src`. The sequence \"save a new document, and open it only if the save worked\" (ADR-193, ADR-248 in the comments) is written out at twelve sites. Nine are for a project: `src/ui/shell/ProjectsPage.tsx:122`, `src/ui/shell/ProjectsPage.tsx:167`, `src/ui/Dialogs.tsx:106`, `src/ui/Dialogs.tsx:237`, `src/ui/ProjectTemplates.tsx:404`, `src/ui/WallFill.tsx:199`, `src/ui/RoomFill.tsx:393`, `src/ui/History.tsx:312` and `src/ui/shell/importFile.ts:101`. Three are for a piece: `src/ui/shell/importFile.ts:105`, `src/ui/ShareDialogs.tsx:216` and `src/ui/wizardParts.tsx:751`. Not a site: `src/ui/Variables.tsx:499` saves a project copy and does not open it. The first version of this candidate counted five (the two in `ProjectsPage`, the two in `Dialogs`, `ProjectTemplates`); the other seven carry the same rule. Callers also carry their own guard against a second tap (`src/ui/Dialogs.tsx:102`, `src/ui/Dialogs.tsx:235`, `src/ui/ProjectTemplates.tsx:403`).",
+    "proposedResponsibilities": "One workflow module in `src/store` (the directory already holds workflows: `src/store/saveToCatalog.ts`, `src/store/versions.ts`) with one function per document kind: proposed `createAndOpenProject(make)` for the nine project sites and proposed `saveAndLoadDesign(design)` for the three piece sites. Each saves, opens on success and returns a result the caller shows. The piece function loads with `fromStorage` after its own save, which removes the second write of a new piece (AUD-034).",
     "mustMove": "the save-then-open order and the failure outcome.",
-    "mustRemain": "Asking for a name (`src/ui/shell/ProjectsPage.tsx:115`), closing a dialog, and the in-flight guard of each dialog, which also keeps the made project for a retry (`src/ui/Dialogs.tsx:234`): these are UI concerns and differ per caller.",
-    "publicInterface": "`createAndOpenProject(make: () => Project): Promise<{ ok: true } | { ok: false }>` (proposed); the failure text stays one `t()` key used by the callers.",
+    "mustRemain": "Asking for a name (`src/ui/shell/ProjectsPage.tsx:115`), closing a dialog, the in-flight guard of each dialog, which also keeps the made project for a retry (`src/ui/Dialogs.tsx:234`), the wizard's branch that adds the piece to the open project instead of loading it (`src/ui/wizardParts.tsx:752`), and the import's handling of pictures and models before the save (`src/ui/shell/importFile.ts:94`): these differ per caller.",
+    "publicInterface": "`createAndOpenProject(make: () => Project): Promise<{ ok: true } | { ok: false }>` and `saveAndLoadDesign(design: Design): Promise<{ ok: true } | { ok: false }>` (both proposed); the failure texts stay `t()` keys used by the callers.",
     "stateChanges": "none",
-    "sideEffects": "The IndexedDB write and the store `openProject` call move from five components into one function.",
+    "sideEffects": "The IndexedDB write and the store `openProject` or `load` call move from nine UI files into one module.",
     "adapters": "none",
-    "requiredTests": "Protecting today: Through the app: `tests/find-it/library-saves.test.tsx:1`; store-level open and undo reset in `tests/project-undo.test.ts:1`. Missing: A unit test of the function with a failing save: nothing opens, the result says so. Not found in the repo for any of the five copies as a unit. Regression acceptance: Each of the five entry points still shows the same message on a failed save and opens nothing; one tap makes one project (the existing guards stay).",
-    "risks": "The five copies are not identical: one replaces the open item before a delete (`src/ui/shell/ProjectsPage.tsx:161`), two reuse a project made by an earlier failed attempt. A function that hides those differences would be wrong; it must cover only the common three steps.",
-    "complexity": "S (judgement).",
-    "independentlyDeployable": "yes",
+    "requiredTests": "Protecting today: Through the app: `tests/find-it/library-saves.test.tsx:1`; store-level open and undo reset in `tests/project-undo.test.ts:1`. Missing: A unit test of each function with a failing save (nothing opens, the result says so) and with a succeeding save (opened once, saved once, no second write by autosave for a piece). Not found in the repo for any of the twelve copies as a unit. Regression acceptance: Each of the twelve entry points still shows the same message on a failed save and opens nothing; one tap makes one document (the existing guards stay).",
+    "risks": "The copies are not identical: one replaces the open item before a delete (`src/ui/shell/ProjectsPage.tsx:161`), two reuse a project made by an earlier failed attempt, the import has one `catch` for every failure after validation (`src/ui/shell/importFile.ts:117`), and the wizard either loads the piece or adds it to the open project. A function that hides those differences would be wrong; each must cover only the common steps.",
+    "complexity": "S to M (judgement): the functions are small; nine UI files change, one site at a time.",
+    "independentlyDeployable": "yes; each site can switch in its own change.",
     "rollback": "revert",
     "verdict": "reduces",
-    "verdictReason": "A persistence rule that protects user data (never open what was not saved) gets one implementation and a unit test, and five components stop calling storage and the store in sequence.",
-    "doNothingWeighed": "Weighed. The copies work; the cost is that the rule has to be remembered a sixth time.",
-    "findings": []
+    "verdictReason": "A persistence rule that protects user data (never open what was not saved) gets one implementation per document kind and a unit test, and nine UI files stop calling storage and the store in sequence.",
+    "doNothingWeighed": "Weighed. The copies work; the cost is that the rule has to be remembered a thirteenth time.",
+    "findings": [
+      "AUD-015",
+      "AUD-034"
+    ]
   },
   {
     "id": "RC-10",
@@ -313,7 +348,8 @@
       "src/ui/shell/AppBar.tsx",
       "src/store/designStore.ts",
       "src/store/libraryStore.ts",
-      "src/store/versions.ts"
+      "src/store/versions.ts",
+      "src/store/assistantRun.ts"
     ],
     "symbols": [
       "SaveStatus",
@@ -324,22 +360,26 @@
       "keepSessionVersion"
     ],
     "currentResponsibilities": "Verified by reading. A status badge does three jobs: reopen the last project or piece at start-up (`src/ui/shell/SaveStatus.tsx:38`), autosave the open piece and the open project 400 ms after a change (`src/ui/shell/SaveStatus.tsx:66`, `src/ui/shell/SaveStatus.tsx:86`), and show the result (`src/ui/shell/SaveStatus.tsx:101`). It writes the store outside any action (`src/ui/shell/SaveStatus.tsx:60`), and saving exists only while the component is mounted in the bar (`src/ui/shell/AppBar.tsx:377`).",
-    "proposedResponsibilities": "A store-level module (proposed `src/store/autosave.ts`) that subscribes to `useDesign`, owns the start-up reopen, the timers and a small `saveState` value; `SaveStatus` only reads that value. A flush on `pagehide` becomes possible once the timers are not tied to a component.",
+    "proposedResponsibilities": "A store-level module (proposed `src/store/autosave.ts`) that subscribes to `useDesign`, owns the start-up reopen, the timers and a small `saveState` value; `SaveStatus` only reads that value. How the subscriber decides that a notification is a change to save is an **open design problem** (see fact 11): it is not solved by comparing `dirtyAt`. A flush on `pagehide` becomes possible once the timers are not tied to a component.",
     "mustMove": "The three effects and the `started` gate; the rule \"inside a project or a template edit, the piece is not saved to the library\" (`src/ui/shell/SaveStatus.tsx:69`); the rule \"untouched after opening from storage: nothing is written\" (`src/ui/shell/SaveStatus.tsx:72`); the session-version call (`src/ui/shell/SaveStatus.tsx:93`).",
     "mustRemain": "The badge markup and texts (`src/ui/shell/SaveStatus.tsx:17`); the 400 ms delay and the zero delay for a freshly opened template (`src/ui/shell/SaveStatus.tsx:80`); `dirtyAt` and `projectDirtyAt` as the triggers (`src/store/designStore.ts:187`, `src/store/designStore.ts:371`).",
     "publicInterface": "`startAutosave(): () => void`, called once at app start, and `useSaveState(): SaveState` (proposed).",
     "stateChanges": "`started` and `save` move from component state to the module. `pristine: true` at start-up becomes a store action in place of `useDesign.setState` from the UI. No document shape or Dexie schema changes, so no ADR.",
     "sideEffects": "IndexedDB writes, the two localStorage pointers (`src/ui/shell/SaveStatus.tsx:70`, `src/ui/shell/SaveStatus.tsx:88`) and the timers leave React. The dependency direction stays `src/store` → `src/persist` (already the case through `src/store/libraryStore.ts`).",
     "adapters": "`SaveStatus({ shown })` keeps its prop; while both exist, only one may run, so the switch is one commit, not a period with two savers.",
-    "requiredTests": "Protecting today: No test imports the file (measured). Through the app: `tests/find-it/library-saves.test.tsx:1`; storage: `tests/audit-saving.test.tsx:1`. Missing: With fake timers and the real store: (1) nothing is written before the reopen settles; (2) the placeholder is never saved; (3) one write per burst of edits, 400 ms after the last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a session version; (6) a failed write yields `failed`; (7) the last-project pointer during a template edit (ST-07 in [modules/store.md](modules/store.md)). None found as a unit in the repo. Regression acceptance: The seven cases are written against the unchanged component first and pass unchanged after the move; the app-level save tests pass.",
-    "risks": "This is the data-safety path: a mistake loses work. The start-up gate is an implicit contract (`src/ui/shell/SaveStatus.tsx:37`). A module subscriber runs for every store notification, including the intermediate states of the assistant preview (`src/store/assistantRun.ts:80`), where the component effect only sees committed renders; the subscriber must compare `dirtyAt` values, as the effects do through their dependency arrays (theoretical difference; not run). Adding a `pagehide` flush is a behaviour change and a separate step.",
+    "requiredTests": "Protecting today: No test imports the file (measured). Through the app: `tests/find-it/library-saves.test.tsx:1`; storage: `tests/audit-saving.test.tsx:1`. Missing: With time and storage controlled in one of two ways, both theoretical and not run ([testing-audit.md](testing-audit.md) section 6.4): a `toFake` list (`setTimeout`, `clearTimeout`, `Date`) with the real store and the fake IndexedDB, or a mocked `src/store/libraryStore.ts` with promises the test settles itself; cases 1 and 6 need a promise the test controls and can only be written the second way. The cases: (1) nothing is written before the reopen settles; (2) the placeholder is never saved; (3) one write per burst of edits, 400 ms after the last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a session version; (6) a failed write yields `failed`; (7) the last-project pointer during a template edit (ST-07 in [modules/store.md](modules/store.md)); (8) the assistant preview: after `previewPlan` on an open piece and on an open project, with the timers run out, no row was written and no pointer changed, whether the document had unsaved edits before the preview or not (in the first case exactly the pre-preview document is written, once). None found as a unit in the repo. Regression acceptance: The eight cases are written against the unchanged component first and pass unchanged after the move; the app-level save tests pass.",
+    "risks": "This is the data-safety path: a mistake loses work. The start-up gate is an implicit contract (`src/ui/shell/SaveStatus.tsx:37`). **Open design problem (verified by reading; behaviour not run, theoretical).** The assistant preview runs its plan on the live store and then restores the whole state (`src/store/assistantRun.ts:63`, `src/store/assistantRun.ts:80`). Each previewed call goes through `commit`, which sets a new `dirtyAt` and `pristine: false` (`src/store/designStore.ts:187`, `src/store/designStore.ts:188`). A store subscriber is called for every `set`, so it sees these intermediate states; comparing `dirtyAt` detects them, it does not skip them. Today the autosave is a React effect keyed on `design` and `dirtyAt` (`src/ui/shell/SaveStatus.tsx:83`) that reads `pristine` when it runs (`src/ui/shell/SaveStatus.tsx:72`) and captures the `design` of that render (`src/ui/shell/SaveStatus.tsx:76`); the preview is synchronous, so the effect is expected to see only the restored state (not run). A subscriber that schedules a write when it is notified, with the document of that notification, would save the previewed document 400 ms later although \"the preview leaves no trace\". Guards that would work, by reading only: (a) the subscriber only starts or restarts a timer, and the decision is made when the timer fires, against the store as it is then: write only if the document object differs from the one last written or loaded, and never from a captured intermediate state; (b) the preview sets a module mark for its duration and the autosave module ignores notifications while it is set, which adds a contract between two store modules. Neither was built or run; case 8 of fact 10 decides between them. Adding a `pagehide` flush is a behaviour change and a separate step.",
     "complexity": "M (judgement); the tests are most of the work.",
     "independentlyDeployable": "yes, after its characterization tests.",
     "rollback": "revert the one commit; saved rows are untouched because the write functions do not change.",
     "verdict": "reduces",
-    "verdictReason": "It removes a component-lifetime dependency (no bar, no saving), a UI → store direct write and a UI → persistence orchestration, and it makes the most important side effect of the app testable without rendering. Nothing is added except the module that owns it.",
+    "verdictReason": "It removes a component-lifetime dependency (no bar, no saving), a UI → store direct write and a UI → persistence orchestration, and it makes the most important side effect of the app testable without rendering. What is added: one module with a store subscriber and the two timers it takes over from the component, and with them the open question of fact 11.",
     "doNothingWeighed": "Weighed. The code is 112 lines, churn 1, and works. Do nothing is acceptable only if the characterization tests are still written, because today no unit test pins the start-up gate.",
-    "findings": []
+    "findings": [
+      "AUD-001",
+      "AUD-002",
+      "AUD-020"
+    ]
   },
   {
     "id": "RC-11",
@@ -369,7 +409,7 @@
     "stateChanges": "none. One store, one state object, the same keys.",
     "sideEffects": "none; the localStorage read and write for \"change all copies\" (`src/store/designStore.ts:136`, `src/store/designStore.ts:138`) stay.",
     "adapters": "none; 83 production files and 103 test files import `useDesign` from the same path (measured).",
-    "requiredTests": "Protecting today: 103 test files import the store (measured), among them `tests/store-shape.test.ts:1` (one notification per edit), `tests/project-undo.test.ts:1`, `tests/place-and-undo.test.ts:1`, `tests/back-to-project-commit.test.ts:1`; `tests/assistant.test.ts:1` fails when an action is neither catalogued nor excluded. Missing: The surface list (sorted state keys and action names against a committed list) and the property test \"a seeded sequence of actions, undo all, deep-equal to the start\" of [testing-audit.md](testing-audit.md) section 6.4. Not found in the repo. Regression acceptance: The surface list is identical; the 103 importing tests pass unchanged; `tests/store-shape.test.ts:1` still counts one notification per edit.",
+    "requiredTests": "Protecting today: 103 test files import the store (measured), among them `tests/store-shape.test.ts:1` (one notification per edit), `tests/project-undo.test.ts:1`, `tests/place-and-undo.test.ts:1`, `tests/back-to-project-commit.test.ts:1`; `tests/assistant.test.ts:1` fails when an action is neither catalogued nor excluded. Missing: The surface list (sorted state keys and action names against a committed list) and the property test \"a seeded sequence of actions, undo all, deep-equal to the start\" of [testing-audit.md](testing-audit.md) section 6.4. The property test has to name its sequence length and the flows it leaves out: the history is capped at 100 steps (`src/store/designStore.ts:116`, `src/store/designStore.ts:185`), and an edit to a piece drilled into from the project editor does not push to `past` (`src/store/designStore.ts:181`). Not found in the repo. Regression acceptance: The surface list is identical; the 103 importing tests pass unchanged; `tests/store-shape.test.ts:1` still counts one notification per edit.",
     "risks": "Spread order decides which definition wins if two slices define the same key; the surface test catches a lost key, not a shadowed one. The file has churn 107, so each slice move conflicts with open work and is best done one family at a time. The helper object becoming the place where everything is put is the failure mode: it already has 13 members.",
     "complexity": "S per family, M in total (judgement).",
     "independentlyDeployable": "yes, one family per pull request.",
@@ -377,7 +417,9 @@
     "verdict": "redistributes",
     "verdictReason": "Cyclomatic max is 23 and nesting max 2 (measured): the file is long, not tangled. Every action still goes through the same two commit functions and the same state object, so coupling is unchanged; 117 production files depend on the store transitively before and after. The gain is review size and fewer conflicts in the second most-churned file.",
     "doNothingWeighed": "Weighed. Do nothing is reasonable for the actions that use the closure variables and for the commit paths themselves. For the leaf families the move is cheap because the seam exists; a new seam would not be justified.",
-    "findings": []
+    "findings": [
+      "AUD-003"
+    ]
   },
   {
     "id": "RC-12",
@@ -425,7 +467,9 @@
     "verdict": "do-nothing",
     "verdictReason": "The function is 82 lines and reads top to bottom; its complexity is the domain rule order, which no extraction removes. Splitting it over files would hide the order that is its whole content.",
     "doNothingWeighed": "Chosen for the structure. Two things are still worth doing and are not splits: the golden that pins the order, and (after a measurement, which this audit did not make) skipping passes whose inputs did not change.",
-    "findings": []
+    "findings": [
+      "AUD-005"
+    ]
   },
   {
     "id": "RC-13",
@@ -463,7 +507,9 @@
     "verdict": "reduces",
     "verdictReason": "It removes two fields, two effects and two cross-store reads inside selectors, and closes the one-render window in which a pinned or entered id points at a space that no longer exists (theoretical; not reproduced). The alternative of splitting `useDesign` into a domain store and a session store was weighed and rejected: the commit paths set document, derived model and selection in one `set` (`src/store/designStore.ts:203`, `src/store/designStore.ts:388`), and that atomicity is what the tests count.",
     "doNothingWeighed": "Weighed. The effects work and the tests pass; the cost is the pattern being copied the next time a per-design id is added to `useUi`.",
-    "findings": []
+    "findings": [
+      "AUD-029"
+    ]
   },
   {
     "id": "RC-14",
@@ -494,7 +540,9 @@
     "verdict": "do-nothing",
     "verdictReason": "212 lines, cyclomatic max 10, one job (ADR-004: one projection shared by every panel). It is the single place where results are derived, with 12 direct and 26 transitive production dependents that all want exactly that.",
     "doNothingWeighed": "Chosen. The stored-versus-memo inconsistency stage 2 lists is a naming matter: the store keeps what edits need, this file keeps what only results need.",
-    "findings": []
+    "findings": [
+      "AUD-004"
+    ]
   },
   {
     "id": "RC-15",
@@ -527,9 +575,12 @@
     "independentlyDeployable": "yes; the two steps are independent.",
     "rollback": "revert; documents and stored data are untouched.",
     "verdict": "reduces",
-    "verdictReason": "Step 1 removes a real dependency: 18 files that need an id stop depending on a 1662-line file with churn 52 and, through it, on catalog module state. Step 2 takes the validator and its catalog import out of the file the generators import, which shrinks what the model cluster carries. `design.ts` has 219 transitive production dependents by value edges; neither step lowers that number, but both lower what those dependents pull in.",
+    "verdictReason": "Step 1 is about fan-in, not cycles (the file is in no import cycle; AUD-035). It removes a real dependency: 18 files that need an id stop depending on a 1662-line file with churn 52 and, through it, on catalog module state. Step 2 takes the validator and its catalog import out of the file the generators import, which shrinks what the model cluster carries. `design.ts` has 219 transitive production dependents by value edges; neither step lowers that number, but both lower what those dependents pull in.",
     "doNothingWeighed": "Weighed. Do nothing keeps a correct, well-tested file. The case against it is churn: the file is changed more than any core file except the barrel, and four unrelated reasons to change it share one history.",
-    "findings": []
+    "findings": [
+      "AUD-028",
+      "AUD-035"
+    ]
   },
   {
     "id": "RC-16",
@@ -560,7 +611,9 @@
     "verdict": "redistributes",
     "verdictReason": "The decisions are the document fields; they neither shrink nor decouple when grouped. Fan-in of `src/core/projectValidate.ts` is 4 and its churn 9, so nothing waits on it. The golden corpus is the valuable part and is worth having with or without the sectioning.",
     "doNothingWeighed": "Weighed, and preferred for `validateProject` and `validateProjectTemplate`: low churn, pure, read top to bottom. For `validateDesign` the move in RC-15 is the moment to section it, not before.",
-    "findings": []
+    "findings": [
+      "AUD-028"
+    ]
   },
   {
     "id": "RC-17",
@@ -587,7 +640,7 @@
     "stateChanges": "none; the function is pure.",
     "sideEffects": "none",
     "adapters": "none",
-    "requiredTests": "Protecting today: `tests/fuzz.test.ts:1` (geometric invariants for random designs), `tests/constructions.test.ts:1`, `tests/diagnostic-golden.test.ts:1`, `tests/project-rows-golden.test.ts:1`; about 72 test files reach it through `buildModel` ([testing-audit.md](testing-audit.md) section 5). Missing: The model golden: the full ordered panel list (id, role, label, box, material, bands) of every template, catalog variant and sample project. The row golden groups equal parts and the fuzz test checks invariants, so a panel that moves but keeps its size is invisible today ([testing-audit.md](testing-audit.md) section 6.6). Not found in the repo. Regression acceptance: The model golden is byte-identical; `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` passes before and after; the diagnostics golden is identical.",
+    "requiredTests": "Protecting today: `tests/fuzz.test.ts:1` (geometric invariants for random designs), `tests/constructions.test.ts:1`, `tests/diagnostic-golden.test.ts:1`, `tests/project-rows-golden.test.ts:1`; 73 test files import `src/core/build.ts` and reach it through `buildModel` (measured, `data/test-map.json`) ([testing-audit.md](testing-audit.md) section 5). Missing: The model golden: the full ordered panel list (id, role, label, box, material, bands) of every template, catalog variant and sample project (proposed, not built). Ids cannot be committed as the model gives them: a panel id is built from the id of its space (`src/core/cabinet.ts:310`) and space ids are random (`src/core/design.ts:28`). Proposed: normalise ids by order of appearance before writing and comparing, as `tests/panel-front-kind.test.ts:74` already does; the other options (a stub of `crypto.randomUUID`, committed fixture documents) are weighed in [testing-audit.md](testing-audit.md) section 6.6. The row golden groups equal parts and the fuzz test checks invariants, so a panel that moves but keeps its size is invisible today ([testing-audit.md](testing-audit.md) section 6.6). Not found in the repo. Regression acceptance: The model golden is byte-identical, and its determinism was checked first by running the test twice on the unchanged code, in two separate processes, the second time with the write switch off; `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` passes before and after; the diagnostics golden is identical.",
     "risks": "High for a one-step rewrite: integer millimetre arithmetic (ADR-003), id stability and push order are all implicit. A context object with 15 members is itself a sign that the branch is not independent. Fan-in looks small (8) but the transitive dependents by value edges are 201 production files, because `src/core/build.ts:3` imports it and almost everything imports the build.",
     "complexity": "L for the whole function, M for the drawers branch alone (judgement).",
     "independentlyDeployable": "yes, one branch per pull request, each behind the golden.",
@@ -595,7 +648,10 @@
     "verdict": "redistributes",
     "verdictReason": "The geometry rules stay the same and stay coupled through the shared output and the opening context; extraction makes each branch readable and individually reviewable and lowers the per-function maximum, and does not remove a decision. It is still worth doing, because churn is 32 and every change is made inside one 1225-line closure, but it should be sold as readability and reviewability, not as decoupling.",
     "doNothingWeighed": "Weighed. Do nothing was the stage 2 verdict before churn was recomputed; it remains the right verdict until the model golden exists. After that, branch-by-branch extraction at the next functional change is the lowest-risk path; a dedicated rewrite is not justified.",
-    "findings": []
+    "findings": [
+      "AUD-028",
+      "AUD-023"
+    ]
   },
   {
     "id": "RC-18",
@@ -634,7 +690,9 @@
     "verdict": "redistributes",
     "verdictReason": "Type imports are erased, so the 11 type-only importers gain nothing at run time, and the 32 value importers mostly want the geometry, which still sits under the same re-export. The largest function is `roomChecks` (151 lines, `src/core/room.ts:531`) and the highest cyclomatic value, 62, is `validateRoom` (`src/core/room.ts:938`); a file split leaves both as they are. What a split buys is that a change to a check no longer shows as a change to the file that defines the document type.",
     "doNothingWeighed": "Weighed, and close. Stage 2 moved this file from \"do nothing\" to \"candidate\" on churn 22; re-read here, the split is harmless and cheap but changes no dependency that matters while core stays one package. Do it only together with a decision to cut the room into a package.",
-    "findings": []
+    "findings": [
+      "AUD-028"
+    ]
   },
   {
     "id": "RC-19",
@@ -703,7 +761,9 @@
     "verdict": "do-nothing",
     "verdictReason": "The two directions are one algorithm (place, then check what the placement shares). Injecting the function would replace a visible import with an invisible parameter, which is the kind of abstraction requirement 9 warns against.",
     "doNothingWeighed": "Chosen. `docs/architecture.md:90` should say that these files are one unit, as the guard already does (`tests/core-boundary.test.ts:302`).",
-    "findings": []
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-21",
@@ -734,14 +794,16 @@
     "sideEffects": "none",
     "adapters": "the barrel.",
     "requiredTests": "Protecting today: `tests/core-boundary.test.ts:405` pins the group; behaviour through `tests/arrange.test.ts:1`, `tests/align.test.ts:1`, `tests/connections-typed.test.ts:1`. Missing: none for a move behind the barrel; the allowed-cycle list in the guard must be edited in the same change, since it matches groups exactly. Regression acceptance: The cycle guard lists a smaller group or none; all barrel-importing tests pass unchanged.",
-    "risks": "The second cut point (`src/core/selection.ts:7` → arrange → groupMove → selection) is a real mutual dependency between selection actions and group moves; moving one function may leave a three-file cycle. Not tried.",
+    "risks": "The second cut point (`src/core/selection.ts:7` → arrange → groupMove → selection) is a real mutual dependency between selection actions and group moves; moving one function leaves a three-file cycle. Simulated in review pass 3 (`python3 -I tools/architecture-audit/closure.py --scc`, last block): without the edge from `projectMove.ts` to `connections.ts`, the value cycle of five becomes one of three (`arrange`, `groupMove`, `selection`); the guard's 16-file group does not change, because the type edges still join it. No code was changed (theoretical).",
     "complexity": "M (judgement).",
     "independentlyDeployable": "yes",
     "rollback": "revert",
     "verdict": "do-nothing",
-    "verdictReason": "The group is hidden behind the barrel, has no consumer that needs one member without the others (21 production files import `projectMove.ts`, all inside features that move pieces), and is pinned by a guard. Untangling it produces a tidier graph and no change a consumer can observe, unless core is cut into packages.",
+    "verdictReason": "The change would reduce: the simulation shows the five-file value cycle becoming a three-file one. It is still not recommended, and `do-nothing` is the recommendation, not a claim that nothing would get smaller. A cycle cut is recommended here only when three things hold: (1) its effect on the graph was computed; (2) it moves declarations or stateless helpers only, at cost S; (3) it serves a rule or a precondition that is written down. RC-23 and RC-22 meet all three (see there). RC-21 meets the first only: the cut moves the function that removes a piece (cost M), its second cut point was not tried, and no rule asks for it: the group is hidden behind the barrel, no consumer needs one member without the others (21 production files import `projectMove.ts`, all inside features that move pieces), and AD-04 notes that an internal cycle would not block a package cut.",
     "doNothingWeighed": "Chosen, conditionally: revisit only if the project cluster is to become a workspace package, where an internal cycle still would not block the cut.",
-    "findings": []
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-22",
@@ -764,22 +826,24 @@
       "variableDiagnostics"
     ],
     "currentResponsibilities": "Measured from the graph edges and verified at the cited lines. The model builder imports the four others (`src/core/projectModel.ts:2`, `src/core/projectModel.ts:3`, `src/core/projectModel.ts:9`, `src/core/projectModel.ts:23`). Three back edges close the cycle: `materialKey`, a string function of a material (`src/core/projectModel.ts:39`), imported by `src/core/projectWorktops.ts:32`; `requestName`, a label function (`src/core/projectWorktops.ts:645`), imported by `src/core/variables.ts:22`; and the three output functions that live in the profiles file and call the builder (`src/core/projectProfiles.ts:354`, `src/core/projectProfiles.ts:504`, `src/core/projectProfiles.ts:519`, import at `src/core/projectProfiles.ts:27`).",
-    "proposedResponsibilities": "`materialKey` beside the material helpers; `requestName` beside the run request type; the three output functions in a project output file above the builder. The builder and `variables.ts` then leave the cycle; a three-file cycle of runs, worktops and profiles remains.",
+    "proposedResponsibilities": "`materialKey` beside the material helpers; `requestName` beside the run request type; the three output functions (with their helper `piecesOf`, `src/core/projectProfiles.ts:492`) in a project output file above the builder. Effect, computed with `python3 -I tools/architecture-audit/closure.py --scc` (edges changed, no code changed; theoretical): by value edges the five-file cycle becomes a three-file cycle of runs, worktops and profiles, with or without RC-23. Under the guard's rule, which also counts type edges, the result depends on RC-23: after RC-23 the groups are 5, 3 and 3 and both the builder and `variables.ts` are in none; without RC-23 the groups are 12 and 3, the builder is out and `variables.ts` stays in the group of 12 through its type edges with the document file.",
     "mustMove": "Five functions (and `runMaterial` if only the output functions use it in that file: its uses at `src/core/projectProfiles.ts:372` are inside the first output function).",
     "mustRemain": "`buildProjectModel` and its signature; the barrel exports; the remaining mutual imports between runs, worktops and profiles (`src/core/projectRuns.ts:2`, `src/core/projectRuns.ts:3`, `src/core/projectWorktops.ts:4`, `src/core/projectWorktops.ts:15`).",
     "publicInterface": "unchanged names through the barrel.",
     "stateChanges": "none",
     "sideEffects": "none",
     "adapters": "the barrel; files that import `materialKey` from the builder directly (nine, per [modules/core.md](modules/core.md)) change one import line or use a re-export.",
-    "requiredTests": "Protecting today: `tests/core-boundary.test.ts:405`; `tests/project-rows-golden.test.ts:1` pins the project cut list and hardware; `src/core/projectModel.ts` has no direct test importer (measured). Missing: none for moves behind the barrel. Regression acceptance: The cycle guard is edited to the smaller group and passes; the row golden is identical.",
-    "risks": "Whether the builder really leaves the cycle was derived from the edge list, not by running the guard (theoretical). `src/core/projectModel.ts` and `src/core/projectRuns.ts` have churn 1 because they were split out recently: the cluster is still settling.",
+    "requiredTests": "Protecting today: `tests/core-boundary.test.ts:405`; `tests/project-rows-golden.test.ts:1` pins the project cut list and hardware; `src/core/projectModel.ts` has no direct test importer (measured). Missing: none for moves behind the barrel. Regression acceptance: After RC-23: the cycle guard is edited to the groups of 5, 3 and 3 and passes; the row golden is identical.",
+    "risks": "The effect was computed from the edge list, not by running the guard on changed code (theoretical). The simulation assumes that the whole import of the builder leaves the profiles file; that holds if `piecesOf` moves with the output functions, since every use of that import is at or after `src/core/projectProfiles.ts:354` (read in review pass 3). `src/core/projectModel.ts` and `src/core/projectRuns.ts` have churn 1 because they were split out recently: the cluster is still settling.",
     "complexity": "S to M (judgement).",
-    "independentlyDeployable": "yes",
+    "independentlyDeployable": "no: after RC-23. Alone it changes the value cycle as described, but the guard's allowed group would have to be rewritten as groups of 12 and 3, with `variables.ts` still inside; with RC-23 first, each change shrinks the group cleanly.",
     "rollback": "revert",
     "verdict": "reduces",
-    "verdictReason": "Two of the three back edges exist only because a general helper sits in a specific file; moving them removes dependencies without adding anything. The output functions leaving the profiles file also puts \"output is a projection of the model\" (ADR-004) into the import direction. The remaining three-file cycle is honest mutual recursion and is left alone.",
+    "verdictReason": "It meets the three conditions for a recommended cycle cut (stated under RC-21): the effect was computed; it moves two stateless helpers and three output functions, cost S to M; and it serves written rules: a general helper should not sit in a specific file, and \"output is a projection of the model\" (ADR-004) becomes the import direction. Edges are removed without a parameter or a callback taking their place. The remaining three-file cycle is mutual recursion and is left alone. This is a structural gain only; no consumer observes it at run time.",
     "doNothingWeighed": "Weighed. Acceptable while the 16 files are treated as one module, which is the repository's stated position. The moves are cheap, so the question is only priority: low.",
-    "findings": []
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-23",
@@ -805,15 +869,17 @@
     "stateChanges": "none",
     "sideEffects": "none",
     "adapters": "the re-export from `connections.ts`.",
-    "requiredTests": "Protecting today: `tests/core-boundary.test.ts:411` (the document types are in no import cycle) and `tests/core-boundary.test.ts:405`. Missing: none; types only. The guard for type files could add `projectDoc` to its list once it is a leaf. Regression acceptance: `pnpm typecheck` passes; a regenerated graph shows the document file outside the type-inclusive component (16 → at most 15 files; theoretical until run).",
+    "requiredTests": "Protecting today: `tests/core-boundary.test.ts:411` (the document types are in no import cycle) and `tests/core-boundary.test.ts:405`. Missing: none; types only. The guard for type files could add `projectDoc` to its list once it is a leaf. Regression acceptance: `pnpm typecheck` passes; a regenerated graph shows the 16-file group gone and three groups of 5, 5 and 3 files in its place, the document file, `compat.ts` and `sizeLock.ts` in none (computed with `python3 -I tools/architecture-audit/closure.py --scc`; theoretical until the guard runs on changed code). The guard's allow-list is edited to those three groups in the same change.",
     "risks": "`src/core/variableCore.ts` must not import the document file by value, or the edge only moves (not checked beyond the graph: the file is not in the 16-file component today, which suggests it does not).",
     "complexity": "S (judgement).",
     "independentlyDeployable": "yes",
     "rollback": "revert",
     "verdict": "reduces",
-    "verdictReason": "The document type is the most imported file of the cluster; making it a leaf means \"depends on the project shape\" stops implying \"depends on the move, placement and model code\" in every graph and for any later package cut. No run-time behaviour is involved.",
-    "doNothingWeighed": "Weighed. No run-time cost today; the gain is structural only. It is listed because it is the cheapest change with the widest effect on the graph.",
-    "findings": []
+    "verdictReason": "It meets the three conditions for a recommended cycle cut (stated under RC-21): the effect was computed (the 16-file group falls apart into the three value cycles, 13 files); it moves one interface and one import specifier, cost S; and it serves written rules: the guard already demands that document types are in no cycle for the other type files (`tests/core-boundary.test.ts:411`), and AD-04 names it as the precondition of any model or project package. The document type is the most imported file of the cluster; as a leaf, \"depends on the project shape\" stops implying \"depends on the move, placement and model code\". No run-time behaviour is involved.",
+    "doNothingWeighed": "Weighed. No run-time cost today; the gain is structural only, as for RC-22. It is listed because it is the cheapest change with the widest effect on the graph.",
+    "findings": [
+      "AUD-008"
+    ]
   },
   {
     "id": "RC-24",
@@ -849,7 +915,9 @@
     "verdict": "do-nothing",
     "verdictReason": "Fan-in 1, churn 17, 7 transitive production dependents: the file is isolated behind the lazy viewer and changes less often than the editor files. A split by component would redistribute 2009 lines with no proof of equivalence available in CI.",
     "doNothingWeighed": "Chosen. The item to carry forward is the missing proof, not the size: a browser gate for the viewer comes before any viewer refactoring.",
-    "findings": []
+    "findings": [
+      "AUD-016"
+    ]
   },
   {
     "id": "RC-25",
@@ -874,9 +942,10 @@
     "independentlyDeployable": "not applicable",
     "rollback": "not applicable",
     "verdict": "do-nothing",
-    "verdictReason": "Its churn is the strongest argument for a split in the viewer, and the absence of any test, even a stubbed one, is the stronger argument against doing it now. The body was not read in full in this batch, so a firmer verdict than \"not yet\" would be unsupported.",
-    "doNothingWeighed": "Chosen, as \"not before the viewer has a gate\". This is the candidate most likely to change verdict once RC-24's precondition is met.",
-    "findings": []
+    "verdictReason": "Not evaluated (body not read): only the head of the component and its measured numbers were looked at, so no verdict on a split is given. The JSON value `do-nothing` means \"no change is proposed now\", not \"judged and found fine\". What is known: its churn is the strongest argument for a split in the viewer, and the absence of any test, even a stubbed one, is the argument against doing one now.",
+    "doNothingWeighed": "Not weighed as a verdict. No change is proposed before the viewer has a gate; this is the candidate most likely to get a real verdict once RC-24's precondition is met and the body is read.",
+    "findings": [],
+    "verdictNote": "not evaluated (body not read)"
   },
   {
     "id": "RC-26",
@@ -909,7 +978,9 @@
     "verdict": "do-nothing",
     "verdictReason": "The measured duplication is 31 lines; the cyclomatic maxima are 14, 9 and 12; an earlier audit already merged two of the family into `axisDrag`. The remaining size is the gesture itself.",
     "doNothingWeighed": "Chosen.",
-    "findings": []
+    "findings": [
+      "AUD-016"
+    ]
   },
   {
     "id": "RC-27",
@@ -941,7 +1012,10 @@
     "verdict": "reduces",
     "verdictReason": "Removal is the only change in this list that deletes whole components: 389 or 421 lines (measured file sizes) and one flag. No split of either file would achieve as much.",
     "doNothingWeighed": "Weighed. Correct until the user decides; listed so the roadmap puts the decision before any work on either file.",
-    "findings": []
+    "findings": [
+      "AUD-025",
+      "AUD-021"
+    ]
   },
   {
     "id": "RC-28",
@@ -972,11 +1046,13 @@
     "verdict": "do-nothing",
     "verdictReason": "Cyclomatic max 5 (measured); the length is the schema history, which may not be edited. 10 production files import it directly, all through the allowed paths.",
     "doNothingWeighed": "Chosen.",
-    "findings": []
+    "findings": [
+      "AUD-031"
+    ]
   },
   {
     "id": "RC-29",
-    "title": "Large single-purpose files with few importers",
+    "title": "Eleven large single-purpose files with few importers (not evaluated)",
     "files": [
       "src/core/roomfill.ts",
       "src/core/wallfill.ts",
@@ -1015,8 +1091,9 @@
     "independentlyDeployable": "not applicable",
     "rollback": "not applicable",
     "verdict": "do-nothing",
-    "verdictReason": "Fan-in is 1 to 5 for all but the two builders, so the size of these files is paid only by whoever edits them; none is in a cycle of its own making; the complexity is the algorithm. Churn is above the third quartile for several (22 for the two fill files), which makes them the first to look at again, not candidates today.",
-    "doNothingWeighed": "Chosen, as stage 2 chose it after its churn revision.",
-    "findings": []
+    "verdictReason": "Not evaluated (bodies not read): this row is a list of files that met a size or complexity threshold and were not read in this batch, not a judgement of them, and it is kept as one row for that reason. The JSON value `do-nothing` means \"no change is proposed now\". What is measured: fan-in is 1 to 5 for all but the two builders, and none is in a cycle of its own making. Low fan-in does not show that a file is fine inside (RC-17 looks at `src/core/cabinet.ts`, fan-in 8, for what is inside it); it only says who pays for its size. Churn is above the third quartile for several (22 for the two fill files), which makes them the first to read.",
+    "doNothingWeighed": "Not weighed file by file. Stage 2 read these files and proposed no split after its churn revision ([modules/core.md](modules/core.md)); this batch did not repeat that reading.",
+    "findings": [],
+    "verdictNote": "not evaluated (body not read)"
   }
 ]

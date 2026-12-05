@@ -1866,13 +1866,8 @@
       },
       {
         "id": "T_DOCS",
-        "label": "Docs and id checks",
+        "label": "Docs check with the Python unit tests, and the id check",
         "ref": "scripts/check-docs.py"
-      },
-      {
-        "id": "T_SQL",
-        "label": "SQL test script",
-        "ref": "tools/supabase/test-sql.sh"
       },
       {
         "id": "MANUAL",
@@ -1893,6 +1888,11 @@
         "id": "T_FUZZBIG",
         "label": "Large fuzz run",
         "ref": "tests/fuzz.test.ts"
+      },
+      {
+        "id": "T_SQL",
+        "label": "SQL test script (on request, not in CI)",
+        "ref": "tools/supabase/test-sql.sh"
       },
       {
         "id": "SETUP",
@@ -2264,7 +2264,7 @@
       },
       {
         "id": "WORKFLOW",
-        "label": "Proposed createAndOpenProject workflow function in src/store (AD-06, RC-09)",
+        "label": "Proposed createAndOpenProject and saveAndLoadDesign workflow functions in src/store (AD-06, RC-09)",
         "proposed": true
       },
       {
@@ -2437,7 +2437,7 @@
       },
       {
         "id": "CALLERS",
-        "label": "Call sites of create, save, open (one of three files)",
+        "label": "Call sites of save, then open (one of nine UI files)",
         "ref": "src/ui/shell/ProjectsPage.tsx"
       },
       {
@@ -2452,7 +2452,7 @@
       },
       {
         "id": "WORKFLOW",
-        "label": "Proposed createAndOpenProject function (RC-09)",
+        "label": "Proposed createAndOpenProject and saveAndLoadDesign functions (RC-09)",
         "proposed": true
       },
       {
@@ -2526,7 +2526,7 @@
       },
       {
         "id": "RC22",
-        "label": "RC-22 cycle (c) reduced",
+        "label": "RC-22 cycle (c) reduced, after RC-23",
         "proposed": true
       },
       {
@@ -2567,7 +2567,7 @@
       },
       {
         "id": "AD07B",
-        "label": "AD-07 step 3, user-decided behaviour changes",
+        "label": "AD-07 step 3, user-decided behaviour changes (failed reopen of AUD-001, pagehide flush)",
         "proposed": true
       },
       {
@@ -2784,7 +2784,7 @@
       },
       {
         "id": "CALLERS",
-        "label": "New project call sites (one of three files)",
+        "label": "Save-then-open call sites (one of nine UI files)",
         "ref": "src/ui/shell/ProjectsPage.tsx"
       },
       {
@@ -2814,7 +2814,7 @@
       },
       {
         "id": "WORKFLOW",
-        "label": "Proposed createAndOpenProject function (AD-06, RC-09)",
+        "label": "Proposed createAndOpenProject and saveAndLoadDesign functions (AD-06, RC-09)",
         "proposed": true
       },
       {

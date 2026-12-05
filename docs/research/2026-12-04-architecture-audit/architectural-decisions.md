@@ -18,33 +18,34 @@ How each section is built:
 - The cells are **judgement**, in words, relative to today ("same", "better", "worse"). No cell is a measurement.
   Every performance cell is theoretical: nothing was run in a browser in this audit. Effort uses S, M and L as
   [editor-splitability.md](editor-splitability.md) does.
-- **Chosen**, **Reason**, **Relates to** (the `RC` ids of
-  [data/refactoring-candidates.json](data/refactoring-candidates.json)), **ADR**, and **What would change this
-  decision**.
+- **Chosen**, **Reason**, **Relates to** (the `AUD` ids of [findings-register.md](findings-register.md) first, then
+  the `RC` ids of [data/refactoring-candidates.json](data/refactoring-candidates.json)), **ADR**, and **What would
+  change this decision**. The finding ids were added in review pass 3 and agree with `relatedDecisions` in
+  [data/findings.json](data/findings.json) in both directions (checked by script).
 
 Summary:
 
-| Id | Subject | Chosen | Relates to | ADR |
-| -- | ------- | ------ | ---------- | --- |
-| AD-01 | Layer directions that hold but are not enforced | B: add them to the existing scan and lint | none | no ADR needed |
-| AD-02 | Feature boundaries in the UI | A, plus removing two accidental edges | RC-06, RC-02 | no ADR needed |
-| AD-03 | Core cycles and leaf modules | B: type leaf, cheap back edges, id leaf | RC-23, RC-22, RC-15, RC-20, RC-21 | no ADR needed |
-| AD-04 | Further workspace packages | A: do nothing now; ADR-279 stands | RC-21, RC-23, RC-22 | one ADR per package (ADR-279) |
-| AD-05 | Core state written by the UI | B: arguments, when the files are next changed | none | no ADR needed |
-| AD-06 | Where workflows live | B: workflow functions in `src/store` | RC-09 | no ADR needed |
-| AD-07 | Owner of autosave and start-up reopen | B: a store-level module | RC-10 | no ADR needed |
-| AD-08 | Owner of the selection context; one store or two | B: two fields move into `useDesign` | RC-13 | no ADR needed |
-| AD-09 | Derived state and the working copy | A: do nothing, plus one invariant test | RC-14, RC-12 | no ADR needed |
-| AD-10 | The store's write contract and file structure | B: actions only, a surface test, slices on the existing seam | RC-11, RC-10, RC-12 | no ADR needed |
-| AD-11 | Editor decomposition | B: file moves along existing seams, tests first | RC-01, RC-02, RC-03, RC-07, RC-04, RC-05 | no ADR needed |
-| AD-12 | The export error gate | B: one predicate, six callers | RC-08 | no ADR needed |
-| AD-13 | Edit refusals as text | B: the reason as a value beside the text | none | no ADR needed |
-| AD-14 | The viewer boundary | A: do nothing in code; write the contract down | RC-24, RC-25, RC-26 | no ADR needed |
-| AD-15 | Access to persistence; adapters | A: do nothing | RC-28 | no ADR needed |
-| AD-16 | Testing boundary | B: the characterization tests the candidates name | all moving candidates | no ADR needed |
-| AD-17 | Variants behind device flags | the user decides; then delete one side | RC-27, RC-03, RC-07 | no ADR needed |
-| AD-18 | Large core functions and files | A for most; B for validation and the drawers branch, on trigger | RC-15, RC-16, RC-17, RC-18, RC-19, RC-29 | no ADR needed |
-| AD-19 | The written architecture | B: correct the documents | none | no ADR needed |
+| Id | Subject | Chosen | Candidates | Findings | ADR |
+| -- | ------- | ------ | ---------- | -------- | --- |
+| AD-01 | Layer directions that hold but are not enforced | B: add them to the existing scan and lint | none | AUD-009 | no ADR needed |
+| AD-02 | Feature boundaries in the UI | A, plus removing two accidental edges | RC-06, RC-02 | AUD-010 | no ADR needed |
+| AD-03 | Core cycles and leaf modules | B: for the cycles, a type leaf then the cheap back edges; separately, an id leaf | RC-23, RC-22, RC-15, RC-20, RC-21 | AUD-008, AUD-035 | no ADR needed |
+| AD-04 | Further workspace packages | A: do nothing now; ADR-279 stands | RC-21, RC-23, RC-22 | AUD-008 | one ADR per package (ADR-279) |
+| AD-05 | Core state written by the UI | B: arguments, when the files are next changed | none | AUD-007 | no ADR needed |
+| AD-06 | Where workflows live | B: workflow functions in `src/store` | RC-09 | AUD-015, AUD-034 | no ADR needed |
+| AD-07 | Owner of autosave and start-up reopen | B: a store-level module | RC-10 | AUD-001, AUD-002 | no ADR needed |
+| AD-08 | Owner of the selection context; one store or two | B: two fields move into `useDesign` | RC-13 | AUD-029 | no ADR needed |
+| AD-09 | Derived state and the working copy | A: do nothing, plus one invariant test | RC-14, RC-12 | AUD-004, AUD-005 | no ADR needed |
+| AD-10 | The store's write contract and file structure | B: actions only, a surface test, slices on the existing seam | RC-11, RC-10, RC-12 | AUD-003, AUD-005, AUD-032 | no ADR needed |
+| AD-11 | Editor decomposition | B: file moves along existing seams, tests first | RC-01, RC-02, RC-03, RC-07, RC-04, RC-05 | AUD-011, AUD-018, AUD-027 | no ADR needed |
+| AD-12 | The export error gate | B: one predicate, six gate sites | RC-08 | AUD-014 | no ADR needed |
+| AD-13 | Edit refusals as text | B: the reason as a value beside the text | none | AUD-012 | no ADR needed |
+| AD-14 | The viewer boundary | A: do nothing in code; write the contract down | RC-24, RC-25, RC-26 | AUD-016 | no ADR needed |
+| AD-15 | Access to persistence; adapters | A: do nothing | RC-28 | none | no ADR needed |
+| AD-16 | Testing boundary | B: the characterization tests the candidates name | all moving candidates | AUD-011, AUD-017, AUD-020, AUD-021, AUD-023, AUD-024, AUD-031 | no ADR needed |
+| AD-17 | Variants behind device flags | the user decides; then delete one side | RC-27, RC-03, RC-07 | AUD-021, AUD-025 | no ADR needed |
+| AD-18 | Large core functions and files | A for most; B for validation and the drawers branch, on trigger | RC-15, RC-16, RC-17, RC-18, RC-19, RC-29 | AUD-028 | no ADR needed |
+| AD-19 | The written architecture | B: correct the documents | none | AUD-011, AUD-016, AUD-026 | no ADR needed |
 
 Seven of the nineteen choose (A) in whole or in part: AD-02, AD-04, AD-09, AD-14, AD-15, AD-17 (until the user
 decides) and AD-18. "Do nothing" is weighed in every section.
@@ -71,11 +72,12 @@ lint blocks name `src/core`, the packages and `src/viewer` (`eslint.config.js:61
 | Migration risk | none | none expected: zero edges to fix today | high: moves files, touches every importer |
 | Effort | none | S | L per layer; a tool is a new dependency |
 
-**Chosen: B.** **Reason.** The rules are already true, so pinning them costs one small change and no allowance,
+**Chosen: B.** **Reason.** The rules are already true, so pinning them is judged one small change with no allowance
+(effort S; not measured),
 and it uses the two means ADR-219 chose. (C) is ADR-279's road and is weighed in AD-04; a dependency tool is a new
 dependency, which the audit may not assume.
 
-**Relates to.** No candidate; roadmap phase architecture-enforcement. Also carries the scan case of AD-10.
+**Relates to.** Findings: AUD-009. No candidate; roadmap phase architecture-enforcement. Also carries the scan case of AD-10.
 **ADR.** No ADR needed (ADR-219 already decides "lint rules and a source-scan test"; this extends its list).
 **What would change this decision.** An edge that the regenerated graph or the new scan finds and that has a good
 reason to exist: then that rule gets a named allowance instead of being dropped.
@@ -103,7 +105,7 @@ makes a file with churn 56 a dependency of files that never use it (RC-06). Anot
 one edge that distorts the graph is removed by changing import lines. (C) would be this audit inventing a feature
 map; `docs/architecture.md:97` says the existing grouping comes from file names, not from the import graph.
 
-**Relates to.** RC-06 (reduces), RC-02 (the barrel line goes with the split). **ADR.** No ADR needed.
+**Relates to.** Findings: AUD-010. RC-06 (reduces), RC-02 (the barrel line goes with the split). **ADR.** No ADR needed.
 **What would change this decision.** A second team or a second app consuming part of the UI; or a regenerated
 feature graph, after RC-01 and RC-02, that still shows mutual pairs costing review time.
 
@@ -113,10 +115,11 @@ feature graph, after RC-01 and RC-02, that still shows mutual pairs costing revi
 (`tests/core-boundary.test.ts:300`, `tests/core-boundary.test.ts:405`). The document file joins them through two
 type-only imports (`src/core/projectDoc.ts:9`, `src/core/projectDoc.ts:11`). Cycle (c) is closed by three back
 edges, two of which exist because a general helper sits in a specific file (RC-22). `newId`
-(`src/core/design.ts:28`) is the only thing 18 files want from a 1662-line file with churn 52 (RC-15).
+(`src/core/design.ts:28`) is the only thing 18 files want from a 1662-line file with churn 52 (RC-15); that file is
+in no import cycle, so the id leaf is a fan-in matter (AUD-035) and is kept apart from the cycle work below.
 `docs/architecture.md:90` says the parts import each other one way, which is false today.
 
-| | A: do nothing | B: type leaf, two helper moves, output functions above the builder, id leaf | C: break all three cycles; one directory per cluster |
+| | A: do nothing | B: type leaf, two helper moves, output functions above the builder; separately an id leaf | C: break all three cycles; one directory per cluster |
 | --- | --- | --- | --- |
 | Maintainability | same; the sentence in the document stays false | better: "depends on the project shape" stops meaning "depends on move, placement and model code" | best on paper |
 | Complexity | same | lower: fewer edges, a smaller allowed group | mixed: cycles (a) and (b) would need injected functions (RC-20, RC-21) |
@@ -125,15 +128,28 @@ edges, two of which exist because a general helper sits in a specific file (RC-2
 | Migration risk | none | low: behind the barrel and re-exports | high in a cluster that is still settling (churn 1 on two recently split files, RC-22) |
 | Effort | none | S each | L |
 
-**Chosen: B**, in the order RC-23, then RC-22, with RC-15 step 1 independent. Cycles (a) and (b) stay
-(RC-20, RC-21: do nothing). **Reason.** Each move removes a dependency and adds nothing; the guard turns each into
-a proven, regression-proof step. (C) trades visible imports for invisible parameters in two cycles that are one
-algorithm each.
+**Chosen: B**, in two parts that do not depend on each other.
 
-**Relates to.** RC-23, RC-22, RC-15 step 1 (reduce); RC-20, RC-21 (do nothing). **ADR.** No ADR needed: `Connection`
+1. **Cycles (AUD-008).** RC-23 first, then RC-22. The order is required, not only convenient. Computed with
+   `python3 -I tools/architecture-audit/closure.py --scc` from the audit's graph (edges changed as the candidates
+   describe; no code changed, so theoretical): under the guard's rule, which counts type edges, RC-23 alone turns the
+   16-file group into groups of 5, 5 and 3; RC-23 then RC-22 gives 5, 3 and 3; RC-22 alone gives 12 and 3, with
+   `src/core/variables.ts` still inside the group of 12. Cycles (a) and (b) stay (RC-20, RC-21: do nothing).
+2. **Leaf module (AUD-035).** RC-15 step 1, the id leaf, at any time. It changes no cycle: its reason is that 18
+   files import a large file for one helper.
+
+**Reason.** Each move removes import edges without putting a parameter or a callback in their place; what each adds
+is small and named (RC-23: one re-export; RC-22: one output file above the builder; RC-15 step 1: one leaf file). The
+guard turns each cycle step into a checked one. (C) trades visible imports for invisible parameters in two cycles
+that are one algorithm each. Why RC-22 and RC-23 are recommended and RC-21 is not, although its first cut would also
+shrink a value cycle from five files to three: a cycle cut is recommended only when its effect was computed, it
+moves declarations or stateless helpers at cost S, and it serves a written rule or precondition
+([editor-splitability.md](editor-splitability.md), RC-21). RC-21 meets the first condition only.
+
+**Relates to.** Findings: AUD-008, AUD-035. RC-23, then RC-22 (reduce; RC-22 depends on RC-23); RC-20, RC-21 (do nothing); RC-15 step 1 (reduces fan-in, independent). **ADR.** No ADR needed: `Connection`
 keeps every field, so the saved project shape and `PROJECT_SCHEMA` (`src/core/projectDoc.ts:307`) do not change.
 **What would change this decision.** `src/core/variableCore.ts` importing the document file by value (the edge
-would only move; not checked beyond the graph); or the guard, once edited, still finding the builder in the cycle.
+would only move; not checked beyond the graph); or the guard, once edited after both steps, still finding the builder or `src/core/variables.ts` in a cycle.
 For (a) and (b): a package cut that needs one member without the others (AD-04).
 
 ## AD-04 — Further workspace packages
@@ -161,7 +177,7 @@ the cost, and no measured problem is caused by the kernel living in `src/core`. 
 contradicted: its next step is the kernel, and this decision says only that the audit found no evidence to do it
 now.
 
-**Relates to.** RC-23, RC-22 (prerequisites of any model or project package); RC-21 (cycle (b) is reconsidered only
+**Relates to.** Findings: AUD-008. RC-23, RC-22 (prerequisites of any model or project package); RC-21 (cycle (b) is reconsidered only
 here). **ADR.** Building any package needs its own ADR by ADR-279's own rule. Stopping or reordering the programme
 would change a settled decision and need a new ADR that links ADR-279; this decision does neither.
 **What would change this decision.** The user asking for the next package (G-549 is their request); or a second
@@ -191,7 +207,7 @@ then both are written down as named exceptions (AD-19). **Reason.** The exceptio
 failure; changing the wizard before the user picks a variant would be done twice. A blanket scan (C) would need
 allowances on its first day.
 
-**Relates to.** No candidate (a decision this batch adds; it does not contradict batch S3-A, which lists the two
+**Relates to.** Findings: AUD-007. No candidate (a decision this batch adds; it does not contradict batch S3-A, which lists the two
 facts without a verdict). Depends on AD-17. **ADR.** No ADR needed: function signatures inside core and the UI; no
 document type.
 **What would change this decision.** A reproduced wrong answer from `check` or from the availability check caused
@@ -199,24 +215,32 @@ by call order: then it is a bug fix and goes first.
 
 ## AD-06 — Where workflows live
 
-**Context.** "Make a project, save it, open it only if the save worked" is written five times in components
-(`src/ui/shell/ProjectsPage.tsx:119`, `src/ui/shell/ProjectsPage.tsx:165`, `src/ui/Dialogs.tsx:104`,
-`src/ui/Dialogs.tsx:237`, `src/ui/ProjectTemplates.tsx:400`; RC-09). `src/store` already holds state-less workflow
+**Context.** "Save a new document, open it only if the save worked" is written at twelve UI sites (counted in
+review pass 3 with `git grep -n "saveProject(\|saveDesign(" -- src`, each site read; the same list as RC-09 and
+AUD-015). Nine are for a project: `src/ui/shell/ProjectsPage.tsx:122`, `src/ui/shell/ProjectsPage.tsx:167`,
+`src/ui/Dialogs.tsx:106`, `src/ui/Dialogs.tsx:237`, `src/ui/ProjectTemplates.tsx:404`, `src/ui/WallFill.tsx:199`,
+`src/ui/RoomFill.tsx:393`, `src/ui/History.tsx:312`, `src/ui/shell/importFile.ts:101`. Three are for a piece:
+`src/ui/shell/importFile.ts:105`, `src/ui/ShareDialogs.tsx:216`, `src/ui/wizardParts.tsx:751`. Not a site:
+`src/ui/Variables.tsx:499` saves a copy and does not open it. The first version of this decision counted five. A
+new piece is also written twice, by its caller and by autosave (AUD-034). `src/store` already holds state-less workflow
 modules (`src/store/saveToCatalog.ts:1`, `src/store/versions.ts:1`).
 
-| | A: do nothing | B: one workflow function in `src/store` | C: a named application layer (`src/app`) with use-case modules |
+| | A: do nothing | B: one workflow module in `src/store`, one function per document kind | C: a named application layer (`src/app`) with use-case modules |
 | --- | --- | --- | --- |
-| Maintainability | same; the rule is remembered a sixth time | better: one implementation of a rule that protects user data | better, with a new directory to explain |
-| Complexity | same | lower (five sequences become five calls) | higher: a new layer, new lint cases, moved files |
+| Maintainability | same; the rule is remembered a thirteenth time | better: one implementation of a rule that protects user data | better, with a new directory to explain |
+| Complexity | same | lower (twelve sequences become twelve calls) | higher: a new layer, new lint cases, moved files |
 | Testing | only through the app | a unit test with a failing save | same as B |
 | Performance | same | same | same |
-| Migration risk | none | low; the five copies differ, so only the common three steps move | medium: `saveToCatalog`, `versions`, the facade would move too |
-| Effort | none | S | M to L |
+| Migration risk | none | low; the copies differ, so only the common steps move, one site per change | medium: `saveToCatalog`, `versions`, the facade would move too |
+| Effort | none | S to M (nine UI files) | M to L |
 
-**Chosen: B.** **Reason.** The place exists and already has two modules of this kind. A new layer (C) would be a
+**Chosen: B**, with the scope of AUD-015: `createAndOpenProject(make)` **(proposed)** for the nine project sites and
+`saveAndLoadDesign(design)` **(proposed)** for the three piece sites, in one module. The piece function loads with
+`fromStorage` after its own save, which is the correction of AUD-034. **Reason.** The place exists and already has
+two modules of this kind. A new layer (C) would be a
 rename of part of `src/store` and add a boundary nothing measured asks for.
 
-**Relates to.** RC-09 (reduces). Convenient before AD-07. **ADR.** No ADR needed.
+**Relates to.** Findings: AUD-015, AUD-034. RC-09 (reduces). Convenient before AD-07. **ADR.** No ADR needed.
 **What would change this decision.** `src/store` gaining so many workflow modules that its stores are hard to find;
 then a sub-directory inside `src/store` is the next step, still not a new layer.
 
@@ -234,18 +258,44 @@ overwritten (verified by reading, not run: `src/ui/shell/SaveStatus.tsx:46`, `sr
 | --- | --- | --- | --- |
 | Maintainability | same; saving stays a side effect of a badge | better: the policy has an owner that is not a component | mixed: the commit paths gain a side effect |
 | Complexity | same | same logic, one module; one UI → store write removed | higher: `commit` is synchronous and pure of storage today (`src/store/designStore.ts:150`) |
-| Testing | tests through a rendered component | fake timers and the real store, no rendering | every store test would need storage stubbed |
-| Performance | same | same; one subscriber that compares two numbers (theoretical) | unknown |
+| Testing | tests through a rendered component; time and storage set up as described below the table | the module tested with no rendering; the same set-up question (below the table) | every store test would need storage stubbed |
+| Performance | same | same expected; one store subscriber and the two timers (theoretical, not run) | unknown |
 | Migration risk | none | medium: the data-safety path; one commit switches, never two savers | high: touches the path every edit takes; ADR-231 describes that path |
 | Effort | S (tests only) | M, mostly tests | L |
 
-**Chosen: B**, in three separate steps: (1) the seven characterization cases of RC-10 against the unchanged
-component; (2) the move, behaviour identical; (3) only on the user's decision, the two behaviour changes (what
-happens after a failed reopen; a flush on `pagehide`). **Reason.** It removes a component-lifetime dependency, a
-direct store write and a UI-side storage sequence, and makes the most important side effect testable. (A) is
-acceptable only with step 1, which is worth doing in every case.
+**How the save tests control time and storage (theoretical; nothing was built or run; review pass 5).** An earlier
+version of the table said "fake timers and the real store". The repository has no test that combines fake timers
+with the fake IndexedDB (`tests/drag-glue.test.tsx:73` and `tests/orbiting.test.ts:99` use fake timers and open no
+database), and the fake IndexedDB schedules its work through `setImmediate`, which fake timers replace unless told
+otherwise ([testing-audit.md](testing-audit.md) section 6.4). Two approaches, for (A) and for (B) alike:
 
-**Relates to.** RC-10 (reduces). Before AD-08 and before the later slices of AD-10 (ordering constraint 5 of
+1. `vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })` with the real store and the fake
+   IndexedDB, for the cases that count stored rows and pointers.
+2. `src/store/libraryStore.ts` mocked with promises the test resolves or rejects itself, the way
+   `tests/audit-saving.test.tsx:11` mocks `src/persist/db.ts`. The cases that need a load or save promise the test
+   controls (nothing written before the reopen settles; a failing save; the failed reopen of AUD-001) can only be
+   written this way; they pin the calls made to the library store, not what reaches IndexedDB.
+
+Which one each case uses is decided by the first run on the unchanged code (MU-01 of
+[migration-roadmap.md](migration-roadmap.md)).
+
+**Chosen: B**, in three separate steps: (1) the eight characterization cases of RC-10 against the unchanged
+component; (2) the move, behaviour identical (AUD-002); (3) only on the user's decision, the two behaviour changes:
+what happens after a failed reopen (AUD-001) and a flush on `pagehide`. AUD-001 names the same step and order.
+
+**Open design problem of step 2** (verified by reading; behaviour not run, theoretical). How the module decides that
+a store notification is a change to save is not settled. An earlier version of this section said "one subscriber
+that compares two numbers"; that does not work. The assistant preview runs its plan on the live store and then
+restores the state (`src/store/assistantRun.ts:63`, `src/store/assistantRun.ts:80`); each previewed call sets a new
+`dirtyAt` and `pristine: false` (`src/store/designStore.ts:187`, `src/store/designStore.ts:188`), and a store
+subscriber is called for each of those states. Comparing `dirtyAt` detects them; it does not skip them. Guards that
+would work, by reading only: decide when the timer fires, against the store as it is then, and write only a document
+that differs from the one last written or loaded; or let the preview mark itself and ignore notifications while the
+mark is set. Case 8 of RC-10 (a preview that is not applied writes nothing) is written first and decides. **Reason.** It removes a component-lifetime dependency, a
+direct store write and a UI-side storage sequence, and makes the most important side effect testable. It adds one module with a subscriber and the open problem above.
+(A) is acceptable only with step 1, which is worth doing in every case.
+
+**Relates to.** Findings: AUD-001, AUD-002. RC-10 (reduces). Before AD-08 and before the later slices of AD-10 (ordering constraint 5 of
 [editor-splitability.md](editor-splitability.md)). **ADR.** No ADR needed: no document shape and no Dexie schema
 changes. Step 3 changes when rows are written; it is the user's decision, still not a schema change.
 **What would change this decision.** The characterization tests showing that the effects' timing cannot be
@@ -272,7 +322,7 @@ each (`src/store/uiStore.ts:96` to `src/store/uiStore.ts:102`), are invalidated 
 instead of adding a boundary. (C) answers a classification concern, not a measured defect, and would undo the
 one-set property that `tests/store-shape.test.ts:35` pins.
 
-**Relates to.** RC-13 (reduces). After AD-07; changes the surface that AD-10 pins. **ADR.** No ADR needed for B
+**Relates to.** Findings: AUD-029. RC-13 (reduces). After AD-07; changes the surface that AD-10 pins. **ADR.** No ADR needed for B
 (memory-only fields, `src/store/uiStore.ts:95`). (C) would change ADR-231 and need a new ADR.
 **What would change this decision.** A measured render or correctness problem that only a split fixes; none was
 measured in this audit.
@@ -283,7 +333,11 @@ measured in this audit.
 `src/store/designStore.ts:370`); the view is derived once per state in a single memo slot
 (`src/store/useView.ts:123`, `src/store/useView.ts:129`). Some piece models are built more than once per edit
 (`src/store/designStore.ts:126`, `src/store/designStore.ts:176`, `src/store/useView.ts:150`;
-[modules/store.md](modules/store.md) ST-03): the cost is not measured. The piece open from a project is a second
+[modules/store.md](modules/store.md) ST-03): the cost is not measured by this audit. The repository records one
+earlier timing, not re-run here: `docs/backlog.md:489` (N435, 2026-11-27) gives "commit 12.6-18.5 ms plus 1.2-1.6 ms
+per mounted `useView()`" for one move in a 60-piece project, over the user's 10 ms threshold of that row; its harness
+(`tests/project-edit-time.test.ts:26`) sets no fastener edge, so the per-piece build of `src/store/useView.ts:150` is
+not in it. The piece open from a project is a second
 copy kept equal by three code paths (`src/store/designStore.ts:204`, `src/store/designStore.ts:265`,
 `src/store/designStore.ts:292`; ST-01): no divergence was found by reading.
 
@@ -292,8 +346,8 @@ copy kept equal by three code paths (`src/store/designStore.ts:204`, `src/store/
 | Maintainability | same; the equality rule becomes a test | slightly better | one source of truth, at the price of rewriting how every editor reads `design` |
 | Complexity | same | a cache or a wider model type to keep correct | high |
 | Testing | better: a seeded action sequence asserts the copy equals its project piece | needs equivalence tests | very large |
-| Performance | same | fewer builds (theoretical; the saving is not measured) | a build per subscriber unless memoised |
-| Migration risk | none | medium: `buildModel` has no cache today by design | high: 495 `useDesign` call sites outside the store ([architecture-current.md](architecture-current.md) section 6) |
+| Performance | same | fewer builds (theoretical; the saving is not measured; the builds B would remove are conditional: staggered rows, or a typed fastener edge) | a build per subscriber unless memoised |
+| Migration risk | none | medium: `buildModel` has no cache today by design | high: 495 `useDesign` call sites in 60 files outside the store ([architecture-current.md](architecture-current.md) section 6) |
 | Effort | S (the test) | M | L |
 
 **Chosen: A.** **Reason.** ADR-004's rule is met by one build per edit shared by every view, and
@@ -301,7 +355,7 @@ copy kept equal by three code paths (`src/store/designStore.ts:204`, `src/store/
 performance hypothesis without a measurement; the working copy is a risk for future actions, which an invariant
 test covers without changing code.
 
-**Relates to.** RC-14 (do nothing), RC-12 (its pass-order golden sits in the same test file family). **ADR.** No ADR
+**Relates to.** Findings: AUD-004, AUD-005. RC-14 (do nothing), RC-12 (its pass-order golden sits in the same test file family). **ADR.** No ADR
 needed.
 **What would change this decision.** A measured commit time on a large project that points at the repeated builds
 (needs a browser profile or a benchmark; the user's word under `browser-on-demand`); or the invariant test finding
@@ -312,7 +366,10 @@ a divergence.
 **Context.** The contract "every edit goes through `commit` or `commitProject`" is a comment
 (`src/store/designStore.ts:148`). Four UI files write the store directly (`src/ui/Output.tsx:132`,
 `src/ui/ProjectSettings.tsx:39`, `src/ui/DefinitionLists.tsx:65`, `src/ui/shell/SaveStatus.tsx:60`; counted with
-`grep -rn "useDesign.setState" src`), touching `notice` and `pristine` only. The store file is one 1238-line
+`grep -rn "useDesign.setState" src`), touching `notice` and `pristine` only. No `useDesign` action sets or clears `notice` on its own today (it is set
+inside other actions, for example `src/store/designStore.ts:162`); the only action named `setNotice` belongs to
+`useUi` (`src/store/uiStore.ts:143`) and writes the other notice channel, which stays separate
+([architecture-target.md](architecture-target.md) section 6), so the notice action is a new one. The store file is one 1238-line
 creator with 97 action entries; three action families already live in slice files behind a helper type
 (`src/store/designStore.ts:739`, `src/store/designStore.ts:1112`, `src/store/designStore.ts:1113`,
 `src/store/designState.ts:535`). 83 production files import the store (RC-11).
@@ -331,7 +388,7 @@ them stay in the creator (RC-11 "must remain"); `commitProject` is not split (RC
 and is used three times; the contract costs two actions and one scan case. Hiding `setState` (C) would break the
 tests' way of arranging state for no production benefit.
 
-**Relates to.** RC-11 (redistributes), RC-12 (do nothing), RC-10 (replaces the `pristine` write). Order: surface
+**Relates to.** Findings: AUD-003, AUD-005, AUD-032. RC-11 (redistributes), RC-12 (do nothing), RC-10 (replaces the `pristine` write). Order: surface
 test, AD-07, AD-08, then further slices. **ADR.** No ADR needed.
 **What would change this decision.** The helper object growing past what a reader can hold (it has 13 members
 today, RC-11): then stop slicing and leave the remaining families where they are.
@@ -353,13 +410,25 @@ importing test. The only error boundary is around the 3D view (`src/ui/shell/Vie
 | Effort | none | S per editor; M per file | L |
 
 **Chosen: B**, in this order: characterization tests; RC-01 and RC-02 independently; RC-03 and RC-07 only after the
-flag decisions of AD-17; an error boundary around the editor panels and pages, with its text through `t()`.
+flag decisions of AD-17. Two additions that are not splits:
+
+- **An error boundary (AUD-018)**, placed once for both documents: one component of the shape of `ViewerBoundary`
+  (`src/ui/shell/ViewerSlot.tsx:23`), used inside `App` around the page area (`src/ui/App.tsx:135`,
+  `src/ui/App.tsx:137`) and around the editor (`src/ui/App.tsx:157`), below the top bar (`src/ui/App.tsx:126`), so
+  the bar and the saving component stay mounted. Its text goes through `t()`. A catch on `start()`
+  (`src/main.tsx:43`) is in scope as a second small change, since no boundary exists before the first render. Both
+  come before the file moves.
+- **The editor's runtime channels (AUD-011) stay**, as [architecture-target.md](architecture-target.md) section 5
+  lists them: they are written down (AD-19) and get one contract test each where jsdom can see them (AD-16). The
+  only channel replaced is the keep-sheet-closed module flag, which becomes an argument inside RC-03. The `fb:lens`
+  event, the `#sheet-slot` lookup and focus by label are not replaced.
+
 `src/ui/CanvasEditor.tsx`, `src/ui/Elevation.tsx` and `src/ui/RoomDrawings.tsx` are not touched (RC-04, RC-05).
 **Reason.** The measured problem is file size and missing tests, not coupling: nothing outside notices these
 files. (B) is honest about being mostly redistribution; its reducing parts are the extracted functions. (C)
 replaces a working pattern ("components read stores"; callbacks at most three deep) with a larger one.
 
-**Relates to.** RC-01, RC-02, RC-03, RC-07 (redistribute); RC-04, RC-05 (do nothing); RC-06 through AD-02. **ADR.**
+**Relates to.** Findings: AUD-011, AUD-018, AUD-027. RC-01, RC-02, RC-03, RC-07 (redistribute); RC-04, RC-05 (do nothing). The `Dialog` re-export out of `src/ui/Dialogs.tsx` is handled by AD-02. **ADR.**
 No ADR needed. An ADR that changes layout would set `- Acceptance: browser`; a pure file move changes no layout.
 **What would change this decision.** The user retiring the phone sheet or the canvas editor (half of
 `EditorWork`'s branches leave with the flag; then RC-03 is redone or dropped); or churn on these files falling,
@@ -368,13 +437,18 @@ which removes the conflict cost that justifies the moves.
 ## AD-12 — The export error gate
 
 **Context.** ADR-008: errors block export and are never hidden. "Any diagnostic of severity error" is spelled out
-in six UI files (for example `src/ui/Output.tsx:138`, `src/ui/shell/MoreMenu.tsx:59`), while the core helper for it
+as a yes-or-no test at six UI sites in six files (the same list as RC-08 and AUD-014, each site read in review pass
+3). Five are blocking gates: `src/ui/Output.tsx:138`, `src/ui/Shopping.tsx:197`, `src/ui/Assembly.tsx:188`,
+`src/ui/shell/MoreMenu.tsx:59`, `src/ui/useNesting.ts:24`. One only warns: `src/ui/ShareDialogs.tsx:282`. Six further
+sites count errors for display and block nothing (`src/ui/Output.tsx:39`, `src/ui/ReviewPack.tsx:80`,
+`src/ui/CatalogPage.tsx:82`, `src/ui/Inspector.tsx:404`, `src/ui/ShareDialogs.tsx:285`,
+`src/ui/shell/checkCounts.ts:15`); they are counters, not gates, and are out of scope. The core helper for the gate
 has no production caller (`src/core/build.ts:276`; RC-08). The JSON exports are not gated
 ([review/pass-2.md](review/pass-2.md), minor defect 3).
 
-| | A: do nothing | B: one predicate, six callers, one table test | C: a gate inside the export functions themselves |
+| | A: do nothing | B: one predicate, six gate sites, one table test | C: a gate inside the export functions themselves |
 | --- | --- | --- | --- |
-| Maintainability | six one-line copies of a stable rule | one definition of "blocked" | the rule cannot be forgotten by a seventh export |
+| Maintainability | six one-line copies of a stable rule | one definition of "blocked" | the rule cannot be forgotten by another export |
 | Complexity | same | slightly lower | higher: exports would return a refusal that every caller must show |
 | Testing | spread over feature tests | one table: each export, print and share control with an error present | same table |
 | Performance | same | same | same |
@@ -385,9 +459,9 @@ has no production caller (`src/core/build.ts:276`; RC-08). The JSON exports are 
 is worth having in either case. Whether the JSON exports should be gated is a product question for the user, not
 decided here.
 
-**Relates to.** RC-08 (reduces). **ADR.** No ADR needed: the parameter type is widened; no type of
+**Relates to.** Findings: AUD-014. RC-08 (reduces). **ADR.** No ADR needed: the parameter type is widened; no type of
 `src/core/types.ts` changes.
-**What would change this decision.** A seventh export added without the gate before this is done: then (C).
+**What would change this decision.** Another export added without the gate before this is done: then (C).
 
 ## AD-13 — Edit refusals as text
 
@@ -410,7 +484,7 @@ listed there under "Implicit behavioural contracts".
 **Chosen: B**, low priority. **Reason.** It replaces a string contract with a value and removes code. (C) is the
 principled form, but it changes core result types and is not justified by one consumer.
 
-**Relates to.** No candidate (a decision this batch adds; consistent with batch S3-A's remark that "a typed reason
+**Relates to.** Findings: AUD-012. No candidate (a decision this batch adds; consistent with batch S3-A's remark that "a typed reason
 is available"). **ADR.** No ADR needed for B as described: `resizeBlocked` returning a small object is a function
 signature, and `noticeKind` is store state. (C) would add to `src/core/types.ts` and need an ADR (ADR-011).
 **What would change this decision.** A second place that needs to tell refusals apart: then (C) is worth its ADR.
@@ -439,7 +513,7 @@ feature. Optional and last: move `src/viewer/renderBridge.ts` to `src/shared` so
 `src/viewer`. **Reason.** The files are leaves (7 and 6 transitive production dependents) and change less often
 than the editor; any restructuring has no CI proof. The cheapest real improvement is a true description.
 
-**Relates to.** RC-24, RC-25, RC-26 (do nothing). **ADR.** No ADR needed for A. Changing the rule itself (what the
+**Relates to.** Findings: AUD-016. RC-24, RC-26 (do nothing); RC-25 (not evaluated: its body was not read, so it is only "no change proposed now"). **ADR.** No ADR needed for A. Changing the rule itself (what the
 viewer may edit) is ADR-014 territory: each new edit path has needed, and would need, its own ADR.
 **What would change this decision.** A routine before-and-after browser run for the viewer (the user's word,
 toggle `browser-on-demand`): with that gate, the pure part of `Panels` (`src/viewer/ViewerScene.tsx:1413`) as a
@@ -466,14 +540,15 @@ template file), which ADR-223 allows. `src/persist/db.ts` holds 13 versions, 16 
 enforced. The other modules are small adapters with their own purpose; passing them through a facade adds lines
 and no protection. The schema file is long because history may not be edited (ADR-012).
 
-**Relates to.** RC-28 (do nothing). **ADR.** No ADR needed. Making (B) a rule would extend ADR-223 and need a new
+**Relates to.** Findings: none. RC-28 (do nothing). The two structure tests beside this area, the backup table list (AUD-017) and the pin of shipped Dexie blocks (AUD-031), are not part of this decision; they are tests and sit under AD-16. **ADR.** No ADR needed. Making (B) a rule would extend ADR-223 and need a new
 ADR.
 **What would change this decision.** A second storage backend, or account sync for projects, needing the same UI
 code over two stores: then an interface earns its cost.
 
 ## AD-16 — Testing boundary
 
-**Context.** 349 test files; 169 production files have no importing test; two editor files and the save component
+**Context.** 349 test files; 164 production files have no direct test import (169 before review pass 5 corrected
+the test map); two editor files and the save component
 among them ([testing-audit.md](testing-audit.md) section 4; RC-02, RC-03, RC-10). Find-it stubs the 3D view and
 forces three flags off (`tests/find-it/setup.tsx:29`, `tests/find-it/setup.tsx:97`). The browser scripts run on
 request only; a coverage provider is not in the repo.
@@ -485,12 +560,40 @@ request only; a coverage provider is not in the repo.
 | Testing | same | goldens, a surface list, fake-timer and hook tests (see [architecture-target.md](architecture-target.md) section 11) | broad, not targeted |
 | Performance | same | longer suite; not measured | much longer CI |
 | Migration risk | none for tests; high for every later move | low | conflicts with ADR-015 (no committed browser suite) and needs a new dependency |
-| Effort | none | M in total, S each | L |
+| Effort | none | S to L per test unit, a judgement (the roadmap sizes three of the seven baseline units L) | L |
 
-**Chosen: B.** **Reason.** The tests are the cheap part of every other decision and the only thing that makes the
-"redistributes" candidates safe. (C) is excluded by the repository's own rules.
+**Chosen: B.** Besides the candidates' characterization tests, three kinds of test that no candidate names belong
+here: the contract tests of the editor channels that stay (AUD-011); a test that every table of the current schema
+is in the backup list or in a commented exclusion list (AUD-017); and a snapshot of the declared stores of every
+shipped Dexie version (AUD-031). None changes production code. **Reason.** The tests are the cheap part of every
+other decision and the only thing that makes the "redistributes" candidates safe. (C) is excluded by the repository's own rules.
 
-**Relates to.** Every moving candidate: RC-01, RC-02, RC-03, RC-07, RC-08, RC-09, RC-10, RC-11, RC-13, RC-15,
+**What is unproven about these tests (review pass 5; none was written or run).** "Cheap" above is a judgement
+about the tests as a share of each change, not a measured cost, and four set-ups have a known doubt:
+
+- **The autosave cases** need time and storage controlled together; the two approaches are under AD-07.
+- **The model golden** (AUD-023, RC-17) cannot list panel ids as the model gives them: an id is built from the id of
+  its space (`src/core/cabinet.ts:310`) and space ids are random (`src/core/design.ts:28`). Proposed: normalise ids
+  by order of appearance, as `tests/panel-front-kind.test.ts:74` already does; the other options (a stub of
+  `crypto.randomUUID`, committed fixture documents) are weighed in [testing-audit.md](testing-audit.md) section
+  6.6. Determinism is checked by running the test twice on the unchanged code, the second time with the write
+  switch off.
+- **The stored-model invariant test** (AUD-004) cannot be driven by the assistant catalogue alone: the 47 names in
+  `EXCLUDED` (`src/store/assistantActions.ts:473`) include `updateProject`, `addPiece`, `insertTemplate`,
+  `replaceItem`, `editItem`, `backToProject` and `fillRoom`, which the test adds by hand, and each of the 108
+  catalogue entries (`src/store/assistantActions.ts:93`) needs a hand-made valid call. The undo property test
+  names its sequence length (the history is capped at 100 steps, `src/store/designStore.ts:116`) and leaves
+  drilled edits to the project sequence (they do not push to `past`, `src/store/designStore.ts:181`).
+- **The editor tests that render the canvas editor in jsdom**: `src/ui/CanvasEditor.tsx` reads element boxes
+  (`src/ui/CanvasEditor.tsx:122`, `src/ui/CanvasEditor.tsx:374`) and observes sizes
+  (`src/ui/CanvasEditor.tsx:342`); jsdom returns zero boxes, so what can be observed there is not known until the
+  test is written.
+
+The Dexie snapshot (AUD-031) is not the only file a new version edits: 14 assertions in 11 test files hard-code
+the current version number (`git grep -n "verno).toBe(13)" -- tests` at the baseline, for example
+`tests/backup.test.ts:387`).
+
+**Relates to.** Findings: AUD-011, AUD-017, AUD-020, AUD-021, AUD-023, AUD-024, AUD-031. Every moving candidate: RC-01, RC-02, RC-03, RC-07, RC-08, RC-09, RC-10, RC-11, RC-13, RC-15,
 RC-16, RC-17; RC-12 (golden only). **ADR.** No ADR needed.
 **What would change this decision.** The user allowing a browser gate as a routine, which would add layout and 3D
 to what can be pinned.
@@ -515,7 +618,7 @@ one wizard deletes 389 or 421 lines and a flag, more than any split would.
 stays; which catalog layout stays). Until then (A) holds and RC-03 and RC-07 wait. **Reason.** Removal is the only
 change in the whole list that deletes whole components. The choice is a product decision; the audit cannot make it.
 
-**Relates to.** RC-27 (reduces); gates RC-03 and RC-07 (AD-11) and the wizard half of AD-05. **ADR.** No ADR
+**Relates to.** Findings: AUD-021, AUD-025. RC-27 (reduces); gates RC-03 and RC-07 (AD-11) and the wizard half of AD-05. **ADR.** No ADR
 needed.
 **What would change this decision.** Usage evidence the repository does not hold (there is no telemetry, by rule);
 so only the user's word.
@@ -544,7 +647,7 @@ drawers branch, when it is next changed for a feature, after the model golden an
 nothing about them is tangled: they are long. The goldens are valuable with or without the
 moves.
 
-**Relates to.** RC-15 step 2 (reduces); RC-16, RC-17, RC-18 (redistribute); RC-19, RC-29 (do nothing). **ADR.** No
+**Relates to.** Findings: AUD-028. RC-15 step 2 (reduces); RC-16, RC-17, RC-18 (redistribute); RC-19 (do nothing); RC-29 (not evaluated: the bodies of its eleven files were not read in stage 3, so it is only "no change proposed now"). **ADR.** No
 ADR needed: no validator rule, no document field, no `SCHEMA_VERSION` (`src/core/design.ts:63`) changes. A
 validator that accepted or rejected different documents would be a model change and need one (ADR-011).
 **What would change this decision.** The golden corpus showing that message order already varies; or a new product
@@ -576,7 +679,7 @@ contracts of its section 5, the true viewer exception list, `src/store` describe
 The audit's scripts stay tools of the audit; wiring them into the document (C) is a build feature nobody asked
 for.
 
-**Relates to.** No candidate; carries the documentation half of AD-01, AD-05, AD-09, AD-14 and AD-15. **ADR.** No
+**Relates to.** Findings: AUD-011, AUD-016, AUD-026. No candidate; carries the documentation half of AD-01, AD-05, AD-09, AD-14 and AD-15. **ADR.** No
 ADR needed. Implemented ADRs are not edited (for example ADR-014's stale verification line stays). Editing
 CLAUDE.md is the user's call.
 **What would change this decision.** Nothing found; (A) has no advantage except zero effort.

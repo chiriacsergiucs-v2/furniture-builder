@@ -1,6 +1,7 @@
 %% Title: Testing boundaries, current state at commit ddd58af
 %% Sources: testing-audit.md sections 2, 3 and 5, modules/tooling.md, vite.config.ts, .github/workflows/ci.yml.
 %% Solid arrow: exercises real code. Dotted arrow: replaced by a mock or not reached.
+%% T_SQL is in the on-request group: no workflow and no package.json script names test-sql (review pass 5, Major 8).
 flowchart LR
   subgraph CI["Runs in CI"]
     T_UNIT["Vitest project unit, tests and packages tests"]
@@ -9,13 +10,13 @@ flowchart LR
     T_BOUND["Boundary tests: core-boundary, layering, network-boundary, bundle-boundary, dead-code"]
     T_LINT["ESLint import rules"]
     T_TYPE["tsc, translation keys"]
-    T_DOCS["scripts check-docs and id check"]
-    T_SQL["tools/supabase/test-sql.sh"]
+    T_DOCS["pnpm docs:check: scripts check-docs and ten Python unit test files, and the id check"]
   end
   subgraph MANUAL["Not in CI, on request"]
     T_BROWSER["101 browser find-it scripts in tools"]
     T_REGRESS["tools/regress.mjs runner"]
     T_FUZZBIG["Fuzz with FUZZ_N 30000"]
+    T_SQL["tools/supabase/test-sql.sh, needs a local PostgreSQL"]
   end
   SETUP["tests/find-it/setup.tsx, mocks Viewer3D, forces three flags off"]
   L_CORE["src/core"]

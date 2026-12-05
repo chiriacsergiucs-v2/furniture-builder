@@ -2,15 +2,15 @@
 %% Sources: architectural-decisions.md AD-01 to AD-19; editor-splitability.md "Ordering constraints for the roadmap".
 %% Every node is a proposed change (class proposed): none exists at the baseline. Solid arrow: must come before.
 %% Dotted arrow: convenient before, not required. Nothing depends on the do-nothing candidates
-%% (RC-04, RC-05, RC-12, RC-14, RC-19, RC-20, RC-21, RC-28, RC-29), so they are not drawn.
+%% (RC-04, RC-05, RC-12, RC-14, RC-19, RC-20, RC-21, RC-28) or on RC-29 (not evaluated), so they are not drawn.
 flowchart TD
   TESTS["AD-16: characterization tests, merged while the code is unchanged"]:::proposed
   SURF["AD-10: store surface list test"]:::proposed
-  INDEP["Independent, any order: RC-06, RC-08, RC-09, RC-15 step 1, AD-01 layer cases, AD-13 refusal value"]:::proposed
+  INDEP["Independent, any order: RC-06, RC-08, RC-09, RC-15 step 1 id leaf, AD-01 layer cases, AD-13 refusal value"]:::proposed
   AD19["AD-19: correct docs/architecture.md and the CLAUDE.md lists"]:::proposed
   subgraph CORETRACK["Core"]
     RC23["RC-23, AD-03: projectDoc becomes a type leaf"]:::proposed
-    RC22["RC-22, AD-03: helpers and output functions leave cycle c"]:::proposed
+    RC22["RC-22, AD-03: helpers and output functions leave cycle c; needs RC-23 first"]:::proposed
     GOLDV["AD-16: validation golden and upgrade matrix"]:::proposed
     RC15B["RC-15 step 2, AD-18: validation in its own file"]:::proposed
     RC16["RC-16, AD-18: validators sectioned"]:::proposed
@@ -18,8 +18,8 @@ flowchart TD
     AD04["AD-04: any further package, own ADR each, on the user's request"]:::proposed
   end
   subgraph STORETRACK["Store and saving"]
-    RC10["RC-10, AD-07: autosave module, behaviour identical"]:::proposed
-    AD07B["AD-07 step 3: failed-reopen handling and pagehide flush, user decides"]:::proposed
+    RC10["RC-10, AD-07 step 2: autosave module, behaviour identical; preview case 8 first"]:::proposed
+    AD07B["AD-07 step 3: failed-reopen handling of AUD-001 and pagehide flush, user decides"]:::proposed
     AD10["AD-10: notice and pristine actions, then the setState scan case"]:::proposed
     RC13["RC-13, AD-08: pinnedId and enteredId move into useDesign"]:::proposed
     RC11["RC-11, AD-10: further action slices, one family per change"]:::proposed

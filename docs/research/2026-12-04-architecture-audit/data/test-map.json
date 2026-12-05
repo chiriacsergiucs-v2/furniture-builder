@@ -1,5 +1,5 @@
 {
-  "method": "Static import parse of every *.test.ts(x) file of the baseline commit (TypeScript compiler API, throwaway script, not in the repo). protects = production files imported by the test (value or type import, dynamic import(), partial vi.mock), plus production files imported by the test helpers it uses (tests/helpers, tests/fixtures, tests/find-it/setup.tsx), minus modules replaced whole by vi.mock (listed under mocks). For guard and tooling tests protects also lists the files or folders the test reads from disk. An import is not proof of behavioural coverage, and a file absent from every protects list can still run under a test through other modules. type is a manual primary class; tags are mechanical. cases counts it()/test() call sites with a literal title (it.each rows are not multiplied). Find-it files render the whole app from src/ui/App.tsx, so their protects name the entry, not every component they exercise.",
+  "method": "Static import parse of every *.test.ts(x) file of the baseline commit. The first version came from a throwaway TypeScript compiler API script that is not in the repo; after review pass 5 the mechanical fields (protects, lines, helpers, mocks, untestedProduction, untestedProductionDetail, pythonTests) are recomputed by tools/architecture-audit/testmap.py (standard library, regular expressions, reads the baseline through git show), which resolves @furniture-builder/<name>/<subpath> through the exports of each packages/*/package.json, including ./ru/*. type, behaviour, project, cases, tags and reads are not recomputed. protects = production files imported by the test (value or type import, dynamic import(), partial vi.mock), plus production files imported by the test helpers it uses (tests/helpers, tests/fixtures, tests/find-it/setup.tsx), minus modules replaced whole by vi.mock (listed under mocks). For guard and tooling tests protects also lists the files or folders the test reads from disk. An import is not proof of behavioural coverage, and a file absent from every protects list can still run under a test through other modules. type is a manual primary class; tags are mechanical. cases counts it()/test() call sites with a literal title (it.each rows are not multiplied). Find-it files render the whole app from src/ui/App.tsx, so their protects name the entry, not every component they exercise. untestedProduction: a production file is listed when no test file imports it directly, including vi.mock / importActual targets: it is in no test's protects. A module a test replaces whole with vi.mock (listed under mocks) is not counted as imported by that test. Indirect exercise, for example by a find-it test that renders the whole app, is not counted. lines is the newline count of the file at the baseline (git show <commit>:<path> | wc -l). pythonTests lists the Python unittest files that pnpm docs:check runs (package.json:29); they are not *.test.ts(x) files, so they are not keys of tests.",
   "tests": {
     "packages/i18n/tests/i18n.test.ts": {
       "type": "unit",
@@ -9,7 +9,7 @@
       ],
       "behaviour": "The i18n package on its own (ADR-280): the UI language, the Russian dictionary loaded on demand, data text and the print language, with nothing from the app.",
       "project": "unit",
-      "lines": 61,
+      "lines": 60,
       "cases": 5,
       "tags": [],
       "helpers": [],
@@ -23,7 +23,7 @@
       ],
       "behaviour": "ADR-260 and ADR-265: print text in the three print languages (the Client sheet's plural, the printed front view's space labels, the Shopping estimate).",
       "project": "unit",
-      "lines": 27,
+      "lines": 26,
       "cases": 2,
       "tags": [],
       "helpers": [],
@@ -37,7 +37,7 @@
       ],
       "behaviour": "Sheet nesting (ADR-018): unit tests plus a seeded fuzz that checks every layout against the independent validator and that mutated layouts are rejected. FUZZ_N=5000 pnpm --filter @furniture-builder/nesting exec vitest run for a deep run.",
       "project": "unit",
-      "lines": 292,
+      "lines": 291,
       "cases": 18,
       "tags": [
         "seeded-fuzz"
@@ -60,7 +60,7 @@
       ],
       "behaviour": "sign-in screens (ADR-136): hidden in a build with no backend; logged out → Create account → logged in; the account is remembered (ADR-134); a wrong password shows the error and keeps the typed email",
       "project": "unit",
-      "lines": 313,
+      "lines": 312,
       "cases": 16,
       "tags": [
         "store",
@@ -83,7 +83,7 @@
       ],
       "behaviour": "align to the first selected piece (ADR-099): left, right and centre along the wall; whole mm, a half mm rounds down; back and front in depth; a locked piece stays and is named; the others align",
       "project": "unit",
-      "lines": 293,
+      "lines": 292,
       "cases": 10,
       "tags": [
         "store"
@@ -103,7 +103,7 @@
       ],
       "behaviour": "Angled outlines turn with the piece (ADR-203, G-172), the logic part: the selection outline of a space or the whole piece inside a piece typed at an angle (ADR-121) is placed by `pieceBoxToRoom` with the same yaw its panels carry, so the viewer's YawGroup turns it with them;",
       "project": "unit",
-      "lines": 87,
+      "lines": 86,
       "cases": 1,
       "tags": [],
       "helpers": [],
@@ -123,7 +123,7 @@
       ],
       "behaviour": "App render counts (G-500): a notice and a rename do not render the editor panel, drawing or results again from above",
       "project": "unit",
-      "lines": 72,
+      "lines": 71,
       "cases": 1,
       "tags": [
         "store",
@@ -146,7 +146,7 @@
       ],
       "behaviour": "AR grounding, corner placement, fine-tune and dimensions (ADR-213, ADR-214, ADR-215; N218 to N220), with WebXR simulated: hit-test results, anchors and taps are stand-ins driven frame by frame. The real-phone check is G-482.",
       "project": "unit",
-      "lines": 379,
+      "lines": 378,
       "cases": 17,
       "tags": [
         "jsdom",
@@ -164,7 +164,7 @@
       ],
       "behaviour": "AR walls, wall gap, depth occlusion, light estimation, one-finger drag and per-piece sizes (ADR-218, N222), with WebXR simulated frame by frame: the centre ray, the two side rays, the touch source, depth and light estimates are stand-ins. The real-phone check is G-482.",
       "project": "unit",
-      "lines": 367,
+      "lines": 366,
       "cases": 12,
       "tags": [
         "jsdom",
@@ -188,7 +188,7 @@
       ],
       "behaviour": "duplicate in place (ADR-069): gives a touching copy on the right with new ids, same turn, placement and quantity; goes on the left when the right is taken, and on the right anyway when both are; is one undo step in the store and selects the copy",
       "project": "unit",
-      "lines": 412,
+      "lines": 411,
       "cases": 17,
       "tags": [
         "store"
@@ -212,7 +212,7 @@
       ],
       "behaviour": "ADR-300 (G-422): merge an assembly step with the next one — one step with both steps' parts, saved with the design's step order (schemaVersion 13), undone by Reset the steps; old designs load unchanged.",
       "project": "unit",
-      "lines": 134,
+      "lines": 133,
       "cases": 5,
       "tags": [
         "store",
@@ -237,7 +237,7 @@
       ],
       "behaviour": "ADR-174: assembly steps per piece — every panel in exactly one step, the order rules, joint counts summing to ADR-074's, hardware matching the schedule, the guidance line in every print language.",
       "project": "unit",
-      "lines": 517,
+      "lines": 516,
       "cases": 17,
       "tags": [],
       "helpers": [],
@@ -261,7 +261,7 @@
       ],
       "behaviour": "The assistant (ADR-239, ADR-240): the action catalog covers every store action, plans are checked whole, previews leave the open document untouched, Apply is one undo step, and the request flow sends nothing unless switched on, accepted and signed in.",
       "project": "unit",
-      "lines": 272,
+      "lines": 271,
       "cases": 14,
       "tags": [
         "store"
@@ -283,7 +283,7 @@
       ],
       "behaviour": "ADR-264 (UI audit, Account), against the in-memory backend (no request leaves the test): a failed account delete keeps the automatic upload running, Keep on this device only says a failure, the password mismatch clears when the user types again and Confirm points to it, Account › Shared links says …",
       "project": "unit",
-      "lines": 137,
+      "lines": 136,
       "cases": 4,
       "tags": [
         "store",
@@ -306,7 +306,7 @@
       ],
       "behaviour": "ADR-251 (UI audit, Aligning and arranging): align, distribute, duplicate and the touching run work along the wall a piece stands on; a piece along another wall is named; an align that moves nothing says so.",
       "project": "unit",
-      "lines": 100,
+      "lines": 99,
       "cases": 6,
       "tags": [
         "store",
@@ -327,7 +327,7 @@
       ],
       "behaviour": "ADR-258 (UI audit, Checks and problems): a piece's own warnings reach the project's diagnostics, named by the piece, with the item and its panel ids, and never block (they stay warnings).",
       "project": "unit",
-      "lines": 42,
+      "lines": 41,
       "cases": 1,
       "tags": [],
       "helpers": [],
@@ -352,7 +352,7 @@
       ],
       "behaviour": "The UI audit ADRs' Done-when items that a core or store test proves: ADR-249 (stepDrops), ADR-251 (left/right/centre along a side wall), ADR-252 (front-view box takes 3D models), ADR-253 (Kept: in Russian), ADR-258 (mayRepair), ADR-259 (model arrow keys use the drag's path), ADR-265 (board names in …",
       "project": "unit",
-      "lines": 142,
+      "lines": 141,
       "cases": 7,
       "tags": [
         "store",
@@ -371,7 +371,7 @@
       ],
       "behaviour": "ADR-265 (UI audit, Language) with D04-F5 and D08-F8: a built-in piece name in a core message is in the user's language; a name the user typed stays as typed.",
       "project": "unit",
-      "lines": 26,
+      "lines": 25,
       "cases": 1,
       "tags": [
         "fake-indexeddb"
@@ -392,7 +392,7 @@
       ],
       "behaviour": "ADR-260 (UI audit, Output), through the app at 1280 px: the printed Shopping list speaks only the print language, the Shopping CSV name is cleaned, a refused price import and a failed review pack are said, prints name a piece one way, and the Client sheet uses a render only of what is open.",
       "project": "unit",
-      "lines": 156,
+      "lines": 155,
       "cases": 6,
       "tags": [
         "store",
@@ -420,7 +420,7 @@
       ],
       "behaviour": "ADR-261 (UI audit, Projects), through the app at 1280 px: a failed delete is said, Save as separate project saves once and says a failed save, a refused Update from saved piece is never called done, and Edit history names its first row after 100 steps.",
       "project": "unit",
-      "lines": 120,
+      "lines": 119,
       "cases": 4,
       "tags": [
         "store",
@@ -446,7 +446,7 @@
       ],
       "behaviour": "ADR-263 item 7: the backup reminder's Back up now opens Saved data when the backup fails (Saved data shows its error); a setting the device refuses to save is said.",
       "project": "unit",
-      "lines": 57,
+      "lines": 56,
       "cases": 2,
       "tags": [
         "store",
@@ -473,7 +473,7 @@
       ],
       "behaviour": "ADR-253 (no Lock for a size the piece lacks) and ADR-258 (the problem banner's wording and focus), on the components themselves.",
       "project": "unit",
-      "lines": 139,
+      "lines": 138,
       "cases": 6,
       "tags": [
         "store",
@@ -509,7 +509,7 @@
       ],
       "behaviour": "The UI audit's remaining Done-when items, through the app at 1280 px (the find-it files cover both widths): ADR-254 (decimals in run-part and clearance fields, a loose panel's Name), ADR-255 (the Group scope reason), ADR-256 (Fasteners decimals, a failed fastener save, the fitting's length), …",
       "project": "unit",
-      "lines": 505,
+      "lines": 504,
       "cases": 17,
       "tags": [
         "store",
@@ -537,7 +537,7 @@
       ],
       "behaviour": "ADR-257 (UI audit, Room and walls): room problems name features in the user's language, a new feature takes a free number, a repeated corner tap adds no wall, and a same-point scale tap keeps Set the scale on.",
       "project": "unit",
-      "lines": 78,
+      "lines": 77,
       "cases": 4,
       "tags": [
         "store",
@@ -561,7 +561,7 @@
       ],
       "behaviour": "ADR-263 (UI audit, Saving, backup and sharing), through the app at 1280 px with the online part mocked: a refused restore says how far it got, a file that is not a backup says so, Clean up keeps pictures a kept version uses, Open a copy saves once and says a failed save, a refused clipboard is …",
       "project": "unit",
-      "lines": 202,
+      "lines": 201,
       "cases": 7,
       "tags": [
         "store",
@@ -586,7 +586,7 @@
       ],
       "behaviour": "ADR-253 (Sizing) and ADR-256 (Hardware), the parts that need no app around them: MmField's draft and commitSame, PieceSize's lock note, the group's \"Kept:\" text in Russian, and tr() filling name placeholders.",
       "project": "unit",
-      "lines": 72,
+      "lines": 71,
       "cases": 4,
       "tags": [
         "fake-indexeddb",
@@ -601,12 +601,13 @@
       "type": "component",
       "protects": [
         "src/core/model3d.ts",
+        "src/shared/renderSupport.ts",
         "src/store/uiStore.ts",
         "src/ui/RenderDialog.tsx"
       ],
       "behaviour": "ADR-259 (UI audit, Views): a render closed before the tracer is ready is thrown away; Keep proportions keeps every model side 1 to 10 000 mm; arrow keys on a model take the drag's path. The 3D view itself is checked by the browser script (Acceptance: browser).",
       "project": "unit",
-      "lines": 85,
+      "lines": 84,
       "cases": 2,
       "tags": [
         "store",
@@ -616,7 +617,6 @@
       ],
       "helpers": [],
       "mocks": [
-        "src/shared/renderSupport.ts",
         "src/viewer/pathtrace.ts"
       ],
       "reads": []
@@ -634,7 +634,7 @@
       ],
       "behaviour": "Back fixing drilling positions (G-439): round each back's perimeter, from the edge distance and spacing the user typed; nothing drawn until both are typed (ADR-010), exact whole-mm splits (ADR-003), saved in the existing fastener row (no Dexie version).",
       "project": "unit",
-      "lines": 146,
+      "lines": 145,
       "cases": 6,
       "tags": [
         "fake-indexeddb"
@@ -656,7 +656,7 @@
       ],
       "behaviour": "Back to project goes through the project commit (ADR-226): a bound size edited in the piece editor takes its variable again on Back to project; a size-locked linked copy rewritten through the piece editor is refused with the notice Update gives;",
       "project": "unit",
-      "lines": 107,
+      "lines": 106,
       "cases": 4,
       "tags": [
         "store"
@@ -676,7 +676,7 @@
       ],
       "behaviour": "ADR-235: the autosave path reads the backup folder and the persist-asked flag once per visit, and a folder backup after a save reads only the rows saved since. Each test starts a fresh visit (fresh modules and storage).",
       "project": "unit",
-      "lines": 163,
+      "lines": 162,
       "cases": 3,
       "tags": [
         "fake-indexeddb"
@@ -701,7 +701,7 @@
       ],
       "behaviour": "folder backup plan (ADR-133): one file per row in a folder per table; designs as the documents Import reads; covers every row of every table, unreadable rows copied as they are; two keys with the same file name get distinct files",
       "project": "unit",
-      "lines": 439,
+      "lines": 438,
       "cases": 21,
       "tags": [
         "fake-indexeddb"
@@ -720,7 +720,7 @@
       ],
       "behaviour": "ADR-212 (G-038): the user's band list. `parseBandList` reads CSV with the columns manufacturer, type, code, decor, name, thickness, width, color (thickness in mm with one decimal, stored in tenths; width whole mm;",
       "project": "unit",
-      "lines": 243,
+      "lines": 242,
       "cases": 10,
       "tags": [
         "fake-indexeddb"
@@ -736,7 +736,7 @@
       ],
       "behaviour": "ADR-222: the first-paint `index` chunk stays free of the 3D engine and the account backend, under a byte budget. It reads the production build in `dist/assets`, so it runs after `pnpm build` (the CI `build` job runs it after `pnpm build:ci` with REQUIRE_DIST=1, which turns a missing `dist` into a …",
       "project": "unit",
-      "lines": 41,
+      "lines": 40,
       "cases": 1,
       "tags": [
         "reads-files",
@@ -753,7 +753,7 @@
       ],
       "behaviour": "ADR-229: the Russian UI dictionary is a lazy chunk, so the `index` (entry) chunk every English user loads, and the rest of the app, carry little Cyrillic. Reads the production build (`pnpm build`); without `dist` it skips with a message (the CI `build` job builds first, then runs it).",
       "project": "unit",
-      "lines": 76,
+      "lines": 75,
       "cases": 2,
       "tags": [
         "reads-files",
@@ -775,7 +775,7 @@
       ],
       "behaviour": "The canvas editor's pure parts (ADR-283): the device flag, chips ordered by use, and one titled block at a time.",
       "project": "unit",
-      "lines": 106,
+      "lines": 105,
       "cases": 10,
       "tags": [
         "store",
@@ -792,7 +792,7 @@
       ],
       "behaviour": "cardCorner (ADR-112): the quick-count card covers the selected part least first, then the other boxes.",
       "project": "unit",
-      "lines": 29,
+      "lines": 28,
       "cases": 2,
       "tags": [],
       "helpers": [],
@@ -812,7 +812,7 @@
       ],
       "behaviour": "dropping a catalog item on the 3D view: screen point to floor point (ADR-303): the canvas centre lands on the floor point the camera looks at, in room mm; a point lower on the screen lands nearer the camera, one to the right lands to the right;",
       "project": "unit",
-      "lines": 119,
+      "lines": 118,
       "cases": 6,
       "tags": [
         "store",
@@ -847,7 +847,7 @@
       ],
       "behaviour": "ADR-210 (N215): the family rule for your own templates (G-103), variables in a piece (G-335), the move repair for the family warning (G-396), project seller items (G-313) and Brands from the decor list (G-044, pure part).",
       "project": "unit",
-      "lines": 527,
+      "lines": 526,
       "cases": 17,
       "tags": [
         "store",
@@ -870,7 +870,7 @@
       ],
       "behaviour": "catalog finder: lists each family once with no filter; keeps only the families of a room and of a type; keeps only families with an item that opens right away when Ready is on",
       "project": "unit",
-      "lines": 63,
+      "lines": 62,
       "cases": 6,
       "tags": [
         "store"
@@ -896,7 +896,7 @@
       ],
       "behaviour": "Edit design in template mode records one revision per save (ADR-195, item 1): Edit design → Cancel stores nothing and hands the unsaved draft back to the Catalog; Edit design → Save to template stores the draft once, as one revision with the edited design;",
       "project": "unit",
-      "lines": 268,
+      "lines": 267,
       "cases": 16,
       "tags": [
         "store",
@@ -917,7 +917,7 @@
       ],
       "behaviour": "ADR-281: the six grown catalog families have the stated number of variants, each with a Romanian name; every insertable variant builds without an error diagnostic and no two variants of a family give the same panel list.",
       "project": "unit",
-      "lines": 42,
+      "lines": 41,
       "cases": 0,
       "tags": [],
       "helpers": [],
@@ -939,7 +939,7 @@
       ],
       "behaviour": "template catalog (ADR-032, ADR-033, ADR-039): every family has 1–12 variants, known rooms and function, unique ids; kitchen cabinets carry the most variants, simple open storage the fewest; every insertable variant validates and builds without errors; warnings are only the documented ones",
       "project": "unit",
-      "lines": 187,
+      "lines": 186,
       "cases": 11,
       "tags": [
         "golden:UPDATE_CATALOG_DOC",
@@ -957,6 +957,9 @@
       "type": "regression",
       "protects": [
         "packages/i18n/src/index.ts",
+        "packages/i18n/src/ru/data-catalog.ts",
+        "packages/i18n/src/ru/data-parts.ts",
+        "packages/i18n/src/ru/data-wizard.ts",
         "src/core/catalog/index.ts",
         "src/core/design.ts",
         "src/core/wizard/engine.ts",
@@ -964,7 +967,7 @@
       ],
       "behaviour": "stored category labels (G-547): keeps the stored English category after save and load; shows one Russian wording for Seating and Sleeping and lying, wherever the label comes from; gives every function label exactly one Russian entry across the data tables",
       "project": "unit",
-      "lines": 55,
+      "lines": 54,
       "cases": 3,
       "tags": [
         "fake-indexeddb"
@@ -986,7 +989,7 @@
       ],
       "behaviour": "opening clearance (ADR-057): drawers need their box depth, doors their width, sliding doors nothing; sliding doors move in their own plane: a cabinet with only sliding doors needs no clearance; two door cabinets in an L corner (one turned 90°) whose doors swing into the same space clash",
       "project": "unit",
-      "lines": 222,
+      "lines": 221,
       "cases": 11,
       "tags": [],
       "helpers": [],
@@ -1005,7 +1008,7 @@
       ],
       "behaviour": "A common top or bottom across touching items in a row (ADR-165).",
       "project": "unit",
-      "lines": 183,
+      "lines": 182,
       "cases": 6,
       "tags": [
         "store"
@@ -1028,7 +1031,7 @@
       ],
       "behaviour": "A common top or bottom across a gap, over corner units and desks (ADR-189).",
       "project": "unit",
-      "lines": 170,
+      "lines": 169,
       "cases": 6,
       "tags": [],
       "helpers": [
@@ -1049,7 +1052,7 @@
       ],
       "behaviour": "the rule table (ADR-100): holds the three ADR-070 rules and the depth, height and family rules as data; rules test what a piece is, never a brand; two touching base units of different depths warn in Checks, naming both depths",
       "project": "unit",
-      "lines": 230,
+      "lines": 229,
       "cases": 10,
       "tags": [],
       "helpers": [],
@@ -1078,7 +1081,7 @@
       ],
       "behaviour": "ADR-207: typed connections (side, corner, stacked, wall) with their checks and `CompatRule.joins`; snap-made connections; moving, sliding along a wall, Alt; Mirror a run with stacked pieces; Merge; `connection-broken` per kind; document versions (project 21, design 9, template 3);",
       "project": "unit",
-      "lines": 757,
+      "lines": 756,
       "cases": 24,
       "tags": [
         "store",
@@ -1105,7 +1108,7 @@
       ],
       "behaviour": "ADR-168: stored connections between touching pieces — check, automatic connect on snap, disconnect when parted, move together, the broken warning, validation and sets.",
       "project": "unit",
-      "lines": 410,
+      "lines": 409,
       "cases": 17,
       "tags": [
         "store",
@@ -1130,7 +1133,7 @@
       ],
       "behaviour": "kitchen construction flags (ADR-036): rails instead of a top: two rails, no top panel, nothing overlaps; rails too deep for the carcass are an error, never a throw; no bottom: the opening runs down to the plinth, and a floor unit gets a warning",
       "project": "unit",
-      "lines": 731,
+      "lines": 730,
       "cases": 36,
       "tags": [],
       "helpers": [],
@@ -1159,7 +1162,7 @@
       ],
       "behaviour": "layer boundaries (ADR-219): no module in src/ imports across a layer boundary; import.meta.glob only in the data loaders; the scan itself catches each forbidden import",
       "project": "unit",
-      "lines": 472,
+      "lines": 471,
       "cases": 12,
       "tags": [
         "reads-files"
@@ -1200,7 +1203,7 @@
       ],
       "behaviour": "geometry: distributes integer millimetres exactly; treats touching boxes as not overlapping; has the expected parts",
       "project": "unit",
-      "lines": 990,
+      "lines": 989,
       "cases": 51,
       "tags": [],
       "helpers": [],
@@ -1218,7 +1221,7 @@
       ],
       "behaviour": "Diagonal corner doors are an exact split (ADR-003, G-616): the leaves share the diagonal opening less the end and meeting gaps to the millimetre, the leftover spread one millimetre per leaf from the left, as every other split.",
       "project": "unit",
-      "lines": 48,
+      "lines": 47,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -1234,7 +1237,7 @@
       ],
       "behaviour": "Handle side on a turned corner wing (ADR-203, G-365): an L-corner's wing-B door is built as a cabinet front and turned a quarter onto the side wall (mirrored for a corner on the right).",
       "project": "unit",
-      "lines": 88,
+      "lines": 87,
       "cases": 1,
       "tags": [],
       "helpers": [],
@@ -1255,7 +1258,7 @@
       ],
       "behaviour": "ADR-177 (user 2026-11-05): corner pieces stand on the floor or hang on the wall, as cabinets do. A hung corner has no plinth, no automatic brackets or rail, and one line asking the user to choose the hanging brackets; it counts as wall-hung for placement checks. Design schemaVersion 7;",
       "project": "unit",
-      "lines": 130,
+      "lines": 129,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -1273,7 +1276,7 @@
       ],
       "behaviour": "quick count rows (ADR-084): a drawer space shows both divider rows at 0 and its drawers; a shelf space behind a door shows shelves and doors; sliding doors show their own row; a bay of a side-by-side split counts its own dividers, not its parent’s (ADR-086)",
       "project": "unit",
-      "lines": 231,
+      "lines": 230,
       "cases": 15,
       "tags": [
         "store",
@@ -1290,7 +1293,7 @@
       ],
       "behaviour": "CSV import start (G-570 M10): drops the byte-order mark and blank lines, any line ending; picks the separator the header uses most",
       "project": "unit",
-      "lines": 16,
+      "lines": 15,
       "cases": 2,
       "tags": [],
       "helpers": [],
@@ -1304,7 +1307,7 @@
       ],
       "behaviour": "Button labels never wrap; a cut label shows its full text in `title` (ADR-114). jsdom has no layout, so the widths are set by hand.",
       "project": "unit",
-      "lines": 66,
+      "lines": 65,
       "cases": 4,
       "tags": [
         "jsdom"
@@ -1321,7 +1324,7 @@
       ],
       "behaviour": "dead code guards (cleanup audit 2026-11-09): every named export in src is used outside its own file; every CSS class in src/styles.css is produced by some code; every Russian entry for code text still has its English text in src",
       "project": "unit",
-      "lines": 80,
+      "lines": 79,
       "cases": 3,
       "tags": [
         "reads-files"
@@ -1348,7 +1351,7 @@
       ],
       "behaviour": "One PAL 18 board for every part by default; board choices come from the project's boards (ADR-164).",
       "project": "unit",
-      "lines": 153,
+      "lines": 152,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -1369,7 +1372,7 @@
       ],
       "behaviour": "ADR-307: definition lists of variables and settings a piece links to.",
       "project": "unit",
-      "lines": 211,
+      "lines": 210,
       "cases": 10,
       "tags": [
         "store",
@@ -1388,7 +1391,7 @@
       ],
       "behaviour": "ADR-225: every diagnostic code is listed in `DiagnosticCode`, every listed code is given somewhere, and no two different problems share a code. The emit sites are read from the source: a `code: '…'` property or a check helper called with a code (`err('…', …)`), and the first message text after it.",
       "project": "unit",
-      "lines": 180,
+      "lines": 179,
       "cases": 4,
       "tags": [
         "reads-files"
@@ -1413,7 +1416,7 @@
       ],
       "behaviour": "ADR-225 golden: every diagnostic (severity, code, message in English and Russian) the catalog variants, the design templates and the sample projects give, plus squeezed and stretched copies of them so more checks fire. Written before the codes were typed;",
       "project": "unit",
-      "lines": 165,
+      "lines": 164,
       "cases": 2,
       "tags": [
         "golden:WRITE_GOLDEN",
@@ -1436,7 +1439,7 @@
       ],
       "behaviour": "G-605: the 3D drag glue (ADR-295) tested without WebGL: the canvas's pointer-move filter, the press tracking of the orbit controls (Fit), the floor shadow's freeze and thaw (FloorShadow) and the thin twins of the panel edges built in an effect, so a StrictMode remount builds them again.",
       "project": "unit",
-      "lines": 230,
+      "lines": 229,
       "cases": 13,
       "tags": [
         "jsdom",
@@ -1457,7 +1460,7 @@
       ],
       "behaviour": "dragPosition (ADR-065): moves by whole 10 mm steps and keeps the piece’s own millimetres; does not clamp: positions outside the room or below zero are kept; takes another step and never yields NaN",
       "project": "unit",
-      "lines": 283,
+      "lines": 282,
       "cases": 20,
       "tags": [
         "store",
@@ -1479,7 +1482,7 @@
       ],
       "behaviour": "floorPoint: the pointer ray on the floor plane (ADR-093): meets the horizontal plane at the given height; is null along, away from, or too far over the plane, and never throws; matches a Plan drag by the same move, snap on and off (Alt), in whole mm",
       "project": "unit",
-      "lines": 140,
+      "lines": 139,
       "cases": 8,
       "tags": [
         "store",
@@ -1499,7 +1502,7 @@
       ],
       "behaviour": "dropping a catalog item from the piece list onto the plan (ADR-094): gives the same piece and position as tap-to-place at that room point; the outline is the built footprint with its left-back corner at the point; snaps as a dragged piece does (ADR-070): beside a neighbour and against the back wall",
       "project": "unit",
-      "lines": 84,
+      "lines": 83,
       "cases": 4,
       "tags": [
         "store",
@@ -1522,7 +1525,7 @@
       ],
       "behaviour": "band tolerances and edgebander settings (ADR-301): are empty by default: no template band carries them; validate each field, and need schemaVersion 14; version 13 files still load; save to the device and a file and reload equal",
       "project": "unit",
-      "lines": 113,
+      "lines": 112,
       "cases": 4,
       "tags": [
         "fake-indexeddb"
@@ -1546,7 +1549,7 @@
       ],
       "behaviour": "edge band specs on boards (ADR-077): validate the type list, thickness 1–100 tenths and width 1–100 mm, and are optional; round-trip through a file and device storage; older files load unchanged; never change cut sizes (ADR-009): only the band is named",
       "project": "unit",
-      "lines": 300,
+      "lines": 299,
       "cases": 10,
       "tags": [
         "fake-indexeddb"
@@ -1570,7 +1573,7 @@
       ],
       "behaviour": "ADR-243 to ADR-246: locks that hold, honest feedback, state that survives, and no silent data loss in the piece and item editing flows.",
       "project": "unit",
-      "lines": 199,
+      "lines": 198,
       "cases": 12,
       "tags": [
         "store",
@@ -1587,7 +1590,7 @@
       ],
       "behaviour": "editor shortcut guard (ADR-198): guards every non-editor page and handled events; protects form fields, editable descendants, and every open modal; ignores repeats of destructive shortcuts but permits deliberate undo repeats",
       "project": "unit",
-      "lines": 45,
+      "lines": 44,
       "cases": 3,
       "tags": [
         "jsdom"
@@ -1611,7 +1614,7 @@
       ],
       "behaviour": "ADR-270: taps inside an entered space, the entered context's life, and the focus strength.",
       "project": "unit",
-      "lines": 174,
+      "lines": 173,
       "cases": 10,
       "tags": [
         "store",
@@ -1637,7 +1640,7 @@
       ],
       "behaviour": "chair space (ADR-073): has no default: a desk without a chair depth gets no chair zone; sits in front of the knee space, as deep as the user set, as high as the desk; warns when another piece stands in the chair space, and not when it is clear",
       "project": "unit",
-      "lines": 288,
+      "lines": 287,
       "cases": 15,
       "tags": [
         "seeded-fuzz"
@@ -1653,7 +1656,7 @@
       ],
       "behaviour": "G-570 M6: one ErrorAlert for the error line many dialogs showed with a copied block.",
       "project": "unit",
-      "lines": 22,
+      "lines": 21,
       "cases": 2,
       "tags": [
         "jsdom",
@@ -1675,7 +1678,7 @@
       ],
       "behaviour": "exploded view: moves panels apart without resizing them, keeps whole mm, stays on the floor, never overlaps; never changes the model it is given; spreads a whole project piece by piece without pieces running into each other",
       "project": "unit",
-      "lines": 92,
+      "lines": 91,
       "cases": 7,
       "tags": [],
       "helpers": [],
@@ -1697,7 +1700,7 @@
       ],
       "behaviour": "fastener counts from the model (ADR-074): match the hand counts for every template; adjustable shelves are on pins (4 each), not carcass joints; frame furniture: legs, rails and slats are joinery, not carcass joints",
       "project": "unit",
-      "lines": 229,
+      "lines": 228,
       "cases": 11,
       "tags": [
         "fake-indexeddb"
@@ -1718,7 +1721,7 @@
       ],
       "behaviour": "Catch-up find-it (ADR-066, user 2026-10-28 \"All find it\") for ADR-129 to ADR-143 (N130 to N144), in jsdom (ADR-108): from the bare app, by role and visible text, at 1280 and 390 px. The build has a backend URL;",
       "project": "find-it",
-      "lines": 195,
+      "lines": 194,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -1741,7 +1744,7 @@
       ],
       "behaviour": "Find-it for the Appearance dialog (N378) at 1280 and 390 px: More › Appearance opens a dialog whose − / + steps one variable and whose ±5% buttons scale a group or all variables; each change shows at once as a CSS variable on <html> and as the value beside the slider.",
       "project": "find-it",
-      "lines": 118,
+      "lines": 117,
       "cases": 7,
       "tags": [
         "fake-indexeddb",
@@ -1764,7 +1767,7 @@
       ],
       "behaviour": "Find-it for merging assembly steps (ADR-300, G-422), in jsdom (ADR-108): More → New… → Project with several pieces → a base cabinet → Assembly → \"Merge with the next step\" on Bottom → one step \"Bottom + Sides to the bottom\" with both steps' parts;",
       "project": "find-it",
-      "lines": 53,
+      "lines": 52,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -1787,7 +1790,7 @@
       ],
       "behaviour": "Find-it for the project assembly order (ADR-178, N181), in jsdom (ADR-108): More → New… → Fill the room → a mix with a corner cabinet → Build & Preview → Assembly → \"Project order\" with numbered stages (Corner cabinets first, then Base pieces) before the per-piece steps, and the guidance line under …",
       "project": "find-it",
-      "lines": 69,
+      "lines": 68,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -1810,7 +1813,7 @@
       ],
       "behaviour": "Find-it for the assembly steps re-check (ADR-185, ADR-186; N188, N189), in jsdom (ADR-108): More → New… → Project with several pieces → a base cabinet and a chest of drawers → Build & Preview → Assembly.",
       "project": "find-it",
-      "lines": 91,
+      "lines": 90,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -1837,7 +1840,7 @@
       ],
       "behaviour": "Find-it for the assistant (ADR-239, ADR-240), in jsdom (ADR-108): from the bare app, by role and visible text, at 1280 and 390 px. The build has a backend URL; the backend is the in-memory one (`src/online/fake.ts`) with a scripted assistant, so nothing leaves the test.",
       "project": "find-it",
-      "lines": 93,
+      "lines": 92,
       "cases": 2,
       "tags": [
         "store",
@@ -1864,7 +1867,7 @@
       ],
       "behaviour": "ADR-264 item 5, from the bare app at 1280 and 390 px: signed in, the row menu's Keep on this device only says when it fails. The backend is the in-memory one (`src/online/fake.ts`); nothing leaves the test.",
       "project": "find-it",
-      "lines": 64,
+      "lines": 63,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -1887,7 +1890,7 @@
       ],
       "behaviour": "Find-it for ADR-251 (UI audit, Aligning) at 1280 and 390 px: the plan offers **Move alone** beside Snap (inside Options on a phone), and the connected-pieces hint names it.",
       "project": "find-it",
-      "lines": 21,
+      "lines": 20,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -1913,7 +1916,7 @@
       ],
       "behaviour": "Find-it for ADR-255 (UI audit, Boards and edges) at 1280 and 390 px: a refused board change is said as refused, a removed part's board names no id, an emptied board name goes back and says so, each board row is its own group, a wrong own-band thickness is marked, and the band list can be removed.",
       "project": "find-it",
-      "lines": 94,
+      "lines": 93,
       "cases": 4,
       "tags": [
         "store",
@@ -1941,7 +1944,7 @@
       ],
       "behaviour": "Find-it for ADR-262 (UI audit, Catalog and templates) at 1280 and 390 px: Use the imported one never loses the device's edit when the save fails, a file that is not a templates file says so, and the card buttons say which item they open.",
       "project": "find-it",
-      "lines": 81,
+      "lines": 80,
       "cases": 3,
       "tags": [
         "store",
@@ -1971,7 +1974,7 @@
       ],
       "behaviour": "Find-it for ADR-258 (Checks) and ADR-260 (Output) at 1280 and 390 px: with an error, Print assembly steps, Front view drawing and Fusion 360 script are off with the reason; the Checks tab is named with what its badge counts; the Results tabs take the arrow keys with one Tab stop.",
       "project": "find-it",
-      "lines": 66,
+      "lines": 65,
       "cases": 2,
       "tags": [
         "store",
@@ -1997,7 +2000,7 @@
       ],
       "behaviour": "Find-it for ADR-249 (UI audit, Composition), in jsdom (ADR-108) at 1280 and 390 px: Fewer dividers and Apply a layout ask before they drop contents, the niche toggle fills in no appliance size, and Esc inside a drilled project piece goes up one level.",
       "project": "find-it",
-      "lines": 96,
+      "lines": 95,
       "cases": 4,
       "tags": [
         "store",
@@ -2022,7 +2025,7 @@
       ],
       "behaviour": "Find-it for ADR-248 (UI audit, Creating), in jsdom (ADR-108) at 1280 and 390 px: one tap makes one saved thing, a failed save is said where the user tapped, Add this mix is checked against the open project, invalid answers mark their field, Fill the room… sits outside Files, and the wizard's draft …",
       "project": "find-it",
-      "lines": 158,
+      "lines": 157,
       "cases": 7,
       "tags": [
         "fake-indexeddb",
@@ -2045,7 +2048,7 @@
       ],
       "behaviour": "Find-it for ADR-266 (UI audit, Information) at 1280 and 390 px: with nothing open, Information offers no \"Back to the editor\".",
       "project": "find-it",
-      "lines": 17,
+      "lines": 16,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2071,7 +2074,7 @@
       ],
       "behaviour": "Find-it for ADR-265 (UI audit, Language) at 1280 and 390 px: in Russian a new project is stored in English and shown in Russian on the Projects page; a language the browser cannot save does not reload and says so.",
       "project": "find-it",
-      "lines": 56,
+      "lines": 55,
       "cases": 2,
       "tags": [
         "store",
@@ -2098,7 +2101,7 @@
       ],
       "behaviour": "Find-it for ADR-250 (UI audit, Moving), in jsdom (ADR-108) at 1280 and 390 px: a grouped piece turns only with its group, the gap and height fields accept places the app makes, Move to keeps focus in its group, and a refused typed position says why in the card.",
       "project": "find-it",
-      "lines": 117,
+      "lines": 116,
       "cases": 6,
       "tags": [
         "store",
@@ -2122,7 +2125,7 @@
       ],
       "behaviour": "Find-it for ADR-261 (UI audit, Projects) at 1280 and 390 px: a project variable whose value has a problem is marked and points to it.",
       "project": "find-it",
-      "lines": 31,
+      "lines": 30,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2149,7 +2152,7 @@
       ],
       "behaviour": "Find-it for the UI audit's remaining Done-when items at 1280 and 390 px: ADR-251 (Move alone moves one connected piece), ADR-252 (Enter on Group), ADR-253 (a group set to its shown size;",
       "project": "find-it",
-      "lines": 227,
+      "lines": 226,
       "cases": 7,
       "tags": [
         "store",
@@ -2173,7 +2176,7 @@
       ],
       "behaviour": "Find-it for ADR-257 (UI audit, Room and walls) at 1280 and 390 px: a ready shape's wrong size is named at its own field, and the floor picture's file input is named for what it does.",
       "project": "find-it",
-      "lines": 33,
+      "lines": 32,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2196,7 +2199,7 @@
       ],
       "behaviour": "Find-it for ADR-263 (UI audit, Saving) at 1280 and 390 px: Restore a .zip of a file that is not a backup says no backup files were found, in the Saved data dialog reached from the More menu.",
       "project": "find-it",
-      "lines": 31,
+      "lines": 30,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2224,7 +2227,7 @@
       ],
       "behaviour": "Find-it for ADR-252 (UI audit, Selection and groups) at 1280 and 390 px: a group gets its name in the user's language and a Name field, Group says 3D models are not grouped, a double tap groups once, and the selection boxes take 3D models.",
       "project": "find-it",
-      "lines": 87,
+      "lines": 86,
       "cases": 3,
       "tags": [
         "store",
@@ -2250,7 +2253,7 @@
       ],
       "behaviour": "Find-it for ADR-253 (Sizing), ADR-254 (Construction) and ADR-256 (Hardware) at 1280 and 390 px: a typed size is saved exactly or stays on screen marked invalid until it is fixed or Escape restores the saved value; \".\" and \",\" are never dropped;",
       "project": "find-it",
-      "lines": 143,
+      "lines": 142,
       "cases": 6,
       "tags": [
         "store",
@@ -2274,7 +2277,7 @@
       ],
       "behaviour": "Find-it for ADR-259 (UI audit, Views) at 1280 and 390 px: without WebGL (jsdom has none) the reason 3D is off is visible text beside the View switch, and 3D and Both point to it.",
       "project": "find-it",
-      "lines": 21,
+      "lines": 20,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2297,7 +2300,7 @@
       ],
       "behaviour": "Find-it for G-439 (N424) in jsdom (ADR-108): from the bare app, by role and visible text, at desktop and phone widths — Settings › Fasteners › Back fixing shows \"In from each edge (mm)\" and \"Largest spacing (mm)\";",
       "project": "find-it",
-      "lines": 63,
+      "lines": 62,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2320,7 +2323,7 @@
       ],
       "behaviour": "Find-it for ADR-301 (G-460, N428), in jsdom (ADR-108), at phone and desktop widths, from the bare app: a single piece → Settings → Boards, sheets and saw cut → a board's Edge band → once a band type is chosen, \"Tolerances and edgebander (guidance)\" shows Thickness tolerance ± (mm), Width tolerance …",
       "project": "find-it",
-      "lines": 80,
+      "lines": 79,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2339,13 +2342,14 @@
       "type": "component-find-it",
       "protects": [
         "packages/i18n/src/print.ts",
+        "packages/i18n/src/ru/data-catalog.ts",
         "src/core/catalog/index.ts",
         "src/langInit.ts",
         "src/ui/App.tsx"
       ],
       "behaviour": "Find-it for ADR-212 (N217), in jsdom (ADR-108), at phone and desktop widths, from the bare app: - More → Gaps → Export marks downloads the marks as a gap-marks file; Import marks reads one back, keeps the newer mark and says \"Imported N marks, skipped M\" (G-100);",
       "project": "find-it",
-      "lines": 272,
+      "lines": 271,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -2370,7 +2374,7 @@
       ],
       "behaviour": "Find-it for board choices (ADR-164, N166), in jsdom (ADR-108): the New-piece wizard's Board offers the project's boards and the user's decor list, starts on the project's carcass board, and puts it on every part.",
       "project": "find-it",
-      "lines": 76,
+      "lines": 75,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2393,7 +2397,7 @@
       ],
       "behaviour": "Find-it: the piece Settings steps rail — \"Boards\" opens Boards, sheets and saw cut, which leads to the Material control with its \"Replace parts with their own board too\" toggle.",
       "project": "find-it",
-      "lines": 29,
+      "lines": 28,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2419,7 +2423,7 @@
       ],
       "behaviour": "Find-it for Catalog → Brands from the decor list (ADR-210, G-044), in jsdom (ADR-108), from the bare app by role and visible text at 1280 and 390 px: with a decor list on the device, a chip per manufacturer with its count;",
       "project": "find-it",
-      "lines": 126,
+      "lines": 125,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -2442,7 +2446,7 @@
       ],
       "behaviour": "Find-it for the catalog's item tiles in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop widths. Column counts and picture sizes are layout, which jsdom cannot measure.",
       "project": "find-it",
-      "lines": 46,
+      "lines": 45,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -2469,7 +2473,7 @@
       ],
       "behaviour": "Find-it for the paginated catalog (N311) in jsdom (ADR-108), from the bare app at 1280 and 390 px: each Catalog group lists its first families with \"Showing 4 of N families\" and a \"Show … more\" button that adds the next page; a group that fits the first page shows neither;",
       "project": "find-it",
-      "lines": 159,
+      "lines": 158,
       "cases": 6,
       "tags": [
         "fake-indexeddb",
@@ -2492,7 +2496,7 @@
       ],
       "behaviour": "Find-it for the grown families (ADR-281, jsdom, ADR-108): the Wardrobe family shows its eleven tiles.",
       "project": "find-it",
-      "lines": 26,
+      "lines": 25,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -2519,7 +2523,7 @@
       ],
       "behaviour": "Find-it for the catalog and template flows (ADR-195, N200) in jsdom (ADR-108): from the bare app, by role and visible text, at desktop and phone widths. Card layout and \"More\" counts are measured by the browser script `tools/catalog-flows/find-it.mjs` (Acceptance: browser).",
       "project": "find-it",
-      "lines": 235,
+      "lines": 234,
       "cases": 8,
       "tags": [
         "store",
@@ -2545,7 +2549,7 @@
       ],
       "behaviour": "Catch-up find-it (ADR-066, user 2026-10-28 \"All find it\") for the light rows N75 (ADR-080), N110 (ADR-111) and N119 (ADR-120), in jsdom (ADR-108): from the bare app, by role and visible text, at 1280 and 390 px.",
       "project": "find-it",
-      "lines": 84,
+      "lines": 83,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2568,7 +2572,7 @@
       ],
       "behaviour": "Find-it for a common top or bottom (ADR-165, N167), in jsdom (ADR-108): select two base units standing side by side → Common top → the parts list has one Common top; with a wardrobe in the selection the toggle is off and says why.",
       "project": "find-it",
-      "lines": 54,
+      "lines": 53,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2591,7 +2595,7 @@
       ],
       "behaviour": "Find-it for a common top over a corner unit (ADR-189, N194), in jsdom (ADR-108): an L-shaped corner base and two base units beside it → Select all → Common top → the parts list has one Common top, cut to template.",
       "project": "find-it",
-      "lines": 42,
+      "lines": 41,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2614,7 +2618,7 @@
       ],
       "behaviour": "Find-it for the quick board thickness picker (N350), in jsdom (ADR-108): Settings › Boards, sheets and saw cut shows \"Common thickness (mm)\" with 16, 18 and 22 under each board, and a pick sets that board's Thickness.",
       "project": "find-it",
-      "lines": 31,
+      "lines": 30,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2637,7 +2641,7 @@
       ],
       "behaviour": "Find-it for the match-the-neighbour repairs (ADR-204, G-104), in jsdom (ADR-108): from the bare app, two base units side by side; the second is made 500 mm deep.",
       "project": "find-it",
-      "lines": 74,
+      "lines": 73,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2661,7 +2665,7 @@
       ],
       "behaviour": "Find-it for typed connections, shared sides with a blind corner, editable assembly steps, Link identical pieces and the lounger's backrest end (ADR-207, N212), in jsdom (ADR-108). The drags, the 3D lighting and the layout are the browser script (tools/connections-typed/find-it.mjs).",
       "project": "find-it",
-      "lines": 213,
+      "lines": 212,
       "cases": 4,
       "tags": [
         "store",
@@ -2685,7 +2689,7 @@
       ],
       "behaviour": "Find-it for connections (ADR-168, N171), in jsdom (ADR-108): base units standing side by side → Select two → Connected → on; one selected says \"Connected to …\"; a pair that does not touch has the toggle off, disabled, with the reason; Checks warns when a connected pair is parted.",
       "project": "find-it",
-      "lines": 84,
+      "lines": 83,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2708,7 +2712,7 @@
       ],
       "behaviour": "Find-it for hung corner pieces (ADR-177, user 2026-11-05), in jsdom (ADR-108): a corner unit's Settings offer \"Stands on\" as a cabinet's does; hung on wall brackets it drops the plinth height and the hardware list asks the user to choose the hanging brackets.",
       "project": "find-it",
-      "lines": 42,
+      "lines": 41,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2731,7 +2735,7 @@
       ],
       "behaviour": "Find-it for quick counts over the drawing (ADR-084, N79), in jsdom (ADR-108). The browser version, with the card's position and the 3D view, stays in `tools/count-stepper/find-it.mjs`.",
       "project": "find-it",
-      "lines": 44,
+      "lines": 43,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2754,7 +2758,7 @@
       ],
       "behaviour": "Find-it for the standalone cut list optimizer at 1280 and 390 px: ⋯ › Cut list optimizer, type one part, see the sheet count and the drawn sheet; the list is kept after the page is opened again.",
       "project": "find-it",
-      "lines": 33,
+      "lines": 32,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2779,7 +2783,7 @@
       ],
       "behaviour": "Find-it for ADR-265 (D18-F6, G-515) in jsdom (ADR-108), from the bare app at 1280 and 390 px: a wide sideboard has a shelf-span warning;",
       "project": "find-it",
-      "lines": 60,
+      "lines": 59,
       "cases": 1,
       "tags": [
         "store",
@@ -2803,7 +2807,7 @@
       ],
       "behaviour": "Find-it for ADR-307 (N451) in jsdom (ADR-108): definition lists — from the bare app, by role and visible text, at desktop and phone widths. Precedence, propagation, deletes, settings and templates are proven in tests/definition-lists.test.ts; this path finds each feature by its visible text.",
       "project": "find-it",
-      "lines": 62,
+      "lines": 61,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2828,7 +2832,7 @@
       ],
       "behaviour": "Find-it for audit F-04, in jsdom (ADR-108): the reason a primary action is off is visible text, not only a title. The 3D viewer is a stub here (no WebGL), so the Move/Adjust reasons are proved on their own component.",
       "project": "find-it",
-      "lines": 50,
+      "lines": 49,
       "cases": 2,
       "tags": [
         "store",
@@ -2854,7 +2858,7 @@
       ],
       "behaviour": "Find-it for ADR-267 (N285), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop widths. Sibling spaces of one kind get different names in the path, the title and the phone peek row; a selection change is announced once;",
       "project": "find-it",
-      "lines": 67,
+      "lines": 66,
       "cases": 3,
       "tags": [
         "store",
@@ -2878,7 +2882,7 @@
       ],
       "behaviour": "Find-it for the editing-flow fixes (ADR-243 to ADR-246, N253), in jsdom (ADR-108): More actions → Lock boards and Lock construction show in the lock chip; Lock → Remove from project is refused with the reason; More actions → Rename… renames the project piece. At 390 and 1280 px.",
       "project": "find-it",
-      "lines": 50,
+      "lines": 49,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2904,7 +2908,7 @@
       ],
       "behaviour": "Find-it for ADR-211 (N216), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop widths. The sheet's \"Resize the sheet\" slider steps with arrow keys and a tap (phones only); \"Up one level\" selects the parent space on a phone;",
       "project": "find-it",
-      "lines": 261,
+      "lines": 260,
       "cases": 7,
       "tags": [
         "fake-indexeddb",
@@ -2927,7 +2931,7 @@
       ],
       "behaviour": "Find-it for the running cost estimate (ADR-172, N175), in jsdom (ADR-108): a new project says \"No prices yet\"; a price typed on the Shopping list turns the chip into \"Estimate: N lei · M missing\" with the list's own number; tapping the chip opens the Shopping list.",
       "project": "find-it",
-      "lines": 55,
+      "lines": 54,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2950,7 +2954,7 @@
       ],
       "behaviour": "Find-it for ADR-183 (N186), in jsdom (ADR-108): from the bare app, More → Information and guides → Moving shows \"arrow keys\" in the detail of Drag a piece on the plan, at phone and desktop widths.",
       "project": "find-it",
-      "lines": 25,
+      "lines": 24,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -2973,7 +2977,7 @@
       ],
       "behaviour": "Catch-up find-it for N170 (ADR-066 light acceptance, run in jsdom per ADR-108): from the bare app, More → Information and guides → Output › Results lists \"Results tabs under the views\", and the Gaps page lists no Done gap (Done gaps live in docs/adr/GAPS-archive.md), at phone and desktop widths.",
       "project": "find-it",
-      "lines": 35,
+      "lines": 34,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -2999,7 +3003,7 @@
       ],
       "behaviour": "Find-it for ADR-204 (N209), in jsdom (ADR-108): More → New… → Fill a wall → Refine shows \"Tall cabinet height\" (2200) and \"Wall cabinet depth\" (320), a wrong value is named under its field and good ones give cards;",
       "project": "find-it",
-      "lines": 112,
+      "lines": 111,
       "cases": 2,
       "tags": [
         "store",
@@ -3024,7 +3028,7 @@
       ],
       "behaviour": "Find-it for G-584 (N416) in jsdom (ADR-108), at 1280 and 390 px, with More › Catalog finder on (the default; the setup turns it off for the grouped tests): More → New… → Start from and Compose › Add a piece show every ready item in the finder's grid with its Room and Type filters, and a tile still …",
       "project": "find-it",
-      "lines": 100,
+      "lines": 99,
       "cases": 3,
       "tags": [
         "store",
@@ -3048,7 +3052,7 @@
       ],
       "behaviour": "Find-it for ADR-187 (N191), in jsdom (ADR-108): from the bare app, More → Gaps → Impact: High leaves only the high-impact gaps, each row with its Issue and Fix lines, and a gap whose fix conflicts with an ADR shows its Conflicts chip, at phone and desktop widths.",
       "project": "find-it",
-      "lines": 95,
+      "lines": 94,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3071,7 +3075,7 @@
       ],
       "behaviour": "Find-it for repairs that carry a piece's whole group (ADR-176, N179), in jsdom (ADR-108): from the bare app, three base units side by side; the first and the third are grouped and the first is locked; the middle one is pushed 34 mm into the third.",
       "project": "find-it",
-      "lines": 82,
+      "lines": 81,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3094,7 +3098,7 @@
       ],
       "behaviour": "Find-it for the size of a group and grouped pieces moving together (ADR-148, N149), in jsdom (ADR-108): from the bare app, two pieces are grouped; the group card shows \"Size of the group\" with Width, Height, Depth and \"Split width\"; a new width is shared Equally;",
       "project": "find-it",
-      "lines": 62,
+      "lines": 61,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3117,7 +3121,7 @@
       ],
       "behaviour": "Find-it for Highlights and kits (ADR-298), in jsdom (ADR-108): from the bare app, Catalog › Highlights lists the room divider and the staggered shelving with 3 kit versions each and a stand-out per function group; Add kit opens a kit whose Settings show the banner and only the size;",
       "project": "find-it",
-      "lines": 70,
+      "lines": 69,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -3140,7 +3144,7 @@
       ],
       "behaviour": "Find-it for ADR-123 (N124), in jsdom (ADR-108): from the bare app, a project shows the named undo step on Undo, Edit history, Save a version and Restore under History, Suggest a style in the Material dialog (ADR-163), and a saved project template under \"Project templates\" in Add a piece, placed by …",
       "project": "find-it",
-      "lines": 92,
+      "lines": 91,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3163,7 +3167,7 @@
       ],
       "behaviour": "Find-it for N342 (M-2): a file above 20 MB is refused by the importer with a visible message. From the bare app: Projects › Import a file. The File is tiny; its `size` getter is overridden to 20 MB + 1, so nothing big is allocated.",
       "project": "find-it",
-      "lines": 21,
+      "lines": 20,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3186,7 +3190,7 @@
       ],
       "behaviour": "Find-it for static intro text behind an info button (ADR-113, N112), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop widths.",
       "project": "find-it",
-      "lines": 93,
+      "lines": 92,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -3209,7 +3213,7 @@
       ],
       "behaviour": "Find-it for ADR-158 (N160), in jsdom (ADR-108): from the bare app, More → Information and guides shows the Features tree with its domains, Moving and Aligning and arranging among them, at phone and desktop widths.",
       "project": "find-it",
-      "lines": 49,
+      "lines": 48,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3232,7 +3236,7 @@
       ],
       "behaviour": "Find-it for drawer boxes without an inner front (ADR-192), in jsdom (ADR-108): Settings → Drawers and runners → \"Box has an inner front\" off removes the inner fronts from the parts list.",
       "project": "find-it",
-      "lines": 33,
+      "lines": 32,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3255,7 +3259,7 @@
       ],
       "behaviour": "Find-it for \"no doors or handles inside the cabinet\" (N109), in jsdom (ADR-108): once the space around one has doors, the inner space offers no Front or handle choice.",
       "project": "find-it",
-      "lines": 44,
+      "lines": 43,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3278,7 +3282,7 @@
       ],
       "behaviour": "Find-it for ADR-209 (N214) in jsdom (ADR-108): from the bare app, by role and visible text, at desktop and phone widths — Settings › Run parts: Add trim… with a Moulding profile, a Ceiling filler, the worktop's Edge profile, the ƒ button by the overhangs, a sink's From left / From front;",
       "project": "find-it",
-      "lines": 194,
+      "lines": 193,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3302,7 +3306,7 @@
       ],
       "behaviour": "Find-it (ADR-108) for the language switches (ADR-153, ADR-154, ADR-157): from the bare app, by role and visible text, at phone and desktop widths.",
       "project": "find-it",
-      "lines": 46,
+      "lines": 45,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -3325,7 +3329,7 @@
       ],
       "behaviour": "Find-it for ADR-222 (N227), in jsdom (ADR-108): the pages loaded on demand — Gaps, Information and guides, Catalog, the account dialog and a shared link's preview — are each reached from the bare app, through their loading fallback, by role and visible text, at phone and desktop widths.",
       "project": "find-it",
-      "lines": 54,
+      "lines": 53,
       "cases": 5,
       "tags": [
         "fake-indexeddb",
@@ -3351,7 +3355,7 @@
       ],
       "behaviour": "Find-it for ADR-223 (N228), in jsdom (ADR-108): the places that save a project still save it once saving goes through the library store.",
       "project": "find-it",
-      "lines": 121,
+      "lines": 120,
       "cases": 5,
       "tags": [
         "fake-indexeddb",
@@ -3379,7 +3383,7 @@
       ],
       "behaviour": "Find-it for \"Edit meshes\" (ADR-309), in jsdom (ADR-108), at 1280 and 390 px, from the bare app by role and visible text: Add a piece → My 3D models → Edit meshes → the node list → a typed move, Undo, Reset, bad values → Download. jsdom has no WebGL, so the tool says so and the list still works;",
       "project": "find-it",
-      "lines": 365,
+      "lines": 364,
       "cases": 7,
       "tags": [
         "store",
@@ -3403,7 +3407,7 @@
       ],
       "behaviour": "Find-it for ADR-297 (N397), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop widths. The Editor mode switch (Compose, Cut List) is inside the top bar (the banner) on desktop, in no banner on a phone, and works with a click and the arrow keys in both places.",
       "project": "find-it",
-      "lines": 42,
+      "lines": 41,
       "cases": 0,
       "tags": [
         "fake-indexeddb",
@@ -3426,7 +3430,7 @@
       ],
       "behaviour": "Find-it for ADR-196 (build only what the user set), in jsdom (ADR-108): from the bare app, a lift-up flap's handle defaults to \"Near the bottom\" and a drop-down flap's to \"Near the top\", an explicit position wins;",
       "project": "find-it",
-      "lines": 190,
+      "lines": 189,
       "cases": 7,
       "tags": [
         "fake-indexeddb",
@@ -3449,7 +3453,7 @@
       ],
       "behaviour": "Find-it for audit finding F-29 (G-518) in jsdom (ADR-108): on the Information page, which ⋯ leads to, the \"More\" button is marked as the current place, and so is the item in its menu; on other pages it is not.",
       "project": "find-it",
-      "lines": 40,
+      "lines": 39,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3472,7 +3476,7 @@
       ],
       "behaviour": "Find-it for audit F-02 (UI flow audit 2026-11-15) at 1280 and 390 px: the More menu stays a disclosure, and its entries are reached with the arrow keys; picking one returns focus to the More button.",
       "project": "find-it",
-      "lines": 54,
+      "lines": 53,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -3495,7 +3499,7 @@
       ],
       "behaviour": "Find-it for Move to on a multi-selection (ADR-182, N185), in jsdom (ADR-108): a project with the room and two base cabinets away from the back wall → Select both → Selected pieces → Move to → To wall; both now stand at the wall, keeping their layout, and To wall is off with its reason.",
       "project": "find-it",
-      "lines": 58,
+      "lines": 57,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3518,7 +3522,7 @@
       ],
       "behaviour": "Find-it for ADR-299 (G-406) at 1280 and 390 px: after Add outlet, the Room section shows \"Outlet distances (your rule)\" with three empty fields (no built-in value); a typed distance is kept, a bad one is marked at its field.",
       "project": "find-it",
-      "lines": 36,
+      "lines": 35,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3541,7 +3545,7 @@
       ],
       "behaviour": "Find-it for owned parts (ADR-271), in jsdom (ADR-108): Parts › I own this… › How many … do you own? › the row leaves the cut list, Already owned lists it, and Not owned brings it back.",
       "project": "find-it",
-      "lines": 38,
+      "lines": 37,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3564,7 +3568,7 @@
       ],
       "behaviour": "Find-it for turn and per-size locks (ADR-171, N174), in jsdom (ADR-108): More actions lists Lock turn, Lock width, Lock height, Lock depth and Lock size; the chip names what is locked; a width-locked piece's Width field is off and Height still changes;",
       "project": "find-it",
-      "lines": 61,
+      "lines": 60,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3587,7 +3591,7 @@
       ],
       "behaviour": "Find-it for part boards (N152, G-299; Material → Part since ADR-163), in jsdom (ADR-108): any single part of a piece gets its own board from the Material dialog.",
       "project": "find-it",
-      "lines": 69,
+      "lines": 68,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3610,7 +3614,7 @@
       ],
       "behaviour": "Find-it for ADR-241, in jsdom (ADR-108): from the bare app, by role and visible text, at 1280 and 390 px. - Edit this piece edits the piece inside the project: the project stays open with its pieces and the piece's \"Inside this piece\" section;",
       "project": "find-it",
-      "lines": 106,
+      "lines": 105,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -3629,6 +3633,7 @@
       "type": "component-find-it",
       "protects": [
         "src/core/project.ts",
+        "src/core/types.ts",
         "src/langInit.ts",
         "src/store/designStore.ts",
         "src/ui/App.tsx",
@@ -3637,7 +3642,7 @@
       ],
       "behaviour": "piece editor inputs at %ipx (ADR-199): bare app → Sideboard → split and drawers: invalid text is explained; Enter commits once and Escape cancels; Settings explains per-axis locks and disables only those dimensions; Door/Pair changes preserve the explicit hinge (ADR-199)",
       "project": "find-it",
-      "lines": 133,
+      "lines": 132,
       "cases": 4,
       "tags": [
         "store",
@@ -3670,7 +3675,7 @@
       ],
       "behaviour": "Find-it for ADR-203 (keep project pieces safe while editing them), in jsdom (ADR-108), at 390 and 1280 px: deleting a project with kept versions asks \"Also delete its N kept versions?\" (Keep them is the default: Esc and Keep delete none; Delete versions removes only the readable ones);",
       "project": "find-it",
-      "lines": 344,
+      "lines": 343,
       "cases": 7,
       "tags": [
         "store",
@@ -3697,7 +3702,7 @@
       ],
       "behaviour": "Find-it for variables in a piece (ADR-210, G-335), in jsdom (ADR-108), from the bare app by role and visible text at 1280 and 390 px: New single piece → Sideboard → Settings → the piece's Variables section → Add variable; the ƒ button by Width binds it; the width follows a new value;",
       "project": "find-it",
-      "lines": 62,
+      "lines": 61,
       "cases": 1,
       "tags": [
         "store",
@@ -3721,7 +3726,7 @@
       ],
       "behaviour": "Find-it for audit finding F-26 (G-518) in jsdom (ADR-108): the front view's labels (piece names and the size labels) are never drawn smaller than 8 CSS px, also when the drawing is shrunk to a phone's width.",
       "project": "find-it",
-      "lines": 40,
+      "lines": 39,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3744,7 +3749,7 @@
       ],
       "behaviour": "Find-it for ADR-206 (N211) in jsdom (ADR-108), from the bare app by role and visible text at 1280 and 390 px: Parts → Client sheet prints one page with the front view (no 3D still here), the piece and the estimate; the Assembly print without the 3D view says step pictures need it;",
       "project": "find-it",
-      "lines": 201,
+      "lines": 200,
       "cases": 5,
       "tags": [
         "fake-indexeddb",
@@ -3769,7 +3774,7 @@
       ],
       "behaviour": "Find-it for deleting the open project, in jsdom (ADR-108), at 390 and 1280 px: Projects → the project marked \"Open now\" has an enabled Delete → confirm → it leaves the list, a new empty project is open, and nothing writes the deleted one back.",
       "project": "find-it",
-      "lines": 49,
+      "lines": 48,
       "cases": 1,
       "tags": [
         "store",
@@ -3796,7 +3801,7 @@
       ],
       "behaviour": "Find-it for G-454, in jsdom (ADR-108), at 390 and 1280 px: Projects lists \"Versions of deleted projects\" under the projects, with \"Restore as a new project\" and Delete, with no project open.",
       "project": "find-it",
-      "lines": 60,
+      "lines": 59,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3822,7 +3827,7 @@
       ],
       "behaviour": "Find-it for ADR-227 (validate saved rows before duplicating), in jsdom (ADR-108), at 390 and 1280 px: Projects → Duplicate on a saved project and a saved piece adds \"<name> (copy)\"; Duplicate on a row that cannot be read shows \"Saved work could not be read from this browser.\" and adds nothing.",
       "project": "find-it",
-      "lines": 56,
+      "lines": 55,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3848,7 +3853,7 @@
       ],
       "behaviour": "Find-it for ADR-305 (G-014), in jsdom (ADR-108), at 390 and 1280 px: Projects → Delete a saved project → it is listed under \"Recently deleted (1)\" → Restore brings it back to the Projects list; Delete forever asks first.",
       "project": "find-it",
-      "lines": 89,
+      "lines": 88,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3871,7 +3876,7 @@
       ],
       "behaviour": "Find-it for N338 (L-1): the − and + buttons of a size stepper are disabled at the field's limits. From the bare app: New single piece › Sideboard › Settings › \"Plinth height\" (0 to 250 mm), found by role and accessible name.",
       "project": "find-it",
-      "lines": 40,
+      "lines": 39,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3895,7 +3900,7 @@
       ],
       "behaviour": "Find-it for UI audit F-08 (Replace dialog), in jsdom (ADR-108) at 1280 and 390 px: the Replace dialog stays open while the \"was edited after it was added\" confirm is asked, and Cancel returns to it.",
       "project": "find-it",
-      "lines": 39,
+      "lines": 38,
       "cases": 1,
       "tags": [
         "store",
@@ -3922,7 +3927,7 @@
       ],
       "behaviour": "Find-it for \"Import room from 3D model\" (GLB as the room), in jsdom (ADR-108), at 1280 and 390 px, from the bare app by role and visible text: Room → Import room from 3D model → the measured size and \"Use this room\" → the room is set → Wall 1 → \"Use the model's wall as background\".",
       "project": "find-it",
-      "lines": 314,
+      "lines": 313,
       "cases": 8,
       "tags": [
         "store",
@@ -3947,7 +3952,7 @@
       ],
       "behaviour": "Find-it for ADR-210 (N215), in jsdom (ADR-108), from the bare app by role and visible text at 1280 and 390 px: More → New… → Room preset → \"Home office: desk and bookcase\" opens a project with both pieces;",
       "project": "find-it",
-      "lines": 119,
+      "lines": 118,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -3970,7 +3975,7 @@
       ],
       "behaviour": "Find-it for ADR-232 (N237), in jsdom (ADR-108), at 1280 and 390 px, from the bare app by role and visible text: a new project with a sideboard → Add the room → the room's summary shows the same suggested size as before the room auto-size moved from RoomSection into core (`suggestRoomSize`).",
       "project": "find-it",
-      "lines": 17,
+      "lines": 16,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -3995,7 +4000,7 @@
       ],
       "behaviour": "Find-it for room surfaces, plan tracing and placed 3D models (ADR-208, N213), in jsdom (ADR-108), at 1280 and 390 px, from the bare app by role and visible text: Room → Floor background (None / Colour / Picture), Room → Plan picture → Add a plan picture → Set the scale (two taps) → Known length → …",
       "project": "find-it",
-      "lines": 177,
+      "lines": 176,
       "cases": 1,
       "tags": [
         "store",
@@ -4019,7 +4024,7 @@
       ],
       "behaviour": "Find-it for Fill the room (ADR-173, N176), in jsdom (ADR-108): More → New… → Fill the room → Room (rectangle) → Walls → Show suggestions → cards → Use this mix → the project opens with its room and pieces;",
       "project": "find-it",
-      "lines": 66,
+      "lines": 65,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4042,7 +4047,7 @@
       ],
       "behaviour": "Find-it for handles for a run and sinks (ADR-125, N126), in jsdom (ADR-108): bare app → new project → three base cabinets → Settings › Run parts → \"Handles for this run…\" with a line height, \"Add sink…\" with a cut-out size; both listed in Run parts, and the sink is a line in the shopping list.",
       "project": "find-it",
-      "lines": 58,
+      "lines": 57,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4066,7 +4071,7 @@
       ],
       "behaviour": "Find-it for saving a project piece to the catalog and the wizard inside a project (ADR-107, N105), in jsdom (ADR-108): from the bare app, by role and visible text, at desktop and phone widths.",
       "project": "find-it",
-      "lines": 72,
+      "lines": 71,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -4089,7 +4094,7 @@
       ],
       "behaviour": "Find-it for the project panel's order and the selected piece's sections (ADR-117, reordered by ADR-160), in jsdom (ADR-108): Add a piece in the Pieces header; one selected piece replaces the list with All pieces and previous / next; no How many, typed rotation or quarter-turn buttons;",
       "project": "find-it",
-      "lines": 111,
+      "lines": 110,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4113,7 +4118,7 @@
       ],
       "behaviour": "Find-it for shipped seller board pictures (N164, ADR-162), in jsdom (ADR-108): a board the app ships a picture for shows it in the list with no seller request, and picking it takes the app's copy as the board's picture and colour.",
       "project": "find-it",
-      "lines": 118,
+      "lines": 117,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4136,7 +4141,7 @@
       ],
       "behaviour": "Find-it for seller products (N163, ADR-161), in jsdom (ADR-108): a board, its edge band and a hardware line take a seller product, and the estimate counts seller prices. No request leaves the test: the seller picture download fails.",
       "project": "find-it",
-      "lines": 90,
+      "lines": 89,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4162,7 +4167,7 @@
       ],
       "behaviour": "Find-it for audit finding F-28 (G-518) in jsdom (ADR-108): a share link whose fetch fails says so and offers \"Try again\"; the link does not have to be opened anew. The backend is the in-memory one (`src/online/fake.ts`).",
       "project": "find-it",
-      "lines": 44,
+      "lines": 43,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4185,7 +4190,7 @@
       ],
       "behaviour": "Find-it for shared sides (ADR-190, N195), in jsdom (ADR-108): select two base units standing side by side → Shared sides → the parts list counts 3 sides; with a wardrobe in the selection the toggle is off and says why.",
       "project": "find-it",
-      "lines": 54,
+      "lines": 53,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4208,7 +4213,7 @@
       ],
       "behaviour": "Find-it for G-519 (N318) in jsdom (ADR-108), on a phone: Escape inside the \"Save as project template\" form leaves Settings open behind it (as Cancel does); one Escape does not close both.",
       "project": "find-it",
-      "lines": 43,
+      "lines": 42,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4231,7 +4236,7 @@
       ],
       "behaviour": "Find-it for ADR-302 (N429) in jsdom (ADR-108), from the bare app at 1280 and 390 px: on the Sheets tab every part shows its size, a tap names the part (popup and the line under the sheet title), and a board's Leftovers → Add leftover lays a sheet out as \"leftover\", which \"Sheets to buy\" does not …",
       "project": "find-it",
-      "lines": 55,
+      "lines": 54,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4256,7 +4261,7 @@
       ],
       "behaviour": "shell keyboard scope at %ipx (ADR-198): bare app → piece → Catalog: undo and redo leave the hidden design alone; Settings keeps shortcuts inside the modal; More consumes Escape without changing selection; dialog dismissal requires a complete backdrop gesture, including after cancellation (ADR-198)",
       "project": "find-it",
-      "lines": 91,
+      "lines": 90,
       "cases": 3,
       "tags": [
         "store",
@@ -4281,7 +4286,7 @@
       ],
       "behaviour": "Find-it for the unit price on each Shopping list row (ADR-181, N184), in jsdom (ADR-108): a board priced per m² shows \"45,00 lei / m²\" under its line total, a row without a price shows \"—\", and the printed list has the Unit price column;",
       "project": "find-it",
-      "lines": 100,
+      "lines": 99,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4304,7 +4309,7 @@
       ],
       "behaviour": "Find-it for staggered rows (ADR-282), in jsdom (ADR-108): from the bare app, a bookcase's stacked space gets staggered rows from three widths and a Randomize button.",
       "project": "find-it",
-      "lines": 31,
+      "lines": 30,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4328,7 +4333,7 @@
       ],
       "behaviour": "Find-it for ADR-216 (N221, G-470), in jsdom (ADR-108), from the bare app by role and visible text at 1280 and 390 px: More → New… → Start from shows each built-in template's description under its row; the blind corner row reads its defaults (610 mm blind section, cornerDefaults('blind'));",
       "project": "find-it",
-      "lines": 35,
+      "lines": 34,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4352,7 +4357,7 @@
       ],
       "behaviour": "Find-it for ADR-193 (N198), in jsdom (ADR-108): More → New… (\"Start something new\") → its rows; Fill a wall with a wrong width (named under the field, Enter keeps the user on Wall, the header never echoes it) and Wall → Refine → Back (cards for the typed width);",
       "project": "find-it",
-      "lines": 173,
+      "lines": 172,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -4376,7 +4381,7 @@
       ],
       "behaviour": "Find-it for ADR-268 (N286), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop widths. The Structure group is open at 1280 px and closed at 390 px; a space selected elsewhere marks its row and opens its ancestors;",
       "project": "find-it",
-      "lines": 77,
+      "lines": 76,
       "cases": 3,
       "tags": [
         "store",
@@ -4400,7 +4405,7 @@
       ],
       "behaviour": "Find-it for N302 (suggestion cards), in jsdom (ADR-108): from the bare app, the New-piece wizard's \"Suggested combinations\" list shows 4 cards (CARDS_FIRST) and \"Show more\" brings the rest; the wall mixes (Fill a wall) and the room mixes (Fill the room) show 2 each (MIXES_FIRST);",
       "project": "find-it",
-      "lines": 90,
+      "lines": 89,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -4423,7 +4428,7 @@
       ],
       "behaviour": "Find-it for templates that keep variables (ADR-170, N173), in jsdom (ADR-108): a project with a variable saved as a project template, inserted again from Add a piece → the project still has one variable and the inserted piece is bound to it; Information and guides names what a template keeps.",
       "project": "find-it",
-      "lines": 79,
+      "lines": 78,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4441,12 +4446,13 @@
     "tests/find-it/texts-and-controls.test.tsx": {
       "type": "component-find-it",
       "protects": [
+        "packages/i18n/src/ru/catalog.ts",
         "src/langInit.ts",
         "src/ui/App.tsx"
       ],
       "behaviour": "Find-it for ADR-202 in jsdom (ADR-108): the Brands empty text, the By-room hint, the wizard Doors as a segmented control with Review's short label, and the arrow keys on Editor mode and a board's Finish.",
       "project": "find-it",
-      "lines": 124,
+      "lines": 123,
       "cases": 4,
       "tags": [
         "fake-indexeddb",
@@ -4469,7 +4475,7 @@
       ],
       "behaviour": "Find-it for the turn handle's presence (ADR-169, N172), in jsdom (ADR-108): the one selected piece has a \"Turn …\" handle; a locked piece and a selection of two have none. The drag itself is the browser script (tools/turn-handle/find-it.mjs).",
       "project": "find-it",
-      "lines": 57,
+      "lines": 56,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4492,7 +4498,7 @@
       ],
       "behaviour": "Find-it for Open both sides (ADR-292), in jsdom (ADR-108): from the bare app, a bookcase's Settings › Back has the option \"Open both sides\", and the Parts tab shows sides banded on both long edges and the Hardware tab names the free-standing fixing instead of the wall fixing.",
       "project": "find-it",
-      "lines": 35,
+      "lines": 34,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4515,7 +4521,7 @@
       ],
       "behaviour": "Find-it for ADR-166 (N168) in jsdom (ADR-108): project variables and bindings — from the bare app, by role and visible text, at desktop and phone widths. ADR-167's sets, rooms and 3D are checked by the browser script `tools/variables/find-it.mjs` (Acceptance: browser).",
       "project": "find-it",
-      "lines": 100,
+      "lines": 99,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -4538,7 +4544,7 @@
       ],
       "behaviour": "Find-it for audit finding F-25 (N318) in jsdom (ADR-108): on a phone in 2D, a single piece shows no \"Options\" menu beside 2D · 3D · Both, because every tool in it needs the 3D view; the menu is not an empty panel.",
       "project": "find-it",
-      "lines": 21,
+      "lines": 20,
       "cases": 1,
       "tags": [
         "fake-indexeddb",
@@ -4556,12 +4562,13 @@
     "tests/find-it/wizard-labels.test.tsx": {
       "type": "component-find-it",
       "protects": [
+        "packages/i18n/src/ru/data-wizard.ts",
         "src/langInit.ts",
         "src/ui/App.tsx"
       ],
       "behaviour": "Find-it for the wizard labels and step titles (N344, N345), in jsdom (ADR-108): from the bare app, Catalog → New piece → each construction type → every step in the rail.",
       "project": "find-it",
-      "lines": 85,
+      "lines": 84,
       "cases": 2,
       "tags": [
         "fake-indexeddb",
@@ -4579,12 +4586,13 @@
     "tests/find-it/wizard-rework.test.tsx": {
       "type": "component-find-it",
       "protects": [
+        "packages/i18n/src/ru/shell.ts",
         "src/langInit.ts",
         "src/ui/App.tsx"
       ],
       "behaviour": "Find-it for the New-piece wizard as one live form (ADR-310), in jsdom (ADR-108): from the bare app, by role and visible text, at 390 and 1280 px. Flag off (`fb:newWizard` off, as `setup.tsx` sets it): the step-by-step wizard as before.",
       "project": "find-it",
-      "lines": 247,
+      "lines": 246,
       "cases": 4,
       "tags": [
         "fake-indexeddb",
@@ -4602,12 +4610,13 @@
     "tests/find-it/wizard.test.tsx": {
       "type": "component-find-it",
       "protects": [
+        "packages/i18n/src/ru/shell.ts",
         "src/langInit.ts",
         "src/ui/App.tsx"
       ],
       "behaviour": "Find-it for the New-piece wizard (ADR-044–046, ADR-191), in jsdom (ADR-108): from the bare app, Catalog → New piece → a type → a size → Review → Create piece, plus the critique fixes: the untouched Type step hints, a size typo is one problem, a type change drops the old type's answers, Review lists …",
       "project": "find-it",
-      "lines": 306,
+      "lines": 305,
       "cases": 3,
       "tags": [
         "fake-indexeddb",
@@ -4633,7 +4642,7 @@
       ],
       "behaviour": "finish scope (ADR-055): whole project sets every front and skips a piece without fronts, with the reason; run scope changes only the run; fillers and covers follow, the worktop does not; carcass scope sets the body board; the same board is reused, not duplicated",
       "project": "unit",
-      "lines": 89,
+      "lines": 88,
       "cases": 4,
       "tags": [
         "store"
@@ -4653,7 +4662,7 @@
       ],
       "behaviour": "G-438 (N393): sink and hob cut-outs are marked on the worktop in the room front view. The x range comes from the core (`cutoutFrontLines`, over `cutoutOutlines`); the front view draws it as a dashed line with a title.",
       "project": "unit",
-      "lines": 83,
+      "lines": 82,
       "cases": 4,
       "tags": [
         "jsdom",
@@ -4673,7 +4682,7 @@
       ],
       "behaviour": "G-005: the checklist for the first run of the Fusion 360 export (docs/fusion-check.md) states, for two sample designs, the bodies and groups the script must make and the overall size. Those numbers come from the model; this test keeps the checklist equal to it.",
       "project": "unit",
-      "lines": 40,
+      "lines": 39,
       "cases": 0,
       "tags": [
         "reads-files"
@@ -4694,7 +4703,7 @@
       ],
       "behaviour": "Fusion 360 export (ADR-021): groups every panel exactly once: carcass, doors, one group per drawer; emits one body per panel in centimetres with height on Fusion Z, for every template; shaped parts (ADR-040): tilted parts carry turned directions, profiles become sketches; the script compiles",
       "project": "unit",
-      "lines": 96,
+      "lines": 95,
       "cases": 3,
       "tags": [
         "spawns-process"
@@ -4730,7 +4739,7 @@
       ],
       "behaviour": "Seeded property test written during an independent review of the geometry core. For each random cabinet/desk that builds without error diagnostics it asserts: valid document, no throw, integer mm, no overlaps, everything inside the envelope, no floating panels, fronts in the front plane, exact gaps …",
       "project": "unit",
-      "lines": 1400,
+      "lines": 1399,
       "cases": 9,
       "tags": [
         "seeded-fuzz"
@@ -4749,7 +4758,7 @@
       ],
       "behaviour": "ADR-212 (G-100): gap marks in a file. Export writes `{ kind: 'furniture-builder-gap-marks', version: 1, exportedAt, marks }` with only valid marks;",
       "project": "unit",
-      "lines": 146,
+      "lines": 145,
       "cases": 6,
       "tags": [
         "fake-indexeddb"
@@ -4766,7 +4775,7 @@
       ],
       "behaviour": "gaps ledger parser (ADR-101): reads ids, titles, statuses, every field and repeated notes; skips an unknown status; reads the real GAPS.md with the same ids and statuses as scripts/gaps.py; counts by status, filters by words and status",
       "project": "unit",
-      "lines": 296,
+      "lines": 295,
       "cases": 9,
       "tags": [
         "fake-indexeddb",
@@ -4791,7 +4800,7 @@
       ],
       "behaviour": "Automatic repairs and Mirror the run carry a piece's whole group (ADR-176, N179): a repair on a grouped piece moves every member by the same offset; a repair the group cannot follow is listed refused with the reason and cannot be applied;",
       "project": "unit",
-      "lines": 186,
+      "lines": 185,
       "cases": 7,
       "tags": [
         "store",
@@ -4815,7 +4824,7 @@
       ],
       "behaviour": "group width (ADR-148): Equally: the same for each column, leftover mm to the leftmost; pieces stay touching; Proportionally: by each column width; a gap between pieces stays; a wall unit over its base unit is one column and keeps resting on it",
       "project": "unit",
-      "lines": 283,
+      "lines": 282,
       "cases": 15,
       "tags": [
         "store",
@@ -4834,7 +4843,7 @@
       ],
       "behaviour": "shared input guards (G-570 M4): isHexColour takes #rrggbb in either case and nothing else; isInt checks a safe integer within its bounds; isTile is whole mm from 1 to MAX_TILE",
       "project": "unit",
-      "lines": 40,
+      "lines": 39,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -4852,7 +4861,7 @@
       ],
       "behaviour": "Highlights and the room Custom (ADR-298): highlighted versions, the two custom families and the stand-outs.",
       "project": "unit",
-      "lines": 106,
+      "lines": 105,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -4880,7 +4889,7 @@
       ],
       "behaviour": "insert a project template into an open project (ADR-123): adds the pieces with new ids, kept relative positions and new links; in the store: one undo step for insert and the tap that places it; derives a name from what changed",
       "project": "unit",
-      "lines": 320,
+      "lines": 319,
       "cases": 15,
       "tags": [
         "store",
@@ -4907,7 +4916,7 @@
       ],
       "behaviour": "Russian text for built-in data (ADR-155): covers every catalog family, item and the designs they build; covers the built-in templates and the sample projects; covers boards, labels, styles, fastener types and compatibility rules",
       "project": "unit",
-      "lines": 117,
+      "lines": 116,
       "cases": 4,
       "tags": [],
       "helpers": [
@@ -4930,7 +4939,7 @@
       ],
       "behaviour": "print language (ADR-157): is Romanian by default; Russian: CSV header and part names; English: CSV header and part names",
       "project": "unit",
-      "lines": 97,
+      "lines": 96,
       "cases": 5,
       "tags": [],
       "helpers": [],
@@ -4946,7 +4955,7 @@
       ],
       "behaviour": "wizard data in Russian (ADR-155): has a Russian entry for every text the wizard data shows",
       "project": "unit",
-      "lines": 43,
+      "lines": 42,
       "cases": 1,
       "tags": [],
       "helpers": [],
@@ -4963,7 +4972,7 @@
       ],
       "behaviour": "t (ADR-153): gives the English text by default and the Russian text when Russian is chosen; fills placeholders and picks English and Russian plural forms; only accepts keys that have a Russian entry",
       "project": "unit",
-      "lines": 103,
+      "lines": 102,
       "cases": 9,
       "tags": [],
       "helpers": [],
@@ -4977,7 +4986,7 @@
       ],
       "behaviour": "The prices, bands, decors, templates and gap-marks importers refuse a file over MAX_IMPORT_BYTES before reading it (G-564).",
       "project": "unit",
-      "lines": 16,
+      "lines": 15,
       "cases": 1,
       "tags": [
         "jsdom"
@@ -4995,7 +5004,7 @@
       ],
       "behaviour": "incremental type-checking (ADR-220): the checks job restores node_modules/.tmp before typecheck and saves it on pushes only",
       "project": "unit",
-      "lines": 47,
+      "lines": 46,
       "cases": 1,
       "tags": [
         "reads-files"
@@ -5017,7 +5026,7 @@
       ],
       "behaviour": "ADR-192: a drawer box without an inner front — the drawer front closes the box.",
       "project": "unit",
-      "lines": 53,
+      "lines": 52,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -5046,7 +5055,7 @@
       ],
       "behaviour": "Kitchen cut-outs, worktop corners and placement precision (ADR-205): side-wall runs and worktop corner joints, hobs, sink and hob notes in the notes column (cut list, CSV and print in ro/ru/en), the cut-out outlines on the plan, the back cut around a pipe or outlet, the installation zone and …",
       "project": "unit",
-      "lines": 1031,
+      "lines": 1030,
       "cases": 36,
       "tags": [
         "store",
@@ -5077,7 +5086,7 @@
       ],
       "behaviour": "ADR-209: kitchen run follow-ups — moulding profiles, templates keeping run requests, placed cut-outs and their holes in 3D, worktop edge profiles, run requests following variables, formula comparisons / if / round(x, step), the filler repair as a run request kept by automatic refresh, fastener edge …",
       "project": "unit",
-      "lines": 1101,
+      "lines": 1100,
       "cases": 44,
       "tags": [
         "store",
@@ -5098,7 +5107,7 @@
       ],
       "behaviour": "Kits (ADR-298): a version inserted as a pre-made build keeps only its size and boards open; Unlock all edits removes the lock in one step and Undo brings it back; the lock is a schemaVersion 12 field.",
       "project": "unit",
-      "lines": 94,
+      "lines": 93,
       "cases": 7,
       "tags": [
         "store",
@@ -5120,7 +5129,7 @@
       ],
       "behaviour": "ADR-229: the boot loads the chosen language's dictionary before the app's modules, so texts made at module load (module-scope t() calls) come out in Russian when Russian is stored, and English stays English.",
       "project": "unit",
-      "lines": 66,
+      "lines": 65,
       "cases": 5,
       "tags": [
         "fake-indexeddb",
@@ -5148,7 +5157,7 @@
       ],
       "behaviour": "persistence behind the store (ADR-223): no src/ui import of persist/db, no raw db outside src/persist, no React in src/persist; src/viewer imports nothing from src/persist; useImageUrls lives in src/store, outside src/persist",
       "project": "unit",
-      "lines": 137,
+      "lines": 136,
       "cases": 5,
       "tags": [
         "store"
@@ -5177,7 +5186,7 @@
       ],
       "behaviour": "ADR-302: a board's leftover pieces, saved with the design (schemaVersion 15) and filled before full sheets.",
       "project": "unit",
-      "lines": 49,
+      "lines": 48,
       "cases": 2,
       "tags": [],
       "helpers": [],
@@ -5199,7 +5208,7 @@
       ],
       "behaviour": "linked copies (ADR-111): Add a linked copy gives both the same link; Duplicate makes an independent copy; switch on: a change to one copy reaches the other and nothing else; switch off: only the changed copy changes and it leaves the group; a group of one loses its link",
       "project": "unit",
-      "lines": 173,
+      "lines": 172,
       "cases": 9,
       "tags": [
         "store",
@@ -5216,7 +5225,7 @@
       ],
       "behaviour": "G-570 M8: one read and write for device preferences in localStorage; blocked storage never throws.",
       "project": "unit",
-      "lines": 33,
+      "lines": 32,
       "cases": 3,
       "tags": [
         "jsdom"
@@ -5241,7 +5250,7 @@
       ],
       "behaviour": "a locked piece stays where it is (ADR-095): lock and unlock set and clear the flag; unknown ids and no-ops return the same project; a drag or an arrow key does not move it and says why; unlocked it moves; turn is refused with the reason; the plain helper returns the same project",
       "project": "unit",
-      "lines": 331,
+      "lines": 330,
       "cases": 19,
       "tags": [
         "store",
@@ -5270,7 +5279,7 @@
       ],
       "behaviour": "board finish (ADR-067): accepts matte, satin and gloss, rejects anything else, and is optional; round-trips through the exported file and device storage; never changes the cut list, CSV, sheets, shopping list, hardware or Fusion export",
       "project": "unit",
-      "lines": 113,
+      "lines": 112,
       "cases": 8,
       "tags": [
         "store",
@@ -5293,7 +5302,7 @@
       ],
       "behaviour": "labels (ADR-049): are optional, validated, and shown after the name; labels never change the parts; a worktop board on a worktop part is fine; on other parts it is a guidance warning, never an error",
       "project": "unit",
-      "lines": 227,
+      "lines": 226,
       "cases": 11,
       "tags": [
         "fake-indexeddb"
@@ -5313,7 +5322,7 @@
       ],
       "behaviour": "merging two pieces of a project (ADR-047): two touching base cabinets become one cabinet with the same footprint and both interiors; works from either piece and with every quarter turn; refuses with the reasons when the pieces differ, and leaves the project unchanged",
       "project": "unit",
-      "lines": 161,
+      "lines": 160,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -5327,7 +5336,7 @@
       ],
       "behaviour": "applyEdit: a neutral edit leaves the matrix unchanged; moves 500 mm along x as 0.5 m in the parent frame, even when the node is rotated; turn 90 maps +x to -z (positive angle counter-clockwise seen from +y, three rotation.y)",
       "project": "unit",
-      "lines": 183,
+      "lines": 182,
       "cases": 16,
       "tags": [],
       "helpers": [],
@@ -5347,7 +5356,7 @@
       ],
       "behaviour": "cabinet bottom under the sides: runs the full width and the sides stand on it; validates; builds bays with uprights, shelves and doors, and reads them back",
       "project": "unit",
-      "lines": 511,
+      "lines": 510,
       "cases": 22,
       "tags": [],
       "helpers": [
@@ -5371,7 +5380,7 @@
       ],
       "behaviour": "Display-only 3D models move and turn in 3D Move mode (ADR-203, G-105): the 3D drag gives the plan's drop (`modelDrop` in drag3d over `modelPlace.modelDrop`), committed by the store's `dropModel` as one undo step; Turn 90° changes `rotationY` by ±90 keeping the model's centre (`turnModelItem`).",
       "project": "unit",
-      "lines": 132,
+      "lines": 131,
       "cases": 6,
       "tags": [
         "store",
@@ -5391,7 +5400,7 @@
       ],
       "behaviour": "resizing a 3D model (ADR-102): Keep proportions on: any side scales the other two by the same factor; Keep proportions off: only the typed side changes; every side stays at least 1 mm",
       "project": "unit",
-      "lines": 110,
+      "lines": 109,
       "cases": 9,
       "tags": [
         "store"
@@ -5413,7 +5422,7 @@
       ],
       "behaviour": "3D model file check (ADR-076): accepts a GLB and counts its triangles; accepts a .gltf whose buffers are embedded data URIs; refuses files with external URIs, in buffers or images",
       "project": "unit",
-      "lines": 453,
+      "lines": 452,
       "cases": 14,
       "tags": [
         "fake-indexeddb"
@@ -5433,7 +5442,7 @@
       ],
       "behaviour": "Move to a selection as one block (ADR-182): three pieces to the back wall: all move by the same dz and the block’s back meets the wall; to a neighbour stops at the first piece outside the selection; a piece outside the selection between its pieces stops the block",
       "project": "unit",
-      "lines": 178,
+      "lines": 177,
       "cases": 10,
       "tags": [
         "store"
@@ -5455,7 +5464,7 @@
       ],
       "behaviour": "Move to: sliding (ADR-147): to wall slides back until it touches the wall, any distance; left and right slide to the first piece, then to the wall; a wall unit slides past a base unit below it (no height overlap)",
       "project": "unit",
-      "lines": 229,
+      "lines": 228,
       "cases": 19,
       "tags": [
         "store"
@@ -5477,7 +5486,7 @@
       ],
       "behaviour": "Seeded golden layouts for the nesting engine (ADR-228, ADR-018). For a fixed set of jobs (the sample projects' nesting jobs plus three synthetic ones) and seeds, every layout field except `search.elapsedMs` is pinned in `tests/fixtures/nesting-golden.json`, computed with `maxMs: Infinity` so …",
       "project": "unit",
-      "lines": 159,
+      "lines": 158,
       "cases": 5,
       "tags": [
         "golden:WRITE_NEST_GOLDEN",
@@ -5500,7 +5509,7 @@
       ],
       "behaviour": "The cut-list bridge to the nesting engine (ADR-018, ADR-279): one job per material from cut-list rows. The engine itself is tested in packages/nesting/tests.",
       "project": "unit",
-      "lines": 56,
+      "lines": 55,
       "cases": 1,
       "tags": [],
       "helpers": [],
@@ -5518,7 +5527,7 @@
       ],
       "behaviour": "network boundary (ADR-126): no module outside src/online makes a request; no module outside src/online imports it statically; the boundary test itself catches a request and a static import",
       "project": "unit",
-      "lines": 135,
+      "lines": 134,
       "cases": 9,
       "tags": [
         "store",
@@ -5538,7 +5547,7 @@
       ],
       "behaviour": "cut list optimizer job: starts from the PAL stock: 2800 × 2070, 4 mm kerf, 10 mm trim, grain locked; builds a job from filled rows and ignores a blank row; passes the grain lock through",
       "project": "unit",
-      "lines": 85,
+      "lines": 84,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -5555,7 +5564,7 @@
       ],
       "behaviour": "The drag budget of the 3D view (ADR-295): full quality unless a drag's frames are measured slow, never below MIN_ORBIT_DPR, pauses not counted, ratio raised back when frames are fast; the camera-independent work it skips.",
       "project": "unit",
-      "lines": 240,
+      "lines": 239,
       "cases": 17,
       "tags": [
         "fake-timers"
@@ -5574,7 +5583,7 @@
       ],
       "behaviour": "ADR-211 (G-389): versions of deleted projects. `listOrphanVersions` lists the readable versions whose project row is gone, newest first; unreadable rows are skipped and kept (ADR-012); only the user's Delete removes one (G-156).",
       "project": "unit",
-      "lines": 87,
+      "lines": 86,
       "cases": 3,
       "tags": [
         "fake-indexeddb"
@@ -5592,7 +5601,7 @@
       ],
       "behaviour": "Outlet distances the user sets (ADR-299, G-406): an outlet nearer a sink cut-out, a hob cut-out or a pipe than the distance the user entered is a warning labelled as their rule; an empty distance is no check; nothing is built in (ADR-010).",
       "project": "unit",
-      "lines": 124,
+      "lines": 123,
       "cases": 5,
       "tags": [],
       "helpers": [],
@@ -5608,7 +5617,7 @@
       ],
       "behaviour": "ownEdits and __proto__ keys: settingsDiff ignores a parsed __proto__ key and leaves prototypes alone",
       "project": "unit",
-      "lines": 21,
+      "lines": 20,
       "cases": 1,
       "tags": [],
       "helpers": [],
@@ -5625,7 +5634,7 @@
       ],
       "behaviour": "Owned parts in the view (ADR-271): the cut list, its CSV and the sheet jobs leave them out; the estimate rows keep them.",
       "project": "unit",
-      "lines": 44,
+      "lines": 43,
       "cases": 1,
       "tags": [
         "store",
@@ -5648,7 +5657,7 @@
       ],
       "behaviour": "Parts the user already owns (ADR-271): taken off the cut list and the sheets only, across a project.",
       "project": "unit",
-      "lines": 104,
+      "lines": 103,
       "cases": 5,
       "tags": [],
       "helpers": [],
@@ -5669,7 +5678,7 @@
       ],
       "behaviour": "ADR-304 (G-492): checks that told fronts and drawer parts apart by their English label read panel fields instead. The golden was written on the unchanged source (labels and regexes) and must stay identical: opening clearances with the door swing, the assembly's drawer boxes, the Fusion groups, the …",
       "project": "unit",
-      "lines": 156,
+      "lines": 155,
       "cases": 2,
       "tags": [
         "golden:WRITE_GOLDEN",
@@ -5698,7 +5707,7 @@
       ],
       "behaviour": "ADR-171: lock a piece's turn and each of its sizes one by one; locks outrank variables, Replace, linked copies, group size and project settings.",
       "project": "unit",
-      "lines": 204,
+      "lines": 203,
       "cases": 7,
       "tags": [
         "store",
@@ -5717,7 +5726,7 @@
       ],
       "behaviour": "a board per part (partMaterials, schemaVersion 4): gives only that part its own board; flags a board of another thickness as an error; warns about a part that no longer exists, never drops it",
       "project": "unit",
-      "lines": 46,
+      "lines": 45,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -5737,7 +5746,7 @@
       ],
       "behaviour": "local storage: saves, lists newest first, loads and deletes designs; lists every row, with the content only when it validates; skips a corrupt stored row instead of loading it",
       "project": "unit",
-      "lines": 544,
+      "lines": 543,
       "cases": 10,
       "tags": [
         "store",
@@ -5758,7 +5767,7 @@
       ],
       "behaviour": "picture bytes (G-565): tells PNG, JPEG and WebP apart by their first bytes; each picture is re-encoded before it is stored, under its own id; a picture whose bytes do not match its type is refused and reported",
       "project": "unit",
-      "lines": 162,
+      "lines": 161,
       "cases": 7,
       "tags": [
         "fake-indexeddb"
@@ -5783,7 +5792,7 @@
       ],
       "behaviour": "ADR-211 (N216): Lock boards and Lock construction (G-337), the front-view selection box (G-308), a bed's mattress size where the piece is selected (G-126) and the wizard's session draft (G-356).",
       "project": "unit",
-      "lines": 335,
+      "lines": 334,
       "cases": 15,
       "tags": [
         "store",
@@ -5804,7 +5813,7 @@
       ],
       "behaviour": "width and depth of the whole piece (ADR-106): a cabinet, a desk and a corner unit offer width, height (ADR-148) and depth with their Settings limits; a bed and a set of loose panels have no fields; the size is left as it was; resizing changes only that size",
       "project": "unit",
-      "lines": 66,
+      "lines": 65,
       "cases": 5,
       "tags": [
         "store",
@@ -5827,7 +5836,7 @@
       ],
       "behaviour": "ADR-269: the innermost space at a point, a tap outside the piece, Esc at the whole piece, the pinned drawer.",
       "project": "unit",
-      "lines": 117,
+      "lines": 116,
       "cases": 6,
       "tags": [
         "store",
@@ -5850,7 +5859,7 @@
       ],
       "behaviour": "project undo/redo with run parts, merge and gaps (ADR-051): each action is one step; undo returns the identical project, redo the changed one; a gap that moves the pieces on the right, a merge and run-part suggestions are one step each; a new action clears redo;",
       "project": "unit",
-      "lines": 87,
+      "lines": 86,
       "cases": 5,
       "tags": [
         "store",
@@ -5870,7 +5879,7 @@
       ],
       "behaviour": "ADR-221: placed pieces are memoised and the project cut list and hardware read the project model.",
       "project": "unit",
-      "lines": 60,
+      "lines": 59,
       "cases": 2,
       "tags": [
         "store",
@@ -5887,7 +5896,7 @@
       ],
       "behaviour": "ADR-234: offline before first use (ADR-002, ADR-161) is a tested promise. The service worker's precache manifest in `dist/sw.js` lists the app shell, the seller catalog and the 3D viewer chunks, and its total stays under a budget so the precache only grows on purpose.",
       "project": "unit",
-      "lines": 42,
+      "lines": 41,
       "cases": 1,
       "tags": [
         "reads-files",
@@ -5913,7 +5922,7 @@
       ],
       "behaviour": "G-537 (user 2026-11-27: \"Translate on print\"): a built-in board name ('Worktop 38', 'PAL 18 white', …) prints in the print language on the parts CSV, the printed sheet and the shopping list; a name the user typed prints as typed.",
       "project": "unit",
-      "lines": 123,
+      "lines": 122,
       "cases": 5,
       "tags": [
         "store",
@@ -5928,6 +5937,7 @@
       "type": "domain-calculation",
       "protects": [
         "packages/i18n/src/print.ts",
+        "packages/i18n/src/ru/data-catalog.ts",
         "src/core/catalog/index.ts",
         "src/core/catalog/printName.ts",
         "src/core/project.ts",
@@ -5937,7 +5947,7 @@
       ],
       "behaviour": "ADR-212 (G-381): a catalog piece's name in the parts CSV follows the print language (ro, ru, en) through `cutlistCsvRo(rows, pieceNames)` and `printPieceNames`; renamed pieces and project names print as typed (G-304). The Output tab and the review pack both pass the map.",
       "project": "unit",
-      "lines": 108,
+      "lines": 107,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -5967,7 +5977,7 @@
       ],
       "behaviour": "ADR-206 in jsdom: the client sheet's content in each print language (ro, ru, en), board pictures on door and drawer fronts in the front view, and the Front view drawing SVG that embeds the used pictures as JPEG data URLs (falling back to plain colour when a picture is missing or cannot be drawn).",
       "project": "unit",
-      "lines": 347,
+      "lines": 346,
       "cases": 7,
       "tags": [
         "store",
@@ -5998,7 +6008,7 @@
       ],
       "behaviour": "ADR-206: prints, exports and seller matching — seller products on fastener and run part lines (saved, priced and reloaded), the project's `runProducts` field (schemaVersion 21), the price change summary for the Seller prices workflow, and formula functions.",
       "project": "unit",
-      "lines": 483,
+      "lines": 482,
       "cases": 13,
       "tags": [
         "store",
@@ -6039,7 +6049,7 @@
       ],
       "behaviour": "project version failures (ADR-200): a failed read shows an error, not a false empty list, and Retry recovers; Save failure retains versions and exposes retry, with no false success; Restore/Delete failures keep the project and version intact",
       "project": "unit",
-      "lines": 423,
+      "lines": 422,
       "cases": 12,
       "tags": [
         "store",
@@ -6063,7 +6073,7 @@
       ],
       "behaviour": "Deleting a project's kept versions (ADR-203, G-190): `deleteProjectVersions(ids)` removes exactly the rows it is given — the ones `listProjectVersions` returned — so unreadable rows and other projects' versions stay (ADR-012).",
       "project": "unit",
-      "lines": 53,
+      "lines": 52,
       "cases": 2,
       "tags": [
         "fake-indexeddb"
@@ -6083,7 +6093,7 @@
       ],
       "behaviour": "G-487: one edit of a 60-item project through the store (commitProject), plus the view every mounted useView() reads. Before G-487 each mounted useView() derived the project cut list and hardware itself; now viewOf makes the view once per state and every mount shares it.",
       "project": "unit",
-      "lines": 98,
+      "lines": 97,
       "cases": 2,
       "tags": [
         "store",
@@ -6103,7 +6113,7 @@
       ],
       "behaviour": "ADR-221: the project cut list and hardware stay byte-identical when they read the project model and `placeItem` is memoised. The golden file was written on `main` before the change (WRITE_GOLDEN=1 regenerates it).",
       "project": "unit",
-      "lines": 103,
+      "lines": 102,
       "cases": 2,
       "tags": [
         "golden:WRITE_GOLDEN",
@@ -6128,7 +6138,7 @@
       ],
       "behaviour": "project undo and redo (ADR-051): undo brings back the two pieces a merge joined; redo merges them again; undoes removing a piece, renaming the project and changing a quantity, one step each; a new change after undo clears redo",
       "project": "unit",
-      "lines": 91,
+      "lines": 90,
       "cases": 5,
       "tags": [
         "store"
@@ -6150,7 +6160,7 @@
       ],
       "behaviour": "projects (ADR-022): quarter turns are exact and keep the footprint size; new pieces are placed side by side without overlapping; wall cabinets at mounting height; a rotated piece keeps its panels intact and its front faces +x at 90°",
       "project": "unit",
-      "lines": 199,
+      "lines": 198,
       "cases": 11,
       "tags": [
         "fake-indexeddb"
@@ -6169,7 +6179,7 @@
       ],
       "behaviour": "ADR-212 (G-377): the Rapier trial devDependency is gone. `package.json` no longer names `@dimforge/rapier3d-compat`, the lockfile's importers (what `pnpm install --frozen-lockfile` checks against package.json) no longer list it, and no source, test or tool imports it.",
       "project": "unit",
-      "lines": 56,
+      "lines": 55,
       "cases": 3,
       "tags": [
         "reads-files",
@@ -6192,7 +6202,7 @@
       ],
       "behaviour": "ADR-305 (G-014): deleting a project or piece on the Projects page moves it to Recently deleted for 30 days.",
       "project": "unit",
-      "lines": 255,
+      "lines": 254,
       "cases": 9,
       "tags": [
         "fake-indexeddb"
@@ -6216,7 +6226,7 @@
       ],
       "behaviour": "where and how much (ADR-071): an overlap names both pieces, the shared box and the amount; a blocked opening names the piece in the way, the front, the zone and the missing space; outside the room carries the piece, its outline and how far out it is",
       "project": "unit",
-      "lines": 511,
+      "lines": 510,
       "cases": 21,
       "tags": [
         "store",
@@ -6241,7 +6251,7 @@
       ],
       "behaviour": "replaceItem (ADR-098): keeps id, position, turn, quantity, placement, zones, lock, group and boards by role; a piece turned to face the back wall keeps its back and left side; a deeper one grows into the room; the new copy drops its own default boards once the old boards took their place",
       "project": "unit",
-      "lines": 339,
+      "lines": 338,
       "cases": 17,
       "tags": [
         "store"
@@ -6260,7 +6270,7 @@
       ],
       "behaviour": "results tabs collapsed until tapped (ADR-091): starts collapsed; a tap opens, another switches, the same tab closes; a design with an error leaves the panel collapsed",
       "project": "unit",
-      "lines": 31,
+      "lines": 30,
       "cases": 2,
       "tags": [
         "store",
@@ -6283,7 +6293,7 @@
       ],
       "behaviour": "the .zip writer (ADR-121): computes the standard CRC-32; stores files that read back byte for byte, with UTF-8 names; holds the summary, parts CSV, plan, 3D view and project file, each from the project model",
       "project": "unit",
-      "lines": 110,
+      "lines": 109,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -6300,7 +6310,7 @@
       ],
       "behaviour": "Romanian output for the panel shop (ADR-020): CSV: Romanian headers, semicolons, UTF-8 BOM, translated part names; every part label used by the generators has a Romanian name; hardware and drilling read in Romanian",
       "project": "unit",
-      "lines": 38,
+      "lines": 37,
       "cases": 3,
       "tags": [],
       "helpers": [],
@@ -6319,7 +6329,7 @@
       ],
       "behaviour": "Edge bands per role and per part, and run parts in the Material dialog (ADR-188).",
       "project": "unit",
-      "lines": 136,
+      "lines": 135,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -6338,7 +6348,7 @@
       ],
       "behaviour": "Role boards and the one Material control (ADR-163): a board per part role, one part winning over it, scopes.",
       "project": "unit",
-      "lines": 206,
+      "lines": 205,
       "cases": 9,
       "tags": [
         "store"
@@ -6355,7 +6365,7 @@
       ],
       "behaviour": "moveWall: moves the back wall inward: the room gets shallower, neighbours shrink, the wall keeps its length; moves a wall outward with a negative delta; is a no-op for 0 and refuses a non-integer without throwing",
       "project": "unit",
-      "lines": 225,
+      "lines": 224,
       "cases": 18,
       "tags": [],
       "helpers": [],
@@ -6369,7 +6379,7 @@
       ],
       "behaviour": "The room outline from the scan's floor (src/core/roomFloor.ts): boards with gaps, an L-shaped floor, a turned floor, and the refusals (slanted edge, two floors, nothing usable). The wall-slice path needs a closed wall ring; this one does not (user 2026-11-29: a CAD living room with open wall gaps).",
       "project": "unit",
-      "lines": 116,
+      "lines": 115,
       "cases": 7,
       "tags": [],
       "helpers": [],
@@ -6386,7 +6396,7 @@
       ],
       "behaviour": "The lazy glue (src/persist/gltfRoom.ts) with the file reader stood in: hidden meshes are skipped, instanced meshes are refused with a problem, the frame decides whether wall pictures are offered, and drawing without WebGL says so.",
       "project": "unit",
-      "lines": 410,
+      "lines": 409,
       "cases": 14,
       "tags": [
         "jsdom"
@@ -6408,7 +6418,7 @@
       ],
       "behaviour": "GLB room scan, pure core: reads a 4000 x 3000 x 2500 box exactly; keeps a raised floor out of the height; finds the two levels, not the bounding box",
       "project": "unit",
-      "lines": 246,
+      "lines": 245,
       "cases": 14,
       "tags": [],
       "helpers": [],
@@ -6424,7 +6434,7 @@
       ],
       "behaviour": "openingsFromTriangles: finds a window: wall, from, width, sill and height exact; finds off-grid edges to the millimetre; calls an opening that reaches the floor a door, sill 0",
       "project": "unit",
-      "lines": 325,
+      "lines": 324,
       "cases": 17,
       "tags": [],
       "helpers": [],
@@ -6446,7 +6456,7 @@
       ],
       "behaviour": "ADR-210 (N215): room presets (G-025) and the Fill the room Refine filters — budget ceiling, style and island (G-341, G-342) — with the pure `projectEstimate` (ADR-172) they share with the editor.",
       "project": "unit",
-      "lines": 292,
+      "lines": 291,
       "cases": 12,
       "tags": [],
       "helpers": [],
@@ -6463,7 +6473,7 @@
       ],
       "behaviour": "scan frame (GLB room walls): the camera of every wall looks from inside and its right is the picture right (no mirror); finds no origin when almost none of the wall length lies on the scan (a stray short segment)",
       "project": "unit",
-      "lines": 108,
+      "lines": 107,
       "cases": 2,
       "tags": [],
       "helpers": [],
@@ -6479,7 +6489,7 @@
       ],
       "behaviour": "AR, Export for AR and the render engine switch (ADR-208 items 7 and 8, N213), with the browser parts stubbed: `navigator.xr` decides whether View in AR is offered and receives the session request (`immersive-ar`, `hit-test` required, `dom-overlay` optional);",
       "project": "unit",
-      "lines": 347,
+      "lines": 346,
       "cases": 9,
       "tags": [
         "jsdom",
@@ -6509,7 +6519,7 @@
       ],
       "behaviour": "Room surfaces, plan tracing and placed 3D models (ADR-208, N213): wall colour bands on the plan, the floor background, the wall behind a single piece, board pictures on the plan, the plan picture's scale, model placements, model drag and snap with one undo step, templates that keep models (and …",
       "project": "unit",
-      "lines": 606,
+      "lines": 605,
       "cases": 22,
       "tags": [
         "store",
@@ -6527,7 +6537,7 @@
       ],
       "behaviour": "The wall ring as the room (src/core/roomWalls.ts): per-mesh slices, hole loops from the triangle winding.",
       "project": "unit",
-      "lines": 141,
+      "lines": 140,
       "cases": 9,
       "tags": [],
       "helpers": [],
@@ -6546,7 +6556,7 @@
       ],
       "behaviour": "room (ADR-058): no room: no room diagnostics; a valid room validates; a piece past the right wall or taller than the room is an error; through a wall and taller than the room have their own codes, same severity (ADR-296)",
       "project": "unit",
-      "lines": 477,
+      "lines": 476,
       "cases": 22,
       "tags": [
         "store"
@@ -6567,7 +6577,7 @@
       ],
       "behaviour": "ADR-173: Fill the room — whole-room mixes over every wall, doors and windows kept free, corner cabinets at the inside corners, every offered mix error-free, deterministic. The seeded random rooms (never throw) run in tests/fuzz.test.ts under FUZZ_N (ADR-237).",
       "project": "unit",
-      "lines": 634,
+      "lines": 633,
       "cases": 20,
       "tags": [
         "seeded-fuzz"
@@ -6597,7 +6607,7 @@
       ],
       "behaviour": "turned boxes (ADR-121): are tested exactly: touching along a turned edge is no overlap, 1 mm in is; turn the way a quarter turn does: 90 takes the front (+z) to +x; split whole degrees into a quarter turn and an extra angle; mirroring makes θ into −θ",
       "project": "unit",
-      "lines": 351,
+      "lines": 350,
       "cases": 18,
       "tags": [
         "store",
@@ -6616,7 +6626,7 @@
       ],
       "behaviour": "ADR-202 (G-361): the roving tab stop of single-choice groups. `rovingTab` makes only the selected option a Tab stop (the first when none); `rovingKeys` moves and selects with the arrow keys, wrapping, and Home/End go to the ends.",
       "project": "unit",
-      "lines": 140,
+      "lines": 139,
       "cases": 7,
       "tags": [
         "jsdom",
@@ -6637,7 +6647,7 @@
       ],
       "behaviour": "G-420: runs of base units (Suggest run parts, ADR-061; run handles, ADR-125; \"the run\" scope) read the stored side and corner connections (ADR-168, ADR-207); without connections they are the touching runs as before (ADR-036).",
       "project": "unit",
-      "lines": 143,
+      "lines": 142,
       "cases": 4,
       "tags": [],
       "helpers": [
@@ -6655,7 +6665,7 @@
       ],
       "behaviour": "The run handle that reaches a project piece (ADR-203, G-211): `runHandleFor` answers which run handle sets the piece's handles, as `applyRunHandles` applies them, so the piece editor can show it read-only.",
       "project": "unit",
-      "lines": 81,
+      "lines": 80,
       "cases": 3,
       "tags": [],
       "helpers": [],
@@ -6673,7 +6683,7 @@
       ],
       "behaviour": "Run handles and sinks (ADR-125): one handle on every front of a run on one line, overrides, refresh, removal; a sink's worktop cut-out in the cut list, the shopping list and the checks; the project document (ADR-011).",
       "project": "unit",
-      "lines": 219,
+      "lines": 218,
       "cases": 9,
       "tags": [
         "store",
@@ -6697,7 +6707,7 @@
       ],
       "behaviour": "run plinth, scribe and fixed front (ADR-054): a run of three base units gets one plinth of the run length; the pieces lose their own plinths; different plinth heights or sides on the floor: no run plinth, a note with the reason; a run plinth needs the same body board, not only the same thickness;",
       "project": "unit",
-      "lines": 311,
+      "lines": 310,
       "cases": 13,
       "tags": [
         "store",
@@ -6720,7 +6730,7 @@
       ],
       "behaviour": "The Dormitor sample project file (tests/fixtures/mobila-dormitor.project.json), which the browser script tools/shapes/find-it.mjs imports, equals the generator output byte for byte and validates as a project; WRITE_SAMPLES=1 rewrites it.",
       "project": "unit",
-      "lines": 21,
+      "lines": 20,
       "cases": 0,
       "tags": [
         "golden:WRITE_SAMPLES",
@@ -6749,7 +6759,7 @@
       ],
       "behaviour": "a project piece saved to the catalog (ADR-107): templateFromDesign with name, room and type: one variant equal to the design without catalog; the origin reads \"From <name>, revision 1\" against the template; saving stores one template and links only that piece;",
       "project": "unit",
-      "lines": 104,
+      "lines": 103,
       "cases": 3,
       "tags": [
         "store",
@@ -6770,7 +6780,7 @@
       ],
       "behaviour": "Settings › Saved data (ADR-133): shows \"Not kept\" with Keep saved data, and the browser’s refusal; shows \"Kept\" when the browser keeps data; without folder access offers a .zip and restore; shows the last backup",
       "project": "unit",
-      "lines": 72,
+      "lines": 71,
       "cases": 5,
       "tags": [
         "fake-indexeddb",
@@ -6796,7 +6806,7 @@
       ],
       "behaviour": "security fixes: H-1: a hardware label with line breaks yields no code line at column 0 in the header; M-6: CSV cells starting with tab, CR or = are neutralised; M-3: a too-long pasted code is refused and a normal one still decodes",
       "project": "unit",
-      "lines": 91,
+      "lines": 90,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -6812,7 +6822,7 @@
       ],
       "behaviour": "content security policy (ADR-131): allows only the app itself and the seller picture origins without a backend; adds only the backend origin, https only; seller pictures load only from the seller origins, over https (ADR-161)",
       "project": "unit",
-      "lines": 81,
+      "lines": 80,
       "cases": 7,
       "tags": [
         "reads-files",
@@ -6839,7 +6849,7 @@
       ],
       "behaviour": "outside-in selection (ADR-083): the path under a point skips the lone divided interior; taps at one point: whole piece → middle bay → bottom space → whole piece again; with the middle bay selected, a tap in the left bay selects the left bay",
       "project": "unit",
-      "lines": 326,
+      "lines": 325,
       "cases": 15,
       "tags": [
         "store",
@@ -6860,7 +6870,7 @@
       ],
       "behaviour": "moving a selection (ADR-097): moves every selected piece by the same whole mm; others stay; a piece on a selected base keeps resting on it; one whose base is not selected is lifted off; locks apply to each piece: refused with the reason naming it",
       "project": "unit",
-      "lines": 330,
+      "lines": 329,
       "cases": 14,
       "tags": [
         "store",
@@ -6880,7 +6890,7 @@
       ],
       "behaviour": "ADR-162: the script that downloads Regency board pictures for the app to ship.",
       "project": "unit",
-      "lines": 133,
+      "lines": 132,
       "cases": 6,
       "tags": [
         "reads-files"
@@ -6904,7 +6914,7 @@
       ],
       "behaviour": "ADR-172: the Regency converter as the Seller prices workflow runs it — the export's own date, dropped products, and the shipped thumbnail paths and picture marks kept from the previous catalog.",
       "project": "unit",
-      "lines": 76,
+      "lines": 75,
       "cases": 2,
       "tags": [],
       "helpers": [
@@ -6931,7 +6941,7 @@
       ],
       "behaviour": "ADR-161: bundled seller catalogs, matching products to boards, bands and hardware, links in the design, and seller prices in the estimate.",
       "project": "unit",
-      "lines": 363,
+      "lines": 362,
       "cases": 14,
       "tags": [
         "reads-files"
@@ -6958,7 +6968,7 @@
       ],
       "behaviour": "ADR-167: value sets, their duplicates, the room per set and save a set as a separate project.",
       "project": "unit",
-      "lines": 440,
+      "lines": 439,
       "cases": 15,
       "tags": [
         "store",
@@ -6984,7 +6994,7 @@
       ],
       "behaviour": "shaped parts core (ADR-040): a tilted board is cut at its blank size; placement only; bounds cover the tilted solid in whole mm; overlaps: the leaning board hits a box behind its top, not one in front of it; touching plain boxes never overlap",
       "project": "unit",
-      "lines": 371,
+      "lines": 370,
       "cases": 15,
       "tags": [],
       "helpers": [],
@@ -7001,7 +7011,7 @@
       ],
       "behaviour": "design codes carry the document only (G-201): keeps a board picture as its id reference, with no picture data, and stays short",
       "project": "unit",
-      "lines": 25,
+      "lines": 24,
       "cases": 1,
       "tags": [],
       "helpers": [],
@@ -7018,7 +7028,7 @@
       ],
       "behaviour": "Neighbours share one side panel (ADR-190). shared sides (ADR-190): two linked 600 mm cabinets: 3 sides, places and carcasses unchanged, the left inside one thickness wider; fronts meet over the middle of the shared side, a front gap apart; outer edges unchanged;",
       "project": "unit",
-      "lines": 245,
+      "lines": 244,
       "cases": 8,
       "tags": [],
       "helpers": [
@@ -7037,7 +7047,7 @@
       ],
       "behaviour": "CSV formula injection (shopping list and price list): shopping CSV prefixes cells starting with = + - @ and keeps ; and quote escaping; price CSV neutralises formula keys and reads them back unchanged; writes the kind column with the key without its stored prefix, and round-trips",
       "project": "unit",
-      "lines": 152,
+      "lines": 151,
       "cases": 7,
       "tags": [],
       "helpers": [],
@@ -7053,7 +7063,7 @@
       ],
       "behaviour": "ADR-181: each priced Shopping list row shows the unit price its total comes from; the CSV and the printed list have a Unit price column, and every header in the print language (ro, ru, en).",
       "project": "unit",
-      "lines": 188,
+      "lines": 187,
       "cases": 8,
       "tags": [],
       "helpers": [],
@@ -7069,7 +7079,7 @@
       ],
       "behaviour": "A chosen worktop joint adds one \"To choose before buying\" line with no count, size or type (G-409, ADR-205, ADR-010).",
       "project": "unit",
-      "lines": 84,
+      "lines": 83,
       "cases": 2,
       "tags": [
         "fake-indexeddb"
@@ -7088,7 +7098,7 @@
       ],
       "behaviour": "G-373: the size-lock note in the piece editor shows the store's notice only when it is a size-lock refusal (ADR-122, ADR-203), not a move refused or a plan notice; it still shows for a locked piece.",
       "project": "unit",
-      "lines": 51,
+      "lines": 50,
       "cases": 3,
       "tags": [
         "store",
@@ -7109,7 +7119,7 @@
       ],
       "behaviour": "ADR-232 (N237): the room auto-size, the seating defaults and the plan's front edge live in core. The expected numbers are the ones the components computed before the move (RoomSection in Project.tsx, the seating toggles in Editors.tsx, the plan front-line ternary in Project.tsx and Models3D.tsx);",
       "project": "unit",
-      "lines": 107,
+      "lines": 106,
       "cases": 13,
       "tags": [],
       "helpers": [],
@@ -7127,7 +7137,7 @@
       ],
       "behaviour": "connectors (ADR-070): a piece has a back, a front and two sides, turned with it; an L room has its walls pointing in and only its inside corners; without a room the back wall at z = 0 is the one wall",
       "project": "unit",
-      "lines": 334,
+      "lines": 333,
       "cases": 18,
       "tags": [
         "store",
@@ -7147,7 +7157,7 @@
       ],
       "behaviour": "catalog snapshots (ADR-042): every item that opens has a committed picture of its current design, and nothing else is there; draws three faces per panel, the nearer panel last, whatever the input order; a part on top is drawn after the one it stands on; a part to the right after the one on its left",
       "project": "unit",
-      "lines": 114,
+      "lines": 113,
       "cases": 5,
       "tags": [
         "golden:WRITE_SNAPSHOTS",
@@ -7168,7 +7178,7 @@
       ],
       "behaviour": "spacePlace (ADR-267): names two and three children of a vertical split by side; names two and three children of a horizontal split by height; numbers four or more children",
       "project": "unit",
-      "lines": 46,
+      "lines": 45,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -7184,7 +7194,7 @@
       ],
       "behaviour": "structureRows (ADR-268): lists the whole piece first, then the root, hiding the children of a closed split; lists the spaces depth first once their splits are expanded; lists every root of a desk",
       "project": "unit",
-      "lines": 78,
+      "lines": 77,
       "cases": 5,
       "tags": [],
       "helpers": [],
@@ -7198,7 +7208,7 @@
       ],
       "behaviour": "spacing tokens (ADR-116): reads the stylesheet; no gap, padding or margin outside :root and print uses a raw length; every allowed raw value is still there and still needed",
       "project": "unit",
-      "lines": 147,
+      "lines": 146,
       "cases": 9,
       "tags": [
         "reads-files"
@@ -7223,7 +7233,7 @@
       ],
       "behaviour": "staggered rows follow project-level resizes (G-576): a group width change rewrites the rows; no stagger-fill error; a project variable bound to the width rewrites the rows; no stagger-fill error",
       "project": "unit",
-      "lines": 78,
+      "lines": 77,
       "cases": 2,
       "tags": [
         "store",
@@ -7243,7 +7253,7 @@
       ],
       "behaviour": "staggered rows (ADR-282): every row fills the inside exactly with the 3 widths plus one span between them; neighbouring rows do not line up; the same seed gives the same rows; another seed may differ; a second refresh changes nothing",
       "project": "unit",
-      "lines": 120,
+      "lines": 119,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -7263,7 +7273,7 @@
       ],
       "behaviour": "module locations (ADR-236): the six stores import from src/store with their state and actions; the feature tree imports from src/ui/info; no Zustand store is created under src/ui",
       "project": "unit",
-      "lines": 57,
+      "lines": 56,
       "cases": 5,
       "tags": [
         "store",
@@ -7285,7 +7295,7 @@
       ],
       "behaviour": "design store shape (ADR-231): one edit of a piece loaded from the project notifies subscribers once; updateParams changes only the piece of its kind; the old names still edit; every project action wrapper is a no-op when its change leaves the project as it is",
       "project": "unit",
-      "lines": 105,
+      "lines": 104,
       "cases": 4,
       "tags": [
         "store"
@@ -7305,7 +7315,7 @@
       ],
       "behaviour": "catalog origin survives every copy (ADR-028): insert → edit → duplicate → export → import → embed keeps the origin byte-identical; the first edit clears a brand but keeps the origin; edits a variant design, then returns to the piece that was open; cancel keeps the template unchanged",
       "project": "unit",
-      "lines": 58,
+      "lines": 57,
       "cases": 3,
       "tags": [
         "store",
@@ -7328,7 +7338,7 @@
       ],
       "behaviour": "ADR-268: the structure tree's keyboard model (W3C tree pattern) and its follow-the-selection behaviour.",
       "project": "unit",
-      "lines": 111,
+      "lines": 110,
       "cases": 6,
       "tags": [
         "store",
@@ -7349,7 +7359,7 @@
       ],
       "behaviour": "Supabase adapter: keeps the session on the device and uses the PKCE redirect flow (G-234, G-247); Google: only openid, email and profile; back to the app (ADR-135); reset link returns to the app; the answer is the same for an unknown email (ADR-136)",
       "project": "unit",
-      "lines": 94,
+      "lines": 93,
       "cases": 5,
       "tags": [],
       "helpers": [],
@@ -7369,7 +7379,7 @@
       ],
       "behaviour": "picked files (ADR-048): accepts PNG, JPEG and WebP within the size limit; anything else is a message, never a throw; scales large pictures down to 2048 px on the longest edge, keeps proportions, never scales up; one picture first covers 1000 mm along its width, in proportion",
       "project": "unit",
-      "lines": 233,
+      "lines": 232,
       "cases": 13,
       "tags": [
         "store",
@@ -7390,7 +7400,7 @@
       ],
       "behaviour": "The sync rule (user 2026-11-05, CLAUDE.md): every feature line carries the date a sync verified it, and `pnpm sync:pending` (scripts/sync-pending.mjs) lists nothing a sync still has to check.",
       "project": "unit",
-      "lines": 69,
+      "lines": 68,
       "cases": 4,
       "tags": [],
       "helpers": [
@@ -7418,7 +7428,7 @@
       ],
       "behaviour": "planSync (ADR-129): uploads a new item, updates a changed one, pulls a newer record, keeps both on a conflict; a deleted item trashes its record; a trashed record leaves the item here; device-only is skipped; ignores other accounts’ links",
       "project": "unit",
-      "lines": 334,
+      "lines": 333,
       "cases": 16,
       "tags": [
         "fake-indexeddb"
@@ -7441,7 +7451,7 @@
       ],
       "behaviour": "ADR-170: project templates keep connections, variables and bindings; inserted pieces take the project settings.",
       "project": "unit",
-      "lines": 250,
+      "lines": 249,
       "cases": 11,
       "tags": [
         "store",
@@ -7465,7 +7475,7 @@
       ],
       "behaviour": "templateStatus (ADR-096): a piece without a catalog origin is your own design; a piece from the shipped template is up to date at its revision; a newer shipped catalogVersion is reported as newer",
       "project": "unit",
-      "lines": 171,
+      "lines": 170,
       "cases": 10,
       "tags": [
         "store",
@@ -7489,7 +7499,7 @@
       ],
       "behaviour": "editable templates on this device (ADR-034): upgrading an existing version-2 database keeps every design and project row; an edited family is stored locally and wins over the shipped one; reset removes only that row; inserting from a local template (stored design data) still gives a new id each time",
       "project": "unit",
-      "lines": 141,
+      "lines": 140,
       "cases": 8,
       "tags": [
         "fake-indexeddb"
@@ -7518,7 +7528,7 @@
       ],
       "behaviour": "project templates (ADR-060): save → use gives the same pieces at the same relative places, new ids, run parts suggested again; the room is optional; with it, positions stay absolute; stored in Dexie v7 next to everything else; an unreadable row is skipped and kept",
       "project": "unit",
-      "lines": 486,
+      "lines": 485,
       "cases": 14,
       "tags": [
         "fake-indexeddb"
@@ -7534,7 +7544,7 @@
       ],
       "behaviour": "textOnColor: gives dark text on light boards; gives light text on dark boards; falls back to dark on anything that is not a hex colour",
       "project": "unit",
-      "lines": 18,
+      "lines": 17,
       "cases": 3,
       "tags": [],
       "helpers": [],
@@ -7547,6 +7557,7 @@
         "packages/i18n/src/index.ts",
         "packages/i18n/src/print-text.ts",
         "packages/i18n/src/print.ts",
+        "packages/i18n/src/ru/data-catalog.ts",
         "src/core/build.ts",
         "src/core/cabinet.ts",
         "src/core/catalog/index.ts",
@@ -7559,7 +7570,7 @@
       ],
       "behaviour": "ADR-202: whole-sentence hardware notes in Russian, catalog piece names on prints, fastener lines in the print language, and the short Review label of the compartment widths.",
       "project": "unit",
-      "lines": 235,
+      "lines": 234,
       "cases": 13,
       "tags": [],
       "helpers": [],
@@ -7575,7 +7586,7 @@
       ],
       "behaviour": "Accent and primary colours of the light and dark sets (G-588): defaults equal src/styles.css, bad saved values are dropped (never repaired), and the rules use the dark set's selectors so a light colour never reaches the dark set.",
       "project": "unit",
-      "lines": 84,
+      "lines": 83,
       "cases": 5,
       "tags": [
         "store",
@@ -7595,7 +7606,7 @@
       ],
       "behaviour": "theme variables: each default equals its token in styles.css :root; each range holds its default and steps are positive; keeps valid values and drops, without clamping, unknown names, out-of-range and non-numbers",
       "project": "unit",
-      "lines": 216,
+      "lines": 215,
       "cases": 16,
       "tags": [
         "store",
@@ -7616,7 +7627,7 @@
       ],
       "behaviour": "ADR-237: every browser acceptance script (`tools/*/find-it*.mjs`) and the shared harness it uses imports only packages declared in package.json, so the scripts run from a clean clone (`pnpm install --frozen-lockfile`).",
       "project": "unit",
-      "lines": 63,
+      "lines": 62,
       "cases": 3,
       "tags": [
         "reads-files"
@@ -7640,7 +7651,7 @@
       ],
       "behaviour": "a worktop over part of a run (ADR-075): a worktop over two of four pieces spans exactly those two; the run worktop gives way; the chosen worktop refreshes when its pieces move or are resized; pieces not next to each other: no worktop, an error naming them (never left out silently)",
       "project": "unit",
-      "lines": 340,
+      "lines": 339,
       "cases": 15,
       "tags": [
         "store",
@@ -7661,7 +7672,7 @@
       ],
       "behaviour": "Open both sides (ADR-292): rear edge banding, the free-standing fixing and the schemaVersion 11 field.",
       "project": "unit",
-      "lines": 78,
+      "lines": 77,
       "cases": 4,
       "tags": [],
       "helpers": [],
@@ -7675,7 +7686,7 @@
       ],
       "behaviour": "editor modes (ADR-079, ADR-080): has two modes in order, with the agreed labels; Configure is gone; reads a stored mode and falls back to Compose for anything else, the old configure included; opens and closes Settings without changing the mode",
       "project": "unit",
-      "lines": 25,
+      "lines": 24,
       "cases": 3,
       "tags": [
         "store"
@@ -7696,7 +7707,7 @@
       ],
       "behaviour": "ADR-166: project variables, formulas and bindings. formulas (ADR-166): evaluates numbers, names with spaces, + − × ÷ and parentheses; reports unknown names, syntax, empty and division by zero; rounds once at the end of a chain and reports the unrounded value",
       "project": "unit",
-      "lines": 260,
+      "lines": 259,
       "cases": 14,
       "tags": [
         "store",
@@ -7714,7 +7725,7 @@
       ],
       "behaviour": "One view container: 2D · 3D · Both in both modes (ADR-144): offers 2D, 3D and Both, in a piece and in a project alike; no Plan or Front label; disables 3D and Both without WebGL, with the reason; defaults to 2D below 1500 px and Both from 1500 px, whatever the mode (G-268); 2D without WebGL",
       "project": "unit",
-      "lines": 55,
+      "lines": 54,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -7728,7 +7739,7 @@
       ],
       "behaviour": "view store (ADR-230): starts with nothing drawn and no fit request; setting seams, lit and the fit request changes the fields the viewer reads; no DOM side channel is left in the viewer or the ui",
       "project": "unit",
-      "lines": 43,
+      "lines": 42,
       "cases": 3,
       "tags": [
         "store",
@@ -7748,7 +7759,7 @@
       ],
       "behaviour": "shared viewer resources (ADR-238): a 40-panel model: materials ≤ distinct looks, geometries ≤ distinct sizes; a different look gets its own material; the shared one is never changed; sweep disposes only what no panel uses",
       "project": "unit",
-      "lines": 178,
+      "lines": 177,
       "cases": 5,
       "tags": [],
       "helpers": [],
@@ -7767,7 +7778,7 @@
       ],
       "behaviour": "wall backgrounds (ADR-145): set per wall, back to plain with undefined; validated without throwing; versions 1–13 still load; wall backgrounds need version 14; redrawing the room drops the backgrounds of walls it no longer has",
       "project": "unit",
-      "lines": 140,
+      "lines": 139,
       "cases": 5,
       "tags": [
         "store",
@@ -7789,7 +7800,7 @@
       ],
       "behaviour": "fitted and straightened wall pictures (ADR-146): validate, need version 15, and older versions still load; old repeating pictures fill their wall; round-trips through save, export and import; the straightening maps the four corners exactly onto the picture corners",
       "project": "unit",
-      "lines": 215,
+      "lines": 214,
       "cases": 5,
       "tags": [
         "fake-indexeddb"
@@ -7808,7 +7819,7 @@
       ],
       "behaviour": "Fill a wall (ADR-103): mixes fill the wall exactly, stay in the width range, carry no errors, follow Refine, avoid sagging shelves with a centre divider, and equal fronts give equal doors. Includes a seeded fuzz run (FUZZ_N=2000 pnpm exec vitest run tests/wallfill.test.ts for a deeper one).",
       "project": "unit",
-      "lines": 545,
+      "lines": 544,
       "cases": 33,
       "tags": [
         "seeded-fuzz"
@@ -7823,6 +7834,7 @@
         "packages/i18n/src/index.ts",
         "packages/i18n/src/print-text.ts",
         "packages/i18n/src/print.ts",
+        "packages/i18n/src/ru/data-catalog.ts",
         "src/core/catalog/index.ts",
         "src/core/catalog/printName.ts",
         "src/core/project.ts",
@@ -7834,7 +7846,7 @@
       ],
       "behaviour": "G-521: names inside a warning on the cut sheet follow the print language — a catalog piece's name (as the pieces table prints it, printPieceName), a built-in board name (printBoardName) and a built-in hardware name (printHardwareName). A name the user typed prints as typed.",
       "project": "unit",
-      "lines": 163,
+      "lines": 162,
       "cases": 4,
       "tags": [
         "store",
@@ -7863,7 +7875,7 @@
       ],
       "behaviour": "ADR-265 (D18-F6): every warning on the cut sheet is in the print language (Romanian, Russian, English). Each warning text of the core has a Romanian, Russian and English entry (a missing one fails here), and the sheet's warning list renders in all three languages.",
       "project": "unit",
-      "lines": 207,
+      "lines": 206,
       "cases": 9,
       "tags": [
         "store",
@@ -7893,7 +7905,7 @@
       ],
       "behaviour": "ADR-194: a card keeps only the answers its axes write (1); a reopened decor-board piece neither warns nor blocks (2).",
       "project": "unit",
-      "lines": 132,
+      "lines": 131,
       "cases": 6,
       "tags": [],
       "helpers": [],
@@ -7915,7 +7927,7 @@
       ],
       "behaviour": "wizard: answers → model input: every shipped type builds from its defaults without errors and passes design validation; cabinet: sizes, board, dividers, contents, fronts, base and back reach the cabinet parameters; custom widths become fixed sizes, 0 shares the rest;",
       "project": "unit",
-      "lines": 580,
+      "lines": 579,
       "cases": 32,
       "tags": [
         "fake-indexeddb",
@@ -7935,12 +7947,8 @@
     "packages/i18n/src/ru/appearance.ts",
     "packages/i18n/src/ru/assistant.ts",
     "packages/i18n/src/ru/base.ts",
-    "packages/i18n/src/ru/catalog.ts",
     "packages/i18n/src/ru/core.ts",
     "packages/i18n/src/ru/core2.ts",
-    "packages/i18n/src/ru/data-catalog.ts",
-    "packages/i18n/src/ru/data-parts.ts",
-    "packages/i18n/src/ru/data-wizard.ts",
     "packages/i18n/src/ru/editors.ts",
     "packages/i18n/src/ru/flows.ts",
     "packages/i18n/src/ru/index.ts",
@@ -7951,7 +7959,6 @@
     "packages/i18n/src/ru/prints.ts",
     "packages/i18n/src/ru/project.ts",
     "packages/i18n/src/ru/sellers.ts",
-    "packages/i18n/src/ru/shell.ts",
     "packages/i18n/src/ru/surfaces.ts",
     "packages/i18n/src/ru/variables.ts",
     "packages/i18n/src/ru/viewer.ts",
@@ -8118,11 +8125,6 @@
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "packages/i18n/src/ru/data-catalog.ts",
-      "lines": 1102,
-      "reach": "reachable through imports of tested files"
-    },
-    {
       "path": "src/core/catalog/furniture.ts",
       "lines": 1094,
       "reach": "reachable through imports of tested files"
@@ -8243,11 +8245,6 @@
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "packages/i18n/src/ru/shell.ts",
-      "lines": 488,
-      "reach": "reachable through imports of tested files"
-    },
-    {
       "path": "src/ui/shell/ProjectsPage.tsx",
       "lines": 484,
       "reach": "reachable through imports of tested files"
@@ -8335,16 +8332,6 @@
     {
       "path": "src/ui/WallFill.tsx",
       "lines": 330,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "packages/i18n/src/ru/data-parts.ts",
-      "lines": 327,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "packages/i18n/src/ru/catalog.ts",
-      "lines": 320,
       "reach": "reachable through imports of tested files"
     },
     {
@@ -8560,11 +8547,6 @@
     {
       "path": "src/ui/useEstimate.ts",
       "lines": 130,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "packages/i18n/src/ru/data-wizard.ts",
-      "lines": 129,
       "reach": "reachable through imports of tested files"
     },
     {
@@ -9012,6 +8994,58 @@
     {
       "path": "supabase/functions/assistant/index.ts",
       "reason": "Verified by reading: a Deno edge function outside the vitest include globs (vite.config.ts line 86) and outside tsconfig.app.json (line 22: src and tests). Its prompt is exercised only by scripts/assistant-eval.mjs, which needs an API key, is billed and never runs in CI (scripts/assistant-eval.mjs:6)."
+    }
+  ],
+  "pythonTests": [
+    {
+      "path": "scripts/test_ci_core_only.py",
+      "lines": 78,
+      "cases": 4
+    },
+    {
+      "path": "scripts/test_ci_docs_only.py",
+      "lines": 87,
+      "cases": 4
+    },
+    {
+      "path": "scripts/test_dups.py",
+      "lines": 33,
+      "cases": 2
+    },
+    {
+      "path": "scripts/test_gaps.py",
+      "lines": 207,
+      "cases": 22
+    },
+    {
+      "path": "scripts/test_id_collision_hook.py",
+      "lines": 100,
+      "cases": 8
+    },
+    {
+      "path": "scripts/test_ledger_gates.py",
+      "lines": 61,
+      "cases": 11
+    },
+    {
+      "path": "scripts/test_no_retired_tool.py",
+      "lines": 59,
+      "cases": 4
+    },
+    {
+      "path": "scripts/test_reply_length_hook.py",
+      "lines": 40,
+      "cases": 5
+    },
+    {
+      "path": "scripts/test_retired_name_hook.py",
+      "lines": 65,
+      "cases": 6
+    },
+    {
+      "path": "tools/catalog/test_extract_pdf.py",
+      "lines": 169,
+      "cases": 11
     }
   ]
 }

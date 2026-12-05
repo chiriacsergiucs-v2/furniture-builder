@@ -46,7 +46,8 @@ sites are the UI batch's scope).
   keeps a `WeakMap` per item object (`src/core/projectPlace.ts:179`), fastener counts per design object
   (`src/core/fasteners.ts:225`), the wizard per answers (`src/core/wizard/engine.ts:200`).
 - **Cost shape** (theoretical): the overlap check at `src/core/build.ts:153` is quadratic in the panel count of one
-  piece. How often `buildModel` runs per edit is not measured (`data/metrics.json` → `unavailable`).
+  piece. How often `buildModel` runs per edit is not measured by a run (`data/metrics.json` → `unavailable`); it was
+  calculated by reading for each store action in review pass 4 ([modules/store.md](../modules/store.md), ST-03).
 
 ## Failure path
 

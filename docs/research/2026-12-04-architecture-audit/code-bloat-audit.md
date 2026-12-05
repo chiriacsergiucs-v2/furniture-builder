@@ -269,7 +269,7 @@ The ten candidates that matter most are listed in the batch reply and are, in th
 - Files: `src/store/designStore.ts`, `src/store/useView.ts`, `src/ui/MaterialDialog.tsx`
 - Symbols: `buildModel`
 - Evidence: A staggered piece is built twice per edit: once to refresh the rule (src/store/designStore.ts:176) and once for the stored model (src/store/designStore.ts:184). The project view rebuilds every item's model to list fixings (src/store/useView.ts:150) although a project model is in the store (src/store/designState.ts:84). The material dialog builds the open design's model for its Part select (src/ui/MaterialDialog.tsx:65) while the store holds it (src/store/designState.ts:63).
-- Dynamic use checked: Read in the source; the cost was not measured (no profiler run, recalculation frequency is listed under `unavailable` in data/metrics.json). Theoretical: the second build may be needed where the first one's input differs (src/store/designStore.ts:176 builds the design before the stagger refresh changes it).
+- Dynamic use checked: Read in the source; the cost was not measured by this audit (no profiler run, recalculation frequency is listed under `unavailable` in data/metrics.json). The repository records one earlier timing of a project edit, not re-run here (docs/backlog.md:489, N435; quoted in modules/store.md, ST-03); its harness sets no fastener edge (tests/project-edit-time.test.ts:42), so the per-item build of this candidate is not in that figure; whether any of its six templates has staggered rows was not checked. The three builds are conditional: the stagger build only for a piece with staggered rows (src/store/designStore.ts:175), the per-item build only once a fastener edge distance is typed (src/store/useView.ts:148), the dialog's only while its part list is made. Theoretical: the second build may be needed where the first one's input differs (src/store/designStore.ts:176 builds the design before the stagger refresh changes it).
 - Reduction: not quantified — a run-time cost, not lines
 
 ## Duplicate validation
@@ -384,7 +384,7 @@ The ten candidates that matter most are listed in the batch reply and are, in th
 - Files: `package.json`, `src/viewer/pathtrace.ts`, `src/viewer/pathtraceGpu.ts`, `src/ui/RenderDialog.tsx`
 - Symbols: `three-gpu-pathtracer`
 - Evidence: `three-gpu-pathtracer` (package.json:48) is reached only through `import('../viewer/pathtrace')` when the user presses Render (src/ui/RenderDialog.tsx:79) and the WebGPU engine through a second dynamic import (src/viewer/pathtrace.ts:67). The build gives `pathtrace` 208 432 bytes and `pathtraceGpu` 280 802 bytes (data/metrics.json, bundle), both lazy, neither in the entry.
-- Dynamic use checked: Both imports are dynamic and literal; the service worker precache list was not read, so whether these chunks are downloaded at install (offline rule) or on first use is not established here (S2-F / S2-D). The dependency is used; the question is only whether two engines are both wanted, which is the user's call.
+- Dynamic use checked: Both imports are dynamic and literal. Answered in review pass 4 from the configuration: the precache glob takes every `js` file up to 4 MiB (vite.config.ts:47, vite.config.ts:48), and both chunks are under that, so the service worker downloads them in the background for an installed or returning user (the offline rule), and the press of Render then reads them from the cache; on a first visit before the service worker has finished they are fetched on first use. The repository's precache test names the 3D chunks but not these two (tests/precache.test.ts:34), and the audit build's `sw.js` was not re-read for them. The dependency is used; the question is only whether two engines are both wanted, which is the user's call.
 - Reduction: 76 lines — src/viewer/pathtraceGpu.ts (76 lines) if the WebGPU engine were dropped; a product decision, not a cleanup
 
 ### BLOAT-032 — `@react-three/drei` is imported for four components
@@ -414,7 +414,7 @@ The ten candidates that matter most are listed in the batch reply and are, in th
 - Files: `src/main.tsx`, `package.json`
 - Symbols: `@fontsource/barlow`, `@fontsource/fira-sans`
 - Evidence: src/main.tsx:6 to src/main.tsx:15 import ten `@fontsource` stylesheets (four packages, package.json:35 to package.json:38). The build emits 20 `.woff2` files (279 912 bytes) and 20 `.woff` files (236 760 bytes) (data/metrics.json, bundle totals).
-- Dynamic use checked: Browsers pick one format from the `@font-face` `src` list at run time; whether the `.woff` files are precached by the service worker (and so downloaded by every install) was not read. No source line is involved; the lead is 236 760 bytes of assets.
+- Dynamic use checked: Browsers pick one format from the `@font-face` `src` list at run time; answered in review pass 4 from the configuration: the precache glob names `woff2` and not `woff` (vite.config.ts:47), so the `.woff` files are not precached and a browser downloads one only if it picks that format; the 20 `.woff2` files (279 912 bytes) are precached. No source line is involved; the lead is 236 760 bytes of assets that are emitted and, in a browser that reads `.woff2`, never fetched (theoretical: no network trace was taken).
 - Reduction: not quantified — asset bytes, not lines
 
 ## Barrel-file complexity
