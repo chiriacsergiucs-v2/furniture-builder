@@ -1,0 +1,55 @@
+%% Title: Persistence and autosave boundary, target state (proposal of batch S3-B; baseline commit ddd58af)
+%% Sources: architecture-target.md section 10.1; architectural-decisions.md AD-06, AD-07, AD-15.
+%% The Dexie schema, the row functions, the saved-change bus and the facade rule do not change. Dashed orange boxes
+%% (class proposed) do not exist at the baseline. USERSTEP is a behaviour change that only the user can decide.
+flowchart TD
+  APPSTART["App start: the effect that starts backup and the change clock"]
+  subgraph UILAYER["src/ui"]
+    BADGE["SaveStatus badge: shows the save state"]
+    CALLERS["New project call sites: name, guard, close the dialog"]
+    LISTS["Saved data and History lists"]
+    PICS["Picture, model, backup and device-value users"]
+  end
+  subgraph STORELAYER["src/store"]
+    DSTORE["useDesign: document, dirtyAt, projectDirtyAt, pristine"]
+    AUTOSAVE["PROPOSED autosave.ts: start-up reopen, started gate, 400 ms timers, save state"]:::proposed
+    WORKFLOW["PROPOSED createAndOpenProject: save, then open only if saved"]:::proposed
+    VERSIONS["versions.ts: session version kept at the first change"]
+    LIB["libraryStore.ts: the one door to persist/db for the ui"]
+  end
+  subgraph PERSISTLAYER["src/persist"]
+    DB["db.ts: versions 1 to 13, row functions, validation on read"]
+    EVENTS["events.ts: saved-change bus"]
+    BACKUP["backup.ts: folder and zip backup"]
+    SIDE["images.ts, models.ts, localPrefs.ts: imported directly, allowed by ADR-223"]
+  end
+  SYNC["src/online/client.ts: account sync when signed in"]
+  IDB["IndexedDB"]
+  LS["localStorage: device values and last-open pointers"]
+  USERSTEP["PROPOSED, user decides: failed reopen treated as nothing to reopen; flush on pagehide"]:::proposed
+  LAYERTEST["tests/layering.test.ts: ui may not import persist/db"]
+
+  APPSTART -->|"calls startAutosave once"| AUTOSAVE
+  AUTOSAVE -->|"subscribes"| DSTORE
+  AUTOSAVE -->|"reopen: load, then open through an action"| DSTORE
+  AUTOSAVE -->|"saveDesign, saveProject, last-open pointers"| LIB
+  AUTOSAVE --> VERSIONS
+  BADGE -->|"reads useSaveState"| AUTOSAVE
+  CALLERS --> WORKFLOW
+  WORKFLOW --> LIB
+  WORKFLOW -->|"open only after the save resolved"| DSTORE
+  VERSIONS --> LIB
+  LIB --> DB
+  DB --> IDB
+  DB -->|"every write reports itself"| EVENTS
+  EVENTS --> BACKUP
+  EVENTS -.-> SYNC
+  EVENTS --> LISTS
+  PICS --> SIDE
+  SIDE --> IDB
+  SIDE --> LS
+  DB --> LS
+  USERSTEP -.->|"later, separate step"| AUTOSAVE
+  LAYERTEST -.->|"enforces"| LIB
+
+  classDef proposed stroke:#b45309,stroke-width:2px,stroke-dasharray:6 4,fill:#fff7ed,color:#7c2d12;
