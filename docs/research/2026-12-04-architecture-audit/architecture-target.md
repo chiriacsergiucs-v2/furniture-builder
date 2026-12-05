@@ -310,7 +310,8 @@ a change. No selector library, no cache in `buildModel`, no second memo slot.
 is not found in the repo ([editor-splitability.md](editor-splitability.md), "Dependency-inversion violations"). The
 one facade is `src/store/libraryStore.ts`, about 44 one-line pass-throughs to `src/persist/db.ts`, required by
 `tests/layering.test.ts:55`. The online chunk is reached through one function (`src/store/accountStore.ts:115`).
-The nesting engine is reached through a package export (`packages/nesting/src/client.ts:9`).
+The nesting engine is reached through a package export; its worker is created inside the package
+(`packages/nesting/src/client.ts:9`).
 
 **Target.** No new interface types. The service surface of the app is three existing doors plus two proposed
 functions:
@@ -408,7 +409,7 @@ layers may rely on; nothing below is a new file unless marked.
 | `src/viewer` | The default export of `src/viewer/Viewer3D.tsx` (lazy), `renderBridge.ts` (static, types only from three), `pathtrace.ts` (lazy; one type import at `src/ui/RenderDialog.tsx:3`) | Draws `useView()`; selects; edits only through store actions on the paths that an ADR names (section 11) | none in code (AD-14) |
 | `src/online` | `client.ts` through `online()`; `SellerPicture.tsx` and `sellerPictureFile.ts` through lazy imports | The only place that makes a request; origins from `src/online/origins.ts:8` and `src/online/sellerOrigins.ts:5` | none; CLAUDE.md's wording "only the origins in `src/online/origins.ts`" is corrected to name both lists (AD-19) |
 | `src/ui` | `App` (`src/main.tsx:36`) | Finds no feature by class name in tests; text through `t()` | the editor file moves of section 4 |
-| `supabase/functions/assistant` | The edge function (`supabase/functions/assistant/index.ts:89`) | The only place a model provider is called (ADR-239) | none |
+| `supabase/functions/assistant` | The edge function (`supabase/functions/assistant/index.ts:79`) | The only place a model provider is called (ADR-239) | none |
 
 The `useDesign` surface deserves its own line: 83 production files and 103 test files import it (measured,
 [editor-splitability.md](editor-splitability.md) RC-11). The target pins it with one test **(proposed)**: the sorted
