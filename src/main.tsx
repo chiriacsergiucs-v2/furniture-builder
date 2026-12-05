@@ -40,7 +40,15 @@ async function start(): Promise<void> {
     </StrictMode>,
   );
 }
-void start();
+// Before the first render there is no React boundary (AUD-018): a failed dictionary or app import says so in the page.
+start().catch(() => {
+  const root = document.getElementById('root');
+  if (!root) return;
+  const msg = document.createElement('p');
+  msg.setAttribute('role', 'alert');
+  msg.textContent = t('The app could not start. Reload the page to try again.');
+  root.replaceChildren(msg);
+});
 
 // Offline support. New versions wait for the user instead of reloading mid-edit.
 const updateSW = registerSW({

@@ -44,6 +44,13 @@ const DEEP = /^@furniture-builder\/[^/]+\/(src|tests)(\/|$)|(^|\/)packages\//;
 // Allowance: src/ui/Gaps.tsx reads the gaps ledger as text (G-503).
 const RAW_ALLOWED = /^src\/core\/(catalog\/brands|sellers)\/|^src\/ui\/Gaps\.tsx$/;
 const RAW = /\?raw$/;
+// AD-01: what each lower app layer may not import. `src/shared` imports nothing from the app (ADR-219).
+const LAYER_DOWN: [string, RegExp][] = [
+  ['store', /^src\/(ui|viewer)(\/|$)/],
+  ['persist', /^src\/(store|ui|viewer|online)(\/|$)/],
+  ['online', /^src\/(store|ui|viewer)(\/|$)/],
+  ['shared', /^src\/(store|ui|persist|viewer|online)(\/|$)/],
+];
 const GLOB = /\bimport\.meta\.glob\b/;
 
 /** Why `file` may not import `spec`, or null. */
@@ -65,6 +72,10 @@ function violation(file: string, spec: string): string | null {
     return 'deep import into a workspace package';
   // ADR-230: the viewer imports nothing from src/ui (no allowance).
   if (file.startsWith('src/viewer/') && /^src\/ui(\/|$)/.test(target)) return 'viewer imports ui';
+  // AD-01 (architecture audit 2026-12-04, AUD-009): the four directions that held unenforced.
+  for (const [layer, banned] of LAYER_DOWN)
+    if (file.startsWith(`src/${layer}/`) && banned.test(target))
+      return `${layer} imports ${banned.exec(target)![1]}`;
   return null;
 }
 
@@ -116,6 +127,19 @@ describe('layer boundaries (ADR-219)', () => {
     expect(violation('src/viewer/a.tsx', '../ui/CountStepper')).not.toBeNull();
     expect(violation('src/viewer/a.tsx', '../store/useView')).toBeNull();
     expect(violation('src/viewer/a.tsx', '../shared/planDrag')).toBeNull();
+    // AD-01: one planted import per layer direction, with what each layer may still import.
+    expect(violation('src/store/a.ts', '../ui/x')).toBe('store imports ui');
+    expect(violation('src/store/a.ts', '../viewer/renderBridge')).toBe('store imports viewer');
+    expect(violation('src/store/a.ts', '../persist/db')).toBeNull();
+    expect(violation('src/persist/a.ts', '../store/designStore')).toBe('persist imports store');
+    expect(violation('src/persist/a.ts', '../online/client')).toBe('persist imports online');
+    expect(violation('src/persist/a.ts', '../core/types')).toBeNull();
+    expect(violation('src/online/a.ts', '../store/designStore')).toBe('online imports store');
+    expect(violation('src/online/a.ts', '../ui/x')).toBe('online imports ui');
+    expect(violation('src/online/a.ts', '../persist/db')).toBeNull();
+    expect(violation('src/shared/a.ts', '../store/useView')).toBe('shared imports store');
+    expect(violation('src/shared/a.ts', '../persist/db')).toBe('shared imports persist');
+    expect(violation('src/shared/a.ts', './renderSupport')).toBeNull();
     expect(violation('src/ui/a.tsx', './x.md?raw')).not.toBeNull();
     expect(violation('src/core/sellers/index.ts', './regency.json?raw')).toBeNull();
     expect(GLOB.test("const f = import.meta.glob('./*.json');")).toBe(true);
@@ -276,6 +300,22 @@ describe('workspace packages (ADR-279)', () => {
         "import { t } from '@furniture-builder/i18n';\nexport const b = t;\n",
       ),
     ).toBe(0);
+    // AD-01: the lower app layers (store, persist, online, shared).
+    for (const [file, spec, n] of [
+      ['src/store/a.ts', '../ui/x', 1],
+      ['src/store/a.ts', '../viewer/renderBridge', 1],
+      ['src/store/a.ts', '../persist/db', 0],
+      ['src/persist/a.ts', '../store/designStore', 1],
+      ['src/persist/a.ts', '../online/client', 1],
+      ['src/persist/a.ts', '../core/types', 0],
+      ['src/online/a.ts', '../store/designStore', 1],
+      ['src/online/a.ts', '../ui/x', 1],
+      ['src/online/a.ts', '../persist/db', 0],
+      ['src/shared/a.ts', '../store/useView', 1],
+      ['src/shared/a.ts', '../persist/db', 1],
+      ['src/shared/a.ts', './renderSupport', 0],
+    ] as const)
+      expect(await errors(file, `import { a } from '${spec}';\nexport const b = a;\n`)).toBe(n);
     // ADR-230: the viewer imports nothing from src/ui.
     for (const [spec, n] of [
       ['../ui/CountStepper', 1],

@@ -42,6 +42,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { explode } from '../core/explode';
+import { itemOf } from '../core/project';
 import { t } from '@furniture-builder/i18n';
 import { setPictureFit, useAdjustMode, useAdjustWall } from './wallPictureDrag';
 import { useMoveWalls } from './wallDrag';
@@ -120,7 +121,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
     const all = exploded ? explode(view.pieces) : view.model.panels;
     if (!isolating) return all;
     const keep = new Set(selectedIds);
-    return all.filter((p) => keep.has(p.nodeId.split(':')[0]));
+    return all.filter((p) => keep.has(itemOf(p.nodeId)));
   }, [exploded, view, isolating, selectedIds]);
   // A project's display-only 3D models (ADR-076) are framed too.
   const extent = useDesign((s) => (view.mode === 'project' ? s.projectModel?.extent : undefined));

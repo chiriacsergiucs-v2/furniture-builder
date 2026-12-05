@@ -2212,3 +2212,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-659: MU-11 safety half: the catalog safety-confirmation flag is still a module variable
+
+- Status: Open
+- Origin: N472, migration unit MU-11
+- Missing: setSafetyConfirmed is still set from outside src/core/catalog; removing it means passing the value through src/core/replace.ts, src/core/ownEdits.ts, src/store/designStore.ts, three UI files and four test files, which the unit does not list
+- Request: user 2026-12-05: build all unblocked units in order
+- Questions: none
+- Suggested pick: build it in wave B with the store units, when the store's write contract (MU-14) is in place
+- Work: Medium
+- Impact: Low
+- Necessity: Low

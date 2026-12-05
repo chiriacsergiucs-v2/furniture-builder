@@ -193,6 +193,13 @@ function placeKey(item: ProjectItem, opts: PlaceOptions | undefined): string {
     .join('|');
 }
 
+/**
+ * The item a placed panel belongs to, from the composite id `placeItemOnce` writes (`<item id>:<panel node id>`): the
+ * part before the first separator. A node id with no separator (a piece open by itself) is returned whole. An item id
+ * that itself contains the separator is not recovered (recorded in `tests/panel-item-id.test.ts`, AUD-013).
+ */
+export const itemOf = (nodeId: string): string => nodeId.split(':')[0];
+
 /** Build one item and move its panels into the room, once per item and options (ADR-221). */
 export function placeItem(item: ProjectItem, opts?: PlaceOptions): PlacedPiece {
   const key = placeKey(item, opts);

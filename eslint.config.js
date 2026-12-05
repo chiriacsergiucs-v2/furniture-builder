@@ -44,6 +44,15 @@ const VIEWER = {
   regex: '^(\\.\\./)+ui(/|$)',
   message: 'The 3D viewer imports nothing from src/ui (ADR-014, ADR-219, ADR-230).',
 };
+// The lower app layers (AD-01 of the 2026-12-04 architecture audit, AUD-009): directions that held unenforced.
+const down = (layer, banned) => ({
+  regex: `^(\\.\\./)+(${banned})(/|$)`,
+  message: `src/${layer} imports nothing from src/${banned.replaceAll('|', ', src/')} (ADR-219, AD-01).`,
+});
+const STORE = down('store', 'ui|viewer');
+const PERSIST = down('persist', 'store|ui|viewer|online');
+const ONLINE = down('online', 'store|ui|viewer');
+const SHARED = down('shared', 'store|ui|persist|viewer|online');
 const restrict = (patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
 
 export default tseslint.config(
@@ -73,6 +82,10 @@ export default tseslint.config(
     rules: restrict(APP),
   },
   { files: ['src/viewer/**/*.{ts,tsx}'], rules: restrict([...APP, VIEWER]) },
+  { files: ['src/store/**/*.{ts,tsx}'], rules: restrict([...APP, STORE]) },
+  { files: ['src/persist/**/*.{ts,tsx}'], rules: restrict([...APP, PERSIST]) },
+  { files: ['src/online/**/*.{ts,tsx}'], rules: restrict([...APP, ONLINE]) },
+  { files: ['src/shared/**/*.{ts,tsx}'], rules: restrict([...APP, SHARED]) },
   // Vite-only module syntax stays in the data loaders (ADR-219). Allowance: src/ui/Gaps.tsx reads the gaps ledger
   // as text (G-503).
   {

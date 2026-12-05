@@ -69,7 +69,7 @@ import {
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
 import { useAdjustWall, usePictureDrag, usePicturePreview } from './wallPictureDrag';
 import { useWallDrag, useWallLive } from './wallDrag';
-import { pieceBoxToRoom, type PlacedPiece } from '../core/project';
+import { itemOf, pieceBoxToRoom, type PlacedPiece } from '../core/project';
 import { aabbOf } from '../core/shape';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
 import { loadModelScene, type ModelScene } from '../store/libraryStore';
@@ -1538,7 +1538,7 @@ export function Panels({
           const selected =
             !plain &&
             (view.mode === 'project'
-              ? !preview && selectedIds.includes(p.nodeId.split(':')[0])
+              ? !preview && selectedIds.includes(itemOf(p.nodeId))
               : selectedId === null || p.nodeId === selectedId);
           const lit = !plain && hl.has(p.id);
           const faded = isFaded(p);
@@ -1588,11 +1588,11 @@ export function Panels({
             const at = hitToMm(e.point, built.get(p.id), exploded);
             const n = e.nativeEvent;
             if (view.mode === 'project' && (multi || n.shiftKey || n.ctrlKey || n.metaKey))
-              toggleItem(p.nodeId.split(':')[0]);
-            else if (view.mode === 'project') tapItem(p.nodeId.split(':')[0], at);
+              toggleItem(itemOf(p.nodeId));
+            else if (view.mode === 'project') tapItem(itemOf(p.nodeId), at);
             else tapPiece(at.x, at.y, false, useUi.getState().enteredId);
           };
-          const onDown = (e: ThreeEvent<PointerEvent>) => drag.press(e, p.nodeId.split(':')[0]);
+          const onDown = (e: ThreeEvent<PointerEvent>) => drag.press(e, itemOf(p.nodeId));
           // A board with a picture has its own texture coordinates; a plain box shares its size's geometry.
           // A mesh never switches between the two (keyed apart): a removed geometry prop would reset it.
           const box = map && img ? null : boxFor(b);

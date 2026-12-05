@@ -60,7 +60,33 @@ export interface SharedItem {
 
 export type AuthResult = { ok: true; user: AccountUser } | { ok: false; error: string };
 
-/** The backend the app talks to: Supabase in the app (`src/online/supabase.ts`), a fake in tests. */
+/** Why a backend call failed, where its source can tell (AUD-019). `offline`: the request never reached the server. */
+type BackendFailureKind = 'offline';
+
+/**
+ * The error a backend throws when it knows the kind of failure: the caller switches on `kind` instead of reading the
+ * message, which is translated text for the user.
+ */
+export class BackendFailure extends Error {
+  constructor(
+    message: string,
+    readonly kind: BackendFailureKind,
+  ) {
+    super(message);
+    this.name = 'BackendFailure';
+  }
+}
+
+/** The kind a thrown value carries, or null: any other error, whatever its text. */
+export const failureKind = (e: unknown): BackendFailureKind | null =>
+  typeof e === 'object' && e !== null && (e as { kind?: unknown }).kind === 'offline'
+    ? 'offline'
+    : null;
+
+/**
+ * The backend the app talks to: Supabase in the app (`src/online/supabase.ts`), a fake in tests. A method that throws
+ * for a lost connection throws a `BackendFailure` of kind `offline`.
+ */
 export interface Backend {
   currentUser(): Promise<AccountUser | null>;
   signInWithPassword(email: string, password: string): Promise<AuthResult>;

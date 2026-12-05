@@ -1,4 +1,5 @@
 import {
+  failureKind,
   newShareId,
   type AccountUser,
   type AuthResult,
@@ -310,17 +311,19 @@ async function syncOnce(): Promise<void> {
     await refreshStatus(user, conflicts);
     setStatus({ state: 'idle', lastSyncAt: new Date().toISOString() });
   } catch (e) {
-    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    // The browser reports no network, or the backend said the request never left (a typed kind, AUD-019).
+    const noNetwork = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const kind = noNetwork ? 'offline' : failureKind(e);
     await refreshStatus(user, status.conflicts, false).catch(() => {});
-    setStatus({
-      state:
-        offline ||
-        /connection/i.test(String(e)) ||
-        String(e).includes(t('Check your connection and try again.'))
-          ? 'offline'
-          : 'error',
-      error: (e as Error).message,
-    });
+    let state: SyncStatus['state'];
+    switch (kind) {
+      case 'offline':
+        state = 'offline';
+        break;
+      default:
+        state = 'error';
+    }
+    setStatus({ state, error: (e as Error).message });
   }
 }
 

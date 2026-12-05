@@ -3,6 +3,12 @@ export const ru_shell = {
   // App shell
   '3D preview is not available in this browser. The front view and parts list still work.':
     '3D-просмотр недоступен в этом браузере. Вид спереди и список деталей по-прежнему работают.',
+  // The shell's error boundary and the start-up catch (AUD-018).
+  'This part of the app could not be shown. Reload the page to try again.':
+    'Эту часть приложения не удалось показать. Перезагрузите страницу и попробуйте снова.',
+  'Reload the page': 'Перезагрузить страницу',
+  'The app could not start. Reload the page to try again.':
+    'Не удалось запустить приложение. Перезагрузите страницу и попробуйте снова.',
   'Saving…': 'Сохранение…',
   'Not saved — browser storage unavailable': 'Не сохранено — хранилище браузера недоступно',
   Editor: 'Редактор',

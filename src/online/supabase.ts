@@ -1,5 +1,12 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
-import type { AccountUser, Backend, RemoteRecord, SaveResult, ShareLink } from '../core/account';
+import {
+  BackendFailure,
+  type AccountUser,
+  type Backend,
+  type RemoteRecord,
+  type SaveResult,
+  type ShareLink,
+} from '../core/account';
 import { t } from '@furniture-builder/i18n';
 
 /**
@@ -45,18 +52,26 @@ const toShare = (s: ShareRow): ShareLink => ({
   stoppedAt: s.stopped_at,
 });
 
+type ProviderError = { message?: string; code?: string } | null | undefined;
+/** The provider's words for a request that never reached the server. It gives no code for it, so its text is read here, once. */
+const lostConnection = (e: ProviderError) => /fetch|network|failed to/i.test(e?.message ?? '');
+
 /** Plain words for the messages the user sees; the provider's text when there is no better one. */
-function said(e: { message?: string; code?: string } | null | undefined): string {
+function said(e: ProviderError): string {
   const m = e?.message ?? '';
   if (/invalid login credentials/i.test(m)) return t('Email or password is wrong.');
   if (/already registered|already exists/i.test(m))
     return t('An account with this email already exists.');
-  if (/fetch|network|failed to/i.test(m)) return t('Check your connection and try again.');
+  if (lostConnection(e)) return t('Check your connection and try again.');
   if (/rate limit/i.test(m)) return t('Too many tries. Wait a while and try again.');
   if (/expired|invalid.*(token|link)/i.test(m))
     return t('This link has expired. Ask for a new one.');
   return m || t('Something went wrong. Try again.');
 }
+
+/** The error to throw for a failed call: the same words as `said`, and the kind when the connection was lost (AUD-019). */
+const failed = (e: ProviderError): Error =>
+  lostConnection(e) ? new BackendFailure(said(e), 'offline') : new Error(said(e));
 
 export function supabaseBackend(url: string, anonKey: string, appUrl: string): Backend {
   const sb: SupabaseClient = createClient(url, anonKey, {
@@ -116,7 +131,7 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       const { data, error } = await sb
         .from('records')
         .select('id, kind, name, body, body_schema, revision, updated_at, deleted_at');
-      if (error) throw new Error(said(error));
+      if (error) throw failed(error);
       return (data as Row[]).map(toRecord);
     },
     async saveRecord(r): Promise<SaveResult> {
@@ -138,35 +153,35 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
     },
     async trashRecord(id, trash) {
       const { error } = await sb.rpc('trash_record', { p_id: id, p_trash: trash });
-      if (error) throw new Error(said(error));
+      if (error) throw failed(error);
     },
     async purgeTrash() {
       const { data, error } = await sb.rpc('purge_trash');
-      if (error) throw new Error(said(error));
+      if (error) throw failed(error);
       return (data as number) ?? 0;
     },
     async createShare(recordId, shareId) {
       const { data, error } = await sb.rpc('create_share', { p_record: recordId, p_id: shareId });
       if (error)
-        throw new Error(
-          error.code === '53400' ? t('Too many links in the last hour.') : said(error),
-        );
+        throw error.code === '53400'
+          ? new Error(t('Too many links in the last hour.'))
+          : failed(error);
       return toShare(data as ShareRow);
     },
     async listShares() {
       const { data, error } = await sb
         .from('shares')
         .select('id, record_id, created_at, stopped_at');
-      if (error) throw new Error(said(error));
+      if (error) throw failed(error);
       return (data as ShareRow[]).map(toShare);
     },
     async stopShare(shareId) {
       const { error } = await sb.rpc('stop_share', { p_id: shareId });
-      if (error) throw new Error(said(error));
+      if (error) throw failed(error);
     },
     async openShare(shareId) {
       const { data, error } = await sb.rpc('open_share', { p_id: shareId });
-      if (error) throw new Error(said(error));
+      if (error) throw failed(error);
       const row = (
         data as (Omit<Row, 'id' | 'revision' | 'deleted_at'> & { updated_at: string })[]
       )[0];

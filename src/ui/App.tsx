@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useDesign } from '../store/designStore';
 import type { Design } from '../core/types';
 import { t } from '@furniture-builder/i18n';
@@ -36,6 +36,35 @@ const PageLoading = () => (
     {t('Loading…')}
   </p>
 );
+
+/**
+ * The shell's error boundary (AUD-018), the same shape as the 3D view's `ViewerBoundary`: a render error or a lazy
+ * page that fails to load inside it leaves a short message with a reload control instead of an empty app. It sits
+ * below the top bar, which stays mounted. `hidden`: the part is kept mounted while another page shows (the editor),
+ * so its message waits too.
+ */
+class ShellBoundary extends Component<
+  { children: ReactNode; hidden?: boolean },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    if (this.props.hidden) return null;
+    return (
+      <p className="alert notice error" role="alert">
+        <Icon name="alert-circle" className="sm" />
+        <span>{t('This part of the app could not be shown. Reload the page to try again.')}</span>
+        <button type="button" className="btn sm" onClick={() => window.location.reload()}>
+          {t('Reload the page')}
+        </button>
+      </p>
+    );
+  }
+}
 
 /** The app-wide notice under the bar, with its Dismiss button. */
 function Notice() {
@@ -131,35 +160,42 @@ export function App() {
         />
         <Notice />
 
-        {page === 'projects' && (
-          <ProjectsPage onOpened={() => setPage('editor')} onNewPiece={() => setDialog('new')} />
-        )}
-        <Suspense fallback={<PageLoading />}>
-          {page === 'catalog' && (
-            <CatalogPage
-              onDone={() => setPage('editor')}
-              designOpen={designOpen}
-              onNewPiece={() => openWizard(null)}
-            />
+        {/* Keyed by the page: going to another place clears a failed one. */}
+        <ShellBoundary key={page}>
+          {page === 'projects' && (
+            <ProjectsPage onOpened={() => setPage('editor')} onNewPiece={() => setDialog('new')} />
           )}
-          {page === 'optimizer' && (
-            <OptimizerPage onDone={() => setPage('editor')} designOpen={designOpen} />
-          )}
-          {page === 'gaps' && <GapsPage onDone={() => setPage('editor')} designOpen={designOpen} />}
-          {page === 'info' && (
-            <InfoPage
-              onDone={() => setPage('editor')}
-              designOpen={designOpen}
-              onGaps={() => setPage('gaps')}
-            />
-          )}
-        </Suspense>
-        <EditorWork
-          active={page === 'editor'}
-          onRender={() => setDialog('render')}
-          onCatalog={openCatalog}
-          onWizardToProject={() => openWizard(null, true)}
-        />
+          <Suspense fallback={<PageLoading />}>
+            {page === 'catalog' && (
+              <CatalogPage
+                onDone={() => setPage('editor')}
+                designOpen={designOpen}
+                onNewPiece={() => openWizard(null)}
+              />
+            )}
+            {page === 'optimizer' && (
+              <OptimizerPage onDone={() => setPage('editor')} designOpen={designOpen} />
+            )}
+            {page === 'gaps' && (
+              <GapsPage onDone={() => setPage('editor')} designOpen={designOpen} />
+            )}
+            {page === 'info' && (
+              <InfoPage
+                onDone={() => setPage('editor')}
+                designOpen={designOpen}
+                onGaps={() => setPage('gaps')}
+              />
+            )}
+          </Suspense>
+        </ShellBoundary>
+        <ShellBoundary hidden={page !== 'editor'}>
+          <EditorWork
+            active={page === 'editor'}
+            onRender={() => setDialog('render')}
+            onCatalog={openCatalog}
+            onWizardToProject={() => openWizard(null, true)}
+          />
+        </ShellBoundary>
 
         {/* Closing one dialog to open another fires its close event after the switch: it may only clear itself. */}
         <NewDialog

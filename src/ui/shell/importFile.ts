@@ -42,6 +42,18 @@ export async function importFile(f: File): Promise<ImportResult> {
   return importDocument(parsed);
 }
 
+/** The save on this device failed (the pictures and 3D models a file carries are stored in the same step). */
+const notSaved = (): ImportResult => ({
+  opened: false,
+  message: { ok: false, text: t('That file could not be saved on this device.') },
+});
+/**
+ * A step that stores nothing threw (reading, validating or opening the document). It answers with the same words as
+ * `notSaved`, as the single `try` did before AUD-019 (recorded in `tests/failure-kinds.test.ts`); its own wording is
+ * a new text for the user to decide.
+ */
+const notImported = notSaved;
+
 /**
  * Import a parsed document — a file's contents or a design code's (ADR-124): validated before anything is stored,
  * saved under a new id and opened.
@@ -90,21 +102,29 @@ export async function importDocument(parsed: unknown): Promise<ImportResult> {
               }),
         },
       };
-    // Pictures carried in the file go to this device (ADR-048); a bad one is reported, the file still opens.
-    const pics = await takePictures(parsed);
-    // 3D models carried in a project file (ADR-076) are stored again under new ids; a bad one is reported.
-    const { data, problems: modelProblems } = await takeModels(pics.data);
-    const problems = [...pics.problems, ...modelProblems];
     const now = new Date().toISOString();
-    if (isProject) {
-      const p = { ...(data as Project), id: newId(), updatedAt: now };
-      await saveProject(p);
-      useDesign.getState().openProject(p);
-    } else {
-      const copy = { ...(data as Design), id: newId(), updatedAt: now };
-      await saveDesign(copy);
-      useDesign.getState().load(copy);
+    let problems: string[];
+    let open: () => void;
+    // Only this block stores: a failure in it is a storage failure (AUD-019).
+    try {
+      // Pictures carried in the file go to this device (ADR-048); a bad one is reported, the file still opens.
+      const pics = await takePictures(parsed);
+      // 3D models carried in a project file (ADR-076) are stored again under new ids; a bad one is reported.
+      const { data, problems: modelProblems } = await takeModels(pics.data);
+      problems = [...pics.problems, ...modelProblems];
+      if (isProject) {
+        const p = { ...(data as Project), id: newId(), updatedAt: now };
+        await saveProject(p);
+        open = () => useDesign.getState().openProject(p);
+      } else {
+        const copy = { ...(data as Design), id: newId(), updatedAt: now };
+        await saveDesign(copy);
+        open = () => useDesign.getState().load(copy);
+      }
+    } catch {
+      return notSaved();
     }
+    open();
     return problems.length
       ? {
           opened: true,
@@ -115,9 +135,6 @@ export async function importDocument(parsed: unknown): Promise<ImportResult> {
         }
       : { opened: true };
   } catch {
-    return {
-      opened: false,
-      message: { ok: false, text: t('That file could not be saved on this device.') },
-    };
+    return notImported();
   }
 }
