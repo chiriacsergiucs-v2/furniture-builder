@@ -30,6 +30,31 @@ function Linked({ product, onUnlink }: { product?: ProductRef; onUnlink: () => v
 }
 
 /**
+ * The seller's picture of a product as a board's look (colour = its average), or the text that says why the board keeps
+ * its look. The app's own copy when it ships one (ADR-162), else the seller's site (ADR-161).
+ */
+export async function sellerPicture(
+  o: Offer,
+): Promise<{ color: string; image: NonNullable<Material['image']> } | { text: string }> {
+  if (!o.p.i)
+    return { text: t('The seller has no picture of this product; the board keeps its look.') };
+  const hosted = hostedPicture(o);
+  const { fetchSellerPicture } = await import('../online/sellerPictureFile');
+  const file = await fetchSellerPicture(
+    hosted ? import.meta.env.BASE_URL + hosted : o.seller.imageBase + o.p.i,
+    `${o.p.code ?? o.p.id}.jpg`,
+  );
+  const r = file ? await importImage(file) : null;
+  if (!r?.ok)
+    return {
+      text: t(
+        'The seller’s picture could not be used (offline, or the seller’s site does not allow it); the board keeps its look.',
+      ),
+    };
+  return { color: r.color, image: r.image };
+}
+
+/**
  * ADR-161, ADR-162: take a board from a seller. Boards and worktops of the board's thickness come first; the pick sets the
  * name, thickness, sheet size and labels the seller states, then the seller's picture becomes the board's picture
  * (colour = its average) when the seller's site allows the download; otherwise the look stays and the user is told.
@@ -40,30 +65,10 @@ export function BoardProduct({ m }: { m: Material }) {
   const [status, setStatus] = useState<{ busy: boolean; text: string } | null>(null);
   const offers = useCallback((cats: SellerCatalog[], q: string) => boardOffers(cats, m, q), [m]);
   const takePicture = async (o: Offer) => {
-    if (!o.p.i)
-      return setStatus({
-        busy: false,
-        text: t('The seller has no picture of this product; the board keeps its look.'),
-      });
-    setStatus({ busy: true, text: t('Loading the seller’s picture…') });
-    // The app's own copy when it ships one (ADR-162), else the seller's site (ADR-161).
-    const hosted = hostedPicture(o);
-    const { fetchSellerPicture } = await import('../online/sellerPictureFile');
-    const file = await fetchSellerPicture(
-      hosted ? import.meta.env.BASE_URL + hosted : o.seller.imageBase + o.p.i,
-      `${o.p.code ?? o.p.id}.jpg`,
-    );
-    const r = file ? await importImage(file) : null;
-    if (!r?.ok) {
-      setStatus({
-        busy: false,
-        text: t(
-          'The seller’s picture could not be used (offline, or the seller’s site does not allow it); the board keeps its look.',
-        ),
-      });
-      return;
-    }
-    update(m.id, { color: r.color, image: r.image });
+    if (o.p.i) setStatus({ busy: true, text: t('Loading the seller’s picture…') });
+    const r = await sellerPicture(o);
+    if ('text' in r) return setStatus({ busy: false, text: r.text });
+    update(m.id, r);
     setStatus(null);
   };
   return (

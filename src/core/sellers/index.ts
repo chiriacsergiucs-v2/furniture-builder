@@ -112,12 +112,16 @@ function searchProducts(
   return out.slice(0, opts.limit ?? 60).map((x) => x.o);
 }
 
-/** Boards and worktops; the board's own thickness first. */
+/**
+ * Boards and worktops; the board's own thickness first. Every one of them, not the first 60 (N472: the picker showed
+ * "60 products" of a seller's 742 PAL boards and the rest were reachable only by search); the picker pages the list.
+ */
 export const boardOffers = (cats: SellerCatalog[], m: Material, query = '') =>
   searchProducts(cats, {
     kinds: ['board', 'worktop'],
     query,
     score: (p) => (p.t === m.thickness ? 0 : 1),
+    limit: Infinity,
   });
 
 /** Decor codes of a board: words with a digit, at least 3 characters ("U504", "112", "H1145"). */

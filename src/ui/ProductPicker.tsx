@@ -139,7 +139,8 @@ export function ProductPicker({
   const pageKey = `${query}|${activeKind}`;
   if (finder && limit.key !== pageKey) setLimit({ key: pageKey, n: PICKER_PAGE });
   const shownN = limit.key === pageKey ? limit.n : PICKER_PAGE;
-  const list = finder ? matching.slice(0, shownN) : matching;
+  // Without the finder there is no paging: the first 60, as every list was before boards came uncapped (N472).
+  const list = matching.slice(0, finder ? shownN : 60);
   const setPics = (v: boolean) => {
     setPictures(v);
     // Not remembered when storage is blocked; the choice still holds while the page is open.
