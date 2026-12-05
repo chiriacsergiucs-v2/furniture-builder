@@ -1,9 +1,10 @@
 # Generator for batch S3-D: data/migration-plan.json and migration-roadmap.md.
 import json, re, subprocess, sys, copy
-sys.path.insert(0, "/tmp/claude-0/s/042823644353/scratchpad")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import units as UM
 
-REPO = "/home/user/furniture-builder"
+REPO = str(Path(__file__).resolve().parents[3])
 PKG = REPO + "/docs/research/2026-12-04-architecture-audit"
 BASE = "ddd58af97be690e57ab149caecd7488cc2e07fe9"
 PHASES = ["baseline-protection", "safe-cleanup", "dependency-untangling", "state-ownership", "domain-extraction",
