@@ -11,6 +11,8 @@ export const ru_sellers = {
   'Any product of a seller, added to this piece’s shopping list.':
     'Любой товар продавца, добавляется в список покупок этого изделия.',
   'Band from a seller': 'Кромка от продавца',
+  'Board from a seller': 'Плита от продавца',
+  '{name}, {thickness} mm (seller)': '{name}, {thickness} мм (продавец)',
   'Bands at least {n} mm wide, the same decor code first. The pick sets type, thickness, width and code.':
     'Кромки шириной не меньше {n} мм, сначала с тем же кодом декора. Выбор задаёт тип, толщину, ширину и код.',
   'Boards and worktops, {n} mm first. The pick sets the name, thickness, sheet size, labels and the seller’s picture as the board’s look; grain stays.':

@@ -118,6 +118,8 @@ export function ProjectPanel({
   mode: 'compose' | 'configure';
 }) {
   const project = useDesign((s) => s.project)!;
+  const setSettingsOpen = useUi((s) => s.setSettingsOpen);
+  const setMaterialOpen = useUi((s) => s.setMaterialOpen);
   const pm = useDesign((s) => s.projectModel);
   const selectedId = useDesign((s) => s.selectedItemId);
   const drillId = useDesign((s) => s.drillItemId);
@@ -193,6 +195,18 @@ export function ProjectPanel({
     return (
       // Titled by the Settings dialog, which carries its info button (ADR-116: one h2 per dialog).
       <div className="inspector">
+        {/* The Material control from project Settings too, as a piece's Boards panel has it (N472). */}
+        <button
+          type="button"
+          className="btn outline"
+          onClick={() => {
+            setSettingsOpen(false);
+            setMaterialOpen(true);
+          }}
+        >
+          <Icon name="swatch" className="sm" />
+          {t('Choose a board for parts…')}
+        </button>
         <RunParts />
         <ProjectSettingsPanel />
         <VariablesPanel />

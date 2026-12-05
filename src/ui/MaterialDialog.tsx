@@ -20,6 +20,8 @@ import { BAND_KINDS, bandProblems, bandText, parseTenths, type Decor } from '../
 import {
   bandFromOffer,
   bandOffers,
+  boardOffers,
+  boardPatch,
   loadSellerCatalogs,
   type Offer,
   type SellerCatalog,
@@ -35,6 +37,7 @@ import { useUi } from '../store/uiStore';
 import { useCatalogFinder } from '../store/useCatalogFinder';
 import { Icon } from './icons';
 import { ProductPicker } from './ProductPicker';
+import { sellerPicture } from './SellerLinks';
 
 const ROLE_LABEL: Record<MaterialRole, () => string> = {
   front: () => t('Fronts@@role'),
@@ -59,6 +62,8 @@ const KEEP = '';
 const OWN = 'own';
 /** The band picked in the product picker (G-584). */
 const PICKED = 'picked';
+/** The board picked from a seller in this dialog (N472); it joins the project when it is applied. */
+const SELLER = 'seller';
 
 /** Parts of a piece for the Part select: "Shelf (2)" when a label repeats. */
 function partRows(d: Design) {
@@ -219,10 +224,26 @@ function MaterialFields() {
       ? (part.material as Material)
       : target?.materials.find((m) => m.id === part.materialId)
     : undefined;
-  const choices = useMemo(
-    () => boardChoices(inProject ? project : null, target, decors, current),
-    [inProject, project, target, decors, current],
-  );
+  // A seller's board picked here is one more choice, chosen at once (N472).
+  const [sellerOpen, setSellerOpen] = useState(false);
+  const [sellerBoard, setSellerBoard] = useState<Material | null>(null);
+  const [sellerNote, setSellerNote] = useState<{ busy: boolean; text: string } | null>(null);
+  const choices = useMemo(() => {
+    const list = boardChoices(inProject ? project : null, target, decors, current);
+    return sellerBoard
+      ? [
+          ...list,
+          {
+            key: SELLER,
+            label: t('{name}, {thickness} mm (seller)', {
+              name: tr(sellerBoard.name),
+              thickness: sellerBoard.thickness,
+            }),
+            board: sellerBoard,
+          },
+        ]
+      : list;
+  }, [inProject, project, target, decors, current, sellerBoard]);
   const chosenKey =
     boardKey && choices.some((c) => c.key === boardKey)
       ? boardKey
@@ -273,9 +294,32 @@ function MaterialFields() {
     (c: SellerCatalog[], q: string) => (board ? bandOffers(c, board, q) : []),
     [board],
   );
+  const sellerOffers = useCallback(
+    (c: SellerCatalog[], q: string) => (board ? boardOffers(c, board, q) : []),
+    [board],
+  );
+  const pickSeller = async (o: Offer) => {
+    if (!board) return;
+    // As a decor is (boards.ts): grain and sheet trim stay, the seller states the rest; the look follows its picture.
+    const picked = {
+      id: SELLER,
+      grain: board.grain,
+      color: board.color,
+      ...boardPatch(o, board),
+    } as Material;
+    setSellerBoard(picked);
+    setBoardKey(SELLER);
+    setMsg(null);
+    setSellerNote(o.p.i ? { busy: true, text: t('Loading the seller’s picture…') } : null);
+    const r = await sellerPicture(o);
+    if ('text' in r) return setSellerNote({ busy: false, text: r.text });
+    setSellerBoard((b) => (b && b.product?.id === picked.product?.id ? { ...b, ...r } : b));
+    setSellerNote(null);
+  };
   const needsItem = scope !== 'project' && inProject && !item;
   const canApply =
     !!chosen &&
+    !sellerNote?.busy &&
     band !== null &&
     !needsItem &&
     (scope === 'part' ? !!part : roles.length > 0) &&
@@ -488,6 +532,34 @@ function MaterialFields() {
           setMsg(null);
         }}
       />
+      {board && (
+        <div className="seller-row">
+          <button type="button" className="btn sm outline" onClick={() => setSellerOpen(true)}>
+            <Icon name="search" className="sm" />
+            {t('Board from a seller')}
+          </button>
+          {sellerNote && (
+            <p className={sellerNote.busy ? 'hint' : 'alert info'} role="status">
+              {!sellerNote.busy && <Icon name="info" className="sm" />}
+              <span>{sellerNote.text}</span>
+            </p>
+          )}
+          <ProductPicker
+            open={sellerOpen}
+            title={t('Product from a seller for {name}', { name: tr(board.name) })}
+            hint={t(
+              'Boards and worktops, {n} mm first. The pick sets the name, thickness, sheet size, labels and the seller’s picture as the board’s look; grain stays.',
+              { n: board.thickness },
+            )}
+            offers={sellerOffers}
+            onClose={() => setSellerOpen(false)}
+            onPick={(o: Offer) => {
+              setSellerOpen(false);
+              void pickSeller(o);
+            }}
+          />
+        </div>
+      )}
       <Select
         label={t('Edge band')}
         value={bandChoice}
