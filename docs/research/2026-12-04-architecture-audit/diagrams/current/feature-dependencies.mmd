@@ -1,0 +1,101 @@
+%% Title: Feature dependency graph, current state at commit ddd58af
+%% Sources: data/dependency-graph.json (edges between the files of each feature group), modules/ui.md section 4,
+%% editor-component-map.md. The grouping of files into features is this audit's, not a folder structure.
+%% Edge label: number of file-to-file import edges (static and type-only). Dotted: dynamic import.
+%% Imports of only the Dialog shell through its re-export in Dialogs.tsx are left out (kit use, not a feature edge).
+%% The shared kit (controls.tsx, icons.tsx, Confirm.tsx, Dialog.tsx) is not drawn: every feature imports it.
+flowchart LR
+  F_APP["App shell"]
+  F_BAR["App bar, More menu, save status"]
+  F_EDITOR["Editor screen and phone canvas editor"]
+  F_KEYS["Editor shortcuts and up one level"]
+  F_PIECE["Piece editor, Inspector and Editors"]
+  F_PROJECT["Project editor, selection card, piece list, run requests"]
+  F_ROOM["Room plan, room front and room forms"]
+  F_ELEV["Piece elevation and quick-count card"]
+  F_RESULTS["Results: parts, sheets, shopping, assembly, estimate"]
+  F_PRINT["Print host and sheets"]
+  F_CATALOG["Catalog page and catalog pickers"]
+  F_WIZARD["New-piece wizard, two variants"]
+  F_FILL["Fill a wall and fill a room wizards"]
+  F_BOARDS["Boards and materials, New dialog, seller products"]
+  F_SETTINGS["Settings, variables, definition lists"]
+  F_PROJECTS["Projects page, history, templates, import"]
+  F_SAVED["Saved data and backup"]
+  F_MODELS["Imported 3D models and room scan"]
+  F_ONLINE["Account, assistant and share dialogs"]
+  F_OPT["Optimizer page"]
+  F_INFO["Information and Gaps pages"]
+  F_VIEW3D["3D slot and render dialog"]
+  F_VIEWER["The 3D view layer"]
+  F_APP -->|"1"| F_BAR
+  F_APP -->|"2"| F_BOARDS
+  F_APP -.->|"1 dynamic"| F_CATALOG
+  F_APP -->|"1"| F_EDITOR
+  F_APP -->|"2"| F_FILL
+  F_APP -.->|"2 dynamic"| F_INFO
+  F_APP -->|"1"| F_KEYS
+  F_APP -->|"3"| F_ONLINE
+  F_APP -.->|"1 dynamic"| F_OPT
+  F_APP -->|"1"| F_PRINT
+  F_APP -->|"1"| F_PROJECTS
+  F_APP -->|"1"| F_SAVED
+  F_APP -->|"1"| F_SETTINGS
+  F_APP -->|"1"| F_VIEW3D
+  F_APP -->|"1"| F_WIZARD
+  F_BAR -->|"1"| F_FILL
+  F_BAR -->|"2"| F_ONLINE
+  F_BAR -->|"1"| F_PROJECTS
+  F_BAR -->|"1"| F_RESULTS
+  F_BOARDS -->|"1"| F_CATALOG
+  F_BOARDS -->|"2"| F_PROJECTS
+  F_CATALOG -->|"1"| F_ONLINE
+  F_CATALOG -->|"2"| F_PROJECTS
+  F_EDITOR -->|"1"| F_BAR
+  F_EDITOR -->|"1"| F_ELEV
+  F_EDITOR -->|"1"| F_KEYS
+  F_EDITOR -->|"1"| F_PIECE
+  F_EDITOR -->|"2"| F_PROJECT
+  F_EDITOR -->|"1"| F_RESULTS
+  F_EDITOR -->|"1"| F_VIEW3D
+  F_ELEV -->|"1"| F_EDITOR
+  F_FILL -->|"1"| F_ROOM
+  F_INFO -->|"1"| F_PROJECTS
+  F_KEYS -->|"1"| F_PROJECT
+  F_MODELS -->|"1"| F_VIEWER
+  F_MODELS -.->|"1 dynamic"| F_VIEWER
+  F_ONLINE -->|"2"| F_PROJECTS
+  F_ONLINE -.->|"1 dynamic"| F_VIEWER
+  F_OPT -->|"1"| F_RESULTS
+  F_PIECE -->|"1"| F_EDITOR
+  F_PIECE -->|"1"| F_ELEV
+  F_PIECE -->|"2"| F_SETTINGS
+  F_PRINT -->|"2"| F_ELEV
+  F_PRINT -->|"3"| F_RESULTS
+  F_PROJECT -->|"1"| F_BOARDS
+  F_PROJECT -->|"4"| F_CATALOG
+  F_PROJECT -->|"1"| F_EDITOR
+  F_PROJECT -->|"3"| F_MODELS
+  F_PROJECT -->|"3"| F_PIECE
+  F_PROJECT -->|"2"| F_PROJECTS
+  F_PROJECT -->|"2"| F_RESULTS
+  F_PROJECT -->|"7"| F_ROOM
+  F_PROJECT -->|"4"| F_SETTINGS
+  F_PROJECTS -->|"2"| F_CATALOG
+  F_PROJECTS -->|"2"| F_ONLINE
+  F_PROJECTS -->|"1"| F_SAVED
+  F_RESULTS -->|"2"| F_BOARDS
+  F_RESULTS -->|"1"| F_ELEV
+  F_RESULTS -->|"1"| F_PROJECTS
+  F_RESULTS -->|"2"| F_VIEWER
+  F_ROOM -->|"2"| F_ELEV
+  F_ROOM -->|"3"| F_MODELS
+  F_ROOM -->|"2"| F_PROJECT
+  F_SETTINGS -->|"1"| F_BOARDS
+  F_SETTINGS -->|"1"| F_PIECE
+  F_SETTINGS -->|"1"| F_PROJECT
+  F_SETTINGS -->|"1"| F_RESULTS
+  F_SETTINGS -->|"1"| F_SAVED
+  F_VIEW3D -->|"1"| F_ELEV
+  F_VIEW3D -->|"1"| F_VIEWER
+  F_VIEW3D -.->|"2 dynamic"| F_VIEWER

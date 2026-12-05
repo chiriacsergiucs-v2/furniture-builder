@@ -1,0 +1,95 @@
+%% Title: Circular dependency clusters, current state at commit ddd58af
+%% Sources: dependency-analysis.md section 6, modules/core.md hotspot "the project model cycle",
+%% modules/packages.md "The three-file cycle". Solid arrow: value import. Dotted arrow: type-only or dynamic import.
+%% Inside each value cycle every edge is drawn. Between the cycles only the edges that join them are drawn.
+flowchart TD
+  subgraph CYC_A["Value cycle A, move and selection, src/core"]
+    arrange["arrange.ts"]
+    connections["connections.ts"]
+    groupMove["groupMove.ts"]
+    projectMove["projectMove.ts"]
+    selection["selection.ts"]
+  end
+  subgraph CYC_B["Value cycle B, placement and shared panels, src/core"]
+    common["common.ts"]
+    projectPlace["projectPlace.ts"]
+    shared["shared.ts"]
+  end
+  subgraph CYC_C["Value cycle C, project model, runs, profiles, worktops, variables, src/core"]
+    projectModel["projectModel.ts"]
+    projectProfiles["projectProfiles.ts"]
+    projectRuns["projectRuns.ts"]
+    projectWorktops["projectWorktops.ts"]
+    variables["variables.ts"]
+  end
+  subgraph JOIN["Files that join A, B and C into one 16-file component when type imports count"]
+    projectDoc["projectDoc.ts"]
+    compat["compat.ts"]
+    sizeLock["sizeLock.ts"]
+  end
+  subgraph CYC_D["Lazy pair in src/ui, closed by a dynamic import"]
+    Account["Account.tsx"]
+    AccountDialog["AccountDialog.tsx"]
+  end
+  subgraph CYC_E["Type-inclusive cycle in packages/i18n, outside the cycle guard"]
+    i18nIndex["index.ts"]
+    warningText["warning-text.ts"]
+    printTs["print.ts"]
+  end
+  subgraph CYC_F["Type-inclusive pair in src/viewer, closed by a dynamic import"]
+    pathtrace["pathtrace.ts"]
+    pathtraceGpu["pathtraceGpu.ts"]
+  end
+
+  arrange --> projectMove
+  arrange --> groupMove
+  connections --> groupMove
+  connections --> selection
+  connections --> projectMove
+  groupMove --> selection
+  groupMove --> projectMove
+  projectMove -->|"pruneConnections, the one closing edge"| connections
+  selection --> arrange
+  selection --> projectMove
+
+  common -->|"placeItem"| projectPlace
+  shared -->|"placeItem"| projectPlace
+  projectPlace --> common
+  projectPlace --> shared
+
+  projectModel --> projectWorktops
+  projectModel --> projectProfiles
+  projectModel --> projectRuns
+  projectModel --> variables
+  projectProfiles --> projectRuns
+  projectProfiles -->|"buildProjectModel, materialKey"| projectModel
+  projectProfiles --> projectWorktops
+  projectRuns --> projectWorktops
+  projectRuns --> projectProfiles
+  projectWorktops --> projectProfiles
+  projectWorktops --> projectRuns
+  projectWorktops -->|"materialKey"| projectModel
+  variables -->|"requestName"| projectWorktops
+
+  projectDoc -.->|"type Binding, ProjectVariable"| variables
+  projectDoc -.->|"type Connection"| connections
+  connections --> compat
+  compat --> projectDoc
+  variables --> sizeLock
+  sizeLock --> projectMove
+  projectMove --> projectDoc
+  projectMove --> projectPlace
+  projectPlace --> projectDoc
+  projectModel --> projectMove
+  projectModel --> projectPlace
+  projectModel --> projectDoc
+
+  Account -.->|"dynamic import"| AccountDialog
+  AccountDialog -->|"initial, useOnline"| Account
+
+  i18nIndex -->|"WARNING_RO"| warningText
+  warningText -.->|"type PrintKey"| printTs
+  printTs -->|"format"| i18nIndex
+
+  pathtrace -.->|"dynamic import"| pathtraceGpu
+  pathtraceGpu -.->|"type RenderEngine"| pathtrace

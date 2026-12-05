@@ -1,0 +1,599 @@
+[
+  {
+    "state": "current",
+    "name": "system-architecture",
+    "file": "diagrams/current/system-architecture.mmd",
+    "title": "System architecture: layers, packages, storage and the opt-in backend (current state)",
+    "nodes": [
+      {
+        "id": "HTML",
+        "label": "index.html in the browser",
+        "ref": "index.html"
+      },
+      {
+        "id": "MAIN",
+        "label": "Entry module",
+        "ref": "src/main.tsx"
+      },
+      {
+        "id": "LANG",
+        "label": "Language read before any other module",
+        "ref": "src/langInit.ts"
+      },
+      {
+        "id": "SWREG",
+        "label": "Service worker (external runtime; ref is the build configuration that generates it)",
+        "ref": "vite.config.ts"
+      },
+      {
+        "id": "APP",
+        "label": "The app bundle (subgraph)",
+        "ref": "src"
+      },
+      {
+        "id": "UI",
+        "label": "React UI layer",
+        "ref": "src/ui"
+      },
+      {
+        "id": "VIEWER",
+        "label": "Lazy 3D view layer",
+        "ref": "src/viewer"
+      },
+      {
+        "id": "SHARED",
+        "label": "Code shared by ui and viewer",
+        "ref": "src/shared"
+      },
+      {
+        "id": "STORE",
+        "label": "Store layer",
+        "ref": "src/store"
+      },
+      {
+        "id": "PERSIST",
+        "label": "Persistence layer",
+        "ref": "src/persist"
+      },
+      {
+        "id": "ONLINE",
+        "label": "Opt-in online layer",
+        "ref": "src/online"
+      },
+      {
+        "id": "CORE",
+        "label": "Pure model layer",
+        "ref": "src/core"
+      },
+      {
+        "id": "I18N",
+        "label": "Workspace package i18n",
+        "ref": "packages/i18n"
+      },
+      {
+        "id": "NESTING",
+        "label": "Workspace package nesting",
+        "ref": "packages/nesting"
+      },
+      {
+        "id": "WORKER",
+        "label": "Nesting Web Worker",
+        "ref": "packages/nesting/src/worker.ts"
+      },
+      {
+        "id": "IDB",
+        "label": "IndexedDB (external; ref is the file that opens it)",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "LS",
+        "label": "localStorage (external; ref is the guarded accessor)",
+        "ref": "src/persist/localPrefs.ts"
+      },
+      {
+        "id": "FS",
+        "label": "User folder or zip (external; ref is the file that writes it)",
+        "ref": "src/persist/backup.ts"
+      },
+      {
+        "id": "BACKEND",
+        "label": "Backend files (subgraph)",
+        "ref": "supabase"
+      },
+      {
+        "id": "SUPA",
+        "label": "Supabase project (external; ref is the adapter that calls it)",
+        "ref": "src/online/supabase.ts"
+      },
+      {
+        "id": "EDGEFN",
+        "label": "Assistant edge function",
+        "ref": "supabase/functions/assistant/index.ts"
+      },
+      {
+        "id": "SQL",
+        "label": "Database migrations",
+        "ref": "supabase/migrations"
+      },
+      {
+        "id": "AIMODEL",
+        "label": "Model provider (external; ref is the only caller)",
+        "ref": "supabase/functions/assistant/index.ts"
+      },
+      {
+        "id": "SELLER",
+        "label": "Seller picture origin (external; ref is the allow list)",
+        "ref": "src/online/sellerOrigins.ts"
+      },
+      {
+        "id": "PAGES",
+        "label": "GitHub Pages (external; ref is the deploy workflow)",
+        "ref": ".github/workflows/deploy.yml"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "module-hierarchy",
+    "file": "diagrams/current/module-hierarchy.mmd",
+    "title": "Repository module hierarchy: directories and their deep-analysis file counts (current state)",
+    "nodes": [
+      {
+        "id": "ROOT",
+        "label": "Repository root (ref: the workspace manifest)",
+        "ref": "package.json"
+      },
+      {
+        "id": "SRC",
+        "label": "The app",
+        "ref": "src"
+      },
+      {
+        "id": "PKGS",
+        "label": "Workspace packages",
+        "ref": "packages"
+      },
+      {
+        "id": "SUPABASE",
+        "label": "Backend files",
+        "ref": "supabase"
+      },
+      {
+        "id": "TESTS",
+        "label": "Vitest tests",
+        "ref": "tests"
+      },
+      {
+        "id": "TOOLS",
+        "label": "Browser scripts and tools",
+        "ref": "tools"
+      },
+      {
+        "id": "SCRIPTS",
+        "label": "Repository scripts",
+        "ref": "scripts"
+      },
+      {
+        "id": "DOCS",
+        "label": "Documentation",
+        "ref": "docs"
+      },
+      {
+        "id": "GH",
+        "label": "CI and deploy workflows",
+        "ref": ".github/workflows"
+      },
+      {
+        "id": "CLAUDE",
+        "label": "Agent skills and agents",
+        "ref": ".claude"
+      },
+      {
+        "id": "ENTRY",
+        "label": "Entry files",
+        "ref": "src/main.tsx"
+      },
+      {
+        "id": "CSS",
+        "label": "The one stylesheet",
+        "ref": "src/styles.css"
+      },
+      {
+        "id": "CORE",
+        "label": "Pure model",
+        "ref": "src/core"
+      },
+      {
+        "id": "CATALOG",
+        "label": "Catalog",
+        "ref": "src/core/catalog"
+      },
+      {
+        "id": "BRANDS",
+        "label": "Brand loader",
+        "ref": "src/core/catalog/brands"
+      },
+      {
+        "id": "WIZARD",
+        "label": "Wizard engine",
+        "ref": "src/core/wizard"
+      },
+      {
+        "id": "CNEST",
+        "label": "Cut list bridge to nesting",
+        "ref": "src/core/nesting"
+      },
+      {
+        "id": "SELLERS",
+        "label": "Seller catalogs",
+        "ref": "src/core/sellers"
+      },
+      {
+        "id": "STORE",
+        "label": "Stores",
+        "ref": "src/store"
+      },
+      {
+        "id": "PERSIST",
+        "label": "Persistence",
+        "ref": "src/persist"
+      },
+      {
+        "id": "ONLINE",
+        "label": "Opt-in online features",
+        "ref": "src/online"
+      },
+      {
+        "id": "SHARED",
+        "label": "Shared by ui and viewer",
+        "ref": "src/shared"
+      },
+      {
+        "id": "UI",
+        "label": "React UI",
+        "ref": "src/ui"
+      },
+      {
+        "id": "SHELL",
+        "label": "App shell and editor screen",
+        "ref": "src/ui/shell"
+      },
+      {
+        "id": "INFO",
+        "label": "Feature tree",
+        "ref": "src/ui/info"
+      },
+      {
+        "id": "VIEWER",
+        "label": "3D view",
+        "ref": "src/viewer"
+      },
+      {
+        "id": "I18N",
+        "label": "i18n package source",
+        "ref": "packages/i18n/src"
+      },
+      {
+        "id": "RU",
+        "label": "Russian tables",
+        "ref": "packages/i18n/src/ru"
+      },
+      {
+        "id": "NEST",
+        "label": "nesting package source",
+        "ref": "packages/nesting/src"
+      },
+      {
+        "id": "FN",
+        "label": "Assistant edge function",
+        "ref": "supabase/functions/assistant"
+      },
+      {
+        "id": "MIG",
+        "label": "SQL migrations",
+        "ref": "supabase/migrations"
+      },
+      {
+        "id": "FINDIT",
+        "label": "jsdom acceptance tests",
+        "ref": "tests/find-it"
+      },
+      {
+        "id": "HELPERS",
+        "label": "Test helpers and fixtures",
+        "ref": "tests/helpers"
+      },
+      {
+        "id": "TLIB",
+        "label": "Browser harness",
+        "ref": "tools/lib"
+      },
+      {
+        "id": "ADR",
+        "label": "ADRs",
+        "ref": "docs/adr"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "feature-dependencies",
+    "file": "diagrams/current/feature-dependencies.mmd",
+    "title": "Feature dependency graph of src/ui and the 3D view, from import edges (current state)",
+    "nodes": [
+      {
+        "id": "F_APP",
+        "label": "App shell",
+        "ref": "src/ui/App.tsx"
+      },
+      {
+        "id": "F_BAR",
+        "label": "App bar, More menu, save status",
+        "ref": "src/ui/shell/AppBar.tsx"
+      },
+      {
+        "id": "F_EDITOR",
+        "label": "Editor screen and phone canvas editor",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "F_KEYS",
+        "label": "Editor shortcuts and up one level",
+        "ref": "src/ui/shell/useEditorShortcuts.ts"
+      },
+      {
+        "id": "F_PIECE",
+        "label": "Piece editor, Inspector and Editors",
+        "ref": "src/ui/Inspector.tsx"
+      },
+      {
+        "id": "F_PROJECT",
+        "label": "Project editor, selection card, piece list, run requests",
+        "ref": "src/ui/Project.tsx"
+      },
+      {
+        "id": "F_ROOM",
+        "label": "Room plan, room front and room forms",
+        "ref": "src/ui/RoomDrawings.tsx"
+      },
+      {
+        "id": "F_ELEV",
+        "label": "Piece elevation and quick-count card",
+        "ref": "src/ui/Elevation.tsx"
+      },
+      {
+        "id": "F_RESULTS",
+        "label": "Results: parts, sheets, shopping, assembly, estimate",
+        "ref": "src/ui/Output.tsx"
+      },
+      {
+        "id": "F_PRINT",
+        "label": "Print host and sheets",
+        "ref": "src/ui/shell/PrintHost.tsx"
+      },
+      {
+        "id": "F_CATALOG",
+        "label": "Catalog page and catalog pickers",
+        "ref": "src/ui/CatalogPage.tsx"
+      },
+      {
+        "id": "F_WIZARD",
+        "label": "New-piece wizard, two variants",
+        "ref": "src/ui/Wizard.tsx"
+      },
+      {
+        "id": "F_FILL",
+        "label": "Fill a wall and fill a room wizards",
+        "ref": "src/ui/RoomFill.tsx"
+      },
+      {
+        "id": "F_BOARDS",
+        "label": "Boards and materials, New dialog, seller products",
+        "ref": "src/ui/MaterialDialog.tsx"
+      },
+      {
+        "id": "F_SETTINGS",
+        "label": "Settings, variables, definition lists",
+        "ref": "src/ui/Settings.tsx"
+      },
+      {
+        "id": "F_PROJECTS",
+        "label": "Projects page, history, templates, import",
+        "ref": "src/ui/shell/ProjectsPage.tsx"
+      },
+      {
+        "id": "F_SAVED",
+        "label": "Saved data and backup",
+        "ref": "src/ui/SavedData.tsx"
+      },
+      {
+        "id": "F_MODELS",
+        "label": "Imported 3D models and room scan",
+        "ref": "src/ui/Models3D.tsx"
+      },
+      {
+        "id": "F_ONLINE",
+        "label": "Account, assistant and share dialogs",
+        "ref": "src/ui/Account.tsx"
+      },
+      {
+        "id": "F_OPT",
+        "label": "Optimizer page",
+        "ref": "src/ui/Optimizer.tsx"
+      },
+      {
+        "id": "F_INFO",
+        "label": "Information and Gaps pages",
+        "ref": "src/ui/Info.tsx"
+      },
+      {
+        "id": "F_VIEW3D",
+        "label": "3D slot and render dialog",
+        "ref": "src/ui/shell/ViewerSlot.tsx"
+      },
+      {
+        "id": "F_VIEWER",
+        "label": "The 3D view layer",
+        "ref": "src/viewer"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "cycle-clusters",
+    "file": "diagrams/current/cycle-clusters.mmd",
+    "title": "Circular dependency clusters: the 16-file project model component and the three small cycles (current state)",
+    "nodes": [
+      {
+        "id": "CYC_A",
+        "label": "Value cycle A (subgraph)",
+        "ref": "src/core/projectMove.ts"
+      },
+      {
+        "id": "arrange",
+        "label": "arrange.ts",
+        "ref": "src/core/arrange.ts"
+      },
+      {
+        "id": "connections",
+        "label": "connections.ts",
+        "ref": "src/core/connections.ts"
+      },
+      {
+        "id": "groupMove",
+        "label": "groupMove.ts",
+        "ref": "src/core/groupMove.ts"
+      },
+      {
+        "id": "projectMove",
+        "label": "projectMove.ts",
+        "ref": "src/core/projectMove.ts"
+      },
+      {
+        "id": "selection",
+        "label": "selection.ts",
+        "ref": "src/core/selection.ts"
+      },
+      {
+        "id": "CYC_B",
+        "label": "Value cycle B (subgraph)",
+        "ref": "src/core/projectPlace.ts"
+      },
+      {
+        "id": "common",
+        "label": "common.ts",
+        "ref": "src/core/common.ts"
+      },
+      {
+        "id": "projectPlace",
+        "label": "projectPlace.ts",
+        "ref": "src/core/projectPlace.ts"
+      },
+      {
+        "id": "shared",
+        "label": "shared.ts",
+        "ref": "src/core/shared.ts"
+      },
+      {
+        "id": "CYC_C",
+        "label": "Value cycle C (subgraph)",
+        "ref": "src/core/projectModel.ts"
+      },
+      {
+        "id": "projectModel",
+        "label": "projectModel.ts",
+        "ref": "src/core/projectModel.ts"
+      },
+      {
+        "id": "projectProfiles",
+        "label": "projectProfiles.ts",
+        "ref": "src/core/projectProfiles.ts"
+      },
+      {
+        "id": "projectRuns",
+        "label": "projectRuns.ts",
+        "ref": "src/core/projectRuns.ts"
+      },
+      {
+        "id": "projectWorktops",
+        "label": "projectWorktops.ts",
+        "ref": "src/core/projectWorktops.ts"
+      },
+      {
+        "id": "variables",
+        "label": "variables.ts",
+        "ref": "src/core/variables.ts"
+      },
+      {
+        "id": "JOIN",
+        "label": "Joining files (subgraph); the allowed group is listed in the cycle guard",
+        "ref": "tests/core-boundary.test.ts"
+      },
+      {
+        "id": "projectDoc",
+        "label": "projectDoc.ts",
+        "ref": "src/core/projectDoc.ts"
+      },
+      {
+        "id": "compat",
+        "label": "compat.ts",
+        "ref": "src/core/compat.ts"
+      },
+      {
+        "id": "sizeLock",
+        "label": "sizeLock.ts",
+        "ref": "src/core/sizeLock.ts"
+      },
+      {
+        "id": "CYC_D",
+        "label": "Account dialog pair (subgraph)",
+        "ref": "src/ui/Account.tsx"
+      },
+      {
+        "id": "Account",
+        "label": "Account.tsx",
+        "ref": "src/ui/Account.tsx"
+      },
+      {
+        "id": "AccountDialog",
+        "label": "AccountDialog.tsx",
+        "ref": "src/ui/AccountDialog.tsx"
+      },
+      {
+        "id": "CYC_E",
+        "label": "i18n three-file cycle (subgraph)",
+        "ref": "packages/i18n/src"
+      },
+      {
+        "id": "i18nIndex",
+        "label": "packages/i18n/src/index.ts",
+        "ref": "packages/i18n/src/index.ts"
+      },
+      {
+        "id": "warningText",
+        "label": "packages/i18n/src/warning-text.ts",
+        "ref": "packages/i18n/src/warning-text.ts"
+      },
+      {
+        "id": "printTs",
+        "label": "packages/i18n/src/print.ts",
+        "ref": "packages/i18n/src/print.ts"
+      },
+      {
+        "id": "CYC_F",
+        "label": "Path tracer pair (subgraph)",
+        "ref": "src/viewer/pathtrace.ts"
+      },
+      {
+        "id": "pathtrace",
+        "label": "pathtrace.ts",
+        "ref": "src/viewer/pathtrace.ts"
+      },
+      {
+        "id": "pathtraceGpu",
+        "label": "pathtraceGpu.ts",
+        "ref": "src/viewer/pathtraceGpu.ts"
+      }
+    ]
+  }
+]

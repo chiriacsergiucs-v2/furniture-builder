@@ -19,6 +19,8 @@
 // part of it). The per-file `churn`, `churnAdded` and `churnDeleted`, the `hotspots` built from them and the window
 // they came from (`method.history`: commits reachable, oldest commit date, shallow or not) are measured on the first
 // run and with --with-history, stored, and carried over by later runs; --verify takes them from the stored file.
+// `--verify --with-history` together recompute churn from this clone's history and compare it too.
+// The `analyzed` map of coverage-manifest.json is written by stages 2 and 3 and is also carried over, not verified.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -42,7 +44,7 @@ const SCRIPT_VERSION = '1';
 const flags = new Set(process.argv.slice(2));
 for (const f of flags)
   if (!['--verify', '--with-build', '--with-history'].includes(f)) {
-    console.error(`unknown flag ${f}; usage: run.mjs [--verify | --with-build | --with-history]`);
+    console.error(`unknown flag ${f}; usage: run.mjs [--verify] [--with-build] [--with-history]`);
     process.exit(2);
   }
 
@@ -632,7 +634,7 @@ const unavailable = [
 if (churnData.history.shallow)
   unavailable.push({
     metric: 'full history churn',
-    reason: `the clone is shallow: ${churnData.history.commitsReachable} commits are reachable from the baseline (oldest ${churnData.history.oldestReachableDate}); churn covers only those and history may not be fetched`,
+    reason: `the clone that measured churn was shallow: ${churnData.history.commitsReachable} commits were reachable from the baseline (oldest ${churnData.history.oldestReachableDate}) and churn covers only those; run \`git fetch --unshallow origin main\`, then run.mjs --with-history`,
   });
 if (!environment.bundle)
   unavailable.push({

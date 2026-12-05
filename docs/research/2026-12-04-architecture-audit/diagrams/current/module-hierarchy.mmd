@@ -1,0 +1,74 @@
+%% Title: Repository module hierarchy, current state at commit ddd58af
+%% Sources: repository-inventory.md section 3, dependency-analysis.md section 5, modules/tooling.md.
+%% An arrow means "contains". File counts are the deep-analysis TypeScript files of the stage 1 inventory.
+flowchart LR
+  ROOT["repository root"]
+  SRC["src, the app"]
+  PKGS["packages, workspace packages"]
+  SUPABASE["supabase, backend files"]
+  TESTS["tests, 349 test files"]
+  TOOLS["tools, 101 browser scripts and helpers"]
+  SCRIPTS["scripts, docs check, hooks, generators"]
+  DOCS["docs, ADRs, ledgers, research"]
+  GH["github workflows, 5 files"]
+  CLAUDE["claude skills and agents"]
+  ENTRY["src/main.tsx and src/langInit.ts"]
+  CSS["src/styles.css, 8649 lines"]
+  CORE["src/core, 148 files, 122 of them flat"]
+  CATALOG["src/core/catalog, 15 files with brands"]
+  BRANDS["src/core/catalog/brands, loader with no data"]
+  WIZARD["src/core/wizard, 6 files"]
+  CNEST["src/core/nesting, cut list bridge, 2 files"]
+  SELLERS["src/core/sellers, 3 files and regency.json"]
+  STORE["src/store, 41 files"]
+  PERSIST["src/persist, 9 files"]
+  ONLINE["src/online, 7 files"]
+  SHARED["src/shared, 2 files"]
+  UI["src/ui, 113 files"]
+  SHELL["src/ui/shell, app shell and editor screen"]
+  INFO["src/ui/info, feature tree"]
+  VIEWER["src/viewer, 22 files"]
+  I18N["packages/i18n/src, 29 files"]
+  RU["packages/i18n/src/ru, Russian tables"]
+  NEST["packages/nesting/src, 6 files"]
+  FN["supabase/functions/assistant, 2 files"]
+  MIG["supabase/migrations, 3 files"]
+  FINDIT["tests/find-it, 120 jsdom acceptance files"]
+  HELPERS["tests/helpers and tests/fixtures"]
+  TLIB["tools/lib, shared browser harness"]
+  ADR["docs/adr and docs/adr-done"]
+
+  ROOT --> SRC
+  ROOT --> PKGS
+  ROOT --> SUPABASE
+  ROOT --> TESTS
+  ROOT --> TOOLS
+  ROOT --> SCRIPTS
+  ROOT --> DOCS
+  ROOT --> GH
+  ROOT --> CLAUDE
+  SRC --> ENTRY
+  SRC --> CSS
+  SRC --> CORE
+  SRC --> STORE
+  SRC --> PERSIST
+  SRC --> ONLINE
+  SRC --> SHARED
+  SRC --> UI
+  SRC --> VIEWER
+  CORE --> CATALOG
+  CATALOG --> BRANDS
+  CORE --> WIZARD
+  CORE --> CNEST
+  CORE --> SELLERS
+  UI --> SHELL
+  UI --> INFO
+  PKGS --> I18N
+  I18N --> RU
+  PKGS --> NEST
+  SUPABASE --> FN
+  SUPABASE --> MIG
+  TESTS --> FINDIT
+  TESTS --> HELPERS
+  TOOLS --> TLIB
+  DOCS --> ADR
