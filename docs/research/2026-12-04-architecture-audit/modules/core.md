@@ -20,7 +20,11 @@ Every statement carries one of three labels:
 Not measured anywhere in this audit, and therefore never stated as fact here: test coverage %, how often
 `buildModel()` runs at runtime, bundle contribution per module (`data/metrics.json` → `unavailable`). Churn covers
 the full history reachable from the audited commit (1 776 commits, oldest 2026-10-10; recomputed on 2026-12-05,
-renames not followed), so "churn" below means commits over that history.
+renames not followed), so "churn" below means commits over that history. "Low" and "high" churn are stated against
+the distribution over the 381 files of `data/metrics.json` (computed for the 2026-12-05 revision from
+`files[*].churn`): minimum 1, first quartile 2, median 5, third quartile 10, ninth decile 16, maximum 116; 82 files
+have more than 10. Over the 148 files of `src/core` alone: first quartile 2, median 6, third quartile 11, maximum 76.
+A churn of 1 can also mean a new file, not a settled one (renames are not followed).
 Fan-in and fan-out count distinct files over every edge kind, tests included in fan-in of the per-file tables' last
 column only where said; the "Production consumers" column excludes tests and tools.
 
@@ -365,7 +369,13 @@ over static and type edges among production files (computed for this batch from 
 
 - **Measured**: `buildCabinet` spans 1 225 lines from `src/core/cabinet.ts:264`; its inner arrow function `visit`
   spans 839 lines from `src/core/cabinet.ts:610` with cyclomatic 133 and cognitive 241: fourth in the repository by
-  cyclomatic complexity, second by cognitive. Churn 32 over the full history.
+  cyclomatic complexity, second by cognitive. Churn 32 over the full history: high, more than three times the
+  third quartile (10); only 14 of the 381 files have more, and in `src/core` only `project.ts` (76), `design.ts`
+  (52) and `types.ts` (48). Lines added 2 214, deleted 656, for a file of 1 585 lines, so it grew mostly by
+  addition. Churn × complexity score 11 200: seventh in the repository, second in core after `design.ts`. Of the
+  lines now inside `visit`, 23 commits touched them (`git log --no-patch --format=%h -L610,1448:src/core/cabinet.ts`
+  at the baseline, run for the 2026-12-05 revision; line tracing counts differently from file churn, so 23 and 32
+  are not a ratio).
 - **Who depends on it** (measured): `build.ts`, `corner.ts`, `desk.ts`, `frame.ts`, `panel.ts`, `panelset.ts`
   (the last three for the `PartialModel` type), and two UI files that import constants and a default from the
   generator: `src/ui/Editors.tsx:4` (`DEFAULT_SLIDING_OVERLAP`, `DEFAULT_SLIDING_TRACK`) and
@@ -376,9 +386,15 @@ over static and type edges among production files (computed for this batch from 
 - **What would break if it were extracted**: splitting `visit` by space kind means passing that shared context
   explicitly to each part; every generated panel id, label and order must stay identical, because saved overrides
   are keyed by them (domain relation 2) and the fuzz and golden tests compare output. It is a behaviour-preserving
-  rewrite of the central generator, high risk for a file that changed in 32 commits over the full history.
-- **Verdict**: a candidate by the numbers, **do nothing by the evidence** unless a feature needs to change the
-  visitor. The two UI imports of defaults are a small coupling worth noting for the UI batch: moving those three
+  rewrite of the central generator. The risk does not depend on churn and stands: it comes from the keyed ids
+  and the shared closures (theoretical; nothing was run).
+- **Verdict** (changed 2026-12-05): **a real candidate, second in core after `design.ts`**. The earlier verdict,
+  "do nothing unless a feature needs to change the visitor", rested on a churn of 1 from an 11-day window. With 32
+  commits over the full history that condition is the normal case, not an exception, so it no longer defers
+  anything: each of those changes was made inside a 1 225-line function. What still holds is that a one-step
+  rewrite is high risk. The two together support small behaviour-preserving extractions (one space kind at a
+  time, output compared by the fuzz and golden tests) made when the visitor is next changed, not a rewrite and
+  not "do nothing" (theoretical; stage 3 ranks it). The two UI imports of defaults are a small coupling worth noting for the UI batch: moving those three
   names to a constants file would let the UI stop importing the generator.
 
 ### Hotspot: `src/core/projectValidate.ts`
@@ -412,8 +428,15 @@ over static and type edges among production files (computed for this batch from 
   `serviceChecks` (`src/core/room.ts:724`), `validateRoom` (`src/core/room.ts:938`).
 - **What would break if it were extracted**: `projectDoc.ts` imports the `Room` type, so the type must sit below
   the project document; the checks import piece boxes and belong beside the project checks. A split into types,
-  geometry and checks follows those two facts. With churn 22 and no rule broken, **do nothing unless the room
-  becomes a package**.
+  geometry and checks follows those two facts.
+- **Measured change** (2026-12-05): churn 22, more than twice the third quartile (10); 20 of the 381 files have
+  more, and it shares sixth place in `src/core` with four other files (behind `ro.ts`, 26). Lines added 1 107, deleted 88, for a file of
+  1 089 lines: it grew by addition. Churn × complexity score 8 250, eleventh in the repository.
+- **Verdict** (changed 2026-12-05): **a candidate for the split described above**, no longer "do nothing unless
+  the room becomes a package". That verdict rested on a churn of 3 from an 11-day window; at 22 the file is among
+  the most changed in core, and each change lands in a file that 43 production files import. "No rule broken"
+  still holds and is why this is not urgent. The smallest step is the types: 11 importers need nothing else, and
+  `room.ts` can re-export them so no import line changes (theoretical; nothing was run).
 
 ### Hotspot: `src/core/projectModel.ts`, `src/core/roomfill.ts`, `src/core/wallfill.ts`, `src/core/assembly.ts`
 
@@ -422,10 +445,17 @@ over static and type edges among production files (computed for this batch from 
 - `roomfill.ts` and `wallfill.ts` (measured: 1 310 and 1 090 lines; 3 and 5 production importers; churn 22 and 22)
   are self-contained suggestion engines. They reach most of core (measured: `roomfill.ts` reaches 76 core files)
   but almost nothing reaches them (42 production files, 40 of them in `src/ui` through the screens that offer the
-  feature). They are the easiest large files to move or lazy-load and the least urgent to split. Do nothing.
+  feature). They are the easiest large files to move or lazy-load. Their churn is high, not low: 22 each, more
+  than twice the third quartile (10), with churn × complexity scores of 8 470 and 7 590 (tenth and fourteenth in
+  the repository). **Do nothing, kept (2026-12-05) on fan-in alone**: with 3 and 5 importers a change inside them
+  stays inside them, and their largest functions (`roomProject` 212 lines, cyclomatic 37; `suggestMixes` 229
+  lines, cyclomatic 53) are far below `visit`. The frequent changes do pay for the file size, so "least urgent to
+  split" is withdrawn; among the large files with few importers these two are the first to look at again.
 - `assembly.ts` (measured: 1 165 lines, fan-out 14; reached by 5 production files, all in `src/ui`) mixes step
   derivation (`src/core/assembly.ts:441`), step edits (`src/core/assembly.ts:356`), wording
   (`src/core/assembly.ts:707`) and project order (`src/core/assembly.ts:1009`). A split would help reading only.
+  Kept (2026-12-05): churn 13 is above the third quartile (10), so it is not a low-churn file, but with one
+  importer the judgement never rested on churn.
 
 ## Runtime and behavioural dependencies that imports do not show
 
@@ -529,7 +559,7 @@ S2-F); complexity (measured); refactoring candidate (judgement, with the reason)
 | `src/core/productTypes.ts` | Product parameter types: spaces, fronts, cabinet, desk, corner, panel, frame, panel set, the `Product` union. | `SplitSize`, `DoorsFront`, `FlapFront`, `Front`, `Handle`, `FrontStyle` (+17) | core 4 | none found | no test imports it directly | 407 lines; fan-in 4, fan-out 1; churn 1 | no - types only |
 | `src/core/roles.ts` | Material-dialog roles and the generated part roles each covers (`rolesOf`). | `MaterialRole`, `MATERIAL_ROLES`, `MaterialScope`, `ROLE_PANELS`, `rolesOf` | core 3, ui 1, store 1 | none found | no test imports it directly | 70 lines; max cyclomatic 2 (`rolesOf`, line 67); longest function 4 lines; fan-in 5, fan-out 1; churn 1 | no - data |
 | `src/core/shopping-types.ts` | `ShopLine` on its own so fasteners and prices do not import the shopping list. | `ShopSection`, `ShopUnit`, `ShopLine` | core 3 | none found | no test imports it directly | 41 lines; fan-in 3, fan-out 1; churn 1 | no - exists to break a cycle (ADR-236) |
-| `src/core/types.ts` | Barrel: re-exports the domain types (and the value `KIT_EDITS`) for code outside core. | re-exports only | core 103, ui 34, store 11, viewer 6, persist 3, online 1 | none found | 99: `angled-outline.test.ts`, `arrange.test.ts` … | 68 lines; fan-in 158, fan-out 6; churn 48 | no - a stable facade; extracting anything behind it does not change its 158 importers |
+| `src/core/types.ts` | Barrel: re-exports the domain types (and the value `KIT_EDITS`) for code outside core. | re-exports only | core 103, ui 34, store 11, viewer 6, persist 3, online 1 | none found | 99: `angled-outline.test.ts`, `arrange.test.ts` … | 68 lines; fan-in 158, fan-out 6; churn 48 | no - a facade with a fixed import path; extracting anything behind it does not change its 158 importers. The file itself changes often (churn 48, third in core), so "stable" would be wrong for its content; the verdict rests on fan-in |
 | `src/core/varLimits.ts` | Limits and the name pattern of variables and bindings, kept import-free to avoid a cycle with `design.ts`. | `MAX_VARIABLE_NAME`, `MAX_EXPR`, `MAX_VARIABLES`, `SPLIT_TARGET`, `NAME_RE`, `isDesignTarget` | core 2 | none found | no test imports it directly | 14 lines; max cyclomatic 3 (`isDesignTarget`, line 12); longest function 3 lines; fan-in 2, fan-out 0; churn 2 | no - exists to break a cycle |
 
 ### Model: generators and independent checks
@@ -539,7 +569,7 @@ S2-F); complexity (measured); refactoring candidate (judgement, with the reason)
 | File | Responsibility | Key exports | Production consumers (files by layer) | Side effects and module state | Tests importing it | Complexity (measured) | Refactoring candidate |
 |---|---|---|---|---|---|---|---|
 | `src/core/build.ts` | `buildModel`: dispatches to the generator, applies board and band overrides, runs the independent checks, rules, variable and stagger diagnostics. | `buildModel`, `hasErrors` | core 14, ui 4, store 2 | none found | 72: `angled-outline.test.ts`, `arrange.test.ts` … | 276 lines; max cyclomatic 52 (`buildModel`, line 22); longest function 253 lines; fan-in 20, fan-out 16; churn 20 | no - it is the single entry ADR-004 wants; 253 lines of sequential checks read top to bottom |
-| `src/core/cabinet.ts` | The carcass generator: sides, top, bottom, back, plinth, the recursive space visitor (shelves, drawers, hanging, splits), fronts, handles, hinges, pin rows. | `PartialModel`, `INTERNAL_DRAWER_SETBACK`, `DEFAULT_SLIDING_OVERLAP`, `DEFAULT_SLIDING_TRACK`, `slidingTrackDepth`, `noFrontRoomMessage` (+7) | core 6, ui 2 | none found | 3: `constructions.test.ts`, `fuzz.test.ts` … | 1585 lines; max cyclomatic 133 (`visit`, line 610); longest function 1225 lines; fan-in 8, fan-out 4; churn 32 | yes (weak) - `buildCabinet` is one 1225-line function whose inner `visit` closure is 839 lines; the closures share `out`, ids and materials, so a split is a rewrite of the generator; churn 32 over the full history, so "do nothing until it must change" is defensible |
+| `src/core/cabinet.ts` | The carcass generator: sides, top, bottom, back, plinth, the recursive space visitor (shelves, drawers, hanging, splits), fronts, handles, hinges, pin rows. | `PartialModel`, `INTERNAL_DRAWER_SETBACK`, `DEFAULT_SLIDING_OVERLAP`, `DEFAULT_SLIDING_TRACK`, `slidingTrackDepth`, `noFrontRoomMessage` (+7) | core 6, ui 2 | none found | 3: `constructions.test.ts`, `fuzz.test.ts` … | 1585 lines; max cyclomatic 133 (`visit`, line 610); longest function 1225 lines; fan-in 8, fan-out 4; churn 32 | yes - `buildCabinet` is one 1225-line function whose inner `visit` closure is 839 lines; the closures share `out`, ids and materials, so a one-step split is a rewrite of the generator; churn 32 is high (third quartile 10; 14 of 381 files have more), so "do nothing until it must change" no longer defers anything; see the hotspot section (verdict changed 2026-12-05) |
 | `src/core/clearance.ts` | Opening clearances of doors, drawers and flaps as boxes in the piece's coordinates. | `Clearance`, `reachesArc`, `localClearances` | core 2 | none found | 3: `clearance.test.ts`, `diagnostic-golden.test.ts` … | 114 lines; max cyclomatic 12 (`localClearances`, line 67); longest function 48 lines; fan-in 2, fan-out 1; churn 5 | no |
 | `src/core/corner.ts` | Corner cabinets (blind, L, diagonal) composed from two `buildCabinet` calls. | `buildCorner` | core 1 | none found | no test imports it directly | 615 lines; max cyclomatic 36 (`buildDiagonal`, line 139); longest function 271 lines; fan-in 1, fan-out 5; churn 17 | no - reuses the generator as ADR-007 asks |
 | `src/core/desk.ts` | Desk: worktop, gables, modesty panel and pedestals built by `buildCabinet`. | `buildDesk` | core 1 | none found | no test imports it directly | 177 lines; max cyclomatic 31 (`buildDesk`, line 38); longest function 140 lines; fan-in 1, fan-out 6; churn 8 | no - the one allowed `./design` import (G-491) is small |
@@ -629,7 +659,7 @@ S2-F); complexity (measured); refactoring candidate (judgement, with the reason)
 | `src/core/model3d.ts` | Display-only 3D models: file check, item shape, validation, box and checks. | `MODEL_LIMITS`, `ModelFormat`, `ModelTurn`, `ModelFront`, `ModelSize`, `ModelItem` (+18) | core 7, persist 3, viewer 2, ui 2, store 1 | none found | 9: `audit-extra.test.ts`, `audit-views.test.tsx` … | 444 lines; max cyclomatic 23 (`checkGltf`, line 260); longest function 85 lines; fan-in 15, fan-out 6; churn 11 | no |
 | `src/core/modelPlace.ts` | Dragging and dropping a display-only model like a piece. | `liftModel`, `modelDrop`, `moveModelTo` | core 1, ui 1, store 1 | none found | 2: `model-move-3d.test.ts`, `room-surfaces.test.ts` | 141 lines; max cyclomatic 20 (`modelDrop`, line 57); longest function 67 lines; fan-in 3, fan-out 7; churn 4 | no |
 | `src/core/planPicture.ts` | A plan picture to trace over: scale and placement. | `PlanPicture`, `planScale`, `planPictureRect`, `roomToPicture`, `newPlanPicture`, `planPictureProblems` | core 4, ui 2 | none found | 3: `audit-room.test.ts`, `audit-rest.test.tsx` … | 82 lines; max cyclomatic 16 (`planPictureProblems`, line 64); longest function 19 lines; fan-in 6, fan-out 4; churn 4 | no |
-| `src/core/room.ts` | The room: types, shapes, wall geometry, wall and floor finishes, room checks, service checks, `validateRoom`. | `DEFAULT_ROOM_HEIGHT`, `isService`, `DEFAULT_PIPE_ZONE`, `DEFAULT_OUTLET_ZONE`, `RoomFeature`, `Room` (+40) | core 22, ui 14, store 3, viewer 3, persist 1 | none found | 29: `assembly.test.ts`, `audit-room.test.ts` … | 1089 lines; max cyclomatic 62 (`validateRoom`, line 938); longest function 151 lines; fan-in 43, fan-out 6; churn 22 | yes (weak) - 1089 lines and 43 importers; types, finishes, checks and validation are separable by reading, and 11 of them import types only |
+| `src/core/room.ts` | The room: types, shapes, wall geometry, wall and floor finishes, room checks, service checks, `validateRoom`. | `DEFAULT_ROOM_HEIGHT`, `isService`, `DEFAULT_PIPE_ZONE`, `DEFAULT_OUTLET_ZONE`, `RoomFeature`, `Room` (+40) | core 22, ui 14, store 3, viewer 3, persist 1 | none found | 29: `assembly.test.ts`, `audit-room.test.ts` … | 1089 lines; max cyclomatic 62 (`validateRoom`, line 938); longest function 151 lines; fan-in 43, fan-out 6; churn 22 | yes - 1089 lines and 43 importers; types, finishes, checks and validation are separable by reading, and 11 of them import types only; churn 22 is high (third quartile 10), so the earlier "weak" is dropped (2026-12-05) |
 | `src/core/roomEdit.ts` | Typed walls and wall edits over the outline. | `WALL_STEP`, `snapStep`, `moveWall`, `splitWall`, `canMergeWalls`, `mergeWalls` (+2) | ui 2, store 2, viewer 1 | none found | 1: `room-edit.test.ts` | 220 lines; max cyclomatic 13 (`splitWall`, line 112); longest function 51 lines; fan-in 5, fan-out 3; churn 2 | no |
 | `src/core/roomFloor.ts` | Room outline from a scan's floor triangles. | `footprintFromFloor` | persist 1 | none found | 1: `room-floor.test.ts` | 366 lines; max cyclomatic 95 (`footprintFromFloor`, line 57); longest function 310 lines; fan-in 1, fan-out 3; churn 1 | no (weak) - `footprintFromFloor` is 310 lines, nesting 6; one caller in `src/persist` |
 | `src/core/roomOpenings.ts` | Door and window openings found from a scan's triangles. | `OpeningsResult`, `openingsFromTriangles` | persist 1 | none found | 2: `room-glb-glue.test.ts`, `room-openings.test.ts` | 304 lines; max cyclomatic 35 (`wallOpenings`, line 101); longest function 128 lines; fan-in 1, fan-out 2; churn 2 | no |
@@ -637,7 +667,7 @@ S2-F); complexity (measured); refactoring candidate (judgement, with the reason)
 | `src/core/roomScanFrame.ts` | How a scanned model sits in the room made from it. | `ScanFrame`, `worldToPlan`, `MIN_COVERAGE`, `scanOrigin`, `wallView`, `cameraRight` | persist 1, core 1 | none found | 2: `room-openings.test.ts`, `room-scan-frame.test.ts` | 143 lines; max cyclomatic 25 (`scanOrigin`, line 39); longest function 69 lines; fan-in 2, fan-out 2; churn 2 | no |
 | `src/core/roomSurfaces.ts` | The wall behind a piece and the board shown from above, for the 2D views. | `WallBehind`, `wallBehind`, `topBoard` | ui 2 | none found | 1: `room-surfaces.test.ts` | 72 lines; max cyclomatic 12 (`wallBehind`, line 29); longest function 31 lines; fan-in 2, fan-out 7; churn 2 | no |
 | `src/core/roomWalls.ts` | The room as the inner face of a wall ring in a scan. | `ringMatchesFloor`, `roomLoopFromSlices`, `roomWallLoop` | persist 1 | none found | 1: `room-walls.test.ts` | 203 lines; max cyclomatic 15 (`(callback of forEach)`, line 107); longest function 100 lines; fan-in 1, fan-out 1; churn 1 | no |
-| `src/core/roomfill.ts` | Fill the room: suggested mixes per wall with corners, each built with `buildProjectModel`. | `CornerKind`, `RoomInput`, `Stretch`, `RoomMix`, `RoomFill`, `turnFor` (+11) | core 2, ui 1 | none found | 4: `assembly.test.ts`, `fuzz.test.ts` … | 1310 lines; max cyclomatic 37 (`roomProject`, line 1105); longest function 212 lines; fan-in 3, fan-out 14; churn 22 | no (weak) - 1310 lines, but one suggestion engine with three importers; nothing else depends on its inside |
+| `src/core/roomfill.ts` | Fill the room: suggested mixes per wall with corners, each built with `buildProjectModel`. | `CornerKind`, `RoomInput`, `Stretch`, `RoomMix`, `RoomFill`, `turnFor` (+11) | core 2, ui 1 | none found | 4: `assembly.test.ts`, `fuzz.test.ts` … | 1310 lines; max cyclomatic 37 (`roomProject`, line 1105); longest function 212 lines; fan-in 3, fan-out 14; churn 22 | no (weak) - 1310 lines, but one suggestion engine with three importers; nothing else depends on its inside. Kept on fan-in; churn 22 is high (third quartile 10), not low |
 | `src/core/wallPicture.ts` | Fitted and straightened wall pictures: rectangles, drag handles, perspective map. | `PHOTO_UNITS`, `wholeWall`, `pictureRect`, `rectLabel`, `wallAxes`, `wallToRoom` (+10) | ui 4, viewer 2, core 2, store 1 | none found | 2: `room-scan-frame.test.ts`, `wall-picture-fit.test.ts` | 256 lines; max cyclomatic 11 (`dragPicture`, line 161); longest function 48 lines; fan-in 9, fan-out 7; churn 6 | no |
 | `src/core/wallfill.ts` | Fill a wall: exact-width mixes of tall, base and wall cabinets, each built and checked. | `TallPosition`, `WallRow`, `WallInput`, `WallSlot`, `Slot`, `Mix` (+25) | ui 3, core 2 | none found | 2: `roomfill.test.ts`, `wallfill.test.ts` | 1090 lines; max cyclomatic 53 (`suggestMixes`, line 839); longest function 229 lines; fan-in 5, fan-out 12; churn 22 | no (weak) - as `roomfill.ts` |
 
@@ -741,8 +771,9 @@ either removes something or moves code to where its importers already expect it.
 | 7 | Module state written by the UI | `src/core/wizard/steps.ts:145`, `src/core/catalog/types.ts:141` | none proposed here; a state-ownership decision for stage 3 | – | works today; hidden call order |
 | 8 | UI imports defaults from the generator | `src/ui/Editors.tsx:4`, `src/ui/Inspector.tsx:28` | move three names to a constants file | low | none beyond coupling |
 | 9 | `architecture.md` says the project files import one way | `docs/architecture.md:90` | correct the sentence | none | the document misleads |
-| 10 | `buildCabinet` | 1 225 lines, inner `visit` 839 | none | high | **right choice** until a feature must change the visitor |
-| 11 | `roomfill.ts`, `wallfill.ts`, `assembly.ts`, `room.ts`, `frame.ts`, `roomFloor.ts` | large, few importers or low churn | none | – | **right choice**; size alone is not a defect |
+| 10 | `buildCabinet` | 1 225 lines, inner `visit` 839 (cyclomatic 133); churn 32, high (third quartile 10; 14 of 381 files have more) | extract one space kind at a time from `visit` when it is next changed, output compared by the fuzz and golden tests | high for a one-step rewrite (ids key saved overrides); lower per extraction (theoretical) | no longer the right choice by churn: the file is changed often, and every change is made inside one 1 225-line function |
+| 11 | `roomfill.ts`, `wallfill.ts`, `assembly.ts`, `frame.ts`, `roomFloor.ts` | large, few importers: fan-in 3, 5, 1, 2 and 1. None has low churn as evidence: 22, 22, 13 and 12 are above the third quartile (10), and the 1 of `roomFloor.ts` is a file first committed on 2026-11-29 | none | – | **right choice** on fan-in, not on churn; `roomfill.ts` and `wallfill.ts` are the first to look at again |
+| 11a | `room.ts` (moved out of row 11 on 2026-12-05) | 1 089 lines, fan-in 43, churn 22 (high; third quartile 10); 11 importers use types only | move the room types to a leaf file re-exported from `room.ts` | low; types only, no import line changes (theoretical) | every one of its frequent changes lands in a file 43 production files import |
 | 12 | Generators' dispatch, rules registry, compat table, wizard registry | already data-driven or six entries | none | – | **right choice**; no abstraction to add |
 | 13 | The type barrels `types.ts`, `project.ts` | fan-in 158 and 39 | none | – | **right choice**; they are the facade that makes later moves cheap |
 
@@ -768,3 +799,26 @@ either removes something or moves code to where its importers already expect it.
 - **Not checked**: whether the store honours the immutability the identity caches need; whether every UI path awaits
   the print tables before `pt()`; how often the engines run. All three belong to other batches or need a runtime
   measurement.
+
+## Revision 2026-12-05
+
+Review pass 1, major defect 2: churn in `data/metrics.json` was recomputed from the full history (1 776 commits,
+oldest 2026-10-10) in place of an 11-day shallow window. The numbers in this document were updated then; this
+revision re-judges every verdict whose reasoning used churn. Quartiles used, over the 381 files of
+`data/metrics.json`: minimum 1, first quartile 2, median 5, third quartile 10, ninth decile 16, maximum 116
+(`src/core`, 148 files: 2, 6, 11, maximum 76). "High" below means above the third quartile.
+
+| File | Churn | Other evidence (measured) | Before | Now |
+|---|---|---|---|---|
+| `src/core/cabinet.ts` | 32 | 1 585 lines; max cyclomatic 133; fan-in 8 | candidate by the numbers, do nothing by the evidence; summary row 10 "right choice" | **changed**: a real candidate; small extractions from `visit` when it is next changed; the high risk of a one-step rewrite is kept |
+| `src/core/room.ts` | 22 | 1 089 lines; max cyclomatic 62; fan-in 43 | do nothing unless the room becomes a package; in summary row 11 | **changed**: a candidate for the types, geometry and checks split, types first; own summary row 11a |
+| `src/core/roomfill.ts` | 22 | 1 310 lines; max cyclomatic 37; fan-in 3 | do nothing; "least urgent to split"; "low churn" | **kept** on fan-in; "low churn" and "least urgent" withdrawn |
+| `src/core/wallfill.ts` | 22 | 1 090 lines; max cyclomatic 53; fan-in 5 | as `roomfill.ts` | **kept** on fan-in; same withdrawals |
+| `src/core/assembly.ts` | 13 | 1 165 lines; max cyclomatic 68; fan-in 1 | a split would help reading only | **kept** on fan-in; churn is above the third quartile, not low |
+| `src/core/frame.ts` | 12 | 623 lines; max cyclomatic 70; fan-in 2 | summary row 11, "few importers or low churn" | **kept** on fan-in; churn is above the third quartile, not low |
+| `src/core/roomFloor.ts` | 1 | 366 lines; max cyclomatic 95; fan-in 1 | summary row 11 | **kept** on fan-in; churn 1 is a file first committed on 2026-11-29 (`git log --no-renames` at the baseline), so it shows nothing about stability |
+| `src/core/types.ts` | 48 | 68 lines; fan-in 158 | "a stable facade"; do nothing | **kept** on fan-in; "stable" reworded to "fixed import path", since the file is third in core by churn |
+| `src/core/design.ts` | 52 | 1 662 lines; max cyclomatic 156; fan-in 75 | a real candidate, because of churn | **kept**; churn 52 is second in core and eighth of the 381 files, so the reasoning stands |
+
+Not re-judged, because their reasoning cites no churn: `projectValidate.ts`, `projectModel.ts`, the project model
+cycle, the barrel `project.ts` and every "no" of the per-file map.
