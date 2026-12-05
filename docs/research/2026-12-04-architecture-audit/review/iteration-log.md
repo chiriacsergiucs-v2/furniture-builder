@@ -58,3 +58,16 @@ the `metrics.json` values.
 
 Deviation from the goal file, recorded here: batch S2-H was given to a `general-purpose` agent, not the read-only
 `ecc-code-explorer` the goal names, because the batch writes files.
+
+## Pass 2
+
+- Perspective: usability (of the audit for its readers, and of the audit's account of the editor). Reviewer: separate
+  subagent (`ecc-a11y-architect`), read-only, with Read, Grep and Glob only (no shell). Report: [pass-2.md](pass-2.md).
+- Scope: stage 2 (the module documents, the editor documents, the workflow catalogue and flows, the testing and bloat
+  audits, the current architecture and its diagrams, the five stage 2 data files).
+- Verdict: CONDITIONAL PASS. Critical 0, major 7, minor 12.
+- The reviewer's findings are its own; the main session did not re-verify them. The corrections below were made by a
+  correction agent that re-read the code for each one.
+
+Corrections (2026-12-05): the ten required corrections of the report, each applied in the document it names; the
+outcome per correction is in the table the correction agent appended below.
