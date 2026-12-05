@@ -71,13 +71,13 @@ async function run(user: User, lang: Lang) {
 
 describe.each(WIDTHS)('wizard step titles and labels at %ipx (find-it, N344, N345)', (width) => {
   it('English: every step title; Back panel, Modesty panel, Knob and Open, no @@', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
     await run(user, 'en');
   });
 
   it('Russian: the same titles and labels from data-wizard.ts, no @@', async () => {
     localStorage.setItem('fb:lang', 'ru');
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
     expect(shown('Knob@@wizard', 'ru')).toBe('Кнопка');
     await run(user, 'ru');
   });

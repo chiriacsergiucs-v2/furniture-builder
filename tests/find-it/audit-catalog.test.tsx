@@ -68,7 +68,7 @@ describe.each(WIDTHS)('catalog at %ipx (find-it, ADR-262)', (width) => {
   });
 
   it('each tile is one button whose name says the action and its item', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await toCatalog(user);
     const open = (await screen.findAllByRole('button', { name: /^Open / }))[0];
     const named = /^Open (.+?) \d+ × \d+ × \d+/.exec(open.getAttribute('aria-label') ?? '');

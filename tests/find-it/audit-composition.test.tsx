@@ -4,7 +4,7 @@
 // piece goes up one level.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { projectWithTwoPieces, renderApp, WIDTHS } from './setup';
+import { projectWithTwoPieces, renderApp, type RenderAppOptions, WIDTHS } from './setup';
 import type { Space } from '../../src/core/types';
 
 const kinds = (s: Space): string[] =>
@@ -12,8 +12,8 @@ const kinds = (s: Space): string[] =>
     ? s.children.flatMap(kinds)
     : [s.kind + ('count' in s ? String((s as { count?: number }).count ?? '') : '')];
 
-async function sideboard(width: number) {
-  const app = await renderApp(width);
+async function sideboard(width: number, options?: RenderAppOptions) {
+  const app = await renderApp(width, options);
   await app.user.click(await screen.findByRole('button', { name: 'New single piece' }));
   await app.user.click(
     within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],
@@ -27,7 +27,7 @@ async function sideboard(width: number) {
 
 describe.each(WIDTHS)('composition at %ipx (find-it, ADR-249)', (width) => {
   it('Fewer vertical dividers asks before dropping a part with drawers; Cancel keeps it', async () => {
-    const { user, useDesign, interior } = await sideboard(width);
+    const { user, useDesign, interior } = await sideboard(width, { old: ['canvasEditor'] });
     await user.click(screen.getByRole('button', { name: /Edit the interior/ }));
     await user.click(screen.getByRole('button', { name: 'Right' }));
     await user.click(screen.getByRole('radio', { name: 'Drawers' }));
@@ -43,7 +43,7 @@ describe.each(WIDTHS)('composition at %ipx (find-it, ADR-249)', (width) => {
   });
 
   it('the niche toggle starts at the measured opening, kind Other, with no oven size', async () => {
-    const { user, useDesign } = await sideboard(width);
+    const { user, useDesign } = await sideboard(width, { old: ['canvasEditor'] });
     await user.click(screen.getByRole('button', { name: /Edit the interior/ }));
     await user.click(screen.getByRole('button', { name: 'Left' }));
     await user.click(screen.getByRole('radio', { name: 'Empty' }));
@@ -62,7 +62,7 @@ describe.each(WIDTHS)('composition at %ipx (find-it, ADR-249)', (width) => {
   });
 
   it('Apply a layout asks before replacing what is in the space', async () => {
-    const { user, interior } = await sideboard(width);
+    const { user, interior } = await sideboard(width, { old: ['canvasEditor'] });
     await user.click(screen.getByRole('button', { name: /Edit the interior/ }));
     await user.click(screen.getByRole('button', { name: 'Middle' }));
     const before = kinds(interior());
@@ -77,7 +77,7 @@ describe.each(WIDTHS)('composition at %ipx (find-it, ADR-249)', (width) => {
   });
 
   it('Esc inside a drilled project piece goes up one level, then leaves the piece', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await projectWithTwoPieces(user);
     const { useDesign } = await import('../../src/store/designStore');
     const id = useDesign.getState().project!.items[0].id;

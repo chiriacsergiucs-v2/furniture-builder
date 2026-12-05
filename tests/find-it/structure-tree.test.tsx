@@ -6,11 +6,11 @@
 // real tap needs layout, `tools/drawer-shell/find-it.mjs` covers the sticky head.
 import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp, WIDTHS } from './setup';
+import { renderApp, type RenderAppOptions, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('structure tree at %ipx (find-it, ADR-268)', (width) => {
-  async function sideboard() {
-    const { user } = await renderApp(width);
+  async function sideboard(options?: RenderAppOptions) {
+    const { user } = await renderApp(width, options);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getAllByRole('button', { name: /Sideboard/ })[0]);
@@ -42,14 +42,14 @@ describe.each(WIDTHS)('structure tree at %ipx (find-it, ADR-268)', (width) => {
   }
 
   it('is open at 1280 px and closed at 390 px on a bare start', async () => {
-    const { user } = await sideboard();
+    const { user } = await sideboard({ old: ['canvasEditor'] });
     const tree = await structure(user);
     expect(tree.getByRole('tree', { name: 'Whole piece tree' })).toBeTruthy();
     expect(tree.getByRole('treeitem', { name: /^Whole/ })).toBeTruthy();
   });
 
   it('a space selected elsewhere marks its row selected and opens its ancestors', async () => {
-    const { user, pick } = await sideboard();
+    const { user, pick } = await sideboard({ old: ['canvasEditor'] });
     const tree = await structure(user);
     pick(0);
     const row = await tree.findByRole('treeitem', { name: /^Left: Shelves/ });
@@ -58,7 +58,7 @@ describe.each(WIDTHS)('structure tree at %ipx (find-it, ADR-268)', (width) => {
   });
 
   it('a row click selects that space; the title and path follow; the whole-piece row selects the piece', async () => {
-    const { user, pick } = await sideboard();
+    const { user, pick } = await sideboard({ old: ['canvasEditor'] });
     const tree = await structure(user);
     pick(0); // opens the tree down to the bays
     await user.click(await tree.findByRole('treeitem', { name: /^Right: Shelves/ }));

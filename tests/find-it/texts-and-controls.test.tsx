@@ -14,7 +14,7 @@ const ROOMS_HINT =
 
 describe.each(WIDTHS)('texts and controls at %ipx (find-it, ADR-202)', (width) => {
   it('Catalog: the By-room hint; Brands says what is true, no feed promise', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     const group = await screen.findByRole('radiogroup', { name: 'Group by' });
     await user.click(within(group).getAllByRole('radio')[0]);
@@ -30,7 +30,7 @@ describe.each(WIDTHS)('texts and controls at %ipx (find-it, ADR-202)', (width) =
 
   it('in Russian: the By-room hint and the Brands empty text', async () => {
     localStorage.setItem('fb:lang', 'ru');
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(await screen.findByRole('link', { name: /Каталог/ }));
     const group = await screen.findByRole('radiogroup', { name: ru_catalog['Group by'] });
     await user.click(within(group).getAllByRole('radio')[0]);
@@ -40,7 +40,7 @@ describe.each(WIDTHS)('texts and controls at %ipx (find-it, ADR-202)', (width) =
   });
 
   it('wizard: Doors is a five-option segmented control that wraps; Review reads "Compartment widths"', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });

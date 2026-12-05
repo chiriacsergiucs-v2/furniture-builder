@@ -118,10 +118,8 @@ export async function renderApp(width: number, options: RenderAppOptions = {}) {
   Dexie.dependencies.IDBKeyRange = IDBKeyRange;
   window.history.replaceState(null, '', '/');
   vi.resetModules();
-  for (const flag of options.old ?? []) localStorage.setItem(OLD_SIDE[flag].key, OLD_SIDE[flag].value);
-  // TEMP-DIAG
-  for (const flag of (process.env.FIND_IT_OLD ?? '').split(',').filter(Boolean))
-    localStorage.setItem(OLD_SIDE[flag as OldFlag].key, OLD_SIDE[flag as OldFlag].value);
+  for (const flag of options.old ?? [])
+    localStorage.setItem(OLD_SIDE[flag].key, OLD_SIDE[flag].value);
   // The languages stored on the device (ADR-153, ADR-157), read before the app's modules, and the chosen language's
   // dictionary loaded before them (ADR-229), as main.tsx does.
   const { langReady } = await import('../../src/langInit');

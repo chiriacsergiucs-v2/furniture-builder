@@ -55,7 +55,7 @@ describe.each(WIDTHS)('model diagnostics at %ipx (find-it, ADR-196)', (width) =>
   });
 
   it('L corner › Edit the side-wall wing › Adjustable, on shelf pins › the wing has no side at the corner', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await composeSpace(
       user,
       /^L corner: Base L, folding doors/,
@@ -70,7 +70,7 @@ describe.each(WIDTHS)('model diagnostics at %ipx (find-it, ADR-196)', (width) =>
   });
 
   it('L corner › Diagonal front › Bar handle in Hardware › Adjustable › no straight sides for shelf pins', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await composeSpace(
       user,
       /^L corner: Diagonal front/,
@@ -90,7 +90,7 @@ describe.each(WIDTHS)('model diagnostics at %ipx (find-it, ADR-196)', (width) =>
   });
 
   it('Chest of drawers › Drawer heights › Choose › Drawer 1 fixed at 100 › names front, slot, clearance and the front that fits', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await composeSpace(
       user,
       /^Chest of drawers: 4 drawers/,
@@ -110,7 +110,7 @@ describe.each(WIDTHS)('model diagnostics at %ipx (find-it, ADR-196)', (width) =>
   });
 
   it('Base cabinet › V. dividers › both parts fixed too wide › names asked, room, divider and inside width', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const picker = await screen.findByRole('dialog');
     await user.click(
@@ -135,7 +135,7 @@ describe.each(WIDTHS)('model diagnostics at %ipx (find-it, ADR-196)', (width) =>
   });
 
   it('Base cabinet › Inset fronts › a 5 mm part with a door › the gap leaves no room for fronts', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const picker = await screen.findByRole('dialog');
     await user.click(
@@ -169,7 +169,7 @@ describe.each(WIDTHS)('model diagnostics at %ipx (find-it, ADR-196)', (width) =>
   });
 
   it('Chair › Settings › Back slats up to 10 › Checks says at most 6 fit', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const picker = await screen.findByRole('dialog');
     await user.click(

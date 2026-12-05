@@ -7,7 +7,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('common thickness picker at %ipx (find-it, N350)', (width) => {
   it('Settings › Boards, sheets and saw cut › Common thickness (mm) › 22 sets Thickness to 22', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const picker = await screen.findByRole('dialog');
     await user.click(within(picker).getAllByRole('button', { name: /Chest of drawers/ })[0]);

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Find-it for the New-piece wizard as one live form (ADR-310), in jsdom (ADR-108): from the bare app, by role and
-// visible text, at 390 and 1280 px. Flag off (`fb:newWizard` off, as `setup.tsx` sets it): the step-by-step wizard as before. Flag on: the
+// visible text, at 390 and 1280 px. Flag off (`renderApp`'s `old: ['newWizard']`): the step-by-step wizard as before. Flag on, the app default: the
 // sections by heading, every construction type created from the footer button, the strip's size and problem count, the
 // type's cards and a later section's cards, the draft, a reopened piece's "Update piece" and Add to project.
 // Layout (the sticky strip, no sideways scroll) is checked in the browser script `tools/wizard-rework/find-it.mjs`.
@@ -21,9 +21,8 @@ const TYPES = [
   /^Desk/,
 ];
 
-/** The bare app with the one-form wizard switched on, as More › "New piece form (preview)" does. */
+/** The bare app with no flag set: the one-form wizard is the default (ADR-310). */
 async function renderWithForm(width: number) {
-  localStorage.setItem('fb:newWizard', 'on');
   return renderApp(width);
 }
 
@@ -38,7 +37,7 @@ const closed = (name: string | RegExp) =>
 
 describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)', (width) => {
   it('flag off: the step-by-step wizard as before; the More switch reads off', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['newWizard'] });
     const wiz = await openWizard(user);
     expect(within(wiz).getByRole('list', { name: 'Wizard steps' })).toBeTruthy();
     expect(within(wiz).getByRole('button', { name: 'Next' })).toBeTruthy();

@@ -59,7 +59,7 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
   });
 
   it('a space path on a phone has Up one level, which selects the parent space', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getAllByRole('button', { name: /Wardrobe/ })[0]);
@@ -96,7 +96,7 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
   });
 
   it('Resize the sheet: a slider on phones only; arrow keys step Collapsed, Half, Full screen; a tap toggles', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     const panel = await newProject(user, `Sheet ${width}`);
     const slider = within(panel).queryByRole('slider', { name: 'Resize the sheet' });
     if (!phone) {
@@ -156,7 +156,7 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
   });
 
   it('More actions: Lock boards turns Boards off with its hint; Lock construction; both unlock', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await newProject(user, `Board locks ${width}`);
     await addPiece(user);
     const card = await screen.findByRole('region', { name: /^Selected piece: / });
@@ -195,7 +195,7 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
   });
 
   it('History: Versions of deleted projects; Restore as a new project opens a copy; Delete asks and removes one', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     // A saved project with two kept versions.
     const dbm = await import('../../src/persist/db');
     const { makeVersion } = await import('../../src/core/projectVersion');
