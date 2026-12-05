@@ -1,0 +1,80 @@
+%% Title: Editor event flow, current state at commit ddd58af
+%% Sources: editor-architecture.md sections 5 and 6, modules/viewer.md section 12, modules/ui.md section 5.
+%% Solid arrow: handler call. Dotted arrow: module variable, window event or DOM lookup that no type checks.
+flowchart LR
+  subgraph EVENTS["Events"]
+    E_PTR2D["pointer on the piece drawing"]
+    E_PTRPLAN["pointer on the plan"]
+    E_PTR3D["pointer in the 3D canvas"]
+    E_KEY["window keydown"]
+    E_HASH["hashchange"]
+    E_POP["popstate"]
+    E_FIELD["blur or Enter in a field"]
+    E_LISTDRAG["drag from the piece list"]
+    E_MEDIA["matchMedia phone change"]
+  end
+  H_ELEV["Elevation handlers: tap, double click, hover, divider drag"]
+  H_PLAN["RoomPlan handlers"]
+  H_PLANDRAG["planDrag reducers, src/shared"]
+  H_VIEWER["Panels onClick and 3D drag modules"]
+  H_KEYS["useEditorShortcuts, bubble phase"]
+  H_ESC_PLAN["RoomPlan Esc, capture phase"]
+  H_ESC_CARD["EditorWork Esc for the card, capture phase"]
+  H_ESC_DRAG["pieceDrag Esc, capture phase"]
+  H_GUARD["editorShortcutAllowed, asks the DOM for dialog open"]
+  H_UP["upOneLevel"]
+  H_PAGE["usePage"]
+  H_CARDHIST["useCardHistory"]
+  H_MMFIELD["MmField commit"]
+  H_PIECEDRAG["pieceDrag singleton"]
+  H_BLUR["CanvasEditor blur before remount"]
+  X_LENS["fb:lens CustomEvent on window"]
+  X_LABEL["controlByLabel, field found by its translated label"]
+  X_PLANHIT["planHit registered by RoomPlan"]
+  X_VIEWHIT["viewHit registered by the 3D view"]
+  X_SHEETSLOT["sheet-slot element found by id"]
+  X_KEEP["keepSheetClosed taken during render"]
+  CARD["EditorWork card and sheet state"]
+  DIALOG["Dialog shell"]
+  USEDESIGN["useDesign actions"]
+  USEUI["useUi actions"]
+
+  E_PTR2D --> H_ELEV
+  H_ELEV -->|"tapPiece, select, updateSpace"| USEDESIGN
+  H_ELEV -->|"setHover, enter"| USEUI
+  H_ELEV -.->|"size tag: openLens"| X_LENS
+  X_LENS -.-> CARD
+  CARD -.-> X_LABEL
+  E_PTRPLAN --> H_PLAN
+  H_PLAN --> H_PLANDRAG
+  H_PLAN -->|"moveItemBy, setRotation, placeAt"| USEDESIGN
+  H_PLAN -.->|"registers"| X_PLANHIT
+  E_PTR3D --> H_VIEWER
+  H_VIEWER --> H_PLANDRAG
+  H_VIEWER -->|"tapItem, dropItemAt, setItemHeight, editRoomWall"| USEDESIGN
+  H_VIEWER -.->|"registers"| X_VIEWHIT
+  E_LISTDRAG --> H_PIECEDRAG
+  X_PLANHIT -.-> H_PIECEDRAG
+  X_VIEWHIT -.-> H_PIECEDRAG
+  H_PIECEDRAG -->|"addPieceAt"| USEDESIGN
+  E_KEY --> H_ESC_PLAN
+  E_KEY --> H_ESC_DRAG
+  E_KEY --> H_ESC_CARD
+  E_KEY --> H_KEYS
+  H_KEYS --> H_GUARD
+  H_KEYS -->|"undo, redo, delete, duplicate, select all"| USEDESIGN
+  H_KEYS -->|"Esc when not prevented"| H_UP
+  H_UP --> USEDESIGN
+  H_UP --> USEUI
+  H_ESC_CARD --> CARD
+  E_HASH --> H_PAGE
+  E_POP --> H_CARDHIST
+  H_CARDHIST --> CARD
+  E_FIELD --> H_MMFIELD
+  H_MMFIELD -->|"onChange to an action"| USEDESIGN
+  E_MEDIA --> H_BLUR
+  USEDESIGN -.->|"selection change read during render"| CARD
+  X_KEEP -.-> CARD
+  USEUI -.->|"sheetAsk counter"| CARD
+  DIALOG -.-> X_SHEETSLOT
+  X_SHEETSLOT -.-> CARD

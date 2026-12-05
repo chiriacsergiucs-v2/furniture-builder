@@ -2133,7 +2133,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: goals/architecture-audit.md (N470)
-- Missing: The three stages of the audit: baseline and data, domain analyses, synthesis. Only the goal file, the gate checker and the requirements exist.
+- Missing: Stage 3 of the audit (splitability, target architecture, findings, roadmap, review passes 3 to 5) and the stage gates of stages 1 and 2. Stage 1 data and documents and the stage 2 analyses are written (2026-12-05); progress: `python3 -I tools/architecture-audit/check.py status`.
 - Request: Run it now (build the goal file); goal-runner runs only on the user's word
 - Questions: none
 - Suggested pick: Run stage 1 with: goal-runner goals/architecture-audit.md (AUDIT_STAGE=1)
@@ -2153,14 +2153,50 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-652: Repository auto-merge setting is off
+### G-653: Audit: no cohesion index
 
 - Status: Open
-- Origin: user 2026-12-04 (N471)
-- Missing: allow_auto_merge on the GitHub repository, and a branch protection rule on main with required checks so auto-merge waits for CI
-- Request: Enable auto-merge fully on this repo
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L16 (N470, review pass 1)
+- Missing: A cohesion indicator per module. No tool in the repository defines one and the audit installs nothing.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: Which cohesion measure is wanted (LCOM variant, shared-import ratio)?
+- Suggested pick: Leave unmeasured; coupling numbers carry the ranking
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
+### G-654: Audit: no per-module bundle contribution
+
+- Status: Open
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L18 (N470, review pass 1)
+- Missing: Bytes each source module adds to each chunk. No bundle analyser is in the repository.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: May a bundle analyser be added as a dev dependency?
+- Suggested pick: Add an analyser only if the performance phase of the roadmap is picked up
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
+### G-655: Audit: no test coverage percentage
+
+- Status: Open
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L23 (N470, review pass 1)
+- Missing: Line and branch coverage per file. No coverage provider is installed.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: May @vitest/coverage-v8 be added as a dev dependency?
+- Suggested pick: Add the provider in the baseline-protection phase of the roadmap
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
+### G-656: Audit: no runtime measurement
+
+- Status: Open
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L24 (N470, review pass 1)
+- Missing: Render frequency, recalculation frequency and buildModel timings from a real browser run.
+- Request: Architecture audit specification, requirement 11 (metrics)
 - Questions: none
-- Suggested pick: The session proxy refuses repository settings writes (HTTP 403); the user turns it on in GitHub Settings
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
+- Suggested pick: Measure in the performance phase of the roadmap, with the browser-on-demand toggle
+- Work: Medium
+- Impact: Low
+- Necessity: Low

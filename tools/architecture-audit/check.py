@@ -149,6 +149,14 @@ def check_markdown(base):
         for path, line in set(CITE.findall(text)):
             if path.startswith(PKG):
                 continue
+            if path.startswith("tools/architecture-audit/") and path not in base.tree:
+                # The audit's own scripts were written after the audited commit: check the working tree.
+                own = REPO / path
+                if not own.is_file():
+                    err(f"{rel}: cites {path}, not in the audited commit or the working tree")
+                elif int(line) > own.read_text().count("\n") + 1:
+                    err(f"{rel}: cites {path}:{line}, past the end of the file")
+                continue
             if path not in base.tree:
                 err(f"{rel}: cites {path}, not in the audited commit")
             elif int(line) > base.lines(path):
@@ -422,10 +430,16 @@ def scope():
 
 
 def status():
+    """Progress derived from the files on disk, so a new session resumes from a checkpoint commit without redoing
+    work. "files complete" means every owned file exists, not that the stage gate passes: run stage<N> for that."""
+    done = total = 0
     for batch, files in BATCHES.items():
         have = sum((AUDIT / f).is_file() for f in files)
+        done += have == len(files)
+        total += have
         state = "pending" if have == 0 else "files complete" if have == len(files) else "in progress"
         print(f"{batch}  {state:14}  {have}/{len(files)}  missing: {', '.join(f for f in files if not (AUDIT / f).is_file()) or '-'}")
+    print(f"done {done} of {len(BATCHES)} batches, {total} of {sum(map(len, BATCHES.values()))} files")
 
 
 def main():

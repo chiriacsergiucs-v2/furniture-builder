@@ -1,0 +1,45 @@
+%% Title: Domain model, current state at commit ddd58af
+%% Sources: modules/core.md domain model section, src/core type files read at the baseline.
+%% Composition: the left type embeds the right type. Dotted arrow: derived by a function, never saved.
+classDiagram
+  class Project
+  class ProjectItem
+  class Room
+  class ModelItem
+  class Design
+  class CatalogMeta
+  class Product
+  class CabinetParams
+  class Space
+  class Material
+  class FurnitureModel
+  class Panel
+  class SpaceOpening
+  class HardwareItem
+  class Diagnostic
+  class Box
+  class PlacedPiece
+  class ProjectModel
+  Project : schemaVersion 23
+  Design : schemaVersion 15
+  Project *-- ProjectItem : items
+  Project *-- Room : room
+  Project *-- ModelItem : imported models
+  ProjectItem *-- Design : embeds a whole design
+  Design *-- Product : product
+  Design *-- Material : materials
+  Design *-- CatalogMeta : optional catalog data
+  Product *-- CabinetParams : cabinet kinds
+  CabinetParams *-- Space : root space tree
+  Space *-- Space : children
+  Design ..> FurnitureModel : buildModel
+  FurnitureModel *-- Panel : panels
+  FurnitureModel *-- SpaceOpening : openings
+  FurnitureModel *-- HardwareItem : hardware
+  FurnitureModel *-- Diagnostic : diagnostics
+  Panel *-- Box : integer millimetre box
+  ProjectItem ..> PlacedPiece : placeItem
+  PlacedPiece --> FurnitureModel : holds the piece model
+  Project ..> ProjectModel : buildProjectModel
+  ProjectModel *-- PlacedPiece : pieces
+  ProjectModel *-- Diagnostic : project diagnostics

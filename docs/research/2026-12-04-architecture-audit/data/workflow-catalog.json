@@ -1,0 +1,2408 @@
+[
+  {
+    "id": "startup-reopen",
+    "name": "Start-up and reopening the last work",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/main.tsx",
+        "symbol": "start",
+        "line": 43
+      },
+      {
+        "stage": "handler",
+        "file": "src/main.tsx",
+        "symbol": "langReady",
+        "line": 35
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "useDesign",
+        "line": 140
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/db.ts",
+        "symbol": "loadProject",
+        "line": 354
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "openProject",
+        "line": 549
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/App.tsx",
+        "symbol": "startAutoBackup",
+        "line": 97
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "rememberLastProject",
+        "line": 841
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/App.tsx",
+        "symbol": "EditorWork",
+        "line": 157
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/App.tsx",
+        "symbol": "setNotice",
+        "line": 105
+      }
+    ],
+    "failurePath": "A row that no longer validates or a storage error leaves the placeholder piece with no message (SaveStatus.tsx:44-47, 53-57 swallow both); pristine stays false, so the autosave saves the placeholder and overwrites the remembered ids (SaveStatus.tsx:70-76, 88).",
+    "doc": "flows/flow-startup-reopen.md",
+    "issues": [
+      "Failed reopen is silent and the placeholder is then saved and remembered (src/ui/shell/SaveStatus.tsx:46, :70, :76, :88)",
+      "Start-up work split over main.tsx, App effects and the SaveStatus badge component",
+      "Placeholder model built on every start (theoretical cost)"
+    ]
+  },
+  {
+    "id": "project-create-open",
+    "name": "Create, open and duplicate a project or piece",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "create",
+        "line": 308
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "create",
+        "line": 114
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/projectDoc.ts",
+        "symbol": "newProject",
+        "line": 494
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveProject",
+        "line": 340
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "openProject",
+        "line": 549
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/events.ts",
+        "symbol": "emitSavedChange",
+        "line": 30
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/App.tsx",
+        "symbol": "onOpened",
+        "line": 135
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "Open now",
+        "line": 249
+      }
+    ],
+    "failurePath": "A failed save shows 'The project could not be saved in this browser's storage.' and nothing opens (ProjectsPage.tsx:124, Dialogs.tsx:109); an unreadable list shows 'Saved work could not be read from this browser.' (ProjectsPage.tsx:95); an unreadable row is listed but not openable (db.ts:318); a refused duplicate loses its specific reason (ProjectsPage.tsx:147).",
+    "doc": "flows/flow-project-create-open.md",
+    "issues": [
+      "new project -> save -> open written four times (ProjectsPage.tsx:119, :165; Dialogs.tsx:104, :237)",
+      "Every list read validates every stored document (db.ts:318, :350)",
+      "Validator guarded in copyDesign (db.ts:464) but bare in listDesigns/loadDesign (db.ts:318, :325)",
+      "Copy-refusal reason discarded (ProjectsPage.tsx:147)"
+    ]
+  },
+  {
+    "id": "wizard-create",
+    "name": "Guided creation (New-piece wizard)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Dialogs.tsx",
+        "symbol": "onWizard",
+        "line": 128
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "set",
+        "line": 186
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "useState<Answers>",
+        "line": 129
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/wizard/engine.ts",
+        "symbol": "toDesign",
+        "line": 185
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/wizard/engine.ts",
+        "symbol": "check",
+        "line": 207
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/wizardParts.tsx",
+        "symbol": "setWizardBoards",
+        "line": 705
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/wizardParts.tsx",
+        "symbol": "saveDesign",
+        "line": 751
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "Steps",
+        "line": 229
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Wizard.tsx",
+        "symbol": "create",
+        "line": 380
+      }
+    ],
+    "failurePath": "Invalid answers never throw: check() turns a build exception into the problem 'build-failed' (engine.ts:225) and the commit button is disabled (Wizard.tsx:378); a storage failure shows 'The piece could not be saved in this browser's storage.' (wizardParts.tsx:758); a locked project piece shows the refusal (wizardParts.tsx:743); an unreadable decor list is swallowed (wizardParts.tsx:700).",
+    "doc": "flows/flow-wizard-create.md",
+    "issues": [
+      "Piece saved twice on create: wizardParts.tsx:751 then autosave (designStore.ts:504, SaveStatus.tsx:72)",
+      "Update piece on a single piece clears undo history (wizardParts.tsx:753, designStore.ts:501)",
+      "setWizardBoards side effect inside useMemo; engine reads a module-level registry (wizardParts.tsx:702, engine.ts:209)",
+      "resolve()/check() recomputed every render (Wizard.tsx:142, :160) - theoretical",
+      "Two wizard UIs behind a device flag (Wizard.tsx:66, WizardForm.tsx:168)",
+      "Validation three times: engine.ts:219, designStore.ts:495, :498"
+    ]
+  },
+  {
+    "id": "dimension-change",
+    "name": "Change a dimension",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/controls.tsx",
+        "symbol": "MmField.commit",
+        "line": 66
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/PieceSize.tsx",
+        "symbol": "onChange",
+        "line": 53
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "resizePiece",
+        "line": 1191
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/pieceSize.ts",
+        "symbol": "resizeProduct",
+        "line": 68
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "commit",
+        "line": 150
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "past",
+        "line": 185
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveDesign",
+        "line": 76
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "Elevation",
+        "line": 90
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/controls.tsx",
+        "symbol": "seen",
+        "line": 59
+      }
+    ],
+    "failurePath": "A value that is not a whole number in range stays in the field marked invalid with 'Whole number from {min} to {max}.' (controls.tsx:64-65) and never reaches the store; a locked size disables the field (DimensionField.tsx:29) and commit() refuses with a notice (designStore.ts:161); an unbuildable size is accepted and shows as error diagnostics (build.ts:96); a failed save shows 'Not saved - browser storage unavailable' (SaveStatus.tsx:21).",
+    "doc": "flows/flow-dimension-change.md",
+    "issues": [
+      "buildModel is uncached and runs several times per edit (sizeLock.ts:81, designStore.ts:176, :184, projectPlace.ts:212, useView.ts:150) - cost not measured",
+      "Lock rule checked in three layers (DimensionField.tsx:19, designStore.ts:159, :327)",
+      "resizeItem duplicates commit's brand rule (designStore.ts:1203 vs :170)",
+      "Refusal reasons are translated strings re-parsed by regex (Inspector.tsx:201)",
+      "Selectors search project.items on every store change (DimensionField.tsx:19, :25) - theoretical",
+      "commit() result ignored by updateParams/resizePiece; notice rendered in three places only (Inspector.tsx:223, RoomDrawings.tsx:173, ViewerScene.tsx:1985)"
+    ]
+  },
+  {
+    "id": "space-edit",
+    "name": "Panel and space editing (divide, shelves, drawers, doors, handles)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "divide",
+        "line": 566
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "set",
+        "line": 563
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "updateSpace",
+        "line": 1300
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/design.ts",
+        "symbol": "mapProductSpace",
+        "line": 732
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "buildModel",
+        "line": 184
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "selectedId",
+        "line": 191
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveDesign",
+        "line": 76
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "Elevation",
+        "line": 90
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "diags",
+        "line": 562
+      }
+    ],
+    "failurePath": "An unknown space id is a silent no-op (design.ts:735, designStore.ts:1303); an unbuildable split is accepted and reported as diagnostics (build.ts:118, :155) which block exports; a locked piece or kit is refused with a notice that updateSpace does not return (designStore.ts:161, :1303); a generator exception is not caught in the store (designStore.ts:184) - whether one can occur was not established.",
+    "doc": "flows/flow-space-edit.md",
+    "issues": [
+      "Quadratic overlap check and full rebuild on every edit (build.ts:153) - cost not measured",
+      "buildModel generates and validates in one function (build.ts:92)",
+      "Refused space edit returns nothing to the caller (designStore.ts:1303, :1311)",
+      "stepCount makes a second set call (designStore.ts:1313)",
+      "Selector with a list search per store change (Inspector.tsx:560) - theoretical",
+      "buildModel called without try in the store (designStore.ts:184) while the wizard guards it (engine.ts:216)"
+    ]
+  },
+  {
+    "id": "material-select",
+    "name": "Material (board and edge band) selection",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/MaterialDialog.tsx",
+        "symbol": "apply",
+        "line": 115
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/MaterialDialog.tsx",
+        "symbol": "MaterialFields",
+        "line": 108
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designRunActions.ts",
+        "symbol": "applyMaterial",
+        "line": 181
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/finish.ts",
+        "symbol": "applyMaterial",
+        "line": 409
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/designStore.ts",
+        "symbol": "commitApplied",
+        "line": 240
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "projectPast",
+        "line": 375
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveProject",
+        "line": 94
+      },
+      {
+        "stage": "rendering",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/MaterialDialog.tsx",
+        "symbol": "msg",
+        "line": 131
+      }
+    ],
+    "failurePath": "Locked pieces are kept and listed as '{name}: locked' (designStore.ts:254); a full refusal comes back in skipped (designStore.ts:262); a board still in use cannot be removed and a sentence says so (designStore.ts:1328); a wrong thickness shows as a 'thickness' error (build.ts:137); an unreadable decor list is swallowed to an empty list (MaterialDialog.tsx:137).",
+    "doc": "flows/flow-material-select.md",
+    "issues": [
+      "UI calls buildModel for the part list although the store holds the model (MaterialDialog.tsx:65)",
+      "removeMaterial runs the whole-document validator to test one reference (designStore.ts:1328)",
+      "Part-board clearing written twice (designStore.ts:1146, designRunActions.ts:321)",
+      "Decor read failure is silent (MaterialDialog.tsx:137)",
+      "One store action with three scope branches and id string surgery (designRunActions.ts:209)"
+    ]
+  },
+  {
+    "id": "hardware-config",
+    "name": "Hardware configuration (handles, hardware products)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "setHardwareProduct",
+        "line": 647
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "setHardwareProduct",
+        "line": 524
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "setHardwareProduct",
+        "line": 1121
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/sellers/choices.ts",
+        "symbol": "withHardwareProduct",
+        "line": 11
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/cutlist.ts",
+        "symbol": "hardwareSummary",
+        "line": 121
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "past",
+        "line": 185
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveDesign",
+        "line": 76
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Output.tsx",
+        "symbol": "Hardware",
+        "line": 493
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/EstimateChip.tsx",
+        "symbol": "useEstimate",
+        "line": 13
+      }
+    ],
+    "failurePath": "A locked piece or kit refuses the commit with a notice (designStore.ts:161) but setHardwareProduct returns nothing, so the Shopping list cannot show the reason; a handle bar longer than its front is a warning and drills nothing (cabinet.ts:131); seller-catalog load failure was not traced.",
+    "doc": "flows/flow-hardware-config.md",
+    "issues": [
+      "A product choice changes no panel yet rebuilds the model (designStore.ts:184, :370)",
+      "Target document chosen by view state in three actions (designStore.ts:1123, :1129; designRunActions.ts:302)",
+      "Action returns no refusal reason (designStore.ts:1121)"
+    ]
+  },
+  {
+    "id": "drilling-config",
+    "name": "Drilling configuration (fastener edge distance to drilling positions)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Fasteners.tsx",
+        "symbol": "commit",
+        "line": 118
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Fasteners.tsx",
+        "symbol": "setChoice",
+        "line": 137
+      },
+      {
+        "stage": "state",
+        "file": "src/store/fastenerStore.ts",
+        "symbol": "set",
+        "line": 39
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/fasteners.ts",
+        "symbol": "fastenerEdgeOk",
+        "line": 313
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/fasteners.ts",
+        "symbol": "fixingPositions",
+        "line": 361
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/useView.ts",
+        "symbol": "makeView",
+        "line": 137
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/fastenerStore.ts",
+        "symbol": "failed",
+        "line": 52
+      },
+      {
+        "stage": "persistence",
+        "file": "src/store/fastenerStore.ts",
+        "symbol": "saveFastener",
+        "line": 41
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Output.tsx",
+        "symbol": "FixingSketch",
+        "line": 458
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Fasteners.tsx",
+        "symbol": "edgeOk",
+        "line": 209
+      }
+    ],
+    "failurePath": "An invalid count or distance is not saved (Fasteners.tsx:125-126) and the field is marked (Fasteners.tsx:209); a refused write shows 'The fastener could not be saved on this device.' and re-reads the list (fastenerStore.ts:41, :54); an unreadable list shows 'Your fastener list could not be read from this browser.' (fastenerStore.ts:35). No drilling editor (diameter, depth, pattern) is found in the repo.",
+    "doc": "flows/flow-drilling-config.md",
+    "issues": [
+      "buildModel per project item again for fixing notes (useView.ts:150)",
+      "Drilling notes depend on device-level fastener settings, mixed into the derived view (useView.ts:207)",
+      "Two access styles to persist from the store: facade and direct (fastenerStore.ts:5, priceStore.ts:7, libraryStore.ts:2)"
+    ]
+  },
+  {
+    "id": "geometry-recalc",
+    "name": "Geometry recalculation (design to model to project model to derived views)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "commit",
+        "line": 150
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/designStore.ts",
+        "symbol": "resizeBlocked",
+        "line": 159
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/variableCore.ts",
+        "symbol": "applyDesignBindings",
+        "line": 649
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "pruneRunExtras",
+        "line": 356
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/store/useView.ts",
+        "symbol": "viewOf",
+        "line": 129
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/checkCounts.ts",
+        "symbol": "useCheckCounts",
+        "line": 12
+      }
+    ],
+    "failurePath": "A refused change sets notice and returns the reason (src/store/designStore.ts:161, :328); a project refusal after a piece-editor session restores the project from before the session (:335). No try/catch between UI handler and store around buildModel or buildProjectModel (:184, :370); set is the last step, so a throw would leave the previous state (theoretical, not reproduced).",
+    "doc": "flows/flow-geometry-recalc.md",
+    "issues": [
+      "buildModel is not memoised and runs several times per edit (build.ts:22, sizeLock.ts:81, designStore.ts:126, :184, projectPlace.ts:212, useView.ts:150)",
+      "commitProject is one closure of about 14 full-project passes for every change (designStore.ts:321-363)",
+      "Two models (design/model and project/projectModel) kept in step by hand: syncItem, drillView, settle, loadDrill (designStore.ts:265, :292, :303, :279)",
+      "Callers repeat schemaVersion and updatedAt that the commit sets again (designRoomActions.ts:56, designStore.ts:361, :1208, :362)",
+      "Derived views computed on the render path (useView.ts:132) - theoretical",
+      "Whole-object selectors re-render closed components on every commit (MoreMenu.tsx:54, EditorWork.tsx:204) - theoretical"
+    ]
+  },
+  {
+    "id": "selection",
+    "name": "Selection (front elevation, plan, 3D)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "onTap",
+        "line": 358
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Elevation.tsx",
+        "symbol": "pointAt",
+        "line": 351
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "tapPiece",
+        "line": 519
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/selectPath.ts",
+        "symbol": "drill",
+        "line": 30
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/selectPath.ts",
+        "symbol": "pathAt",
+        "line": 17
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "withIds",
+        "line": 142
+      },
+      {
+        "stage": "persistence",
+        "file": "src/store/designStore.ts",
+        "symbol": "selectedId",
+        "line": 527
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "useShownId",
+        "line": 134
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Inspector.tsx",
+        "symbol": "WHOLE",
+        "line": 304
+      }
+    ],
+    "failurePath": "A tap outside the piece is ignored (src/store/designStore.ts:521); a selection whose space disappears is reset to the whole piece (:113, :191); a removed project piece is dropped from the selection (:393). No path shows a message.",
+    "doc": "flows/flow-selection.md",
+    "issues": [
+      "Selecting a project piece rebuilds its model although projectModel already holds it (designStore.ts:280, :284)",
+      "selectItem makes two set calls with an intermediate state (designStore.ts:865, :868); ViewerScene.tsx:391 guards for it",
+      "Three selection vocabularies plus highlight, enteredId, pinnedId; withIds patches one invariant on every set (designStore.ts:142)",
+      "Tri-state selection as string | null | undefined converted by hand (designStore.ts:546-547)",
+      "Hit-testing per view (Elevation.tsx:352, selectPath.ts:129) sharing core drill"
+    ]
+  },
+  {
+    "id": "move-drag",
+    "name": "Manipulation: move mode, drags, turn, height (plan and 3D)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "onDown",
+        "line": 1595
+      },
+      {
+        "stage": "handler",
+        "file": "src/viewer/pieceDrag.ts",
+        "symbol": "press",
+        "line": 147
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/drag3d.ts",
+        "symbol": "floorPoint",
+        "line": 36
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "dropItemAt",
+        "line": 626
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/drag3d.ts",
+        "symbol": "floorDrop",
+        "line": 77
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "commitProject",
+        "line": 623
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "saveProject",
+        "line": 94
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "MoveGhost",
+        "line": 1910
+      },
+      {
+        "stage": "feedback",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "DragNote",
+        "line": 1982
+      }
+    ],
+    "failurePath": "A locked or blocked piece shows the reason in the drag note (src/viewer/pieceDrag.ts:143, src/viewer/ViewerScene.tsx:1992) and the store refuses at the drop with notice (src/store/designStore.ts:619). Cancelled pointer ends the gesture with nothing moved (pieceDrag.ts:225). placeAt drops a refused block move with no message (src/store/designRoomActions.ts:45).",
+    "doc": "flows/flow-move-drag.md",
+    "issues": [
+      "floorDrop computed per pointer move and again at the drop; blocked check in the viewer and in the store (pieceDrag.ts:141, :143; designStore.ts:631, :618)",
+      "Ten store actions repeat the same try/notice/commit shape (designStore.ts:604, :619, :645, :656, :674, :810, :822, :847, :902, :913)",
+      "Silent refusal in placeAt (designRoomActions.ts:45)",
+      "Every drop runs the whole commitProject pipeline - theoretical cost",
+      "Two gesture implementations: plan (RoomDrawings.tsx:604) and 3D (viewer/pieceDrag.ts:80)"
+    ]
+  },
+  {
+    "id": "undo-redo",
+    "name": "Undo and redo (piece and project)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/useEditorShortcuts.ts",
+        "symbol": "onKey",
+        "line": 29
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/useEditorShortcuts.ts",
+        "symbol": "undoRedo",
+        "line": 11
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "undo",
+        "line": 1346
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/designStore.ts",
+        "symbol": "keepSelection",
+        "line": 113
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "syncItem",
+        "line": 265
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/AppBar.tsx",
+        "symbol": "canUndo",
+        "line": 189
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/History.tsx",
+        "symbol": "jumpProject",
+        "line": 376
+      }
+    ],
+    "failurePath": "Nothing to undo returns silently (src/store/designStore.ts:1349); undoProject returns silently while a piece is being edited (:1042); jumpProject stops at the first step that changes nothing (:1068). No message on any path.",
+    "doc": "flows/flow-undo-redo.md",
+    "issues": [
+      "Stack choice (project vs piece) written in useEditorShortcuts.ts:11 and again in AppBar.tsx:200, :205, :189, :192",
+      "Piece undo makes two store updates: set then syncItem (designStore.ts:1350, :1359)",
+      "redo does not cap past to HISTORY (designStore.ts:1368)",
+      "jumpProject rebuilds the project model once per step (designStore.ts:1062)",
+      "Two histories with different features; assistant hard-codes -100 (assistantRun.ts:98)"
+    ]
+  },
+  {
+    "id": "validation",
+    "name": "Validation (model checks, document checks, feedback)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "commit",
+        "line": 150
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/designStore.ts",
+        "symbol": "buildModel",
+        "line": 184
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/build.ts",
+        "symbol": "runRules",
+        "line": 266
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "diagnostics",
+        "line": 95
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/Output.tsx",
+        "symbol": "blocked",
+        "line": 138
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveDesign",
+        "line": 286
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Output.tsx",
+        "symbol": "Checks",
+        "line": 543
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/checkCounts.ts",
+        "symbol": "useCheckCounts",
+        "line": 12
+      }
+    ],
+    "failurePath": "An error diagnostic is listed in Checks, counted, and blocks each export gate (src/ui/Output.tsx:138, src/ui/shell/MoreMenu.tsx:59). A refusal goes to useDesign.notice (src/store/designStore.ts:162), rendered in three places only. An invalid document is refused at import (src/ui/shell/importFile.ts:78).",
+    "doc": "flows/flow-validation.md",
+    "issues": [
+      "Error gate re-implemented in six UI files; core hasErrors (build.ts:276) has no caller",
+      "Two notice channels with different shapes (designStore notice string; uiStore notice object, App.tsx:41)",
+      "Refusal reason is translated text parsed back by regex (Inspector.tsx:201)",
+      "Checks always run with generation; bounds-only callers pay for them (sizeLock.ts:81, projectPlace.ts:212)",
+      "saveDesign does not validate (db.ts:286) - boundary note"
+    ]
+  },
+  {
+    "id": "autosave",
+    "name": "Persistence: autosave of the open design or project",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "SAVE_TEXT",
+        "line": 17
+      },
+      {
+        "stage": "domain",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "pristine",
+        "line": 72
+      },
+      {
+        "stage": "calculation",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "dirtyAt",
+        "line": 80
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "rememberLast",
+        "line": 70
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveDesign",
+        "line": 286
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "SaveStatus",
+        "line": 28
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "setSave",
+        "line": 78
+      }
+    ],
+    "failurePath": "A rejected put sets the status to failed (src/ui/shell/SaveStatus.tsx:78); the edit stays in memory and the next edit tries again. No retry timer, no app-wide notice.",
+    "doc": "flows/flow-autosave.md",
+    "issues": [
+      "Autosave lives in a React component (SaveStatus.tsx:66, :86)",
+      "No flush on pagehide/beforeunload (only Gaps.tsx:110 listens) - theoretical loss of the last 400 ms",
+      "Design saved twice after wizard and import (importFile.ts:105-106, wizardParts.tsx:751, designStore.ts:504)",
+      "Each save fans out to four listeners (backup.ts:345, SavedData.tsx:54, History.tsx:271, client.ts:363)",
+      "Whole-document put per edit (db.ts:287) - cost not measured"
+    ]
+  },
+  {
+    "id": "backup-restore",
+    "name": "Backup to a folder or zip, and restore",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/persist/events.ts",
+        "symbol": "emitSavedChange",
+        "line": 30
+      },
+      {
+        "stage": "handler",
+        "file": "src/persist/backup.ts",
+        "symbol": "startAutoBackup",
+        "line": 344
+      },
+      {
+        "stage": "state",
+        "file": "src/persist/backup.ts",
+        "symbol": "takeDirty",
+        "line": 305
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/backup.ts",
+        "symbol": "changedFiles",
+        "line": 251
+      },
+      {
+        "stage": "calculation",
+        "file": "src/persist/backup.ts",
+        "symbol": "backupZip",
+        "line": 323
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/backup.ts",
+        "symbol": "backupNow",
+        "line": 296
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/backup.ts",
+        "symbol": "record",
+        "line": 168
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/SavedData.tsx",
+        "symbol": "SavedDataPanel",
+        "line": 83
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/SavedData.tsx",
+        "symbol": "BackupReminder",
+        "line": 448
+      }
+    ],
+    "failurePath": "No folder or lost permission records an error status (src/persist/backup.ts:299, :302); automatic backup runs only while permission is granted (:351). A write error records 'Backup failed: {why}' (:312). A restore storage failure rolls the transaction back and throws RestoreStopped(0) (:449).",
+    "doc": "flows/flow-backup-restore.md",
+    "issues": [
+      "restoreFiles puts rows directly, duplicating the row shape of saveDesign (backup.ts:433, db.ts:287)",
+      "Change clock does one getSetting and two setSetting per saved row (SavedData.tsx:57-59) - theoretical cost",
+      "A persistence listener (startChangeClock) lives in a UI file (SavedData.tsx:53)",
+      "Module-level mutable state: cache, timer, chosen, persistAsked (backup.ts:228, :339, :116, :92)"
+    ]
+  },
+  {
+    "id": "recently-deleted",
+    "name": "Delete, Recently deleted, restore, delete forever",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "remove",
+        "line": 150
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "listProjectVersions",
+        "line": 176
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "currentId",
+        "line": 164
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/db.ts",
+        "symbol": "moveToRecentlyDeleted",
+        "line": 372
+      },
+      {
+        "stage": "calculation",
+        "file": "src/persist/db.ts",
+        "symbol": "purgeRecentlyDeleted",
+        "line": 439
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/db.ts",
+        "symbol": "savedRows",
+        "line": 276
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "restoreRecentlyDeleted",
+        "line": 407
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/RecentlyDeleted.tsx",
+        "symbol": "RecentlyDeletedList",
+        "line": 22
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/App.tsx",
+        "symbol": "setNotice",
+        "line": 105
+      }
+    ],
+    "failurePath": "Restore of a missing or re-taken id returns a not-ok result shown in the list (src/ui/shell/RecentlyDeleted.tsx:80); a storage error shows the panel's error text (:70); a failed start-up purge is swallowed (src/ui/App.tsx:113).",
+    "doc": "flows/flow-recently-deleted.md",
+    "issues": [
+      "Deleting the open item rebuilds a fresh project in the page component (ProjectsPage.tsx:164) - fourth copy of new/save/open",
+      "remove is a 65-line handler mixing confirm, storage, store and navigation (ProjectsPage.tsx:150-215)",
+      "Start-up purge error swallowed (App.tsx:113)"
+    ]
+  },
+  {
+    "id": "import-file",
+    "name": "Import a design or project file",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "importFile",
+        "line": 300
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "importFile",
+        "line": 26
+      },
+      {
+        "stage": "domain",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "importDocument",
+        "line": 49
+      },
+      {
+        "stage": "calculation",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "takePictures",
+        "line": 94
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "saveProject",
+        "line": 101
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "openProject",
+        "line": 102
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/db.ts",
+        "symbol": "savedRows",
+        "line": 276
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/ProjectsPage.tsx",
+        "symbol": "importFile",
+        "line": 133
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "catch",
+        "line": 117
+      }
+    ],
+    "failurePath": "Too large (src/ui/shell/importFile.ts:28), not JSON (:36) or invalid (:78) are refused with a message; any exception after validation returns 'That file could not be saved on this device.' (:117).",
+    "doc": "flows/flow-import-file.md",
+    "issues": [
+      "Catch-all labels every exception as a storage failure (importFile.ts:117)",
+      "Import logic (validate, re-id, persist, drive store) lives under src/ui/shell; three callers present results three ways",
+      "Third copy of new id/save/load in ShareDialogs.tsx:215-217",
+      "Design saved twice (see autosave)",
+      "Row saved before the store accepts it (importFile.ts:105-106) - theoretical"
+    ]
+  },
+  {
+    "id": "export-files",
+    "name": "Export files (design/project JSON, front SVG, Fusion script, review pack)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "run",
+        "line": 224
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "blocked",
+        "line": 59
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "useDesign",
+        "line": 54
+      },
+      {
+        "stage": "domain",
+        "file": "src/persist/models.ts",
+        "symbol": "withModels",
+        "line": 155
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/fusion.ts",
+        "symbol": "exportFusionPython",
+        "line": 47
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "download",
+        "line": 5
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "download",
+        "line": 5
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "downloadFrontSvg",
+        "line": 49
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/MoreMenu.tsx",
+        "symbol": "setNotice",
+        "line": 205
+      }
+    ],
+    "failurePath": "SVG and Fusion items are disabled while the piece has an error (src/ui/shell/MoreMenu.tsx:59); a JSON file that cannot be made shows a notice (:205, :232); an unmounted front view shows 'Open the piece in the editor first.' (:245). Fusion export has no try/catch (:256).",
+    "doc": "flows/flow-export-files.md",
+    "issues": [
+      "SVG export reads the DOM (.view.front .elevation svg, files.ts:50) instead of the model",
+      "Export gate tests the piece model only (MoreMenu.tsx:59) while other gates use view diagnostics (Output.tsx:138)",
+      "MoreMenu subscribes to design, model, project (MoreMenu.tsx:54-56) - re-render theoretical",
+      "Blob download pattern repeated in at least ten files (files.ts:6, Shopping.tsx:89, ReviewPack.tsx:16, SavedData.tsx:246, ...)",
+      "No error path on Fusion export (MoreMenu.tsx:256)"
+    ]
+  },
+  {
+    "id": "export-csv-print",
+    "name": "Cut-list CSV and printing",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Output.tsx",
+        "symbol": "setPrinting",
+        "line": 190
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/Output.tsx",
+        "symbol": "blocked",
+        "line": 138
+      },
+      {
+        "stage": "state",
+        "file": "src/store/useView.ts",
+        "symbol": "useView",
+        "line": 199
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/cutlist.ts",
+        "symbol": "cutlist",
+        "line": 63
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/ro.ts",
+        "symbol": "cutlistCsvRo",
+        "line": 442
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/PrintHost.tsx",
+        "symbol": "PrintHost",
+        "line": 8
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/files.ts",
+        "symbol": "download",
+        "line": 5
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/PrintSheet.tsx",
+        "symbol": "PrintSheet",
+        "line": 27
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Output.tsx",
+        "symbol": "blocked",
+        "line": 138
+      }
+    ],
+    "failurePath": "Errors disable the buttons with a message (src/ui/Output.tsx:138). The print promise chain has no rejection handler (src/ui/shell/PrintHost.tsx:21) - theoretical stuck sheet. A bad price CSV reports unreadable lines (src/ui/Shopping.tsx:132).",
+    "doc": "flows/flow-export-csv-print.md",
+    "issues": [
+      "Client print sheet runs useEstimate which runs nesting (PrintClient.tsx:24, useEstimate.ts:51)",
+      "Print is a global flag plus an effect; caller never learns the result (Output.tsx:190, PrintHost.tsx:8)",
+      "No rejection handler on the print chain (PrintHost.tsx:21) - theoretical"
+    ]
+  },
+  {
+    "id": "share-code",
+    "name": "Share by code or link fragment (offline)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "CopyCodeDialog",
+        "line": 30
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "copy",
+        "line": 15
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/shareCode.ts",
+        "symbol": "encodeCode",
+        "line": 70
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/shareCode.ts",
+        "symbol": "decodeCode",
+        "line": 89
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "openCode",
+        "line": 113
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "useOpenLink",
+        "line": 208
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/importFile.ts",
+        "symbol": "saveDesign",
+        "line": 105
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "OpenFromCode",
+        "line": 120
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/ShareCode.tsx",
+        "symbol": "openCode",
+        "line": 113
+      }
+    ],
+    "failurePath": "A code that is too long, damaged or not a design is refused by decodeCode (src/core/shareCode.ts:89) and the dialog shows the message (src/ui/ShareCode.tsx:113); after decoding, the import failure paths apply (src/ui/shell/importFile.ts:78, :117).",
+    "doc": "flows/flow-share-code.md",
+    "issues": [
+      "Four independent readers of location.hash (usePage.ts:5, Share.tsx:24, ShareCode.tsx:208, accountActions.ts:28)",
+      "useOpenLink is mounted by ProjectsPage (ProjectsPage.tsx:131), useShareLink by the shell (App.tsx:120)"
+    ]
+  },
+  {
+    "id": "account-sync",
+    "name": "Account sign-in and sync (opt-in, online)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/persist/events.ts",
+        "symbol": "emitSavedChange",
+        "line": 30
+      },
+      {
+        "stage": "handler",
+        "file": "src/online/client.ts",
+        "symbol": "onSavedChange",
+        "line": 363
+      },
+      {
+        "stage": "state",
+        "file": "src/online/client.ts",
+        "symbol": "sync",
+        "line": 197
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/sync.ts",
+        "symbol": "planSync",
+        "line": 68
+      },
+      {
+        "stage": "calculation",
+        "file": "src/online/client.ts",
+        "symbol": "localItems",
+        "line": 119
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/online/client.ts",
+        "symbol": "syncOnce",
+        "line": 213
+      },
+      {
+        "stage": "persistence",
+        "file": "src/online/client.ts",
+        "symbol": "storeLocal",
+        "line": 166
+      },
+      {
+        "stage": "rendering",
+        "file": "src/store/accountStore.ts",
+        "symbol": "online",
+        "line": 115
+      },
+      {
+        "stage": "feedback",
+        "file": "src/online/client.ts",
+        "symbol": "refreshStatus",
+        "line": 330
+      }
+    ],
+    "failurePath": "A failed round is caught (src/online/client.ts:312): items stay on the device and the status becomes offline or error, decided by navigator.onLine or by matching the error text (:313, :318, :319). A pulled record that fails validation is skipped with no message (:174, :261). initAccount catches a failed module load (src/store/accountActions.ts:52). Projects are not synced: not found in the repo (src/core/sync.ts:16).",
+    "doc": "flows/flow-account-sync.md",
+    "issues": [
+      "Each round reads and hashes the local library twice and lists remote records twice (client.ts:222-223, :332, :347)",
+      "A pull saves locally and so triggers the next round (client.ts:175, :363) - terminates when hashes match",
+      "No saved-change listener reloads the open editor document; a pulled open design can be overwritten by the next autosave - theoretical",
+      "Offline detected by error text, one a translated sentence (client.ts:318-319)",
+      "Projects are outside sync (sync.ts:16)",
+      "Module-level sync state (client.ts:193-194)"
+    ]
+  },
+  {
+    "id": "share-link",
+    "name": "Share link through the backend (opt-in, online)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Share.tsx",
+        "symbol": "ShareLinkDialog",
+        "line": 14
+      },
+      {
+        "stage": "handler",
+        "file": "src/online/client.ts",
+        "symbol": "createShare",
+        "line": 506
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/Share.tsx",
+        "symbol": "useShareLink",
+        "line": 24
+      },
+      {
+        "stage": "domain",
+        "file": "src/online/client.ts",
+        "symbol": "openShare",
+        "line": 540
+      },
+      {
+        "stage": "calculation",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "validateDesign",
+        "line": 146
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "newId",
+        "line": 215
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "saveDesign",
+        "line": 216
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Share.tsx",
+        "symbol": "SharedItemDialog",
+        "line": 43
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/ShareDialogs.tsx",
+        "symbol": "diagnostics",
+        "line": 282
+      }
+    ],
+    "failurePath": "Offline when opening returns the offline message (src/online/client.ts:549); an invalid shared body is not opened (src/ui/ShareDialogs.tsx:146); a storage failure on 'Open a copy' is caught with a message (src/ui/ShareDialogs.tsx:226).",
+    "doc": "flows/flow-share-link.md",
+    "issues": [
+      "Separate copy of new id/save/load beside importDocument (ShareDialogs.tsx:215-217, importFile.ts:49)",
+      "URL fragment has four independent readers",
+      "Sixth copy of the error gate (ShareDialogs.tsx:282)"
+    ]
+  },
+  {
+    "id": "assistant",
+    "name": "Assistant (opt-in, signed in, through the backend)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Assistant.tsx",
+        "symbol": "onSubmit",
+        "line": 136
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/assistantStore.ts",
+        "symbol": "send",
+        "line": 80
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/online/client.ts",
+        "symbol": "askAssistant",
+        "line": 600
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/assistantActions.ts",
+        "symbol": "actionSpecs",
+        "line": 525
+      },
+      {
+        "stage": "calculation",
+        "file": "src/store/assistantRun.ts",
+        "symbol": "previewPlan",
+        "line": 58
+      },
+      {
+        "stage": "state",
+        "file": "src/store/assistantRun.ts",
+        "symbol": "applyPlan",
+        "line": 88
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Assistant.tsx",
+        "symbol": "PreviewCard",
+        "line": 33
+      },
+      {
+        "stage": "feedback",
+        "file": "src/store/assistantStore.ts",
+        "symbol": "previewPlan",
+        "line": 119
+      }
+    ],
+    "failurePath": "Signed out: 'Sign in to use the assistant.' (src/store/assistantStore.ts:88); backend error text becomes a chat line (:103); any exception becomes 'Check your connection and try again.' (:131); unreadable reply or rejected plan changes nothing (:107, :120); a document changed since the preview refuses Apply (src/store/assistantRun.ts:90); an exception during Apply restores the store (:107).",
+    "doc": "flows/flow-assistant.md",
+    "issues": [
+      "Preview runs the plan on the live store then restores state; effects outside store state are not rolled back (assistantRun.ts:63, :80; designStore.ts:277, :308) - theoretical",
+      "Plan runs twice: preview and apply (assistantRun.ts:63, :94)",
+      "Undo limit duplicated as literal -100 (assistantRun.ts:98, :103; designStore.ts:116)",
+      "One catch reports every exception as a connection problem (assistantStore.ts:131)",
+      "Hand-kept action catalogue and exclusion list (assistantActions.ts:93, :473)"
+    ]
+  },
+  {
+    "id": "view-3d",
+    "name": "Visualization and rendering (front elevation and the lazy 3D view)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/EditorWork.tsx",
+        "symbol": "mount3d",
+        "line": 336
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/ViewerSlot.tsx",
+        "symbol": "ViewerSlot",
+        "line": 42
+      },
+      {
+        "stage": "state",
+        "file": "src/store/useView.ts",
+        "symbol": "useView",
+        "line": 199
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/build.ts",
+        "symbol": "buildModel",
+        "line": 22
+      },
+      {
+        "stage": "calculation",
+        "file": "src/viewer/Viewer3D.tsx",
+        "symbol": "panels",
+        "line": 119
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "setStage",
+        "line": 15
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "Panels",
+        "line": 1413
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/ViewerSlot.tsx",
+        "symbol": "NoViewer",
+        "line": 32
+      }
+    ],
+    "failurePath": "No WebGL: webglAvailable is false (src/ui/shell/ViewerSlot.tsx:14) and 3D is not offered. A render exception shows NoViewer through ViewerBoundary (src/ui/shell/ViewerSlot.tsx:25), which has no reset. A lazy chunk that fails to load lands in the same boundary (theoretical).",
+    "doc": "flows/flow-view-3d.md",
+    "issues": [
+      "Panels is one component with about twenty subscriptions mapping every mesh; no per-panel memo (ViewerScene.tsx:1428-1443, :1530) - re-render theoretical, not measured",
+      "panels memo depends on the whole view object (Viewer3D.tsx:124)",
+      "Module-level bridges between viewer and UI (renderBridge.ts:15, :26, :38; exportScene.ts:15)",
+      "ViewerScene.tsx is about 2,000 lines mixing selection, drag, room, walls, models, notes",
+      "ViewerBoundary cannot recover (ViewerSlot.tsx:25)"
+    ]
+  },
+  {
+    "id": "model-3d",
+    "name": "Imported 3D models (GLB in, GLB and USDZ out)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Models3D.tsx",
+        "symbol": "importFiles",
+        "line": 378
+      },
+      {
+        "stage": "handler",
+        "file": "src/persist/models.ts",
+        "symbol": "importModelFile",
+        "line": 24
+      },
+      {
+        "stage": "calculation",
+        "file": "src/persist/gltf.ts",
+        "symbol": "parseGltf",
+        "line": 21
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/models.ts",
+        "symbol": "importModelFile",
+        "line": 24
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/Models3D.tsx",
+        "symbol": "add",
+        "line": 394
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/models.ts",
+        "symbol": "loadModelScene",
+        "line": 100
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "clone",
+        "line": 706
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Models3D.tsx",
+        "symbol": "Imported",
+        "line": 385
+      }
+    ],
+    "failurePath": "Unreadable file, reader not loaded, not a 3D model, storage refused: four catches with four messages (src/persist/models.ts:38, :46, :71, :86). Export with the 3D view closed: 'Open the 3D view first.' (src/viewer/exportScene.ts:15). Unreadable models in an imported project file are listed as problems (src/persist/models.ts:197).",
+    "doc": "flows/flow-model-3d.md",
+    "issues": [
+      "src/persist depends on three (gltf.ts:19, models.ts:94)",
+      "GLB export needs the mounted viewer scene (exportScene.ts:15)",
+      "In-use list for delete gathered in the component including undo stacks (Models3D.tsx:417-422)"
+    ]
+  },
+  {
+    "id": "ar",
+    "name": "AR view (WebXR)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/viewer/ViewerScene.tsx",
+        "symbol": "onClick",
+        "line": 208
+      },
+      {
+        "stage": "handler",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "enterAR",
+        "line": 498
+      },
+      {
+        "stage": "state",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "live",
+        "line": 499
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/useView.ts",
+        "symbol": "useView",
+        "line": 199
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "exitAR",
+        "line": 674
+      },
+      {
+        "stage": "rendering",
+        "file": "src/viewer/Viewer3D.tsx",
+        "symbol": "Canvas",
+        "line": 271
+      },
+      {
+        "stage": "feedback",
+        "file": "src/viewer/AR.tsx",
+        "symbol": "AR is not available",
+        "line": 501
+      }
+    ],
+    "failurePath": "No XR system or renderer: 'AR is not available on this device.' (src/viewer/AR.tsx:501). Refused session or failed setup: session ended, renderer restored, 'AR could not start on this device.' (src/viewer/AR.tsx:571, :574). Not run in this audit.",
+    "doc": "flows/flow-ar.md",
+    "issues": [
+      "Session state in module variables of a ~1,200-line file (AR.tsx:499, :675)",
+      "One catch and one message for every start failure (AR.tsx:571)"
+    ]
+  },
+  {
+    "id": "render",
+    "name": "Rendered picture (path tracing)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "start",
+        "line": 73
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "startRender",
+        "line": 79
+      },
+      {
+        "stage": "state",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "setRendering",
+        "line": 38
+      },
+      {
+        "stage": "domain",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "getStage",
+        "line": 18
+      },
+      {
+        "stage": "calculation",
+        "file": "src/viewer/pathtrace.ts",
+        "symbol": "startRender",
+        "line": 49
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/viewer/renderBridge.ts",
+        "symbol": "captureStill",
+        "line": 30
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "failed",
+        "line": 187
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/RenderDialog.tsx",
+        "symbol": "setState",
+        "line": 106
+      }
+    ],
+    "failurePath": "A tracer that cannot start is caught and the dialog shows the exception message (src/ui/RenderDialog.tsx:103, :106). Not run in this audit.",
+    "doc": "flows/flow-render.md",
+    "issues": [
+      "Render depends on the mounted viewer through module state (renderBridge.ts:18, :38)",
+      "Raw exception text shown untranslated (RenderDialog.tsx:106)"
+    ]
+  },
+  {
+    "id": "catalog-insert",
+    "name": "Catalog insert (a catalog or saved piece into a design or project)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/CatalogPage.tsx",
+        "symbol": "take",
+        "line": 166
+      },
+      {
+        "stage": "handler",
+        "file": "src/core/catalog/index.ts",
+        "symbol": "insertVariant",
+        "line": 36
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "addPiece",
+        "line": 578
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/insertTemplate.ts",
+        "symbol": "insertTemplate",
+        "line": 52
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/drag3d.ts",
+        "symbol": "floorDrop",
+        "line": 77
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 584
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 66
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/CatalogPage.tsx",
+        "symbol": "itemFacts",
+        "line": 79
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Project.tsx",
+        "symbol": "listDesigns",
+        "line": 1449
+      }
+    ],
+    "failurePath": "No project open: addPiece returns silently (src/store/designStore.ts:580). Saved pieces that cannot be read are reported in the list (src/ui/Project.tsx:1449). A template that inserts nothing returns an empty list (src/store/designStore.ts:1095). addPiece does not read the commit result (src/store/designStore.ts:583).",
+    "doc": "flows/flow-catalog-insert.md",
+    "issues": [
+      "addPiece ignores the commit result then sets selection: two updates (designStore.ts:583-584)",
+      "insertTemplate makes at least three store updates (designStore.ts:1096-1098)",
+      "Catalog page builds a model per variant for card facts (CatalogPage.tsx:79, :902) - cost not measured",
+      "Three ways to add a piece with three placement rules (addPiece, addPieceAt, insertTemplate + placeAt)"
+    ]
+  },
+  {
+    "id": "room-walls",
+    "name": "Room and walls (draw, edit, presets)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/RoomDrawings.tsx",
+        "symbol": "addRoomCorner",
+        "line": 160
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/designRoomActions.ts",
+        "symbol": "addRoomCorner",
+        "line": 64
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designRoomActions.ts",
+        "symbol": "finishDrawRoom",
+        "line": 73
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/roomEdit.ts",
+        "symbol": "moveWall",
+        "line": 54
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/designStore.ts",
+        "symbol": "commitProject",
+        "line": 310
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/SaveStatus.tsx",
+        "symbol": "useEffect",
+        "line": 86
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/RoomDrawings.tsx",
+        "symbol": "notice",
+        "line": 173
+      },
+      {
+        "stage": "feedback",
+        "file": "src/store/designRoomActions.ts",
+        "symbol": "reason",
+        "line": 101
+      }
+    ],
+    "failurePath": "Fewer than three corners: finishDrawRoom returns false (src/store/designRoomActions.ts:75). A refused wall edit returns its reason to the caller without setting the store notice (src/store/designRoomActions.ts:101). A repeated corner is ignored (:70).",
+    "doc": "flows/flow-room-walls.md",
+    "issues": [
+      "Callers set schemaVersion that commitProject sets again (designRoomActions.ts:56, :103, :121; designStore.ts:361)",
+      "finishDrawRoom makes two store updates and computes closeOutline twice (designRoomActions.ts:76-84)",
+      "Three ways to define a room, each its own action (designRoomActions.ts:52, :73, :109)"
+    ]
+  },
+  {
+    "id": "room-wall-fill",
+    "name": "Fill a wall or a room with suggested pieces",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/App.tsx",
+        "symbol": "onFillWall",
+        "line": 170
+      },
+      {
+        "stage": "handler",
+        "file": "src/core/wallfill.ts",
+        "symbol": "checkWall",
+        "line": 176
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/wallfill.ts",
+        "symbol": "suggestMixes",
+        "line": 839
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/wallfill.ts",
+        "symbol": "mixProject",
+        "line": 802
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/WallFill.tsx",
+        "symbol": "saveProject",
+        "line": 199
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/RoomFill.tsx",
+        "symbol": "openProject",
+        "line": 394
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/persist/db.ts",
+        "symbol": "savedRows",
+        "line": 276
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/App.tsx",
+        "symbol": "onOpened",
+        "line": 177
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/WallFill.tsx",
+        "symbol": "catch",
+        "line": 203
+      }
+    ],
+    "failurePath": "A wall or room that cannot be filled lists its issues (src/core/wallfill.ts:176, src/core/roomfill.ts:444). A storage failure on Use is caught and the dialog shows the save error (src/ui/WallFill.tsx:203, src/ui/RoomFill.tsx:398).",
+    "doc": "flows/flow-room-wall-fill.md",
+    "issues": [
+      "Further copies of save project/open project/close/navigate (WallFill.tsx:199-202, RoomFill.tsx:393-394)",
+      "Each suggestion is a full project document (wallfill.ts:802) - cost not measured",
+      "Two parallel fill engines and dialogs (wallfill.ts, roomfill.ts)"
+    ]
+  },
+  {
+    "id": "project-templates",
+    "name": "Project templates and piece templates",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "SaveProjectTemplate",
+        "line": 118
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "templateFromProject",
+        "line": 157
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/projectTemplate.ts",
+        "symbol": "validateProjectTemplate",
+        "line": 434
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveProjectTemplate",
+        "line": 664
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectTemplate.ts",
+        "symbol": "projectFromTemplate",
+        "line": 301
+      },
+      {
+        "stage": "state",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "openProject",
+        "line": 406
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "ProjectTemplateList",
+        "line": 179
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/ProjectTemplates.tsx",
+        "symbol": "setMsg",
+        "line": 163
+      }
+    ],
+    "failurePath": "Storage failures while saving or listing are caught and shown in the dialog or list (src/ui/ProjectTemplates.tsx:55, :207, :253). A dialog closed before the save returns leaves the project saved but not opened (:405).",
+    "doc": "flows/flow-project-templates.md",
+    "issues": [
+      "Another copy of new project/save/open (ProjectTemplates.tsx:400-406)",
+      "Template editing reuses the store's single design slot; autosave special-cases it (designStore.ts:1226, SaveStatus.tsx:69)",
+      "Component file owns storage calls, file export and navigation (ProjectTemplates.tsx:161, :340, :406)"
+    ]
+  },
+  {
+    "id": "cutlist-nesting",
+    "name": "Cut list, sheet layouts (nesting) and the stand-alone optimizer",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/store/designStore.ts",
+        "symbol": "set",
+        "line": 204
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/useView.ts",
+        "symbol": "viewOf",
+        "line": 129
+      },
+      {
+        "stage": "state",
+        "file": "src/store/useView.ts",
+        "symbol": "makeView",
+        "line": 137
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/cutlist.ts",
+        "symbol": "cutlist",
+        "line": 63
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/nesting/fromDesign.ts",
+        "symbol": "nestingJobs",
+        "line": 8
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/useNesting.ts",
+        "symbol": "postMessage",
+        "line": 46
+      },
+      {
+        "stage": "calculation",
+        "file": "packages/nesting/src/place.ts",
+        "symbol": "nest",
+        "line": 476
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Sheets.tsx",
+        "symbol": "useNesting",
+        "line": 19
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/useNesting.ts",
+        "symbol": "error",
+        "line": 45
+      }
+    ],
+    "failurePath": "Design errors block the layout (src/ui/useNesting.ts:24, :27). A worker that cannot be created falls back to the main thread (:49); a worker error shows 'The sheet layout could not run in this browser.' (:45). A stale result is dropped by id (:34) but its job is not cancelled.",
+    "doc": "flows/flow-cutlist-nesting.md",
+    "issues": [
+      "Nesting runs after every edit with no sheet view open: useEstimate calls useNesting(true) and EstimateChip is always mounted (useEstimate.ts:51, EstimateChip.tsx:13, AppBar.tsx:379, EditorWork.tsx:590) - not measured",
+      "One worker and one run per hook instance (useNesting.ts:22; Sheets.tsx:19, Shopping.tsx:108, PrintClient.tsx:24)",
+      "Effect depends on the whole view (useNesting.ts:56) - theoretical",
+      "Superseded jobs are not cancelled - theoretical",
+      "Optimizer page repeats the worker logic (Optimizer.tsx:60, :67)",
+      "Project view rebuilds each piece for fixings (useView.ts:150)"
+    ]
+  },
+  {
+    "id": "shopping-prices",
+    "name": "Shopping list, prices and the estimate",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "storePrice",
+        "line": 117
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/priceStore.ts",
+        "symbol": "setPrice",
+        "line": 35
+      },
+      {
+        "stage": "state",
+        "file": "src/store/priceStore.ts",
+        "symbol": "usePrices",
+        "line": 20
+      },
+      {
+        "stage": "domain",
+        "file": "src/core/shopping.ts",
+        "symbol": "shoppingList",
+        "line": 139
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/prices.ts",
+        "symbol": "estimate",
+        "line": 146
+      },
+      {
+        "stage": "persistence",
+        "file": "src/store/priceStore.ts",
+        "symbol": "savePrice",
+        "line": 37
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "parsePricesCsv",
+        "line": 132
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "useEstimate",
+        "line": 108
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/Shopping.tsx",
+        "symbol": "setMsg",
+        "line": 117
+      }
+    ],
+    "failurePath": "A price that cannot be saved shows 'The price could not be saved on this device.' (src/ui/Shopping.tsx:117) but the store keeps the unsaved price (src/store/priceStore.ts:36). Unreadable prices set state failed (src/store/priceStore.ts:32). Design errors block the exports (src/ui/Shopping.tsx:197).",
+    "doc": "flows/flow-shopping-prices.md",
+    "issues": [
+      "Optimistic price with no rollback (priceStore.ts:36-37)",
+      "Estimate drags nesting into every mounted consumer (useEstimate.ts:51)",
+      "load never retries after failed (priceStore.ts:24)"
+    ]
+  },
+  {
+    "id": "language-switch",
+    "name": "Language switch (app language and print language)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "switchLang",
+        "line": 21
+      },
+      {
+        "stage": "handler",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "writeLocal",
+        "line": 23
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "reload",
+        "line": 24
+      },
+      {
+        "stage": "state",
+        "file": "src/langInit.ts",
+        "symbol": "langReady",
+        "line": 29
+      },
+      {
+        "stage": "domain",
+        "file": "packages/i18n/src/index.ts",
+        "symbol": "loadDictionary",
+        "line": 54
+      },
+      {
+        "stage": "calculation",
+        "file": "src/main.tsx",
+        "symbol": "langReady",
+        "line": 35
+      },
+      {
+        "stage": "persistence",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "writeLocal",
+        "line": 23
+      },
+      {
+        "stage": "rendering",
+        "file": "src/main.tsx",
+        "symbol": "start",
+        "line": 43
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/shell/LanguageMenu.tsx",
+        "symbol": "langFailed",
+        "line": 69
+      }
+    ],
+    "failurePath": "Local storage refuses the write: switchLang returns false and the menu shows an alert (src/ui/shell/LanguageMenu.tsx:23, :69). A Russian chunk that fails to load is an unhandled rejection: no catch in loadDictionary (packages/i18n/src/index.ts:56), langReady (src/langInit.ts:29) or void start() (src/main.tsx:43), so the page stays empty (not reproduced).",
+    "doc": "flows/flow-language-switch.md",
+    "issues": [
+      "A language change is a full page reload (LanguageMenu.tsx:24)",
+      "Two storage places for two language settings (LanguageMenu.tsx:23, :32)",
+      "Start-up awaits the dictionary with no catch (main.tsx:35, :43)"
+    ]
+  },
+  {
+    "id": "project-versions",
+    "name": "Project versions (History panel: save, restore, delete)",
+    "status": "confirmed",
+    "stages": [
+      {
+        "stage": "action",
+        "file": "src/ui/History.tsx",
+        "symbol": "restoreVersion",
+        "line": 182
+      },
+      {
+        "stage": "handler",
+        "file": "src/store/versions.ts",
+        "symbol": "restoreVersion",
+        "line": 32
+      },
+      {
+        "stage": "persistence",
+        "file": "src/persist/db.ts",
+        "symbol": "saveProjectVersion",
+        "line": 520
+      },
+      {
+        "stage": "domain",
+        "file": "src/store/versions.ts",
+        "symbol": "restoredProject",
+        "line": 38
+      },
+      {
+        "stage": "state",
+        "file": "src/store/designStore.ts",
+        "symbol": "restoreProjectTo",
+        "line": 1101
+      },
+      {
+        "stage": "calculation",
+        "file": "src/core/projectModel.ts",
+        "symbol": "buildProjectModel",
+        "line": 72
+      },
+      {
+        "stage": "side-effect",
+        "file": "src/store/versions.ts",
+        "symbol": "keepSessionVersion",
+        "line": 23
+      },
+      {
+        "stage": "rendering",
+        "file": "src/ui/History.tsx",
+        "symbol": "onSavedChange",
+        "line": 271
+      },
+      {
+        "stage": "feedback",
+        "file": "src/ui/History.tsx",
+        "symbol": "restored",
+        "line": 182
+      }
+    ],
+    "failurePath": "A project changed or switched while the backup version was written: restoreVersion returns false (src/store/versions.ts:37). A version of another project: false (:34). A failed automatic session version is swallowed (src/ui/shell/SaveStatus.tsx:93).",
+    "doc": "flows/flow-project-versions.md",
+    "issues": [
+      "History.tsx subscribes to the persistence event bus directly (History.tsx:271)",
+      "Version logic split over store state, autosave component and versions.ts (designStore.ts:1106, SaveStatus.tsx:93, versions.ts:23)",
+      "Failed session version is silent (SaveStatus.tsx:93)"
+    ]
+  }
+]

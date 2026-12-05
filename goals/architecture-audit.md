@@ -68,6 +68,16 @@ packages` under `drift` in `data/baseline.json` and in `limitations.md`; re-base
   (one line per batch), then `AUDIT_STAGE=<n> node .claude/skills/goal-runner/run-checks.mjs
 goals/architecture-audit.md`. The lowest stage whose gate fails is the stage to work on. Pull request numbers and
   dates go in `## Progress` below (main session only).
+- Checkpoints (user 2026-12-04: "Enable partial commits with done X out of Y to be able to pick up without any
+  re-doing exactly where left off in case I hit the quota early"): the main session commits and pushes the package as
+  it stands whenever a batch reports, and before every reply, half-written files included. The commit subject is
+  `Audit checkpoint: done X of Y batches, N of M files` (the last line of `check.py status`). A checkpoint claims
+  nothing: only the stage gate (C1) says a stage is done. Batches may start ahead of their stage; the stage's pull
+  request then also carries the later stage's partial files; the gate does not ask for them, but its link and citation
+  check reads every markdown file present (review pass 1, minor defect 4). A resuming session reads the
+  status, and for each batch "in progress" briefs its agent with "your output files exist: read them, keep what is
+  there, continue from the first missing part". Agents write their files section by section as they go, never only at
+  the end.
 - Parallel pickup: inside a stage every batch owns its files (table below; `BATCHES` in `check.py`), so batches run as
   parallel subagents of one session. Only the main session writes `data/coverage-manifest.json`, `README.md`,
   `limitations.md`, `review/` and `## Progress`; a batch returns its coverage rows and limitations in its reply.
@@ -208,7 +218,11 @@ limitations found, and anything you could not verify.
   violations, undocumented dependencies) and draw the current diagrams of CONTRACTS.md, several focused ones, each node
   tied to a path.
 - **S3-A.** For every complex component, hook, module or subsystem: the fourteen facts of R9, a verdict (reduces,
-  redistributes, do-nothing), and the behaviour-preservation tests it needs (R12).
+  redistributes, do-nothing), and the behaviour-preservation tests it needs (R12). Also the R5 coupling kinds stage 1 did
+  not measure, in a section `## Coupling kinds` of `editor-splitability.md`, each with cited evidence or "not found in
+  the repo": cross-feature dependencies, dependency-inversion violations, temporal coupling, callback propagation,
+  event-driven communication, implicit behavioural contracts, and the transitive impact of the top hotspots (review
+  pass 1, major defect 4).
 - **S3-B.** Target architecture (the eleven definitions of R13) and state ownership model (R8); per change at least
   three alternatives where meaningful, "do nothing" included, weighed on the six criteria of R13; target diagrams with
   proposed nodes marked.
@@ -306,11 +320,11 @@ the analysis, which C10 and C11 judge.
 
 ## Progress
 
-| Stage | Branch | Pull request | Baseline commit | Gate (C1) | Date |
-| ----- | ------ | ------------ | --------------- | --------- | ---- |
-| 1     | —      | —            | —               | not run   | —    |
-| 2     | —      | —            | —               | not run   | —    |
-| 3     | —      | —            | —               | not run   | —    |
+| Stage | Branch                | Pull request | Baseline commit                            | Gate (C1)                                                      | Date       |
+| ----- | --------------------- | ------------ | ------------------------------------------ | -------------------------------------------------------------- | ---------- |
+| 1     | `ccr-85a48bf3-18dved` | #393         | `ddd58af97be690e57ab149caecd7488cc2e07fe9` | PASS (`goals/reports/architecture-audit-stage1-2026-12-05.md`) | 2026-12-05 |
+| 2     | —                     | —            | —                                          | not run                                                        | —          |
+| 3     | —                     | —            | —                                          | not run                                                        | —          |
 
 ## Limits
 

@@ -1,0 +1,65 @@
+%% Title: Editor state ownership, current state at commit ddd58af
+%% Sources: editor-state-map.md section 1 (owners O1 to O17), modules/store.md, data/state-ownership.json,
+%% modules/viewer.md section 7. Arrow into a store: writes. Arrow out of a store: reads or persists.
+%% Classes follow requirement 8: domain, derived, editor-session, transient-ui, persistent, rendering.
+flowchart LR
+  subgraph USEDESIGN["useDesign, one Zustand store, src/store/designStore.ts"]
+    D_DOC["domain: design, project"]
+    D_MODEL["derived and stored: model, projectModel"]
+    D_SEL["editor-session: selectedId, selectedItemIds, drillItemId, editingItemId"]
+    D_HIST["editor-session: past, future, projectPast, projectFuture, names"]
+    D_GEST["editor-session: placing, drawingRoom, roomWall, scalingPlan, templateEdit"]
+    D_VIEW["transient-ui: showFronts, exploded, tab, resultsOpen, notice"]
+    D_DIRTY["editor-session: dirtyAt, projectDirtyAt, pristine"]
+    D_CLOSURE["closure variables, not state: projectBeforeEdit, txDepth"]
+  end
+  subgraph USEUI["useUi, src/store/uiStore.ts"]
+    U_MODE["transient-ui: mode, dialogs open, sheetAsk, print state"]
+    U_SELCTX["editor-session: hoverId, pinnedId, enteredId"]
+    U_FLAG["module flag keepSheetClosed"]
+  end
+  S_PROBLEM["useProblem, picked check and repair"]
+  S_PIECELIST["usePieceList and viewHit function"]
+  S_VIEWSTORE["useViewStore, 3D counts and fit request"]
+  S_TOGGLES["Device toggles, one module each: snap, look, walls, canvas editor, theme"]
+  S_USEVIEW["useView, derived view in one module memo slot"]
+  S_CACHES["Cache stores: templates, prices, fasteners"]
+  C_EDITORWORK["EditorWork component state: view, sheetStop, outOpen, findOpen"]
+  C_SAVESTATUS["SaveStatus component state: started, save"]
+  M_UI["Module variables in src/ui: planHit, drag pending, outLensOn, held room scan"]
+  M_VIEWER["Module variables in src/viewer: drag previews, section, render bridge, orbit state"]
+  P_IDB["IndexedDB rows designs and projects"]
+  P_LS["localStorage keys"]
+  COMMIT["commit and commitProject, the only document writers"]
+  UI_EDIT["Editor components, 73 files call useDesign"]
+
+  UI_EDIT -->|"actions"| COMMIT
+  COMMIT --> D_DOC
+  COMMIT --> D_MODEL
+  COMMIT --> D_HIST
+  COMMIT --> D_DIRTY
+  COMMIT --> D_SEL
+  COMMIT --- D_CLOSURE
+  UI_EDIT -->|"select, tap"| D_SEL
+  UI_EDIT -->|"hover, pin, enter"| U_SELCTX
+  D_SEL -.->|"validated after the fact by effects"| U_SELCTX
+  D_DOC --> S_USEVIEW
+  D_MODEL --> S_USEVIEW
+  S_CACHES --> S_USEVIEW
+  S_USEVIEW --> UI_EDIT
+  D_DOC -->|"whole-object selectors, 57 for project"| UI_EDIT
+  D_DIRTY --> C_SAVESTATUS
+  C_SAVESTATUS -->|"400 ms later"| P_IDB
+  P_IDB -->|"start-up reopen"| C_SAVESTATUS
+  C_SAVESTATUS -->|"openProject, load"| D_DOC
+  U_MODE -->|"fb:mode"| P_LS
+  S_TOGGLES --> P_LS
+  S_CACHES --> P_IDB
+  U_FLAG --> C_EDITORWORK
+  U_MODE --> C_EDITORWORK
+  S_PROBLEM --> C_EDITORWORK
+  S_PIECELIST --> M_UI
+  M_VIEWER --> S_PIECELIST
+  M_VIEWER --> S_VIEWSTORE
+  D_GEST --> UI_EDIT
+  D_VIEW --> UI_EDIT

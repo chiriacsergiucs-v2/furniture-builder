@@ -1,0 +1,68 @@
+%% Title: System architecture, current state at commit ddd58af
+%% Sources: dependency-analysis.md section 3 (layer matrix), modules/persist-online.md, modules/ui.md section 3,
+%% modules/tooling.md section 2. Solid arrow: static import or direct call. Dotted arrow: dynamic import or opt-in.
+flowchart TD
+  HTML["index.html in the browser"]
+  MAIN["src/main.tsx entry"]
+  LANG["src/langInit.ts language before anything else"]
+  SWREG["Service worker registered by src/main.tsx, built by vite-plugin-pwa"]
+  subgraph APP["App bundle, served as a static site"]
+    UI["src/ui React UI, 113 files"]
+    VIEWER["src/viewer lazy 3D view, 22 files"]
+    SHARED["src/shared drag reducers and render support, 2 files"]
+    STORE["src/store Zustand stores, device values, facades, 41 files"]
+    PERSIST["src/persist Dexie, backup, pictures, glTF, 9 files"]
+    ONLINE["src/online opt-in chunk, 7 files"]
+    CORE["src/core pure model, 148 files"]
+    I18N["packages/i18n t, tr, pt and text tables"]
+    NESTING["packages/nesting sheet placer"]
+  end
+  WORKER["Web Worker packages/nesting/src/worker.ts"]
+  IDB["IndexedDB furniture-builder, opened by src/persist/db.ts"]
+  LS["localStorage device values, through src/persist/localPrefs.ts"]
+  FS["Folder or zip backup, File System Access in src/persist/backup.ts"]
+  subgraph BACKEND["Opt-in backend, supabase"]
+    SUPA["Supabase auth, records, shares, called by src/online/supabase.ts"]
+    EDGEFN["Edge function supabase/functions/assistant"]
+    SQL["supabase/migrations tables and functions"]
+  end
+  AIMODEL["Model provider, reached only by the edge function"]
+  SELLER["Seller picture origin, allowed in src/online/sellerOrigins.ts"]
+  PAGES["GitHub Pages, published by .github/workflows/deploy.yml"]
+
+  PAGES --> HTML
+  HTML --> MAIN
+  MAIN --> LANG
+  MAIN --> SWREG
+  MAIN -->|"theme at module load"| STORE
+  MAIN -.->|"import after langReady"| UI
+  UI --> LANG
+  UI --> STORE
+  UI --> CORE
+  UI -->|"22 files import it directly"| PERSIST
+  UI --> SHARED
+  UI -.->|"lazy chunk"| VIEWER
+  UI -->|"renderBridge only"| VIEWER
+  UI -.->|"dynamic only"| ONLINE
+  VIEWER --> STORE
+  VIEWER --> CORE
+  VIEWER --> SHARED
+  STORE --> CORE
+  STORE --> PERSIST
+  STORE -.->|"online chunk on opt-in"| ONLINE
+  PERSIST --> CORE
+  ONLINE --> PERSIST
+  ONLINE --> CORE
+  CORE --> NESTING
+  CORE --> I18N
+  UI --> I18N
+  UI --> NESTING
+  NESTING -.->|"worker URL"| WORKER
+  PERSIST --> IDB
+  PERSIST --> LS
+  PERSIST --> FS
+  ONLINE -.->|"https, signed in"| SUPA
+  ONLINE -.->|"image request"| SELLER
+  SUPA --> SQL
+  SUPA --> EDGEFN
+  EDGEFN --> AIMODEL

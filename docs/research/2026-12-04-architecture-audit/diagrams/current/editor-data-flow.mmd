@@ -1,0 +1,61 @@
+%% Title: Editor data flow, current state at commit ddd58af
+%% Sources: editor-state-map.md section 3.2, modules/store.md section 1, flows/flow-geometry-recalc.md,
+%% flows/flow-autosave.md, modules/persist-online.md. Solid arrow: synchronous. Dotted arrow: later, by timer or event.
+flowchart TD
+  FIELD["MmField and the editors, src/ui/controls.tsx"]
+  DRAW["Elevation and RoomPlan gestures"]
+  V3D["3D drags, src/viewer/pieceDrag.ts and siblings"]
+  ACTION["Store action, about 150 on useDesign"]
+  COREOP["src/core document operation, pure"]
+  COMMIT["commit, piece pipeline"]
+  COMMITP["commitProject, project pipeline"]
+  LOCKS["Locks and bindings, src/core sizeLock, variables"]
+  KEEP["Keep-in-step passes: linked copies, template refs, value sets, prunes"]
+  BUILD["buildModel, src/core/build.ts"]
+  BUILDP["buildProjectModel, src/core/projectModel.ts"]
+  SETSTATE["one set: document, model, history, dirtyAt"]
+  REFUSE["refusal: notice text, state unchanged"]
+  SELECTORS["Selectors in 73 files"]
+  USEVIEW["viewOf, cut list, hardware, diagnostics, fixings"]
+  CUTLIST["src/core/cutlist.ts and hardware"]
+  PANELS2D["Elevation, RoomPlan, Inspector, ProjectPanel"]
+  RESULTS["Output tabs and EstimateChip"]
+  NEST["useNesting, Web Worker"]
+  SCENE["Viewer3D and Panels"]
+  SAVE["SaveStatus effect, 400 ms timer"]
+  DB["saveDesign or saveProject, src/persist/db.ts"]
+  BUS["emitSavedChange, src/persist/events.ts"]
+  BACKUP["Folder backup, 4 s later"]
+  SYNC["Account sync, 3 s later, designs templates images only"]
+  HIST["History panel and change clock"]
+
+  FIELD --> ACTION
+  DRAW --> ACTION
+  V3D --> ACTION
+  ACTION --> COREOP
+  COREOP --> COMMIT
+  COREOP --> COMMITP
+  COMMIT --> LOCKS
+  COMMITP --> LOCKS
+  LOCKS -->|"refused"| REFUSE
+  COMMITP --> KEEP
+  COMMIT --> BUILD
+  KEEP --> BUILDP
+  BUILDP -->|"each piece"| BUILD
+  COMMIT -->|"project piece"| COMMITP
+  BUILD --> SETSTATE
+  BUILDP --> SETSTATE
+  SETSTATE --> SELECTORS
+  SELECTORS --> PANELS2D
+  SELECTORS --> USEVIEW
+  USEVIEW --> CUTLIST
+  USEVIEW -->|"fixings: buildModel again per piece"| BUILD
+  USEVIEW --> RESULTS
+  USEVIEW --> SCENE
+  RESULTS --> NEST
+  SETSTATE -.->|"dirtyAt changed"| SAVE
+  SAVE -.-> DB
+  DB --> BUS
+  BUS -.-> BACKUP
+  BUS -.-> SYNC
+  BUS -.-> HIST

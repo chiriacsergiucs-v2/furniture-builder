@@ -1,0 +1,31 @@
+%% Title: Dimension change sequence, current state at commit ddd58af
+%% Sources: flows/flow-dimension-change.md, modules/store.md section 1, editor-state-map.md section 3.2.
+%% Case drawn: a piece inside a project. A standalone piece skips ProjectPipe.
+sequenceDiagram
+  actor User
+  participant Field as MmField in the editor panel
+  participant Action as useDesign action, resizePiece or updateSpace
+  participant PiecePipe as commit, piece pipeline
+  participant ProjectPipe as commitProject, project pipeline
+  participant Core as src/core, buildModel and buildProjectModel
+  participant Views as Subscribed components and useView
+  participant Save as SaveStatus effect
+  participant Db as src/persist/db.ts
+  User->>Field: types a value, blur or Enter
+  Field->>Action: onChange with integer millimetres
+  Action->>PiecePipe: new design from a pure core function
+  PiecePipe->>Core: size lock and binding checks
+  alt refused
+    PiecePipe-->>Views: notice text, state unchanged
+  else accepted
+    PiecePipe->>Core: buildModel of the piece
+    PiecePipe->>ProjectPipe: syncItem writes the piece into the project
+    ProjectPipe->>Core: linked copies, value sets, restagger, nine prune passes
+    ProjectPipe->>Core: buildProjectModel, each piece built again unless cached
+    ProjectPipe->>Views: one set with document, models, history, dirtyAt
+    Views->>Core: makeView builds piece models again for fixings, then cut list
+    Views-->>User: drawings, panel, results and 3D repaint
+    Save->>Save: dirtyAt changed, 400 ms timer
+    Save->>Db: saveProject
+    Db-->>Save: resolved, status Saved
+  end

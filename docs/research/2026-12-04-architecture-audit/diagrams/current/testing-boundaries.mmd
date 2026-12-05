@@ -1,0 +1,53 @@
+%% Title: Testing boundaries, current state at commit ddd58af
+%% Sources: testing-audit.md sections 2, 3 and 5, modules/tooling.md, vite.config.ts, .github/workflows/ci.yml.
+%% Solid arrow: exercises real code. Dotted arrow: replaced by a mock or not reached.
+flowchart LR
+  subgraph CI["Runs in CI"]
+    T_UNIT["Vitest project unit, tests and packages tests"]
+    T_FINDIT["Vitest project find-it, jsdom at 390 and 1280 px"]
+    T_FUZZ["tests/fuzz.test.ts, small N in CI"]
+    T_BOUND["Boundary tests: core-boundary, layering, network-boundary, bundle-boundary, dead-code"]
+    T_LINT["ESLint import rules"]
+    T_TYPE["tsc, translation keys"]
+    T_DOCS["scripts check-docs and id check"]
+    T_SQL["tools/supabase/test-sql.sh"]
+  end
+  subgraph MANUAL["Not in CI, on request"]
+    T_BROWSER["101 browser find-it scripts in tools"]
+    T_REGRESS["tools/regress.mjs runner"]
+    T_FUZZBIG["Fuzz with FUZZ_N 30000"]
+  end
+  SETUP["tests/find-it/setup.tsx, mocks Viewer3D, forces three flags off"]
+  L_CORE["src/core"]
+  L_PKG["packages"]
+  L_STORE["src/store"]
+  L_PERSIST["src/persist with fake-indexeddb"]
+  L_UI["src/ui"]
+  L_VIEWER["src/viewer"]
+  L_ONLINE["src/online with fake.ts"]
+  L_SUPA["supabase"]
+  L_DIST["dist, production build"]
+  X_WEBGL["WebGL, layout and CSS"]
+
+  T_UNIT --> L_CORE
+  T_UNIT --> L_PKG
+  T_UNIT --> L_STORE
+  T_UNIT --> L_PERSIST
+  T_UNIT --> L_ONLINE
+  T_FUZZ --> L_CORE
+  T_FINDIT --> SETUP
+  SETUP --> L_UI
+  SETUP --> L_STORE
+  SETUP -.->|"mocked"| L_VIEWER
+  T_BOUND --> L_CORE
+  T_BOUND --> L_UI
+  T_BOUND --> L_DIST
+  T_LINT --> L_UI
+  T_TYPE --> L_PKG
+  T_SQL --> L_SUPA
+  T_UNIT -.->|"pure parts only"| L_VIEWER
+  T_REGRESS --> T_BROWSER
+  T_BROWSER --> L_DIST
+  T_BROWSER --> X_WEBGL
+  T_FINDIT -.->|"not reached in jsdom"| X_WEBGL
+  T_FUZZBIG --> L_CORE

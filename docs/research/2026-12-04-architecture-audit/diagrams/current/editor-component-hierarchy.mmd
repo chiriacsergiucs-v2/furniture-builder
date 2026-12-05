@@ -1,0 +1,87 @@
+%% Title: Editor component hierarchy, current state at commit ddd58af
+%% Sources: editor-architecture.md sections 2 and 3, editor-component-map.md section 3, data/component-tree.json,
+%% modules/viewer.md sections 3 and 4. An arrow means "renders". The edge label is the render condition.
+%% Only the editor path is drawn; pages outside the editor and the shared controls are in modules/ui.md.
+flowchart TD
+  App["App, src/ui/App.tsx"]
+  AppBar["AppBar"]
+  EditorPath["EditorPath, name and path"]
+  SaveStatus["SaveStatus, reopen and autosave"]
+  ModeSwitch["ModeSwitch, Compose or Cut list"]
+  EditorTools["EditorTools, undo, redo, Material, Settings"]
+  MoreMenu["MoreMenu"]
+  EditorWork["EditorWork, always mounted, hidden off the editor page"]
+  subgraph SIDE["aside.side, Compose panel or phone sheet or canvas card"]
+    LensHead["LensHead"]
+    SheetHandle["SheetHandle"]
+    PeekActions["PeekActions"]
+    ProjectPanel["ProjectPanel"]
+    Inspector["Inspector, router by kind and mode"]
+    SelectionCard["SelectionCard"]
+    RoomSection["RoomSection"]
+    InsideEditor["InsideEditor"]
+    SpaceEditor["SpaceEditor"]
+    ComposeStart["ComposeStart"]
+    StructureTree["StructureTree"]
+    KindEditors["Whole-piece editors, cabinet, corner, desk, panel, frame, panel set"]
+  end
+  subgraph STAGE["section.stage, drawing and 3D"]
+    LadderPill["LadderPill"]
+    PieceList["PieceList"]
+    StageTools["StageTools, 2D 3D Both"]
+    PlanView["PlanView"]
+    RoomPlan["RoomPlan"]
+    RoomFront["RoomFront"]
+    Elevation["Elevation"]
+    ViewerSlot["ViewerSlot, lazy mount"]
+    Viewer3D["Viewer3D, canvas and toolbar"]
+    Panels["Panels, one mesh per panel"]
+    EditBar["EditBar"]
+  end
+  Output["Output, results tabs"]
+  FindAction["FindAction and CanvasHints"]
+  SettingsDialog["SettingsDialog"]
+  MaterialDialog["MaterialDialog"]
+  ConfirmHost["ConfirmHost"]
+  PrintHost["PrintHost"]
+
+  App --> AppBar
+  App --> EditorWork
+  App --> SettingsDialog
+  App --> MaterialDialog
+  App --> ConfirmHost
+  App --> PrintHost
+  AppBar -->|"page is editor"| EditorPath
+  AppBar --> SaveStatus
+  AppBar -->|"editor, not phone"| ModeSwitch
+  AppBar -->|"page is editor"| EditorTools
+  AppBar --> MoreMenu
+  EditorWork -->|"canvas editor"| LensHead
+  EditorWork -->|"phone"| SheetHandle
+  EditorWork -->|"phone sheet"| PeekActions
+  EditorWork -->|"project open, no piece being edited"| ProjectPanel
+  EditorWork -->|"otherwise"| Inspector
+  ProjectPanel --> SelectionCard
+  ProjectPanel --> RoomSection
+  ProjectPanel -->|"drilled piece"| InsideEditor
+  InsideEditor --> SpaceEditor
+  InsideEditor --> StructureTree
+  Inspector -->|"Compose, space found"| SpaceEditor
+  Inspector -->|"Compose, nothing selected"| ComposeStart
+  Inspector -->|"Configure"| KindEditors
+  ComposeStart --> StructureTree
+  EditorWork -->|"canvas editor, Compose"| LadderPill
+  EditorWork -->|"project, list open"| PieceList
+  EditorWork --> StageTools
+  EditorWork -->|"project"| PlanView
+  PlanView --> RoomPlan
+  PlanView --> RoomFront
+  EditorWork -->|"piece"| Elevation
+  EditorWork --> ViewerSlot
+  ViewerSlot -.->|"lazy, only while 3D is shown and the editor is active"| Viewer3D
+  Viewer3D --> Panels
+  EditorWork -->|"canvas editor, Compose"| EditBar
+  EditorWork --> Output
+  EditorWork -->|"canvas editor"| FindAction
+  SettingsDialog -->|"mode configure"| Inspector
+  SettingsDialog -->|"mode configure"| ProjectPanel

@@ -1,0 +1,66 @@
+%% Title: Persistence boundaries, current state at commit ddd58af
+%% Sources: modules/persist-online.md, modules/store.md, flows/flow-autosave.md, tests/layering.test.ts.
+%% Solid arrow: static import or call. Dotted arrow: dynamic import, timer or event.
+flowchart TD
+  subgraph UIL["src/ui"]
+    UI_SAVE["SaveStatus, autosave and reopen"]
+    UI_LISTS["Projects, SavedData, History pages"]
+    UI_FILES["shell files and importFile"]
+    UI_DIRECT["22 ui files that import src/persist modules other than db"]
+  end
+  subgraph STOREL["src/store"]
+    ST_LIB["libraryStore, facade over db for the ui"]
+    ST_CACHE["Cache stores: templates, prices, fasteners"]
+    ST_TOGGLES["Device value modules"]
+    ST_ACCOUNT["accountStore"]
+  end
+  subgraph PERSISTL["src/persist"]
+    P_DB["db.ts, Dexie versions 1 to 13, validation on load"]
+    P_EVENTS["events.ts, saved-change bus"]
+    P_BACKUP["backup.ts, folder and zip backup"]
+    P_PREFS["localPrefs.ts, guarded localStorage"]
+    P_IMAGES["images.ts and models.ts"]
+    P_GLTF["gltf.ts and gltfRoom.ts, import three"]
+  end
+  subgraph COREL["src/core"]
+    C_DOC["design.ts and projectValidate.ts, parse, validate, migrate"]
+    C_BACKUP["backup.ts, BACKUP_TABLES and file layout"]
+    C_SYNC["sync.ts, what the account may sync"]
+  end
+  subgraph ONLINEL["src/online, dynamic import only"]
+    O_CLIENT["client.ts, auto sync and shares"]
+    O_SUPA["supabase.ts adapter"]
+  end
+  X_IDB["IndexedDB furniture-builder"]
+  X_LS["localStorage"]
+  X_FS["User folder or downloaded file"]
+  X_REMOTE["Supabase project"]
+  T_LAYER["tests/layering.test.ts"]
+
+  UI_SAVE --> ST_LIB
+  UI_LISTS --> ST_LIB
+  UI_FILES --> ST_LIB
+  UI_DIRECT --> P_EVENTS
+  UI_DIRECT --> P_PREFS
+  UI_DIRECT --> P_IMAGES
+  ST_LIB --> P_DB
+  ST_CACHE --> P_DB
+  ST_TOGGLES --> P_PREFS
+  ST_ACCOUNT -.->|"dynamic import"| O_CLIENT
+  P_DB --> C_DOC
+  P_DB --> P_EVENTS
+  P_DB --> X_IDB
+  P_IMAGES --> X_IDB
+  P_PREFS --> X_LS
+  P_BACKUP --> C_BACKUP
+  P_BACKUP --> P_DB
+  P_BACKUP --> X_FS
+  P_GLTF --> X_FS
+  P_EVENTS -.->|"listener, 4 s"| P_BACKUP
+  P_EVENTS -.->|"listener, 3 s"| O_CLIENT
+  P_EVENTS -.->|"listener"| UI_LISTS
+  O_CLIENT --> P_DB
+  O_CLIENT --> C_SYNC
+  O_CLIENT --> O_SUPA
+  O_SUPA -.->|"https, signed in"| X_REMOTE
+  T_LAYER -.->|"forbids ui to db, React in persist, viewer to persist"| P_DB

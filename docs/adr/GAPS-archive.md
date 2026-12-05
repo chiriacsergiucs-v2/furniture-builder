@@ -4776,3 +4776,15 @@ highest id in either file.
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-652: Repository auto-merge setting is off
+
+- Status: Done (the user turned it on 2026-12-04; `gh api repos/chiriacsergiucs-v2/furniture-builder` returns `allow_auto_merge: true`, and ruleset "Am" on `main` requires the check `verify`)
+- Origin: user 2026-12-04 (N471)
+- Missing: allow_auto_merge on the GitHub repository, and a branch protection rule on main with required checks so auto-merge waits for CI
+- Request: Enable auto-merge fully on this repo
+- Questions: none
+- Suggested pick: The session proxy refuses repository settings writes (HTTP 403); the user turns it on in GitHub Settings
+- Work: Low
+- Impact: Medium
+- Necessity: Medium

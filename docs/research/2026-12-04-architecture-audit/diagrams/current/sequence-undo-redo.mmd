@@ -1,0 +1,28 @@
+%% Title: Undo and redo sequence, current state at commit ddd58af
+%% Sources: flows/flow-undo-redo.md, modules/store.md, src/store/designStore.ts read at the baseline.
+%% Two histories exist: past and future for a piece, projectPast and projectFuture for a project.
+sequenceDiagram
+  actor User
+  participant Keys as useEditorShortcuts and EditorTools
+  participant Guard as editorShortcutAllowed
+  participant Store as useDesign
+  participant Core as src/core engines
+  participant Views as Subscribed components
+  participant Save as SaveStatus
+  User->>Keys: Ctrl Z or the Undo button
+  Keys->>Guard: is a dialog open, is a field focused
+  Guard-->>Keys: allowed
+  alt a piece is being edited
+    Keys->>Store: undo
+    Store->>Core: buildModel of the previous design
+    Store->>Store: set design, model, past, future, selectedId, dirtyAt
+    Store->>Store: syncItem writes the piece into the open project
+  else project level
+    Keys->>Store: undoProject
+    Store->>Core: buildProjectModel of the previous project
+    Store->>Store: set project, projectModel, projectPast, projectFuture
+  end
+  Store-->>Views: selectors fire, drawings and 3D repaint
+  Store-->>Save: dirtyAt changed, autosave in 400 ms
+  Note over Store: Histories hold whole documents, 100 entries each, in memory only.
+  Note over Store: backToProject folds the piece session into one project history entry.

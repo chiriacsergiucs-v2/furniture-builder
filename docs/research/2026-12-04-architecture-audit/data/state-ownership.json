@@ -1,0 +1,797 @@
+{
+  "owners": [
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign.design",
+      "class": "domain",
+      "scope": "app-wide singleton; the open piece (designStore.ts:140, designState.ts:62)",
+      "persistedTo": "IndexedDB designs table through SaveStatus autosave, 400 ms after dirtyAt changes (src/ui/shell/SaveStatus.tsx:66); inside a project it is written into project.items[i].design instead",
+      "subscribers": [
+        "16 whole-object selectors `s.design` in 13 files (measured by grep)",
+        "src/ui/shell/SaveStatus.tsx:29",
+        "src/store/useView.ts:201",
+        "src/ui/Inspector.tsx:157",
+        "src/ui/Elevation.tsx:92"
+      ],
+      "issues": [
+        "duplicated: while editingItemId or drillItemId is set it is a second copy of project.items[i].design, kept in step by three paths (designStore.ts:204, designStore.ts:265, designStore.ts:292)"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign.project",
+      "class": "domain",
+      "scope": "app-wide singleton; the open project or null (designState.ts:83)",
+      "persistedTo": "IndexedDB projects table through SaveStatus autosave, 400 ms after projectDirtyAt changes (src/ui/shell/SaveStatus.tsx:86); id in localStorage furniture-builder:last-project",
+      "subscribers": [
+        "57 whole-object selectors `s.project` in 30 files (measured by grep)",
+        "src/ui/Project.tsx:120",
+        "src/viewer/ViewerScene.tsx:389",
+        "src/store/focusedProblem.ts:34"
+      ],
+      "issues": [
+        "over-broad subscription: every commit makes a new project object (designStore.ts:351), so all 57 subscribers re-render on every project edit; render cost not measured"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign.model",
+      "class": "derived",
+      "scope": "app-wide; buildModel(design), stored (designState.ts:63)",
+      "subscribers": [
+        "9 `s.model` selectors in 8 files (measured)",
+        "src/ui/Elevation.tsx:91",
+        "src/store/useView.ts:202"
+      ],
+      "issues": [
+        "derived but stored: rebuilt by hand at 14 buildModel call sites in designStore.ts (e.g. designStore.ts:184, designStore.ts:1352); a set() that changes design without model would leave it stale (none found)",
+        "built twice per commit for a staggered piece (designStore.ts:176 and designStore.ts:184)"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign.projectModel",
+      "class": "derived",
+      "scope": "app-wide; buildProjectModel(project), stored (designState.ts:84)",
+      "subscribers": [
+        "9 `s.projectModel` selectors in 6 files (measured)",
+        "src/ui/Project.tsx:121",
+        "src/store/focusedProblem.ts:35"
+      ],
+      "issues": [
+        "derived but stored: rebuilt at designStore.ts:335, designStore.ts:370, designStore.ts:422, designStore.ts:555"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign selection (selectedId, selectedItemId, selectedItemIds, multiSelect, drillItemId, editingItemId, highlight, litPanelIds)",
+      "class": "editor-session",
+      "scope": "app-wide; lost on reload (designState.ts:65, designState.ts:86, designState.ts:93, designState.ts:100)",
+      "subscribers": [
+        "src/ui/shell/EditorWork.tsx:206",
+        "src/ui/Selection.tsx:21",
+        "src/viewer/ViewerScene.tsx:1439",
+        "src/store/keepProportions.ts:13 (store.subscribe)"
+      ],
+      "issues": [
+        "duplicated: selectedItemId is always selectedItemIds[0] or null, kept in step by withIds (designStore.ts:142) and keepSelected (designStore.ts:393)",
+        "selection context is split with useUi (pinnedId, enteredId, hoverId)"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign history (past, future, projectPast, projectFuture, projectPastNames, projectFutureNames, projectHistoryTrimmed, sessionBase)",
+      "class": "editor-session",
+      "scope": "app-wide; whole-document snapshots, at most 100 each (designStore.ts:116); lost on reload",
+      "persistedTo": "sessionBase only: IndexedDB projectVersions through keepSessionVersion (src/store/versions.ts:23)",
+      "subscribers": [
+        "src/ui/shell/AppBar.tsx:196",
+        "src/ui/History.tsx:374"
+      ],
+      "issues": [
+        "two separate histories (piece: designStore.ts:185; project: designStore.ts:375)",
+        "parallel arrays projectPast/projectPastNames must keep equal length (designState.ts:105), maintained by hand in three places (designStore.ts:375, designStore.ts:1040, designStore.ts:1083)",
+        "the cap 100 is repeated as a literal in assistantRun.ts:98"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign gesture state (placingItemId, placingIds, drawingRoom, roomWall, scalingPlan, scaleSamePoint, templateEdit)",
+      "class": "editor-session",
+      "scope": "app-wide; one gesture or sub-editor at a time (designState.ts:112, designState.ts:124, designState.ts:126, designState.ts:130)",
+      "subscribers": [
+        "src/ui/Project.tsx:1316",
+        "src/ui/RoomDrawings.tsx:157",
+        "src/viewer/Viewer3D.tsx:199"
+      ],
+      "issues": [
+        "templateEdit keeps the open project and its history only in memory (designStore.ts:1235); the project autosave effect clears the last-project pointer meanwhile (src/ui/shell/SaveStatus.tsx:88)"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign view flags (showFronts, exploded, tab, resultsOpen, notice)",
+      "class": "transient-ui",
+      "scope": "app-wide (designState.ts:68, designState.ts:70, designState.ts:71, designState.ts:76, designState.ts:122)",
+      "subscribers": [
+        "src/ui/shell/EditorWork.tsx:75",
+        "src/ui/Output.tsx:31",
+        "src/viewer/ExplodedWhy.tsx"
+      ],
+      "issues": [
+        "view flags live in the document store, next to domain state; a second notice channel exists in useUi (uiStore.ts:61)",
+        "written from the UI with useDesign.setState, outside any action (src/ui/Output.tsx:132, src/ui/ProjectSettings.tsx:39, src/ui/DefinitionLists.tsx:65)"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign save markers (dirtyAt, projectDirtyAt, pristine)",
+      "class": "editor-session",
+      "scope": "app-wide; drive autosave (designState.ts:79, designState.ts:81, designState.ts:101)",
+      "subscribers": [
+        "src/ui/shell/SaveStatus.tsx:30",
+        "src/ui/shell/SaveStatus.tsx:32",
+        "src/ui/History.tsx:35"
+      ],
+      "issues": [
+        "pristine is also set from the UI (src/ui/shell/SaveStatus.tsx:60)"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "useDesign.linkAll",
+      "class": "persistent",
+      "scope": "device preference inside the document store (designStore.ts:463)",
+      "persistedTo": "localStorage fb:link-all-off (designStore.ts:135)",
+      "subscribers": [
+        "src/ui/Project.tsx"
+      ],
+      "issues": [
+        "a device preference stored in the document store; the other device preferences are module variables"
+      ]
+    },
+    {
+      "file": "src/store/designStore.ts",
+      "name": "projectBeforeEdit, txDepth (closure variables of the store creator)",
+      "class": "editor-session",
+      "scope": "private to the store closure, not part of State (designStore.ts:277, designStore.ts:308)",
+      "issues": [
+        "not restored by useDesign.setState(start, true) in the assistant preview (assistantRun.ts:80); safe only because editItem, backToProject and openProject are excluded from the assistant (assistantActions.ts:473)"
+      ]
+    },
+    {
+      "file": "src/store/uiStore.ts",
+      "name": "useUi (mode, printing, printMode, lastRender, clientPicture, stepPictures, notice, settingsOpen, materialOpen, savedDataOpen, wizardDraft, sheetAsk, groupOpen, treeOpen, hoverId, pinnedId, enteredId, focusLook)",
+      "class": "transient-ui",
+      "scope": "app-wide singleton (uiStore.ts:111)",
+      "persistedTo": "mode only: localStorage fb:mode (uiStore.ts:25, uiStore.ts:114)",
+      "subscribers": [
+        "74 hook calls and 25 getState/setState calls in 31 files (measured)",
+        "src/ui/shell/EditorWork.tsx:213",
+        "src/ui/Elevation.tsx:98",
+        "src/ui/StructureTree.tsx:32"
+      ],
+      "issues": [
+        "pinnedId/pinnedDesignId and enteredId/enteredDesignId are editor-session state about the open design held outside the design store; they are invalidated by React effects (useEntered.ts:20, src/ui/Inspector.tsx:137)",
+        "lastRender holds an object URL revoked in the setter (uiStore.ts:130)"
+      ]
+    },
+    {
+      "file": "src/store/uiStore.ts",
+      "name": "keepSheetClosed (module variable)",
+      "class": "transient-ui",
+      "scope": "module; one-shot flag read and cleared (uiStore.ts:188)",
+      "issues": [
+        "not reactive by design"
+      ]
+    },
+    {
+      "file": "src/store/accountStore.ts",
+      "name": "useAccount (user, known, dialog, email, busy, error, sync, hidden, shareFor, opening, configured)",
+      "class": "server",
+      "scope": "app-wide singleton (accountStore.ts:74); mirror of backend session and sync status",
+      "persistedTo": "user: localStorage fb:account; known: localStorage fb:accounts (accountStore.ts:58, accountStore.ts:59)",
+      "subscribers": [
+        "40 hook calls in 8 files (measured)"
+      ],
+      "issues": [
+        "two sources of truth for \"signed in\": fb:account here and the Supabase session kept by the SDK (src/online/supabase.ts:62); reconciled only in initAccount (accountActions.ts:38)",
+        "sync duplicates the module variable `status` in src/online/client.ts:85, copied on every change (accountActions.ts:23)",
+        "`set` action accepts any partial state (accountStore.ts:88)"
+      ]
+    },
+    {
+      "file": "src/store/accountActions.ts",
+      "name": "unsubscribe (module variable)",
+      "class": "server",
+      "scope": "module; the sync-status subscription handle (accountActions.ts:11)"
+    },
+    {
+      "file": "src/store/assistantStore.ts",
+      "name": "useAssistant (enabled, consented, open, lines, busy, preview, summary)",
+      "class": "transient-ui",
+      "scope": "app-wide singleton (assistantStore.ts:63); chat lines are memory only",
+      "persistedTo": "enabled: localStorage fb:assistant; consented: localStorage fb:assistant-consent (assistantStore.ts:19, assistantStore.ts:20)",
+      "subscribers": [
+        "15 hook calls in 2 files (measured)",
+        "src/ui/Assistant.tsx:34"
+      ],
+      "issues": [
+        "limits duplicated with the server by hand (assistantStore.ts:16 and supabase/functions/assistant/index.ts:30)"
+      ]
+    },
+    {
+      "file": "src/store/templatesStore.ts",
+      "name": "useTemplates (locals, loaded, error, draft)",
+      "class": "persistent",
+      "scope": "app-wide cache of the IndexedDB templates table (templatesStore.ts:27)",
+      "persistedTo": "IndexedDB templates (templatesStore.ts:41); draft is memory only",
+      "subscribers": [
+        "src/ui/Catalog.tsx:65"
+      ],
+      "issues": [
+        "cache refreshed only by refresh() and its own save/remove; a restore from backup or an account download writes the table without telling this store (not found: a listener on onSavedChange here)"
+      ]
+    },
+    {
+      "file": "src/store/priceStore.ts",
+      "name": "usePrices (prices, state)",
+      "class": "persistent",
+      "scope": "app-wide cache of the IndexedDB prices table without fastener rows (priceStore.ts:20)",
+      "persistedTo": "IndexedDB prices (priceStore.ts:37)",
+      "subscribers": [
+        "src/ui/RoomFill.tsx:332"
+      ],
+      "issues": [
+        "setPrice updates memory before the write and does not roll back on failure (priceStore.ts:35); the fastener store does (fastenerStore.ts:52)"
+      ]
+    },
+    {
+      "file": "src/store/fastenerStore.ts",
+      "name": "useFastenerList (choices, loaded, ready, error)",
+      "class": "persistent",
+      "scope": "app-wide cache of the fastener rows (fastenerStore.ts:21)",
+      "persistedTo": "IndexedDB prices table, ids prefixed fastener: (src/persist/db.ts:700)",
+      "subscribers": [
+        "src/store/useView.ts:206"
+      ],
+      "issues": [
+        "two stores over one table (prices), split by an id prefix (src/persist/db.ts:690)"
+      ]
+    },
+    {
+      "file": "src/store/problemStore.ts",
+      "name": "useProblem (focus, projectId, choice, tapped)",
+      "class": "editor-session",
+      "scope": "app-wide (problemStore.ts:21)",
+      "subscribers": [
+        "src/store/focusedProblem.ts:31",
+        "src/ui/shell/EditorWork.tsx:386"
+      ]
+    },
+    {
+      "file": "src/store/confirmStore.ts",
+      "name": "useAsk (ask)",
+      "class": "transient-ui",
+      "scope": "app-wide; the one confirmation on screen (confirmStore.ts:19)",
+      "subscribers": [
+        "src/ui/Confirm.tsx:50"
+      ]
+    },
+    {
+      "file": "src/store/pieceListStore.ts",
+      "name": "usePieceList (open, drag)",
+      "class": "transient-ui",
+      "scope": "app-wide (pieceListStore.ts:24)",
+      "subscribers": [
+        "src/ui/shell/EditorWork.tsx:339",
+        "src/ui/RoomDrawings.tsx:272"
+      ]
+    },
+    {
+      "file": "src/store/pieceListStore.ts",
+      "name": "viewHit (module variable)",
+      "class": "rendering",
+      "scope": "module; the 3D view registers a screen-to-floor function while mounted (pieceListStore.ts:36)"
+    },
+    {
+      "file": "src/store/viewStore.ts",
+      "name": "useViewStore (seams, lit, fitRequest)",
+      "class": "rendering",
+      "scope": "app-wide; what the 3D view and the page tell each other (viewStore.ts:18)",
+      "subscribers": [
+        "src/ui/shell/EditorWork.tsx:222",
+        "src/viewer/ViewerScene.tsx:448",
+        "src/viewer/ViewerScene.tsx:1339"
+      ]
+    },
+    {
+      "file": "src/store/clearances.ts",
+      "name": "clearancesOn",
+      "class": "transient-ui",
+      "scope": "module; session only (clearances.ts:5)",
+      "subscribers": [
+        "src/ui/RoomDrawings.tsx:169",
+        "src/viewer/Viewer3D.tsx:268"
+      ],
+      "issues": [
+        "own listener set instead of createListeners (clearances.ts:6)"
+      ]
+    },
+    {
+      "file": "src/store/keepProportions.ts",
+      "name": "off",
+      "class": "editor-session",
+      "scope": "module; reset by a useDesign.subscribe listener registered at import (keepProportions.ts:10, keepProportions.ts:13)",
+      "subscribers": [
+        "src/ui/Models3D.tsx:77"
+      ],
+      "issues": [
+        "module-level store subscription that is never removed"
+      ]
+    },
+    {
+      "file": "src/store/useMoveAlone.ts",
+      "name": "on",
+      "class": "transient-ui",
+      "scope": "module; session only (useMoveAlone.ts:10)",
+      "subscribers": [
+        "src/ui/RoomDrawings.tsx:182"
+      ]
+    },
+    {
+      "file": "src/store/useSnap.ts",
+      "name": "on",
+      "class": "persistent",
+      "scope": "module; device preference (useSnap.ts:21)",
+      "persistedTo": "localStorage fb:plan-snap (useSnap.ts:10)",
+      "subscribers": [
+        "src/ui/RoomDrawings.tsx:181",
+        "src/viewer/Viewer3D.tsx:204"
+      ]
+    },
+    {
+      "file": "src/store/useLook.ts",
+      "name": "chosen",
+      "class": "persistent",
+      "scope": "module; device preference (useLook.ts:25)",
+      "persistedTo": "localStorage fb:look (useLook.ts:10)",
+      "subscribers": [
+        "src/ui/shell/EditorWork.tsx:80",
+        "src/viewer/Viewer3D.tsx:93"
+      ]
+    },
+    {
+      "file": "src/store/useSolidWalls.ts",
+      "name": "solid",
+      "class": "persistent",
+      "scope": "module; device preference (useSolidWalls.ts:15)",
+      "persistedTo": "localStorage fb:solid-walls (useSolidWalls.ts:9)",
+      "subscribers": [
+        "src/viewer/ViewerScene.tsx:969"
+      ]
+    },
+    {
+      "file": "src/store/useTheme.ts",
+      "name": "chosen",
+      "class": "persistent",
+      "scope": "module; device preference, also written to <html data-theme> (useTheme.ts:15, useTheme.ts:27)",
+      "persistedTo": "localStorage fb:theme (useTheme.ts:9)",
+      "subscribers": [
+        "src/viewer/Viewer3D.tsx:92",
+        "src/ui/shell/AppBar.tsx:263"
+      ],
+      "issues": [
+        "own listener set (useTheme.ts:10)"
+      ]
+    },
+    {
+      "file": "src/store/themeVars.ts",
+      "name": "state",
+      "class": "persistent",
+      "scope": "module; device preference, also written as CSS variables on <html> (themeVars.ts:144, themeVars.ts:147)",
+      "persistedTo": "localStorage fb:theme-vars (themeVars.ts:105)",
+      "issues": [
+        "own listener set (themeVars.ts:140)"
+      ]
+    },
+    {
+      "file": "src/store/themeColours.ts",
+      "name": "state",
+      "class": "persistent",
+      "scope": "module; device preference, also written as a <style> element (themeColours.ts:118, themeColours.ts:121)",
+      "persistedTo": "localStorage fb:theme-colours (themeColours.ts:46)",
+      "issues": [
+        "own listener set (themeColours.ts:114)"
+      ]
+    },
+    {
+      "file": "src/store/useCanvasEditor.ts",
+      "name": "on",
+      "class": "persistent",
+      "scope": "module; device flag (useCanvasEditor.ts:21)",
+      "persistedTo": "localStorage fb:canvasEditor (useCanvasEditor.ts:10)",
+      "subscribers": [
+        "src/ui/shell/EditorWork.tsx:235",
+        "src/ui/CanvasEditor.tsx:384"
+      ]
+    },
+    {
+      "file": "src/store/useCatalogFinder.ts",
+      "name": "on",
+      "class": "persistent",
+      "scope": "module; device flag (useCatalogFinder.ts:21)",
+      "persistedTo": "localStorage fb:catalogFinder (useCatalogFinder.ts:10)"
+    },
+    {
+      "file": "src/store/useNewWizard.ts",
+      "name": "on",
+      "class": "persistent",
+      "scope": "module; device flag (useNewWizard.ts:16)",
+      "persistedTo": "localStorage fb:newWizard (useNewWizard.ts:10)"
+    },
+    {
+      "file": "src/store/useView.ts",
+      "name": "shared (last ViewData and its inputs)",
+      "class": "derived",
+      "scope": "module; one memo slot shared by every useView() (useView.ts:123)",
+      "subscribers": [
+        "19 useView() calls in 14 files (measured)",
+        "src/ui/Output.tsx:38",
+        "src/viewer/Viewer3D.tsx:88"
+      ],
+      "issues": [
+        "recomputes buildModel for every project piece when a fastener edge distance is set (useView.ts:150), although buildProjectModel built them for projectModel; cost not measured"
+      ]
+    },
+    {
+      "file": "src/store/useView.ts",
+      "name": "ViewOverride (React context)",
+      "class": "derived",
+      "scope": "subtree; the only React context in src (useView.ts:100); set by the share preview (src/ui/ShareDialogs.tsx:298)",
+      "subscribers": [
+        "src/ui/Output.tsx:113",
+        "src/viewer/Viewer3D.tsx:90",
+        "src/viewer/ViewerScene.tsx:1429"
+      ]
+    },
+    {
+      "file": "src/store/focusedProblem.ts",
+      "name": "lookedUp (WeakMap cache by project model)",
+      "class": "derived",
+      "scope": "module (focusedProblem.ts:21)",
+      "subscribers": [
+        "src/ui/Project.tsx:1337",
+        "src/viewer/ViewerScene.tsx:1838"
+      ]
+    },
+    {
+      "file": "src/store/useImageUrls.ts",
+      "name": "ref-counted object-URL cache of stored pictures",
+      "class": "rendering",
+      "scope": "module (useImageUrls.ts:13); URLs revoked when the last view releases them (refCountedUrls.ts:34)",
+      "subscribers": [
+        "src/viewer/ViewerScene.tsx:1450"
+      ]
+    },
+    {
+      "file": "src/store/wallPictures.ts",
+      "name": "ref-counted object-URL cache of straightened wall pictures",
+      "class": "rendering",
+      "scope": "module (wallPictures.ts:17)",
+      "subscribers": [
+        "src/viewer/ViewerScene.tsx:971",
+        "src/ui/RoomDrawings.tsx:1140"
+      ]
+    },
+    {
+      "file": "src/persist/db.ts",
+      "name": "IndexedDB database furniture-builder, Dexie version 13, 16 tables (designs, projects, templates, researchDocs, researchMarks, images, decors, projectTemplates, prices, models, gapMarks, projectVersions, settings, accountLinks, bands, recentlyDeleted)",
+      "class": "persistent",
+      "scope": "device; one Dexie instance created at module load (db.ts:267)",
+      "persistedTo": "IndexedDB (db.ts:107, db.ts:242)",
+      "subscribers": [
+        "src/store/libraryStore.ts:84",
+        "src/persist/backup.ts:161",
+        "src/online/client.ts:119"
+      ],
+      "issues": [
+        "researchDocs and researchMarks are kept but no longer read or written (db.ts:95)",
+        "fastener rows share the prices table (db.ts:700)",
+        "settings holds device values that are not saved work: backup folder handle, backup status, reminder times (src/persist/backup.ts:55, src/ui/SavedData.tsx:46)"
+      ]
+    },
+    {
+      "file": "src/persist/db.ts",
+      "name": "localStorage furniture-builder:last-design and furniture-builder:last-project",
+      "class": "persistent",
+      "scope": "device; what to reopen (db.ts:839, db.ts:840)",
+      "persistedTo": "localStorage",
+      "subscribers": [
+        "src/ui/shell/SaveStatus.tsx:40"
+      ],
+      "issues": [
+        "a second key prefix beside fb:"
+      ]
+    },
+    {
+      "file": "src/persist/events.ts",
+      "name": "listeners, dirty (module variables)",
+      "class": "persistent",
+      "scope": "module; saved-row change bus and the rows changed since the last folder backup (events.ts:13, events.ts:21)",
+      "subscribers": [
+        "src/persist/backup.ts:345",
+        "src/online/client.ts:363",
+        "src/ui/History.tsx:271",
+        "src/ui/SavedData.tsx:54"
+      ],
+      "issues": [
+        "dirty is drained only by the folder backup (src/persist/backup.ts:305), after a folder is chosen; without a folder it keeps every key saved in the visit (bounded by the number of rows)"
+      ]
+    },
+    {
+      "file": "src/persist/backup.ts",
+      "name": "persistAsked, chosen, written, cache, timer, statusListeners (module variables)",
+      "class": "persistent",
+      "scope": "module; folder-backup session state (backup.ts:92, backup.ts:116, backup.ts:180, backup.ts:228, backup.ts:339)",
+      "persistedTo": "IndexedDB settings rows backup-folder, backup-status, persist-asked (backup.ts:55)",
+      "subscribers": [
+        "src/ui/App.tsx:97",
+        "src/ui/SavedData.tsx:99"
+      ]
+    },
+    {
+      "file": "src/persist/models.ts",
+      "name": "scenes (parsed 3D model cache)",
+      "class": "rendering",
+      "scope": "module; one parsed three.js scene per model id (models.ts:98)",
+      "subscribers": [
+        "src/viewer/ViewerScene.tsx:698"
+      ],
+      "issues": [
+        "entries are removed only by forgetModelScene (models.ts:126, called from src/ui/Models3D.tsx:423); disposal of the scene's GPU resources: not found in src/persist"
+      ]
+    },
+    {
+      "file": "src/persist/gltfRoom.ts",
+      "name": "frames (WeakMap of scan frames)",
+      "class": "rendering",
+      "scope": "module (gltfRoom.ts:67)"
+    },
+    {
+      "file": "src/persist/localPrefs.ts",
+      "name": "localStorage access (readLocal, writeLocal); owns no key",
+      "class": "persistent",
+      "scope": "device; 21 importers (measured fan-in)",
+      "persistedTo": "localStorage",
+      "issues": [
+        "keys are declared by each caller, no registry; src/langInit.ts:16 reads localStorage directly"
+      ]
+    },
+    {
+      "file": "src/online/client.ts",
+      "name": "backend, status, statusListeners, running, again, stopAuto (module variables)",
+      "class": "server",
+      "scope": "lazy chunk; sync engine state (client.ts:51, client.ts:85, client.ts:193, client.ts:354)",
+      "subscribers": [
+        "src/store/accountActions.ts:23"
+      ],
+      "issues": [
+        "status is copied into useAccount.sync"
+      ]
+    },
+    {
+      "file": "src/online/supabase.ts",
+      "name": "Supabase client and its session",
+      "class": "server",
+      "scope": "lazy chunk; created once per page (supabase.ts:62)",
+      "persistedTo": "browser storage managed by the Supabase SDK (persistSession, supabase.ts:64)",
+      "issues": [
+        "second record of the signed-in user beside fb:account"
+      ]
+    },
+    {
+      "file": "src/online/fake.ts",
+      "name": "FakeServer (in-memory backend for tests)",
+      "class": "server",
+      "scope": "test double kept in src (fake.ts:23); no production importer (measured fan-in 0)"
+    },
+    {
+      "file": "supabase/migrations/20261028000000_accounts.sql",
+      "name": "Postgres tables public.records, public.shares, public.share_opens",
+      "class": "server",
+      "scope": "backend; row-level security by owner (20261028000000_accounts.sql:21)",
+      "persistedTo": "Supabase Postgres",
+      "subscribers": [
+        "src/online/supabase.ts:117"
+      ],
+      "issues": [
+        "records.kind allows design, template, image only (20261028000000_accounts.sql:9): projects are not synced"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20261109000000_assistant.sql",
+      "name": "Postgres table public.assistant_usage",
+      "class": "server",
+      "scope": "backend; service role only (20261109000000_assistant.sql:10)",
+      "persistedTo": "Supabase Postgres",
+      "subscribers": [
+        "supabase/functions/assistant/index.ts:106"
+      ]
+    },
+    {
+      "file": "src/langInit.ts",
+      "name": "localStorage fb:lang, fb:print-lang; printReady",
+      "class": "persistent",
+      "scope": "device; read before the app loads (langInit.ts:16)",
+      "persistedTo": "localStorage",
+      "issues": [
+        "read with localStorage.getItem directly, written through writeLocal in src/ui/shell/LanguageMenu.tsx:23"
+      ]
+    },
+    {
+      "file": "src/core/catalog/types.ts",
+      "name": "safetyConfirmed (module variable in core)",
+      "class": "persistent",
+      "scope": "module in src/core, set by the UI (types.ts:141)",
+      "persistedTo": "localStorage furniture-builder:safety-confirmed (src/ui/Catalog.tsx:41)",
+      "subscribers": [
+        "src/ui/CatalogPage.tsx:234"
+      ],
+      "issues": [
+        "mutable device state inside the pure model layer; not reactive"
+      ]
+    },
+    {
+      "file": "src/core/wizard/steps.ts",
+      "name": "offered, offeredDefault, offeredVersion (module variables in core)",
+      "class": "editor-session",
+      "scope": "module in src/core; the boards the wizard offers, set by the screen that opens it (steps.ts:145)"
+    },
+    {
+      "file": "src/ui/pieceDrag.ts",
+      "name": "planHit, pending, clickAfterDrag (module variables)",
+      "class": "transient-ui",
+      "scope": "module; one drag gesture (pieceDrag.ts:23, pieceDrag.ts:39, pieceDrag.ts:48)"
+    },
+    {
+      "file": "src/ui/roomScanHold.ts",
+      "name": "held (the 3D model a room was made from)",
+      "class": "editor-session",
+      "scope": "module; session only, holds a three.js scene (roomScanHold.ts:10)",
+      "subscribers": [
+        "src/ui/Project.tsx:1781"
+      ]
+    },
+    {
+      "file": "src/ui/CanvasEditor.tsx",
+      "name": "outLensOn",
+      "class": "transient-ui",
+      "scope": "module (CanvasEditor.tsx:470)",
+      "subscribers": [
+        "src/ui/Elevation.tsx:313"
+      ]
+    },
+    {
+      "file": "src/ui/shell/SaveStatus.tsx",
+      "name": "started, save (component state)",
+      "class": "editor-session",
+      "scope": "component mounted on every page; gates and reports autosave (SaveStatus.tsx:33, SaveStatus.tsx:37)",
+      "issues": [
+        "autosave lives in a component effect with a 400 ms timer; no flush on pagehide or visibilitychange found in src"
+      ]
+    },
+    {
+      "file": "src/ui/shell/EditorWork.tsx",
+      "name": "view, sheetStop, outOpen, findOpen (component state)",
+      "class": "transient-ui",
+      "scope": "component; which view and sheet stop show (EditorWork.tsx:228, EditorWork.tsx:231, EditorWork.tsx:257)"
+    },
+    {
+      "file": "src/ui/Optimizer.tsx",
+      "name": "optimizer input",
+      "class": "persistent",
+      "scope": "component state of the Optimizer page (Optimizer.tsx:24)",
+      "persistedTo": "localStorage fb.optimizer.v1 (Optimizer.tsx:21)"
+    },
+    {
+      "file": "src/ui/Catalog.tsx",
+      "name": "catalog grouping preference",
+      "class": "persistent",
+      "scope": "module helpers (Catalog.tsx:43)",
+      "persistedTo": "localStorage furniture-builder:catalog-group (Catalog.tsx:40)"
+    },
+    {
+      "file": "src/ui/FindAction.tsx",
+      "name": "canvas coach seen flag",
+      "class": "persistent",
+      "scope": "component (FindAction.tsx:140)",
+      "persistedTo": "localStorage fb:canvas-coach"
+    },
+    {
+      "file": "src/ui/ProductPicker.tsx",
+      "name": "seller pictures switch",
+      "class": "persistent",
+      "scope": "component (ProductPicker.tsx:76)",
+      "persistedTo": "localStorage fb.sellerPictures (ProductPicker.tsx:23)"
+    },
+    {
+      "file": "src/ui/CountStepper.tsx",
+      "name": "count card folded flag",
+      "class": "persistent",
+      "scope": "component (CountStepper.tsx:14)",
+      "persistedTo": "localStorage fb:counts3d (CountStepper.tsx:12)"
+    },
+    {
+      "file": "src/ui/SavedData.tsx",
+      "name": "backup reminder times",
+      "class": "persistent",
+      "scope": "module helpers (SavedData.tsx:46)",
+      "persistedTo": "IndexedDB settings rows backup-reminder-days, device-notice-dismissed-at, backup-reminder-later-at, first-save-at, last-change-at"
+    },
+    {
+      "file": "src/viewer/section.ts",
+      "name": "now (section and isolate settings)",
+      "class": "rendering",
+      "scope": "module; session only (section.ts:22)"
+    },
+    {
+      "file": "src/viewer/renderBridge.ts",
+      "name": "stage, rendering, capture",
+      "class": "rendering",
+      "scope": "module; the live scene handed to the path tracer and the still capture (renderBridge.ts:11, renderBridge.ts:12, renderBridge.ts:25)",
+      "subscribers": [
+        "src/viewer/ViewerScene.tsx:515"
+      ]
+    },
+    {
+      "file": "src/viewer/orbiting.ts",
+      "name": "orbiting, moving, press, budget and frame counters",
+      "class": "rendering",
+      "scope": "module (orbiting.ts:14, orbiting.ts:61, orbiting.ts:219)"
+    },
+    {
+      "file": "src/viewer/pieceDrag.ts",
+      "name": "ghostNow, moveNow",
+      "class": "rendering",
+      "scope": "module; the 3D drag ghost and Move mode (pieceDrag.ts:27, pieceDrag.ts:43)"
+    },
+    {
+      "file": "src/viewer/AR.tsx",
+      "name": "ui, session, placement and about 30 more module variables",
+      "class": "rendering",
+      "scope": "module; one WebXR session (AR.tsx:179, AR.tsx:231)",
+      "issues": [
+        "large module-level state block; analysed by batch S2-D"
+      ]
+    },
+    {
+      "file": "src/viewer/sceneGeometry.tsx",
+      "name": "geoCache, followCache (WeakMap by panel)",
+      "class": "rendering",
+      "scope": "module (sceneGeometry.tsx:31, sceneGeometry.tsx:77)"
+    },
+    {
+      "file": "packages/i18n/src/index.ts",
+      "name": "lang and the loaded dictionaries",
+      "class": "persistent",
+      "scope": "module; set once at start from fb:lang (index.ts:25)",
+      "persistedTo": "localStorage fb:lang through src/langInit.ts:16"
+    }
+  ],
+  "notOwners": [
+    "src/store/assistantActions.ts",
+    "src/store/assistantRun.ts",
+    "src/store/designRoomActions.ts",
+    "src/store/designRunActions.ts",
+    "src/store/designState.ts",
+    "src/store/designVariables.ts",
+    "src/store/deviceValue.ts",
+    "src/store/libraryStore.ts",
+    "src/store/refCountedUrls.ts",
+    "src/store/saveToCatalog.ts",
+    "src/store/useEntered.ts",
+    "src/store/useMediaQuery.ts",
+    "src/store/versions.ts"
+  ]
+}
