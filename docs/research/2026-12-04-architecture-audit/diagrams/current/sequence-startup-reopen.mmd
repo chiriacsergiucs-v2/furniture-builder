@@ -32,5 +32,7 @@ sequenceDiagram
   else nothing to reopen
     Save->>Store: setState pristine true, the placeholder stays unsaved
   end
-  Note over Save: A failed read is swallowed by an empty catch. The placeholder stays.
-  Save->>Save: started true, autosave effects may now run
+  Note over Save: A failed read is swallowed by an empty catch. The placeholder stays and pristine stays false.
+  Save->>Save: started true, also after a failed read
+  Note over Save,Db: After a failed read the autosave effects save the placeholder, point the last-design pointer at it and clear the last-project pointer. Verified by reading, not run.
+  Save->>Lib: autosave effects may now run

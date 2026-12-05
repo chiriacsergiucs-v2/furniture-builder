@@ -1,24 +1,31 @@
 %% Title: Undo and redo sequence, current state at commit ddd58af
-%% Sources: flows/flow-undo-redo.md, modules/store.md, src/store/designStore.ts read at the baseline.
+%% Sources: flows/flow-undo-redo.md, modules/store.md, src/store/designStore.ts, src/ui/shell/AppBar.tsx and src/ui/shell/useEditorShortcuts.ts read at the baseline.
 %% Two histories exist: past and future for a piece, projectPast and projectFuture for a project.
+%% Corrected after review pass 2: the Undo button calls the store directly (src/ui/shell/AppBar.tsx:200);
+%% only the key press passes the shortcut guard (src/ui/shell/useEditorShortcuts.ts:28).
 sequenceDiagram
   actor User
-  participant Keys as useEditorShortcuts and EditorTools
+  participant Keys as useEditorShortcuts, window keydown
   participant Guard as editorShortcutAllowed
+  participant Bar as EditorTools in AppBar, Undo and Redo buttons
   participant Store as useDesign
   participant Core as src/core engines
   participant Views as Subscribed components
   participant Save as SaveStatus
-  User->>Keys: Ctrl Z or the Undo button
-  Keys->>Guard: is a dialog open, is a field focused
-  Guard-->>Keys: allowed
-  alt a piece is being edited
-    Keys->>Store: undo
+  alt key press
+    User->>Keys: Ctrl Z, with Shift for redo
+    Keys->>Guard: not in a field, no dialog or More menu open, editor page
+    Guard-->>Keys: allowed
+    Keys->>Store: getState, then the branch below
+  else button
+    User->>Bar: Undo or Redo, enabled only when the history has a step
+    Bar->>Store: getState, then the branch below, no guard
+  end
+  alt a standalone piece, or a project piece open in the piece editor
     Store->>Core: buildModel of the previous design
     Store->>Store: set design, model, past, future, selectedId, dirtyAt
-    Store->>Store: syncItem writes the piece into the open project
-  else project level
-    Keys->>Store: undoProject
+    Store->>Store: syncItem, a second set that writes the piece into the project, only when a project is open
+  else project view, a drilled piece included
     Store->>Core: buildProjectModel of the previous project
     Store->>Store: set project, projectModel, projectPast, projectFuture
   end

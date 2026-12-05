@@ -1,8 +1,11 @@
 %% Title: Autosave sequence, current state at commit ddd58af
 %% Sources: flows/flow-autosave.md, modules/persist-online.md, src/ui/shell/SaveStatus.tsx read at the baseline.
+%% Corrected after review pass 2: keepSessionVersion is src/store/versions.ts (imported at src/ui/shell/SaveStatus.tsx:14),
+%% not a libraryStore function; its failure is swallowed (src/ui/shell/SaveStatus.tsx:93).
 sequenceDiagram
   participant Store as useDesign
   participant Save as SaveStatus, mounted in AppBar
+  participant Versions as src/store/versions.ts
   participant Lib as libraryStore facade
   participant Db as src/persist/db.ts
   participant Idb as IndexedDB
@@ -10,11 +13,12 @@ sequenceDiagram
   participant Backup as src/persist/backup.ts
   participant Sync as src/online/client.ts
   participant Lists as SavedData and History
-  Store-->>Save: dirtyAt or projectDirtyAt changed
+  Store-->>Save: design, dirtyAt, project or projectDirtyAt changed
   alt project open
     Save->>Lib: rememberLastProject
     Save->>Save: 400 ms timer
-    Save->>Lib: keepSessionVersion, then saveProject
+    Save->>Versions: keepSessionVersion, not awaited, a failure is swallowed
+    Save->>Lib: saveProject
   else single piece, not pristine
     Save->>Lib: rememberLast
     Save->>Save: 400 ms timer, 0 ms when there is no dirtyAt
@@ -26,6 +30,7 @@ sequenceDiagram
   Bus-->>Backup: listener, setTimeout 0, folder backup about 4 s later
   Bus-->>Sync: listener only after sign in, sync about 3 s later
   Bus-->>Lists: listener, reload the lists
-  Db-->>Save: promise settles, status Saved or the error text
+  Db-->>Save: promise settles, state saved or failed, one failed text for every cause
+  Note over Save: The status text is rendered only on the editor page. On other pages a failed save shows nothing.
   Note over Save,Db: No flush on pagehide. A tab closed inside the 400 ms window loses the last edit.
   Note over Sync: Projects are not synced, only designs, templates and pictures.

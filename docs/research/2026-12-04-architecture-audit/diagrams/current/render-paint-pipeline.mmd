@@ -1,0 +1,35 @@
+%% Title: Paint pipeline after a store update, current state at commit ddd58af
+%% Sources: modules/viewer.md section 11, flows/flow-render.md, flows/flow-view-3d.md.
+%% Split from render-recalc-pipeline.mmd after review pass 2 (density). Starts where that diagram ends.
+%% Nothing here was measured: no render count and no frame time was taken.
+flowchart TD
+  V_SEL["Selectors fire in every subscribed component"]
+  V_MEMO["useView, one shared memo slot"]
+  V_WORKER["Nesting worker result"]
+  subgraph PAINT2D["2D paint"]
+    D_ELEV["Elevation SVG"]
+    D_PLAN["RoomPlan and RoomFront SVG"]
+    D_OUT["Output tabs and EstimateChip"]
+    D_PANEL["Inspector or ProjectPanel"]
+  end
+  subgraph PAINT3D["3D paint, only while mounted"]
+    G_SLOT["ViewerSlot gate"]
+    G_PANELS["Panels, mesh per panel from the view"]
+    G_RES["panelResources, geometry and material cache"]
+    G_EDGES["PanelEdges, Occlusion, RoomWalls, ModelItems"]
+    G_FRAME["three render on demand"]
+    G_BRIDGE["renderBridge, stage for picture export"]
+  end
+
+  V_SEL --> D_ELEV
+  V_SEL --> D_PLAN
+  V_SEL --> D_PANEL
+  V_MEMO --> D_OUT
+  V_WORKER -.-> D_OUT
+  V_MEMO --> G_SLOT
+  G_SLOT -.->|"lazy chunk"| G_PANELS
+  G_PANELS --> G_RES
+  G_PANELS --> G_EDGES
+  G_RES --> G_FRAME
+  G_EDGES --> G_FRAME
+  G_FRAME --> G_BRIDGE

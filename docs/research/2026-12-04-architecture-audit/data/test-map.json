@@ -8104,858 +8104,858 @@
   "untestedProductionDetail": [
     {
       "path": "src/ui/Project.tsx",
-      "lines": 2248,
+      "lines": 2247,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/viewer/ViewerScene.tsx",
-      "lines": 2010,
+      "lines": 2009,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/RoomDrawings.tsx",
-      "lines": 1473,
+      "lines": 1472,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/data-catalog.ts",
-      "lines": 1103,
+      "lines": 1102,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/catalog/furniture.ts",
-      "lines": 1095,
+      "lines": 1094,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Variables.tsx",
-      "lines": 792,
+      "lines": 791,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/variableCore.ts",
-      "lines": 778,
+      "lines": 777,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "packages/i18n/src/ru/core2.ts",
-      "lines": 775,
+      "lines": 774,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/wizardParts.tsx",
-      "lines": 770,
+      "lines": 769,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/catalog/storage.ts",
-      "lines": 737,
+      "lines": 736,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Models3D.tsx",
-      "lines": 714,
+      "lines": 713,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/projectModel.ts",
-      "lines": 673,
+      "lines": 672,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/RoomFill.tsx",
-      "lines": 673,
+      "lines": 672,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/projectRuns.ts",
-      "lines": 658,
+      "lines": 657,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/Shopping.tsx",
-      "lines": 654,
+      "lines": 653,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/EditorWork.tsx",
-      "lines": 620,
+      "lines": 619,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/corner.ts",
-      "lines": 616,
+      "lines": 615,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/viewer/Viewer3D.tsx",
-      "lines": 611,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/AccountDialog.tsx",
       "lines": 610,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/ui/MaterialDialog.tsx",
+      "path": "src/ui/AccountDialog.tsx",
       "lines": 609,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/ui/MaterialDialog.tsx",
+      "lines": 608,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/ui/Assembly.tsx",
-      "lines": 583,
+      "lines": 582,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/store/designState.ts",
-      "lines": 569,
+      "lines": 568,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "packages/i18n/src/ru/editors.ts",
-      "lines": 564,
+      "lines": 563,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/nesting/src/place.ts",
-      "lines": 552,
+      "lines": 551,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/core/projectProfiles.ts",
-      "lines": 536,
+      "lines": 535,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "packages/i18n/src/ru/info.ts",
-      "lines": 525,
+      "lines": 524,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/projectDoc.ts",
-      "lines": 511,
+      "lines": 510,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/Catalog.tsx",
-      "lines": 492,
+      "lines": 491,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/shell.ts",
-      "lines": 489,
+      "lines": 488,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/ProjectsPage.tsx",
-      "lines": 485,
+      "lines": 484,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/projectPlace.ts",
-      "lines": 484,
+      "lines": 483,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/Gaps.tsx",
-      "lines": 484,
+      "lines": 483,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Selection.tsx",
-      "lines": 472,
+      "lines": 471,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/projectMove.ts",
-      "lines": 453,
+      "lines": 452,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "packages/i18n/src/ru/project.ts",
-      "lines": 444,
+      "lines": 443,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/BoardBand.tsx",
-      "lines": 427,
+      "lines": 426,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/WizardForm.tsx",
-      "lines": 422,
+      "lines": 421,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/productTypes.ts",
-      "lines": 408,
+      "lines": 407,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/shell/AppBar.tsx",
-      "lines": 408,
+      "lines": 407,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/MoreMenu.tsx",
-      "lines": 396,
+      "lines": 395,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/RoomSurfaces.tsx",
-      "lines": 393,
+      "lines": 392,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Wizard.tsx",
-      "lines": 390,
+      "lines": 389,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/MeshEditDialog.tsx",
-      "lines": 375,
+      "lines": 374,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/viewer.ts",
-      "lines": 363,
+      "lines": 362,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/core.ts",
-      "lines": 354,
+      "lines": 353,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/store/designRunActions.ts",
-      "lines": 345,
+      "lines": 344,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/WallFill.tsx",
-      "lines": 331,
+      "lines": 330,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/data-parts.ts",
-      "lines": 328,
+      "lines": 327,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/catalog.ts",
-      "lines": 321,
+      "lines": 320,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/ShareDialogs.tsx",
-      "lines": 317,
+      "lines": 316,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Optimizer.tsx",
-      "lines": 309,
+      "lines": 308,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/RoomDrawingParts.tsx",
-      "lines": 302,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/Fasteners.tsx",
       "lines": 301,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/ui/fillParts.tsx",
+      "path": "src/ui/Fasteners.tsx",
       "lines": 300,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/ui/fillParts.tsx",
+      "lines": 299,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/viewer/pieceDrag.ts",
-      "lines": 293,
+      "lines": 292,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/DefinitionLists.tsx",
-      "lines": 283,
+      "lines": 282,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/account.ts",
-      "lines": 274,
+      "lines": 273,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/nesting/src/validate.ts",
-      "lines": 273,
+      "lines": 272,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/viewer/sceneGeometry.tsx",
-      "lines": 270,
+      "lines": 269,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/inspector.ts",
-      "lines": 267,
+      "lines": 266,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/ProductPicker.tsx",
-      "lines": 261,
+      "lines": 260,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/warning-text.ts",
-      "lines": 247,
+      "lines": 246,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/ShareCode.tsx",
-      "lines": 231,
+      "lines": 230,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Dialog.tsx",
-      "lines": 216,
+      "lines": 215,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/viewer/wallPictureDrag.ts",
-      "lines": 210,
+      "lines": 209,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/RoomWalls.tsx",
-      "lines": 205,
+      "lines": 204,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/material.ts",
-      "lines": 197,
+      "lines": 196,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/variables.ts",
-      "lines": 195,
+      "lines": 194,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Appearance.tsx",
-      "lines": 194,
+      "lines": 193,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Assistant.tsx",
-      "lines": 194,
+      "lines": 193,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/modelTypes.ts",
-      "lines": 186,
+      "lines": 185,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/core/designTypes.ts",
-      "lines": 184,
+      "lines": 183,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "packages/i18n/src/ru/kitchen.ts",
-      "lines": 182,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/viewer/pathtrace.ts",
       "lines": 181,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/viewer/pathtrace.ts",
+      "lines": 180,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/viewer/wallDrag.ts",
-      "lines": 171,
+      "lines": 170,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/panelset.ts",
-      "lines": 168,
+      "lines": 167,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "supabase/functions/assistant/index.ts",
-      "lines": 168,
+      "lines": 167,
       "reach": "not reachable from any test import"
     },
     {
       "path": "src/ui/shell/RecentlyDeleted.tsx",
-      "lines": 166,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/StraightenPhoto.tsx",
       "lines": 165,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/ui/StraightenPhoto.tsx",
+      "lines": 164,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/store/designVariables.ts",
-      "lines": 160,
+      "lines": 159,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/TemplateRevision.tsx",
-      "lines": 155,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/core/catalog/helpers.ts",
       "lines": 154,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/ui/ProjectSettings.tsx",
+      "path": "src/core/catalog/helpers.ts",
       "lines": 153,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/ui/ReviewPack.tsx",
-      "lines": 151,
+      "path": "src/ui/ProjectSettings.tsx",
+      "lines": 152,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/store/designRoomActions.ts",
+      "path": "src/ui/ReviewPack.tsx",
       "lines": 150,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/store/designRoomActions.ts",
+      "lines": 149,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/core/catalog/custom.ts",
-      "lines": 148,
+      "lines": 147,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "supabase/functions/assistant/prompt.ts",
-      "lines": 147,
+      "lines": 146,
       "reach": "not reachable from any test import"
     },
     {
       "path": "src/ui/SellerLinks.tsx",
-      "lines": 144,
+      "lines": 143,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/listValues.ts",
-      "lines": 141,
-      "reach": "re-exported by a file a test imports"
-    },
-    {
-      "path": "packages/nesting/src/types.ts",
       "lines": 140,
       "reach": "re-exported by a file a test imports"
     },
     {
-      "path": "src/ui/SaveToCatalog.tsx",
+      "path": "packages/nesting/src/types.ts",
       "lines": 139,
+      "reach": "re-exported by a file a test imports"
+    },
+    {
+      "path": "src/ui/SaveToCatalog.tsx",
+      "lines": 138,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/useEstimate.ts",
-      "lines": 131,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "packages/i18n/src/ru/data-wizard.ts",
       "lines": 130,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/viewer/axisDrag.ts",
+      "path": "packages/i18n/src/ru/data-wizard.ts",
       "lines": 129,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/viewer/axisDrag.ts",
+      "lines": 128,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/ui/SheetHandle.tsx",
-      "lines": 127,
+      "lines": 126,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/surfaces.ts",
-      "lines": 125,
+      "lines": 124,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/materialTypes.ts",
-      "lines": 123,
+      "lines": 122,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/store/wallPictures.ts",
-      "lines": 123,
+      "lines": 122,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Replace.tsx",
-      "lines": 123,
+      "lines": 122,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/SaveStatus.tsx",
-      "lines": 113,
+      "lines": 112,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/wizard/axes.ts",
-      "lines": 108,
+      "lines": 107,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/useEditorShortcuts.ts",
-      "lines": 108,
+      "lines": 107,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/OutletDistances.tsx",
-      "lines": 106,
+      "lines": 105,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/panel.ts",
-      "lines": 104,
+      "lines": 103,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Info.tsx",
-      "lines": 101,
+      "lines": 100,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/MoveTo.tsx",
-      "lines": 94,
+      "lines": 93,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/wallFromModel.ts",
-      "lines": 89,
+      "lines": 88,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/Settings.tsx",
-      "lines": 87,
+      "lines": 86,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/icons.tsx",
-      "lines": 85,
+      "lines": 84,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/CompatRules.tsx",
-      "lines": 79,
+      "lines": 78,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/viewer/pathtraceGpu.ts",
-      "lines": 77,
+      "lines": 76,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/sellers.ts",
-      "lines": 75,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/KitPanel.tsx",
       "lines": 74,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/ui/KitPanel.tsx",
+      "lines": 73,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/core/roles.ts",
-      "lines": 71,
+      "lines": 70,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/PieceList.tsx",
-      "lines": 71,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/SizeShareField.tsx",
-      "lines": 71,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/WallBehind.tsx",
       "lines": 70,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/ui/shell/useCardHistory.ts",
+      "path": "src/ui/SizeShareField.tsx",
+      "lines": 70,
+      "reach": "reachable through imports of tested files"
+    },
+    {
+      "path": "src/ui/WallBehind.tsx",
       "lines": 69,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/ui/Templates.tsx",
+      "path": "src/ui/shell/useCardHistory.ts",
       "lines": 68,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "packages/i18n/src/ru/wizard.ts",
+      "path": "src/ui/Templates.tsx",
       "lines": 67,
+      "reach": "reachable through imports of tested files"
+    },
+    {
+      "path": "packages/i18n/src/ru/wizard.ts",
+      "lines": 66,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/ViewerSlot.tsx",
-      "lines": 67,
+      "lines": 66,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/useNesting.ts",
-      "lines": 67,
+      "lines": 66,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/index.ts",
-      "lines": 59,
+      "lines": 58,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/store/useTheme.ts",
-      "lines": 56,
+      "lines": 55,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/store/focusedProblem.ts",
-      "lines": 55,
+      "lines": 54,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/viewer/modelResize.ts",
-      "lines": 55,
+      "lines": 54,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/viewer/heightDrag.ts",
-      "lines": 52,
+      "lines": 51,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/appearance.ts",
-      "lines": 49,
+      "lines": 48,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/ViewOptions.tsx",
-      "lines": 49,
+      "lines": 48,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/viewer/exportScene.ts",
-      "lines": 49,
+      "lines": 48,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/EstimateChip.tsx",
-      "lines": 46,
+      "lines": 45,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/store/refCountedUrls.ts",
-      "lines": 44,
+      "lines": 43,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/setRoom.ts",
-      "lines": 43,
+      "lines": 42,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "packages/i18n/src/ru/assistant.ts",
-      "lines": 42,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/core/shopping-types.ts",
-      "lines": 42,
-      "reach": "re-exported by a file a test imports"
-    },
-    {
-      "path": "src/viewer/section.ts",
-      "lines": 42,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/PieceSettings.tsx",
       "lines": 41,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/core/kernelTypes.ts",
+      "path": "src/core/shopping-types.ts",
+      "lines": 41,
+      "reach": "re-exported by a file a test imports"
+    },
+    {
+      "path": "src/viewer/section.ts",
+      "lines": 41,
+      "reach": "reachable through imports of tested files"
+    },
+    {
+      "path": "src/ui/PieceSettings.tsx",
       "lines": 40,
+      "reach": "reachable through imports of tested files"
+    },
+    {
+      "path": "src/core/kernelTypes.ts",
+      "lines": 39,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/ui/shell/PrintHost.tsx",
-      "lines": 39,
+      "lines": 38,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/DimensionField.tsx",
-      "lines": 37,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "packages/i18n/src/ru/prints.ts",
       "lines": 36,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/store/useSnap.ts",
+      "path": "packages/i18n/src/ru/prints.ts",
       "lines": 35,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/core/panelRoles.ts",
+      "path": "src/store/useSnap.ts",
       "lines": 34,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/online/sellerPictureFile.ts",
+      "path": "src/core/panelRoles.ts",
       "lines": 33,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "packages/i18n/src/ru/flows.ts",
+      "path": "src/online/sellerPictureFile.ts",
       "lines": 32,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/ui/shell/usePage.ts",
+      "path": "packages/i18n/src/ru/flows.ts",
       "lines": 31,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/store/useSolidWalls.ts",
+      "path": "src/ui/shell/usePage.ts",
       "lines": 30,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "packages/nesting/src/worker.ts",
+      "path": "src/store/useSolidWalls.ts",
       "lines": 29,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/store/useNewWizard.ts",
-      "lines": 27,
+      "path": "packages/nesting/src/worker.ts",
+      "lines": 28,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/store/clearances.ts",
+      "path": "src/store/useNewWizard.ts",
       "lines": 26,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/store/clearances.ts",
+      "lines": 25,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/store/useEntered.ts",
-      "lines": 25,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/ui/roomScanHold.ts",
-      "lines": 25,
-      "reach": "reachable through imports of tested files"
-    },
-    {
-      "path": "src/online/SellerPicture.tsx",
       "lines": 24,
       "reach": "reachable through imports of tested files"
     },
     {
-      "path": "src/store/useMoveAlone.ts",
+      "path": "src/ui/roomScanHold.ts",
+      "lines": 24,
+      "reach": "reachable through imports of tested files"
+    },
+    {
+      "path": "src/online/SellerPicture.tsx",
       "lines": 23,
       "reach": "reachable through imports of tested files"
     },
     {
+      "path": "src/store/useMoveAlone.ts",
+      "lines": 22,
+      "reach": "reachable through imports of tested files"
+    },
+    {
       "path": "src/ui/pieceLockHint.ts",
-      "lines": 21,
+      "lines": 20,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/upLevel.ts",
-      "lines": 21,
+      "lines": 20,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/store/useMediaQuery.ts",
-      "lines": 20,
+      "lines": 19,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/shell/checkCounts.ts",
-      "lines": 20,
+      "lines": 19,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/i18n/src/ru/base.ts",
-      "lines": 19,
+      "lines": 18,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/store/deviceValue.ts",
-      "lines": 19,
+      "lines": 18,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/selectionLabel.ts",
-      "lines": 17,
+      "lines": 16,
       "reach": "re-exported by a file a test imports"
     },
     {
       "path": "src/core/placement.ts",
-      "lines": 15,
+      "lines": 14,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/varLimits.ts",
-      "lines": 15,
+      "lines": 14,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/i18n.tsx",
-      "lines": 15,
+      "lines": 14,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "packages/nesting/src/client.ts",
-      "lines": 10,
+      "lines": 9,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/escapeHtml.ts",
-      "lines": 7,
+      "lines": 6,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/limits.ts",
-      "lines": 7,
+      "lines": 6,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/core/clamp.ts",
-      "lines": 3,
+      "lines": 2,
       "reach": "reachable through imports of tested files"
     },
     {
       "path": "src/ui/svgId.ts",
-      "lines": 3,
+      "lines": 2,
       "reach": "reachable through imports of tested files"
     }
   ],
   "hardToTest": [
     {
       "path": "src/ui/Inspector.tsx",
-      "reason": "Verified by reading: 2355 lines with about 23 components in one module and 55 store-hook call sites over 5 store modules; only Inspector (line 156), InsideEditor (240), selectionLabel (85) and selectionChain (445) are exported, so SpaceEditor (539), SplitEditor (1006), CabinetEditor (1249), CornerEditor (1651), PanelSetEditor (1886) and DeskEditor (2150) cannot be rendered alone. A test has to drive the global design and UI stores into the right selection first (as tests/enter-and-focus.test.tsx:45 does). Four test files import it directly."
+      "reason": "Verified by reading: 2354 lines with about 23 components in one module and 55 store-hook call sites over 5 store modules; only Inspector (line 156), InsideEditor (240), selectionLabel (85) and selectionChain (445) are exported, so SpaceEditor (539), SplitEditor (1006), CabinetEditor (1249), CornerEditor (1651), PanelSetEditor (1886) and DeskEditor (2150) cannot be rendered alone. A test has to drive the global design and UI stores into the right selection first (as tests/enter-and-focus.test.tsx:45 does). Four test files import it directly."
     },
     {
       "path": "src/ui/Project.tsx",
-      "reason": "Verified by reading: 2248 lines, 77 store-hook call sites over 6 store modules and 22 useState calls; RoomSection (line 1726, 518 lines, the longest function), PieceMenu (681), ArrangeFields (1019) and RunParts (1608) are module-private. No test file imports it; it is exercised only through the whole app in the find-it files."
+      "reason": "Verified by reading: 2247 lines, 77 store-hook call sites over 6 store modules and 22 useState calls; RoomSection (line 1726, 518 lines, the longest function), PieceMenu (681), ArrangeFields (1019) and RunParts (1608) are module-private. No test file imports it; it is exercised only through the whole app in the find-it files."
     },
     {
       "path": "src/viewer/ViewerScene.tsx",
@@ -8983,7 +8983,7 @@
     },
     {
       "path": "src/ui/RoomDrawings.tsx",
-      "reason": "Verified by reading: 1473 lines of SVG drawing and pointer handling with 39 store-hook call sites; pointer positions depend on layout, which jsdom does not compute (tests/find-it/setup.tsx:2). No direct test import."
+      "reason": "Verified by reading: 1472 lines of SVG drawing and pointer handling with 39 store-hook call sites; pointer positions depend on layout, which jsdom does not compute (tests/find-it/setup.tsx:2). No direct test import."
     },
     {
       "path": "src/ui/shell/EditorWork.tsx",

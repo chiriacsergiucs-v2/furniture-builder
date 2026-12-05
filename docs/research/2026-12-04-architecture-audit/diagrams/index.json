@@ -1084,7 +1084,7 @@
     "state": "current",
     "name": "editor-event-flow",
     "file": "diagrams/current/editor-event-flow.mmd",
-    "title": "Editor event flow: DOM events, window listeners and the channels that are not props or selectors (current state)",
+    "title": "Editor event flow: pointer and field events and the channels that are not props or selectors (current state)",
     "nodes": [
       {
         "id": "EVENTS",
@@ -1105,21 +1105,6 @@
         "id": "E_PTR3D",
         "label": "Pointer events in the 3D canvas",
         "ref": "src/viewer/ViewerScene.tsx"
-      },
-      {
-        "id": "E_KEY",
-        "label": "Window keydown",
-        "ref": "src/ui/shell/useEditorShortcuts.ts"
-      },
-      {
-        "id": "E_HASH",
-        "label": "hashchange",
-        "ref": "src/ui/shell/usePage.ts"
-      },
-      {
-        "id": "E_POP",
-        "label": "popstate",
-        "ref": "src/ui/shell/useCardHistory.ts"
       },
       {
         "id": "E_FIELD",
@@ -1155,46 +1140,6 @@
         "id": "H_VIEWER",
         "label": "3D click and drag handlers",
         "ref": "src/viewer/pieceDrag.ts"
-      },
-      {
-        "id": "H_KEYS",
-        "label": "Editor shortcuts",
-        "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
-      },
-      {
-        "id": "H_ESC_PLAN",
-        "label": "Esc on the plan",
-        "ref": "src/ui/RoomDrawings.tsx"
-      },
-      {
-        "id": "H_ESC_CARD",
-        "label": "Esc for the canvas card",
-        "ref": "src/ui/shell/EditorWork.tsx"
-      },
-      {
-        "id": "H_ESC_DRAG",
-        "label": "Esc during a list drag",
-        "ref": "src/ui/pieceDrag.ts"
-      },
-      {
-        "id": "H_GUARD",
-        "label": "Shortcut guard",
-        "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
-      },
-      {
-        "id": "H_UP",
-        "label": "Up one level",
-        "ref": "src/ui/upLevel.ts#upOneLevel"
-      },
-      {
-        "id": "H_PAGE",
-        "label": "Hash routing",
-        "ref": "src/ui/shell/usePage.ts#usePage"
-      },
-      {
-        "id": "H_CARDHIST",
-        "label": "Back closes the card",
-        "ref": "src/ui/shell/useCardHistory.ts#useCardHistory"
       },
       {
         "id": "H_MMFIELD",
@@ -1260,6 +1205,149 @@
         "id": "USEUI",
         "label": "UI store",
         "ref": "src/store/uiStore.ts#useUi"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "editor-keyboard-flow",
+    "file": "diagrams/current/editor-keyboard-flow.mmd",
+    "title": "Editor keyboard and navigation flow: every Esc consumer, the shortcut guard, hash and history (current state)",
+    "nodes": [
+      {
+        "id": "E_KEY",
+        "label": "A keydown event",
+        "ref": "src/ui/shell/useEditorShortcuts.ts"
+      },
+      {
+        "id": "CAPTURE",
+        "label": "Capture-phase listeners on window or document (subgraph)",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "K_DRAGS",
+        "label": "Esc cancels a running drag: the plan (RoomDrawings.tsx:221), the piece list (ui/pieceDrag.ts:165), a model on the plan (Models3D.tsx:581), and the 3D drags (viewer/axisDrag.ts:117, pieceDrag.ts:270, wallDrag.ts:156, wallPictureDrag.ts:195)",
+        "ref": "src/ui/RoomDrawings.tsx#onEsc"
+      },
+      {
+        "id": "K_CARD",
+        "label": "Esc closes the canvas card (EditorWork.tsx:304)",
+        "ref": "src/ui/shell/EditorWork.tsx#EditorWork"
+      },
+      {
+        "id": "K_POPCAP",
+        "label": "Esc closes the view options (ViewOptions.tsx:27) or an info popover (controls.tsx:561)",
+        "ref": "src/ui/ViewOptions.tsx"
+      },
+      {
+        "id": "ELEMENT",
+        "label": "Handlers on the focused element or its ancestors (subgraph)",
+        "ref": "src/ui/controls.tsx"
+      },
+      {
+        "id": "K_FIELDS",
+        "label": "Esc restores the saved value: MmField (controls.tsx:105), Clearances.tsx:65, OutletDistances.tsx:50, SizeShareField.tsx:54, Inspector.tsx:1589 and :1635",
+        "ref": "src/ui/controls.tsx#MmField"
+      },
+      {
+        "id": "K_SHEETDLG",
+        "label": "Esc closes the sheet dialog when the key comes from its own element (Dialog.tsx:91)",
+        "ref": "src/ui/Dialog.tsx#SheetDialog"
+      },
+      {
+        "id": "K_PIN",
+        "label": "Esc closes the problem pin (Elevation.tsx:735)",
+        "ref": "src/ui/Elevation.tsx#Elevation"
+      },
+      {
+        "id": "K_PIECELIST",
+        "label": "Esc closes the piece list (PieceList.tsx:41)",
+        "ref": "src/ui/PieceList.tsx"
+      },
+      {
+        "id": "K_SPACE",
+        "label": "Enter or Space selects: a space (Elevation.tsx:441), a plan piece (RoomDrawings.tsx:546), a tree row (StructureTree.tsx:153)",
+        "ref": "src/ui/Elevation.tsx#Elevation"
+      },
+      {
+        "id": "BUBBLE",
+        "label": "Bubble-phase listeners on document and window (subgraph)",
+        "ref": "src/ui/shell/useEditorShortcuts.ts"
+      },
+      {
+        "id": "K_MENUS",
+        "label": "Esc closes a piece menu (Project.tsx:743) or a Projects row menu (shell/ProjectsPage.tsx:448)",
+        "ref": "src/ui/Project.tsx"
+      },
+      {
+        "id": "K_MORE",
+        "label": "Esc and arrow keys in the More menu (shell/MoreMenu.tsx:109)",
+        "ref": "src/ui/shell/MoreMenu.tsx#MoreMenu"
+      },
+      {
+        "id": "H_KEYS",
+        "label": "Editor shortcuts (shell/useEditorShortcuts.ts:104)",
+        "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
+      },
+      {
+        "id": "K_TURN3D",
+        "label": "R and Shift+R turn the selected piece (viewer/Viewer3D.tsx:251); the only key listener of the 3D view outside its drags",
+        "ref": "src/viewer/Viewer3D.tsx"
+      },
+      {
+        "id": "K_MODAL",
+        "label": "Native cancel event of a modal dialog (Dialog.tsx:170, Confirm.tsx:78)",
+        "ref": "src/ui/Dialog.tsx#ModalDialog"
+      },
+      {
+        "id": "H_GUARD",
+        "label": "Shortcut guard",
+        "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
+      },
+      {
+        "id": "H_UP",
+        "label": "Up one level",
+        "ref": "src/ui/upLevel.ts#upOneLevel"
+      },
+      {
+        "id": "USEDESIGN",
+        "label": "Design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "USEUI",
+        "label": "UI store",
+        "ref": "src/store/uiStore.ts#useUi"
+      },
+      {
+        "id": "CARD",
+        "label": "Card and sheet state",
+        "ref": "src/ui/shell/EditorWork.tsx#EditorWork"
+      },
+      {
+        "id": "E_HASH",
+        "label": "hashchange",
+        "ref": "src/ui/shell/usePage.ts"
+      },
+      {
+        "id": "H_PAGE",
+        "label": "Hash routing",
+        "ref": "src/ui/shell/usePage.ts#usePage"
+      },
+      {
+        "id": "APP",
+        "label": "App holds the page state and passes active to the editor",
+        "ref": "src/ui/App.tsx#App"
+      },
+      {
+        "id": "E_POP",
+        "label": "popstate",
+        "ref": "src/ui/shell/useCardHistory.ts"
+      },
+      {
+        "id": "H_CARDHIST",
+        "label": "Back closes the card",
+        "ref": "src/ui/shell/useCardHistory.ts#useCardHistory"
       }
     ]
   },
@@ -1518,7 +1606,7 @@
     "state": "current",
     "name": "render-recalc-pipeline",
     "file": "diagrams/current/render-recalc-pipeline.mmd",
-    "title": "Render and recalculation pipeline: what runs after one committed edit (current state)",
+    "title": "Recalculation pipeline: what runs between one committed edit and the store update, and the derived view (current state)",
     "nodes": [
       {
         "id": "EDIT",
@@ -1526,29 +1614,69 @@
         "ref": "src/store/designStore.ts"
       },
       {
-        "id": "RECALC",
-        "label": "Recalculation (subgraph)",
-        "ref": "src/store/designStore.ts"
+        "id": "PIECE",
+        "label": "Piece commit pipeline (subgraph)",
+        "ref": "src/store/designStore.ts#commit"
       },
       {
-        "id": "R_LOCKS",
-        "label": "Lock and binding checks",
-        "ref": "src/core/sizeLock.ts"
+        "id": "P_LOCKS",
+        "label": "Piece lock checks",
+        "ref": "src/core/sizeLock.ts#resizeBlocked"
+      },
+      {
+        "id": "P_BIND",
+        "label": "Piece bindings and the brand rule",
+        "ref": "src/core/variableCore.ts#applyDesignBindings"
+      },
+      {
+        "id": "P_STAG",
+        "label": "Stagger refresh of the edited piece",
+        "ref": "src/store/designStore.ts#refreshStagger"
+      },
+      {
+        "id": "P_MODEL",
+        "label": "The piece model the store keeps",
+        "ref": "src/store/designStore.ts#buildModel"
+      },
+      {
+        "id": "PROJECT",
+        "label": "Project commit pipeline (subgraph); the 19 calls are listed in modules/store.md",
+        "ref": "src/store/designStore.ts#commitProject"
       },
       {
         "id": "R_SYNC",
-        "label": "Keep-in-step passes",
-        "ref": "src/core/linked.ts"
+        "label": "Calls 1 to 2: linked copies and template references",
+        "ref": "src/core/linked.ts#propagateLinks"
+      },
+      {
+        "id": "R_LOCKS",
+        "label": "Calls 3 to 4: project lock checks",
+        "ref": "src/core/sizeLock.ts#sizeLockBlocked"
+      },
+      {
+        "id": "R_BIND",
+        "label": "Calls 5 to 9: value sets, bindings, re-made parts, held check",
+        "ref": "src/core/variables.ts#applyBindings"
       },
       {
         "id": "R_STAG",
-        "label": "Stagger refresh",
-        "ref": "src/store/designStore.ts"
+        "label": "Call 10: stagger refresh of every staggered piece",
+        "ref": "src/store/designStore.ts#restagger"
       },
       {
         "id": "R_PRUNE",
-        "label": "Prune and refresh passes",
-        "ref": "src/store/designStore.ts"
+        "label": "Calls 11 to 19: prune and refresh",
+        "ref": "src/store/designStore.ts#pruneWorktopEdges"
+      },
+      {
+        "id": "R_PROJ",
+        "label": "Project engine",
+        "ref": "src/core/projectModel.ts#buildProjectModel"
+      },
+      {
+        "id": "R_PLACE",
+        "label": "Piece placement with cache",
+        "ref": "src/core/projectPlace.ts#placeItem"
       },
       {
         "id": "R_BUILD",
@@ -1564,16 +1692,6 @@
         "id": "R_CHECKS",
         "label": "Checks",
         "ref": "src/core/build.ts"
-      },
-      {
-        "id": "R_PLACE",
-        "label": "Piece placement with cache",
-        "ref": "src/core/projectPlace.ts#placeItem"
-      },
-      {
-        "id": "R_PROJ",
-        "label": "Project engine",
-        "ref": "src/core/projectModel.ts#buildProjectModel"
       },
       {
         "id": "R_SET",
@@ -1613,6 +1731,34 @@
       {
         "id": "V_WORKER",
         "label": "Nesting worker",
+        "ref": "packages/nesting/src/worker.ts"
+      },
+      {
+        "id": "PAINT",
+        "label": "2D and 3D paint (drawn in render-paint-pipeline)",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "render-paint-pipeline",
+    "file": "diagrams/current/render-paint-pipeline.mmd",
+    "title": "Paint pipeline: what repaints in 2D and 3D after one store update (current state)",
+    "nodes": [
+      {
+        "id": "V_SEL",
+        "label": "Selector subscribers",
+        "ref": "src/ui"
+      },
+      {
+        "id": "V_MEMO",
+        "label": "Shared memo slot",
+        "ref": "src/store/useView.ts#useView"
+      },
+      {
+        "id": "V_WORKER",
+        "label": "Nesting worker result",
         "ref": "packages/nesting/src/worker.ts"
       },
       {
@@ -1828,13 +1974,13 @@
       },
       {
         "id": "PiecePipe",
-        "label": "Piece commit pipeline",
-        "ref": "src/store/designStore.ts"
+        "label": "Piece commit pipeline (commit)",
+        "ref": "src/store/designStore.ts#commit"
       },
       {
         "id": "ProjectPipe",
-        "label": "Project commit pipeline",
-        "ref": "src/store/designStore.ts"
+        "label": "Project commit pipeline (commitProject); runs only for a drilled piece on this path",
+        "ref": "src/store/designStore.ts#commitProject"
       },
       {
         "id": "Core",
@@ -1848,8 +1994,8 @@
       },
       {
         "id": "Save",
-        "label": "Autosave effect",
-        "ref": "src/ui/shell/SaveStatus.tsx"
+        "label": "Autosave effects",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
       },
       {
         "id": "Db",
@@ -1873,6 +2019,11 @@
         "id": "Save",
         "label": "Autosave component",
         "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "Versions",
+        "label": "Session version kept at the first change of a project",
+        "ref": "src/store/versions.ts#keepSessionVersion"
       },
       {
         "id": "Lib",
@@ -1924,13 +2075,18 @@
       },
       {
         "id": "Keys",
-        "label": "Shortcut and button entry points",
+        "label": "Keyboard entry point",
         "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
       },
       {
         "id": "Guard",
-        "label": "Shortcut guard",
+        "label": "Shortcut guard, on the key path only",
         "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
+      },
+      {
+        "id": "Bar",
+        "label": "Undo and Redo buttons, which call the store directly",
+        "ref": "src/ui/shell/AppBar.tsx#EditorTools"
       },
       {
         "id": "Store",

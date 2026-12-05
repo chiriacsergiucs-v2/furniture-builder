@@ -267,7 +267,7 @@ Each extraction plan should list the guard allowlists it has to edit.
 
 ## 4. Production files with no direct test import
 
-**Measured** (definition in section 1): 169 of 381 production source files (44 209 of about 109 100 lines) are in
+**Measured** (definition in section 1): 169 of 381 production source files (44 040 of 108 734 lines, `wc -l` at the baseline; the first version of this section counted one line too many per file, corrected after review pass 2) are in
 no test's `protects` list. This says "no direct test import". It does **not** say the file is untested or broken.
 
 | Reach of those 169 files | Files |
@@ -278,22 +278,22 @@ no test's `protects` list. This says "no direct test import". It does **not** sa
 
 | Area | No direct import / files | Lines |
 | ---- | ------------------------ | ----- |
-| `src/ui` | 75 / 113 | 21 172 |
-| `src/core` | 30 / 148 | 8 542 |
-| `packages/i18n` (mostly the Russian tables) | 26 / 29 | 7 262 |
-| `src/viewer` | 13 / 22 | 4 150 |
-| `src/store` | 16 / 41 | 1 707 |
-| `packages/nesting` (imported through its index) | 5 / 6 | 1 004 |
-| `supabase/functions` | 2 / 2 | 315 |
-| `src/online` | 2 / 7 | 57 |
+| `src/ui` | 75 / 113 | 21 097 |
+| `src/core` | 30 / 148 | 8 512 |
+| `packages/i18n` (mostly the Russian tables) | 26 / 29 | 7 236 |
+| `src/viewer` | 13 / 22 | 4 137 |
+| `src/store` | 16 / 41 | 1 691 |
+| `packages/nesting` (imported through its index) | 5 / 6 | 999 |
+| `supabase/functions` | 2 / 2 | 313 |
+| `src/online` | 2 / 7 | 55 |
 | `src/persist`, `src/shared` | 0 / 11 | 0 |
 
-The fifteen largest: `src/ui/Project.tsx` (2248), `src/viewer/ViewerScene.tsx` (2010), `src/ui/RoomDrawings.tsx`
-(1473), `packages/i18n/src/ru/data-catalog.ts` (1103), `src/core/catalog/furniture.ts` (1095),
-`src/ui/Variables.tsx` (792), `src/core/variableCore.ts` (778, re-exported), `packages/i18n/src/ru/core2.ts` (775),
-`src/ui/wizardParts.tsx` (770), `src/core/catalog/storage.ts` (737), `src/ui/Models3D.tsx` (714),
-`src/core/projectModel.ts` (673, re-exported), `src/ui/RoomFill.tsx` (673), `src/core/projectRuns.ts` (658,
-re-exported), `src/ui/Shopping.tsx` (654). The full list with the reach of each file is
+The fifteen largest: `src/ui/Project.tsx` (2247), `src/viewer/ViewerScene.tsx` (2009), `src/ui/RoomDrawings.tsx`
+(1472), `packages/i18n/src/ru/data-catalog.ts` (1102), `src/core/catalog/furniture.ts` (1094),
+`src/ui/Variables.tsx` (791), `src/core/variableCore.ts` (777, re-exported), `packages/i18n/src/ru/core2.ts` (774),
+`src/ui/wizardParts.tsx` (769), `src/core/catalog/storage.ts` (736), `src/ui/Models3D.tsx` (713),
+`src/core/projectModel.ts` (672, re-exported), `src/ui/RoomFill.tsx` (672), `src/core/projectRuns.ts` (657,
+re-exported), `src/ui/Shopping.tsx` (653). The full list with the reach of each file is
 `untestedProductionDetail` in the map.
 
 Reading of the table (**theoretical**): the core and storage layers are imported directly by their tests; the UI
@@ -452,9 +452,9 @@ Severity is a judgement. Finding ids are assigned in stage 3; these are inputs.
 2. **End-to-end coverage is unobserved.** 101 browser scripts, 25 463 lines, run only on request
    (tools/regress.mjs:1). They are the only tests of layout, CSS, WebGL and the 3D view. Their pass state at the
    audited commit is unknown. Verified by reading; not run.
-3. **The two largest UI files have little or no direct test.** `src/ui/Project.tsx` (2248 lines): none.
-   `src/viewer/ViewerScene.tsx` (2010 lines): none, and its parent is mocked (tests/find-it/setup.tsx:29).
-   `src/ui/Inspector.tsx` (2355 lines): four files (tests/enter-and-focus.test.tsx:45). Measured.
+3. **The two largest UI files have little or no direct test.** `src/ui/Project.tsx` (2247 lines): none.
+   `src/viewer/ViewerScene.tsx` (2009 lines): none, and its parent is mocked (tests/find-it/setup.tsx:29).
+   `src/ui/Inspector.tsx` (2354 lines): four files (tests/enter-and-focus.test.tsx:45). Measured.
 4. **A ship pull request skips the whole suite** on the subject of its last commit
    (.github/workflows/ci.yml:37, .github/workflows/ci.yml:110). Verified by reading.
 5. **Core-only and `vitest related` runs select by import**, so guards that scan source as text can be left out

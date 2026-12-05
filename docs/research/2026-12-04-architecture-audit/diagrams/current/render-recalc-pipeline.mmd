@@ -1,20 +1,29 @@
-%% Title: Render and recalculation pipeline, current state at commit ddd58af
-%% Sources: flows/flow-geometry-recalc.md, flows/flow-dimension-change.md, modules/store.md, modules/viewer.md section 11.
-%% Every step is synchronous on the main thread except the worker and the lazy chunk. No step is cached unless marked.
+%% Title: Recalculation pipeline, current state at commit ddd58af
+%% Sources: flows/flow-geometry-recalc.md, flows/flow-dimension-change.md, modules/store.md (the numbered list of the 19 commitProject calls).
+%% Every step is synchronous on the main thread except the worker. No step is cached unless marked.
+%% Order corrected after review pass 2: commitProject runs links and template references before the lock checks
+%% (src/store/designStore.ts:321 to :327). What paints after the store update is in render-paint-pipeline.mmd.
 flowchart TD
   EDIT["Committed edit"]
-  subgraph RECALC["Recalculation, inside the store action"]
-    R_LOCKS["Size lock and binding checks"]
-    R_SYNC["propagateLinks, syncRef, syncSets"]
-    R_STAG["restagger, builds a model to read it"]
-    R_PRUNE["Nine prune and refresh passes"]
-    R_BUILD["buildModel, no cache"]
-    R_CAB["buildCabinet and the other generators"]
-    R_CHECKS["Independent checks, diagnostics"]
-    R_PLACE["placeItem, WeakMap cache by item"]
-    R_PROJ["buildProjectModel"]
-    R_SET["set, one store update"]
+  subgraph PIECE["commit, piece pipeline"]
+    P_LOCKS["Lock checks: size, boards, construction, kit"]
+    P_BIND["Piece bindings, brand rule"]
+    P_STAG["refreshStagger, builds a model to read it"]
+    P_MODEL["Piece model for the store"]
   end
+  subgraph PROJECT["commitProject, 19 calls in this order"]
+    R_SYNC["1 to 2: propagateLinks, syncRef"]
+    R_LOCKS["3 to 4: sizeLockBlocked, pieceLocksBlocked"]
+    R_BIND["5 to 9: syncSets, bindings, remakeAskedParts, heldByBinding"]
+    R_STAG["10: restagger, builds a model per staggered piece"]
+    R_PRUNE["11 to 19: nine nested prune and refresh calls"]
+    R_PROJ["buildProjectModel"]
+    R_PLACE["placeItem, WeakMap cache by item"]
+  end
+  R_BUILD["buildModel, no cache"]
+  R_CAB["buildCabinet and the other generators"]
+  R_CHECKS["Independent checks, diagnostics"]
+  R_SET["set, one store update"]
   subgraph DERIVE["Derived view, during React render"]
     V_SEL["Selectors fire in every subscribed component"]
     V_MEMO["useView, one shared memo slot"]
@@ -23,33 +32,30 @@ flowchart TD
     V_NEST["useNesting, posts parts to the worker"]
     V_WORKER["Nesting worker"]
   end
-  subgraph PAINT2D["2D paint"]
-    D_ELEV["Elevation SVG"]
-    D_PLAN["RoomPlan and RoomFront SVG"]
-    D_OUT["Output tabs and EstimateChip"]
-    D_PANEL["Inspector or ProjectPanel"]
-  end
-  subgraph PAINT3D["3D paint, only while mounted"]
-    G_SLOT["ViewerSlot gate"]
-    G_PANELS["Panels, mesh per panel from the view"]
-    G_RES["panelResources, geometry and material cache"]
-    G_EDGES["PanelEdges, Occlusion, RoomWalls, ModelItems"]
-    G_FRAME["three render on demand"]
-    G_BRIDGE["renderBridge, stage for picture export"]
-  end
+  PAINT["2D and 3D paint, see render-paint-pipeline"]
 
-  EDIT --> R_LOCKS
-  R_LOCKS --> R_SYNC
-  R_SYNC --> R_STAG
+  EDIT -->|"piece edit"| P_LOCKS
+  EDIT -->|"project edit"| R_SYNC
+  P_LOCKS -->|"refused: notice only"| R_SET
+  P_LOCKS --> P_BIND
+  P_BIND --> P_STAG
+  P_STAG --> R_BUILD
+  P_STAG --> P_MODEL
+  P_MODEL --> R_BUILD
+  P_MODEL -->|"standalone piece, or piece editor open"| R_SET
+  P_MODEL -->|"drilled piece"| R_SYNC
+  R_SYNC --> R_LOCKS
+  R_LOCKS -->|"refused: notice, project put back"| R_SET
+  R_LOCKS --> R_BIND
+  R_BIND --> R_STAG
   R_STAG --> R_BUILD
   R_STAG --> R_PRUNE
   R_PRUNE --> R_PROJ
   R_PROJ --> R_PLACE
-  R_PLACE --> R_BUILD
+  R_PLACE -->|"cache miss"| R_BUILD
+  R_PROJ --> R_SET
   R_BUILD --> R_CAB
   R_BUILD --> R_CHECKS
-  R_PROJ --> R_SET
-  R_BUILD --> R_SET
   R_SET --> V_SEL
   V_SEL --> V_MEMO
   V_MEMO -->|"miss"| V_MAKE
@@ -57,15 +63,6 @@ flowchart TD
   V_MAKE --> V_CUT
   V_CUT --> V_NEST
   V_NEST -.-> V_WORKER
-  V_WORKER -.-> D_OUT
-  V_SEL --> D_ELEV
-  V_SEL --> D_PLAN
-  V_SEL --> D_PANEL
-  V_MEMO --> D_OUT
-  V_MEMO --> G_SLOT
-  G_SLOT -.->|"lazy chunk"| G_PANELS
-  G_PANELS --> G_RES
-  G_PANELS --> G_EDGES
-  G_RES --> G_FRAME
-  G_EDGES --> G_FRAME
-  G_FRAME --> G_BRIDGE
+  V_SEL --> PAINT
+  V_MEMO --> PAINT
+  V_WORKER -.-> PAINT

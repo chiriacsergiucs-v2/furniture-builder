@@ -1,0 +1,54 @@
+%% Title: Editor keyboard and navigation flow, current state at commit ddd58af
+%% Sources: editor-architecture.md section 5.3, git grep for Escape and for keydown listeners in src at the baseline.
+%% Split from editor-event-flow.mmd after review pass 2. Every Esc consumer found by the search is in one node here.
+%% Order shown is the DOM order: capture listeners on window or document, then element handlers, then bubble
+%% listeners on document and window. The order inside one group depends on registration order. Not run: theoretical.
+flowchart TD
+  E_KEY["keydown"]
+  subgraph CAPTURE["1. Capture phase, window or document"]
+    K_DRAGS["Esc cancels a running drag: plan drag or turn, piece-list drag, model drag, four 3D drags"]
+    K_CARD["Esc closes the canvas card, EditorWork"]
+    K_POPCAP["Esc closes ViewOptions or an InfoTip popover"]
+  end
+  subgraph ELEMENT["2. Handlers on the focused element or its ancestors"]
+    K_FIELDS["Esc restores the draft: MmField and five other fields"]
+    K_SHEETDLG["Esc closes the SheetDialog, its own element only"]
+    K_PIN["Esc closes the problem pin on the drawing"]
+    K_PIECELIST["Esc closes the piece list"]
+    K_SPACE["Enter or Space on a space, plan piece or tree row selects it"]
+  end
+  subgraph BUBBLE["3. Bubble phase, document then window"]
+    K_MENUS["Esc closes a piece menu or a Projects row menu, document"]
+    K_MORE["Esc and arrow keys in the More menu, window"]
+    H_KEYS["useEditorShortcuts, window"]
+    K_TURN3D["R turns the selected piece, 3D view, window"]
+  end
+  K_MODAL["Native dialog cancel event: ModalDialog and ConfirmHost"]
+  H_GUARD["editorShortcutAllowed, asks the DOM for a field, an open dialog or the More menu"]
+  H_UP["upOneLevel"]
+  USEDESIGN["useDesign actions"]
+  USEUI["useUi actions"]
+  CARD["EditorWork card and sheet state"]
+  E_HASH["hashchange"]
+  H_PAGE["usePage"]
+  APP["App, page state"]
+  E_POP["popstate"]
+  H_CARDHIST["useCardHistory"]
+
+  E_KEY --> CAPTURE
+  CAPTURE -->|"not stopped"| ELEMENT
+  ELEMENT -->|"not stopped"| BUBBLE
+  E_KEY -.->|"Esc in a modal dialog, browser behaviour"| K_MODAL
+  K_CARD --> CARD
+  K_SPACE -->|"tapPiece, select"| USEDESIGN
+  K_TURN3D -->|"turnItem"| USEDESIGN
+  H_KEYS --> H_GUARD
+  H_KEYS -->|"undo, redo, delete, duplicate, select all"| USEDESIGN
+  H_KEYS -->|"Esc when not prevented and no dialog open"| H_UP
+  H_UP --> USEDESIGN
+  H_UP --> USEUI
+  E_HASH --> H_PAGE
+  H_PAGE -->|"page state"| APP
+  APP -->|"active prop"| CARD
+  E_POP --> H_CARDHIST
+  H_CARDHIST --> CARD
