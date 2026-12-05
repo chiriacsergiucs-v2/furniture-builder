@@ -180,6 +180,14 @@ describe('matching (ADR-161)', () => {
     expect(ids).toEqual(['b18', 'b18out', 'b16']);
     expect(boardOffers(CATS, white, 'egger w1000').map((o) => o.p.id)).toEqual(['b18']);
   });
+  it('boards: every match is offered, not the first 60 (N472)', () => {
+    const many = catalog(
+      Array.from({ length: 75 }, (_, i) =>
+        product({ id: `m${i}`, n: `Pal ${i}`, k: 'board', t: 18 }),
+      ),
+    );
+    expect(boardOffers([many], white)).toHaveLength(75);
+  });
   it('board pick sets only the seller values; grain, colour, trim and stock count stay', () => {
     const o = boardOffers(CATS, white)[0];
     const m = { ...white, ...boardPatch(o, white) };
