@@ -15,13 +15,14 @@ agent read the cited lines of the audited commit), **theoretical** (reasoned fro
 | Commit subject, time | "Merge pull request #392 …", 2026-12-04T22:35:16+02:00                 | `git log -1 --format='%H %cI %s' <commit>` (run for this document)                    |
 | Audit date           | 2026-12-04                                                             | `data/baseline.json` `date`: the date of the audit request, not a clock reading       |
 | Tracked files        | 3 358                                                                  | `git ls-tree -r --name-only <commit> \| wc -l` (run for this document); equals the inventory |
-| Drift                | none recorded                                                          | `data/baseline.json` has no `drift` field; local `origin/main` still equals the commit |
+| Drift                | none (checked 2026-12-05)                                              | after `git fetch --unshallow origin main`, `git rev-parse origin/main` = the commit   |
 
 - The data files are read from the commit through git (`git ls-tree`, `git cat-file --batch`, `git log`), never from
   the working tree (verified by reading the header comments of `tools/architecture-audit/run.mjs` and `git.mjs`).
-- `node tools/architecture-audit/run.mjs --verify` regenerates the git-derived parts in memory and exits 1 on any
-  difference. The task brief for this batch states that the data was verified reproducible; this batch did not
-  re-run `--verify` itself (unverified here).
+- `node tools/architecture-audit/run.mjs --verify` regenerates in memory the parts that come from the tree and the
+  file contents of the commit and exits 1 on any difference; section 7 lists what it recomputes and what it carries
+  over from the stored files. Run on 2026-12-05 after the churn recomputation (measured):
+  `verify: OK (6 files match commit ddd58af97be690e57ab149caecd7488cc2e07fe9)`.
 - Working tree versus commit (measured for this document): `git diff --name-only <commit> -- src packages supabase
   tests tools scripts eslint.config.js docs/architecture.md CLAUDE.md AGENTS.md .claude .github` lists only the new
   files under `tools/architecture-audit/` and the two gap ledgers, so a `path:line` citation in this package is valid
@@ -169,13 +170,39 @@ The rules below are copied verbatim from the `method` fields of `data/metrics.js
 | `tools`       | the machine                                        | the versions in section 3                                                                    |
 | `bundle`      | Node, the installed `node_modules`, the working tree | `pnpm build (tsc -b && vite build)`; `workingTreeMatchesBaseline` = true                            |
 | `duplication` | the working tree, `scripts/dups.py`                | `pnpm dups (python3 -I scripts/dups.py)`; `workingTreeMatchesBaseline` = true                               |
-| churn         | how much history the clone holds                   | shallow clone: 253 commits reachable, 248 counted, 5 boundary commits excluded, oldest 2026-11-23 |
+| churn         | how much history the clone holds                   | full history: 1 776 commits reachable from the baseline, all counted, 0 boundary commits excluded, oldest 2026-10-10 |
 
 - The bundle check that ties the build to the commit is recorded in the data: `git diff --quiet ddd58af97be690e57ab149caecd7488cc2e07fe9 -- src packages public index.html vite.config.ts csp.ts package.json pnpm-lock.yaml tsconfig.app.json`.
-- History window: the clone is shallow (`git rev-parse --is-shallow-repository` = true, measured). Churn covers the
-  248 counted commits between 2026-11-23 and the baseline, about twelve days. A clone with a different
-  depth gives different churn and will not pass `--verify` against these files.
-- `--verify` compares the git-derived parts only and takes `tools`, `bundle` and `duplication` from the stored file.
+- The bundle is the audit build, not the deployed build: it ran without the `VITE_SUPABASE_URL` and
+  `VITE_SUPABASE_ANON_KEY` variables that `.github/workflows/deploy.yml:55` and `.github/workflows/deploy.yml:56`
+  set, so the Supabase client chunk is absent ([limitations.md](limitations.md), L32).
+- History window (measured). The first run was on a shallow clone (`git rev-parse --is-shallow-repository` = true;
+  253 commits reachable, oldest 2026-11-23). On 2026-12-05 `git fetch --unshallow origin main` succeeded, and
+  `node tools/architecture-audit/run.mjs --with-history` recomputed churn from the full history. `churn()` in
+  `tools/architecture-audit/git.mjs` runs `git log --numstat --no-renames <baseline commit>`, so it counts the
+  commits reachable from the audited commit, not from the branch head: 1 776, the oldest dated 2026-10-10. The
+  audit branch itself has 1 796 (`git rev-list --count HEAD`); its 20 extra commits are not counted.
+
+### 7.1 What `--verify` covers
+
+Read from `tools/architecture-audit/run.mjs` (lines of the audit branch: the header at lines 9 to 23, the churn
+choice at line 382, the environment sections at line 601, the manifest at line 681).
+
+| Part of the data                                                                                                                                                                                                  | `--verify`                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `baseline.json`                                                                                                                                                                                                   | read back from the stored file (the commit is resolved once, then reused); compared with itself |
+| `file-inventory.json`, `symbol-inventory.json`, `dependency-graph.json`                                                                                                                                           | recomputed from `git ls-tree` and `git cat-file` of the commit; compared                        |
+| `metrics.json`: per-file `loc`, `lloc`, `functions`, the cyclomatic, cognitive, nesting and longest-function fields, `fanIn`, `fanOut`; `totals`; `topFunctions`; `method` except `method.history`; `unavailable` | recomputed; compared                                                                            |
+| `metrics.json`: per-file `churn`, `churnAdded`, `churnDeleted`; `hotspots` (score = stored churn × recomputed cyclomatic sum); `method.history`                                                                   | carried over from the stored file; not verified                                                 |
+| `metrics.json`: `tools`, `bundle`, `duplication`                                                                                                                                                                  | carried over from the stored file; not verified                                                 |
+| `coverage-manifest.json`: `discovered`, `inventoried`, `deep`, `unanalyzed`                                                                                                                                       | recomputed; compared                                                                            |
+| `coverage-manifest.json`: `analyzed` (and `complete`, which depends on it)                                                                                                                                        | carried over from the stored file; not verified                                                 |
+
+- `--verify` therefore passes at any history depth: it never recomputes churn. `run.mjs --verify --with-history`
+  does recompute churn from the history the clone holds and compares it (run on 2026-12-05 on the full history:
+  `verify: OK`); on a shallow clone that combined run would differ from the stored full-history numbers.
+- `bundle` and `duplication` can only be measured again (`--with-build`), which overwrites them; no mode compares
+  them. `tools` is measured again by every writing run.
 
 ## 8. What was not measured, and why
 
@@ -183,7 +210,6 @@ From `data/metrics.json` `unavailable` (verbatim):
 
 | Metric                         | Reason                                                                                                                                               |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| full history churn             | the clone is shallow: 253 commits are reachable from the baseline (oldest 2026-11-23); churn covers only those and history may not be fetched        |
 | per-module bundle contribution | no bundle analyser is in the repository; only chunk-level file sizes are recorded (`bundle`)                                                         |
 | recalculation frequency        | needs a runtime trace of buildModel() and store selectors in a browser; not allowed in this audit                                                    |
 | render frequency               | needs a browser run with a React profiler; no browser run is allowed in this audit, and static analysis cannot count renders                         |
@@ -199,6 +225,10 @@ Also outside stage 1, by design:
 - **Coupling and cohesion indices** (requirement 11) are reported only as fan-in, fan-out, cycles and depth; no
   cohesion metric (such as LCOM) was computed, because the code is module- and function-based and no in-repo tool
   defines one. Not measured.
+- **Coupling kinds an import graph cannot show** (requirement 5): cross-feature dependencies, dependency-inversion
+  violations, temporal coupling, callback propagation, event-driven communication, implicit behavioural contracts
+  and the transitive impact of the hotspots. Stage 1 has no data for them; they are assigned to stage 3, batch S3-A
+  (`editor-splitability.md`, section "Coupling kinds", planned) ([limitations.md](limitations.md), L33).
 - **Quality of the analysis.** `tools/architecture-audit/check.py:137` checks links and citations, and
   `tools/architecture-audit/check.py:158` a minimum number of citations; neither judges whether a statement is right.
 
@@ -206,7 +236,13 @@ Also outside stage 1, by design:
 
 Every table in [repository-inventory.md](repository-inventory.md), [dependency-analysis.md](dependency-analysis.md)
 and [complexity-metrics.md](complexity-metrics.md) was printed by a `python3 -I` script that reads the JSON files
-and formats the rows; no number was typed by hand. Import lines cited as closing a cycle were read with
+and formats the rows. Those scripts were scratch files and were not kept, so the tables cannot be regenerated by a
+script of the package, and the statement that no number was typed by hand cannot be checked from the package.
+Review pass 1 sampled about 40 numbers against the JSON and found no mismatch ([review/pass-1.md](review/pass-1.md)).
+Three measured claims come from one-off commands and are in no script either: the 294-file static closure of
+`src/ui/App.tsx`, the cycle components without the two type-only imports, and the `grep` of `dist/`.
+The corrections of 2026-12-05 (the churn tables of [complexity-metrics.md](complexity-metrics.md), the merge-commit
+count, the duplication run on `packages` and `supabase`) were produced the same way, by one-off `python3 -I` scripts
+and commands that are named next to the numbers. Import lines cited as closing a cycle were read with
 `git show <commit>:<path> | sed -n '<line>p'`. Claims about rules were checked against `eslint.config.js`,
-`tests/core-boundary.test.ts` and `docs/architecture.md` at the commit. The scripts are scratch files and are not
-part of the package; the method above is enough to reproduce each table.
+`tests/core-boundary.test.ts` and `docs/architecture.md` at the commit.

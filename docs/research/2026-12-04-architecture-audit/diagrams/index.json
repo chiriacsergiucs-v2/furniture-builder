@@ -595,5 +595,1464 @@
         "ref": "src/viewer/pathtraceGpu.ts"
       }
     ]
+  },
+  {
+    "state": "current",
+    "name": "editor-component-hierarchy",
+    "file": "diagrams/current/editor-component-hierarchy.mmd",
+    "title": "Editor component hierarchy: from App down to the panels, drawings and the 3D view (current state)",
+    "nodes": [
+      {
+        "id": "App",
+        "label": "App shell",
+        "ref": "src/ui/App.tsx#App"
+      },
+      {
+        "id": "AppBar",
+        "label": "Top bar",
+        "ref": "src/ui/shell/AppBar.tsx#AppBar"
+      },
+      {
+        "id": "EditorPath",
+        "label": "Editor path and name",
+        "ref": "src/ui/shell/AppBar.tsx#EditorPath"
+      },
+      {
+        "id": "SaveStatus",
+        "label": "Save status, start-up reopen and autosave",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "ModeSwitch",
+        "label": "Mode switch",
+        "ref": "src/ui/shell/AppBar.tsx#ModeSwitch"
+      },
+      {
+        "id": "EditorTools",
+        "label": "Undo, redo, Material, Settings",
+        "ref": "src/ui/shell/AppBar.tsx#EditorTools"
+      },
+      {
+        "id": "MoreMenu",
+        "label": "More menu",
+        "ref": "src/ui/shell/MoreMenu.tsx#MoreMenu"
+      },
+      {
+        "id": "EditorWork",
+        "label": "The editor screen",
+        "ref": "src/ui/shell/EditorWork.tsx#EditorWork"
+      },
+      {
+        "id": "SIDE",
+        "label": "Compose panel region (subgraph)",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "LensHead",
+        "label": "Canvas card head",
+        "ref": "src/ui/CanvasEditor.tsx#LensHead"
+      },
+      {
+        "id": "SheetHandle",
+        "label": "Phone sheet handle",
+        "ref": "src/ui/SheetHandle.tsx#SheetHandle"
+      },
+      {
+        "id": "PeekActions",
+        "label": "Peek row actions",
+        "ref": "src/ui/Project.tsx#PeekActions"
+      },
+      {
+        "id": "ProjectPanel",
+        "label": "Project editor panel",
+        "ref": "src/ui/Project.tsx#ProjectPanel"
+      },
+      {
+        "id": "Inspector",
+        "label": "Piece editor router",
+        "ref": "src/ui/Inspector.tsx#Inspector"
+      },
+      {
+        "id": "SelectionCard",
+        "label": "Multi-selection card",
+        "ref": "src/ui/Selection.tsx#SelectionCard"
+      },
+      {
+        "id": "RoomSection",
+        "label": "Room section",
+        "ref": "src/ui/Project.tsx#RoomSection"
+      },
+      {
+        "id": "InsideEditor",
+        "label": "Space editor inside a project piece",
+        "ref": "src/ui/Inspector.tsx#InsideEditor"
+      },
+      {
+        "id": "SpaceEditor",
+        "label": "Space editor",
+        "ref": "src/ui/Inspector.tsx#SpaceEditor"
+      },
+      {
+        "id": "ComposeStart",
+        "label": "Compose start",
+        "ref": "src/ui/Inspector.tsx#ComposeStart"
+      },
+      {
+        "id": "StructureTree",
+        "label": "Structure tree",
+        "ref": "src/ui/StructureTree.tsx#StructureTree"
+      },
+      {
+        "id": "KindEditors",
+        "label": "Whole-piece editors (CabinetEditor, CornerEditor, DeskEditor, PanelSetEditor here; PanelEditor, FrameEditor in Editors.tsx)",
+        "ref": "src/ui/Inspector.tsx#CabinetEditor"
+      },
+      {
+        "id": "STAGE",
+        "label": "Stage region (subgraph)",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "LadderPill",
+        "label": "Selection ladder",
+        "ref": "src/ui/CanvasEditor.tsx#LadderPill"
+      },
+      {
+        "id": "PieceList",
+        "label": "Piece list",
+        "ref": "src/ui/PieceList.tsx#PieceList"
+      },
+      {
+        "id": "StageTools",
+        "label": "View tools",
+        "ref": "src/ui/shell/EditorWork.tsx#StageTools"
+      },
+      {
+        "id": "PlanView",
+        "label": "Plan host",
+        "ref": "src/ui/Project.tsx#PlanView"
+      },
+      {
+        "id": "RoomPlan",
+        "label": "Project plan",
+        "ref": "src/ui/RoomDrawings.tsx#RoomPlan"
+      },
+      {
+        "id": "RoomFront",
+        "label": "Room front view",
+        "ref": "src/ui/RoomDrawings.tsx#RoomFront"
+      },
+      {
+        "id": "Elevation",
+        "label": "Piece front view",
+        "ref": "src/ui/Elevation.tsx#Elevation"
+      },
+      {
+        "id": "ViewerSlot",
+        "label": "Lazy 3D mount",
+        "ref": "src/ui/shell/ViewerSlot.tsx#ViewerSlot"
+      },
+      {
+        "id": "Viewer3D",
+        "label": "3D view entry",
+        "ref": "src/viewer/Viewer3D.tsx"
+      },
+      {
+        "id": "Panels",
+        "label": "3D panels",
+        "ref": "src/viewer/ViewerScene.tsx#Panels"
+      },
+      {
+        "id": "EditBar",
+        "label": "Canvas edit bar",
+        "ref": "src/ui/CanvasEditor.tsx#EditBar"
+      },
+      {
+        "id": "Output",
+        "label": "Results",
+        "ref": "src/ui/Output.tsx#Output"
+      },
+      {
+        "id": "FindAction",
+        "label": "Find an action and hints",
+        "ref": "src/ui/FindAction.tsx#FindAction"
+      },
+      {
+        "id": "SettingsDialog",
+        "label": "Settings dialog",
+        "ref": "src/ui/Settings.tsx#SettingsDialog"
+      },
+      {
+        "id": "MaterialDialog",
+        "label": "Material dialog",
+        "ref": "src/ui/MaterialDialog.tsx#MaterialDialog"
+      },
+      {
+        "id": "ConfirmHost",
+        "label": "Confirm host",
+        "ref": "src/ui/Confirm.tsx#ConfirmHost"
+      },
+      {
+        "id": "PrintHost",
+        "label": "Print host",
+        "ref": "src/ui/shell/PrintHost.tsx#PrintHost"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "editor-state-ownership",
+    "file": "diagrams/current/editor-state-ownership.mmd",
+    "title": "Editor state ownership: who holds which class of state and where it is persisted (current state)",
+    "nodes": [
+      {
+        "id": "USEDESIGN",
+        "label": "The design store (subgraph)",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "D_DOC",
+        "label": "Open design and project",
+        "ref": "src/store/designState.ts"
+      },
+      {
+        "id": "D_MODEL",
+        "label": "Stored derived models",
+        "ref": "src/store/designState.ts"
+      },
+      {
+        "id": "D_SEL",
+        "label": "Selection fields",
+        "ref": "src/store/designState.ts"
+      },
+      {
+        "id": "D_HIST",
+        "label": "Undo and redo histories",
+        "ref": "src/store/designState.ts"
+      },
+      {
+        "id": "D_GEST",
+        "label": "Gesture and sub-editor state",
+        "ref": "src/store/designState.ts"
+      },
+      {
+        "id": "D_VIEW",
+        "label": "View flags",
+        "ref": "src/store/designState.ts"
+      },
+      {
+        "id": "D_DIRTY",
+        "label": "Save markers",
+        "ref": "src/store/designState.ts"
+      },
+      {
+        "id": "D_CLOSURE",
+        "label": "Closure variables of the store creator",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "USEUI",
+        "label": "The UI store (subgraph)",
+        "ref": "src/store/uiStore.ts#useUi"
+      },
+      {
+        "id": "U_MODE",
+        "label": "Mode, dialogs, sheet request, print",
+        "ref": "src/store/uiStore.ts"
+      },
+      {
+        "id": "U_SELCTX",
+        "label": "Hover, pin, entered space",
+        "ref": "src/store/uiStore.ts"
+      },
+      {
+        "id": "U_FLAG",
+        "label": "keepSheetClosed module flag",
+        "ref": "src/store/uiStore.ts#keepSheetClosedOnce"
+      },
+      {
+        "id": "S_PROBLEM",
+        "label": "Problem store",
+        "ref": "src/store/problemStore.ts"
+      },
+      {
+        "id": "S_PIECELIST",
+        "label": "Piece list store and registered 3D hit",
+        "ref": "src/store/pieceListStore.ts"
+      },
+      {
+        "id": "S_VIEWSTORE",
+        "label": "View store",
+        "ref": "src/store/viewStore.ts"
+      },
+      {
+        "id": "S_TOGGLES",
+        "label": "Device toggle modules",
+        "ref": "src/store/useSnap.ts"
+      },
+      {
+        "id": "S_USEVIEW",
+        "label": "Derived view",
+        "ref": "src/store/useView.ts#viewOf"
+      },
+      {
+        "id": "S_CACHES",
+        "label": "Cache stores",
+        "ref": "src/store/templatesStore.ts"
+      },
+      {
+        "id": "C_EDITORWORK",
+        "label": "EditorWork local state",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "C_SAVESTATUS",
+        "label": "SaveStatus local state",
+        "ref": "src/ui/shell/SaveStatus.tsx"
+      },
+      {
+        "id": "M_UI",
+        "label": "UI module variables",
+        "ref": "src/ui/pieceDrag.ts"
+      },
+      {
+        "id": "M_VIEWER",
+        "label": "Viewer module variables",
+        "ref": "src/viewer/renderBridge.ts"
+      },
+      {
+        "id": "P_IDB",
+        "label": "IndexedDB (external; ref is the file that reads and writes it)",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "P_LS",
+        "label": "localStorage (external; ref is the guarded accessor)",
+        "ref": "src/persist/localPrefs.ts"
+      },
+      {
+        "id": "COMMIT",
+        "label": "Commit pipelines",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "UI_EDIT",
+        "label": "Editor components",
+        "ref": "src/ui"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "editor-data-flow",
+    "file": "diagrams/current/editor-data-flow.mmd",
+    "title": "Editor data flow: from an edit to the views and to storage (current state)",
+    "nodes": [
+      {
+        "id": "FIELD",
+        "label": "Form controls",
+        "ref": "src/ui/controls.tsx#MmField"
+      },
+      {
+        "id": "DRAW",
+        "label": "2D drawing gestures",
+        "ref": "src/ui/Elevation.tsx"
+      },
+      {
+        "id": "V3D",
+        "label": "3D drag handlers",
+        "ref": "src/viewer/pieceDrag.ts"
+      },
+      {
+        "id": "ACTION",
+        "label": "Store actions",
+        "ref": "src/store/designState.ts#State"
+      },
+      {
+        "id": "COREOP",
+        "label": "Core document operations",
+        "ref": "src/core/design.ts"
+      },
+      {
+        "id": "COMMIT",
+        "label": "Piece commit pipeline",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "COMMITP",
+        "label": "Project commit pipeline",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "LOCKS",
+        "label": "Locks and bindings",
+        "ref": "src/core/sizeLock.ts"
+      },
+      {
+        "id": "KEEP",
+        "label": "Keep-in-step passes",
+        "ref": "src/core/linked.ts"
+      },
+      {
+        "id": "BUILD",
+        "label": "Piece calculation engine",
+        "ref": "src/core/build.ts#buildModel"
+      },
+      {
+        "id": "BUILDP",
+        "label": "Project calculation engine",
+        "ref": "src/core/projectModel.ts#buildProjectModel"
+      },
+      {
+        "id": "SETSTATE",
+        "label": "Store update",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "REFUSE",
+        "label": "Refusal as notice text",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "SELECTORS",
+        "label": "Store subscribers",
+        "ref": "src/ui"
+      },
+      {
+        "id": "USEVIEW",
+        "label": "Derived view",
+        "ref": "src/store/useView.ts#viewOf"
+      },
+      {
+        "id": "CUTLIST",
+        "label": "Cut list",
+        "ref": "src/core/cutlist.ts#cutlist"
+      },
+      {
+        "id": "PANELS2D",
+        "label": "2D drawings and panels",
+        "ref": "src/ui/RoomDrawings.tsx"
+      },
+      {
+        "id": "RESULTS",
+        "label": "Results",
+        "ref": "src/ui/Output.tsx"
+      },
+      {
+        "id": "NEST",
+        "label": "Nesting hook",
+        "ref": "src/ui/useNesting.ts"
+      },
+      {
+        "id": "SCENE",
+        "label": "3D scene",
+        "ref": "src/viewer/ViewerScene.tsx"
+      },
+      {
+        "id": "SAVE",
+        "label": "Autosave effect",
+        "ref": "src/ui/shell/SaveStatus.tsx"
+      },
+      {
+        "id": "DB",
+        "label": "Row write",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "BUS",
+        "label": "Saved-change bus",
+        "ref": "src/persist/events.ts#emitSavedChange"
+      },
+      {
+        "id": "BACKUP",
+        "label": "Folder backup",
+        "ref": "src/persist/backup.ts#startAutoBackup"
+      },
+      {
+        "id": "SYNC",
+        "label": "Account sync",
+        "ref": "src/online/client.ts#startAutoSync"
+      },
+      {
+        "id": "HIST",
+        "label": "Saved-change listeners in the UI",
+        "ref": "src/ui/History.tsx"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "editor-event-flow",
+    "file": "diagrams/current/editor-event-flow.mmd",
+    "title": "Editor event flow: DOM events, window listeners and the channels that are not props or selectors (current state)",
+    "nodes": [
+      {
+        "id": "EVENTS",
+        "label": "Browser events (subgraph; ref is the editor screen that receives them)",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "E_PTR2D",
+        "label": "Pointer events on the piece drawing",
+        "ref": "src/ui/Elevation.tsx"
+      },
+      {
+        "id": "E_PTRPLAN",
+        "label": "Pointer events on the plan",
+        "ref": "src/ui/RoomDrawings.tsx"
+      },
+      {
+        "id": "E_PTR3D",
+        "label": "Pointer events in the 3D canvas",
+        "ref": "src/viewer/ViewerScene.tsx"
+      },
+      {
+        "id": "E_KEY",
+        "label": "Window keydown",
+        "ref": "src/ui/shell/useEditorShortcuts.ts"
+      },
+      {
+        "id": "E_HASH",
+        "label": "hashchange",
+        "ref": "src/ui/shell/usePage.ts"
+      },
+      {
+        "id": "E_POP",
+        "label": "popstate",
+        "ref": "src/ui/shell/useCardHistory.ts"
+      },
+      {
+        "id": "E_FIELD",
+        "label": "Field blur or Enter",
+        "ref": "src/ui/controls.tsx"
+      },
+      {
+        "id": "E_LISTDRAG",
+        "label": "Drag from the piece list",
+        "ref": "src/ui/pieceDrag.ts#dragSource"
+      },
+      {
+        "id": "E_MEDIA",
+        "label": "matchMedia change listener at module load",
+        "ref": "src/ui/CanvasEditor.tsx"
+      },
+      {
+        "id": "H_ELEV",
+        "label": "Elevation handlers",
+        "ref": "src/ui/Elevation.tsx#Elevation"
+      },
+      {
+        "id": "H_PLAN",
+        "label": "RoomPlan handlers",
+        "ref": "src/ui/RoomDrawings.tsx#RoomPlan"
+      },
+      {
+        "id": "H_PLANDRAG",
+        "label": "Plan gesture reducers",
+        "ref": "src/shared/planDrag.ts"
+      },
+      {
+        "id": "H_VIEWER",
+        "label": "3D click and drag handlers",
+        "ref": "src/viewer/pieceDrag.ts"
+      },
+      {
+        "id": "H_KEYS",
+        "label": "Editor shortcuts",
+        "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
+      },
+      {
+        "id": "H_ESC_PLAN",
+        "label": "Esc on the plan",
+        "ref": "src/ui/RoomDrawings.tsx"
+      },
+      {
+        "id": "H_ESC_CARD",
+        "label": "Esc for the canvas card",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "H_ESC_DRAG",
+        "label": "Esc during a list drag",
+        "ref": "src/ui/pieceDrag.ts"
+      },
+      {
+        "id": "H_GUARD",
+        "label": "Shortcut guard",
+        "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
+      },
+      {
+        "id": "H_UP",
+        "label": "Up one level",
+        "ref": "src/ui/upLevel.ts#upOneLevel"
+      },
+      {
+        "id": "H_PAGE",
+        "label": "Hash routing",
+        "ref": "src/ui/shell/usePage.ts#usePage"
+      },
+      {
+        "id": "H_CARDHIST",
+        "label": "Back closes the card",
+        "ref": "src/ui/shell/useCardHistory.ts#useCardHistory"
+      },
+      {
+        "id": "H_MMFIELD",
+        "label": "Field commit",
+        "ref": "src/ui/controls.tsx#MmField"
+      },
+      {
+        "id": "H_PIECEDRAG",
+        "label": "Piece-list drag singleton",
+        "ref": "src/ui/pieceDrag.ts"
+      },
+      {
+        "id": "H_BLUR",
+        "label": "Blur before remount",
+        "ref": "src/ui/CanvasEditor.tsx"
+      },
+      {
+        "id": "X_LENS",
+        "label": "Lens event bus",
+        "ref": "src/ui/CanvasEditor.tsx#openLens"
+      },
+      {
+        "id": "X_LABEL",
+        "label": "Label lookup",
+        "ref": "src/ui/CanvasEditor.tsx#controlByLabel"
+      },
+      {
+        "id": "X_PLANHIT",
+        "label": "Plan hit function",
+        "ref": "src/ui/pieceDrag.ts#registerPlanHit"
+      },
+      {
+        "id": "X_VIEWHIT",
+        "label": "3D floor hit function",
+        "ref": "src/store/pieceListStore.ts#registerViewHit"
+      },
+      {
+        "id": "X_SHEETSLOT",
+        "label": "Portal target by DOM id",
+        "ref": "src/ui/Dialog.tsx"
+      },
+      {
+        "id": "X_KEEP",
+        "label": "Keep-sheet-closed flag",
+        "ref": "src/store/uiStore.ts#takeKeepSheetClosed"
+      },
+      {
+        "id": "CARD",
+        "label": "Card and sheet state",
+        "ref": "src/ui/shell/EditorWork.tsx#EditorWork"
+      },
+      {
+        "id": "DIALOG",
+        "label": "Dialog shell",
+        "ref": "src/ui/Dialog.tsx#Dialog"
+      },
+      {
+        "id": "USEDESIGN",
+        "label": "Design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "USEUI",
+        "label": "UI store",
+        "ref": "src/store/uiStore.ts#useUi"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "domain-model",
+    "file": "diagrams/current/domain-model.mmd",
+    "title": "Domain model: saved documents, derived models and their relations (current state)",
+    "nodes": [
+      {
+        "id": "Project",
+        "label": "Project document, schema 23",
+        "ref": "src/core/projectDoc.ts#Project"
+      },
+      {
+        "id": "ProjectItem",
+        "label": "One piece in a project",
+        "ref": "src/core/projectDoc.ts#ProjectItem"
+      },
+      {
+        "id": "Room",
+        "label": "Room of a project",
+        "ref": "src/core/room.ts#Room"
+      },
+      {
+        "id": "ModelItem",
+        "label": "Imported 3D model item",
+        "ref": "src/core/model3d.ts#ModelItem"
+      },
+      {
+        "id": "Design",
+        "label": "Design document, schema 15",
+        "ref": "src/core/designTypes.ts#Design"
+      },
+      {
+        "id": "CatalogMeta",
+        "label": "Catalog data on a design",
+        "ref": "src/core/designTypes.ts#CatalogMeta"
+      },
+      {
+        "id": "Product",
+        "label": "Product union by kind",
+        "ref": "src/core/productTypes.ts#Product"
+      },
+      {
+        "id": "CabinetParams",
+        "label": "Cabinet parameters",
+        "ref": "src/core/productTypes.ts#CabinetParams"
+      },
+      {
+        "id": "Space",
+        "label": "Space tree node",
+        "ref": "src/core/productTypes.ts#Space"
+      },
+      {
+        "id": "Material",
+        "label": "Material",
+        "ref": "src/core/materialTypes.ts"
+      },
+      {
+        "id": "FurnitureModel",
+        "label": "Derived piece model",
+        "ref": "src/core/modelTypes.ts#FurnitureModel"
+      },
+      {
+        "id": "Panel",
+        "label": "Derived panel",
+        "ref": "src/core/modelTypes.ts#Panel"
+      },
+      {
+        "id": "SpaceOpening",
+        "label": "Derived opening of a space",
+        "ref": "src/core/modelTypes.ts#SpaceOpening"
+      },
+      {
+        "id": "HardwareItem",
+        "label": "Derived hardware line",
+        "ref": "src/core/modelTypes.ts#HardwareItem"
+      },
+      {
+        "id": "Diagnostic",
+        "label": "Diagnostic with a code",
+        "ref": "src/core/diagnosticCodes.ts"
+      },
+      {
+        "id": "Box",
+        "label": "Integer millimetre box",
+        "ref": "src/core/kernelTypes.ts#Box"
+      },
+      {
+        "id": "PlacedPiece",
+        "label": "Piece placed in the room",
+        "ref": "src/core/projectPlace.ts#PlacedPiece"
+      },
+      {
+        "id": "ProjectModel",
+        "label": "Derived project model",
+        "ref": "src/core/projectModel.ts"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "persistence-boundaries",
+    "file": "diagrams/current/persistence-boundaries.mmd",
+    "title": "Persistence boundaries: who may reach which storage and through which module (current state)",
+    "nodes": [
+      {
+        "id": "UIL",
+        "label": "UI layer (subgraph)",
+        "ref": "src/ui"
+      },
+      {
+        "id": "UI_SAVE",
+        "label": "Autosave and reopen",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "UI_LISTS",
+        "label": "Saved-data pages",
+        "ref": "src/ui/SavedData.tsx"
+      },
+      {
+        "id": "UI_FILES",
+        "label": "File open and import",
+        "ref": "src/ui/shell/importFile.ts"
+      },
+      {
+        "id": "UI_DIRECT",
+        "label": "UI files importing persist modules directly",
+        "ref": "src/ui"
+      },
+      {
+        "id": "STOREL",
+        "label": "Store layer (subgraph)",
+        "ref": "src/store"
+      },
+      {
+        "id": "ST_LIB",
+        "label": "Library facade",
+        "ref": "src/store/libraryStore.ts"
+      },
+      {
+        "id": "ST_CACHE",
+        "label": "Cache stores",
+        "ref": "src/store/templatesStore.ts"
+      },
+      {
+        "id": "ST_TOGGLES",
+        "label": "Device value modules",
+        "ref": "src/store/useSnap.ts"
+      },
+      {
+        "id": "ST_ACCOUNT",
+        "label": "Account store",
+        "ref": "src/store/accountStore.ts"
+      },
+      {
+        "id": "PERSISTL",
+        "label": "Persistence layer (subgraph)",
+        "ref": "src/persist"
+      },
+      {
+        "id": "P_DB",
+        "label": "Dexie database and named row functions",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "P_EVENTS",
+        "label": "Saved-change bus",
+        "ref": "src/persist/events.ts"
+      },
+      {
+        "id": "P_BACKUP",
+        "label": "Folder and zip backup",
+        "ref": "src/persist/backup.ts"
+      },
+      {
+        "id": "P_PREFS",
+        "label": "Guarded localStorage",
+        "ref": "src/persist/localPrefs.ts"
+      },
+      {
+        "id": "P_IMAGES",
+        "label": "Pictures and stored 3D models",
+        "ref": "src/persist/images.ts"
+      },
+      {
+        "id": "P_GLTF",
+        "label": "glTF export and room import",
+        "ref": "src/persist/gltf.ts"
+      },
+      {
+        "id": "COREL",
+        "label": "Core layer (subgraph)",
+        "ref": "src/core"
+      },
+      {
+        "id": "C_DOC",
+        "label": "Document parse and validation",
+        "ref": "src/core/design.ts#validateDesign"
+      },
+      {
+        "id": "C_BACKUP",
+        "label": "Backup table list",
+        "ref": "src/core/backup.ts#BACKUP_TABLES"
+      },
+      {
+        "id": "C_SYNC",
+        "label": "Sync rules",
+        "ref": "src/core/sync.ts"
+      },
+      {
+        "id": "ONLINEL",
+        "label": "Online layer (subgraph)",
+        "ref": "src/online"
+      },
+      {
+        "id": "O_CLIENT",
+        "label": "Online client",
+        "ref": "src/online/client.ts"
+      },
+      {
+        "id": "O_SUPA",
+        "label": "Supabase adapter",
+        "ref": "src/online/supabase.ts"
+      },
+      {
+        "id": "X_IDB",
+        "label": "IndexedDB (external; ref is the file that opens it)",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "X_LS",
+        "label": "localStorage (external; ref is the guarded accessor)",
+        "ref": "src/persist/localPrefs.ts"
+      },
+      {
+        "id": "X_FS",
+        "label": "User folder or file (external; ref is the file that writes it)",
+        "ref": "src/persist/backup.ts"
+      },
+      {
+        "id": "X_REMOTE",
+        "label": "Supabase project (external; ref is the adapter that calls it)",
+        "ref": "src/online/supabase.ts"
+      },
+      {
+        "id": "T_LAYER",
+        "label": "Layering test",
+        "ref": "tests/layering.test.ts"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "render-recalc-pipeline",
+    "file": "diagrams/current/render-recalc-pipeline.mmd",
+    "title": "Render and recalculation pipeline: what runs after one committed edit (current state)",
+    "nodes": [
+      {
+        "id": "EDIT",
+        "label": "A committed edit",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "RECALC",
+        "label": "Recalculation (subgraph)",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "R_LOCKS",
+        "label": "Lock and binding checks",
+        "ref": "src/core/sizeLock.ts"
+      },
+      {
+        "id": "R_SYNC",
+        "label": "Keep-in-step passes",
+        "ref": "src/core/linked.ts"
+      },
+      {
+        "id": "R_STAG",
+        "label": "Stagger refresh",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "R_PRUNE",
+        "label": "Prune and refresh passes",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "R_BUILD",
+        "label": "Piece engine",
+        "ref": "src/core/build.ts#buildModel"
+      },
+      {
+        "id": "R_CAB",
+        "label": "Cabinet generator",
+        "ref": "src/core/cabinet.ts#buildCabinet"
+      },
+      {
+        "id": "R_CHECKS",
+        "label": "Checks",
+        "ref": "src/core/build.ts"
+      },
+      {
+        "id": "R_PLACE",
+        "label": "Piece placement with cache",
+        "ref": "src/core/projectPlace.ts#placeItem"
+      },
+      {
+        "id": "R_PROJ",
+        "label": "Project engine",
+        "ref": "src/core/projectModel.ts#buildProjectModel"
+      },
+      {
+        "id": "R_SET",
+        "label": "Store update",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "DERIVE",
+        "label": "Derived view (subgraph)",
+        "ref": "src/store/useView.ts"
+      },
+      {
+        "id": "V_SEL",
+        "label": "Selector subscribers",
+        "ref": "src/ui"
+      },
+      {
+        "id": "V_MEMO",
+        "label": "Shared memo slot",
+        "ref": "src/store/useView.ts#useView"
+      },
+      {
+        "id": "V_MAKE",
+        "label": "View builder",
+        "ref": "src/store/useView.ts"
+      },
+      {
+        "id": "V_CUT",
+        "label": "Cut list",
+        "ref": "src/core/cutlist.ts"
+      },
+      {
+        "id": "V_NEST",
+        "label": "Nesting hook",
+        "ref": "src/ui/useNesting.ts"
+      },
+      {
+        "id": "V_WORKER",
+        "label": "Nesting worker",
+        "ref": "packages/nesting/src/worker.ts"
+      },
+      {
+        "id": "PAINT2D",
+        "label": "2D paint (subgraph)",
+        "ref": "src/ui"
+      },
+      {
+        "id": "D_ELEV",
+        "label": "Piece drawing",
+        "ref": "src/ui/Elevation.tsx"
+      },
+      {
+        "id": "D_PLAN",
+        "label": "Room drawings",
+        "ref": "src/ui/RoomDrawings.tsx"
+      },
+      {
+        "id": "D_OUT",
+        "label": "Results",
+        "ref": "src/ui/Output.tsx"
+      },
+      {
+        "id": "D_PANEL",
+        "label": "Editor panel",
+        "ref": "src/ui/Inspector.tsx"
+      },
+      {
+        "id": "PAINT3D",
+        "label": "3D paint (subgraph)",
+        "ref": "src/viewer"
+      },
+      {
+        "id": "G_SLOT",
+        "label": "Lazy mount gate",
+        "ref": "src/ui/shell/ViewerSlot.tsx"
+      },
+      {
+        "id": "G_PANELS",
+        "label": "3D panels",
+        "ref": "src/viewer/ViewerScene.tsx#Panels"
+      },
+      {
+        "id": "G_RES",
+        "label": "Geometry and material cache",
+        "ref": "src/viewer/panelResources.ts"
+      },
+      {
+        "id": "G_EDGES",
+        "label": "Other scene parts",
+        "ref": "src/viewer/ViewerScene.tsx"
+      },
+      {
+        "id": "G_FRAME",
+        "label": "Canvas",
+        "ref": "src/viewer/Viewer3D.tsx"
+      },
+      {
+        "id": "G_BRIDGE",
+        "label": "Render bridge",
+        "ref": "src/viewer/renderBridge.ts"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "testing-boundaries",
+    "file": "diagrams/current/testing-boundaries.mmd",
+    "title": "Testing boundaries: which test kind reaches which layer and what runs in CI (current state)",
+    "nodes": [
+      {
+        "id": "CI",
+        "label": "Checks that run in CI (subgraph)",
+        "ref": ".github/workflows/ci.yml"
+      },
+      {
+        "id": "T_UNIT",
+        "label": "Unit project",
+        "ref": "tests"
+      },
+      {
+        "id": "T_FINDIT",
+        "label": "jsdom acceptance project",
+        "ref": "tests/find-it"
+      },
+      {
+        "id": "T_FUZZ",
+        "label": "Fuzz test",
+        "ref": "tests/fuzz.test.ts"
+      },
+      {
+        "id": "T_BOUND",
+        "label": "Boundary tests",
+        "ref": "tests/core-boundary.test.ts"
+      },
+      {
+        "id": "T_LINT",
+        "label": "ESLint import rules",
+        "ref": "eslint.config.js"
+      },
+      {
+        "id": "T_TYPE",
+        "label": "Type-check",
+        "ref": "packages/i18n/src/index.ts"
+      },
+      {
+        "id": "T_DOCS",
+        "label": "Docs and id checks",
+        "ref": "scripts/check-docs.py"
+      },
+      {
+        "id": "T_SQL",
+        "label": "SQL test script",
+        "ref": "tools/supabase/test-sql.sh"
+      },
+      {
+        "id": "MANUAL",
+        "label": "Checks run only on request (subgraph)",
+        "ref": "tools"
+      },
+      {
+        "id": "T_BROWSER",
+        "label": "Browser find-it scripts",
+        "ref": "tools"
+      },
+      {
+        "id": "T_REGRESS",
+        "label": "Regression runner",
+        "ref": "tools/regress.mjs"
+      },
+      {
+        "id": "T_FUZZBIG",
+        "label": "Large fuzz run",
+        "ref": "tests/fuzz.test.ts"
+      },
+      {
+        "id": "SETUP",
+        "label": "find-it setup helper",
+        "ref": "tests/find-it/setup.tsx"
+      },
+      {
+        "id": "L_CORE",
+        "label": "Core layer",
+        "ref": "src/core"
+      },
+      {
+        "id": "L_PKG",
+        "label": "Packages",
+        "ref": "packages"
+      },
+      {
+        "id": "L_STORE",
+        "label": "Store layer",
+        "ref": "src/store"
+      },
+      {
+        "id": "L_PERSIST",
+        "label": "Persistence layer",
+        "ref": "src/persist"
+      },
+      {
+        "id": "L_UI",
+        "label": "UI layer",
+        "ref": "src/ui"
+      },
+      {
+        "id": "L_VIEWER",
+        "label": "Viewer layer",
+        "ref": "src/viewer"
+      },
+      {
+        "id": "L_ONLINE",
+        "label": "Online layer with the fake backend",
+        "ref": "src/online/fake.ts"
+      },
+      {
+        "id": "L_SUPA",
+        "label": "Backend files",
+        "ref": "supabase"
+      },
+      {
+        "id": "L_DIST",
+        "label": "Production build (external output; ref is the build configuration)",
+        "ref": "vite.config.ts"
+      },
+      {
+        "id": "X_WEBGL",
+        "label": "Real browser rendering (external; ref is the browser harness)",
+        "ref": "tools/lib/harness.mjs"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "sequence-dimension-change",
+    "file": "diagrams/current/sequence-dimension-change.mmd",
+    "title": "Sequence: the user changes one dimension of a piece (current state)",
+    "nodes": [
+      {
+        "id": "User",
+        "label": "The user (external; ref is the control that takes the input)",
+        "ref": "src/ui/controls.tsx"
+      },
+      {
+        "id": "Field",
+        "label": "Millimetre field",
+        "ref": "src/ui/controls.tsx#MmField"
+      },
+      {
+        "id": "Action",
+        "label": "Store action",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "PiecePipe",
+        "label": "Piece commit pipeline",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "ProjectPipe",
+        "label": "Project commit pipeline",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "Core",
+        "label": "Calculation engines",
+        "ref": "src/core/build.ts#buildModel"
+      },
+      {
+        "id": "Views",
+        "label": "Subscribers and derived view",
+        "ref": "src/store/useView.ts"
+      },
+      {
+        "id": "Save",
+        "label": "Autosave effect",
+        "ref": "src/ui/shell/SaveStatus.tsx"
+      },
+      {
+        "id": "Db",
+        "label": "Row write",
+        "ref": "src/persist/db.ts#saveProject"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "sequence-autosave",
+    "file": "diagrams/current/sequence-autosave.mmd",
+    "title": "Sequence: autosave and what follows a saved row (current state)",
+    "nodes": [
+      {
+        "id": "Store",
+        "label": "Design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "Save",
+        "label": "Autosave component",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "Lib",
+        "label": "Library facade",
+        "ref": "src/store/libraryStore.ts"
+      },
+      {
+        "id": "Db",
+        "label": "Row functions",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "Idb",
+        "label": "IndexedDB (external; ref is the file that opens it)",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "Bus",
+        "label": "Saved-change bus",
+        "ref": "src/persist/events.ts"
+      },
+      {
+        "id": "Backup",
+        "label": "Folder backup",
+        "ref": "src/persist/backup.ts"
+      },
+      {
+        "id": "Sync",
+        "label": "Account sync",
+        "ref": "src/online/client.ts"
+      },
+      {
+        "id": "Lists",
+        "label": "Saved-data lists",
+        "ref": "src/ui/SavedData.tsx"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "sequence-undo-redo",
+    "file": "diagrams/current/sequence-undo-redo.mmd",
+    "title": "Sequence: undo and redo for a piece and for a project (current state)",
+    "nodes": [
+      {
+        "id": "User",
+        "label": "The user (external; ref is the shortcut handler)",
+        "ref": "src/ui/shell/useEditorShortcuts.ts"
+      },
+      {
+        "id": "Keys",
+        "label": "Shortcut and button entry points",
+        "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
+      },
+      {
+        "id": "Guard",
+        "label": "Shortcut guard",
+        "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
+      },
+      {
+        "id": "Store",
+        "label": "Design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "Core",
+        "label": "Calculation engines",
+        "ref": "src/core/build.ts"
+      },
+      {
+        "id": "Views",
+        "label": "Subscribers",
+        "ref": "src/ui"
+      },
+      {
+        "id": "Save",
+        "label": "Autosave component",
+        "ref": "src/ui/shell/SaveStatus.tsx"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "sequence-wizard-create",
+    "file": "diagrams/current/sequence-wizard-create.mmd",
+    "title": "Sequence: creating a piece with the wizard (current state)",
+    "nodes": [
+      {
+        "id": "User",
+        "label": "The user (external; ref is the dialog)",
+        "ref": "src/ui/Wizard.tsx"
+      },
+      {
+        "id": "Dialog",
+        "label": "Wizard dialog",
+        "ref": "src/ui/Wizard.tsx#WizardDialog"
+      },
+      {
+        "id": "Body",
+        "label": "Wizard body variants",
+        "ref": "src/ui/WizardForm.tsx"
+      },
+      {
+        "id": "Parts",
+        "label": "Wizard hooks",
+        "ref": "src/ui/wizardParts.tsx"
+      },
+      {
+        "id": "Steps",
+        "label": "Wizard steps and module state",
+        "ref": "src/core/wizard/steps.ts"
+      },
+      {
+        "id": "Engine",
+        "label": "Wizard engine",
+        "ref": "src/core/wizard/engine.ts#createPiece"
+      },
+      {
+        "id": "Lib",
+        "label": "Library facade",
+        "ref": "src/store/libraryStore.ts"
+      },
+      {
+        "id": "Store",
+        "label": "Design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "sequence-startup-reopen",
+    "file": "diagrams/current/sequence-startup-reopen.mmd",
+    "title": "Sequence: start-up and reopening the last work (current state)",
+    "nodes": [
+      {
+        "id": "Html",
+        "label": "index.html",
+        "ref": "index.html"
+      },
+      {
+        "id": "Main",
+        "label": "Entry module",
+        "ref": "src/main.tsx"
+      },
+      {
+        "id": "Lang",
+        "label": "Language init",
+        "ref": "src/langInit.ts"
+      },
+      {
+        "id": "Store",
+        "label": "Store modules",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "App",
+        "label": "App shell",
+        "ref": "src/ui/App.tsx#App"
+      },
+      {
+        "id": "Save",
+        "label": "Reopen and autosave component",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "Lib",
+        "label": "Library facade",
+        "ref": "src/store/libraryStore.ts"
+      },
+      {
+        "id": "Db",
+        "label": "Dexie database",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "Sw",
+        "label": "Service worker (external; ref is the build configuration that generates it)",
+        "ref": "vite.config.ts"
+      }
+    ]
   }
 ]

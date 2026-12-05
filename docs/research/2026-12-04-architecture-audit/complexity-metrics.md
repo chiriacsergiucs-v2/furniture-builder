@@ -2,7 +2,7 @@
 
 Stage 1 of the architecture audit. Audited commit `ddd58af97be690e57ab149caecd7488cc2e07fe9`. Every number is **measured** and comes from
 [data/metrics.json](data/metrics.json) (per-file metrics, `topFunctions`, `hotspots`, `bundle`, `duplication`,
-`unavailable`), printed by `python3 -I` scripts. The counting rules are quoted in full in
+`unavailable`), printed by `python3 -I` scripts, unless the sentence names another command that produced it. The counting rules are quoted in full in
 [methodology.md](methodology.md#6-counting-rules); the short form:
 
 - **LOC** = lines of the file; **LLOC** = lines with at least one syntax token (no blank or comment-only lines).
@@ -298,66 +298,76 @@ The 25 longest functions known to the data are the rows of section 2.4.
 
 Score = churn (commits that changed the file) × cyclomatic sum of the file; the data lists the 40 highest.
 
-**History-window caveat.** The clone is shallow. 253 commits are reachable from the baseline; 248 are counted
-(5 shallow-boundary commits are left out because they would show every file as added); the oldest reachable
-commit is dated 2026-11-23. Churn therefore covers about twelve days before the audit date, not the life of the
-project. 254 of the 381 files changed in that window. Renames are not followed. A file that was stable for
-twelve days but rewritten often before that does not appear, and the ranking can change with a longer history.
-Full-history churn is listed as not measured (section 8).
+**History window.** The first run of the audit measured churn on a shallow clone (253 commits reachable, oldest
+2026-11-23). On 2026-12-05 `git fetch --unshallow origin main` fetched the rest of the history and
+`node tools/architecture-audit/run.mjs --with-history` recomputed churn, so the numbers below cover the full history
+reachable from the audited commit (`method.history`, measured): 1 776 commits, all counted, none excluded as a
+shallow boundary; the oldest is dated 2026-10-10, 55 days before the audit date. 604 of the 1 776 are merge commits
+(`git rev-list --count --merges <commit>`, run for this document), which list no files. All 381 files have a churn
+of at least 1, because the commit that creates a file counts and its lines count as added. Renames are not followed:
+a file that was renamed or split out of another starts at its new path, so its churn is lower than the age of its
+content ([limitations.md](limitations.md), L2).
 
-|  # | File                            | Churn (commits) | Lines added | Lines deleted | Cyclomatic sum |   LOC | Score |
-| -: | ------------------------------- | --------------: | ----------: | ------------: | -------------: | ----: | ----: |
-|  1 | `src/ui/Project.tsx`            |              13 |         360 |           252 |            538 | 2 247 | 6 994 |
-|  2 | `src/core/design.ts`            |               6 |         103 |            20 |            734 | 1 662 | 4 404 |
-|  3 | `src/ui/Inspector.tsx`          |               5 |          56 |            20 |            601 | 2 354 | 3 005 |
-|  4 | `src/ui/CatalogPage.tsx`        |               8 |         152 |           108 |            348 | 1 734 | 2 784 |
-|  5 | `src/store/designStore.ts`      |               5 |          35 |            20 |            483 | 1 377 | 2 415 |
-|  6 | `src/viewer/ViewerScene.tsx`    |               4 |          80 |            94 |            554 | 2 009 | 2 216 |
-|  7 | `src/ui/RoomDrawings.tsx`       |               4 |          51 |            11 |            513 | 1 472 | 2 052 |
-|  8 | `src/core/roomfill.ts`          |               5 |          37 |            18 |            385 | 1 310 | 1 925 |
-|  9 | `src/core/projectValidate.ts`   |               3 |          58 |             1 |            546 |   858 | 1 638 |
-| 10 | `src/core/assembly.ts`          |               3 |          81 |            17 |            401 | 1 165 | 1 203 |
-| 11 | `src/core/room.ts`              |               3 |         103 |             8 |            375 | 1 089 | 1 125 |
-| 12 | `src/core/repairs.ts`           |               4 |          51 |            20 |            246 |   627 |   984 |
-| 13 | `src/core/variables.ts`         |               5 |          55 |           778 |            196 |   522 |   980 |
-| 14 | `src/viewer/Viewer3D.tsx`       |               4 |          45 |           287 |            234 |   610 |   936 |
-| 15 | `src/persist/db.ts`             |               5 |         190 |            42 |            170 |   856 |   850 |
-| 16 | `src/ui/shell/ProjectsPage.tsx` |               7 |          70 |            34 |            113 |   484 |   791 |
-| 17 | `src/core/materials.ts`         |               4 |          46 |            17 |            184 |   574 |   736 |
-| 18 | `src/core/wallfill.ts`          |               2 |          43 |            13 |            345 | 1 090 |   690 |
-| 19 | `src/core/projectTemplate.ts`   |               2 |          59 |            21 |            323 |   650 |   646 |
-| 20 | `src/core/projectWorktops.ts`   |               2 |          25 |            15 |            316 |   765 |   632 |
-| 21 | `src/core/variableCore.ts`      |               2 |         778 |             1 |            302 |   777 |   604 |
-| 22 | `src/ui/RoomFill.tsx`           |               4 |          21 |           116 |            143 |   672 |   572 |
-| 23 | `src/ui/Wizard.tsx`             |               5 |          46 |           719 |            110 |   389 |   550 |
-| 24 | `src/ui/App.tsx`                |               7 |         115 |         1 327 |             76 |   212 |   532 |
-| 25 | `src/persist/gltfRoom.ts`       |               6 |         463 |            38 |             81 |   425 |   486 |
+|   # | File                            | Churn (commits) | Lines added | Lines deleted | Cyclomatic sum |   LOC |  Score |
+| --: | ------------------------------- | --------------: | ----------: | ------------: | -------------: | ----: | -----: |
+|   1 | `src/ui/Project.tsx`            |             116 |       5 581 |         3 724 |            538 | 2 247 | 62 408 |
+|   2 | `src/store/designStore.ts`      |             107 |       3 123 |         1 760 |            483 | 1 377 | 51 681 |
+|   3 | `src/ui/Inspector.tsx`          |              69 |       3 545 |         1 198 |            601 | 2 354 | 41 469 |
+|   4 | `src/core/design.ts`            |              52 |       2 241 |           583 |            734 | 1 662 | 38 168 |
+|   5 | `src/viewer/Viewer3D.tsx`       |              70 |       3 831 |         3 113 |            234 |   610 | 16 380 |
+|   6 | `src/ui/Elevation.tsx`          |              38 |       1 501 |           276 |            366 | 1 225 | 13 908 |
+|   7 | `src/core/cabinet.ts`           |              32 |       2 214 |           656 |            350 | 1 585 | 11 200 |
+|   8 | `src/viewer/ViewerScene.tsx`    |              17 |       2 184 |           190 |            554 | 2 009 |  9 418 |
+|   9 | `src/ui/Dialogs.tsx`            |              56 |       1 950 |         1 101 |            153 |   852 |  8 568 |
+|  10 | `src/core/roomfill.ts`          |              22 |       1 698 |           257 |            385 | 1 310 |  8 470 |
+|  11 | `src/core/room.ts`              |              22 |       1 107 |            88 |            375 | 1 089 |  8 250 |
+|  12 | `src/ui/App.tsx`                |             104 |       2 962 |         2 767 |             76 |   212 |  7 904 |
+|  13 | `src/ui/CatalogPage.tsx`        |              22 |       2 293 |           556 |            348 | 1 734 |  7 656 |
+|  14 | `src/core/wallfill.ts`          |              22 |       1 339 |           215 |            345 | 1 090 |  7 590 |
+|  15 | `src/ui/RoomDrawings.tsx`       |              13 |       1 501 |            36 |            513 | 1 472 |  6 669 |
+|  16 | `src/ui/Output.tsx`             |              35 |         848 |           240 |            182 |   608 |  6 370 |
+|  17 | `src/persist/db.ts`             |              35 |       1 054 |           220 |            170 |   856 |  5 950 |
+|  18 | `src/core/assembly.ts`          |              13 |       1 305 |           140 |            401 | 1 165 |  5 213 |
+|  19 | `src/ui/Catalog.tsx`            |              43 |       2 790 |         2 304 |            120 |   491 |  5 160 |
+|  20 | `src/core/projectValidate.ts`   |               9 |         866 |             8 |            546 |   858 |  4 914 |
+|  21 | `src/core/projectTemplate.ts`   |              15 |         703 |           104 |            323 |   650 |  4 845 |
+|  22 | `src/core/wizard/steps.ts`      |              22 |       1 078 |           239 |            193 |   798 |  4 246 |
+|  23 | `src/ui/controls.tsx`           |              30 |         805 |           159 |            131 |   642 |  3 930 |
+|  24 | `src/ui/shell/ProjectsPage.tsx` |              34 |         753 |           269 |            113 |   484 |  3 842 |
+|  25 | `src/ui/Shopping.tsx`           |              23 |         699 |           250 |            163 |   653 |  3 749 |
 
-The 15 files with the most commits in the window:
+The 15 files with the most commits:
 
-|  # | File                              | Churn (commits) | Lines added | Lines deleted |
-| -: | --------------------------------- | --------------: | ----------: | ------------: |
-|  1 | `src/ui/Project.tsx`              |              13 |         360 |           252 |
-|  2 | `packages/i18n/src/ru/core2.ts`   |              13 |          73 |             4 |
-|  3 | `src/core/project.ts`             |              10 |         183 |         2 761 |
-|  4 | `src/ui/CatalogPage.tsx`          |               8 |         152 |           108 |
-|  5 | `packages/i18n/src/ru/project.ts` |               8 |          88 |             4 |
-|  6 | `src/ui/App.tsx`                  |               7 |         115 |         1 327 |
-|  7 | `src/ui/shell/ProjectsPage.tsx`   |               7 |          70 |            34 |
-|  8 | `src/persist/gltfRoom.ts`         |               6 |         463 |            38 |
-|  9 | `src/core/types.ts`               |               6 |         116 |           929 |
-| 10 | `src/core/design.ts`              |               6 |         103 |            20 |
-| 11 | `src/persist/db.ts`               |               5 |         190 |            42 |
-| 12 | `src/ui/Inspector.tsx`            |               5 |          56 |            20 |
-| 13 | `src/core/variables.ts`           |               5 |          55 |           778 |
-| 14 | `src/ui/WallBackground.tsx`       |               5 |          54 |            26 |
-| 15 | `src/ui/Wizard.tsx`               |               5 |          46 |           719 |
+|   # | File                            | Churn (commits) | Lines added | Lines deleted |
+| --: | ------------------------------- | --------------: | ----------: | ------------: |
+|   1 | `src/ui/Project.tsx`            |             116 |       5 581 |         3 724 |
+|   2 | `src/store/designStore.ts`      |             107 |       3 123 |         1 760 |
+|   3 | `src/ui/App.tsx`                |             104 |       2 962 |         2 767 |
+|   4 | `src/core/project.ts`           |              76 |       5 591 |         5 690 |
+|   5 | `src/viewer/Viewer3D.tsx`       |              70 |       3 831 |         3 113 |
+|   6 | `src/ui/Inspector.tsx`          |              69 |       3 545 |         1 198 |
+|   7 | `src/ui/Dialogs.tsx`            |              56 |       1 950 |         1 101 |
+|   8 | `src/core/design.ts`            |              52 |       2 241 |           583 |
+|   9 | `src/core/types.ts`             |              48 |       1 354 |         1 288 |
+|  10 | `src/ui/Catalog.tsx`            |              43 |       2 790 |         2 304 |
+|  11 | `src/ui/Elevation.tsx`          |              38 |       1 501 |           276 |
+|  12 | `src/persist/db.ts`             |              35 |       1 054 |           220 |
+|  13 | `src/ui/Output.tsx`             |              35 |         848 |           240 |
+|  14 | `src/ui/shell/ProjectsPage.tsx` |              34 |         753 |           269 |
+|  15 | `src/core/cabinet.ts`           |              32 |       2 214 |           656 |
 
-Reading (measured, within the window): `src/ui/Project.tsx` leads both lists (13 commits, cyclomatic sum
-538). `packages/i18n/src/ru/core2.ts` has the same churn with no branching: it is a translation table that
-changes with every text change (the translation rule of `CLAUDE.md`), so its churn follows other files and it is
-not a hotspot. The hotspot list is dominated by the same large files as section 2.1; within twelve days churn
-adds little information beyond "these files are being worked on now".
+Reading (measured): `src/ui/Project.tsx` leads both lists (116 commits, cyclomatic sum 538), followed by
+`src/store/designStore.ts` (107 commits) and, by score, `src/ui/Inspector.tsx` and `src/core/design.ts`. 16 of the
+25 hotspot files are also among the 25 files with the highest cyclomatic sum (section 2.1); the 9 that are not
+(`src/ui/Dialogs.tsx`, `src/ui/App.tsx`, `src/ui/Output.tsx`, `src/persist/db.ts`, `src/ui/Catalog.tsx`,
+`src/core/wizard/steps.ts`, `src/ui/controls.tsx`, `src/ui/shell/ProjectsPage.tsx`, `src/ui/Shopping.tsx`) enter the
+list through churn. `src/core/project.ts` (76 commits) and `src/core/types.ts` (48 commits) have a cyclomatic sum of
+1, so the score leaves them out of the hotspot list although they are among the most changed files.
+`packages/i18n/src/ru/core2.ts` has 16 commits and a cyclomatic sum of 1.
+
+Inference (not measured): `packages/i18n/src/ru/core2.ts` is a translation table, and the translation rule of
+`CLAUDE.md` asks for a Russian entry with every text change, so its churn probably follows changes in other files
+and says nothing about its own complexity. No co-change analysis was run to confirm this.
 
 ## 5. Duplication
 
@@ -385,9 +395,17 @@ Source: `pnpm dups (python3 -I scripts/dups.py), default folder src/`, stored in
 
 **Overcount caveat** (from the data, `duplication.note`): "The report prints only the 25 largest groups; overlapping windows of one repeated passage each count as a block, so the block count overstates the number of repeated passages." A passage of 30 repeated lines is reported
 as 21 blocks, not as one. The block count therefore ranks groups; it is not a count of duplicated lines and no
-percentage of duplication is derived from it. The tool covers `src/` only: `packages/`, `tests/` and `tools/` were
-not scanned. Whether each group is a real duplicate or a deliberate parallel is judged segment by segment in
-[code-bloat-audit.md](code-bloat-audit.md).
+percentage of duplication is derived from it. Whether each group is a real duplicate or a deliberate parallel is
+judged segment by segment in [code-bloat-audit.md](code-bloat-audit.md).
+
+**Outside `src/`** (measured for this document on 2026-12-05, not stored in `data/metrics.json`, because
+`run.mjs` stores only the default `src/` run and only with `--with-build`): `pnpm dups -- packages supabase` printed
+"0 duplicated 10-line blocks", and so did `python3 -I scripts/dups.py packages supabase`. The working tree matched
+the audited commit for these paths (`git diff --quiet <commit> -- packages supabase scripts/dups.py` exits 0). The
+run read 40 files with a scanned suffix (`.ts`, `.tsx`, `.mjs`, `.css`), the package tests and the 25 Russian
+dictionary files under `packages/i18n/src/ru/` included: the skip rule of the tool, `scripts/dups.py:18`, names
+`/i18n/ru`, which does not match that path. `tests/` and `tools/` were not scanned (not measured: they are outside
+the deep-analysis set).
 
 ## 6. Coupling and cohesion indicators
 
@@ -404,6 +422,13 @@ Source: `bundle` in the data: `pnpm build (tsc -b && vite build), then file size
 for every path the build reads (`workingTreeMatchesBaseline` = true). Sizes are per output file; no per-module
 breakdown exists (section 8). Environment: Node v22.23.5, not the Node 24 the repository asks for.
 
+**Audit build, not the deployed build.** The deploy workflow sets `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+for its build (`.github/workflows/deploy.yml:55`, `.github/workflows/deploy.yml:56`); the audit build ran without
+them. `src/online/client.ts:63` and `src/store/accountStore.ts:68` read those variables, so the audit build has no
+backend, and its `supabase` chunk is 1 byte. Every total in this section (the JavaScript total, the entry and
+first-load sums, the precache total) therefore describes the audit build. The deployed site was not built or
+measured for this audit; how much larger its chunks are is not measured ([limitations.md](limitations.md), L32).
+
 Totals in `dist/assets` by type:
 
 | Type  | Files |     Bytes | Gzip bytes                                 |
@@ -412,6 +437,8 @@ Totals in `dist/assets` by type:
 | js    |    34 | 7 732 211 | 2 115 983                                  |
 | woff  |    20 |   236 760 | not compressed (already compressed format) |
 | woff2 |    20 |   279 912 | not compressed (already compressed format) |
+
+The `js` row is the audit build: its `supabase` chunk is 1 byte.
 
 Outside `assets`: 1453 files in `dist/sellers` (66 386 604 bytes of seller pictures) and 150 in
 `dist/catalog` (655 436 bytes), copied from `public/`; root files `index.html` (1 368 bytes), `sw.js`
@@ -427,8 +454,9 @@ has loaded, so the `App` chunk (1 290 945 bytes, 407 695 gzip) is requested on e
 `bundle.entry`. Its static imports were read from the built file (measured for this document:
 `grep -o 'from"\./[A-Za-z0-9_-]*' dist/assets/App-*.js`): the `client`, `index`, `dexie`, `data-catalog` and `vanilla`
 chunks. The JavaScript needed before the first screen is therefore the entry set plus `App`, `dexie`, `data-catalog`
-and `vanilla`: 1 733 909 bytes, 544 640 gzip, plus the stylesheet (136 748 bytes, 24 511 gzip).
-This sum is derived from chunk sizes and one `grep`; it was not confirmed with a browser network trace.
+and `vanilla`: 1 733 909 bytes, 544 640 gzip, plus the stylesheet (136 748 bytes, 24 511 gzip), in the audit
+build (without the Supabase client, see above). This sum is derived from chunk sizes and one `grep`; it was not
+confirmed with a browser network trace.
 
 ### 7.2 Chunks
 
@@ -487,8 +515,9 @@ Reading (measured unless labelled):
   `src/core/catalog/printName.ts:7` imports it by value; the rest of the Russian dictionary is the on-demand
   `i18n-ru` chunk (465 511 bytes). An English-only session still downloads `data-catalog` (theoretical for the
   session; the static import is measured).
-- `supabase-*.js` is 1 byte: this build had no backend configured, so the named chunk is empty (theoretical
-  explanation; the size is measured). `sellerPictureFile`, `SellerPicture` and `sellerOrigins` are the online
+- `supabase-*.js` is 1 byte (measured). The audit build had no backend variables, which the deployed build has
+  (`.github/workflows/deploy.yml:55`); that this is why the named chunk is empty is a theoretical explanation, not
+  confirmed by a second build. `sellerPictureFile`, `SellerPicture` and `sellerOrigins` are the online
   layer's lazy chunks.
 - The repository's own guard checks a different file than the one that grew: `tests/bundle-boundary.test.ts:15`
   sets a budget of 1 884 648 bytes + 2 % for the `index-*.js` chunk and `tests/bundle-boundary.test.ts:26` looks
@@ -497,8 +526,9 @@ Reading (measured unless labelled):
   for a regression in the `App` chunk.
 - The service worker precaches every JavaScript chunk, including the seller catalogue (measured for this document:
   `dist/sw.js` names 34 `assets/*.js` files; configuration at `vite.config.ts` lines 46–49, `globPatterns` with a
-  4 MiB limit per file). An installed app therefore downloads all 7 732 211 bytes of JavaScript in the background,
-  whatever the user opens. Whether that matters on a phone connection was not measured.
+  4 MiB limit per file). In the audit build an installed app therefore downloads all 7 732 211 bytes of JavaScript
+  in the background, whatever the user opens; the deployed build adds the Supabase client chunk, whose size is not
+  measured. Whether that matters on a phone connection was not measured.
 
 ## 8. Not measured
 
@@ -506,20 +536,20 @@ Each entry of `unavailable` in the data, verbatim:
 
 | Metric                         | Reason                                                                                                                                               |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| full history churn             | the clone is shallow: 253 commits are reachable from the baseline (oldest 2026-11-23); churn covers only those and history may not be fetched        |
 | per-module bundle contribution | no bundle analyser is in the repository; only chunk-level file sizes are recorded (`bundle`)                                                         |
 | recalculation frequency        | needs a runtime trace of buildModel() and store selectors in a browser; not allowed in this audit                                                    |
 | render frequency               | needs a browser run with a React profiler; no browser run is allowed in this audit, and static analysis cannot count renders                         |
 | test coverage %                | no coverage provider is installed (package.json has no @vitest/coverage-* dependency) and nothing may be installed for the audit                     |
 | type-aware call graph          | the script parses syntax only (no type checker), so symbol edges stop at imported names; calls through objects, props and the store are not followed |
 
-Also not measured in stage 1: a cohesion index (section 6); duplication outside `src/`; complexity of test, tool and
+Also not measured in stage 1: a cohesion index (section 6); duplication in `tests/` and `tools/`; complexity of test, tool and
 CSS files; gzip-over-the-wire sizes as served by GitHub Pages (the gzip column is `node:zlib` level 9 on each file).
 
 ## 9. Measured versus theoretical
 
 - **Measured**: every count in sections 1 to 5 and 7, with the caveats stated there (approximated cognitive
-  complexity, twelve-day churn window, overlapping duplication blocks, chunk-level sizes, a Node 22 build).
+  complexity, churn without rename tracking, overlapping duplication blocks, chunk-level sizes, a Node 22 build
+  without the backend variables of the deployed build).
 - **Theoretical**: any statement about cost at run time. A high cyclomatic number, a long component, a deep import
   chain or a large chunk is a structural fact; whether it causes slow renders, slow recalculation or slow loading
   was not observed.

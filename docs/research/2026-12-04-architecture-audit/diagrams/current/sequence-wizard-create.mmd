@@ -1,0 +1,35 @@
+%% Title: Wizard create sequence, current state at commit ddd58af
+%% Sources: flows/flow-wizard-create.md, src/ui/Wizard.tsx, src/ui/wizardParts.tsx, src/core/wizard/engine.ts.
+sequenceDiagram
+  actor User
+  participant Dialog as WizardDialog
+  participant Body as Wizard or WizardForm, chosen by a device flag
+  participant Parts as wizardParts hooks
+  participant Steps as src/core/wizard/steps.ts module state
+  participant Engine as src/core/wizard/engine.ts
+  participant Lib as libraryStore, saveDesign
+  participant Store as useDesign
+  User->>Dialog: New, then the wizard
+  Dialog->>Body: render the chosen body
+  Body->>Parts: read the draft, list decors
+  Parts->>Steps: setWizardBoards during render, in useMemo
+  loop each answer
+    User->>Body: answers a step
+    Body->>Engine: check the answers
+    Engine->>Steps: boardsVersion in the cache key
+    Engine-->>Body: errors or ok
+  end
+  User->>Body: Create piece
+  Body->>Engine: createPiece, toDesign then validation
+  alt reopened piece inside a project
+    Body->>Store: replaceDesign
+  else new piece
+    Body->>Lib: saveDesign, awaited
+    alt started from a project
+      Body->>Store: addPiece
+    else standalone
+      Body->>Store: load
+    end
+  end
+  Body-->>Dialog: onCreated, the dialog closes
+  Note over Parts,Steps: The engine reads boards from a module variable that the UI sets. No argument carries them.

@@ -1,0 +1,71 @@
+%% Title: Render and recalculation pipeline, current state at commit ddd58af
+%% Sources: flows/flow-geometry-recalc.md, flows/flow-dimension-change.md, modules/store.md, modules/viewer.md section 11.
+%% Every step is synchronous on the main thread except the worker and the lazy chunk. No step is cached unless marked.
+flowchart TD
+  EDIT["Committed edit"]
+  subgraph RECALC["Recalculation, inside the store action"]
+    R_LOCKS["Size lock and binding checks"]
+    R_SYNC["propagateLinks, syncRef, syncSets"]
+    R_STAG["restagger, builds a model to read it"]
+    R_PRUNE["Nine prune and refresh passes"]
+    R_BUILD["buildModel, no cache"]
+    R_CAB["buildCabinet and the other generators"]
+    R_CHECKS["Independent checks, diagnostics"]
+    R_PLACE["placeItem, WeakMap cache by item"]
+    R_PROJ["buildProjectModel"]
+    R_SET["set, one store update"]
+  end
+  subgraph DERIVE["Derived view, during React render"]
+    V_SEL["Selectors fire in every subscribed component"]
+    V_MEMO["useView, one shared memo slot"]
+    V_MAKE["makeView, rebuilds piece models for fixings"]
+    V_CUT["cutlist, hardware, bands, prices"]
+    V_NEST["useNesting, posts parts to the worker"]
+    V_WORKER["Nesting worker"]
+  end
+  subgraph PAINT2D["2D paint"]
+    D_ELEV["Elevation SVG"]
+    D_PLAN["RoomPlan and RoomFront SVG"]
+    D_OUT["Output tabs and EstimateChip"]
+    D_PANEL["Inspector or ProjectPanel"]
+  end
+  subgraph PAINT3D["3D paint, only while mounted"]
+    G_SLOT["ViewerSlot gate"]
+    G_PANELS["Panels, mesh per panel from the view"]
+    G_RES["panelResources, geometry and material cache"]
+    G_EDGES["PanelEdges, Occlusion, RoomWalls, ModelItems"]
+    G_FRAME["three render on demand"]
+    G_BRIDGE["renderBridge, stage for picture export"]
+  end
+
+  EDIT --> R_LOCKS
+  R_LOCKS --> R_SYNC
+  R_SYNC --> R_STAG
+  R_STAG --> R_BUILD
+  R_STAG --> R_PRUNE
+  R_PRUNE --> R_PROJ
+  R_PROJ --> R_PLACE
+  R_PLACE --> R_BUILD
+  R_BUILD --> R_CAB
+  R_BUILD --> R_CHECKS
+  R_PROJ --> R_SET
+  R_BUILD --> R_SET
+  R_SET --> V_SEL
+  V_SEL --> V_MEMO
+  V_MEMO -->|"miss"| V_MAKE
+  V_MAKE --> R_BUILD
+  V_MAKE --> V_CUT
+  V_CUT --> V_NEST
+  V_NEST -.-> V_WORKER
+  V_WORKER -.-> D_OUT
+  V_SEL --> D_ELEV
+  V_SEL --> D_PLAN
+  V_SEL --> D_PANEL
+  V_MEMO --> D_OUT
+  V_MEMO --> G_SLOT
+  G_SLOT -.->|"lazy chunk"| G_PANELS
+  G_PANELS --> G_RES
+  G_PANELS --> G_EDGES
+  G_RES --> G_FRAME
+  G_EDGES --> G_FRAME
+  G_FRAME --> G_BRIDGE

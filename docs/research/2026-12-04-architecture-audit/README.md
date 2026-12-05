@@ -5,7 +5,7 @@ register, a target architecture and a migration roadmap. No production code is c
 
 - **Audited commit:** `ddd58af97be690e57ab149caecd7488cc2e07fe9` (branch `main`, audit date 2026-12-04), recorded in
   [data/baseline.json](data/baseline.json). Every `path:line` in this package refers to that commit.
-- **Status: stage 1 of 3: data and documents written, review pass 1 pending; stages 2 and 3 in progress.** The audit is not complete. A stage is done only
+- **Status: stage 1 of 3: data and documents written, review pass 1 done (CONDITIONAL PASS, corrections applied 2026-12-05).** Stage 2 files listed below exist but are not yet reviewed; stage 3 is not written. The audit is not complete. A stage is done only
   when its gate passes (`python3 -I tools/architecture-audit/check.py stage<N>`); files of later stages that already
   exist below are partial work and claim nothing. `data/coverage-manifest.json` has `complete` =
   false (381 of 381 deep files mapped to a document at the time this index was written).
@@ -30,8 +30,8 @@ Entries without a link are planned and not written yet.
 - [dependency-analysis.md](dependency-analysis.md) — layer, package, directory, file and symbol graphs; every cycle with its closing imports; fan-in and fan-out; the layer rules checked; lazy boundaries; depth; external packages
 - [complexity-metrics.md](complexity-metrics.md) — per-layer size and complexity; top files and functions; churn × complexity hotspots; duplication; bundle chunks; what was not measured
 - [limitations.md](limitations.md) — every known limitation and its consequence, per stage
-- review/iteration-log.md (planned, not written yet) — how each review perspective was drawn and what was corrected
-- review/pass-1.md (planned, not written yet) — review pass 1 (closes stage 1)
+- [review/iteration-log.md](review/iteration-log.md) — how each review perspective was drawn and what was corrected
+- [review/pass-1.md](review/pass-1.md) — review pass 1 (closes stage 1): CONDITIONAL PASS; its required corrections were applied on 2026-12-05
 
 Data:
 
@@ -44,20 +44,23 @@ Data:
 
 ### Stage 2 — domain analyses
 
+Stage 2, not yet reviewed: every linked file in this section exists and is partial or unreviewed work until review
+pass 2.
+
 - architecture-current.md (planned, not written yet) — the architecture as built, intended versus actual
-- [editor-architecture.md](editor-architecture.md) — the editor from `src/ui/App.tsx` down
-- [editor-component-map.md](editor-component-map.md) — every editor component with its facts
-- [editor-state-map.md](editor-state-map.md) — state owners, subscribers, persistence
-- workflow-catalog.md (planned, not written yet) — the catalogue of user workflows
-- [testing-audit.md](testing-audit.md) — test map, gaps, tests to add before any extraction
-- [code-bloat-audit.md](code-bloat-audit.md) — dead code and duplication candidates, classified
-- [modules/core.md](modules/core.md) — `src/core`
-- [modules/packages.md](modules/packages.md) — `packages/i18n`, `packages/nesting`
-- [modules/store.md](modules/store.md) — `src/store`
-- [modules/persist-online.md](modules/persist-online.md) — `src/persist`, `src/online`, `supabase/`
-- [modules/ui.md](modules/ui.md) — `src/ui`, `src/shared`, entry files
-- [modules/viewer.md](modules/viewer.md) — `src/viewer`
-- [modules/tooling.md](modules/tooling.md) — `tools/`, `scripts/`, CI, build configuration
+- [editor-architecture.md](editor-architecture.md) — the editor from `src/ui/App.tsx` down (stage 2, not yet reviewed)
+- [editor-component-map.md](editor-component-map.md) — every editor component with its facts (stage 2, not yet reviewed)
+- [editor-state-map.md](editor-state-map.md) — state owners, subscribers, persistence (stage 2, not yet reviewed)
+- [workflow-catalog.md](workflow-catalog.md) — the catalogue of user workflows (stage 2, not yet reviewed)
+- [testing-audit.md](testing-audit.md) — test map, gaps, tests to add before any extraction (stage 2, not yet reviewed)
+- [code-bloat-audit.md](code-bloat-audit.md) — dead code and duplication candidates, classified (stage 2, not yet reviewed)
+- [modules/core.md](modules/core.md) — `src/core` (stage 2, not yet reviewed)
+- [modules/packages.md](modules/packages.md) — `packages/i18n`, `packages/nesting` (stage 2, not yet reviewed)
+- [modules/store.md](modules/store.md) — `src/store` (stage 2, not yet reviewed)
+- [modules/persist-online.md](modules/persist-online.md) — `src/persist`, `src/online`, `supabase/` (stage 2, not yet reviewed)
+- [modules/ui.md](modules/ui.md) — `src/ui`, `src/shared`, entry files (stage 2, not yet reviewed)
+- [modules/viewer.md](modules/viewer.md) — `src/viewer` (stage 2, not yet reviewed)
+- [modules/tooling.md](modules/tooling.md) — `tools/`, `scripts/`, CI, build configuration (stage 2, not yet reviewed)
 - review/pass-2.md (planned, not written yet) — review pass 2 (closes stage 2)
 
 Data and diagrams:
@@ -70,7 +73,7 @@ Data and diagrams:
 - diagrams/index.json (planned, not written yet) — diagram index (current and target diagrams under `diagrams/`)
 - diagrams/current/*.mmd (planned, not written yet)
 
-Flows (33 written so far; `core-*` trace the engines of `src/core`, `flow-*` trace one user workflow each):
+Flows (stage 2, not yet reviewed; 41 files; `core-*` trace the engines of `src/core`, `flow-*` trace one user workflow each):
 
 - [flows/core-build-model.md](flows/core-build-model.md)
 - [flows/core-cut-list.md](flows/core-cut-list.md)
@@ -83,6 +86,8 @@ Flows (33 written so far; `core-*` trace the engines of `src/core`, `flow-*` tra
 - [flows/flow-assistant.md](flows/flow-assistant.md)
 - [flows/flow-autosave.md](flows/flow-autosave.md)
 - [flows/flow-backup-restore.md](flows/flow-backup-restore.md)
+- [flows/flow-catalog-insert.md](flows/flow-catalog-insert.md)
+- [flows/flow-cutlist-nesting.md](flows/flow-cutlist-nesting.md)
 - [flows/flow-dimension-change.md](flows/flow-dimension-change.md)
 - [flows/flow-drilling-config.md](flows/flow-drilling-config.md)
 - [flows/flow-export-csv-print.md](flows/flow-export-csv-print.md)
@@ -90,15 +95,21 @@ Flows (33 written so far; `core-*` trace the engines of `src/core`, `flow-*` tra
 - [flows/flow-geometry-recalc.md](flows/flow-geometry-recalc.md)
 - [flows/flow-hardware-config.md](flows/flow-hardware-config.md)
 - [flows/flow-import-file.md](flows/flow-import-file.md)
+- [flows/flow-language-switch.md](flows/flow-language-switch.md)
 - [flows/flow-material-select.md](flows/flow-material-select.md)
 - [flows/flow-model-3d.md](flows/flow-model-3d.md)
 - [flows/flow-move-drag.md](flows/flow-move-drag.md)
 - [flows/flow-project-create-open.md](flows/flow-project-create-open.md)
+- [flows/flow-project-templates.md](flows/flow-project-templates.md)
+- [flows/flow-project-versions.md](flows/flow-project-versions.md)
 - [flows/flow-recently-deleted.md](flows/flow-recently-deleted.md)
 - [flows/flow-render.md](flows/flow-render.md)
+- [flows/flow-room-wall-fill.md](flows/flow-room-wall-fill.md)
+- [flows/flow-room-walls.md](flows/flow-room-walls.md)
 - [flows/flow-selection.md](flows/flow-selection.md)
 - [flows/flow-share-code.md](flows/flow-share-code.md)
 - [flows/flow-share-link.md](flows/flow-share-link.md)
+- [flows/flow-shopping-prices.md](flows/flow-shopping-prices.md)
 - [flows/flow-space-edit.md](flows/flow-space-edit.md)
 - [flows/flow-startup-reopen.md](flows/flow-startup-reopen.md)
 - [flows/flow-undo-redo.md](flows/flow-undo-redo.md)
@@ -130,9 +141,15 @@ Data:
 ## How to reproduce
 
 ```sh
-# 1. The six stage 1 data files are derived from the audited commit through git. Regenerate them in memory and
-#    compare with the stored files (exit 1 and the name of each file that differs):
+# 1. Regenerate in memory what comes from the tree and the file contents of the audited commit (the inventory, the
+#    symbols, the dependency graph, the size, complexity and fan metrics) and compare with the six stored files
+#    (exit 1 and the name of each file that differs). Churn, hotspots, tools, bundle, duplication and the manifest's
+#    `analyzed` map are taken from the stored files and are not verified by this command:
 node tools/architecture-audit/run.mjs --verify
+
+# 1b. The same, and also recompute churn and the hotspots from the history this clone holds (needs the full
+#     history: `git fetch --unshallow origin main` on a shallow clone):
+node tools/architecture-audit/run.mjs --verify --with-history
 
 # 2. Progress per batch, derived from the files on disk (always exits 0):
 python3 -I tools/architecture-audit/check.py status
@@ -144,9 +161,16 @@ python3 -I tools/architecture-audit/check.py stage1
 
 Notes:
 
-- `run.mjs --verify` needs the audited commit in the clone and the same history depth: churn depends on how much
-  history is present (this audit ran on a shallow clone, see [limitations.md](limitations.md)).
+- `run.mjs --verify` needs the audited commit in the clone. It recomputes `file-inventory.json`,
+  `symbol-inventory.json`, `dependency-graph.json` and, in `metrics.json`, the per-file size, complexity and fan
+  values, `totals`, `topFunctions`, `method` (except `method.history`) and `unavailable`. It carries over from the
+  stored files, and therefore does not verify: `churn`, `churnAdded`, `churnDeleted`, `hotspots`, `method.history`,
+  `tools`, `bundle`, `duplication` and the `analyzed` map of `coverage-manifest.json`. It passes at any history
+  depth ([methodology.md](methodology.md#71-what---verify-covers), [limitations.md](limitations.md) L3).
+- Churn was recomputed on 2026-12-05 from the full history (1 776 commits reachable from the audited commit, oldest
+  2026-10-10) after `git fetch --unshallow origin main`; `--verify --with-history` checks it on a full clone.
 - The `bundle` and `duplication` sections of `data/metrics.json` come from `pnpm build` and `pnpm dups` on the
-  machine that ran `node tools/architecture-audit/run.mjs --with-build`; `--verify` does not recompute them.
+  machine that ran `node tools/architecture-audit/run.mjs --with-build`; no mode verifies them. The bundle is the
+  audit build, without the backend variables of the deployed build ([limitations.md](limitations.md) L32).
 - `stage2` and `stage3` are the gates of the later stages; `scope` checks that the branch changed no production
   code.

@@ -107,6 +107,29 @@ The 20 most imported names, production importers only (measured):
 `t` is the translation function; its count shows that the i18n package is a compile-time dependency of more than half of the
 production files (see fan-in, section 7).
 
+### 2.3 What has no edge: unresolved specifiers and the resolver fallback
+
+`unresolved` in the data holds 4 entries (measured). All four are `new URL('…', import.meta.url)` in tests, naming a
+folder, which the graph cannot express as an edge (lines verified by reading):
+
+| Test                                | Specifier            | What it names                              |
+| ----------------------------------- | -------------------- | ------------------------------------------ |
+| `tests/diagnostic-codes.test.ts:16` | `../src/`            | the whole `src` folder                     |
+| `tests/network-boundary.test.ts:11` | `../src`             | the whole `src` folder                     |
+| `tests/store-locations.test.ts:14`  | `../src`             | the whole `src` folder                     |
+| `tests/snapshots.test.ts:12`        | `../public/catalog/` | the catalog pictures, no production source |
+
+Consequence: the three `src` tests read production files without importing them, so `fanInTests` undercounts for
+every file they read, and a file with `fanInTests` 0 may still be covered by one of them. Which files each test
+reads was not traced in stage 1 (not measured); the testing audit must read these tests before it calls a file
+untested ([limitations.md](limitations.md), L34).
+
+The resolver has a silent fallback (verified by reading `tools/architecture-audit/graph.mjs`, lines 54 to 81 of the
+audit branch): a specifier that is not relative and not a known workspace package becomes an external package and
+is never listed in `unresolved`. A mistyped package name or a path alias would be counted as an external package.
+The 16 external packages of production files (section 11) were compared with `package.json` in review pass 1 and
+nothing unexpected was found ([limitations.md](limitations.md), L35).
+
 ## 3. Repository level: layers
 
 Cells are `static/type/dynamic` edge counts between production files of two layers; a dot means no edge. The diagonal,
@@ -699,6 +722,11 @@ Reading against the stack rules (verified by reading the cited lines):
 - **Runtime coupling.** Which components subscribe to which store slice, which callbacks cross layers, what order
   modules initialise in, and what one user action touches: stage 2 (`editor-state-map.md`, `modules/store.md`,
   `flows/`).
-- **Transitive impact per hotspot** ("what breaks if it is extracted"): stage 2 module documents and stage 3
-  `editor-splitability.md` (planned).
+- **Transitive impact per hotspot** ("what breaks if it is extracted"): not in the stage 1 data, which holds only
+  `depth` per file. Assigned to stage 3, batch S3-A: the section "Coupling kinds" of `editor-splitability.md`
+  (planned).
+- **The other coupling kinds of requirement 5 that an import graph cannot show**: cross-feature dependencies,
+  dependency-inversion violations, temporal coupling, callback propagation, event-driven communication and implicit
+  behavioural contracts. Same batch and section (S3-A), each with cited evidence or "not found in the repo"
+  ([limitations.md](limitations.md), L33).
 - **Call-level dependencies.** Not available without a type checker (see [limitations.md](limitations.md)).

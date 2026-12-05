@@ -513,7 +513,7 @@ Largest first. Line ranges are measured; the grouping into concerns is this audi
 
 One file, six product editors plus the space editor. The exported `Inspector` (src/ui/Inspector.tsx:156) is only a router: kit → `KitBanner`/`KitEditor` (src/ui/Inspector.tsx:162), Compose → `SpaceEditor` or `ComposeStart` (src/ui/Inspector.tsx:163), Configure → one editor by `prod.kind` (src/ui/Inspector.tsx:174). Unrelated concerns that share the file: (a) selection naming and navigation (`selectionChain`, `Crumbs`, `DrawerHead`, `EnteredStatus`, `useShownId`); (b) the Compose space editor and its blocks (`SpaceEditor`, `HandleEditor`, `DrawerHeights`, `SplitEditor`, `StaggerEditor`); (c) five whole-piece configuration forms (`CabinetEditor`, `CornerEditor`, `PanelSetEditor` with `JointsEditor`, `DeskEditor`, plus `BaysGroup`, `DrawerSettingsGroup`, `RunnerLengths`); (d) feedback (`SizeLockNote`, which matches the store notice text against translated templates with a regular expression, src/ui/Inspector.tsx:201); (e) the steps rail (`EditorRail`) that also drives navigation between Settings, Compose and Cut list by DOM query (src/ui/Inspector.tsx:419). Verified by reading lines 113-540; the forms from line 539 on are inferred from their declarations and JSX children.
 
-Measured: 300 functions, cyclomatic sum 601, max 38 in `SpaceEditor` (src/ui/Inspector.tsx:539), cognitive max 32, churn 5.
+Measured: 300 functions, cyclomatic sum 601, max 38 in `SpaceEditor` (src/ui/Inspector.tsx:539), cognitive max 32, churn 69.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |
@@ -547,9 +547,9 @@ Measured: 300 functions, cyclomatic sum 601, max 38 in `SpaceEditor` (src/ui/Ins
 
 ### src/ui/Project.tsx (2247 lines)
 
-The project side of the editor in one file: nine exported or large parts with different reasons to change. (a) `ProjectPanel` (src/ui/Project.tsx:113) is two panels in one function: the Configure branch (settings, variables, lists, fasteners, rules; begins at src/ui/Project.tsx:194) and the Compose branch (piece list, the selected piece's card with Position, Definition list, Project settings and clearance groups, src/ui/Project.tsx:256 to 499). (b) the selected piece's actions: `PeekActions`, `LockChip`, `PieceMenu` with its own window listeners (src/ui/Project.tsx:742), `askRemove`. (c) error grouping tables `POSITION_ERRORS`/`CLEARANCE_ERRORS` and `pieceErrors` (src/ui/Project.tsx:907) that decide which fold opens. (d) placement forms (`LinkedCopies`, `ArrangeFields`, `MergeFields`, `PlacementFields`). (e) the drawing host `PlanView` (src/ui/Project.tsx:1314) with the placing, room-drawing and scale banners. (f) `AddPieceList` (src/ui/Project.tsx:1425), the catalog and model picker. (g) `RunParts` (worktops, plinths, trims). (h) `RoomSection` (src/ui/Project.tsx:1726): room shape form, tape walls, 3D-scan import (src/ui/Project.tsx:1822) and the wall-picture run (src/ui/Project.tsx:1771), 518 lines with 7 states. It is the top churn × complexity hotspot of the repository in data/metrics.json (churn 13, cyclomatic sum 538).
+The project side of the editor in one file: nine exported or large parts with different reasons to change. (a) `ProjectPanel` (src/ui/Project.tsx:113) is two panels in one function: the Configure branch (settings, variables, lists, fasteners, rules; begins at src/ui/Project.tsx:194) and the Compose branch (piece list, the selected piece's card with Position, Definition list, Project settings and clearance groups, src/ui/Project.tsx:256 to 499). (b) the selected piece's actions: `PeekActions`, `LockChip`, `PieceMenu` with its own window listeners (src/ui/Project.tsx:742), `askRemove`. (c) error grouping tables `POSITION_ERRORS`/`CLEARANCE_ERRORS` and `pieceErrors` (src/ui/Project.tsx:907) that decide which fold opens. (d) placement forms (`LinkedCopies`, `ArrangeFields`, `MergeFields`, `PlacementFields`). (e) the drawing host `PlanView` (src/ui/Project.tsx:1314) with the placing, room-drawing and scale banners. (f) `AddPieceList` (src/ui/Project.tsx:1425), the catalog and model picker. (g) `RunParts` (worktops, plinths, trims). (h) `RoomSection` (src/ui/Project.tsx:1726): room shape form, tape walls, 3D-scan import (src/ui/Project.tsx:1822) and the wall-picture run (src/ui/Project.tsx:1771), 518 lines with 7 states. It is the top churn × complexity hotspot of the repository in data/metrics.json (churn 116, cyclomatic sum 538).
 
-Measured: 266 functions, cyclomatic sum 538, max 43 in `RoomSection` (src/ui/Project.tsx:1726), cognitive max 62, churn 13.
+Measured: 266 functions, cyclomatic sum 538, max 43 in `RoomSection` (src/ui/Project.tsx:1726), cognitive max 62, churn 116.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |
@@ -575,7 +575,7 @@ Measured: 266 functions, cyclomatic sum 538, max 43 in `RoomSection` (src/ui/Pro
 
 A page outside the editor. `CatalogPage` (src/ui/CatalogPage.tsx:100, 575 lines, 8 states) mixes: source and grouping tabs, search, paging state per group (src/ui/CatalogPage.tsx:134), the template draft hand-over with the store (src/ui/CatalogPage.tsx:117), the safety confirmation written to localStorage (src/ui/CatalogPage.tsx:235), template file import and export with conflict questions (src/ui/CatalogPage.tsx:258 to 327), highlights (src/ui/CatalogPage.tsx:416) and the alternative finder layout behind the `catalogFinder` flag (src/ui/CatalogPage.tsx:504). The file also holds the template editor form (`TemplateEditor`, 250 lines), the finder page and three list components.
 
-Measured: 159 functions, cyclomatic sum 348, max 45 in `CatalogPage` (src/ui/CatalogPage.tsx:100), cognitive max 36, churn 8.
+Measured: 159 functions, cyclomatic sum 348, max 45 in `CatalogPage` (src/ui/CatalogPage.tsx:100), cognitive max 36, churn 22.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |
@@ -598,7 +598,7 @@ Measured: 159 functions, cyclomatic sum 348, max 45 in `CatalogPage` (src/ui/Cat
 
 Two SVG canvases. `RoomPlan` (src/ui/RoomDrawings.tsx:106, 757 lines, 34 hook calls from 21 `useDesign` selectors) holds five interaction concerns in one function: tap and multi-select with a selection box (state at src/ui/RoomDrawings.tsx:129, pointer handlers at src/ui/RoomDrawings.tsx:407 to 445); piece drag with snap and Alt (state src/ui/RoomDrawings.tsx:175, handlers src/ui/RoomDrawings.tsx:578 to 671); the turn gesture with window key listeners in the capture phase (src/ui/RoomDrawings.tsx:199 to 229); keyboard move and turn per piece (src/ui/RoomDrawings.tsx:546); the drop target of a catalog item dragged from the piece list, through the module-level `registerPlanHit` (src/ui/RoomDrawings.tsx:279). It also frames the view (src/ui/RoomDrawings.tsx:292) and draws room, zones, models and marks. `RoomFront` (src/ui/RoomDrawings.tsx:1018, 455 lines) repeats tap and box-select and adds the height drag (src/ui/RoomDrawings.tsx:1077). The box-select state and refs are written twice (src/ui/RoomDrawings.tsx:129 and src/ui/RoomDrawings.tsx:1032).
 
-Measured: 175 functions, cyclomatic sum 513, max 63 in `RoomPlan` (src/ui/RoomDrawings.tsx:106), cognitive max 58, churn 4.
+Measured: 175 functions, cyclomatic sum 513, max 63 in `RoomPlan` (src/ui/RoomDrawings.tsx:106), cognitive max 58, churn 13.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |
@@ -612,7 +612,7 @@ Measured: 175 functions, cyclomatic sum 513, max 63 in `RoomPlan` (src/ui/RoomDr
 
 One SVG canvas component of 737 lines (`Elevation`, src/ui/Elevation.tsx:90) with these concerns: board picture patterns (src/ui/Elevation.tsx:105); viewBox, padding and label scaling to a minimum pixel size (src/ui/Elevation.tsx:121 to 156, effect at src/ui/Elevation.tsx:266); size tags that open the canvas editor's card through `openLens` (src/ui/Elevation.tsx:157 to 200); divide handles and the divider drag (src/ui/Elevation.tsx:201 to 225, `DividerBar` src/ui/Elevation.tsx:1126); hover, pin and entered outlines (src/ui/Elevation.tsx:226); placement of the quick-count card from measured screen boxes (four layout effects, src/ui/Elevation.tsx:248 to 310); the Parts lens labels (src/ui/Elevation.tsx:312); problem pins and their callout (src/ui/Elevation.tsx:326 to 348, JSX src/ui/Elevation.tsx:670 to 770); tap, Ctrl-click and double-click selection (src/ui/Elevation.tsx:350 to 392); and the print variant (`print` prop). It is also reused read-only by `PrintSheet` (src/ui/PrintSheet.tsx:75).
 
-Measured: 141 functions, cyclomatic sum 366, max 56 in `Elevation` (src/ui/Elevation.tsx:90), cognitive max 47, churn 1.
+Measured: 141 functions, cyclomatic sum 366, max 56 in `Elevation` (src/ui/Elevation.tsx:90), cognitive max 47, churn 38.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |
@@ -630,7 +630,7 @@ Measured: 141 functions, cyclomatic sum 366, max 56 in `Elevation` (src/ui/Eleva
 
 Kitchen run requests (worktops, crowns, pelmets, plinths, handles, sinks, hobs) as 15 components: seven forms rendered in the project panel (`WorktopOverhang`, `WorktopEdgeEdit`, `TrimEdit`, `AskRunParts`, `RunHandlesAndSinks`, `WorktopCorners`), four private typed inputs (`HeightField`, `TypedMm`, `OffsetMm`, `ProfileEditor`) that exist because `MmField` takes a required number (src/ui/controls.tsx:37) while these sizes may be empty (no default, ADR-010); `OffsetMm` repeats the draft-sync pattern of `MmField` (src/ui/RunRequests.tsx:634 against src/ui/controls.tsx:56, verified by reading), and two SVG overlays drawn inside the canvases (`PlanKitchenMarks` src/ui/RunRequests.tsx:1094, `FrontCutoutMarks` src/ui/RunRequests.tsx:1140). Forms and drawing overlays change for different reasons. `RunHandlesAndSinks` (src/ui/RunRequests.tsx:694) is 314 lines with 9 states. Inferred from declarations; bodies not read in full.
 
-Measured: 129 functions, cyclomatic sum 315, max 29 in `AskRunParts` (src/ui/RunRequests.tsx:349), cognitive max 25, churn 1.
+Measured: 129 functions, cyclomatic sum 315, max 29 in `AskRunParts` (src/ui/RunRequests.tsx:349), cognitive max 25, churn 11.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |
@@ -653,7 +653,7 @@ Measured: 129 functions, cyclomatic sum 315, max 29 in `AskRunParts` (src/ui/Run
 
 Seven exported editors moved out of the Inspector: two space-level blocks (`FrontEditor`, `ApplianceEditor`), a picker (`LayoutPicker`), two shared parts (`PieceInfo`, `ChecksGroup`) and two whole-piece forms (`PanelEditor`, `FrameEditor`). `FrameEditor` (src/ui/Editors.tsx:521) is 438 lines with no local state: a long form. The split between this file and src/ui/Inspector.tsx follows no stated rule: the cabinet, corner, desk and panel-set editors stay in Inspector.tsx while the panel and frame editors are here; the only consumer of every export is Inspector.tsx (measured: data/dependency-graph.json fan-in 1).
 
-Measured: 100 functions, cyclomatic sum 185, max 29 in `FrameEditor` (src/ui/Editors.tsx:521), cognitive max 26, churn 0.
+Measured: 100 functions, cyclomatic sum 185, max 29 in `FrameEditor` (src/ui/Editors.tsx:521), cognitive max 26, churn 19.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |
@@ -669,7 +669,7 @@ Measured: 100 functions, cyclomatic sum 185, max 29 in `FrameEditor` (src/ui/Edi
 
 Misnamed: one dialog and one panel. `NewDialog` (src/ui/Dialogs.tsx:63) with `RoomPresets` (src/ui/Dialogs.tsx:208) starts new work; `MaterialsPanel` (src/ui/Dialogs.tsx:303, 451 lines, 6 states, 9 store selectors) is the boards editor shown inline in Settings, and `MaterialPicture` (src/ui/Dialogs.tsx:759) imports a board picture into IndexedDB. The two halves share only imports. The file also re-exports the dialog shell (`export { Dialog }`, src/ui/Dialogs.tsx:44): 21 of its 22 consumers import only `Dialog` through it (measured by text search), so every dialog in the app depends on the module that holds the New dialog and the boards panel, while src/ui/Dialog.tsx:8 itself has three direct importers.
 
-Measured: 69 functions, cyclomatic sum 153, max 15 in `MaterialPicture` (src/ui/Dialogs.tsx:759), cognitive max 13, churn 3.
+Measured: 69 functions, cyclomatic sum 153, max 15 in `MaterialPicture` (src/ui/Dialogs.tsx:759), cognitive max 13, churn 56.
 
 | Lines | Declaration | Kind | Local states | Effects | Store selectors |
 | --- | --- | --- | --- | --- | --- |

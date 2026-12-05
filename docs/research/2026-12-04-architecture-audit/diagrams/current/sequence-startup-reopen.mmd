@@ -1,0 +1,36 @@
+%% Title: Start-up and reopen sequence, current state at commit ddd58af
+%% Sources: flows/flow-startup-reopen.md, src/main.tsx, src/ui/App.tsx, src/ui/shell/SaveStatus.tsx.
+sequenceDiagram
+  participant Html as index.html
+  participant Main as src/main.tsx
+  participant Lang as src/langInit.ts
+  participant Store as Store modules
+  participant App as App
+  participant Save as SaveStatus
+  participant Lib as libraryStore
+  participant Db as src/persist/db.ts
+  participant Sw as Service worker
+  Html->>Main: module script
+  Main->>Lang: first import, reads the language
+  Main->>Store: applyTheme, theme variables and colours at module load
+  Note over Store: useDesign is created with a placeholder design from the first template and its model.
+  Note over Db: The Dexie instance is created when the module is first imported.
+  Main->>Lang: await langReady
+  Main->>App: dynamic import, then render
+  Main->>Sw: registerSW
+  App->>App: effects, startAutoBackup, change clock, purge, initAccount
+  App->>Save: mounted inside AppBar
+  Save->>Lib: lastProjectId
+  alt a project was open
+    Save->>Lib: loadProject
+    Lib->>Db: read and validate the row
+    Save->>Store: openProject
+  else a design was open
+    Save->>Lib: lastDesignId, loadDesign
+    Lib->>Db: read and validate the row
+    Save->>Store: load with fromStorage
+  else nothing to reopen
+    Save->>Store: setState pristine true, the placeholder stays unsaved
+  end
+  Note over Save: A failed read is swallowed by an empty catch. The placeholder stays.
+  Save->>Save: started true, autosave effects may now run
