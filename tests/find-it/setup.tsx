@@ -84,22 +84,44 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** The bare app at `width`: fresh modules, storage and URL, so each run starts as a first visit. */
-export async function renderApp(width: number) {
+/**
+ * The device flags that still have an old side, with the stored value that picks it. The app's default is the new
+ * side of each: the phone canvas editor (ADR-290), the catalog finder and the one-form New-piece wizard (ADR-310).
+ */
+const OLD_SIDE = {
+  /** The phone bottom sheet instead of the canvas editor. */
+  canvasEditor: { key: 'fb:canvasEditor', value: 'off' },
+  /** The grouped catalog page instead of the finder. */
+  catalogFinder: { key: 'fb:catalogFinder', value: 'off' },
+  /** The step-by-step New-piece wizard instead of the one form. */
+  newWizard: { key: 'fb:newWizard', value: 'off' },
+} as const;
+
+export type OldFlag = keyof typeof OLD_SIDE;
+
+export interface RenderAppOptions {
+  /**
+   * Flags to set to their old side before the app loads, as More › switch does. Without it the app renders as a
+   * first visit does, with every flag at its default. Each use is a test written for the old side of that flag.
+   */
+  old?: readonly OldFlag[];
+}
+
+/**
+ * The bare app at `width`: fresh modules, storage and URL, so each run starts as a first visit, with the app's
+ * default UI. A test written for the old side of a device flag names it in `options.old`.
+ */
+export async function renderApp(width: number, options: RenderAppOptions = {}) {
   stubBrowser(width);
   globalThis.indexedDB = new IDBFactory();
   Dexie.dependencies.indexedDB = globalThis.indexedDB;
   Dexie.dependencies.IDBKeyRange = IDBKeyRange;
   window.history.replaceState(null, '', '/');
   vi.resetModules();
-  // These tests find features in the phone sheet; the canvas editor is the phone default since ADR-290 and has its
-  // own browser scripts (tools/canvas-editor and the slices after it), so the sheet is chosen here as More › switch does.
-  localStorage.setItem('fb:canvasEditor', 'off');
-  // The grouped catalog page is tested here; the finder is the default and has its own tests and browser script.
-  localStorage.setItem('fb:catalogFinder', 'off');
-  // The step-by-step wizard is tested here; the one form is the default since ADR-310 and has its own tests
-  // (tests/find-it/wizard-rework.test.tsx), which set the flag before this runs.
-  if (localStorage.getItem('fb:newWizard') === null) localStorage.setItem('fb:newWizard', 'off');
+  for (const flag of options.old ?? []) localStorage.setItem(OLD_SIDE[flag].key, OLD_SIDE[flag].value);
+  // TEMP-DIAG
+  for (const flag of (process.env.FIND_IT_OLD ?? '').split(',').filter(Boolean))
+    localStorage.setItem(OLD_SIDE[flag as OldFlag].key, OLD_SIDE[flag as OldFlag].value);
   // The languages stored on the device (ADR-153, ADR-157), read before the app's modules, and the chosen language's
   // dictionary loaded before them (ADR-229), as main.tsx does.
   const { langReady } = await import('../../src/langInit');

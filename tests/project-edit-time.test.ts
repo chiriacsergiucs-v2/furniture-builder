@@ -4,31 +4,15 @@
 // to print the medians.
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import {
-  makeItem,
-  newProject,
-  projectCutlist,
-  projectHardware,
-  type Project,
-} from '../src/core/project';
+import { projectCutlist, projectHardware } from '../src/core/project';
 import { applyOwned } from '../src/core/owned';
 import { useDesign } from '../src/store/designStore';
 import { viewOf } from '../src/store/useView';
+import { project60 } from './helpers/perf-fixtures';
 
-const IDS = ['base-door', 'wall-cabinet', 'chest', 'bookcase', 'sideboard', 'wardrobe'];
-const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const st = () => useDesign.getState();
 /** Result panels reading useView() at once in this timing (the 3D view, elevation, estimate, outputs …). */
 const MOUNTS = 6;
-
-/** 60 pieces of six kinds, each placed beside the last. */
-function project60(): Project {
-  let p = newProject('Sixty');
-  for (let i = 0; i < 60; i++)
-    p = { ...p, items: [...p.items, makeItem(p, t(IDS[i % IDS.length]))] };
-  return p;
-}
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const inputs = () => {
