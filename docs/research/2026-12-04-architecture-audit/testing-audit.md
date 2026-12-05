@@ -269,7 +269,10 @@ outside the total and outside `tests` in the map; its files are under the map's 
 - viewer resource sharing: materials and geometries bounded by distinct looks and sizes
   (tests/viewer-resources.test.ts:62);
 - the drag-quality budget logic (tests/orbiting.test.ts:1);
-- one time bound: an edit of a 60-item project under 150 ms (tests/project-edit-time.test.ts:83). **Theoretical:**
+- one time bound: an edit of a 60-item project under 150 ms (tests/project-edit-time.test.ts:83). The same file is a
+  timing harness: it prints its medians when `G487_LOG` is set (tests/project-edit-time.test.ts:77), and the result
+  the repository records from it (docs/backlog.md:489, N435, 2026-11-27: "commit 12.6-18.5 ms plus 1.2-1.6 ms per
+  mounted `useView()`") was not re-run by this audit (added in review pass 4). **Theoretical:**
   a wall-clock bound on a shared CI runner can fail without a code change.
 
 Frame rate and draw calls are measured only by on-demand browser scripts that assert nothing by default

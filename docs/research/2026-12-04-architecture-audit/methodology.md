@@ -216,6 +216,12 @@ From `data/metrics.json` `unavailable` (verbatim):
 | test coverage %                | no coverage provider is installed (package.json has no @vitest/coverage-* dependency) and nothing may be installed for the audit                     |
 | type-aware call graph          | the script parses syntax only (no type checker), so symbol edges stop at imported names; calls through objects, props and the store are not followed |
 
+Recorded in the repository and not re-run by this audit (added in review pass 4): one timing of a project edit
+(`docs/backlog.md:489`, N435, with the harness `tests/project-edit-time.test.ts:26`) and one precache size
+(`tests/precache.test.ts:15`). They are quoted in [modules/store.md](modules/store.md) (ST-03) and
+[complexity-metrics.md](complexity-metrics.md) (section 7.2) as the repository's figures; they do not change the
+table above, which lists what this audit's own tooling could not measure.
+
 Also outside stage 1, by design:
 
 - **Runtime behaviour.** No browser was run. Store subscriptions, events, callbacks and initialisation order are read

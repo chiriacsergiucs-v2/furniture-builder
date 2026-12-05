@@ -304,8 +304,14 @@ store, context or reducer. Diagram: [editor-state-ownership](diagrams/target/edi
 3. No component and no viewer file calls `buildModel` or `buildProjectModel` to draw.
 
 The repeated piece builds ([modules/store.md](modules/store.md) ST-03) are left alone until their cost is measured.
-The measurement needs a browser or a benchmark the repository does not have; it is recorded as an open item, not as
-a change. No selector library, no cache in `buildModel`, no second memo slot.
+The repository already has a benchmark for the commit path, and a recorded result that this audit did not re-run:
+`tests/project-edit-time.test.ts:26` times one move in a 60-piece project through the store in Vitest (it prints its
+medians when `G487_LOG` is set, `tests/project-edit-time.test.ts:77`), and `docs/backlog.md:489` (N435, 2026-11-27)
+records "commit 12.6-18.5 ms plus 1.2-1.6 ms per mounted `useView()`" against the user's 10 ms threshold of that
+row. (Corrected in review pass 4: this paragraph said the measurement "needs a browser or a benchmark the repository
+does not have".) CPU timings of the commit, of `makeView` and of the shopping list can therefore be taken in the
+sandbox; only frame times, rendering and load need a browser. Both parts are MU-24
+([migration-roadmap.md](migration-roadmap.md)); until it has run this stays an open item, not a change. No selector library, no cache in `buildModel`, no second memo slot.
 
 ### 6.3 What the model deliberately does not do
 

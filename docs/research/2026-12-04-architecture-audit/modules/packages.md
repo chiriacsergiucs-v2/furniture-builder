@@ -127,8 +127,10 @@ if it is ever widened to `packages/`, does not surprise.
   `src/core/catalog/printName.ts:6`), 7 in `src/ui`, `src/langInit.ts` and 1 inside the package.
 - `./ru/*`: one production importer, `src/core/catalog/printName.ts:7`, which imports `data-catalog` statically
   (1 102 lines of Russian catalog text). Wherever `printName.ts` is bundled, that table is bundled with it, although
-  the rest of the Russian dictionary is a lazy chunk (theoretical: chunk contents were not measured,
-  `data/metrics.json` → `unavailable`).
+  the rest of the Russian dictionary is a lazy chunk (measured at chunk level in stage 1, not by this batch: the table
+  is the `data-catalog` chunk, 83 209 bytes, a static import of the `App` chunk in the audit build,
+  [complexity-metrics.md](../complexity-metrics.md) section 7.2; what else is inside each chunk is `unavailable` in
+  `data/metrics.json`).
 - `./print-text`: no production importer other than the package itself; 5 test files import it.
 
 ## `@furniture-builder/nesting`
@@ -281,5 +283,6 @@ No violation of the package rule was found.
   English is outside an architecture audit.
 - `place.ts` was read at its entry (`nest`) and its constants; the attempt runner and the split heuristics
   (`packages/nesting/src/place.ts:69` to `packages/nesting/src/place.ts:455`) were not read in full.
-- Chunk membership (what ends up in which bundle) is theoretical here: bundle sizes were not measured.
+- Chunk membership (what ends up in which bundle) is theoretical here: this batch measured no bundle size. Stage 1
+  did, per chunk ([complexity-metrics.md](../complexity-metrics.md), section 7.2); per-module sizes stay unmeasured.
 - No test was run by this batch.

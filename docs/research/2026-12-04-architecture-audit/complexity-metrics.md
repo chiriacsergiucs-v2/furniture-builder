@@ -458,6 +458,25 @@ and `vanilla`: 1 733 909 bytes, 544 640 gzip, plus the stylesheet (136 748 bytes
 build (without the Supabase client, see above). This sum is derived from chunk sizes and one `grep`; it was not
 confirmed with a browser network trace.
 
+The `from"./` pattern does not match a side-effect-only import (`import"./x.js"`), which review pass 4 pointed out.
+The audit build's files are no longer on disk to re-read: the `dist/` now in the working tree is a later build of
+the same sources (2026-12-05 02:38; not made by the audit's stage 1 run or by the pass 4 correction; the `App` and
+`Viewer3D` files have the byte sizes of the table below and different hashes). In that later build, read with
+`grep -o` in the pass 4 correction, the `App` chunk has no side-effect-only static import and its `from` list is
+the same five chunks; the `Viewer3D` chunk imports `three` and `react-three` by name and `Line2` as a
+side-effect-only import. This is a reading of a later build, not of the audit build.
+
+**What the editor adds on a wide screen** (added in review pass 4). "Before the first screen" above is the start-up
+set. From 1500 px the editor opens with the drawing and the 3D view side by side (`src/ui/viewChoice.ts:30`), and
+the viewer mounts whenever a 3D view is shown and the editor is the page shown
+(`src/ui/shell/EditorWork.tsx:336`). On a wide screen with WebGL, opening the editor therefore fetches the lazy 3D
+chunks at once: `three` (1 661 533 bytes, 444 995 gzip), `react-three` (180 333, 57 574), `Viewer3D`
+(82 834, 29 734) and `Line2` (43 959, 13 306), together 1 968 659 bytes, 545 609 gzip (sums of the rows of section
+7.2, made by script from `data/metrics.json`; audit build, [limitations.md](limitations.md) L32). With the start-up
+set that is 3 702 568 bytes of JavaScript, 1 090 249 gzip, about twice the start-up set alone. Below 1500 px, and on
+a phone, the editor opens with the drawing only and the 3D chunks load when the user first chooses 3D or Both. No
+load time was measured for either case.
+
 ### 7.2 Chunks
 
 All 35 JavaScript and CSS files, largest first. "On demand" means no role is recorded in the data and the chunk is
@@ -508,9 +527,12 @@ Reading (measured unless labelled):
 
 - The largest file is `regency-B1NqXXgM.js` (2 705 567 bytes): the seller catalogue, loaded on demand through
   `src/core/sellers/index.ts:21`. It is data (`src/core/sellers/regency.json`), not code.
-- `three` (1 661 533 bytes) and `react-three` stay out of the first load: the `App` chunk contains no
+- `three` (1 661 533 bytes) and `react-three` stay out of the start-up chunks: the `App` chunk contains no
   `WebGLRenderer` or `createClient` string (measured: `grep -c` on `dist/assets/App-*.js` gives 0 for both), which
-  agrees with the static-closure check in the dependency analysis.
+  agrees with the static-closure check in the dependency analysis. That is not the same as "loaded late" (corrected
+  in review pass 4): on a screen of 1500 px or wider the editor shows the 3D view by default, so the 3D chunks
+  (1 968 659 bytes, 545 609 gzip, audit build) are fetched as soon as the editor opens (section 7.1). They load on
+  demand only on a phone or a narrower window.
 - `data-catalog` (83 209 bytes) is a Russian text table that the `App` chunk imports statically, because
   `src/core/catalog/printName.ts:7` imports it by value; the rest of the Russian dictionary is the on-demand
   `i18n-ru` chunk (465 511 bytes). An English-only session still downloads `data-catalog` (theoretical for the
@@ -529,6 +551,23 @@ Reading (measured unless labelled):
   4 MiB limit per file). In the audit build an installed app therefore downloads all 7 732 211 bytes of JavaScript
   in the background, whatever the user opens; the deployed build adds the Supabase client chunk, whose size is not
   measured. Whether that matters on a phone connection was not measured.
+- The precache is more than the JavaScript (added in review pass 4, which found the bullet above incomplete). The
+  glob is `**/*.{js,css,html,svg,woff2}` (`vite.config.ts:47`) with a 4 MiB limit per file (`vite.config.ts:48`).
+  From `data/metrics.json`, summed by script in the pass 4 correction (audit build; the audit build's `sw.js` was not
+  re-read for the other types), the files the glob matches are: the 34 script chunks (7 732 211 bytes), the
+  stylesheet (136 748), the 20 `.woff2` fonts (279 912), the 150 catalog drawings of `dist/catalog` (655 436; all
+  `.svg` at the baseline), `index.html` (1 368) and `icon.svg` (535): 207 files, 8 806 210 bytes. Not matched: the 20
+  `.woff` fonts (236 760 bytes) and the seller pictures, which are `.jpg`, `.jpeg` and `.png`
+  (`git ls-tree -r --name-only` of `public` at the baseline). The largest file, the seller catalogue, is under the
+  limit, so it is in.
+- The repository records its own precache size, which this audit did not measure: `tests/precache.test.ts:15` gives
+  "160 entries, 8 625 254 bytes" as measured on 2026-11-07, and `tests/precache.test.ts:17` sets the budget at that
+  figure plus 10% (9 487 779 bytes). The 8 806 210 bytes derived above are 2.1% over the recorded figure and inside
+  the budget (arithmetic on the two numbers; the test itself was not run here). The same test asserts that the
+  seller catalogue, the 3D viewer, `three` and `@react-three` chunks are in the list (`tests/precache.test.ts:33` to
+  `tests/precache.test.ts:36`). So an installed or returning user downloads the 3D chunks and the seller catalogue
+  in the background whether or not they are ever opened: the lazy boundaries decide what a screen waits for, not
+  what a device ends up downloading.
 
 ## 8. Not measured
 
@@ -553,6 +592,11 @@ CSS files; gzip-over-the-wire sizes as served by GitHub Pages (the gzip column i
 - **Theoretical**: any statement about cost at run time. A high cyclomatic number, a long component, a deep import
   chain or a large chunk is a structural fact; whether it causes slow renders, slow recalculation or slow loading
   was not observed.
+- **Recorded in the repository, not re-run by this audit** (added in review pass 4): one timing of a project edit
+  (`docs/backlog.md:489`, N435, 2026-11-27: "commit 12.6-18.5 ms plus 1.2-1.6 ms per mounted `useView()`" for one
+  move in a 60-piece project; harness `tests/project-edit-time.test.ts:26`) and one precache size
+  (`tests/precache.test.ts:15`). Both are quoted where they apply ([modules/store.md](modules/store.md) ST-03;
+  section 7.2) as the repository's figures, with their dates.
 - **No performance problem was observed at run time in this stage**, because nothing was run in a browser: render
   frequency and recalculation frequency are listed as not measured, and the goal allows a browser run only on the
   user's request. Stage 2 documents may name theoretical render or recalculation risks from reading the code; they

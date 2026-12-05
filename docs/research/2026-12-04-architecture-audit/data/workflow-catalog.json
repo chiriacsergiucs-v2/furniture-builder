@@ -276,7 +276,7 @@
     "failurePath": "A value that is not a whole number in range stays in the field marked invalid with 'Whole number from {min} to {max}.' (controls.tsx:64-65) and never reaches the store; a locked size disables the field (DimensionField.tsx:29) and commit() refuses with a notice (designStore.ts:161); an unbuildable size is accepted and shows as error diagnostics (build.ts:96); a failed save shows 'Not saved - browser storage unavailable' (SaveStatus.tsx:21).",
     "doc": "flows/flow-dimension-change.md",
     "issues": [
-      "buildModel is uncached and runs several times per edit (sizeLock.ts:81, designStore.ts:176, :184, projectPlace.ts:212, useView.ts:150) - cost not measured",
+      "buildModel is uncached and can run several times per edit; only the store's own build is unconditional (designStore.ts:184): the size-lock build needs a lock (sizeLock.ts:81, :105), the stagger build staggered rows (designStore.ts:176), the placement build a changed item (projectPlace.ts:197, :212), and the per-piece build of the view a typed fastener edge (useView.ts:148, :150) - cost not measured",
       "Lock rule checked in three layers (DimensionField.tsx:19, designStore.ts:159, :327)",
       "resizeItem duplicates commit's brand rule (designStore.ts:1203 vs :170)",
       "Refusal reasons are translated strings re-parsed by regex (Inspector.tsx:201)",
@@ -636,11 +636,11 @@
     "failurePath": "A refused change sets notice and returns the reason (src/store/designStore.ts:161, :328); a project refusal after a piece-editor session restores the project from before the session (:335). No try/catch between UI handler and store around buildModel or buildProjectModel (:184, :370); set is the last step, so a throw would leave the previous state (theoretical, not reproduced).",
     "doc": "flows/flow-geometry-recalc.md",
     "issues": [
-      "buildModel is not memoised and runs several times per edit (build.ts:22, sizeLock.ts:81, designStore.ts:126, :184, projectPlace.ts:212, useView.ts:150)",
-      "commitProject is one closure of 19 function calls on the project before buildProjectModel, for every change (designStore.ts:321-356; 16 return a project, 3 are checks; the numbered list is in modules/store.md#commitproject-passes)",
+      "buildModel is not memoised and can run several times per edit (build.ts:22, sizeLock.ts:81, designStore.ts:126, :184, projectPlace.ts:212, useView.ts:150); the engine's build is cached per item (projectPlace.ts:197) while the view's per-piece build is not and, with a fastener edge typed (useView.ts:148), covers every piece on every project edit",
+      "commitProject is one closure of up to 19 function calls on the project before buildProjectModel, for every change (designStore.ts:321-356; 16 return a project, 3 are checks; a lock refusal returns before the last 15; the numbered list is in modules/store.md#commitproject-passes); the wall drag of the 3D view runs it once per changed 10 mm step (wallDrag.ts:101)",
       "Two models (design/model and project/projectModel) kept in step by hand: syncItem, drillView, settle, loadDrill (designStore.ts:265, :292, :303, :279)",
       "Callers repeat schemaVersion and updatedAt that the commit sets again (designRoomActions.ts:56, designStore.ts:361, :1208, :362)",
-      "Derived views computed on the render path (useView.ts:132) - theoretical",
+      "Derived views computed on the render path (useView.ts:132) - verified by reading; duration not measured",
       "Whole-object selectors re-render closed components on every commit (MoreMenu.tsx:54, EditorWork.tsx:204) - theoretical"
     ]
   },
@@ -2193,12 +2193,12 @@
     "failurePath": "Design errors block the layout (src/ui/useNesting.ts:24, :27). A worker that cannot be created falls back to the main thread (:49); a worker error shows 'The sheet layout could not run in this browser.' (:45). A stale result is dropped by id (:34) but its job is not cancelled.",
     "doc": "flows/flow-cutlist-nesting.md",
     "issues": [
-      "Nesting runs after every edit with no sheet view open: useEstimate calls useNesting(true) and EstimateChip is always mounted (useEstimate.ts:51, EstimateChip.tsx:13, AppBar.tsx:379, EditorWork.tsx:590) - not measured",
+      "Nesting runs after each settled change of the derived view (250 ms debounce, in a Web Worker) with no sheet view open: useEstimate calls useNesting(true) and one EstimateChip is mounted, the bar's or the phone's, never both (useEstimate.ts:51, useNesting.ts:54, EstimateChip.tsx:13, AppBar.tsx:379, EditorWork.tsx:590); the jobs, two state changes and the shopping-list recompute stay on the main thread - not measured",
       "One worker and one run per hook instance (useNesting.ts:22; Sheets.tsx:19, Shopping.tsx:108, PrintClient.tsx:24)",
       "Effect depends on the whole view (useNesting.ts:56) - theoretical",
       "Superseded jobs are not cancelled - theoretical",
       "Optimizer page repeats the worker logic (Optimizer.tsx:60, :67)",
-      "Project view rebuilds each piece for fixings (useView.ts:150)"
+      "Project view rebuilds each piece for fixings, uncached, on every project edit once a fastener edge distance is typed (useView.ts:148, :150)"
     ]
   },
   {

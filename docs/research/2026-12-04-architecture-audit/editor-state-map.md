@@ -59,7 +59,8 @@ kind (verified by reading).
 | 3D drags (src/viewer/pieceDrag.ts, heightDrag.ts, wallDrag.ts, modelResize.ts) | 0 hooks | `useDesign.getState()` during a gesture (src/viewer/pieceDrag.ts:133) | `setItemHeight`, `editRoomWall`, `updateProject` (src/viewer/heightDrag.ts:46, src/viewer/wallDrag.ts:101, src/viewer/modelResize.ts:45) |
 
 The complete per-file list of fields read and actions called (measured by regex over `useDesign((s) => …)` and
-`useDesign.getState().…`): 73 files outside `src/store` use `useDesign`; the numbers above are a subset. The
+`useDesign.getState().…`): 73 files outside `src/store` use `useDesign` (60 of them call the hook, 495 calls; the
+other 13 use only `getState`, `setState` or `subscribe`; counted in review pass 4); the numbers above are a subset. The
 regex does not see a selector that spans lines, so counts are lower bounds.
 
 ## 3. How state moves
@@ -127,7 +128,7 @@ Full evidence is in [modules/store.md](modules/store.md) (ST ids) and
 | Id | Kind | Statement | Label |
 | --- | --- | --- | --- |
 | ST-01 | duplicated state | The piece open in the piece editor or drilled in the project editor is a second copy of the project's embedded piece; three paths keep them equal (src/store/designStore.ts:204, src/store/designStore.ts:265, src/store/designStore.ts:292). | verified by reading |
-| ST-02, ST-03 | derived stored | `model` and `projectModel` are stored and rebuilt at 18 call sites; some edits build a piece model two or three times (src/store/designStore.ts:176, src/store/useView.ts:150). | measured count; cost not measured |
+| ST-02, ST-03 | derived stored | `model` and `projectModel` are stored and rebuilt at 16 call sites in `designStore.ts` (12 `buildModel(`, 4 `buildProjectModel(`; 17 in `src/store` with src/store/useView.ts:150; corrected in review pass 4 from "18"); some edits build a piece model two or three times (src/store/designStore.ts:176), and with a fastener edge typed the view builds every project piece on every edit (src/store/useView.ts:150). | measured count; builds per action calculated by reading (modules/store.md, ST-03); cost not measured by this audit (the repository's record N435, docs/backlog.md:489, was not re-run) |
 | ST-04, ST-05 | history | Two histories, parallel name arrays, closure state outside the store, and an assistant preview that runs on the live store (src/store/assistantRun.ts:80). | verified by reading |
 | ST-06, ST-07 | synchronisation | Autosave and hydration are effects of one component; a template edit clears the last-project pointer (src/ui/shell/SaveStatus.tsx:88). | verified by reading; consequence theoretical |
 | ST-08 | over-broad subscription | 57 whole-`project` selectors in 30 files; `Project.tsx` alone has 10 components that take the whole project; every drag step re-renders them. | measured count; render cost not measured |
@@ -161,6 +162,7 @@ store. (d) changes when rows are written but not the Dexie schema; (b) and (c) c
 ## 6. Not found, not measured
 
 - A React context other than `ViewOverride`, Zustand middleware, cross-tab synchronisation: not found in the repo.
-- Render frequency per component, commit time, memory of the histories: not measured.
+- Render frequency per component, commit time, memory of the histories: not measured by this audit. For the commit
+  time the repository holds an earlier record (docs/backlog.md:489, N435), quoted in modules/store.md ST-03, not re-run.
 - The complete read/write list for the 73 files is not reproduced here; the per-component rows cover the editor's
   main files, and batch S2-C's component tree carries selectors per component.

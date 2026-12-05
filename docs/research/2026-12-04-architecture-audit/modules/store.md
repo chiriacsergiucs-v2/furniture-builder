@@ -25,7 +25,7 @@ Baseline commit `ddd58af97be690e57ab149caecd7488cc2e07fe9`. Machine-readable own
 | Zustand stores | 11 (`create<` in `src/store`: `useDesign` and the ten in the table of section 2), none elsewhere in `src` | `git grep -n "create<" -- src/store` (11 lines; corrected from 10 after review pass 2) |
 | React contexts in `src` | 1 (`ViewOverride`, src/store/useView.ts:100) | grep `createContext` |
 | Module-variable value holders in `src/store` | 16 files | grep `^let ` and listener sets |
-| `useDesign(` hook calls outside `src/store` | 495 in 73 files, plus 77 `getState`/`setState`/`subscribe` calls | grep |
+| `useDesign(` hook calls outside `src/store` | 495 in 60 files (`git grep -c "useDesign(" -- src ':!src/store'` at the baseline; corrected in review pass 4 from "73 files": 73 is the number of files outside the store that name `useDesign` at all, the 13 others use only `getState`, `setState` or `subscribe`), plus 77 `getState`/`setState`/`subscribe` calls | grep |
 | Whole-object selectors | `s.project` 57 calls in 30 files; `s.design` 16 in 13; `s.model` 9 in 8; `s.projectModel` 9 in 6 | grep `useDesign\(\(s\) => s\.<field>\)` |
 | Fan-in of `designStore.ts` | 83 production files (65 ui, 9 viewer, 10 store), 103 test files | `data/dependency-graph.json` |
 | Import cycles touching `src/store`, `src/persist`, `src/online` | none | `data/dependency-graph.json` `cycles` |
@@ -149,7 +149,7 @@ Verified by reading unless a line says otherwise.
     (src/store/designStore.ts:1071, src/store/designStore.ts:1083).
   - Neither history survives a reload (no persistence found); kept project versions are a separate, persisted
     mechanism (src/store/versions.ts:23).
-- **Subscribers.** 495 hook calls in 73 files outside the store (measured). The largest: `src/ui/Project.tsx` 75,
+- **Subscribers.** 495 hook calls in 60 files outside the store (measured; 73 files name `useDesign`, see the summary). The largest: `src/ui/Project.tsx` 75,
   `src/ui/Inspector.tsx` 42, `src/ui/RoomDrawings.tsx` 38, `src/viewer/ViewerScene.tsx` 35 (measured, grep count per
   file). One non-React subscriber: src/store/keepProportions.ts:13.
 
@@ -193,8 +193,13 @@ them.
 Then the schema and time stamp (src/store/designStore.ts:361, src/store/designStore.ts:362) and the engine,
 `buildProjectModel` (src/store/designStore.ts:370), which is not counted as a pass. When a lock check (3 or 4)
 refuses, the function returns at src/store/designStore.ts:338 and passes 5 to 19 do not run. Each pass receives the
-whole project; how much of it each one walks, and what each costs, was not measured (the bodies of the 19 functions
-were not read for this list, only their signatures).
+whole project; how much of it each one walks, and what each costs, was not measured by this audit (the bodies of the
+19 functions were not read for this list, only their signatures). Two conditions on "all nineteen run" are in the
+code: `pieceLocksBlocked` (4) is the right side of `??` and is skipped when `sizeLockBlocked` (3) refuses
+(src/store/designStore.ts:327). A pass that finds nothing to do returns the project it was given: `restagger` says so
+(src/store/designStore.ts:120), and so do the comments above `syncSets` (src/core/sets.ts:196), `applyBindings`
+(src/core/variables.ts:74) and `pruneGroups` (src/core/projectDoc.ts:473). The total cost of one commit has a
+recorded figure in the repository, not re-run here: see ST-03.
 
 ### 2. The other Zustand stores
 
@@ -264,9 +269,12 @@ after any project change (src/store/designStore.ts:292). `loadDrill` and `editIt
 copy although `projectModel` already contains that piece. No divergence was found by reading; the risk is in future
 actions that write one side only. Tests named for this area exist (`tests/back-to-project-commit.test.ts`).
 
-### ST-02 Derived models are stored and rebuilt by hand at 18 call sites
+### ST-02 Derived models are stored and rebuilt by hand at 16 call sites in `designStore.ts`
 
-Measured (grep): 14 `buildModel(` and 4 `buildProjectModel(` calls in `designStore.ts`. Verified by reading: every
+Measured (`git grep -n "buildModel(\|buildProjectModel(" -- src/store` at the baseline): 12 `buildModel(` and 4
+`buildProjectModel(` calls in `designStore.ts`, 16 in all; with src/store/useView.ts:150 the count for `src/store` is
+13 and 4, the 17 that AUD-004 reports. (Corrected in review pass 4: this section said "14 and 4, 18 call sites"; the
+14 could not be reproduced.) Verified by reading: every
 site sets the model in the same `set` as its source, so no stale value was found. The store has no single place that
 guarantees it; the guarantee is the convention "every edit goes through `commit` or `commitProject`"
 (src/store/designStore.ts:148). Four UI call sites write the store with `useDesign.setState` outside any action
@@ -275,17 +283,78 @@ src/ui/shell/SaveStatus.tsx:60); they touch `notice` and `pristine` only. "Do no
 the storage choice: one build per edit is what ADR-004's "every view is a projection of `buildModel()`" needs, and
 recomputing on read would repeat the build per subscriber.
 
-### ST-03 The model is built more often than once per edit (theoretical cost, not measured)
+### ST-03 The model is built more often than once per edit (counts calculated by reading; cost not measured by this audit)
 
-Verified by reading; the cost was not measured.
+Verified by reading. How often a model is built is a fact of the code; three of the repeated builds are conditional,
+and the conditions matter for any priority given to this item.
 - A staggered piece is built twice in one `commit`: once to refresh its rows (src/store/designStore.ts:176) and once
-  for the store (src/store/designStore.ts:184).
+  for the store (src/store/designStore.ts:184). A piece with no staggered rows skips the first
+  (src/store/designStore.ts:175).
 - `restagger` builds a model for every staggered piece on every project commit (src/store/designStore.ts:126,
-  called at src/store/designStore.ts:349), in addition to `buildProjectModel`.
-- `makeView` builds a model for every project piece on every project change once the user has typed a fastener
-  edge distance (src/store/useView.ts:148, src/store/useView.ts:150); `buildProjectModel` has already built the same
-  pieces for `projectModel`.
-- A drilled piece is built by `drillView` (src/store/designStore.ts:300) as well as inside the project model.
+  called at src/store/designStore.ts:349), in addition to `buildProjectModel`. Pieces with no staggered rows are
+  skipped (src/store/designStore.ts:125).
+- **Condition 1, the size-lock check.** `outerSize` builds a model (src/core/sizeLock.ts:81), but `resizeBlocked`
+  reaches it only when the changed piece has locked axes (src/core/sizeLock.ts:105) or carries a locked piece
+  (src/core/sizeLock.ts:116), and `sizeLockBlocked` asks only for pieces whose design changed
+  (src/core/sizeLock.ts:134). With no lock in the project the check builds nothing.
+- **Condition 2, `drillView`.** It returns before building when the project's copy of the drilled piece is the object
+  the store already holds (src/store/designStore.ts:297); the build on src/store/designStore.ts:300 runs only when
+  the project commit changed the piece again (a binding, a stagger refresh, an undo).
+- **Condition 3, the two project-wide builders are not alike.** `buildProjectModel` builds a piece only when its item
+  object is new: `placeItem` is cached per item object and options (ADR-221; src/core/projectPlace.ts:179,
+  src/core/projectPlace.ts:197). `makeView` has no such cache: once the user has typed a fastener edge distance
+  (src/store/useView.ts:148) it calls `buildModel(item.design)` for **every** piece on every new view
+  (src/store/useView.ts:150). So on a project edit the engine rebuilds the changed pieces and `makeView` rebuilds all
+  of them: the per-edit build count that grows with the number of pieces is `makeView`'s, not the engine's. With no
+  fastener edge typed the loop does not run.
+- The cache has two code-evident gaps. A moved piece is a new item object, so it is built again although its design
+  did not change. A piece that a run handle covers gets a new item object inside every `buildProjectModel` call
+  (src/core/projectRuns.ts:437), so it is built on every commit.
+- Whatever the cache does, `buildProjectModel` walks every piece on every call to merge materials and copy panels
+  (src/core/projectModel.ts:102, src/core/projectModel.ts:130).
+
+**Builds per store action (calculated by reading, not counted by a run).** N is the number of pieces in the project,
+S the number of them with staggered rows, C the number whose item object the change replaced (the edited or moved
+piece, plus pieces that follow it), H the number a run handle covers. "Lock" is 0 with no size lock involved, 2 when
+the changed piece has locked axes (the old and the new design are built) and 2 more when a locked piece sits on it.
+MU-24's first test counts the same quantities with a module mock, and a difference from this table is a result.
+
+| Action or function | `buildModel` calls | `buildProjectModel` calls | Lines |
+| --- | --- | --- | --- |
+| `commit`, a piece with no project open | 1, plus 1 if it has staggered rows | 0 | src/store/designStore.ts:176, src/store/designStore.ts:184 |
+| `commit`, a piece in the piece editor opened from a project | 1, plus 1 if staggered, plus Lock | 0 (the project's copy is written, the project model is not rebuilt in this action) | src/store/designStore.ts:159, src/store/designStore.ts:204 |
+| `commit`, a piece edited from the project editor (drilled) | 1, plus 1 if staggered, plus Lock; then everything in the next row | 1 | src/store/designStore.ts:194 |
+| `commitProject` (every project edit) | S in `restagger`; Lock per piece whose design changed; C + H inside the engine (plus 1 for a changed piece that shares its right side, and 1 more if it also has back cuts: src/core/projectPlace.ts:248, src/core/projectPlace.ts:223); 0 or 1 in `drillView` | 1; when a lock refuses, 0, or 1 to put the project back (src/store/designStore.ts:335) | src/store/designStore.ts:327, src/store/designStore.ts:349, src/store/designStore.ts:370 |
+| One step of the wall drag (`editRoomWall` with `amend`) | as `commitProject` with C = 0, plus every piece with back cuts, whose cache key holds the room (src/core/projectPlace.ts:190) | 1 per changed 10 mm step | src/viewer/wallDrag.ts:101, src/store/designRoomActions.ts:103 |
+| `restoreProject` (project undo, redo; `jumpProject` once per step) | 0 for pieces placed before and still cached, H for pieces under a run handle; 0 or 1 in `drillView`; `restagger` does not run | 1 | src/store/designStore.ts:422 |
+| `openProject` | N (nothing is cached yet) | 1 | src/store/designStore.ts:555 |
+| `load`, `editItem`, `loadDrill`, `editTemplateVariant`, `finishTemplateEdit`, piece `undo`, piece `redo` | 1 each | 0 | src/store/designStore.ts:498, src/store/designStore.ts:1009, src/store/designStore.ts:284, src/store/designStore.ts:1255, src/store/designStore.ts:1277, src/store/designStore.ts:1352, src/store/designStore.ts:1367 |
+| `makeView`, the first `useView()` render after a state change (not an action) | project: N when a fastener edge is typed, else 0; piece: 0 | 0 | src/store/useView.ts:148, src/store/useView.ts:150 |
+
+Not in the table: builds made by callers outside the store (the suggestion engines, the catalog page, the material
+dialog at src/ui/MaterialDialog.tsx:65), and what each pass of `commitProject` does inside (not read).
+
+**Cost.** Not measured by this audit. A prior measurement of this path is recorded in the repository and was **not re-run by this audit**.
+docs/backlog.md:489 (row N435, dated 2026-11-27) states, for a project of 60 pieces with one piece moved through the
+store (median of 21 edits): "commit 12.6-18.5 ms plus 1.2-1.6 ms per mounted `useView()` (one-mount total median of 5
+runs 18.65 ms), over 10 ms" (10 ms is the threshold of the user's pick quoted in the same row), and, after the shared
+view was built, "the commit itself stays over 10 ms". The gap note adds that the machine was shared and the commit
+alone varied between 13 and 24 ms (docs/adr/GAPS-archive.md:3812). The harness is still in the repository:
+tests/project-edit-time.test.ts:26 (`project60`), which prints its medians when `G487_LOG` is set
+(tests/project-edit-time.test.ts:77) and asserts only a 150 ms bound (tests/project-edit-time.test.ts:83).
+What the repository shows has changed since the commit that added it (a956bccd, 2026-11-27; `git log a956bccd..`
+to the baseline): src/store/useView.ts and the test file not at all; src/store/designStore.ts by one added line;
+the placement code moved from `src/core/project.ts` to src/core/projectPlace.ts (commit 3378a946, ADR-306), and the
+per-item placement cache of ADR-221 was already in the code at a956bccd; 24 commits touch `src/core` and were not
+compared pass by pass. The harness sets no fastener edge (tests/project-edit-time.test.ts:42), so the per-piece
+rebuild in `makeView` is not in the figure. The numbers are therefore a dated, machine-dependent record, not a
+current measurement; re-running the harness is the first step of MU-24
+([migration-roadmap.md](../migration-roadmap.md)).
+
+**Downstream of every rebuild (verified by reading).** Each `buildModel` call returns new panel objects
+(src/core/build.ts:42) and each `buildProjectModel` call copies every panel (src/core/projectModel.ts:130), so no
+`Panel` object survives a commit in either mode. The viewer caches extruded geometry by `Panel` object
+(src/viewer/sceneGeometry.tsx:31, src/viewer/sceneGeometry.tsx:77); see [viewer.md](viewer.md), section 8.
 
 ### ST-04 History details that depend on hand-kept invariants
 
@@ -337,7 +406,9 @@ project commit creates a new `project` object (src/store/designStore.ts:351), in
 each of those components re-renders on every project edit. No `useShallow` or equality function is used anywhere in
 `src` (grep). Narrow selectors exist and show the alternative (src/ui/shell/AppBar.tsx:70,
 src/ui/shell/EditorWork.tsx:209). Render frequency and cost: not measured (needs a browser; the stop condition of
-the goal applies).
+the goal applies). "Every project edit" is about `project` and `projectModel` selectors: a component that selects
+only `design` or `model` does not re-render on a project edit unless a piece is loaded for edits from the project
+editor, because `drillView` adds nothing to the commit then (src/store/designStore.ts:294).
 
 ### ST-09 Mixed classes in two stores; selection context split between them
 
@@ -382,5 +453,6 @@ undo/redo" (docs/architecture.md:9), which covers one of the 41 files' roles.
 ## Not found, not measured
 
 - Zustand middleware, `useShallow`, a `storage` event listener: not found in the repo.
-- Render counts, commit duration, memory held by the histories: not measured (no browser run in this audit).
+- Render counts, commit duration, memory held by the histories: not measured by this audit (nothing was run). For the
+  commit duration the repository holds an earlier record, N435 (docs/backlog.md:489), quoted in ST-03 and not re-run.
 - Test coverage percentage: not measured (no coverage provider in the repo).

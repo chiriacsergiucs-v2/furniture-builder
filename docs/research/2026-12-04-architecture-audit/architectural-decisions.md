@@ -317,7 +317,11 @@ measured in this audit.
 `src/store/designStore.ts:370`); the view is derived once per state in a single memo slot
 (`src/store/useView.ts:123`, `src/store/useView.ts:129`). Some piece models are built more than once per edit
 (`src/store/designStore.ts:126`, `src/store/designStore.ts:176`, `src/store/useView.ts:150`;
-[modules/store.md](modules/store.md) ST-03): the cost is not measured. The piece open from a project is a second
+[modules/store.md](modules/store.md) ST-03): the cost is not measured by this audit. The repository records one
+earlier timing, not re-run here: `docs/backlog.md:489` (N435, 2026-11-27) gives "commit 12.6-18.5 ms plus 1.2-1.6 ms
+per mounted `useView()`" for one move in a 60-piece project, over the user's 10 ms threshold of that row; its harness
+(`tests/project-edit-time.test.ts:26`) sets no fastener edge, so the per-piece build of `src/store/useView.ts:150` is
+not in it. The piece open from a project is a second
 copy kept equal by three code paths (`src/store/designStore.ts:204`, `src/store/designStore.ts:265`,
 `src/store/designStore.ts:292`; ST-01): no divergence was found by reading.
 
@@ -326,8 +330,8 @@ copy kept equal by three code paths (`src/store/designStore.ts:204`, `src/store/
 | Maintainability | same; the equality rule becomes a test | slightly better | one source of truth, at the price of rewriting how every editor reads `design` |
 | Complexity | same | a cache or a wider model type to keep correct | high |
 | Testing | better: a seeded action sequence asserts the copy equals its project piece | needs equivalence tests | very large |
-| Performance | same | fewer builds (theoretical; the saving is not measured) | a build per subscriber unless memoised |
-| Migration risk | none | medium: `buildModel` has no cache today by design | high: 495 `useDesign` call sites outside the store ([architecture-current.md](architecture-current.md) section 6) |
+| Performance | same | fewer builds (theoretical; the saving is not measured; the builds B would remove are conditional: staggered rows, or a typed fastener edge) | a build per subscriber unless memoised |
+| Migration risk | none | medium: `buildModel` has no cache today by design | high: 495 `useDesign` call sites in 60 files outside the store ([architecture-current.md](architecture-current.md) section 6) |
 | Effort | S (the test) | M | L |
 
 **Chosen: A.** **Reason.** ADR-004's rule is met by one build per edit shared by every view, and

@@ -237,7 +237,9 @@ Findings (verified by reading):
 6. **E10 commits during the drag, the others commit once on release.** `editRoomWall` is called on every 10 mm step
    with `amend` (`src/viewer/wallDrag.ts:101`), so each step runs `commitProject` and a new project model; Esc restores
    by one more commit (`src/viewer/wallDrag.ts:109`). E2, E7, E8 and E9 keep the drag in a preview store and commit on
-   pointer up.
+   pointer up. Recorded since review pass 4 as a named part of AUD-005 ([findings-register.md](../findings-register.md)),
+   as a measured flow of MU-24 and as a conditional item of MU-25 ([migration-roadmap.md](../migration-roadmap.md));
+   what a step costs was not measured.
 7. **AR, export and path tracing do not edit.** AR moves and hides objects of the live three.js scene
    (`src/viewer/AR.tsx:344`, `src/viewer/AR.tsx:314`) and puts them back in `restore` (`src/viewer/AR.tsx:456`); it calls
    no store action (no `useDesign` import in `src/viewer/AR.tsx:1` to `src/viewer/AR.tsx:75`). Both exports and the path
@@ -347,8 +349,33 @@ the orbit state is read by `OrbitQuality` and `FloorShadow` only (`src/viewer/Vi
 | Occlusion composer | `src/viewer/ViewerScene.tsx:615` | renderer, scene or camera changes | `useMemo` |
 | Seam points | `src/viewer/ViewerScene.tsx:443`, `src/viewer/ViewerScene.tsx:453` | `project`, `pieces` or `only` change; the `Line` is re-keyed by all its points (`src/viewer/ViewerScene.tsx:470`) | `useMemo` + key |
 
-Whether `buildModel` and `buildProjectModel` return new `Panel` objects for unchanged boards was not read in this batch
-(S2-A). If they do, every model change makes every profile and shaped-edge panel miss the `WeakMap` caches.
+Whether `buildModel` and `buildProjectModel` return new `Panel` objects for unchanged boards was left open by this
+batch. Answered in review pass 4 by reading (the reviewer's answer for the project case was checked against the code
+and is corrected here):
+
+- **A single piece.** `buildModel` has no cache and returns new objects on every call: the generators build the
+  panels and `src/core/build.ts:42` maps them into a new array (`src/core/build.ts:22` is the function). Every
+  `commit` stores a new model (`src/store/designStore.ts:184`), so after each edit of a piece every profiled board
+  misses `geoCache` (`src/viewer/sceneGeometry.tsx:31`) and every crown, pelmet or shaped worktop edge misses
+  `followCache` (`src/viewer/sceneGeometry.tsx:77`), and its extruded geometry is made again.
+- **A project.** `placeItem` keeps the placed piece of an unchanged item (`src/core/projectPlace.ts:179`,
+  `src/core/projectPlace.ts:197`), but the panels the viewer gets are not those objects: `buildProjectModel` copies
+  every placed panel into a new object on every call to give it the project's material key
+  (`src/core/projectModel.ts:130`), and the viewer draws `view.model.panels` or `view.pieces`
+  (`src/viewer/Viewer3D.tsx:120`), which are those copies. So the placement cache saves the build, not the panel
+  identity: after every project commit, a wall-drag step included, every profiled and shaped board of every piece
+  misses both caches. (Review pass 4 stated that in project mode the caches can hit for unchanged items; the copy
+  on `src/core/projectModel.ts:130` shows they cannot.)
+- **What the caches still do.** They hit on every re-render that happens between two commits (a selection, a toolbar
+  toggle, a hover), which is the case P1 of section 19 relies on.
+- **Disposal.** No `dispose()` call for a replaced cached geometry was found in `src/viewer/sceneGeometry.tsx` (its
+  two calls, on lines 247 and 267, are for picture geometry and textures). The mesh keeps its key
+  (`src/viewer/ViewerScene.tsx:1632`), so the replaced geometry is not freed by an unmount either; whether the
+  renderer library frees a geometry that is no longer drawn was not read (section 22).
+
+This is a code-evident fact; its cost (time to extrude again per commit, GPU buffers held) was not measured. It is
+recorded as a named part of AUD-004, as a count and a browser measurement of MU-24 and as a conditional item of MU-25.
+Box-shaped boards are not affected: their geometry comes from the pool by size (`src/viewer/panelResources.ts:109`).
 
 ### What runs per drawn frame (`useFrame`)
 
@@ -399,8 +426,16 @@ not observed.
 
 ## 10. Lazy loading and chunk boundaries
 
-Verified by reading the imports; chunk sizes are **not measured** ("bundle chunk sizes" and "per-module bundle
-contribution" are `unavailable` in `data/metrics.json`).
+Verified by reading the imports. Chunk sizes were not measured by this batch but are measured in stage 1
+([complexity-metrics.md](../complexity-metrics.md), section 7.2; corrected in review pass 4, which found this
+paragraph saying they were not measured at all): in the audit build ([limitations.md](../limitations.md), L32)
+`three` is 1 661 533 bytes (444 995 gzip), `react-three` 180 333 (57 574), `Viewer3D` 82 834 (29 734) and `Line2`
+43 959 (13 306), together 1 968 659 bytes, 545 609 gzip; `pathtrace` is 208 432 and `pathtraceGpu` 280 802. Only the
+per-module contribution inside a chunk is `unavailable` in `data/metrics.json`. "The 3D view is first shown" in the
+first row below is at once on a wide screen: from 1500 px the editor opens with 3D beside the drawing
+(`src/ui/viewChoice.ts:30`, `src/ui/shell/EditorWork.tsx:336`). All of these chunks are precached by the service
+worker (`vite.config.ts:47`; the repository's test asserts it for three of them, `tests/precache.test.ts:34` to
+`tests/precache.test.ts:36`).
 
 | Boundary | Where | Loaded when |
 | -------- | ----- | ----------- |
@@ -659,7 +694,7 @@ one measuring script for this area, `tools/mobile-middle/drag-perf.mjs`, cited b
 | P7 | Move walls runs a full project commit and model build on each 10 mm step of the drag | `src/viewer/wallDrag.ts:101` | steps, not every pointer move (`src/viewer/wallDrag.ts:100`) |
 | P8 | Per-frame layout reads in `placeCard` (`offsetWidth`, `offsetHeight`, `clientWidth`) | `src/viewer/Viewer3D.tsx:183`; called from `useFrame` (`src/viewer/ViewerScene.tsx:503`) | frames are on demand; `LockAnchors` already caches its sizes (`src/viewer/ViewerScene.tsx:934`) |
 | P9 | `shadowSignature` walks the whole scene and copies 16 numbers per mesh at each freeze and thaw | `src/viewer/orbiting.ts:294` | twice per camera move, not per frame |
-| P10 | Undisposed profile and shaped-edge geometries accumulate over a long session | section 9 | only designs with such boards |
+| P10 | Undisposed profile and shaped-edge geometries accumulate over a long session: one new geometry per such board per commit, because no `Panel` object survives a commit (section 8) | section 9; `src/core/build.ts:42`, `src/core/projectModel.ts:130` | only designs with such boards; the old geometry is unreachable from the `WeakMap` once its panel is gone, so JS memory can be collected; GPU buffers: not read |
 | P11 | `SeamLines` is re-keyed by a string of all its points on every render | `src/viewer/ViewerScene.tsx:470` | small arrays |
 | P12 | Wall patches: a new mesh key when a texture arrives remounts the mesh | `src/viewer/ViewerScene.tsx:1008` | once per picture |
 | P13 | A click on a board raycasts every board | react-three-fiber default; the move raycast is already skipped during drags (`src/viewer/dragGlue.ts:26`) | edges and overlays opt out with `raycast={() => null}` |
@@ -708,12 +743,12 @@ pause orbiting (D3), which depends on `OrbitControls makeDefault` (`src/viewer/V
 
 ## 22. Limitations and unverified items
 
-- No runtime observation of any kind: no frame times, render counts, memory, GPU resource counts or chunk sizes. Every
-  performance statement is theoretical (requirement 11; goal stop condition on browser measurement).
+- No runtime observation of any kind: no frame times, render counts, memory or GPU resource counts. Every
+  performance statement is theoretical (requirement 11; goal stop condition on browser measurement). Chunk sizes are
+  measured in stage 1 and quoted in section 10.
 - Stage 1 data used: `data/baseline.json`, `data/metrics.json`, `data/dependency-graph.json` (present when this batch
   finished). `data/symbol-inventory.json` was not used; the export lists in section 2 come from reading the files.
-- Not read in this batch, so stated as unverified where used: whether `buildModel` / `buildProjectModel` reuse `Panel`
-  objects between builds (affects sections 8 and 9); react-three-fiber's disposal of JSX-created objects and its
+- Not read in this batch, so stated as unverified where used: react-three-fiber's disposal of JSX-created objects and its
   invalidate-on-commit behaviour; the body of the test files (only their imports and, for two, a few lines were read);
   the browser find-it scripts under `tools/` that drive the 3D tools; `src/core` functions beyond their signatures,
   except `floorPoint`; the store actions beyond the lines cited.
