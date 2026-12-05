@@ -382,7 +382,7 @@
     "supabase/functions/assistant/index.ts": "modules/persist-online.md#per-file-table",
     "supabase/functions/assistant/prompt.ts": "modules/persist-online.md#per-file-table"
   },
-  "complete": false,
+  "complete": true,
   "deep": 381,
   "discovered": 3358,
   "inventoried": 3358,

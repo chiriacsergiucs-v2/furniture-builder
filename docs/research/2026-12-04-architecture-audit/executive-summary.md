@@ -40,10 +40,19 @@ something, 8 only redistribute it, 10 end in "do nothing" and 2 were not evaluat
 
 ## The first pull requests of the roadmap
 
-[migration-roadmap.md](migration-roadmap.md) holds 32 proposed units in nine phases; 12 wait for a decision of the
+[migration-roadmap.md](migration-roadmap.md) holds 33 proposed units in nine phases; 12 wait for a decision of the
 user. None is scheduled: the repository builds a refactor only on the user's request. The recommended start:
 
-FIRST_PRS
+1. **MU-01, store and saving characterization tests.** Tests only. It serves both high findings and is the first
+   place where the plan meets a test set-up that nobody has tried (fake timers with the fake IndexedDB, or a mocked
+   `libraryStore`).
+2. **MU-04, editor characterization tests,** open at the same time as MU-01. Tests only; it unblocks the two
+   ungated editor moves.
+3. **MU-12, the autosave move,** once MU-01 has merged. It corrects [AUD-002](findings-register.md#aud-002).
+
+MU-33 (the stored-model invariant and undo property tests, split from MU-01 in review pass 5, size L) is best
+opened beside MU-01 and MU-04, because MU-14 and MU-15 wait for it. That any of these tests can be written as
+described and passes on the unchanged code is unproven (L58).
 
 ## Inspected
 
@@ -121,9 +130,10 @@ request.
 - **Limitations that matter most** ([limitations.md](limitations.md)): scores are judgement (L57); none of the
   proposed tests was written, and four feasibility questions are open (L58); the cycle results are simulations
   (L59); unit sizes are unknown until run (L60); the review was not strictly sequential and its last corrections
-  are unreviewed (L63, L64); part of the package cannot be regenerated (L67).
+  are unreviewed (L63, L64); part of the package is edited by hand and cannot be regenerated (L67).
 - **Requirement gaps that had no record** until [review/specification-diff.md](review/specification-diff.md) listed
-  them (U1 to U9). They have limitation rows now and no gap id yet. SPEC_COUNTS
+  them (U1 to U9). They have limitation rows now and no gap id yet. Of the 125 requirement rows there, 93 are delivered,
+  30 partly delivered, 2 not delivered and 0 not applicable.
 - **Decisions the roadmap needs from the user** (D0 to D11 in [migration-roadmap.md](migration-roadmap.md)): which
   units to build at all (D0); what the app does after a failed reopen (D1); whether pending saves are flushed when
   the page is hidden (D2); which wizard, catalog layout and phone editor stay (D3, D4, D5); whether the CI skip

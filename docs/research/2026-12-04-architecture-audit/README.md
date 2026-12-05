@@ -22,7 +22,7 @@ is a proposal: nothing in it is built unless the user asks.
    findings and the first pull requests of the roadmap. Two pages.
 2. The findings register: 34 findings, each with its evidence, its recommended correction and its scores. Read the
    "Method" section first: every score is a judgement.
-3. The migration roadmap: 32 pull-request-sized units in nine phases, the decisions the user has to take, and what
+3. The migration roadmap: 33 pull-request-sized units in nine phases, the decisions the user has to take, and what
    is deliberately not planned.
 4. The target architecture and the architectural decisions, for the reasoning behind a unit; the splitability
    document, for one candidate in detail.
@@ -42,7 +42,7 @@ Every file of the package is linked once below.
   specification asks for
 - [findings-register.md](findings-register.md): findings `AUD-001` to `AUD-035` (34; `AUD-022` is retired), ranked
   by a weighted score, with method, cross-reference tables and what is not a finding
-- [migration-roadmap.md](migration-roadmap.md): units `MU-01` to `MU-32`, their order, the parallel groups and the
+- [migration-roadmap.md](migration-roadmap.md): units `MU-01` to `MU-33`, their order, the parallel groups and the
   user decisions `D0` to `D11`
 - [architecture-target.md](architecture-target.md): the proposed target, "the present layers made true and
   enforced", in the eleven definitions of requirement 13
@@ -131,7 +131,7 @@ Shapes are in `tools/architecture-audit/CONTRACTS.md`.
 - [data/bloat-candidates.json](data/bloat-candidates.json): 43 bloat candidates
 - [data/findings.json](data/findings.json): the 34 findings
 - [data/refactoring-candidates.json](data/refactoring-candidates.json): the 29 candidates
-- [data/migration-plan.json](data/migration-plan.json): the 32 units
+- [data/migration-plan.json](data/migration-plan.json): the 33 units
 - [diagrams/index.json](diagrams/index.json): every node of every diagram with the file it stands for, or
   `proposed`
 
@@ -253,7 +253,7 @@ derived from data. Names are files under `diagrams/`, linked in the index above.
 | Editor files, channels and flags | AUD-011, AUD-018, AUD-025, AUD-027 | `current/editor-component-hierarchy`, `current/editor-event-flow`, `current/editor-keyboard-flow`, `current/editor-data-flow`, `target/proposed-module-extraction` |
 | The 3D view | AUD-013, AUD-016 | `current/render-paint-pipeline` |
 | Tests and CI | AUD-020, AUD-021, AUD-023, AUD-024 | `current/testing-boundaries` |
-| The order of the work | all units | `target/migration-dependencies` (by decision and candidate id; `data/migration-plan.json` is the source for unit order, `limitations.md` L61) |
+| The order of the work | all units | `target/migration-dependencies` (by decision and candidate id, not redrawn after review pass 5; `data/migration-plan.json` is the source for unit order, `limitations.md` L61) |
 
 ## How to reproduce
 
@@ -295,9 +295,14 @@ python3 -I tools/architecture-audit/closure.py --scc
 #    written without --write:
 python3 -I tools/architecture-audit/testmap.py
 
-# 7. Regenerate the roadmap. This WRITES migration-roadmap.md and data/migration-plan.json from the unit
-#    definitions in tools/architecture-audit/roadmap/units.py, then prints its self-checks (the last line must be
-#    "PROBLEMS []"):
+# 7. Regenerate the six generated stage 3 files, in this order. Each command WRITES into the package. The first
+#    writes editor-splitability.md and data/refactoring-candidates.json; the second writes findings-register.md and
+#    data/findings.json and fills the `findings` arrays of the candidates JSON; the third writes
+#    migration-roadmap.md and data/migration-plan.json from tools/architecture-audit/roadmap/units.py and prints
+#    its self-checks (the last line must be "PROBLEMS []"). The first two take an output directory as an optional
+#    argument (for the second, a copy of the package), which leaves the package untouched:
+python3 -I tools/architecture-audit/generators/candidates/gen.py
+python3 -I tools/architecture-audit/generators/findings/gen.py
 python3 -I tools/architecture-audit/roadmap/mig_gen.py
 ```
 
@@ -314,9 +319,12 @@ Notes:
 - The `bundle` and `duplication` sections of `data/metrics.json` come from `pnpm build` and `pnpm dups` on the
   machine that ran `node tools/architecture-audit/run.mjs --with-build`; no mode verifies them. The bundle is the
   audit build, without the backend variables of the deployed build (`limitations.md` L32).
-- No command recomputes the stage 2 data files other than the test map (`limitations.md` L49), and none regenerates
-  the findings register, the candidates document or their JSON (`limitations.md` L67). The gate checks their shape
-  and their citations.
+- No command recomputes the stage 2 data files other than the test map (`limitations.md` L49). The generators of
+  step 7 were added to the repository in the correction of review pass 5. The first two were run into a scratch
+  copy of the package on 2026-12-05 by the writer of this file and reproduced their four files byte for byte; the
+  roadmap generator was not run by that writer. `architectural-decisions.md`, `architecture-target.md`,
+  `review/iteration-log.md` and the tables of the stage 1 and stage 2 documents are edited by hand
+  (`limitations.md` L27, L49, L67).
 - `tools/architecture-audit/merge-coverage.py` and the four `coverage-S2-*.json` files beside it are leftovers of
   the stage 2 merge of the coverage manifest; the script reads a session-private folder and cannot be rerun as it
   is (`limitations.md` L67).

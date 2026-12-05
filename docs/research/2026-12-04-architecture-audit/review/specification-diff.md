@@ -36,7 +36,7 @@ a `G` id**: the gaps ledger is the main session's to write (`pnpm gaps add`), an
 | U4 | 17: "cross-links between findings, diagrams, source files and roadmap tasks"; "commit-pinned source references" | Findings, candidates, decisions and units link each other in both directions. No finding links a diagram, and only one diagram names a finding. Source references are `path:line` text made valid for the audited commit by a statement and by the gate; they are not links that carry the commit hash. The README now has a finding-to-diagram table by subject, written for this index | L71 |
 | U5 | 3: thirteen facts "for every relevant file", human-readable | The human-readable per-file tables (`modules/*.md`) carry responsibility, exports, consumers, tests, complexity and a refactoring note for each of the 381 deep files. Direct imports, external dependencies, major internal symbols, layer and state ownership per file are in the JSON only, or are described per layer, per store or per component, not per file. Review pass 1 noticed the imports part and did not call it a defect | L69 |
 | U6 | 19: "documentation links resolve"; goal check C1 | The gate drops the anchor of a link and stops listing after 20 errors per check. The iteration log says this is recorded in L26; L26 does not name either | L68 |
-| U7 | 2: "a reproducible baseline"; 20: "do not hide ... incomplete work" | The scripts that generated the findings register and the candidates document with their JSON are not in the repository. `tools/architecture-audit/merge-coverage.py`, which is in the repository, reads a session-private folder and cannot be rerun by a reader | L67 |
+| U7 | 2: "a reproducible baseline"; 20: "do not hide ... incomplete work" | The generators of the findings register and of the candidates document were kept in the repository only in the correction of review pass 5 (`tools/architecture-audit/generators/`); `architectural-decisions.md`, `architecture-target.md` and the tables of the stage 1 and stage 2 documents have no generator. `tools/architecture-audit/merge-coverage.py`, which is in the repository, reads a session-private folder and cannot be rerun by a reader | L67 |
 | U8 | 20: "using a draft pull request" | Whether pull requests #393 and #394 were opened as drafts is not found in the repository; both are merged on `origin/main`. The stage 3 pull request did not exist when this file was written | none: for the main session, which opens the pull request |
 | U9 | Gap G-650 (the ledger entry for the audit itself) | Its text still says the findings, the roadmap, review passes 3 to 5 and the executive summary are missing. It is stale and was not edited here (the ledger is outside the five files this batch may write) | none: for the main session |
 
@@ -57,7 +57,7 @@ Counts by status are at the end of the table and are computed from its rows.
 | 2.4 | Inventory the complete tracked repository | delivered | [file-inventory.json](../data/file-inventory.json): 3358 rows for 3358 tracked files (checked by the gate; review pass 1 compared the sets) |
 | 2.5 | Identify generated files, dependencies, assets, fixtures and production source | delivered | The `kind` field of the inventory (1480 asset, 479 generated, 386 production, 382 doc, 365 test, 138 tool, 64 config, 54 vendored, 10 fixture); `repository-inventory.md` section 2 |
 | 2.6 | Document every exclusion with its justification | delivered | 2977 inventory-only rows, each with `exclusionReason`; `repository-inventory.md` section 4; `methodology.md` section 5 |
-| 2.7 | A reproducible baseline tied to the commit | partly delivered | `node tools/architecture-audit/run.mjs --verify` regenerates the tree-derived stage 1 data. Churn, bundle and duplication are carried over (L3); the stage 2 data files and the stage 1 tables have no kept script (L27, L49); of the stage 3 generators only the roadmap's is kept (L67) |
+| 2.7 | A reproducible baseline tied to the commit | partly delivered | `node tools/architecture-audit/run.mjs --verify` regenerates the tree-derived stage 1 data. Churn, bundle and duplication are carried over (L3); the stage 2 data files and the stage 1 tables have no kept script (L27, L49); the stage 3 generators of the findings, the candidates and the roadmap are kept, the decisions and the target are hand-edited (L67) |
 | 2.8 | Verify documentation against the implementation | delivered | [architecture-current.md](../architecture-current.md) section 14, [dependency-analysis.md](../dependency-analysis.md) section 8, `repository-inventory.md` section 7; finding AUD-026 |
 | 3 | **Complete repository code map** | | |
 | 3.1 | Thirteen facts for every relevant file | partly delivered | Per-file tables in [modules/core.md](../modules/core.md), [modules/packages.md](../modules/packages.md), [modules/store.md](../modules/store.md), [modules/persist-online.md](../modules/persist-online.md), [modules/ui.md](../modules/ui.md) and [modules/viewer.md](../modules/viewer.md). Several facts are per file only in the JSON (L69, U5); the file "domain" is a naming heuristic (L17) |
@@ -143,10 +143,10 @@ Counts by status are at the end of the table and are computed from its rows.
 | 15.4 | Effort and migration risk scored apart | delivered | Separate fields, outside the total |
 | 15.5 | Subjective scores not presented as measurements | delivered | `scoreBasis: "judgement"` on all 34; stated in the register's method (L57) |
 | 16 | **Incremental migration roadmap** | | |
-| 16.1 | A dependency-aware roadmap | delivered | [migration-roadmap.md](../migration-roadmap.md), [migration-plan.json](../data/migration-plan.json): 32 units, no dependency cycle (gate) |
-| 16.2 | The nine phases kept apart | delivered | 6 baseline protection, 2 safe cleanup, 3 dependency untangling, 6 state ownership, 2 domain extraction, 4 editor decomposition, 2 performance, 4 legacy removal, 3 architecture enforcement |
-| 16.3 | Independently reviewable, pull-request-sized units | partly delivered | Sizes are judgement (12 S, 17 M, 3 L), and the size of MU-05 and of the ports in MU-26 to MU-28 is unknown until the helper is switched (L60) |
-| 16.4 | The ten facts per unit | delivered | All contract fields on all 32 units (gate) |
+| 16.1 | A dependency-aware roadmap | delivered | [migration-roadmap.md](../migration-roadmap.md), [migration-plan.json](../data/migration-plan.json): 33 units, no dependency cycle (gate) |
+| 16.2 | The nine phases kept apart | delivered | 7 baseline protection, 2 safe cleanup, 3 dependency untangling, 6 state ownership, 2 domain extraction, 4 editor decomposition, 2 performance, 4 legacy removal, 3 architecture enforcement |
+| 16.3 | Independently reviewable, pull-request-sized units | partly delivered | Sizes are judgement (12 S, 17 M, 4 L), and the size of MU-05 and of the ports in MU-26 to MU-28 is unknown until the helper is switched (L60) |
+| 16.4 | The ten facts per unit | delivered | All contract fields on all 33 units (gate) |
 | 16.5 | No big-bang rewrite | delivered | The largest units are test ports; no unit rewrites a module |
 | 17 | **Deliverables** | | |
 | 17.1 | A dedicated package following the repository's conventions | delivered | `docs/research/2026-12-04-architecture-audit/`, indexed by [README.md](../README.md) |
@@ -192,7 +192,7 @@ Counts by status are at the end of the table and are computed from its rows.
 | 20.9 | Delivered through the repository's workflow, with a draft pull request | partly delivered | Stages 1 and 2 are merged on `origin/main` as pull requests #393 and #394. The stage 3 pull request did not exist when this file was written, and whether the first two were drafts is not found in the repository (U8) |
 | 20.10 | The final report states what was inspected, measured, verified, excluded, blocked and unresolved | delivered | [executive-summary.md](../executive-summary.md), six headings with those names |
 
-STATUS_COUNTS
+Counted by script from the rows above: 125 rows; 93 delivered, 30 partly delivered, 2 not delivered, 0 not applicable.
 
 ## Ask ledger of the goal file
 

@@ -64,7 +64,8 @@ Rows by class:
 | 2 | 0 | 7 | 12 | 7 | 7 | 10 | 43 |
 | 3 | 0 | 8 | 10 | 5 | 4 | 13 | 40 |
 | 4 | 0 | 6 | 8 | 8 | 3 | 10 | 35 |
-| all | 0 | 26 | 38 | 25 | 20 | 41 | 150 |
+| 5 | 0 | 8 | 9 | 3 | 3 | 11 | 34 |
+| all | 0 | 34 | 47 | 28 | 23 | 52 | 184 |
 
 Rows by disposition:
 
@@ -74,7 +75,8 @@ Rows by disposition:
 | 2 | 38 | 1 | 0 | 0 | 0 | 4 | 43 |
 | 3 | 32 | 6 | 0 | 0 | 0 | 2 | 40 |
 | 4 | 23 | 8 | 0 | 0 | 0 | 4 | 35 |
-| all | 116 | 17 | 2 | 0 | 2 | 13 | 150 |
+| 5 | 32 | 0 | 0 | 1 | 0 | 1 | 34 |
+| all | 148 | 17 | 2 | 1 | 2 | 14 | 184 |
 
 Defects only (critical, major and minor rows), by disposition:
 
@@ -84,7 +86,8 @@ Defects only (critical, major and minor rows), by disposition:
 | 2 | 18 | 1 | 0 | 0 | 0 | 0 | 19 |
 | 3 | 15 | 3 | 0 | 0 | 0 | 0 | 18 |
 | 4 | 8 | 4 | 0 | 0 | 0 | 2 | 14 |
-| all | 49 | 10 | 2 | 0 | 1 | 2 | 64 |
+| 5 | 16 | 0 | 0 | 1 | 0 | 0 | 17 |
+| all | 65 | 10 | 2 | 1 | 1 | 2 | 81 |
 
 Reading the counts:
 
@@ -282,3 +285,46 @@ Corrections by one correction agent on 2026-12-05, which ran no build, test or a
 | Required 8 | required | MU-24: flows, fixture, device class, thresholds, decision rule | **corrected** | See the log, Required 8: rewritten in `tools/architecture-audit/roadmap/units.py` and regenerated; every threshold except the repository's 10 ms is labelled proposed. |
 | Required 9 | required | MU-25: add or exclude the viewer caches, the wall drag, the deferral | **corrected** | See the log, Required 9; the unit now also needs D9. |
 | Required 10 | required | The `Panel` identity question | **corrected in part** | See Minor e. |
+
+## Pass 5: testing and the final gates
+
+Corrections on 2026-12-05 by two correction agents (the testing audit, the test map and the testing diagram; then the roadmap, the findings and the candidates) and by the writer of this file (Major 6 and Major 7). The correction agents ran no test, build or app; nothing they propose was built. The log has one row per corrected item and two lists of points where the repository contradicted the reviewer. These corrections were reviewed by no pass: pass 5 was the last one (`limitations.md` L63). The pass file's "Missing requirements" section is prose; the writer of this file split it into three rows.
+
+| Id in the pass file | Class | Summary | Disposition | Where, why, and the source of the outcome |
+| ------------------- | ----- | ------- | ----------- | ----------------------------------------- |
+| Major 1 | major | The model golden is specified with random panel ids, so a committed golden cannot be identical between two runs | **corrected** | MU-02, RC-17, AUD-023 and `testing-audit.md` section 6.6 state that ids are normalised by order of appearance and that determinism is checked by running the test twice (log, "Corrections (2026-12-05), part 1", log, "Corrections (2026-12-05), part 2"). Checked by the writer of this file: the wording is in `migration-roadmap.md` and `testing-audit.md`. Proposed, not built. |
+| Major 2 | major | The store-model invariant test skips the excluded actions, and nothing says where the argument values of 108 actions come from | **corrected** | The invariant and undo tests left MU-01 and are the new unit MU-33 (size L, a judgement), which names the excluded actions added by hand and the fixtures; MU-14 and MU-15 depend on it (log, "Corrections (2026-12-05), part 2"). Checked by the writer of this file: `data/migration-plan.json` has 33 units and those dependencies. |
+| Major 3 | major | The autosave characterization tests rely on fake timers with the fake IndexedDB, a set-up with no precedent in the repository, and the plan does not say so | **corrected** | MU-01, AUD-002, AUD-001, RC-10, AD-07 and `testing-audit.md` section 6.4 give the two approaches, labelled theoretical and not run (log, "Corrections (2026-12-05), part 1", log, "Corrections (2026-12-05), part 2"). The row the reviewer cited belongs to AD-07, not AD-03. Neither approach was tried: `limitations.md` L58. |
+| Major 4 | major | MU-09 and MU-10 are not ordered after their protection; MU-07, MU-08, MU-11 and MU-29 have no baseline dependency | **corrected** | MU-09 depends on MU-02, MU-10 on MU-01, MU-07 on MU-04; the conditional wording is gone. MU-08, MU-11 and MU-29 keep no baseline dependency and state their own first pin in a new `ownProtection` field (log, "Corrections (2026-12-05), part 2"). Checked by the writer of this file: the three `dependsOn` values and the three `ownProtection` fields are in `data/migration-plan.json`. That the own pins are enough is the correction agent's judgement. |
+| Major 5 | major | The browser baseline of MU-06 covers the sheet side only; MU-28 and MU-22 need the canvas side | **corrected** | MU-06 records two runs (default and `CANVAS_DEFAULT=1`); MU-28, MU-22, MU-11 and MU-21 name the record they compare against; MU-28 and the D9 row say what a refusal of browser runs means (log, "Corrections (2026-12-05), part 2"). Nothing was run. |
+| Major 6 | major | `README.md` is stale and does not index the stage 3 package | **corrected** | Rewritten in this batch: the status line, an index that links every file of the package once, the reading order and the cross-link conventions. Checked by the script of the writer of this file: no file of the package is unlinked, none is linked twice in the index, every relative link resolves. |
+| Major 7 | major | `limitations.md` has no stage 3 entries | **corrected** | The section "Stage 3" (L56 to L72) was written in this batch. Of the reviewer's nine examples, seven are rows there or in L40 and L41; the test-map resolver gap and the missing Python tests were corrected in the data instead (Minor 1, Minor 3). |
+| Major 8 | major | The testing diagram places the SQL tests inside "Runs in CI" | **corrected** | `T_SQL` moved to the on-request group in the diagram and in `diagrams/index.json` (log, "Corrections (2026-12-05), part 1"). Checked by the writer of this file: `diagrams/current/testing-boundaries.mmd` has the node under "Not in CI, on request". |
+| Minor 1 | minor | The test-map resolver does not resolve the i18n subpath exports: five files are wrongly "untested" | **corrected** | `tools/architecture-audit/testmap.py` resolves them; 164 files have no direct test import (was 169) (log, "Corrections (2026-12-05), part 1"). Checked by the writer of this file: `data/test-map.json` lists 164. |
+| Minor 2 | minor | The `lines` field is one too high in all 349 test entries | **corrected** | Recomputed; the total is 56 442 (log, "Corrections (2026-12-05), part 1"). |
+| Minor 3 | minor | `testing-audit.md` omits the Python unit tests that `pnpm docs:check` runs | **corrected** | Ten files, 899 lines, 77 test methods added to the type table, a new section 3.10 and the key `pythonTests` of the map (log, "Corrections (2026-12-05), part 1"). Checked by the writer of this file: the key and the section exist. |
+| Minor 4 | minor | Counts for the same fact disagree (152 and 157, 123 and 125, 72 and 73; "121 test files"; "every find-it file runs at two widths") | **corrected** | Reconciled to 157, 125 and 73 in `testing-audit.md`; the single-width file is named (log, "Corrections (2026-12-05), part 1"); MU-05 says 120 test files and two helpers, RC-17 says 73 (log, "Corrections (2026-12-05), part 2"). |
+| Minor 5 | minor | Citation drift: `tests/fuzz.test.ts:685` should be line 684 | **rejected** | Not applied: at the baseline line 685 is the `FUZZ_TIMEOUT` line and 684 is its comment, so the citation was correct (log, "Corrections (2026-12-05), part 1"). The reviewer had also said the cited line was still inside the block. |
+| Minor 6 | minor | MU-14 names the refusal table as a baseline test but lists no new file | **corrected** | MU-14 names `tests/refusal-kinds.test.tsx` in `newFiles` and makes it the first commit (log, "Corrections (2026-12-05), part 2"). Checked by the writer of this file: the file name is in `data/migration-plan.json`. The file is proposed, not written. |
+| Minor 7 | minor | A new Dexie version also edits hard-coded version assertions; MU-03 does not say so | **corrected** | MU-03 and AUD-031 say it: 14 lines in 11 test files (log, "Corrections (2026-12-05), part 2"). The reviewer's exact pattern matches 5 lines in 5 files; the eleven files are reached with the wider pattern the log gives. |
+| Minor 8 | minor | The model-golden gap omits the catalog picture snapshots as a partial pin | **corrected** | `testing-audit.md` section 6.6 names `tests/snapshots.test.ts:18` as a partial pin and what it does not pin (log, "Corrections (2026-12-05), part 1"). The code contradicted the reviewer on one point: the pictures leave doors out. |
+| Minor 9 | minor | The undo property test names neither the sequence length nor the flows left out | **corrected** | MU-33 names a sequence of 30 steps under the cap of 100, keeps piece and project sequences apart, lists the flows left out and adds a case that pins the cap; AUD-003 and RC-11 name the two limits (log, "Corrections (2026-12-05), part 2"). |
+| Unsupported 1 | unsupported | MU-01 to MU-05 are described as writable against the unchanged code and passing; nothing was built or run | **corrected** | MU-01 to MU-05 and MU-33 say in their preconditions that feasibility is unproven and the size a judgement; the roadmap and AD-16 list the unproven set-ups (log, "Corrections (2026-12-05), part 2"). `limitations.md` L58 and L60. The feasibility itself stays unknown. |
+| Unsupported 2 | unsupported | MU-05 has no estimate of how many find-it tests change | **corrected** | An estimate by `git grep -l` was added to MU-05, labelled an estimate: 83 of 120 files mention one of the three areas. Two of the reviewer's own figures (36 and 54) were not reproduced; the correction found 15 and 66 (log, "Corrections (2026-12-05), part 2"). |
+| Unsupported 3 | unsupported | "No test imports `src/ui/Project.tsx`" is true only as "no direct import" | **no action asked** | The reviewer called it not wrong. "Untested" is now defined once in `testing-audit.md` section 1 and excludes indirect exercise (log, "Corrections (2026-12-05), part 1", row Minor 1). |
+| Missing 1 | missing | Requirement 12: the gaps in the test inventory, the map and the characterization plan | **corrected** | The same changes as Minor 1, 2 and 3 and Major 1, 2, 3 and 5. |
+| Missing 2 | missing | No record in `limitations.md` of what stays unmeasured in stage 3 | **corrected** | The same change as Major 7. |
+| Missing 3 | missing | Final gates: required documents present but not linked | **corrected** | The same change as Major 6. |
+| Required 1 | required | Id handling in the model golden and a determinism check | **corrected** | Same as Major 1. |
+| Required 2 | required | Excluded actions, argument fixtures and the history cap; re-size or split MU-01 | **corrected** | Same as Major 2 and Minor 9. MU-01 was split; AUD-004 keeps effort S with a sentence that S does not count the action table. |
+| Required 3 | required | State the fake-timer approach and label it unproven | **corrected** | Same as Major 3. Applied to AD-07, where the cited row is, not AD-03. |
+| Required 4 | required | `dependsOn` for MU-09 and MU-10; review MU-07, MU-08, MU-11 and MU-29 | **corrected** | Same as Major 4. |
+| Required 5 | required | Two browser baselines and what a refusal of D9 means | **corrected** | Same as Major 5. |
+| Required 6 | required | Update `README.md` | **corrected** | Same as Major 6. |
+| Required 7 | required | Write the stage 3 section of `limitations.md` | **corrected** | Same as Major 7. |
+| Required 8 | required | Move the SQL tests out of "Runs in CI" | **corrected** | Same as Major 8. |
+| Required 9 | required | Resolve the subpaths; recompute the untested list and the test line counts | **corrected** | Same as Minor 1 and Minor 2. |
+| Required 10 | required | Add the Python tests; reconcile the counts and the wording | **corrected** | Same as Minor 3 and Minor 4. |
+| Required 11 | required | Name the refusal-table file; the version assertions; the picture snapshots | **corrected** | Same as Minor 6, 7 and 8. |
+
+Left open by the corrections of pass 5, and not a defect the pass named: `diagrams/target/migration-dependencies.mmd` was not redrawn for the new unit MU-33 and the new dependency edges (log, last paragraph; `limitations.md` L61). The pass file says that `json.load` succeeded on "all 15 `data/*.json`"; the folder holds 14 (`limitations.md` L65).
