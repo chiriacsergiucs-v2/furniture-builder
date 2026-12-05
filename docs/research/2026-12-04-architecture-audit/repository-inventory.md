@@ -14,7 +14,7 @@ reading" and cite the line.
 - Deep analysis (production TypeScript): **381** files, 108 734 lines, 95 645 logical lines,
   9 945 functions.
 - Inventory-only: **2 977** files, each with an `exclusionReason` (section 4).
-- Coverage of the deep set by an analysis document: 81 of 381 in the manifest at the time of writing
+- Coverage of the deep set by an analysis document: 381 of 381 in the manifest at the time of writing
   (`complete` = false); stage 2 fills it.
 
 ## 2. Files by kind

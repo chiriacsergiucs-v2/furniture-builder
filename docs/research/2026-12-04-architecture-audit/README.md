@@ -5,10 +5,10 @@ register, a target architecture and a migration roadmap. No production code is c
 
 - **Audited commit:** `ddd58af97be690e57ab149caecd7488cc2e07fe9` (branch `main`, audit date 2026-12-04), recorded in
   [data/baseline.json](data/baseline.json). Every `path:line` in this package refers to that commit.
-- **Status: stage 1 of 3 complete; stages 2 and 3 in progress.** The audit is not complete. A stage is done only
+- **Status: stage 1 of 3: data and documents written, review pass 1 pending; stages 2 and 3 in progress.** The audit is not complete. A stage is done only
   when its gate passes (`python3 -I tools/architecture-audit/check.py stage<N>`); files of later stages that already
   exist below are partial work and claim nothing. `data/coverage-manifest.json` has `complete` =
-  false (264 of 381 deep files mapped to a document at the time this index was written).
+  false (381 of 381 deep files mapped to a document at the time this index was written).
 - **Goal and requirements:** [goals/architecture-audit.md](../../../goals/architecture-audit.md) (batches, checks,
   progress) and [requirements.md](requirements.md) (the original specification, verbatim, 20 sections).
 - **Data contracts and gate:** `tools/architecture-audit/CONTRACTS.md` and `tools/architecture-audit/check.py`.
@@ -29,7 +29,7 @@ Entries without a link are planned and not written yet.
 - [repository-inventory.md](repository-inventory.md) — all tracked files by kind and layer, the deep-analysis set, exclusions with reasons, the 30 largest files, symbols
 - [dependency-analysis.md](dependency-analysis.md) — layer, package, directory, file and symbol graphs; every cycle with its closing imports; fan-in and fan-out; the layer rules checked; lazy boundaries; depth; external packages
 - [complexity-metrics.md](complexity-metrics.md) — per-layer size and complexity; top files and functions; churn × complexity hotspots; duplication; bundle chunks; what was not measured
-- limitations.md (planned, not written yet) — every known limitation and its consequence, per stage
+- [limitations.md](limitations.md) — every known limitation and its consequence, per stage
 - review/iteration-log.md (planned, not written yet) — how each review perspective was drawn and what was corrected
 - review/pass-1.md (planned, not written yet) — review pass 1 (closes stage 1)
 
@@ -70,7 +70,7 @@ Data and diagrams:
 - diagrams/index.json (planned, not written yet) — diagram index (current and target diagrams under `diagrams/`)
 - diagrams/current/*.mmd (planned, not written yet)
 
-Flows (29 written so far; `core-*` trace the engines of `src/core`, `flow-*` trace one user workflow each):
+Flows (33 written so far; `core-*` trace the engines of `src/core`, `flow-*` trace one user workflow each):
 
 - [flows/core-build-model.md](flows/core-build-model.md)
 - [flows/core-cut-list.md](flows/core-cut-list.md)
@@ -79,6 +79,7 @@ Flows (29 written so far; `core-*` trace the engines of `src/core`, `flow-*` tra
 - [flows/core-validation.md](flows/core-validation.md)
 - [flows/core-wizard.md](flows/core-wizard.md)
 - [flows/flow-account-sync.md](flows/flow-account-sync.md)
+- [flows/flow-ar.md](flows/flow-ar.md)
 - [flows/flow-assistant.md](flows/flow-assistant.md)
 - [flows/flow-autosave.md](flows/flow-autosave.md)
 - [flows/flow-backup-restore.md](flows/flow-backup-restore.md)
@@ -90,9 +91,11 @@ Flows (29 written so far; `core-*` trace the engines of `src/core`, `flow-*` tra
 - [flows/flow-hardware-config.md](flows/flow-hardware-config.md)
 - [flows/flow-import-file.md](flows/flow-import-file.md)
 - [flows/flow-material-select.md](flows/flow-material-select.md)
+- [flows/flow-model-3d.md](flows/flow-model-3d.md)
 - [flows/flow-move-drag.md](flows/flow-move-drag.md)
 - [flows/flow-project-create-open.md](flows/flow-project-create-open.md)
 - [flows/flow-recently-deleted.md](flows/flow-recently-deleted.md)
+- [flows/flow-render.md](flows/flow-render.md)
 - [flows/flow-selection.md](flows/flow-selection.md)
 - [flows/flow-share-code.md](flows/flow-share-code.md)
 - [flows/flow-share-link.md](flows/flow-share-link.md)
@@ -100,6 +103,7 @@ Flows (29 written so far; `core-*` trace the engines of `src/core`, `flow-*` tra
 - [flows/flow-startup-reopen.md](flows/flow-startup-reopen.md)
 - [flows/flow-undo-redo.md](flows/flow-undo-redo.md)
 - [flows/flow-validation.md](flows/flow-validation.md)
+- [flows/flow-view-3d.md](flows/flow-view-3d.md)
 - [flows/flow-wizard-create.md](flows/flow-wizard-create.md)
 
 ### Stage 3 — synthesis
