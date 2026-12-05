@@ -108,3 +108,17 @@ printed 8 errors, all of them links from `architecture-target.md` (a stage 3 fil
 moment) to target diagrams not written yet, and none in a stage 2 file. Once batch S3-B wrote the target diagrams the main session
 ran the gate again: `stage2: OK`, and the goal's checks C1 to C9 with `AUDIT_STAGE=2` all exit 0. The corrections were not reviewed by a second
 agent (L53).
+
+## Pass 3
+
+- Perspective: maintainability. Reviewer: separate subagent (`ecc-code-reviewer`), read-only, with a shell. Report:
+  [pass-3.md](pass-3.md).
+- Scope: the stage 3 files written when it ran: `editor-splitability.md`, `data/refactoring-candidates.json`,
+  `architecture-target.md`, `architectural-decisions.md`, the target diagrams, `findings-register.md`,
+  `data/findings.json`. The roadmap was being written at the same time and is out of this pass's scope.
+- Verdict: CONDITIONAL PASS. Critical 0, major 8, minor 10.
+- The reviewer's findings are its own; the main session did not re-verify them. The corrections below were made by a
+  correction agent that re-read the code for each one.
+
+Corrections (2026-12-05): the thirteen required corrections of the report; the outcome per correction is in the
+table the correction agent appended below.
