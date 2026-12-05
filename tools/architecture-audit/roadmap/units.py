@@ -30,16 +30,19 @@ unit(
     preconditions=PICK + " No other precondition: this is the first unit of the critical path.",
     dependsOn=[],
     changes=[
-        "(proposed) `tests/autosave-characterization.test.tsx`: the seven cases of RC-10 with fake timers, the real "
+        "(proposed) `tests/autosave-characterization.test.tsx`: the eight cases of RC-10 with fake timers, the real "
         "store and the rendered `SaveStatus` component: (1) nothing is written before the reopen settles; (2) the "
         "placeholder is never saved when nothing is remembered; (3) one write per burst of edits, 400 ms after the "
         "last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a "
         "session version; (6) a failed write yields the failed state; (7) the last-project pointer during a "
-        "template edit.",
-        "(proposed) in the same file, an eighth case that records today's behaviour after a FAILED reopen "
-        "(`loadProject` or `loadDesign` rejects, src/ui/shell/SaveStatus.tsx:46): what is written and which "
-        "pointers change. It is marked as a known-defect pin (AUD-001); MU-07 is the unit that changes it, after "
-        "the move and on the user's decision.",
+        "template edit; (8) the assistant preview: after `previewPlan` on an open piece and on an open project "
+        "(src/store/assistantRun.ts:63 to src/store/assistantRun.ts:80), with the timers run out, no row was "
+        "written and no pointer changed, whether the document had unsaved edits before the preview or not (in "
+        "the first case exactly the pre-preview document is written, once).",
+        "(proposed) in the same file, one further case outside RC-10's eight, which records today's behaviour "
+        "after a FAILED reopen (`loadProject` or `loadDesign` rejects, src/ui/shell/SaveStatus.tsx:46): what is "
+        "written and which pointers change (AUD-001). It is a pin of known behaviour; MU-07 is the unit that "
+        "changes it, after the move and on the user's decision.",
         "(proposed) `tests/store-surface.test.ts`: the sorted state keys and action names of `useDesign` against "
         "a committed list.",
         "(proposed) `tests/commit-project-golden.test.ts`: the committed project of a sample project after a "
@@ -214,8 +217,9 @@ unit(
         "named contract).",
         "(proposed) `tests/sheet-slot-contract.test.tsx`: a dialog opened while the phone sheet is mounted lands "
         "in the sheet slot, and outside it when the slot is absent (the `#sheet-slot` lookup, which the target "
-        "also keeps). These two are contract tests: AUD-011 is answered by documenting and pinning the channels, "
-        "not by replacing them (architecture-target.md section 5; review pass 3, major 4).",
+        "also keeps); and a shortcut is ignored while a dialog is open (the `dialog[open]` test). These are the "
+        "contract tests of AUD-011, one per channel that jsdom can see: the channels are documented and pinned, "
+        "not replaced (architecture-target.md section 5).",
         ROW,
     ],
     nonGoals=[
@@ -304,7 +308,9 @@ unit(
 unit(
     id="MU-06", title="Record the browser scripts' pass state once", phase="baseline-protection", size="S",
     scope="A recorded run of the on-request browser scripts, so every later unit that touches layout, CSS or the "
-          "3D view has a before list. No code changes.",
+          "3D view has a before list. No code changes. It serves the part of AUD-021 that jsdom cannot see (the "
+          "canvas editor's layout at phone width); the policy that no CI job runs these scripts (ADR-015) is not "
+          "a finding and does not change.",
     files=[],
     newFiles=["docs/research/<date>-regress-baseline/summary.json", "docs/research/<date>-regress-baseline/README.md"],
     preconditions="user decision: D9, the user asks for the browser run (`pnpm regress` runs on request only; "
@@ -322,14 +328,14 @@ unit(
     ],
     acceptance=[
         "`pnpm docs:check` exits 0.",
-        "The record names the commit, the number of scripts run (101 at the audited baseline, AUD-022) and a "
+        "The record names the commit, the number of scripts run (101 `find-it*.mjs` files at the audited baseline) and a "
         "PASS or FAIL per script.",
     ],
     tests=["None added. The run itself is the evidence: `tools/regress.mjs` and every `tools/*/find-it*.mjs`."],
     improvement="Measurable: browser scripts with a known pass state at a named commit go from 0 (not verified "
                 "in the audit, limitations.md) to the number run. Nothing structural changes.",
     rollback="Revert the pull request (documentation only). Independently revertible.",
-    findings=["AUD-022"], decisions=["AD-16"], userDecisions=["D9"],
+    findings=["AUD-021"], decisions=["AD-16"], userDecisions=["D9"],
 )
 
 # ---------------------------------------------------------------- safe-cleanup
@@ -337,8 +343,8 @@ unit(
     id="MU-08", title="UI cleanup: the Dialog re-export, one export gate, named small rules", phase="safe-cleanup",
     size="M",
     scope="Three mechanical corrections in `src/ui` that the type checker proves: RC-06, RC-08 and the named "
-          "rules of AUD-032. One pull request, one commit per correction, landed early because it touches many UI "
-          "files by one line each.",
+          "rules of AUD-032. One pull request, one commit per correction. It touches many UI "
+          "files by one line each, so it should be short-lived.",
     files=["src/ui/Dialogs.tsx", "src/ui/AccountDialog.tsx", "src/ui/App.tsx", "src/ui/Appearance.tsx",
            "src/ui/Assistant.tsx", "src/ui/CatalogPage.tsx", "src/ui/History.tsx", "src/ui/MaterialDialog.tsx",
            "src/ui/PieceSettings.tsx", "src/ui/ProjectTemplates.tsx", "src/ui/RenderDialog.tsx",
@@ -347,7 +353,7 @@ unit(
            "src/ui/StraightenPhoto.tsx", "src/ui/Variables.tsx", "src/ui/WallFill.tsx", "src/ui/Wizard.tsx",
            "tests/find-it/shell-shortcuts.test.tsx", "src/core/build.ts", "src/ui/Output.tsx",
            "src/ui/Shopping.tsx", "src/ui/Assembly.tsx", "src/ui/shell/MoreMenu.tsx", "src/ui/useNesting.ts",
-           "src/ui/shell/checkCounts.ts", "src/ui/shell/AppBar.tsx", "src/ui/shell/EditorWork.tsx",
+           "src/ui/shell/AppBar.tsx", "src/ui/shell/EditorWork.tsx",
            "src/ui/shell/useEditorShortcuts.ts", "src/ui/Inspector.tsx", "src/ui/RoomDrawings.tsx",
            "src/store/designStore.ts", "src/store/assistantRun.ts"],
     newFiles=["tests/export-gate.test.tsx", "tests/in-project-selector.test.ts"],
@@ -359,11 +365,10 @@ unit(
         "Commit 2 (RC-08), test first: (proposed) `tests/export-gate.test.tsx`, a table that with an error "
         "diagnostic in the open piece and in the open project each export, print and share control is disabled "
         "or carries the note 'Fix the problems listed under Checks first'. Then `hasErrors` "
-        "(src/core/build.ts:276) is widened to anything with `diagnostics` and called by the five blocking gates "
-        "(src/ui/Output.tsx:138, src/ui/Shopping.tsx:197, src/ui/Assembly.tsx:188, src/ui/useNesting.ts:24, "
-        "src/ui/shell/MoreMenu.tsx:59) and by the warning at src/ui/ShareDialogs.tsx:282, which is not a block. "
-        "The counters (src/ui/ReviewPack.tsx:80, src/ui/Output.tsx:39, `src/ui/shell/checkCounts.ts`) count "
-        "errors and keep counting; they may share one count helper. The blocked-reason text gets one home.",
+        "(src/core/build.ts:276) is widened to anything with `diagnostics` and called by the six gate sites: the "
+        "five that block (src/ui/Output.tsx:138, src/ui/Shopping.tsx:197, src/ui/Assembly.tsx:188, "
+        "src/ui/useNesting.ts:24, src/ui/shell/MoreMenu.tsx:59) and the one that warns "
+        "(src/ui/ShareDialogs.tsx:282). The blocked-reason text gets one home.",
         "Commit 3 (AUD-032): one exported selector for 'a project is open and no piece is drilled into' used at "
         "the 8 sites that spell `!!project && !editingItemId`; one undo and redo helper; `PHONE` at the 7 sites "
         "that write the media query literally; `HISTORY` (src/store/designStore.ts:116) exported and used by "
@@ -375,6 +380,8 @@ unit(
     nonGoals=[
         "The duplicated CSS block of AUD-032 (`src/styles.css`) is not touched: it needs a browser comparison at "
         "390 and 1280 px (BLOAT-017, removable: unverified).",
+        "The six counters (a number shown, for example src/ui/Output.tsx:39 and src/ui/ReviewPack.tsx:80) are "
+        "out of scope: a count is not this predicate and blocks nothing.",
         "No decision on whether the JSON document files should be gated by errors (AUD-014 leaves it to the "
         "user); the table records today's answer.",
         "The two `view.mode === 'project'` declarations in `src/viewer` are a different rule and stay.",
@@ -385,7 +392,7 @@ unit(
         "`git grep -n \"from './Dialogs'\" -- src/ui` lists only the files that use the New dialog or the boards "
         "panel.",
         "`git grep -n \"diagnostics.some((d) => d.severity === 'error')\" -- src/ui` prints nothing (6 lines at "
-        "the baseline: the five gates and the one warning).",
+        "the baseline: the six gate sites, five that block and one that warns).",
         "`git grep -n \"'(max-width: 760px)'\" -- src/ui` prints nothing (7 lines at the baseline).",
         "`tests/export-gate.test.tsx` passes before commit 2's production change and unchanged after it.",
         "Find-it: `tests/find-it/shell-shortcuts.test.tsx` and `tests/prints-exports-ui.test.tsx` pass; the "
@@ -398,7 +405,7 @@ unit(
     ],
     improvement="Reduces. Fan-in of `src/ui/Dialogs.tsx` falls from 22 (measured, `data/metrics.json`) to the "
                 "number of real users (3 expected by RC-06, theoretical until run); production callers of "
-                "`hasErrors` rise from 0 to 6 (five gates and one warning); spelled-out expressions in "
+                "`hasErrors` rise from 0 to 6 (the six gate sites); spelled-out gate expressions in "
                 "`src/ui` fall from 6 to 0, piece-or-project expressions from 8 to 0 and media-query literals from 7 to 0 (counts made "
                 "with `git grep` at the baseline in this batch). Fan-in is re-measured with "
                 "`node tools/architecture-audit/run.mjs`.",
@@ -411,22 +418,25 @@ unit(
 unit(
     id="MU-09", title="Failure handling: one shell error boundary, typed failure kinds", phase="safe-cleanup",
     size="S",
-    scope="Two contained corrections of how failures are reported: a boundary around the page area and a catch on "
-          "start-up (AUD-018); a typed error kind in the online client and a narrower `try` in the file import "
+    scope="Two contained corrections of how failures are reported: a boundary around the page area and the "
+          "editor, and a catch on start-up (AUD-018, part of AD-11); a typed error kind in the online client and a narrower `try` in the file import "
           "(AUD-019).",
     files=["src/ui/App.tsx", "src/main.tsx", "src/online/client.ts", "src/ui/shell/importFile.ts",
            "packages/i18n/src/ru/shell.ts"],
     newFiles=["tests/find-it/shell-error.test.tsx"],
-    preconditions="user decision: D12, where the boundary goes. AUD-018 proposes one boundary around the page "
-                  "area in `src/ui/App.tsx` with the top bar kept, plus a catch on `start()`; AD-11 names a "
-                  "boundary 'around the editor panels and pages' as part of the editor work. This unit builds "
-                  "the page-area boundary and the start-up catch; whether editor panels get their own is the "
-                  "question. It adds visible text, so the wording is part of the same answer.",
+    preconditions=PICK + " Independent of every other unit. AD-11 places the boundary before the editor file "
+                         "moves (a move is when a render error is most likely to be introduced), so MU-20, MU-21 "
+                         "and MU-22 come after it. It adds visible text; the wording is listed under Decided in "
+                         "the building session's reply for the user to override.",
     dependsOn=[],
     changes=[
-        "`src/ui/App.tsx`: one error boundary around the page area that shows a short message with a reload "
-        "control and leaves the top bar mounted; `src/main.tsx`: a catch on `start()` that writes a plain-text "
-        "message into the root. Only those two places.",
+        "`src/ui/App.tsx`: one boundary component of the same shape as `ViewerBoundary`, used in two places: "
+        "around the page area (the Projects page at src/ui/App.tsx:135 and the `Suspense` of the lazy pages at "
+        "src/ui/App.tsx:137) and around the editor (src/ui/App.tsx:157). Both sit below the top bar "
+        "(src/ui/App.tsx:126), so the bar stays mounted, and with it the component that saves. It shows a short "
+        "message with a reload control.",
+        "`src/main.tsx`: a catch on `start()` (src/main.tsx:43) that writes a plain message into the root, "
+        "because no React boundary exists before the first render.",
         "`src/online/client.ts`: the source throws or returns a small error with a `kind` field; the two text "
         "tests (src/online/client.ts:318) are replaced by a switch on the kind.",
         "`src/ui/shell/importFile.ts`: the `try` is narrowed so only the save is reported as a storage failure "
@@ -435,9 +445,8 @@ unit(
         ROW,
     ],
     nonGoals=[
-        "No error boundary per component, no error-reporting service, no telemetry (offline core). A boundary "
-        "around single editor panels is built only if D12 says so, and then with MU-20 or MU-21, where the "
-        "panels get their files.",
+        "No error boundary per component, no error-reporting service, no telemetry (offline core). The dialogs "
+        "are not wrapped in this step.",
         "The other catch-all handlers stay until their files are next changed (AUD-019).",
         "No change to the origins the online client contacts (network boundary untouched).",
     ],
@@ -445,7 +454,7 @@ unit(
         CHECKS,
         "(proposed) `tests/find-it/shell-error.test.tsx`: a page component that throws and a lazy import that "
         "rejects each show the message, found by role and visible text at 390 and 1280 px, with the top bar "
-        "still present.",
+        "still present; the same for a throwing editor.",
         "Unit: the sync status is `offline` for the typed offline error and `error` for any other; an import "
         "whose open step throws reports today's message (recorded first).",
         "`tests/network-boundary.test.ts` passes unchanged.",
@@ -457,10 +466,10 @@ unit(
         "`tests/network-boundary.test.ts`, `tests/bundle-boundary.test.ts`.",
     ],
     improvement="Behaviour, not structure: render errors with a handler outside the 3D view go from 0 places to "
-                "1; decisions made by matching error text in `src/online/client.ts` fall from 2 to 0 "
+                "2 (page area, editor); decisions made by matching error text in `src/online/client.ts` fall from 2 to 0 "
                 "(`git grep`). No metric of the audit scripts is expected to move.",
     rollback="Revert the pull request. Independently revertible; no stored value is involved.",
-    findings=["AUD-018", "AUD-019"], decisions=["AD-11"], userDecisions=["D12"],
+    findings=["AUD-018", "AUD-019"], decisions=["AD-11"],
 )
 
 # ---------------------------------------------------------------- dependency-untangling
@@ -487,7 +496,7 @@ unit(
         "Commit 2 (RC-22, only after commit 1): `materialKey` moves beside the material helpers, `requestName` beside the run request "
         "type, the three output functions into a (proposed) project output file above the builder; the allowed "
         "cycle list (tests/core-boundary.test.ts:300) is edited to the remaining three-file group.",
-        "Commit 3 (RC-15 step 1, unrelated to the cycles): `newId` moves to a (proposed) leaf file with no "
+        "Commit 3 (RC-15 step 1, AUD-035, unrelated to the cycles): `newId` moves to a (proposed) leaf file with no "
         "imports; `src/core/design.ts` re-exports it, so no importer has to change; the files that import "
         "`design.ts` only for `newId` are pointed at the leaf.",
         "The proposed file names are placeholders; the building session picks names that fit `src/core`.",
@@ -515,24 +524,28 @@ unit(
         "Existing, must stay green: `tests/core-boundary.test.ts`, `tests/project-rows-golden.test.ts`, "
         "`tests/fuzz.test.ts`, `tests/arrange.test.ts`, `tests/connections-typed.test.ts`.",
     ],
-    improvement="Reduces. Cycles (type edges counted): one group of 16 files at the baseline (measured, "
-                "`data/dependency-graph.json` `cyclesWithTypes`); after commit 1 groups of 5, 3 and 5; after "
-                "commit 2 groups of 5, 3 and 3. These are review pass 3's simulation on the edge list (RC-22 "
-                "alone would leave 12 and 3, which is why the order is fixed); theoretical until the graph is "
-                "regenerated with `node tools/architecture-audit/run.mjs` against each commit. Separately, not a "
-                "cycle number: commit 3 lowers the fan-in of `src/core/design.ts` from 75 production importers "
-                "(measured) by up to the 18 that import only `newId` (review pass 3's count).",
+    improvement="Reduces. Cycles under the guard's rule (type edges counted, tests/core-boundary.test.ts:292): "
+                "one group of 16 files as it is; after commit 1 (RC-23) groups of 5, 5 and 3 (13 files: "
+                "`projectDoc`, `compat` and `sizeLock` are in none); after commit 2 (RC-22) groups of 5, 3 and 3 "
+                "(11 files: `projectModel` and `variables` also leave). RC-23 changes no value cycle: it removes "
+                "the type join, so the guard's one group becomes the three value cycles (5, 5, 3). By value "
+                "edges RC-22 alone already turns the 5-file model cycle into 3, but under the guard's rule RC-22 "
+                "alone gives 12 and 3, so it depends on RC-23. Source: the table 'Cycle simulation' of "
+                "editor-splitability.md, computed with `python3 -I tools/architecture-audit/closure.py --scc`; "
+                "theoretical until the code is changed and the guard run. Separately, not a cycle number "
+                "(AUD-035): commit 3 lowers the fan-in of `src/core/design.ts`, which is in no cycle: 75 "
+                "production importers, 43 of them import `newId`, 18 import nothing else and can leave.",
     rollback="Revert the pull request, or its commits in reverse order: commit 2 is not revertible alone in the "
              "other direction (it needs commit 1), and commit 3 is independent of both. Documents and stored data are untouched.",
-    findings=["AUD-008", "AUD-028"], candidates=["RC-23", "RC-22", "RC-15"], decisions=["AD-03"],
+    findings=["AUD-008", "AUD-035"], candidates=["RC-23", "RC-22", "RC-15"], decisions=["AD-03"],
 )
 
 unit(
     id="MU-11", title="Workflow functions: create or import, save, then open", phase="dependency-untangling",
     size="M",
     scope="The sequence 'make a document, save it, open it on success' becomes one function per document kind "
-          "in `src/store`, at every site: seven project sites, the import site, two piece sites and the version "
-          "restore. The piece double write is a second, separate cause, fixed in its own commit.",
+          "in `src/store`, at all twelve sites: nine for a project, three for a piece (AUD-015). The piece "
+          "double write is a separate finding (AUD-034), fixed in its own commit.",
     files=["src/ui/shell/ProjectsPage.tsx", "src/ui/Dialogs.tsx", "src/ui/ProjectTemplates.tsx",
            "src/ui/WallFill.tsx", "src/ui/RoomFill.tsx", "src/ui/shell/importFile.ts", "src/ui/History.tsx",
            "src/ui/ShareDialogs.tsx", "src/ui/wizardParts.tsx", "src/store/libraryStore.ts"],
@@ -544,17 +557,18 @@ unit(
         "(proposed) `src/store/openDocument.ts` (beside `src/store/saveToCatalog.ts` and `src/store/versions.ts`, "
         "which are workflows already): `createAndOpenProject(project)` and `saveAndLoadDesign(design)`, each "
         "returning a result the caller turns into its own message.",
-        "Commit 1, the duplicated sequence. Project sites (7): src/ui/Dialogs.tsx:106, src/ui/Dialogs.tsx:237, "
-        "src/ui/ProjectTemplates.tsx:404, src/ui/RoomFill.tsx:393, src/ui/WallFill.tsx:199, "
-        "src/ui/shell/ProjectsPage.tsx:122, src/ui/shell/ProjectsPage.tsx:167. Import site (both kinds): "
-        "src/ui/shell/importFile.ts:101 and src/ui/shell/importFile.ts:105. Piece sites (2): "
-        "src/ui/ShareDialogs.tsx:216, src/ui/wizardParts.tsx:751. Version restore: src/ui/History.tsx:312. Each "
-        "calls the function and keeps its own texts and guards. src/ui/Variables.tsx:499 saves and then asks; "
-        "the building session reads it and states whether it is the same sequence.",
-        "Commit 2, the separate cause: a created or imported piece is written twice because `load` is called "
-        "without `fromStorage` (pristine is set from it at src/store/designStore.ts:504) and autosave then writes "
-        "it again; the piece function passes `fromStorage` after its own save. Its own test: one write per "
-        "created piece.",
+        "Commit 1 (AUD-015), the duplicated sequence. Project sites (9): src/ui/Dialogs.tsx:106, "
+        "src/ui/Dialogs.tsx:237, src/ui/History.tsx:312, src/ui/ProjectTemplates.tsx:404, src/ui/RoomFill.tsx:393, "
+        "src/ui/WallFill.tsx:199, src/ui/shell/ProjectsPage.tsx:122, src/ui/shell/ProjectsPage.tsx:167, "
+        "src/ui/shell/importFile.ts:101. Piece sites (3): src/ui/ShareDialogs.tsx:216, "
+        "src/ui/shell/importFile.ts:105, src/ui/wizardParts.tsx:751. Each calls the function; what differs per "
+        "site stays in the caller: asking for a name, the in-flight latch, the project kept for a retry, and the "
+        "wizard's branch that adds the piece to the open project.",
+        "Commit 2 (AUD-034), the separate cause: a created or imported piece is written twice, once by its "
+        "caller and once by autosave. Inside `saveAndLoadDesign`, after its own successful save, the piece is "
+        "loaded with `{ fromStorage: true }` (pristine is set from it at src/store/designStore.ts:504). `load` "
+        "keeps its default, because a freshly opened template relies on the autosave write. Its own test: one "
+        "write per created or imported piece.",
         "(proposed) `tests/open-document.test.ts`, written first: with a failing save nothing opens and the "
         "result says so; with a succeeding save the document is opened once and saved once.",
         "No visible text changes.",
@@ -562,7 +576,8 @@ unit(
     ],
     nonGoals=[
         "No rule that all persistence goes through the facade (that would extend ADR-223 and need an ADR).",
-        "Saves that are not followed by an open (autosave, catalog saves, account storage) are not touched.",
+        "Saves that are not followed by an open are not touched: autosave, and src/ui/Variables.tsx:499, which "
+        "saves and does not open (not a site).",
         "No move of autosave (MU-13).",
     ],
     acceptance=[
@@ -577,14 +592,13 @@ unit(
         "Existing, must stay green: `tests/find-it/library-saves.test.tsx`, `tests/project-undo.test.ts`, "
         "`tests/layering.test.ts`.",
     ],
-    improvement="Reduces. UI lines that write the save-then-open sequence fall from 12 (seven project, two "
-                "import, two piece, one restore; review pass 3's list, re-counted here with "
-                "`git grep -n \"saveProject(\\|saveDesign(\" -- src/ui`, which prints 15 lines at the "
-                "baseline, three of them autosave or a plain save) to 0. Separately: writes per created or "
-                "imported piece fall from 2 to 1, shown by the unit test of commit 2.",
+    improvement="Reduces. UI sites that write the save-then-open sequence fall from 12 (nine project, three "
+                "piece) to 0; `git grep -n \"saveProject(\\|saveDesign(\" -- src/ui` prints 15 lines at the "
+                "baseline: the twelve sites, the two autosave writes and `src/ui/Variables.tsx`. Separately "
+                "(AUD-034): writes per created or imported piece fall from 2 to 1, shown by the test of commit 2.",
     rollback="Revert the pull request or either commit. Independently revertible; the write functions do not "
              "change, so saved rows are untouched.",
-    findings=["AUD-015"], candidates=["RC-09"], decisions=["AD-06"],
+    findings=["AUD-015", "AUD-034"], candidates=["RC-09"], decisions=["AD-06"],
 )
 
 unit(
@@ -657,14 +671,20 @@ unit(
         "named action, which adds one name to the surface list of MU-01 in the same commit.",
         "The module is started once from the entry after the app is imported; the find-it helper starts it the "
         "same way.",
-        "A real guard for the assistant preview: a store subscriber fires on every `set`, the preview's "
-        "intermediate commit included, and comparing `dirtyAt` detects that state instead of skipping it "
-        "(review pass 3, major 2). The module therefore decides at timer-fire time against the then-current "
-        "store (design identity, `dirtyAt`, `pristine`), or ignores changes while a preview is running; which "
-        "of the two is chosen by what makes the preview case of MU-01 pass with the other cases unchanged. This "
-        "is an open design point of the unit, not a solved one.",
-        "`tests/autosave-characterization.test.tsx` is re-pointed at the module's start function; its "
-        "expectations do not change.",
+        "Open design problem (verified by reading; behaviour not run, theoretical): how the module tells a "
+        "change to save from a state to ignore is not settled. The preview runs its plan on the live store and "
+        "then restores the state (src/store/assistantRun.ts:63, src/store/assistantRun.ts:80); each previewed "
+        "call goes through `commit`, which sets a new `dirtyAt` and `pristine: false` "
+        "(src/store/designStore.ts:187, src/store/designStore.ts:188); a store subscriber is called for every "
+        "`set`, the intermediate ones included, so comparing `dirtyAt` detects those states and does not skip "
+        "them. Today the autosave is a React effect and the preview is synchronous, so the effect is expected "
+        "to see only the restored state (not run).",
+        "Guards that would work, by reading only (architecture-target.md section 10.1, RC-10): (a) the "
+        "subscriber only starts or restarts a timer, and the decision is made when the timer fires, against the "
+        "store as it is then, writing only a document that differs from the one last written or loaded and "
+        "never a captured intermediate state; (b) the preview marks itself and the module ignores notifications "
+        "while the mark is set. Neither was built or run. Characterization case 8 of MU-01, written against "
+        "today's component first, decides between them.",
         ROW,
     ],
     nonGoals=[
@@ -675,10 +695,10 @@ unit(
     ],
     acceptance=[
         CHECKS,
-        "All cases of `tests/autosave-characterization.test.tsx` pass with unchanged expectations, the "
-        "assistant-preview case among them (a preview followed by the delay writes nothing); the diff of that "
+        "The eight cases of RC-10 in `tests/autosave-characterization.test.tsx`, and the failed-reopen pin, pass "
+        "with unchanged expectations, case 8 among them (a preview that is not applied writes nothing); the diff of that "
         "file is limited to how the saver is started.",
-        "If no guard makes the preview case pass without changing another case, the unit stops and reports: "
+        "If neither guard makes case 8 pass without changing another case, the unit stops and reports: "
         "AD-07 then falls back to its alternative A (the tests stay, the effects stay in the component).",
         "`git grep -n \"saveDesign(\\|saveProject(\" -- src/ui/shell/SaveStatus.tsx` prints nothing.",
         "`tests/store-surface.test.ts` differs by exactly the one added action.",
@@ -1038,7 +1058,7 @@ unit(
     preconditions=PICK + " MU-04 merged. `src/ui/Inspector.tsx` has churn 69 (measured), so the pull request is "
                          "short-lived and touches nothing else; it shares the file with MU-08, MU-14 and MU-15 "
                          "and lands after whichever of them is open.",
-    dependsOn=["MU-04"],
+    dependsOn=["MU-04", "MU-09"],
     changes=[
         "Each product editor moves to its own (proposed) file; `src/ui/Inspector.tsx` keeps the router, "
         "`useShownId`, `SizeLockNote` and re-exports, so no importer changes.",
@@ -1084,7 +1104,7 @@ unit(
     newFiles=["src/ui/project/", "tests/room-scan.test.ts"],
     preconditions=PICK + " MU-04 merged. `src/ui/Project.tsx` has churn 116 (measured): a short-lived pull "
                          "request that touches nothing else. Independent of MU-20 and of the store units.",
-    dependsOn=["MU-04"],
+    dependsOn=["MU-04", "MU-09"],
     changes=[
         "Four (proposed) files; `src/ui/Project.tsx` keeps re-exports only where an importer needs them, and the "
         "accidental re-export AUD-010 names is removed by pointing its importers at the real file.",
@@ -1127,8 +1147,8 @@ unit(
     phase="editor-decomposition", size="M",
     scope="RC-03 and AUD-011: `EditorWork` keeps layout and mounting; a pure function builds the peek text and "
           "breadcrumb; a hook owns the sheet stop, the follow rules, Escape and Back. The runtime channels of "
-          "AUD-011 (`fb:lens`, `#sheet-slot`) stay, as the target says: they are documented and pinned by "
-          "contract tests, not replaced.",
+          "AUD-011 stay, documented and pinned by contract tests; only the render-time keep-sheet-closed module "
+          "flag is replaced, by an argument.",
     files=["src/ui/shell/EditorWork.tsx", "src/store/uiStore.ts", "src/ui/Project.tsx"],
     newFiles=["src/ui/shell/useEditorSheet.ts", "src/ui/shell/editorCrumbs.ts",
               "tests/editor-crumbs.test.ts"],
@@ -1136,17 +1156,18 @@ unit(
                   "MU-28 merged, because the removal deletes part of what this split would move (ordering "
                   "constraint 2). MU-04 merged. Convenient after MU-21 (the file reads names from the project "
                   "panel).",
-    dependsOn=["MU-04", "MU-28"],
+    dependsOn=["MU-04", "MU-09", "MU-28"],
     changes=[
         "(proposed) `src/ui/shell/editorCrumbs.ts`: `editorCrumbs(state)` builds the peek text and the "
         "breadcrumb from store state; (proposed) `tests/editor-crumbs.test.ts` for piece, project, "
         "multi-selection and drilled states.",
         "(proposed) `src/ui/shell/useEditorSheet.ts`: owns `sheetStop`, `outOpen`, the four follow rules, Escape "
         "and Back, with explicit inputs.",
-        "AUD-011: no channel is replaced. The `fb:lens` window event and the `#sheet-slot` lookup keep working "
-        "as they do; their contract tests come from MU-04 and their written description from MU-32 (the named "
-        "contracts of architecture-target.md section 5). The hook takes its inputs explicitly, so the controller "
-        "itself adds no new implicit channel.",
+        "AUD-011: the channels stay as named contracts: the `fb:lens` window event, the `#sheet-slot` lookup, "
+        "focus by label text, the `dialog[open]` test and the Escape order keep working as they do; their "
+        "contract tests come from MU-04 and their written description from MU-32. One channel is replaced, as "
+        "the target says: the keep-sheet-closed module flag, which is read and cleared during render, becomes an "
+        "argument of the action that makes the selection. The hook takes its inputs explicitly.",
         ROW,
     ],
     nonGoals=[
@@ -1174,8 +1195,8 @@ unit(
         "Existing, must stay green: `tests/app-render-count.test.tsx`, `tests/canvas-editor.test.ts`, the "
         "find-it project.",
     ],
-    improvement="Redistributes: the same rules in a hook and a pure function; no complexity is removed and no "
-                "channel goes. The `EditorWork` function falls from 430 lines and cyclomatic 86 (measured); the "
+    improvement="Redistributes: the same rules in a hook and a pure function; no complexity is removed. One "
+                "channel goes (module flags read during render: 1 to 0); the others stay. The `EditorWork` function falls from 430 lines and cyclomatic 86 (measured); the "
                 "hook is expected to carry most of that. The one reduction is testability: the breadcrumb "
                 "function gets a unit test without rendering (0 to 1). Re-measure with "
                 "`node tools/architecture-audit/run.mjs`.",

@@ -17,7 +17,7 @@ fields: `title`, `size`, `parallelGroup`, `gated`, `newFiles`, `editsProposed`, 
 Ids: `MU-NN` are units of this roadmap; `AUD-NNN` are findings of [findings-register.md](findings-register.md);
 `RC-NN` are candidates of [editor-splitability.md](editor-splitability.md); `AD-NN` are decisions of
 [architectural-decisions.md](architectural-decisions.md); `BLOAT-NNN` are rows of
-[code-bloat-audit.md](code-bloat-audit.md); `D1` to `D12` are the user decisions listed in this document. None of
+[code-bloat-audit.md](code-bloat-audit.md); `D1` to `D11` are the user decisions listed in this document. None of
 them is a backlog id, a gap id or an ADR number of the repository.
 
 ## How to read a unit
@@ -55,44 +55,46 @@ against a later commit was not tried in this batch. Counts given as `git grep` c
 | MU-03 | baseline-protection | Persistence pins: shipped Dexie versions and the backup table list | AUD-031, AUD-017 | RC-28 | AD-16 | none | S | P1 | no |
 | MU-04 | baseline-protection | Editor characterization tests (jsdom) | AUD-020, AUD-027, AUD-011 | RC-01, RC-02, RC-03, RC-04 | AD-16, AD-11 | none | L | P1 | no |
 | MU-05 | baseline-protection | Find-it helper tests the app's default UI | AUD-021, AUD-025, AUD-020 | RC-27 | AD-16, AD-17 | none | L | P1 | no |
-| MU-06 | baseline-protection | Record the browser scripts' pass state once | AUD-022 | none | AD-16 | none | S | P1 | D9 |
-| MU-07 | safe-cleanup | UI cleanup: the Dialog re-export, one export gate, named small rules | AUD-010, AUD-014, AUD-032, AUD-030 | RC-06, RC-08 | AD-02, AD-12, AD-10 | none | M | P1 | no |
-| MU-08 | safe-cleanup | Failure handling: one shell error boundary, typed failure kinds | AUD-018, AUD-019 | none | AD-11 | none | S | P3 | D12 |
-| MU-09 | dependency-untangling | Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in | AUD-008, AUD-028 | RC-23, RC-22, RC-15 | AD-03 | none | M | P1 | no |
-| MU-10 | dependency-untangling | Workflow functions: create or import, save, then open | AUD-015 | RC-09 | AD-06 | none | M | P2 | no |
-| MU-11 | dependency-untangling | Core contracts named for their callers: panel ids and the safety confirmation | AUD-013, AUD-007 | none | AD-05 | none | S | P2 | no |
+| MU-06 | baseline-protection | Record the browser scripts' pass state once | AUD-021 | none | AD-16 | none | S | P1 | D9 |
+| MU-07 | safe-cleanup | UI cleanup: the Dialog re-export, one export gate, named small rules | AUD-010, AUD-014, AUD-032, AUD-030 | RC-06, RC-08 | AD-02, AD-12, AD-10 | none | M | P5 | no |
+| MU-08 | safe-cleanup | Failure handling: one shell error boundary, typed failure kinds | AUD-018, AUD-019 | none | AD-11 | none | S | P1 | no |
+| MU-09 | dependency-untangling | Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in | AUD-008, AUD-035 | RC-23, RC-22, RC-15 | AD-03 | none | M | P1 | no |
+| MU-10 | dependency-untangling | Workflow functions: create or import, save, then open | AUD-015, AUD-034 | RC-09 | AD-06 | none | M | P2 | no |
+| MU-11 | dependency-untangling | Core contracts named for their callers: panel ids and the safety confirmation | AUD-013, AUD-007 | none | AD-05 | none | S | P1 | no |
 | MU-12 | state-ownership | Autosave and start-up reopen move to a store-level module | AUD-002, AUD-003 | RC-10 | AD-07, AD-10 | MU-01 | M | P2 | no |
-| MU-13 | state-ownership | A failed reopen no longer overwrites the last-open pointers | AUD-001 | RC-10 | AD-07 | MU-12 | S | P4 | D1 |
+| MU-13 | state-ownership | A failed reopen no longer overwrites the last-open pointers | AUD-001 | RC-10 | AD-07 | MU-12 | S | P3 | D1 |
 | MU-14 | state-ownership | The store's write contract: actions only, a scan case, refusals as values | AUD-003, AUD-012 | RC-11 | AD-10, AD-13, AD-01 | MU-01, MU-12 | M | P3 | no |
 | MU-15 | state-ownership | The selection context has one owner | AUD-029, AUD-003 | RC-13 | AD-08 | MU-01, MU-12 | S | P4 | no |
-| MU-16 | state-ownership | Action families move behind the existing helper seam | AUD-003 | RC-11 | AD-10 | MU-14, MU-15 | M | P5 | no |
-| MU-17 | state-ownership | Flush pending saves when the page is hidden | AUD-002 | RC-10 | AD-07 | MU-12 | S | P3 | D2 |
+| MU-16 | state-ownership | Action families move behind the existing helper seam | AUD-003 | RC-11 | AD-10 | MU-14, MU-15 | M | P6 | no |
+| MU-17 | state-ownership | Flush pending saves when the page is hidden | AUD-002 | RC-10 | AD-07 | MU-12 | S | P4 | D2 |
 | MU-18 | domain-extraction | Validation in its own file, validators in sections | AUD-028 | RC-15, RC-16 | AD-18 | MU-02 | M | P2 | D10 |
 | MU-19 | domain-extraction | The drawers branch of the cabinet generator becomes a function | AUD-028, AUD-023 | RC-17 | AD-18 | MU-02 | M | P2 | D10 |
-| MU-20 | editor-decomposition | One file per product editor | AUD-027, AUD-020 | RC-01 | AD-11 | MU-04 | M | P2 | no |
-| MU-21 | editor-decomposition | The project panel file in four files, the room scan as a function | AUD-027, AUD-010, AUD-020 | RC-02 | AD-11, AD-02 | MU-04 | M | P2 | no |
-| MU-22 | editor-decomposition | The phone sheet and card controller as one hook with typed inputs | AUD-027, AUD-020, AUD-025 | RC-03 | AD-11, AD-17 | MU-04, MU-28 | M | P3 | D5 |
-| MU-23 | editor-decomposition | The catalog page: the file import as a function | AUD-027, AUD-025 | RC-07 | AD-11, AD-17 | MU-27 | S | P4 | D4 |
+| MU-20 | editor-decomposition | One file per product editor | AUD-027, AUD-020 | RC-01 | AD-11 | MU-04, MU-08 | M | P2 | no |
+| MU-21 | editor-decomposition | The project panel file in four files, the room scan as a function | AUD-027, AUD-010, AUD-020 | RC-02 | AD-11, AD-02 | MU-04, MU-08 | M | P2 | no |
+| MU-22 | editor-decomposition | The phone sheet and card controller as one hook with typed inputs | AUD-027, AUD-020, AUD-025 | RC-03 | AD-11, AD-17 | MU-04, MU-08, MU-28 | M | P6 | D5 |
+| MU-23 | editor-decomposition | The catalog page: the file import as a function | AUD-027, AUD-025 | RC-07 | AD-11, AD-17 | MU-27 | S | P3 | D4 |
 | MU-24 | performance | Measure run-time cost before any optimisation | AUD-006, AUD-004, AUD-033 | none | AD-09 | none | M | P1 | no (part: D9) |
-| MU-25 | performance | Only the optimisations the measurement supports | AUD-004, AUD-006, AUD-033 | RC-14 | AD-09 | MU-24, MU-01 | M | P6 | D11 |
-| MU-26 | legacy-removal | One New-piece wizard | AUD-025, AUD-021, AUD-007 | RC-27 | AD-17, AD-05 | MU-05 | M | P4 | D3 |
-| MU-27 | legacy-removal | One catalog layout | AUD-025, AUD-021 | RC-07 | AD-17 | MU-05 | M | P3 | D4 |
-| MU-28 | legacy-removal | One phone editor presentation | AUD-025, AUD-021 | RC-03 | AD-17 | MU-05, MU-06 | L | P2 | D5, D9 |
-| MU-29 | legacy-removal | Test-only and unused code leaves production source; the guard sees it | AUD-030 | RC-08 | none | MU-07 | S | P2 | no |
+| MU-25 | performance | Only the optimisations the measurement supports | AUD-004, AUD-006, AUD-033 | RC-14 | AD-09 | MU-24, MU-01 | M | P7 | D11 |
+| MU-26 | legacy-removal | One New-piece wizard | AUD-025, AUD-021, AUD-007 | RC-27 | AD-17, AD-05 | MU-05 | M | P6 | D3 |
+| MU-27 | legacy-removal | One catalog layout | AUD-025, AUD-021 | RC-07 | AD-17 | MU-05 | M | P2 | D4 |
+| MU-28 | legacy-removal | One phone editor presentation | AUD-025, AUD-021 | RC-03 | AD-17 | MU-05, MU-06 | L | P4 | D5, D9 |
+| MU-29 | legacy-removal | Test-only and unused code leaves production source; the guard sees it | AUD-030 | RC-08 | none | MU-07 | S | P6 | no |
 | MU-30 | architecture-enforcement | Guard cases for the layer directions that already hold | AUD-009 | none | AD-01 | none | S | P2 | no |
 | MU-31 | architecture-enforcement | CI never skips the suite for a mixed pull request | AUD-024 | none | AD-16 | none | S | P1 | D6 |
 | MU-32 | architecture-enforcement | The written architecture matches the code | AUD-026, AUD-016, AUD-033, AUD-011 | none | AD-19, AD-14 | MU-09, MU-12, MU-14, MU-15, MU-30 | S | P5 | no (part: D7) |
 
-Units per phase: baseline-protection 6; safe-cleanup 2; dependency-untangling 3; state-ownership 6; domain-extraction 2; editor-decomposition 4; performance 2; legacy-removal 4; architecture-enforcement 3. Total 32; gated on a user decision: 13 (MU-06, MU-08, MU-13, MU-17, MU-18, MU-19, MU-22, MU-23, MU-25, MU-26, MU-27, MU-28, MU-31).
+Units per phase: baseline-protection 6; safe-cleanup 2; dependency-untangling 3; state-ownership 6; domain-extraction 2; editor-decomposition 4; performance 2; legacy-removal 4; architecture-enforcement 3. Total 32; gated on a user decision: 12 (MU-06, MU-13, MU-17, MU-18, MU-19, MU-22, MU-23, MU-25, MU-26, MU-27, MU-28, MU-31).
 
 ## Sequencing rules applied
 
 1. **Severity first, then dependency, then the weighted total.** The register says the total ranks benefit, not
-   urgency. The four high findings are served first: AUD-020 by MU-01 and MU-04, AUD-021 by MU-05, AUD-002 by MU-01
-   then MU-12, and AUD-001 by MU-01 (its behaviour is pinned), MU-12 (the identical move) and then MU-13.
+   urgency. After review pass 3 two findings are high: AUD-020 (served by MU-01 and MU-04) and AUD-002 (MU-01, then
+   MU-12). They decide the start of the plan. AUD-001 and AUD-021 were high when this roadmap was first written and
+   are medium now, so MU-05 is no longer one of the first three pull requests.
 2. **AUD-001 is not a first unit.** Its correction is step 3 of AD-07: a behaviour change of the data-safety path,
-   on the user's decision, after the identical move (review pass 3, major 1). MU-13 is therefore gated on D1 and
-   depends on MU-12. What comes first for AUD-001 is the test that pins today's behaviour (MU-01).
+   on the user's decision, after the characterization cases (step 1) and after the identical move (step 2). MU-13
+   is therefore gated on D1 and depends on MU-12. What comes first for AUD-001 is the test that pins today's
+   behaviour (MU-01).
 3. **Tests before moves, without exception** (ordering constraint 1 of editor-splitability.md). Every unit that
    moves code names the characterization test that merged before it, and no golden is regenerated in the pull
    request that moves the code it pins.
@@ -122,8 +124,8 @@ Phase `baseline-protection` · size M · parallel group P1 · not gated · findi
 - **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). No other precondition: this is the first unit of the critical path.
 - **Dependencies.** none.
 - **Proposed changes.**
-  - (proposed) `tests/autosave-characterization.test.tsx`: the seven cases of RC-10 with fake timers, the real store and the rendered `SaveStatus` component: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when nothing is remembered; (3) one write per burst of edits, 400 ms after the last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a session version; (6) a failed write yields the failed state; (7) the last-project pointer during a template edit.
-  - (proposed) in the same file, an eighth case that records today's behaviour after a FAILED reopen (`loadProject` or `loadDesign` rejects, src/ui/shell/SaveStatus.tsx:46): what is written and which pointers change. It is marked as a known-defect pin (AUD-001); MU-13 is the unit that changes it, after the move and on the user's decision.
+  - (proposed) `tests/autosave-characterization.test.tsx`: the eight cases of RC-10 with fake timers, the real store and the rendered `SaveStatus` component: (1) nothing is written before the reopen settles; (2) the placeholder is never saved when nothing is remembered; (3) one write per burst of edits, 400 ms after the last; (4) a piece inside a project is not written to the library; (5) the project write also asks for a session version; (6) a failed write yields the failed state; (7) the last-project pointer during a template edit; (8) the assistant preview: after `previewPlan` on an open piece and on an open project (src/store/assistantRun.ts:63 to src/store/assistantRun.ts:80), with the timers run out, no row was written and no pointer changed, whether the document had unsaved edits before the preview or not (in the first case exactly the pre-preview document is written, once).
+  - (proposed) in the same file, one further case outside RC-10's eight, which records today's behaviour after a FAILED reopen (`loadProject` or `loadDesign` rejects, src/ui/shell/SaveStatus.tsx:46): what is written and which pointers change (AUD-001). It is a pin of known behaviour; MU-13 is the unit that changes it, after the move and on the user's decision.
   - (proposed) `tests/store-surface.test.ts`: the sorted state keys and action names of `useDesign` against a committed list.
   - (proposed) `tests/commit-project-golden.test.ts`: the committed project of a sample project after a fixed list of edits that exercise links, sets, bindings, groups, connections, shared panels and run parts together (RC-12), and an edit refused by a lock leaves the project identical.
   - (proposed) `tests/store-model-invariant.test.ts`: after every catalogued store action `model` deep-equals `buildModel(design)`, `projectModel` equals `buildProjectModel(project)`, and the drilled piece equals its project item (AUD-004); the action list comes from the catalogue `tests/assistant.test.ts` already enumerates.
@@ -219,7 +221,7 @@ Phase `baseline-protection` · size L · parallel group P1 · not gated · findi
   - (proposed) `tests/project-panel-sections.test.tsx`: the project panel for no selection, one piece, several, a group and a locked piece; the room field to room action table; the piece menu entries with the stated reason of each disabled entry per lock state (section 6.2).
   - (proposed) `tests/editor-sheet-triggers.test.tsx`: the rendered `EditorWork` at phone width, with the canvas flag on and off: for each trigger (selection change, placing, drawing the room, a tapped problem, the sheet request counter, the keep-closed flag) the resulting sheet stop; and the peek text and breadcrumb for piece, project, multi-selection and drilled states (the behaviour RC-03 would move).
   - (proposed) `tests/lens-requests.test.tsx`: `openLens` followed by a mounted `useLensRequests` focuses the named control (the label contract of RC-04 and the `fb:lens` channel, which the target keeps as a named contract).
-  - (proposed) `tests/sheet-slot-contract.test.tsx`: a dialog opened while the phone sheet is mounted lands in the sheet slot, and outside it when the slot is absent (the `#sheet-slot` lookup, which the target also keeps). These two are contract tests: AUD-011 is answered by documenting and pinning the channels, not by replacing them (architecture-target.md section 5; review pass 3, major 4).
+  - (proposed) `tests/sheet-slot-contract.test.tsx`: a dialog opened while the phone sheet is mounted lands in the sheet slot, and outside it when the slot is absent (the `#sheet-slot` lookup, which the target also keeps); and a shortcut is ignored while a dialog is open (the `dialog[open]` test). These are the contract tests of AUD-011, one per channel that jsdom can see: the channels are documented and pinned, not replaced (architecture-target.md section 5).
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No production change; no split of any of the four files.
@@ -270,9 +272,9 @@ Phase `baseline-protection` · size L · parallel group P1 · not gated · findi
 
 ### MU-06: Record the browser scripts' pass state once
 
-Phase `baseline-protection` · size S · parallel group P1 · gated: D9 · findings AUD-022 · candidates none · decisions AD-16
+Phase `baseline-protection` · size S · parallel group P1 · gated: D9 · findings AUD-021 · candidates none · decisions AD-16
 
-- **Scope.** A recorded run of the on-request browser scripts, so every later unit that touches layout, CSS or the 3D view has a before list. No code changes.
+- **Scope.** A recorded run of the on-request browser scripts, so every later unit that touches layout, CSS or the 3D view has a before list. No code changes. It serves the part of AUD-021 that jsdom cannot see (the canvas editor's layout at phone width); the policy that no CI job runs these scripts (ADR-015) is not a finding and does not change.
 - **Affected files.** No existing file is edited.
   - Proposed new files: `docs/research/<date>-regress-baseline/summary.json`, `docs/research/<date>-regress-baseline/README.md`.
 - **Preconditions.** user decision: D9, the user asks for the browser run (`pnpm regress` runs on request only; toggle `browser-on-demand`). Needs a Chromium the harness can start.
@@ -287,7 +289,7 @@ Phase `baseline-protection` · size S · parallel group P1 · gated: D9 · findi
   - No change under `src/`, `tests/` or `tools/`.
 - **Acceptance criteria.**
   - `pnpm docs:check` exits 0.
-  - The record names the commit, the number of scripts run (101 at the audited baseline, AUD-022) and a PASS or FAIL per script.
+  - The record names the commit, the number of scripts run (101 `find-it*.mjs` files at the audited baseline) and a PASS or FAIL per script.
 - **Required tests.**
   - None added. The run itself is the evidence: `tools/regress.mjs` and every `tools/*/find-it*.mjs`.
 - **Expected architectural improvement.** Measurable: browser scripts with a known pass state at a named commit go from 0 (not verified in the audit, limitations.md) to the number run. Nothing structural changes.
@@ -296,71 +298,73 @@ Phase `baseline-protection` · size S · parallel group P1 · gated: D9 · findi
 
 ## Phase 2: Safe cleanup
 
-MU-07 is three corrections the type checker or one new table test proves. MU-08 adds behaviour (an error message where there is none) and waits for its location question. No structure moves in this phase.
+MU-07 is three corrections the type checker or one new table test proves. MU-08 adds behaviour (an error message where there is none); AD-11 places it before the editor file moves. No structure moves in this phase.
 
 ### MU-07: UI cleanup: the Dialog re-export, one export gate, named small rules
 
-Phase `safe-cleanup` · size M · parallel group P1 · not gated · findings AUD-010, AUD-014, AUD-032, AUD-030 · candidates RC-06, RC-08 · decisions AD-02, AD-12, AD-10
+Phase `safe-cleanup` · size M · parallel group P5 · not gated · findings AUD-010, AUD-014, AUD-032, AUD-030 · candidates RC-06, RC-08 · decisions AD-02, AD-12, AD-10
 
-- **Scope.** Three mechanical corrections in `src/ui` that the type checker proves: RC-06, RC-08 and the named rules of AUD-032. One pull request, one commit per correction, landed early because it touches many UI files by one line each.
-- **Affected files.** `src/ui/Dialogs.tsx`, `src/ui/AccountDialog.tsx`, `src/ui/App.tsx`, `src/ui/Appearance.tsx`, `src/ui/Assistant.tsx`, `src/ui/CatalogPage.tsx`, `src/ui/History.tsx`, `src/ui/MaterialDialog.tsx`, `src/ui/PieceSettings.tsx`, `src/ui/ProjectTemplates.tsx`, `src/ui/RenderDialog.tsx`, `src/ui/Replace.tsx`, `src/ui/ReviewPack.tsx`, `src/ui/RoomFill.tsx`, `src/ui/SaveToCatalog.tsx`, `src/ui/SavedData.tsx`, `src/ui/Settings.tsx`, `src/ui/ShareCode.tsx`, `src/ui/ShareDialogs.tsx`, `src/ui/StraightenPhoto.tsx`, `src/ui/Variables.tsx`, `src/ui/WallFill.tsx`, `src/ui/Wizard.tsx`, `tests/find-it/shell-shortcuts.test.tsx`, `src/core/build.ts`, `src/ui/Output.tsx`, `src/ui/Shopping.tsx`, `src/ui/Assembly.tsx`, `src/ui/shell/MoreMenu.tsx`, `src/ui/useNesting.ts`, `src/ui/shell/checkCounts.ts`, `src/ui/shell/AppBar.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/shell/useEditorShortcuts.ts`, `src/ui/Inspector.tsx`, `src/ui/RoomDrawings.tsx`, `src/store/designStore.ts`, `src/store/assistantRun.ts`
+- **Scope.** Three mechanical corrections in `src/ui` that the type checker proves: RC-06, RC-08 and the named rules of AUD-032. One pull request, one commit per correction. It touches many UI files by one line each, so it should be short-lived.
+- **Affected files.** `src/ui/Dialogs.tsx`, `src/ui/AccountDialog.tsx`, `src/ui/App.tsx`, `src/ui/Appearance.tsx`, `src/ui/Assistant.tsx`, `src/ui/CatalogPage.tsx`, `src/ui/History.tsx`, `src/ui/MaterialDialog.tsx`, `src/ui/PieceSettings.tsx`, `src/ui/ProjectTemplates.tsx`, `src/ui/RenderDialog.tsx`, `src/ui/Replace.tsx`, `src/ui/ReviewPack.tsx`, `src/ui/RoomFill.tsx`, `src/ui/SaveToCatalog.tsx`, `src/ui/SavedData.tsx`, `src/ui/Settings.tsx`, `src/ui/ShareCode.tsx`, `src/ui/ShareDialogs.tsx`, `src/ui/StraightenPhoto.tsx`, `src/ui/Variables.tsx`, `src/ui/WallFill.tsx`, `src/ui/Wizard.tsx`, `tests/find-it/shell-shortcuts.test.tsx`, `src/core/build.ts`, `src/ui/Output.tsx`, `src/ui/Shopping.tsx`, `src/ui/Assembly.tsx`, `src/ui/shell/MoreMenu.tsx`, `src/ui/useNesting.ts`, `src/ui/shell/AppBar.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/shell/useEditorShortcuts.ts`, `src/ui/Inspector.tsx`, `src/ui/RoomDrawings.tsx`, `src/store/designStore.ts`, `src/store/assistantRun.ts`
   - Proposed new files: `tests/export-gate.test.tsx`, `tests/in-project-selector.test.ts`.
 - **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit.
 - **Dependencies.** none.
 - **Proposed changes.**
   - Commit 1 (RC-06): the 22 production importers and one test that take `Dialog` from `src/ui/Dialogs.tsx` import `src/ui/Dialog.tsx` directly; the re-export is deleted.
-  - Commit 2 (RC-08), test first: (proposed) `tests/export-gate.test.tsx`, a table that with an error diagnostic in the open piece and in the open project each export, print and share control is disabled or carries the note 'Fix the problems listed under Checks first'. Then `hasErrors` (src/core/build.ts:276) is widened to anything with `diagnostics` and called by the five blocking gates (src/ui/Output.tsx:138, src/ui/Shopping.tsx:197, src/ui/Assembly.tsx:188, src/ui/useNesting.ts:24, src/ui/shell/MoreMenu.tsx:59) and by the warning at src/ui/ShareDialogs.tsx:282, which is not a block. The counters (src/ui/ReviewPack.tsx:80, src/ui/Output.tsx:39, `src/ui/shell/checkCounts.ts`) count errors and keep counting; they may share one count helper. The blocked-reason text gets one home.
+  - Commit 2 (RC-08), test first: (proposed) `tests/export-gate.test.tsx`, a table that with an error diagnostic in the open piece and in the open project each export, print and share control is disabled or carries the note 'Fix the problems listed under Checks first'. Then `hasErrors` (src/core/build.ts:276) is widened to anything with `diagnostics` and called by the six gate sites: the five that block (src/ui/Output.tsx:138, src/ui/Shopping.tsx:197, src/ui/Assembly.tsx:188, src/ui/useNesting.ts:24, src/ui/shell/MoreMenu.tsx:59) and the one that warns (src/ui/ShareDialogs.tsx:282). The blocked-reason text gets one home.
   - Commit 3 (AUD-032): one exported selector for 'a project is open and no piece is drilled into' used at the 8 sites that spell `!!project && !editingItemId`; one undo and redo helper; `PHONE` at the 7 sites that write the media query literally; `HISTORY` (src/store/designStore.ts:116) exported and used by `src/store/assistantRun.ts`. (proposed) `tests/in-project-selector.test.ts` for the selector and the helper.
   - No visible text is added, changed or deleted (the blocked-reason text keeps its key).
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - The duplicated CSS block of AUD-032 (`src/styles.css`) is not touched: it needs a browser comparison at 390 and 1280 px (BLOAT-017, removable: unverified).
+  - The six counters (a number shown, for example src/ui/Output.tsx:39 and src/ui/ReviewPack.tsx:80) are out of scope: a count is not this predicate and blocks nothing.
   - No decision on whether the JSON document files should be gated by errors (AUD-014 leaves it to the user); the table records today's answer.
   - The two `view.mode === 'project'` declarations in `src/viewer` are a different rule and stay.
   - No feature folders in `src/ui` (AD-02: keep the flat layout).
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
   - `git grep -n "from './Dialogs'" -- src/ui` lists only the files that use the New dialog or the boards panel.
-  - `git grep -n "diagnostics.some((d) => d.severity === 'error')" -- src/ui` prints nothing (6 lines at the baseline: the five gates and the one warning).
+  - `git grep -n "diagnostics.some((d) => d.severity === 'error')" -- src/ui` prints nothing (6 lines at the baseline: the six gate sites, five that block and one that warns).
   - `git grep -n "'(max-width: 760px)'" -- src/ui` prints nothing (7 lines at the baseline).
   - `tests/export-gate.test.tsx` passes before commit 2's production change and unchanged after it.
   - Find-it: `tests/find-it/shell-shortcuts.test.tsx` and `tests/prints-exports-ui.test.tsx` pass; the blocked note is found by the text 'Fix the problems listed under Checks first'.
 - **Required tests.**
   - New, before the change they protect: `tests/export-gate.test.tsx`, `tests/in-project-selector.test.ts`.
   - Existing, must stay green: `tests/find-it/shell-shortcuts.test.tsx`, `tests/prints-exports-ui.test.tsx`, `tests/dead-code.test.ts`, the whole find-it project.
-- **Expected architectural improvement.** Reduces. Fan-in of `src/ui/Dialogs.tsx` falls from 22 (measured, `data/metrics.json`) to the number of real users (3 expected by RC-06, theoretical until run); production callers of `hasErrors` rise from 0 to 6 (five gates and one warning); spelled-out expressions in `src/ui` fall from 6 to 0, piece-or-project expressions from 8 to 0 and media-query literals from 7 to 0 (counts made with `git grep` at the baseline in this batch). Fan-in is re-measured with `node tools/architecture-audit/run.mjs`.
+- **Expected architectural improvement.** Reduces. Fan-in of `src/ui/Dialogs.tsx` falls from 22 (measured, `data/metrics.json`) to the number of real users (3 expected by RC-06, theoretical until run); production callers of `hasErrors` rise from 0 to 6 (the six gate sites); spelled-out gate expressions in `src/ui` fall from 6 to 0, piece-or-project expressions from 8 to 0 and media-query literals from 7 to 0 (counts made with `git grep` at the baseline in this batch). Fan-in is re-measured with `node tools/architecture-audit/run.mjs`.
 - **Rollback.** Revert the pull request, or one of its three commits: they are independent of each other. No stored value is involved.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ### MU-08: Failure handling: one shell error boundary, typed failure kinds
 
-Phase `safe-cleanup` · size S · parallel group P3 · gated: D12 · findings AUD-018, AUD-019 · candidates none · decisions AD-11
+Phase `safe-cleanup` · size S · parallel group P1 · not gated · findings AUD-018, AUD-019 · candidates none · decisions AD-11
 
-- **Scope.** Two contained corrections of how failures are reported: a boundary around the page area and a catch on start-up (AUD-018); a typed error kind in the online client and a narrower `try` in the file import (AUD-019).
+- **Scope.** Two contained corrections of how failures are reported: a boundary around the page area and the editor, and a catch on start-up (AUD-018, part of AD-11); a typed error kind in the online client and a narrower `try` in the file import (AUD-019).
 - **Affected files.** `src/ui/App.tsx`, `src/main.tsx`, `src/online/client.ts`, `src/ui/shell/importFile.ts`, `packages/i18n/src/ru/shell.ts`
   - Proposed new files: `tests/find-it/shell-error.test.tsx`.
-- **Preconditions.** user decision: D12, where the boundary goes. AUD-018 proposes one boundary around the page area in `src/ui/App.tsx` with the top bar kept, plus a catch on `start()`; AD-11 names a boundary 'around the editor panels and pages' as part of the editor work. This unit builds the page-area boundary and the start-up catch; whether editor panels get their own is the question. It adds visible text, so the wording is part of the same answer.
+- **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit. AD-11 places the boundary before the editor file moves (a move is when a render error is most likely to be introduced), so MU-20, MU-21 and MU-22 come after it. It adds visible text; the wording is listed under Decided in the building session's reply for the user to override.
 - **Dependencies.** none.
 - **Proposed changes.**
-  - `src/ui/App.tsx`: one error boundary around the page area that shows a short message with a reload control and leaves the top bar mounted; `src/main.tsx`: a catch on `start()` that writes a plain-text message into the root. Only those two places.
+  - `src/ui/App.tsx`: one boundary component of the same shape as `ViewerBoundary`, used in two places: around the page area (the Projects page at src/ui/App.tsx:135 and the `Suspense` of the lazy pages at src/ui/App.tsx:137) and around the editor (src/ui/App.tsx:157). Both sit below the top bar (src/ui/App.tsx:126), so the bar stays mounted, and with it the component that saves. It shows a short message with a reload control.
+  - `src/main.tsx`: a catch on `start()` (src/main.tsx:43) that writes a plain message into the root, because no React boundary exists before the first render.
   - `src/online/client.ts`: the source throws or returns a small error with a `kind` field; the two text tests (src/online/client.ts:318) are replaced by a switch on the kind.
   - `src/ui/shell/importFile.ts`: the `try` is narrowed so only the save is reported as a storage failure (src/ui/shell/importFile.ts:117).
   - New texts go through `t()` with Russian entries in the same change (translation rule).
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
-  - No error boundary per component, no error-reporting service, no telemetry (offline core). A boundary around single editor panels is built only if D12 says so, and then with MU-20 or MU-21, where the panels get their files.
+  - No error boundary per component, no error-reporting service, no telemetry (offline core). The dialogs are not wrapped in this step.
   - The other catch-all handlers stay until their files are next changed (AUD-019).
   - No change to the origins the online client contacts (network boundary untouched).
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
-  - (proposed) `tests/find-it/shell-error.test.tsx`: a page component that throws and a lazy import that rejects each show the message, found by role and visible text at 390 and 1280 px, with the top bar still present.
+  - (proposed) `tests/find-it/shell-error.test.tsx`: a page component that throws and a lazy import that rejects each show the message, found by role and visible text at 390 and 1280 px, with the top bar still present; the same for a throwing editor.
   - Unit: the sync status is `offline` for the typed offline error and `error` for any other; an import whose open step throws reports today's message (recorded first).
   - `tests/network-boundary.test.ts` passes unchanged.
 - **Required tests.**
   - Before: an import test where the open step throws, recording today's message.
   - New: `tests/find-it/shell-error.test.tsx`; unit cases for the sync status.
   - Existing, must stay green: `tests/sync.test.ts`, `tests/supabase-adapter.test.ts`, `tests/network-boundary.test.ts`, `tests/bundle-boundary.test.ts`.
-- **Expected architectural improvement.** Behaviour, not structure: render errors with a handler outside the 3D view go from 0 places to 1; decisions made by matching error text in `src/online/client.ts` fall from 2 to 0 (`git grep`). No metric of the audit scripts is expected to move.
+- **Expected architectural improvement.** Behaviour, not structure: render errors with a handler outside the 3D view go from 0 places to 2 (page area, editor); decisions made by matching error text in `src/online/client.ts` fall from 2 to 0 (`git grep`). No metric of the audit scripts is expected to move.
 - **Rollback.** Revert the pull request. Independently revertible; no stored value is involved.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
@@ -370,7 +374,7 @@ Import edges and implicit contracts. MU-09 is the only unit that edits the guard
 
 ### MU-09: Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in
 
-Phase `dependency-untangling` · size M · parallel group P1 · not gated · findings AUD-008, AUD-028 · candidates RC-23, RC-22, RC-15 · decisions AD-03
+Phase `dependency-untangling` · size M · parallel group P1 · not gated · findings AUD-008, AUD-035 · candidates RC-23, RC-22, RC-15 · decisions AD-03
 
 - **Scope.** Import-only steps in `src/core`. Two of them shrink the type-inclusive cycle group and must come in the order RC-23 then RC-22 (RC-22 is not independent). The third, RC-15 step 1, touches no cycle: `src/core/design.ts` is in none; it lowers the fan-in of a hub. One commit each; the guard's exact allow-list is edited to the smaller groups in the commit that makes them smaller.
 - **Affected files.** `src/core/projectDoc.ts`, `src/core/connections.ts`, `src/core/variables.ts`, `src/core/variableCore.ts`, `src/core/projectModel.ts`, `src/core/projectProfiles.ts`, `src/core/projectRuns.ts`, `src/core/projectWorktops.ts`, `src/core/design.ts`, `tests/core-boundary.test.ts`
@@ -380,7 +384,7 @@ Phase `dependency-untangling` · size M · parallel group P1 · not gated · fin
 - **Proposed changes.**
   - Commit 1 (RC-23): `src/core/projectDoc.ts` imports the two variable types from the file that defines them and declares the `Connection` interface beside the document; `src/core/connections.ts` re-exports it. No field changes.
   - Commit 2 (RC-22, only after commit 1): `materialKey` moves beside the material helpers, `requestName` beside the run request type, the three output functions into a (proposed) project output file above the builder; the allowed cycle list (tests/core-boundary.test.ts:300) is edited to the remaining three-file group.
-  - Commit 3 (RC-15 step 1, unrelated to the cycles): `newId` moves to a (proposed) leaf file with no imports; `src/core/design.ts` re-exports it, so no importer has to change; the files that import `design.ts` only for `newId` are pointed at the leaf.
+  - Commit 3 (RC-15 step 1, AUD-035, unrelated to the cycles): `newId` moves to a (proposed) leaf file with no imports; `src/core/design.ts` re-exports it, so no importer has to change; the files that import `design.ts` only for `newId` are pointed at the leaf.
   - The proposed file names are placeholders; the building session picks names that fit `src/core`.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
@@ -397,29 +401,29 @@ Phase `dependency-untangling` · size M · parallel group P1 · not gated · fin
 - **Required tests.**
   - No new test: moves behind re-exports are proved by the type checker and the cycle guard (RC-22, RC-23).
   - Existing, must stay green: `tests/core-boundary.test.ts`, `tests/project-rows-golden.test.ts`, `tests/fuzz.test.ts`, `tests/arrange.test.ts`, `tests/connections-typed.test.ts`.
-- **Expected architectural improvement.** Reduces. Cycles (type edges counted): one group of 16 files at the baseline (measured, `data/dependency-graph.json` `cyclesWithTypes`); after commit 1 groups of 5, 3 and 5; after commit 2 groups of 5, 3 and 3. These are review pass 3's simulation on the edge list (RC-22 alone would leave 12 and 3, which is why the order is fixed); theoretical until the graph is regenerated with `node tools/architecture-audit/run.mjs` against each commit. Separately, not a cycle number: commit 3 lowers the fan-in of `src/core/design.ts` from 75 production importers (measured) by up to the 18 that import only `newId` (review pass 3's count).
+- **Expected architectural improvement.** Reduces. Cycles under the guard's rule (type edges counted, tests/core-boundary.test.ts:292): one group of 16 files as it is; after commit 1 (RC-23) groups of 5, 5 and 3 (13 files: `projectDoc`, `compat` and `sizeLock` are in none); after commit 2 (RC-22) groups of 5, 3 and 3 (11 files: `projectModel` and `variables` also leave). RC-23 changes no value cycle: it removes the type join, so the guard's one group becomes the three value cycles (5, 5, 3). By value edges RC-22 alone already turns the 5-file model cycle into 3, but under the guard's rule RC-22 alone gives 12 and 3, so it depends on RC-23. Source: the table 'Cycle simulation' of editor-splitability.md, computed with `python3 -I tools/architecture-audit/closure.py --scc`; theoretical until the code is changed and the guard run. Separately, not a cycle number (AUD-035): commit 3 lowers the fan-in of `src/core/design.ts`, which is in no cycle: 75 production importers, 43 of them import `newId`, 18 import nothing else and can leave.
 - **Rollback.** Revert the pull request, or its commits in reverse order: commit 2 is not revertible alone in the other direction (it needs commit 1), and commit 3 is independent of both. Documents and stored data are untouched.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ### MU-10: Workflow functions: create or import, save, then open
 
-Phase `dependency-untangling` · size M · parallel group P2 · not gated · findings AUD-015 · candidates RC-09 · decisions AD-06
+Phase `dependency-untangling` · size M · parallel group P2 · not gated · findings AUD-015, AUD-034 · candidates RC-09 · decisions AD-06
 
-- **Scope.** The sequence 'make a document, save it, open it on success' becomes one function per document kind in `src/store`, at every site: seven project sites, the import site, two piece sites and the version restore. The piece double write is a second, separate cause, fixed in its own commit.
+- **Scope.** The sequence 'make a document, save it, open it on success' becomes one function per document kind in `src/store`, at all twelve sites: nine for a project, three for a piece (AUD-015). The piece double write is a separate finding (AUD-034), fixed in its own commit.
 - **Affected files.** `src/ui/shell/ProjectsPage.tsx`, `src/ui/Dialogs.tsx`, `src/ui/ProjectTemplates.tsx`, `src/ui/WallFill.tsx`, `src/ui/RoomFill.tsx`, `src/ui/shell/importFile.ts`, `src/ui/History.tsx`, `src/ui/ShareDialogs.tsx`, `src/ui/wizardParts.tsx`, `src/store/libraryStore.ts`
   - Proposed new files: `src/store/openDocument.ts`, `tests/open-document.test.ts`.
 - **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). Independent of every other unit; it shares files with MU-07 and MU-08, so it is not in their parallel group.
 - **Dependencies.** none.
 - **Proposed changes.**
   - (proposed) `src/store/openDocument.ts` (beside `src/store/saveToCatalog.ts` and `src/store/versions.ts`, which are workflows already): `createAndOpenProject(project)` and `saveAndLoadDesign(design)`, each returning a result the caller turns into its own message.
-  - Commit 1, the duplicated sequence. Project sites (7): src/ui/Dialogs.tsx:106, src/ui/Dialogs.tsx:237, src/ui/ProjectTemplates.tsx:404, src/ui/RoomFill.tsx:393, src/ui/WallFill.tsx:199, src/ui/shell/ProjectsPage.tsx:122, src/ui/shell/ProjectsPage.tsx:167. Import site (both kinds): src/ui/shell/importFile.ts:101 and src/ui/shell/importFile.ts:105. Piece sites (2): src/ui/ShareDialogs.tsx:216, src/ui/wizardParts.tsx:751. Version restore: src/ui/History.tsx:312. Each calls the function and keeps its own texts and guards. src/ui/Variables.tsx:499 saves and then asks; the building session reads it and states whether it is the same sequence.
-  - Commit 2, the separate cause: a created or imported piece is written twice because `load` is called without `fromStorage` (pristine is set from it at src/store/designStore.ts:504) and autosave then writes it again; the piece function passes `fromStorage` after its own save. Its own test: one write per created piece.
+  - Commit 1 (AUD-015), the duplicated sequence. Project sites (9): src/ui/Dialogs.tsx:106, src/ui/Dialogs.tsx:237, src/ui/History.tsx:312, src/ui/ProjectTemplates.tsx:404, src/ui/RoomFill.tsx:393, src/ui/WallFill.tsx:199, src/ui/shell/ProjectsPage.tsx:122, src/ui/shell/ProjectsPage.tsx:167, src/ui/shell/importFile.ts:101. Piece sites (3): src/ui/ShareDialogs.tsx:216, src/ui/shell/importFile.ts:105, src/ui/wizardParts.tsx:751. Each calls the function; what differs per site stays in the caller: asking for a name, the in-flight latch, the project kept for a retry, and the wizard's branch that adds the piece to the open project.
+  - Commit 2 (AUD-034), the separate cause: a created or imported piece is written twice, once by its caller and once by autosave. Inside `saveAndLoadDesign`, after its own successful save, the piece is loaded with `{ fromStorage: true }` (pristine is set from it at src/store/designStore.ts:504). `load` keeps its default, because a freshly opened template relies on the autosave write. Its own test: one write per created or imported piece.
   - (proposed) `tests/open-document.test.ts`, written first: with a failing save nothing opens and the result says so; with a succeeding save the document is opened once and saved once.
   - No visible text changes.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No rule that all persistence goes through the facade (that would extend ADR-223 and need an ADR).
-  - Saves that are not followed by an open (autosave, catalog saves, account storage) are not touched.
+  - Saves that are not followed by an open are not touched: autosave, and src/ui/Variables.tsx:499, which saves and does not open (not a site).
   - No move of autosave (MU-12).
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
@@ -429,13 +433,13 @@ Phase `dependency-untangling` · size M · parallel group P2 · not gated · fin
 - **Required tests.**
   - New, first: `tests/open-document.test.ts`.
   - Existing, must stay green: `tests/find-it/library-saves.test.tsx`, `tests/project-undo.test.ts`, `tests/layering.test.ts`.
-- **Expected architectural improvement.** Reduces. UI lines that write the save-then-open sequence fall from 12 (seven project, two import, two piece, one restore; review pass 3's list, re-counted here with `git grep -n "saveProject(\|saveDesign(" -- src/ui`, which prints 15 lines at the baseline, three of them autosave or a plain save) to 0. Separately: writes per created or imported piece fall from 2 to 1, shown by the unit test of commit 2.
+- **Expected architectural improvement.** Reduces. UI sites that write the save-then-open sequence fall from 12 (nine project, three piece) to 0; `git grep -n "saveProject(\|saveDesign(" -- src/ui` prints 15 lines at the baseline: the twelve sites, the two autosave writes and `src/ui/Variables.tsx`. Separately (AUD-034): writes per created or imported piece fall from 2 to 1, shown by the test of commit 2.
 - **Rollback.** Revert the pull request or either commit. Independently revertible; the write functions do not change, so saved rows are untouched.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ### MU-11: Core contracts named for their callers: panel ids and the safety confirmation
 
-Phase `dependency-untangling` · size S · parallel group P2 · not gated · findings AUD-013, AUD-007 · candidates none · decisions AD-05
+Phase `dependency-untangling` · size S · parallel group P1 · not gated · findings AUD-013, AUD-007 · candidates none · decisions AD-05
 
 - **Scope.** Two implicit contracts between core and its callers: the composite panel id that the 3D view takes apart (AUD-013), and the catalog safety flag that the UI writes into a core module variable (the catalog half of AUD-007).
 - **Affected files.** `src/core/projectPlace.ts`, `src/viewer/Viewer3D.tsx`, `src/viewer/ViewerScene.tsx`, `src/core/catalog/types.ts`, `src/ui/Catalog.tsx`, `src/ui/CatalogPage.tsx`
@@ -483,8 +487,8 @@ Phase `state-ownership` · size M · parallel group P2 · not gated · findings 
   - (proposed) `src/store/autosave.ts`: owns the start-up reopen, the two debounced writes, the pointer updates and a small `saveState` value; `SaveStatus` keeps only the badge and reads that value.
   - The direct write `useDesign.setState({ pristine: true })` (src/ui/shell/SaveStatus.tsx:60) becomes a named action, which adds one name to the surface list of MU-01 in the same commit.
   - The module is started once from the entry after the app is imported; the find-it helper starts it the same way.
-  - A real guard for the assistant preview: a store subscriber fires on every `set`, the preview's intermediate commit included, and comparing `dirtyAt` detects that state instead of skipping it (review pass 3, major 2). The module therefore decides at timer-fire time against the then-current store (design identity, `dirtyAt`, `pristine`), or ignores changes while a preview is running; which of the two is chosen by what makes the preview case of MU-01 pass with the other cases unchanged. This is an open design point of the unit, not a solved one.
-  - `tests/autosave-characterization.test.tsx` is re-pointed at the module's start function; its expectations do not change.
+  - Open design problem (verified by reading; behaviour not run, theoretical): how the module tells a change to save from a state to ignore is not settled. The preview runs its plan on the live store and then restores the state (src/store/assistantRun.ts:63, src/store/assistantRun.ts:80); each previewed call goes through `commit`, which sets a new `dirtyAt` and `pristine: false` (src/store/designStore.ts:187, src/store/designStore.ts:188); a store subscriber is called for every `set`, the intermediate ones included, so comparing `dirtyAt` detects those states and does not skip them. Today the autosave is a React effect and the preview is synchronous, so the effect is expected to see only the restored state (not run).
+  - Guards that would work, by reading only (architecture-target.md section 10.1, RC-10): (a) the subscriber only starts or restarts a timer, and the decision is made when the timer fires, against the store as it is then, writing only a document that differs from the one last written or loaded and never a captured intermediate state; (b) the preview marks itself and the module ignores notifications while the mark is set. Neither was built or run. Characterization case 8 of MU-01, written against today's component first, decides between them.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No behaviour change: no `pagehide` flush (MU-17), no change to the 400 ms delay, to what is written or to when a session version is kept.
@@ -492,8 +496,8 @@ Phase `state-ownership` · size M · parallel group P2 · not gated · findings 
   - No change to the write functions, to `src/persist` or to the Dexie schema.
 - **Acceptance criteria.**
   - Repository checks exit 0: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build`, `pnpm docs:check`; the full suite (`pnpm test`, not only `vitest related`) is green in CI for the pull request, because the text-scanning guards are not selected by import.
-  - All cases of `tests/autosave-characterization.test.tsx` pass with unchanged expectations, the assistant-preview case among them (a preview followed by the delay writes nothing); the diff of that file is limited to how the saver is started.
-  - If no guard makes the preview case pass without changing another case, the unit stops and reports: AD-07 then falls back to its alternative A (the tests stay, the effects stay in the component).
+  - The eight cases of RC-10 in `tests/autosave-characterization.test.tsx`, and the failed-reopen pin, pass with unchanged expectations, case 8 among them (a preview that is not applied writes nothing); the diff of that file is limited to how the saver is started.
+  - If neither guard makes case 8 pass without changing another case, the unit stops and reports: AD-07 then falls back to its alternative A (the tests stay, the effects stay in the component).
   - `git grep -n "saveDesign(\|saveProject(" -- src/ui/shell/SaveStatus.tsx` prints nothing.
   - `tests/store-surface.test.ts` differs by exactly the one added action.
   - Find-it: `tests/find-it/library-saves.test.tsx` passes unchanged; the badge's status text is still found by role `status` at 390 and 1280 px.
@@ -507,7 +511,7 @@ Phase `state-ownership` · size M · parallel group P2 · not gated · findings 
 
 ### MU-13: A failed reopen no longer overwrites the last-open pointers
 
-Phase `state-ownership` · size S · parallel group P4 · gated: D1 · findings AUD-001 · candidates RC-10 · decisions AD-07
+Phase `state-ownership` · size S · parallel group P3 · gated: D1 · findings AUD-001 · candidates RC-10 · decisions AD-07
 
 - **Scope.** Step 3 of AD-07, the one data-safety behaviour change of the plan: what happens after the start-up reopen fails. It lands in the autosave module after the identical move (MU-12), never before it, and only on the user's decision.
 - **Affected files.** `packages/i18n/src/ru/shell.ts`
@@ -601,7 +605,7 @@ Phase `state-ownership` · size S · parallel group P4 · not gated · findings 
 
 ### MU-16: Action families move behind the existing helper seam
 
-Phase `state-ownership` · size M · parallel group P5 · not gated · findings AUD-003 · candidates RC-11 · decisions AD-10
+Phase `state-ownership` · size M · parallel group P6 · not gated · findings AUD-003 · candidates RC-11 · decisions AD-10
 
 - **Scope.** RC-11: the next action families of `src/store/designStore.ts` (selection, project pieces, the open piece, history) move into slice files on the seam the file already uses three times. One pull request, one family per commit.
 - **Affected files.** `src/store/designStore.ts`, `src/store/designState.ts`, `src/store/designVariables.ts`, `src/store/designRunActions.ts`, `src/store/designRoomActions.ts`
@@ -630,7 +634,7 @@ Phase `state-ownership` · size M · parallel group P5 · not gated · findings 
 
 ### MU-17: Flush pending saves when the page is hidden
 
-Phase `state-ownership` · size S · parallel group P3 · gated: D2 · findings AUD-002 · candidates RC-10 · decisions AD-07
+Phase `state-ownership` · size S · parallel group P4 · gated: D2 · findings AUD-002 · candidates RC-10 · decisions AD-07
 
 - **Scope.** The second behaviour change of AD-07 step 3: a pending debounced write is written at `pagehide`. Possible only once the timers are not tied to a component (MU-12).
 - **Affected files.** No existing file is edited.
@@ -730,7 +734,7 @@ Phase `editor-decomposition` · size M · parallel group P2 · not gated · find
 - **Affected files.** `src/ui/Inspector.tsx`, `src/ui/Editors.tsx`
   - Proposed new files: `src/ui/editors/`.
 - **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-04 merged. `src/ui/Inspector.tsx` has churn 69 (measured), so the pull request is short-lived and touches nothing else; it shares the file with MU-07, MU-14 and MU-15 and lands after whichever of them is open.
-- **Dependencies.** MU-04.
+- **Dependencies.** MU-04, MU-08.
 - **Proposed changes.**
   - Each product editor moves to its own (proposed) file; `src/ui/Inspector.tsx` keeps the router, `useShownId`, `SizeLockNote` and re-exports, so no importer changes.
   - No component changes its props, its store reads or its texts.
@@ -759,7 +763,7 @@ Phase `editor-decomposition` · size M · parallel group P2 · not gated · find
 - **Affected files.** `src/ui/Project.tsx`, `src/ui/RoomDrawings.tsx`, `src/ui/PieceList.tsx`
   - Proposed new files: `src/ui/project/`, `tests/room-scan.test.ts`.
 - **Preconditions.** The user picks this unit (ADR-016: no refactor or polish unless the user asks). MU-04 merged. `src/ui/Project.tsx` has churn 116 (measured): a short-lived pull request that touches nothing else. Independent of MU-20 and of the store units.
-- **Dependencies.** MU-04.
+- **Dependencies.** MU-04, MU-08.
 - **Proposed changes.**
   - Four (proposed) files; `src/ui/Project.tsx` keeps re-exports only where an importer needs them, and the accidental re-export AUD-010 names is removed by pointing its importers at the real file.
   - (proposed) `tests/room-scan.test.ts`, written first against the extracted function's behaviour as the component shows it today: a failing read and a failing conversion each yield today's problem text.
@@ -785,17 +789,17 @@ Phase `editor-decomposition` · size M · parallel group P2 · not gated · find
 
 ### MU-22: The phone sheet and card controller as one hook with typed inputs
 
-Phase `editor-decomposition` · size M · parallel group P3 · gated: D5 · findings AUD-027, AUD-020, AUD-025 · candidates RC-03 · decisions AD-11, AD-17
+Phase `editor-decomposition` · size M · parallel group P6 · gated: D5 · findings AUD-027, AUD-020, AUD-025 · candidates RC-03 · decisions AD-11, AD-17
 
-- **Scope.** RC-03 and AUD-011: `EditorWork` keeps layout and mounting; a pure function builds the peek text and breadcrumb; a hook owns the sheet stop, the follow rules, Escape and Back. The runtime channels of AUD-011 (`fb:lens`, `#sheet-slot`) stay, as the target says: they are documented and pinned by contract tests, not replaced.
+- **Scope.** RC-03 and AUD-011: `EditorWork` keeps layout and mounting; a pure function builds the peek text and breadcrumb; a hook owns the sheet stop, the follow rules, Escape and Back. The runtime channels of AUD-011 stay, documented and pinned by contract tests; only the render-time keep-sheet-closed module flag is replaced, by an argument.
 - **Affected files.** `src/ui/shell/EditorWork.tsx`, `src/store/uiStore.ts`, `src/ui/Project.tsx`
   - Proposed new files: `src/ui/shell/useEditorSheet.ts`, `src/ui/shell/editorCrumbs.ts`, `tests/editor-crumbs.test.ts`.
 - **Preconditions.** user decision: D5, which phone editor presentation stays (canvas editor or phone sheet). MU-28 merged, because the removal deletes part of what this split would move (ordering constraint 2). MU-04 merged. Convenient after MU-21 (the file reads names from the project panel).
-- **Dependencies.** MU-04, MU-28.
+- **Dependencies.** MU-04, MU-08, MU-28.
 - **Proposed changes.**
   - (proposed) `src/ui/shell/editorCrumbs.ts`: `editorCrumbs(state)` builds the peek text and the breadcrumb from store state; (proposed) `tests/editor-crumbs.test.ts` for piece, project, multi-selection and drilled states.
   - (proposed) `src/ui/shell/useEditorSheet.ts`: owns `sheetStop`, `outOpen`, the four follow rules, Escape and Back, with explicit inputs.
-  - AUD-011: no channel is replaced. The `fb:lens` window event and the `#sheet-slot` lookup keep working as they do; their contract tests come from MU-04 and their written description from MU-32 (the named contracts of architecture-target.md section 5). The hook takes its inputs explicitly, so the controller itself adds no new implicit channel.
+  - AUD-011: the channels stay as named contracts: the `fb:lens` window event, the `#sheet-slot` lookup, focus by label text, the `dialog[open]` test and the Escape order keep working as they do; their contract tests come from MU-04 and their written description from MU-32. One channel is replaced, as the target says: the keep-sheet-closed module flag, which is read and cleared during render, becomes an argument of the action that makes the selection. The hook takes its inputs explicitly.
   - One row in `docs/backlog.md` (id from `pnpm next-id`).
 - **Explicit non-goals.**
   - No general event bus, and no replacement of the `fb:lens` event, the `#sheet-slot` lookup or label-based focus by store fields, refs or keys: the target keeps them ('replacing them would add a mechanism without removing a measured problem').
@@ -811,13 +815,13 @@ Phase `editor-decomposition` · size M · parallel group P3 · gated: D5 · find
   - Before (MU-04): `tests/editor-sheet-triggers.test.tsx`, `tests/lens-requests.test.tsx`, `tests/sheet-slot-contract.test.tsx`.
   - New: `tests/editor-crumbs.test.ts`.
   - Existing, must stay green: `tests/app-render-count.test.tsx`, `tests/canvas-editor.test.ts`, the find-it project.
-- **Expected architectural improvement.** Redistributes: the same rules in a hook and a pure function; no complexity is removed and no channel goes. The `EditorWork` function falls from 430 lines and cyclomatic 86 (measured); the hook is expected to carry most of that. The one reduction is testability: the breadcrumb function gets a unit test without rendering (0 to 1). Re-measure with `node tools/architecture-audit/run.mjs`.
+- **Expected architectural improvement.** Redistributes: the same rules in a hook and a pure function; no complexity is removed. One channel goes (module flags read during render: 1 to 0); the others stay. The `EditorWork` function falls from 430 lines and cyclomatic 86 (measured); the hook is expected to carry most of that. The one reduction is testability: the breadcrumb function gets a unit test without rendering (0 to 1). Re-measure with `node tools/architecture-audit/run.mjs`.
 - **Rollback.** Revert the pull request. No stored value is involved. Not independently revertible together with MU-28: reverting MU-28 after this unit needs this unit reverted first.
 - **ADR.** none needed (no change to `src/core/types.ts`, the design document, the Dexie schema or the network boundary).
 
 ### MU-23: The catalog page: the file import as a function
 
-Phase `editor-decomposition` · size S · parallel group P4 · gated: D4 · findings AUD-027, AUD-025 · candidates RC-07 · decisions AD-11, AD-17
+Phase `editor-decomposition` · size S · parallel group P3 · gated: D4 · findings AUD-027, AUD-025 · candidates RC-07 · decisions AD-11, AD-17
 
 - **Scope.** RC-07 after the layout decision: the file import of `src/ui/CatalogPage.tsx` (read, validate, report) becomes a plain async function. With one layout deleted (MU-27), the 'two layouts as two components' half of RC-07 has nothing left to do.
 - **Affected files.** `src/ui/CatalogPage.tsx`
@@ -880,7 +884,7 @@ Phase `performance` · size M · parallel group P1 · not gated · findings AUD-
 
 ### MU-25: Only the optimisations the measurement supports
 
-Phase `performance` · size M · parallel group P6 · gated: D11 · findings AUD-004, AUD-006, AUD-033 · candidates RC-14 · decisions AD-09
+Phase `performance` · size M · parallel group P7 · gated: D11 · findings AUD-004, AUD-006, AUD-033 · candidates RC-14 · decisions AD-09
 
 - **Scope.** Conditional on MU-24's record: reuse of an already built model in the store (AUD-004, BLOAT-021), one shared nesting result per derived view with one worker-run helper (AUD-006, BLOAT-019), and loading the Russian print-name table with the print language (AUD-033). Each item is its own commit and is built only if MU-24 says it matters.
 - **Affected files.** `src/store/designStore.ts`, `src/store/useView.ts`, `src/ui/useNesting.ts`, `src/ui/useEstimate.ts`, `src/ui/Optimizer.tsx`, `src/core/catalog/printName.ts`
@@ -917,7 +921,7 @@ Only what the bloat audit can make removable. `removable` is 'yes' for none of t
 
 ### MU-26: One New-piece wizard
 
-Phase `legacy-removal` · size M · parallel group P4 · gated: D3 · findings AUD-025, AUD-021, AUD-007 · candidates RC-27 · decisions AD-17, AD-05
+Phase `legacy-removal` · size M · parallel group P6 · gated: D3 · findings AUD-025, AUD-021, AUD-007 · candidates RC-27 · decisions AD-17, AD-05
 
 - **Scope.** RC-27 and the wizard half of AD-05: the wizard variant the user does not keep is deleted with its flag, its texts and their translations; the offered boards become an argument of the engine.
 - **Affected files.** `src/ui/Wizard.tsx`, `src/ui/WizardForm.tsx`, `src/ui/wizardParts.tsx`, `src/store/useNewWizard.ts`, `src/ui/shell/MoreMenu.tsx`, `src/core/wizard/steps.ts`, `src/core/wizard/engine.ts`, `packages/i18n/src/ru/wizard.ts`, `tests/find-it/setup.tsx`, `tests/find-it/wizard-rework.test.tsx`, `tests/find-it/wizard.test.tsx`
@@ -948,7 +952,7 @@ Phase `legacy-removal` · size M · parallel group P4 · gated: D3 · findings A
 
 ### MU-27: One catalog layout
 
-Phase `legacy-removal` · size M · parallel group P3 · gated: D4 · findings AUD-025, AUD-021 · candidates RC-07 · decisions AD-17
+Phase `legacy-removal` · size M · parallel group P2 · gated: D4 · findings AUD-025, AUD-021 · candidates RC-07 · decisions AD-17
 
 - **Scope.** The catalog side of AUD-025 (BLOAT-011): the catalog layout the user does not keep is deleted with its flag, its texts and their translations.
 - **Affected files.** `src/store/useCatalogFinder.ts`, `src/ui/Catalog.tsx`, `src/ui/CatalogPage.tsx`, `src/ui/ProductPicker.tsx`, `packages/i18n/src/ru/catalog.ts`, `tests/find-it/setup.tsx`
@@ -977,7 +981,7 @@ Phase `legacy-removal` · size M · parallel group P3 · gated: D4 · findings A
 
 ### MU-28: One phone editor presentation
 
-Phase `legacy-removal` · size L · parallel group P2 · gated: D5, D9 · findings AUD-025, AUD-021 · candidates RC-03 · decisions AD-17
+Phase `legacy-removal` · size L · parallel group P4 · gated: D5, D9 · findings AUD-025, AUD-021 · candidates RC-03 · decisions AD-17
 
 - **Scope.** The phone side of AUD-025 (BLOAT-012): the phone presentation the user does not keep (the Compose sheet or the canvas editor) is deleted with its flag, its texts and their translations.
 - **Affected files.** `src/store/useCanvasEditor.ts`, `src/ui/CanvasEditor.tsx`, `src/ui/shell/EditorWork.tsx`, `src/ui/Elevation.tsx`, `src/ui/shell/MoreMenu.tsx`, `packages/i18n/src/ru/editors.ts`, `tests/find-it/setup.tsx`
@@ -1008,7 +1012,7 @@ Phase `legacy-removal` · size L · parallel group P2 · gated: D5, D9 · findin
 
 ### MU-29: Test-only and unused code leaves production source; the guard sees it
 
-Phase `legacy-removal` · size S · parallel group P2 · not gated · findings AUD-030 · candidates RC-08 · decisions none
+Phase `legacy-removal` · size S · parallel group P6 · not gated · findings AUD-030 · candidates RC-08 · decisions none
 
 - **Scope.** AUD-030 with the proof each bloat row asks for: the fake backend moves beside the tests, the catalog document generator beside the test that uses it, one unused re-export is deleted, and the dead-code guard learns the two kinds it cannot see.
 - **Affected files.** `src/online/fake.ts`, `src/core/catalog/markdown.ts`, `src/core/defLists.ts`, `tests/dead-code.test.ts`, `tests/catalog.test.ts`, `tests/sync.test.ts`, `tests/assistant.test.ts`, `tests/account-ui.test.tsx`, `tests/audit-account.test.tsx`, `tests/find-it/accounts.test.tsx`, `tests/find-it/assistant.test.tsx`, `tests/find-it/audit-account.test.tsx`, `tests/find-it/share-retry.test.tsx`
@@ -1136,17 +1140,18 @@ In words (the `dependsOn` arrays of the JSON are the same statements):
   follows the other, in either order. MU-16 (action families) needs both, so the surface is still while code moves.
   The two behaviour changes of saving, MU-13 and MU-17, hang off MU-12 and wait for the user.
 - **The core track is independent of the store track.** MU-02 (goldens) comes before MU-18 and MU-19. MU-09 needs
-  nothing before it; inside it RC-23 must precede RC-22 (review pass 3, major 8: RC-22 alone leaves groups of 12 and
-  3), and the id leaf is an unrelated third commit. MU-18 and MU-09 both edit `src/core/design.ts`, so they are not
+  nothing before it; inside it RC-23 must precede RC-22 (under the guard's rule RC-22 alone leaves groups of 12 and
+  3), and the id leaf (AUD-035) is an unrelated third commit. MU-18 and MU-09 both edit `src/core/design.ts`, so they are not
   open at the same time.
-- **The editor track starts with MU-04.** MU-20 and MU-21 need only MU-04 and are independent of each other and of
+- **The editor track starts with MU-04 and MU-08.** AD-11 places the error boundary (MU-08) before the editor file
+  moves. MU-20 and MU-21 need only those two and are independent of each other and of
   the store track. MU-22 and MU-23 come after the user's decision on their flag and after the removal unit for that
   flag (MU-28, MU-27).
 - **The removal track starts with MU-05,** which makes the find-it helper test the default UI and turns each old
   side into an explicit opt-in. MU-26, MU-27 and MU-28 each need MU-05 and their decision; MU-28 also needs the
   browser record MU-06. All three edit `tests/find-it/setup.tsx`, so they land one after another; the audit
   recommends the order wizard, catalog, phone editor (smallest first, AUD-025).
-- **Independent of everything:** MU-03, MU-06, MU-07, MU-08, MU-10, MU-11, MU-24, MU-30, MU-31. MU-29 needs MU-07
+- **Independent of everything before them:** MU-03, MU-06, MU-07, MU-08, MU-10, MU-11, MU-24, MU-30, MU-31. MU-29 needs MU-07
   (which gives `hasErrors` its production callers). MU-25 needs MU-24 and MU-01.
 - **MU-32 closes the roadmap:** it describes what MU-09, MU-12, MU-14, MU-15 and MU-30 changed.
 
@@ -1176,8 +1181,8 @@ No chain that includes a gated unit is longer, so no user decision lengthens the
 Two units can be open at the same time when neither depends on the other and they touch no common file. The groups
 below were computed, not judged: each unit gets the first group after all of its dependencies in which no other
 member shares a path in `files`, `newFiles` or `editsProposed`. Units are placed in this order: ungated before
-gated (so a decision that never comes blocks nothing), then fewest dependencies first, then the unit that most other
-units wait for. Run from this directory:
+gated (so a decision that never comes blocks nothing), then the unit that most other units wait for (which
+also places every unit after its dependencies), then fewest dependencies first. Run from this directory:
 
 ```sh
 python3 -I - <<'EOF'
@@ -1200,7 +1205,7 @@ for i in U:
             todo += U[d]["dependsOn"]
     for d in seen:
         after[d] += 1
-for i in sorted(U, key=lambda i: (U[i]["gated"], level[i], -after[i], i)):
+for i in sorted(U, key=lambda i: (U[i]["gated"], -after[i], level[i], i)):
     g = max([group[d] for d in U[i]["dependsOn"]], default=0) + 1
     while any(T[i] & T[j] for j in members.get(g, [])):
         g += 1
@@ -1215,26 +1220,30 @@ EOF
 It prints (a star marks a unit gated on a user decision):
 
 ```text
-P1: MU-01 MU-02 MU-03 MU-04 MU-05 MU-06* MU-07 MU-09 MU-24 MU-31*
-P2: MU-10 MU-11 MU-12 MU-18* MU-19* MU-20 MU-21 MU-28* MU-29 MU-30
-P3: MU-08* MU-14 MU-17* MU-22* MU-27*
-P4: MU-13* MU-15 MU-23* MU-26*
-P5: MU-16 MU-32
-P6: MU-25*
+P1: MU-01 MU-02 MU-03 MU-04 MU-05 MU-06* MU-08 MU-09 MU-11 MU-24 MU-31*
+P2: MU-10 MU-12 MU-18* MU-19* MU-20 MU-21 MU-27* MU-30
+P3: MU-13* MU-14 MU-23*
+P4: MU-15 MU-17* MU-28*
+P5: MU-07 MU-32
+P6: MU-16 MU-22* MU-26* MU-29
+P7: MU-25*
 ```
 
 | Group | Units that can be open together | Notes |
 | ----- | ------------------------------- | ----- |
-| P1 | MU-01, MU-02, MU-03, MU-04, MU-05, MU-06, MU-07, MU-09, MU-24, MU-31 | no decision needed: MU-01, MU-05, MU-04, MU-02, MU-07, MU-09, MU-24, MU-03; when their decision is in: MU-06 (D9), MU-31 (D6) |
-| P2 | MU-10, MU-11, MU-12, MU-18, MU-19, MU-20, MU-21, MU-28, MU-29, MU-30 | no decision needed: MU-30, MU-10, MU-11, MU-12, MU-20, MU-21, MU-29; when their decision is in: MU-28 (D5, D9), MU-18 (D10), MU-19 (D10) |
-| P3 | MU-08, MU-14, MU-17, MU-22, MU-27 | no decision needed: MU-14; when their decision is in: MU-08 (D12), MU-27 (D4), MU-17 (D2), MU-22 (D5) |
-| P4 | MU-13, MU-15, MU-23, MU-26 | no decision needed: MU-15; when their decision is in: MU-26 (D3), MU-13 (D1), MU-23 (D4) |
-| P5 | MU-16, MU-32 | no decision needed: MU-16, MU-32 |
-| P6 | MU-25 | when their decision is in: MU-25 (D11) |
+| P1 | MU-01, MU-02, MU-03, MU-04, MU-05, MU-06, MU-08, MU-09, MU-11, MU-24, MU-31 | no decision needed: MU-01, MU-05, MU-04, MU-08, MU-02, MU-09, MU-24, MU-03, MU-11; when their decision is in: MU-06 (D9), MU-31 (D6) |
+| P2 | MU-10, MU-12, MU-18, MU-19, MU-20, MU-21, MU-27, MU-30 | no decision needed: MU-12, MU-30, MU-10, MU-20, MU-21; when their decision is in: MU-27 (D4), MU-18 (D10), MU-19 (D10) |
+| P3 | MU-13, MU-14, MU-23 | no decision needed: MU-14; when their decision is in: MU-13 (D1), MU-23 (D4) |
+| P4 | MU-15, MU-17, MU-28 | no decision needed: MU-15; when their decision is in: MU-28 (D5, D9), MU-17 (D2) |
+| P5 | MU-07, MU-32 | no decision needed: MU-07, MU-32 |
+| P6 | MU-16, MU-22, MU-26, MU-29 | no decision needed: MU-29, MU-16; when their decision is in: MU-26 (D3), MU-22 (D5) |
+| P7 | MU-25 | when their decision is in: MU-25 (D11) |
 
 The three removal units (MU-26, MU-27, MU-28) all edit `tests/find-it/setup.tsx`, so they fall into three different
 groups; the computed placement follows who is waited for, while the recommended order among them is by size: wizard,
-catalog, phone editor (AUD-025). A group is the earliest point a unit can start, not a deadline: a unit may land later than its group, and then
+catalog, phone editor (AUD-025). MU-07 (the UI cleanup) shares a line or two with MU-08, MU-12, MU-14 and MU-15, which other units wait for, so the
+computation places it after them; it can equally go first, before MU-08, and then MU-08 moves one group later.
+A group is the earliest point a unit can start, not a deadline: a unit may land later than its group, and then
 only has to avoid the files of whatever is open at that time. The check uses the listed paths only. Three known
 blind spots: MU-05 edits whichever find-it tests fail at the default (unknown until run), so new find-it tests in
 other units should not be written against the old sides while it is open; a unit that adds visible text edits a
@@ -1257,7 +1266,6 @@ textually.
 | D9 | A browser run on request (`pnpm regress`, the viewer profile, a phone-width check); toggle `browser-on-demand`. | MU-06, MU-28; part of MU-24; optional acceptance step of MU-11, MU-17, MU-21, MU-22 | layout, CSS and 3D effects of any unit are 'unverified in a browser' and the reply says so |
 | D10 | Build the 'on trigger' core units now, or wait for the feature that next changes that code. | MU-18, MU-19 | the goldens of MU-02 exist and the code stays as it is (AD-18's choice A) |
 | D11 | After reading the measurement record: which optimisations, if any, are worth building. | MU-25 | nothing is optimised |
-| D12 | Where the error boundary goes: the page area only, or also the editor panels; the wording of its message. | MU-08 | one error boundary exists, around the 3D view |
 
 D3, D4 and D5 are product decisions the repository holds no evidence for (there is no telemetry, by rule); AD-17
 recommends asking them in the order wizard, catalog, phone editor.
@@ -1266,41 +1274,42 @@ recommends asking them in the order wizard, catalog, phone editor.
 
 | Finding | Severity | Units | Note |
 | ------- | -------- | ----- | ---- |
-| AUD-001 | high | MU-01, MU-13 | MU-01 pins today's behaviour; MU-12 moves it unchanged; MU-13 changes it, on D1, after the move |
+| AUD-001 | medium | MU-01, MU-13 | MU-01 pins today's behaviour; MU-12 moves it unchanged; MU-13 changes it (AD-07 step 3), on D1, after the move |
 | AUD-002 | high | MU-01, MU-12, MU-17 | MU-17 (the flush) only on D2 |
 | AUD-003 | medium | MU-01, MU-12, MU-14, MU-15, MU-16 | MU-01 is the surface list; MU-14 the contract; MU-16 redistributes |
 | AUD-004 | medium | MU-01, MU-24, MU-25 | structure: do nothing (AD-09, RC-14); MU-01 adds the invariant test; MU-25 only if MU-24 measures a cost |
 | AUD-005 | medium | MU-01 | structure: do nothing (RC-12); MU-01 adds the pass-order golden |
 | AUD-006 | low | MU-24, MU-25 | measurement first (MU-24); a change only on D11 |
 | AUD-007 | medium | MU-11, MU-26 | catalog safety flag in MU-11; wizard boards in MU-26 (D3) |
-| AUD-008 | medium | MU-09 | RC-23 then RC-22 in MU-09; RC-20 and RC-21 stay (do nothing); the id leaf of MU-09 is a fan-in change, not a cycle change; MU-32 corrects the one-way sentence |
+| AUD-008 | medium | MU-09 | RC-23 then RC-22 in MU-09 (RC-22 depends on RC-23 under the guard's rule); RC-20 and RC-21 stay (do nothing) |
 | AUD-009 | medium | MU-30 |  |
 | AUD-010 | low | MU-07, MU-21 | the two accidental edges go (MU-07, MU-21); feature boundaries in `src/ui`: no unit (AD-02 keeps the flat layout) |
-| AUD-011 | medium | MU-04, MU-32 | document and pin, not replace: contract tests in MU-04, the written contracts in MU-32; `fb:lens` and `#sheet-slot` stay (target section 5) |
+| AUD-011 | medium | MU-04, MU-32 | the channels stay: contract tests in MU-04, the written contracts in MU-32; only the render-time module flag is replaced, inside MU-22 |
 | AUD-012 | medium | MU-14 |  |
 | AUD-013 | low | MU-11 |  |
-| AUD-014 | medium | MU-07 |  |
-| AUD-015 | medium | MU-10 |  |
+| AUD-014 | medium | MU-07 | six gate sites (five block, one warns) in MU-07; the counters are out of scope |
+| AUD-015 | medium | MU-10 | twelve sites (nine project, three piece) in the first commit of MU-10 |
 | AUD-016 | low | MU-32 | code: no unit (AD-14 do nothing; RC-24, RC-25, RC-26 do nothing); the true exception list is written down in MU-32 |
 | AUD-017 | medium | MU-03 | MU-03 pins the list and forces the decision for the next table; changing what the backup holds: no unit (D8 and an ADR ruling) |
-| AUD-018 | medium | MU-08 | MU-08, under AD-11; the location question is D12 |
+| AUD-018 | medium | MU-08 | MU-08, part of AD-11: the page area and the editor, plus the start-up catch; before the editor file moves |
 | AUD-019 | low | MU-08 | the two named places in MU-08; the other catch-alls: no unit (left until touched, as the finding says) |
 | AUD-020 | high | MU-01, MU-04, MU-05, MU-20, MU-21, MU-22 | `src/viewer/ViewerScene.tsx` stays without a vitest pin (no WebGL in jsdom; a test renderer would be a new dependency): limitation |
-| AUD-021 | high | MU-05, MU-26, MU-27, MU-28 | MU-05 needs no decision; the opt-ins go with MU-26, MU-27, MU-28 |
-| AUD-022 | medium | MU-06 | MU-06 records the pass state on request (D9); the policy does not change (ADR-015) |
+| AUD-021 | medium | MU-05, MU-06, MU-26, MU-27, MU-28 | MU-05 needs no decision; the opt-ins go with MU-26, MU-27, MU-28; MU-06 records, on request (D9), what jsdom cannot see |
 | AUD-023 | medium | MU-02, MU-19 |  |
 | AUD-024 | medium | MU-31 |  |
 | AUD-025 | medium | MU-05, MU-22, MU-23, MU-26, MU-27, MU-28 | complete only when D3, D4 and D5 are answered |
 | AUD-026 | low | MU-32 |  |
 | AUD-027 | medium | MU-04, MU-20, MU-21, MU-22, MU-23 | MU-20 and MU-21 ungated; MU-22 and MU-23 after D5 and D4 |
-| AUD-028 | medium | MU-02, MU-09, MU-18, MU-19 | MU-02 goldens; MU-18 and MU-19 on trigger (D10); RC-18 (`src/core/room.ts`): no unit, AD-18 chose do nothing; the id leaf in MU-09 |
+| AUD-028 | medium | MU-02, MU-18, MU-19 | MU-02 goldens; MU-18 and MU-19 on trigger (D10); RC-18 (`src/core/room.ts`): no unit, AD-18 chose do nothing |
 | AUD-029 | low | MU-15 |  |
 | AUD-030 | low | MU-07, MU-29 | MU-07 gives `hasErrors` its callers; MU-29 moves and guards |
 | AUD-031 | medium | MU-03 | MU-03, under AD-16 |
 | AUD-032 | low | MU-07 | named rules in MU-07; the duplicated CSS block: no unit until a browser comparison exists (BLOAT-017) |
 | AUD-033 | low | MU-24, MU-25, MU-32 | measured in MU-24; changed in MU-25 only if it matters; otherwise recorded as a known exception in MU-32 |
+| AUD-034 | low | MU-10 | the second commit of MU-10, inside `saveAndLoadDesign` |
+| AUD-035 | low | MU-09 | the id-leaf commit of MU-09; a fan-in change, independent of the cycle commits |
 
-Findings with no unit at all: none. Every finding has at least one unit; the parts of findings that get no unit are named in the notes above and again under 'Not planned'. Severities are read from `data/findings.json` as it stood when this file was generated; a correction of the register after review pass 3 may change a severity or a recommendation text, but not an id.
+Findings with no unit at all: none. Every finding has at least one unit; the parts of findings that get no unit are named in the notes above and again under 'Not planned'. Severities are read from `data/findings.json` after the corrections of review pass 3 (34 findings, two high). `AUD-022` (browser scripts that no CI job runs) was retired in that pass and is in no unit: it recorded a consequence of ADR-015, not a defect; its facts are under 'Retired ids' of findings-register.md, and the one recorded `pnpm regress` run it asked for is MU-06.
 
 ## Candidates and the units that carry them
 
@@ -1308,19 +1317,19 @@ Findings with no unit at all: none. Every finding has at least one unit; the par
 | --------- | ------- | ----- | ---- |
 | RC-01 | redistributes | MU-04, MU-20 |  |
 | RC-02 | redistributes | MU-04, MU-21 |  |
-| RC-03 | redistributes | MU-04, MU-22, MU-28 | MU-04 tests, MU-28 removal, MU-22 the hook; channels stay |
+| RC-03 | redistributes | MU-04, MU-22, MU-28 | MU-04 tests, MU-28 removal, MU-22 the hook; channels stay, one module flag becomes an argument |
 | RC-04 | do-nothing | MU-04 | do-nothing for the file; its lens test is in MU-04 |
 | RC-05 | do-nothing | no unit | do-nothing: no unit |
 | RC-06 | reduces | MU-07 |  |
 | RC-07 | redistributes | MU-23, MU-27 | the import function in MU-23; the layout half is answered by the removal MU-27 |
 | RC-08 | reduces | MU-07, MU-29 | MU-07; MU-29 relies on it |
-| RC-09 | reduces | MU-10 |  |
+| RC-09 | reduces | MU-10 | MU-10: twelve sites, then the piece double write (AUD-034) |
 | RC-10 | reduces | MU-01, MU-12, MU-13, MU-17 | MU-01 tests, MU-12 the move, MU-13 and MU-17 the behaviour changes |
 | RC-11 | redistributes | MU-01, MU-14, MU-16 | MU-01 surface list, MU-14 contract, MU-16 the slices |
 | RC-12 | do-nothing | MU-01 | do-nothing for the structure; its golden is in MU-01 |
 | RC-13 | reduces | MU-15 |  |
 | RC-14 | do-nothing | MU-01, MU-25 | do-nothing; the invariant test beside it is in MU-01 |
-| RC-15 | reduces | MU-02, MU-09, MU-18 | step 1 (id leaf) in MU-09; step 2 in MU-18 behind MU-02's golden |
+| RC-15 | reduces | MU-02, MU-09, MU-18 | step 1 (id leaf, AUD-035) in MU-09; step 2 in MU-18 behind MU-02's golden |
 | RC-16 | redistributes | MU-02, MU-18 |  |
 | RC-17 | redistributes | MU-02, MU-19 | MU-02 golden, MU-19 the drawers branch only |
 | RC-18 | redistributes | no unit | verdict redistributes, but AD-18 chose do nothing for `src/core/room.ts`: no unit |
@@ -1330,11 +1339,11 @@ Findings with no unit at all: none. Every finding has at least one unit; the par
 | RC-22 | reduces | MU-09 | second commit of MU-09; needs RC-23 first |
 | RC-23 | reduces | MU-09 | first commit of MU-09 |
 | RC-24 | do-nothing | no unit | do-nothing: no unit |
-| RC-25 | do-nothing | no unit | do-nothing: no unit |
+| RC-25 | do-nothing | no unit | not evaluated (body not read); recorded as do-nothing: no unit |
 | RC-26 | do-nothing | no unit | do-nothing: no unit |
 | RC-27 | reduces | MU-05, MU-26 |  |
 | RC-28 | do-nothing | MU-03 | do-nothing for the file; the pin test beside it is in MU-03 |
-| RC-29 | do-nothing | no unit | do-nothing: no unit |
+| RC-29 | do-nothing | no unit | not evaluated (body not read); recorded as do-nothing: no unit |
 
 ## Not planned, and why
 
@@ -1386,45 +1395,44 @@ Findings with no unit at all: none. Every finding has at least one unit; the par
 
 ## The first three pull requests
 
-Recommended start, all three at once (group P1, no common file, no decision needed, no production code):
+Two findings are high after review pass 3, AUD-020 and AUD-002, and both start with tests. Recommended start:
 
-1. **MU-01, store and saving characterization tests.** It serves three of the four high findings (AUD-001,
-   AUD-002, AUD-020), it is the first unit of the critical path, and it is worth having even if nothing after it is
-   ever built (AD-07: alternative A is acceptable only with these tests). It also settles, by test, the two open
-   points review pass 3 raised about the autosave move: what a failed reopen does today, and whether an assistant
-   preview can lead to a write.
-2. **MU-05, the find-it helper tests the app's default UI.** It serves the fourth high finding (AUD-021), needs no
-   decision on the variants, and until it lands every new find-it test is written against a UI that is not the
-   default, which makes the later port larger.
-3. **MU-04, editor characterization tests.** It completes AUD-020 for the two editor files with no importing test,
-   holds the contract tests of AUD-011, and unblocks the two ungated editor moves (MU-20, MU-21).
+1. **MU-01, store and saving characterization tests.** It serves both high findings (AUD-020, AUD-002), it is the
+   first unit of the critical path, and it is worth having even if nothing after it is ever built (AD-07:
+   alternative A is acceptable only with these tests). Its case 8 also decides the open design problem of the
+   autosave move, and its failed-reopen case pins what AUD-001 describes.
+2. **MU-04, editor characterization tests,** open at the same time as MU-01 (group P1, no common file, no
+   production code). It completes AUD-020 for the two editor files with no importing test, holds the contract tests
+   of AUD-011, and unblocks the two ungated editor moves (MU-20, MU-21).
+3. **MU-12, the autosave move,** as soon as MU-01 has merged. It is the correction of the other high finding
+   (AUD-002), the gate of the whole store track, and the precondition of the failed-reopen change (MU-13).
 
-Next, in order of what they unblock: MU-12 (the autosave move, the critical path), then MU-07 and MU-30 (cheap,
-independent, proved by the type checker and the guards). The questions worth asking at the same time as the first
-three are D1 (so MU-13 can follow MU-12 without waiting) and D3 (the smallest of the three variant decisions).
+What changed from the first version of this roadmap: MU-05 (the find-it helper) was the second of the three while
+AUD-021 was high. AUD-021 is medium now, so MU-05 gives its place to the move that corrects a high finding. MU-05 is
+still the best unit to run beside the first three (group P1, no decision needed), because until it lands every new
+find-it test is written against a UI that is not the default; MU-08 and MU-30 are the other cheap, independent
+ones. AUD-001 is medium now as well; D1 is still worth asking early, so that MU-13 can follow MU-12 without waiting,
+and D3 is the smallest of the three variant decisions.
 
 ## Not verified in this batch
 
 - No test, build, lint, fuzz or browser script was run for this roadmap. Every statement about what a unit will
   change, and every "expected" number, is theoretical until the unit is built and measured as its improvement says.
-- The cycle results of MU-09 (5, 3, 5 and then 5, 3, 3) and the count of 18 files that import `src/core/design.ts`
-  only for `newId` are review pass 3's simulation on the edge list; this batch did not recompute them.
+- The cycle results of MU-09 (5, 5, 3 and then 5, 3, 3) and the import counts of `src/core/design.ts` (75, 43, 18)
+  come from editor-splitability.md ("Cycle simulation", `tools/architecture-audit/closure.py`) and the findings
+  register; this batch did not recompute them, and they are a simulation on the edge list.
 - Which existing find-it tests fail at the default flags (the size of MU-05 and of the ports in MU-26 to MU-28) is
   unknown until the helper is switched.
-- Whether a guard exists that makes the assistant-preview case pass in a store subscriber without changing another
-  case (MU-12) is an open design point; the unit has a stop rule for it.
-- The core callers of the catalog capability check (MU-11), the Russian table each new or deleted text lives in
-  (MU-13, MU-08, MU-26 to MU-28), and whether `src/ui/Variables.tsx` holds the save-then-open sequence (MU-10) were
-  not read.
+- Which of the two guards makes case 8 pass in a store subscriber without changing another case (MU-12) is an
+  open design problem; neither guard was built or run, and the unit has a stop rule for it.
+- The core callers of the catalog capability check (MU-11), and the Russian table each new or deleted text lives in
+  (MU-13, MU-08, MU-26 to MU-28) were not read.
 - Whether `src/online/client.ts` or the build refers to the fake backend at run time (MU-29) was not checked; the
   unit's proof step does.
 - Whether `tools/architecture-audit/run.mjs` runs cleanly against a commit later than the baseline was not tried.
 - The proposed file names are placeholders and were checked only for not existing at the baseline.
 - Sizes (S, M, L) and the choice of what shares a pull request are judgement.
-- The source documents this roadmap cites by id (the findings register, the candidates, the decisions and the
-  target) were being corrected after review pass 3 while this file was written. The eight points of that review
-  that bear on the plan are built into the units (AUD-001 after the move and gated; the preview guard; RC-23 before
-  RC-22 and the id leaf as a fan-in change; AUD-018 under AD-11 with its location question; AUD-011 as document and
-  contract tests; the full save-then-open site list with the double write as a separate cause; five gates plus
-  counters; the two persistence pins under AD-16). If a correction retires or adds an AUD or RC id, the two mapping
-  tables above need the same edit.
+- This file was regenerated after the corrections of review pass 3 landed in the findings register, the
+  candidates, the decisions and the target (34 findings; `AUD-022` retired; `AUD-034` and `AUD-035` new). Its
+  cross-references were checked by the generator against `data/findings.json` and
+  `data/refactoring-candidates.json` as they stood then; a later change of an id needs the same edit here.
