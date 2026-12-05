@@ -24,7 +24,7 @@
 | C10 | MANUAL | Review pass 2, perspective usability, separate subagent (`ecc-a11y-architect`, no shell): CONDITIONAL PASS, 0 critical, 7 major, 12 minor (`review/pass-2.md`). Corrections per defect in `review/iteration-log.md`; minor 7 corrected in part (L51) | loop 1       |
 | C11 | MANUAL | Stage 2 asks (R4, R6, R7, R8, R10 bloat, R12 test map, R14 current diagrams): delivered. Unbuilt: diagrams are linted, not rendered (G-651); nothing was run, so every runtime statement is theoretical (G-656)                                       | loop 1       |
 | C12 | MANUAL | Backlog row N470 and `## Progress` updated in the commit that adds this report                                                                                                                                                                        | loop 1       |
-| C13 | MANUAL | Branch pushed; the pull request number is in backlog row N470 and `## Progress`; never reported here as merged or deployed                                                                                                                            | loop 1       |
+| C13 | MANUAL | Branch pushed; pull request #394; never reported here as merged or deployed                                                                                                                            | loop 1       |
 
 ## Batches run
 
