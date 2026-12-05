@@ -683,8 +683,8 @@
   },
   "files": {
     "packages/i18n/src/index.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 214,
       "churnDeleted": 0,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 195,
@@ -705,8 +705,8 @@
       "nestingMax": 4
     },
     "packages/i18n/src/print-text.ts": {
-      "churn": 4,
-      "churnAdded": 113,
+      "churn": 7,
+      "churnAdded": 1178,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
@@ -727,8 +727,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/print.ts": {
-      "churn": 4,
-      "churnAdded": 116,
+      "churn": 5,
+      "churnAdded": 163,
       "churnDeleted": 7,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 54,
@@ -749,8 +749,8 @@
       "nestingMax": 1
     },
     "packages/i18n/src/ru/account.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 273,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -771,8 +771,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/appearance.ts": {
-      "churn": 2,
-      "churnAdded": 7,
+      "churn": 4,
+      "churnAdded": 48,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -793,8 +793,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/assistant.ts": {
-      "churn": 1,
-      "churnAdded": 1,
+      "churn": 2,
+      "churnAdded": 41,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -815,8 +815,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/base.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 18,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -837,9 +837,9 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/catalog.ts": {
-      "churn": 4,
-      "churnAdded": 35,
-      "churnDeleted": 7,
+      "churn": 8,
+      "churnAdded": 341,
+      "churnDeleted": 21,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
       "cognitiveMaxName": "(module)",
@@ -859,8 +859,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/core.ts": {
-      "churn": 2,
-      "churnAdded": 11,
+      "churn": 3,
+      "churnAdded": 354,
       "churnDeleted": 1,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -881,8 +881,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/core2.ts": {
-      "churn": 13,
-      "churnAdded": 73,
+      "churn": 16,
+      "churnAdded": 778,
       "churnDeleted": 4,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -903,8 +903,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/data-catalog.ts": {
-      "churn": 2,
-      "churnAdded": 42,
+      "churn": 4,
+      "churnAdded": 1104,
       "churnDeleted": 2,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 6,
@@ -925,8 +925,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/data-parts.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 2,
+      "churnAdded": 327,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 6,
@@ -947,8 +947,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/data-wizard.ts": {
-      "churn": 2,
-      "churnAdded": 5,
+      "churn": 3,
+      "churnAdded": 131,
       "churnDeleted": 2,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -969,8 +969,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/editors.ts": {
-      "churn": 3,
-      "churnAdded": 21,
+      "churn": 4,
+      "churnAdded": 565,
       "churnDeleted": 2,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -991,8 +991,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/flows.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 31,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1013,8 +1013,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/index.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 2,
+      "churnAdded": 58,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
@@ -1035,8 +1035,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/info.ts": {
-      "churn": 1,
-      "churnAdded": 1,
+      "churn": 2,
+      "churnAdded": 524,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1057,8 +1057,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/inspector.ts": {
-      "churn": 2,
-      "churnAdded": 9,
+      "churn": 5,
+      "churnAdded": 267,
       "churnDeleted": 1,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1079,8 +1079,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/kitchen.ts": {
-      "churn": 2,
-      "churnAdded": 14,
+      "churn": 3,
+      "churnAdded": 181,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
@@ -1101,8 +1101,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/material.ts": {
-      "churn": 1,
-      "churnAdded": 2,
+      "churn": 2,
+      "churnAdded": 196,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1123,8 +1123,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/prints.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 35,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
@@ -1145,8 +1145,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/project.ts": {
-      "churn": 8,
-      "churnAdded": 88,
+      "churn": 9,
+      "churnAdded": 447,
       "churnDeleted": 4,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1167,8 +1167,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/sellers.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 2,
+      "churnAdded": 74,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1189,9 +1189,9 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/shell.ts": {
-      "churn": 2,
-      "churnAdded": 8,
-      "churnDeleted": 0,
+      "churn": 12,
+      "churnAdded": 493,
+      "churnDeleted": 5,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
       "cognitiveMaxName": "(module)",
@@ -1211,8 +1211,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/surfaces.ts": {
-      "churn": 1,
-      "churnAdded": 1,
+      "churn": 2,
+      "churnAdded": 125,
       "churnDeleted": 1,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1233,8 +1233,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/variables.ts": {
-      "churn": 1,
-      "churnAdded": 46,
+      "churn": 2,
+      "churnAdded": 194,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1255,8 +1255,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/viewer.ts": {
-      "churn": 4,
-      "churnAdded": 69,
+      "churn": 5,
+      "churnAdded": 368,
       "churnDeleted": 6,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1277,8 +1277,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/ru/wizard.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 66,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
@@ -1299,8 +1299,8 @@
       "nestingMax": 0
     },
     "packages/i18n/src/warning-text.ts": {
-      "churn": 2,
-      "churnAdded": 10,
+      "churn": 4,
+      "churnAdded": 246,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 10,
@@ -1321,8 +1321,8 @@
       "nestingMax": 0
     },
     "packages/nesting/src/client.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 9,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 6,
@@ -1343,8 +1343,8 @@
       "nestingMax": 0
     },
     "packages/nesting/src/index.ts": {
-      "churn": 1,
-      "churnAdded": 1,
+      "churn": 2,
+      "churnAdded": 8,
       "churnDeleted": 1,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
@@ -1365,8 +1365,8 @@
       "nestingMax": 0
     },
     "packages/nesting/src/place.ts": {
-      "churn": 2,
-      "churnAdded": 59,
+      "churn": 3,
+      "churnAdded": 568,
       "churnDeleted": 17,
       "cognitiveMax": 50,
       "cognitiveMaxLine": 210,
@@ -1387,8 +1387,8 @@
       "nestingMax": 4
     },
     "packages/nesting/src/types.ts": {
-      "churn": 2,
-      "churnAdded": 13,
+      "churn": 3,
+      "churnAdded": 140,
       "churnDeleted": 1,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 9,
@@ -1409,8 +1409,8 @@
       "nestingMax": 0
     },
     "packages/nesting/src/validate.ts": {
-      "churn": 1,
-      "churnAdded": 20,
+      "churn": 2,
+      "churnAdded": 277,
       "churnDeleted": 5,
       "cognitiveMax": 39,
       "cognitiveMaxLine": 193,
@@ -1431,8 +1431,8 @@
       "nestingMax": 3
     },
     "packages/nesting/src/worker.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 28,
       "churnDeleted": 0,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 21,
@@ -1453,9 +1453,9 @@
       "nestingMax": 1
     },
     "src/core/account.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 115,
+      "churnDeleted": 1,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 110,
       "cognitiveMaxName": "shareIdFrom",
@@ -1475,9 +1475,9 @@
       "nestingMax": 1
     },
     "src/core/align.ts": {
-      "churn": 2,
-      "churnAdded": 15,
-      "churnDeleted": 15,
+      "churn": 15,
+      "churnAdded": 494,
+      "churnDeleted": 142,
       "cognitiveMax": 27,
       "cognitiveMaxLine": 68,
       "cognitiveMaxName": "liftEach",
@@ -1497,9 +1497,9 @@
       "nestingMax": 3
     },
     "src/core/arrange.ts": {
-      "churn": 2,
-      "churnAdded": 6,
-      "churnDeleted": 7,
+      "churn": 21,
+      "churnAdded": 550,
+      "churnDeleted": 92,
       "cognitiveMax": 28,
       "cognitiveMaxLine": 87,
       "cognitiveMaxName": "mirrorDesign",
@@ -1519,9 +1519,9 @@
       "nestingMax": 3
     },
     "src/core/assembly.ts": {
-      "churn": 3,
-      "churnAdded": 81,
-      "churnDeleted": 17,
+      "churn": 13,
+      "churnAdded": 1305,
+      "churnDeleted": 140,
       "cognitiveMax": 116,
       "cognitiveMaxLine": 707,
       "cognitiveMaxName": "stepInstruction",
@@ -1541,9 +1541,9 @@
       "nestingMax": 3
     },
     "src/core/assistant.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 216,
+      "churnDeleted": 2,
       "cognitiveMax": 44,
       "cognitiveMaxLine": 158,
       "cognitiveMaxName": "walk",
@@ -1563,9 +1563,9 @@
       "nestingMax": 5
     },
     "src/core/backup.ts": {
-      "churn": 4,
-      "churnAdded": 64,
-      "churnDeleted": 11,
+      "churn": 11,
+      "churnAdded": 317,
+      "churnDeleted": 36,
       "cognitiveMax": 41,
       "cognitiveMaxLine": 199,
       "cognitiveMaxName": "planRestore",
@@ -1585,9 +1585,9 @@
       "nestingMax": 3
     },
     "src/core/backupReminder.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 55,
+      "churnDeleted": 1,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 34,
       "cognitiveMaxName": "reminderDue",
@@ -1607,9 +1607,9 @@
       "nestingMax": 1
     },
     "src/core/boards.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 5,
+      "churnAdded": 90,
+      "churnDeleted": 6,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 65,
       "cognitiveMaxName": "projectBands",
@@ -1629,9 +1629,9 @@
       "nestingMax": 2
     },
     "src/core/build.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 20,
+      "churnAdded": 368,
+      "churnDeleted": 92,
       "cognitiveMax": 86,
       "cognitiveMaxLine": 22,
       "cognitiveMaxName": "buildModel",
@@ -1651,9 +1651,9 @@
       "nestingMax": 3
     },
     "src/core/cabinet.ts": {
-      "churn": 1,
-      "churnAdded": 19,
-      "churnDeleted": 0,
+      "churn": 32,
+      "churnAdded": 2214,
+      "churnDeleted": 656,
       "cognitiveMax": 241,
       "cognitiveMaxLine": 610,
       "cognitiveMaxName": "visit",
@@ -1673,9 +1673,9 @@
       "nestingMax": 4
     },
     "src/core/catalog/brands/index.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 69,
+      "churnDeleted": 15,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 29,
       "cognitiveMaxName": "copyBrandEntry",
@@ -1717,9 +1717,9 @@
       "nestingMax": 0
     },
     "src/core/catalog/decorBrands.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 56,
+      "churnDeleted": 1,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 22,
       "cognitiveMaxName": "decorBrands",
@@ -1739,9 +1739,9 @@
       "nestingMax": 2
     },
     "src/core/catalog/furniture.ts": {
-      "churn": 1,
-      "churnAdded": 6,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 1249,
+      "churnDeleted": 155,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
       "cognitiveMaxName": "(module)",
@@ -1761,9 +1761,9 @@
       "nestingMax": 0
     },
     "src/core/catalog/helpers.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 185,
+      "churnDeleted": 32,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 49,
       "cognitiveMaxName": "shelves",
@@ -1783,9 +1783,9 @@
       "nestingMax": 0
     },
     "src/core/catalog/index.ts": {
-      "churn": 1,
-      "churnAdded": 5,
-      "churnDeleted": 1,
+      "churn": 5,
+      "churnAdded": 88,
+      "churnDeleted": 21,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 36,
       "cognitiveMaxName": "insertVariant",
@@ -1805,9 +1805,9 @@
       "nestingMax": 1
     },
     "src/core/catalog/kitchen.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 990,
+      "churnDeleted": 93,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
       "cognitiveMaxName": "(module)",
@@ -1827,9 +1827,9 @@
       "nestingMax": 0
     },
     "src/core/catalog/local.ts": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 1,
+      "churn": 14,
+      "churnAdded": 413,
+      "churnDeleted": 100,
       "cognitiveMax": 41,
       "cognitiveMaxLine": 210,
       "cognitiveMaxName": "validateLocalTemplate",
@@ -1849,9 +1849,9 @@
       "nestingMax": 2
     },
     "src/core/catalog/markdown.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 86,
+      "churnDeleted": 26,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 18,
       "cognitiveMaxName": "variantCell",
@@ -1871,9 +1871,9 @@
       "nestingMax": 2
     },
     "src/core/catalog/presets.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 61,
+      "churnDeleted": 23,
       "cognitiveMax": 10,
       "cognitiveMaxLine": 17,
       "cognitiveMaxName": "layoutPresets",
@@ -1893,9 +1893,9 @@
       "nestingMax": 3
     },
     "src/core/catalog/printName.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 59,
+      "churnDeleted": 2,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 45,
       "cognitiveMaxName": "printPieceName",
@@ -1915,9 +1915,9 @@
       "nestingMax": 2
     },
     "src/core/catalog/ro.ts": {
-      "churn": 1,
-      "churnAdded": 6,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 204,
+      "churnDeleted": 41,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 2,
       "cognitiveMaxName": "(module)",
@@ -1937,9 +1937,9 @@
       "nestingMax": 0
     },
     "src/core/catalog/roomPresets.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 4,
+      "churnAdded": 167,
+      "churnDeleted": 6,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 87,
       "cognitiveMaxName": "bedroom",
@@ -1959,9 +1959,9 @@
       "nestingMax": 2
     },
     "src/core/catalog/storage.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 795,
+      "churnDeleted": 68,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
       "cognitiveMaxName": "(module)",
@@ -1981,9 +1981,9 @@
       "nestingMax": 0
     },
     "src/core/catalog/types.ts": {
-      "churn": 3,
-      "churnAdded": 31,
-      "churnDeleted": 14,
+      "churn": 11,
+      "churnAdded": 221,
+      "churnDeleted": 69,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 146,
       "cognitiveMaxName": "available",
@@ -2025,9 +2025,9 @@
       "nestingMax": 0
     },
     "src/core/clearance.ts": {
-      "churn": 3,
-      "churnAdded": 66,
-      "churnDeleted": 13,
+      "churn": 5,
+      "churnAdded": 107,
+      "churnDeleted": 15,
       "cognitiveMax": 29,
       "cognitiveMaxLine": 67,
       "cognitiveMaxName": "localClearances",
@@ -2047,9 +2047,9 @@
       "nestingMax": 3
     },
     "src/core/common.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 7,
+      "churnAdded": 483,
+      "churnDeleted": 92,
       "cognitiveMax": 96,
       "cognitiveMaxLine": 111,
       "cognitiveMaxName": "commonPanelCheck",
@@ -2069,9 +2069,9 @@
       "nestingMax": 4
     },
     "src/core/compat.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 14,
+      "churnAdded": 463,
+      "churnDeleted": 60,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 314,
       "cognitiveMaxName": "evaluate",
@@ -2091,9 +2091,9 @@
       "nestingMax": 3
     },
     "src/core/connections.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 1,
+      "churn": 7,
+      "churnAdded": 651,
+      "churnDeleted": 73,
       "cognitiveMax": 40,
       "cognitiveMaxLine": 354,
       "cognitiveMaxName": "settleConnections",
@@ -2113,9 +2113,9 @@
       "nestingMax": 4
     },
     "src/core/corner.ts": {
-      "churn": 2,
-      "churnAdded": 13,
-      "churnDeleted": 4,
+      "churn": 17,
+      "churnAdded": 800,
+      "churnDeleted": 185,
       "cognitiveMax": 51,
       "cognitiveMaxLine": 139,
       "cognitiveMaxName": "buildDiagonal",
@@ -2135,9 +2135,9 @@
       "nestingMax": 3
     },
     "src/core/counts.ts": {
-      "churn": 1,
-      "churnAdded": 5,
-      "churnDeleted": 4,
+      "churn": 10,
+      "churnAdded": 179,
+      "churnDeleted": 35,
       "cognitiveMax": 21,
       "cognitiveMaxLine": 124,
       "cognitiveMaxName": "stepCount",
@@ -2179,9 +2179,9 @@
       "nestingMax": 0
     },
     "src/core/cutlist.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 15,
+      "churnAdded": 416,
+      "churnDeleted": 130,
       "cognitiveMax": 21,
       "cognitiveMaxLine": 227,
       "cognitiveMaxName": "lengthsList",
@@ -2223,9 +2223,9 @@
       "nestingMax": 2
     },
     "src/core/design.ts": {
-      "churn": 6,
-      "churnAdded": 103,
-      "churnDeleted": 20,
+      "churn": 52,
+      "churnAdded": 2241,
+      "churnDeleted": 583,
       "cognitiveMax": 193,
       "cognitiveMaxLine": 1185,
       "cognitiveMaxName": "validateDesign",
@@ -2267,9 +2267,9 @@
       "nestingMax": 0
     },
     "src/core/desk.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 8,
+      "churnAdded": 245,
+      "churnDeleted": 68,
       "cognitiveMax": 32,
       "cognitiveMaxLine": 38,
       "cognitiveMaxName": "buildDesk",
@@ -2289,8 +2289,8 @@
       "nestingMax": 2
     },
     "src/core/diagnosticCodes.ts": {
-      "churn": 5,
-      "churnAdded": 25,
+      "churn": 9,
+      "churnAdded": 230,
       "churnDeleted": 1,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 215,
@@ -2311,9 +2311,9 @@
       "nestingMax": 0
     },
     "src/core/drag3d.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 1,
+      "churn": 5,
+      "churnAdded": 208,
+      "churnDeleted": 83,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 51,
       "cognitiveMaxName": "axisPoint",
@@ -2333,9 +2333,9 @@
       "nestingMax": 1
     },
     "src/core/envelopes.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 259,
+      "churnDeleted": 15,
       "cognitiveMax": 36,
       "cognitiveMaxLine": 128,
       "cognitiveMaxName": "envelopeChecks",
@@ -2377,9 +2377,9 @@
       "nestingMax": 0
     },
     "src/core/explode.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 62,
+      "churnDeleted": 22,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 24,
       "cognitiveMaxName": "explode",
@@ -2399,9 +2399,9 @@
       "nestingMax": 1
     },
     "src/core/fasteners.ts": {
-      "churn": 3,
-      "churnAdded": 90,
-      "churnDeleted": 15,
+      "churn": 13,
+      "churnAdded": 658,
+      "churnDeleted": 79,
       "cognitiveMax": 19,
       "cognitiveMaxLine": 484,
       "cognitiveMaxName": "fastenerShopLines",
@@ -2421,9 +2421,9 @@
       "nestingMax": 3
     },
     "src/core/finish.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 8,
+      "churn": 12,
+      "churnAdded": 549,
+      "churnDeleted": 104,
       "cognitiveMax": 30,
       "cognitiveMaxLine": 188,
       "cognitiveMaxName": "writeRole",
@@ -2443,9 +2443,9 @@
       "nestingMax": 3
     },
     "src/core/frame.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 3,
+      "churn": 12,
+      "churnAdded": 871,
+      "churnDeleted": 248,
       "cognitiveMax": 103,
       "cognitiveMaxLine": 63,
       "cognitiveMaxName": "buildFrame",
@@ -2465,9 +2465,9 @@
       "nestingMax": 4
     },
     "src/core/fusion.ts": {
-      "churn": 3,
-      "churnAdded": 5,
-      "churnDeleted": 4,
+      "churn": 9,
+      "churnAdded": 233,
+      "churnDeleted": 60,
       "cognitiveMax": 20,
       "cognitiveMaxLine": 47,
       "cognitiveMaxName": "exportFusionPython",
@@ -2487,9 +2487,9 @@
       "nestingMax": 3
     },
     "src/core/gaps.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 314,
+      "churnDeleted": 10,
       "cognitiveMax": 17,
       "cognitiveMaxLine": 80,
       "cognitiveMaxName": "(callback of forEach)",
@@ -2509,9 +2509,9 @@
       "nestingMax": 3
     },
     "src/core/geometry.ts": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 3,
+      "churn": 11,
+      "churnAdded": 380,
+      "churnDeleted": 68,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 217,
       "cognitiveMaxName": "cutDimensions",
@@ -2531,9 +2531,9 @@
       "nestingMax": 3
     },
     "src/core/groupMove.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 8,
+      "churn": 5,
+      "churnAdded": 127,
+      "churnDeleted": 13,
       "cognitiveMax": 17,
       "cognitiveMaxLine": 24,
       "cognitiveMaxName": "follow",
@@ -2553,9 +2553,9 @@
       "nestingMax": 3
     },
     "src/core/groupSize.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 7,
+      "churn": 7,
+      "churnAdded": 249,
+      "churnDeleted": 24,
       "cognitiveMax": 36,
       "cognitiveMaxLine": 116,
       "cognitiveMaxName": "resizeGroup",
@@ -2575,8 +2575,8 @@
       "nestingMax": 3
     },
     "src/core/guards.ts": {
-      "churn": 1,
-      "churnAdded": 4,
+      "churn": 2,
+      "churnAdded": 13,
       "churnDeleted": 0,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 4,
@@ -2597,9 +2597,9 @@
       "nestingMax": 0
     },
     "src/core/height.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 8,
+      "churn": 6,
+      "churnAdded": 139,
+      "churnDeleted": 15,
       "cognitiveMax": 22,
       "cognitiveMaxLine": 75,
       "cognitiveMaxName": "snapWallHeight",
@@ -2619,9 +2619,9 @@
       "nestingMax": 3
     },
     "src/core/history.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 8,
+      "churnAdded": 109,
+      "churnDeleted": 21,
       "cognitiveMax": 64,
       "cognitiveMaxLine": 18,
       "cognitiveMaxName": "describeChange",
@@ -2641,9 +2641,9 @@
       "nestingMax": 3
     },
     "src/core/insertTemplate.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 9,
+      "churnAdded": 143,
+      "churnDeleted": 17,
       "cognitiveMax": 22,
       "cognitiveMaxLine": 52,
       "cognitiveMaxName": "insertTemplate",
@@ -2729,9 +2729,9 @@
       "nestingMax": 0
     },
     "src/core/linked.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 5,
+      "churnAdded": 185,
+      "churnDeleted": 3,
       "cognitiveMax": 18,
       "cognitiveMaxLine": 71,
       "cognitiveMaxName": "propagateLinks",
@@ -2795,9 +2795,9 @@
       "nestingMax": 0
     },
     "src/core/materials.ts": {
-      "churn": 4,
-      "churnAdded": 46,
-      "churnDeleted": 17,
+      "churn": 15,
+      "churnAdded": 699,
+      "churnDeleted": 125,
       "cognitiveMax": 37,
       "cognitiveMaxLine": 433,
       "cognitiveMaxName": "(callback of forEach)",
@@ -2817,9 +2817,9 @@
       "nestingMax": 3
     },
     "src/core/merge.ts": {
-      "churn": 2,
-      "churnAdded": 9,
-      "churnDeleted": 13,
+      "churn": 14,
+      "churnAdded": 412,
+      "churnDeleted": 145,
       "cognitiveMax": 17,
       "cognitiveMaxLine": 89,
       "cognitiveMaxName": "issuesOf",
@@ -2861,9 +2861,9 @@
       "nestingMax": 2
     },
     "src/core/model3d.ts": {
-      "churn": 2,
-      "churnAdded": 33,
-      "churnDeleted": 1,
+      "churn": 11,
+      "churnAdded": 482,
+      "churnDeleted": 38,
       "cognitiveMax": 26,
       "cognitiveMaxLine": 260,
       "cognitiveMaxName": "checkGltf",
@@ -2883,9 +2883,9 @@
       "nestingMax": 3
     },
     "src/core/modelPlace.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 1,
+      "churn": 4,
+      "churnAdded": 146,
+      "churnDeleted": 5,
       "cognitiveMax": 32,
       "cognitiveMaxLine": 57,
       "cognitiveMaxName": "modelDrop",
@@ -2927,9 +2927,9 @@
       "nestingMax": 0
     },
     "src/core/moveTo.ts": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 7,
+      "churn": 7,
+      "churnAdded": 724,
+      "churnDeleted": 57,
       "cognitiveMax": 93,
       "cognitiveMaxLine": 289,
       "cognitiveMaxName": "plan",
@@ -2949,9 +2949,9 @@
       "nestingMax": 5
     },
     "src/core/nesting/fromDesign.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 42,
+      "churnDeleted": 15,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 8,
       "cognitiveMaxName": "nestingJobs",
@@ -2971,9 +2971,9 @@
       "nestingMax": 1
     },
     "src/core/nesting/index.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 75,
+      "churnDeleted": 25,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 19,
       "cognitiveMaxName": "jobsFromCutlist",
@@ -2993,9 +2993,9 @@
       "nestingMax": 2
     },
     "src/core/optimizer.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 162,
+      "churnDeleted": 2,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 120,
       "cognitiveMaxName": "parseOptimizerInput",
@@ -3015,8 +3015,8 @@
       "nestingMax": 3
     },
     "src/core/origin.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 13,
       "churnDeleted": 0,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 5,
@@ -3037,9 +3037,9 @@
       "nestingMax": 1
     },
     "src/core/outline.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 121,
+      "churnDeleted": 1,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 75,
       "cognitiveMaxName": "unionOutline",
@@ -3059,9 +3059,9 @@
       "nestingMax": 2
     },
     "src/core/ownEdits.ts": {
-      "churn": 2,
-      "churnAdded": 2,
-      "churnDeleted": 8,
+      "churn": 9,
+      "churnAdded": 333,
+      "churnDeleted": 27,
       "cognitiveMax": 24,
       "cognitiveMaxLine": 162,
       "cognitiveMaxName": "setPath",
@@ -3081,9 +3081,9 @@
       "nestingMax": 3
     },
     "src/core/owned.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 106,
+      "churnDeleted": 1,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 65,
       "cognitiveMaxName": "applyOwned",
@@ -3103,9 +3103,9 @@
       "nestingMax": 2
     },
     "src/core/panel.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 134,
+      "churnDeleted": 31,
       "cognitiveMax": 28,
       "cognitiveMaxLine": 18,
       "cognitiveMaxName": "buildPanel",
@@ -3125,8 +3125,8 @@
       "nestingMax": 3
     },
     "src/core/panelRoles.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 33,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
@@ -3147,9 +3147,9 @@
       "nestingMax": 0
     },
     "src/core/panelset.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 231,
+      "churnDeleted": 64,
       "cognitiveMax": 19,
       "cognitiveMaxLine": 45,
       "cognitiveMaxName": "buildPanelSet",
@@ -3169,9 +3169,9 @@
       "nestingMax": 2
     },
     "src/core/pieceLocks.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 3,
+      "churnAdded": 129,
+      "churnDeleted": 2,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 96,
       "cognitiveMaxName": "pieceLocksBlocked",
@@ -3191,9 +3191,9 @@
       "nestingMax": 2
     },
     "src/core/pieceSize.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 117,
+      "churnDeleted": 21,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 18,
       "cognitiveMaxName": "sizeFields",
@@ -3235,9 +3235,9 @@
       "nestingMax": 0
     },
     "src/core/planPicture.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 87,
+      "churnDeleted": 5,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 64,
       "cognitiveMaxName": "planPictureProblems",
@@ -3257,9 +3257,9 @@
       "nestingMax": 0
     },
     "src/core/prices.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 4,
+      "churn": 13,
+      "churnAdded": 329,
+      "churnDeleted": 46,
       "cognitiveMax": 32,
       "cognitiveMaxLine": 258,
       "cognitiveMaxName": "(callback of forEach)",
@@ -3301,9 +3301,9 @@
       "nestingMax": 0
     },
     "src/core/project.ts": {
-      "churn": 10,
-      "churnAdded": 183,
-      "churnDeleted": 2761,
+      "churn": 76,
+      "churnAdded": 5591,
+      "churnDeleted": 5690,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 11,
       "cognitiveMaxName": "(module)",
@@ -3345,9 +3345,9 @@
       "nestingMax": 1
     },
     "src/core/projectEstimate.ts": {
-      "churn": 3,
-      "churnAdded": 7,
-      "churnDeleted": 10,
+      "churn": 6,
+      "churnAdded": 65,
+      "churnDeleted": 12,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 24,
       "cognitiveMaxName": "projectEstimate",
@@ -3433,9 +3433,9 @@
       "nestingMax": 4
     },
     "src/core/projectProfiles.ts": {
-      "churn": 2,
-      "churnAdded": 16,
-      "churnDeleted": 16,
+      "churn": 6,
+      "churnAdded": 554,
+      "churnDeleted": 19,
       "cognitiveMax": 34,
       "cognitiveMaxLine": 354,
       "cognitiveMaxName": "projectCutlist",
@@ -3477,9 +3477,9 @@
       "nestingMax": 3
     },
     "src/core/projectSettings.ts": {
-      "churn": 3,
-      "churnAdded": 81,
-      "churnDeleted": 16,
+      "churn": 10,
+      "churnAdded": 320,
+      "churnDeleted": 36,
       "cognitiveMax": 31,
       "cognitiveMaxLine": 160,
       "cognitiveMaxName": "settingText",
@@ -3499,9 +3499,9 @@
       "nestingMax": 3
     },
     "src/core/projectTemplate.ts": {
-      "churn": 2,
-      "churnAdded": 59,
-      "churnDeleted": 21,
+      "churn": 15,
+      "churnAdded": 703,
+      "churnDeleted": 104,
       "cognitiveMax": 192,
       "cognitiveMaxLine": 434,
       "cognitiveMaxName": "validateProjectTemplate",
@@ -3521,9 +3521,9 @@
       "nestingMax": 4
     },
     "src/core/projectValidate.ts": {
-      "churn": 3,
-      "churnAdded": 58,
-      "churnDeleted": 1,
+      "churn": 9,
+      "churnAdded": 866,
+      "churnDeleted": 8,
       "cognitiveMax": 470,
       "cognitiveMaxLine": 191,
       "cognitiveMaxName": "validateProject",
@@ -3543,9 +3543,9 @@
       "nestingMax": 5
     },
     "src/core/projectVersion.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 5,
+      "churnAdded": 73,
+      "churnDeleted": 12,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 39,
       "cognitiveMaxName": "validateVersion",
@@ -3565,9 +3565,9 @@
       "nestingMax": 1
     },
     "src/core/projectWorktops.ts": {
-      "churn": 2,
-      "churnAdded": 25,
-      "churnDeleted": 15,
+      "churn": 5,
+      "churnAdded": 782,
+      "churnDeleted": 17,
       "cognitiveMax": 51,
       "cognitiveMaxLine": 331,
       "cognitiveMaxName": "(callback of forEach)",
@@ -3587,9 +3587,9 @@
       "nestingMax": 3
     },
     "src/core/repairs.ts": {
-      "churn": 4,
-      "churnAdded": 51,
-      "churnDeleted": 20,
+      "churn": 15,
+      "churnAdded": 726,
+      "churnDeleted": 99,
       "cognitiveMax": 78,
       "cognitiveMaxLine": 391,
       "cognitiveMaxName": "candidates",
@@ -3609,9 +3609,9 @@
       "nestingMax": 4
     },
     "src/core/replace.ts": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 8,
+      "churn": 10,
+      "churnAdded": 264,
+      "churnDeleted": 27,
       "cognitiveMax": 19,
       "cognitiveMaxLine": 70,
       "cognitiveMaxName": "replaceOptions",
@@ -3631,9 +3631,9 @@
       "nestingMax": 3
     },
     "src/core/reviewPack.ts": {
-      "churn": 2,
-      "churnAdded": 11,
-      "churnDeleted": 13,
+      "churn": 8,
+      "churnAdded": 167,
+      "churnDeleted": 31,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 27,
       "cognitiveMaxName": "planSvg",
@@ -3653,9 +3653,9 @@
       "nestingMax": 1
     },
     "src/core/ro.ts": {
-      "churn": 3,
-      "churnAdded": 61,
-      "churnDeleted": 9,
+      "churn": 26,
+      "churnAdded": 652,
+      "churnDeleted": 142,
       "cognitiveMax": 10,
       "cognitiveMaxLine": 246,
       "cognitiveMaxName": "hardwareRo",
@@ -3675,8 +3675,8 @@
       "nestingMax": 3
     },
     "src/core/roles.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 70,
       "churnDeleted": 0,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 67,
@@ -3697,9 +3697,9 @@
       "nestingMax": 0
     },
     "src/core/room.ts": {
-      "churn": 3,
-      "churnAdded": 103,
-      "churnDeleted": 8,
+      "churn": 22,
+      "churnAdded": 1107,
+      "churnDeleted": 88,
       "cognitiveMax": 57,
       "cognitiveMaxLine": 531,
       "cognitiveMaxName": "roomChecks",
@@ -3829,8 +3829,8 @@
       "nestingMax": 5
     },
     "src/core/roomSurfaces.ts": {
-      "churn": 1,
-      "churnAdded": 2,
+      "churn": 2,
+      "churnAdded": 73,
       "churnDeleted": 1,
       "cognitiveMax": 12,
       "cognitiveMaxLine": 29,
@@ -3873,9 +3873,9 @@
       "nestingMax": 4
     },
     "src/core/roomfill.ts": {
-      "churn": 5,
-      "churnAdded": 37,
-      "churnDeleted": 18,
+      "churn": 22,
+      "churnAdded": 1698,
+      "churnDeleted": 257,
       "cognitiveMax": 66,
       "cognitiveMaxLine": 1105,
       "cognitiveMaxName": "roomProject",
@@ -3895,9 +3895,9 @@
       "nestingMax": 4
     },
     "src/core/rules.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 13,
+      "churnAdded": 399,
+      "churnDeleted": 101,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 225,
       "cognitiveMaxName": "check",
@@ -3917,9 +3917,9 @@
       "nestingMax": 2
     },
     "src/core/selectPath.ts": {
-      "churn": 1,
-      "churnAdded": 9,
-      "churnDeleted": 8,
+      "churn": 6,
+      "churnAdded": 154,
+      "churnDeleted": 11,
       "cognitiveMax": 12,
       "cognitiveMaxLine": 62,
       "cognitiveMaxName": "drillIn",
@@ -3939,9 +3939,9 @@
       "nestingMax": 2
     },
     "src/core/selection.ts": {
-      "churn": 2,
-      "churnAdded": 6,
-      "churnDeleted": 8,
+      "churn": 14,
+      "churnAdded": 435,
+      "churnDeleted": 105,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 85,
       "cognitiveMaxName": "moveItems",
@@ -3961,9 +3961,9 @@
       "nestingMax": 1
     },
     "src/core/sellers/choices.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 2,
+      "churn": 4,
+      "churnAdded": 121,
+      "churnDeleted": 5,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 54,
       "cognitiveMaxName": "projectSellerChoices",
@@ -3983,9 +3983,9 @@
       "nestingMax": 2
     },
     "src/core/sellers/index.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 10,
+      "churnAdded": 288,
+      "churnDeleted": 26,
       "cognitiveMax": 18,
       "cognitiveMaxLine": 89,
       "cognitiveMaxName": "searchProducts",
@@ -4005,9 +4005,9 @@
       "nestingMax": 3
     },
     "src/core/sellers/types.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 80,
+      "churnDeleted": 3,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 8,
       "cognitiveMaxName": "(module)",
@@ -4027,9 +4027,9 @@
       "nestingMax": 0
     },
     "src/core/setRoom.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 43,
+      "churnDeleted": 1,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 17,
       "cognitiveMaxName": "roomAt",
@@ -4049,9 +4049,9 @@
       "nestingMax": 1
     },
     "src/core/sets.ts": {
-      "churn": 2,
-      "churnAdded": 6,
-      "churnDeleted": 3,
+      "churn": 13,
+      "churnAdded": 644,
+      "churnDeleted": 61,
       "cognitiveMax": 65,
       "cognitiveMaxLine": 196,
       "cognitiveMaxName": "syncSets",
@@ -4071,9 +4071,9 @@
       "nestingMax": 4
     },
     "src/core/shape.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 452,
+      "churnDeleted": 127,
       "cognitiveMax": 12,
       "cognitiveMaxLine": 135,
       "cognitiveMaxName": "solidsOverlap",
@@ -4093,9 +4093,9 @@
       "nestingMax": 3
     },
     "src/core/shareCode.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 117,
+      "churnDeleted": 10,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 89,
       "cognitiveMaxName": "decodeCode",
@@ -4115,9 +4115,9 @@
       "nestingMax": 2
     },
     "src/core/shared.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 6,
+      "churnAdded": 343,
+      "churnDeleted": 38,
       "cognitiveMax": 46,
       "cognitiveMaxLine": 114,
       "cognitiveMaxName": "sharedSideCheck",
@@ -4137,8 +4137,8 @@
       "nestingMax": 3
     },
     "src/core/shopping-types.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 41,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
@@ -4159,9 +4159,9 @@
       "nestingMax": 0
     },
     "src/core/shopping.ts": {
-      "churn": 3,
-      "churnAdded": 46,
-      "churnDeleted": 6,
+      "churn": 22,
+      "churnAdded": 458,
+      "churnDeleted": 117,
       "cognitiveMax": 75,
       "cognitiveMaxLine": 139,
       "cognitiveMaxName": "shoppingList",
@@ -4181,9 +4181,9 @@
       "nestingMax": 3
     },
     "src/core/sizeLock.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 10,
+      "churn": 8,
+      "churnAdded": 176,
+      "churnDeleted": 37,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 101,
       "cognitiveMaxName": "resizeBlocked",
@@ -4203,9 +4203,9 @@
       "nestingMax": 2
     },
     "src/core/snap.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 11,
+      "churn": 15,
+      "churnAdded": 854,
+      "churnDeleted": 157,
       "cognitiveMax": 90,
       "cognitiveMaxLine": 256,
       "cognitiveMaxName": "snapDrag",
@@ -4225,9 +4225,9 @@
       "nestingMax": 4
     },
     "src/core/snapshot.ts": {
-      "churn": 3,
-      "churnAdded": 8,
-      "churnDeleted": 4,
+      "churn": 11,
+      "churnAdded": 469,
+      "churnDeleted": 109,
       "cognitiveMax": 32,
       "cognitiveMaxLine": 224,
       "cognitiveMaxName": "paintOrder",
@@ -4247,9 +4247,9 @@
       "nestingMax": 4
     },
     "src/core/spaceNames.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 67,
+      "churnDeleted": 4,
       "cognitiveMax": 10,
       "cognitiveMaxLine": 10,
       "cognitiveMaxName": "spacePlace",
@@ -4269,9 +4269,9 @@
       "nestingMax": 1
     },
     "src/core/spaceTree.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 64,
+      "churnDeleted": 2,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 35,
       "cognitiveMaxName": "walk",
@@ -4291,8 +4291,8 @@
       "nestingMax": 2
     },
     "src/core/stagger.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 255,
       "churnDeleted": 0,
       "cognitiveMax": 18,
       "cognitiveMaxLine": 75,
@@ -4313,9 +4313,9 @@
       "nestingMax": 3
     },
     "src/core/styles.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 6,
+      "churnAdded": 180,
+      "churnDeleted": 6,
       "cognitiveMax": 19,
       "cognitiveMaxLine": 96,
       "cognitiveMaxName": "yourStyles",
@@ -4335,9 +4335,9 @@
       "nestingMax": 3
     },
     "src/core/surface.ts": {
-      "churn": 3,
-      "churnAdded": 42,
-      "churnDeleted": 7,
+      "churn": 13,
+      "churnAdded": 369,
+      "churnDeleted": 105,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 193,
       "cognitiveMaxName": "pictureFileProblems",
@@ -4357,9 +4357,9 @@
       "nestingMax": 2
     },
     "src/core/sync.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 132,
+      "churnDeleted": 11,
       "cognitiveMax": 22,
       "cognitiveMaxLine": 68,
       "cognitiveMaxName": "planSync",
@@ -4379,9 +4379,9 @@
       "nestingMax": 2
     },
     "src/core/template.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 4,
+      "churn": 6,
+      "churnAdded": 119,
+      "churnDeleted": 40,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 41,
       "cognitiveMaxName": "profileTemplates",
@@ -4401,9 +4401,9 @@
       "nestingMax": 3
     },
     "src/core/templateRevision.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 74,
+      "churnDeleted": 6,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 42,
       "cognitiveMaxName": "templateStatus",
@@ -4423,9 +4423,9 @@
       "nestingMax": 1
     },
     "src/core/types.ts": {
-      "churn": 6,
-      "churnAdded": 116,
-      "churnDeleted": 929,
+      "churn": 48,
+      "churnAdded": 1354,
+      "churnDeleted": 1288,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 7,
       "cognitiveMaxName": "(module)",
@@ -4445,9 +4445,9 @@
       "nestingMax": 0
     },
     "src/core/varLimits.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 15,
+      "churnDeleted": 1,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 12,
       "cognitiveMaxName": "isDesignTarget",
@@ -4489,9 +4489,9 @@
       "nestingMax": 4
     },
     "src/core/variables.ts": {
-      "churn": 5,
-      "churnAdded": 55,
-      "churnDeleted": 778,
+      "churn": 16,
+      "churnAdded": 1361,
+      "churnDeleted": 839,
       "cognitiveMax": 35,
       "cognitiveMaxLine": 214,
       "cognitiveMaxName": "variableDiagnostics",
@@ -4511,9 +4511,9 @@
       "nestingMax": 3
     },
     "src/core/wallPicture.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 6,
+      "churnAdded": 261,
+      "churnDeleted": 5,
       "cognitiveMax": 10,
       "cognitiveMaxLine": 161,
       "cognitiveMaxName": "dragPicture",
@@ -4533,9 +4533,9 @@
       "nestingMax": 3
     },
     "src/core/wallfill.ts": {
-      "churn": 2,
-      "churnAdded": 43,
-      "churnDeleted": 13,
+      "churn": 22,
+      "churnAdded": 1339,
+      "churnDeleted": 215,
       "cognitiveMax": 88,
       "cognitiveMaxLine": 324,
       "cognitiveMaxName": "candidates",
@@ -4555,9 +4555,9 @@
       "nestingMax": 5
     },
     "src/core/wizard/axes.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 146,
+      "churnDeleted": 39,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 52,
       "cognitiveMaxName": "(callback of setCompartments)",
@@ -4577,9 +4577,9 @@
       "nestingMax": 1
     },
     "src/core/wizard/engine.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 14,
+      "churnAdded": 470,
+      "churnDeleted": 129,
       "cognitiveMax": 36,
       "cognitiveMaxLine": 124,
       "cognitiveMaxName": "fieldProblems",
@@ -4599,9 +4599,9 @@
       "nestingMax": 3
     },
     "src/core/wizard/registry.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 327,
+      "churnDeleted": 52,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 6,
       "cognitiveMaxName": "(module)",
@@ -4621,9 +4621,9 @@
       "nestingMax": 0
     },
     "src/core/wizard/steps.ts": {
-      "churn": 2,
-      "churnAdded": 6,
-      "churnDeleted": 2,
+      "churn": 22,
+      "churnAdded": 1078,
+      "churnDeleted": 239,
       "cognitiveMax": 16,
       "cognitiveMaxLine": 221,
       "cognitiveMaxName": "putBoard",
@@ -4643,9 +4643,9 @@
       "nestingMax": 2
     },
     "src/core/wizard/suggest.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 244,
+      "churnDeleted": 85,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 95,
       "cognitiveMaxName": "suggestions",
@@ -4665,9 +4665,9 @@
       "nestingMax": 3
     },
     "src/core/wizard/types.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 0,
+      "churn": 10,
+      "churnAdded": 156,
+      "churnDeleted": 47,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
       "cognitiveMaxName": "(module)",
@@ -4687,8 +4687,8 @@
       "nestingMax": 0
     },
     "src/core/zip.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 2,
+      "churnAdded": 123,
       "churnDeleted": 0,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 100,
@@ -4709,9 +4709,9 @@
       "nestingMax": 3
     },
     "src/langInit.ts": {
-      "churn": 1,
-      "churnAdded": 12,
-      "churnDeleted": 3,
+      "churn": 4,
+      "churnAdded": 39,
+      "churnDeleted": 8,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 7,
       "cognitiveMaxName": "(module)",
@@ -4731,9 +4731,9 @@
       "nestingMax": 2
     },
     "src/main.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 0,
+      "churn": 12,
+      "churnAdded": 103,
+      "churnDeleted": 40,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 3,
       "cognitiveMaxName": "(module)",
@@ -4753,9 +4753,9 @@
       "nestingMax": 0
     },
     "src/online/SellerPicture.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 29,
+      "churnDeleted": 6,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 8,
       "cognitiveMaxName": "SellerPicture",
@@ -4775,9 +4775,9 @@
       "nestingMax": 1
     },
     "src/online/client.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 647,
+      "churnDeleted": 35,
       "cognitiveMax": 42,
       "cognitiveMaxLine": 213,
       "cognitiveMaxName": "syncOnce",
@@ -4797,9 +4797,9 @@
       "nestingMax": 5
     },
     "src/online/fake.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 233,
+      "churnDeleted": 19,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 189,
       "cognitiveMaxName": "deleteAccount",
@@ -4819,9 +4819,9 @@
       "nestingMax": 2
     },
     "src/online/origins.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 24,
+      "churnDeleted": 8,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 8,
       "cognitiveMaxName": "onlineOrigins",
@@ -4841,9 +4841,9 @@
       "nestingMax": 0
     },
     "src/online/sellerOrigins.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 16,
+      "churnDeleted": 1,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 8,
       "cognitiveMaxName": "sellerImageAllowed",
@@ -4863,9 +4863,9 @@
       "nestingMax": 1
     },
     "src/online/sellerPictureFile.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 37,
+      "churnDeleted": 5,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 8,
       "cognitiveMaxName": "fetchSellerPicture",
@@ -4885,9 +4885,9 @@
       "nestingMax": 2
     },
     "src/online/supabase.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 221,
+      "churnDeleted": 10,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 49,
       "cognitiveMaxName": "said",
@@ -4907,9 +4907,9 @@
       "nestingMax": 1
     },
     "src/persist/backup.ts": {
-      "churn": 3,
-      "churnAdded": 68,
-      "churnDeleted": 16,
+      "churn": 10,
+      "churnAdded": 534,
+      "churnDeleted": 48,
       "cognitiveMax": 22,
       "cognitiveMaxLine": 186,
       "cognitiveMaxName": "writeFolder",
@@ -4929,9 +4929,9 @@
       "nestingMax": 4
     },
     "src/persist/db.ts": {
-      "churn": 5,
-      "churnAdded": 190,
-      "churnDeleted": 42,
+      "churn": 35,
+      "churnAdded": 1054,
+      "churnDeleted": 220,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 416,
       "cognitiveMaxName": "(callback of transaction)",
@@ -4951,9 +4951,9 @@
       "nestingMax": 2
     },
     "src/persist/events.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 47,
+      "churnDeleted": 3,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 35,
       "cognitiveMaxName": "(callback of setTimeout)",
@@ -4973,8 +4973,8 @@
       "nestingMax": 2
     },
     "src/persist/gltf.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 73,
       "churnDeleted": 0,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 33,
@@ -5017,9 +5017,9 @@
       "nestingMax": 3
     },
     "src/persist/images.ts": {
-      "churn": 2,
-      "churnAdded": 90,
-      "churnDeleted": 21,
+      "churn": 11,
+      "churnAdded": 390,
+      "churnDeleted": 183,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 149,
       "cognitiveMaxName": "takePictures",
@@ -5061,9 +5061,9 @@
       "nestingMax": 2
     },
     "src/persist/models.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 273,
+      "churnDeleted": 17,
       "cognitiveMax": 23,
       "cognitiveMaxLine": 188,
       "cognitiveMaxName": "takeModels",
@@ -5083,9 +5083,9 @@
       "nestingMax": 3
     },
     "src/persist/projectTemplateFile.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 2,
+      "churn": 6,
+      "churnAdded": 68,
+      "churnDeleted": 10,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 27,
       "cognitiveMaxName": "readProjectTemplateFile",
@@ -5105,9 +5105,9 @@
       "nestingMax": 1
     },
     "src/shared/planDrag.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 209,
+      "churnDeleted": 6,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 183,
       "cognitiveMaxName": "bracketTurn",
@@ -5127,8 +5127,8 @@
       "nestingMax": 1
     },
     "src/shared/renderSupport.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 2,
+      "churnAdded": 46,
       "churnDeleted": 0,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 36,
@@ -5149,9 +5149,9 @@
       "nestingMax": 1
     },
     "src/store/accountActions.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 178,
+      "churnDeleted": 3,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 38,
       "cognitiveMaxName": "initAccount",
@@ -5171,9 +5171,9 @@
       "nestingMax": 2
     },
     "src/store/accountStore.ts": {
-      "churn": 1,
-      "churnAdded": 6,
-      "churnDeleted": 16,
+      "churn": 4,
+      "churnAdded": 133,
+      "churnDeleted": 18,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 62,
       "cognitiveMaxName": "(callback of readLocal)",
@@ -5193,9 +5193,9 @@
       "nestingMax": 1
     },
     "src/store/assistantActions.ts": {
-      "churn": 3,
-      "churnAdded": 32,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 529,
+      "churnDeleted": 3,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 22,
       "cognitiveMaxName": "within",
@@ -5215,9 +5215,9 @@
       "nestingMax": 1
     },
     "src/store/assistantRun.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 111,
+      "churnDeleted": 1,
       "cognitiveMax": 12,
       "cognitiveMaxLine": 38,
       "cognitiveMaxName": "runCalls",
@@ -5237,9 +5237,9 @@
       "nestingMax": 3
     },
     "src/store/assistantStore.ts": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 15,
+      "churn": 6,
+      "churnAdded": 183,
+      "churnDeleted": 20,
       "cognitiveMax": 10,
       "cognitiveMaxLine": 80,
       "cognitiveMaxName": "send",
@@ -5259,9 +5259,9 @@
       "nestingMax": 2
     },
     "src/store/clearances.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 26,
+      "churnDeleted": 1,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
       "cognitiveMaxName": "(module)",
@@ -5281,8 +5281,8 @@
       "nestingMax": 0
     },
     "src/store/confirmStore.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 19,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
@@ -5303,9 +5303,9 @@
       "nestingMax": 0
     },
     "src/store/designRoomActions.ts": {
-      "churn": 1,
-      "churnAdded": 39,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 163,
+      "churnDeleted": 14,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 91,
       "cognitiveMaxName": "editRoomWall",
@@ -5325,9 +5325,9 @@
       "nestingMax": 2
     },
     "src/store/designRunActions.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 353,
+      "churnDeleted": 9,
       "cognitiveMax": 31,
       "cognitiveMaxLine": 181,
       "cognitiveMaxName": "applyMaterial",
@@ -5347,9 +5347,9 @@
       "nestingMax": 3
     },
     "src/store/designState.ts": {
-      "churn": 4,
-      "churnAdded": 38,
-      "churnDeleted": 3,
+      "churn": 16,
+      "churnAdded": 578,
+      "churnDeleted": 10,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
       "cognitiveMaxName": "(module)",
@@ -5369,9 +5369,9 @@
       "nestingMax": 0
     },
     "src/store/designStore.ts": {
-      "churn": 5,
-      "churnAdded": 35,
-      "churnDeleted": 20,
+      "churn": 107,
+      "churnAdded": 3123,
+      "churnDeleted": 1760,
       "cognitiveMax": 21,
       "cognitiveMaxLine": 150,
       "cognitiveMaxName": "commit",
@@ -5391,9 +5391,9 @@
       "nestingMax": 2
     },
     "src/store/designVariables.ts": {
-      "churn": 1,
-      "churnAdded": 56,
-      "churnDeleted": 1,
+      "churn": 4,
+      "churnAdded": 162,
+      "churnDeleted": 3,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 64,
       "cognitiveMaxName": "bindRequest",
@@ -5413,8 +5413,8 @@
       "nestingMax": 2
     },
     "src/store/deviceValue.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 18,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
@@ -5435,9 +5435,9 @@
       "nestingMax": 0
     },
     "src/store/fastenerStore.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 66,
+      "churnDeleted": 1,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 26,
       "cognitiveMaxName": "load",
@@ -5457,8 +5457,8 @@
       "nestingMax": 1
     },
     "src/store/focusedProblem.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 54,
       "churnDeleted": 0,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 37,
@@ -5479,9 +5479,9 @@
       "nestingMax": 1
     },
     "src/store/keepProportions.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 39,
+      "churnDeleted": 6,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 13,
       "cognitiveMaxName": "(callback of subscribe)",
@@ -5501,8 +5501,8 @@
       "nestingMax": 1
     },
     "src/store/libraryStore.ts": {
-      "churn": 4,
-      "churnAdded": 31,
+      "churn": 6,
+      "churnAdded": 161,
       "churnDeleted": 2,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 11,
@@ -5523,8 +5523,8 @@
       "nestingMax": 0
     },
     "src/store/pieceListStore.ts": {
-      "churn": 1,
-      "churnAdded": 13,
+      "churn": 2,
+      "churnAdded": 42,
       "churnDeleted": 1,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 27,
@@ -5545,8 +5545,8 @@
       "nestingMax": 0
     },
     "src/store/priceStore.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 39,
       "churnDeleted": 0,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 23,
@@ -5567,8 +5567,8 @@
       "nestingMax": 1
     },
     "src/store/problemStore.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 29,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
@@ -5589,8 +5589,8 @@
       "nestingMax": 0
     },
     "src/store/refCountedUrls.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 43,
       "churnDeleted": 0,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 34,
@@ -5611,9 +5611,9 @@
       "nestingMax": 1
     },
     "src/store/saveToCatalog.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 87,
+      "churnDeleted": 29,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 25,
       "cognitiveMaxName": "saveDesignToCatalog",
@@ -5633,9 +5633,9 @@
       "nestingMax": 1
     },
     "src/store/templatesStore.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 116,
+      "churnDeleted": 28,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 73,
       "cognitiveMaxName": "saveTemplateEdit",
@@ -5677,9 +5677,9 @@
       "nestingMax": 3
     },
     "src/store/themeVars.ts": {
-      "churn": 4,
-      "churnAdded": 25,
-      "churnDeleted": 16,
+      "churn": 7,
+      "churnAdded": 268,
+      "churnDeleted": 18,
       "cognitiveMax": 9,
       "cognitiveMaxLine": 116,
       "cognitiveMaxName": "parseThemeVars",
@@ -5699,9 +5699,9 @@
       "nestingMax": 2
     },
     "src/store/uiStore.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 10,
+      "churn": 11,
+      "churnAdded": 212,
+      "churnDeleted": 16,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 129,
       "cognitiveMaxName": "(callback of set)",
@@ -5721,9 +5721,9 @@
       "nestingMax": 1
     },
     "src/store/useCanvasEditor.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 10,
+      "churn": 4,
+      "churnAdded": 80,
+      "churnDeleted": 49,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 23,
       "cognitiveMaxName": "setCanvasEditor",
@@ -5743,8 +5743,8 @@
       "nestingMax": 0
     },
     "src/store/useCatalogFinder.ts": {
-      "churn": 2,
-      "churnAdded": 7,
+      "churn": 3,
+      "churnAdded": 45,
       "churnDeleted": 14,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 23,
@@ -5765,8 +5765,8 @@
       "nestingMax": 0
     },
     "src/store/useEntered.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 24,
       "churnDeleted": 0,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 10,
@@ -5787,9 +5787,9 @@
       "nestingMax": 1
     },
     "src/store/useImageUrls.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 14,
+      "churnDeleted": 35,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 15,
       "cognitiveMaxName": "(callback of then)",
@@ -5809,9 +5809,9 @@
       "nestingMax": 1
     },
     "src/store/useLook.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 10,
+      "churn": 4,
+      "churnAdded": 57,
+      "churnDeleted": 18,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 18,
       "cognitiveMaxName": "parseLook",
@@ -5831,9 +5831,9 @@
       "nestingMax": 0
     },
     "src/store/useMediaQuery.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 20,
+      "churnDeleted": 1,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 6,
       "cognitiveMaxName": "(callback of useState)",
@@ -5853,9 +5853,9 @@
       "nestingMax": 1
     },
     "src/store/useMoveAlone.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 29,
+      "churnDeleted": 7,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
       "cognitiveMaxName": "(module)",
@@ -5897,9 +5897,9 @@
       "nestingMax": 0
     },
     "src/store/useSnap.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 10,
+      "churn": 4,
+      "churnAdded": 53,
+      "churnDeleted": 19,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 26,
       "cognitiveMaxName": "setSnap",
@@ -5919,9 +5919,9 @@
       "nestingMax": 0
     },
     "src/store/useSolidWalls.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 10,
+      "churn": 3,
+      "churnAdded": 46,
+      "churnDeleted": 17,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 17,
       "cognitiveMaxName": "setSolidWalls",
@@ -5941,9 +5941,9 @@
       "nestingMax": 0
     },
     "src/store/useTheme.ts": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 12,
+      "churn": 3,
+      "churnAdded": 70,
+      "churnDeleted": 15,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 27,
       "cognitiveMaxName": "applyTheme",
@@ -5963,9 +5963,9 @@
       "nestingMax": 1
     },
     "src/store/useView.ts": {
-      "churn": 2,
-      "churnAdded": 142,
-      "churnDeleted": 63,
+      "churn": 5,
+      "churnAdded": 280,
+      "churnDeleted": 68,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 137,
       "cognitiveMaxName": "makeView",
@@ -5985,9 +5985,9 @@
       "nestingMax": 4
     },
     "src/store/versions.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 44,
+      "churnDeleted": 4,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 23,
       "cognitiveMaxName": "keepSessionVersion",
@@ -6007,8 +6007,8 @@
       "nestingMax": 1
     },
     "src/store/viewStore.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 25,
       "churnDeleted": 0,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 1,
@@ -6029,9 +6029,9 @@
       "nestingMax": 0
     },
     "src/store/wallPictures.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 151,
+      "churnDeleted": 29,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 22,
       "cognitiveMaxName": "straighten",
@@ -6051,9 +6051,9 @@
       "nestingMax": 3
     },
     "src/ui/Account.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 938,
+      "churnDeleted": 719,
       "cognitiveMax": 9,
       "cognitiveMaxLine": 57,
       "cognitiveMaxName": "AccountButton",
@@ -6073,9 +6073,9 @@
       "nestingMax": 2
     },
     "src/ui/AccountDialog.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 619,
+      "churnDeleted": 10,
       "cognitiveMax": 48,
       "cognitiveMaxLine": 74,
       "cognitiveMaxName": "AccountDialogState",
@@ -6095,9 +6095,9 @@
       "nestingMax": 1
     },
     "src/ui/App.tsx": {
-      "churn": 7,
-      "churnAdded": 115,
-      "churnDeleted": 1327,
+      "churn": 104,
+      "churnAdded": 2962,
+      "churnDeleted": 2767,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 69,
       "cognitiveMaxName": "App",
@@ -6117,8 +6117,8 @@
       "nestingMax": 1
     },
     "src/ui/Appearance.tsx": {
-      "churn": 2,
-      "churnAdded": 75,
+      "churn": 4,
+      "churnAdded": 204,
       "churnDeleted": 11,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 27,
@@ -6139,9 +6139,9 @@
       "nestingMax": 0
     },
     "src/ui/Assembly.tsx": {
-      "churn": 1,
-      "churnAdded": 13,
-      "churnDeleted": 0,
+      "churn": 15,
+      "churnAdded": 684,
+      "churnDeleted": 102,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 74,
       "cognitiveMaxName": "(callback of useMemo)",
@@ -6161,9 +6161,9 @@
       "nestingMax": 4
     },
     "src/ui/Assistant.tsx": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 196,
+      "churnDeleted": 3,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 81,
       "cognitiveMaxName": "Chat",
@@ -6183,9 +6183,9 @@
       "nestingMax": 1
     },
     "src/ui/BoardBand.tsx": {
-      "churn": 1,
-      "churnAdded": 86,
-      "churnDeleted": 8,
+      "churn": 10,
+      "churnAdded": 470,
+      "churnDeleted": 44,
       "cognitiveMax": 22,
       "cognitiveMaxLine": 144,
       "cognitiveMaxName": "parse",
@@ -6205,9 +6205,9 @@
       "nestingMax": 2
     },
     "src/ui/CanvasEditor.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 553,
+      "churnDeleted": 74,
       "cognitiveMax": 18,
       "cognitiveMaxLine": 58,
       "cognitiveMaxName": "visit",
@@ -6227,9 +6227,9 @@
       "nestingMax": 3
     },
     "src/ui/Catalog.tsx": {
-      "churn": 4,
-      "churnAdded": 232,
-      "churnDeleted": 80,
+      "churn": 43,
+      "churnAdded": 2790,
+      "churnDeleted": 2304,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 106,
       "cognitiveMaxName": "GroupToggle",
@@ -6249,9 +6249,9 @@
       "nestingMax": 1
     },
     "src/ui/CatalogPage.tsx": {
-      "churn": 8,
-      "churnAdded": 152,
-      "churnDeleted": 108,
+      "churn": 22,
+      "churnAdded": 2293,
+      "churnDeleted": 556,
       "cognitiveMax": 36,
       "cognitiveMaxLine": 100,
       "cognitiveMaxName": "CatalogPage",
@@ -6271,9 +6271,9 @@
       "nestingMax": 5
     },
     "src/ui/Clearances.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 17,
+      "churnAdded": 401,
+      "churnDeleted": 125,
       "cognitiveMax": 9,
       "cognitiveMaxLine": 213,
       "cognitiveMaxName": "(callback of map)",
@@ -6293,9 +6293,9 @@
       "nestingMax": 1
     },
     "src/ui/CompatRules.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 2,
+      "churn": 6,
+      "churnAdded": 115,
+      "churnDeleted": 37,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 37,
       "cognitiveMaxName": "severityText",
@@ -6315,9 +6315,9 @@
       "nestingMax": 1
     },
     "src/ui/Confirm.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 182,
+      "churnDeleted": 55,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 56,
       "cognitiveMaxName": "(callback of useEffect)",
@@ -6337,9 +6337,9 @@
       "nestingMax": 2
     },
     "src/ui/CountStepper.tsx": {
-      "churn": 2,
-      "churnAdded": 4,
-      "churnDeleted": 11,
+      "churn": 14,
+      "churnAdded": 238,
+      "churnDeleted": 67,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 126,
       "cognitiveMaxName": "cardCorner",
@@ -6403,9 +6403,9 @@
       "nestingMax": 1
     },
     "src/ui/Dialogs.tsx": {
-      "churn": 3,
-      "churnAdded": 17,
-      "churnDeleted": 225,
+      "churn": 56,
+      "churnAdded": 1950,
+      "churnDeleted": 1101,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 303,
       "cognitiveMaxName": "MaterialsPanel",
@@ -6425,9 +6425,9 @@
       "nestingMax": 2
     },
     "src/ui/DimensionField.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 40,
+      "churnDeleted": 4,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 13,
       "cognitiveMaxName": "DimensionField",
@@ -6447,9 +6447,9 @@
       "nestingMax": 0
     },
     "src/ui/Editors.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 19,
+      "churnAdded": 1426,
+      "churnDeleted": 468,
       "cognitiveMax": 26,
       "cognitiveMaxLine": 521,
       "cognitiveMaxName": "FrameEditor",
@@ -6469,9 +6469,9 @@
       "nestingMax": 1
     },
     "src/ui/Elevation.tsx": {
-      "churn": 1,
-      "churnAdded": 9,
-      "churnDeleted": 11,
+      "churn": 38,
+      "churnAdded": 1501,
+      "churnDeleted": 276,
       "cognitiveMax": 47,
       "cognitiveMaxLine": 90,
       "cognitiveMaxName": "Elevation",
@@ -6491,9 +6491,9 @@
       "nestingMax": 2
     },
     "src/ui/Fasteners.tsx": {
-      "churn": 3,
-      "churnAdded": 70,
-      "churnDeleted": 22,
+      "churn": 15,
+      "churnAdded": 455,
+      "churnDeleted": 155,
       "cognitiveMax": 27,
       "cognitiveMaxLine": 69,
       "cognitiveMaxName": "FastenerRow",
@@ -6513,9 +6513,9 @@
       "nestingMax": 2
     },
     "src/ui/FindAction.tsx": {
-      "churn": 1,
-      "churnAdded": 3,
-      "churnDeleted": 10,
+      "churn": 3,
+      "churnAdded": 211,
+      "churnDeleted": 12,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 54,
       "cognitiveMaxName": "(callback of useEffect)",
@@ -6535,9 +6535,9 @@
       "nestingMax": 2
     },
     "src/ui/Gaps.tsx": {
-      "churn": 1,
-      "churnAdded": 5,
-      "churnDeleted": 0,
+      "churn": 10,
+      "churnAdded": 556,
+      "churnDeleted": 73,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 366,
       "cognitiveMaxName": "GapRow",
@@ -6557,9 +6557,9 @@
       "nestingMax": 2
     },
     "src/ui/History.tsx": {
-      "churn": 2,
-      "churnAdded": 4,
-      "churnDeleted": 2,
+      "churn": 15,
+      "churnAdded": 615,
+      "churnDeleted": 109,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 33,
       "cognitiveMaxName": "HistoryForProject",
@@ -6579,9 +6579,9 @@
       "nestingMax": 2
     },
     "src/ui/Info.tsx": {
-      "churn": 1,
-      "churnAdded": 16,
-      "churnDeleted": 2,
+      "churn": 8,
+      "churnAdded": 114,
+      "churnDeleted": 14,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 40,
       "cognitiveMaxName": "InfoPage",
@@ -6601,9 +6601,9 @@
       "nestingMax": 0
     },
     "src/ui/Inspector.tsx": {
-      "churn": 5,
-      "churnAdded": 56,
-      "churnDeleted": 20,
+      "churn": 69,
+      "churnAdded": 3545,
+      "churnDeleted": 1198,
       "cognitiveMax": 32,
       "cognitiveMaxLine": 539,
       "cognitiveMaxName": "SpaceEditor",
@@ -6645,9 +6645,9 @@
       "nestingMax": 1
     },
     "src/ui/MaterialDialog.tsx": {
-      "churn": 2,
-      "churnAdded": 73,
-      "churnDeleted": 22,
+      "churn": 13,
+      "churnAdded": 658,
+      "churnDeleted": 50,
       "cognitiveMax": 60,
       "cognitiveMaxLine": 108,
       "cognitiveMaxName": "MaterialFields",
@@ -6689,9 +6689,9 @@
       "nestingMax": 2
     },
     "src/ui/Models3D.tsx": {
-      "churn": 2,
-      "churnAdded": 23,
-      "churnDeleted": 5,
+      "churn": 17,
+      "churnAdded": 850,
+      "churnDeleted": 137,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 552,
       "cognitiveMaxName": "PlanModels",
@@ -6711,9 +6711,9 @@
       "nestingMax": 2
     },
     "src/ui/MoveTo.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 112,
+      "churnDeleted": 19,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 13,
       "cognitiveMaxName": "MoveToButtons",
@@ -6733,9 +6733,9 @@
       "nestingMax": 1
     },
     "src/ui/Optimizer.tsx": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 10,
+      "churn": 4,
+      "churnAdded": 321,
+      "churnDeleted": 13,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 124,
       "cognitiveMaxName": "OptimizerPage",
@@ -6777,9 +6777,9 @@
       "nestingMax": 1
     },
     "src/ui/Output.tsx": {
-      "churn": 1,
-      "churnAdded": 8,
-      "churnDeleted": 0,
+      "churn": 35,
+      "churnAdded": 848,
+      "churnDeleted": 240,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 30,
       "cognitiveMaxName": "Output",
@@ -6799,9 +6799,9 @@
       "nestingMax": 1
     },
     "src/ui/PieceList.tsx": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 8,
+      "churnAdded": 91,
+      "churnDeleted": 21,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 10,
       "cognitiveMaxName": "PieceList",
@@ -6843,9 +6843,9 @@
       "nestingMax": 0
     },
     "src/ui/PieceSize.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 12,
+      "churnAdded": 118,
+      "churnDeleted": 43,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 12,
       "cognitiveMaxName": "PieceSize",
@@ -6865,9 +6865,9 @@
       "nestingMax": 1
     },
     "src/ui/PrintClient.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 109,
+      "churnDeleted": 10,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 18,
       "cognitiveMaxName": "PrintClient",
@@ -6887,9 +6887,9 @@
       "nestingMax": 1
     },
     "src/ui/PrintSheet.tsx": {
-      "churn": 4,
-      "churnAdded": 20,
-      "churnDeleted": 7,
+      "churn": 22,
+      "churnAdded": 539,
+      "churnDeleted": 183,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 27,
       "cognitiveMaxName": "PrintSheet",
@@ -6909,9 +6909,9 @@
       "nestingMax": 0
     },
     "src/ui/ProblemBanner.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 212,
+      "churnDeleted": 76,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 17,
       "cognitiveMaxName": "ProblemBanner",
@@ -6931,9 +6931,9 @@
       "nestingMax": 1
     },
     "src/ui/ProductPicker.tsx": {
-      "churn": 2,
-      "churnAdded": 5,
-      "churnDeleted": 11,
+      "churn": 10,
+      "churnAdded": 292,
+      "churnDeleted": 32,
       "cognitiveMax": 16,
       "cognitiveMaxLine": 108,
       "cognitiveMaxName": "ProductPicker",
@@ -6953,9 +6953,9 @@
       "nestingMax": 1
     },
     "src/ui/Project.tsx": {
-      "churn": 13,
-      "churnAdded": 360,
-      "churnDeleted": 252,
+      "churn": 116,
+      "churnAdded": 5581,
+      "churnDeleted": 3724,
       "cognitiveMax": 62,
       "cognitiveMaxLine": 1726,
       "cognitiveMaxName": "RoomSection",
@@ -6975,9 +6975,9 @@
       "nestingMax": 2
     },
     "src/ui/ProjectSettings.tsx": {
-      "churn": 1,
-      "churnAdded": 8,
-      "churnDeleted": 2,
+      "churn": 6,
+      "churnAdded": 207,
+      "churnDeleted": 58,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 126,
       "cognitiveMaxName": "(callback of map)",
@@ -6997,9 +6997,9 @@
       "nestingMax": 1
     },
     "src/ui/ProjectTemplates.tsx": {
-      "churn": 1,
-      "churnAdded": 18,
-      "churnDeleted": 8,
+      "churn": 8,
+      "churnAdded": 441,
+      "churnDeleted": 135,
       "cognitiveMax": 12,
       "cognitiveMaxLine": 179,
       "cognitiveMaxName": "ProjectTemplateList",
@@ -7019,9 +7019,9 @@
       "nestingMax": 4
     },
     "src/ui/RenderDialog.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 10,
+      "churnAdded": 219,
+      "churnDeleted": 21,
       "cognitiveMax": 16,
       "cognitiveMaxLine": 29,
       "cognitiveMaxName": "RenderDialog",
@@ -7041,9 +7041,9 @@
       "nestingMax": 2
     },
     "src/ui/Replace.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 11,
+      "churnAdded": 170,
+      "churnDeleted": 48,
       "cognitiveMax": 9,
       "cognitiveMaxLine": 27,
       "cognitiveMaxName": "ReplaceDialog",
@@ -7063,9 +7063,9 @@
       "nestingMax": 1
     },
     "src/ui/ReviewPack.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 176,
+      "churnDeleted": 28,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 27,
       "cognitiveMaxName": "ReviewPackDialog",
@@ -7107,9 +7107,9 @@
       "nestingMax": 1
     },
     "src/ui/RoomDrawings.tsx": {
-      "churn": 4,
-      "churnAdded": 51,
-      "churnDeleted": 11,
+      "churn": 13,
+      "churnAdded": 1501,
+      "churnDeleted": 36,
       "cognitiveMax": 58,
       "cognitiveMaxLine": 106,
       "cognitiveMaxName": "RoomPlan",
@@ -7129,9 +7129,9 @@
       "nestingMax": 2
     },
     "src/ui/RoomFeatures.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 205,
+      "churnDeleted": 4,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 28,
       "cognitiveMaxName": "newFeature",
@@ -7151,9 +7151,9 @@
       "nestingMax": 1
     },
     "src/ui/RoomFill.tsx": {
-      "churn": 4,
-      "churnAdded": 21,
-      "churnDeleted": 116,
+      "churn": 16,
+      "churnAdded": 1143,
+      "churnDeleted": 366,
       "cognitiveMax": 26,
       "cognitiveMaxLine": 291,
       "cognitiveMaxName": "RoomFill",
@@ -7173,9 +7173,9 @@
       "nestingMax": 2
     },
     "src/ui/RoomSurfaces.tsx": {
-      "churn": 2,
-      "churnAdded": 7,
-      "churnDeleted": 16,
+      "churn": 10,
+      "churnAdded": 418,
+      "churnDeleted": 26,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 202,
       "cognitiveMaxName": "FloorBackground",
@@ -7217,9 +7217,9 @@
       "nestingMax": 1
     },
     "src/ui/RunRequests.tsx": {
-      "churn": 1,
-      "churnAdded": 30,
-      "churnDeleted": 0,
+      "churn": 11,
+      "churnAdded": 1258,
+      "churnDeleted": 94,
       "cognitiveMax": 25,
       "cognitiveMaxLine": 349,
       "cognitiveMaxName": "AskRunParts",
@@ -7239,9 +7239,9 @@
       "nestingMax": 2
     },
     "src/ui/SaveToCatalog.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 2,
+      "churn": 6,
+      "churnAdded": 189,
+      "churnDeleted": 51,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 59,
       "cognitiveMaxName": "CatalogSaveForm",
@@ -7261,9 +7261,9 @@
       "nestingMax": 1
     },
     "src/ui/SavedData.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 12,
+      "churnAdded": 626,
+      "churnDeleted": 100,
       "cognitiveMax": 19,
       "cognitiveMaxLine": 83,
       "cognitiveMaxName": "SavedDataPanel",
@@ -7283,9 +7283,9 @@
       "nestingMax": 1
     },
     "src/ui/Selection.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 20,
+      "churnAdded": 577,
+      "churnDeleted": 106,
       "cognitiveMax": 18,
       "cognitiveMaxLine": 20,
       "cognitiveMaxName": "SelectionCard",
@@ -7305,9 +7305,9 @@
       "nestingMax": 1
     },
     "src/ui/SellerLinks.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 6,
+      "churn": 6,
+      "churnAdded": 157,
+      "churnDeleted": 14,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 42,
       "cognitiveMaxName": "takePicture",
@@ -7327,9 +7327,9 @@
       "nestingMax": 1
     },
     "src/ui/Settings.tsx": {
-      "churn": 1,
-      "churnAdded": 0,
-      "churnDeleted": 34,
+      "churn": 10,
+      "churnAdded": 131,
+      "churnDeleted": 45,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 18,
       "cognitiveMaxName": "SettingsDialog",
@@ -7349,9 +7349,9 @@
       "nestingMax": 0
     },
     "src/ui/Share.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 371,
+      "churnDeleted": 321,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 27,
       "cognitiveMaxName": "check",
@@ -7371,9 +7371,9 @@
       "nestingMax": 1
     },
     "src/ui/ShareCode.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 7,
+      "churn": 6,
+      "churnAdded": 272,
+      "churnDeleted": 42,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 30,
       "cognitiveMaxName": "CopyCodeDialog",
@@ -7393,9 +7393,9 @@
       "nestingMax": 2
     },
     "src/ui/ShareDialogs.tsx": {
-      "churn": 2,
-      "churnAdded": 5,
-      "churnDeleted": 14,
+      "churn": 8,
+      "churnAdded": 359,
+      "churnDeleted": 43,
       "cognitiveMax": 17,
       "cognitiveMaxLine": 154,
       "cognitiveMaxName": "SharedItemFor",
@@ -7415,9 +7415,9 @@
       "nestingMax": 2
     },
     "src/ui/SheetHandle.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 128,
+      "churnDeleted": 2,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 93,
       "cognitiveMaxName": "onKeyDown",
@@ -7437,9 +7437,9 @@
       "nestingMax": 2
     },
     "src/ui/Sheets.tsx": {
-      "churn": 1,
-      "churnAdded": 214,
-      "churnDeleted": 62,
+      "churn": 13,
+      "churnAdded": 597,
+      "churnDeleted": 161,
       "cognitiveMax": 10,
       "cognitiveMaxLine": 373,
       "cognitiveMaxName": "(callback of map)",
@@ -7459,9 +7459,9 @@
       "nestingMax": 1
     },
     "src/ui/Shopping.tsx": {
-      "churn": 1,
-      "churnAdded": 11,
-      "churnDeleted": 8,
+      "churn": 23,
+      "churnAdded": 699,
+      "churnDeleted": 250,
       "cognitiveMax": 41,
       "cognitiveMaxLine": 389,
       "cognitiveMaxName": "Line",
@@ -7481,9 +7481,9 @@
       "nestingMax": 2
     },
     "src/ui/SizeShareField.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 71,
+      "churnDeleted": 1,
       "cognitiveMax": 9,
       "cognitiveMaxLine": 5,
       "cognitiveMaxName": "SizeShareField",
@@ -7503,9 +7503,9 @@
       "nestingMax": 1
     },
     "src/ui/StraightenPhoto.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 177,
+      "churnDeleted": 13,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 37,
       "cognitiveMaxName": "StraightenPhoto",
@@ -7525,9 +7525,9 @@
       "nestingMax": 1
     },
     "src/ui/StructureTree.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 181,
+      "churnDeleted": 1,
       "cognitiveMax": 23,
       "cognitiveMaxLine": 76,
       "cognitiveMaxName": "onKey",
@@ -7547,9 +7547,9 @@
       "nestingMax": 4
     },
     "src/ui/TemplateRevision.tsx": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 10,
+      "churnAdded": 184,
+      "churnDeleted": 30,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 52,
       "cognitiveMaxName": "TemplateNotice",
@@ -7569,9 +7569,9 @@
       "nestingMax": 1
     },
     "src/ui/Templates.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 115,
+      "churnDeleted": 48,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 17,
       "cognitiveMaxName": "templateGlyph",
@@ -7591,9 +7591,9 @@
       "nestingMax": 0
     },
     "src/ui/Variables.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 14,
+      "churnAdded": 993,
+      "churnDeleted": 202,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 128,
       "cognitiveMaxName": "BindControl",
@@ -7613,9 +7613,9 @@
       "nestingMax": 2
     },
     "src/ui/ViewOptions.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 54,
+      "churnDeleted": 6,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 10,
       "cognitiveMaxName": "ViewOptions",
@@ -7635,9 +7635,9 @@
       "nestingMax": 1
     },
     "src/ui/WallBackground.tsx": {
-      "churn": 5,
-      "churnAdded": 54,
-      "churnDeleted": 26,
+      "churn": 13,
+      "churnAdded": 452,
+      "churnDeleted": 82,
       "cognitiveMax": 23,
       "cognitiveMaxLine": 24,
       "cognitiveMaxName": "WallBackground",
@@ -7657,9 +7657,9 @@
       "nestingMax": 1
     },
     "src/ui/WallBehind.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 4,
+      "churnAdded": 72,
+      "churnDeleted": 3,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 19,
       "cognitiveMaxName": "WallBehind",
@@ -7679,9 +7679,9 @@
       "nestingMax": 1
     },
     "src/ui/WallFill.tsx": {
-      "churn": 2,
-      "churnAdded": 46,
-      "churnDeleted": 136,
+      "churn": 17,
+      "churnAdded": 815,
+      "churnDeleted": 386,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 158,
       "cognitiveMaxName": "WallFill",
@@ -7701,9 +7701,9 @@
       "nestingMax": 2
     },
     "src/ui/Wizard.tsx": {
-      "churn": 5,
-      "churnAdded": 46,
-      "churnDeleted": 719,
+      "churn": 32,
+      "churnAdded": 1729,
+      "churnDeleted": 1171,
       "cognitiveMax": 27,
       "cognitiveMaxLine": 114,
       "cognitiveMaxName": "Wizard",
@@ -7745,8 +7745,8 @@
       "nestingMax": 1
     },
     "src/ui/catalogFinder.ts": {
-      "churn": 1,
-      "churnAdded": 24,
+      "churn": 2,
+      "churnAdded": 75,
       "churnDeleted": 2,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 47,
@@ -7767,9 +7767,9 @@
       "nestingMax": 2
     },
     "src/ui/controls.tsx": {
-      "churn": 2,
-      "churnAdded": 13,
-      "churnDeleted": 1,
+      "churn": 30,
+      "churnAdded": 805,
+      "churnDeleted": 159,
       "cognitiveMax": 17,
       "cognitiveMaxLine": 141,
       "cognitiveMaxName": "rovingKeys",
@@ -7789,9 +7789,9 @@
       "nestingMax": 1
     },
     "src/ui/cutTitle.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 45,
+      "churnDeleted": 3,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 16,
       "cognitiveMaxName": "syncCutTitle",
@@ -7811,8 +7811,8 @@
       "nestingMax": 1
     },
     "src/ui/editorShortcuts.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 21,
       "churnDeleted": 0,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 2,
@@ -7833,9 +7833,9 @@
       "nestingMax": 2
     },
     "src/ui/fillParts.tsx": {
-      "churn": 2,
-      "churnAdded": 168,
-      "churnDeleted": 14,
+      "churn": 5,
+      "churnAdded": 314,
+      "churnDeleted": 15,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 12,
       "cognitiveMaxName": "Field",
@@ -7855,9 +7855,9 @@
       "nestingMax": 1
     },
     "src/ui/i18n.tsx": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 15,
+      "churnDeleted": 1,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 11,
       "cognitiveMaxName": "(callback of map)",
@@ -7877,9 +7877,9 @@
       "nestingMax": 0
     },
     "src/ui/icons.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 0,
+      "churn": 12,
+      "churnAdded": 89,
+      "churnDeleted": 5,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 73,
       "cognitiveMaxName": "Icon",
@@ -7899,9 +7899,9 @@
       "nestingMax": 0
     },
     "src/ui/info/features.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 1444,
+      "churnDeleted": 1,
       "cognitiveMax": 0,
       "cognitiveMaxLine": 5,
       "cognitiveMaxName": "(module)",
@@ -7921,9 +7921,9 @@
       "nestingMax": 0
     },
     "src/ui/pieceDrag.ts": {
-      "churn": 1,
-      "churnAdded": 10,
-      "churnDeleted": 6,
+      "churn": 7,
+      "churnAdded": 221,
+      "churnDeleted": 43,
       "cognitiveMax": 10,
       "cognitiveMaxLine": 82,
       "cognitiveMaxName": "onMove",
@@ -7943,8 +7943,8 @@
       "nestingMax": 2
     },
     "src/ui/pieceLockHint.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 20,
       "churnDeleted": 0,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 14,
@@ -8075,9 +8075,9 @@
       "nestingMax": 0
     },
     "src/ui/shell/LanguageMenu.tsx": {
-      "churn": 2,
-      "churnAdded": 30,
-      "churnDeleted": 16,
+      "churn": 7,
+      "churnAdded": 127,
+      "churnDeleted": 25,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 32,
       "cognitiveMaxName": "choosePrintLang",
@@ -8097,9 +8097,9 @@
       "nestingMax": 2
     },
     "src/ui/shell/MoreMenu.tsx": {
-      "churn": 2,
-      "churnAdded": 23,
-      "churnDeleted": 4,
+      "churn": 32,
+      "churnAdded": 697,
+      "churnDeleted": 307,
       "cognitiveMax": 20,
       "cognitiveMaxLine": 35,
       "cognitiveMaxName": "MoreMenu",
@@ -8141,9 +8141,9 @@
       "nestingMax": 1
     },
     "src/ui/shell/ProjectsPage.tsx": {
-      "churn": 7,
-      "churnAdded": 70,
-      "churnDeleted": 34,
+      "churn": 34,
+      "churnAdded": 753,
+      "churnDeleted": 269,
       "cognitiveMax": 15,
       "cognitiveMaxLine": 52,
       "cognitiveMaxName": "ProjectsPage",
@@ -8251,9 +8251,9 @@
       "nestingMax": 0
     },
     "src/ui/shell/files.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 102,
+      "churnDeleted": 8,
       "cognitiveMax": 14,
       "cognitiveMaxLine": 49,
       "cognitiveMaxName": "downloadFrontSvg",
@@ -8273,9 +8273,9 @@
       "nestingMax": 2
     },
     "src/ui/shell/importFile.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 132,
+      "churnDeleted": 9,
       "cognitiveMax": 17,
       "cognitiveMaxLine": 49,
       "cognitiveMaxName": "importDocument",
@@ -8383,8 +8383,8 @@
       "nestingMax": 0
     },
     "src/ui/upLevel.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 20,
       "churnDeleted": 0,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 10,
@@ -8405,9 +8405,9 @@
       "nestingMax": 1
     },
     "src/ui/useEstimate.ts": {
-      "churn": 2,
-      "churnAdded": 22,
-      "churnDeleted": 3,
+      "churn": 7,
+      "churnAdded": 142,
+      "churnDeleted": 12,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 81,
       "cognitiveMaxName": "runPriced (callback of useMemo)",
@@ -8427,9 +8427,9 @@
       "nestingMax": 2
     },
     "src/ui/useNesting.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 10,
+      "churnAdded": 114,
+      "churnDeleted": 48,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 28,
       "cognitiveMaxName": "timer (callback of setTimeout)",
@@ -8449,9 +8449,9 @@
       "nestingMax": 2
     },
     "src/ui/viewChoice.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 6,
+      "churnAdded": 88,
+      "churnDeleted": 28,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 30,
       "cognitiveMaxName": "defaultView",
@@ -8471,8 +8471,8 @@
       "nestingMax": 0
     },
     "src/ui/wallFinishTarget.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 27,
       "churnDeleted": 0,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 5,
@@ -8537,9 +8537,9 @@
       "nestingMax": 2
     },
     "src/viewer/AR.tsx": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 10,
+      "churnAdded": 1802,
+      "churnDeleted": 179,
       "cognitiveMax": 25,
       "cognitiveMaxLine": 702,
       "cognitiveMaxName": "(callback of useFrame)",
@@ -8559,9 +8559,9 @@
       "nestingMax": 3
     },
     "src/viewer/ExplodedWhy.tsx": {
-      "churn": 1,
-      "churnAdded": 4,
-      "churnDeleted": 2,
+      "churn": 4,
+      "churnAdded": 32,
+      "churnDeleted": 11,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 9,
       "cognitiveMaxName": "ExplodedWhy",
@@ -8581,9 +8581,9 @@
       "nestingMax": 1
     },
     "src/viewer/Viewer3D.tsx": {
-      "churn": 4,
-      "churnAdded": 45,
-      "churnDeleted": 287,
+      "churn": 70,
+      "churnAdded": 3831,
+      "churnDeleted": 3113,
       "cognitiveMax": 71,
       "cognitiveMaxLine": 87,
       "cognitiveMaxName": "Viewer3D",
@@ -8603,9 +8603,9 @@
       "nestingMax": 1
     },
     "src/viewer/ViewerScene.tsx": {
-      "churn": 4,
-      "churnAdded": 80,
-      "churnDeleted": 94,
+      "churn": 17,
+      "churnAdded": 2184,
+      "churnDeleted": 190,
       "cognitiveMax": 35,
       "cognitiveMaxLine": 159,
       "cognitiveMaxName": "ThreeMore",
@@ -8625,9 +8625,9 @@
       "nestingMax": 3
     },
     "src/viewer/arPlace.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 2,
+      "churn": 7,
+      "churnAdded": 467,
+      "churnDeleted": 14,
       "cognitiveMax": 6,
       "cognitiveMaxLine": 222,
       "cognitiveMaxName": "wallsCorner",
@@ -8647,9 +8647,9 @@
       "nestingMax": 2
     },
     "src/viewer/axisDrag.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 2,
+      "churnAdded": 129,
+      "churnDeleted": 1,
       "cognitiveMax": 7,
       "cognitiveMaxLine": 100,
       "cognitiveMaxName": "cancel",
@@ -8713,9 +8713,9 @@
       "nestingMax": 1
     },
     "src/viewer/exportScene.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 50,
+      "churnDeleted": 2,
       "cognitiveMax": 4,
       "cognitiveMaxLine": 24,
       "cognitiveMaxName": "(callback of traverse)",
@@ -8735,9 +8735,9 @@
       "nestingMax": 2
     },
     "src/viewer/heightDrag.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 5,
+      "churnAdded": 163,
+      "churnDeleted": 112,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 34,
       "cognitiveMaxName": "(callback of drag)",
@@ -8779,9 +8779,9 @@
       "nestingMax": 3
     },
     "src/viewer/modelResize.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 4,
+      "churnAdded": 168,
+      "churnDeleted": 114,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 40,
       "cognitiveMaxName": "(callback of drag)",
@@ -8801,9 +8801,9 @@
       "nestingMax": 1
     },
     "src/viewer/orbiting.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 8,
+      "churnAdded": 364,
+      "churnDeleted": 52,
       "cognitiveMax": 25,
       "cognitiveMaxLine": 187,
       "cognitiveMaxName": "nextBudget",
@@ -8823,9 +8823,9 @@
       "nestingMax": 2
     },
     "src/viewer/panelResources.ts": {
-      "churn": 1,
-      "churnAdded": 67,
-      "churnDeleted": 39,
+      "churn": 7,
+      "churnAdded": 364,
+      "churnDeleted": 59,
       "cognitiveMax": 11,
       "cognitiveMaxLine": 77,
       "cognitiveMaxName": "lookKey",
@@ -8845,9 +8845,9 @@
       "nestingMax": 2
     },
     "src/viewer/pathtrace.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 7,
+      "churnAdded": 241,
+      "churnDeleted": 61,
       "cognitiveMax": 3,
       "cognitiveMaxLine": 49,
       "cognitiveMaxName": "startRender",
@@ -8867,8 +8867,8 @@
       "nestingMax": 1
     },
     "src/viewer/pathtraceGpu.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 1,
+      "churnAdded": 76,
       "churnDeleted": 0,
       "cognitiveMax": 8,
       "cognitiveMaxLine": 41,
@@ -8889,9 +8889,9 @@
       "nestingMax": 2
     },
     "src/viewer/pieceDrag.ts": {
-      "churn": 0,
-      "churnAdded": 0,
-      "churnDeleted": 0,
+      "churn": 9,
+      "churnAdded": 312,
+      "churnDeleted": 25,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 148,
       "cognitiveMaxName": "press (callback of useCallback)",
@@ -8911,8 +8911,8 @@
       "nestingMax": 2
     },
     "src/viewer/renderBridge.ts": {
-      "churn": 0,
-      "churnAdded": 0,
+      "churn": 2,
+      "churnAdded": 52,
       "churnDeleted": 0,
       "cognitiveMax": 2,
       "cognitiveMaxLine": 30,
@@ -8955,9 +8955,9 @@
       "nestingMax": 4
     },
     "src/viewer/section.ts": {
-      "churn": 1,
-      "churnAdded": 2,
-      "churnDeleted": 1,
+      "churn": 6,
+      "churnAdded": 51,
+      "churnDeleted": 10,
       "cognitiveMax": 1,
       "cognitiveMaxLine": 34,
       "cognitiveMaxName": "cutAt",
@@ -8999,9 +8999,9 @@
       "nestingMax": 3
     },
     "src/viewer/wallPictureDrag.ts": {
-      "churn": 1,
-      "churnAdded": 1,
-      "churnDeleted": 1,
+      "churn": 3,
+      "churnAdded": 211,
+      "churnDeleted": 2,
       "cognitiveMax": 13,
       "cognitiveMaxLine": 173,
       "cognitiveMaxName": "cancel",
@@ -9021,9 +9021,9 @@
       "nestingMax": 3
     },
     "supabase/functions/assistant/index.ts": {
-      "churn": 2,
-      "churnAdded": 13,
-      "churnDeleted": 5,
+      "churn": 5,
+      "churnAdded": 264,
+      "churnDeleted": 97,
       "cognitiveMax": 29,
       "cognitiveMaxLine": 79,
       "cognitiveMaxName": "(callback of serve)",
@@ -9043,9 +9043,9 @@
       "nestingMax": 2
     },
     "supabase/functions/assistant/prompt.ts": {
-      "churn": 1,
-      "churnAdded": 8,
-      "churnDeleted": 0,
+      "churn": 3,
+      "churnAdded": 150,
+      "churnDeleted": 4,
       "cognitiveMax": 5,
       "cognitiveMaxLine": 43,
       "cognitiveMaxName": "(callback of map)",
@@ -9067,284 +9067,284 @@
   },
   "hotspots": [
     {
-      "churn": 13,
+      "churn": 116,
       "cyclomaticSum": 538,
       "loc": 2247,
       "path": "src/ui/Project.tsx",
-      "score": 6994
+      "score": 62408
     },
     {
-      "churn": 6,
-      "cyclomaticSum": 734,
-      "loc": 1662,
-      "path": "src/core/design.ts",
-      "score": 4404
-    },
-    {
-      "churn": 5,
-      "cyclomaticSum": 601,
-      "loc": 2354,
-      "path": "src/ui/Inspector.tsx",
-      "score": 3005
-    },
-    {
-      "churn": 8,
-      "cyclomaticSum": 348,
-      "loc": 1734,
-      "path": "src/ui/CatalogPage.tsx",
-      "score": 2784
-    },
-    {
-      "churn": 5,
+      "churn": 107,
       "cyclomaticSum": 483,
       "loc": 1377,
       "path": "src/store/designStore.ts",
-      "score": 2415
+      "score": 51681
     },
     {
-      "churn": 4,
-      "cyclomaticSum": 554,
-      "loc": 2009,
-      "path": "src/viewer/ViewerScene.tsx",
-      "score": 2216
+      "churn": 69,
+      "cyclomaticSum": 601,
+      "loc": 2354,
+      "path": "src/ui/Inspector.tsx",
+      "score": 41469
     },
     {
-      "churn": 4,
-      "cyclomaticSum": 513,
-      "loc": 1472,
-      "path": "src/ui/RoomDrawings.tsx",
-      "score": 2052
+      "churn": 52,
+      "cyclomaticSum": 734,
+      "loc": 1662,
+      "path": "src/core/design.ts",
+      "score": 38168
     },
     {
-      "churn": 5,
-      "cyclomaticSum": 385,
-      "loc": 1310,
-      "path": "src/core/roomfill.ts",
-      "score": 1925
-    },
-    {
-      "churn": 3,
-      "cyclomaticSum": 546,
-      "loc": 858,
-      "path": "src/core/projectValidate.ts",
-      "score": 1638
-    },
-    {
-      "churn": 3,
-      "cyclomaticSum": 401,
-      "loc": 1165,
-      "path": "src/core/assembly.ts",
-      "score": 1203
-    },
-    {
-      "churn": 3,
-      "cyclomaticSum": 375,
-      "loc": 1089,
-      "path": "src/core/room.ts",
-      "score": 1125
-    },
-    {
-      "churn": 4,
-      "cyclomaticSum": 246,
-      "loc": 627,
-      "path": "src/core/repairs.ts",
-      "score": 984
-    },
-    {
-      "churn": 5,
-      "cyclomaticSum": 196,
-      "loc": 522,
-      "path": "src/core/variables.ts",
-      "score": 980
-    },
-    {
-      "churn": 4,
+      "churn": 70,
       "cyclomaticSum": 234,
       "loc": 610,
       "path": "src/viewer/Viewer3D.tsx",
-      "score": 936
+      "score": 16380
     },
     {
-      "churn": 5,
-      "cyclomaticSum": 170,
-      "loc": 856,
-      "path": "src/persist/db.ts",
-      "score": 850
-    },
-    {
-      "churn": 7,
-      "cyclomaticSum": 113,
-      "loc": 484,
-      "path": "src/ui/shell/ProjectsPage.tsx",
-      "score": 791
-    },
-    {
-      "churn": 4,
-      "cyclomaticSum": 184,
-      "loc": 574,
-      "path": "src/core/materials.ts",
-      "score": 736
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 345,
-      "loc": 1090,
-      "path": "src/core/wallfill.ts",
-      "score": 690
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 323,
-      "loc": 650,
-      "path": "src/core/projectTemplate.ts",
-      "score": 646
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 316,
-      "loc": 765,
-      "path": "src/core/projectWorktops.ts",
-      "score": 632
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 302,
-      "loc": 777,
-      "path": "src/core/variableCore.ts",
-      "score": 604
-    },
-    {
-      "churn": 4,
-      "cyclomaticSum": 143,
-      "loc": 672,
-      "path": "src/ui/RoomFill.tsx",
-      "score": 572
-    },
-    {
-      "churn": 5,
-      "cyclomaticSum": 110,
-      "loc": 389,
-      "path": "src/ui/Wizard.tsx",
-      "score": 550
-    },
-    {
-      "churn": 7,
-      "cyclomaticSum": 76,
-      "loc": 212,
-      "path": "src/ui/App.tsx",
-      "score": 532
-    },
-    {
-      "churn": 6,
-      "cyclomaticSum": 81,
-      "loc": 425,
-      "path": "src/persist/gltfRoom.ts",
-      "score": 486
-    },
-    {
-      "churn": 4,
-      "cyclomaticSum": 120,
-      "loc": 491,
-      "path": "src/ui/Catalog.tsx",
-      "score": 480
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 239,
-      "loc": 583,
-      "path": "src/core/sets.ts",
-      "score": 478
-    },
-    {
-      "churn": 3,
-      "cyclomaticSum": 153,
-      "loc": 852,
-      "path": "src/ui/Dialogs.tsx",
-      "score": 459
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 225,
-      "loc": 608,
-      "path": "src/ui/MaterialDialog.tsx",
-      "score": 450
-    },
-    {
-      "churn": 3,
-      "cyclomaticSum": 146,
-      "loc": 579,
-      "path": "src/core/fasteners.ts",
-      "score": 438
-    },
-    {
-      "churn": 3,
-      "cyclomaticSum": 134,
-      "loc": 486,
-      "path": "src/persist/backup.ts",
-      "score": 402
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 194,
-      "loc": 535,
-      "path": "src/core/projectProfiles.ts",
-      "score": 388
-    },
-    {
-      "churn": 3,
-      "cyclomaticSum": 129,
-      "loc": 284,
-      "path": "src/core/projectSettings.ts",
-      "score": 387
-    },
-    {
-      "churn": 2,
-      "cyclomaticSum": 193,
-      "loc": 798,
-      "path": "src/core/wizard/steps.ts",
-      "score": 386
-    },
-    {
-      "churn": 1,
+      "churn": 38,
       "cyclomaticSum": 366,
       "loc": 1225,
       "path": "src/ui/Elevation.tsx",
-      "score": 366
+      "score": 13908
     },
     {
-      "churn": 1,
+      "churn": 32,
       "cyclomaticSum": 350,
       "loc": 1585,
       "path": "src/core/cabinet.ts",
-      "score": 350
+      "score": 11200
     },
     {
-      "churn": 2,
-      "cyclomaticSum": 173,
-      "loc": 551,
-      "path": "packages/nesting/src/place.ts",
-      "score": 346
+      "churn": 17,
+      "cyclomaticSum": 554,
+      "loc": 2009,
+      "path": "src/viewer/ViewerScene.tsx",
+      "score": 9418
     },
     {
-      "churn": 2,
+      "churn": 56,
+      "cyclomaticSum": 153,
+      "loc": 852,
+      "path": "src/ui/Dialogs.tsx",
+      "score": 8568
+    },
+    {
+      "churn": 22,
+      "cyclomaticSum": 385,
+      "loc": 1310,
+      "path": "src/core/roomfill.ts",
+      "score": 8470
+    },
+    {
+      "churn": 22,
+      "cyclomaticSum": 375,
+      "loc": 1089,
+      "path": "src/core/room.ts",
+      "score": 8250
+    },
+    {
+      "churn": 104,
+      "cyclomaticSum": 76,
+      "loc": 212,
+      "path": "src/ui/App.tsx",
+      "score": 7904
+    },
+    {
+      "churn": 22,
+      "cyclomaticSum": 348,
+      "loc": 1734,
+      "path": "src/ui/CatalogPage.tsx",
+      "score": 7656
+    },
+    {
+      "churn": 22,
+      "cyclomaticSum": 345,
+      "loc": 1090,
+      "path": "src/core/wallfill.ts",
+      "score": 7590
+    },
+    {
+      "churn": 13,
+      "cyclomaticSum": 513,
+      "loc": 1472,
+      "path": "src/ui/RoomDrawings.tsx",
+      "score": 6669
+    },
+    {
+      "churn": 35,
+      "cyclomaticSum": 182,
+      "loc": 608,
+      "path": "src/ui/Output.tsx",
+      "score": 6370
+    },
+    {
+      "churn": 35,
+      "cyclomaticSum": 170,
+      "loc": 856,
+      "path": "src/persist/db.ts",
+      "score": 5950
+    },
+    {
+      "churn": 13,
+      "cyclomaticSum": 401,
+      "loc": 1165,
+      "path": "src/core/assembly.ts",
+      "score": 5213
+    },
+    {
+      "churn": 43,
+      "cyclomaticSum": 120,
+      "loc": 491,
+      "path": "src/ui/Catalog.tsx",
+      "score": 5160
+    },
+    {
+      "churn": 9,
+      "cyclomaticSum": 546,
+      "loc": 858,
+      "path": "src/core/projectValidate.ts",
+      "score": 4914
+    },
+    {
+      "churn": 15,
+      "cyclomaticSum": 323,
+      "loc": 650,
+      "path": "src/core/projectTemplate.ts",
+      "score": 4845
+    },
+    {
+      "churn": 22,
+      "cyclomaticSum": 193,
+      "loc": 798,
+      "path": "src/core/wizard/steps.ts",
+      "score": 4246
+    },
+    {
+      "churn": 30,
+      "cyclomaticSum": 131,
+      "loc": 642,
+      "path": "src/ui/controls.tsx",
+      "score": 3930
+    },
+    {
+      "churn": 34,
+      "cyclomaticSum": 113,
+      "loc": 484,
+      "path": "src/ui/shell/ProjectsPage.tsx",
+      "score": 3842
+    },
+    {
+      "churn": 23,
+      "cyclomaticSum": 163,
+      "loc": 653,
+      "path": "src/ui/Shopping.tsx",
+      "score": 3749
+    },
+    {
+      "churn": 15,
+      "cyclomaticSum": 246,
+      "loc": 627,
+      "path": "src/core/repairs.ts",
+      "score": 3690
+    },
+    {
+      "churn": 32,
+      "cyclomaticSum": 110,
+      "loc": 389,
+      "path": "src/ui/Wizard.tsx",
+      "score": 3520
+    },
+    {
+      "churn": 19,
+      "cyclomaticSum": 185,
+      "loc": 958,
+      "path": "src/ui/Editors.tsx",
+      "score": 3515
+    },
+    {
+      "churn": 11,
+      "cyclomaticSum": 315,
+      "loc": 1163,
+      "path": "src/ui/RunRequests.tsx",
+      "score": 3465
+    },
+    {
+      "churn": 21,
+      "cyclomaticSum": 156,
+      "loc": 458,
+      "path": "src/core/arrange.ts",
+      "score": 3276
+    },
+    {
+      "churn": 16,
+      "cyclomaticSum": 196,
+      "loc": 522,
+      "path": "src/core/variables.ts",
+      "score": 3136
+    },
+    {
+      "churn": 13,
+      "cyclomaticSum": 239,
+      "loc": 583,
+      "path": "src/core/sets.ts",
+      "score": 3107
+    },
+    {
+      "churn": 17,
       "cyclomaticSum": 173,
       "loc": 713,
       "path": "src/ui/Models3D.tsx",
-      "score": 346
+      "score": 2941
     },
     {
-      "churn": 3,
-      "cyclomaticSum": 112,
-      "loc": 353,
-      "path": "src/core/roomScan.ts",
-      "score": 336
+      "churn": 13,
+      "cyclomaticSum": 225,
+      "loc": 608,
+      "path": "src/ui/MaterialDialog.tsx",
+      "score": 2925
     },
     {
-      "churn": 4,
-      "cyclomaticSum": 82,
-      "loc": 250,
-      "path": "src/store/themeVars.ts",
-      "score": 328
+      "churn": 10,
+      "cyclomaticSum": 287,
+      "loc": 1210,
+      "path": "src/viewer/AR.tsx",
+      "score": 2870
+    },
+    {
+      "churn": 15,
+      "cyclomaticSum": 184,
+      "loc": 574,
+      "path": "src/core/materials.ts",
+      "score": 2760
+    },
+    {
+      "churn": 32,
+      "cyclomaticSum": 86,
+      "loc": 395,
+      "path": "src/ui/shell/MoreMenu.tsx",
+      "score": 2752
+    },
+    {
+      "churn": 14,
+      "cyclomaticSum": 194,
+      "loc": 791,
+      "path": "src/ui/Variables.tsx",
+      "score": 2716
+    },
+    {
+      "churn": 15,
+      "cyclomaticSum": 180,
+      "loc": 697,
+      "path": "src/core/snap.ts",
+      "score": 2700
+    },
+    {
+      "churn": 26,
+      "cyclomaticSum": 99,
+      "loc": 510,
+      "path": "src/core/ro.ts",
+      "score": 2574
     }
   ],
   "method": {
@@ -9355,12 +9355,12 @@
     "fan": "fanIn and fanOut are copied from data/dependency-graph.json (distinct files, every edge kind; see its `method`).",
     "functions": "A function is a FunctionDeclaration, FunctionExpression, ArrowFunction, MethodDeclaration, Constructor, GetAccessor or SetAccessor with a body. Each is measured alone: a nested function is its own function and adds nothing to the function around it. Code outside any function is measured as the pseudo-function \"(module)\", which counts in the complexity sums and maxima but not in `functions` or `longestFunction`.",
     "history": {
-      "boundaryCommitsExcluded": 5,
-      "commitsCounted": 248,
-      "commitsReachable": 253,
-      "oldestReachableCommit": "75c64ac0f01a14959c2b9929932e286aceca820d",
-      "oldestReachableDate": "2026-11-23",
-      "shallow": true
+      "boundaryCommitsExcluded": 0,
+      "commitsCounted": 1776,
+      "commitsReachable": 1776,
+      "oldestReachableCommit": "2072adcc52ee4af169051f7cbad56c3d1cee4bcd",
+      "oldestReachableDate": "2026-10-10",
+      "shallow": false
     },
     "hotspots": "score = churn (commits) × cyclomaticSum of the file; the 40 highest are listed.",
     "inventory": "data/file-inventory.json: kind, layer, domain and exclusionReason come from path rules in tools/architecture-audit/classify.mjs (CLAUDE.md \"Repository layout\", .prettierignore). domain is the sub-directory under the layer, or for flat folders the first camel-case word of the file name (a naming heuristic). loc is null for binary files; bytes is the blob size.",
@@ -10390,10 +10390,6 @@
     "productionFiles": 381
   },
   "unavailable": [
-    {
-      "metric": "full history churn",
-      "reason": "the clone is shallow: 253 commits are reachable from the baseline (oldest 2026-11-23); churn covers only those and history may not be fetched"
-    },
     {
       "metric": "per-module bundle contribution",
       "reason": "no bundle analyser is in the repository; only chunk-level file sizes are recorded (`bundle`)"
