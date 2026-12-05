@@ -50,5 +50,11 @@ Corrections (2026-12-05):
 | Minor 7 | The `core2.ts` sentence relabelled as an inference.                                                                                                                                                                                        | S1-B         |
 | Minor 8 | Drift checked by fetch on 2026-12-05: `origin/main` is the baseline commit. Node version mismatch stays disclosed (L19).                                                                                                                   | main session |
 
+Churn counting, checked by the main session after the corrections: `metrics.json` counts a commit for a file when the
+file appears in `git log --numstat --no-renames <baseline>` (no path filter, so no history simplification):
+`src/core/cabinet.ts` 32, `src/core/room.ts` 22. A path-limited `git log --no-merges -- <file>` gives 31 and 20,
+because git simplifies history when a path is given. Both are correct counts of different things; the documents cite
+the `metrics.json` values.
+
 Deviation from the goal file, recorded here: batch S2-H was given to a `general-purpose` agent, not the read-only
 `ecc-code-explorer` the goal names, because the batch writes files.
