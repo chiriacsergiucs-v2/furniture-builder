@@ -22,7 +22,10 @@ After a save, four listeners run: folder backup (`src/persist/backup.ts:345`), t
 
 ## Failure path
 
-- A rejected `put` (quota, private mode, blocked database): the promise rejects, the status becomes failed and its text stays in the bar; the edit stays in memory and the next edit tries again (`src/ui/shell/SaveStatus.tsx:76`). There is no retry timer and no app-wide notice.
+- A rejected `put` (quota, private mode, blocked database): the promise rejects and the status becomes failed (`src/ui/shell/SaveStatus.tsx:78`, `src/ui/shell/SaveStatus.tsx:96`); the edit stays in memory and the next edit tries again (`src/ui/shell/SaveStatus.tsx:76`). There is no retry timer and no app-wide notice.
+- The failed text is on screen only on the editor page: `SaveStatus` returns `null` when `shown` is false (`src/ui/shell/SaveStatus.tsx:101`), and `shown` is `page === 'editor'` (`src/ui/shell/AppBar.tsx:377`). The effects keep running on the other pages, so a save that fails there shows nothing; the state is still failed when the user returns to the editor, until the next save. (Corrected after review pass 2: the first version said the text "stays in the bar".)
+- One text for every cause: any rejection shows "Not saved — browser storage unavailable" (`src/ui/shell/SaveStatus.tsx:21`), a full disk (quota) included; the error object is not read (`src/ui/shell/SaveStatus.tsx:78`).
+- A failed session version is swallowed: `keepSessionVersion` is called without `await` and with an empty `catch` (`src/ui/shell/SaveStatus.tsx:93`). It takes the session base out of the store before it writes (`src/store/versions.ts:24`, `src/store/designStore.ts:1106`), so after a failed write the "project as it was opened" version of that session is not kept and nothing says so (verified by reading; not reproduced).
 - A failed reopen at start: see [flow-startup-reopen](flow-startup-reopen.md).
 
 ## Issues
@@ -32,3 +35,4 @@ After a save, four listeners run: folder backup (`src/persist/backup.ts:345`), t
 3. **Double save after create and import** (redundant work; verified by reading): the wizard and the import save the document, then `load` without `fromStorage` leaves `pristine` false (`src/store/designStore.ts:504`), so the effect saves the same design again with a 0 ms delay (`src/ui/shell/importFile.ts:105`, `src/ui/shell/importFile.ts:106`, `src/ui/wizardParts.tsx:751`, `src/ui/shell/SaveStatus.tsx:80`). A project is not saved twice: `openProject` sets `projectDirtyAt: 0` (`src/store/designStore.ts:560`).
 4. **Each save fans out to four listeners** (theoretical cost): one keystroke-sized edit leads to a put, a backup debounce, three settings reads/writes in the change clock (`src/ui/SavedData.tsx:57`), a History refresh and, when signed in, a sync round.
 5. **Whole-document writes** (verified by reading): every save puts the whole design or project (`src/persist/db.ts:287`); for a project with embedded pictures or models the cost per edit was not measured.
+6. **Failure feedback is partial** (feedback; verified by reading): see the failure path — the text is hidden off the editor page, is the same for every cause, and the session-version failure has no feedback at all.

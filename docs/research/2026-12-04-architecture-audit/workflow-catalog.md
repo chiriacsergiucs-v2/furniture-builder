@@ -80,7 +80,7 @@ All statements below are verified by reading unless a label says otherwise. None
 
 ### 1. One commit path, many rebuilds
 
-Every editing flow ends in `commit` (`src/store/designStore.ts:150`) or `commitProject` (`src/store/designStore.ts:310`). `buildModel` has no cache (`src/core/build.ts:22`) and is called again by the size-lock check (`src/core/sizeLock.ts:81`), the stagger refresh (`src/store/designStore.ts:126`), the commit itself (`src/store/designStore.ts:184`), piece placement (`src/core/projectPlace.ts:212`), the derived view for fixings (`src/store/useView.ts:150`) and the material dialog (`src/ui/MaterialDialog.tsx:65`). `commitProject` runs about fourteen whole-project passes for any change (`src/store/designStore.ts:321` to `src/store/designStore.ts:363`). The count of builds per edit was derived by reading; the cost was not measured. Flows: [geometry-recalc](flows/flow-geometry-recalc.md), [dimension-change](flows/flow-dimension-change.md), [hardware-config](flows/flow-hardware-config.md).
+Every editing flow ends in `commit` (`src/store/designStore.ts:150`) or `commitProject` (`src/store/designStore.ts:310`). `buildModel` has no cache (`src/core/build.ts:22`) and is called again by the size-lock check (`src/core/sizeLock.ts:81`), the stagger refresh (`src/store/designStore.ts:126`), the commit itself (`src/store/designStore.ts:184`), piece placement (`src/core/projectPlace.ts:212`), the derived view for fixings (`src/store/useView.ts:150`) and the material dialog (`src/ui/MaterialDialog.tsx:65`). `commitProject` makes 19 function calls on the project before the engine runs, for any change (`src/store/designStore.ts:321` to `src/store/designStore.ts:356`; 16 return a project, 3 are checks; the numbered list is in [modules/store.md](modules/store.md#commitproject-passes)). The count of builds per edit was derived by reading; the cost was not measured. Flows: [geometry-recalc](flows/flow-geometry-recalc.md), [dimension-change](flows/flow-dimension-change.md), [hardware-config](flows/flow-hardware-config.md).
 
 ### 2. Nesting runs for the estimate, on every edit
 
@@ -117,6 +117,30 @@ Components that select whole objects re-render on every commit: `src/ui/shell/Mo
 ### 10. Online flows
 
 Sync covers designs, templates and pictures, not projects (`src/core/sync.ts:16`). A round reads and hashes the local library twice and lists remote records twice (`src/online/client.ts:222`, `src/online/client.ts:223`, `src/online/client.ts:332`, `src/online/client.ts:347`), and a pull triggers the next round through the saved-change bus (`src/online/client.ts:175`, `src/online/client.ts:363`). No saved-change listener reloads the open editor document (listeners: `src/ui/History.tsx:271`, `src/ui/SavedData.tsx:54`, `src/persist/backup.ts:345`, `src/online/client.ts:363`), so a pulled copy of the open design can be overwritten by the next autosave (theoretical, not reproduced). No network request was made in this audit.
+
+### 11. Circular update mechanisms (added after review pass 2)
+
+Requirement 7 asks for circular updates. **Verdict: no unbounded update loop was found by reading; every candidate
+below stops after one extra step, at a guard that is cited.** Nothing was run, so "stops" is a reading of the code
+(theoretical for the run-time count of renders and rounds). The search was the candidates the flows and review pass 2
+name, plus `git grep -n "\.subscribe(" -- src` (one store subscriber, below); it was not an exhaustive read of every
+effect that writes a store.
+
+| # | Candidate | The cycle it could form | Can it loop? | The guard that stops it |
+| --- | --- | --- | --- | --- |
+| 1 | The entered-space effect (`src/store/useEntered.ts:20`) | render → effect calls `exitEntered` → `useUi` changes → render | No. One extra render | The effect acts only while `enteredId` is set and not valid (`src/store/useEntered.ts:21`); after `exitEntered` it is `null`, and the action returns the same state when already `null` (`src/store/uiStore.ts:178`, `src/store/uiStore.ts:179`) |
+| 2 | The pin effect (`src/ui/Inspector.tsx:145`) | render → effect calls `unpin` → `useUi` changes → render | No. One extra render | `if (pinnedId && !valid)` (`src/ui/Inspector.tsx:146`); `unpin` clears `pinnedId` and returns the same state when already `null` (`src/store/uiStore.ts:174`) |
+| 3 | State set during render for the sheet request (`src/ui/shell/EditorWork.tsx:322`) | render → `setLastAsk`, `setSheetStop` → render | No. One immediate re-render | The compare `sheetAsk !== lastAsk`; `setLastAsk(sheetAsk)` is the first statement of the branch (`src/ui/shell/EditorWork.tsx:322`, `src/ui/shell/EditorWork.tsx:323`) |
+| 4 | State set during render for tap mode, selection and the tapped problem (`src/ui/shell/EditorWork.tsx:362`, `src/ui/shell/EditorWork.tsx:370`, `src/ui/shell/EditorWork.tsx:388`) | render → `setLast…` and a sheet or view change → render | No. One immediate re-render each | Each branch starts by storing the new value (`src/ui/shell/EditorWork.tsx:363`, `src/ui/shell/EditorWork.tsx:371`, `src/ui/shell/EditorWork.tsx:389`). Not a loop but a side effect in render: the branch at line 370 reads and clears a module flag (`src/ui/shell/EditorWork.tsx:373`, `src/store/uiStore.ts:188`), so a render that runs twice sees the flag only the first time (theoretical; `StrictMode` is on at `src/main.tsx:38`; not run) |
+| 5 | The same pattern in the number field (`src/ui/controls.tsx:59`) | render → `setSeen`, `setText` → render | No. One immediate re-render | `if (seen !== value)` then `setSeen(value)` (`src/ui/controls.tsx:59`, `src/ui/controls.tsx:60`) |
+| 6 | The sync pull (`src/online/client.ts:260`) | pull → `saveDesign` (`src/online/client.ts:175`) → saved-change bus → listener schedules the next round (`src/online/client.ts:363`) → pull | No, by reading: one extra round about 3 s later, which finds nothing to do. Theoretical: not run, no network request was made | After the pull the link holds the remote revision and the hash of what was stored (`src/online/client.ts:262` to `src/online/client.ts:265`), so the next plan sees neither side changed and emits no action (`src/core/sync.ts:91` to `src/core/sync.ts:95`). If the stored hash differed from the hash of the row as read back, the next round would be an upload, which writes no local row and so emits nothing (`src/online/client.ts:247` to `src/online/client.ts:257`). The conflict branch sets `again` for one more round (`src/online/client.ts:258`); its end was not traced |
+| 7 | Autosave → saved-change bus → listeners | save → listener → store write → save | No | No saved-change listener writes the open document: the four listeners are the backup, the change clock, the History list and sync (`src/persist/backup.ts:345`, `src/ui/SavedData.tsx:54`, `src/ui/History.tsx:271`, `src/online/client.ts:363`). The cost of that is observation 10: a pulled copy of the open design is not loaded |
+| 8 | The store subscriber of Keep proportions (`src/store/keepProportions.ts:13`) | store change → subscriber → store change | No | The subscriber writes a module variable and notifies its own listeners (`src/store/keepProportions.ts:15`, `src/store/keepProportions.ts:16`); it calls no store action |
+| 9 | Back closes the card (`src/ui/shell/useCardHistory.ts:27`) | card closes → `history.back()` → `popstate` → close | No, by its own design notes; the `popstate` handler was not read line by line | `pendingBack` marks the app's own back so its `popstate` is not read as a Back (`src/ui/shell/useCardHistory.ts:36`, `src/ui/shell/useCardHistory.ts:37`) |
+
+Two-way dependencies that are not update loops but are kept in step by hand: the open piece held in both `design` and
+the project's embedded copy ([geometry-recalc](flows/flow-geometry-recalc.md) issue 3), and `useUi` state validated
+against `useDesign` state in candidates 1 and 2.
 
 ## Limits of this batch
 

@@ -323,7 +323,7 @@ the analysis, which C10 and C11 judge.
 | Stage | Branch                | Pull request | Baseline commit                            | Gate (C1)                                                      | Date       |
 | ----- | --------------------- | ------------ | ------------------------------------------ | -------------------------------------------------------------- | ---------- |
 | 1     | `ccr-85a48bf3-18dved` | #393         | `ddd58af97be690e57ab149caecd7488cc2e07fe9` | PASS (`goals/reports/architecture-audit-stage1-2026-12-05.md`) | 2026-12-05 |
-| 2     | —                     | —            | —                                          | not run                                                        | —          |
+| 2     | `ccr-85a48bf3-18dved` | #394         | `ddd58af97be690e57ab149caecd7488cc2e07fe9` | PASS (`goals/reports/architecture-audit-stage2-2026-12-05.md`) | 2026-12-05 |
 | 3     | —                     | —            | —                                          | not run                                                        | —          |
 
 ## Limits

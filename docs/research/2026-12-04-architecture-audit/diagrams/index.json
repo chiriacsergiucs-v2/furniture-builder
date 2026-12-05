@@ -1084,7 +1084,7 @@
     "state": "current",
     "name": "editor-event-flow",
     "file": "diagrams/current/editor-event-flow.mmd",
-    "title": "Editor event flow: DOM events, window listeners and the channels that are not props or selectors (current state)",
+    "title": "Editor event flow: pointer and field events and the channels that are not props or selectors (current state)",
     "nodes": [
       {
         "id": "EVENTS",
@@ -1105,21 +1105,6 @@
         "id": "E_PTR3D",
         "label": "Pointer events in the 3D canvas",
         "ref": "src/viewer/ViewerScene.tsx"
-      },
-      {
-        "id": "E_KEY",
-        "label": "Window keydown",
-        "ref": "src/ui/shell/useEditorShortcuts.ts"
-      },
-      {
-        "id": "E_HASH",
-        "label": "hashchange",
-        "ref": "src/ui/shell/usePage.ts"
-      },
-      {
-        "id": "E_POP",
-        "label": "popstate",
-        "ref": "src/ui/shell/useCardHistory.ts"
       },
       {
         "id": "E_FIELD",
@@ -1155,46 +1140,6 @@
         "id": "H_VIEWER",
         "label": "3D click and drag handlers",
         "ref": "src/viewer/pieceDrag.ts"
-      },
-      {
-        "id": "H_KEYS",
-        "label": "Editor shortcuts",
-        "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
-      },
-      {
-        "id": "H_ESC_PLAN",
-        "label": "Esc on the plan",
-        "ref": "src/ui/RoomDrawings.tsx"
-      },
-      {
-        "id": "H_ESC_CARD",
-        "label": "Esc for the canvas card",
-        "ref": "src/ui/shell/EditorWork.tsx"
-      },
-      {
-        "id": "H_ESC_DRAG",
-        "label": "Esc during a list drag",
-        "ref": "src/ui/pieceDrag.ts"
-      },
-      {
-        "id": "H_GUARD",
-        "label": "Shortcut guard",
-        "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
-      },
-      {
-        "id": "H_UP",
-        "label": "Up one level",
-        "ref": "src/ui/upLevel.ts#upOneLevel"
-      },
-      {
-        "id": "H_PAGE",
-        "label": "Hash routing",
-        "ref": "src/ui/shell/usePage.ts#usePage"
-      },
-      {
-        "id": "H_CARDHIST",
-        "label": "Back closes the card",
-        "ref": "src/ui/shell/useCardHistory.ts#useCardHistory"
       },
       {
         "id": "H_MMFIELD",
@@ -1260,6 +1205,149 @@
         "id": "USEUI",
         "label": "UI store",
         "ref": "src/store/uiStore.ts#useUi"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "editor-keyboard-flow",
+    "file": "diagrams/current/editor-keyboard-flow.mmd",
+    "title": "Editor keyboard and navigation flow: every Esc consumer, the shortcut guard, hash and history (current state)",
+    "nodes": [
+      {
+        "id": "E_KEY",
+        "label": "A keydown event",
+        "ref": "src/ui/shell/useEditorShortcuts.ts"
+      },
+      {
+        "id": "CAPTURE",
+        "label": "Capture-phase listeners on window or document (subgraph)",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      },
+      {
+        "id": "K_DRAGS",
+        "label": "Esc cancels a running drag: the plan (RoomDrawings.tsx:221), the piece list (ui/pieceDrag.ts:165), a model on the plan (Models3D.tsx:581), and the 3D drags (viewer/axisDrag.ts:117, pieceDrag.ts:270, wallDrag.ts:156, wallPictureDrag.ts:195)",
+        "ref": "src/ui/RoomDrawings.tsx#onEsc"
+      },
+      {
+        "id": "K_CARD",
+        "label": "Esc closes the canvas card (EditorWork.tsx:304)",
+        "ref": "src/ui/shell/EditorWork.tsx#EditorWork"
+      },
+      {
+        "id": "K_POPCAP",
+        "label": "Esc closes the view options (ViewOptions.tsx:27) or an info popover (controls.tsx:561)",
+        "ref": "src/ui/ViewOptions.tsx"
+      },
+      {
+        "id": "ELEMENT",
+        "label": "Handlers on the focused element or its ancestors (subgraph)",
+        "ref": "src/ui/controls.tsx"
+      },
+      {
+        "id": "K_FIELDS",
+        "label": "Esc restores the saved value: MmField (controls.tsx:105), Clearances.tsx:65, OutletDistances.tsx:50, SizeShareField.tsx:54, Inspector.tsx:1589 and :1635",
+        "ref": "src/ui/controls.tsx#MmField"
+      },
+      {
+        "id": "K_SHEETDLG",
+        "label": "Esc closes the sheet dialog when the key comes from its own element (Dialog.tsx:91)",
+        "ref": "src/ui/Dialog.tsx#SheetDialog"
+      },
+      {
+        "id": "K_PIN",
+        "label": "Esc closes the problem pin (Elevation.tsx:735)",
+        "ref": "src/ui/Elevation.tsx#Elevation"
+      },
+      {
+        "id": "K_PIECELIST",
+        "label": "Esc closes the piece list (PieceList.tsx:41)",
+        "ref": "src/ui/PieceList.tsx"
+      },
+      {
+        "id": "K_SPACE",
+        "label": "Enter or Space selects: a space (Elevation.tsx:441), a plan piece (RoomDrawings.tsx:546), a tree row (StructureTree.tsx:153)",
+        "ref": "src/ui/Elevation.tsx#Elevation"
+      },
+      {
+        "id": "BUBBLE",
+        "label": "Bubble-phase listeners on document and window (subgraph)",
+        "ref": "src/ui/shell/useEditorShortcuts.ts"
+      },
+      {
+        "id": "K_MENUS",
+        "label": "Esc closes a piece menu (Project.tsx:743) or a Projects row menu (shell/ProjectsPage.tsx:448)",
+        "ref": "src/ui/Project.tsx"
+      },
+      {
+        "id": "K_MORE",
+        "label": "Esc and arrow keys in the More menu (shell/MoreMenu.tsx:109)",
+        "ref": "src/ui/shell/MoreMenu.tsx#MoreMenu"
+      },
+      {
+        "id": "H_KEYS",
+        "label": "Editor shortcuts (shell/useEditorShortcuts.ts:104)",
+        "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
+      },
+      {
+        "id": "K_TURN3D",
+        "label": "R and Shift+R turn the selected piece (viewer/Viewer3D.tsx:251); the only key listener of the 3D view outside its drags",
+        "ref": "src/viewer/Viewer3D.tsx"
+      },
+      {
+        "id": "K_MODAL",
+        "label": "Native cancel event of a modal dialog (Dialog.tsx:170, Confirm.tsx:78)",
+        "ref": "src/ui/Dialog.tsx#ModalDialog"
+      },
+      {
+        "id": "H_GUARD",
+        "label": "Shortcut guard",
+        "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
+      },
+      {
+        "id": "H_UP",
+        "label": "Up one level",
+        "ref": "src/ui/upLevel.ts#upOneLevel"
+      },
+      {
+        "id": "USEDESIGN",
+        "label": "Design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "USEUI",
+        "label": "UI store",
+        "ref": "src/store/uiStore.ts#useUi"
+      },
+      {
+        "id": "CARD",
+        "label": "Card and sheet state",
+        "ref": "src/ui/shell/EditorWork.tsx#EditorWork"
+      },
+      {
+        "id": "E_HASH",
+        "label": "hashchange",
+        "ref": "src/ui/shell/usePage.ts"
+      },
+      {
+        "id": "H_PAGE",
+        "label": "Hash routing",
+        "ref": "src/ui/shell/usePage.ts#usePage"
+      },
+      {
+        "id": "APP",
+        "label": "App holds the page state and passes active to the editor",
+        "ref": "src/ui/App.tsx#App"
+      },
+      {
+        "id": "E_POP",
+        "label": "popstate",
+        "ref": "src/ui/shell/useCardHistory.ts"
+      },
+      {
+        "id": "H_CARDHIST",
+        "label": "Back closes the card",
+        "ref": "src/ui/shell/useCardHistory.ts#useCardHistory"
       }
     ]
   },
@@ -1518,7 +1606,7 @@
     "state": "current",
     "name": "render-recalc-pipeline",
     "file": "diagrams/current/render-recalc-pipeline.mmd",
-    "title": "Render and recalculation pipeline: what runs after one committed edit (current state)",
+    "title": "Recalculation pipeline: what runs between one committed edit and the store update, and the derived view (current state)",
     "nodes": [
       {
         "id": "EDIT",
@@ -1526,29 +1614,69 @@
         "ref": "src/store/designStore.ts"
       },
       {
-        "id": "RECALC",
-        "label": "Recalculation (subgraph)",
-        "ref": "src/store/designStore.ts"
+        "id": "PIECE",
+        "label": "Piece commit pipeline (subgraph)",
+        "ref": "src/store/designStore.ts#commit"
       },
       {
-        "id": "R_LOCKS",
-        "label": "Lock and binding checks",
-        "ref": "src/core/sizeLock.ts"
+        "id": "P_LOCKS",
+        "label": "Piece lock checks",
+        "ref": "src/core/sizeLock.ts#resizeBlocked"
+      },
+      {
+        "id": "P_BIND",
+        "label": "Piece bindings and the brand rule",
+        "ref": "src/core/variableCore.ts#applyDesignBindings"
+      },
+      {
+        "id": "P_STAG",
+        "label": "Stagger refresh of the edited piece",
+        "ref": "src/store/designStore.ts#refreshStagger"
+      },
+      {
+        "id": "P_MODEL",
+        "label": "The piece model the store keeps",
+        "ref": "src/store/designStore.ts#buildModel"
+      },
+      {
+        "id": "PROJECT",
+        "label": "Project commit pipeline (subgraph); the 19 calls are listed in modules/store.md",
+        "ref": "src/store/designStore.ts#commitProject"
       },
       {
         "id": "R_SYNC",
-        "label": "Keep-in-step passes",
-        "ref": "src/core/linked.ts"
+        "label": "Calls 1 to 2: linked copies and template references",
+        "ref": "src/core/linked.ts#propagateLinks"
+      },
+      {
+        "id": "R_LOCKS",
+        "label": "Calls 3 to 4: project lock checks",
+        "ref": "src/core/sizeLock.ts#sizeLockBlocked"
+      },
+      {
+        "id": "R_BIND",
+        "label": "Calls 5 to 9: value sets, bindings, re-made parts, held check",
+        "ref": "src/core/variables.ts#applyBindings"
       },
       {
         "id": "R_STAG",
-        "label": "Stagger refresh",
-        "ref": "src/store/designStore.ts"
+        "label": "Call 10: stagger refresh of every staggered piece",
+        "ref": "src/store/designStore.ts#restagger"
       },
       {
         "id": "R_PRUNE",
-        "label": "Prune and refresh passes",
-        "ref": "src/store/designStore.ts"
+        "label": "Calls 11 to 19: prune and refresh",
+        "ref": "src/store/designStore.ts#pruneWorktopEdges"
+      },
+      {
+        "id": "R_PROJ",
+        "label": "Project engine",
+        "ref": "src/core/projectModel.ts#buildProjectModel"
+      },
+      {
+        "id": "R_PLACE",
+        "label": "Piece placement with cache",
+        "ref": "src/core/projectPlace.ts#placeItem"
       },
       {
         "id": "R_BUILD",
@@ -1564,16 +1692,6 @@
         "id": "R_CHECKS",
         "label": "Checks",
         "ref": "src/core/build.ts"
-      },
-      {
-        "id": "R_PLACE",
-        "label": "Piece placement with cache",
-        "ref": "src/core/projectPlace.ts#placeItem"
-      },
-      {
-        "id": "R_PROJ",
-        "label": "Project engine",
-        "ref": "src/core/projectModel.ts#buildProjectModel"
       },
       {
         "id": "R_SET",
@@ -1613,6 +1731,34 @@
       {
         "id": "V_WORKER",
         "label": "Nesting worker",
+        "ref": "packages/nesting/src/worker.ts"
+      },
+      {
+        "id": "PAINT",
+        "label": "2D and 3D paint (drawn in render-paint-pipeline)",
+        "ref": "src/ui/shell/EditorWork.tsx"
+      }
+    ]
+  },
+  {
+    "state": "current",
+    "name": "render-paint-pipeline",
+    "file": "diagrams/current/render-paint-pipeline.mmd",
+    "title": "Paint pipeline: what repaints in 2D and 3D after one store update (current state)",
+    "nodes": [
+      {
+        "id": "V_SEL",
+        "label": "Selector subscribers",
+        "ref": "src/ui"
+      },
+      {
+        "id": "V_MEMO",
+        "label": "Shared memo slot",
+        "ref": "src/store/useView.ts#useView"
+      },
+      {
+        "id": "V_WORKER",
+        "label": "Nesting worker result",
         "ref": "packages/nesting/src/worker.ts"
       },
       {
@@ -1828,13 +1974,13 @@
       },
       {
         "id": "PiecePipe",
-        "label": "Piece commit pipeline",
-        "ref": "src/store/designStore.ts"
+        "label": "Piece commit pipeline (commit)",
+        "ref": "src/store/designStore.ts#commit"
       },
       {
         "id": "ProjectPipe",
-        "label": "Project commit pipeline",
-        "ref": "src/store/designStore.ts"
+        "label": "Project commit pipeline (commitProject); runs only for a drilled piece on this path",
+        "ref": "src/store/designStore.ts#commitProject"
       },
       {
         "id": "Core",
@@ -1848,8 +1994,8 @@
       },
       {
         "id": "Save",
-        "label": "Autosave effect",
-        "ref": "src/ui/shell/SaveStatus.tsx"
+        "label": "Autosave effects",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
       },
       {
         "id": "Db",
@@ -1873,6 +2019,11 @@
         "id": "Save",
         "label": "Autosave component",
         "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "Versions",
+        "label": "Session version kept at the first change of a project",
+        "ref": "src/store/versions.ts#keepSessionVersion"
       },
       {
         "id": "Lib",
@@ -1924,13 +2075,18 @@
       },
       {
         "id": "Keys",
-        "label": "Shortcut and button entry points",
+        "label": "Keyboard entry point",
         "ref": "src/ui/shell/useEditorShortcuts.ts#useEditorShortcuts"
       },
       {
         "id": "Guard",
-        "label": "Shortcut guard",
+        "label": "Shortcut guard, on the key path only",
         "ref": "src/ui/editorShortcuts.ts#editorShortcutAllowed"
+      },
+      {
+        "id": "Bar",
+        "label": "Undo and Redo buttons, which call the store directly",
+        "ref": "src/ui/shell/AppBar.tsx#EditorTools"
       },
       {
         "id": "Store",
@@ -2052,6 +2208,674 @@
         "id": "Sw",
         "label": "Service worker (external; ref is the build configuration that generates it)",
         "ref": "vite.config.ts"
+      }
+    ]
+  },
+  {
+    "state": "target",
+    "name": "system-architecture",
+    "file": "diagrams/target/system-architecture.mmd",
+    "title": "System architecture, target state: the same layers and directions, the unenforced directions pinned, three proposed modules",
+    "nodes": [
+      {
+        "id": "MAIN",
+        "label": "Entry module",
+        "ref": "src/main.tsx"
+      },
+      {
+        "id": "APP",
+        "label": "The app bundle (subgraph)",
+        "ref": "src"
+      },
+      {
+        "id": "UI",
+        "label": "React UI layer",
+        "ref": "src/ui"
+      },
+      {
+        "id": "VIEWER",
+        "label": "Lazy 3D view layer",
+        "ref": "src/viewer"
+      },
+      {
+        "id": "SHARED",
+        "label": "Code shared by ui and viewer",
+        "ref": "src/shared"
+      },
+      {
+        "id": "STORE",
+        "label": "Application layer (subgraph): stores, device values, facade, workflows",
+        "ref": "src/store"
+      },
+      {
+        "id": "DSTORE",
+        "label": "The design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "LIB",
+        "label": "Library facade",
+        "ref": "src/store/libraryStore.ts"
+      },
+      {
+        "id": "AUTOSAVE",
+        "label": "Proposed autosave module in src/store (AD-07, RC-10)",
+        "proposed": true
+      },
+      {
+        "id": "WORKFLOW",
+        "label": "Proposed createAndOpenProject workflow function in src/store (AD-06, RC-09)",
+        "proposed": true
+      },
+      {
+        "id": "PERSIST",
+        "label": "Persistence layer",
+        "ref": "src/persist"
+      },
+      {
+        "id": "ONLINE",
+        "label": "Opt-in online layer",
+        "ref": "src/online"
+      },
+      {
+        "id": "CORE",
+        "label": "Domain layer (subgraph)",
+        "ref": "src/core"
+      },
+      {
+        "id": "DOCS",
+        "label": "The saved documents",
+        "ref": "src/core/designTypes.ts#Design"
+      },
+      {
+        "id": "BUILD",
+        "label": "Model builders",
+        "ref": "src/core/build.ts#buildModel"
+      },
+      {
+        "id": "IDLEAF",
+        "label": "Proposed id leaf file in src/core (AD-03, RC-15 step 1)",
+        "proposed": true
+      },
+      {
+        "id": "I18N",
+        "label": "i18n package",
+        "ref": "packages/i18n"
+      },
+      {
+        "id": "NESTING",
+        "label": "Nesting package",
+        "ref": "packages/nesting"
+      },
+      {
+        "id": "IDB",
+        "label": "IndexedDB (external; ref is the module that opens it)",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "LS",
+        "label": "localStorage (external; ref is the module that wraps it)",
+        "ref": "src/persist/localPrefs.ts"
+      },
+      {
+        "id": "BACKEND",
+        "label": "Opt-in backend",
+        "ref": "supabase"
+      },
+      {
+        "id": "SCAN",
+        "label": "Existing layer scan (and the lint config it mirrors)",
+        "ref": "tests/core-boundary.test.ts"
+      },
+      {
+        "id": "GUARD",
+        "label": "Proposed scan and lint cases (AD-01, AD-10)",
+        "proposed": true
+      },
+      {
+        "id": "NETTEST",
+        "label": "Network and bundle boundary tests",
+        "ref": "tests/network-boundary.test.ts"
+      }
+    ]
+  },
+  {
+    "state": "target",
+    "name": "proposed-module-extraction",
+    "file": "diagrams/target/proposed-module-extraction.mmd",
+    "title": "Proposed module extraction: which responsibility leaves which existing file, and where it goes",
+    "nodes": [
+      {
+        "id": "UILAYER",
+        "label": "UI layer (subgraph)",
+        "ref": "src/ui"
+      },
+      {
+        "id": "INSP",
+        "label": "Piece editor router and editors",
+        "ref": "src/ui/Inspector.tsx#Inspector"
+      },
+      {
+        "id": "EDITORS",
+        "label": "Existing field editors file",
+        "ref": "src/ui/Editors.tsx"
+      },
+      {
+        "id": "EDITORFILES",
+        "label": "Proposed files, one per product editor (RC-01)",
+        "proposed": true
+      },
+      {
+        "id": "PROJ",
+        "label": "Project panel file",
+        "ref": "src/ui/Project.tsx"
+      },
+      {
+        "id": "PPANEL",
+        "label": "Proposed project panel file (RC-02)",
+        "proposed": true
+      },
+      {
+        "id": "PMENU",
+        "label": "Proposed piece menu file (RC-02)",
+        "proposed": true
+      },
+      {
+        "id": "PPLAN",
+        "label": "Proposed plan host file (RC-02)",
+        "proposed": true
+      },
+      {
+        "id": "PROOM",
+        "label": "Proposed room section file (RC-02)",
+        "proposed": true
+      },
+      {
+        "id": "SCANFN",
+        "label": "Proposed room-scan function (RC-02)",
+        "proposed": true
+      },
+      {
+        "id": "EW",
+        "label": "Editor screen",
+        "ref": "src/ui/shell/EditorWork.tsx#EditorWork"
+      },
+      {
+        "id": "SHEETHOOK",
+        "label": "Proposed useEditorSheet hook (RC-03)",
+        "proposed": true
+      },
+      {
+        "id": "CRUMBS",
+        "label": "Proposed editorCrumbs function (RC-03)",
+        "proposed": true
+      },
+      {
+        "id": "CAT",
+        "label": "Catalog page",
+        "ref": "src/ui/CatalogPage.tsx"
+      },
+      {
+        "id": "CATIMPORT",
+        "label": "Proposed catalog import function (RC-07)",
+        "proposed": true
+      },
+      {
+        "id": "DIALOGS",
+        "label": "New dialog and boards panel file",
+        "ref": "src/ui/Dialogs.tsx"
+      },
+      {
+        "id": "DIALOG",
+        "label": "Dialog shell",
+        "ref": "src/ui/Dialog.tsx#Dialog"
+      },
+      {
+        "id": "SAVE",
+        "label": "Save status badge",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "CALLERS",
+        "label": "Call sites of create, save, open (one of three files)",
+        "ref": "src/ui/shell/ProjectsPage.tsx"
+      },
+      {
+        "id": "STORELAYER",
+        "label": "Store layer (subgraph)",
+        "ref": "src/store"
+      },
+      {
+        "id": "AUTOSAVE",
+        "label": "Proposed autosave module (RC-10)",
+        "proposed": true
+      },
+      {
+        "id": "WORKFLOW",
+        "label": "Proposed createAndOpenProject function (RC-09)",
+        "proposed": true
+      },
+      {
+        "id": "CORELAYER",
+        "label": "Core layer (subgraph)",
+        "ref": "src/core"
+      },
+      {
+        "id": "DESIGN",
+        "label": "Design document file",
+        "ref": "src/core/design.ts"
+      },
+      {
+        "id": "IDLEAF",
+        "label": "Proposed id leaf (RC-15 step 1)",
+        "proposed": true
+      },
+      {
+        "id": "VALIDFILE",
+        "label": "Proposed design validation file (RC-15 step 2)",
+        "proposed": true
+      },
+      {
+        "id": "PPROF",
+        "label": "Project profiles file",
+        "ref": "src/core/projectProfiles.ts"
+      },
+      {
+        "id": "POUT",
+        "label": "Proposed project output file (RC-22)",
+        "proposed": true
+      }
+    ]
+  },
+  {
+    "state": "target",
+    "name": "migration-dependencies",
+    "file": "diagrams/target/migration-dependencies.mmd",
+    "title": "Migration dependencies: the order between the proposed changes, by AD and RC id",
+    "nodes": [
+      {
+        "id": "TESTS",
+        "label": "AD-16 characterization tests",
+        "proposed": true
+      },
+      {
+        "id": "SURF",
+        "label": "AD-10 store surface list test",
+        "proposed": true
+      },
+      {
+        "id": "INDEP",
+        "label": "Independent changes: RC-06, RC-08, RC-09, RC-15 step 1, AD-01, AD-13",
+        "proposed": true
+      },
+      {
+        "id": "AD19",
+        "label": "AD-19 document corrections",
+        "proposed": true
+      },
+      {
+        "id": "CORETRACK",
+        "label": "Changes in core (subgraph of proposed changes)",
+        "ref": "src/core",
+        "proposed": true
+      },
+      {
+        "id": "RC23",
+        "label": "RC-23 project document as a type leaf",
+        "proposed": true
+      },
+      {
+        "id": "RC22",
+        "label": "RC-22 cycle (c) reduced",
+        "proposed": true
+      },
+      {
+        "id": "GOLDV",
+        "label": "Validation golden and upgrade matrix",
+        "proposed": true
+      },
+      {
+        "id": "RC15B",
+        "label": "RC-15 step 2 validation file",
+        "proposed": true
+      },
+      {
+        "id": "RC16",
+        "label": "RC-16 validators sectioned",
+        "proposed": true
+      },
+      {
+        "id": "RC17",
+        "label": "RC-17 drawers branch",
+        "proposed": true
+      },
+      {
+        "id": "AD04",
+        "label": "AD-04 further packages (waits)",
+        "proposed": true
+      },
+      {
+        "id": "STORETRACK",
+        "label": "Changes in the store and saving (subgraph of proposed changes)",
+        "ref": "src/store",
+        "proposed": true
+      },
+      {
+        "id": "RC10",
+        "label": "RC-10 autosave module",
+        "proposed": true
+      },
+      {
+        "id": "AD07B",
+        "label": "AD-07 step 3, user-decided behaviour changes",
+        "proposed": true
+      },
+      {
+        "id": "AD10",
+        "label": "AD-10 actions and the setState scan case",
+        "proposed": true
+      },
+      {
+        "id": "RC13",
+        "label": "RC-13 pinned and entered ids move",
+        "proposed": true
+      },
+      {
+        "id": "RC11",
+        "label": "RC-11 further action slices",
+        "proposed": true
+      },
+      {
+        "id": "EDITORTRACK",
+        "label": "Changes in the editor UI (subgraph of proposed changes)",
+        "ref": "src/ui",
+        "proposed": true
+      },
+      {
+        "id": "USERFLAGS",
+        "label": "AD-17 the user decides the variants",
+        "proposed": true
+      },
+      {
+        "id": "RC27",
+        "label": "RC-27 one wizard",
+        "proposed": true
+      },
+      {
+        "id": "AD05",
+        "label": "AD-05 core module state becomes arguments",
+        "proposed": true
+      },
+      {
+        "id": "RC01",
+        "label": "RC-01 one file per editor",
+        "proposed": true
+      },
+      {
+        "id": "RC02",
+        "label": "RC-02 project panel in four files",
+        "proposed": true
+      },
+      {
+        "id": "RC03",
+        "label": "RC-03 sheet hook and crumbs",
+        "proposed": true
+      },
+      {
+        "id": "RC07",
+        "label": "RC-07 catalog import function",
+        "proposed": true
+      },
+      {
+        "id": "VIEWERWAIT",
+        "label": "RC-24 to RC-26 wait for a browser gate",
+        "proposed": true
+      }
+    ]
+  },
+  {
+    "state": "target",
+    "name": "editor-state-ownership",
+    "file": "diagrams/target/editor-state-ownership.mmd",
+    "title": "Editor state ownership, target model: one writer per fact, no new store",
+    "nodes": [
+      {
+        "id": "WRITERS",
+        "label": "The commit paths (subgraph)",
+        "ref": "src/store/designStore.ts"
+      },
+      {
+        "id": "COMMIT",
+        "label": "Piece commit pipeline",
+        "ref": "src/store/designStore.ts#commit"
+      },
+      {
+        "id": "COMMITP",
+        "label": "Project commit pipeline",
+        "ref": "src/store/designStore.ts#commitProject"
+      },
+      {
+        "id": "ACTIONS",
+        "label": "Proposed notice and pristine actions (AD-10)",
+        "proposed": true
+      },
+      {
+        "id": "DSTORE",
+        "label": "The design store (subgraph)",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "DOC",
+        "label": "Open documents",
+        "ref": "src/store/designState.ts#State"
+      },
+      {
+        "id": "COPY",
+        "label": "Working copy of a project piece and its sync path",
+        "ref": "src/store/designStore.ts#syncItem"
+      },
+      {
+        "id": "MODELS",
+        "label": "Stored derived models",
+        "ref": "src/store/designState.ts#projectModel"
+      },
+      {
+        "id": "SEL",
+        "label": "Selection fields",
+        "ref": "src/store/designState.ts#selectedId"
+      },
+      {
+        "id": "PINENTER",
+        "label": "pinnedId and enteredId, proposed to move here from useUi (AD-08, RC-13)",
+        "proposed": true
+      },
+      {
+        "id": "HIST",
+        "label": "Histories",
+        "ref": "src/store/designState.ts#projectPast"
+      },
+      {
+        "id": "MARKERS",
+        "label": "Save markers",
+        "ref": "src/store/designState.ts#dirtyAt"
+      },
+      {
+        "id": "NOTICE",
+        "label": "Refusal notice text",
+        "ref": "src/store/designState.ts#notice"
+      },
+      {
+        "id": "NKIND",
+        "label": "Proposed noticeKind field (AD-13)",
+        "proposed": true
+      },
+      {
+        "id": "UISTORE",
+        "label": "The UI store (subgraph)",
+        "ref": "src/store/uiStore.ts#useUi"
+      },
+      {
+        "id": "TRANSIENT",
+        "label": "Transient UI state",
+        "ref": "src/store/uiStore.ts"
+      },
+      {
+        "id": "HOVER",
+        "label": "Hover id",
+        "ref": "src/store/uiStore.ts#hoverId"
+      },
+      {
+        "id": "VIEW",
+        "label": "Shared derived view",
+        "ref": "src/store/useView.ts#viewOf"
+      },
+      {
+        "id": "AUTOSAVE",
+        "label": "Proposed autosave module (AD-07)",
+        "proposed": true
+      },
+      {
+        "id": "BADGE",
+        "label": "Save status badge",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "PANELS",
+        "label": "Editor components (ref is one of them)",
+        "ref": "src/ui/Inspector.tsx"
+      },
+      {
+        "id": "VIEWER3D",
+        "label": "3D view",
+        "ref": "src/viewer/Viewer3D.tsx"
+      },
+      {
+        "id": "IDB",
+        "label": "IndexedDB (external; ref is the module that opens it)",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "INVARIANT",
+        "label": "Proposed invariant test (AD-09, AD-08)",
+        "proposed": true
+      }
+    ]
+  },
+  {
+    "state": "target",
+    "name": "persistence-boundaries",
+    "file": "diagrams/target/persistence-boundaries.mmd",
+    "title": "Persistence and autosave boundary, target state: saving owned by a store-level module, schema and facade unchanged",
+    "nodes": [
+      {
+        "id": "APPSTART",
+        "label": "App start effects",
+        "ref": "src/ui/App.tsx#App"
+      },
+      {
+        "id": "UILAYER",
+        "label": "UI layer (subgraph)",
+        "ref": "src/ui"
+      },
+      {
+        "id": "BADGE",
+        "label": "Save status badge",
+        "ref": "src/ui/shell/SaveStatus.tsx#SaveStatus"
+      },
+      {
+        "id": "CALLERS",
+        "label": "New project call sites (one of three files)",
+        "ref": "src/ui/shell/ProjectsPage.tsx"
+      },
+      {
+        "id": "LISTS",
+        "label": "Saved data and History lists (ref is one of them)",
+        "ref": "src/ui/SavedData.tsx"
+      },
+      {
+        "id": "PICS",
+        "label": "UI files that import persist modules other than db",
+        "ref": "src/ui"
+      },
+      {
+        "id": "STORELAYER",
+        "label": "Store layer (subgraph)",
+        "ref": "src/store"
+      },
+      {
+        "id": "DSTORE",
+        "label": "The design store",
+        "ref": "src/store/designStore.ts#useDesign"
+      },
+      {
+        "id": "AUTOSAVE",
+        "label": "Proposed autosave module (AD-07, RC-10)",
+        "proposed": true
+      },
+      {
+        "id": "WORKFLOW",
+        "label": "Proposed createAndOpenProject function (AD-06, RC-09)",
+        "proposed": true
+      },
+      {
+        "id": "VERSIONS",
+        "label": "Session versions workflow",
+        "ref": "src/store/versions.ts#keepSessionVersion"
+      },
+      {
+        "id": "LIB",
+        "label": "Library facade",
+        "ref": "src/store/libraryStore.ts"
+      },
+      {
+        "id": "PERSISTLAYER",
+        "label": "Persistence layer (subgraph)",
+        "ref": "src/persist"
+      },
+      {
+        "id": "DB",
+        "label": "Dexie database and row functions",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "EVENTS",
+        "label": "Saved-change bus",
+        "ref": "src/persist/events.ts#emitSavedChange"
+      },
+      {
+        "id": "BACKUP",
+        "label": "Folder and zip backup",
+        "ref": "src/persist/backup.ts#startAutoBackup"
+      },
+      {
+        "id": "SIDE",
+        "label": "Other persist modules (ref is one of them)",
+        "ref": "src/persist/images.ts"
+      },
+      {
+        "id": "SYNC",
+        "label": "Account sync",
+        "ref": "src/online/client.ts#startAutoSync"
+      },
+      {
+        "id": "IDB",
+        "label": "IndexedDB (external; ref is the module that opens it)",
+        "ref": "src/persist/db.ts"
+      },
+      {
+        "id": "LS",
+        "label": "localStorage (external; ref is the module that wraps it)",
+        "ref": "src/persist/localPrefs.ts"
+      },
+      {
+        "id": "USERSTEP",
+        "label": "Proposed behaviour changes that the user decides (AD-07 step 3)",
+        "proposed": true
+      },
+      {
+        "id": "LAYERTEST",
+        "label": "Persistence layering test",
+        "ref": "tests/layering.test.ts"
       }
     ]
   }

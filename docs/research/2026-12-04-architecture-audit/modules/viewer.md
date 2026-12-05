@@ -424,8 +424,9 @@ contribution" are `unavailable` in `data/metrics.json`).
   types from three (`src/viewer/renderBridge.ts:2`), so this does not pull three into `index` (verified by reading the
   import; the built chunk was not inspected).
 - `xatlas-web` is a dependency (`package.json:50`) with **no import found in the repo**: a search of all `.ts`, `.tsx`,
-  `.mjs` and `.js` files outside `node_modules` finds the name only in `package.json`. Whether `three-gpu-pathtracer`
-  needs it as a peer was not checked. Candidate for S2-G.
+  `.mjs` and `.js` files outside `node_modules` finds the name only in `package.json`. It is a peer dependency of
+  `three-gpu-pathtracer` (`pnpm-lock.yaml:2836`; corrected after review pass 2, see BLOAT-030 in
+  [../code-bloat-audit.md](../code-bloat-audit.md)), so it stays declared while the path tracer stays.
 - Version drift in a comment: `src/viewer/pathtraceGpu.ts:6` says three-gpu-pathtracer 0.0.27; `package.json:48`
   pins 0.0.28.
 

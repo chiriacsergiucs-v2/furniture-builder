@@ -1,6 +1,9 @@
 %% Title: Dimension change sequence, current state at commit ddd58af
-%% Sources: flows/flow-dimension-change.md, modules/store.md section 1, editor-state-map.md section 3.2.
-%% Case drawn: a piece inside a project. A standalone piece skips ProjectPipe.
+%% Sources: flows/flow-dimension-change.md, modules/store.md section 1, src/store/designStore.ts lines 150 to 218 read at the baseline.
+%% Three cases, chosen at src/store/designStore.ts:194: a standalone piece, a project piece open in the piece editor
+%% (editingItemId), and a project piece edited from the project editor (drillItemId, "drilled").
+%% syncItem is not on this path: only undo and redo call it (src/store/designStore.ts:1359 and :1374).
+%% Corrected after review pass 2: the first version drew a syncItem edge and sent every project piece through commitProject.
 sequenceDiagram
   actor User
   participant Field as MmField in the editor panel
@@ -9,23 +12,31 @@ sequenceDiagram
   participant ProjectPipe as commitProject, project pipeline
   participant Core as src/core, buildModel and buildProjectModel
   participant Views as Subscribed components and useView
-  participant Save as SaveStatus effect
+  participant Save as SaveStatus effects
   participant Db as src/persist/db.ts
   User->>Field: types a value, blur or Enter
   Field->>Action: onChange with integer millimetres
   Action->>PiecePipe: new design from a pure core function
-  PiecePipe->>Core: size lock and binding checks
-  alt refused
+  PiecePipe->>Core: lock checks, piece bindings, stagger refresh
+  alt refused by a lock
     PiecePipe-->>Views: notice text, state unchanged
-  else accepted
+  else standalone piece
     PiecePipe->>Core: buildModel of the piece
-    PiecePipe->>ProjectPipe: syncItem writes the piece into the project
-    ProjectPipe->>Core: linked copies, value sets, restagger, nine prune passes
+    PiecePipe->>Views: one set with design, model, past, dirtyAt
+    Save->>Db: saveDesign after 400 ms
+  else project piece open in the piece editor
+    PiecePipe->>Core: buildModel of the piece
+    PiecePipe->>Views: one set, also rewrites the embedded copy in project and sets projectDirtyAt
+    Note over PiecePipe,ProjectPipe: commitProject does not run here. The 19 project passes and buildProjectModel are skipped.
+    Save->>Db: saveProject after 400 ms
+  else drilled piece, edited from the project editor
+    PiecePipe->>Core: buildModel of the piece
+    PiecePipe->>ProjectPipe: project with the new piece, plus the piece fields to set
+    ProjectPipe->>Core: 19 calls, links, locks, sets, bindings, restagger, nine prune and refresh
     ProjectPipe->>Core: buildProjectModel, each piece built again unless cached
-    ProjectPipe->>Views: one set with document, models, history, dirtyAt
-    Views->>Core: makeView builds piece models again for fixings, then cut list
-    Views-->>User: drawings, panel, results and 3D repaint
-    Save->>Save: dirtyAt changed, 400 ms timer
-    Save->>Db: saveProject
-    Db-->>Save: resolved, status Saved
+    ProjectPipe->>Views: one set with project, projectModel, history, piece fields
+    Save->>Db: saveProject after 400 ms
   end
+  Views->>Core: makeView builds piece models again for fixings, then cut list
+  Views-->>User: drawings, panel, results and 3D repaint
+  Db-->>Save: resolved, status Saved

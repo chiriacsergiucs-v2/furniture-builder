@@ -22,7 +22,7 @@ Baseline commit `ddd58af97be690e57ab149caecd7488cc2e07fe9`. Machine-readable own
 | Fact | Value | Source |
 | --- | --- | --- |
 | Files, lines | 41 files, 5 740 lines | `data/metrics.json` |
-| Zustand stores | 10 (`create(` in `src/store`), none elsewhere in `src` | grep `create<` |
+| Zustand stores | 11 (`create<` in `src/store`: `useDesign` and the ten in the table of section 2), none elsewhere in `src` | `git grep -n "create<" -- src/store` (11 lines; corrected from 10 after review pass 2) |
 | React contexts in `src` | 1 (`ViewOverride`, src/store/useView.ts:100) | grep `createContext` |
 | Module-variable value holders in `src/store` | 16 files | grep `^let ` and listener sets |
 | `useDesign(` hook calls outside `src/store` | 495 in 73 files, plus 77 `getState`/`setState`/`subscribe` calls | grep |
@@ -121,11 +121,12 @@ Verified by reading unless a line says otherwise.
 - **Project commit pipeline** (`commitProject`, src/store/designStore.ts:310). In order: linked copies
   (src/store/designStore.ts:321), template references, size and piece locks with a refusal that restores `base`
   (src/store/designStore.ts:327), value sets and bindings (src/store/designStore.ts:345), stagger
-  (src/store/designStore.ts:349), seven prune and refresh passes and the schema and time stamp
+  (src/store/designStore.ts:349), the nine nested prune and refresh calls and the schema and time stamp
   (src/store/designStore.ts:351), `buildProjectModel` (src/store/designStore.ts:370), history
   (src/store/designStore.ts:375), then one `set` with the selection and the loaded piece settled
   (src/store/designStore.ts:389). This function is the domain's application service: every project edit in the app
-  passes through it.
+  passes through it. The full list of its passes is below
+  ([the passes of `commitProject`](#commitproject-passes)).
 - **Derived model: stored, not recomputed on read.** `model` and `projectModel` are written next to their source in
   the same `set` call. `buildModel(` appears 14 times in `designStore.ts` and `buildProjectModel(` 4 times (measured,
   grep). Neither model is persisted: the saved rows hold `design` and `project` only (src/persist/db.ts:286,
@@ -151,6 +152,49 @@ Verified by reading unless a line says otherwise.
 - **Subscribers.** 495 hook calls in 73 files outside the store (measured). The largest: `src/ui/Project.tsx` 75,
   `src/ui/Inspector.tsx` 42, `src/ui/RoomDrawings.tsx` 38, `src/viewer/ViewerScene.tsx` 35 (measured, grep count per
   file). One non-React subscriber: src/store/keepProportions.ts:13.
+
+<a id="commitproject-passes"></a>
+
+#### The passes of `commitProject` (the one list; verified by reading, corrected after review pass 2)
+
+`commitProject` makes **19 function calls on the project before `buildProjectModel`**: 16 return a project (15 take
+and return the whole project, and `syncRef` is mapped over every piece) and 3 are checks that return a reason or
+nothing. The last nine (11 to 19) are one nested expression. Every other document of this package that gives a count
+for this function links here. Earlier texts said "seven", "about fourteen" and "about nineteen"; this list replaces
+them.
+
+1. `propagateLinks`: linked copies follow the changed one, or unlink (src/store/designStore.ts:321; declared at
+   src/core/linked.ts:71).
+2. `syncRef`, once per piece: template references keep their overrides (src/store/designStore.ts:323;
+   src/core/ownEdits.ts:296).
+3. `sizeLockBlocked`: check, refuses the whole change (src/store/designStore.ts:327; src/core/sizeLock.ts:129).
+4. `pieceLocksBlocked`: check, runs only when the check before it found nothing (src/store/designStore.ts:327;
+   src/core/pieceLocks.ts:96).
+5. `syncSets`: value sets keep their duplicates (src/store/designStore.ts:345; src/core/sets.ts:196).
+6. `applyPieceBindings`: each piece's own bindings (src/store/designStore.ts:345; src/core/variables.ts:507).
+7. `applyBindings`: project bindings (src/store/designStore.ts:346; src/core/variables.ts:74).
+8. `remakeAskedParts`: the parts of run requests a binding changed are made again (src/store/designStore.ts:346;
+   src/core/projectWorktops.ts:753).
+9. `heldByBinding`: check, gives the notice for a field a binding held (src/store/designStore.ts:347;
+   src/core/variables.ts:475).
+10. `restagger`: staggered rows follow the new sizes; builds a piece model for each staggered piece
+    (src/store/designStore.ts:349; declared at src/store/designStore.ts:122).
+11. `pruneGroups` (src/store/designStore.ts:356; src/core/projectDoc.ts:473).
+12. `pruneCommon` (src/store/designStore.ts:356; src/core/common.ts:262).
+13. `pruneConnections` (src/store/designStore.ts:356; src/core/connections.ts:310).
+14. `pruneShared` (src/store/designStore.ts:356; src/core/shared.ts:216).
+15. `pruneRunExtras` (src/store/designStore.ts:356; src/core/projectRuns.ts:446).
+16. `resolvePlacements`: pieces on or above others follow them (src/store/designStore.ts:355;
+    src/core/projectMove.ts:40).
+17. `refreshRunParts` (src/store/designStore.ts:354; src/core/projectProfiles.ts:211).
+18. `pruneWorktopJoints` (src/store/designStore.ts:353; src/core/projectWorktops.ts:255).
+19. `pruneWorktopEdges` (src/store/designStore.ts:352; src/core/projectProfiles.ts:343).
+
+Then the schema and time stamp (src/store/designStore.ts:361, src/store/designStore.ts:362) and the engine,
+`buildProjectModel` (src/store/designStore.ts:370), which is not counted as a pass. When a lock check (3 or 4)
+refuses, the function returns at src/store/designStore.ts:338 and passes 5 to 19 do not run. Each pass receives the
+whole project; how much of it each one walks, and what each costs, was not measured (the bodies of the 19 functions
+were not read for this list, only their signatures).
 
 ### 2. The other Zustand stores
 

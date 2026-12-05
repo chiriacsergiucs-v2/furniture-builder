@@ -637,7 +637,7 @@
     "doc": "flows/flow-geometry-recalc.md",
     "issues": [
       "buildModel is not memoised and runs several times per edit (build.ts:22, sizeLock.ts:81, designStore.ts:126, :184, projectPlace.ts:212, useView.ts:150)",
-      "commitProject is one closure of about 14 full-project passes for every change (designStore.ts:321-363)",
+      "commitProject is one closure of 19 function calls on the project before buildProjectModel, for every change (designStore.ts:321-356; 16 return a project, 3 are checks; the numbered list is in modules/store.md#commitproject-passes)",
       "Two models (design/model and project/projectModel) kept in step by hand: syncItem, drillView, settle, loadDrill (designStore.ts:265, :292, :303, :279)",
       "Callers repeat schemaVersion and updatedAt that the commit sets again (designRoomActions.ts:56, designStore.ts:361, :1208, :362)",
       "Derived views computed on the render path (useView.ts:132) - theoretical",
@@ -984,7 +984,7 @@
         "line": 78
       }
     ],
-    "failurePath": "A rejected put sets the status to failed (src/ui/shell/SaveStatus.tsx:78); the edit stays in memory and the next edit tries again. No retry timer, no app-wide notice.",
+    "failurePath": "A rejected put sets the status to failed (src/ui/shell/SaveStatus.tsx:78); the edit stays in memory and the next edit tries again. No retry timer, no app-wide notice. The failed text is rendered only on the editor page (SaveStatus.tsx:101, AppBar.tsx:377) and is one text for every cause, quota included (SaveStatus.tsx:21). A failed keepSessionVersion is swallowed (SaveStatus.tsx:93).",
     "doc": "flows/flow-autosave.md",
     "issues": [
       "Autosave lives in a React component (SaveStatus.tsx:66, :86)",

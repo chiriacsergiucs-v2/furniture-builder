@@ -1,0 +1,56 @@
+%% Title: Proposed module extraction (proposal of batch S3-B; baseline commit ddd58af)
+%% Sources: architecture-target.md sections 2, 3, 4 and 10; data/refactoring-candidates.json RC-01, RC-02, RC-03,
+%% RC-06, RC-07, RC-09, RC-10, RC-15, RC-22. Left of each arrow: a file that exists. Right: where a responsibility
+%% goes. Dashed orange boxes (class proposed) do not exist at the baseline; their names are working names.
+%% Every arrow is a move behind a characterization test (AD-16); no component changes its props or store reads.
+flowchart LR
+  subgraph UILAYER["src/ui"]
+    INSP["Inspector.tsx: keeps the router, useShownId, the size-lock note, re-exports"]
+    EDITORS["Editors.tsx: already holds PanelEditor and FrameEditor"]
+    EDITORFILES["PROPOSED one file per product editor beside Editors.tsx, RC-01"]:::proposed
+    PROJ["Project.tsx: 2247 lines today"]
+    PPANEL["PROPOSED project panel with its piece fields, RC-02"]:::proposed
+    PMENU["PROPOSED piece menu with askRemove, RC-02"]:::proposed
+    PPLAN["PROPOSED plan host with the add-piece list, RC-02"]:::proposed
+    PROOM["PROPOSED room section, RC-02"]:::proposed
+    SCANFN["PROPOSED room-scan function, plain async, testable without rendering, RC-02"]:::proposed
+    EW["shell/EditorWork.tsx: keeps layout, the sheet slot element, the 3D mount rule"]
+    SHEETHOOK["PROPOSED useEditorSheet hook: sheet stop, output card, follow rules, RC-03"]:::proposed
+    CRUMBS["PROPOSED editorCrumbs pure function: peek text and breadcrumb, RC-03"]:::proposed
+    CAT["CatalogPage.tsx: keeps the page and the two layouts"]
+    CATIMPORT["PROPOSED catalog file import as a plain async function, RC-07"]:::proposed
+    DIALOGS["Dialogs.tsx: keeps the New dialog and the boards panel, loses the re-export, RC-06"]
+    DIALOG["Dialog.tsx: the shell, imported directly by its users"]
+    SAVE["shell/SaveStatus.tsx: keeps the badge markup and texts"]
+    CALLERS["shell/ProjectsPage.tsx, Dialogs.tsx, ProjectTemplates.tsx: five copies of save then open"]
+  end
+  subgraph STORELAYER["src/store"]
+    AUTOSAVE["PROPOSED autosave.ts: startAutosave and useSaveState, RC-10"]:::proposed
+    WORKFLOW["PROPOSED createAndOpenProject workflow function, RC-09"]:::proposed
+  end
+  subgraph CORELAYER["src/core"]
+    DESIGN["design.ts: keeps defaults, templates, tree operations, schema version, upgrade"]
+    IDLEAF["PROPOSED id leaf with newId, no imports, RC-15 step 1"]:::proposed
+    VALIDFILE["PROPOSED design validation file beside projectValidate.ts, RC-15 step 2"]:::proposed
+    PPROF["projectProfiles.ts: keeps profiles, loses the three output functions"]
+    POUT["PROPOSED project output file above the model builder, RC-22"]:::proposed
+  end
+
+  INSP -->|"each editor component moves, unchanged"| EDITORFILES
+  EDITORFILES -.->|"same pattern as"| EDITORS
+  PROJ --> PPANEL
+  PROJ --> PMENU
+  PROJ --> PPLAN
+  PROJ --> PROOM
+  PROOM -->|"orchestration leaves the component"| SCANFN
+  EW -->|"controller state and rules"| SHEETHOOK
+  EW -->|"label building"| CRUMBS
+  CAT --> CATIMPORT
+  DIALOGS -.->|"importers of the shell switch to"| DIALOG
+  SAVE -->|"reopen, timers, started gate"| AUTOSAVE
+  CALLERS -->|"the common three steps"| WORKFLOW
+  DESIGN --> IDLEAF
+  DESIGN -->|"validators, after the golden corpus"| VALIDFILE
+  PPROF --> POUT
+
+  classDef proposed stroke:#b45309,stroke-width:2px,stroke-dasharray:6 4,fill:#fff7ed,color:#7c2d12;

@@ -1,0 +1,67 @@
+%% Title: Editor state ownership, target model (proposal of batch S3-B; baseline commit ddd58af)
+%% Sources: architecture-target.md section 6; architectural-decisions.md AD-07, AD-08, AD-09, AD-10, AD-13;
+%% editor-state-map.md. No store is added or split. Dashed orange boxes (class proposed) are moves or additions.
+%% Arrow "writes": the one writer of a fact. Arrow "reads": a subscription. Everything else stays as it is today.
+flowchart TD
+  subgraph WRITERS["The only writers of the document"]
+    COMMIT["commit: one set per piece edit"]
+    COMMITP["commitProject: ordered passes, one set per project edit"]
+    ACTIONS["PROPOSED two small actions: set or clear the notice, mark the placeholder pristine"]:::proposed
+  end
+  subgraph DSTORE["useDesign, one store, one state object"]
+    DOC["Domain: open Design and Project"]
+    COPY["Working copy of a project piece: equal to its project item after every action"]
+    MODELS["Derived, stored: model and projectModel, written with their source"]
+    SEL["Editor session: selection, drill and edit targets"]
+    PINENTER["PROPOSED here: pinnedId and enteredId, cleared in the same set that removes their space"]:::proposed
+    HIST["Editor session: two histories, in memory, out of the saved document"]
+    MARKERS["Save markers: dirtyAt, projectDirtyAt, pristine"]
+    NOTICE["Refusal notice text"]
+    NKIND["PROPOSED noticeKind: the refusal reason as a value"]:::proposed
+  end
+  subgraph UISTORE["useUi: transient UI only"]
+    TRANSIENT["Mode, dialogs, sheet requests, tree and group state"]
+    HOVER["hoverId: pointer state"]
+  end
+  VIEW["viewOf: cut list, hardware, checks derived once per state, one memo slot"]
+  AUTOSAVE["PROPOSED autosave module: started gate, timers, save state"]:::proposed
+  BADGE["SaveStatus badge: reads the save state only"]
+  PANELS["Editor components: Inspector, Project panel, drawings"]
+  VIEWER3D["3D view: reads the shared view, selects, edits through named actions"]
+  IDB["IndexedDB rows: saved documents only, never models"]
+  INVARIANT["PROPOSED invariant test: working copy equals project item; pins removed space clears pin"]:::proposed
+
+  PANELS -->|"calls actions"| COMMIT
+  PANELS -->|"calls actions"| COMMITP
+  PANELS -->|"calls"| ACTIONS
+  VIEWER3D -->|"calls actions"| COMMITP
+  COMMIT -->|"writes"| DOC
+  COMMIT -->|"writes"| COPY
+  COMMIT -->|"writes"| MODELS
+  COMMIT -->|"clears when the space is gone"| SEL
+  COMMIT -->|"clears when the space is gone"| PINENTER
+  COMMITP -->|"writes"| DOC
+  COMMITP -->|"writes"| MODELS
+  COMMITP -->|"writes"| HIST
+  COMMIT -->|"writes"| MARKERS
+  COMMIT -->|"writes on refusal"| NOTICE
+  COMMIT -->|"writes on refusal"| NKIND
+  ACTIONS -->|"writes"| NOTICE
+  ACTIONS -->|"writes"| MARKERS
+  DOC -->|"input"| VIEW
+  MODELS -->|"input"| VIEW
+  VIEW -->|"reads"| PANELS
+  VIEW -->|"reads"| VIEWER3D
+  SEL -->|"reads"| PANELS
+  PINENTER -->|"reads"| PANELS
+  NKIND -->|"reads, replaces the text match"| PANELS
+  PANELS -->|"writes"| TRANSIENT
+  PANELS -->|"writes"| HOVER
+  MARKERS -->|"subscribes, never writes"| AUTOSAVE
+  DOC -->|"reads the document to save"| AUTOSAVE
+  AUTOSAVE -->|"writes rows through the library facade"| IDB
+  AUTOSAVE -->|"save state"| BADGE
+  INVARIANT -.->|"checks"| COPY
+  INVARIANT -.->|"checks"| PINENTER
+
+  classDef proposed stroke:#b45309,stroke-width:2px,stroke-dasharray:6 4,fill:#fff7ed,color:#7c2d12;

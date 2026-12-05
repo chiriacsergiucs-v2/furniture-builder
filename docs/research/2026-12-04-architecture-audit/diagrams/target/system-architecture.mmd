@@ -1,0 +1,70 @@
+%% Title: System architecture, target state (proposal of batch S3-B; baseline commit ddd58af)
+%% Sources: architecture-target.md sections 0, 3, 8 and 10; architectural-decisions.md AD-01, AD-03, AD-06, AD-07, AD-10.
+%% The layers and their directions are the ones of the current diagram: the target adds no layer and moves none.
+%% Dashed orange boxes (class proposed) do not exist at the baseline. Solid arrow: static import or direct call.
+%% Dotted arrow: dynamic import, opt-in, or "enforces". Thick arrow: a direction that holds today with zero edges
+%% against it and that the target adds to the existing scan and lint.
+flowchart TD
+  MAIN["src/main.tsx entry, language first"]
+  subgraph APP["App bundle: same layers, same directions"]
+    UI["src/ui React UI: components read stores and call actions and workflow functions"]
+    VIEWER["src/viewer lazy 3D view: draws the shared view, selects, edits only through named store actions"]
+    SHARED["src/shared: imports nothing"]
+    subgraph STORE["src/store application layer: stores, device values, storage facade, workflows"]
+      DSTORE["useDesign: document, models, selection, history"]
+      LIB["libraryStore facade to persist/db"]
+      AUTOSAVE["PROPOSED src/store/autosave.ts: start-up reopen, save timers, save state"]:::proposed
+      WORKFLOW["PROPOSED createAndOpenProject: save, then open only if saved"]:::proposed
+    end
+    PERSIST["src/persist: Dexie rows, backup, pictures, models, device values"]
+    ONLINE["src/online opt-in chunk: the only place that makes a request"]
+    subgraph CORE["src/core domain: documents, generators, checks, cut list"]
+      DOCS["Design and Project documents, validated on load"]
+      BUILD["buildModel and buildProjectModel: the one source of every view"]
+      IDLEAF["PROPOSED id leaf file with no imports, re-exported by design.ts"]:::proposed
+    end
+    I18N["packages/i18n bottom package"]
+    NESTING["packages/nesting sheet placer"]
+  end
+  IDB["IndexedDB, opened by src/persist/db.ts"]
+  LS["localStorage, through src/persist/localPrefs.ts"]
+  BACKEND["Opt-in backend: supabase auth, records, assistant function"]
+  SCAN["tests/core-boundary.test.ts and eslint.config.js: existing layer scan and lint"]
+  GUARD["PROPOSED cases: store, persist, online and shared directions, and no useDesign.setState outside src/store"]:::proposed
+  NETTEST["tests/network-boundary.test.ts and tests/bundle-boundary.test.ts: unchanged"]
+
+  MAIN -.->|"import after the language is ready"| UI
+  UI --> DSTORE
+  UI --> WORKFLOW
+  UI -->|"other persist modules, not db"| PERSIST
+  UI --> CORE
+  UI --> SHARED
+  UI -.->|"lazy chunk"| VIEWER
+  UI -.->|"dynamic only"| ONLINE
+  VIEWER --> DSTORE
+  VIEWER --> CORE
+  VIEWER --> SHARED
+  DSTORE --> BUILD
+  DSTORE --> DOCS
+  AUTOSAVE -->|"subscribes, compares dirtyAt"| DSTORE
+  AUTOSAVE --> LIB
+  WORKFLOW --> LIB
+  WORKFLOW --> DSTORE
+  LIB --> PERSIST
+  STORE -.->|"one dynamic import on opt-in"| ONLINE
+  PERSIST --> DOCS
+  ONLINE --> PERSIST
+  ONLINE --> CORE
+  DOCS --> IDLEAF
+  BUILD --> DOCS
+  CORE --> I18N
+  CORE --> NESTING
+  UI --> I18N
+  PERSIST --> IDB
+  PERSIST --> LS
+  ONLINE -.->|"https, signed in"| BACKEND
+  SCAN -.->|"enforces today: core, packages, viewer to ui, cycles"| APP
+  GUARD ==>|"adds to"| SCAN
+  NETTEST -.->|"enforces: requests and three.js stay in their chunks"| ONLINE
+
+  classDef proposed stroke:#b45309,stroke-width:2px,stroke-dasharray:6 4,fill:#fff7ed,color:#7c2d12;

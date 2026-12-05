@@ -714,8 +714,9 @@ Reading against the stack rules (verified by reading the cited lines):
   `three-gpu-pathtracer` only in `viewer`.
 - Declared in `package.json` `dependencies` but imported by no production file (measured: absent from
   `packages.external`; `git grep` for the names in `src`, `packages` and `vite.config.ts` prints nothing):
-  `three-mesh-bvh` and `xatlas-web`. Whether another dependency needs them as peers was not checked (unverified);
-  the bloat audit decides.
+  `three-mesh-bvh` and `xatlas-web`. They are the peer dependencies of `three-gpu-pathtracer`
+  (`pnpm-lock.yaml:2835`, `pnpm-lock.yaml:2836`; added after review pass 2, see BLOAT-030 in
+  [code-bloat-audit.md](code-bloat-audit.md)), so they are required, not unused.
 
 ## 12. What this document does not cover
 

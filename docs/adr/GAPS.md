@@ -2133,7 +2133,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: goals/architecture-audit.md (N470)
-- Missing: Stage 3 of the audit (splitability, target architecture, findings, roadmap, review passes 3 to 5) and the stage gates of stages 1 and 2. Stage 1 data and documents and the stage 2 analyses are written (2026-12-05); progress: `python3 -I tools/architecture-audit/check.py status`.
+- Missing: The rest of stage 3 of the audit: findings, roadmap, review passes 3 to 5, the executive summary and the stage 3 gate. Stages 1 and 2 passed their gates (2026-12-05); splitability and the target architecture are written, not reviewed; progress: `python3 -I tools/architecture-audit/check.py status`.
 - Request: Run it now (build the goal file); goal-runner runs only on the user's word
 - Questions: none
 - Suggested pick: Run stage 1 with: goal-runner goals/architecture-audit.md (AUDIT_STAGE=1)
