@@ -3,8 +3,8 @@
 // 250 ms debounce of src/ui/useNesting.ts, with the estimate chip alone, with the Sheets tab beside it and with the
 // Shopping list too. A stub `Worker` records what is posted to it. Without the stub jsdom has no `Worker` and the hook
 // lays the sheets out on the main thread, which is timed here as the no-worker case, with `view.jobs()`, the
-// main-thread part of every run. Timings are recorded, never asserted; set NESTING_LOG=1 to print them
-// (record: docs/research/2026-12-05-runtime-measurements.md).
+// main-thread part of every run. Timings are recorded, never asserted; set NESTING_LOG=1 and run with
+// --reporter=verbose to print them (record: docs/research/2026-12-05-runtime-measurements.md).
 import 'fake-indexeddb/auto';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

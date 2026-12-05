@@ -2224,3 +2224,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
+
+### G-660: Migration units not built by the user's decisions: MU-18, MU-19 (wait for trigger), MU-31 (skip stays)
+
+- Status: Open
+- Origin: N472, decisions D6 and D10 (2026-12-05)
+- Missing: MU-18 validation in its own file, MU-19 drawers branch as a function, MU-31 CI never skips the suite for a mixed pull request
+- Request: user 2026-12-05: 'Wait for trigger', 'Leave the skip'
+- Questions: none
+- Suggested pick: build MU-18 and MU-19 with the next feature that changes that code; MU-31 only if the user changes the skip rule
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
+### G-661: MU-25 optimisations wait for decision D11
+
+- Status: Open
+- Origin: N472, decision D11
+- Missing: No optimisation is built until the measurement record of MU-24 exists and the user picks from it
+- Request: user 2026-12-05: build all unblocked units in order
+- Questions: Which optimisations, if any, after reading the measurement record?
+- Suggested pick: ask D11 once MU-24 parts A and B are recorded
+- Work: Medium
+- Impact: Medium
+- Necessity: Low

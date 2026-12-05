@@ -3,7 +3,7 @@
 // makes to its own function are not: neither function calls itself). The expected numbers are the calculated table of
 // docs/research/2026-12-04-architecture-audit/modules/store.md (ST-03), written here as formulas; a failure means the
 // code no longer builds as that table says. Record: docs/research/2026-12-05-runtime-measurements.md.
-// Set MODEL_COUNT_LOG=1 to print the counted table.
+// Set MODEL_COUNT_LOG=1 and run with --reporter=verbose to print the counted table.
 import 'fake-indexeddb/auto';
 import { describe, expect, it, vi } from 'vitest';
 
