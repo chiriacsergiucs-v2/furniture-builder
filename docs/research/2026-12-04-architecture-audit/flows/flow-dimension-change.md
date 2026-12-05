@@ -22,7 +22,7 @@ Other entry points of the same flow: kind-specific params through `updateParams`
 
 ## Failure path
 
-- Not a whole number in range: the draft stays in the field, marked invalid, with "Whole number from {min} to {max}." (`src/ui/controls.tsx:64`, `src/ui/controls.tsx:65`); nothing reaches the store. The value is not clamped on typing; the steppers clamp to the range (`src/ui/controls.tsx:78`).
+- Not a whole number in range: the draft stays in the field, marked invalid, with "Whole number from {min} to {max}." (`src/ui/controls.tsx:64`, `src/ui/controls.tsx:65`); nothing reaches the store. The input carries `aria-invalid` and `aria-describedby` for that text (`src/ui/controls.tsx:98`, `src/ui/controls.tsx:99`), and Escape restores the saved value (`src/ui/controls.tsx:105`). The value is not clamped on typing; the steppers clamp to the range (`src/ui/controls.tsx:78`).
 - A locked size: the field is disabled with a hint (`src/ui/DimensionField.tsx:29`, `src/ui/Inspector.tsx:276`); if an edit still arrives, `commit` refuses it, sets `notice` and returns the reason (`src/store/designStore.ts:161`).
 - A size the generator cannot build: accepted; the model carries error diagnostics (`src/core/build.ts:96`), which block exports (see [flow-validation](flow-validation.md)).
 - Storage failure: the badge shows "Not saved — browser storage unavailable" (`src/ui/shell/SaveStatus.tsx:21`); the edit stays in memory.

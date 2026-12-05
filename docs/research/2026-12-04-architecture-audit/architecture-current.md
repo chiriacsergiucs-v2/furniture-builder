@@ -180,13 +180,48 @@ Diagram: [editor-component-hierarchy](diagrams/current/editor-component-hierarch
   (`src/ui/Inspector.tsx:156`) for a piece. Both are also rendered inside the Settings dialog in another mode, so the
   same component is a side panel and a dialog body.
 - Three files carry most of the editor (measured, `wc -l` at the baseline): `src/ui/Inspector.tsx` 2354 lines,
-  `src/ui/Project.tsx` 2247 lines, `src/viewer/ViewerScene.tsx` 2009 lines. The stage 1 component tree has 354
-  components ([data/](data)).
+  `src/ui/Project.tsx` 2247 lines, `src/viewer/ViewerScene.tsx` 2009 lines. The component tree
+  ([data/component-tree.json](data/component-tree.json), a stage 2 file written by batch S2-C) has 357 components:
+  323 in `src/ui`, 33 in `src/viewer` and 1 in `src/online` (measured, counted from the file). The figure 323 in
+  [editor-component-map.md](editor-component-map.md), [editor-architecture.md](editor-architecture.md) and
+  [modules/ui.md](modules/ui.md) is the `src/ui` part of the same file. An earlier version of this line said "354"
+  and "stage 1"; both were wrong (review pass 2).
 - There is one stylesheet, `src/styles.css`, 8649 lines (measured, from
   [repository-inventory.md](repository-inventory.md)). Components and CSS are coupled by class name only.
 - A second editor presentation, the canvas editor, is switched by a device flag
   (`src/ui/shell/EditorWork.tsx:236`, `src/ui/CanvasEditor.tsx:383`). A second wizard is switched the same way
   (`src/ui/Wizard.tsx:67`). Both variants are live code paths.
+- **There is one error boundary, around the 3D view only** (measured:
+  `git grep -n "getDerivedStateFromError\|componentDidCatch\|ErrorBoundary" -- src packages` prints one line,
+  `src/ui/shell/ViewerSlot.tsx:25`). No boundary wraps `App`, the editor screen, the panels, the dialogs or the lazy
+  pages: an exception thrown while rendering any of them is not caught by application code. What the user then sees
+  was not run (theoretical: React removes the whole tree when no boundary catches a render error, so the page would
+  be empty with no message). The lazy pages sit in a `Suspense` (`src/ui/App.tsx:137`), which handles
+  loading, not errors; a failed chunk load has no boundary either. No global handler exists:
+  `git grep -n "onUncaughtError\|onCaughtError\|window.onerror\|addEventListener('error'\|unhandledrejection" -- src`
+  prints nothing, and the root is created without error options (`src/main.tsx:37`).
+
+### 7.1 Keyboard, focus and announcements (added after review pass 2)
+
+Verified by reading at the cited lines; nothing was run with a keyboard or a screen reader. Detail and the full
+listener table: [editor-architecture.md](editor-architecture.md) sections 5.3, 5.5 and 10. Diagram:
+[editor-keyboard-flow](diagrams/current/editor-keyboard-flow.mmd).
+
+| Concern | What the code does | Evidence |
+| ------- | ------------------ | -------- |
+| Selecting a space on the piece drawing by keyboard | Each leaf space is a `role="button"` with `tabIndex={0}`, `aria-pressed` and a label with its size. Enter or Space selects it through `tapPiece`; Shift+Enter goes up one level | `src/ui/Elevation.tsx:433` to `src/ui/Elevation.tsx:436`, `src/ui/Elevation.tsx:441` to `src/ui/Elevation.tsx:453` |
+| Selecting and moving a piece on the plan by keyboard | Each piece is a `role="button"` with `tabIndex={0}`; Enter or Space selects, the arrow keys move, R and the brackets turn | `src/ui/RoomDrawings.tsx:531` to `src/ui/RoomDrawings.tsx:534`, `src/ui/RoomDrawings.tsx:546` to `src/ui/RoomDrawings.tsx:575`, `src/ui/RoomDrawingParts.tsx:162` |
+| Structure tree | Roving tab stop (one row has `tabIndex` 0): arrows, Home and End move focus and never select; Enter or Space selects | `src/ui/StructureTree.tsx:15`, `src/ui/StructureTree.tsx:46`, `src/ui/StructureTree.tsx:76`, `src/ui/StructureTree.tsx:142` |
+| 3D canvas | **No keyboard path to pick a piece or a space in the canvas: not found in the repo.** Search: `git grep -n "tabIndex\|onKeyDown\|onKeyUp" -- src/viewer` prints nothing. The only key listeners of the viewer are R and Shift+R, which turn a piece already selected (`src/viewer/Viewer3D.tsx:251`), and Esc inside its four drags. The toolbars around the canvas are ordinary buttons (`src/viewer/Viewer3D.tsx:367`). The keyboard alternative is outside the canvas: the drawing, the plan and the tree in the rows above. On a phone in the 3D-only view those are not on screen at the same time (theoretical; layout not run) | `src/viewer/Viewer3D.tsx:238` to `src/viewer/Viewer3D.tsx:252`, `src/viewer/Viewer3D.tsx:271` |
+| Number fields | `aria-invalid` and `aria-describedby` point at the error text; Enter blurs and the blur commits once; Escape restores the saved value; the error text has `role="alert"` only when the text typed is valid and the error comes from outside the field | `src/ui/controls.tsx:98`, `src/ui/controls.tsx:99`, `src/ui/controls.tsx:104`, `src/ui/controls.tsx:105`, `src/ui/controls.tsx:121` |
+| Modal dialog | The native `showModal()`; Esc arrives as the dialog's `cancel` event and asks the owner to close | `src/ui/Dialog.tsx:158`, `src/ui/Dialog.tsx:170` |
+| Sheet dialog (phone, Compose) | Non-modal `<dialog open>` with `tabIndex={-1}`, focused once on mount; no focus trap (none found in the file); Esc closes it only when the key comes from its own element, not from a dialog opened inside it | `src/ui/Dialog.tsx:83`, `src/ui/Dialog.tsx:88`, `src/ui/Dialog.tsx:91` to `src/ui/Dialog.tsx:97` |
+| More menu | A `details` element; Esc closes it and moves focus to its button; arrows, Home and End move through the entries; `close(true)` returns focus to the button before a dialog opens | `src/ui/shell/MoreMenu.tsx:68` to `src/ui/shell/MoreMenu.tsx:70`, `src/ui/shell/MoreMenu.tsx:77` to `src/ui/shell/MoreMenu.tsx:81`, `src/ui/shell/MoreMenu.tsx:86` |
+| Live regions | 89 `role="status"`, 49 `role="alert"`, 15 conditional `role={…}` and 10 `aria-live` in `src` (measured, `git grep` counts). In the editor: the app notice is `status` or `alert` by its `ok` flag, the save status is `status`, the size-lock note is `status` | `src/ui/App.tsx:48`, `src/ui/shell/SaveStatus.tsx:103`, `src/ui/Inspector.tsx:229` |
+
+Not checked: the order in which a screen reader announces these, whether focus is visible on every control, and
+whether the save status, which is rendered only on the editor page (`src/ui/shell/SaveStatus.tsx:101`), is announced
+when it changes. All three need a run.
 
 ## 8. Persistence and serialization
 
@@ -205,8 +240,23 @@ Diagrams: [persistence-boundaries](diagrams/current/persistence-boundaries.mmd),
   `src/ui/shell/SaveStatus.tsx:97`). No `pagehide` or `visibilitychange` flush exists for it; the only `pagehide`
   listener is in `src/ui/Gaps.tsx:110` (measured with `git grep`; no `visibilitychange` listener exists in `src` either). An edit made inside the last 400 ms before the tab
   closes is lost (theoretical).
-- A failed reopen is swallowed (`src/ui/shell/SaveStatus.tsx:46`, `src/ui/shell/SaveStatus.tsx:56`); the user then
-  sees the placeholder with no message (theoretical).
+- **A failed reopen is swallowed, and the placeholder is then saved over the pointers to the last work** (verified
+  by reading, not run; found by [flows/flow-startup-reopen.md](flows/flow-startup-reopen.md), understated in the
+  first version of this section, corrected after review pass 2). The chain:
+  1. The store starts with a placeholder design and `pristine: false` (`src/store/designStore.ts:470`).
+  2. A reopen that rejects, or finds no valid row, is swallowed (`src/ui/shell/SaveStatus.tsx:46`,
+     `src/ui/shell/SaveStatus.tsx:56`), and `.finally(done)` still sets `started`
+     (`src/ui/shell/SaveStatus.tsx:47`, `src/ui/shell/SaveStatus.tsx:57`). Only the "nothing to reopen" branch sets
+     `pristine: true` (`src/ui/shell/SaveStatus.tsx:60`).
+  3. With `started` true and no project open, the design effect points the last-design pointer at the placeholder
+     (`src/ui/shell/SaveStatus.tsx:70`), passes the `pristine` test (`src/ui/shell/SaveStatus.tsx:72`) and saves the
+     placeholder after 0 ms, because `dirtyAt` is 0 (`src/ui/shell/SaveStatus.tsx:76`,
+     `src/ui/shell/SaveStatus.tsx:80`).
+  4. The project effect writes `null` to the last-project pointer (`src/ui/shell/SaveStatus.tsx:88`).
+  Result after a failed project reopen: a new placeholder piece in the library, the last-design pointer on it and
+  the last-project pointer cleared. The saved rows of the earlier work are not written by this path; what is lost is
+  the pointer to them, and the user gets no message. So the `started` guard does not protect the last work on this
+  path. Which storage errors reach it in practice was not established (not run).
 - Every row write emits on a module-level bus (`src/persist/events.ts:30`, deferred by `src/persist/events.ts:35`).
   Listeners: folder backup (`src/persist/backup.ts:344`), account sync (`src/online/client.ts:356`), and UI lists
   (`src/ui/SavedData.tsx:54`, `src/ui/History.tsx:271`).
@@ -239,7 +289,8 @@ Detail: [modules/persist-online.md](modules/persist-online.md), [flows/flow-acco
 
 ## 10. Geometry and rendering systems
 
-Diagram: [render-recalc-pipeline](diagrams/current/render-recalc-pipeline.mmd). Detail:
+Diagrams: [render-recalc-pipeline](diagrams/current/render-recalc-pipeline.mmd),
+[render-paint-pipeline](diagrams/current/render-paint-pipeline.mmd). Detail:
 [modules/core.md](modules/core.md), [modules/viewer.md](modules/viewer.md),
 [flows/flow-geometry-recalc.md](flows/flow-geometry-recalc.md), [flows/flow-view-3d.md](flows/flow-view-3d.md).
 
@@ -284,7 +335,11 @@ the placer in a worker (`packages/nesting/src/client.ts:9`), wizard to design (`
 `src/ui/useNesting.ts:16`).
 
 `hasErrors` is exported at `src/core/build.ts:276` and has no caller in `src/` or `packages/` (measured in this batch
-with `git grep`). How export is blocked on errors was not traced in this batch; see section 20.
+with `git grep`). The gate that blocks export is written out six times in the UI instead, each as
+`diagnostics.some((d) => d.severity === 'error')`: `src/ui/Output.tsx:138`, `src/ui/Shopping.tsx:197`,
+`src/ui/Assembly.tsx:188`, `src/ui/useNesting.ts:24`, `src/ui/ShareDialogs.tsx:282` (all on the merged view) and
+`src/ui/shell/MoreMenu.tsx:59` (on the piece model only). Verified by reading after review pass 2; traced first by
+[flows/flow-export-files.md](flows/flow-export-files.md) and [workflow-catalog.md](workflow-catalog.md).
 
 ## 12. Configuration and infrastructure
 
@@ -309,8 +364,9 @@ Detail: [modules/tooling.md](modules/tooling.md), [modules/packages.md](modules/
 
 Diagram: [testing-boundaries](diagrams/current/testing-boundaries.mmd). Detail: [testing-audit.md](testing-audit.md).
 
-- 349 test files (measured, stage 1 test map). 169 production files have no test that imports them (measured, stage
-  1).
+- 349 test files (measured, [data/test-map.json](data/test-map.json), a stage 2 file written by batch S2-F; the
+  first version of this line said "stage 1"). 169 production files have no test that imports them (measured, same
+  file).
 - The jsdom acceptance tests replace the 3D view with a mock (`tests/find-it/setup.tsx:29`) and force three device
   flags off (`tests/find-it/setup.tsx:97`, `tests/find-it/setup.tsx:99`, `tests/find-it/setup.tsx:102`). So the canvas
   editor and the one-form wizard, both shipped behind those flags, are not reached by the default acceptance path
@@ -342,9 +398,9 @@ from the statement) or **not enforced** (nothing found that would fail if it bro
 | 10 | Online features live only in `src/online` and are imported only dynamically | holds | `tests/network-boundary.test.ts:40`, `tests/network-boundary.test.ts:121`, `src/store/accountStore.ts:115` |
 | 11 | Online code contacts only the origins in `src/online/origins.ts` | drifted in wording | A second list exists: `src/online/sellerOrigins.ts:5` |
 | 12 | Every view and list is a projection of `buildModel()` (ADR-004) | holds for the model path, not enforced | `src/store/useView.ts:129`, `src/viewer/ViewerScene.tsx:1428`. No test found that forbids geometry in UI code. UI-side geometry was not audited in this batch |
-| 13 | Errors block export; never hide an error diagnostic (ADR-008) | unverified | `hasErrors` (`src/core/build.ts:276`) has no caller in `src/` or `packages/`. The blocking path was not traced |
+| 13 | Errors block export; never hide an error diagnostic (ADR-008) | partly holds | Blocked while the piece has an error: the front-view SVG and the Fusion script (`src/ui/shell/MoreMenu.tsx:59`, `src/ui/shell/MoreMenu.tsx:242`, `src/ui/shell/MoreMenu.tsx:254`), and the outputs behind the five other gates of section 11. **Not gated:** the design and project JSON files in the same menu (`src/ui/shell/MoreMenu.tsx:192`, `src/ui/shell/MoreMenu.tsx:224`; from [flows/flow-export-files.md](flows/flow-export-files.md), which reads this as files to open on another device). The menu gate tests the piece model only, so in a project it can differ from the merged-view gates. `hasErrors` (`src/core/build.ts:276`) has no caller. Whether the JSON files count as "export" under ADR-008 is not found in the repo documents read |
 | 14 | Problems are diagnostics, not exceptions or silent clamps | drifted in one channel | Edit refusals travel as notice text that the UI parses (`src/store/designStore.ts:327`, `src/ui/Inspector.tsx:201`) |
-| 15 | Never edit a shipped Dexie version (ADR-012) | not enforced | The rule is a comment (`src/persist/db.ts:110`). A test that pins shipped version blocks: not found in the repo by this batch (unverified search) |
+| 15 | Never edit a shipped Dexie version (ADR-012) | not enforced | The rule is a comment (`src/persist/db.ts:110`). A test that pins the shipped version blocks: not found in the repo. Search: `git grep -n "\.version(" -- tests` gives 10 lines in 9 files, each building an old database by hand to test an upgrade (for example `tests/templates-local.test.ts:20`); none reads the blocks of `src/persist/db.ts` to compare them. The nine files were not read in full |
 | 16 | Zustand selectors return stable references | not enforced | No lint rule or test found. 91 whole-object selectors (measured, stage 1) are stable but wide |
 | 17 | Packages are consumed only through their `exports` (ADR-279) | holds | `tests/core-boundary.test.ts:64`, `tests/core-boundary.test.ts:181` |
 | 18 | `i18n` is the bottom package | holds, with a core coupling | `src/core/catalog/printName.ts:7` imports a Russian table statically, so core output depends on a language table |
@@ -385,7 +441,7 @@ Inconsistent patterns (the same job done in more than one way):
 | --- | ---------- | -------- |
 | Cross-component request | store counter, window `CustomEvent`, module function registry, DOM lookup | `src/ui/shell/EditorWork.tsx:320`; `src/ui/CanvasEditor.tsx:407`; `src/ui/pieceDrag.ts:39`, `src/store/pieceListStore.ts:36`; `src/ui/Dialog.tsx:37` |
 | Phone breakpoint | a hook and a repeated literal in seven files | `src/store/useMediaQuery.ts:19`; `src/ui/CanvasEditor.tsx:392` |
-| Escape key | four listeners in two phases | `src/ui/shell/EditorWork.tsx:304`, `src/ui/shell/useEditorShortcuts.ts:101`, `src/ui/pieceDrag.ts:122`, `src/ui/RoomDrawings.tsx:202` |
+| Escape key | 23 key handlers test for Escape in `src` (measured, `git grep -n "Escape" -- src packages`, comments left out): 14 listeners on `window` or `document` (10 in the capture phase, 4 in the bubble phase) and 9 handlers on an element; plus 2 handlers of the native dialog `cancel` event. The earlier text said "four listeners": those are the four that decide the editor's selection Esc. The full list with lines is in [editor-architecture.md](editor-architecture.md) section 5.3 | `src/ui/shell/EditorWork.tsx:304`, `src/ui/shell/useEditorShortcuts.ts:101`, `src/ui/pieceDrag.ts:122`, `src/ui/RoomDrawings.tsx:202`, `src/ui/shell/MoreMenu.tsx:77`, `src/ui/Dialog.tsx:92`, `src/ui/Dialog.tsx:170` |
 | Reaching persistence from the UI | facade, direct module import, component effect | `src/store/libraryStore.ts:84`; `src/ui/SavedData.tsx:54`; `src/ui/shell/SaveStatus.tsx:76` |
 | Derived data | stored in the store, memo slot, rebuilt in the view | `src/store/designStore.ts:184`; `src/store/useView.ts:123`; `src/store/useView.ts:150` |
 | Feature variants | device flag switches a whole component | `src/ui/shell/EditorWork.tsx:236`; `src/ui/Wizard.tsx:67` |
@@ -395,13 +451,14 @@ Inconsistent patterns (the same job done in more than one way):
 ## 16. Undocumented dependencies
 
 Runtime and behavioural couplings that no import graph or type shows. All verified by reading unless marked.
-Diagram: [editor-event-flow](diagrams/current/editor-event-flow.mmd).
+Diagrams: [editor-event-flow](diagrams/current/editor-event-flow.mmd),
+[editor-keyboard-flow](diagrams/current/editor-keyboard-flow.mmd).
 
 | # | Coupling | Kind | Evidence | What silently breaks |
 | - | -------- | ---- | -------- | -------------------- |
 | 1 | Language must be read before any module evaluates translated text | init order | `src/main.tsx:3`, `src/main.tsx:35` | Text frozen in the wrong language if the import order changes |
 | 2 | Autosave exists only while `SaveStatus` is mounted in `AppBar` | component lifetime | `src/ui/shell/AppBar.tsx:377`, `src/ui/shell/SaveStatus.tsx:66` | Removing or conditionally rendering the top bar stops saving |
-| 3 | Autosave waits for `started` so the placeholder is never saved over the last work | implicit contract | `src/ui/shell/SaveStatus.tsx:37`, `src/ui/shell/SaveStatus.tsx:72` | Data loss at start-up |
+| 3 | Autosave waits for `started` so the placeholder is not saved over the last work. **The guard holds only when the reopen succeeds or there is nothing to reopen.** After a failed reopen `started` is still set and `pristine` is still false, so the placeholder is saved, the last-design pointer is moved to it and the last-project pointer is cleared (section 8; verified by reading, not run) | implicit contract that one path breaks | `src/ui/shell/SaveStatus.tsx:37`, `src/ui/shell/SaveStatus.tsx:47`, `src/ui/shell/SaveStatus.tsx:57`, `src/ui/shell/SaveStatus.tsx:70`, `src/ui/shell/SaveStatus.tsx:72`, `src/ui/shell/SaveStatus.tsx:88`, `src/store/designStore.ts:470` | The pointer to the last work is lost at start-up, with no message |
 | 4 | `pristine` set from the UI by `setState` | direct store write | `src/ui/shell/SaveStatus.tsx:60`, `src/store/designStore.ts:470` | The placeholder is saved as a piece |
 | 5 | Saved-change bus | module-level listener set | `src/persist/events.ts:15`, `src/persist/backup.ts:344`, `src/online/client.ts:356` | Backup and sync stop without an error |
 | 6 | `fb:lens` window event with a control found by its translated label | window event and DOM text lookup | `src/ui/CanvasEditor.tsx:407`, `src/ui/CanvasEditor.tsx:410`, `src/ui/CanvasEditor.tsx:415`, `src/ui/CanvasEditor.tsx:428` | A label change or translation breaks focus jumps |
@@ -415,8 +472,8 @@ Diagram: [editor-event-flow](diagrams/current/editor-event-flow.mmd).
 | 14 | Catalog safety flag set by the UI, read by core | module variable across layers | `src/ui/Catalog.tsx:46`, `src/core/catalog/types.ts:141` | Same as 13 |
 | 15 | `keepProportions` subscribes to `useDesign` at import | import side effect | `src/store/keepProportions.ts:13` | Behaviour depends on whether the module was imported |
 | 16 | Shortcut guard asks the DOM whether a dialog is open | DOM query | `src/ui/editorShortcuts.ts:11`, `src/ui/shell/useEditorShortcuts.ts:22` | Shortcuts fire under a dialog built another way |
-| 17 | Escape handlers depend on capture order and `preventDefault` | listener order | `src/ui/shell/EditorWork.tsx:304`, `src/ui/shell/useEditorShortcuts.ts:101`, `src/ui/shell/useEditorShortcuts.ts:104` | One Escape closes two things or none |
-| 18 | Edit refusals as text matched by regular expressions | string contract | `src/store/designStore.ts:327`, `src/ui/Inspector.tsx:201` | A reworded or translated notice stops matching |
+| 17 | Escape handlers depend on capture order, `preventDefault` and `stopPropagation`: 23 handlers in all (section 15), of which the More menu (`src/ui/shell/MoreMenu.tsx:109`) and the editor default (`src/ui/shell/useEditorShortcuts.ts:104`) share the bubble phase of `window` and so depend on registration order (theoretical; not run) | listener order | `src/ui/shell/EditorWork.tsx:304`, `src/ui/shell/useEditorShortcuts.ts:101`, `src/ui/shell/useEditorShortcuts.ts:104`, `src/ui/shell/MoreMenu.tsx:77`, `src/ui/Dialog.tsx:92` | One Escape closes two things or none |
+| 18 | Edit refusals as text matched by regular expressions. The patterns are built at call time from the same three `t()` templates in the language shown (`src/ui/Inspector.tsx:201` to `src/ui/Inspector.tsx:213`), so a translation does not break the match (corrected after review pass 2: the first version said it did) | string contract | `src/store/designStore.ts:327`, `src/ui/Inspector.tsx:203` to `src/ui/Inspector.tsx:205`, `src/ui/Inspector.tsx:225` | A refusal sentence reworded on the core side without the same change to the three templates here stops matching, and so does a fourth refusal form; the note then shows without the reason. Where the three sentences are produced was not re-read in this correction |
 | 19 | Piece session to project undo through a closure variable | closure state | `src/store/designStore.ts:277`, `src/store/designStore.ts:308` | Undo granularity changes if actions are split over modules |
 | 20 | One shared memo slot for the derived view | module variable | `src/store/useView.ts:123` | Two callers with different overrides evict each other (theoretical) |
 | 21 | Last-open pointers in localStorage, rows in IndexedDB | two stores of truth | `src/persist/db.ts:839`, `src/ui/shell/SaveStatus.tsx:40` | A pointer to a deleted row reopens nothing, silently |
@@ -432,6 +489,7 @@ Static dependents are measured in stage 1 ([dependency-analysis.md](dependency-a
 | ------- | ---------------------- | ------------- | ---------------- | ------------------- | --------------------------------------- |
 | `src/store/designStore.ts` (1377 lines) and `src/store/designState.ts:61` | 73 files call `useDesign` 495 times; the viewer too (`src/viewer/ViewerScene.tsx:1436`) | Most of core's document operations and both engines | Closure variables (`src/store/designStore.ts:277`, `src/store/designStore.ts:308`); import-time subscriber (`src/store/keepProportions.ts:13`); direct `setState` from the UI | One object owns documents, derived models, selection, histories and view flags | Atomic single `set` per edit (`src/store/designStore.ts:203`), undo folding and the autosave trigger all assume one store |
 | `commitProject` (`src/store/designStore.ts:310`) | Every project edit | 19 function calls on the project before the engine runs: 16 return a project, 3 are checks (`src/store/designStore.ts:321` to `src/store/designStore.ts:356`; the numbered list is in [modules/store.md](modules/store.md#commitproject-passes)) | Pass order is the contract; no test names the order (unverified) | Cost per edit grows with project size (theoretical) | Any pass moved or made lazy changes which prune sees which state |
+| `SaveStatus` (`src/ui/shell/SaveStatus.tsx:28`) | Mounted once, in the top bar (`src/ui/shell/AppBar.tsx:377`) | The design store, the library facade, `src/store/versions.ts` | Start-up reopen, both autosave timers and the two last-open pointers live in three effects of one status badge (`src/ui/shell/SaveStatus.tsx:38`, `src/ui/shell/SaveStatus.tsx:66`, `src/ui/shell/SaveStatus.tsx:86`) | The only writer of the open document, and the place of the failed-reopen chain of section 8 (verified by reading, not run) | The order "reopen settles, then autosave" and the `pristine` flag set from outside the store (`src/ui/shell/SaveStatus.tsx:60`) |
 | `src/ui/shell/EditorWork.tsx:190` | Mounted once by `src/ui/App.tsx:157` | Both stores, both panels, all drawings, `ViewerSlot` | Sections 16.7 to 16.10, 16.17 | It is layout, navigation, card state and event hub at once | Dialog portal target, Escape order and sheet logic are bound to its DOM |
 | `src/ui/Inspector.tsx` (2354 lines) | Editor screen and Settings dialog | About 25 editors in one file ([editor-component-map.md](editor-component-map.md)) | Notice regex (`src/ui/Inspector.tsx:201`), DOM query (`src/ui/Inspector.tsx:419`) | Router plus editors for every kind | The two hosts (side panel and dialog) rely on the same mode switch |
 | `src/ui/Project.tsx` (2247 lines) | Editor screen and Settings dialog | Room, runs, pieces, history, plan host (`src/ui/Project.tsx:1314`) | Lazy import at `src/ui/Project.tsx:1838` | Project panel, plan host and several dialogs in one file | Mutual feature edges with editor, room and settings (section 3) |
@@ -446,17 +504,18 @@ Static dependents are measured in stage 1 ([dependency-analysis.md](dependency-a
 
 ## 18. Contradictions between batch documents
 
-Each was checked against the code at the baseline in this batch.
+Each was checked against the code at the baseline in this batch. Review pass 2 found that rows 1 to 5 and 7 had been
+resolved here only; the original documents were corrected on 2026-12-05 and the rows now say so.
 
 | # | Documents | Disagreement | Resolution |
 | - | --------- | ------------ | ---------- |
-| 1 | [modules/store.md](modules/store.md) summary and its own table | 10 Zustand stores or 11 | **11.** Eleven `create<` calls (section 6) |
-| 2 | [editor-state-map.md](editor-state-map.md) and [modules/viewer.md](modules/viewer.md) | Where the 3D tap writes | **viewer.md is right.** `src/viewer/ViewerScene.tsx:1436` and `src/viewer/ViewerScene.tsx:1437` are selector subscriptions; the calls are at `src/viewer/ViewerScene.tsx:1591` to `src/viewer/ViewerScene.tsx:1593` |
-| 3 | [dependency-analysis.md](dependency-analysis.md) and [code-bloat-audit.md](code-bloat-audit.md) | Whether `three-mesh-bvh` and `xatlas-web` are peer dependencies of the path tracer or unused | **Peers.** Read in the installed package manifest of `three-gpu-pathtracer` (outside the tracked tree). The bloat item that calls them unverified can be closed |
-| 4 | [testing-audit.md](testing-audit.md) and [modules/ui.md](modules/ui.md) | Line counts of the three large files differ by one | **ui.md is right**: 2354, 2247 and 2009 (`wc -l`) |
+| 1 | [modules/store.md](modules/store.md) summary and its own table | 10 Zustand stores or 11 | **11.** Eleven `create<` calls (section 6). [modules/store.md](modules/store.md) summary corrected |
+| 2 | [editor-state-map.md](editor-state-map.md) and [modules/viewer.md](modules/viewer.md) | Where the 3D tap writes | **viewer.md is right.** `src/viewer/ViewerScene.tsx:1436` and `src/viewer/ViewerScene.tsx:1437` are selector subscriptions; the calls are at `src/viewer/ViewerScene.tsx:1591` to `src/viewer/ViewerScene.tsx:1593`. [editor-state-map.md](editor-state-map.md) corrected |
+| 3 | [dependency-analysis.md](dependency-analysis.md) and [code-bloat-audit.md](code-bloat-audit.md) | Whether `three-mesh-bvh` and `xatlas-web` are peer dependencies of the path tracer or unused | **Peers.** `pnpm-lock.yaml:2833` to `pnpm-lock.yaml:2836` list both under `peerDependencies` of `three-gpu-pathtracer@0.0.28` (the installed manifest, outside the tracked tree, says the same). BLOAT-030 in [code-bloat-audit.md](code-bloat-audit.md), L30 in [limitations.md](limitations.md), [dependency-analysis.md](dependency-analysis.md) and [modules/viewer.md](modules/viewer.md) corrected |
+| 4 | [testing-audit.md](testing-audit.md) and [modules/ui.md](modules/ui.md) | Line counts of the three large files differ by one | **ui.md is right**: 2354, 2247 and 2009 (`wc -l`). The cause was a count of one line too many for every file in `untestedProductionDetail` of `data/test-map.json`; all 169 rows, the area sums and the total in [testing-audit.md](testing-audit.md) section 4 were recomputed with `wc -l` |
 | 5 | [modules/store.md](modules/store.md) and [workflow-catalog.md](workflow-catalog.md) | "Seven" or "about fourteen" passes in `commitProject` (also in [flows/flow-geometry-recalc.md](flows/flow-geometry-recalc.md) and `data/workflow-catalog.json`) | **Both undercounted; all four carriers now say 19.** Nine nested prune and refresh calls at `src/store/designStore.ts:352` to `src/store/designStore.ts:356` plus ten calls before them (`src/store/designStore.ts:321` to `src/store/designStore.ts:349`); one numbered list in [modules/store.md](modules/store.md#commitproject-passes) |
 | 6 | [dependency-analysis.md](dependency-analysis.md) and [modules/core.md](modules/core.md) | Line of the "one way" sentence | `docs/architecture.md:90` |
-| 7 | [modules/ui.md](modules/ui.md) and [dependency-analysis.md](dependency-analysis.md) | Whether `src/ui/Project.tsx:1830` is a dynamic import | **dependency-analysis.md is right.** It is an `import()` type; the dynamic import is `src/ui/Project.tsx:1838` |
+| 7 | [modules/ui.md](modules/ui.md) and [dependency-analysis.md](dependency-analysis.md) | Whether `src/ui/Project.tsx:1830` is a dynamic import | **dependency-analysis.md is right.** It is an `import()` type; the dynamic import is `src/ui/Project.tsx:1838`. [modules/ui.md](modules/ui.md) corrected |
 | 8 | [flows/flow-wizard-create.md](flows/flow-wizard-create.md) and [editor-architecture.md](editor-architecture.md) | Line of the wizard variant switch | `src/ui/Wizard.tsx:67` is the choice; line 66 is the flag hook. Both point at the same code |
 | 9 | [modules/ui.md](modules/ui.md) and [editor-state-map.md](editor-state-map.md) | App effect lines differ by one | Both valid: the effect starts at `src/ui/App.tsx:96` and the call is at `src/ui/App.tsx:97` |
 | 10 | [modules/core.md](modules/core.md) and [dependency-analysis.md](dependency-analysis.md) | Lines of the core import rule | Both valid: declared at `tests/core-boundary.test.ts:38`, applied at `tests/core-boundary.test.ts:57` |
@@ -465,8 +524,9 @@ Differences that are scope, not contradiction: 495 `useDesign` calls outside the
 91 whole-object selectors overall against 78 in the UI scope; "about 45" against 44 facade functions; 349 test files
 against 358 test nodes in the graph (the graph counts helpers).
 
-Unresolved: none of the contradictions found stayed unresolved. Documents not read in full in this batch may hold
-others (section 20).
+Unresolved: none of the ten contradictions listed stayed unresolved. Documents not read in full in this batch may
+hold others (section 20); review pass 2 found more, listed in [review/pass-2.md](review/pass-2.md) with what was done
+about each in [review/iteration-log.md](review/iteration-log.md).
 
 ## 19. Sequence diagrams
 
@@ -480,19 +540,22 @@ others (section 20).
   [flows/flow-startup-reopen.md](flows/flow-startup-reopen.md)
 
 Other diagrams: [editor-data-flow](diagrams/current/editor-data-flow.mmd),
-[editor-state-ownership](diagrams/current/editor-state-ownership.mmd).
+[editor-state-ownership](diagrams/current/editor-state-ownership.mmd),
+[editor-keyboard-flow](diagrams/current/editor-keyboard-flow.mmd) and
+[render-paint-pipeline](diagrams/current/render-paint-pipeline.mmd) (the last two were split from
+`editor-event-flow` and `render-recalc-pipeline` after review pass 2).
 
 ## 20. Open questions and unverified claims
 
 1. **Nothing was run.** Every statement about render counts, re-render width, timing, listener order and data loss in
    the 400 ms window is theoretical.
-2. **How errors block export** (table row 13). `hasErrors` has no caller in `src/` or `packages/`; the real gate was
-   not traced. See [flows/flow-export-files.md](flows/flow-export-files.md) and
-   [flows/flow-validation.md](flows/flow-validation.md), not read in this batch.
+2. **How errors block export** (table row 13): closed after review pass 2. The six gates are in section 11 and the
+   row now reads "partly holds". Still open: whether the design and project JSON files are meant to be outside the
+   rule (not found in the repo documents read).
 3. **Backup coverage.** Four tables are outside `BACKUP_TABLES` (section 8). Intended or not: not found in the
    documents read.
-4. **Shipped Dexie versions.** Whether any test fails when an old version block is edited: not found by this batch;
-   the search was not exhaustive.
+4. **Shipped Dexie versions.** Whether any test fails when an old version block is edited: not found; the search
+   is named in table row 15. The nine test files it lists were not read in full.
 5. **Pass state of the 101 browser scripts** at the baseline: unknown.
 6. **Whether the SQL migrations are applied** to the live backend: outside the repository.
 7. **Pass order contract of `commitProject`.** Whether a test pins the order: unverified.
@@ -505,4 +568,8 @@ Other diagrams: [editor-data-flow](diagrams/current/editor-data-flow.mmd),
    document's own confidence.
 10. **Node `#symbol` references** in [diagrams/index.json](diagrams/index.json) were checked only as "the word occurs
     in the file at the baseline", not as "it is declared there".
-11. **Limits of the whole audit** are in [limitations.md](limitations.md).
+11. **Limits of the whole audit** are in [limitations.md](limitations.md); the limits of this document are rows
+    L36 to L39, L50, L54 and L55 there.
+12. **The failed-reopen chain** (section 8) and **the missing error boundary** (section 7) were read, not run. Which
+    storage failures and which render exceptions occur in practice is unknown.
+13. **Keyboard and screen-reader behaviour** (section 7.1) was read from the code only.

@@ -984,7 +984,7 @@
         "line": 78
       }
     ],
-    "failurePath": "A rejected put sets the status to failed (src/ui/shell/SaveStatus.tsx:78); the edit stays in memory and the next edit tries again. No retry timer, no app-wide notice.",
+    "failurePath": "A rejected put sets the status to failed (src/ui/shell/SaveStatus.tsx:78); the edit stays in memory and the next edit tries again. No retry timer, no app-wide notice. The failed text is rendered only on the editor page (SaveStatus.tsx:101, AppBar.tsx:377) and is one text for every cause, quota included (SaveStatus.tsx:21). A failed keepSessionVersion is swallowed (SaveStatus.tsx:93).",
     "doc": "flows/flow-autosave.md",
     "issues": [
       "Autosave lives in a React component (SaveStatus.tsx:66, :86)",

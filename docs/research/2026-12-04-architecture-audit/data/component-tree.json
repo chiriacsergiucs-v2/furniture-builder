@@ -1,5 +1,5 @@
 {
-  "method": "Generated from the syntax tree of every .tsx/.ts file under src/ at the baseline commit (TypeScript compiler API, no type checker): a component is a top-level function, arrow function or class with a capitalised name that contains JSX. parent is the first component whose JSX names it; otherParents the rest. Hand-written fields: kind (overrides), responsibility where responsibilitySource is not the doc comment, extraction for the large components. renderCost is theoretical, never measured.",
+  "method": "Generated from the syntax tree of every .tsx/.ts file under src/ at the baseline commit (TypeScript compiler API, no type checker): a component is a top-level function, arrow function or class with a capitalised name that contains JSX. parent is the first component whose JSX names it, in the order the script walked the files (file path order), so for a shared component it is an arbitrary renderer and not its place in the editor tree: for example Viewer3D has parent SharedItemFor although the editor mounts it from ViewerSlot. otherParents holds the rest. renderedBy (added after review pass 2, present only on the 84 components with more than one renderer) is parent followed by otherParents: every component whose JSX names this one; use it, not parent, to place a shared component. All three hold component names, and two names are not unique (Field, MixCard). A component rendered only through a prop, a render callback passed in, or a variable holding the component is not seen as rendered by the receiver. Hand-written fields: kind (overrides), responsibility where responsibilitySource is not the doc comment, extraction for the large components. renderCost is theoretical, never measured.",
   "components": [
     {
       "name": "SellerPicture",
@@ -90,6 +90,10 @@
       "otherParents": [
         "ProjectsPage"
       ],
+      "renderedBy": [
+        "FamilyBlock",
+        "ProjectsPage"
+      ],
       "children": [],
       "responsibility": "An own item's badge while signed in (ADR-137): In your account, Waiting to upload, Only on this device.",
       "responsibilitySource": "the source's own doc comment",
@@ -131,6 +135,10 @@
       "kind": "menu",
       "parent": "FamilyBlock",
       "otherParents": [
+        "ProjectsPage"
+      ],
+      "renderedBy": [
+        "FamilyBlock",
         "ProjectsPage"
       ],
       "children": [
@@ -1390,6 +1398,10 @@
       "otherParents": [
         "CatalogPage"
       ],
+      "renderedBy": [
+        "StartGrouped",
+        "CatalogPage"
+      ],
       "children": [],
       "responsibility": "`short`: the phone catalog's one switches row (ADR-118) shows \"Room\" / \"Type\"; the names stay \"By room\" / \"By type\".",
       "responsibilitySource": "the source's own doc comment",
@@ -1474,6 +1486,10 @@
       "otherParents": [
         "FinderPage"
       ],
+      "renderedBy": [
+        "StartFinder",
+        "FinderPage"
+      ],
       "children": [],
       "responsibility": "The finder's one row of filters (ADR-291), shared by the Catalog page and Start from (G-584): `children` first (the page's source tabs), then, when `filters` is on, the Room and Type selects and, with `ready`, the Ready to open chip.",
       "responsibilitySource": "the source's own doc comment",
@@ -1519,6 +1535,10 @@
       "kind": "panel",
       "parent": "NewDialog",
       "otherParents": [
+        "AddPieceList"
+      ],
+      "renderedBy": [
+        "NewDialog",
         "AddPieceList"
       ],
       "children": [
@@ -1570,6 +1590,10 @@
       "otherParents": [
         "StartGrouped"
       ],
+      "renderedBy": [
+        "StartFinder",
+        "StartGrouped"
+      ],
       "children": [],
       "responsibility": "The text of one Start from item: its name, summary, built-in description and Romanian name.",
       "responsibilitySource": "the source's own doc comment",
@@ -1616,6 +1640,10 @@
       "otherParents": [
         "StartGrouped"
       ],
+      "renderedBy": [
+        "StartFinder",
+        "StartGrouped"
+      ],
       "children": [
         "Icon"
       ],
@@ -1658,6 +1686,10 @@
       "kind": "control",
       "parent": "StartFinder",
       "otherParents": [
+        "StartGrouped"
+      ],
+      "renderedBy": [
+        "StartFinder",
         "StartGrouped"
       ],
       "children": [
@@ -1820,6 +1852,13 @@
       "kind": "helper-component",
       "parent": "StartFinder",
       "otherParents": [
+        "StartGrouped",
+        "ItemCard",
+        "FinderTile",
+        "ReplaceDialog"
+      ],
+      "renderedBy": [
+        "StartFinder",
         "StartGrouped",
         "ItemCard",
         "FinderTile",
@@ -2039,6 +2078,10 @@
       "otherParents": [
         "FinderPage"
       ],
+      "renderedBy": [
+        "CatalogPage",
+        "FinderPage"
+      ],
       "children": [],
       "responsibility": "Under a list: how many rows are shown, and a button for the next page.",
       "responsibilitySource": "the source's own doc comment",
@@ -2081,6 +2124,10 @@
       "kind": "helper-component",
       "parent": "CatalogPage",
       "otherParents": [
+        "FinderPage"
+      ],
+      "renderedBy": [
+        "CatalogPage",
         "FinderPage"
       ],
       "children": [
@@ -2802,6 +2849,12 @@
         "RoomFront",
         "ViewerSlot"
       ],
+      "renderedBy": [
+        "Elevation",
+        "InsideEditor",
+        "RoomFront",
+        "ViewerSlot"
+      ],
       "children": [
         "Icon"
       ],
@@ -3003,6 +3056,35 @@
       "kind": "dialog",
       "parent": "AccountDialogState",
       "otherParents": [
+        "AppearanceDialog",
+        "AssistantDialog",
+        "SaveAsTemplate",
+        "FinderPage",
+        "NewDialog",
+        "EditHistory",
+        "MaterialDialog",
+        "MeshEditDialog",
+        "PieceSettingsDialog",
+        "ProductPicker",
+        "TemplateNameDialog",
+        "RenderDialog",
+        "ReplaceDialog",
+        "ReviewPackDialog",
+        "RoomFillDialog",
+        "SaveToCatalogDialog",
+        "SavedDataDialog",
+        "SettingsDialog",
+        "CopyCodeDialog",
+        "OpenFromCode",
+        "ShareLinkFor",
+        "SharedItemFor",
+        "StraightenPhoto",
+        "BindControl",
+        "WallFillDialog",
+        "WizardDialog"
+      ],
+      "renderedBy": [
+        "AccountDialogState",
         "AppearanceDialog",
         "AssistantDialog",
         "SaveAsTemplate",
@@ -3281,6 +3363,10 @@
       "otherParents": [
         "SettingsDialog"
       ],
+      "renderedBy": [
+        "PieceSettingsDialog",
+        "SettingsDialog"
+      ],
       "children": [
         "Group",
         "InfoTip",
@@ -3431,6 +3517,14 @@
       "kind": "control",
       "parent": "PanelEditor",
       "otherParents": [
+        "FrameEditor",
+        "CabinetEditor",
+        "CornerEditor",
+        "DeskEditor",
+        "KitEditor"
+      ],
+      "renderedBy": [
+        "PanelEditor",
         "FrameEditor",
         "CabinetEditor",
         "CornerEditor",
@@ -3653,6 +3747,13 @@
         "CornerEditor",
         "DeskEditor"
       ],
+      "renderedBy": [
+        "PanelEditor",
+        "FrameEditor",
+        "CabinetEditor",
+        "CornerEditor",
+        "DeskEditor"
+      ],
       "children": [
         "Icon"
       ],
@@ -3706,6 +3807,13 @@
       "kind": "form",
       "parent": "PanelEditor",
       "otherParents": [
+        "FrameEditor",
+        "CabinetEditor",
+        "CornerEditor",
+        "DeskEditor"
+      ],
+      "renderedBy": [
+        "PanelEditor",
         "FrameEditor",
         "CabinetEditor",
         "CornerEditor",
@@ -3899,6 +4007,10 @@
       "otherParents": [
         "PrintSheet"
       ],
+      "renderedBy": [
+        "EditorWork",
+        "PrintSheet"
+      ],
       "children": [
         "WallBehind",
         "Dim",
@@ -4013,6 +4125,10 @@
       "otherParents": [
         "PrintClient"
       ],
+      "renderedBy": [
+        "PrintAssembly",
+        "PrintClient"
+      ],
       "children": [
         "Dim",
         "DimV"
@@ -4056,6 +4172,12 @@
       "kind": "overlay",
       "parent": "Elevation",
       "otherParents": [
+        "PieceElevation",
+        "RoomPlan",
+        "RoomFront"
+      ],
+      "renderedBy": [
+        "Elevation",
         "PieceElevation",
         "RoomPlan",
         "RoomFront"
@@ -4128,6 +4250,12 @@
       "kind": "overlay",
       "parent": "Elevation",
       "otherParents": [
+        "PieceElevation",
+        "RoomPlan",
+        "RoomFront"
+      ],
+      "renderedBy": [
+        "Elevation",
         "PieceElevation",
         "RoomPlan",
         "RoomFront"
@@ -4236,6 +4364,11 @@
       "kind": "panel",
       "parent": "PieceSettingsDialog",
       "otherParents": [
+        "ProjectPanel",
+        "SettingsDialog"
+      ],
+      "renderedBy": [
+        "PieceSettingsDialog",
         "ProjectPanel",
         "SettingsDialog"
       ],
@@ -4704,6 +4837,10 @@
       "otherParents": [
         "ProjectsPage"
       ],
+      "renderedBy": [
+        "HistoryForProject",
+        "ProjectsPage"
+      ],
       "children": [
         "Group",
         "Icon"
@@ -4938,6 +5075,11 @@
         "ComposeStart",
         "SpaceEditor"
       ],
+      "renderedBy": [
+        "InsideEditor",
+        "ComposeStart",
+        "SpaceEditor"
+      ],
       "children": [],
       "responsibility": "The shown state of an entered space (ADR-270): what is entered and a way out; nothing otherwise.",
       "responsibilitySource": "verified by reading",
@@ -4998,6 +5140,11 @@
       "kind": "inspector",
       "parent": "EditorWork",
       "otherParents": [
+        "PieceSettingsDialog",
+        "SettingsDialog"
+      ],
+      "renderedBy": [
+        "EditorWork",
         "PieceSettingsDialog",
         "SettingsDialog"
       ],
@@ -5279,6 +5426,12 @@
         "PanelSetEditor",
         "DeskEditor"
       ],
+      "renderedBy": [
+        "CabinetEditor",
+        "CornerEditor",
+        "PanelSetEditor",
+        "DeskEditor"
+      ],
       "children": [
         "Steps"
       ],
@@ -5460,6 +5613,10 @@
       "kind": "inspector",
       "parent": "Inspector",
       "otherParents": [
+        "InsideEditor"
+      ],
+      "renderedBy": [
+        "Inspector",
         "InsideEditor"
       ],
       "children": [
@@ -5941,6 +6098,10 @@
       "kind": "form",
       "parent": "CabinetEditor",
       "otherParents": [
+        "DeskEditor"
+      ],
+      "renderedBy": [
+        "CabinetEditor",
         "DeskEditor"
       ],
       "children": [
@@ -6465,6 +6626,10 @@
       "kind": "feedback",
       "parent": "KitEditor",
       "otherParents": [
+        "Inspector"
+      ],
+      "renderedBy": [
+        "KitEditor",
         "Inspector"
       ],
       "children": [
@@ -7088,6 +7253,11 @@
       "kind": "control",
       "parent": "ProjectPanel",
       "otherParents": [
+        "SelectionCard",
+        "ViewerSlot"
+      ],
+      "renderedBy": [
+        "ProjectPanel",
         "SelectionCard",
         "ViewerSlot"
       ],
@@ -7718,6 +7888,10 @@
       "otherParents": [
         "ProjectPanel"
       ],
+      "renderedBy": [
+        "ComposeStart",
+        "ProjectPanel"
+      ],
       "children": [
         "MmField"
       ],
@@ -8006,6 +8180,13 @@
         "ShoppingList",
         "LineProduct"
       ],
+      "renderedBy": [
+        "MaterialFields",
+        "BoardProduct",
+        "BandProduct",
+        "ShoppingList",
+        "LineProduct"
+      ],
       "children": [
         "Toggle",
         "Dialog",
@@ -8067,6 +8248,10 @@
       "kind": "inspector",
       "parent": "EditorWork",
       "otherParents": [
+        "SettingsDialog"
+      ],
+      "renderedBy": [
+        "EditorWork",
         "SettingsDialog"
       ],
       "children": [
@@ -9241,6 +9426,10 @@
       "otherParents": [
         "ProjectTemplateList"
       ],
+      "renderedBy": [
+        "SaveTemplateForProject",
+        "ProjectTemplateList"
+      ],
       "children": [
         "Dialog",
         "Toggle"
@@ -9371,6 +9560,10 @@
       "kind": "panel",
       "parent": "CatalogPage",
       "otherParents": [
+        "ProjectsPage"
+      ],
+      "renderedBy": [
+        "CatalogPage",
         "ProjectsPage"
       ],
       "children": [
@@ -9735,6 +9928,11 @@
         "RoomPlan",
         "RoomFront"
       ],
+      "renderedBy": [
+        "ProjectPanel",
+        "RoomPlan",
+        "RoomFront"
+      ],
       "children": [
         "InfoTip"
       ],
@@ -9972,6 +10170,10 @@
       "kind": "overlay",
       "parent": "RoomPlan",
       "otherParents": [
+        "RoomFront"
+      ],
+      "renderedBy": [
+        "RoomPlan",
         "RoomFront"
       ],
       "children": [],
@@ -10234,6 +10436,10 @@
       "otherParents": [
         "RoomFill"
       ],
+      "renderedBy": [
+        "RoomSection",
+        "RoomFill"
+      ],
       "children": [
         "Select",
         "MmField"
@@ -10315,6 +10521,10 @@
       "kind": "dialog",
       "parent": "App",
       "otherParents": [
+        "MoreMenu"
+      ],
+      "renderedBy": [
+        "App",
         "MoreMenu"
       ],
       "children": [
@@ -10921,6 +11131,10 @@
       "otherParents": [
         "AskRunParts"
       ],
+      "renderedBy": [
+        "TrimEdit",
+        "AskRunParts"
+      ],
       "children": [],
       "responsibility": "A moulding's cross-section (ADR-209): typed as points (\"0,0; 20,0; 20,45; 0,60\") or tapped on a whole-mm grid, with a live drawing.",
       "responsibilitySource": "the source's own doc comment",
@@ -11117,6 +11331,10 @@
       "kind": "control",
       "parent": "WorktopEdgeEdit",
       "otherParents": [
+        "RunHandlesAndSinks"
+      ],
+      "renderedBy": [
+        "WorktopEdgeEdit",
         "RunHandlesAndSinks"
       ],
       "children": [],
@@ -11496,6 +11714,10 @@
       "otherParents": [
         "SaveAsTemplate"
       ],
+      "renderedBy": [
+        "SaveToCatalogDialog",
+        "SaveAsTemplate"
+      ],
       "children": [
         "Select"
       ],
@@ -11547,6 +11769,10 @@
       "kind": "panel",
       "parent": "SavedDataDialog",
       "otherParents": [
+        "SettingsDialog"
+      ],
+      "renderedBy": [
+        "SavedDataDialog",
         "SettingsDialog"
       ],
       "children": [
@@ -12098,6 +12324,10 @@
       "kind": "helper-component",
       "parent": "BoardProduct",
       "otherParents": [
+        "BandProduct"
+      ],
+      "renderedBy": [
+        "BoardProduct",
         "BandProduct"
       ],
       "children": [],
@@ -12703,6 +12933,10 @@
       "otherParents": [
         "OptimizerPage"
       ],
+      "renderedBy": [
+        "Sheets",
+        "OptimizerPage"
+      ],
       "children": [
         "Icon",
         "SheetSvg"
@@ -12781,6 +13015,10 @@
       "kind": "canvas",
       "parent": "MaterialSheets",
       "otherParents": [
+        "PrintSheet"
+      ],
+      "renderedBy": [
+        "MaterialSheets",
         "PrintSheet"
       ],
       "children": [],
@@ -13005,6 +13243,10 @@
       "otherParents": [
         "SplitEditor"
       ],
+      "renderedBy": [
+        "DrawerHeights",
+        "SplitEditor"
+      ],
       "children": [],
       "responsibility": "A split or drawer size draft stays visible until valid or explicitly cancelled (ADR-199).",
       "responsibilitySource": "the source's own doc comment",
@@ -13082,6 +13324,11 @@
       "kind": "selection",
       "parent": "InsideEditor",
       "otherParents": [
+        "ComposeStart",
+        "SpaceEditor"
+      ],
+      "renderedBy": [
+        "InsideEditor",
         "ComposeStart",
         "SpaceEditor"
       ],
@@ -13278,6 +13525,11 @@
         "ProjectPanel",
         "PlacementFields"
       ],
+      "renderedBy": [
+        "SplitEditor",
+        "ProjectPanel",
+        "PlacementFields"
+      ],
       "children": [
         "BindControl"
       ],
@@ -13323,6 +13575,10 @@
       "otherParents": [
         "CabinetEditor"
       ],
+      "renderedBy": [
+        "DimensionField",
+        "CabinetEditor"
+      ],
       "children": [
         "BindControl"
       ],
@@ -13365,6 +13621,10 @@
       "kind": "control",
       "parent": "WorktopOverhang",
       "otherParents": [
+        "TrimEdit"
+      ],
+      "renderedBy": [
+        "WorktopOverhang",
         "TrimEdit"
       ],
       "children": [
@@ -13414,6 +13674,11 @@
         "DesignBindButton",
         "RequestBindButton"
       ],
+      "renderedBy": [
+        "BindButton",
+        "DesignBindButton",
+        "RequestBindButton"
+      ],
       "children": [
         "Dialog",
         "InfoTip"
@@ -13459,6 +13724,10 @@
       "otherParents": [
         "ProjectPanel"
       ],
+      "renderedBy": [
+        "Inspector",
+        "ProjectPanel"
+      ],
       "children": [
         "DesignVariables",
         "ProjectVariables"
@@ -13494,6 +13763,10 @@
       "kind": "panel",
       "parent": "DesignVariables",
       "otherParents": [
+        "ProjectVariables"
+      ],
+      "renderedBy": [
+        "DesignVariables",
         "ProjectVariables"
       ],
       "children": [
@@ -13811,6 +14084,10 @@
       "kind": "menu",
       "parent": "StageTools",
       "otherParents": [
+        "RoomPlan"
+      ],
+      "renderedBy": [
+        "StageTools",
         "RoomPlan"
       ],
       "children": [
@@ -14348,6 +14625,42 @@
         "Leftovers",
         "SetCard"
       ],
+      "renderedBy": [
+        "ListCard",
+        "MaterialsPanel",
+        "MaterialPicture",
+        "DimensionField",
+        "FrontEditor",
+        "ApplianceEditor",
+        "ChecksGroup",
+        "FrameEditor",
+        "SpaceEditor",
+        "StaggerEditor",
+        "CabinetEditor",
+        "DrawerSettingsGroup",
+        "CornerEditor",
+        "PanelSetEditor",
+        "DeskEditor",
+        "MaterialFields",
+        "ModelFields",
+        "ModelPlacementFields",
+        "PieceSize",
+        "ProjectPanel",
+        "PlacementFields",
+        "RunParts",
+        "RoomSection",
+        "ProjectSettingsPanel",
+        "RoomFeatures",
+        "PlanPictureSection",
+        "WalkWalls",
+        "WallTools",
+        "WorktopOverhang",
+        "TrimEdit",
+        "AskRunParts",
+        "GroupSize",
+        "Leftovers",
+        "SetCard"
+      ],
       "children": [],
       "responsibility": "Whole-millimetre input.",
       "responsibilitySource": "the source's own doc comment",
@@ -14421,6 +14734,35 @@
         "RowAndTallChoices",
         "FieldInput"
       ],
+      "renderedBy": [
+        "BandFields",
+        "ClearanceFields",
+        "MaterialsPanel",
+        "FrontEditor",
+        "PanelEditor",
+        "FrameEditor",
+        "SpaceEditor",
+        "HandleEditor",
+        "DrawerHeights",
+        "SplitEditor",
+        "CabinetEditor",
+        "CornerEditor",
+        "DeskEditor",
+        "BaysGroup",
+        "ModelFields",
+        "ModelPlacementFields",
+        "PlacementFields",
+        "RoomSection",
+        "RenderDialog",
+        "RoomFill",
+        "WalkWalls",
+        "WorktopEdgeEdit",
+        "AskRunParts",
+        "RunHandlesAndSinks",
+        "GroupSize",
+        "RowAndTallChoices",
+        "FieldInput"
+      ],
       "children": [],
       "responsibility": "A single-choice radio group drawn as joined buttons, with roving tab stop.",
       "responsibilitySource": "inferred from name, props and JSX (not read in full)",
@@ -14461,6 +14803,30 @@
       "kind": "control",
       "parent": "BandFields",
       "otherParents": [
+        "BandListPick",
+        "ListCard",
+        "PieceDefinitionList",
+        "MaterialsPanel",
+        "ApplianceEditor",
+        "PanelEditor",
+        "FrameEditor",
+        "HandleEditor",
+        "PanelSetEditor",
+        "JointsEditor",
+        "MaterialFields",
+        "ModelPlacementFields",
+        "PlacementFields",
+        "ProjectSettingsPanel",
+        "RoomFeatures",
+        "FloorBackground",
+        "AskRunParts",
+        "RunHandlesAndSinks",
+        "CatalogSaveForm",
+        "WallBackground",
+        "FieldInput"
+      ],
+      "renderedBy": [
+        "BandFields",
         "BandListPick",
         "ListCard",
         "PieceDefinitionList",
@@ -14552,6 +14918,37 @@
         "ConnectToggle",
         "CommonToggles"
       ],
+      "renderedBy": [
+        "BoardBand",
+        "ClearanceFields",
+        "ZoneToolbar",
+        "ListCard",
+        "MaterialsPanel",
+        "MaterialPicture",
+        "ApplianceEditor",
+        "FrameEditor",
+        "SpaceEditor",
+        "StaggerEditor",
+        "DrawerSettingsGroup",
+        "PanelSetEditor",
+        "DeskEditor",
+        "ModelFields",
+        "ProductPicker",
+        "ProjectPanel",
+        "AgainstWall",
+        "LinkedCopies",
+        "RunParts",
+        "ProjectSettingsPanel",
+        "TemplateNameDialog",
+        "ReplaceDialog",
+        "RoomPlan",
+        "RoomFront",
+        "PlanPictureSection",
+        "AskRunParts",
+        "RunHandlesAndSinks",
+        "ConnectToggle",
+        "CommonToggles"
+      ],
       "children": [],
       "responsibility": "A labelled checkbox switch.",
       "responsibilitySource": "inferred from name, props and JSX (not read in full)",
@@ -14597,6 +14994,15 @@
         "BaysGroup",
         "FieldInput"
       ],
+      "renderedBy": [
+        "FrontEditor",
+        "FrameEditor",
+        "SpaceEditor",
+        "SplitEditor",
+        "PanelSetEditor",
+        "BaysGroup",
+        "FieldInput"
+      ],
       "children": [],
       "responsibility": "A − N + integer counter with limits.",
       "responsibilitySource": "inferred from name, props and JSX (not read in full)",
@@ -14635,6 +15041,26 @@
       "kind": "control",
       "parent": "MaterialsPanel",
       "otherParents": [
+        "ChecksGroup",
+        "FrameEditor",
+        "FastenersPanel",
+        "HistoryForProject",
+        "OrphanVersions",
+        "SpaceEditor",
+        "StaggerEditor",
+        "CabinetEditor",
+        "DrawerSettingsGroup",
+        "CornerEditor",
+        "PanelSetEditor",
+        "DeskEditor",
+        "BaysGroup",
+        "ProjectPanel",
+        "StructureTree",
+        "VariablesStrip",
+        "RecentlyDeletedList"
+      ],
+      "renderedBy": [
+        "MaterialsPanel",
         "ChecksGroup",
         "FrameEditor",
         "FastenersPanel",
@@ -14706,6 +15132,11 @@
         "SpaceEditor",
         "JointsEditor"
       ],
+      "renderedBy": [
+        "EditorWork",
+        "SpaceEditor",
+        "JointsEditor"
+      ],
       "children": [],
       "responsibility": "A titled block inside the inspector: keeps related controls together.",
       "responsibilitySource": "the source's own doc comment",
@@ -14749,6 +15180,13 @@
         "Wizard",
         "WizardForm"
       ],
+      "renderedBy": [
+        "EditorRail",
+        "RoomFill",
+        "WallFill",
+        "Wizard",
+        "WizardForm"
+      ],
       "children": [],
       "responsibility": "A row of step chips with done and tone marks; used by the editor rail and the wizards.",
       "responsibilitySource": "inferred from name, props and JSX (not read in full)",
@@ -14787,6 +15225,64 @@
       "kind": "control",
       "parent": "GuidanceTip",
       "otherParents": [
+        "CatalogPage",
+        "TemplateEditor",
+        "CompatRules",
+        "DefinitionListsPanel",
+        "NewDialog",
+        "MaterialsPanel",
+        "LayoutPicker",
+        "PanelEditor",
+        "FrameEditor",
+        "FastenersPanel",
+        "HistoryForProject",
+        "StyleSuggestions",
+        "InsideEditor",
+        "ComposeStart",
+        "SpaceEditor",
+        "DrawerHeights",
+        "CabinetEditor",
+        "DrawerSettingsGroup",
+        "RunnerLengths",
+        "CornerEditor",
+        "PanelSetEditor",
+        "DeskEditor",
+        "BaysGroup",
+        "MaterialDialog",
+        "MaterialFields",
+        "ModelFields",
+        "MyModels",
+        "OptimizerPage",
+        "Parts",
+        "PieceList",
+        "ProjectPanel",
+        "AgainstWall",
+        "PlacementFields",
+        "RunParts",
+        "ProjectSettingsPanel",
+        "ReplaceDialog",
+        "ReviewPackDialog",
+        "SelectTip",
+        "RoomPlan",
+        "RoomFront",
+        "SelectionCard",
+        "ConnectToggle",
+        "CommonToggles",
+        "SettingsDialog",
+        "CopyCodeDialog",
+        "OpenFromCode",
+        "Sheets",
+        "ShoppingList",
+        "BindControl",
+        "VariableSection",
+        "Wizard",
+        "WizardForm",
+        "ProjectsPage",
+        "RecentlyDeletedList",
+        "Suggestions"
+      ],
+      "renderedBy": [
+        "GuidanceTip",
         "CatalogPage",
         "TemplateEditor",
         "CompatRules",
@@ -14907,6 +15403,20 @@
         "Hardware",
         "ShoppingList"
       ],
+      "renderedBy": [
+        "Assembly",
+        "ClearanceFields",
+        "FrontEditor",
+        "ApplianceEditor",
+        "ChecksGroup",
+        "PanelEditor",
+        "FrameEditor",
+        "FastenerCounts",
+        "JointsEditor",
+        "Lengths",
+        "Hardware",
+        "ShoppingList"
+      ],
       "children": [
         "InfoTip"
       ],
@@ -14947,6 +15457,24 @@
       "kind": "feedback",
       "parent": "NewDialog",
       "otherParents": [
+        "MaterialPicture",
+        "FastenersPanel",
+        "MeshEditDialog",
+        "RoomSection",
+        "RoomFill",
+        "FloorBackground",
+        "PlanPictureSection",
+        "BandProduct",
+        "OpenFromCode",
+        "ShareLinkFor",
+        "SharedItemFor",
+        "WallBackground",
+        "WallFill",
+        "Wizard",
+        "WizardForm"
+      ],
+      "renderedBy": [
+        "NewDialog",
         "MaterialPicture",
         "FastenersPanel",
         "MeshEditDialog",
@@ -15006,6 +15534,11 @@
         "RoomFill",
         "WallFill"
       ],
+      "renderedBy": [
+        "RefineFields",
+        "RoomFill",
+        "WallFill"
+      ],
       "children": [],
       "responsibility": "A labelled millimetre input of the fill wizards, with its problem.",
       "responsibilitySource": "inferred from name, props and JSX (not read in full)",
@@ -15040,6 +15573,10 @@
       "kind": "feedback",
       "parent": "RoomFill",
       "otherParents": [
+        "WallFill"
+      ],
+      "renderedBy": [
+        "RoomFill",
         "WallFill"
       ],
       "children": [
@@ -15112,6 +15649,10 @@
       "otherParents": [
         "WallFill"
       ],
+      "renderedBy": [
+        "RoomFill",
+        "WallFill"
+      ],
       "children": [
         "Icon"
       ],
@@ -15148,6 +15689,10 @@
       "kind": "helper-component",
       "parent": "RoomFill",
       "otherParents": [
+        "WallFill"
+      ],
+      "renderedBy": [
+        "RoomFill",
         "WallFill"
       ],
       "children": [],
@@ -15218,6 +15763,10 @@
       "otherParents": [
         "WallFill"
       ],
+      "renderedBy": [
+        "RoomFill",
+        "WallFill"
+      ],
       "children": [
         "Field"
       ],
@@ -15254,6 +15803,10 @@
       "otherParents": [
         "WallFill"
       ],
+      "renderedBy": [
+        "RoomFill",
+        "WallFill"
+      ],
       "children": [
         "Segmented"
       ],
@@ -15288,6 +15841,128 @@
       "kind": "control",
       "parent": "Notice",
       "otherParents": [
+        "StageTools",
+        "EditorWork",
+        "AccountButton",
+        "AccountRowActions",
+        "InYourAccount",
+        "AccountDialogState",
+        "AccountPanel",
+        "Assembly",
+        "LadderPill",
+        "EditBar",
+        "LensHead",
+        "CatalogActions",
+        "StartHead",
+        "StartSearch",
+        "StartFinder",
+        "StartGrouped",
+        "CatalogPage",
+        "ItemCard",
+        "FamilyBlock",
+        "ShippedUpdated",
+        "BrandBody",
+        "DecorBrandList",
+        "SavedList",
+        "TemplateEditor",
+        "FinderPage",
+        "ConfirmHost",
+        "CountStepper",
+        "DefinitionListsPanel",
+        "ListCard",
+        "SheetDialog",
+        "ModalDialog",
+        "NewDialog",
+        "RoomPresets",
+        "MaterialsPanel",
+        "MaterialPicture",
+        "PieceInfo",
+        "GapsPage",
+        "HistoryForProject",
+        "OrphanVersions",
+        "InfoPage",
+        "ComposeStart",
+        "Crumbs",
+        "SpaceEditor",
+        "KitBanner",
+        "MaterialFields",
+        "ModelList",
+        "MyModels",
+        "OptimizerPage",
+        "Parts",
+        "Hardware",
+        "Checks",
+        "PieceList",
+        "ProblemBanner",
+        "ProductPicker",
+        "ProjectPanel",
+        "PeekActions",
+        "LockChip",
+        "PieceMenu",
+        "LinkedCopies",
+        "ArrangeFields",
+        "AddPieceList",
+        "RunParts",
+        "RoomSection",
+        "PieceProjectSettings",
+        "SaveTemplateForProject",
+        "ProjectTemplateList",
+        "RenderDialog",
+        "ReplaceDialog",
+        "ReviewPackDialog",
+        "RoomFill",
+        "FloorBackground",
+        "PlanPictureSection",
+        "WalkWalls",
+        "AskRunParts",
+        "RunHandlesAndSinks",
+        "SavedDataPanel",
+        "DeviceOnlyNotice",
+        "GroupList",
+        "BoardProduct",
+        "BandProduct",
+        "SettingsDialog",
+        "CopyCodeDialog",
+        "OpenFromCode",
+        "ShareLinkFor",
+        "SharedItemFor",
+        "Sheets",
+        "MaterialSheets",
+        "Leftovers",
+        "ShoppingList",
+        "LineProduct",
+        "Tree",
+        "TemplateNotice",
+        "NewerTemplates",
+        "VariableSection",
+        "SavedNote",
+        "ViewOptions",
+        "WallBackground",
+        "Wizard",
+        "WizardForm",
+        "Group",
+        "InfoTip",
+        "ErrorAlert",
+        "Problems",
+        "MixWarnings",
+        "ResultProblems",
+        "EditorPath",
+        "EditorTools",
+        "ThemeButton",
+        "AppBar",
+        "EstimateChip",
+        "MoreMenu",
+        "ProjectsPage",
+        "RowMenu",
+        "RecentlyDeletedList",
+        "RadioOptions",
+        "FieldInput",
+        "ProblemList",
+        "Card",
+        "NoViewer"
+      ],
+      "renderedBy": [
+        "Notice",
         "StageTools",
         "EditorWork",
         "AccountButton",
@@ -15884,6 +16559,10 @@
       "otherParents": [
         "AppBar"
       ],
+      "renderedBy": [
+        "EditorWork",
+        "AppBar"
+      ],
       "children": [
         "Icon"
       ],
@@ -16351,6 +17030,10 @@
       "otherParents": [
         "ViewerSlot"
       ],
+      "renderedBy": [
+        "ViewerBoundary",
+        "ViewerSlot"
+      ],
       "children": [
         "Icon"
       ],
@@ -16544,6 +17227,10 @@
       "otherParents": [
         "WizardForm"
       ],
+      "renderedBy": [
+        "Wizard",
+        "WizardForm"
+      ],
       "children": [
         "FieldProblems",
         "IntInput",
@@ -16601,6 +17288,10 @@
       "otherParents": [
         "WizardForm"
       ],
+      "renderedBy": [
+        "Wizard",
+        "WizardForm"
+      ],
       "children": [],
       "responsibility": "The side picture, drawn once per built model, not once per keystroke (ADR-191).",
       "responsibilitySource": "the source's own doc comment",
@@ -16642,6 +17333,10 @@
       "kind": "feedback",
       "parent": "Wizard",
       "otherParents": [
+        "WizardForm"
+      ],
+      "renderedBy": [
+        "Wizard",
         "WizardForm"
       ],
       "children": [
@@ -16728,6 +17423,10 @@
       "otherParents": [
         "WizardForm"
       ],
+      "renderedBy": [
+        "Wizard",
+        "WizardForm"
+      ],
       "children": [
         "InfoTip",
         "Card"
@@ -16780,6 +17479,10 @@
       "otherParents": [
         "WizardForm"
       ],
+      "renderedBy": [
+        "Wizard",
+        "WizardForm"
+      ],
       "children": [],
       "responsibility": "Review › Answers (ADR-191): one row per step, \"Label: value\", and Edit to open (or jump to) the step.",
       "responsibilitySource": "the source's own doc comment",
@@ -16823,6 +17526,10 @@
       "kind": "panel",
       "parent": "Wizard",
       "otherParents": [
+        "WizardForm"
+      ],
+      "renderedBy": [
+        "Wizard",
         "WizardForm"
       ],
       "children": [],
@@ -16901,6 +17608,10 @@
       "kind": "viewport",
       "parent": "SharedItemFor",
       "otherParents": [
+        "ViewerSlot"
+      ],
+      "renderedBy": [
+        "SharedItemFor",
         "ViewerSlot"
       ],
       "children": [
@@ -17429,6 +18140,10 @@
       "kind": "viewport",
       "parent": "SetRoomWalls",
       "otherParents": [
+        "Viewer3D"
+      ],
+      "renderedBy": [
+        "SetRoomWalls",
         "Viewer3D"
       ],
       "children": [
@@ -17960,6 +18675,10 @@
       "kind": "helper-component",
       "parent": "Panels",
       "otherParents": [
+        "GhostBoxes"
+      ],
+      "renderedBy": [
+        "Panels",
         "GhostBoxes"
       ],
       "children": [],
