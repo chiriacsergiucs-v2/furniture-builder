@@ -125,8 +125,9 @@ request.
 ## Unresolved
 
 - **Open gaps:** diagrams are linted, not rendered (G-651); no cohesion index (G-653); no per-module bundle
-  contribution (G-654); no coverage percentage (G-655); no run-time measurement (G-656). G-650, the ledger entry of
-  the audit itself, is still open and its text is stale.
+  contribution (G-654); no coverage percentage (G-655); no run-time measurement (G-656). Corrections after
+  review passes 3 to 5 were not re-reviewed (G-657); cross-links and diagrams are partial (G-658). G-650, the ledger
+  entry of the audit itself, was closed with the stage 3 delivery.
 - **Limitations that matter most** ([limitations.md](limitations.md)): scores are judgement (L57); none of the
   proposed tests was written, and four feasibility questions are open (L58); the cycle results are simulations
   (L59); unit sizes are unknown until run (L60); the review was not strictly sequential and its last corrections

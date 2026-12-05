@@ -4777,6 +4777,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-650: Architecture audit goal written, audit not run
+
+- Status: Done (2026-12-05: the three stages ran; `python3 -I tools/architecture-audit/check.py stage3` prints `stage3: OK` and checks C1–C9 exit 0 with `AUDIT_STAGE=3`; five review passes by separate subagents, 0 critical defects; report `goals/reports/architecture-audit-stage3-2026-12-05.md`; what stays unbuilt is in G-651 and G-653 to G-658)
+- Origin: goals/architecture-audit.md (N470)
+- Missing: The rest of stage 3 of the audit: findings, roadmap, review passes 3 to 5, the executive summary and the stage 3 gate. Stages 1 and 2 passed their gates (2026-12-05); splitability and the target architecture are written, not reviewed; progress: `python3 -I tools/architecture-audit/check.py status`.
+- Request: Run it now (build the goal file); goal-runner runs only on the user's word
+- Questions: none
+- Suggested pick: Run stage 1 with: goal-runner goals/architecture-audit.md (AUDIT_STAGE=1)
+- Work: High
+- Impact: High
+- Necessity: Medium
+
 ### G-652: Repository auto-merge setting is off
 
 - Status: Done (the user turned it on 2026-12-04; `gh api repos/chiriacsergiucs-v2/furniture-builder` returns `allow_auto_merge: true`, and ruleset "Am" on `main` requires the check `verify`)
