@@ -200,3 +200,16 @@ Follow-up for the roadmap, which was written at the same time and which this age
 - The units for RC-09 and RC-08 should use the twelve sites and the six gate sites; RC-22 follows RC-23; the
   failed-reopen fix is AD-07 step 3 and waits for the user.
 - Severities changed: AUD-001 and AUD-021 are medium.
+
+## Pass 4
+
+- Perspective: performance. Reviewer: separate subagent (`ecc-performance-optimizer`), briefed read-only, with a
+  shell; it ran no build, test or profiler. Report: [pass-4.md](pass-4.md).
+- Scope: every performance-related claim of the package (metrics and bundle, the recalculation and render pipeline,
+  the performance scores of the findings, the performance phase of the roadmap).
+- Verdict: CONDITIONAL PASS. Critical 0, major 6, and a list of minor defects.
+- The reviewer's findings are its own; the main session did not re-verify them. The corrections below were made by a
+  correction agent that re-read the code for each one. Passes 4 and 5 ran at the same time on the same text.
+
+Corrections (2026-12-05): the ten required corrections of the report; the outcome per correction is in the table the
+correction agent appended below.
