@@ -105,5 +105,6 @@ Checks after the corrections (2026-12-05): `node tools/architecture-audit/run.mj
 `verify: OK (6 files match commit ddd58af97be690e57ab149caecd7488cc2e07fe9)`;
 `pnpm exec prettier --check tools/architecture-audit` passed; `python3 -I tools/architecture-audit/check.py stage2`
 printed 8 errors, all of them links from `architecture-target.md` (a stage 3 file another agent was writing at that
-moment) to target diagrams not written yet, and none in a stage 2 file. The corrections were not reviewed by a second
+moment) to target diagrams not written yet, and none in a stage 2 file. Once batch S3-B wrote the target diagrams the main session
+ran the gate again: `stage2: OK`, and the goal's checks C1 to C9 with `AUDIT_STAGE=2` all exit 0. The corrections were not reviewed by a second
 agent (L53).
