@@ -126,7 +126,7 @@ describe.each(WIDTHS)('ADR-212 at %i px (find-it)', (width) => {
   });
 
   it('bare app → single piece → Settings → Import band list (CSV) → Matching bands; a pick keeps the trim allowance', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const start = await screen.findByRole('dialog');
     await user.click(within(start).getAllByRole('button', { name: /Chest of drawers/ })[0]);
@@ -233,7 +233,7 @@ describe.each(WIDTHS)('ADR-212 at %i px (find-it)', (width) => {
       en: `Shopping list — ${stored}`,
     };
     expect(data_catalog[stored]).toBeTruthy();
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const start = await screen.findByRole('dialog');
     await user.click(

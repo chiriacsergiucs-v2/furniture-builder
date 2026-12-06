@@ -26,7 +26,7 @@ const SEE_THROUGH = /fill-opacity="0\.28"/;
 
 describe.each(WIDTHS)('Suggestion cards at %ipx (find-it, N302)', (width) => {
   it('the wizard lists 4 combinations, Show more brings the rest, fronts are see-through', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });

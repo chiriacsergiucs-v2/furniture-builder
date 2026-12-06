@@ -8,7 +8,7 @@ import { openSheet, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('run handles and sinks at %ipx (find-it, ADR-125)', (width) => {
   it('bare app → three base cabinets → Settings › Run parts → handles and a sink', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');
     await user.type(within(create).getByRole('textbox'), 'Handles test');

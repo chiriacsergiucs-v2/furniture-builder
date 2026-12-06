@@ -7,7 +7,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('boards step at %ipx (find-it)', (width) => {
   it('Settings → step Boards → Boards, sheets and saw cut opens → Choose a board for parts… → force toggle', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const picker = await screen.findByRole('dialog');
     await user.click(within(picker).getAllByRole('button', { name: /Chest of drawers/ })[0]);

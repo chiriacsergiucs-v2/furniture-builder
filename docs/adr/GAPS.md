@@ -2239,3 +2239,39 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low-medium
 - Necessity: Medium
 - Fix: Click the Room switch before each room step and off before each piece step, then run pnpm regress for those scripts; blocker: each needs a browser run, cost M
+
+### G-665: Backup leaves out four tables, decision D8 open
+
+- Status: Open
+- Origin: N475
+- Missing: Decision D8: which of settings, accountLinks, bands, recentlyDeleted belong in the backup; tests/backup-tables.test.ts pins them as left out
+- Request: MU-03 open question (audit roadmap)
+- Questions: Which of the four tables should the backup carry?
+- Suggested pick: user decides
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-666: Piece-editor edits leave projectModel stale
+
+- Status: Open
+- Origin: N475
+- Missing: An edit made in the piece editor (rename, updateCabinet, resizePiece, redo) updates the project's copy but does not rebuild projectModel until backToProject; pinned as a known exception in tests/store-model-invariant.test.ts
+- Request: Found by MU-33 invariant test
+- Questions: none; fix is a store change (MU-14 territory)
+- Suggested pick: fix in the store write-contract unit
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-667: Upgrade matrix lacks version-specific fields for six versions
+
+- Status: Open
+- Origin: N475
+- Missing: Upgrade matrix fixtures for versions 2, 5, 7, 10, 11, 13 carry no field of their own (seller products, corner mount, stagger, open both sides, merged steps need shapes the sideboard fixture lacks)
+- Request: MU-02 upgrade matrix (audit roadmap)
+- Questions: none; scope
+- Suggested pick: add fixtures from pieces that carry those fields
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low-medium

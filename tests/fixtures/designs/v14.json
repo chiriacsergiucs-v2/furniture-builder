@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 14,
+  "id": "design-1",
+  "name": "Sideboard",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "materials": [
+    {
+      "id": "pal18",
+      "name": "PAL 18 white",
+      "thickness": 18,
+      "grain": false,
+      "color": "#ecebe6",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      },
+      "band": {
+        "kind": "abs",
+        "thickness": 10,
+        "width": 22,
+        "overhang": 5
+      }
+    },
+    {
+      "id": "pal18oak",
+      "name": "PAL 18 oak",
+      "thickness": 18,
+      "grain": true,
+      "color": "#c9a36b",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "pal16",
+      "name": "PAL 16 white",
+      "thickness": 16,
+      "grain": false,
+      "color": "#f1f0ea",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "mdf18",
+      "name": "MDF 18 painted",
+      "thickness": 18,
+      "grain": false,
+      "color": "#b9c4c9",
+      "sheet": {
+        "length": 2440,
+        "width": 1220,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "hdf3",
+      "name": "HDF 3",
+      "thickness": 3,
+      "grain": false,
+      "color": "#a89a86",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    }
+  ],
+  "product": {
+    "kind": "cabinet",
+    "id": "product-1",
+    "params": {
+      "width": 1600,
+      "height": 800,
+      "depth": 450,
+      "bodyMaterialId": "pal18",
+      "frontMaterialId": "pal18",
+      "backMaterialId": "pal18",
+      "top": "over",
+      "back": "applied",
+      "backInset": 15,
+      "plinthHeight": 80,
+      "plinthSetback": 40,
+      "frontGap": 3,
+      "shelfSetback": 20,
+      "shelfClearance": 1,
+      "pinRowSetback": 37,
+      "drawers": {
+        "sideClearance": 13,
+        "verticalClearance": 30,
+        "rearClearance": 10,
+        "runnerLengths": [250, 300, 350, 400, 450, 500, 550, 600],
+        "boxMaterialId": "pal18",
+        "bottomMaterialId": "pal18"
+      },
+      "interior": {
+        "id": "split-1",
+        "kind": "split",
+        "axis": "x",
+        "sizes": [
+          {
+            "mode": "fr",
+            "value": 1
+          },
+          {
+            "mode": "mm",
+            "value": 500
+          },
+          {
+            "mode": "fr",
+            "value": 1
+          }
+        ],
+        "children": [
+          {
+            "id": "left-1",
+            "kind": "shelves",
+            "count": 1,
+            "front": {
+              "kind": "doors",
+              "count": 1
+            }
+          },
+          {
+            "id": "drawers-1",
+            "kind": "drawers",
+            "count": 3
+          },
+          {
+            "id": "right-1",
+            "kind": "shelves",
+            "count": 1,
+            "front": {
+              "kind": "doors",
+              "count": 1
+            }
+          }
+        ],
+        "remainderFirst": true
+      }
+    }
+  },
+  "cutting": {
+    "kerf": 4
+  },
+  "partMaterials": {
+    "product-1/top": "pal18oak"
+  },
+  "roleMaterials": {
+    "side": "pal18oak"
+  },
+  "partBands": {
+    "product-1/top": {
+      "kind": "pvc",
+      "thickness": 20,
+      "width": 22
+    }
+  },
+  "catalog": {
+    "kit": {
+      "allow": ["size"]
+    }
+  }
+}

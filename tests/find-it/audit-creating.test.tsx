@@ -69,7 +69,7 @@ describe.each(WIDTHS)('creating at %ipx (find-it, ADR-248)', (width) => {
   });
 
   it('a double tap on Create piece saves one piece', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     const n = await designCount();
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
@@ -140,7 +140,7 @@ describe.each(WIDTHS)('creating at %ipx (find-it, ADR-248)', (width) => {
   });
 
   it('the wizard draft offer says a draft is there', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });

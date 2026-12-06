@@ -13,7 +13,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe.each(WIDTHS)('UI audit, Account, at %ipx (find-it, ADR-264)', (width) => {
   it('Keep on this device only offline shows its alert in the row menu', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     const { fakeBackend, fakeServer } = await import('../../src/online/fake');
     const client = await import('../../src/online/client');
     const server = fakeServer();

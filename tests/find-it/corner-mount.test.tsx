@@ -8,7 +8,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('corner unit Stands on at %ipx (find-it, ADR-177)', (width) => {
   it('New single piece › Blind corner › Settings › Stands on › Wall brackets › no plinth; Hardware lists the choose-brackets line', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getAllByRole('button', { name: /Blind corner/ })[0]);

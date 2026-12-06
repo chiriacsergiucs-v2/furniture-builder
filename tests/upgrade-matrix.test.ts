@@ -1,0 +1,109 @@
+/**
+ * MU-02 (docs/research/2026-12-04-architecture-audit/migration-roadmap.md, "MU-02: Core goldens"; RC-17 in
+ * testing-audit.md, AUD-028): one stored design per `schemaVersion` (tests/fixtures/designs/v<N>.json, N = 1 to
+ * `SCHEMA_VERSION`) is read by today's code: it validates, `upgradeDesign` turns it into the committed result, the
+ * result validates and builds; upgrading a current document changes nothing (the same object comes back).
+ *
+ * The fixtures are frozen inputs: written once from the Sideboard template with fixed ids and stamps, then each
+ * version given the fields it introduced, cumulatively, where the shape was simple: 1 has no cutting settings and no
+ * stock sheets; 3 a board's edge band; 4 a board per part; 6 a board per role; 8 an edge band per part; 9 a split's
+ * remainder order; 12 a kit; 14 a band overhang; 15 a board's leftovers. Versions 2, 5, 7, 10, 11 and 13 carry no
+ * field of their own (seller products, a corner's mount, staggered rows, Open both sides and merged steps need
+ * shapes or products this fixture does not have); they still pin that the version number is read and upgraded.
+ * The fixtures are never rewritten by a test. A new `SCHEMA_VERSION` fails here until its fixture is added.
+ *
+ * The upgrade golden is written only with `WRITE_GOLDEN=1` (the switch tests/diagnostic-golden.test.ts,
+ * tests/project-rows-golden.test.ts and tests/commit-project-golden.test.ts use); the checking run never writes it:
+ *   WRITE_GOLDEN=1 pnpm exec vitest run tests/upgrade-matrix.test.ts
+ *
+ * Pinned as-is: `upgradeDesign` only stamps the current version, adds `cutting` when missing and a stock sheet per
+ * board when missing (by the board's name, MDF or not); every other field passes through unchanged. Its doc comment
+ * still says "Older versions → 14" while it stamps 15 (src/core/design.ts).
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { buildModel } from '../src/core/build';
+import { SCHEMA_VERSION, upgradeDesign, validateDesign } from '../src/core/design';
+import type { Design } from '../src/core/types';
+
+const golden = new URL('./fixtures/upgrade-matrix-golden.json', import.meta.url);
+const versions = Array.from({ length: SCHEMA_VERSION }, (_, i) => i + 1);
+const fixtureUrl = (v: number) => new URL(`./fixtures/designs/v${v}.json`, import.meta.url);
+const fixture = (v: number) => JSON.parse(readFileSync(fixtureUrl(v), 'utf8')) as Design;
+
+function matrix() {
+  return Object.fromEntries(
+    versions.map((v) => {
+      const stored = fixture(v);
+      const before = structuredClone(stored);
+      const upgraded = upgradeDesign(stored);
+      // The stored document is never changed in place.
+      expect(stored, `v${v} mutated`).toEqual(before);
+      const model = buildModel(upgraded);
+      return [
+        `v${v}`,
+        {
+          storedMessages: validateDesign(before),
+          upgradedMessages: validateDesign(upgraded),
+          panels: model.panels.length,
+          diagnostics: model.diagnostics.map((d) => [d.severity, d.code]),
+          upgraded,
+        },
+      ];
+    }),
+  );
+}
+
+describe('MU-02 design upgrade matrix', () => {
+  it('a fixture exists for every readable schemaVersion, and each is stamped with its own version', () => {
+    for (const v of versions) {
+      expect(existsSync(fixtureUrl(v)), `tests/fixtures/designs/v${v}.json`).toBe(true);
+      expect(fixture(v).schemaVersion).toBe(v);
+    }
+    expect(existsSync(fixtureUrl(SCHEMA_VERSION + 1))).toBe(false);
+  });
+
+  it('every stored version validates, upgrades to the committed result and still validates', () => {
+    const now = matrix();
+    if (process.env.WRITE_GOLDEN) writeFileSync(golden, `${JSON.stringify(now, null, 1)}\n`);
+    expect(existsSync(golden), 'golden missing: run WRITE_GOLDEN=1').toBe(true);
+    const want = JSON.parse(readFileSync(golden, 'utf8')) as Record<string, unknown>;
+    expect(Object.keys(now)).toEqual(Object.keys(want));
+    for (const [k, row] of Object.entries(now)) {
+      expect(row, k).toEqual(want[k]);
+      expect(row.storedMessages, k).toEqual([]);
+      expect(row.upgradedMessages, k).toEqual([]);
+      expect(row.upgraded.schemaVersion, k).toBe(SCHEMA_VERSION);
+    }
+  });
+
+  it('upgrading a current document changes nothing and returns the same object', () => {
+    const d = fixture(SCHEMA_VERSION);
+    const copy = structuredClone(d);
+    expect(upgradeDesign(d)).toBe(d);
+    expect(d).toEqual(copy);
+    // Upgrading twice is the same as once, for every version.
+    for (const v of versions) {
+      const once = upgradeDesign(fixture(v));
+      expect(upgradeDesign(once), `v${v}`).toBe(once);
+    }
+  });
+
+  it('an upgraded old version differs from the stored one only by the stamp, cutting and stock sheets', () => {
+    for (const v of versions) {
+      const stored = fixture(v) as unknown as Record<string, unknown>;
+      const up = upgradeDesign(fixture(v)) as unknown as Record<string, unknown>;
+      const changed = Object.keys(up).filter(
+        (k) => JSON.stringify(up[k]) !== JSON.stringify(stored[k]),
+      );
+      // Pinned as found: version 1 gains cutting and sheets; 2 to 14 change only the stamp; 15 nothing.
+      const want =
+        v === 1
+          ? ['schemaVersion', 'materials', 'cutting']
+          : v < SCHEMA_VERSION
+            ? ['schemaVersion']
+            : [];
+      expect(changed.sort(), `v${v}`).toEqual(want.sort());
+    }
+  });
+});

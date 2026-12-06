@@ -4,10 +4,10 @@
 // a wrong own-band thickness is marked, and the band list can be removed.
 import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { projectWithTwoPieces, renderApp, WIDTHS } from './setup';
+import { projectWithTwoPieces, renderApp, type RenderOptions, WIDTHS } from './setup';
 
-async function chest(width: number) {
-  const app = await renderApp(width);
+async function chest(width: number, options: RenderOptions = {}) {
+  const app = await renderApp(width, options);
   await app.user.click(await screen.findByRole('button', { name: 'New single piece' }));
   await app.user.click(
     within(await screen.findByRole('dialog')).getAllByRole('button', {
@@ -41,7 +41,7 @@ describe.each(WIDTHS)('boards and edges at %ipx (find-it, ADR-255)', (width) => 
   });
 
   it('an emptied board name goes back and says why; each board row is a named group', async () => {
-    const { user } = await chest(width);
+    const { user } = await chest(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'Settings' }));
     const settings = await screen.findByRole('dialog');
     await user.click(within(settings).getByText('Boards, sheets and saw cut'));
@@ -67,7 +67,7 @@ describe.each(WIDTHS)('boards and edges at %ipx (find-it, ADR-255)', (width) => 
   });
 
   it('the band list can be removed', async () => {
-    const { user } = await chest(width);
+    const { user } = await chest(width, { old: ['canvasEditor'] });
     const { replaceBands } = await import('../../src/store/libraryStore');
     await replaceBands([
       {
