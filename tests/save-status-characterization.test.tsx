@@ -2,12 +2,16 @@
 // MU-01 (docs/research/2026-12-04-architecture-audit/migration-roadmap.md, RC-10): characterization of the autosave and
 // start-up reopen in SaveStatus, against the unchanged code. The library store is mocked, so the cases pin the calls
 // the component makes, not what reaches IndexedDB. The case for a failed reopen pins today's behaviour (AUD-001);
-// MU-13 changes it on the user's decision.
+// MU-13 changes it on the user's decision. The assistant-preview cases pin that `previewPlan`
+// (src/store/assistantRun.ts), which commits on the live store and then restores it, leaves nothing to autosave.
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SaveStatus } from '../src/ui/shell/SaveStatus';
 import { useDesign } from '../src/store/designStore';
-import type { Design } from '../src/core/types';
+import { previewPlan } from '../src/store/assistantRun';
+import { templates } from '../src/core/design';
+import { makeItem, newProject, type Project } from '../src/core/project';
+import type { CabinetParams, Design } from '../src/core/types';
 
 const lib = vi.hoisted(() => ({
   lastDesignId: vi.fn<() => string | null>(() => null),
@@ -122,5 +126,83 @@ describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
     await waitFor(() => expect(lib.saveDesign).toHaveBeenCalled());
     expect(lib.rememberLast).toHaveBeenCalledWith(placeholder.id);
     expect(lib.saveDesign.mock.calls[0][0].id).toBe(placeholder.id);
+  });
+});
+
+describe('MU-01 SaveStatus: the assistant preview writes nothing (RC-10 case 8)', () => {
+  /** Run a preview inside `act` (it notifies the rendered component); whether the plan was valid. */
+  const preview = (calls: Parameters<typeof previewPlan>[0]): boolean => {
+    let ok = false;
+    act(() => {
+      ok = previewPlan(calls).ok;
+    });
+    return ok;
+  };
+  const resize = [{ action: 'resizePiece', args: { key: 'width', value: 1000 } }];
+  const chest = (): Design => ({
+    ...templates.find((x) => x.id === 'chest')!.create(),
+    id: 'd1',
+    name: 'Stored',
+  });
+
+  it('on an open piece: a preview followed by the 400 ms delay writes nothing and moves no pointer', async () => {
+    lib.lastDesignId.mockReturnValue('d1');
+    lib.loadDesign.mockResolvedValue(chest());
+    render(<SaveStatus shown />);
+    await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
+    await wait(50);
+    const before = useDesign.getState();
+    expect(before.pristine).toBe(true);
+    expect(preview(resize)).toBe(true);
+    // The store is back to the state before the preview, the same objects.
+    expect(useDesign.getState().design).toBe(before.design);
+    expect(useDesign.getState().dirtyAt).toBe(before.dirtyAt);
+    expect(useDesign.getState().pristine).toBe(true);
+    await wait(600);
+    expect(lib.saveDesign).not.toHaveBeenCalled();
+    expect(lib.saveProject).not.toHaveBeenCalled();
+    expect(lib.rememberLast.mock.calls.every(([id]) => id === 'd1')).toBe(true);
+    // The only project pointer call is the start-up one (no project open), before the preview.
+    expect(lib.rememberLastProject.mock.calls).toEqual([[null]]);
+  });
+
+  it('on an open piece with an unsaved edit: only the pre-preview document is written, once', async () => {
+    lib.lastDesignId.mockReturnValue('d1');
+    lib.loadDesign.mockResolvedValue(chest());
+    render(<SaveStatus shown />);
+    await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
+    edit('Edited by hand');
+    expect(preview(resize)).toBe(true);
+    await wait(600);
+    expect(lib.saveDesign).toHaveBeenCalledTimes(1);
+    const saved = lib.saveDesign.mock.calls[0][0];
+    expect(saved.name).toBe('Edited by hand');
+    expect((saved.product.params as CabinetParams).width).toBe(
+      (chest().product.params as CabinetParams).width,
+    );
+    expect(lib.rememberLast.mock.calls.every(([id]) => id === 'd1')).toBe(true);
+  });
+
+  it('on an open project: a preview followed by the 400 ms delay writes nothing and moves no pointer', async () => {
+    const base: Project = { ...newProject('Stored project'), id: 'p1' };
+    const a = makeItem(base, templates.find((x) => x.id === 'chest')!.create());
+    const stored: Project = { ...base, items: [a] };
+    lib.lastProjectId.mockReturnValue('p1');
+    lib.loadProject.mockResolvedValue(stored);
+    render(<SaveStatus shown />);
+    await waitFor(() => expect(useDesign.getState().project?.id).toBe('p1'));
+    await wait(50);
+    const before = useDesign.getState();
+    expect(before.projectDirtyAt).toBe(0);
+    expect(preview([{ action: 'resizeItem', args: { id: a.id, key: 'width', value: 900 } }])).toBe(
+      true,
+    );
+    expect(useDesign.getState().project).toBe(before.project);
+    expect(useDesign.getState().projectDirtyAt).toBe(0);
+    await wait(600);
+    expect(lib.saveProject).not.toHaveBeenCalled();
+    expect(lib.saveDesign).not.toHaveBeenCalled();
+    expect(lib.rememberLastProject.mock.calls.every(([id]) => id === 'p1')).toBe(true);
+    expect(lib.rememberLast).not.toHaveBeenCalled();
   });
 });

@@ -4800,3 +4800,27 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-660: MU-04 editor characterization tests not built
+
+- Status: Done (N473; 5 test files, 152 tests pass, run 2026-12-06)
+- Origin: N473
+- Missing: MU-04 editor characterization tests (size L): Inspector, Project panel, EditorWork, CanvasEditor
+- Request: Tests only, per audit roadmap MU-04 (user pick: Tests first)
+- Questions: none; scope: size L, separate session
+- Suggested pick: build in its own session
+- Work: High
+- Impact: Medium
+- Necessity: Medium
+
+### G-661: MU-01 remaining store and commit tests not built
+
+- Status: Done (N473; store-surface, commit-project golden and 3 preview cases, 16 tests pass, run 2026-12-06)
+- Origin: N473
+- Missing: MU-01 rest: tests/store-surface.test.ts and tests/commit-project-golden.test.ts (size M), and the autosave cases 1 and 8 with fake timers (RC-10)
+- Request: Tests only, per audit roadmap MU-01 (user pick: Tests first)
+- Questions: none; scope: size M
+- Suggested pick: build in next session
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
