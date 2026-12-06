@@ -1,0 +1,4262 @@
+{
+  "steps": [
+    {
+      "edit": "open",
+      "undoName": null,
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        }
+      }
+    },
+    {
+      "edit": "variable and binding",
+      "undoName": "Bind to variable",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ]
+      }
+    },
+    {
+      "edit": "connect a b",
+      "undoName": "Connect",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "edit": "shared sides c d",
+      "undoName": "Shared sides",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "edit": "common top a b",
+      "undoName": "Common top",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ],
+        "common": [
+          {
+            "id": "id9",
+            "kind": "top",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "edit": "group b c",
+      "undoName": "Group 2 pieces",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ],
+        "common": [
+          {
+            "id": "id9",
+            "kind": "top",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "id": "id10",
+            "name": "Group 1",
+            "itemIds": [
+              "id2",
+              "id3"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "edit": "suggest run parts",
+      "undoName": "Change run parts",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ],
+        "common": [
+          {
+            "id": "id9",
+            "kind": "top",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "id": "id10",
+            "name": "Group 1",
+            "itemIds": [
+              "id2",
+              "id3"
+            ]
+          }
+        ],
+        "runSettings": {
+          "scribe": 0,
+          "auto": true
+        },
+        "runPartsRemoved": [],
+        "runParts": [
+          {
+            "id": "cover-right|id5",
+            "key": "cover-right|id5",
+            "from": [
+              "id5"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 3000,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 720,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id1,id2,id3,id4,id5",
+            "key": "worktop|id1,id2,id3,id4,id5",
+            "from": [
+              "id1",
+              "id2",
+              "id3",
+              "id4",
+              "id5"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 5 pieces, 3018 mm long",
+            "box": {
+              "x": 0,
+              "y": 720,
+              "z": 0,
+              "w": 3018,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "edit": "linked copy of e, resize e",
+      "undoName": "Edit Base cabinet",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          },
+          {
+            "id": "id12",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 3000,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ],
+        "common": [
+          {
+            "id": "id9",
+            "kind": "top",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "id": "id10",
+            "name": "Group 1",
+            "itemIds": [
+              "id2",
+              "id3"
+            ]
+          }
+        ],
+        "runSettings": {
+          "scribe": 0,
+          "auto": true
+        },
+        "runPartsRemoved": [],
+        "runParts": [
+          {
+            "id": "filler|id5,id12",
+            "key": "filler|id5,id12",
+            "from": [
+              "id5",
+              "id12"
+            ],
+            "kind": "filler",
+            "label": "Filler",
+            "reason": "gap 100 mm between Base cabinet and Base cabinet",
+            "box": {
+              "x": 2900,
+              "y": 0,
+              "z": 560,
+              "w": 100,
+              "h": 720,
+              "d": 18
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "z",
+            "grainAxis": "y",
+            "banded": [
+              "-x",
+              "+x",
+              "-y",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-right|id12",
+            "key": "cover-right|id12",
+            "from": [
+              "id12"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 3500,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 720,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ],
+            "changed": "720 → 720 mm"
+          },
+          {
+            "id": "worktop|id1,id2,id3,id4,id5,id12",
+            "key": "worktop|id1,id2,id3,id4,id5,id12",
+            "from": [
+              "id1",
+              "id2",
+              "id3",
+              "id4",
+              "id5",
+              "id12"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 6 pieces, 3518 mm long",
+            "box": {
+              "x": 0,
+              "y": 720,
+              "z": 0,
+              "w": 3518,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ],
+            "changed": "3618 → 3518 mm"
+          }
+        ]
+      }
+    },
+    {
+      "edit": "value set h = 650",
+      "undoName": "Change value set",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          },
+          {
+            "id": "id12",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 3000,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          },
+          {
+            "id": "id13",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                650,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 4000,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ],
+            "set": {
+              "id": "id14",
+              "of": "id1"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "720"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ],
+        "common": [
+          {
+            "id": "id9",
+            "kind": "top",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "id": "id10",
+            "name": "Group 1",
+            "itemIds": [
+              "id2",
+              "id3"
+            ]
+          }
+        ],
+        "runSettings": {
+          "scribe": 0,
+          "auto": true
+        },
+        "runPartsRemoved": [],
+        "runParts": [
+          {
+            "id": "filler|id5,id12",
+            "key": "filler|id5,id12",
+            "from": [
+              "id5",
+              "id12"
+            ],
+            "kind": "filler",
+            "label": "Filler",
+            "reason": "gap 100 mm between Base cabinet and Base cabinet",
+            "box": {
+              "x": 2900,
+              "y": 0,
+              "z": 560,
+              "w": 100,
+              "h": 720,
+              "d": 18
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "z",
+            "grainAxis": "y",
+            "banded": [
+              "-x",
+              "+x",
+              "-y",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-right|id12",
+            "key": "cover-right|id12",
+            "from": [
+              "id12"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 3500,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 720,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id1,id2,id3,id4,id5,id12",
+            "key": "worktop|id1,id2,id3,id4,id5,id12",
+            "from": [
+              "id1",
+              "id2",
+              "id3",
+              "id4",
+              "id5",
+              "id12"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 6 pieces, 3518 mm long",
+            "box": {
+              "x": 0,
+              "y": 720,
+              "z": 0,
+              "w": 3518,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          },
+          {
+            "id": "cover-left|id13",
+            "key": "cover-left|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "cover",
+            "label": "Cover panel left",
+            "reason": "exposed left end of Base cabinet",
+            "box": {
+              "x": 3982,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 650,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-right|id13",
+            "key": "cover-right|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 4600,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 650,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id13",
+            "key": "worktop|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 1 piece, 636 mm long",
+            "box": {
+              "x": 3982,
+              "y": 650,
+              "z": 0,
+              "w": 636,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          }
+        ],
+        "variableSets": [
+          {
+            "id": "id14",
+            "name": "Set 2",
+            "values": {
+              "id6": "650"
+            },
+            "origin": {
+              "x": 4000,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "edit": "variable h = 700",
+      "undoName": "Change variable",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                700,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id2",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 600,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          },
+          {
+            "id": "id12",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 3000,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          },
+          {
+            "id": "id13",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                650,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 4000,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ],
+            "set": {
+              "id": "id14",
+              "of": "id1"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "700"
+          }
+        ],
+        "connections": [
+          {
+            "id": "id7",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ],
+        "common": [
+          {
+            "id": "id9",
+            "kind": "top",
+            "itemIds": [
+              "id1",
+              "id2"
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "id": "id10",
+            "name": "Group 1",
+            "itemIds": [
+              "id2",
+              "id3"
+            ]
+          }
+        ],
+        "runSettings": {
+          "scribe": 0,
+          "auto": true
+        },
+        "runPartsRemoved": [],
+        "runParts": [
+          {
+            "id": "filler|id5,id12",
+            "key": "filler|id5,id12",
+            "from": [
+              "id5",
+              "id12"
+            ],
+            "kind": "filler",
+            "label": "Filler",
+            "reason": "gap 100 mm between Base cabinet and Base cabinet",
+            "box": {
+              "x": 2900,
+              "y": 0,
+              "z": 560,
+              "w": 100,
+              "h": 720,
+              "d": 18
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "z",
+            "grainAxis": "y",
+            "banded": [
+              "-x",
+              "+x",
+              "-y",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-right|id12",
+            "key": "cover-right|id12",
+            "from": [
+              "id12"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 3500,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 720,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id1,id2,id3,id4,id5,id12",
+            "key": "worktop|id1,id2,id3,id4,id5,id12",
+            "from": [
+              "id1",
+              "id2",
+              "id3",
+              "id4",
+              "id5",
+              "id12"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 6 pieces, 3518 mm long",
+            "box": {
+              "x": 0,
+              "y": 720,
+              "z": 0,
+              "w": 3518,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          },
+          {
+            "id": "cover-left|id13",
+            "key": "cover-left|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "cover",
+            "label": "Cover panel left",
+            "reason": "exposed left end of Base cabinet",
+            "box": {
+              "x": 3982,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 650,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-right|id13",
+            "key": "cover-right|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 4600,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 650,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id13",
+            "key": "worktop|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 1 piece, 636 mm long",
+            "box": {
+              "x": 3982,
+              "y": 650,
+              "z": 0,
+              "w": 636,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          }
+        ],
+        "variableSets": [
+          {
+            "id": "id14",
+            "name": "Set 2",
+            "values": {
+              "id6": "650"
+            },
+            "origin": {
+              "x": 4000,
+              "z": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "edit": "remove b",
+      "undoName": "Remove Base cabinet",
+      "notice": null,
+      "project": {
+        "schemaVersion": 23,
+        "id": "id0",
+        "name": "Golden",
+        "createdAt": "2026-12-01T00:00:00.000Z",
+        "updatedAt": "2026-12-01T00:00:00.000Z",
+        "items": [
+          {
+            "id": "id1",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                700,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ]
+          },
+          {
+            "id": "id3",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1200,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id4",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 1800,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            }
+          },
+          {
+            "id": "id5",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 2400,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          },
+          {
+            "id": "id12",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                500,
+                720,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 3000,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "linkId": "id11"
+          },
+          {
+            "id": "id13",
+            "design": {
+              "name": "Base cabinet",
+              "kind": "cabinet",
+              "size": [
+                600,
+                650,
+                560
+              ]
+            },
+            "quantity": 1,
+            "position": {
+              "x": 4000,
+              "y": 0,
+              "z": 0
+            },
+            "rotationY": 0,
+            "placement": {
+              "kind": "floor"
+            },
+            "bindings": [
+              {
+                "target": "height",
+                "expr": "h"
+              }
+            ],
+            "set": {
+              "id": "id14",
+              "of": "id1"
+            }
+          }
+        ],
+        "cutting": {
+          "kerf": 4
+        },
+        "variables": [
+          {
+            "id": "id6",
+            "name": "h",
+            "expr": "700"
+          }
+        ],
+        "sharedSides": [
+          {
+            "id": "id8",
+            "itemIds": [
+              "id3",
+              "id4"
+            ]
+          }
+        ],
+        "groups": [],
+        "runSettings": {
+          "scribe": 0,
+          "auto": true
+        },
+        "runPartsRemoved": [],
+        "runParts": [
+          {
+            "id": "cover-right|id1",
+            "key": "cover-right|id1",
+            "from": [
+              "id1"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 600,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 700,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id1",
+            "key": "worktop|id1",
+            "from": [
+              "id1"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 1 piece, 618 mm long",
+            "box": {
+              "x": 0,
+              "y": 700,
+              "z": 0,
+              "w": 618,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          },
+          {
+            "id": "filler|id5,id12",
+            "key": "filler|id5,id12",
+            "from": [
+              "id5",
+              "id12"
+            ],
+            "kind": "filler",
+            "label": "Filler",
+            "reason": "gap 100 mm between Base cabinet and Base cabinet",
+            "box": {
+              "x": 2900,
+              "y": 0,
+              "z": 560,
+              "w": 100,
+              "h": 720,
+              "d": 18
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "z",
+            "grainAxis": "y",
+            "banded": [
+              "-x",
+              "+x",
+              "-y",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-left|id3",
+            "key": "cover-left|id3",
+            "from": [
+              "id3"
+            ],
+            "kind": "cover",
+            "label": "Cover panel left",
+            "reason": "exposed left end of Base cabinet",
+            "box": {
+              "x": 1182,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 720,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-right|id12",
+            "key": "cover-right|id12",
+            "from": [
+              "id12"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 3500,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 720,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id3,id4,id5,id12",
+            "key": "worktop|id3,id4,id5,id12",
+            "from": [
+              "id3",
+              "id4",
+              "id5",
+              "id12"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 4 pieces, 2336 mm long",
+            "box": {
+              "x": 1182,
+              "y": 720,
+              "z": 0,
+              "w": 2336,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          },
+          {
+            "id": "cover-left|id13",
+            "key": "cover-left|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "cover",
+            "label": "Cover panel left",
+            "reason": "exposed left end of Base cabinet",
+            "box": {
+              "x": 3982,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 650,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "cover-right|id13",
+            "key": "cover-right|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "cover",
+            "label": "Cover panel right",
+            "reason": "exposed right end of Base cabinet",
+            "box": {
+              "x": 4600,
+              "y": 0,
+              "z": 0,
+              "w": 18,
+              "h": 650,
+              "d": 578
+            },
+            "material": {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "x",
+            "grainAxis": "y",
+            "banded": [
+              "+z",
+              "+y"
+            ]
+          },
+          {
+            "id": "worktop|id13",
+            "key": "worktop|id13",
+            "from": [
+              "id13"
+            ],
+            "kind": "worktop",
+            "label": "Worktop",
+            "reason": "run of 1 piece, 636 mm long",
+            "box": {
+              "x": 3982,
+              "y": 650,
+              "z": 0,
+              "w": 636,
+              "h": 38,
+              "d": 598
+            },
+            "material": {
+              "id": "worktop38",
+              "name": "Worktop 38",
+              "thickness": 38,
+              "grain": true,
+              "color": "#b89b74",
+              "sheet": {
+                "length": 4100,
+                "width": 600,
+                "trim": 10,
+                "count": null
+              }
+            },
+            "thicknessAxis": "y",
+            "grainAxis": "x",
+            "banded": [
+              "+z"
+            ]
+          }
+        ],
+        "variableSets": [
+          {
+            "id": "id14",
+            "name": "Set 2",
+            "values": {
+              "id6": "650"
+            },
+            "origin": {
+              "x": 4000,
+              "z": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "finalProject": {
+    "schemaVersion": 23,
+    "id": "id0",
+    "name": "Golden",
+    "createdAt": "2026-12-01T00:00:00.000Z",
+    "updatedAt": "2026-12-01T00:00:00.000Z",
+    "items": [
+      {
+        "id": "id1",
+        "design": {
+          "schemaVersion": 15,
+          "id": "id15",
+          "name": "Base cabinet",
+          "createdAt": "2026-12-01T00:00:00.000Z",
+          "updatedAt": "2026-12-01T00:00:00.000Z",
+          "materials": [
+            {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal18oak",
+              "name": "PAL 18 oak",
+              "thickness": 18,
+              "grain": true,
+              "color": "#c9a36b",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal16",
+              "name": "PAL 16 white",
+              "thickness": 16,
+              "grain": false,
+              "color": "#f1f0ea",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "mdf18",
+              "name": "MDF 18 painted",
+              "thickness": 18,
+              "grain": false,
+              "color": "#b9c4c9",
+              "sheet": {
+                "length": 2440,
+                "width": 1220,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "hdf3",
+              "name": "HDF 3",
+              "thickness": 3,
+              "grain": false,
+              "color": "#a89a86",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            }
+          ],
+          "product": {
+            "kind": "cabinet",
+            "id": "id16",
+            "params": {
+              "width": 600,
+              "height": 700,
+              "depth": 560,
+              "bodyMaterialId": "pal18",
+              "frontMaterialId": "pal18",
+              "backMaterialId": "pal18",
+              "top": "over",
+              "back": "applied",
+              "backInset": 15,
+              "plinthHeight": 100,
+              "plinthSetback": 50,
+              "frontGap": 3,
+              "shelfSetback": 20,
+              "shelfClearance": 1,
+              "pinRowSetback": 37,
+              "drawers": {
+                "sideClearance": 13,
+                "verticalClearance": 30,
+                "rearClearance": 10,
+                "runnerLengths": [
+                  250,
+                  300,
+                  350,
+                  400,
+                  450,
+                  500,
+                  550,
+                  600
+                ],
+                "boxMaterialId": "pal18",
+                "bottomMaterialId": "pal18"
+              },
+              "interior": {
+                "id": "id17",
+                "kind": "shelves",
+                "count": 1,
+                "front": {
+                  "kind": "doors",
+                  "count": 1
+                }
+              }
+            }
+          },
+          "cutting": {
+            "kerf": 4
+          }
+        },
+        "quantity": 1,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotationY": 0,
+        "placement": {
+          "kind": "floor"
+        },
+        "bindings": [
+          {
+            "target": "height",
+            "expr": "h"
+          }
+        ]
+      },
+      {
+        "id": "id3",
+        "design": {
+          "schemaVersion": 15,
+          "id": "id18",
+          "name": "Base cabinet",
+          "createdAt": "2026-12-01T00:00:00.000Z",
+          "updatedAt": "2026-12-01T00:00:00.000Z",
+          "materials": [
+            {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal18oak",
+              "name": "PAL 18 oak",
+              "thickness": 18,
+              "grain": true,
+              "color": "#c9a36b",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal16",
+              "name": "PAL 16 white",
+              "thickness": 16,
+              "grain": false,
+              "color": "#f1f0ea",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "mdf18",
+              "name": "MDF 18 painted",
+              "thickness": 18,
+              "grain": false,
+              "color": "#b9c4c9",
+              "sheet": {
+                "length": 2440,
+                "width": 1220,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "hdf3",
+              "name": "HDF 3",
+              "thickness": 3,
+              "grain": false,
+              "color": "#a89a86",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            }
+          ],
+          "product": {
+            "kind": "cabinet",
+            "id": "id19",
+            "params": {
+              "width": 600,
+              "height": 720,
+              "depth": 560,
+              "bodyMaterialId": "pal18",
+              "frontMaterialId": "pal18",
+              "backMaterialId": "pal18",
+              "top": "over",
+              "back": "applied",
+              "backInset": 15,
+              "plinthHeight": 100,
+              "plinthSetback": 50,
+              "frontGap": 3,
+              "shelfSetback": 20,
+              "shelfClearance": 1,
+              "pinRowSetback": 37,
+              "drawers": {
+                "sideClearance": 13,
+                "verticalClearance": 30,
+                "rearClearance": 10,
+                "runnerLengths": [
+                  250,
+                  300,
+                  350,
+                  400,
+                  450,
+                  500,
+                  550,
+                  600
+                ],
+                "boxMaterialId": "pal18",
+                "bottomMaterialId": "pal18"
+              },
+              "interior": {
+                "id": "id20",
+                "kind": "shelves",
+                "count": 1,
+                "front": {
+                  "kind": "doors",
+                  "count": 1
+                }
+              }
+            }
+          },
+          "cutting": {
+            "kerf": 4
+          }
+        },
+        "quantity": 1,
+        "position": {
+          "x": 1200,
+          "y": 0,
+          "z": 0
+        },
+        "rotationY": 0,
+        "placement": {
+          "kind": "floor"
+        }
+      },
+      {
+        "id": "id4",
+        "design": {
+          "schemaVersion": 15,
+          "id": "id21",
+          "name": "Base cabinet",
+          "createdAt": "2026-12-01T00:00:00.000Z",
+          "updatedAt": "2026-12-01T00:00:00.000Z",
+          "materials": [
+            {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal18oak",
+              "name": "PAL 18 oak",
+              "thickness": 18,
+              "grain": true,
+              "color": "#c9a36b",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal16",
+              "name": "PAL 16 white",
+              "thickness": 16,
+              "grain": false,
+              "color": "#f1f0ea",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "mdf18",
+              "name": "MDF 18 painted",
+              "thickness": 18,
+              "grain": false,
+              "color": "#b9c4c9",
+              "sheet": {
+                "length": 2440,
+                "width": 1220,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "hdf3",
+              "name": "HDF 3",
+              "thickness": 3,
+              "grain": false,
+              "color": "#a89a86",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            }
+          ],
+          "product": {
+            "kind": "cabinet",
+            "id": "id22",
+            "params": {
+              "width": 600,
+              "height": 720,
+              "depth": 560,
+              "bodyMaterialId": "pal18",
+              "frontMaterialId": "pal18",
+              "backMaterialId": "pal18",
+              "top": "over",
+              "back": "applied",
+              "backInset": 15,
+              "plinthHeight": 100,
+              "plinthSetback": 50,
+              "frontGap": 3,
+              "shelfSetback": 20,
+              "shelfClearance": 1,
+              "pinRowSetback": 37,
+              "drawers": {
+                "sideClearance": 13,
+                "verticalClearance": 30,
+                "rearClearance": 10,
+                "runnerLengths": [
+                  250,
+                  300,
+                  350,
+                  400,
+                  450,
+                  500,
+                  550,
+                  600
+                ],
+                "boxMaterialId": "pal18",
+                "bottomMaterialId": "pal18"
+              },
+              "interior": {
+                "id": "id23",
+                "kind": "shelves",
+                "count": 1,
+                "front": {
+                  "kind": "doors",
+                  "count": 1
+                }
+              }
+            }
+          },
+          "cutting": {
+            "kerf": 4
+          }
+        },
+        "quantity": 1,
+        "position": {
+          "x": 1800,
+          "y": 0,
+          "z": 0
+        },
+        "rotationY": 0,
+        "placement": {
+          "kind": "floor"
+        }
+      },
+      {
+        "id": "id5",
+        "design": {
+          "schemaVersion": 15,
+          "id": "id24",
+          "name": "Base cabinet",
+          "createdAt": "2026-12-01T00:00:00.000Z",
+          "updatedAt": "2026-12-01T00:00:00.000Z",
+          "materials": [
+            {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal18oak",
+              "name": "PAL 18 oak",
+              "thickness": 18,
+              "grain": true,
+              "color": "#c9a36b",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal16",
+              "name": "PAL 16 white",
+              "thickness": 16,
+              "grain": false,
+              "color": "#f1f0ea",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "mdf18",
+              "name": "MDF 18 painted",
+              "thickness": 18,
+              "grain": false,
+              "color": "#b9c4c9",
+              "sheet": {
+                "length": 2440,
+                "width": 1220,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "hdf3",
+              "name": "HDF 3",
+              "thickness": 3,
+              "grain": false,
+              "color": "#a89a86",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            }
+          ],
+          "product": {
+            "kind": "cabinet",
+            "id": "id25",
+            "params": {
+              "width": 500,
+              "height": 720,
+              "depth": 560,
+              "bodyMaterialId": "pal18",
+              "frontMaterialId": "pal18",
+              "backMaterialId": "pal18",
+              "top": "over",
+              "back": "applied",
+              "backInset": 15,
+              "plinthHeight": 100,
+              "plinthSetback": 50,
+              "frontGap": 3,
+              "shelfSetback": 20,
+              "shelfClearance": 1,
+              "pinRowSetback": 37,
+              "drawers": {
+                "sideClearance": 13,
+                "verticalClearance": 30,
+                "rearClearance": 10,
+                "runnerLengths": [
+                  250,
+                  300,
+                  350,
+                  400,
+                  450,
+                  500,
+                  550,
+                  600
+                ],
+                "boxMaterialId": "pal18",
+                "bottomMaterialId": "pal18"
+              },
+              "interior": {
+                "id": "id26",
+                "kind": "shelves",
+                "count": 1,
+                "front": {
+                  "kind": "doors",
+                  "count": 1
+                }
+              }
+            }
+          },
+          "cutting": {
+            "kerf": 4
+          }
+        },
+        "quantity": 1,
+        "position": {
+          "x": 2400,
+          "y": 0,
+          "z": 0
+        },
+        "rotationY": 0,
+        "placement": {
+          "kind": "floor"
+        },
+        "linkId": "id11"
+      },
+      {
+        "id": "id12",
+        "design": {
+          "schemaVersion": 15,
+          "id": "id27",
+          "name": "Base cabinet",
+          "createdAt": "2026-12-01T00:00:00.000Z",
+          "updatedAt": "2026-12-01T00:00:00.000Z",
+          "materials": [
+            {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal18oak",
+              "name": "PAL 18 oak",
+              "thickness": 18,
+              "grain": true,
+              "color": "#c9a36b",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal16",
+              "name": "PAL 16 white",
+              "thickness": 16,
+              "grain": false,
+              "color": "#f1f0ea",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "mdf18",
+              "name": "MDF 18 painted",
+              "thickness": 18,
+              "grain": false,
+              "color": "#b9c4c9",
+              "sheet": {
+                "length": 2440,
+                "width": 1220,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "hdf3",
+              "name": "HDF 3",
+              "thickness": 3,
+              "grain": false,
+              "color": "#a89a86",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            }
+          ],
+          "product": {
+            "kind": "cabinet",
+            "id": "id25",
+            "params": {
+              "width": 500,
+              "height": 720,
+              "depth": 560,
+              "bodyMaterialId": "pal18",
+              "frontMaterialId": "pal18",
+              "backMaterialId": "pal18",
+              "top": "over",
+              "back": "applied",
+              "backInset": 15,
+              "plinthHeight": 100,
+              "plinthSetback": 50,
+              "frontGap": 3,
+              "shelfSetback": 20,
+              "shelfClearance": 1,
+              "pinRowSetback": 37,
+              "drawers": {
+                "sideClearance": 13,
+                "verticalClearance": 30,
+                "rearClearance": 10,
+                "runnerLengths": [
+                  250,
+                  300,
+                  350,
+                  400,
+                  450,
+                  500,
+                  550,
+                  600
+                ],
+                "boxMaterialId": "pal18",
+                "bottomMaterialId": "pal18"
+              },
+              "interior": {
+                "id": "id26",
+                "kind": "shelves",
+                "count": 1,
+                "front": {
+                  "kind": "doors",
+                  "count": 1
+                }
+              }
+            }
+          },
+          "cutting": {
+            "kerf": 4
+          }
+        },
+        "quantity": 1,
+        "position": {
+          "x": 3000,
+          "y": 0,
+          "z": 0
+        },
+        "rotationY": 0,
+        "placement": {
+          "kind": "floor"
+        },
+        "linkId": "id11"
+      },
+      {
+        "id": "id13",
+        "design": {
+          "schemaVersion": 15,
+          "id": "id28",
+          "name": "Base cabinet",
+          "createdAt": "2026-12-01T00:00:00.000Z",
+          "updatedAt": "2026-12-01T00:00:00.000Z",
+          "materials": [
+            {
+              "id": "pal18",
+              "name": "PAL 18 white",
+              "thickness": 18,
+              "grain": false,
+              "color": "#ecebe6",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal18oak",
+              "name": "PAL 18 oak",
+              "thickness": 18,
+              "grain": true,
+              "color": "#c9a36b",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "pal16",
+              "name": "PAL 16 white",
+              "thickness": 16,
+              "grain": false,
+              "color": "#f1f0ea",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "mdf18",
+              "name": "MDF 18 painted",
+              "thickness": 18,
+              "grain": false,
+              "color": "#b9c4c9",
+              "sheet": {
+                "length": 2440,
+                "width": 1220,
+                "trim": 10,
+                "count": null
+              }
+            },
+            {
+              "id": "hdf3",
+              "name": "HDF 3",
+              "thickness": 3,
+              "grain": false,
+              "color": "#a89a86",
+              "sheet": {
+                "length": 2800,
+                "width": 2070,
+                "trim": 10,
+                "count": null
+              }
+            }
+          ],
+          "product": {
+            "kind": "cabinet",
+            "id": "id16",
+            "params": {
+              "width": 600,
+              "height": 650,
+              "depth": 560,
+              "bodyMaterialId": "pal18",
+              "frontMaterialId": "pal18",
+              "backMaterialId": "pal18",
+              "top": "over",
+              "back": "applied",
+              "backInset": 15,
+              "plinthHeight": 100,
+              "plinthSetback": 50,
+              "frontGap": 3,
+              "shelfSetback": 20,
+              "shelfClearance": 1,
+              "pinRowSetback": 37,
+              "drawers": {
+                "sideClearance": 13,
+                "verticalClearance": 30,
+                "rearClearance": 10,
+                "runnerLengths": [
+                  250,
+                  300,
+                  350,
+                  400,
+                  450,
+                  500,
+                  550,
+                  600
+                ],
+                "boxMaterialId": "pal18",
+                "bottomMaterialId": "pal18"
+              },
+              "interior": {
+                "id": "id17",
+                "kind": "shelves",
+                "count": 1,
+                "front": {
+                  "kind": "doors",
+                  "count": 1
+                }
+              }
+            }
+          },
+          "cutting": {
+            "kerf": 4
+          }
+        },
+        "quantity": 1,
+        "position": {
+          "x": 4000,
+          "y": 0,
+          "z": 0
+        },
+        "rotationY": 0,
+        "placement": {
+          "kind": "floor"
+        },
+        "bindings": [
+          {
+            "target": "height",
+            "expr": "h"
+          }
+        ],
+        "set": {
+          "id": "id14",
+          "of": "id1"
+        }
+      }
+    ],
+    "cutting": {
+      "kerf": 4
+    },
+    "variables": [
+      {
+        "id": "id6",
+        "name": "h",
+        "expr": "700"
+      }
+    ],
+    "sharedSides": [
+      {
+        "id": "id8",
+        "itemIds": [
+          "id3",
+          "id4"
+        ]
+      }
+    ],
+    "groups": [],
+    "runSettings": {
+      "scribe": 0,
+      "auto": true
+    },
+    "runPartsRemoved": [],
+    "runParts": [
+      {
+        "id": "cover-right|id1",
+        "key": "cover-right|id1",
+        "from": [
+          "id1"
+        ],
+        "kind": "cover",
+        "label": "Cover panel right",
+        "reason": "exposed right end of Base cabinet",
+        "box": {
+          "x": 600,
+          "y": 0,
+          "z": 0,
+          "w": 18,
+          "h": 700,
+          "d": 578
+        },
+        "material": {
+          "id": "pal18",
+          "name": "PAL 18 white",
+          "thickness": 18,
+          "grain": false,
+          "color": "#ecebe6",
+          "sheet": {
+            "length": 2800,
+            "width": 2070,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "x",
+        "grainAxis": "y",
+        "banded": [
+          "+z",
+          "+y"
+        ]
+      },
+      {
+        "id": "worktop|id1",
+        "key": "worktop|id1",
+        "from": [
+          "id1"
+        ],
+        "kind": "worktop",
+        "label": "Worktop",
+        "reason": "run of 1 piece, 618 mm long",
+        "box": {
+          "x": 0,
+          "y": 700,
+          "z": 0,
+          "w": 618,
+          "h": 38,
+          "d": 598
+        },
+        "material": {
+          "id": "worktop38",
+          "name": "Worktop 38",
+          "thickness": 38,
+          "grain": true,
+          "color": "#b89b74",
+          "sheet": {
+            "length": 4100,
+            "width": 600,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "y",
+        "grainAxis": "x",
+        "banded": [
+          "+z"
+        ]
+      },
+      {
+        "id": "filler|id5,id12",
+        "key": "filler|id5,id12",
+        "from": [
+          "id5",
+          "id12"
+        ],
+        "kind": "filler",
+        "label": "Filler",
+        "reason": "gap 100 mm between Base cabinet and Base cabinet",
+        "box": {
+          "x": 2900,
+          "y": 0,
+          "z": 560,
+          "w": 100,
+          "h": 720,
+          "d": 18
+        },
+        "material": {
+          "id": "pal18",
+          "name": "PAL 18 white",
+          "thickness": 18,
+          "grain": false,
+          "color": "#ecebe6",
+          "sheet": {
+            "length": 2800,
+            "width": 2070,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "z",
+        "grainAxis": "y",
+        "banded": [
+          "-x",
+          "+x",
+          "-y",
+          "+y"
+        ]
+      },
+      {
+        "id": "cover-left|id3",
+        "key": "cover-left|id3",
+        "from": [
+          "id3"
+        ],
+        "kind": "cover",
+        "label": "Cover panel left",
+        "reason": "exposed left end of Base cabinet",
+        "box": {
+          "x": 1182,
+          "y": 0,
+          "z": 0,
+          "w": 18,
+          "h": 720,
+          "d": 578
+        },
+        "material": {
+          "id": "pal18",
+          "name": "PAL 18 white",
+          "thickness": 18,
+          "grain": false,
+          "color": "#ecebe6",
+          "sheet": {
+            "length": 2800,
+            "width": 2070,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "x",
+        "grainAxis": "y",
+        "banded": [
+          "+z",
+          "+y"
+        ]
+      },
+      {
+        "id": "cover-right|id12",
+        "key": "cover-right|id12",
+        "from": [
+          "id12"
+        ],
+        "kind": "cover",
+        "label": "Cover panel right",
+        "reason": "exposed right end of Base cabinet",
+        "box": {
+          "x": 3500,
+          "y": 0,
+          "z": 0,
+          "w": 18,
+          "h": 720,
+          "d": 578
+        },
+        "material": {
+          "id": "pal18",
+          "name": "PAL 18 white",
+          "thickness": 18,
+          "grain": false,
+          "color": "#ecebe6",
+          "sheet": {
+            "length": 2800,
+            "width": 2070,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "x",
+        "grainAxis": "y",
+        "banded": [
+          "+z",
+          "+y"
+        ]
+      },
+      {
+        "id": "worktop|id3,id4,id5,id12",
+        "key": "worktop|id3,id4,id5,id12",
+        "from": [
+          "id3",
+          "id4",
+          "id5",
+          "id12"
+        ],
+        "kind": "worktop",
+        "label": "Worktop",
+        "reason": "run of 4 pieces, 2336 mm long",
+        "box": {
+          "x": 1182,
+          "y": 720,
+          "z": 0,
+          "w": 2336,
+          "h": 38,
+          "d": 598
+        },
+        "material": {
+          "id": "worktop38",
+          "name": "Worktop 38",
+          "thickness": 38,
+          "grain": true,
+          "color": "#b89b74",
+          "sheet": {
+            "length": 4100,
+            "width": 600,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "y",
+        "grainAxis": "x",
+        "banded": [
+          "+z"
+        ]
+      },
+      {
+        "id": "cover-left|id13",
+        "key": "cover-left|id13",
+        "from": [
+          "id13"
+        ],
+        "kind": "cover",
+        "label": "Cover panel left",
+        "reason": "exposed left end of Base cabinet",
+        "box": {
+          "x": 3982,
+          "y": 0,
+          "z": 0,
+          "w": 18,
+          "h": 650,
+          "d": 578
+        },
+        "material": {
+          "id": "pal18",
+          "name": "PAL 18 white",
+          "thickness": 18,
+          "grain": false,
+          "color": "#ecebe6",
+          "sheet": {
+            "length": 2800,
+            "width": 2070,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "x",
+        "grainAxis": "y",
+        "banded": [
+          "+z",
+          "+y"
+        ]
+      },
+      {
+        "id": "cover-right|id13",
+        "key": "cover-right|id13",
+        "from": [
+          "id13"
+        ],
+        "kind": "cover",
+        "label": "Cover panel right",
+        "reason": "exposed right end of Base cabinet",
+        "box": {
+          "x": 4600,
+          "y": 0,
+          "z": 0,
+          "w": 18,
+          "h": 650,
+          "d": 578
+        },
+        "material": {
+          "id": "pal18",
+          "name": "PAL 18 white",
+          "thickness": 18,
+          "grain": false,
+          "color": "#ecebe6",
+          "sheet": {
+            "length": 2800,
+            "width": 2070,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "x",
+        "grainAxis": "y",
+        "banded": [
+          "+z",
+          "+y"
+        ]
+      },
+      {
+        "id": "worktop|id13",
+        "key": "worktop|id13",
+        "from": [
+          "id13"
+        ],
+        "kind": "worktop",
+        "label": "Worktop",
+        "reason": "run of 1 piece, 636 mm long",
+        "box": {
+          "x": 3982,
+          "y": 650,
+          "z": 0,
+          "w": 636,
+          "h": 38,
+          "d": 598
+        },
+        "material": {
+          "id": "worktop38",
+          "name": "Worktop 38",
+          "thickness": 38,
+          "grain": true,
+          "color": "#b89b74",
+          "sheet": {
+            "length": 4100,
+            "width": 600,
+            "trim": 10,
+            "count": null
+          }
+        },
+        "thicknessAxis": "y",
+        "grainAxis": "x",
+        "banded": [
+          "+z"
+        ]
+      }
+    ],
+    "variableSets": [
+      {
+        "id": "id14",
+        "name": "Set 2",
+        "values": {
+          "id6": "650"
+        },
+        "origin": {
+          "x": 4000,
+          "z": 0
+        }
+      }
+    ]
+  },
+  "pastNames": [
+    "Add variable h",
+    "Bind to variable",
+    "Connect",
+    "Shared sides",
+    "Common top",
+    "Group 2 pieces",
+    "Change run parts",
+    "Add Base cabinet",
+    "Edit Base cabinet",
+    "Add value set",
+    "Change value set",
+    "Change variable",
+    "Remove Base cabinet"
+  ],
+  "diagnostics": [
+    "warning door-wide"
+  ]
+}
