@@ -780,4 +780,6 @@ export const ru_core2 = {
     'Кольцо стен, найденное в модели, не совпадает с её полом, поэтому контур по нему не взят.',
   '{name} moves with it and stops at wall {n}; Move alone moves a piece by itself.':
     '{name} движется вместе с ним и упирается в стену {n}; «Двигать отдельно» двигает изделие одно.',
+  '{name} would go into wall {n}, so it stays.':
+    '{name} остаётся на месте: иначе зайдёт в стену {n}.',
 } satisfies Record<string, string>;

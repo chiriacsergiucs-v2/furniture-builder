@@ -55,7 +55,7 @@ import { countRows, countSubject, stepCount } from '../core/counts';
 import { deepestAt, drill, drillIn, insidePiece, type Selection } from '../core/selectPath';
 import { resizeBed, resizeProduct } from '../core/pieceSize';
 import { carryGroups, withGroups } from '../core/groupMove';
-import { moveUnit } from '../core/wallStop';
+import { keepOutOfWalls, moveUnit } from '../core/wallStop';
 import { resizeGroup } from '../core/groupSize';
 import { resizeBlocked, setAxisLocked, setSizeLocked, sizeLockBlocked } from '../core/sizeLock';
 import {
@@ -962,7 +962,10 @@ export const useDesign = create<State>((rawSet, get) => {
       const p = get().project;
       if (!p) return '';
       const ids = get().selectedItemIds;
-      const res = alignItems(p, ids, how);
+      const lined = alignItems(p, ids, how);
+      // A piece Align would push through a room wall stays and is named (user 2026-12-06, G-674).
+      const kept = keepOutOfWalls(p, lined.project);
+      const res = { ...lined, project: kept.project, skipped: [...lined.skipped, ...kept.skipped] };
       // Grouped pieces take their groups along (ADR-148).
       const carried = carryGroups(p, res.project, ids);
       if (carried.reason) {

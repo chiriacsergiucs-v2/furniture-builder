@@ -4884,3 +4884,15 @@ highest id in either file.
 - Work: Medium-high
 - Impact: Low-medium
 - Necessity: Medium
+
+### G-674: Align has no room-wall bound
+
+- Status: Done (N484: `keepOutOfWalls`/`intoWalls` in `src/core/wallStop.ts`; `alignSelection` keeps a piece that would cross a wall where it was and names it; `tests/align-wall-bound.test.ts` fails without the fix, passes with it)
+- Origin: N482
+- Missing: alignSelection (src/core/align.ts) moves the other selected pieces to the first one with no room-wall check; whether it can put a piece into a wall is unverified (research 01-reasoning.md:142-143). User 2026-12-06: 'clicking the align button also moves all the other … into the wall'.
+- Request: user 2026-12-06 editor UX complaint (4)
+- Questions: Which button did the user mean: Align (selection) or Move to?
+- Suggested pick: reproduce first, then bound Align by the room walls as Move to is
+- Work: Medium
+- Impact: Medium-high
+- Necessity: High
