@@ -50,7 +50,7 @@ import {
   type PointerAt,
 } from '../shared/planDrag';
 import { useSnap } from '../store/useSnap';
-import { useMoveAlone } from '../store/useMoveAlone';
+import { takeMoveAlone, useMoveAlone } from '../store/useMoveAlone';
 import { newPieceTarget, registerPlanHit } from './pieceDrag';
 import { usePieceList } from '../store/pieceListStore';
 import {
@@ -572,8 +572,8 @@ export function RoomPlan({
                 e.preventDefault();
                 // On a piece of a selection of several, the arrows move them all (ADR-097).
                 if (selectedIds.length > 1 && selectedIds.includes(pc.item.id))
-                  moveSelectionBy(m.dx, m.dz, undefined, { alone: moveAlone });
-                else moveItemBy(pc.item.id, m.dx, m.dz, undefined, { alone: moveAlone });
+                  moveSelectionBy(m.dx, m.dz, undefined, { alone: takeMoveAlone() });
+                else moveItemBy(pc.item.id, m.dx, m.dz, undefined, { alone: takeMoveAlone() });
               }}
               onPointerDown={
                 tapping
@@ -639,7 +639,7 @@ export function RoomPlan({
                       ? dropTarget(project, others, end.id, end.dx, end.dz, true)
                       : null;
                   // Alt moves the pieces without their connected neighbours (ADR-168).
-                  const opts = { snapped: !!t?.snap, alone: e.altKey || moveAlone };
+                  const opts = { snapped: !!t?.snap, alone: takeMoveAlone() || e.altKey };
                   if (t?.snap)
                     moveSelectionBy(
                       t.position.x - pc.item.position.x,
@@ -657,7 +657,7 @@ export function RoomPlan({
                     : null;
                 // Snap off or Alt held: exactly the ADR-065 drop. Snapped: whole mm, one undo step. A snapped
                 // drop connects the piece to a valid neighbour; Alt moves it without its connected ones (ADR-168).
-                const opts = { snapped: !!t?.snap, alone: e.altKey || moveAlone };
+                const opts = { snapped: !!t?.snap, alone: takeMoveAlone() || e.altKey };
                 if (!t?.snap) moveItemBy(end.id, end.dx, end.dz, undefined, opts);
                 else
                   moveItemBy(

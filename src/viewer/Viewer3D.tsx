@@ -56,6 +56,7 @@ import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { useRendering } from './renderBridge';
 import { useClearances } from '../store/clearances';
 import { useSnap } from '../store/useSnap';
+import { useMoveAlone } from '../store/useMoveAlone';
 import { SELECT } from './panelResources';
 import { SNAP_RANGE } from '../core/snap';
 import { S, useMoveMode } from './pieceDrag';
@@ -196,6 +197,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
     (s) => inProject && !!(s.projectModel?.pieces.length || s.projectModel?.models.length),
   );
   const [moveOn, setMoveOn] = useMoveMode();
+  const [moveAlone, setMoveAlone] = useMoveAlone();
   const roomModeOn = useRoomMode() && inProject;
   // Placing a new piece or drawing the room on the Plan turns moving and turning off, as on the Plan (ADR-056, 059).
   const tapping = useDesign((s) => !!s.placingItemId || !!s.drawingRoom);
@@ -414,6 +416,8 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               // room), and flipping the stored value then changed nothing on screen, so the first tap seemed lost.
               onClick={() => {
                 setMoveOn(!moving);
+                // Move alone is for the next move in Move mode only; leaving Move mode turns it off.
+                if (moving) setMoveAlone(false);
                 setAdjustOn(false);
                 setWallsOn(false);
               }}
@@ -422,6 +426,21 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
             </button>
           )}
           {hasPieces && !roomMode && <ExplodedWhy tool="move" />}
+          {/* Move alone (ADR-251, N482): shown while Move is on; the next move leaves the connected pieces where
+              they are and turns it off again. */}
+          {moving && (
+            <button
+              type="button"
+              className="btn sm outline move-alone-toggle"
+              aria-pressed={moveAlone}
+              title={t(
+                'The next move leaves the connected pieces where they are; then it turns off',
+              )}
+              onClick={() => setMoveAlone(!moveAlone)}
+            >
+              {t('Move alone')}
+            </button>
+          )}
           {hasPieces && !roomMode && (
             <button
               type="button"

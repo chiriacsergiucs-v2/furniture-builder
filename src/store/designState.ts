@@ -262,9 +262,14 @@ export interface State {
   setGap: (id: string, gap: number, moveRight: boolean) => string | null;
   /**
    * A one-tap Move to action (ADR-147) on one piece, or on several selected pieces moved as one block (ADR-182); one
-   * undo step. Returns why nothing moved, or null.
+   * undo step. Returns why nothing moved, or null. `alone` (Move alone, ADR-251) leaves the connected pieces where
+   * they are.
    */
-  moveItemTo: (id: string | readonly string[], action: MoveToAction) => string | null;
+  moveItemTo: (
+    id: string | readonly string[],
+    action: MoveToAction,
+    opts?: { alone?: boolean },
+  ) => string | null;
   /** Lock or unlock a piece's placement (ADR-095); one undo step. */
   setLocked: (id: string, on: boolean) => void;
   /** Lock or unlock a piece's size (ADR-122); one undo step. */

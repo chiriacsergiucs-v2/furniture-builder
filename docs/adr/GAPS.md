@@ -2287,3 +2287,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium-high
 - Impact: Low-medium
 - Necessity: Medium
+
+### G-673: Browser find-it for the 3D Move bar's one-time Move alone button
+
+- Status: Open
+- Origin: N482
+- Missing: The 3D view is mocked in jsdom, so the Move alone button over the 3D view (shown while Move is on) has no find-it; find the button 'Move alone' next to 'Move' at 390 and 1280 px, press it, drag a connected piece, and check the neighbour stays and the button turns off.
+- Request: user 2026-12-06: one-time toggle 'move alone' which appears when move is also on
+- Questions: none
+- Suggested pick: browser script tools/move-alone/find-it.mjs
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-674: Align has no room-wall bound
+
+- Status: Open
+- Origin: N482
+- Missing: alignSelection (src/core/align.ts) moves the other selected pieces to the first one with no room-wall check; whether it can put a piece into a wall is unverified (research 01-reasoning.md:142-143). User 2026-12-06: 'clicking the align button also moves all the other … into the wall'.
+- Request: user 2026-12-06 editor UX complaint (4)
+- Questions: Which button did the user mean: Align (selection) or Move to?
+- Suggested pick: reproduce first, then bound Align by the room walls as Move to is
+- Work: Medium
+- Impact: Medium-high
+- Necessity: High

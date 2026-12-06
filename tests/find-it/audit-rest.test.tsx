@@ -36,7 +36,8 @@ describe.each(WIDTHS)('UI audit, the rest, at %ipx (find-it)', (width) => {
     const plan = await screen.findByRole('figure', { name: /Room plan, seen from above/ });
     const options = within(plan).queryByRole('button', { name: 'Options' });
     if (options) await user.click(options);
-    await user.click(await screen.findByRole('checkbox', { name: 'Move alone' }));
+    // The plan's own toggle; the Move to group shows the same switch for a connected piece (N482).
+    await user.click(await within(plan).findByRole('checkbox', { name: 'Move alone' }));
     const xa = st().project!.items[0].position.x;
     const xb = st().project!.items[1].position.x;
     const piece = within(plan).getAllByRole('button', { name: /^Base cabinet/ })[1];

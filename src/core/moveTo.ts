@@ -420,12 +420,13 @@ function plan(ctx: Ctx, action: MoveToAction): Plan {
   }
 }
 
-function context(project: Project, id: string): Ctx | null {
+function context(project: Project, id: string, alone = false): Ctx | null {
   const item = project.items.find((i) => i.id === id);
   if (!item) return null;
   // Pieces resting on it, the other pieces of its group and its connected pieces move with it (ADR-031, ADR-148,
   // ADR-168): not in the way, and the first of them to touch a wall stops it (user 2026-12-06).
-  const group = new Set(movingSet(project, [id]).filter((m) => m !== id));
+  // Move alone (ADR-251) leaves the connected pieces where they are; its group still comes along.
+  const group = new Set(movingSet(project, [id], !alone).filter((m) => m !== id));
   const riding = new Set(carriedBy(project, [id, ...group]).map((i) => i.id));
   const pieces = project.items.map((i) => placeItem(i));
   const me = pieces.find((p) => p.item.id === id)!;
@@ -443,8 +444,8 @@ function context(project: Project, id: string): Ctx | null {
  * pieces outside it. `me`, whose front gives the directions, is the first selected piece that does not rest on
  * another block piece.
  */
-function blockContext(project: Project, ids: readonly string[]): Ctx {
-  const unit = movingSet(project, ids);
+function blockContext(project: Project, ids: readonly string[], alone = false): Ctx {
+  const unit = movingSet(project, ids, !alone);
   const inBlock = new Set([...unit, ...carriedBy(project, unit).map((i) => i.id)]);
   const pieces = project.items.map((i) => placeItem(i));
   const members = pieces.filter((p) => inBlock.has(p.item.id));
@@ -622,8 +623,13 @@ function carryBlock(ctx: Ctx, next: ProjectItem): MoveResult {
 }
 
 /** Several pieces moved as one block (ADR-182). */
-function moveBlock(project: Project, ids: readonly string[], action: MoveToAction): MoveResult {
-  const ctx = blockContext(project, ids);
+function moveBlock(
+  project: Project,
+  ids: readonly string[],
+  action: MoveToAction,
+  alone: boolean,
+): MoveResult {
+  const ctx = blockContext(project, ids, alone);
   const locked = moveBlocked(
     project,
     ctx.block!.map((p) => p.item.id),
@@ -648,10 +654,11 @@ function pieceIdsOf(project: Project, id: string | readonly string[]): string[] 
 export function moveToOptions(
   project: Project,
   id: string | readonly string[],
+  alone = false,
 ): Record<MoveToAction, string | null> {
   const out = {} as Record<MoveToAction, string | null>;
   for (const a of MOVE_TO_ACTIONS) {
-    const r = moveTo(project, id, a);
+    const r = moveTo(project, id, a, alone);
     out[a] = r.reason ?? (r.project === project ? t('No piece selected.') : null);
   }
   return out;
@@ -664,15 +671,17 @@ export function moveToOptions(
  * Several ids move as one block (ADR-182): directions follow the first selected piece's front; the block is the
  * selection with its groups and connected pieces, and it moves by one offset until its first piece meets a wall or a
  * piece outside it (its top meets the ceiling, its bottom the floor). A locked piece in it refuses with its reason.
+ * `alone` (Move alone, ADR-251) leaves the connected pieces out: only the piece and its group move.
  */
 export function moveTo(
   project: Project,
   id: string | readonly string[],
   action: MoveToAction,
+  alone = false,
 ): MoveResult {
   const ids = pieceIdsOf(project, id);
-  if (ids.length > 1) return moveBlock(project, ids, action);
-  const ctx = ids.length ? context(project, ids[0]) : null;
+  if (ids.length > 1) return moveBlock(project, ids, action, alone);
+  const ctx = ids.length ? context(project, ids[0], alone) : null;
   if (!ctx) return { project };
   const locked = moveBlocked(project, ids);
   if (locked) return { project, reason: locked };
