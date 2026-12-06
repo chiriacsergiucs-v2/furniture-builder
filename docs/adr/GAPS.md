@@ -2264,18 +2264,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low
 
-### G-674: Align has no room-wall bound
-
-- Status: Open
-- Origin: N482
-- Missing: alignSelection (src/core/align.ts) moves the other selected pieces to the first one with no room-wall check; whether it can put a piece into a wall is unverified (research 01-reasoning.md:142-143). User 2026-12-06: 'clicking the align button also moves all the other … into the wall'.
-- Request: user 2026-12-06 editor UX complaint (4)
-- Questions: Which button did the user mean: Align (selection) or Move to?
-- Suggested pick: reproduce first, then bound Align by the room walls as Move to is
-- Work: Medium
-- Impact: Medium-high
-- Necessity: High
-
 ### G-675: Browser scripts still pick catalog rows by the removed .start-group .row-btn
 
 - Status: Open
