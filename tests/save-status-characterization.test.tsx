@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 // MU-01 (docs/research/2026-12-04-architecture-audit/migration-roadmap.md, RC-10): characterization of the autosave and
 // start-up reopen in SaveStatus, against the unchanged code. The library store is mocked, so the cases pin the calls
-// the component makes, not what reaches IndexedDB. The case for a failed reopen pins today's behaviour (AUD-001);
-// MU-13 changes it on the user's decision. The assistant-preview cases pin that `previewPlan`
+// the component makes, not what reaches IndexedDB. The case for a failed reopen pinned the old behaviour (AUD-001);
+// MU-13 replaced it on the user's decision D1. The assistant-preview cases pin that `previewPlan`
 // (src/store/assistantRun.ts), which commits on the live store and then restores it, leaves nothing to autosave.
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SaveStatus } from '../src/ui/shell/SaveStatus';
+import { startAutosave } from '../src/store/autosave';
 import { useDesign } from '../src/store/designStore';
 import { previewPlan } from '../src/store/assistantRun';
 import { templates } from '../src/core/design';
@@ -57,13 +58,24 @@ beforeEach(() => {
     templateEdit: null,
   });
 });
-afterEach(cleanup);
+/** The saver as the entry starts it (MU-12), and the badge that shows how it went. */
+let stop: (() => void) | undefined;
+function start() {
+  act(() => {
+    stop = startAutosave();
+  });
+  render(<SaveStatus shown />);
+}
+afterEach(() => {
+  stop?.();
+  cleanup();
+});
 
 describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
   it('writes nothing before the reopen of the last piece has settled', async () => {
     lib.lastDesignId.mockReturnValue('d1');
     lib.loadDesign.mockReturnValue(new Promise(() => {})); // never settles
-    render(<SaveStatus shown />);
+    start();
     edit('Early edit');
     await wait(500);
     expect(lib.saveDesign).not.toHaveBeenCalled();
@@ -71,7 +83,7 @@ describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
   });
 
   it('a fresh device saves nothing for the start-up placeholder, but remembers its id', async () => {
-    render(<SaveStatus shown />);
+    start();
     await wait(500);
     expect(lib.saveDesign).not.toHaveBeenCalled();
     expect(lib.rememberLast).toHaveBeenCalledWith(placeholder.id);
@@ -81,7 +93,7 @@ describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
     const stored = piece('d1', 'Stored');
     lib.lastDesignId.mockReturnValue('d1');
     lib.loadDesign.mockResolvedValue(stored);
-    render(<SaveStatus shown />);
+    start();
     await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
     edit('A');
     await wait(100);
@@ -99,7 +111,7 @@ describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
   it('a piece inside a project is not written to the library', async () => {
     lib.lastDesignId.mockReturnValue('d1');
     lib.loadDesign.mockResolvedValue(piece('d1', 'Stored'));
-    render(<SaveStatus shown />);
+    start();
     await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
     act(() => useDesign.setState({ project: { id: 'p1', name: 'Project', items: [] } as never }));
     edit('In project');
@@ -112,21 +124,31 @@ describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
     lib.lastDesignId.mockReturnValue('d1');
     lib.loadDesign.mockResolvedValue(piece('d1', 'Stored'));
     lib.saveDesign.mockRejectedValue(new Error('QuotaExceededError'));
-    render(<SaveStatus shown />);
+    start();
     await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
     edit('Too big');
     expect(await screen.findByText('Not saved — browser storage unavailable')).toBeTruthy();
     expect(screen.getByRole('status').className).toContain('failed');
   });
 
-  it('a failed reopen remembers and saves the start-up placeholder (pins AUD-001)', async () => {
-    lib.lastDesignId.mockReturnValue('d1');
-    lib.loadDesign.mockRejectedValue(new Error('UnknownError'));
-    render(<SaveStatus shown />);
-    await waitFor(() => expect(lib.saveDesign).toHaveBeenCalled());
-    expect(lib.rememberLast).toHaveBeenCalledWith(placeholder.id);
-    expect(lib.saveDesign.mock.calls[0][0].id).toBe(placeholder.id);
-  });
+  it.each([
+    ['piece', 'lastDesignId', 'loadDesign'],
+    ['project', 'lastProjectId', 'loadProject'],
+  ] as const)(
+    'a failed %s reopen writes nothing and keeps both pointers (MU-13, AUD-001)',
+    async (_, pointer, loader) => {
+      lib[pointer].mockReturnValue('x1');
+      lib[loader].mockRejectedValue(new Error('UnknownError'));
+      start();
+      await waitFor(() => expect(lib[loader]).toHaveBeenCalledWith('x1'));
+      await wait(600);
+      expect(lib.saveDesign).not.toHaveBeenCalled();
+      expect(lib.saveProject).not.toHaveBeenCalled();
+      expect(lib.rememberLast).not.toHaveBeenCalled();
+      expect(lib.rememberLastProject).not.toHaveBeenCalled();
+      expect(useDesign.getState().pristine).toBe(true);
+    },
+  );
 });
 
 describe('MU-01 SaveStatus: the assistant preview writes nothing (RC-10 case 8)', () => {
@@ -148,7 +170,7 @@ describe('MU-01 SaveStatus: the assistant preview writes nothing (RC-10 case 8)'
   it('on an open piece: a preview followed by the 400 ms delay writes nothing and moves no pointer', async () => {
     lib.lastDesignId.mockReturnValue('d1');
     lib.loadDesign.mockResolvedValue(chest());
-    render(<SaveStatus shown />);
+    start();
     await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
     await wait(50);
     const before = useDesign.getState();
@@ -169,7 +191,7 @@ describe('MU-01 SaveStatus: the assistant preview writes nothing (RC-10 case 8)'
   it('on an open piece with an unsaved edit: only the pre-preview document is written, once', async () => {
     lib.lastDesignId.mockReturnValue('d1');
     lib.loadDesign.mockResolvedValue(chest());
-    render(<SaveStatus shown />);
+    start();
     await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
     edit('Edited by hand');
     expect(preview(resize)).toBe(true);
@@ -189,7 +211,7 @@ describe('MU-01 SaveStatus: the assistant preview writes nothing (RC-10 case 8)'
     const stored: Project = { ...base, items: [a] };
     lib.lastProjectId.mockReturnValue('p1');
     lib.loadProject.mockResolvedValue(stored);
-    render(<SaveStatus shown />);
+    start();
     await waitFor(() => expect(useDesign.getState().project?.id).toBe('p1'));
     await wait(50);
     const before = useDesign.getState();

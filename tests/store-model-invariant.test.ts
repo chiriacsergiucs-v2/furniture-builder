@@ -54,6 +54,7 @@ const NO_DOCUMENT_CHANGE = [
   'piece: setTab',
   'piece: toggleTab',
   'piece: setLit',
+  'piece: markPristine',
   'drill: tapPiece',
   'project: setLinkAll',
   'project: selectItems',

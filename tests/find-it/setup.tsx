@@ -13,7 +13,7 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import Dexie from 'dexie';
-import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, vi } from 'vitest';
 
@@ -77,7 +77,12 @@ function stubBrowser(width: number) {
   };
 }
 
+/** Stops the autosave started by the last `renderApp`, so an earlier test's saver never runs on. */
+let stopAutosave: (() => void) | undefined;
+
 afterEach(() => {
+  stopAutosave?.();
+  stopAutosave = undefined;
   cleanup();
   localStorage.clear();
   vi.restoreAllMocks();
@@ -102,6 +107,8 @@ export type OldSide = keyof typeof OLD_SIDE;
 export interface RenderOptions {
   /** The flags set to their old side before the app loads, as the More switch does; none by default. */
   old?: readonly OldSide[];
+  /** Seeds the device (localStorage, the fresh IndexedDB) after storage is reset and before the app's modules load. */
+  seed?: () => void | Promise<void>;
 }
 
 /**
@@ -116,13 +123,20 @@ export async function renderApp(width: number, options: RenderOptions = {}) {
   window.history.replaceState(null, '', '/');
   vi.resetModules();
   for (const flag of options.old ?? []) localStorage.setItem(OLD_SIDE[flag], 'off');
+  await options.seed?.();
   // The languages stored on the device (ADR-153, ADR-157), read before the app's modules, and the chosen language's
   // dictionary loaded before them (ADR-229), as main.tsx does.
   const { langReady } = await import('../../src/langInit');
   await langReady;
   const { App } = await import('../../src/ui/App');
+  const { startAutosave } = await import('../../src/store/autosave');
   const user = userEvent.setup();
-  return { user, ...render(<App />) };
+  const view = render(<App />);
+  // The start-up reopen and the autosave, started after the app as main.tsx does (MU-12).
+  act(() => {
+    stopAutosave = startAutosave();
+  });
+  return { user, ...view };
 }
 
 /**

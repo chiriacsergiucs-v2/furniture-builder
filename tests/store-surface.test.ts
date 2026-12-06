@@ -91,6 +91,7 @@ const ACTIONS = [
   'linkTemplate',
   'linkToList',
   'load',
+  'markPristine',
   'mergeItems',
   'mirrorItem',
   'mirrorRun',
