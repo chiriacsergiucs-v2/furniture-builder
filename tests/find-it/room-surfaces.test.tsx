@@ -7,7 +7,15 @@
 // (and so the ⋯ menu with View in AR and Export for AR) is checked by tools/room-surfaces/find-it.mjs in Chromium.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { WIDTHS, hiddenLabelled, openSheet, piecesList, projectWithRoom, renderApp } from './setup';
+import {
+  WIDTHS,
+  hiddenLabelled,
+  openSheet,
+  piecesList,
+  projectWithRoom,
+  renderApp,
+  roomMode,
+} from './setup';
 
 /** Picture import without a real canvas: an 800 × 600 picture, a grey average colour, a small JPEG blob. */
 function stubPictures() {
@@ -136,6 +144,7 @@ describe.each(WIDTHS)('room surfaces at %ipx (find-it, ADR-208)', (width) => {
       createdAt: new Date().toISOString(),
     });
     await openSheet(user, panel);
+    await roomMode(user, false);
     await user.click(within(panel).getByRole('button', { name: 'Add a piece' }));
     const lib = await screen.findByRole('dialog', { name: 'Add a piece' });
     expect(within(lib).getByRole('heading', { name: 'My 3D models' })).toBeTruthy();

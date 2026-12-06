@@ -6,7 +6,7 @@
 // checked by the browser script `tools/kitchen-follow-ups/find-it.mjs` (Acceptance: browser).
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp, WIDTHS } from './setup';
+import { renderApp, WIDTHS, roomMode } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -18,11 +18,13 @@ async function kitchen(user: User) {
   await user.click(within(start).getByRole('button', { name: /Project with several pieces/ }));
   await user.click(await screen.findByRole('radio', { name: 'Compose' }));
   const side = screen.getByRole('complementary', { name: 'Compose' });
+  await roomMode(user);
   await user.click(
     within(within(side).getByRole('region', { name: 'Room' })).getByRole('button', {
       name: 'Add the room',
     }),
   );
+  await roomMode(user, false);
   for (const what of [
     /Base cabinet, doors/,
     /Base cabinet, doors/,

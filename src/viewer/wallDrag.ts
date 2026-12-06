@@ -4,12 +4,18 @@ import { Raycaster, Vector2 } from 'three';
 import { wallInward, wallLength, type Room } from '../core/room';
 import { snapStep } from '../core/roomEdit';
 import { useDesign } from '../store/designStore';
+import { onRoomModeOff } from '../store/useRoomMode';
 import { S } from './pieceDrag';
 import { store } from './wallPictureDrag';
 
 // Move walls (ADR-308): on until tapped off, this page only, never saved. A named exception to ADR-014 (the viewer
 // only selects), like Adjust wall picture (ADR-146): the geometry is `moveWall` in core, committed through the store.
 const mode = store(false);
+// Leaving Room mode turns the tool off and forgets the chosen wall (N474).
+onRoomModeOff(() => {
+  mode.set(false);
+  useDesign.getState().selectRoomWall(null);
+});
 /** The wall being dragged, how far it has moved (mm along its inward normal) and its length, live. */
 const live = store<{ wall: number; by: number; len: number; why: string | null } | null>(null);
 
