@@ -21,7 +21,7 @@ describe('drawer groups (ADR-313)', () => {
     expect(groupsFor(piece('split'))).toEqual(['sizing', 'divide', 'fronts']);
   });
   it('offers the project groups by what is selected', () => {
-    expect(groupsFor(project(0))).toEqual(['materials', 'construction', 'results']);
+    expect(groupsFor(project(0))).toEqual(['materials', 'construction', 'results', 'room']);
     expect(groupsFor(project(2))).toEqual(['selection', 'materials']);
     expect(groupsFor(project(1))).toEqual([
       'sizing',
@@ -38,10 +38,16 @@ describe('drawer groups (ADR-313)', () => {
       'fronts',
     ]);
   });
-  it('offers none for a kit, the room tools or a 3D model, so the drawer shows whole', () => {
+  it('offers none for a kit or a 3D model, so the drawer shows whole', () => {
     expect(groupsFor({ ...piece(null), kit: true })).toEqual([]);
-    expect(groupsFor({ ...project(1), room: true })).toEqual([]);
     expect(groupsFor({ ...project(1), model: true })).toEqual([]);
+  });
+  it('shows Room while Room mode is on, whatever is selected; never keeps it once off (G-677)', () => {
+    const on = groupsFor({ ...project(1), room: true });
+    expect(on).toEqual(['materials', 'construction', 'results', 'room']);
+    expect(shownGroup('materials', on, true)).toBe('room');
+    expect(shownGroup('room', groupsFor(project(0)), false)).toBeNull();
+    expect(shownGroup('materials', groupsFor(project(0)), false)).toBe('materials');
   });
   it('keeps the last group when the new selection offers it, else shows the summary', () => {
     expect(shownGroup('sizing', groupsFor(piece('split')))).toBe('sizing');

@@ -14,7 +14,8 @@ export type DrawerGroup =
   | 'lifecycle'
   | 'materials'
   | 'construction'
-  | 'results';
+  | 'results'
+  | 'room';
 
 /** What the drawer edits, as the group rules need it. */
 export interface DrawerTarget {
@@ -22,7 +23,7 @@ export interface DrawerTarget {
   where: 'piece' | 'project';
   /** A kit (ADR-298): the drawer shows only its banner. */
   kit?: boolean;
-  /** The project's room tools are on (its own switch): the drawer shows the room. */
+  /** The project's room tools are on (Room mode, N474): the Room group is shown. */
   room?: boolean;
   /** Project pieces selected (0 in the piece editor). */
   pieces: number;
@@ -34,7 +35,10 @@ export interface DrawerTarget {
 
 /** The groups a selection offers, in the order of the group row; none means the drawer is shown whole. */
 export function groupsFor(t: DrawerTarget): DrawerGroup[] {
-  if (t.kit || t.room || t.model) return [];
+  if (t.kit) return [];
+  // Room (user 2026-12-06, G-677): a project group; while Room mode is on it stays offered whatever is selected.
+  if (t.where === 'project' && t.room) return ['materials', 'construction', 'results', 'room'];
+  if (t.model) return [];
   const spaceGroups: DrawerGroup[] =
     t.space === 'leaf'
       ? ['sizing', 'contents', 'divide', 'fronts']
@@ -52,10 +56,18 @@ export function groupsFor(t: DrawerTarget): DrawerGroup[] {
       'materials',
       'construction',
     ] as DrawerGroup[];
-  return ['materials', 'construction', 'results'];
+  return ['materials', 'construction', 'results', 'room'];
 }
 
-/** The group shown: the last one used when the selection offers it, else none (the summary). */
-export function shownGroup(last: DrawerGroup | null, offered: DrawerGroup[]): DrawerGroup | null {
-  return last && offered.includes(last) ? last : null;
+/**
+ * The group shown: Room while Room mode is on; else the last one used when the selection offers it, else none (the
+ * summary). Room is never kept as the last group once Room mode is off, since Room mode is what it shows.
+ */
+export function shownGroup(
+  last: DrawerGroup | null,
+  offered: DrawerGroup[],
+  room = false,
+): DrawerGroup | null {
+  if (room && offered.includes('room')) return 'room';
+  return last && last !== 'room' && offered.includes(last) ? last : null;
 }

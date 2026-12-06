@@ -573,16 +573,19 @@ export function ProjectPanel({
           <VariablesStrip />
         </>
       )}
-      <button
-        type="button"
-        className="btn outline room-mode"
-        aria-pressed={roomMode}
-        title={t('Edit the room and its walls; the piece tools come back when it is off')}
-        onClick={() => setRoomMode(!roomMode)}
-      >
-        <Icon name={roomMode ? 'chevron-left' : 'sliders'} className="sm" />
-        {t('Room')}
-      </button>
+      {/* Drawer groups (ADR-313): Room is a group in the row (user 2026-12-06, G-677), so its switch goes. */}
+      {!groupsOn && (
+        <button
+          type="button"
+          className="btn outline room-mode"
+          aria-pressed={roomMode}
+          title={t('Edit the room and its walls; the piece tools come back when it is off')}
+          onClick={() => setRoomMode(!roomMode)}
+        >
+          <Icon name={roomMode ? 'chevron-left' : 'sliders'} className="sm" />
+          {t('Room')}
+        </button>
+      )}
       <RoomSection open={roomMode} />
       {!roomMode && <ProjectHistory />}
     </div>
