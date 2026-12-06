@@ -94,4 +94,19 @@ describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
     expect(within(composePanel()).getByRole('region', { name: 'Construction' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: /Settings:/ })).toBeNull();
   });
+
+  it('on: a project group hides the pieces list; the summary shows it (G-677)', async () => {
+    const { user } = await renderApp(width, { drawerGroups: true });
+    await user.click(screen.getByLabelText('More'));
+    await user.click(await screen.findByRole('button', { name: /New…/ }));
+    const start = await screen.findByRole('dialog');
+    await user.click(within(start).getByRole('button', { name: /^Project with several pieces/ }));
+    const bar = await waitFor(() => row()!);
+    const head = () => within(composePanel()).queryByRole('heading', { name: 'Pieces' });
+    expect(head()).not.toBeNull();
+    await user.click(within(bar).getByRole('button', { name: 'Material' }));
+    expect(head()).toBeNull();
+    await user.click(within(bar).getByRole('button', { name: 'Material' }));
+    expect(head()).not.toBeNull();
+  });
 });

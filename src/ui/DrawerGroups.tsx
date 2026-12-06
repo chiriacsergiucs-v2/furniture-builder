@@ -53,6 +53,12 @@ export function useGroupOpen(g: GroupTag | undefined): boolean {
   return !!g && s.on && matchTag(g, s.group);
 }
 
+/** True while the drawer shows a group (not the summary). */
+export function useAnyGroupOpen(): boolean {
+  const s = useContext(ShownCtx);
+  return s.on && s.group !== null;
+}
+
 /** True while the drawer filters by group (the summary or a group is shown). */
 export function useGroupsOn(): boolean {
   return useContext(ShownCtx).on;
