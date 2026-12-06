@@ -372,4 +372,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-308](../adr-done/ADR-308-type-the-walls-to-make-a-room-and-move-split-and-join-walls.md) | Type the walls to make a room, and move, split and join walls (plan and 3D) | ADR-014, ADR-058, ADR-059, ADR-146 | ✅ Implemented |
 | [ADR-309](../adr-done/ADR-309-edit-an-imported-3d-model-s-meshes-in-a-separate-tool-and-do.md) | Edit an imported 3D model's meshes in a separate tool and download a new glb | ADR-014, ADR-076, ADR-102 | ✅ Implemented |
 | [ADR-310](../adr-done/ADR-310-rework-the-new-piece-wizard-dialog.md) | Rework the New-piece wizard dialog as one live form | ADR-044, ADR-046, ADR-107, ADR-118, ADR-191, ADR-194 | ✅ Implemented |
-| [ADR-311](ADR-311-back-up-the-settings-bands-recently-deleted-and-account-link.md) | Back up the settings, bands, recently deleted and account links tables | ADR-128, ADR-133, ADR-235, ADR-305 | Pending |
+| [ADR-311](../adr-done/ADR-311-back-up-the-settings-bands-recently-deleted-and-account-link.md) | Back up the settings, bands, recently deleted and account links tables | ADR-128, ADR-133, ADR-235, ADR-305 | ✅ Implemented |

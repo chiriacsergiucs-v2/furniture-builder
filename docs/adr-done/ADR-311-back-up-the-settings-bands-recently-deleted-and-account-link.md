@@ -1,6 +1,6 @@
 # ADR-311: Back up the settings, bands, recently deleted and account links tables
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-06
 - Implemented: 2026-12-06
 - Depends on: ADR-128, ADR-133, ADR-235, ADR-305
