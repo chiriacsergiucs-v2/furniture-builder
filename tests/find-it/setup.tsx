@@ -263,9 +263,20 @@ export async function projectWithRoom(user: User, search = 'Sideboard') {
   const place = screen.queryByRole('button', { name: 'Place to the right' });
   if (place) await user.click(place);
   await openSheet(user, panel);
+  await roomMode(user);
   await user.click(await screen.findByRole('button', { name: 'Add the room' }));
   await openSheet(user, panel);
   return panel;
+}
+
+/**
+ * Room mode (N474): the Compose panel's Room switch, turned on or off. On, the panel shows only the room; off, it
+ * shows the pieces and no room field.
+ */
+export async function roomMode(user: User, on = true) {
+  const panel = await screen.findByRole('complementary', { name: 'Compose' });
+  const btn = within(panel).getByRole('button', { name: 'Room' });
+  if ((btn.getAttribute('aria-pressed') === 'true') !== on) await user.click(btn);
 }
 
 /** Opens the app's More menu (⋯), or the control labelled `name`. */

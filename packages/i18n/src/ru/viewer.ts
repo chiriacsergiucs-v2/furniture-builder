@@ -258,6 +258,8 @@ export const ru_viewer = {
   Isolate: 'Изолировать',
   'Show the room walls solid or see-through': 'Показать стены комнаты сплошными или прозрачными',
   'Solid walls': 'Сплошные стены',
+  'Edit the room and its walls; the piece tools come back when it is off':
+    'Изменить комнату и её стены; инструменты для предметов вернутся, когда режим выключен',
   'Section cut': 'Разрез',
   'Cut across the width': 'Разрез по ширине',
   'Cut across the height': 'Разрез по высоте',

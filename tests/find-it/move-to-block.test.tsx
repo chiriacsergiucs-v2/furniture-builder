@@ -4,7 +4,7 @@
 // keeping their layout, and To wall is off with its reason. At 390 and 1280 px.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { addPiece, renderApp, selectRows, WIDTHS } from './setup';
+import { addPiece, renderApp, selectRows, WIDTHS, roomMode } from './setup';
 
 /** The selected piece's "From back" field. */
 const fromBack = async () =>
@@ -21,11 +21,13 @@ describe.each(WIDTHS)('Move to a selection at %ipx (find-it, ADR-182)', (width) 
     await user.click(within(start).getByRole('button', { name: /Project with several pieces/ }));
     await user.click(await screen.findByRole('radio', { name: 'Compose' }));
     const side = screen.getByRole('complementary', { name: 'Compose' });
+    await roomMode(user);
     await user.click(
       within(within(side).getByRole('region', { name: 'Room' })).getByRole('button', {
         name: 'Add the room',
       }),
     );
+    await roomMode(user, false);
     // Two base cabinets, 500 and 800 mm from the back wall.
     for (const z of [500, 800]) {
       await addPiece(user);

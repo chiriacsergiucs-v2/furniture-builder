@@ -4,6 +4,7 @@ import { Raycaster, Vector2 } from 'three';
 import { setWallFinish, wallFinish, wallLength, type WallRect } from '../core/room';
 import { dragPicture, pictureRect, wallPlanePoint, type PictureHandle } from '../core/wallPicture';
 import { useDesign } from '../store/designStore';
+import { onRoomModeOff } from '../store/useRoomMode';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { S } from './pieceDrag';
 
@@ -32,6 +33,11 @@ export function store<T>(start: T) {
 // Adjust wall picture (ADR-146): on until tapped off, this page only, never saved; the wall being adjusted.
 const adjust = store(false);
 const chosen = store<number | null>(null);
+// Leaving Room mode turns the tool off (N474).
+onRoomModeOff(() => {
+  adjust.set(false);
+  chosen.set(null);
+});
 /** The picture rectangle while a drag is in progress. */
 const preview = store<{ wall: number; rect: WallRect } | null>(null);
 

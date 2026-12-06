@@ -6,7 +6,7 @@
 // read failures) and ADR-263 (Share link failures).
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addPiece, openSheet, projectWithTwoPieces, renderApp } from './find-it/setup';
+import { addPiece, openSheet, projectWithTwoPieces, renderApp, roomMode } from './find-it/setup';
 
 const flags = vi.hoisted(() => ({
   failFastener: false,
@@ -270,6 +270,7 @@ describe('ADR-257 the floor picture', () => {
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Create project' }),
     );
     const panel = await screen.findByRole('complementary', { name: 'Compose' });
+    await roomMode(user);
     await user.click(await within(panel).findByRole('button', { name: 'Add the room' }));
     const room = screen.getByRole('region', { name: 'Room' });
     const bg = within(room).getByLabelText('Floor background') as HTMLSelectElement;

@@ -5,7 +5,7 @@
 // module boundary (src/persist/gltfRoom) with a small PNG; the scan itself (checkGltf, GLTFLoader, the core) is real.
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { WIDTHS, openSheet, renderApp } from './setup';
+import { WIDTHS, openSheet, renderApp, roomMode } from './setup';
 import { cadRoomTriangles, glbFromTriangles } from './room-fixture';
 
 const gate = vi.hoisted(() => ({
@@ -139,6 +139,7 @@ async function start(width: number) {
   await user.click(within(create).getByRole('button', { name: 'Create project' }));
   const panel = await screen.findByRole('complementary', { name: 'Compose' });
   await openSheet(user, panel);
+  await roomMode(user);
   return { user, panel };
 }
 

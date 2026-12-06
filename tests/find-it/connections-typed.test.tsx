@@ -12,6 +12,7 @@ import {
   selectRows,
   stepItems,
   WIDTHS,
+  roomMode,
 } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
@@ -47,7 +48,9 @@ describe.each(WIDTHS)('typed connections at %ipx (find-it, ADR-207)', (width) =>
   it('Add the room → Against the wall on the card; a wall unit over a base → Connected → stacked on the card', async () => {
     const { user } = await renderApp(width);
     await newProject(user);
+    await roomMode(user);
     await user.click(within(side()).getByRole('button', { name: 'Add the room' }));
+    await roomMode(user, false);
     await addPiece(user, /Base cabinet, doors: 1 door/);
     await addPiece(user, /Wall cabinet/);
 
