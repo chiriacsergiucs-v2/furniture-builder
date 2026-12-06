@@ -1338,6 +1338,7 @@ export const useDesign = create<State>((rawSet, get) => {
     setExploded: (v) => set({ exploded: v }),
     litPanelIds: null,
     setLit: (ids) => set({ litPanelIds: ids }),
+    markPristine: () => set({ pristine: true }),
     setTab: (t) => set({ tab: t, resultsOpen: true }),
     toggleTab: (t) =>
       set((s) =>

@@ -5,6 +5,8 @@ export const ru_shell = {
     '3D-просмотр недоступен в этом браузере. Вид спереди и список деталей по-прежнему работают.',
   'Saving…': 'Сохранение…',
   'Not saved — browser storage unavailable': 'Не сохранено — хранилище браузера недоступно',
+  'Could not reopen your last work. Nothing was overwritten.':
+    'Не удалось снова открыть вашу последнюю работу. Ничего не перезаписано.',
   Editor: 'Редактор',
   'Cut List': 'Список деталей',
   '{n|problem|problems}': '{n|проблема|проблемы|проблем}',

@@ -430,6 +430,7 @@ const PIECE_ACTIONS: ActionCase[] = [
   { action: 'setTab', fixture: 'piece', run: () => st().setTab('sheets') },
   { action: 'toggleTab', fixture: 'piece', run: () => st().toggleTab('hardware') },
   { action: 'setLit', fixture: 'piece', run: () => st().setLit([firstPanel()]) },
+  { action: 'markPristine', fixture: 'piece', run: () => st().markPristine() },
 ];
 
 /** Piece edits made on project piece `a` drilled into from the project editor (each is one project step). */

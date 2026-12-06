@@ -136,6 +136,11 @@ export interface State {
   } | null;
 
   load: (d: Design, opts?: { fromStorage?: boolean }) => void;
+  /**
+   * Treat the open piece as untouched (ADR-019): autosave leaves it alone until it is edited. Used at start-up when
+   * there is nothing to reopen or the reopen failed, so the placeholder piece is saved only once edited (MU-12, MU-13).
+   */
+  markPristine: () => void;
   setKerf: (kerf: number) => void;
   /** Unlock all edits of a kit (ADR-298): removes the lock in one step; Undo brings it back. */
   unlockKit: () => void;

@@ -34,11 +34,14 @@ installCutTitles();
 async function start(): Promise<void> {
   await langReady;
   const { App } = await import('./ui/App');
+  const { startAutosave } = await import('./store/autosave');
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+  // The start-up reopen and the autosave run once, beside the app, not inside a component (MU-12).
+  startAutosave();
 }
 void start();
 
