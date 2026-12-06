@@ -118,6 +118,12 @@ export function SheetHandle({ stop, onStop }: { stop: SheetStop; onStop: (s: She
       onPointerMove={onPointerMove}
       onPointerUp={(e) => end(e, false)}
       onPointerCancel={(e) => end(e, true)}
+      // A tap moves the sheet under the finger; the browser's click that follows a touch is hit-tested again and
+      // landed on whatever rose there (Results › Hardware, which closed the sheet again). The handle has no click of
+      // its own, so the click a touch would send is cancelled (N489).
+      onTouchEnd={(e) => {
+        if (e.cancelable) e.preventDefault();
+      }}
       onKeyDown={onKeyDown}
     >
       <span className="sheet-grip" aria-hidden="true" />

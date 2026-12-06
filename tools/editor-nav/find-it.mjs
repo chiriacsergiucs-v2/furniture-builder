@@ -459,7 +459,9 @@ for (const width of [1280, 390]) {
       (await value()) === 'Collapsed',
       await value(),
     );
-    // A tap (under 8 px) toggles peek and half.
+    // A tap (under 8 px) toggles peek and half. The keyboard steps animate the sheet's height: wait for it to settle
+    // before measuring the handle, or the tap lands where the handle was mid-slide (G-675).
+    await page.waitForTimeout(400);
     a = await hb();
     await drag(a, { x: a.x, y: a.y - 3 }, 2);
     check(width, 'a tap on the handle opens to Half', (await value()) === 'Half', await value());
