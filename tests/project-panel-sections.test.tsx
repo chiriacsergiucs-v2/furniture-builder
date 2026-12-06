@@ -37,6 +37,7 @@ import { useAsk } from '../src/store/confirmStore';
 import { useDesign } from '../src/store/designStore';
 import { useUi } from '../src/store/uiStore';
 import { ProjectPanel } from '../src/ui/Project';
+import { setRoomMode } from '../src/store/useRoomMode';
 import { outline, stubWidth } from './helpers/outline';
 
 const WIDTHS = [1280, 390] as const;
@@ -190,6 +191,10 @@ const ROOMS: { name: string; set: () => void }[] = [
 const roomOf = (c: HTMLElement) => within(c).getByRole('region', { name: 'Room' });
 
 describe('RoomSection (MU-04, testing-audit 6.2)', () => {
+  // The room's fields show only in Room mode (N474).
+  beforeEach(() => setRoomMode(true));
+  afterEach(() => setRoomMode(false));
+
   describe.each(WIDTHS)('at %ipx', (width) => {
     it.each(ROOMS.map((r) => [r.name, r] as const))('%s: the room outline', (name, r) => {
       stubWidth(width);

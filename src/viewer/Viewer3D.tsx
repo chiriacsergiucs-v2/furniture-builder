@@ -52,6 +52,7 @@ import { useView, ViewOverride } from '../store/useView';
 import { useTheme } from '../store/useTheme';
 import { useLook } from '../store/useLook';
 import { setSolidWalls, useSolidWalls } from '../store/useSolidWalls';
+import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { useRendering } from './renderBridge';
 import { useClearances } from '../store/clearances';
 import { useSnap } from '../store/useSnap';
@@ -195,22 +196,27 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
     (s) => inProject && !!(s.projectModel?.pieces.length || s.projectModel?.models.length),
   );
   const [moveOn, setMoveOn] = useMoveMode();
+  const roomModeOn = useRoomMode() && inProject;
   // Placing a new piece or drawing the room on the Plan turns moving and turning off, as on the Plan (ADR-056, 059).
   const tapping = useDesign((s) => !!s.placingItemId || !!s.drawingRoom);
-  const moving = moveOn && hasPieces && !exploded && !rendering && !tapping;
+  const moving = moveOn && !roomModeOn && hasPieces && !exploded && !rendering && !tapping;
   // The views' shared Select (ADR-097, ADR-159): taps add and remove whole pieces.
   const multi = useDesign((s) => s.multiSelect);
   const setMulti = useDesign((s) => s.setMultiSelect);
   const [snapOn, setSnapOn] = useSnap();
   // Adjusting a wall picture from 3D (ADR-146): only one of Move and Adjust wall picture is on.
+  // The room's tools show only in Room mode (N474); leaving it turns them off.
+  const roomMode = roomModeOn;
   const hasPicture = useDesign((s) => inProject && !!s.project?.room?.walls?.some((f) => f.image));
   const [adjustOn, setAdjustOn] = useAdjustMode();
-  const adjusting = adjustOn && hasPicture && !exploded && !rendering && !tapping && !isolating;
+  const adjusting =
+    adjustOn && roomMode && hasPicture && !exploded && !rendering && !tapping && !isolating;
   const [adjustWall] = useAdjustWall();
   // Moving a room wall from 3D (ADR-308): only one of Move, Adjust wall picture and Move walls is on.
   const hasWalls = useDesign((s) => inProject && !!s.project?.room);
   const [wallsOn, setWallsOn] = useMoveWalls();
-  const movingWalls = wallsOn && hasWalls && !exploded && !rendering && !tapping && !isolating;
+  const movingWalls =
+    wallsOn && roomMode && hasWalls && !exploded && !rendering && !tapping && !isolating;
   const turnId = useDesign((s) =>
     inProject && s.selectedItemId && s.project?.items.some((i) => i.id === s.selectedItemId)
       ? s.selectedItemId
@@ -366,12 +372,34 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
       {!(hasPieces || hasPicture || hasWalls) && !rendering && !preview && (
         <div className="three-tools" role="toolbar" aria-label={t('3D view tools')}>
           <ThreeMore name={view.title} />
+          {inProject && (
+            <button
+              type="button"
+              className="btn sm outline room-toggle"
+              aria-pressed={roomMode}
+              title={t('Edit the room and its walls; the piece tools come back when it is off')}
+              onClick={() => setRoomMode(!roomMode)}
+            >
+              {t('Room')}
+            </button>
+          )}
         </div>
       )}
       {(hasPieces || hasPicture || hasWalls) && !rendering && (
         <div className="three-tools" role="toolbar" aria-label={t('Place pieces in 3D')}>
           {!preview && <ThreeMore name={view.title} />}
-          {hasPieces && (
+          {inProject && !preview && (
+            <button
+              type="button"
+              className="btn sm outline room-toggle"
+              aria-pressed={roomMode}
+              title={t('Edit the room and its walls; the piece tools come back when it is off')}
+              onClick={() => setRoomMode(!roomMode)}
+            >
+              {t('Room')}
+            </button>
+          )}
+          {hasPieces && !roomMode && (
             <button
               type="button"
               className="btn sm outline move-toggle"
@@ -393,8 +421,8 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               {t('Move')}
             </button>
           )}
-          {hasPieces && <ExplodedWhy tool="move" />}
-          {hasPieces && (
+          {hasPieces && !roomMode && <ExplodedWhy tool="move" />}
+          {hasPieces && !roomMode && (
             <button
               type="button"
               className="btn sm outline select-toggle"
@@ -405,7 +433,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               {t('Select')}
             </button>
           )}
-          {hasPicture && (
+          {roomMode && hasPicture && (
             <button
               type="button"
               className="btn sm outline adjust-toggle"
@@ -427,8 +455,8 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               {t('Adjust wall picture')}
             </button>
           )}
-          {hasPicture && <ExplodedWhy tool="picture" />}
-          {hasWalls && (
+          {roomMode && hasPicture && <ExplodedWhy tool="picture" />}
+          {roomMode && hasWalls && (
             <button
               type="button"
               className="btn sm outline walls-toggle"
@@ -450,7 +478,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               {t('Move walls')}
             </button>
           )}
-          {hasWalls && <ExplodedWhy tool="walls" />}
+          {roomMode && hasWalls && <ExplodedWhy tool="walls" />}
           {adjusting && adjustWall !== null && (
             <button
               type="button"
@@ -534,7 +562,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               {t('Isolate')}
             </button>
           )}
-          {view.mode === 'project' && hasRoom && (
+          {view.mode === 'project' && roomMode && hasRoom && (
             <button
               type="button"
               className="btn sm outline walls-toggle"

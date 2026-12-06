@@ -14,7 +14,7 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { templates } from '../src/core/design';
 import { useDesign } from '../src/store/designStore';
 import { useCanvasEditor } from '../src/store/useCanvasEditor';
@@ -107,6 +107,10 @@ afterEach(() => {
   setFlag(true);
   cleanup();
 });
+// The dialogs' storage reads (fake-indexeddb answers on a later task) can still be pending when the last test ends. Let
+// them settle before jsdom is torn down, or their setState throws "window is not defined" as an unhandled rejection
+// (CI run 47640527776, test (2), from src/ui/Dialogs.tsx).
+afterAll(() => new Promise<void>((r) => setTimeout(r, 100)));
 
 describe('the #sheet-slot contract (MU-04, AUD-011)', () => {
   it.each([

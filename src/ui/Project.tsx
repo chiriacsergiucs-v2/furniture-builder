@@ -96,6 +96,7 @@ import { DefinitionListsPanel, PieceDefinitionList } from './DefinitionLists';
 import { effectiveSettings } from '../core/projectSettings';
 import { BindButton, bindingHint, VariablesPanel, VariablesStrip } from './Variables';
 import { ProjectHistory } from './History';
+import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { FloorBackground, PlanPictureSection } from './RoomSurfaces';
 
 const FRONT_SIDE: Record<QuarterTurn, string> = {
@@ -147,6 +148,8 @@ export function ProjectPanel({
   const [savedId, setSavedId] = useState<string | null>(null);
   const [pieceSettings, setPieceSettings] = useState(false);
   const [moveRight, setMoveRight] = useState(true);
+  // Room mode (N474): the panel shows only the room while it is on, and no room entry but its switch while off.
+  const roomMode = useRoomMode();
   const item = project.items.find((i) => i.id === selectedId);
   const left = useMemo(
     () => (selectedId ? leftNeighbour(project, selectedId) : null),
@@ -244,270 +247,303 @@ export function ProjectPanel({
           </InfoTip>
         </div>
       </header>
-      <div className="list-head-row">
-        <h3 className="list-head" id="pieces-head">
-          {t('Pieces')}
-        </h3>
-        {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
-        {project.items.length > 0 && (
-          <>
-            <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
-            <SelectTip />
-          </>
-        )}
-        {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
-        <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
-          <Icon name="plus" className="sm" />
-          {t('Add a piece')}
-        </button>
-      </div>
-      {project.items.length === 0 ? (
-        <p className="empty center">
-          <Icon name="project" />
-          {t('No pieces yet. Add a cabinet, a corner unit or a desk to start.')}
-        </p>
-      ) : single ? (
-        // One piece selected: its editor replaces the list, which comes back from "All pieces" (ADR-160).
-        <nav className="piece-nav" aria-label={t('Pieces')}>
-          <button type="button" className="btn ghost sm" onClick={() => select(null)}>
-            <Icon name="chevron-left" className="sm" />
-            {t('All pieces ({n})', { n: project.items.length })}
-          </button>
-          <span className="piece-nav-step">
-            <button
-              type="button"
-              className="btn icon outline sm"
-              aria-label={t('Previous piece')}
-              disabled={project.items.length < 2}
-              onClick={() => step(-1)}
-            >
-              <Icon name="chevron-left" className="sm" />
+      {!roomMode && (
+        <>
+          <div className="list-head-row">
+            <h3 className="list-head" id="pieces-head">
+              {t('Pieces')}
+            </h3>
+            {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
+            {project.items.length > 0 && (
+              <>
+                <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
+                <SelectTip />
+              </>
+            )}
+            {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
+            <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
+              <Icon name="plus" className="sm" />
+              {t('Add a piece')}
             </button>
-            <span className="num">
-              {at + 1} / {project.items.length}
-            </span>
-            <button
-              type="button"
-              className="btn icon outline sm"
-              aria-label={t('Next piece')}
-              disabled={project.items.length < 2}
-              onClick={() => step(1)}
-            >
-              <Icon name="chevron-right" className="sm" />
-            </button>
-          </span>
-        </nav>
-      ) : (
-        <ul className="pieces" aria-labelledby="pieces-head">
-          {project.items.map((i) => {
-            const b = pm?.pieces.find((p) => p.item.id === i.id)?.bounds;
-            return (
-              <li key={i.id}>
+          </div>
+          {project.items.length === 0 ? (
+            <p className="empty center">
+              <Icon name="project" />
+              {t('No pieces yet. Add a cabinet, a corner unit or a desk to start.')}
+            </p>
+          ) : single ? (
+            // One piece selected: its editor replaces the list, which comes back from "All pieces" (ADR-160).
+            <nav className="piece-nav" aria-label={t('Pieces')}>
+              <button type="button" className="btn ghost sm" onClick={() => select(null)}>
+                <Icon name="chevron-left" className="sm" />
+                {t('All pieces ({n})', { n: project.items.length })}
+              </button>
+              <span className="piece-nav-step">
                 <button
                   type="button"
-                  className={`row-btn ${selectedIds.includes(i.id) ? 'on' : ''}`}
-                  aria-pressed={selectedIds.includes(i.id)}
-                  onClick={(e) =>
-                    multi || e.shiftKey || e.ctrlKey || e.metaKey ? toggleItem(i.id) : select(i.id)
-                  }
+                  className="btn icon outline sm"
+                  aria-label={t('Previous piece')}
+                  disabled={project.items.length < 2}
+                  onClick={() => step(-1)}
                 >
-                  <strong>
-                    {i.quantity > 1 ? `${i.quantity} × ` : ''}
-                    {tr(i.design.name)}
-                  </strong>
-                  {b && (
-                    <span className="sub num">
-                      {t('{w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })}
-                    </span>
-                  )}
+                  <Icon name="chevron-left" className="sm" />
                 </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <SelectionCard />
-      {item && (
-        <section
-          className="piece-edit"
-          aria-label={t('Selected piece: {name}', { name: tr(item.design.name) })}
-        >
-          <div className="piece-title">
-            <h3>
-              {item.quantity > 1 ? `${item.quantity} × ` : ''}
-              {tr(item.design.name)}
-              <LockChip item={item} />
-            </h3>
-            {/* Lock keeps the piece where it is (ADR-095); its size and boards stay editable. */}
-            <button
-              type="button"
-              className="btn icon outline sm"
-              aria-pressed={isLocked(item)}
-              aria-label={isLocked(item) ? t('Unlock') : t('Lock')}
-              title={
-                isLocked(item)
-                  ? t('Let the piece be moved and turned again')
-                  : t('Keep the piece where it is: nothing moves or turns it')
-              }
-              onClick={() => setLocked(item.id, !isLocked(item))}
+                <span className="num">
+                  {at + 1} / {project.items.length}
+                </span>
+                <button
+                  type="button"
+                  className="btn icon outline sm"
+                  aria-label={t('Next piece')}
+                  disabled={project.items.length < 2}
+                  onClick={() => step(1)}
+                >
+                  <Icon name="chevron-right" className="sm" />
+                </button>
+              </span>
+            </nav>
+          ) : (
+            <ul className="pieces" aria-labelledby="pieces-head">
+              {project.items.map((i) => {
+                const b = pm?.pieces.find((p) => p.item.id === i.id)?.bounds;
+                return (
+                  <li key={i.id}>
+                    <button
+                      type="button"
+                      className={`row-btn ${selectedIds.includes(i.id) ? 'on' : ''}`}
+                      aria-pressed={selectedIds.includes(i.id)}
+                      onClick={(e) =>
+                        multi || e.shiftKey || e.ctrlKey || e.metaKey
+                          ? toggleItem(i.id)
+                          : select(i.id)
+                      }
+                    >
+                      <strong>
+                        {i.quantity > 1 ? `${i.quantity} × ` : ''}
+                        {tr(i.design.name)}
+                      </strong>
+                      {b && (
+                        <span className="sub num">
+                          {t('{w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <SelectionCard />
+          {item && (
+            <section
+              className="piece-edit"
+              aria-label={t('Selected piece: {name}', { name: tr(item.design.name) })}
             >
-              <Icon name="lock" className="sm" />
-            </button>
-            <PieceMenu
-              key={item.id}
-              item={item}
-              onSaved={() => setSavedId(item.id)}
-              onUpdate={item.libraryId ? updateFromLibrary : undefined}
-            />
-          </div>
-          {piece && (
-            <p className="hint num piece-floor">
-              {t('{w} × {d} mm of floor, {h} mm high', {
-                w: piece.bounds.w,
-                d: piece.bounds.d,
-                h: piece.bounds.h,
-              })}
-            </p>
-          )}
-          <TemplateNotice item={item} />
-          <SetNote item={item} />
-          <LinkedCopies item={item} />
-          {!(drillId === item.id && insideSelected) && (
-            <PieceSize
-              // Not the bare item id: ArrangeFields below already uses it in this list (duplicate keys left stale rows).
-              key={`size-${item.id}`}
-              product={item.design.product}
-              onChange={(k, v) => resizeItem(item.id, k, v)}
-              locked={isSizeLocked(item) || !!item.set}
-              lockedKeys={lockedAxes(item)}
-              lockedHint={
-                item.set ? t('A copy of the set-1 piece: change the size there.') : undefined
-              }
-              bind={(k) => ({
-                button: <BindButton itemId={item.id} target={k} />,
-                hint: bindingHint(project, item, k),
-              })}
-            />
-          )}
-          {!item.set && (
-            <button type="button" className="btn solid block" onClick={() => editInPlace(item.id)}>
-              <Icon name="pencil" className="sm" />
-              {t('Edit this piece')}
-            </button>
-          )}
-          <ArrangeFields key={item.id} item={item} />
-          {libMsg && (
-            <p className="hint" role="status">
-              {libMsg}
-            </p>
-          )}
-          {savedId === item.id && <SavedToCatalog />}
-          {drillId === item.id && (
-            <section id="inside-piece" className="inside-piece" aria-label={t('Inside this piece')}>
-              <div className="card-title">
-                <span>{t('Inside this piece')}</span>
+              <div className="piece-title">
+                <h3>
+                  {item.quantity > 1 ? `${item.quantity} × ` : ''}
+                  {tr(item.design.name)}
+                  <LockChip item={item} />
+                </h3>
+                {/* Lock keeps the piece where it is (ADR-095); its size and boards stay editable. */}
+                <button
+                  type="button"
+                  className="btn icon outline sm"
+                  aria-pressed={isLocked(item)}
+                  aria-label={isLocked(item) ? t('Unlock') : t('Lock')}
+                  title={
+                    isLocked(item)
+                      ? t('Let the piece be moved and turned again')
+                      : t('Keep the piece where it is: nothing moves or turns it')
+                  }
+                  onClick={() => setLocked(item.id, !isLocked(item))}
+                >
+                  <Icon name="lock" className="sm" />
+                </button>
+                <PieceMenu
+                  key={item.id}
+                  item={item}
+                  onSaved={() => setSavedId(item.id)}
+                  onUpdate={item.libraryId ? updateFromLibrary : undefined}
+                />
               </div>
-              <button type="button" className="btn outline" onClick={() => setPieceSettings(true)}>
-                <Icon name="sliders" className="sm" />
-                {t('Size, boards and construction')}
-              </button>
-              <InsideEditor />
-              <PieceSettingsDialog open={pieceSettings} onClose={() => setPieceSettings(false)} />
-            </section>
-          )}
-          {/* The most used group opens with the piece (ADR-160); the toolbar turns it. */}
-          <Group title={t('Position')} openOn={openKey(item.id, positionErrors)}>
-            <GroupErrors messages={positionErrors} />
-            <ConnectedTo project={project} id={item.id} />
-            <AgainstWall project={project} id={item.id} />
-            {blocked && (
-              <p className="hint" role="note">
-                {isLocked(item) ? `${LOCKED_HINT}.` : blocked}{' '}
-                {t(
-                  'It stays {x} mm from the left and {z} mm from the back, {side}; turn, place and gap are off until it is unlocked. Its size and boards can still be changed.',
-                  { x: item.position.x, z: item.position.z, side: FRONT_SIDE[item.rotationY] },
-                )}
-              </p>
-            )}
-            {/* Any whole degree, about the piece's centre (ADR-121); hidden for now (ADR-160, G-311). */}
-            {TYPED_ROTATION && !blocked && (
-              <MmField
-                label={t('Rotation (°)')}
-                unit="°"
-                value={rotationOf(item)}
-                min={0}
-                max={359}
-                step={15}
-                onChange={(v) => setRotation(item.id, v)}
-                info={
-                  <InfoTip label={t('About rotation')} align="start">
+              {piece && (
+                <p className="hint num piece-floor">
+                  {t('{w} × {d} mm of floor, {h} mm high', {
+                    w: piece.bounds.w,
+                    d: piece.bounds.d,
+                    h: piece.bounds.h,
+                  })}
+                </p>
+              )}
+              <TemplateNotice item={item} />
+              <SetNote item={item} />
+              <LinkedCopies item={item} />
+              {!(drillId === item.id && insideSelected) && (
+                <PieceSize
+                  // Not the bare item id: ArrangeFields below already uses it in this list (duplicate keys left stale rows).
+                  key={`size-${item.id}`}
+                  product={item.design.product}
+                  onChange={(k, v) => resizeItem(item.id, k, v)}
+                  locked={isSizeLocked(item) || !!item.set}
+                  lockedKeys={lockedAxes(item)}
+                  lockedHint={
+                    item.set ? t('A copy of the set-1 piece: change the size there.') : undefined
+                  }
+                  bind={(k) => ({
+                    button: <BindButton itemId={item.id} target={k} />,
+                    hint: bindingHint(project, item, k),
+                  })}
+                />
+              )}
+              {!item.set && (
+                <button
+                  type="button"
+                  className="btn solid block"
+                  onClick={() => editInPlace(item.id)}
+                >
+                  <Icon name="pencil" className="sm" />
+                  {t('Edit this piece')}
+                </button>
+              )}
+              <ArrangeFields key={item.id} item={item} />
+              {libMsg && (
+                <p className="hint" role="status">
+                  {libMsg}
+                </p>
+              )}
+              {savedId === item.id && <SavedToCatalog />}
+              {drillId === item.id && (
+                <section
+                  id="inside-piece"
+                  className="inside-piece"
+                  aria-label={t('Inside this piece')}
+                >
+                  <div className="card-title">
+                    <span>{t('Inside this piece')}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn outline"
+                    onClick={() => setPieceSettings(true)}
+                  >
+                    <Icon name="sliders" className="sm" />
+                    {t('Size, boards and construction')}
+                  </button>
+                  <InsideEditor />
+                  <PieceSettingsDialog
+                    open={pieceSettings}
+                    onClose={() => setPieceSettings(false)}
+                  />
+                </section>
+              )}
+              {/* The most used group opens with the piece (ADR-160); the toolbar turns it. */}
+              <Group title={t('Position')} openOn={openKey(item.id, positionErrors)}>
+                <GroupErrors messages={positionErrors} />
+                <ConnectedTo project={project} id={item.id} />
+                <AgainstWall project={project} id={item.id} />
+                {blocked && (
+                  <p className="hint" role="note">
+                    {isLocked(item) ? `${LOCKED_HINT}.` : blocked}{' '}
                     {t(
-                      "Whole degrees, 0 to 359, about the piece's centre. Overlaps, the room and door clearances are checked on the turned piece. A piece at an angle is not part of a run, so it gets no shared worktop or plinth.",
+                      'It stays {x} mm from the left and {z} mm from the back, {side}; turn, place and gap are off until it is unlocked. Its size and boards can still be changed.',
+                      { x: item.position.x, z: item.position.z, side: FRONT_SIDE[item.rotationY] },
                     )}
-                  </InfoTip>
-                }
-              />
-            )}
-            {!blocked && <PlacementFields item={item} />}
-            {/* One-tap Move to: walls, ceiling, floor and neighbours, from the piece's own front (ADR-147). */}
-            <MoveToButtons key={`move-to-${item.id}`} id={item.id} onlyWorking />
-            {item.placement?.kind === 'above' || blocked ? null : left ? (
-              <>
-                <MmField
-                  label={t('Gap to {name} on the left', { name: tr(left.item.design.name) })}
-                  value={left.gap}
-                  min={0}
-                  max={POSITION_MAX}
-                  onChange={(v) => setGapMsg({ id: item.id, text: setGap(item.id, v, moveRight) })}
-                />
-                <Toggle
-                  label={t('Move the pieces on its right too')}
-                  checked={moveRight}
-                  onChange={setMoveRight}
-                />
-                {gapMsg.id === item.id && gapMsg.text && (
-                  <p className="hint" role="status">
-                    {gapMsg.text}
                   </p>
                 )}
-              </>
-            ) : (
-              <p className="hint">
-                {t('No piece on its left at this height; set “From left” to place it.')}
-              </p>
-            )}
-          </Group>
-          {(project.definitionLists?.length ?? 0) > 0 && (
-            <Group title={t('Definition list')} defaultOpen={!!item.list}>
-              <PieceDefinitionList item={item} />
-            </Group>
+                {/* Any whole degree, about the piece's centre (ADR-121); hidden for now (ADR-160, G-311). */}
+                {TYPED_ROTATION && !blocked && (
+                  <MmField
+                    label={t('Rotation (°)')}
+                    unit="°"
+                    value={rotationOf(item)}
+                    min={0}
+                    max={359}
+                    step={15}
+                    onChange={(v) => setRotation(item.id, v)}
+                    info={
+                      <InfoTip label={t('About rotation')} align="start">
+                        {t(
+                          "Whole degrees, 0 to 359, about the piece's centre. Overlaps, the room and door clearances are checked on the turned piece. A piece at an angle is not part of a run, so it gets no shared worktop or plinth.",
+                        )}
+                      </InfoTip>
+                    }
+                  />
+                )}
+                {!blocked && <PlacementFields item={item} />}
+                {/* One-tap Move to: walls, ceiling, floor and neighbours, from the piece's own front (ADR-147). */}
+                <MoveToButtons key={`move-to-${item.id}`} id={item.id} onlyWorking />
+                {item.placement?.kind === 'above' || blocked ? null : left ? (
+                  <>
+                    <MmField
+                      label={t('Gap to {name} on the left', { name: tr(left.item.design.name) })}
+                      value={left.gap}
+                      min={0}
+                      max={POSITION_MAX}
+                      onChange={(v) =>
+                        setGapMsg({ id: item.id, text: setGap(item.id, v, moveRight) })
+                      }
+                    />
+                    <Toggle
+                      label={t('Move the pieces on its right too')}
+                      checked={moveRight}
+                      onChange={setMoveRight}
+                    />
+                    {gapMsg.id === item.id && gapMsg.text && (
+                      <p className="hint" role="status">
+                        {gapMsg.text}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="hint">
+                    {t('No piece on its left at this height; set “From left” to place it.')}
+                  </p>
+                )}
+              </Group>
+              {(project.definitionLists?.length ?? 0) > 0 && (
+                <Group title={t('Definition list')} defaultOpen={!!item.list}>
+                  <PieceDefinitionList item={item} />
+                </Group>
+              )}
+              {effectiveSettings(project, item) && (
+                <Group title={t('Project settings')} defaultOpen={false}>
+                  <PieceProjectSettings item={item} />
+                </Group>
+              )}
+              {/* Rarely used: clearance and merge share one fold; a clearance error opens it (ADR-160, ADR-008). */}
+              <Group
+                title={t('More: clearance, merge')}
+                defaultOpen={false}
+                openOn={openKey(item.id, clearanceErrors)}
+              >
+                <h4 className="list-head">{t('Clearance')}</h4>
+                <GroupErrors messages={clearanceErrors} />
+                <ClearanceFields item={item} />
+                <h4 className="list-head">{t('Merge')}</h4>
+                <MergeFields item={item} />
+              </Group>
+            </section>
           )}
-          {effectiveSettings(project, item) && (
-            <Group title={t('Project settings')} defaultOpen={false}>
-              <PieceProjectSettings item={item} />
-            </Group>
-          )}
-          {/* Rarely used: clearance and merge share one fold; a clearance error opens it (ADR-160, ADR-008). */}
-          <Group
-            title={t('More: clearance, merge')}
-            defaultOpen={false}
-            openOn={openKey(item.id, clearanceErrors)}
-          >
-            <h4 className="list-head">{t('Clearance')}</h4>
-            <GroupErrors messages={clearanceErrors} />
-            <ClearanceFields item={item} />
-            <h4 className="list-head">{t('Merge')}</h4>
-            <MergeFields item={item} />
-          </Group>
-        </section>
+          {model3d && <ModelFields item={model3d} />}
+          <NewerTemplates items={project.items} />
+          <GroupList />
+          <ModelList pm={pm} />
+          <VariablesStrip />
+        </>
       )}
-      {model3d && <ModelFields item={model3d} />}
-      <NewerTemplates items={project.items} />
-      <GroupList />
-      <ModelList pm={pm} />
-      <VariablesStrip />
-      <RoomSection />
-      <ProjectHistory />
+      <button
+        type="button"
+        className="btn outline room-mode"
+        aria-pressed={roomMode}
+        title={t('Edit the room and its walls; the piece tools come back when it is off')}
+        onClick={() => setRoomMode(!roomMode)}
+      >
+        <Icon name={roomMode ? 'chevron-left' : 'sliders'} className="sm" />
+        {t('Room')}
+      </button>
+      <RoomSection open={roomMode} />
+      {!roomMode && <ProjectHistory />}
     </div>
   );
 }
@@ -1737,7 +1773,8 @@ const SHAPES: { value: RoomShape; label: string }[] = [
   { value: 'alcove', label: t('Alcove') },
 ];
 /** The room (ADR-058/0056): shape and walls, height, doors, windows and obstacles, checked against the pieces. */
-function RoomSection() {
+/** The room's editor. Closed (Room mode off, N474) it shows only its warnings, never the fields. */
+function RoomSection({ open }: { open: boolean }) {
   const project = useDesign((s) => s.project)!;
   const pm = useDesign((s) => s.projectModel);
   const setRoom = useDesign((s) => s.setRoom);
@@ -1891,9 +1928,33 @@ function RoomSection() {
       .join(' ') || undefined;
   const walls = room ? room.outline.map((_, i) => i) : [];
   // The canvas editor on a phone folds nothing (ADR-295): the room's fold is a plain block there.
-  const flat = useCanvas();
+  // Room mode is the fold now (N474): its body is a plain block there too.
+  const canvas = useCanvas();
+  const flat = canvas || open;
   const Fold = flat ? 'div' : 'details';
   const Sum = flat ? 'div' : 'summary';
+  // Closed: the warnings stay in sight (ADR-008), the fields do not.
+  if (!open) {
+    if (!wallRun && wallProblems.length === 0 && scanProblems.length === 0 && issues.length === 0)
+      return null;
+    return (
+      <section className="section room" aria-label={t('Room')}>
+        {wallRun && (
+          <p className="hint" role="status">
+            {t('Drawing wall {n} of {m}', { n: wallRun.n, m: wallRun.of })}
+          </p>
+        )}
+        {[...scanProblems, ...wallProblems].map((p, k) => (
+          <ErrorAlert key={`${k}-${p}`} message={p} />
+        ))}
+        {issues.map((m) => (
+          <p key={m} className="hint warn">
+            {m}
+          </p>
+        ))}
+      </section>
+    );
+  }
   return (
     <section className="section room" aria-label={t('Room')}>
       {walking && <WalkWalls start={sizes} onDone={() => setWalking(false)} />}

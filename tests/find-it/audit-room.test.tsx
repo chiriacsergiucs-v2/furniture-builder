@@ -3,7 +3,7 @@
 // field, and the floor picture's file input is named for what it does.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { openSheet, renderApp, WIDTHS } from './setup';
+import { openSheet, renderApp, WIDTHS, roomMode } from './setup';
 
 describe.each(WIDTHS)('room sizes at %ipx (find-it, ADR-257)', (width) => {
   it('an L-shape cut-out as wide as the room marks Cut-out width with the reason', async () => {
@@ -13,6 +13,7 @@ describe.each(WIDTHS)('room sizes at %ipx (find-it, ADR-257)', (width) => {
     await user.click(within(create).getByRole('button', { name: 'Create project' }));
     const panel = await screen.findByRole('complementary', { name: 'Compose' });
     await openSheet(user, panel);
+    await roomMode(user);
     await user.click(await screen.findByRole('button', { name: 'Add the room' }));
     await openSheet(user, panel);
     const room = screen.getByRole('region', { name: 'Room' });

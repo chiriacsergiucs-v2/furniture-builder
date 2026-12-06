@@ -3,7 +3,7 @@
 // rule)" with three empty fields (no built-in value); a typed distance is kept, a bad one is marked at its field.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { openSheet, renderApp, WIDTHS } from './setup';
+import { openSheet, renderApp, WIDTHS, roomMode } from './setup';
 
 describe.each(WIDTHS)('outlet distances at %ipx (find-it, ADR-299)', (width) => {
   it('the user sets their own outlet distances; empty by default', async () => {
@@ -13,6 +13,7 @@ describe.each(WIDTHS)('outlet distances at %ipx (find-it, ADR-299)', (width) => 
     await user.click(within(create).getByRole('button', { name: 'Create project' }));
     const panel = await screen.findByRole('complementary', { name: 'Compose' });
     await openSheet(user, panel);
+    await roomMode(user);
     await user.click(await screen.findByRole('button', { name: 'Add the room' }));
     await openSheet(user, panel);
     const room = () => screen.getByRole('region', { name: 'Room' });

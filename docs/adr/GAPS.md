@@ -2226,3 +2226,16 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Low-medium
 - Issue: Burst skipped the find-it test (the jsdom test needs the seller catalog in the product picker) and the live check
 - Fix: tests/find-it test at 390 and 1280 px finding both texts; open the live URL after the deploy
+
+### G-662: Browser find-it scripts not updated for Room mode
+
+- Status: Open
+- Origin: N474
+- Missing: 14 browser find-it scripts still click 'Add the room', 'Move walls', 'Adjust wall picture' or 'Solid walls' without turning Room mode on: tools/{clearances,connections-typed,ensemble,exploded-why,kitchen-follow-ups,move-to,room-edit,room-services,room-surfaces,side-panel,variables,wall-background,wall-picture-fit}/find-it*.mjs and tools/capture/flows3.mjs
+- Request: Move entire room editing feature into a separate place, still in the editor (user 2026-12-06)
+- Questions: none
+- Suggested pick: Room mode toggle
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Medium
+- Fix: Click the Room switch before each room step and off before each piece step, then run pnpm regress for those scripts; blocker: each needs a browser run, cost M
