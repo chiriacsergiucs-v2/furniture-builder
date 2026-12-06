@@ -1,15 +1,17 @@
 // Find-it for "Stacked in the edit panel does nothing" (Android report 2026-11-22), on a production build:
 //   pnpm build && pnpm preview &  node tools/divide-lens/find-it.mjs [url] [out dir]
-// With the canvas editor (the phone default, ADR-290), a project piece opened with "Edit Bookcase" fills the card;
-// tapping Divide this space › Stacked split the space, but the card fell back to Overview and covered the drawing.
-// Now the card follows to Division (Stacked chosen) and drops to half, so the drawing shows the split.
+// In the one phone editor (the sheet, ADR-312), a project piece opened with "Edit Bookcase" fills the sheet; tapping
+// Divide this space › Stacked split the space, but the editor fell back to Overview and covered the drawing (when this
+// was the canvas editor's card). Now the sheet follows to Division (Stacked chosen) and drops to Half, so the drawing
+// shows the split.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { sheetStop, sheetTo } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
 mkdirSync(out, { recursive: true });
-// This script tests the canvas editor as the phone default (ADR-290): no sheet-editor preset from the harness.
+// The app's real phone default (no preset from the harness): since ADR-312 that is the sheet.
 const browser = await launchBrowser({ appDefault: true });
 const results = [];
 const { check } = makeChecker(results);
@@ -24,8 +26,9 @@ for (const width of [360, 412]) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const wait = (ms = 400) => page.waitForTimeout(ms);
-  const pill = page.getByRole('navigation', { name: 'Selection path' });
-  const chip = (name) => page.locator('button:visible', { hasText: new RegExp(`^${name}$`) });
+  // The sheet's peek row names the selection ("Selected: Bookcase › Interior", ADR-312).
+  const pill = page.locator('.sheet-peek');
+  const block = (name) => page.locator('aside.side').getByRole('region', { name });
 
   await page.goto(url);
   await page.getByRole('button', { name: 'Create a new project' }).tap();
@@ -43,9 +46,10 @@ for (const width of [360, 412]) {
   await page.getByRole('button', { name: 'Edit Bookcase' }).tap();
   await wait(800);
 
-  // "Edit Bookcase" opens the card full, over the drawing; lower it to pick the interior on the front view, where
-  // the first tap on the piece selects it.
-  await page.getByRole('button', { name: 'Shorter card' }).tap();
+  // "Edit Bookcase" opens the sheet full, over the drawing; lower it to Half to pick the interior on the front view,
+  // where the first tap on the piece selects it.
+  check(width, '"Edit Bookcase" opens the sheet full', (await sheetStop(page)) === 'Full screen');
+  await sheetTo(page, 'Half');
   await wait();
   const hit = await page
     .getByRole('button', { name: /^Bookcase, \d+ wide/ })
@@ -56,31 +60,35 @@ for (const width of [360, 412]) {
   await wait();
   check(width, 'pill reads "Interior"', (await pill.innerText()).includes('Interior'));
 
-  await chip('Divide this space').first().tap();
+  // Full sheet, as "Edit Bookcase" left it, so the drop to half is shown.
+  await sheetTo(page, 'Full screen');
   await wait();
-  // Full card, as "Edit Bookcase" left it, so the drop to half is shown.
-  await page.getByRole('button', { name: 'Taller card' }).tap();
-  await wait();
-  await page.getByRole('button', { name: 'Stacked', exact: true }).first().tap();
+  await block('Divide this space').getByRole('button', { name: 'Stacked', exact: true }).tap();
   await wait(600);
 
   // The card shows Division with Stacked chosen, not the overview.
   const stacked = page.getByRole('radio', { name: 'Stacked', exact: true });
   check(
     width,
-    'after Stacked the card shows Division with "Stacked" chosen',
+    'after Stacked the sheet shows Division with "Stacked" chosen',
     (await stacked.isVisible()) && (await stacked.getAttribute('aria-checked')) === 'true',
   );
+  // ADR-312 removed the card's lens filtering: the overview ("Edit this piece") is always in the sheet, so the check
+  // that it is hidden is gone. In its place: the sheet is scrolled to Division, so "Stacked" shows inside it.
+  const sb = await page.locator('aside.side .side-body').boundingBox();
+  const rb = await stacked.boundingBox();
   check(
     width,
-    'the overview ("Edit this piece") is not shown',
-    !(await page.getByRole('button', { name: 'Edit this piece' }).isVisible()),
+    'the sheet is scrolled to Division ("Stacked" inside the sheet)',
+    !!sb && !!rb && rb.y >= sb.y - 1 && rb.y + rb.height <= sb.y + sb.height + 1,
+    `sheet ${Math.round(sb?.y ?? 0)}–${Math.round((sb?.y ?? 0) + (sb?.height ?? 0))}, Stacked at ${Math.round(rb?.y ?? 0)}`,
   );
-  // The card is half, not full: "Taller card" is offered again.
+  // The sheet is half, not full: its handle reads Half.
   check(
     width,
-    'the card dropped to half ("Taller card")',
-    await page.getByRole('button', { name: 'Taller card' }).isVisible(),
+    'the sheet dropped to Half',
+    (await sheetStop(page)) === 'Half',
+    await sheetStop(page),
   );
   await page.screenshot({ path: `${out}/divide-lens-${width}.png` });
   check(width, 'no script errors', errors.length === 0, errors.join(' | '));

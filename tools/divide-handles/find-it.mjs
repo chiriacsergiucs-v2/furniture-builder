@@ -1,9 +1,10 @@
 // Find-it acceptance for divide handles and dividers on the drawing (ADR-285, backlog N368), on a production build:
 //   pnpm build && pnpm preview &  node tools/divide-handles/find-it.mjs [url] [out dir]
-// Starts from the bare app at 360 and 390 px, turns the canvas editor on from More, divides a space with the + handles
-// and moves the divider by drag and by arrow keys.
+// Starts from the bare app at 360 and 390 px in the one phone editor (the sheet, ADR-312), divides a space with the +
+// handles and moves the divider by drag and by arrow keys.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { skipHints, tapTo as tapToDepth } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -18,18 +19,12 @@ for (const width of [360, 390]) {
     hasTouch: true,
     isMobile: true,
   });
-  // Start from the sheet (More › switch off, ADR-290), so turning it on is part of the find-it path.
-  await ctx.addInitScript(() => localStorage.setItem('fb:canvasEditor', 'off'));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const pill = page.getByRole('navigation', { name: 'Selection path' });
   const drawing = page.locator('svg.elevation, figure svg').first();
   const handle = (name) => drawing.getByRole('button', { name, exact: true });
-  const tapTo = async (depth) => {
-    for (let n = 0; n < 6 && (await pill.getByRole('button').count()) < depth; n++)
-      await page.locator('.el-space').first().click({ force: true });
-  };
+  const tapTo = (depth) => tapToDepth(page, page.locator('.el-space').first(), depth);
 
   await page.goto(url);
   await page.getByRole('button', { name: 'New single piece' }).click();
@@ -39,13 +34,7 @@ for (const width of [360, 390]) {
     .first()
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  await page.locator('details.more > summary').first().click();
-  await page.getByRole('button', { name: /Canvas editor \(preview\)/ }).click();
-  // First-run hints (ADR-289) open once; skip them.
-  await page.waitForTimeout(200);
-  if (await page.getByRole('dialog', { name: 'Getting started' }).isVisible())
-    await page.getByRole('button', { name: 'Skip' }).click();
-  await page.waitForTimeout(300);
+  await skipHints(page);
   await tapTo(2);
 
   // 1. An undivided selected space shows both + handles, each at least 44 px.
@@ -110,15 +99,7 @@ for (const width of [360, 390]) {
   await page.waitForTimeout(300);
   check(width, 'stacked adds a space', (await page.locator('.el-space').count()) === n3 + 1);
   await page.screenshot({ path: `${out}/divide-stacked-${width}.png` });
-  // 6. Flag off: a selected space has no handles.
-  await page.locator('details.more > summary').first().click();
-  await page.getByRole('button', { name: /Canvas editor \(preview\)/ }).click();
-  // First-run hints (ADR-289) open once; skip them.
-  await page.waitForTimeout(200);
-  if (await page.getByRole('dialog', { name: 'Getting started' }).isVisible())
-    await page.getByRole('button', { name: 'Skip' }).click();
-  await page.waitForTimeout(300);
-  check(width, 'flag off: no divide handles', (await handle('Divide stacked').count()) === 0);
+  // ADR-312 removed the canvas editor switch: the handles are always on the phone drawing, so no "flag off" check.
   check(width, 'no script errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }

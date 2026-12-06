@@ -12,7 +12,7 @@ const out = outDir('docs/research/ui-capture');
 mkdirSync(out, { recursive: true });
 
 const rows = [];
-// The app's real phone default, the canvas editor (ADR-290), not the sheet the harness sets for older scripts (G-509).
+// The app's real phone default (G-509): the one phone editor, the sheet, since ADR-312 removed the canvas editor.
 const browser = await launchBrowser({ appDefault: true });
 for (const scheme of ['light', 'dark']) {
   for (const width of WIDTHS) {

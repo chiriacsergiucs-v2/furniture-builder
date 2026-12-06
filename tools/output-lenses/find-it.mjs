@@ -1,9 +1,10 @@
 // Find-it acceptance for output lenses (ADR-288, backlog N371), run against a production build:
 //   pnpm build && pnpm preview &  node tools/output-lenses/find-it.mjs [url] [out dir]
-// Starts from the bare app at 360 and 390 px, turns the canvas editor on from More, and opens each output from its chip
-// as a card over the drawing.
+// Starts from the bare app at 360 and 390 px in the one phone editor (the sheet, ADR-312), and opens each output from
+// the sheet's Results fold as a card over the drawing.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { sheetStop, sheetTo, skipHints } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -19,24 +20,14 @@ for (const width of [360, 390]) {
     hasTouch: true,
     isMobile: true,
   });
-  // Start from the sheet (More › switch off, ADR-290), so turning it on is part of the find-it path.
-  await ctx.addInitScript(() => localStorage.setItem('fb:canvasEditor', 'off'));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const rail = page.getByRole('toolbar', { name: 'Editor bar' });
-  // The output card; the panel's Results block (ADR-295) is a region of that name too.
+  // The sheet's peek row (ADR-312; the edit bar before it).
+  const rail = page.locator('.sheet-peek-row');
+  // The output card.
   const results_ = page.locator('section.output');
-  const toggleFlag = async () => {
-    await page.locator('details.more > summary').first().click();
-    await page.getByRole('button', { name: /Canvas editor \(preview\)/ }).click();
-    // First-run hints (ADR-289) open once; skip them.
-    await page.waitForTimeout(200);
-    if (await page.getByRole('dialog', { name: 'Getting started' }).isVisible())
-      await page.getByRole('button', { name: 'Skip' }).click();
-    await page.waitForTimeout(300);
-  };
-  const closeCard = () => page.locator('.lens-out-close').click();
+  const closeCard = () => page.getByRole('button', { name: 'Close the card' }).click();
 
   await page.goto(url);
   await page.getByRole('button', { name: 'New single piece' }).click();
@@ -46,14 +37,16 @@ for (const width of [360, 390]) {
     .first()
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  await toggleFlag();
+  await skipHints(page);
 
-  // The outputs sit in the panel's Results block (ADR-295): Edit opens the panel, the jump index goes there.
-  const resultsBlock = page.locator('aside.side section[aria-label="Results"]');
+  // The outputs sit in the sheet's last fold, Results (ADR-312): the sheet opens to Half, the fold opens if closed.
+  const resultsFold = page.locator('aside.side details.group', {
+    has: page.locator('summary', { hasText: /^Results$/ }),
+  });
+  const resultsBlock = resultsFold.locator('.results-block');
   const openResults = async () => {
-    const edit = rail.getByRole('button', { name: /^Edit/ });
-    if ((await edit.getAttribute('aria-expanded')) !== 'true') await edit.click();
-    await page.getByLabel('Jump to section').selectOption({ label: 'Results' });
+    if ((await sheetStop(page)) === 'Collapsed') await sheetTo(page, 'Half');
+    if (!(await resultsFold.evaluate((d) => d.open))) await resultsFold.locator('summary').click();
     await page.waitForTimeout(150);
   };
   // 1. Every output has a button in the Results block.
@@ -67,7 +60,7 @@ for (const width of [360, 390]) {
 
   // 2. Each chip opens that output as a card over the drawing; the drawing stays above it.
   for (const name of OUTPUTS) {
-    if (await page.locator('.lens-out-close').isVisible()) await closeCard();
+    if (await page.getByRole('button', { name: 'Close the card' }).isVisible()) await closeCard();
     await openResults();
     await resultsBlock.getByRole('button', { name, exact: true }).click();
     await page.waitForTimeout(300);
@@ -98,17 +91,15 @@ for (const width of [360, 390]) {
     }
   }
 
-  // 3. Close: the rail comes back and the sizes go.
+  // 3. Close: the sheet's peek row comes back and the sizes go.
   await closeCard();
   check(
     width,
-    'closing brings the rail back',
+    'closing brings the peek row back',
     (await rail.isVisible()) && (await page.locator('.part-size').count()) === 0,
   );
 
-  // 4. Flag off: no output chips.
-  await toggleFlag();
-  check(width, 'flag off: no output chips', (await rail.count()) === 0);
+  // ADR-312 removed the canvas editor switch: the Results fold is always in the phone sheet, so no "flag off" check.
   check(width, 'no script errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }

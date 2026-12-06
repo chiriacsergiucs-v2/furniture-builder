@@ -1,14 +1,17 @@
 // Find-it acceptance for the phone editor middle ground (ADR-295, backlog N385), run against a production build:
 //   pnpm build && pnpm preview &  node tools/mobile-middle/find-it.mjs [url] [out dir] [--json report.json]
-// Starts every context from the bare app at 390×844 and 844×390 (plus the edit bar at 320×640 and a project's room
-// drawings at 844×390, G-604), finds the edit bar, the one scrolling panel, the jump
-// index, Results, Settings and Material by role and visible text, counts the taps to every control, and compares the
-// quick-count card box with its host in 3D. Writes `<out dir>/mobile-middle-taps.json` and screenshots
+// Since ADR-312 the phone editor is one sheet: its peek row (the edit bar's place), the handle, the one scrolling panel
+// with its folds and the Results fold. ADR-312 removed the edit bar, Find an action, the jump index and the flat groups
+// (ADR-295 decisions 1, 3, 4 and 6), so their checks are gone; each place says so.
+// Starts every context from the bare app at 390×844 and 844×390 (plus the peek row at 320×640 and a project's room
+// drawings at 844×390, G-604), finds the sheet's peek row, the one scrolling panel, Results, Settings and Material by
+// role and visible text, counts the taps to every control, and compares the quick-count card box with its host in 3D. Writes `<out dir>/mobile-middle-taps.json` and screenshots
 // `<out dir>/mm-<w>x<h>-<step>.png`. Exit 1 when any check fails; a failing step is a FAIL, never a crash.
 // Sideways-scroll checks compare with the layout viewport (`document.documentElement.clientWidth`): under mobile
 // emulation `innerWidth` grows with a page wider than the screen, so a check against it always passed (G-610).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { sheetStop } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -95,16 +98,21 @@ const selectSpace = async (page) => {
 };
 const select = (page, state) => (state === 'space' ? selectSpace(page) : selectPiece(page));
 
-const bar = (page) => page.getByRole('toolbar', { name: 'Editor bar' });
-const editBtn = (page) => bar(page).getByRole('button', { name: /^Edit/ });
+// The sheet's peek row (ADR-312, the edit bar's place): the handle, the summary button that opens and closes the sheet,
+// and the Checks chip.
+const bar = (page) => page.locator('aside.side .sheet-peek-row');
+const editBtn = (page) => page.locator('aside.side .sheet-peek');
 const panel = (page) => page.getByRole('complementary', { name: 'Compose' });
+/** The sheet is open (its handle reads Half or Full screen). */
+const sheetOpen = async (page) => ((await sheetStop(page)) ?? 'Collapsed') !== 'Collapsed';
 const visible = async (loc) =>
   loc
     .first()
     .isVisible()
     .catch(() => false);
+// Open the sheet from its peek row (one tap), unless a tap on the drawing already opened it.
 const openEdit = async (page) => {
-  await tap(editBtn(page));
+  if ((await editBtn(page).getAttribute('aria-expanded')) !== 'true') await tap(editBtn(page));
   await panel(page).waitFor({ state: 'visible' });
   await page.waitForTimeout(250);
 };
@@ -143,8 +151,7 @@ const listControls = (page, rootSel) =>
         '(unlabelled)'
       );
     };
-    const skip =
-      '[role="toolbar"][aria-label="Editor bar"], .lens-head, .card-head, [data-card-head], header, .sheet-peek';
+    const skip = '.sheet-peek-row, header';
     return [...root.querySelectorAll('input, select, textarea, button')]
       .filter((e) => e.type !== 'hidden' && !e.closest(skip))
       .filter((e) => {
@@ -169,7 +176,7 @@ const collectTitles = (page, rootSel) =>
       out.push(e.getAttribute('aria-label'));
     for (const e of root.querySelectorAll('.group-title, .card-title, h1,h2,h3,h4,h5,h6,summary'))
       out.push(t(e));
-    for (const b of root.querySelectorAll('section[aria-label="Results"] button')) out.push(t(b));
+    for (const b of root.querySelectorAll('[data-lens-key="Results"] button')) out.push(t(b));
     return out;
   }, rootSel);
 const markReached = (where, titles) => {
@@ -201,10 +208,19 @@ const editSurface = async (vp, state) => {
   try {
     await select(page, state);
     await openEdit(page);
-    record(w, state, 'Edit panel', 1, await listControls(page, 'aside[aria-label="Compose"]'));
-    // Expanded at once: no <details>; each titled block shows after a scroll.
-    const details = await page.locator('aside[aria-label="Compose"] details').count();
-    check(w, `${state}: no <details> inside the Edit panel`, details === 0, `${details} found`);
+    const first = (await listControls(page, 'aside[aria-label="Compose"]')) ?? [];
+    record(w, state, 'Edit panel', 1, first);
+    // ADR-312 brought the folds back (ADR-295's flat groups are gone), so there is no "no <details>" check: a closed
+    // fold is one more tap, and its controls count 2 taps.
+    const closed = panel(page).locator('details:not([open]) > summary');
+    for (let i = 0, n = await closed.count(); i < n; i++) await tap(closed.first());
+    await page.waitForTimeout(200);
+    const seen = new Set(first.map((c) => `${c.tag}|${c.label}`));
+    const more = ((await listControls(page, 'aside[aria-label="Compose"]')) ?? []).filter(
+      (c) => !seen.has(`${c.tag}|${c.label}`),
+    );
+    if (more.length) record(w, state, 'Edit panel fold', 2, more);
+    // Each titled block shows after a scroll.
     const blocks = panel(page).locator('[data-lens-key]');
     const n = await blocks.count();
     let bad = [];
@@ -236,21 +252,7 @@ const editSurface = async (vp, state) => {
       ...titles,
       ...(await collectTitles(page, 'aside[aria-label="Compose"]')),
     ]);
-    // Jump index: fixed order, disabled ones give a reason.
-    const jump = panel(page).getByRole('combobox', { name: 'Jump to section' });
-    const opts = await jump.evaluate((s) =>
-      [...s.options]
-        .filter((o) => o.value !== '' && !o.hidden)
-        .map((o) => ({ t: o.text.trim(), d: o.disabled })),
-    );
-    jumpOrders[state] = opts.map((o) => o.t.split(' — ')[0]);
-    const noReason = opts.filter((o) => o.d && !o.t.includes(' — ')).map((o) => o.t);
-    check(
-      w,
-      `${state}: Jump to section lists ${opts.length} options, disabled ones give a reason`,
-      opts.length > 0 && noReason.length === 0,
-      noReason.join(', '),
-    );
+    // ADR-312 removed the jump index (Jump to section): no check of its options.
     // Scrolling alone reaches Hardware.
     if (state === 'space') await hardwareByScroll(page, w);
   } catch (e) {
@@ -258,7 +260,6 @@ const editSurface = async (vp, state) => {
   }
   await ctx.close();
 };
-const jumpOrders = {};
 
 const hardwareByScroll = async (page, w) => {
   const found = await page.evaluate(async () => {
@@ -325,15 +326,7 @@ const sheetSurface = async (vp, state, button) => {
       return '[data-mm-root="1"]';
     });
     check(w, `${state}: ${button} opens into a sheet`, !!root);
-    const details = await page
-      .locator('main.work details')
-      .evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().height > 0 || e.open).length);
-    check(
-      w,
-      `${state}: no <details> in main.work with ${button} open`,
-      details === 0,
-      `${details} found`,
-    );
+    // ADR-312 brought the folds back (ADR-295's flat groups are gone): no "no <details> in main.work" check.
     markReached(`${state} ${button}`, root ? await collectTitles(page, root) : []);
     record(w, state, button, 1, await listControls(page, root ?? 'main.work'));
   } catch (e) {
@@ -544,20 +537,24 @@ const editorFlow = async (vp) => {
     }
     const b = bar(page);
     await b.waitFor({ state: 'visible' });
+    // ADR-312 removed the edit bar and Find an action: the peek row holds the handle and the summary that opens the
+    // sheet.
     check(
       w,
-      'edit bar has "Find an action" and an Edit button',
-      (await visible(b.getByRole('button', { name: 'Find an action' }))) &&
+      'the sheet peek row has the handle "Resize the sheet" and the summary button',
+      (await visible(b.getByRole('slider', { name: 'Resize the sheet' }))) &&
         (await visible(editBtn(page))),
     );
     check(
       w,
-      'no chip rail (no "Editor actions" toolbar, no .chip-rail)',
-      (await page.getByRole('toolbar', { name: 'Editor actions' }).count()) === 0 &&
+      'no edit bar, no Find an action, no chip rail',
+      (await page.getByRole('toolbar', { name: 'Editor bar' }).count()) === 0 &&
+        (await page.getByRole('button', { name: 'Find an action' }).count()) === 0 &&
+        (await page.getByRole('toolbar', { name: 'Editor actions' }).count()) === 0 &&
         (await page.locator('.chip-rail').count()) === 0,
     );
     const scroll = await page.evaluate(() => {
-      const bar = document.querySelector('[role="toolbar"][aria-label="Editor bar"]');
+      const bar = document.querySelector('aside.side .sheet-peek-row');
       const own = bar ? bar.scrollWidth <= bar.clientWidth + 1 : false;
       const stage = document.querySelector('main.work') ?? document.body;
       const lim = innerHeight - 120;
@@ -571,7 +568,7 @@ const editorFlow = async (vp) => {
         .map((e) => e.className || e.tagName);
       return { own, bad };
     });
-    check(w, 'the edit bar does not scroll sideways', scroll.own);
+    check(w, 'the peek row does not scroll sideways', scroll.own);
     check(
       w,
       'nothing in the bottom 120 px of the stage scrolls sideways',
@@ -579,21 +576,22 @@ const editorFlow = async (vp) => {
       scroll.bad.join(', '),
     );
 
-    // Open, close, open: aria-expanded alternates.
+    // The tapped space opened the sheet (ADR-312); the peek row closes, opens, closes, opens it: aria-expanded
+    // alternates.
     const ex = async () => editBtn(page).getAttribute('aria-expanded');
     const seq = [await ex()];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       await tap(editBtn(page));
       await page.waitForTimeout(350);
       seq.push(await ex());
     }
     check(
       w,
-      'Edit ×3 alternates aria-expanded (false, true, false, true)',
-      seq.join() === 'false,true,false,true',
+      'the peek row ×4 alternates aria-expanded (true, false, true, false, true)',
+      seq.join() === 'true,false,true,false,true',
       seq.join(','),
     );
-    check(w, 'after Edit ×3 the panel is visible', await visible(panel(page)));
+    check(w, 'after the peek row ×4 the sheet is open', await sheetOpen(page));
     await shot(page, vp, 'panel-open');
 
     // Panel open: tap a different space keeps it open.
@@ -629,8 +627,8 @@ const editorFlow = async (vp) => {
     }
     check(
       w,
-      'panel stays open after tapping a different space',
-      n > 1 && (await visible(panel(page))) && (await ex()) === 'true',
+      'the sheet stays open after tapping a different space',
+      n > 1 && (await sheetOpen(page)) && (await ex()) === 'true',
       `${n} spaces`,
     );
 
@@ -639,8 +637,8 @@ const editorFlow = async (vp) => {
     await page.waitForTimeout(500);
     check(
       w,
-      'goBack closes the panel (aria-expanded false)',
-      (await ex()) === 'false' && !(await visible(panel(page))),
+      'goBack closes the sheet (aria-expanded false, handle Collapsed)',
+      (await ex()) === 'false' && !(await sheetOpen(page)),
     );
     check(w, 'goBack leaves the app on the editor', await visible(page.locator('main.work')));
 
@@ -653,12 +651,12 @@ const editorFlow = async (vp) => {
     await page.setViewportSize(vp);
     await page.waitForTimeout(500);
     const exp = await ex();
-    const vis = await visible(panel(page));
+    const vis = await sheetOpen(page);
     check(
       w,
-      'rotation and back: no crash, Edit aria-expanded matches the panel',
+      'rotation and back: no crash, the peek row aria-expanded matches the sheet',
       (exp === 'true') === vis && page.errors.length === 0,
-      `aria-expanded=${exp} panel visible=${vis} errors=${page.errors.join(' | ')}`,
+      `aria-expanded=${exp} sheet open=${vis} errors=${page.errors.join(' | ')}`,
     );
   } catch (e) {
     check(w, 'editor flow (script error)', false, msg(e));
@@ -666,7 +664,8 @@ const editorFlow = async (vp) => {
   await ctx.close();
 };
 
-// G-604: the edit bar at the narrowest phone width keeps every button inside the screen and never scrolls.
+// G-604: the sheet's peek row (the edit bar's place since ADR-312) at the narrowest phone width keeps every control
+// inside the screen and never scrolls.
 const narrowBar = async () => {
   const vp = { width: 320, height: 640 };
   const w = tag(vp);
@@ -674,9 +673,9 @@ const narrowBar = async () => {
   try {
     await selectSpace(page);
     const r = await page.evaluate(() => {
-      const bar = document.querySelector('[role="toolbar"][aria-label="Editor bar"]');
+      const bar = document.querySelector('aside.side .sheet-peek-row');
       if (!bar) return null;
-      const btns = [...bar.querySelectorAll('button')].filter(
+      const btns = [...bar.querySelectorAll('button, [role="slider"]')].filter(
         (b) => b.getBoundingClientRect().width > 0,
       );
       const out = btns.filter((b) => {
@@ -695,24 +694,24 @@ const narrowBar = async () => {
         small: small.map((b) => b.getAttribute('aria-label') || b.textContent.trim()),
       };
     });
-    check(w, 'edit bar exists at 320 px', !!r && r.n > 0, r ? `${r.n} buttons` : 'no bar');
+    check(w, 'peek row exists at 320 px', !!r && r.n > 0, r ? `${r.n} controls` : 'no row');
     if (r) {
-      check(w, 'edit bar does not scroll sideways at 320 px', r.own);
+      check(w, 'peek row does not scroll sideways at 320 px', r.own);
       check(
         w,
-        'every edit bar button is inside the screen at 320 px',
+        'every peek row control is inside the screen at 320 px',
         r.out.length === 0,
         r.out.join(', '),
       );
       check(
         w,
-        'every edit bar button is at least 44 px at 320 px',
+        'every peek row control is at least 44 px at 320 px',
         r.small.length === 0,
         r.small.join(', '),
       );
       check(w, 'no horizontal page scroll at 320 px', r.page);
     }
-    await shot(page, vp, 'edit-bar');
+    await shot(page, vp, 'peek-row');
     check(w, 'no script errors at 320 px', page.errors.length === 0, page.errors.join(' | '));
   } finally {
     await ctx.close();
@@ -816,7 +815,7 @@ for (const vp of [PORTRAIT, LANDSCAPE]) {
   await step(tag(vp), 'editor flow', () => editorFlow(vp));
   await step(tag(vp), '3D counters', () => counters(vp));
 }
-await step('320x640', 'narrow edit bar', narrowBar);
+await step('320x640', 'narrow peek row', narrowBar);
 await step(tag(LANDSCAPE), 'room drawings', roomDrawings);
 // The tap table is read at phone portrait.
 for (const state of ['piece', 'space']) {
@@ -827,14 +826,7 @@ for (const state of ['piece', 'space']) {
 }
 
 const w0 = tag(PORTRAIT);
-const orderP = jumpOrders.piece ?? [];
-const orderS = jumpOrders.space ?? [];
-check(
-  w0,
-  'Jump to section keeps one fixed order (piece vs space)',
-  orderP.length > 0 && orderP.join('|') === orderS.join('|'),
-  `piece: ${orderP.join(', ')} | space: ${orderS.join(', ')}`,
-);
+// ADR-312 removed the jump index: no "Jump to section keeps one fixed order" check.
 for (const s of SECTIONS)
   check(
     w0,
@@ -859,7 +851,7 @@ const failed = results.filter((r) => !r.ok);
 if (jsonPath)
   writeFileSync(
     jsonPath,
-    JSON.stringify({ results, taps, jumpOrders, reached: Object.fromEntries(reached) }, null, 2),
+    JSON.stringify({ results, taps, reached: Object.fromEntries(reached) }, null, 2),
   );
 console.log(`\n${results.length - failed.length}/${results.length} PASS`);
 for (const f of failed) console.log(`FAILED ${f.width} ${f.name}`);

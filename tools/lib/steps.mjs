@@ -81,3 +81,71 @@ export async function showAllRows(page) {
   const more = page.locator('.group-more button');
   for (let guard = 0; guard < 200 && (await more.count()) > 0; guard++) await more.first().click();
 }
+
+// ---- The one phone editor (ADR-312): the sheet with its handle, peek row, short path and folds -------------------
+
+/** The phone sheet's handle: a slider reading Collapsed, Half or Full screen (ADR-312). */
+export const sheetHandle = (page) => page.getByRole('slider', { name: 'Resize the sheet' });
+
+/** The sheet's stop as the handle reads it ("Collapsed", "Half", "Full screen"). */
+export const sheetStop = (page) => sheetHandle(page).getAttribute('aria-valuetext');
+
+/** Move the phone sheet to a stop ("Collapsed", "Half" or "Full screen") with the handle's keys (Home, ArrowUp). */
+export async function sheetTo(page, stop) {
+  const handle = sheetHandle(page);
+  const steps = { Collapsed: 0, Half: 1, 'Full screen': 2 }[stop];
+  await handle.focus();
+  await page.keyboard.press('Home');
+  for (let i = 0; i < steps; i++) await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(250);
+}
+
+/** The first-run hints ("Getting started") open once on a phone; skip them when they show. */
+export async function skipHints(page) {
+  await page.waitForTimeout(200);
+  const hints = page.getByRole('dialog', { name: 'Getting started' });
+  if (await hints.isVisible().catch(() => false)) {
+    await hints.getByRole('button', { name: 'Skip' }).click();
+    await page.waitForTimeout(200);
+  }
+}
+
+/**
+ * How deep the selection is, read from the sheet: 0 nothing, 1 the whole piece, then one per level of the path
+ * "Where this space sits" (piece / … / level reached; "…" names how many levels it hides).
+ */
+export async function selectionDepth(page) {
+  const where = page
+    .locator('aside.side')
+    .getByRole('navigation', { name: 'Where this space sits' });
+  if ((await where.count()) === 0) {
+    const peek =
+      (await page
+        .locator('.sheet-peek')
+        .innerText()
+        .catch(() => '')) ?? '';
+    return /^Selected:/.test(peek.trim()) ? 1 : 0;
+  }
+  const more = where.getByRole('button', { name: /^Show the \d+ levels? between$/ });
+  const hidden = (await more.count())
+    ? Number(/\d+/.exec((await more.getAttribute('aria-label')) ?? '')?.[0] ?? 0)
+    : 0;
+  const current = await where.locator('[aria-current="true"]').count();
+  // Every crumb button but Up one level and "…" is a level above the one reached (the piece first).
+  const crumbs = await where
+    .getByRole('button')
+    .evaluateAll(
+      (bs) =>
+        bs.filter((b) => !b.classList.contains('up-level') && !b.hasAttribute('aria-expanded'))
+          .length,
+    );
+  return crumbs + hidden + current;
+}
+
+/** Tap the drawing at `loc` until the selection is `depth` levels deep (each tap goes one space smaller, ADR-083). */
+export async function tapTo(page, loc, depth) {
+  for (let n = 0; n < 6 && (await selectionDepth(page)) < depth; n++) {
+    await loc.click({ force: true });
+    await page.waitForTimeout(150);
+  }
+}

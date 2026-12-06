@@ -25,12 +25,8 @@ for (const { width, height, phone } of SIZES) {
     isMobile: phone,
     serviceWorkers: 'block',
   });
-  // The sheet editor holds the 3D toolbar under test; the canvas editor is the phone default since ADR-290 (catch-up
-  // 2026-11-26), so this script turns it off and skips the first-run hints, as the other scripts do.
-  await ctx.addInitScript(() => {
-    localStorage.setItem('fb:canvasEditor', 'off');
-    localStorage.setItem('fb:canvas-coach', 'done');
-  });
+  // The phone editor shows first-run hints once (ADR-312, the sheet's hints); this script skips them.
+  await ctx.addInitScript(() => localStorage.setItem('fb:canvas-coach', 'done'));
   const page = await ctx.newPage();
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
@@ -48,13 +44,18 @@ for (const { width, height, phone } of SIZES) {
   await sheet(true);
   await btn('Add a piece').click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-  await dlg.locator('.start-group .row-btn').first().click();
+  // The catalog's rows are the finder grid's tiles (list "Start from"); `.start-group .row-btn` is gone.
+  await dlg.getByRole('list', { name: 'Start from' }).getByRole('button').first().click();
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   const place = btn('Place to the right');
   await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
   if (await place.isVisible()) await place.click();
   // A room with a picture on Wall 1, so "Adjust wall picture" shows too.
   await sheet(true);
+  // The room's tools sit behind the panel's Room switch (aria-pressed) when the room is not shown.
+  const roomMode = page.locator('button.room-mode');
+  if (!(await btn('Add the room').isVisible()) && (await roomMode.isVisible()))
+    await roomMode.click();
   await btn('Add the room').click();
   await sheet(true);
   const photo = Buffer.from(
@@ -81,6 +82,8 @@ for (const { width, height, phone } of SIZES) {
     .getByLabel('Add a picture for Wall 1')
     .setInputFiles({ name: 'wall.png', mimeType: 'image/png', buffer: photo });
   await page.getByRole('img', { name: 'Picture on Wall 1' }).waitFor({ timeout: 8000 });
+  // Back to the piece tools: the Room switch off again.
+  if ((await roomMode.getAttribute('aria-pressed')) === 'true') await roomMode.click();
   if (phone) {
     await sheet(false);
     await goBuild(page);
@@ -105,6 +108,9 @@ for (const { width, height, phone } of SIZES) {
   const move = tools.getByRole('button', { name: 'Move', exact: true });
   const why = tools.getByText('Turn off Exploded 3D to move pieces', { exact: true });
   check(width, 'Move is disabled', await move.isDisabled());
+  // Adjust wall picture is a room tool: the toolbar's Room switch shows it in place of the piece tools.
+  const room3d = tools.getByRole('button', { name: 'Room', exact: true });
+  await room3d.click();
   const adjust = tools.getByRole('button', { name: 'Adjust wall picture', exact: true });
   const why2 = tools.getByText('Turn off Exploded 3D to adjust a wall picture', { exact: true });
   check(width, 'Adjust wall picture is disabled', await adjust.isDisabled());
@@ -116,6 +122,7 @@ for (const { width, height, phone } of SIZES) {
     `INFO ${width}px adjust ${JSON.stringify(await adjust.boundingBox())} why2 ${JSON.stringify(await why2.boundingBox())} (before scroll ${JSON.stringify(ab)})`,
   );
   await page.screenshot({ path: `${out}/exploded-why-adjust-${width}.png` });
+  await room3d.click();
   await tools.evaluate((el) => (el.scrollLeft = 0));
   check(width, 'the reason text is visible', await why.isVisible());
   const mb = await move.boundingBox();

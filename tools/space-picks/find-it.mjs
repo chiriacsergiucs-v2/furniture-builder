@@ -1,9 +1,10 @@
 // Find-it acceptance for in-space picks (ADR-286, backlog N369), run against a production build:
 //   pnpm build && pnpm preview &  node tools/space-picks/find-it.mjs [url] [out dir]
-// Starts from the bare app at 360 and 390 px, turns the canvas editor on from More, divides a space so one part is
-// empty, and fills it from the picks laid over it.
+// Starts from the bare app at 360 and 390 px in the one phone editor (the sheet, ADR-312), divides a space so one part
+// is empty, and fills it from the picks laid over it.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { skipHints, tapTo } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -18,22 +19,12 @@ for (const width of [360, 390]) {
     hasTouch: true,
     isMobile: true,
   });
-  // Start from the sheet (More › switch off, ADR-290), so turning it on is part of the find-it path.
-  await ctx.addInitScript(() => localStorage.setItem('fb:canvasEditor', 'off'));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const pill = page.getByRole('navigation', { name: 'Selection path' });
+  // The sheet's peek row names the selection ("Selected: …", ADR-312).
+  const pill = page.locator('.sheet-peek');
   const picks = page.getByRole('group', { name: 'Fill this space' });
-  const toggleFlag = async () => {
-    await page.locator('details.more > summary').first().click();
-    await page.getByRole('button', { name: /Canvas editor \(preview\)/ }).click();
-    // First-run hints (ADR-289) open once; skip them.
-    await page.waitForTimeout(200);
-    if (await page.getByRole('dialog', { name: 'Getting started' }).isVisible())
-      await page.getByRole('button', { name: 'Skip' }).click();
-    await page.waitForTimeout(300);
-  };
 
   await page.goto(url);
   await page.getByRole('button', { name: 'New single piece' }).click();
@@ -43,9 +34,8 @@ for (const width of [360, 390]) {
     .first()
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  await toggleFlag();
-  for (let n = 0; n < 4 && (await pill.getByRole('button').count()) < 2; n++)
-    await page.locator('.el-space').first().click({ force: true });
+  await skipHints(page);
+  await tapTo(page, page.locator('.el-space').first(), 2);
   await page
     .locator('svg')
     .getByRole('button', { name: 'Divide side by side', exact: true })
@@ -92,10 +82,7 @@ for (const width of [360, 390]) {
     /shel/i.test(await page.locator('figure.elevation').innerText()),
   );
 
-  // 4. Flag off: no picks.
-  await page.getByRole('button', { name: /^Undo/ }).first().click();
-  await toggleFlag();
-  check(width, 'flag off: no picks', (await picks.count()) === 0);
+  // ADR-312 removed the canvas editor switch: the picks are always on the phone drawing, so no "flag off" check.
   check(width, 'no script errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
