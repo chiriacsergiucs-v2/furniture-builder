@@ -109,7 +109,7 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   });
 
   it('a project piece › Settings › Open in wizard › Update piece changes the project copy only', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['newWizard'] });
     await newProjectNamed(user, 'Start');
     const { createPiece } = await import('../../src/core/wizard/engine');
     const { makeItem, newProject } = await import('../../src/core/project');
@@ -154,7 +154,7 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   });
 
   it('a size-locked project piece refuses Update piece with the reason', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['newWizard'] });
     await newProjectNamed(user, 'Start');
     const { createPiece } = await import('../../src/core/wizard/engine');
     const { makeItem, newProject } = await import('../../src/core/project');
@@ -303,7 +303,7 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   });
 
   it('Esc in the piece editor goes up one level: a space → the one around it → the whole piece → nothing', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(
       within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],

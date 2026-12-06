@@ -7,7 +7,7 @@ import { openCatalog, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('catalog item tiles at %ipx (find-it)', (width) => {
   it('a Wardrobe tile shows picture, name and size, and has no Add button, RO line or chips', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     const fam = (await screen.findAllByRole('article', { name: 'Wardrobe' }))[0];
     const tile = within(fam).getAllByRole('button', { name: /^Open / })[0];
@@ -34,7 +34,7 @@ describe.each(WIDTHS)('catalog item tiles at %ipx (find-it)', (width) => {
   });
 
   it('tapping a Wardrobe tile opens that variant in the editor', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     const fam = (await screen.findAllByRole('article', { name: 'Wardrobe' }))[0];
     await user.click(within(fam).getAllByRole('button', { name: /^Open / })[0]);

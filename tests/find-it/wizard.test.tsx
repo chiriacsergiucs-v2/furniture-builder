@@ -11,7 +11,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('New-piece wizard at %ipx (find-it, ADR-191)', (width) => {
   it('Catalog → New piece → Cabinet → Size → Review → Create piece; the critique fixes', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });
@@ -123,7 +123,7 @@ describe.each(WIDTHS)('New-piece wizard at %ipx (find-it, ADR-191)', (width) => 
 
 describe.each(WIDTHS)('New-piece wizard draft at %ipx (find-it, ADR-211)', (width) => {
   it('a closed new piece reopens with Continue where you left off on its step; Start over; a reopened piece asks Discard', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
     const offer = (wiz: HTMLElement) =>
       within(wiz).queryByRole('button', { name: 'Continue where you left off' });
     const open = async () => {
@@ -208,7 +208,7 @@ describe.each(WIDTHS)('New-piece wizard draft at %ipx (find-it, ADR-211)', (widt
 
 describe.each(WIDTHS)('New-piece wizard findings at %ipx (find-it, ADR-194)', (width) => {
   it('defaults button, arrow keys, named cards with warnings, field errors, focus, counters, Continue by hand', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });

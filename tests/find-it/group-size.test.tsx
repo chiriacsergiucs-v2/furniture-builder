@@ -8,7 +8,7 @@ import { openSheet, piecesList, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('group size at %ipx (find-it, ADR-148)', (width) => {
   it('bare app → new project → two pieces → Group → Size of the group → Width Equally', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');
     await user.type(within(create).getByRole('textbox'), 'Group test');

@@ -7,7 +7,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('owned parts at %ipx (find-it, ADR-271)', (width) => {
   it('Parts → I own this… → how many → Already owned → Not owned', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const picker = await screen.findByRole('dialog');
     await user.click(within(picker).getAllByRole('button', { name: /Chest of drawers/ })[0]);

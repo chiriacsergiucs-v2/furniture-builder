@@ -11,7 +11,7 @@ const GROUPS = ['More: clearance, merge'] as const;
 
 describe.each(WIDTHS)('selected piece card at %ipx (find-it, ADR-117, ADR-160)', (width) => {
   it('bare app → new project → two pieces → list first, folded groups, an error opens Position', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');
     await user.type(within(create).getByRole('textbox'), 'Card test');

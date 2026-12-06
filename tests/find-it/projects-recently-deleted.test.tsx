@@ -20,7 +20,7 @@ async function deleteRow(user: User, name: string, width: number) {
 
 describe.each(WIDTHS)('Recently deleted on Projects at %ipx (find-it, ADR-305)', (width) => {
   it('Projects › Delete → Recently deleted → Restore brings the project back', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     const dbm = await import('../../src/persist/db');
     const { newProject } = await import('../../src/core/project');
     const { templates } = await import('../../src/core/design');

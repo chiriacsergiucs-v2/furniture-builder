@@ -23,7 +23,7 @@ const firstFamily = (name: string) => screen.getAllByRole('article', { name })[0
 
 describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (width) => {
   it('search "flap": each group chip and heading counts exactly the cards shown', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     await user.type(screen.getByRole('searchbox', { name: 'Search the catalog' }), 'flap');
     const chips = within(screen.getByRole('navigation', { name: 'Jump to a group' })).getAllByRole(
@@ -41,7 +41,7 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   });
 
   it('"Save this piece as a template": absent with no design open; with one, the name/room/type form and a link to the new family', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     await catalogActions(user, width);
     expect(screen.queryByRole('button', { name: 'Save this piece as a template' })).toBeNull();
@@ -75,7 +75,7 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   });
 
   it('Edit template: no rooms or no name read as user sentences; no validator wording', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     await user.click(
       within(firstFamily('Bookcase (with back)')).getByRole('button', { name: 'Edit template' }),
@@ -99,7 +99,7 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
 
   it('in Russian: the same draft reads the Russian sentences', async () => {
     localStorage.setItem('fb:lang', 'ru');
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     await user.click(
       within(firstFamily('Книжный шкаф (с задней стенкой)')).getByRole('button', {
@@ -116,7 +116,7 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   });
 
   it('Edit design → Cancel stores nothing and returns to the draft; → Save to template adds one revision', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     const { listTemplates } = await import('../../src/persist/db');
     await openCatalog(user);
     await user.click(
@@ -145,7 +145,7 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   });
 
   it('a refused write shows an alert and keeps the draft open; a failed read is said as such', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     const { db } = await import('../../src/persist/db');
     const { useTemplates } = await import('../../src/store/templatesStore');
     await openCatalog(user);
@@ -195,7 +195,7 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   });
 
   it('"Keep mine" hides the shipped-update notice and leaves the template revision as it was', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     const { db, saveTemplate } = await import('../../src/persist/db');
     const { shadowOf } = await import('../../src/core/catalog/local');
     const { findFamily } = await import('../../src/core/catalog');
@@ -213,7 +213,7 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   });
 
   it('a safety-regulated card: "I check it myself" enables Open and ticks the catalog switch', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     const bunk = firstFamily('Bunk bed');
     const card = within(bunk)

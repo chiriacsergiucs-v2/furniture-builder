@@ -10,7 +10,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('structure tree at %ipx (find-it, ADR-268)', (width) => {
   async function sideboard() {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getAllByRole('button', { name: /Sideboard/ })[0]);

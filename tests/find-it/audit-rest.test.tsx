@@ -145,7 +145,7 @@ describe.each(WIDTHS)('UI audit, the rest, at %ipx (find-it)', (width) => {
   });
 
   it('ADR-262: the template editor names each variant row and marks the Name field', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(screen.getByRole('link', { name: /Catalog/ }));
     await screen.findByRole('heading', { level: 1, name: 'Catalog' });
     await user.click(screen.getAllByRole('button', { name: 'Edit template' })[0]);

@@ -63,7 +63,7 @@ describe.each(WIDTHS)('phone editor structure at %ipx (find-it, ADR-241)', (widt
   });
 
   it('Settings and Material open inside the Compose sheet on a phone, over the page on a desktop (ADR-247)', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(
       within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],
@@ -90,7 +90,7 @@ describe.each(WIDTHS)('phone editor structure at %ipx (find-it, ADR-241)', (widt
   });
 
   it('in the Cut list place on a phone, Settings opens over the page, not in the hidden sheet (ADR-247)', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(
       within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],

@@ -72,7 +72,7 @@ describe.each(WIDTHS)('shipped seller board pictures at %ipx (find-it, ADR-162)'
         : Promise.reject(new Error('no seller request in this test')),
     );
     vi.stubGlobal('fetch', fetchFn);
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const start = await screen.findByRole('dialog');
     await user.click(within(start).getAllByRole('button', { name: /Chest of drawers/ })[0]);

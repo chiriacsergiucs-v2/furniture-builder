@@ -8,7 +8,7 @@ import { projectWithTwoPieces, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('ADR-307 at %ipx (find-it)', (width) => {
   it('Settings › Definition lists › Add list; a value; the piece’s Definition list select; the piece follows; own value; Use list value', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await projectWithTwoPieces(user);
 
     // A variable the piece's height is bound to.

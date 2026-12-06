@@ -6,7 +6,7 @@ import { openCatalog, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('Wardrobe variants at %ipx (find-it, ADR-281)', (width) => {
   it('the Wardrobe family lists 11 tiles, among them Sliding 3 doors and Open walk-in', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     const fam = (await screen.findAllByRole('article', { name: 'Wardrobe' }))[0];
     expect(within(fam).getAllByRole('button', { name: /^Open / })).toHaveLength(11);
@@ -15,7 +15,7 @@ describe.each(WIDTHS)('Wardrobe variants at %ipx (find-it, ADR-281)', (width) =>
   });
 
   it('Edit template on the Wardrobe says Variants (1–12; the first is the default)', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     const fam = (await screen.findAllByRole('article', { name: 'Wardrobe' }))[0];
     await user.click(within(fam).getByRole('button', { name: 'Edit template' }));

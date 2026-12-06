@@ -18,7 +18,7 @@ describe.each(WIDTHS)(
   'Start from and Materials in the finder at %ipx (find-it, G-584)',
   (width) => {
     it('More → New… → Start from: the finder grid with Room and Type filters; a tile opens the piece', async () => {
-      const { user } = await renderApp(width);
+      const { user } = await renderApp(width, { old: ['catalogFinder'] });
       await finderOn(user);
       const start = await startNew(user);
       expect(within(start).getByRole('heading', { name: /^Start from/ })).toBeTruthy();
@@ -52,7 +52,7 @@ describe.each(WIDTHS)(
     });
 
     it('Compose › Add a piece: the finder grid; a tile adds the piece to the project', async () => {
-      const { user } = await renderApp(width);
+      const { user } = await renderApp(width, { old: ['catalogFinder'] });
       await finderOn(user);
       await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
       const create = await screen.findByRole('dialog');
@@ -71,7 +71,7 @@ describe.each(WIDTHS)(
     });
 
     it('Material: Band from a seller opens the product picker; its pick becomes the edge band', async () => {
-      const { user } = await renderApp(width);
+      const { user } = await renderApp(width, { old: ['catalogFinder'] });
       await finderOn(user);
       await user.click(await screen.findByRole('button', { name: 'New single piece' }));
       await user.click(

@@ -7,7 +7,7 @@ import { openSheet, renderApp } from './setup';
 
 describe('Escape in a form inside the Settings sheet (find-it, G-519)', () => {
   it('390 px: Escape in Save as project template does not close Settings', async () => {
-    const { user } = await renderApp(390);
+    const { user } = await renderApp(390, { old: ['canvasEditor'] });
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');
     await user.clear(within(create).getByRole('textbox'));

@@ -25,7 +25,7 @@ const firstPageNote = new RegExp(`^Showing ${GROUP_PAGE} of \\d+ families$`);
 
 describe.each(WIDTHS)('catalog pagination at %ipx (find-it, N311)', (width) => {
   it('a long group lists its first families, then "Show … more" adds the next page', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
 
     const status = screen.getAllByText(firstPageNote)[0];
@@ -44,7 +44,7 @@ describe.each(WIDTHS)('catalog pagination at %ipx (find-it, N311)', (width) => {
   });
 
   it('a group that fits the first page shows neither a count line nor a button', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     const groups = screen
       .getAllByRole('region')
@@ -62,7 +62,7 @@ describe.each(WIDTHS)('catalog pagination at %ipx (find-it, N311)', (width) => {
   });
 
   it('a search starts every group at its first page again', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await openCatalog(user);
     const section = screen.getAllByText(firstPageNote)[0].closest('section')!;
     const name = section.getAttribute('aria-label')!;
@@ -77,7 +77,7 @@ describe.each(WIDTHS)('catalog pagination at %ipx (find-it, N311)', (width) => {
   });
 
   it('"Show “…”" after Save to catalog lands on the new family', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(screen.getAllByRole('link', { name: /^Projects/ })[0]);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(

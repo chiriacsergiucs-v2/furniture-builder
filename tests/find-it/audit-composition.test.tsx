@@ -13,7 +13,7 @@ const kinds = (s: Space): string[] =>
     : [s.kind + ('count' in s ? String((s as { count?: number }).count ?? '') : '')];
 
 async function sideboard(width: number) {
-  const app = await renderApp(width);
+  const app = await renderApp(width, { old: ['canvasEditor'] });
   await app.user.click(await screen.findByRole('button', { name: 'New single piece' }));
   await app.user.click(
     within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],
@@ -77,7 +77,7 @@ describe.each(WIDTHS)('composition at %ipx (find-it, ADR-249)', (width) => {
   });
 
   it('Esc inside a drilled project piece goes up one level, then leaves the piece', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await projectWithTwoPieces(user);
     const { useDesign } = await import('../../src/store/designStore');
     const id = useDesign.getState().project!.items[0].id;

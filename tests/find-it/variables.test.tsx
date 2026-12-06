@@ -10,7 +10,7 @@ import { projectWithTwoPieces, renderApp, WIDTHS } from './setup';
 // unbinding are proven in tests/variables.test.ts; this path finds each feature by its visible text.
 describe.each(WIDTHS)('ADR-166 at %ipx (find-it)', (width) => {
   it('ƒ by Width: a formula with a problem keeps Bind off; Settings › Variables › Add variable; ƒ by Height binds it; 450 follows; Delete asks and unbinds', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await projectWithTwoPieces(user);
 
     // No variables yet: a formula with a problem is shown in the bind sheet and Bind stays off.
@@ -75,7 +75,7 @@ describe.each(WIDTHS)('ADR-166 at %ipx (find-it)', (width) => {
   });
 
   it('formula fields keep the full keyboard: no inputMode on value, set value or the Compose strip (ADR-195)', async () => {
-    const { user } = await renderApp(width);
+    const { user } = await renderApp(width, { old: ['canvasEditor'] });
     await projectWithTwoPieces(user);
     await user.click(screen.getByRole('button', { name: 'Settings' }));
     const settings = await screen.findByRole('dialog', { name: /^Settings: / });

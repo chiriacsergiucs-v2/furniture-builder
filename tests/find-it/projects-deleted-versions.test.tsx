@@ -9,7 +9,7 @@ describe.each(WIDTHS)(
   'versions of deleted projects on Projects at %ipx (find-it, G-454)',
   (width) => {
     it('Projects › Versions of deleted projects: Restore as a new project saves a copy; Delete asks and removes one', async () => {
-      const { user } = await renderApp(width);
+      const { user } = await renderApp(width, { old: ['canvasEditor'] });
       const dbm = await import('../../src/persist/db');
       const { makeVersion } = await import('../../src/core/projectVersion');
       const { newProject: blank } = await import('../../src/core/project');
