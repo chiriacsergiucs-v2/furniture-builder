@@ -2275,3 +2275,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low-medium
 - Necessity: Low-medium
+
+### G-668: Wardrobe walls with TV: no picture on the tile and no add to the open project
+
+- Status: Open
+- Origin: N476
+- Missing: Catalog › Highlights lists the four walls as text rows with no 3D picture, and a tap always makes a new project; it cannot add the pieces to the open project.
+- Request: Add to the highlighted templates the possibility, the furniture of a L shape, C shape, G shape, and U shape furniture made of wardrobes and generally applied to the bedroom
+- Questions: Should a wall join the open project, at which wall?
+- Suggested pick: Tile picture from the built project model; Add to project beside Create project
+- Work: Medium
+- Impact: Medium
+- Necessity: Low

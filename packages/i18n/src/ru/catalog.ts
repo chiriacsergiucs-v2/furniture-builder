@@ -243,6 +243,26 @@ export const ru_catalog = {
   'A ready room with its pieces against the walls: a bedroom, a home office, a kitchen and desk.':
     'Готовая комната с изделиями у стен: спальня, домашний кабинет, кухня и стол.',
   'Room presets': 'Готовые комнаты',
+  'L-shape wardrobe with TV': 'Шкаф с ТВ, форма L',
+  'C-shape wardrobe with TV': 'Шкаф с ТВ, форма C',
+  'G-shape wardrobe with TV': 'Шкаф с ТВ, форма G',
+  'U-shape wardrobe with TV': 'Шкаф с ТВ, форма U',
+  'A wardrobe tower and a low TV unit': 'Шкаф-колонна и низкая ТВ-тумба',
+  'A wardrobe tower, a low TV unit and a bridge over the TV':
+    'Шкаф-колонна, низкая ТВ-тумба и антресоль над ТВ',
+  'A wardrobe tower, a low TV unit, a bridge over the TV and a short open column':
+    'Шкаф-колонна, низкая ТВ-тумба, антресоль над ТВ и короткая открытая секция',
+  'Two wardrobe towers and a low TV unit between them':
+    'Два шкафа-колонны и низкая ТВ-тумба между ними',
+  'Wardrobe tower': 'Шкаф-колонна',
+  'TV unit': 'ТВ-тумба',
+  'Bridge over the TV': 'Антресоль над ТВ',
+  'Open shelf column': 'Открытая секция с полками',
+  'Wardrobe walls with TV': 'Стенки-шкафы с ТВ',
+  'For a bedroom wall: separate wardrobes around an open TV area. Each one opens as a new project.':
+    'Для стены спальни: отдельные шкафы вокруг открытой зоны под ТВ. Каждый открывается как новый проект.',
+  'Create project {name}': 'Создать проект {name}',
+  ', {size} mm, TV area {tv} mm': ', {size} мм, зона ТВ {tv} мм',
   'The decor list could not be read on this device.':
     'Не удалось прочитать список декоров на этом устройстве.',
   'No brands yet. Import your decor list under Boards to see its manufacturers here.':
