@@ -2226,3 +2226,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Low-medium
 - Issue: Burst skipped the find-it test (the jsdom test needs the seller catalog in the product picker) and the live check
 - Fix: tests/find-it test at 390 and 1280 px finding both texts; open the live URL after the deploy
+
+### G-660: MU-04 editor characterization tests not built
+
+- Status: Open
+- Origin: N473
+- Missing: MU-04 editor characterization tests (size L): Inspector, Project panel, EditorWork, CanvasEditor
+- Request: Tests only, per audit roadmap MU-04 (user pick: Tests first)
+- Questions: none; scope: size L, separate session
+- Suggested pick: build in its own session
+- Work: High
+- Impact: Medium
+- Necessity: Medium
+
+### G-661: MU-01 remaining store and commit tests not built
+
+- Status: Open
+- Origin: N473
+- Missing: MU-01 rest: tests/store-surface.test.ts and tests/commit-project-golden.test.ts (size M), and the autosave cases 1 and 8 with fake timers (RC-10)
+- Request: Tests only, per audit roadmap MU-01 (user pick: Tests first)
+- Questions: none; scope: size M
+- Suggested pick: build in next session
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
