@@ -4,7 +4,7 @@ import { type Project } from './projectDoc';
 import { templateProblemTexts, validateLocalTemplate, type LocalTemplate } from './catalog/local';
 import type { Design } from './types';
 import { validateGapMark } from './gaps';
-import { validateDecor } from './materials';
+import { validateBand, validateDecor } from './materials';
 import { modelRowProblems } from './model3d';
 import { validatePrice } from './prices';
 import { validateProjectTemplate } from './projectTemplate';
@@ -18,7 +18,10 @@ import { t } from '@furniture-builder/i18n';
  * the app's Import reads; every other row is written as it is stored, with binary fields as base64.
  */
 
-/** Every saved table, in backup order, with its key field. */
+/**
+ * Every saved table, in backup order, with its key field (the fields of a compound key for `accountLinks`). Settings,
+ * bands, Recently deleted and account links joined in ADR-311.
+ */
 export const BACKUP_TABLES = [
   ['designs', 'id'],
   ['projects', 'id'],
@@ -32,16 +35,74 @@ export const BACKUP_TABLES = [
   ['gapMarks', 'gapId'],
   ['researchMarks', 'id'],
   ['researchDocs', 'key'],
+  ['settings', 'key'],
+  ['bands', 'id'],
+  ['recentlyDeleted', 'key'],
+  ['accountLinks', ['accountId', 'table', 'localId']],
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number][0];
-export const keyOf = (t: BackupTable): string => BACKUP_TABLES.find(([n]) => n === t)![1];
+type KeyPath = string | readonly string[];
+export const keyOf = (t: BackupTable): KeyPath => BACKUP_TABLES.find(([n]) => n === t)![1];
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
+
+/**
+ * A row's key as text: its key field, or the fields of a compound key as a JSON array (`["acc","designs","d1"]`).
+ * Undefined when a key field is not text.
+ */
+export function rowKey(table: BackupTable, row: unknown): string | undefined {
+  if (!isObj(row)) return undefined;
+  const key = keyOf(table);
+  if (typeof key === 'string') return typeof row[key] === 'string' ? row[key] : undefined;
+  const parts = key.map((k) => row[k]);
+  return parts.every((p) => typeof p === 'string') ? JSON.stringify(parts) : undefined;
+}
+
+/**
+ * Settings that describe this device and its own backup, never written to a backup nor restored from one (ADR-311):
+ * restoring them would bring back another device's backup state.
+ */
+export const DEVICE_SETTINGS: Readonly<Record<string, string>> = {
+  'backup-folder':
+    "the chosen backup folder's handle: this device's folder, and not JSON (ADR-133)",
+  'backup-status': "this device's last backup time or failure (ADR-133)",
+  'persist-asked': 'whether this browser was asked to keep saved data (G-239)',
+  'first-save-at': "the backup reminder's clock on this device: first save (ADR-141)",
+  'last-change-at': "the backup reminder's clock on this device: last change (ADR-141)",
+  'backup-reminder-later-at': "the backup reminder's Later on this device (ADR-141)",
+  'device-notice-dismissed-at':
+    'the "only on this device" notice dismissed on this device (ADR-140)',
+};
+export const isDeviceSetting = (key: unknown): boolean =>
+  typeof key === 'string' && Object.hasOwn(DEVICE_SETTINGS, key);
+
+/** Plain JSON (with binary data, written as base64): what a backup file can hold. */
+function isPlainData(v: unknown, depth = 0): boolean {
+  if (depth > 64) return false;
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return true;
+  if (typeof v === 'number') return Number.isFinite(v);
+  if (v instanceof ArrayBuffer || ArrayBuffer.isView(v)) return true;
+  if (Array.isArray(v)) return v.every((x) => isPlainData(x, depth + 1));
+  if (typeof v !== 'object') return false;
+  const proto = Object.getPrototypeOf(v) as unknown;
+  if (proto !== Object.prototype && proto !== null) return false;
+  return Object.values(v).every((x) => x === undefined || isPlainData(x, depth + 1));
+}
+
+/**
+ * Whether a stored row goes into a backup. Every row does (unreadable ones as they are, ADR-012) except a setting of
+ * this device (`DEVICE_SETTINGS`) or one whose value is not plain JSON, such as a folder handle (ADR-311).
+ */
+export function inBackup(table: BackupTable, row: unknown): boolean {
+  if (table !== 'settings') return true;
+  if (!isObj(row)) return true;
+  return !isDeviceSetting(row.key) && (row.value === undefined || isPlainData(row.value));
+}
 
 export interface BackupFile {
   path: string;
   text: string;
 }
-
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
 
 function toBase64(bytes: Uint8Array): string {
   let s = '';
@@ -80,19 +141,19 @@ export const safeName = (key: string): string =>
   (key.replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 120) || 'item').replace(/^\.+/, '_');
 
 /**
- * The files of a backup, one per row. Unreadable rows are copied as they are (ADR-012): nothing is validated or
- * dropped on the way out. Two keys that map to the same file name get a numbered suffix.
+ * The files of a backup, one per row. Unreadable rows are copied as they are (ADR-012): nothing is validated on the
+ * way out; only the settings of this device are left out (`inBackup`, ADR-311). Two keys that map to the same file
+ * name get a numbered suffix.
  */
 export function planBackup(tables: Partial<Record<BackupTable, unknown[]>>): BackupFile[] {
   const files: BackupFile[] = [];
-  for (const [table, key] of BACKUP_TABLES)
+  for (const [table] of BACKUP_TABLES)
     files.push(
       ...tableFiles(
         table,
-        (tables[table] ?? []).map((row) => ({
-          key: isObj(row) ? row[key] : undefined,
-          text: rowText(table, row),
-        })),
+        (tables[table] ?? [])
+          .filter((row) => inBackup(table, row))
+          .map((row) => ({ key: rowKey(table, row), text: rowText(table, row) })),
       ),
     );
   return files;
@@ -154,8 +215,34 @@ function rowProblems(table: RowTable, row: Record<string, unknown>): string[] {
     case 'researchMarks':
     case 'researchDocs':
       return [];
+    case 'settings':
+      if (isDeviceSetting(row.key)) return [t("a setting of this device's backup")];
+      return 'value' in row && isPlainData(row.value) ? [] : [t('not a valid setting')];
+    case 'bands':
+      return validateBand(row) ? [] : [t('not a valid band')];
+    case 'recentlyDeleted':
+      return (row.table === 'designs' || row.table === 'projects') &&
+        typeof row.id === 'string' &&
+        row.key === `${row.table}:${row.id}` &&
+        typeof row.name === 'string' &&
+        typeof row.deletedAt === 'string' &&
+        isObj(row.row) &&
+        row.row.id === row.id
+        ? []
+        : [t('not a valid recently deleted item')];
+    case 'accountLinks':
+      return LINK_TABLES.includes(row.table as string) &&
+        (row.remoteId === undefined || typeof row.remoteId === 'string') &&
+        (row.revision === undefined || Number.isSafeInteger(row.revision)) &&
+        (row.syncedHash === undefined || typeof row.syncedHash === 'string') &&
+        (row.deviceOnly === undefined || typeof row.deviceOnly === 'boolean')
+        ? []
+        : [t('not a valid account link')];
   }
 }
+
+/** The tables an account link can name (`LocalTable`, ADR-128). */
+const LINK_TABLES: readonly string[] = ['designs', 'templates', 'images'];
 
 /** What a restore stores: whole documents for designs, projects and templates, stored rows for the rest. */
 type RestoreAction =
@@ -194,7 +281,9 @@ const print = (doc: unknown): string => {
  * earlier in the same restore) uses it, so kept versions and template links find it again (G-282), and gets a new
  * id otherwise (ADR-011). Other rows (pictures, 3D models, prices …) are added only when their key is free, so
  * designs still find their pictures, and only when they have their table's shape (G-542). Invalid files are listed
- * by name, never thrown.
+ * by name, never thrown. An account link (ADR-311) is restored only when the item it names was restored by this same
+ * restore under its own id: a link to an item that is not here, or to another item under the same id, would make the
+ * next sync move the account's record to its Trash or overwrite it.
  */
 export function planRestore(files: BackupFile[], existing: Existing): RestorePlan {
   const plan: RestorePlan = { actions: [], skipped: [], identical: 0 };
@@ -214,6 +303,9 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
   const keys = new Map<string, Set<string>>(
     Object.entries(existing.keys).map(([t, s]) => [t, new Set(s)]),
   );
+  /** Items this restore brings back under their own id, by table (`designs:<id>`): what an account link may name. */
+  const restoredHere = new Set<string>();
+  const links: { row: Record<string, unknown>; path: string; key: string }[] = [];
   for (const f of files) {
     const table = BACKUP_TABLES.find(([t]) => f.path.startsWith(`${t}/`))?.[0];
     if (!table || !f.path.endsWith('.json')) {
@@ -246,14 +338,19 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
       seen[table].add(print(doc));
       const copy = { ...doc, id: taken[table].has(doc.id) ? newId() : doc.id };
       taken[table].add(copy.id);
+      if (copy.id === doc.id) restoredHere.add(`${table}:${doc.id}`);
       if (table === 'designs') plan.actions.push({ table, design: copy as Design });
       else if (table === 'projects') plan.actions.push({ table, project: copy as Project });
       else plan.actions.push({ table, template: copy as LocalTemplate });
       continue;
     }
-    const key = keyOf(table);
-    if (!isObj(value) || typeof value[key] !== 'string') {
-      plan.skipped.push({ path: f.path, reason: t('no {key}', { key }) });
+    const rk = rowKey(table, value);
+    if (!isObj(value) || rk === undefined) {
+      const key = keyOf(table);
+      plan.skipped.push({
+        path: f.path,
+        reason: t('no {key}', { key: typeof key === 'string' ? key : key.join(', ') }),
+      });
       continue;
     }
     const errs = rowProblems(table, value);
@@ -261,14 +358,36 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
       plan.skipped.push({ path: f.path, reason: errs.slice(0, 2).join('; ') });
       continue;
     }
+    if (table === 'accountLinks') {
+      links.push({ row: value, path: f.path, key: rk });
+      continue;
+    }
     const set = keys.get(table) ?? new Set<string>();
     keys.set(table, set);
-    if (set.has(value[key] as string)) {
+    if (set.has(rk)) {
       plan.identical++;
       continue;
     }
-    set.add(value[key] as string);
+    set.add(rk);
+    if (table === 'images') restoredHere.add(`images:${rk}`);
     plan.actions.push({ table, row: value, path: f.path });
+  }
+  // Account links last, once every item of the restore is known (ADR-311).
+  const linkKeys = keys.get('accountLinks') ?? new Set<string>();
+  for (const l of links) {
+    if (linkKeys.has(l.key)) {
+      plan.identical++;
+      continue;
+    }
+    if (!restoredHere.has(`${l.row.table as string}:${l.row.localId as string}`)) {
+      plan.skipped.push({
+        path: l.path,
+        reason: t('links an item this restore did not bring back'),
+      });
+      continue;
+    }
+    linkKeys.add(l.key);
+    plan.actions.push({ table: 'accountLinks', row: l.row, path: l.path });
   }
   return plan;
 }

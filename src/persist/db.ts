@@ -10,8 +10,8 @@ import { validFastenerChoice, type FastenerChoice, type JointType } from '../cor
 import { validateProjectTemplate, type ProjectTemplate } from '../core/projectTemplate';
 import { validateGapMark, type GapMark } from '../core/gaps';
 import { validateVersion, type ProjectVersion } from '../core/projectVersion';
-import type { BackupTable } from '../core/backup';
-import { emitSavedChange } from './events';
+import { isDeviceSetting, type BackupTable } from '../core/backup';
+import { emitSavedChange, markDirty } from './events';
 import type { AccountLink } from '../core/sync';
 import { t } from '@furniture-builder/i18n';
 import { readLocal, writeLocal } from './localPrefs';
@@ -276,6 +276,13 @@ export type Database = FurnitureDb;
 export function savedRows(table: BackupTable, keys: Iterable<unknown>, deleted = false): void {
   for (const key of keys) emitSavedChange({ table, key: String(key), deleted });
 }
+/**
+ * Rows of settings, bands, Recently deleted and account links changed (ADR-311): marked for the next folder backup
+ * only, with no change reported, so the listeners above behave as before.
+ */
+function backedUpRows(table: BackupTable, keys: Iterable<unknown>): void {
+  for (const key of keys) markDirty(table, String(key));
+}
 const saved =
   <T>(table: BackupTable, keys: Iterable<unknown>, deleted = false) =>
   (r: T): T => {
@@ -390,7 +397,10 @@ export async function moveToRecentlyDeleted(
     await src.delete(id);
     return true;
   });
-  if (moved) savedRows(table, [id], true);
+  if (moved) {
+    savedRows(table, [id], true);
+    backedUpRows('recentlyDeleted', [`${table}:${id}`]);
+  }
 }
 
 /** Every Recently deleted row, newest first; rows the app cannot fully read are listed too (ADR-012). */
@@ -426,11 +436,13 @@ export async function restoreRecentlyDeleted(
   );
   if (!r.ok) return r;
   savedRows(r.table, [r.id]);
+  backedUpRows('recentlyDeleted', [key]);
   return { ok: true };
 }
 
-/** Delete forever (ADR-305): only on the user's confirm. Not backed up, so no change is reported. */
-export const deleteForever = (key: string, database = db) => database.recentlyDeleted.delete(key);
+/** Delete forever (ADR-305): only on the user's confirm. Marked for the next backup only (ADR-311). */
+export const deleteForever = (key: string, database = db) =>
+  database.recentlyDeleted.delete(key).then(() => backedUpRows('recentlyDeleted', [key]));
 
 /**
  * The 30-day purge (ADR-305), run once at app start: removes the rows deleted more than 30 × 24 h before `now` whose
@@ -447,14 +459,16 @@ export async function purgeRecentlyDeleted(now = new Date(), database = db): Pro
       return false;
     }
   };
-  return database.transaction('rw', database.recentlyDeleted, async () => {
+  const gone = await database.transaction('rw', database.recentlyDeleted, async () => {
     const old = (await database.recentlyDeleted.toArray()).filter((r) => {
       const at = typeof r.deletedAt === 'string' ? Date.parse(r.deletedAt) : NaN;
       return Number.isFinite(at) && at < limit && readable(r);
     });
     await database.recentlyDeleted.bulkDelete(old.map((r) => r.key));
-    return old.length;
+    return old.map((r) => r.key);
   });
+  backedUpRows('recentlyDeleted', gone);
+  return gone.length;
 }
 
 /** The result of copying a saved row (ADR-227): the new id, or why the row could not be copied. */
@@ -646,14 +660,22 @@ export async function clearDecors(database = db): Promise<void> {
 
 /** A new band-list import replaces the list (ADR-212), as the decor list does. */
 export async function replaceBands(bands: Band[], database = db): Promise<void> {
-  await database.transaction('rw', database.bands, async () => {
+  const old = await database.transaction('rw', database.bands, async () => {
+    const k = await database.bands.toCollection().primaryKeys();
     await database.bands.clear();
     await database.bands.bulkPut(bands);
+    return k;
   });
+  backedUpRows('bands', [...old, ...bands.map((b) => b.id)]);
 }
 /** Remove the band list from this device (ADR-255); boards keep the bands already picked. */
 export async function clearBands(database = db): Promise<void> {
-  await database.bands.clear();
+  const old = await database.transaction('rw', database.bands, async () => {
+    const k = await database.bands.toCollection().primaryKeys();
+    await database.bands.clear();
+    return k;
+  });
+  backedUpRows('bands', old);
 }
 /** The band list; unreadable rows are skipped and kept (ADR-012). */
 export async function listBands(database = db): Promise<Band[]> {
@@ -821,7 +843,8 @@ export async function deleteModelIfUnused(
   return r;
 }
 
-// Links between saved items and account records (ADR-128). Not saved work: no change is reported.
+// Links between saved items and account records (ADR-128). Not saved work: no change is reported; marked for the next
+// folder backup (ADR-311).
 export const accountLinksOf = (accountId: string, database = db): Promise<AccountLink[]> =>
   database.accountLinks.where('accountId').equals(accountId).toArray();
 export const allAccountLinks = (database = db): Promise<AccountLink[]> =>
@@ -832,9 +855,16 @@ export const loadAccountLink = (
   localId: string,
   database = db,
 ): Promise<AccountLink | undefined> => database.accountLinks.get([accountId, table, localId]);
-export const saveAccountLink = (l: AccountLink, database = db) => database.accountLinks.put(l);
+const linkKey = (l: AccountLink) => JSON.stringify([l.accountId, l.table, l.localId]);
+export const saveAccountLink = (l: AccountLink, database = db) =>
+  database.accountLinks.put(l).then((r) => {
+    backedUpRows('accountLinks', [linkKey(l)]);
+    return r;
+  });
 export const deleteAccountLink = (l: AccountLink, database = db) =>
-  database.accountLinks.delete([l.accountId, l.table, l.localId]);
+  database.accountLinks
+    .delete([l.accountId, l.table, l.localId])
+    .then(() => backedUpRows('accountLinks', [linkKey(l)]));
 
 const LAST_KEY = 'furniture-builder:last-design';
 const LAST_PROJECT_KEY = 'furniture-builder:last-project';
@@ -851,6 +881,14 @@ export async function getSetting<T>(key: string, database = db): Promise<T | und
     return undefined;
   }
 }
+/** Settings other than this device's own (`DEVICE_SETTINGS`) are marked for the next folder backup (ADR-311). */
+const settingChanged = (key: string) => {
+  if (!isDeviceSetting(key)) backedUpRows('settings', [key]);
+};
 export const setSetting = (key: string, value: unknown, database = db) =>
-  database.settings.put({ key, value });
-export const deleteSetting = (key: string, database = db) => database.settings.delete(key);
+  database.settings.put({ key, value }).then((r) => {
+    settingChanged(key);
+    return r;
+  });
+export const deleteSetting = (key: string, database = db) =>
+  database.settings.delete(key).then(() => settingChanged(key));

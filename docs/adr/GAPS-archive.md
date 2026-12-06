@@ -4825,6 +4825,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-665: Backup leaves out four tables, decision D8 open
+
+- Status: Done (ADR-311; tests/backup-all-tables.test.ts 6 passed, run 2026-12-06)
+- Origin: N475
+- Missing: Decision D8: which of settings, accountLinks, bands, recentlyDeleted belong in the backup; tests/backup-tables.test.ts pins them as left out
+- Request: MU-03 open question (audit roadmap)
+- Questions: Which of the four tables should the backup carry?
+- Suggested pick: user decides
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-669: Wardrobe walls with TV: layout not checked in a real browser
 
 - Status: Done (N476; `node tools/tv-walls/find-it.mjs` against the production preview: 12 of 12 PASS at 390 and 1280 px, run 2026-12-06)

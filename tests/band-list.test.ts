@@ -142,8 +142,8 @@ describe('the bands table (Dexie version 12)', () => {
     expect(await db.bands.get('bad')).toBeDefined();
   });
 
-  it('the band list is not part of the folder backup', () => {
-    expect(BACKUP_TABLES.map(([n]) => n as string)).not.toContain('bands');
+  it('the band list is part of the folder backup (ADR-311)', () => {
+    expect(BACKUP_TABLES.map(([n]) => n as string)).toContain('bands');
   });
 
   it('a version-11 database upgrades to 12 keeping every row of every table', async () => {

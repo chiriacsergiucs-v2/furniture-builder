@@ -1,8 +1,9 @@
 import {
   BACKUP_TABLES,
-  keyOf,
+  inBackup,
   planBackup,
   planRestore,
+  rowKey,
   rowText,
   tableFiles,
   type BackupFile,
@@ -227,11 +228,9 @@ interface TableCache {
 }
 let cache: Map<BackupTable, TableCache> | undefined;
 
-const cacheTable = (table: BackupTable, rows: unknown[]): TableCache | undefined => {
-  const key = keyOf(table);
-  const keys = rows.map((r) =>
-    r && typeof r === 'object' ? (r as Record<string, unknown>)[key] : undefined,
-  );
+const cacheTable = (table: BackupTable, all: unknown[]): TableCache | undefined => {
+  const rows = all.filter((r) => inBackup(table, r));
+  const keys = rows.map((r) => rowKey(table, r));
   if (keys.some((k) => typeof k !== 'string')) return undefined;
   return { keys, text: new Map(rows.map((r, i) => [keys[i] as string, rowText(table, r)])) };
 };
@@ -277,7 +276,7 @@ async function changedFiles(
       const need = (keys as string[]).filter((k) => !c!.text.has(k));
       const rows = need.length ? await table.bulkGet(need) : [];
       rows.forEach((r, i) => {
-        if (r !== undefined) c!.text.set(need[i], rowText(name, r));
+        if (r !== undefined && inBackup(name, r)) c!.text.set(need[i], rowText(name, r));
       });
       c.keys = keys.filter((k) => c!.text.has(k as string));
     }
@@ -360,10 +359,10 @@ async function existing() {
     db.templates.toArray(),
   ]);
   const keys: Partial<Record<BackupTable, Set<string>>> = {};
-  for (const [name, key] of BACKUP_TABLES)
+  for (const [name] of BACKUP_TABLES)
     if (name !== 'designs' && name !== 'projects' && name !== 'templates')
       keys[name] = new Set(
-        (await db.table(name).toArray()).map((r: Record<string, unknown>) => String(r[key])),
+        (await db.table(name).toArray()).map((r: unknown) => String(rowKey(name, r))),
       );
   return {
     // Every stored id, unreadable rows included: a restored item keeps its id only when it is free (G-282).
@@ -397,6 +396,7 @@ export async function restoreFiles(
   // Pictures are decoded and drawn again before they are stored, as a picked picture is (G-542); one that cannot be
   // is listed with the reason. Done before the transaction, which cannot wait on the browser's decoder.
   const kept: typeof plan.actions = [];
+  const dropped = new Set<unknown>();
   for (const a of plan.actions) {
     if (a.table !== 'images') {
       kept.push(a);
@@ -404,8 +404,10 @@ export async function restoreFiles(
     }
     const r = a.row;
     const pic = await encode(r.bytes as ArrayBuffer, r.type as string, r.name as string);
-    if (!pic.ok) plan.skipped.push({ path: a.path, reason: pic.problem });
-    else
+    if (!pic.ok) {
+      plan.skipped.push({ path: a.path, reason: pic.problem });
+      dropped.add(r.id);
+    } else
       kept.push({
         ...a,
         row: {
@@ -419,7 +421,13 @@ export async function restoreFiles(
         },
       });
   }
-  plan.actions = kept;
+  // An account link to a picture that could not be restored is not restored either (ADR-311).
+  plan.actions = kept.filter((a) => {
+    if (a.table !== 'accountLinks' || a.row.table !== 'images' || !dropped.has(a.row.localId))
+      return true;
+    plan.skipped.push({ path: a.path, reason: t('links an item this restore did not bring back') });
+    return false;
+  });
   if (!plan.actions.length) return plan;
   // One transaction over the restored tables (G-489): a row the storage refuses rolls the whole restore back, so the
   // library is never left half restored; nothing was restored before the stop, so `done` is 0.
@@ -442,7 +450,7 @@ export async function restoreFiles(
           saved.push([a.table, x.id]);
         } else {
           await db.table(a.table).add(a.row);
-          saved.push([a.table, a.row[keyOf(a.table)]]);
+          saved.push([a.table, rowKey(a.table, a.row)]);
         }
       }
     });

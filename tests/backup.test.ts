@@ -42,7 +42,12 @@ describe('folder backup plan (ADR-133)', () => {
 
   it('covers every row of every table, unreadable rows copied as they are', () => {
     const tables: Record<string, unknown[]> = Object.fromEntries(
-      BACKUP_TABLES.map(([t, key]) => [t, [{ [key]: `${t}-a` }, { [key]: `${t}-b`, junk: true }]]),
+      BACKUP_TABLES.map(([t, key]) => {
+        // A compound key (account links, ADR-311) takes each of its fields.
+        const row = (v: string) =>
+          Object.fromEntries((typeof key === 'string' ? [key] : key).map((k) => [k, v]));
+        return [t, [row(`${t}-a`), { ...row(`${t}-b`), junk: true }]];
+      }),
     );
     tables.designs = [{ id: 'bad', design: { schemaVersion: 99 } }];
     const files = planBackup(tables);
