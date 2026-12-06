@@ -374,4 +374,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-310](../adr-done/ADR-310-rework-the-new-piece-wizard-dialog.md) | Rework the New-piece wizard dialog as one live form | ADR-044, ADR-046, ADR-107, ADR-118, ADR-191, ADR-194 | ✅ Implemented |
 | [ADR-311](../adr-done/ADR-311-back-up-the-settings-bands-recently-deleted-and-account-link.md) | Back up the settings, bands, recently deleted and account links tables | ADR-128, ADR-133, ADR-235, ADR-305 | ✅ Implemented |
 | [ADR-312](../adr-done/ADR-312-one-phone-editor-the-sheet-with-the-canvas-editor-s-drawing.md) | One phone editor: the sheet with the canvas editor's drawing tools | ADR-283, ADR-284, ADR-285, ADR-286, ADR-287, ADR-288, ADR-289, ADR-290 | ✅ Implemented |
-| [ADR-313](ADR-313-drawer-groups-one-kind-of-change-at-a-time.md) | Drawer groups: one kind of change at a time | ADR-312 | Pending |
+| [ADR-313](../adr-done/ADR-313-drawer-groups-one-kind-of-change-at-a-time.md) | Drawer groups: one kind of change at a time | ADR-312 | ✅ Implemented |

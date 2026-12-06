@@ -1,7 +1,8 @@
 # ADR-313: Drawer groups: one kind of change at a time
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-06
+- Implemented: 2026-12-06 (built on the session branch; related suite 357 files passed)
 - Depends on: ADR-312
 - Design: this ADR (Decision); groups and per-target table from the session's Step 1 and Step 2 analysis (2026-12-06)
 - Backlog: N486
@@ -70,9 +71,9 @@ Shapr3D user interface refresh"; verify: not opened); the old drawer (ADR-312) i
 
 ## Done when
 
-- [ ] `groupsFor` and `shownGroup` unit-tested (`tests/drawer-groups.test.ts`).
-- [ ] 390 and 1280 px: the whole piece offers Sizing, Construction, Material, Results; Sizing shows the size fields,
+- [x] `groupsFor` and `shownGroup` unit-tested (`tests/drawer-groups.test.ts`).
+- [x] 390 and 1280 px: the whole piece offers Sizing, Construction, Material, Results; Sizing shows the size fields,
       the summary does not (`tests/find-it/drawer-groups.test.tsx`).
-- [ ] A space: Contents shows What goes here and not Doors and handles; Sizing shows "Size of this space" (same file).
-- [ ] Settings in the app bar opens Construction, no dialog (same file).
-- [ ] On by default; the More switch gives the full drawer back (same file); the earlier suites pass on the full drawer.
+- [x] A space: Contents shows What goes here and not Doors and handles; Sizing shows "Size of this space" (same file).
+- [x] Settings in the app bar opens Construction, no dialog (same file).
+- [x] On by default; the More switch gives the full drawer back (same file); the earlier suites pass on the full drawer.
