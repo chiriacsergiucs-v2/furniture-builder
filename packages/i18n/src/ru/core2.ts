@@ -778,4 +778,6 @@ export const ru_core2 = {
     'У этого узла преобразование, которое здесь нельзя править (перекос или нулевой размер).',
   'The wall ring found in the model does not match its floor, so it was not used as the outline.':
     'Кольцо стен, найденное в модели, не совпадает с её полом, поэтому контур по нему не взят.',
+  '{name} moves with it and stops at wall {n}; Move alone moves a piece by itself.':
+    '{name} движется вместе с ним и упирается в стену {n}; «Двигать отдельно» двигает изделие одно.',
 } satisfies Record<string, string>;

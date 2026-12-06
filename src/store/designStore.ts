@@ -42,7 +42,6 @@ import {
   groupItems,
   groupOf,
   mirrorItems,
-  moveItems,
   sameIds,
   turnSelection,
   ungroup,
@@ -56,6 +55,7 @@ import { countRows, countSubject, stepCount } from '../core/counts';
 import { deepestAt, drill, drillIn, insidePiece, type Selection } from '../core/selectPath';
 import { resizeBed, resizeProduct } from '../core/pieceSize';
 import { carryGroups, withGroups } from '../core/groupMove';
+import { moveUnit } from '../core/wallStop';
 import { resizeGroup } from '../core/groupSize';
 import { resizeBlocked, setAxisLocked, setSizeLocked, sizeLockBlocked } from '../core/sizeLock';
 import {
@@ -615,12 +615,15 @@ export const useDesign = create<State>((rawSet, get) => {
       // unless Alt was held (`alone`). A piece against a wall slides along it (ADR-207).
       const unit = movingSet(p, [id], !opts?.alone);
       const { dx, dz } = opts?.alone ? { dx: dxMm, dz: dzMm } : alongWalls(p, unit, dxMm, dzMm);
-      const res = unit.length > 1 ? moveItems(p, unit, dx, dz, step) : moveBy(p, id, dx, dz, step);
+      // The pieces carried along stop at the first wall one of them meets (user 2026-12-06), and the notice says so.
+      const res =
+        unit.length > 1 ? moveUnit(p, unit, [id], dx, dz, step) : moveBy(p, id, dx, dz, step);
       if (res.reason) {
         set({ notice: res.reason });
         return res.reason;
       }
       if (res.project !== p) commitProject(settleConnections(res.project, unit, !!opts?.snapped));
+      if ('stop' in res && typeof res.stop === 'string') set({ notice: res.stop });
       return null;
     },
     dropItemAt: (id, from, to, snap, alone) => {
@@ -898,12 +901,14 @@ export const useDesign = create<State>((rawSet, get) => {
       const unit = movingSet(p, get().selectedItemIds, !opts?.alone);
       // Pieces against a wall slide along it (ADR-207), unless Alt was held.
       const along = opts?.alone ? { dx, dz } : alongWalls(p, unit, dx, dz);
-      const res = moveItems(p, unit, along.dx, along.dz, step);
+      // Pieces carried along with the selection stop at the first wall (user 2026-12-06).
+      const res = moveUnit(p, unit, get().selectedItemIds, along.dx, along.dz, step);
       if (res.reason) {
         set({ notice: res.reason });
         return res.reason;
       }
       if (res.project !== p) commitProject(settleConnections(res.project, unit, !!opts?.snapped));
+      if (res.stop) set({ notice: res.stop });
       return null;
     },
     turnSelectionBy: (dir) => {
