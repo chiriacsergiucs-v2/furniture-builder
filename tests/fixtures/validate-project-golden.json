@@ -1,0 +1,236 @@
+{
+ "valid current project": [],
+ "null": [
+  "Project must be an object"
+ ],
+ "array": [
+  "Project must be an object"
+ ],
+ "empty object": [
+  "Unsupported project schemaVersion",
+  "Missing project id or name",
+  "Items missing"
+ ],
+ "schemaVersion 0": [
+  "Unsupported project schemaVersion"
+ ],
+ "schemaVersion next": [
+  "Unsupported project schemaVersion"
+ ],
+ "empty id": [
+  "Missing project id or name"
+ ],
+ "name a number": [
+  "Missing project id or name"
+ ],
+ "cutting kerf 21": [
+  "Invalid cutting settings"
+ ],
+ "items missing": [
+  "Items missing"
+ ],
+ "items not a list": [
+  "Items missing"
+ ],
+ "too many items": [
+  "Too many items: a project holds at most 2000"
+ ],
+ "item not an object": [
+  "Invalid item"
+ ],
+ "item without id": [
+  "Invalid item"
+ ],
+ "duplicate item": [
+  "Duplicate item item-a"
+ ],
+ "quantity 0": [
+  "Item quantity must be 1 to 99"
+ ],
+ "quantity 100": [
+  "Item quantity must be 1 to 99"
+ ],
+ "position below the floor": [
+  "Item position must be whole mm (height ≥ 0)"
+ ],
+ "position 0.5 mm": [
+  "Item position must be whole mm (height ≥ 0)"
+ ],
+ "rotation 45": [
+  "Item rotation must be a quarter turn"
+ ],
+ "angle 90": [
+  "Item angle must be whole degrees from 1 to 89"
+ ],
+ "angle at schemaVersion 9": [
+  "Pieces at an angle need project schemaVersion 10"
+ ],
+ "placement unknown": [
+  "Invalid item placement"
+ ],
+ "placement above itself": [
+  "Invalid item placement"
+ ],
+ "zones invalid": [
+  "Invalid item clearance zones"
+ ],
+ "lock false": [
+  "Invalid item lock"
+ ],
+ "lock at schemaVersion 5": [
+  "Locked pieces need project schemaVersion 6"
+ ],
+ "template revision 0": [
+  "Invalid kept template revision"
+ ],
+ "template revision at schemaVersion 6": [
+  "Kept template revisions need project schemaVersion 7"
+ ],
+ "link empty": [
+  "Invalid item link"
+ ],
+ "link at schemaVersion 8": [
+  "Linked copies need project schemaVersion 9"
+ ],
+ "turn lock false": [
+  "Invalid item turn lock"
+ ],
+ "turn lock at schemaVersion 18": [
+  "Turn and size locks need project schemaVersion 19"
+ ],
+ "boards lock and construction lock at schemaVersion 20": [
+  "Board and construction locks need project schemaVersion 21",
+  "Board and construction locks need project schemaVersion 21"
+ ],
+ "size locks repeated": [
+  "Invalid item size locks"
+ ],
+ "size locks at schemaVersion 18": [
+  "Turn and size locks need project schemaVersion 19"
+ ],
+ "size lock false": [
+  "Invalid item size lock"
+ ],
+ "size lock at schemaVersion 10": [
+  "Size-locked pieces need project schemaVersion 11"
+ ],
+ "template reference invalid": [
+  "Invalid template reference"
+ ],
+ "template reference at schemaVersion 11": [
+  "Template references need project schemaVersion 12"
+ ],
+ "bindings invalid": [
+  "Invalid item bindings"
+ ],
+ "value set invalid": [
+  "Invalid item value set"
+ ],
+ "item design broken": [
+  "Item item-a: Missing id or name"
+ ],
+ "item design missing": [
+  "Item item-a: Design must be an object"
+ ],
+ "run parts not a list": [
+  "Invalid run parts"
+ ],
+ "run part invalid": [
+  "Invalid run part"
+ ],
+ "run requests not a list": [
+  "Invalid run requests"
+ ],
+ "run requests at schemaVersion 3": [
+  "Trims and chosen worktops need project schemaVersion 4"
+ ],
+ "groups at schemaVersion 7": [
+  "Groups need project schemaVersion 8"
+ ],
+ "groups not a list": [
+  "Invalid groups"
+ ],
+ "group invalid": [
+  "Invalid group"
+ ],
+ "variables at schemaVersion 15": [
+  "Variables need project schemaVersion 16"
+ ],
+ "variables not a list": [
+  "Invalid variables"
+ ],
+ "common at schemaVersion 16": [
+  "Common tops and bottoms need project schemaVersion 17"
+ ],
+ "common invalid": [
+  "Invalid common top or bottom"
+ ],
+ "shared sides at schemaVersion 19": [
+  "Shared sides need project schemaVersion 20"
+ ],
+ "shared sides invalid": [
+  "Invalid shared sides"
+ ],
+ "connections at schemaVersion 17": [
+  "Connections need project schemaVersion 18"
+ ],
+ "connection invalid": [
+  "Invalid connection"
+ ],
+ "settings at schemaVersion 11": [
+  "Project settings need project schemaVersion 12"
+ ],
+ "settings plinth 501": [
+  "Project plinth height must be 0 to 500 mm"
+ ],
+ "run handles at schemaVersion 12": [
+  "Run handles and sinks need project schemaVersion 13"
+ ],
+ "run handle invalid": [
+  "Invalid run handle"
+ ],
+ "sinks invalid": [
+  "Invalid sink"
+ ],
+ "owned parts at schemaVersion 20": [
+  "Owned parts need project schemaVersion 21"
+ ],
+ "owned parts a list": [
+  "Invalid owned parts"
+ ],
+ "hobs not a list": [
+  "Invalid hobs"
+ ],
+ "worktop edges not a list": [
+  "Invalid worktop edges"
+ ],
+ "worktop joints not a list": [
+  "Invalid worktop joints"
+ ],
+ "seller items not a list": [
+  "Invalid seller items"
+ ],
+ "models at schemaVersion 4": [
+  "3D models need project schemaVersion 5"
+ ],
+ "room invalid": [
+  "Invalid room"
+ ],
+ "definition lists not a list": [
+  "Invalid definition lists"
+ ],
+ "definition lists at schemaVersion 22": [
+  "Definition lists need project schemaVersion 23"
+ ],
+ "unknown top-level key": [],
+ "many problems at once": [
+  "Missing project id or name",
+  "Invalid cutting settings",
+  "Item quantity must be 1 to 99",
+  "Item rotation must be a quarter turn",
+  "Locked pieces need project schemaVersion 6",
+  "Duplicate item item-a",
+  "Invalid run parts",
+  "Groups need project schemaVersion 8"
+ ]
+}

@@ -1,0 +1,369 @@
+{
+ "valid current fixture": [],
+ "null": [
+  "Design must be an object"
+ ],
+ "array": [
+  "Design must be an object"
+ ],
+ "string": [
+  "Design must be an object"
+ ],
+ "empty object": [
+  "Unsupported schemaVersion",
+  "Missing id or name",
+  "Materials missing"
+ ],
+ "schemaVersion 0": [
+  "Unsupported schemaVersion",
+  "Band tolerances and edgebander settings need schemaVersion 14",
+  "Split remainder order needs schemaVersion 9",
+  "Invalid leftovers for PAL 18 oak: leftovers need schemaVersion 15",
+  "Part boards need schemaVersion 4",
+  "Part board for product-1/top refers to an unknown material",
+  "Role boards need schemaVersion 6",
+  "Role board for side refers to an unknown role or material",
+  "Role and part bands need schemaVersion 8",
+  "A kit needs schemaVersion 12"
+ ],
+ "schemaVersion next": [
+  "Unsupported schemaVersion"
+ ],
+ "schemaVersion as text": [
+  "Unsupported schemaVersion"
+ ],
+ "missing id": [
+  "Missing id or name"
+ ],
+ "empty name": [
+  "Missing id or name"
+ ],
+ "cutting kerf 21": [
+  "Invalid cutting settings"
+ ],
+ "cutting not an object": [
+  "Invalid cutting settings"
+ ],
+ "materials missing": [
+  "Materials missing"
+ ],
+ "materials empty": [
+  "Materials missing"
+ ],
+ "material thickness 0": [
+  "Invalid material",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "material thickness 201": [
+  "Invalid material",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "material grain as text": [
+  "Invalid material",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "material not an object": [
+  "Invalid material"
+ ],
+ "sheet trim too large": [
+  "Invalid sheet for PAL 18 white",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "sheet length 99": [
+  "Invalid sheet for PAL 18 white",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "leftovers at schemaVersion 14": [
+  "Invalid leftovers for PAL 18 oak: leftovers need schemaVersion 15",
+  "Part board for product-1/top refers to an unknown material",
+  "Role board for side refers to an unknown role or material"
+ ],
+ "leftovers 51 pieces": [
+  "Invalid leftovers for PAL 18 oak: at most 50 pieces",
+  "Part board for product-1/top refers to an unknown material",
+  "Role board for side refers to an unknown role or material"
+ ],
+ "leftover 0.5 mm": [
+  "Invalid leftovers for PAL 18 oak: sizes must be whole mm from 1 to 20 000",
+  "Part board for product-1/top refers to an unknown material",
+  "Role board for side refers to an unknown role or material"
+ ],
+ "leftover 20 001 mm": [
+  "Invalid leftovers for PAL 18 oak: sizes must be whole mm from 1 to 20 000",
+  "Part board for product-1/top refers to an unknown material",
+  "Role board for side refers to an unknown role or material"
+ ],
+ "stock roll": [
+  "Invalid stock for PAL 16 white"
+ ],
+ "stock lengths 50": [
+  "Invalid stock lengths for PAL 16 white"
+ ],
+ "stock lengths empty": [
+  "Invalid stock lengths for PAL 16 white"
+ ],
+ "finish shiny": [
+  "Invalid finish for PAL 16 white: use matte, satin or gloss"
+ ],
+ "band unknown kind": [
+  "Invalid edge band for PAL 18 white: unknown band type",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "band every field wrong": [
+  "Invalid edge band for PAL 18 white: unknown band type, band thickness must be 0.1 to 10 mm, in tenths, band width must be whole mm from 1 to 100, band code must be text up to 60 characters, band allowance must be whole mm from 0 to 100, edgebander settings must be text up to 200 characters",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "front band width 0": [
+  "Invalid front edge band for PAL 16 white: band width must be whole mm from 1 to 100"
+ ],
+ "duplicate material": [
+  "Duplicate material pal18",
+  "Part board for product-1/top refers to an unknown material",
+  "Role board for side refers to an unknown role or material"
+ ],
+ "material with bad sheet and bad finish": [
+  "Invalid sheet for PAL 18 white",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material"
+ ],
+ "product missing": [
+  "Invalid product"
+ ],
+ "product params missing": [
+  "Invalid product"
+ ],
+ "unknown product kind": [
+  "Unknown product kind"
+ ],
+ "width 600.5": [
+  "width must be a whole number of mm"
+ ],
+ "height negative": [
+  "height must be a whole number of mm"
+ ],
+ "depth over 100 m": [
+  "depth must be a whole number of mm"
+ ],
+ "body material unknown": [
+  "bodyMaterialId refers to an unknown material"
+ ],
+ "drawer settings missing": [
+  "Invalid drawer settings"
+ ],
+ "drawer box material unknown": [
+  "boxMaterialId refers to an unknown material"
+ ],
+ "top joint wrong": [
+  "Invalid top joint"
+ ],
+ "bottom joint wrong": [
+  "Invalid bottom joint"
+ ],
+ "top kind wrong": [
+  "Invalid top kind"
+ ],
+ "top layers 3": [
+  "topLayers must be 1 or 2"
+ ],
+ "shelf clearance 21": [
+  "shelfClearance must be a whole number of mm"
+ ],
+ "pin row setback 7": [
+  "pinRowSetback must be 8 to 300 mm"
+ ],
+ "front style wrong": [
+  "Invalid front style"
+ ],
+ "mount wrong": [
+  "Invalid mount"
+ ],
+ "back wrong": [
+  "Invalid back"
+ ],
+ "open both sides with a back": [
+  "Open both sides needs a piece with no back"
+ ],
+ "open both sides at schemaVersion 10": [
+  "Open both sides needs schemaVersion 11"
+ ],
+ "unknown space kind": [
+  "Unknown space kind bin"
+ ],
+ "split with one size short": [
+  "Invalid split"
+ ],
+ "drawers count 0": [
+  "Invalid drawer count"
+ ],
+ "duplicate space id": [
+  "Duplicate space id left-1"
+ ],
+ "interior missing": [
+  "Invalid space"
+ ],
+ "remainder order at schemaVersion 8": [
+  "Split remainder order needs schemaVersion 9"
+ ],
+ "stagger at schemaVersion 9": [
+  "Staggered rows need schemaVersion 10",
+  "Invalid staggered rows"
+ ],
+ "band guide at schemaVersion 13": [
+  "Band tolerances and edgebander settings need schemaVersion 14"
+ ],
+ "part boards at schemaVersion 3": [
+  "Part boards need schemaVersion 4"
+ ],
+ "part board unknown material": [
+  "Part board for x refers to an unknown material"
+ ],
+ "part boards not an object": [
+  "Invalid part boards"
+ ],
+ "role boards at schemaVersion 5": [
+  "Role boards need schemaVersion 6"
+ ],
+ "role board unknown role": [
+  "Role board for lid refers to an unknown role or material"
+ ],
+ "part bands at schemaVersion 7": [
+  "Role and part bands need schemaVersion 8"
+ ],
+ "role band unknown role": [
+  "Invalid band for lid"
+ ],
+ "part band invalid": [
+  "Invalid band for x"
+ ],
+ "owned parts at schemaVersion 8": [
+  "Owned parts need schemaVersion 9",
+  "Invalid owned parts"
+ ],
+ "variables at schemaVersion 8": [
+  "Piece variables need schemaVersion 9"
+ ],
+ "variables not a list": [
+  "Invalid variables"
+ ],
+ "seller products at schemaVersion 4": [
+  "Seller products need schemaVersion 5"
+ ],
+ "hardware product invalid": [
+  "Invalid hardware product for hinge"
+ ],
+ "seller items not a list": [
+  "Invalid seller items"
+ ],
+ "catalog not an object": [
+  "Invalid catalog metadata"
+ ],
+ "catalog brand a number": [
+  "Invalid catalog brand"
+ ],
+ "kit at schemaVersion 11": [
+  "A kit needs schemaVersion 12"
+ ],
+ "kit empty": [
+  "Invalid kit"
+ ],
+ "kit edit twice": [
+  "Invalid kit"
+ ],
+ "catalog origin invalid": [
+  "Invalid catalog origin"
+ ],
+ "origin room Custom at schemaVersion 11": [
+  "The room Custom needs schemaVersion 12"
+ ],
+ "origin rooms at schemaVersion 8": [
+  "Catalog origin rooms need schemaVersion 9",
+  "Invalid catalog origin rooms"
+ ],
+ "origin link javascript": [
+  "Catalog source link must be an http(s) address"
+ ],
+ "assembly at schemaVersion 8": [
+  "Assembly steps need schemaVersion 9"
+ ],
+ "assembly not an object": [
+  "Invalid assembly steps"
+ ],
+ "many problems at once": [
+  "Band tolerances and edgebander settings need schemaVersion 14",
+  "Split remainder order needs schemaVersion 9",
+  "Invalid cutting settings",
+  "Missing id or name",
+  "Invalid material",
+  "Invalid leftovers for PAL 18 oak: leftovers need schemaVersion 15",
+  "Part boards need schemaVersion 4",
+  "Part board for product-1/top refers to an unknown material",
+  "Role boards need schemaVersion 6",
+  "Role board for side refers to an unknown role or material",
+  "Role and part bands need schemaVersion 8",
+  "A kit needs schemaVersion 12",
+  "boxMaterialId refers to an unknown material",
+  "bottomMaterialId refers to an unknown material",
+  "width must be a whole number of mm",
+  "bodyMaterialId refers to an unknown material",
+  "frontMaterialId refers to an unknown material",
+  "backMaterialId refers to an unknown material",
+  "Invalid top joint",
+  "Unknown space kind nothing"
+ ],
+ "corner mount at schemaVersion 6": [
+  "Corner mount needs schemaVersion 7"
+ ],
+ "corner variant wrong": [
+  "Invalid corner variant"
+ ],
+ "corner wing interior missing": [
+  "Invalid space"
+ ],
+ "desk support wrong": [
+  "Invalid support"
+ ],
+ "desk pedestal missing": [
+  "Invalid pedestal"
+ ],
+ "desk modesty wrong": [
+  "Invalid modesty panel"
+ ],
+ "loose panels not a list": [
+  "Invalid panel list"
+ ],
+ "loose panel quantity 0 and a bad joint": [
+  "Quantity of Panel must be 1 to 100",
+  "Invalid joint"
+ ]
+}
