@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 7,
+  "id": "design-1",
+  "name": "Blind corner base",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "materials": [
+    {
+      "id": "pal18",
+      "name": "PAL 18 white",
+      "thickness": 18,
+      "grain": false,
+      "color": "#ecebe6",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      },
+      "band": {
+        "kind": "abs",
+        "thickness": 10,
+        "width": 22
+      }
+    },
+    {
+      "id": "pal18oak",
+      "name": "PAL 18 oak",
+      "thickness": 18,
+      "grain": true,
+      "color": "#c9a36b",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "pal16",
+      "name": "PAL 16 white",
+      "thickness": 16,
+      "grain": false,
+      "color": "#f1f0ea",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "mdf18",
+      "name": "MDF 18 painted",
+      "thickness": 18,
+      "grain": false,
+      "color": "#b9c4c9",
+      "sheet": {
+        "length": 2440,
+        "width": 1220,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "hdf3",
+      "name": "HDF 3",
+      "thickness": 3,
+      "grain": false,
+      "color": "#a89a86",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    }
+  ],
+  "product": {
+    "kind": "corner",
+    "id": "product-1",
+    "params": {
+      "variant": "blind",
+      "side": "left",
+      "width": 1000,
+      "wingWidth": 900,
+      "blindWidth": 610,
+      "height": 720,
+      "depth": 560,
+      "bodyMaterialId": "pal18",
+      "frontMaterialId": "pal18",
+      "backMaterialId": "pal18",
+      "top": "over",
+      "back": "applied",
+      "backInset": 15,
+      "plinthHeight": 100,
+      "plinthSetback": 50,
+      "frontGap": 3,
+      "shelfSetback": 20,
+      "drawers": {
+        "sideClearance": 13,
+        "verticalClearance": 30,
+        "rearClearance": 10,
+        "runnerLengths": [250, 300, 350, 400, 450, 500, 550, 600],
+        "boxMaterialId": "pal18",
+        "bottomMaterialId": "pal18"
+      },
+      "interior": {
+        "id": "main-1",
+        "kind": "shelves",
+        "count": 1,
+        "front": {
+          "kind": "doors",
+          "count": 1,
+          "hinge": "right"
+        }
+      },
+      "wingInterior": {
+        "id": "wing-1",
+        "kind": "shelves",
+        "count": 1,
+        "front": null
+      },
+      "mount": "wall",
+      "mountHeight": 1450
+    }
+  },
+  "cutting": {
+    "kerf": 4
+  },
+  "partMaterials": {
+    "product-1/main:product-1/top": "pal18oak"
+  },
+  "roleMaterials": {
+    "side": "pal18oak"
+  }
+}

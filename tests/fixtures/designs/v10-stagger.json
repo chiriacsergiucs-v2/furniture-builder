@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 10,
+  "id": "design-1",
+  "name": "Sideboard",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "materials": [
+    {
+      "id": "pal18",
+      "name": "PAL 18 white",
+      "thickness": 18,
+      "grain": false,
+      "color": "#ecebe6",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      },
+      "band": {
+        "kind": "abs",
+        "thickness": 10,
+        "width": 22
+      }
+    },
+    {
+      "id": "pal18oak",
+      "name": "PAL 18 oak",
+      "thickness": 18,
+      "grain": true,
+      "color": "#c9a36b",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "pal16",
+      "name": "PAL 16 white",
+      "thickness": 16,
+      "grain": false,
+      "color": "#f1f0ea",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "mdf18",
+      "name": "MDF 18 painted",
+      "thickness": 18,
+      "grain": false,
+      "color": "#b9c4c9",
+      "sheet": {
+        "length": 2440,
+        "width": 1220,
+        "trim": 10,
+        "count": null
+      }
+    },
+    {
+      "id": "hdf3",
+      "name": "HDF 3",
+      "thickness": 3,
+      "grain": false,
+      "color": "#a89a86",
+      "sheet": {
+        "length": 2800,
+        "width": 2070,
+        "trim": 10,
+        "count": null
+      }
+    }
+  ],
+  "product": {
+    "kind": "cabinet",
+    "id": "product-1",
+    "params": {
+      "width": 1600,
+      "height": 800,
+      "depth": 450,
+      "bodyMaterialId": "pal18",
+      "frontMaterialId": "pal18",
+      "backMaterialId": "pal18",
+      "top": "over",
+      "back": "applied",
+      "backInset": 15,
+      "plinthHeight": 80,
+      "plinthSetback": 40,
+      "frontGap": 3,
+      "shelfSetback": 20,
+      "shelfClearance": 1,
+      "pinRowSetback": 37,
+      "drawers": {
+        "sideClearance": 13,
+        "verticalClearance": 30,
+        "rearClearance": 10,
+        "runnerLengths": [250, 300, 350, 400, 450, 500, 550, 600],
+        "boxMaterialId": "pal18",
+        "bottomMaterialId": "pal18"
+      },
+      "interior": {
+        "id": "space-1",
+        "kind": "split",
+        "axis": "y",
+        "sizes": [
+          {
+            "mode": "fr",
+            "value": 1
+          },
+          {
+            "mode": "fr",
+            "value": 1
+          },
+          {
+            "mode": "fr",
+            "value": 1
+          }
+        ],
+        "children": [
+          {
+            "id": "space-2",
+            "kind": "split",
+            "axis": "x",
+            "sizes": [
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 200
+              },
+              {
+                "mode": "mm",
+                "value": 234
+              },
+              {
+                "mode": "mm",
+                "value": 200
+              }
+            ],
+            "children": [
+              {
+                "id": "space-3",
+                "kind": "empty"
+              },
+              {
+                "id": "space-4",
+                "kind": "empty"
+              },
+              {
+                "id": "space-5",
+                "kind": "empty"
+              },
+              {
+                "id": "space-6",
+                "kind": "empty"
+              },
+              {
+                "id": "space-7",
+                "kind": "empty"
+              },
+              {
+                "id": "space-8",
+                "kind": "empty"
+              }
+            ]
+          },
+          {
+            "id": "space-9",
+            "kind": "split",
+            "axis": "x",
+            "sizes": [
+              {
+                "mode": "mm",
+                "value": 360
+              },
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 292
+              }
+            ],
+            "children": [
+              {
+                "id": "space-10",
+                "kind": "empty"
+              },
+              {
+                "id": "space-11",
+                "kind": "empty"
+              },
+              {
+                "id": "space-12",
+                "kind": "empty"
+              },
+              {
+                "id": "space-13",
+                "kind": "empty"
+              },
+              {
+                "id": "space-14",
+                "kind": "empty"
+              }
+            ]
+          },
+          {
+            "id": "space-15",
+            "kind": "split",
+            "axis": "x",
+            "sizes": [
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 200
+              },
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 200
+              },
+              {
+                "mode": "mm",
+                "value": 280
+              },
+              {
+                "mode": "mm",
+                "value": 234
+              }
+            ],
+            "children": [
+              {
+                "id": "space-16",
+                "kind": "empty"
+              },
+              {
+                "id": "space-17",
+                "kind": "empty"
+              },
+              {
+                "id": "space-18",
+                "kind": "empty"
+              },
+              {
+                "id": "space-19",
+                "kind": "empty"
+              },
+              {
+                "id": "space-20",
+                "kind": "empty"
+              },
+              {
+                "id": "space-21",
+                "kind": "empty"
+              }
+            ]
+          }
+        ],
+        "front": null,
+        "stagger": {
+          "widths": [200, 280, 360],
+          "seed": 7
+        }
+      }
+    }
+  },
+  "cutting": {
+    "kerf": 4
+  },
+  "partMaterials": {
+    "product-1/top": "pal18oak"
+  },
+  "roleMaterials": {
+    "side": "pal18oak"
+  },
+  "partBands": {
+    "product-1/top": {
+      "kind": "pvc",
+      "thickness": 20,
+      "width": 22
+    }
+  }
+}
