@@ -7,7 +7,7 @@
  */
 import { t } from '@furniture-builder/i18n';
 import { movingSet } from './connections';
-import { carryGroups, withGroups } from './groupMove';
+import { carryGroups } from './groupMove';
 import {
   carriedBy,
   moveBlocked,
@@ -423,8 +423,9 @@ function plan(ctx: Ctx, action: MoveToAction): Plan {
 function context(project: Project, id: string): Ctx | null {
   const item = project.items.find((i) => i.id === id);
   if (!item) return null;
-  // Pieces resting on it and the other pieces of its group move with it (ADR-031, ADR-148): not in the way.
-  const group = new Set(withGroups(project, [id]).filter((m) => m !== id));
+  // Pieces resting on it, the other pieces of its group and its connected pieces move with it (ADR-031, ADR-148,
+  // ADR-168): not in the way, and the first of them to touch a wall stops it (user 2026-12-06).
+  const group = new Set(movingSet(project, [id]).filter((m) => m !== id));
   const riding = new Set(carriedBy(project, [id, ...group]).map((i) => i.id));
   const pieces = project.items.map((i) => placeItem(i));
   const me = pieces.find((p) => p.item.id === id)!;
