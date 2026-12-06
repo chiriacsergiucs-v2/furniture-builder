@@ -113,6 +113,11 @@ export interface RenderOptions {
   hints?: boolean;
   /** Seeds the device (localStorage, the fresh IndexedDB) after storage is reset and before the app's modules load. */
   seed?: () => void | Promise<void>;
+  /**
+   * Keep drawer groups on (ADR-313, the app's default). Off by default here: the tests written before them find every
+   * block of the full drawer, the old side behind More; `tests/find-it/drawer-groups.test.tsx` passes `true`.
+   */
+  drawerGroups?: boolean;
 }
 
 /**
@@ -128,6 +133,7 @@ export async function renderApp(width: number, options: RenderOptions = {}) {
   vi.resetModules();
   for (const flag of options.old ?? []) localStorage.setItem(OLD_SIDE[flag], 'off');
   if (!options.hints) localStorage.setItem('fb:canvas-coach', 'done');
+  if (!options.drawerGroups) localStorage.setItem('fb:drawerGroups', 'off');
   await options.seed?.();
   // The languages stored on the device (ADR-153, ADR-157), read before the app's modules, and the chosen language's
   // dictionary loaded before them (ADR-229), as main.tsx does.

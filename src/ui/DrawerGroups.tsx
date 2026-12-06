@@ -1,0 +1,140 @@
+import { createContext, useContext, type ReactNode } from 'react';
+import { t } from '@furniture-builder/i18n';
+import { useDesign } from '../store/designStore';
+import { useUi } from '../store/uiStore';
+import { useRoomMode } from '../store/useRoomMode';
+import { useDrawerGroups } from '../store/useDrawerGroups';
+import { groupsFor, shownGroup, type DrawerGroup, type DrawerTarget } from '../store/drawerGroups';
+import { findInProduct } from '../core/design';
+
+/**
+ * Drawer groups (ADR-313): a row of group buttons heads the editor drawer, one per category of actions the selection
+ * offers; the drawer then shows only that group's blocks. Blocks say their group with `drawerGroup` on `Section` and
+ * `Group`, or inside `InGroup`; a block with none is the summary and always shows. Outside the drawer (the dialogs)
+ * and while the flag is off, every block shows, as before.
+ */
+
+const GROUP_LABEL: Record<DrawerGroup, () => string> = {
+  sizing: () => t('Sizing'),
+  contents: () => t('Contents'),
+  divide: () => t('Divide'),
+  fronts: () => t('Fronts'),
+  position: () => t('Position'),
+  selection: () => t('Selection'),
+  lifecycle: () => t('Piece'),
+  materials: () => t('Material'),
+  construction: () => t('Construction'),
+  results: () => t('Results'),
+};
+
+interface Shown {
+  /** True inside the drawer while drawer groups are on and the selection offers groups. */
+  on: boolean;
+  /** The group shown; null = the summary. */
+  group: DrawerGroup | null;
+}
+const ShownCtx = createContext<Shown>({ on: false, group: null });
+
+/** A block's drawer group, or several when it serves each of them. */
+export type GroupTag = DrawerGroup | readonly DrawerGroup[];
+
+const matchTag = (g: GroupTag, group: DrawerGroup | null) =>
+  !!group && (typeof g === 'string' ? g === group : g.includes(group));
+
+/** Whether a block of group `g` shows here (always, outside a filtering drawer). */
+export function useShowGroup(g: GroupTag | undefined): boolean {
+  const s = useContext(ShownCtx);
+  return !g || !s.on || matchTag(g, s.group);
+}
+
+/** True while the drawer filters by group and shows `g`, so a block can show what the full drawer hides. */
+export function useGroupOpen(g: GroupTag | undefined): boolean {
+  const s = useContext(ShownCtx);
+  return !!g && s.on && matchTag(g, s.group);
+}
+
+/** True while the drawer filters by group (the summary or a group is shown). */
+export function useGroupsOn(): boolean {
+  return useContext(ShownCtx).on;
+}
+
+/** Hides its children in a filtering drawer: Settings blocks that Sizing holds there (ADR-313). */
+export function SizeOutsideGroups({ children }: { children: ReactNode }) {
+  return useGroupsOn() ? null : <>{children}</>;
+}
+
+/** Shows its children only where group `g` shows. */
+export function InGroup({ g, children }: { g: GroupTag; children: ReactNode }) {
+  return useShowGroup(g) ? <>{children}</> : null;
+}
+
+/** What the drawer edits now, from the store (ADR-313). */
+function useDrawerTarget(): DrawerTarget {
+  const room = useRoomMode();
+  const kit = useDesign((s) => !!s.design.catalog?.kit);
+  const inProject = useDesign((s) => !!s.project && !s.editingItemId);
+  const pieces = useDesign((s) => (inProject ? s.selectedItemIds.length : 0));
+  const model = useDesign(
+    (s) =>
+      inProject &&
+      s.selectedItemIds.length === 1 &&
+      !!s.project?.models?.some((m) => m.id === s.selectedItemId),
+  );
+  const pinnedId = useUi((s) => s.pinnedId);
+  const space = useDesign((s) => {
+    // In a project only the drilled piece's spaces count (ADR-088).
+    if (inProject && (s.selectedItemIds.length !== 1 || s.drillItemId !== s.selectedItemId))
+      return null;
+    const id = pinnedId ?? s.selectedId;
+    if (typeof id !== 'string') return null;
+    const f = findInProduct(s.design.product, id);
+    return f ? (f.space.kind === 'split' ? 'split' : 'leaf') : null;
+  });
+  return { where: inProject ? 'project' : 'piece', kit, room, pieces, model, space };
+}
+
+/** The groups offered now and the one shown, or `on: false` when the flag is off or nothing is offered. */
+export function useDrawerGroupState(): Shown & { offered: DrawerGroup[] } {
+  const [flag] = useDrawerGroups();
+  const target = useDrawerTarget();
+  const last = useUi((s) => s.drawerGroup);
+  const offered = flag ? groupsFor(target) : [];
+  return { on: offered.length > 0, group: shownGroup(last, offered), offered };
+}
+
+/**
+ * Opens group `g` in the drawer when the selection offers it (the app bar's Settings and Material, ADR-313); false
+ * when it does not, so the caller opens its dialog as before.
+ */
+export function openDrawerGroup(g: DrawerGroup, offered: DrawerGroup[]): boolean {
+  if (!offered.includes(g) || useUi.getState().mode !== 'compose') return false;
+  useUi.getState().setDrawerGroup(g);
+  useUi.getState().askSheet('full');
+  return true;
+}
+
+/** The drawer's group row and the filter for its blocks (ADR-313). */
+export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
+  const { on, group, offered } = useDrawerGroupState();
+  const setGroup = useUi((s) => s.setDrawerGroup);
+  return (
+    <ShownCtx.Provider value={{ on, group }}>
+      {on && (
+        <div className="drawer-groups" role="toolbar" aria-label={t('What to change')}>
+          {offered.map((g) => (
+            <button
+              key={g}
+              type="button"
+              className={`btn chip${group === g ? ' on' : ''}`}
+              aria-pressed={group === g}
+              onClick={() => setGroup(group === g ? null : g)}
+            >
+              {GROUP_LABEL[g]()}
+            </button>
+          ))}
+        </div>
+      )}
+      {children}
+    </ShownCtx.Provider>
+  );
+}

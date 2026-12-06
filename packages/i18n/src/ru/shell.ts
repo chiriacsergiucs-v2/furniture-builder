@@ -478,4 +478,8 @@ export const ru_shell = {
   'Check: {message}': 'Проверка: {message}',
   'Open Checks': 'Открыть проверки',
   'Select it': 'Выбрать',
+  // Drawer groups (ADR-313).
+  'Drawer groups': 'Группы в панели',
+  'on: one kind of change at a time': 'вкл.: один вид изменений за раз',
+  'off: every control in the drawer': 'выкл.: все настройки в панели',
 } satisfies Record<string, string>;

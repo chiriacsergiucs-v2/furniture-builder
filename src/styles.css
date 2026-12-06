@@ -8408,3 +8408,33 @@ fieldset.group-locked {
 .info-adrs {
   margin-bottom: var(--s-2);
 }
+
+/* Drawer groups (ADR-313): one row of group buttons heads the drawer; the drawer shows only the group picked. */
+.drawer-groups {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--s-2);
+  overflow-x: auto;
+  padding: var(--s-2) 0;
+  background: var(--surface);
+  scrollbar-width: thin;
+}
+.drawer-groups .btn {
+  flex: none;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.drawer-groups .btn[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--ink);
+}
+.group-body-host .results-block {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--s-2);
+}

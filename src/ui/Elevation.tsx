@@ -172,7 +172,11 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
             select(null);
             const label =
               field === 'Width' ? t('Width') : field === 'Height' ? t('Height') : t('Depth');
-            openLens({ tab: OVERVIEW, focus: (body) => controlByLabel(body, label) });
+            openLens({
+              tab: OVERVIEW,
+              group: 'sizing',
+              focus: (body) => controlByLabel(body, label),
+            });
           },
         }
       : undefined;
@@ -194,6 +198,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
             select(partParent);
             openLens({
               tab: t('Division'),
+              group: 'sizing',
               focus: (body) => body.querySelector<HTMLElement>(`[data-part-id="${part}"] input`),
             });
           },

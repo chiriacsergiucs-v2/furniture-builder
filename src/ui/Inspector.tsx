@@ -104,6 +104,11 @@ import {
   PanelEditor,
   PieceInfo,
 } from './Editors';
+import { InGroup, useGroupOpen, useGroupsOn, useShowGroup } from './DrawerGroups';
+import type { DrawerGroup } from '../store/drawerGroups';
+
+/** The Division block serves two drawer groups (ADR-313): its layout under Divide, its part sizes under Sizing. */
+const DIVISION_GROUPS: readonly DrawerGroup[] = ['divide', 'sizing'];
 
 /**
  * The space the drawer shows (ADR-269): the pinned space while it exists in this piece, else the selection. A pin whose
@@ -261,7 +266,9 @@ export function InsideEditor() {
           {t('Tap the piece again to pick a space inside it; each tap goes one level smaller.')}
         </InfoTip>
       </p>
-      <CountStepper />
+      <InGroup g="contents">
+        <CountStepper />
+      </InGroup>
     </>
   );
 }
@@ -286,6 +293,8 @@ function ComposeStart() {
   );
   const setSettingsOpen = useUi((s) => s.setSettingsOpen);
   const partCount = useDesign((s) => s.model.panels.length);
+  // Drawer groups (ADR-313): Sizing shows the piece's size whatever is selected.
+  const sizingOpen = useGroupOpen('sizing');
   const roots = productRoots(prod);
   return (
     <div className="inspector compose-start">
@@ -311,8 +320,10 @@ function ComposeStart() {
       </header>
       <EnteredStatus />
       <StructureTree />
-      {whole && (
-        <PieceSize product={prod} onChange={resize} locked={sizeLocked} lockedKeys={lockedKeys} />
+      {(whole || sizingOpen) && (
+        <InGroup g="sizing">
+          <PieceSize product={prod} onChange={resize} locked={sizeLocked} lockedKeys={lockedKeys} />
+        </InGroup>
       )}
       {roots.map((r) => (
         <button key={r.root.id} type="button" className="row-btn" onClick={() => select(r.root.id)}>
@@ -606,9 +617,12 @@ function SpaceEditor({
   // What goes here (ADR-312): on a phone the first block of the sheet, right under the title, so a tapped space is one
   // more tap from Shelves or Drawers; on a desktop it stays after Divide.
   const phone = useMediaQuery(PHONE);
+  // Drawer groups (ADR-313): sizes show only under Sizing, so the drawer heights leave Contents there.
+  const groupsOn = useGroupsOn();
+  const sizingOpen = useGroupOpen('sizing');
   const contents =
     space.kind === 'split' ? null : (
-      <Section title={t('Contents')}>
+      <Section title={t('Contents')} drawerGroup="contents">
         <Segmented<SpaceKind>
           label={t('What goes here')}
           value={space.kind}
@@ -656,7 +670,7 @@ function SpaceEditor({
             onChange={(v) => set((s) => setDrawerCount(s, v))}
           />
         )}
-        {space.kind === 'drawers' && space.count > 1 && (
+        {space.kind === 'drawers' && space.count > 1 && !groupsOn && (
           <DrawerHeights space={space} onChange={set} />
         )}
         {space.kind === 'drawers' && !space.front && (
@@ -777,6 +791,8 @@ function SpaceEditor({
 
       {phone && contents}
 
+      {sizingOpen && <SpaceSize space={space} parent={parent} onChange={set} onSelect={select} />}
+
       <StructureTree />
 
       {diags.length > 0 && (
@@ -794,7 +810,7 @@ function SpaceEditor({
       )}
 
       {space.kind !== 'split' && (
-        <Section title={t('Divide this space')}>
+        <Section title={t('Divide this space')} drawerGroup="divide">
           <div className="split-actions">
             <button type="button" className="btn outline" onClick={() => divide('x')}>
               {t('Side by side')}
@@ -806,7 +822,7 @@ function SpaceEditor({
         </Section>
       )}
       {space.kind === 'split' ? (
-        <Section title={t('Division')}>
+        <Section title={t('Division')} drawerGroup={DIVISION_GROUPS}>
           <SplitEditor space={space} onChange={set} onSelect={select} />
         </Section>
       ) : (
@@ -815,6 +831,7 @@ function SpaceEditor({
 
       <Section
         title={t('Doors and handles')}
+        drawerGroup="fronts"
         info={
           space.kind === 'drawers' &&
           space.front && (
@@ -849,7 +866,7 @@ function SpaceEditor({
         )}
       </Section>
 
-      <Group title={t('Layouts')} defaultOpen={false}>
+      <Group title={t('Layouts')} defaultOpen={false} drawerGroup="divide">
         <LayoutPicker space={space} onChange={set} />
       </Group>
       {parent && (
@@ -1037,16 +1054,64 @@ function DrawerHeights({
   );
 }
 
+/**
+ * A space's own size, in its drawer's Sizing group (ADR-313): the size row of its part in the split around it (a part's
+ * size lives in its parent's Division), and its drawer heights. The same controls the Division block and Contents
+ * show, editing the same values.
+ */
+function SpaceSize({
+  space,
+  parent,
+  onChange,
+  onSelect,
+}: {
+  space: Space;
+  parent: Space | undefined;
+  onChange: (fn: (s: Space) => Space) => void;
+  onSelect: (id: Selection) => void;
+}) {
+  const update = useDesign((s) => s.updateSpace);
+  const drawers = space.kind === 'drawers' && space.count > 1;
+  return (
+    <Section title={t('Size of this space')}>
+      {parent?.kind === 'split' ? (
+        <SplitEditor
+          space={parent}
+          only={space.id}
+          onChange={(fn) => update(parent.id, fn)}
+          onSelect={onSelect}
+        />
+      ) : (
+        <>
+          <p className="hint">
+            {t('This space fills the whole piece: change the size of the piece.')}
+          </p>
+          <button type="button" className="btn outline sm" onClick={() => onSelect(null)}>
+            {t('Select the whole piece')}
+          </button>
+        </>
+      )}
+      {drawers && <DrawerHeights space={space} onChange={onChange} />}
+    </Section>
+  );
+}
+
 function SplitEditor({
   space,
   onChange,
   onSelect,
+  only,
 }: {
   space: Extract<Space, { kind: 'split' }>;
   onChange: (fn: (s: Space) => Space) => void;
   onSelect: (id: string) => void;
+  /** Only this part's size row (a space's own size in its drawer's Sizing group, ADR-313). */
+  only?: string;
 }) {
   const openings = useDesign((s) => s.model.spaces);
+  // Drawer groups (ADR-313): the layout (direction, parts, stagger, remove) under Divide, the sizes under Sizing.
+  const showLayout = useShowGroup('divide') && !only;
+  const showSizes = useShowGroup('sizing') || !!only;
   // In a project (ADR-166): a fixed size can follow a variable; the ƒ button binds it.
   const project = useDesign((s) => s.project);
   const drillId = useDesign((s) => s.drillItemId);
@@ -1109,98 +1174,116 @@ function SplitEditor({
               : middle(i);
   return (
     <>
-      <Segmented<'x' | 'y'>
-        label={t('Direction')}
-        value={space.axis}
-        options={[
-          { value: 'x', label: t('Side by side') },
-          { value: 'y', label: t('Stacked') },
-        ]}
-        onChange={(a) => onChange((s) => (s.kind === 'split' ? { ...s, axis: a } : s))}
-      />
-      <Counter
-        label={t('Parts@@split')}
-        value={n}
-        min={2}
-        max={MAX_SPLIT_PARTS}
-        onChange={(k) => void setCount(k)}
-      />
-      <div className="field">
-        <span className="field-label">
-          {across ? t('Width of each part') : t('Height of each part')}
-        </span>
-        <ul className="parts-sizes">
-          {space.children.map((c, i) => {
-            const z = space.sizes[i];
-            const actual = openings.find((o) => o.nodeId === c.id)?.box;
-            return (
-              // data-part-id: a size tag on the drawing focuses this part's size (ADR-284).
-              <li key={c.id} data-part-id={c.id}>
-                <button type="button" className="part-name" onClick={() => onSelect(c.id)}>
-                  {names(i)}
-                </button>
-                <select
-                  aria-label={t('{name} sizing', { name: names(i) })}
-                  value={z.mode}
-                  onChange={(e) =>
-                    setSize(
-                      i,
-                      e.target.value === 'mm'
-                        ? {
-                            mode: 'mm',
-                            value: actual ? (space.axis === 'x' ? actual.w : actual.h) : 300,
-                          }
-                        : { mode: 'fr', value: 1 },
-                    )
-                  }
-                >
-                  <option value="fr">{t('Share')}</option>
-                  <option value="mm">{t('Fixed')}</option>
-                </select>
-                <SizeShareField
-                  label={
-                    z.mode === 'mm'
-                      ? across
-                        ? t('{name} width in mm', { name: names(i) })
-                        : t('{name} height in mm', { name: names(i) })
-                      : t('{name} share', { name: names(i) })
-                  }
-                  mode={z.mode}
-                  value={z.value}
-                  key={`${c.id}-${z.mode}`}
-                  disabled={z.mode === 'mm' && !!bound(c.id, i)}
-                  title={bound(c.id, i)}
-                  onChange={(v) => setSize(i, { mode: z.mode, value: v } as SplitSize)}
-                />
-                <span className="result">
-                  {actual ? t('{n} mm', { n: space.axis === 'x' ? actual.w : actual.h }) : '—'}
-                </span>
-                {drilled && <BindButton itemId={drilled.id} target={`split:${c.id}:${i}`} />}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      {space.axis === 'y' && <StaggerEditor space={space} onChange={onChange} />}
-      <button
-        type="button"
-        className="danger-link"
-        onClick={async () => {
-          // One space again with the first part's contents (ADR-246); the other parts' contents go, asked first.
-          if (
-            space.children.slice(1).some(holdsSomething) &&
-            !(await askConfirm(t('Remove the dividers? Only the first part keeps what is in it.'), {
-              confirmLabel: t('Remove'),
-              danger: true,
-              cancelFirst: true,
-            }))
-          )
-            return;
-          onChange(unsplit);
-        }}
-      >
-        {t('Remove dividers')}
-      </button>
+      {showLayout && (
+        <>
+          <Segmented<'x' | 'y'>
+            label={t('Direction')}
+            value={space.axis}
+            options={[
+              { value: 'x', label: t('Side by side') },
+              { value: 'y', label: t('Stacked') },
+            ]}
+            onChange={(a) => onChange((s) => (s.kind === 'split' ? { ...s, axis: a } : s))}
+          />
+          <Counter
+            label={t('Parts@@split')}
+            value={n}
+            min={2}
+            max={MAX_SPLIT_PARTS}
+            onChange={(k) => void setCount(k)}
+          />
+        </>
+      )}
+      {showSizes && (
+        <div className="field">
+          <span className="field-label">
+            {only
+              ? across
+                ? t('Width of this space')
+                : t('Height of this space')
+              : across
+                ? t('Width of each part')
+                : t('Height of each part')}
+          </span>
+          <ul className="parts-sizes">
+            {space.children.map((c, i) => {
+              if (only && c.id !== only) return null;
+              const z = space.sizes[i];
+              const actual = openings.find((o) => o.nodeId === c.id)?.box;
+              return (
+                // data-part-id: a size tag on the drawing focuses this part's size (ADR-284).
+                <li key={c.id} data-part-id={c.id}>
+                  <button type="button" className="part-name" onClick={() => onSelect(c.id)}>
+                    {names(i)}
+                  </button>
+                  <select
+                    aria-label={t('{name} sizing', { name: names(i) })}
+                    value={z.mode}
+                    onChange={(e) =>
+                      setSize(
+                        i,
+                        e.target.value === 'mm'
+                          ? {
+                              mode: 'mm',
+                              value: actual ? (space.axis === 'x' ? actual.w : actual.h) : 300,
+                            }
+                          : { mode: 'fr', value: 1 },
+                      )
+                    }
+                  >
+                    <option value="fr">{t('Share')}</option>
+                    <option value="mm">{t('Fixed')}</option>
+                  </select>
+                  <SizeShareField
+                    label={
+                      z.mode === 'mm'
+                        ? across
+                          ? t('{name} width in mm', { name: names(i) })
+                          : t('{name} height in mm', { name: names(i) })
+                        : t('{name} share', { name: names(i) })
+                    }
+                    mode={z.mode}
+                    value={z.value}
+                    key={`${c.id}-${z.mode}`}
+                    disabled={z.mode === 'mm' && !!bound(c.id, i)}
+                    title={bound(c.id, i)}
+                    onChange={(v) => setSize(i, { mode: z.mode, value: v } as SplitSize)}
+                  />
+                  <span className="result">
+                    {actual ? t('{n} mm', { n: space.axis === 'x' ? actual.w : actual.h }) : '—'}
+                  </span>
+                  {drilled && <BindButton itemId={drilled.id} target={`split:${c.id}:${i}`} />}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      {showLayout && space.axis === 'y' && <StaggerEditor space={space} onChange={onChange} />}
+      {showLayout && (
+        <button
+          type="button"
+          className="danger-link"
+          onClick={async () => {
+            // One space again with the first part's contents (ADR-246); the other parts' contents go, asked first.
+            if (
+              space.children.slice(1).some(holdsSomething) &&
+              !(await askConfirm(
+                t('Remove the dividers? Only the first part keeps what is in it.'),
+                {
+                  confirmLabel: t('Remove'),
+                  danger: true,
+                  cancelFirst: true,
+                },
+              ))
+            )
+              return;
+            onChange(unsplit);
+          }}
+        >
+          {t('Remove dividers')}
+        </button>
+      )}
     </>
   );
 }
@@ -1280,6 +1363,14 @@ function StaggerEditor({
   );
 }
 
+/**
+ * The whole piece's size in the Settings editors: in the drawer's Construction group it is left out, since Sizing holds
+ * it (ADR-313).
+ */
+function PieceDims({ children }: { children: ReactNode }) {
+  return useGroupsOn() ? null : <div className="dims3">{children}</div>;
+}
+
 function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material[] }) {
   const set = useDesign((s) => s.updateCabinet);
   const constructionLock = usePieceLockHint('construction');
@@ -1311,7 +1402,7 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
         </div>
       </header>
       <PieceInfo />
-      <div className="dims3">
+      <PieceDims>
         <DimensionField
           axis="width"
           label={t('Width')}
@@ -1336,7 +1427,7 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
           max={1200}
           onChange={(v) => set({ depth: v })}
         />
-      </div>
+      </PieceDims>
       <button type="button" className="link" onClick={() => select(p.interior.id)}>
         {t('Edit the interior')}
       </button>
@@ -1771,7 +1862,7 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
         ]}
         onChange={(v) => set({ side: v })}
       />
-      <div className="dims3">
+      <PieceDims>
         <DimensionField
           axis="width"
           label={blind ? t('Width') : diagonal ? t('Along each wall') : t('Back wing')}
@@ -1796,7 +1887,7 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           max={900}
           onChange={(v) => set({ depth: v })}
         />
-      </div>
+      </PieceDims>
       {diagonal ? null : blind ? (
         <MmField
           label={t('Blind section')}
@@ -2221,7 +2312,7 @@ function DeskEditor({
         <h3>{t('Desk')}</h3>
       </header>
       <PieceInfo />
-      <div className="dims3">
+      <PieceDims>
         <DimensionField
           axis="width"
           label={t('Width')}
@@ -2246,7 +2337,7 @@ function DeskEditor({
           max={1200}
           onChange={(v) => set({ depth: v })}
         />
-      </div>
+      </PieceDims>
       <Segmented<DeskSupport>
         label={t('Supports')}
         value={p.support}

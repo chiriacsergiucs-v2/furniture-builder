@@ -11,6 +11,7 @@ import { t } from '@furniture-builder/i18n';
 import { clamp } from '../core/clamp';
 import { Icon } from './icons';
 import { useUi } from '../store/uiStore';
+import { useGroupOpen, useShowGroup, type GroupTag } from './DrawerGroups';
 
 /**
  * Whole-millimetre input. Commits on blur or Enter so typing "1" on the way to "1200" never rebuilds a 1 mm cabinet.
@@ -331,10 +332,13 @@ export function Group({
   info,
   openOn,
   locked,
+  drawerGroup,
 }: {
   title: string;
   children: ReactNode;
   defaultOpen?: boolean;
+  /** The drawer group the block belongs to (ADR-313); none = the summary, always shown. */
+  drawerGroup?: GroupTag;
   id?: string;
   /** An `InfoTip` on the title row (ADR-113); it sits beside the summary, never inside it. */
   info?: ReactNode;
@@ -350,7 +354,11 @@ export function Group({
   const key = id ?? title;
   const kept = useUi((s) => s.groupOpen[key]);
   const setGroupOpen = useUi((s) => s.setGroupOpen);
-  const open = kept ?? defaultOpen;
+  const show = useShowGroup(drawerGroup);
+  // Shown as its drawer group's content (ADR-313): open, since the group was asked for.
+  const forced = useGroupOpen(drawerGroup);
+  const open = forced || (kept ?? defaultOpen);
+  if (!show) return null;
   const body = (
     <div className="group-body">
       {locked ? (
@@ -411,13 +419,18 @@ export function Section({
   children,
   aside,
   info,
+  drawerGroup,
 }: {
   title: string;
   children: ReactNode;
+  /** The drawer group the block belongs to (ADR-313); none = the summary, always shown. */
+  drawerGroup?: GroupTag;
   aside?: ReactNode;
   /** An `InfoTip` right after the title (ADR-113). */
   info?: ReactNode;
 }) {
+  const show = useShowGroup(drawerGroup);
+  if (!show) return null;
   // data-lens-key: a size tag on the drawing scrolls the sheet to its block (ADR-284, ADR-312).
   return (
     <section className="section" aria-label={title} data-lens-key={title}>

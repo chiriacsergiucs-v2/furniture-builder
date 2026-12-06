@@ -1,3 +1,4 @@
+import { SizeOutsideGroups } from './DrawerGroups';
 import { useMemo } from 'react';
 import { catalogFamilies } from '../core/catalog';
 import { applyLayout, layoutPresets } from '../core/catalog/presets';
@@ -451,24 +452,26 @@ export function PanelEditor({ p, materials }: { p: PanelParams; materials: Mater
         }))}
         onChange={(v) => set({ purpose: v })}
       />
-      <div className="dims2">
-        <DimensionField
-          axis="width"
-          label={t('Width')}
-          value={p.width}
-          min={20}
-          max={3000}
-          onChange={(v) => set({ width: v })}
-        />
-        <DimensionField
-          axis="height"
-          label={t('Height')}
-          value={p.height}
-          min={50}
-          max={3000}
-          onChange={(v) => set({ height: v })}
-        />
-      </div>
+      <SizeOutsideGroups>
+        <div className="dims2">
+          <DimensionField
+            axis="width"
+            label={t('Width')}
+            value={p.width}
+            min={20}
+            max={3000}
+            onChange={(v) => set({ width: v })}
+          />
+          <DimensionField
+            axis="height"
+            label={t('Height')}
+            value={p.height}
+            min={50}
+            max={3000}
+            onChange={(v) => set({ height: v })}
+          />
+        </div>
+      </SizeOutsideGroups>
       <Select
         label={t('Board')}
         value={p.materialId}
@@ -537,22 +540,24 @@ export function FrameEditor({ p }: { p: FrameParams }) {
       <PieceInfo />
       {b ? (
         <>
-          <div className="dims2">
-            <MmField
-              label={t('Mattress width')}
-              value={b.mattress.w}
-              min={300}
-              max={2200}
-              onChange={(v) => set({ bed: { ...b, mattress: { ...b.mattress, w: v } } })}
-            />
-            <MmField
-              label={t('Mattress length')}
-              value={b.mattress.l}
-              min={600}
-              max={2300}
-              onChange={(v) => set({ bed: { ...b, mattress: { ...b.mattress, l: v } } })}
-            />
-          </div>
+          <SizeOutsideGroups>
+            <div className="dims2">
+              <MmField
+                label={t('Mattress width')}
+                value={b.mattress.w}
+                min={300}
+                max={2200}
+                onChange={(v) => set({ bed: { ...b, mattress: { ...b.mattress, w: v } } })}
+              />
+              <MmField
+                label={t('Mattress length')}
+                value={b.mattress.l}
+                min={600}
+                max={2300}
+                onChange={(v) => set({ bed: { ...b, mattress: { ...b.mattress, l: v } } })}
+              />
+            </div>
+          </SizeOutsideGroups>
           <Select
             label={t('Mattress size')}
             info={

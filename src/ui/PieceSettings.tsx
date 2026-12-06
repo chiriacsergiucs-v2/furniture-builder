@@ -26,15 +26,20 @@ export function PieceSettingsDialog({ open, onClose }: { open: boolean; onClose:
         </button>
       }
     >
-      {open && (
-        <div className="settings-body">
-          <Inspector mode="configure" />
-          <div className="inspector boards">
-            <MaterialsPanel />
-            <FastenersPanel />
-          </div>
-        </div>
-      )}
+      {open && <PieceSettingsBody />}
     </Dialog>
+  );
+}
+
+/** A project piece's settings (ADR-090), for the dialog and the drawer's Construction group (ADR-313). */
+export function PieceSettingsBody() {
+  return (
+    <div className="settings-body">
+      <Inspector mode="configure" />
+      <div className="inspector boards">
+        <MaterialsPanel />
+        <FastenersPanel />
+      </div>
+    </div>
   );
 }
