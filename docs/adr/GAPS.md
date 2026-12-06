@@ -2240,18 +2240,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Medium
 - Fix: Click the Room switch before each room step and off before each piece step, then run pnpm regress for those scripts; blocker: each needs a browser run, cost M
 
-### G-665: Backup leaves out four tables, decision D8 open
-
-- Status: Open
-- Origin: N475
-- Missing: Decision D8: which of settings, accountLinks, bands, recentlyDeleted belong in the backup; tests/backup-tables.test.ts pins them as left out
-- Request: MU-03 open question (audit roadmap)
-- Questions: Which of the four tables should the backup carry?
-- Suggested pick: user decides
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
 ### G-666: Piece-editor edits leave projectModel stale
 
 - Status: Open
@@ -2286,4 +2274,16 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Suggested pick: Tile picture from the built project model; Add to project beside Create project
 - Work: Medium
 - Impact: Medium
+- Necessity: Low
+
+### G-670: Changes to the newly backed-up tables do not trigger an automatic backup
+
+- Status: Open
+- Origin: ADR-311
+- Missing: A change to only settings, bands, Recently deleted or account links does not start an automatic folder backup by itself; it goes into the next backup (after a saved-work change, Back up now or the .zip)
+- Request: Backup includes all tables (user 2026-12-06, G-665)
+- Questions: Should these changes start an automatic backup too?
+- Suggested pick: user decides
+- Work: Low
+- Impact: Low
 - Necessity: Low

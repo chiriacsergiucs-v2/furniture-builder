@@ -723,6 +723,13 @@ export const ru_core2 = {
     'Перегородка в ряду {i} совпадает с перегородкой в ряду выше.',
   'not a valid decor': 'неверный декор',
   'not a valid gap mark': 'неверная отметка пробела',
+  "a setting of this device's backup": 'настройка резервной копии этого устройства',
+  'not a valid setting': 'неверная настройка',
+  'not a valid band': 'неверная кромка',
+  'not a valid recently deleted item': 'неверный элемент из недавно удалённых',
+  'not a valid account link': 'неверная связь с аккаунтом',
+  'links an item this restore did not bring back':
+    'связывает элемент, который это восстановление не вернуло',
   'Missing template id or name': 'Нет id или названия шаблона',
   '3D model row must be an object': 'Строка 3D-модели должна быть объектом',
   '3D model name missing': 'Нет названия 3D-модели',

@@ -27,10 +27,19 @@ export function takeDirty(): Map<string, Set<string>> {
   return out;
 }
 
+/**
+ * Mark a row changed for the next folder backup only, with no saved-data change reported (ADR-311): settings, bands,
+ * Recently deleted and account links are backed up, but a change to them alone is not saved work and starts no backup
+ * or upload.
+ */
+export function markDirty(table: string, key: string): void {
+  let keys = dirty.get(table);
+  if (!keys) dirty.set(table, (keys = new Set()));
+  keys.add(key);
+}
+
 export function emitSavedChange(c: SavedChange): void {
-  let keys = dirty.get(c.table);
-  if (!keys) dirty.set(c.table, (keys = new Set()));
-  keys.add(c.key);
+  markDirty(c.table, c.key);
   if (!listeners.size) return;
   setTimeout(() => {
     for (const l of listeners) {

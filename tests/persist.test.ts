@@ -288,9 +288,9 @@ describe('every write reports its change (ADR-235)', () => {
         ['decors', 'x2', true],
       ],
     ],
-    // Bands are not part of the folder backup or the account (BACKUP_TABLES): no change reported, as before.
+    // Bands are backed up since ADR-311 but are not saved work: marked for the next backup only, no change reported.
     ['replaceBands', () => dbm.replaceBands([{ id: 'b1' }] as never), () => []],
-    // The band list is not backed up (ADR-212): clearing it reports nothing (ADR-255).
+    // Clearing the band list reports nothing either (ADR-255, ADR-311).
     ['clearBands', () => dbm.clearBands(), () => []],
     [
       'saveProjectTemplate',
@@ -332,7 +332,8 @@ describe('every write reports its change (ADR-235)', () => {
     ['deletePrice', () => dbm.deletePrice('pr1'), () => [['prices', 'pr1', true]]],
     ['saveModel', () => dbm.saveModel(model('mo1') as never), () => [['models', 'mo1', false]]],
     ['deleteModelIfUnused', () => dbm.deleteModelIfUnused('mo1'), () => [['models', 'mo1', true]]],
-    // Links to account records (ADR-128, named functions since ADR-223) are not saved work: no change reported.
+    // Links to account records (ADR-128, named functions since ADR-223) are not saved work: no change reported; they
+    // are marked for the next backup only (ADR-311).
     [
       'saveAccountLink',
       () => dbm.saveAccountLink({ accountId: 'a', table: 'designs', localId: 'l1' }),
@@ -343,9 +344,9 @@ describe('every write reports its change (ADR-235)', () => {
       () => dbm.deleteAccountLink({ accountId: 'a', table: 'designs', localId: 'l1' }),
       () => [],
     ],
-    // Recently deleted is not backed up (ADR-305): the move reported the delete already; this reports nothing.
+    // Recently deleted (ADR-305) is marked for the next backup only (ADR-311): this reports nothing.
     ['deleteForever', () => dbm.deleteForever('designs:x'), () => []],
-    // Device settings are not saved work: no change reported.
+    // Settings are not saved work: no change reported (marked for the next backup unless a device setting, ADR-311).
     ['setSetting', () => dbm.setSetting('k', 1), () => []],
     ['deleteSetting', () => dbm.deleteSetting('k'), () => []],
   ];
