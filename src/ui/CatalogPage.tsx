@@ -36,6 +36,7 @@ import { useCatalogFinder } from '../store/useCatalogFinder';
 import { saveRevision, useTemplates } from '../store/templatesStore';
 import { saveDesignToCatalog } from '../store/saveToCatalog';
 import { ProjectTemplateList } from './ProjectTemplates';
+import { TvWalls, useTvWalls } from './TvWalls';
 import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { CatalogSaveForm } from './SaveToCatalog';
@@ -422,39 +423,40 @@ export function CatalogPage({
         (a, b) => Number(b.variants.some((v) => v.kit)) - Number(a.variants.some((v) => v.kit)),
       ),
   })).filter((g) => g.families.length > 0);
+  const tvWalls = useTvWalls(q);
   const highlightsBlock = (
     <>
       <div className="catalog-toolbar">{search}</div>
-      {highlightGroups.length === 0 ? (
+      <TvWalls presets={tvWalls} onDone={onDone} />
+      {highlightGroups.length > 0 || tvWalls.length > 0 ? null : (
         <p className="empty center">
           <Icon name="star" />
           {q
             ? t('Nothing matches “{query}”.', { query })
             : t('Nothing highlighted yet. Mark a template as a highlight in Edit template.')}
         </p>
-      ) : (
-        highlightGroups.map((g) => (
-          <section key={g.fn} className="catalog-group highlights" aria-label={functionLabel(g.fn)}>
-            <h2 className="group-head">{functionLabel(g.fn)}</h2>
-            {g.families.map((family) => (
-              <FamilyBlock
-                key={family.id}
-                f={family}
-                q={q}
-                highlightsOnly
-                toProject={toProject}
-                safety={safety}
-                onConfirmSafety={() => toggleSafety(true)}
-                onTake={take}
-                onEdit={() => {
-                  setSource('templates');
-                  startEdit(family);
-                }}
-              />
-            ))}
-          </section>
-        ))
       )}
+      {highlightGroups.map((g) => (
+        <section key={g.fn} className="catalog-group highlights" aria-label={functionLabel(g.fn)}>
+          <h2 className="group-head">{functionLabel(g.fn)}</h2>
+          {g.families.map((family) => (
+            <FamilyBlock
+              key={family.id}
+              f={family}
+              q={q}
+              highlightsOnly
+              toProject={toProject}
+              safety={safety}
+              onConfirmSafety={() => toggleSafety(true)}
+              onTake={take}
+              onEdit={() => {
+                setSource('templates');
+                startEdit(family);
+              }}
+            />
+          ))}
+        </section>
+      ))}
     </>
   );
   const savedBlock = (

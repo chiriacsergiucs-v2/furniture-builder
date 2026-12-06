@@ -4824,3 +4824,15 @@ highest id in either file.
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-669: Wardrobe walls with TV: layout not checked in a real browser
+
+- Status: Done (N476; `node tools/tv-walls/find-it.mjs` against the production preview: 12 of 12 PASS at 390 and 1280 px, run 2026-12-06)
+- Origin: N476
+- Missing: The Highlights section was checked in jsdom only; no browser find-it at 390 and 1280 px, so page scroll and row layout are unverified.
+- Request: Add to the highlighted templates the possibility, the furniture of a L shape, C shape, G shape, and U shape furniture made of wardrobes and generally applied to the bedroom
+- Questions: None
+- Suggested pick: tools/tv-walls/find-it.mjs against the production preview
+- Work: Low
+- Impact: Low
+- Necessity: Low
