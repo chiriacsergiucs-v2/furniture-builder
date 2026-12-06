@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
-import { useRoomMode } from '../store/useRoomMode';
+import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { useDrawerGroups } from '../store/useDrawerGroups';
 import { groupsFor, shownGroup, type DrawerGroup, type DrawerTarget } from '../store/drawerGroups';
 import { findInProduct } from '../core/design';
@@ -25,6 +25,7 @@ const GROUP_LABEL: Record<DrawerGroup, () => string> = {
   materials: () => t('Material'),
   construction: () => t('Construction'),
   results: () => t('Results'),
+  room: () => t('Room'),
 };
 
 interface Shown {
@@ -105,7 +106,7 @@ export function useDrawerGroupState(): Shown & { offered: DrawerGroup[] } {
   const target = useDrawerTarget();
   const last = useUi((s) => s.drawerGroup);
   const offered = flag ? groupsFor(target) : [];
-  return { on: offered.length > 0, group: shownGroup(last, offered), offered };
+  return { on: offered.length > 0, group: shownGroup(last, offered, target.room), offered };
 }
 
 /**
@@ -133,7 +134,12 @@ export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
               type="button"
               className={`btn chip${group === g ? ' on' : ''}`}
               aria-pressed={group === g}
-              onClick={() => setGroup(group === g ? null : g)}
+              onClick={() => {
+                const next = group === g ? null : g;
+                // Room is Room mode (N474): picking it turns the room tools on, anything else turns them off.
+                setRoomMode(next === 'room');
+                setGroup(next);
+              }}
             >
               {GROUP_LABEL[g]()}
             </button>

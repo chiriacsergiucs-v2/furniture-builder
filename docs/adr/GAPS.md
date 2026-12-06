@@ -2276,13 +2276,13 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-677: Drawer groups: Room as a group, notch and rail sizes in Contents
+### G-677: Drawer groups: notch and rail sizes in Contents
 
 - Status: Open
 - Origin: ADR-313, N486
-- Missing: Room stays its own switch, not a group; notch sizes and rail drop stay in Contents. (The pieces list part is done: user 2026-12-06 "hide pieces list in project groups"; a shown group hides it, `tests/find-it/drawer-groups.test.tsx`.)
+- Missing: notch sizes and rail drop stay in Contents. (Done: the pieces list hides while a project group is shown, user 2026-12-06 "hide pieces list in project groups", N486; Room is a project group, user pick 2026-12-06, N487; both in `tests/find-it/drawer-groups.test.tsx`.)
 - Request: user 2026-12-06: if I click the sizing button it will only show the resizes of the chosen piece ... extrapolate and define the groups
-- Questions: Should Room become a group? Should notch and rail sizes move to Sizing?
+- Questions: Should notch and rail sizes move to Sizing?
 - Suggested pick: keep as built until the user reviews it on the phone
 - Work: Low-medium
 - Impact: Low-medium
