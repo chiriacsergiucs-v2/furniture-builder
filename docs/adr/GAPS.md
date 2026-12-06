@@ -2252,18 +2252,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-667: Upgrade matrix lacks version-specific fields for six versions
-
-- Status: Open
-- Origin: N475
-- Missing: Upgrade matrix fixtures for versions 2, 5, 7, 10, 11, 13 carry no field of their own (seller products, corner mount, stagger, open both sides, merged steps need shapes the sideboard fixture lacks)
-- Request: MU-02 upgrade matrix (audit roadmap)
-- Questions: none; scope
-- Suggested pick: add fixtures from pieces that carry those fields
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low-medium
-
 ### G-668: Wardrobe walls with TV: no picture on the tile and no add to the open project
 
 - Status: Open

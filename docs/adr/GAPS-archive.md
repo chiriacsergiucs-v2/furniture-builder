@@ -4837,6 +4837,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-667: Upgrade matrix lacks version-specific fields for six versions
+
+- Status: Done (N479; five extra fixtures v5, v7, v10, v11, v13; version 2 already carried its stock sheets; tests/upgrade-matrix.test.ts 5 passed, run 2026-12-06)
+- Origin: N475
+- Missing: Upgrade matrix fixtures for versions 2, 5, 7, 10, 11, 13 carry no field of their own (seller products, corner mount, stagger, open both sides, merged steps need shapes the sideboard fixture lacks)
+- Request: MU-02 upgrade matrix (audit roadmap)
+- Questions: none; scope
+- Suggested pick: add fixtures from pieces that carry those fields
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low-medium
+
 ### G-669: Wardrobe walls with TV: layout not checked in a real browser
 
 - Status: Done (N476; `node tools/tv-walls/find-it.mjs` against the production preview: 12 of 12 PASS at 390 and 1280 px, run 2026-12-06)
