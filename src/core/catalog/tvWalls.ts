@@ -25,7 +25,7 @@ const BRIDGE_HEIGHT = TV_WALL.height - BASE_HEIGHT - TV_OPENING.height;
 /** The G's return: a short open column hung under the end of the bridge. */
 const RETURN = { width: 300, height: 450 } as const;
 
-export type TvWallShape = 'L' | 'C' | 'G' | 'U';
+type TvWallShape = 'L' | 'C' | 'G' | 'U';
 
 export interface TvWallPreset {
   id: string;
@@ -97,8 +97,15 @@ function put(p: Project, x: Mm, d: Design): void {
   p.items.push({ ...made, position: { ...made.position, x, z: 0 } });
 }
 
+const NAME: Record<TvWallShape, string> = {
+  L: 'L-shape wardrobe with TV',
+  C: 'C-shape wardrobe with TV',
+  G: 'G-shape wardrobe with TV',
+  U: 'U-shape wardrobe with TV',
+};
+
 function build(shape: TvWallShape): { project: Project; x: Mm } {
-  const p = newProject(`${shape}-shape wardrobe with TV`);
+  const p = newProject(NAME[shape]);
   const W = TV_WALL.width;
   const open = TV_OPENING.width;
   if (shape === 'U') {

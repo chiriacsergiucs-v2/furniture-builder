@@ -10,7 +10,7 @@ import { saveProject } from '../store/libraryStore';
 import { Icon } from './icons';
 
 /** Whether a wardrobe wall matches the catalog search (lower-case `q`; empty matches all). */
-export const tvWallMatches = (p: TvWallPreset, q: string) =>
+const tvWallMatches = (p: TvWallPreset, q: string) =>
   !q ||
   [p.name, p.summary, tr(p.name), tr(p.summary), 'tv', 'bedroom', 'wardrobe wall'].some((s) =>
     s.toLowerCase().includes(q),
