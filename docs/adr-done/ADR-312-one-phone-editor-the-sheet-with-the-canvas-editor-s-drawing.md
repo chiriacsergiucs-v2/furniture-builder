@@ -1,16 +1,17 @@
 # ADR-312: One phone editor: the sheet with the canvas editor's drawing tools
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-06
+- Implemented: 2026-12-06 (Built on the session branch; full pnpm test 372 files passed)
 - Depends on: ADR-283, ADR-284, ADR-285, ADR-286, ADR-287, ADR-288, ADR-289, ADR-290
 - Design: this ADR (Decision below); research in `docs/research/2026-12-06-editor-ux/01-reasoning.md` and `02-parity.md`
 - Backlog: N480
 
 ## Context
 
-The phone had two editors: the sheet editor and the canvas editor ([ADR-283](../adr-done/ADR-283-edit-on-the-canvas-on-phones-selection-ladder-chip-rail-and.md),
-on by default since [ADR-290](../adr-done/ADR-290-turn-the-canvas-editor-on-by-default-on-phones.md), flag `fb:canvasEditor`,
-More › "Canvas editor (preview)"). [ADR-295](ADR-295-phone-editor-middle-ground-one-scroll-panel.md) (pending) tried a
+The phone had two editors: the sheet editor and the canvas editor ([ADR-283](ADR-283-edit-on-the-canvas-on-phones-selection-ladder-chip-rail-and.md),
+on by default since [ADR-290](ADR-290-turn-the-canvas-editor-on-by-default-on-phones.md), flag `fb:canvasEditor`,
+More › "Canvas editor (preview)"). [ADR-295](../adr/ADR-295-phone-editor-middle-ground-one-scroll-panel.md) (pending) tried a
 middle ground. The parity study (`02-parity.md`) found the same editor in both; only the frame differed. The canvas
 card did not open on a tap, had no slider and no folds, and was lower than the sheet. The ladder and the edit bar cost
 two rows of drawing height.
@@ -21,10 +22,10 @@ wastes display, remove it on phones; (6) the 2D/3D buttons give little help. Use
 one". Complaint 4 (drag and align) is handled elsewhere.
 
 This replaces ADR-290's default and ADR-283's two editors. It also replaces ADR-295's decisions 1, 3, 4 and 6 (edit bar,
-flat groups, jump index, Find) and [ADR-144](../adr-done/ADR-144-use-one-view-container-with-2d-3d-and-both-in-compose-and-bu.md)'s
-"no Plan or Front label". It keeps [ADR-284](../adr-done/ADR-284-size-tags-on-the-drawing-open-the-matching-size-field.md)
-to [ADR-288](../adr-done/ADR-288-output-lenses-in-the-canvas-editor.md), including the picks of
-[ADR-286](../adr-done/ADR-286-fill-an-empty-space-from-picks-on-the-drawing.md).
+flat groups, jump index, Find) and [ADR-144](ADR-144-use-one-view-container-with-2d-3d-and-both-in-compose-and-bu.md)'s
+"no Plan or Front label". It keeps [ADR-284](ADR-284-size-tags-on-the-drawing-open-the-matching-size-field.md)
+to [ADR-288](ADR-288-output-lenses-in-the-canvas-editor.md), including the picks of
+[ADR-286](ADR-286-fill-an-empty-space-from-picks-on-the-drawing.md).
 
 ## Decision
 
@@ -73,16 +74,16 @@ One phone editor (≤ 760 px), designed by the orchestrator:
 
 ## Done when
 
-- [ ] 390 px: the sheet slider reads Collapsed, then Half after a space tap; ArrowUp gives Full screen and Home
+- [x] 390 px: the sheet slider reads Collapsed, then Half after a space tap; ArrowUp gives Full screen and Home
       Collapsed (`tests/find-it/one-phone-editor.test.tsx`, `tests/find-it/editor-ux-complaints.test.tsx`).
-- [ ] 390 px: the size tag opens the sheet on the piece, the + divide handle splits the space, and the Results fold
+- [x] 390 px: the size tag opens the sheet on the piece, the + divide handle splits the space, and the Results fold
       opens the output card (`editor-ux-complaints`); the re-framing itself is browser only (G-671).
-- [ ] 390 px: no Find an action, Editor bar, Selection path, card head or Jump to section; one breadcrumb and one Up one
+- [x] 390 px: no Find an action, Editor bar, Selection path, card head or Jump to section; one breadcrumb and one Up one
       level (`one-phone-editor`, `editor-ux-complaints`, `tests/editor-sheet-triggers.test.tsx`).
-- [ ] 390 px: the path reads piece / … / level, "…" shows the levels between, and a tapped crumb selects with the
+- [x] 390 px: the path reads piece / … / level, "…" shows the levels between, and a tapped crumb selects with the
       sheet left open (`editor-ux-complaints`, `tests/find-it/inside-doors.test.tsx`).
-- [ ] 390 px: Contents is the first block; Drawers is 1 tap plus the confirm after the space (`editor-ux-complaints`).
-- [ ] Front, Plan, 3D and Both carry titles; the Russian entries exist (`pnpm typecheck`, `tests/view-choice.test.ts`).
-- [ ] The flag and the More switch are gone and a stored `fb:canvasEditor` is ignored and kept (`one-phone-editor`).
-- [ ] 1280 px layout unchanged: no slider, the whole path, Divide before Contents, no Results in the panel
+- [x] 390 px: Contents is the first block; Drawers is 1 tap plus the confirm after the space (`editor-ux-complaints`).
+- [x] Front, Plan, 3D and Both carry titles; the Russian entries exist (`pnpm typecheck`, `tests/view-choice.test.ts`).
+- [x] The flag and the More switch are gone and a stored `fb:canvasEditor` is ignored and kept (`one-phone-editor`).
+- [x] 1280 px layout unchanged: no slider, the whole path, Divide before Contents, no Results in the panel
       (`one-phone-editor`, `editor-sheet-triggers`).
