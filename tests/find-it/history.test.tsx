@@ -9,7 +9,7 @@ import { openSheet, piecesList, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('history, templates and styles at %ipx (find-it, ADR-123)', (width) => {
   it('bare app → project → Undo Move, Edit history, versions, a style, a project template', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');
     // Named per width: saved templates can outlive one render in jsdom's IndexedDB.

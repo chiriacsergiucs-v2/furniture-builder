@@ -6,26 +6,25 @@
 //
 // Rendered directly (not through tests/find-it/setup.tsx `renderApp`) with preset stores. The sheet stop is read from
 // what EditorWork writes on its <main>: no `sheet-open` = peek, `sheet-open` = half, `sheet-open sheet-full` = full
-// (src/ui/shell/EditorWork.tsx, the <main> className); with the canvas flag off the sheet handle's slider says the same
-// in its aria-valuetext (src/ui/SheetHandle.tsx: Collapsed, Half, Full screen).
+// (src/ui/shell/EditorWork.tsx, the <main> className); the sheet handle's slider says the same in its aria-valuetext
+// (src/ui/SheetHandle.tsx: Collapsed, Half, Full screen). Since ADR-312 there is one phone editor, the sheet: the
+// canvas editor's flag, ladder, edit bar and card head are gone, and these tests pin the merged editor.
 //
 // Browser only (jsdom has no layout; these stay with the browser record of MU-06 and are not pinned here):
 // - the sheet's pixel heights per stop and the handle drag that snaps to the nearest stop (SheetHandle stopHeights,
 //   nearestStop; getBoundingClientRect is 0 in jsdom);
-// - the card height `--lens-h` (useLensHeight, a ResizeObserver: stubbed to do nothing here), the card pointer
-//   `--lens-anchor` (useLensAnchor reads getBoundingClientRect) and the keyboard inset `--kb` (no visualViewport);
-// - the tap on empty drawing that closes the canvas card (needs the drawn SVG under the finger) and the scroll position
-//   a lens jump lands on (scrollToBlock reads getBoundingClientRect);
-// - Back closing the open card (useCardHistory: history entries and popstate across a real navigation).
+// - the half sheet's height `--lens-h` that re-frames the drawing (useLensHeight, a ResizeObserver: stubbed to do
+//   nothing here) and the keyboard inset `--kb` (no visualViewport);
+// - the scroll position a size tag's request lands on (scrollToBlock reads getBoundingClientRect);
+// - Back closing the open sheet (useCardHistory: history entries and popstate across a real navigation).
 import 'fake-indexeddb/auto';
-import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { templates } from '../src/core/design';
 import { newProject } from '../src/core/projectDoc';
 import type { Design, Space } from '../src/core/types';
 import { useDesign } from '../src/store/designStore';
 import { useProblem } from '../src/store/problemStore';
-import { useCanvasEditor } from '../src/store/useCanvasEditor';
 import { keepSheetClosedOnce, takeKeepSheetClosed, useUi } from '../src/store/uiStore';
 import { EditorWork } from '../src/ui/shell/EditorWork';
 
@@ -57,13 +56,6 @@ function stubWidth(width: number) {
   HTMLCanvasElement.prototype.getContext = (() => null) as never;
   Element.prototype.scrollIntoView ??= () => {};
   Element.prototype.scrollTo ??= () => {};
-}
-
-/** The device flag (src/store/useCanvasEditor.ts), set as More › switch does. */
-function setCanvasFlag(on: boolean) {
-  const { result, unmount } = renderHook(() => useCanvasEditor());
-  act(() => result.current[1](on));
-  unmount();
 }
 
 const st = () => useDesign.getState();
@@ -100,7 +92,7 @@ function stop(): 'peek' | 'half' | 'full' {
   return main.classList.contains('sheet-open') ? 'half' : 'peek';
 }
 
-/** The peek row's button (it reads the selection, so it has no fixed name); hidden under the canvas editor. */
+/** The peek row's button (it reads the selection, so it has no fixed name). */
 function peekButton() {
   const side = screen.getByRole('complementary', { name: 'Compose', hidden: true });
   return within(side)
@@ -109,19 +101,10 @@ function peekButton() {
 }
 const peekText = () => peekButton().textContent;
 
-/** The canvas editor's selection ladder (LadderPill): the crumbs' text, top level first. */
+/** The sheet's short path (Inspector Crumbs on a phone, ADR-312): its buttons and text, top level first. */
 function crumbs() {
-  const nav = screen.getByRole('navigation', { name: 'Selection path' });
-  return within(nav)
-    .getAllByRole('button')
-    .map((b) => b.textContent);
-}
-
-/** The edit bar's Edit chip (EditBar): the toolbar's one button that expands the card. */
-function editButton() {
-  return within(screen.getByRole('toolbar', { name: 'Editor bar' }))
-    .getAllByRole('button')
-    .find((b) => b.hasAttribute('aria-expanded'))!;
+  const nav = screen.getByRole('navigation', { name: 'Where this space sits' });
+  return nav.textContent;
 }
 
 beforeEach(() => {
@@ -135,41 +118,30 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  setCanvasFlag(true);
-  cleanup();
 });
 
-describe.each([
-  ['canvas flag off', false],
-  ['canvas flag on', true],
-] as const)('EditorWork sheet triggers at 390 px, %s (MU-04)', (_name, canvas) => {
-  beforeEach(() => setCanvasFlag(canvas));
-
-  it('starts at peek; the canvas editor shows its ladder and edit bar, the sheet editor its handle', () => {
+describe('EditorWork sheet triggers at 390 px (MU-04, ADR-312)', () => {
+  it('starts at peek with the sheet handle; no ladder, edit bar, card head or Find (ADR-312)', () => {
     renderEditor();
     expect(stop()).toBe('peek');
-    const main = screen.getByRole('main');
-    expect(main.classList.contains('canvas')).toBe(canvas);
-    expect(!!screen.queryByRole('navigation', { name: 'Selection path' })).toBe(canvas);
-    expect(!!screen.queryByRole('toolbar', { name: 'Editor bar' })).toBe(canvas);
-    // The sheet handle is in the peek row, which the canvas editor hides.
-    expect(!!screen.queryByRole('slider', { name: 'Resize the sheet' })).toBe(!canvas);
-    expect(peekButton().closest('.sheet-peek-row')!.hasAttribute('hidden')).toBe(canvas);
-    if (!canvas)
-      expect(
-        screen.getByRole('slider', { name: 'Resize the sheet' }).getAttribute('aria-valuetext'),
-      ).toBe('Collapsed');
+    expect(screen.queryByRole('navigation', { name: 'Selection path' })).toBeNull();
+    expect(screen.queryByRole('toolbar', { name: 'Editor bar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Find an action' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Taller card' })).toBeNull();
+    expect(peekButton().closest('.sheet-peek-row')!.hasAttribute('hidden')).toBe(false);
+    expect(
+      screen.getByRole('slider', { name: 'Resize the sheet' }).getAttribute('aria-valuetext'),
+    ).toBe('Collapsed');
   });
 
-  it('selection change: a space opens the sheet to half with the flag off; the canvas editor stays at peek', () => {
+  it('selection change: a space opens the sheet to half', () => {
     renderEditor();
     const { bays: b } = bays(st().design);
     act(() => st().select(b[1]));
-    expect(stop()).toBe(canvas ? 'peek' : 'half');
-    if (!canvas)
-      expect(
-        screen.getByRole('slider', { name: 'Resize the sheet' }).getAttribute('aria-valuetext'),
-      ).toBe('Half');
+    expect(stop()).toBe('half');
+    expect(
+      screen.getByRole('slider', { name: 'Resize the sheet' }).getAttribute('aria-valuetext'),
+    ).toBe('Half');
   });
 
   it('selection change to the whole piece (null) leaves the sheet at peek', () => {
@@ -195,7 +167,7 @@ describe.each([
     // Taken by that change: the next one opens as usual.
     expect(takeKeepSheetClosed()).toBe(false);
     act(() => st().select(b[2]));
-    expect(stop()).toBe(canvas ? 'peek' : 'half');
+    expect(stop()).toBe('half');
   });
 
   it('a project piece selected from the store opens the sheet as a space does', () => {
@@ -203,9 +175,8 @@ describe.each([
     renderEditor();
     expect(stop()).toBe('peek');
     act(() => st().selectItem(a));
-    expect(stop()).toBe(canvas ? 'peek' : 'half');
+    expect(stop()).toBe('half');
   });
-
   it('placing: a piece waiting to be placed closes the sheet to peek, and its selection does not open it', () => {
     projectWithTwo();
     renderEditor();
@@ -269,9 +240,9 @@ describe.each([
     expect(stop()).toBe('full');
   });
 
-  it('the peek row (flag off) or the edit bar (flag on) toggles peek and half', () => {
+  it('the peek row toggles peek and half', () => {
     renderEditor();
-    const toggle = canvas ? editButton() : peekButton();
+    const toggle = peekButton();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     act(() => toggle.click());
     expect(stop()).toBe('half');
@@ -280,24 +251,9 @@ describe.each([
     expect(stop()).toBe('peek');
   });
 
-  it('Esc closes the open card only under the canvas editor', () => {
+  it('Esc leaves the sheet open (it closes only the output card, ADR-288)', () => {
     localStorage.setItem('fb:canvas-coach', 'done');
     renderEditor();
-    act(() => useUi.getState().askSheet('half'));
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-    });
-    expect(stop()).toBe(canvas ? 'peek' : 'half');
-  });
-
-  it('Esc leaves the card open while the first-run hints dialog is open (the dialog[open] guard)', () => {
-    // First visit: the canvas editor's "Getting started" hints are an open <dialog> (CanvasHints, ADR-289).
-    renderEditor();
-    expect(
-      !!screen
-        .queryByRole('dialog', { name: 'Getting started', hidden: true })
-        ?.hasAttribute('open'),
-    ).toBe(canvas);
     act(() => useUi.getState().askSheet('half'));
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
@@ -305,79 +261,51 @@ describe.each([
     expect(stop()).toBe('half');
   });
 
-  if (canvas)
-    it('the card head steps half and full and closes to peek', () => {
-      renderEditor();
-      act(() => useUi.getState().askSheet('half'));
-      const side = screen.getByRole('complementary', { name: 'Compose' });
-      act(() => within(side).getByRole('button', { name: 'Taller card' }).click());
-      expect(stop()).toBe('full');
-      act(() => within(side).getByRole('button', { name: 'Shorter card' }).click());
-      expect(stop()).toBe('half');
-      act(() => within(side).getByRole('button', { name: 'Close the card' }).click());
-      expect(stop()).toBe('peek');
-    });
-  else
-    it('the sheet handle steps the stops with the arrow keys', () => {
-      renderEditor();
-      const handle = screen.getByRole('slider', { name: 'Resize the sheet' });
-      const key = (k: string) =>
-        act(() => {
-          handle.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
-        });
-      key('ArrowUp');
-      expect(stop()).toBe('half');
-      key('End');
-      expect(stop()).toBe('full');
-      expect(handle.getAttribute('aria-valuetext')).toBe('Full screen');
-      key('ArrowDown');
-      expect(stop()).toBe('half');
-      key('Home');
-      expect(stop()).toBe('peek');
-    });
+  it('the first-run hints are an open dialog on a first visit (EditorHints, ADR-289)', () => {
+    renderEditor();
+    expect(
+      screen.getByRole('dialog', { name: 'Getting started', hidden: true }).hasAttribute('open'),
+    ).toBe(true);
+  });
+
+  it('the sheet handle steps the stops with the arrow keys', () => {
+    renderEditor();
+    const handle = screen.getByRole('slider', { name: 'Resize the sheet' });
+    const key = (k: string) =>
+      act(() => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+      });
+    key('ArrowUp');
+    expect(stop()).toBe('half');
+    key('End');
+    expect(stop()).toBe('full');
+    expect(handle.getAttribute('aria-valuetext')).toBe('Full screen');
+    key('ArrowDown');
+    expect(stop()).toBe('half');
+    key('Home');
+    expect(stop()).toBe('peek');
+  });
 });
 
-describe.each([
-  ['canvas flag off', false],
-  ['canvas flag on', true],
-] as const)('EditorWork peek text and breadcrumb at 390 px, %s (MU-04)', (_name, canvas) => {
-  beforeEach(() => setCanvasFlag(canvas));
-  // The ladder is the canvas editor's; with the flag off only the peek text is shown.
-  const ladder = (want: string[]) => {
-    if (!canvas) {
-      expect(screen.queryByRole('navigation', { name: 'Selection path' })).toBeNull();
-      return;
-    }
-    expect(crumbs()).toEqual(want);
-    // The edit bar names the last crumb.
-    const edit = editButton();
-    expect(edit.getAttribute('title')).toBe(want[want.length - 1]);
-    // The ladder's own ↑ (the Inspector has another "Up one level" in its head).
-    const ladderBox = screen.getByRole('navigation', { name: 'Selection path' }).parentElement!;
-    expect(
-      (within(ladderBox).getByRole('button', { name: 'Up one level' }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(want.length < 2);
-  };
-
+describe('EditorWork peek text and short path at 390 px (MU-04, ADR-312)', () => {
   it('piece, nothing selected', () => {
     renderEditor();
     expect(peekText()).toBe('Tap a space to edit it');
-    ladder(['Sideboard']);
+    expect(screen.queryByRole('navigation', { name: 'Where this space sits' })).toBeNull();
   });
 
-  it('piece, a space selected', () => {
+  it('piece, a space selected: the path is the piece, "…" and the level reached, with one Up one level', () => {
     renderEditor();
     act(() => st().select(bays(st().design).bays[1]));
     expect(peekText()).toBe('Selected: Middle: Drawers');
-    ladder(['Sideboard', 'Interior', 'Middle: Drawers']);
+    expect(crumbs()).toBe('Up one levelWhole cabinet/…/Middle: Drawers');
+    expect(screen.getAllByRole('button', { name: 'Up one level' })).toHaveLength(1);
   });
 
   it('project, nothing selected', () => {
     projectWithTwo();
     renderEditor();
     expect(peekText()).toBe('Kitchen: 2 pieces');
-    ladder(['Kitchen']);
   });
 
   it('project, one piece selected', () => {
@@ -385,7 +313,6 @@ describe.each([
     renderEditor();
     act(() => st().selectItem(a));
     expect(peekText()).toBe('Selected: Sideboard');
-    ladder(['Kitchen', 'Sideboard']);
   });
 
   it('project, several pieces selected', () => {
@@ -393,7 +320,6 @@ describe.each([
     renderEditor();
     act(() => st().selectItems(ids));
     expect(peekText()).toBe('2 pieces selected');
-    ladder(['Kitchen', '2 pieces selected']);
   });
 
   it('project, drilled into a piece', () => {
@@ -403,23 +329,17 @@ describe.each([
     expect(st().drillItemId).toBe(a);
     act(() => st().select(bays(st().design).bays[1]));
     expect(peekText()).toBe('Selected: Sideboard › Middle: Drawers');
-    ladder(['Kitchen', 'Sideboard', 'Interior', 'Middle: Drawers']);
   });
 });
 
 describe('EditorWork at 1280 px (MU-04)', () => {
   beforeEach(() => stubWidth(DESKTOP));
 
-  it.each([false, true])(
-    'with the canvas flag %s the desktop has no canvas editor and no sheet handle, and a selection still sets the open state',
-    (flag) => {
-      setCanvasFlag(flag);
-      renderEditor();
-      expect(screen.getByRole('main').classList.contains('canvas')).toBe(false);
-      expect(screen.queryByRole('navigation', { name: 'Selection path' })).toBeNull();
-      expect(screen.queryByRole('slider', { name: 'Resize the sheet' })).toBeNull();
-      act(() => st().select(bays(st().design).bays[0]));
-      expect(stop()).toBe('half');
-    },
-  );
+  it('the desktop has no sheet handle and shows the whole path; a selection still sets the open state', () => {
+    renderEditor();
+    expect(screen.queryByRole('slider', { name: 'Resize the sheet' })).toBeNull();
+    act(() => st().select(bays(st().design).bays[0]));
+    expect(stop()).toBe('half');
+    expect(crumbs()).toBe('Whole cabinet/Interior/Left: Shelves');
+  });
 });

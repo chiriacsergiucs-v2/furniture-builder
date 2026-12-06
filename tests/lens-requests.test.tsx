@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // MU-04 part B (docs/research/2026-12-04-architecture-audit/migration-roadmap.md, MU-04; finding AUD-011;
 // architecture-target.md section 5): the `fb:lens` channel is a named contract the target keeps. These tests pin it as
-// it is TODAY: `openLens` (src/ui/CanvasEditor.tsx) dispatches a window event that a mounted `useLensRequests` hears,
-// and `EditorWork` answers it on a phone with the canvas editor by opening its card and focusing the control the
-// request names (ADR-284).
+// it is TODAY: `openLens` (src/ui/drawingTools.ts) dispatches a window event that a mounted `useLensRequests` hears,
+// and `EditorWork` answers it on a phone by opening the editor sheet and focusing the control the request names
+// (ADR-284, ADR-312: the one phone editor; the canvas editor's flag is gone).
 //
 // Browser only (not pinned here): EditorWork focuses only a control that is shown (`offsetParent !== null` for the
 // panel and the control) and scrolls the panel to the block first (scrollToBlock reads getBoundingClientRect). jsdom
@@ -15,9 +15,8 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { templates } from '../src/core/design';
 import { useDesign } from '../src/store/designStore';
-import { useCanvasEditor } from '../src/store/useCanvasEditor';
 import { takeKeepSheetClosed, useUi } from '../src/store/uiStore';
-import { controlByLabel, openLens, OVERVIEW, useLensRequests } from '../src/ui/CanvasEditor';
+import { controlByLabel, openLens, OVERVIEW, useLensRequests } from '../src/ui/drawingTools';
 import { EditorWork } from '../src/ui/shell/EditorWork';
 
 vi.mock('../src/viewer/Viewer3D', () => ({ default: () => <div data-testid="viewer3d" /> }));
@@ -86,13 +85,10 @@ describe('the fb:lens channel (MU-04)', () => {
   });
 });
 
-describe('EditorWork answers fb:lens at 390 px (MU-04)', () => {
+describe('EditorWork answers fb:lens on a phone (MU-04, ADR-312)', () => {
   const offsetParent = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent');
-  const setFlag = (on: boolean) => {
-    const { result, unmount } = renderHook(() => useCanvasEditor());
-    act(() => result.current[1](on));
-    unmount();
-  };
+  // The screen width the media queries answer for: a phone unless a test sets a desktop.
+  let screenW = 390;
   const stop = () => {
     const main = screen.getByRole('main');
     if (main.classList.contains('sheet-full')) return 'full';
@@ -107,12 +103,15 @@ describe('EditorWork answers fb:lens at 390 px (MU-04)', () => {
     );
 
   beforeEach(() => {
-    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    screenW = 390;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => screenW });
     window.matchMedia = ((q: string) => {
       const max = /max-width:\s*(\d+)px/.exec(q);
       const min = /min-width:\s*(\d+)px/.exec(q);
       const matches =
-        (!!max || !!min) && (!max || 390 <= Number(max[1])) && (!min || 390 >= Number(min[1]));
+        (!!max || !!min) &&
+        (!max || screenW <= Number(max[1])) &&
+        (!min || screenW >= Number(min[1]));
       return { matches, media: q, addEventListener() {}, removeEventListener() {} };
     }) as never;
     globalThis.ResizeObserver ??= class {
@@ -139,12 +138,9 @@ describe('EditorWork answers fb:lens at 390 px (MU-04)', () => {
     cleanup();
     if (offsetParent) Object.defineProperty(HTMLElement.prototype, 'offsetParent', offsetParent);
     localStorage.clear();
-    setFlag(true);
-    cleanup();
   });
 
-  it('canvas editor: a request opens the card to half and focuses the named field', async () => {
-    setFlag(true);
+  it('a request opens the sheet to half and focuses the named field', async () => {
     renderEditor();
     // A size tag on the drawing selects the whole piece first (src/ui/Elevation.tsx, wholeTag).
     act(() => useDesign.getState().select(null));
@@ -155,8 +151,7 @@ describe('EditorWork answers fb:lens at 390 px (MU-04)', () => {
     await waitFor(() => expect(document.activeElement).toBe(widthField()));
   });
 
-  it('canvas editor: showDrawing lowers a full card to half; without it a full card stays full', () => {
-    setFlag(true);
+  it('showDrawing lowers a full sheet to half; without it a full sheet stays full', () => {
     renderEditor();
     act(() => useUi.getState().askSheet('full'));
     act(() => openLens({ tab: 'Division' }));
@@ -165,8 +160,8 @@ describe('EditorWork answers fb:lens at 390 px (MU-04)', () => {
     expect(stop()).toBe('half');
   });
 
-  it('flag off: the sheet editor ignores the request (no stop change, no focus)', async () => {
-    setFlag(false);
+  it('a desktop ignores the request (no stop change, no focus): its panel is always open', async () => {
+    screenW = 1280;
     renderEditor();
     act(() => useDesign.getState().select(null));
     expect(widthField()).not.toBeNull();

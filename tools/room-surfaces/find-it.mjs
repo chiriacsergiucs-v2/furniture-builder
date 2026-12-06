@@ -493,7 +493,7 @@ for (const width of [1280, 390]) {
   // 7. The wall behind a single piece: the sideboard opened from the project shows Wall 1 behind it.
   const compose = page.getByRole('radio', { name: 'Compose' });
   if (await compose.isVisible().catch(() => false)) await compose.click();
-  const r2d = page.getByRole('radio', { name: '2D' });
+  const r2d = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   if (await r2d.isVisible().catch(() => false)) await r2d.click();
   await sheet(true);
   const all = page.getByRole('button', { name: /^All pieces \(\d+\)$/ });

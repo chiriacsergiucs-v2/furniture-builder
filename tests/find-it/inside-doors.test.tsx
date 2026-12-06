@@ -3,7 +3,7 @@
 // doors, the inner space offers no Front or handle choice.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp, WIDTHS } from './setup';
+import { PHONE_WIDTH, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', (width) => {
   it('Sideboard › Compose › whole interior gets a door › an inner space has no Front or handles', async () => {
@@ -28,7 +28,12 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     await tapBank();
     expect(screen.getByRole('radiogroup', { name: 'Front' })).toBeTruthy();
 
-    // The whole interior: one door over everything.
+    // The whole interior: one door over everything. A desktop path names every level; a phone's short path (ADR-312)
+    // shows the piece, "…" and the level reached; "…" shows the levels between.
+    if (width === PHONE_WIDTH) {
+      expect(within(crumbs()).queryByRole('button', { name: 'Interior' })).toBeNull();
+      await user.click(within(crumbs()).getByRole('button', { name: 'Show the 1 level between' }));
+    }
     await user.click(within(crumbs()).getByRole('button', { name: 'Interior' }));
     const front = await screen.findByRole('radiogroup', { name: 'Front' });
     await user.click(within(front).getByRole('radio', { name: 'Door' }));

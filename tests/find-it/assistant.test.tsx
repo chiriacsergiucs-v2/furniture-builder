@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe.each(WIDTHS)('the assistant at %ipx (find-it, ADR-239, ADR-240)', (width) => {
   it('bare app → piece → More › Assistant → switch → consent → request → change list → Apply', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     localStorage.clear();
     const { fakeBackend, fakeServer } = await import('../../src/online/fake');
     const client = await import('../../src/online/client');
@@ -70,7 +70,7 @@ describe.each(WIDTHS)('the assistant at %ipx (find-it, ADR-239, ADR-240)', (widt
 
 describe.each(WIDTHS)('the assistant signed out at %ipx (find-it, F-27)', (width) => {
   it('More › Assistant → switch → consent → a Sign in button; the request box is off until then', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     localStorage.clear();
     const { useAssistant } = await import('../../src/store/assistantStore');
     useAssistant.setState({ enabled: false, consented: false, lines: [], preview: null });

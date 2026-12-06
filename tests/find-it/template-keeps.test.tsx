@@ -8,7 +8,7 @@ import { openSheet, piecesList, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('templates keep variables at %ipx (find-it, ADR-170)', (width) => {
   it('project → variable bound to Height → Save as project template → insert it → one variable, both pieces bound', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');
     await user.type(within(create).getByRole('textbox'), `Keeps ${width}`);

@@ -465,8 +465,8 @@ await run('N318', PHONE, 'no empty Options in 2D', async (page, ok) => {
   const view = page.getByRole('radiogroup', { name: 'View' });
   ok(
     '2D is the view',
-    (await view.getByRole('radio', { name: '2D' }).getAttribute('aria-checked')) === 'true' ||
-      (await view.getByRole('radio', { name: '2D' }).isChecked()),
+    (await view.getByRole('radio', { name: /^(Front|Plan)$/ }).getAttribute('aria-checked')) ===
+      'true' || (await view.getByRole('radio', { name: /^(Front|Plan)$/ }).isChecked()),
   );
   const options = page.getByText('Options', { exact: true });
   let shown = 0;

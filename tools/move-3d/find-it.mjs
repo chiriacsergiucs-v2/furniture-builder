@@ -99,7 +99,7 @@ for (const width of [1440, 390]) {
       await goCompose(page);
       await page.waitForTimeout(300);
       // The view choice is kept across modes: back to the plan ("2D") to read and tap the piece there.
-      const two = page.getByRole('radio', { name: '2D', exact: true });
+      const two = page.getByRole('radio', { name: /^(Front|Plan)$/ });
       if ((await two.getAttribute('aria-checked')) !== 'true') await two.click();
       await sheet(true);
     }

@@ -6,18 +6,17 @@
 //    (src/ui/shell/EditorWork.tsx) when the slot is there, the mode is Compose and the editor's <main> is shown, and asks
 //    the sheet for full (and for half when it closes); otherwise it is the usual modal outside the slot;
 // 2. the `dialog[open]` check: editor shortcuts (src/ui/editorShortcuts.ts, src/ui/shell/useEditorShortcuts.ts) and the
-//    canvas card's Esc (EditorWork) do nothing while any <dialog open> is in the document, the sheet's own dialog
-//    included.
+//    output card's Esc (EditorWork, ADR-288) do nothing while any <dialog open> is in the document, the sheet's own
+//    dialog included. Since ADR-312 the phone has one editor, the sheet; the canvas editor's flag is gone.
 //
 // Browser only (not pinned here): how the sheet dialog looks and its height at full (CSS), and the real top layer and
 // focus trap of `showModal` (jsdom has no showModal; it is stubbed below to set `open`).
 import 'fake-indexeddb/auto';
-import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { templates } from '../src/core/design';
 import { useDesign } from '../src/store/designStore';
-import { useCanvasEditor } from '../src/store/useCanvasEditor';
 import { takeKeepSheetClosed, useUi } from '../src/store/uiStore';
 import { Dialog } from '../src/ui/Dialog';
 import { SettingsDialog } from '../src/ui/Settings';
@@ -53,12 +52,6 @@ function stubWidth(width: number) {
     this.open = false;
     this.dispatchEvent(new Event('close'));
   };
-}
-
-function setFlag(on: boolean) {
-  const { result, unmount } = renderHook(() => useCanvasEditor());
-  act(() => result.current[1](on));
-  unmount();
 }
 
 const slot = () => document.getElementById('sheet-slot');
@@ -104,8 +97,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  setFlag(true);
-  cleanup();
 });
 // The dialogs' storage reads (fake-indexeddb answers on a later task) can still be pending when the last test ends. Let
 // them settle before jsdom is torn down, or their setState throws "window is not defined" as an unhandled rejection
@@ -113,13 +104,9 @@ afterEach(() => {
 afterAll(() => new Promise<void>((r) => setTimeout(r, 100)));
 
 describe('the #sheet-slot contract (MU-04, AUD-011)', () => {
-  it.each([
-    ['canvas flag off', false],
-    ['canvas flag on', true],
-  ])(
-    '%s: a dialog opened while the phone sheet is mounted lands in #sheet-slot and asks for full, then half',
-    (_n, flag) => {
-      setFlag(flag);
+  it.each([['the phone sheet']])(
+    '%s: a dialog opened while it is mounted lands in #sheet-slot and asks for full, then half',
+    () => {
       renderEditor();
       render(<Opener />);
       expect(slot()).not.toBeNull();
@@ -249,16 +236,18 @@ describe('shortcuts are ignored while a dialog is open (dialog[open], MU-04)', (
     expect(useDesign.getState().selectedId).toBe(bay);
   });
 
-  it('canvas editor: Esc closes the open card, but not while a dialog is open', () => {
-    setFlag(true);
+  it('phone editor: Esc closes the output card, but not while a dialog is open (ADR-288, ADR-312)', () => {
     renderEditor();
     render(<Opener inSheet={false} />);
-    act(() => useUi.getState().askSheet('half'));
+    const side = screen.getByRole('complementary', { name: 'Compose' });
+    act(() => within(side).getByRole('button', { name: 'Parts' }).click());
+    const card = () => screen.getByRole('main').classList.contains('out-lens');
+    expect(card()).toBe(true);
     openProbe();
     press({ key: 'Escape' });
-    expect(stop()).toBe('half');
+    expect(card()).toBe(true);
     act(() => within(probe()).getByRole('button', { name: 'Close' }).click());
     press({ key: 'Escape' });
-    expect(stop()).toBe('peek');
+    expect(card()).toBe(false);
   });
 });

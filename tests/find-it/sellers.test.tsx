@@ -13,7 +13,7 @@ describe.each(WIDTHS)('seller products at %ipx (find-it, ADR-161)', (width) => {
       'fetch',
       vi.fn(() => Promise.reject(new Error('offline'))),
     );
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const start = await screen.findByRole('dialog');
     await user.click(within(start).getAllByRole('button', { name: /Chest of drawers/ })[0]);

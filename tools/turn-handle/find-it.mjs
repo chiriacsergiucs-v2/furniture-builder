@@ -50,7 +50,7 @@ for (const width of [1440, 390]) {
   const label = plan.locator('.turn-label');
   const ghost = plan.locator('.turn-ghost');
   const drawing = plan.locator(':scope > svg');
-  const planRadio = page.getByRole('radio', { name: '2D' });
+  const planRadio = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   const showPlan = async () => {
     await sheet(false);
     if (await planRadio.isVisible().catch(() => false)) await planRadio.click();

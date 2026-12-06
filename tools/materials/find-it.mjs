@@ -130,7 +130,7 @@ for (const width of [1440, 375]) {
   const showFront = async () => {
     if (phone) await goCompose(page);
     // The phone Editor place has the 3D/2D switch too and keeps the last view (ADR-241): pick 2D at every width.
-    const flat = page.getByRole('radio', { name: '2D' });
+    const flat = page.getByRole('radio', { name: /^(Front|Plan)$/ });
     if (await flat.isVisible().catch(() => false)) await flat.click();
     await page.waitForTimeout(300);
   };

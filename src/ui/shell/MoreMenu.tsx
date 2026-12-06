@@ -17,7 +17,6 @@ import { importFile } from './importFile';
 import { backendConfigured, useAccount } from '../../store/accountStore';
 import { useAssistant } from '../../store/assistantStore';
 import { useUi } from '../../store/uiStore';
-import { useCanvasEditor } from '../../store/useCanvasEditor';
 import { useCatalogFinder } from '../../store/useCatalogFinder';
 import { useNewWizard } from '../../store/useNewWizard';
 import { LanguageMenu } from './LanguageMenu';
@@ -47,7 +46,6 @@ export function MoreMenu({
   /** The page the menu leads to that is open now (audit F-29): the menu and its item are marked as current. */
   current?: 'info' | 'optimizer';
 }) {
-  const [canvasEditor, setCanvasEditor] = useCanvasEditor();
   const [catalogFinder, setCatalogFinder] = useCatalogFinder();
   const [newWizard, setNewWizard] = useNewWizard();
   const ref = useRef<HTMLDetailsElement>(null);
@@ -323,18 +321,6 @@ export function MoreMenu({
             </>
           )}
           <span className="menu-sep" aria-hidden="true" />
-          {/* The canvas editor on phones, a preview behind a device flag (ADR-283). */}
-          <button
-            type="button"
-            aria-pressed={canvasEditor}
-            onClick={run(() => setCanvasEditor(!canvasEditor))}
-          >
-            <Icon name="sliders" />
-            {t('Canvas editor (preview)')}{' '}
-            <small>
-              {canvasEditor ? t('on: edit on the drawing') : t('off: the editor sheet')}
-            </small>
-          </button>
           {/* The catalog finder, a preview behind a device flag (ADR-291). */}
           <button
             type="button"

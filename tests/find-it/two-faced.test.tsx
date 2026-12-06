@@ -7,7 +7,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('Open both sides at %ipx (find-it, ADR-292)', (width) => {
   it('bare app → New single piece → Bookcase › Settings › Back › Open both sides → Parts, Hardware', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getAllByRole('button', { name: /Bookcase/ })[0]);

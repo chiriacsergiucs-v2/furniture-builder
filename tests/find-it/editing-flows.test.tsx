@@ -8,7 +8,7 @@ import { addPiece, openMenu, openSheet, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('editing flows at %ipx (find-it, ADR-243–246)', (width) => {
   it('boards/construction locks in the chip; a locked piece is not removed; Rename… renames it', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');
     await user.type(within(create).getByRole('textbox'), `Flows ${width}`);

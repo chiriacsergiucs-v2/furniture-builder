@@ -142,7 +142,10 @@ for (const width of [1280, 390]) {
     (await page.locator('canvas').count()) >= 1 && errors.length === 0,
   );
   await shot('3d');
-  await page.getByRole('radio', { name: '2D' }).first().click();
+  await page
+    .getByRole('radio', { name: /^(Front|Plan)$/ })
+    .first()
+    .click();
 
   // 6. Save as separate project → Remove → one cabinet bound left, two pieces.
   await page.getByRole('button', { name: 'Settings', exact: true }).click();

@@ -10,7 +10,7 @@ const CSV =
 
 describe.each(WIDTHS)('board choices at %ipx (find-it, ADR-164)', (width) => {
   it('decor list → project on PAL 18 oak → New piece, step by step → Board → Add to project', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     // A single piece: Settings › Boards, sheets and saw cut › Import decor list (CSV).
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const picker = await screen.findByRole('dialog');

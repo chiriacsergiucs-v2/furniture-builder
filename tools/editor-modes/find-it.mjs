@@ -282,7 +282,7 @@ for (const [width, scheme] of [
   await page.locator('main.work').waitFor({ state: 'visible' });
   await goCompose(page);
   // The 3D view chosen above is kept: back to the plan ("2D"), as a user would.
-  await page.getByRole('radio', { name: '2D', exact: true }).click();
+  await page.getByRole('radio', { name: /^(Front|Plan)$/ }).click();
   ck(
     width,
     'project shows its plan in Compose',

@@ -11,7 +11,6 @@ import { t } from '@furniture-builder/i18n';
 import { clamp } from '../core/clamp';
 import { Icon } from './icons';
 import { useUi } from '../store/uiStore';
-import { useCanvas } from './CanvasEditor';
 
 /**
  * Whole-millimetre input. Commits on blur or Enter so typing "1" on the way to "1200" never rebuilds a 1 mm cabinet.
@@ -320,8 +319,8 @@ export function Counter({
 }
 
 /**
- * Collapsible section; in the canvas editor on a phone a flat block that is always open (ADR-295: no folded groups,
- * so an opened panel shows its controls at once). `id` lets the steps rail open and scroll to it. `openOn`: while it is non-empty the group
+ * Collapsible section, folded the same on a phone and a desktop (ADR-312 brings the folds back to the phone sheet,
+ * replacing ADR-295's flat blocks). `id` lets the steps rail open and scroll to it. `openOn`: while it is non-empty the group
  * opens itself, and again whenever it changes (an error it holds is never left folded away, ADR-008, ADR-117).
  */
 export function Group({
@@ -352,7 +351,6 @@ export function Group({
   const kept = useUi((s) => s.groupOpen[key]);
   const setGroupOpen = useUi((s) => s.setGroupOpen);
   const open = kept ?? defaultOpen;
-  const flat = useCanvas();
   const body = (
     <div className="group-body">
       {locked ? (
@@ -369,17 +367,7 @@ export function Group({
       )}
     </div>
   );
-  const group = flat ? (
-    <section
-      className="group flat"
-      aria-label={title}
-      id={id}
-      data-lens-key={info ? undefined : title}
-    >
-      <div className="group-title">{title}</div>
-      {body}
-    </section>
-  ) : (
+  const group = (
     <details
       ref={ref}
       className="group"
@@ -430,7 +418,7 @@ export function Section({
   /** An `InfoTip` right after the title (ADR-113). */
   info?: ReactNode;
 }) {
-  // data-lens-key: the canvas editor shows one titled block at a time (ADR-283).
+  // data-lens-key: a size tag on the drawing scrolls the sheet to its block (ADR-284, ADR-312).
   return (
     <section className="section" aria-label={title} data-lens-key={title}>
       <div className="card-title">

@@ -46,7 +46,7 @@ const png = (name: string) =>
 
 describe.each(WIDTHS)('room surfaces at %ipx (find-it, ADR-208)', (width) => {
   it('Floor background, Plan picture with its scale, the wall behind a piece, a model Placed On a piece', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     stubPictures();
     const panel = await projectWithRoom(user, 'Sideboard');
 

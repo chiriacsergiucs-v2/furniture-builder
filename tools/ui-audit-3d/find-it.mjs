@@ -207,7 +207,7 @@ for (const width of WIDTHS) {
   const c0 = await fromLeft(0);
   const d0 = await fromLeft(1);
   await sheet(false);
-  const two = page.getByRole('radio', { name: '2D', exact: true });
+  const two = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   if ((await two.getAttribute('aria-checked')) !== 'true') await two.click();
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   // On a phone Move alone sits behind the plan's Options menu (ADR-144), beside Snap.

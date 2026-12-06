@@ -60,7 +60,7 @@ for (const width of [1440, 390]) {
   const bases = plan.getByRole('button', { name: /^Base cabinet.*, \d+ by \d+ mm$/ });
   const ticks = plan.locator('.plan-connections line');
   const drawing = plan.locator(':scope > svg');
-  const planRadio = page.getByRole('radio', { name: '2D' });
+  const planRadio = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   const side = page.getByRole('complementary', { name: 'Compose' });
   const showPlan = async () => {
     await sheet(false);

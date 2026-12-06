@@ -8,7 +8,7 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('G-439 back fixing drilling positions at %ipx (find-it)', (width) => {
   it('Fasteners › Back fixing: edge and spacing typed → Parts shows the back drilling positions', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(
       within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],

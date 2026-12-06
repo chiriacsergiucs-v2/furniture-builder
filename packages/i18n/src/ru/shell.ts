@@ -426,10 +426,6 @@ export const ru_shell = {
   '{used}% of the board used': 'использовано {used}% плиты',
   '{n|# part not placed|# parts not placed}':
     '{n|# деталь не размещена|# детали не размещены|# деталей не размещено}',
-  // Canvas editor (ADR-283).
-  'Canvas editor (preview)': 'Редактор на чертеже (предпросмотр)',
-  'on: edit on the drawing': 'вкл.: правка на чертеже',
-  'off: the editor sheet': 'выкл.: панель редактора',
   // Catalog finder (ADR-291).
   'Catalog finder (preview)': 'Поиск по каталогу (предпросмотр)',
   'on: search and filters': 'вкл.: поиск и фильтры',
@@ -440,20 +436,24 @@ export const ru_shell = {
   'off: the step-by-step wizard': 'выкл.: пошаговый мастер',
   'Use defaults: {step}': 'Взять значения по умолчанию: {step}',
   'Suggestions for this step': 'Предложения для этого шага',
-  'Selection path': 'Путь выбора',
-  Overview: 'Обзор',
-  // The edit bar and the jump index (ADR-295).
-  'Editor bar': 'Панель редактора',
   'Jump to section': 'Перейти к разделу',
-  '{title} — {reason}': '{title} — {reason}',
-  'select a space': 'выберите секцию',
-  'in Settings': 'в настройках',
-  'select a piece in the project': 'выберите предмет в проекте',
-  'only in a project': 'только в проекте',
-  'Shorter card': 'Ниже карточку',
-  'Taller card': 'Выше карточку',
   'Close the card': 'Закрыть карточку',
-  'Find an action': 'Найти действие',
+  // One phone editor (ADR-312).
+  'The editor sheet': 'Панель редактора',
+  'Tap the drawing to select: each tap goes one space deeper. Up one level in the sheet goes back.':
+    'Нажмите на чертёж, чтобы выбрать: каждое нажатие — на уровень глубже. «На уровень выше» в панели ведёт обратно.',
+  'Selecting opens the sheet below the drawing. Drag its handle for more room; What goes here comes first.':
+    'Выбор открывает панель под чертежом. Потяните за её ручку, чтобы стало больше места; «Что здесь будет» идёт первым.',
+  'Show the {n|# level|# levels} between': 'Показать {n|# уровень|# уровня|# уровней} между',
+  'Front@@view': 'Фасад',
+  'Plan@@view': 'План',
+  'Front: the piece drawn face on, to select and size its spaces':
+    'Фасад: изделие спереди, чтобы выбирать секции и задавать их размеры',
+  'Plan: the room seen from above, to place and select pieces':
+    'План: комната сверху, чтобы расставлять и выбирать предметы',
+  '3D: the whole model in 3D, to turn and look at it':
+    '3D: вся модель в 3D, чтобы вращать и осматривать её',
+  'Both: the drawing and the 3D view side by side': 'Оба: чертёж и 3D-вид рядом',
   // Size tags (ADR-284).
   'Width {n} mm': 'Ширина {n} мм',
   'Height {n} mm': 'Высота {n} мм',
@@ -465,23 +465,14 @@ export const ru_shell = {
   'Divider {i} of {n}': 'Перегородка {i} из {n}',
   // In-space picks (ADR-286).
   'Fill this space': 'Заполнить это пространство',
-  // Find an action and first-run hints (ADR-289).
+  // First-run hints (ADR-289, ADR-312).
   Skip: 'Пропустить',
   'Step {i} of {n}': 'Шаг {i} из {n}',
   'Getting started': 'С чего начать',
-  'Open here': 'Открыть здесь',
-  'All features': 'Все функции',
-  'Search actions and features': 'Поиск действий и функций',
-  'Nothing found. Try another word.': 'Ничего не найдено. Попробуйте другое слово.',
   'Tap to select': 'Нажмите, чтобы выбрать',
   'Sizes and handles': 'Размеры и ручки',
-  'Edit opens the editor': 'Кнопка «Изменить» открывает редактор',
-  'Tap the drawing to select: each tap goes one space deeper. The path at the top goes back up.':
-    'Нажмите на чертёж, чтобы выбрать: каждое нажатие — на уровень глубже. Путь сверху ведёт обратно.',
   'Yellow sizes open their field. A green + divides a space; drag a divider to resize.':
     'Жёлтые размеры открывают своё поле. Зелёный + делит пространство; тяните перегородку, чтобы изменить размер.',
-  'Edit at the bottom opens the whole editor of the selection; Jump to goes to a section. The magnifier finds any action.':
-    'Кнопка «Изменить» внизу открывает весь редактор выбранного; «Перейти к разделу» ведёт к нужному разделу. Лупа находит любое действие.',
   // Problem pins (ADR-287).
   'Problem: {message}': 'Проблема: {message}',
   'Check: {message}': 'Проверка: {message}',

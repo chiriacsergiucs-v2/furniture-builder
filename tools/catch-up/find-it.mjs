@@ -149,8 +149,8 @@ for (const width of [1280, 390, 1600]) {
   const def = await checked(page);
   check(
     width,
-    'N145 default view: 2D below 1500 px, Both from 1500 px',
-    def === (width >= 1500 ? 'Both' : '2D'),
+    'N145 default view: Front below 1500 px, Both from 1500 px',
+    def === (width >= 1500 ? 'Both' : 'Front'),
     def,
   );
   for (const mode of ['Compose', 'Build & Preview']) {

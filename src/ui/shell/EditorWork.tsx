@@ -4,29 +4,22 @@ import type { Tab } from '../../store/designState';
 import { useDesign } from '../../store/designStore';
 import { usePieceList } from '../../store/pieceListStore';
 import { useProblem } from '../../store/problemStore';
-import { useCanvasEditor } from '../../store/useCanvasEditor';
 import { setLook, useLook } from '../../store/useLook';
 import { useMediaQuery } from '../../store/useMediaQuery';
 import { takeKeepSheetClosed, useUi } from '../../store/uiStore';
 import { useViewStore } from '../../store/viewStore';
 import {
-  EditBar,
-  LadderPill,
-  LensHead,
   scrollToBlock,
   setOutLens,
   useKeyboardInset,
-  useLens,
-  useLensAnchor,
   useLensHeight,
   useLensRequests,
-  type Crumb,
-} from '../CanvasEditor';
-import { Section, rovingKeys, rovingTab } from '../controls';
+} from '../drawingTools';
+import { Group, rovingKeys, rovingTab } from '../controls';
+import { EditorHints } from '../EditorHints';
 import { Elevation } from '../Elevation';
-import { CanvasHints, FindAction } from '../FindAction';
 import { Icon } from '../icons';
-import { Inspector, selectionChain, selectionLabel } from '../Inspector';
+import { Inspector, selectionLabel } from '../Inspector';
 import { Output } from '../Output';
 import { PieceList } from '../PieceList';
 import { PeekActions, PlanView, ProjectPanel } from '../Project';
@@ -59,6 +52,7 @@ function StageTools({
   shown,
   setView,
   has3d,
+  inProject,
   frontsInPlan,
   compact,
   mount3d,
@@ -67,6 +61,8 @@ function StageTools({
   shown: StageView;
   setView: (v: StageView) => void;
   has3d: boolean;
+  /** The 2D drawing is the plan in a project and the front view of a piece (ADR-312). */
+  inProject: boolean;
   frontsInPlan: boolean;
   compact: boolean;
   mount3d: boolean;
@@ -86,7 +82,7 @@ function StageTools({
         aria-label={t('View')}
         onKeyDown={rovingKeys}
       >
-        {viewOptions(has3d).map((o, i, all) => (
+        {viewOptions(has3d, inProject).map((o, i, all) => (
           <button
             key={o.id}
             type="button"
@@ -99,7 +95,7 @@ function StageTools({
             )}
             className={shown === o.id ? 'on' : ''}
             disabled={o.disabled}
-            title={o.reason}
+            title={o.reason ?? o.about}
             aria-describedby={o.reason ? 'no-3d-why' : undefined}
             onClick={() => setView(o.id)}
           >
@@ -185,7 +181,7 @@ function StageTools({
 
 /**
  * The editor page (moved out of App, G-500): the Compose panel, the stage with its drawing and 3D view, the results,
- * and on a phone the sheet or the canvas editor's cards. It stays mounted, hidden, on the other pages.
+ * and on a phone the editor sheet (ADR-312). It stays mounted, hidden, on the other pages.
  */
 export function EditorWork({
   active,
@@ -200,7 +196,6 @@ export function EditorWork({
   onWizardToProject: () => void;
 }) {
   const designProduct = useDesign((s) => s.design.product);
-  const designName = useDesign((s) => s.design.name);
   const project = useDesign((s) => s.project);
   const editingItemId = useDesign((s) => s.editingItemId);
   const selectedId = useDesign((s) => s.selectedId);
@@ -230,14 +225,9 @@ export function EditorWork({
   // The phone Compose sheet's stop (ADR-211, G-027): peek, half (today's open sheet) or full.
   const [sheetStop, setSheetStop] = useState<SheetStop>('peek');
   const sheetOpen = sheetStop !== 'peek';
-  // The canvas editor (ADR-283, ADR-295): on a phone, behind a device flag, the sheet becomes a card that shows the
-  // whole editor of the selection, opened from the edit bar; a selection ladder replaces the peek row.
-  const [canvasFlag] = useCanvasEditor();
-  const canvas = canvasFlag && phone;
   const workRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const sideBodyRef = useRef<HTMLDivElement>(null);
-  const lensKeyList = useLens(sideBodyRef, canvas);
   // Scrolls the panel to a block once it shows (ADR-295); `then` runs after, e.g. to focus a field in it.
   const scrollWhenShown = (key: string, then?: (body: HTMLElement) => boolean) => {
     let tries = 0;
@@ -249,15 +239,15 @@ export function EditorWork({
     };
     requestAnimationFrame(go);
   };
-  const stageRef = useRef<HTMLElement>(null);
-  useLensHeight(sideRef, workRef, canvas && sheetOpen);
-  useLensAnchor(sideRef, stageRef, canvas && sheetOpen);
-  useKeyboardInset(workRef, canvas);
-  // Output lenses (ADR-288): the results shown as a card over the drawing, opened from the panel's Results block.
+  // The drawing re-frames into the stage left above the half-open sheet, so the selection stays in sight (ADR-312,
+  // from the canvas editor's card, ADR-283); the full sheet covers the drawing, which keeps its size.
+  useLensHeight(sideRef, workRef, phone && mode === 'compose' && sheetStop === 'half');
+  useKeyboardInset(workRef, phone);
+  // Output lenses (ADR-288): the results shown as a card over the drawing, opened from the sheet's Results fold.
   const [outOpen, setOutOpen] = useState(false);
-  // A size tag on the drawing (ADR-284): open the card, scroll to its block and focus the field, once the editor shows it.
+  // A size tag on the drawing (ADR-284): open the sheet, scroll to its block and focus the field, once it shows.
   useLensRequests((req) => {
-    if (!canvas) return;
+    if (!phone) return;
     setOutOpen(false);
     if (sheetStop === 'peek' || (req.showDrawing && sheetStop === 'full')) setSheetStop('half');
     scrollWhenShown(req.tab, (body) => {
@@ -268,16 +258,12 @@ export function EditorWork({
       return true;
     });
   });
-  // Find an action (ADR-289).
-  const [findOpen, setFindOpen] = useState(false);
   const openOutput = (tab: Tab) => {
     useDesign.getState().setTab(tab);
     setSheetStop('peek');
     setOutOpen(true);
   };
-  const outLensOn = canvas && outOpen && mode === 'compose';
-  // The canvas editor's stage in Compose: ladder, view tools, the view, the docked counts and the edit bar (ADR-295).
-  const canvasStage = canvas && mode === 'compose';
+  const outLensOn = phone && outOpen && mode === 'compose';
   const resultsRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     resultsRef.current = workRef.current?.querySelector<HTMLElement>('.output') ?? null;
@@ -291,31 +277,25 @@ export function EditorWork({
     ['assembly', t('Assembly')],
     ['shopping', t('Shopping')],
   ];
-  // Esc closes the open card before it goes up a level (ADR-283); captured first, so the level stays.
+  // Esc closes the output card before it goes up a level (ADR-288); captured first, so the level stays.
   useEffect(() => {
-    if (!canvas || (!sheetOpen && !outOpen)) return;
+    if (!phone || !outOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]'))
         return;
       e.preventDefault();
-      setSheetStop('peek');
       setOutOpen(false);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [canvas, sheetOpen, outOpen]);
-  // Back closes the open card (ADR-295).
-  const cardUp = canvas && mode === 'compose' && (sheetOpen || outOpen);
+  }, [phone, outOpen]);
+  // Back closes the open sheet or output card (ADR-295, kept by ADR-312).
+  const cardUp = phone && mode === 'compose' && (sheetOpen || outOpen);
   useCardHistory(cardUp, () => {
     setSheetStop('peek');
     setOutOpen(false);
   });
   const checkErrors = useCheckCounts().errors;
-  const pickLens = (k: string) => {
-    setOutOpen(false);
-    if (sheetStop === 'peek') setSheetStop('half');
-    scrollWhenShown(k);
-  };
   // Edit this piece asks for the full sheet in the project (ADR-241).
   const sheetAsk = useUi((s) => s.sheetAsk);
   const [lastAsk, setLastAsk] = useState(sheetAsk);
@@ -371,15 +351,7 @@ export function EditorWork({
     setLastSel(selKey);
     // Choosing something opens the edit sheet to half; a peek-row action (duplicate) asks to keep it closed once.
     const keepClosed = takeKeepSheetClosed();
-    // The canvas editor opens its card from a chip, never on a tap of the drawing (ADR-283).
-    if (
-      !canvas &&
-      selKey !== null &&
-      selKey !== undefined &&
-      !keepClosed &&
-      !tapMode &&
-      sheetStop === 'peek'
-    )
+    if (selKey !== null && selKey !== undefined && !keepClosed && !tapMode && sheetStop === 'peek')
       setSheetStop('half');
   }
   // A project check tapped under Checks (ADR-071) is shown on the plan: the drawing comes forward, the sheet steps aside.
@@ -419,50 +391,14 @@ export function EditorWork({
         return l ? t('Selected: {name}', { name: l }) : t('Tap a space to edit it');
       })();
 
-  // The selection ladder (ADR-283): every level from the project or piece down to the selection, as the breadcrumb.
-  const dsel = useDesign.getState;
-  const inside: Crumb[] = selectionChain(designProduct, selectedId).map((c) => ({
-    label: c.label,
-    go: () => dsel().select(c.id),
-  }));
-  const crumbs: Crumb[] = inProject
-    ? [
-        { label: tr(project!.name), go: () => dsel().selectItem(null) },
-        ...(selectedCount > 1
-          ? [{ label: t('{n} pieces selected', { n: selectedCount }), go: () => {} }]
-          : selectedItem || selectedModel
-            ? [
-                {
-                  label: tr(String(selectedItem?.design.name ?? selectedModel?.name)),
-                  go: () => dsel().select(null),
-                },
-                ...(drillLevel ? inside : []),
-              ]
-            : []),
-      ]
-    : [{ label: tr(designName), go: () => dsel().select(null) }, ...inside];
-
   return (
     <main
       ref={workRef}
-      className={`work mode-${mode} ${sheetOpen ? 'sheet-open' : ''} ${sheetStop === 'full' ? 'sheet-full' : ''}${canvas ? ' canvas' : ''}${outLensOn ? ' out-lens' : ''}`}
+      className={`work mode-${mode} ${sheetOpen ? 'sheet-open' : ''} ${sheetStop === 'full' ? 'sheet-full' : ''}${outLensOn ? ' out-lens' : ''}`}
       hidden={!active}
     >
       <aside className="side" aria-label={t('Compose')} ref={sideRef}>
-        {canvas && (
-          <LensHead
-            keys={lensKeyList}
-            inProject={inProject}
-            tall={sheetStop === 'full'}
-            onJump={(k) => {
-              const body = sideBodyRef.current;
-              if (body) scrollToBlock(body, k);
-            }}
-            onTall={(tall) => setSheetStop(tall ? 'full' : 'half')}
-            onClose={() => setSheetStop('peek')}
-          />
-        )}
-        <div className="sheet-peek-row" hidden={canvas}>
+        <div className="sheet-peek-row">
           {phone && <SheetHandle stop={sheetStop} onStop={setSheetStop} />}
           <button
             type="button"
@@ -474,6 +410,19 @@ export function EditorWork({
             <span title={peek}>{peek}</span>
             <Icon name={sheetOpen ? 'chevron-down' : 'chevron-up'} className="sm" />
           </button>
+          {/* Checks chip (ADR-287): the error count, one tap to the Checks list. */}
+          {phone && checkErrors > 0 && (
+            <button
+              type="button"
+              className="btn chip problem"
+              onClick={() => {
+                setMode('build');
+                useDesign.getState().setTab('checks');
+              }}
+            >
+              {t('Checks: {n|# problem|# problems}', { n: checkErrors })}
+            </button>
+          )}
           {phone && inProject && <PeekActions onAdd={openPieces} />}
         </div>
         {/* Phones: Settings and Material open here, the sheet at full height (ADR-247). */}
@@ -484,9 +433,10 @@ export function EditorWork({
           ) : (
             <PanelInspector mode="compose" />
           )}
-          {/* The panel ends with the results (ADR-295), each opening its output card (ADR-288). */}
-          {canvas && (
-            <Section title={t('Results')}>
+          {/* On a phone the sheet ends with the results as a fold (ADR-295, ADR-312), each opening its output card
+              (ADR-288). */}
+          {phone && (
+            <Group title={t('Results')} id="g-results">
               <div className="results-block">
                 {outputs.map(([k, label]) => (
                   <button key={k} type="button" className="btn" onClick={() => openOutput(k)}>
@@ -494,26 +444,14 @@ export function EditorWork({
                   </button>
                 ))}
               </div>
-            </Section>
+            </Group>
           )}
         </div>
       </aside>
       <section
-        ref={stageRef}
-        // A tap on empty drawing closes the canvas editor's card (ADR-283); a tap on a part selects it.
-        onClick={
-          canvas && sheetOpen
-            ? (e) => {
-                const el = e.target as Element;
-                if (el === e.currentTarget || el.tagName.toLowerCase() === 'svg')
-                  setSheetStop('peek');
-              }
-            : undefined
-        }
         className={`stage ${shown === 'both' ? 'both' : ''} ${piecesShown ? 'with-pieces' : ''}`}
         aria-label={t('Drawing')}
       >
-        {canvas && mode === 'compose' && <LadderPill crumbs={crumbs} />}
         {piecesShown && (
           <PieceList
             onBrowse={() => {
@@ -527,6 +465,7 @@ export function EditorWork({
           shown={shown}
           setView={setView}
           has3d={has3d}
+          inProject={inProject}
           frontsInPlan={frontsInPlan}
           compact={phone || short}
           mount3d={mount3d}
@@ -550,40 +489,9 @@ export function EditorWork({
             <ViewerSlot mount={mount3d} has3d={has3d} countDock={countDock} />
           </div>
         </div>
-        {/* The canvas editor: the quick-count card docks under the 3D view, inside the stage (ADR-295). */}
-        {canvasStage && <div id="count-dock" ref={setCountDock} className="count-dock-slot" />}
-        {/* The edit bar (ADR-295): Find, Edit, the Checks chip and the project's actions, in a fixed order. */}
-        {canvasStage && (
-          <EditBar
-            selection={crumbs[crumbs.length - 1]?.label ?? ''}
-            open={sheetOpen}
-            onEdit={() => {
-              setOutOpen(false);
-              setSheetStop(sheetOpen ? 'peek' : 'half');
-            }}
-            onFind={() => setFindOpen(true)}
-          >
-            {/* Checks chip (ADR-287): the error count, one tap to the Checks list. */}
-            {checkErrors > 0 && (
-              <button
-                type="button"
-                className="btn chip problem"
-                onClick={() => {
-                  setMode('build');
-                  useDesign.getState().setTab('checks');
-                }}
-              >
-                {t('Checks: {n|# problem|# problems}', { n: checkErrors })}
-              </button>
-            )}
-            {inProject && <PeekActions onAdd={openPieces} />}
-          </EditBar>
-        )}
       </section>
       {/* Phones: the 3D view's quick-count card docks here, under the stage, which keeps its height (G-070). */}
-      {phone && !canvasStage && (
-        <div id="count-dock" ref={setCountDock} className="count-dock-slot" />
-      )}
+      {phone && <div id="count-dock" ref={setCountDock} className="count-dock-slot" />}
       {/* Phones: the running estimate heads the Cut list place (ADR-241; was in the mode row). */}
       {phone && (
         <div className="cut-estimate">
@@ -591,19 +499,7 @@ export function EditorWork({
         </div>
       )}
       <Results />
-      {canvas && (
-        <>
-          <FindAction
-            open={findOpen}
-            blocks={lensKeyList}
-            outputs={outputs}
-            onBlock={pickLens}
-            onOutput={(tab) => openOutput(tab as Tab)}
-            onClose={() => setFindOpen(false)}
-          />
-          <CanvasHints on={active && mode === 'compose'} />
-        </>
-      )}
+      {phone && <EditorHints on={active && mode === 'compose'} />}
       {outLensOn && (
         <button
           type="button"

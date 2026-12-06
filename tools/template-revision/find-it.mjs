@@ -59,7 +59,7 @@ for (const width of [1440, 390]) {
   };
   const selectPiece = async (i) => {
     await sheet(false);
-    const planRadio = page.getByRole('radio', { name: '2D' });
+    const planRadio = page.getByRole('radio', { name: /^(Front|Plan)$/ });
     if (await planRadio.isVisible().catch(() => false)) await planRadio.click();
     await click(pieces.nth(i));
     await page.waitForTimeout(200);

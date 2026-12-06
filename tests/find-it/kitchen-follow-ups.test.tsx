@@ -42,7 +42,7 @@ async function kitchen(user: User) {
 
 describe.each(WIDTHS)('ADR-209 kitchen run follow-ups at %ipx (find-it)', (width) => {
   it('Run parts: moulding profile, ceiling filler, edge profile, ƒ by the overhangs, From left / From front; Fasteners; drilling guidance in Parts', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await kitchen(user);
 
     await user.click(screen.getByRole('button', { name: 'Settings' }));

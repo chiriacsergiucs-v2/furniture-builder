@@ -108,7 +108,7 @@ for (const width of [1440, 375]) {
   const toCompose = async () => {
     // ADR-241: Compose on a desktop, the Editor place on a phone.
     await goCompose(page);
-    const planRadio = page.getByRole('radio', { name: '2D' });
+    const planRadio = page.getByRole('radio', { name: /^(Front|Plan)$/ });
     if (await planRadio.isVisible().catch(() => false)) await planRadio.click();
   };
   const checksText = async () => {

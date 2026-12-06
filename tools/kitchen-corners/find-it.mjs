@@ -256,7 +256,7 @@ for (const width of [390, 1280]) {
   );
   await shot('hob');
   await closeSettings();
-  await mode('2D');
+  await mode(/^(Front|Plan)$/);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   await plan.scrollIntoViewIfNeeded().catch(() => {});
   check(

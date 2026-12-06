@@ -209,7 +209,7 @@ for (const width of [1280, 390]) {
   await addPiece('Base cabinet');
   await page.keyboard.press('Escape');
   await sheet(false);
-  await view('2D');
+  await view(/^(Front|Plan)$/);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const front = page.getByRole('figure', { name: /Room seen from the front/ });
   await front.scrollIntoViewIfNeeded().catch(() => {});

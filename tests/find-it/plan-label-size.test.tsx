@@ -21,7 +21,7 @@ describe.each(WIDTHS)('drawing labels stay legible at %ipx (find-it, F-26)', (wi
       bottom: SZ,
       toJSON: () => ({}),
     });
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(
       within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],
