@@ -649,18 +649,21 @@ export const useDesign = create<State>((rawSet, get) => {
       else if (res.project !== p) commitProject(settleConnections(res.project, [id], false));
       return res.reason ?? null;
     },
-    moveItemTo: (id, action) => {
+    moveItemTo: (id, action, opts) => {
       const p = get().project;
       if (!p) return null;
       const ids = typeof id === 'string' ? [id] : [...id];
-      const one = moveTo(p, ids, action);
-      // Its group and connected pieces come along (ADR-148, ADR-168); landing against a neighbour connects.
-      const res = one.reason ? one : carryUnits(p, one.project, ids);
+      const alone = !!opts?.alone;
+      const one = moveTo(p, ids, action, alone);
+      // Its group and connected pieces come along (ADR-148, ADR-168), unless it moves alone (ADR-251): then only its
+      // group does and its old connections are let go. Landing against a neighbour connects.
+      const res = one.reason || alone ? one : carryUnits(p, one.project, ids);
       if (res.reason) {
         set({ notice: res.reason });
         return res.reason;
       }
-      if (res.project !== p) commitProject(settleConnections(res.project, movingSet(p, ids), true));
+      if (res.project !== p)
+        commitProject(settleConnections(res.project, movingSet(p, ids, !alone), true));
       return null;
     },
     setLocked: (id, on) => projectAction((p) => setLocked(p, id, on)),

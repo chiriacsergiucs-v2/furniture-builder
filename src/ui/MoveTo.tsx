@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { MOVE_TO_ACTIONS, MOVE_TO_LABELS, moveToOptions, type MoveToAction } from '../core/moveTo';
+import { movingSet } from '../core/connections';
 import { useDesign } from '../store/designStore';
+import { takeMoveAlone, useMoveAlone } from '../store/useMoveAlone';
+import { Toggle } from './controls';
 
 /**
  * The one-tap Move to buttons for a project piece (ADR-147), or for several selected pieces moved as one block
@@ -20,7 +23,17 @@ export function MoveToButtons({
 }) {
   const project = useDesign((s) => s.project);
   const moveItemTo = useDesign((s) => s.moveItemTo);
-  const options = useMemo(() => (project ? moveToOptions(project, id) : null), [project, id]);
+  const [alone, setAlone] = useMoveAlone();
+  const options = useMemo(
+    () => (project ? moveToOptions(project, id, alone) : null),
+    [project, id, alone],
+  );
+  // Move alone shows only where it changes something: the piece has connected neighbours that would come along.
+  const connected = useMemo(() => {
+    if (!project) return false;
+    const ids = typeof id === 'string' ? [id] : id;
+    return movingSet(project, ids).length > movingSet(project, ids, false).length;
+  }, [project, id]);
   const [msg, setMsg] = useState<{ id: string; text: string } | null>(null);
   const key = typeof id === 'string' ? id : id.join(',');
   // After a tap the tapped button may leave the list (it no longer works): focus stays in the group, on its first
@@ -37,7 +50,7 @@ export function MoveToButtons({
   const off = MOVE_TO_ACTIONS.filter((a) => options[a]);
   const tap = (a: MoveToAction) => {
     const off = options[a];
-    const text = off ?? moveItemTo(id, a);
+    const text = off ?? moveItemTo(id, a, { alone: takeMoveAlone() });
     setMsg(text ? { id: key, text: `${tr(MOVE_TO_LABELS[a].label)}: ${tr(text)}` } : null);
     setTapped((n) => n + 1);
   };
@@ -49,6 +62,7 @@ export function MoveToButtons({
       role="group"
       aria-label={t('Move to')}
     >
+      {connected && <Toggle label={t('Move alone')} checked={alone} onChange={setAlone} />}
       <div className="move-to-buttons">
         {(onlyWorking ? MOVE_TO_ACTIONS.filter((a) => !options[a]) : MOVE_TO_ACTIONS).map((a) => {
           const off = options[a];

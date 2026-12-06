@@ -255,6 +255,8 @@ export const ru_project = {
   'More actions': 'Другие действия',
   Linked: 'Связанная',
   'Move alone': 'Двигать отдельно',
+  'The next move leaves the connected pieces where they are; then it turns off':
+    'Следующее перемещение оставляет соединённые детали на месте, затем выключается',
   '{name}: {message}': '{name}: {message}',
   'Prices could not be read': 'Не удалось прочитать цены',
   'Earliest kept step': 'Самый ранний сохранённый шаг',
