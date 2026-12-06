@@ -2264,18 +2264,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low
 
-### G-675: Browser scripts still pick catalog rows by the removed .start-group .row-btn
-
-- Status: Open
-- Origin: N483 (G-672 pass, 2026-12-06)
-- Missing: About 45 browser find-it scripts outside G-672 (for example tools/move-3d, ensemble, materials, ar, plan-drag) pick the Add a piece row with dlg.locator('.start-group .row-btn'); grep finds no start-group class in src (the dialog lists the finder's tiles, list 'Start from'), so those steps likely time out. Not run in this pass (scope: G-672 covered the ADR-312 scripts only); tool-row and exploded-why were fixed to the role-based list
-- Request: Repo rule 2026-11-10: a change that makes tests or scripts stale fixes them or lists each one as a blocker; keep every browser find-it script green (R3)
-- Questions: none
-- Suggested pick: Replace the selector with getByRole('list', { name: 'Start from' }).getByRole('button') in every script, then pnpm regress --no-build
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Medium
-
 ### G-676: Drawer groups: browser find-it script
 
 - Status: Open
@@ -2299,3 +2287,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low-medium
 - Necessity: Low
+
+### G-679: Desktop plan toolbar wraps Clear. to a second row (Move alone in the row since ADR-251)
+
+- Status: Open
+- Origin: N488 (G-675 pass, 2026-12-06)
+- Missing: At 1280 px the project plan's toolbar is Fronts, Select, Snap, Move alone (ADR-251, PR #332, 2026-11-26) and Clear.; Clear. now wraps to a second row (y 135 vs 100), so tools/stage-card/find-it.mjs fails its check '"Fronts", "Snap", "Select" and "Clear." on one row' (G-269, ADR-144). Either the row should fit (Move alone behind Options, or shorter labels) or the one-row rule no longer holds and the check changes
+- Request: Keep every browser find-it script green (R3); the one-row toolbar came from ADR-144 / G-269
+- Questions: Should the desktop plan toolbar stay on one row now that it has Move alone? A: yes, fit the row (app change); B: no, two rows are fine (change the script's check)
+- Suggested pick: A: keep one row; move Move alone into the toolbar's Options menu on desktop as on a phone, then rerun pnpm regress --no-build stage-card
+- Work: Low
+- Impact: Low
+- Necessity: Low-medium

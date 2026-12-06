@@ -9,7 +9,7 @@
 // the turn is read from the plan piece's name, "<name>, W by D mm", whose W and D swap after a quarter turn; and a
 // phone opens Build & Preview in 2D (ADR-144), so `to3d()` taps "3D" there too.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -70,7 +70,7 @@ for (const width of [1440, 390]) {
     await sheet(true);
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

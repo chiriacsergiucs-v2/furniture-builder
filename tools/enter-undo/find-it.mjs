@@ -4,6 +4,7 @@
 // an edge band field and a clearance depth, a value typed + Enter must come back with one Undo. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -121,7 +122,7 @@ for (const width of [1280, 390]) {
   if (phone && (await peek.getAttribute('aria-expanded')) !== 'true') await peek.click();
   await page.getByRole('button', { name: 'Add a piece', exact: true }).click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   const place = page.getByRole('button', { name: 'Place to the right', exact: true });
   if (await place.isVisible()) await place.click();

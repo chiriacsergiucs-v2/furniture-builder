@@ -4,7 +4,7 @@
 // the rest) is one row at 390 px (it scrolls sideways), so it covers one button height of the scene and no tool sits alone below.
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, WIDTHS, makeChecker } from '../lib/harness.mjs';
-import { goBuild } from '../lib/steps.mjs';
+import { goBuild, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -40,8 +40,7 @@ for (const width of WIDTHS) {
   await sheet(true);
   await btn('Add a piece').click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-  // The catalog's rows are the finder grid's tiles (list "Start from"); `.start-group .row-btn` is gone.
-  await dlg.getByRole('list', { name: 'Start from' }).getByRole('button').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   const place = btn('Place to the right');
   await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

@@ -9,7 +9,7 @@
 // exploded and after Disconnect. ADR-201 (G-346): in Build & Preview › 3D with Move on, dragging a connected piece moves
 // the connected set along, and on a desktop an Alt drag moves that piece alone (then one Undo). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -73,7 +73,7 @@ for (const width of [1440, 390]) {
     if (await all.isVisible().catch(() => false)) await click(all);
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
-    await dlg.locator('.start-group .row-btn', { hasText: row }).first().click();
+    await pickCatalogRow(dlg, row);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

@@ -149,3 +149,44 @@ export async function tapTo(page, loc, depth) {
     await page.waitForTimeout(150);
   }
 }
+
+// ---- Start from (ADR-032): the catalog items in New and in a project's Add a piece ------------------------------
+
+/**
+ * The item buttons of Start from in `scope` (the Add a piece or New dialog), optionally only those whose text has
+ * `text` (a string or a RegExp). With the catalog finder on (the default since ADR-291, G-584) they are the tiles of
+ * the list "Start from"; with it off, the grouped rows (`.start-group .row-btn`).
+ */
+export function catalogRows(scope, text) {
+  const rows = scope
+    .getByRole('list', { name: 'Start from' })
+    .getByRole('button')
+    .or(scope.locator('.start-group .row-btn'));
+  return text === undefined ? rows : rows.filter({ hasText: text });
+}
+
+/** Pick the first Start from item in `scope` whose text has `text` (any item when omitted). */
+export async function pickCatalogRow(scope, text) {
+  await catalogRows(scope, text).first().click();
+}
+
+// ---- Room mode (N474): the room's tools sit behind the Compose panel's Room switch --------------------------------
+
+/**
+ * Turn the Compose panel's Room switch (aria-pressed) on or off (N474). On, the panel shows only the room; off, the
+ * pieces and their tools; the 3D view shows its wall tools only while it is on. `scope` is the panel, or the page.
+ */
+export async function roomMode(page, on = true, scope = page) {
+  // The panel's switch, or the 3D view's Room button when the panel is hidden (a phone's closed sheet).
+  const sw = scope.locator('button.room-mode:visible, button.room-toggle:visible').first();
+  await sw.waitFor({ state: 'visible', timeout: 5000 });
+  if (((await sw.getAttribute('aria-pressed')) === 'true') !== on) await sw.click();
+  await page.waitForTimeout(150);
+}
+
+/** Room mode on, then Add the room (N474). Room mode stays on: `roomMode(page, false)` brings the pieces back. */
+export async function addRoom(page, scope = page) {
+  await roomMode(page, true, scope);
+  await scope.getByRole('button', { name: 'Add the room', exact: true }).click();
+  await page.waitForTimeout(200);
+}

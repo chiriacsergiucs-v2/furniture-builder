@@ -6,7 +6,14 @@
 // modes (ADR-079/080: Parts CSV and Print on the Parts list in Build & Preview, Materials in the Settings dialog)
 // and the phone layout (N82: the project panel is a bottom sheet; Compose shows the drawing only).
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, openPieceEditor, openTab, showPieces } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  openPieceEditor,
+  openTab,
+  showPieces,
+  pickCatalogRow,
+} from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -69,7 +76,8 @@ for (const width of [1440, 375]) {
       .first()
       .click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
-    await dlg.locator('.start-group .row-btn').first().click();
+    // The item whose name starts with the search: the finder's flat list (ADR-291) puts "Bed" after the Nightstand.
+    await pickCatalogRow(dlg, new RegExp(`^${search}`));
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
   };
   const download = async (click) => {
@@ -228,7 +236,7 @@ for (const width of [1440, 375]) {
   // Finishes + professional bridge on a single piece: boards in Settings (was the Materials dialog, ADR-080);
   // SVG, Fusion script, design file in ⋯ More → Files (ADR-078).
   await page.getByRole('button', { name: 'New single piece' }).click();
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await page.locator('main.work').waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('dialog', { name: /^Settings: / }).waitFor();

@@ -15,7 +15,7 @@
 import { launchBrowser, previewUrl, outDir, WIDTHS, SCHEMES } from '../lib/harness.mjs';
 import { mapPage } from '../lib/pagemap.mjs';
 import { measure } from '../lib/contrast-measure.mjs';
-import { goBuild, goCompose, openTab, showPieces } from '../lib/steps.mjs';
+import { goBuild, goCompose, openTab, showPieces, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -144,8 +144,7 @@ for (const scheme of SCHEMES) {
         .first()
         .click({ timeout: 5000 });
       await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-      // The catalog finder's tiles (the default since G-582), or the grouped rows when the finder is off.
-      await dlg.locator('.finder-tile, .start-group .row-btn').first().click();
+      await pickCatalogRow(dlg);
       await dlg.waitFor({ state: 'detached' }).catch(() => {});
       const place = btn('Place to the right');
       await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

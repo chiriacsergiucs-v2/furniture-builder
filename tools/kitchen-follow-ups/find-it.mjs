@@ -6,7 +6,7 @@
 // Fasteners in project Settings; Parts with "Guidance: drilling positions from your values". Screenshots go to the out
 // dir. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4309/furniture-builder/');
@@ -49,7 +49,7 @@ for (const width of [1280, 390]) {
     await openSheet();
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     if (await btn('Place to the right').isVisible()) await click(btn('Place to the right'));
     await page.waitForTimeout(150);
@@ -70,10 +70,9 @@ for (const width of [1280, 390]) {
   await dlg.getByRole('button', { name: 'Create project' }).click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await openSheet();
-  const addRoom = page.getByRole('region', { name: 'Room' }).getByRole('button', {
-    name: 'Add the room',
-  });
-  await click(addRoom);
+  // The room's tools sit behind the panel's Room switch (N474); off again for the pieces.
+  await addRoom(page);
+  await roomMode(page, false);
   await page.waitForTimeout(200);
   for (const s of ['Base cabinet', 'Base cabinet', 'Wall cabinet', 'Wall cabinet'])
     await addPiece(s);

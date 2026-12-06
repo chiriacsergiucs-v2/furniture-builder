@@ -3273,6 +3273,9 @@ table.buy {
   margin: 0 auto;
   padding: var(--s-5) var(--s-4) var(--s-8);
   display: grid;
+  /* One column that can shrink below its content: the room chips scroll inside their row instead of widening the
+     page to 930 px on a phone (G-678). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
   align-content: start;
 }

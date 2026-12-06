@@ -10,7 +10,7 @@
 //   6. Deleting a project with a kept version asks "Also delete its 1 kept version?"; Esc keeps it.
 // The script writes its own model file into <out dir>; no binary is committed. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, openPieceEditor } from '../lib/steps.mjs';
+import { goBuild, goCompose, openPieceEditor, pickCatalogRow } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -87,7 +87,7 @@ for (const width of widths) {
     await sheet(true);
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

@@ -4,7 +4,7 @@
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 // regress-timeout: 3300 (a software GPU needs ~25 min for the 256 samples at 1280 × 720; `pnpm regress` reads this line)
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild } from '../lib/steps.mjs';
+import { goBuild, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -46,7 +46,7 @@ for (const width of [1280, 390]) {
   };
   const openPiece = async () => {
     await page.getByRole('button', { name: 'New single piece' }).click();
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await page.locator('main.work').waitFor({ state: 'visible' });
   };
 

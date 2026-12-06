@@ -10,6 +10,7 @@
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow, addRoom } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -55,7 +56,7 @@ for (const width of [1280, 390]) {
     await sheet(true);
     await side.getByRole('button', { name: 'Add a piece', exact: true }).click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(name);
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = page.getByRole('button', { name: 'Place to the right', exact: true });
     if (await place.isVisible().catch(() => false)) await place.click();
@@ -185,15 +186,15 @@ for (const width of [1280, 390]) {
       (await side.getByRole('list', { name: 'Pieces' }).getByRole('listitem').count()) === 1,
     );
 
-    // 7. A set room is a closed fold whose summary names shape and sizes.
-    await side.getByRole('button', { name: 'Add the room' }).click();
+    // 7. A set room's heading names shape and sizes. The room sits behind the panel's Room switch, and Room mode is
+    // the fold now (N474): its heading is a plain title, no closed <details>.
+    await addRoom(page, side);
     const room = side.getByRole('region', { name: 'Room' });
-    const fold = room.locator('details.room-fold');
-    const sum = await fold.locator('summary').textContent();
+    const sum = await room.locator('.room-fold .room-sum').first().textContent();
     check(
       width,
-      'Room set: closed fold named by shape and sizes',
-      !(await fold.evaluate((d) => d.open)) && /Rectangle · \d+ × \d+ × \d+ mm/.test(sum),
+      'Room set: heading named by shape and sizes',
+      /Rectangle · \d+ × \d+ × \d+ mm/.test(sum),
       sum.replace(/\s+/g, ' ').trim(),
     );
     await shot('room');

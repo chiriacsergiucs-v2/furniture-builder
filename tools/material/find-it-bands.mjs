@@ -6,7 +6,7 @@
 // oak; Material → Fronts → Edge band › Your own band… → 2 mm → Apply → the Parts list names the 2 mm band; no
 // horizontal scroll, no page errors. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, openTab } from '../lib/steps.mjs';
+import { goBuild, openTab, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -48,7 +48,7 @@ for (const width of [1280, 390]) {
     if (await all.isVisible().catch(() => false)) await all.click();
     await side.getByRole('button', { name: 'Add a piece', exact: true }).click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet, doors');
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = page.getByRole('button', { name: 'Place to the right', exact: true });
     if (await place.isVisible().catch(() => false)) await place.click();

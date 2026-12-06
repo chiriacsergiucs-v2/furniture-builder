@@ -4897,6 +4897,18 @@ highest id in either file.
 - Impact: Low-medium
 - Necessity: Medium
 
+### G-673: Browser find-it for the 3D Move bar's one-time Move alone button
+
+- Status: Done (N485: `node tools/move-alone/find-it.mjs` against `vite preview` of this branch's `pnpm build`, 30/30 PASS at 1280 and 390 px, 2026-12-06: two connected base cabinets; the Move to group shows the Move alone checkbox; in 3D, Move pressed shows Move alone right after it, not pressed; a 3D drag without it moves both by the same mm, with it pressed moves one piece only, the button turns back to not pressed and the seam tick goes; Move off hides it; 3D drags by mouse on desktop and CDP touch on the phone in software GL)
+- Origin: N482
+- Missing: The 3D view is mocked in jsdom, so the Move alone button over the 3D view (shown while Move is on) has no find-it; find the button 'Move alone' next to 'Move' at 390 and 1280 px, press it, drag a connected piece, and check the neighbour stays and the button turns off.
+- Request: user 2026-12-06: one-time toggle 'move alone' which appears when move is also on
+- Questions: none
+- Suggested pick: browser script tools/move-alone/find-it.mjs
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-674: Align has no room-wall bound
 
 - Status: Done (N484: `keepOutOfWalls`/`intoWalls` in `src/core/wallStop.ts`; `alignSelection` keeps a piece that would cross a wall where it was and names it; `tests/align-wall-bound.test.ts` fails without the fix, passes with it)
@@ -4909,14 +4921,26 @@ highest id in either file.
 - Impact: Medium-high
 - Necessity: High
 
-### G-673: Browser find-it for the 3D Move bar's one-time Move alone button
+### G-675: Browser scripts still pick catalog rows by the removed .start-group .row-btn
 
-- Status: Done (N485: `node tools/move-alone/find-it.mjs` against `vite preview` of this branch's `pnpm build`, 30/30 PASS at 1280 and 390 px, 2026-12-06: two connected base cabinets; the Move to group shows the Move alone checkbox; in 3D, Move pressed shows Move alone right after it, not pressed; a 3D drag without it moves both by the same mm, with it pressed moves one piece only, the button turns back to not pressed and the seam tick goes; Move off hides it; 3D drags by mouse on desktop and CDP touch on the phone in software GL)
-- Origin: N482
-- Missing: The 3D view is mocked in jsdom, so the Move alone button over the 3D view (shown while Move is on) has no find-it; find the button 'Move alone' next to 'Move' at 390 and 1280 px, press it, drag a connected piece, and check the neighbour stays and the button turns off.
-- Request: user 2026-12-06: one-time toggle 'move alone' which appears when move is also on
+- Status: Done (N488 moved 48 scripts to `pickCatalogRow`/`catalogRows`; 46 passed in that run; editor-nav passes 67/67 after N489 (G-678 fixed, and a touch tap on the sheet handle no longer clicks what rises under it); stage-card is left to G-677, a layout question, not a stale selector)
+- Origin: N483 (G-672 pass, 2026-12-06)
+- Missing: N488 (2026-12-06) moved all 48 find-it scripts that picked catalog rows, and tools/capture/flows3.mjs, to one helper, `pickCatalogRow`/`catalogRows` in tools/lib/steps.mjs (the list 'Start from', or the grouped rows with the finder off), plus `addRoom`/`roomMode` for the Room switch (N474) and the phone hints skipped by default in tools/lib/harness.mjs; 46 of 48 scripts pass (pnpm regress --no-build, 2026-12-06). Still failing for other reasons: tools/editor-nav/find-it.mjs at 390 px (app bug G-678: the grouped Catalog page is 930 px wide on a phone) and tools/stage-card/find-it.mjs at 1280 px (G-679: the plan toolbar wraps Clear. since Move alone). Closes when both pass
+- Request: Repo rule 2026-11-10: a change that makes tests or scripts stale fixes them or lists each one as a blocker; keep every browser find-it script green (R3)
 - Questions: none
-- Suggested pick: browser script tools/move-alone/find-it.mjs
+- Suggested pick: Replace the selector with getByRole('list', { name: 'Start from' }).getByRole('button') in every script, then pnpm regress --no-build
 - Work: Low-medium
-- Impact: Medium
+- Impact: Low-medium
 - Necessity: Medium
+
+### G-678: Grouped Catalog page is 930 px wide on a 390 px phone
+
+- Status: Done (N489: `.catalog-page` gets `grid-template-columns: minmax(0, 1fr)`; `node tools/editor-nav/find-it.mjs` 67/67 at 390 and 1280 px against a production build, 2026-12-06)
+- Origin: N488 (G-675 pass, 2026-12-06)
+- Missing: With the catalog finder off (More switch, ADR-291), the grouped Catalog page lays out 930 px wide on a 390 px phone (Chromium, isMobile): document scrollWidth 930, header, switches and the sticky toolbar's room chips (.catalog-toolbar .group-index, nowrap with overflow-x auto) all 914 px; the page scrolls sideways and the New piece dialog opens off screen, so tools/editor-nav/find-it.mjs fails at 390 px on New piece › Open shelving (the dialog intercepts the tap). Likely a flex or grid child without min-width: 0 around the chip row (N466 sticky chips). Not fixed: app code was out of scope for the script pass
+- Request: Hard rule: no horizontal page scroll at 390 px (CLAUDE.md, Engineering conventions); keep every browser find-it script green (R3)
+- Questions: none
+- Suggested pick: Give the toolbar's chip row container min-width: 0 so the chips scroll inside it, then rerun pnpm regress --no-build editor-nav
+- Work: Low
+- Impact: Medium
+- Necessity: Medium-high

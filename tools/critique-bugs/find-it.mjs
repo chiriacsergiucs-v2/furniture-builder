@@ -5,6 +5,7 @@
 // visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -199,7 +200,7 @@ for (const width of [390, 1280]) {
   // 7. A single piece's Settings head: "Whole cabinet" stays on one line.
   await places.getByRole('link', { name: 'Projects' }).click();
   await page.getByRole('button', { name: 'New single piece' }).click();
-  await dlg.locator('.start-group').getByRole('button').first().click();
+  await pickCatalogRow(dlg);
   await page.locator('main.work').waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const whole = dlg.getByRole('heading', { name: 'Whole cabinet' });

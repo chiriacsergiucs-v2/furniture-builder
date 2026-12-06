@@ -8,6 +8,7 @@
 // scroll. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -122,7 +123,7 @@ for (const width of [1280, 390]) {
     await sheet(true);
     await side.getByRole('button', { name: 'Add a piece', exact: true }).click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet, doors');
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = page.getByRole('button', { name: 'Place to the right', exact: true });
     if (await place.isVisible().catch(() => false)) await place.click();

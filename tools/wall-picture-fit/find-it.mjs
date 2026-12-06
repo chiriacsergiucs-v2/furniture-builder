@@ -7,7 +7,7 @@
 // Wall 1 › dragging the wall changes "From left", a handle changes "W … × H …", Undo restores it, "Fill wall" fills the
 // wall again; the front view follows; with Adjust off the 3D view behaves as before. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -95,11 +95,12 @@ for (const width of [1280, 390]) {
   await sheet(true);
   await click(btn('Add a piece'));
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   if (await btn('Place to the right').isVisible()) await click(btn('Place to the right'));
   await sheet(true);
-  await click(btn('Add the room'));
+  // The room's tools sit behind the panel's Room switch (N474).
+  await addRoom(page);
   await sheet(true);
 
   // A photo of the wall taken at an angle: a blue tiled wall, its corners at (15 %, 90 %), (87.5 %, 78 %),
@@ -395,6 +396,7 @@ for (const width of [1280, 390]) {
     (await page.locator('.three-drag-note').count()) === 0 &&
       (await page.getByRole('button', { name: /Stretch the picture/ }).count()) === 0,
   );
+  await roomMode(page, false); // the 3D Move tool shows with Room mode off (N474)
   await click(btn('Move'));
   check(
     width,

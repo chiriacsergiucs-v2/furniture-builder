@@ -13,7 +13,7 @@
 //   sideways and clipped the menu).
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, WIDTHS, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, showPieces } from '../lib/steps.mjs';
+import { goBuild, goCompose, showPieces, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -85,8 +85,7 @@ for (const width of WIDTHS) {
     await sheet(true);
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-    // The catalog finder's tiles (the default since G-582), or the grouped rows when the finder is off.
-    await dlg.locator('.finder-tile, .start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

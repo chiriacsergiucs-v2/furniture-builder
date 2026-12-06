@@ -8,7 +8,7 @@
 // hardware to the sides" lights the 3D view (`data-lit` on the 3D view, ADR-230), Move step up, Reset the steps; New single
 // piece → Lounger → Settings → Backrest end → Right. No page errors. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4307/furniture-builder/');
@@ -62,7 +62,7 @@ for (const width of [1280, 390]) {
     await allPieces();
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
-    await dlg.locator('.start-group .row-btn', { hasText: row }).first().click();
+    await pickCatalogRow(dlg, row);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
@@ -171,7 +171,9 @@ for (const width of [1280, 390]) {
   await dlg.getByRole('button', { name: 'Create project' }).click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await sheet(true);
-  await click(side.getByRole('button', { name: 'Add the room' }));
+  // The room's tools sit behind the panel's Room switch (N474); off again for the pieces.
+  await addRoom(page, side);
+  await roomMode(page, false, side);
   await page.waitForTimeout(200);
   await add('Base cabinet', /^Base cabinet/);
   await add('Wall cabinet', /^Wall cabinet/);

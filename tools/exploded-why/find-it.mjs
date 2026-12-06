@@ -4,7 +4,7 @@
 // visible beside the disabled Move button, the tool row keeps its layout and nothing overflows the page sideways.
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild } from '../lib/steps.mjs';
+import { goBuild, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -44,8 +44,7 @@ for (const { width, height, phone } of SIZES) {
   await sheet(true);
   await btn('Add a piece').click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-  // The catalog's rows are the finder grid's tiles (list "Start from"); `.start-group .row-btn` is gone.
-  await dlg.getByRole('list', { name: 'Start from' }).getByRole('button').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   const place = btn('Place to the right');
   await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
