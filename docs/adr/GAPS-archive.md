@@ -4873,6 +4873,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-671: Browser acceptance for the one phone editor (ADR-312)
+
+- Status: Done (N485: `node tools/one-phone-editor/find-it.mjs` against `vite preview` of this branch's `pnpm build`, 40/40 PASS at 360 and 390 px with touch, 2026-12-06: a space tap opens Half (338 px, 40 % of 844), the drawing's svg re-frames above the half sheet, a touch drag on the handle gives Full screen covering the drawing, Home gives Collapsed with the drawing whole, a drag down collapses, peek-row targets ≥ 44 × 44 px, no sideways scroll at each stop and in a project whose peek row holds the Checks chip and the four project actions, keyboard focus outline on the handle; the in-space picks over an empty space are `tools/space-picks/find-it.mjs`, passing under N483)
+- Origin: ADR-312, N480
+- Missing: A Chromium check at 390x844 and 360 px of what jsdom cannot see: the drawing re-framing above the half-open sheet (--lens-h), the sheet heights at Half (40dvh) and Full, the handle drag, 44 px targets and no sideways scroll in the peek row with the Checks chip and the project actions, the in-space picks over an empty space
+- Request: User decision D5 2026-12-06: Merge into one; orchestrator design: the drawing re-frames to keep the selected part in view above the sheet
+- Questions: none
+- Suggested pick: Write tools/one-phone-editor/find-it.mjs from tools/mobile-middle and run it against pnpm build && pnpm preview
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-672: Browser scripts still drive the removed canvas editor (ADR-312)
 
 - Status: Done (N483: the 13 find-it scripts rewritten against the sheet; `pnpm regress --no-build` mobile-middle size-tags divide-handles divide-lens space-picks problem-pins output-lenses pin-and-deep tool-row touch-targets exploded-why nesting-package wizard-rework 13/13 PASS and `node tools/catch-up/live-verify.mjs` 79 passed, 0 failed, 2026-12-06; capture/flows3 had stale comments only, not run: on request only)
@@ -4896,3 +4908,15 @@ highest id in either file.
 - Work: Medium
 - Impact: Medium-high
 - Necessity: High
+
+### G-673: Browser find-it for the 3D Move bar's one-time Move alone button
+
+- Status: Done (N485: `node tools/move-alone/find-it.mjs` against `vite preview` of this branch's `pnpm build`, 30/30 PASS at 1280 and 390 px, 2026-12-06: two connected base cabinets; the Move to group shows the Move alone checkbox; in 3D, Move pressed shows Move alone right after it, not pressed; a 3D drag without it moves both by the same mm, with it pressed moves one piece only, the button turns back to not pressed and the seam tick goes; Move off hides it; 3D drags by mouse on desktop and CDP touch on the phone in software GL)
+- Origin: N482
+- Missing: The 3D view is mocked in jsdom, so the Move alone button over the 3D view (shown while Move is on) has no find-it; find the button 'Move alone' next to 'Move' at 390 and 1280 px, press it, drag a connected piece, and check the neighbour stays and the button turns off.
+- Request: user 2026-12-06: one-time toggle 'move alone' which appears when move is also on
+- Questions: none
+- Suggested pick: browser script tools/move-alone/find-it.mjs
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
