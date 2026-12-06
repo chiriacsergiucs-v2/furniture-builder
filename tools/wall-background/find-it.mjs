@@ -7,6 +7,7 @@
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow, addRoom } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -72,11 +73,12 @@ for (const width of [1280, 390]) {
   await sheet(true);
   await click(btn('Add a piece'));
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   if (await btn('Place to the right').isVisible()) await click(btn('Place to the right'));
   await sheet(true);
-  await click(btn('Add the room'));
+  // The room's tools sit behind the panel's Room switch (N474).
+  await addRoom(page);
   await sheet(true);
 
   // Room editor: Wall 1 → Picture.

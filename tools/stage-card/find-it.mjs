@@ -5,7 +5,7 @@
 // Sideboard (the card over the drawing and over 3D, Width in the side panel / bottom sheet), then a Sideboard in a
 // project (the plan toolbar row, the card over the front view). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -138,14 +138,15 @@ for (const width of [1280, 390]) {
   await checkSizes('whole piece', c1);
   await shot('single-whole');
 
-  // 3. The side panel (desktop) / bottom sheet (phone) keeps Width and Depth; opening the sheet keeps the scale.
+  // 3. The side panel (desktop) / bottom sheet (phone) keeps Width and Depth; the drawing re-frames above the sheet.
   await sheet(true);
   const m2 = await measure(elev);
   if (phone)
     check(
       width,
-      'sheet open: stage and scale unchanged',
-      same(m0, m2),
+      // ADR-312: the drawing re-frames above the half-open sheet, so the stage gets shorter (was: unchanged).
+      'sheet open: the drawing re-frames above the sheet (stage shorter)',
+      m2.stage < m0.stage,
       `${show(m0)} → ${show(m2)}`,
     );
   const size = page
@@ -202,8 +203,9 @@ for (const width of [1280, 390]) {
   if (phone)
     check(
       width,
-      'space selected, sheet open: stage and scale unchanged',
-      same(m3, m4),
+      // ADR-312: the drawing re-frames above the half-open sheet, so the stage gets shorter (was: unchanged).
+      'space selected, sheet open: the drawing re-frames above the sheet (stage shorter)',
+      m4.stage < m3.stage,
       `${show(m3)} → ${show(m4)}`,
     );
   await shot('single-bank-sheet');
@@ -234,7 +236,7 @@ for (const width of [1280, 390]) {
   await sheet(true);
   await page.getByRole('button', { name: 'Add a piece', exact: true }).click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   const place = page.getByRole('button', { name: 'Place to the right', exact: true });
   if (await place.isVisible()) await place.click();
@@ -347,8 +349,9 @@ for (const width of [1280, 390]) {
   if (phone)
     check(
       width,
-      'project, sheet open: stage and scale unchanged',
-      same(p0, p2),
+      // ADR-312: the drawing re-frames above the half-open sheet, so the stage gets shorter (was: unchanged).
+      'project, sheet open: the drawing re-frames above the sheet (stage shorter)',
+      p2.stage < p0.stage,
       `${show(p0)} → ${show(p2)}`,
     );
   await shot('project-sheet');

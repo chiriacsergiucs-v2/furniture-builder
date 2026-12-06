@@ -2268,10 +2268,34 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N483 (G-672 pass, 2026-12-06)
-- Missing: About 45 browser find-it scripts outside G-672 (for example tools/move-3d, ensemble, materials, ar, plan-drag) pick the Add a piece row with dlg.locator('.start-group .row-btn'); grep finds no start-group class in src (the dialog lists the finder's tiles, list 'Start from'), so those steps likely time out. Not run in this pass (scope: G-672 covered the ADR-312 scripts only); tool-row and exploded-why were fixed to the role-based list
+- Missing: N486 (2026-12-06) moved all 48 find-it scripts that picked catalog rows, and tools/capture/flows3.mjs, to one helper, `pickCatalogRow`/`catalogRows` in tools/lib/steps.mjs (the list 'Start from', or the grouped rows with the finder off), plus `addRoom`/`roomMode` for the Room switch (N474) and the phone hints skipped by default in tools/lib/harness.mjs; 46 of 48 scripts pass (pnpm regress --no-build, 2026-12-06). Still failing for other reasons: tools/editor-nav/find-it.mjs at 390 px (app bug G-676: the grouped Catalog page is 930 px wide on a phone) and tools/stage-card/find-it.mjs at 1280 px (G-677: the plan toolbar wraps Clear. since Move alone). Closes when both pass
 - Request: Repo rule 2026-11-10: a change that makes tests or scripts stale fixes them or lists each one as a blocker; keep every browser find-it script green (R3)
 - Questions: none
 - Suggested pick: Replace the selector with getByRole('list', { name: 'Start from' }).getByRole('button') in every script, then pnpm regress --no-build
 - Work: Low-medium
 - Impact: Low-medium
 - Necessity: Medium
+
+### G-676: Grouped Catalog page is 930 px wide on a 390 px phone
+
+- Status: Open
+- Origin: N486 (G-675 pass, 2026-12-06)
+- Missing: With the catalog finder off (More switch, ADR-291), the grouped Catalog page lays out 930 px wide on a 390 px phone (Chromium, isMobile): document scrollWidth 930, header, switches and the sticky toolbar's room chips (.catalog-toolbar .group-index, nowrap with overflow-x auto) all 914 px; the page scrolls sideways and the New piece dialog opens off screen, so tools/editor-nav/find-it.mjs fails at 390 px on New piece › Open shelving (the dialog intercepts the tap). Likely a flex or grid child without min-width: 0 around the chip row (N466 sticky chips). Not fixed: app code was out of scope for the script pass
+- Request: Hard rule: no horizontal page scroll at 390 px (CLAUDE.md, Engineering conventions); keep every browser find-it script green (R3)
+- Questions: none
+- Suggested pick: Give the toolbar's chip row container min-width: 0 so the chips scroll inside it, then rerun pnpm regress --no-build editor-nav
+- Work: Low
+- Impact: Medium
+- Necessity: Medium-high
+
+### G-677: Desktop plan toolbar wraps Clear. to a second row since Move alone
+
+- Status: Open
+- Origin: N486 (G-675 pass, 2026-12-06)
+- Missing: At 1280 px the project plan's toolbar is Fronts, Select, Snap, Move alone (N482) and Clear.; Clear. now wraps to a second row (y 135 vs 100), so tools/stage-card/find-it.mjs fails its check '"Fronts", "Snap", "Select" and "Clear." on one row' (G-269, ADR-144). Either the row should fit (Move alone behind Options, or shorter labels) or the one-row rule no longer holds and the check changes
+- Request: Keep every browser find-it script green (R3); the one-row toolbar came from ADR-144 / G-269
+- Questions: Should the desktop plan toolbar stay on one row now that it has Move alone? A: yes, fit the row (app change); B: no, two rows are fine (change the script's check)
+- Suggested pick: A: keep one row; move Move alone into the toolbar's Options menu on desktop as on a phone, then rerun pnpm regress --no-build stage-card
+- Work: Low
+- Impact: Low
+- Necessity: Low-medium

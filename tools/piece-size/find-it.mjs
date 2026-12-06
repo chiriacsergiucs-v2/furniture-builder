@@ -5,7 +5,7 @@
 // since ADR-112 never the card over the drawing or over 3D), then a Sideboard from the catalog in a project (its Selected piece card, gone once a space inside is selected).
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -131,7 +131,7 @@ for (const width of [1280, 390]) {
   await sheet(true);
   await page.getByRole('button', { name: 'Add a piece', exact: true }).click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   const place = page.getByRole('button', { name: 'Place to the right', exact: true });
   if (await place.isVisible()) await place.click();

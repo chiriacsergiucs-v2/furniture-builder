@@ -12,7 +12,7 @@
 // Not checked here: AR on a real phone (Android View in AR, iPhone AR Quick Look); that needs the devices.
 // regress-timeout: 900 (both widths, with the picture steps, run longer than the default 300 s; `pnpm regress` reads this line)
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { openPieceEditor } from '../lib/steps.mjs';
+import { openPieceEditor, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -127,11 +127,12 @@ for (const width of [1280, 390]) {
   await sheet(true);
   await click(btn('Add a piece'));
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   if (await btn('Place to the right').isVisible()) await click(btn('Place to the right'));
   await sheet(true);
-  await click(btn('Add the room'));
+  // The room's tools sit behind the panel's Room switch (N474).
+  await addRoom(page);
   await sheet(true);
   // The room is a closed fold (ADR-160) whose summary names it: open it.
   const fold = page.locator('details.room-fold');
@@ -290,6 +291,7 @@ for (const width of [1280, 390]) {
   );
 
   // 4. A 3D model from My 3D models, Placed › On a piece; dragged on the plan it is lifted onto the floor.
+  await roomMode(page, false); // Add a piece is back with Room mode off (N474)
   await click(btn('Add a piece'));
   const importBtn = dlg.getByRole('button', { name: 'Import 3D model' });
   await importBtn.scrollIntoViewIfNeeded();
@@ -506,6 +508,9 @@ for (const width of [1280, 390]) {
   );
   await sheet(true);
   await openPieceEditor(page);
+  // The piece editor keeps its own view (3D from step 6 on a desktop): the wall shows in the Front drawing.
+  const frontView = page.getByRole('radio', { name: 'Front', exact: true });
+  if (await frontView.isVisible().catch(() => false)) await frontView.click();
   await sheet(false);
   const behind = page.getByRole('img', { name: 'Wall 1 behind the piece' });
   await behind.waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});

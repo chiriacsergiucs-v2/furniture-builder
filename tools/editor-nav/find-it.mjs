@@ -11,7 +11,7 @@
 //    project" opens it and Delete asks and removes one.
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
-import { openPieceEditor } from '../lib/steps.mjs';
+import { openPieceEditor, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4311/furniture-builder/');
@@ -100,8 +100,7 @@ for (const width of [1280, 390]) {
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(query);
     await page.waitForTimeout(200);
-    const rows = dlg.locator('.start-group .row-btn', hasText ? { hasText } : {});
-    await rows.first().click();
+    await pickCatalogRow(dlg, hasText);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 1500 }).catch(() => {});

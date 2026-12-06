@@ -7,7 +7,7 @@
 // error, and a wardrobe in a room lower than its diagonal warns, or errs once marked "Assembled lying down".
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -95,7 +95,7 @@ for (const width of [1440, 375]) {
     await openSheet();
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     if (await btn('Place to the right').isVisible()) await click(btn('Place to the right'));
     await page.waitForTimeout(150);
@@ -261,8 +261,10 @@ for (const width of [1440, 375]) {
       .textContent()) ?? '';
   const [, , wd, wh] = /(\d+) × (\d+) mm of floor, (\d+) mm high/.exec(takes) ?? [];
   const diagonal = Math.ceil(Math.hypot(Number(wh), Number(wd)));
-  await click(btn('Add the room'));
+  // The room's tools sit behind the panel's Room switch (N474); the piece tools come back with it off.
+  await addRoom(page);
   await type('Room height', Number(wh) + 1);
+  await roomMode(page, false);
   const ti = await checksText();
   check(
     width,

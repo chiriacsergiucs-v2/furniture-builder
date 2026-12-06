@@ -11,7 +11,7 @@
 // emulation `innerWidth` grows with a page wider than the screen, so a check against it always passed (G-610).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
-import { sheetStop } from '../lib/steps.mjs';
+import { sheetStop, pickCatalogRow } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -740,8 +740,7 @@ const roomDrawings = async () => {
       await hints.getByRole('button', { name: 'Skip' }).click();
     await page.getByRole('button', { name: 'Add a piece', exact: true }).first().click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-    // The catalog finder's tiles (the default since G-582), or the grouped rows when the finder is off.
-    await dlg.locator('.finder-tile, .start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => {

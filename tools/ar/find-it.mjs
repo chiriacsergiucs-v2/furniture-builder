@@ -8,6 +8,7 @@
 // whatever the script sets, taps are `select` events. Not part of `pnpm test`. Not checked here: a real phone (G-482).
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -160,7 +161,7 @@ for (const width of [1280, 390]) {
   // 1. Bare app → a piece → 3D view → ⋯ › View in AR.
   await page.goto(url);
   await page.getByRole('button', { name: 'New single piece' }).click();
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await page.locator('main.work').waitFor({ state: 'visible' });
   // A phone shows 3D in Build & Preview (ADR-079) once the editor sheet is folded down.
   const peek = page.locator('.sheet-peek');

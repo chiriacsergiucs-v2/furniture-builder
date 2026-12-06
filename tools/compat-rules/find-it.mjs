@@ -5,7 +5,7 @@
 // project; a bed dragged next to a kitchen base → "Won’t snap to …" naming the family rule; two base units of
 // different depths → Checks shows the depth warning; Settings › Rules lists the rules. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -60,7 +60,7 @@ for (const width of [1440, 390]) {
     await sheet(true);
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
-    await dlg.locator('.start-group .row-btn', { hasText: row }).first().click();
+    await pickCatalogRow(dlg, row);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

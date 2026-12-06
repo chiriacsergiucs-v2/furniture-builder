@@ -7,6 +7,7 @@
 // selected. No horizontal scroll at 390 px. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { catalogRows } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -34,7 +35,9 @@ for (const width of [1440, 390]) {
   const sheet = async (open) => {
     const peek = page.locator('.sheet-peek');
     if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
+    // A phone taps the peek: a mouse click there leaves a hover that opens the Select tip once the sheet folds.
+    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open)
+      await (phone ? peek.tap() : peek.click());
     await page.waitForTimeout(300);
   };
   const tapAt = async (x, y, shift = false) => {
@@ -67,8 +70,7 @@ for (const width of [1440, 390]) {
     await sheet(true);
     await btn('Add a piece').click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(q);
-    await dlg
-      .locator('.start-group .row-btn')
+    await catalogRows(dlg)
       .nth(q === 'Wall cabinet' ? 1 : 0)
       .click();
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
@@ -95,9 +97,13 @@ for (const width of [1440, 390]) {
   check(width, 'two pieces in the front view', (await fr.count()) === 2, `${await fr.count()}`);
   const sel = front.getByRole('checkbox', { name: 'Select', exact: true });
   check(width, 'a "Select" checkbox is on the front view', await sel.isVisible());
-  await sel.click();
+  // A phone taps: a mouse click leaves the pointer over the view, and once the drawing re-frames (ADR-312) it hovers
+  // the Select tip open over the pieces.
+  await (phone ? sel.tap() : sel.click());
   for (let i = 0; i < 2; i++) {
     await sheet(false);
+    // A tap opens the sheet to Half and the drawing re-frames above it (ADR-312): measure once it has settled.
+    await page.waitForTimeout(500);
     await fr.nth(i).scrollIntoViewIfNeeded();
     const b = await fr.nth(i).boundingBox();
     await tapAt(b.x + b.width / 2, b.y + b.height / 2);

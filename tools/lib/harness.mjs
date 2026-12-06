@@ -31,7 +31,7 @@ export function chromiumPath() {
 }
 
 /**
- * Before the page's own scripts: the step-by-step wizard unless this context already chose. (Until ADR-312 this also
+ * Before the page's own scripts: the step-by-step wizard and the phone hints skipped, unless this context already chose. (Until ADR-312 this also
  * chose the sheet editor over the canvas editor on phones; there is one phone editor now, the sheet, and the app ignores
  * a stored `fb:canvasEditor`.)
  */
@@ -40,6 +40,10 @@ function sheetEditorUnlessChosen() {
     // Scripts written before ADR-310 test the step-by-step wizard; the one form is the default since then and has its
     // own script (tools/wizard-rework), which sets the flag itself.
     if (localStorage.getItem('fb:newWizard') === null) localStorage.setItem('fb:newWizard', 'off');
+    // The phone editor's first-run hints (ADR-312) are a modal that blocks every tap; scripts written before them do
+    // not skip them (G-675). A script that tests the hints launches with `{ appDefault: true }` or removes this key.
+    if (localStorage.getItem('fb:canvas-coach') === null)
+      localStorage.setItem('fb:canvas-coach', 'done');
   } catch {
     /* storage blocked: the app falls back to its default */
   }

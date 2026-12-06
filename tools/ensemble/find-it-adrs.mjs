@@ -2,7 +2,16 @@
 //   npm run build && npx vite preview --port 4173 &  node tools/ensemble/find-it-adrs.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `npm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, openPieceEditor, openTab, showPieces } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  openPieceEditor,
+  openTab,
+  showPieces,
+  pickCatalogRow,
+  addRoom,
+  roomMode,
+} from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -82,7 +91,7 @@ for (const width of [1440, 375]) {
     await openSheet();
     await click(btn('Add a piece'));
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
-    await dlg.locator('.start-group .row-btn').first().click();
+    await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
   };
   const selectPiece = async (i) => {
@@ -185,8 +194,8 @@ for (const width of [1440, 375]) {
   await addPiece('Base cabinet');
   await click(btn('Place to the right'));
   await addPiece('Base cabinet');
-  // A phone's plan fits the two pieces (about -150…1350 mm wide), so the tap goes in front of them there.
-  const [tapX, tapZ] = phone ? [700, 800] : [2000, 300];
+  // The plan fits the two pieces (about -150…1350 mm wide) at every width, so the tap goes in front of them (G-675).
+  const [tapX, tapZ] = [700, 800];
   await tapPlan(tapX, tapZ);
   await openSheet();
   await openGroup('Position');
@@ -315,16 +324,25 @@ for (const width of [1440, 375]) {
   // Piece names are printed in the print language, Romanian by default (ADR-212).
   const baseDoors = doorRows.filter((l) => /^Corp bază/.test(l));
   const wardrobeDoors = doorRows.filter((l) => /^Dulap de haine/.test(l));
+  // The CSV names boards in the print language (Romanian by default, ADR-157), not as the English Board option does,
+  // so the board column is compared with the rows from before the change.
+  const boardOf = (l) => l.split(';')[1];
+  const baseBefore = before.filter((l) => /^Corp bază/.test(l)).map(boardOf);
+  const wardrobeBefore = before.filter((l) => /^Dulap de haine/.test(l)).map(boardOf);
+  const chosen = baseDoors.length ? boardOf(baseDoors[0]) : '';
   check(
     width,
     'ADR-055 Parts CSV: the base-cabinet doors are on the chosen board',
-    baseDoors.length > 0 && baseDoors.every((l) => l.includes(`;${boardName};`)),
-    `${boardName}: ${baseDoors.length} rows`,
+    baseDoors.length > 0 &&
+      baseDoors.every((l) => boardOf(l) === chosen) &&
+      !baseBefore.includes(chosen),
+    `${boardName} (${chosen}): ${baseDoors.length} rows, before ${baseBefore.join(', ')}`,
   );
   check(
     width,
     'ADR-055 Parts CSV: the wardrobe doors (not in the run) are not',
-    wardrobeDoors.length > 0 && wardrobeDoors.every((l) => !l.includes(`;${boardName};`)),
+    wardrobeDoors.length > 0 &&
+      wardrobeDoors.every((l, i) => boardOf(l) !== chosen && boardOf(l) === wardrobeBefore[i]),
     wardrobeDoors.join(' | '),
   );
 
@@ -347,10 +365,12 @@ for (const width of [1440, 375]) {
   // ADR-058: the room with an obstacle the run hits.
   await selectPiece(3);
   await removeSelected();
-  await click(btn('Add the room'));
+  // The room's tools sit behind the panel's Room switch (N474).
+  await addRoom(page);
   const roomSec = page.getByRole('region', { name: 'Room' });
   // A set room is a closed fold named by its summary (ADR-160): open it before using its fields.
   const openRoom = async () => {
+    await roomMode(page);
     const fold = roomSec.locator('details.room-fold');
     if ((await fold.count()) && !(await fold.evaluate((el) => el.open)))
       await click(fold.locator(':scope > summary'));
@@ -402,6 +422,7 @@ for (const width of [1440, 375]) {
     'ADR-059 L-shape gives six walls',
     await roomSec.getByRole('textbox', { name: 'Wall 6', exact: true }).isVisible(),
   );
+  await roomMode(page, false);
   await selectPiece(2);
   await setField('From left', 2200);
   await setField('From back', 2400);
@@ -450,6 +471,7 @@ for (const width of [1440, 375]) {
       .catch(() => 'no Wall 1'),
   );
   await shot('room');
+  await roomMode(page, false); // the pieces again (N474); Room mode is a view state that outlives the project
 
   // ADR-064 + ADR-062: Shopping list with my prices.
   // The Shopping list tab is in Build & Preview / the phone's Cut list place (ADR-241).
@@ -589,7 +611,7 @@ for (const width of [1440, 375]) {
   await click(page.locator('details.menu.more > summary'));
   await click(page.getByRole('button', { name: /^New…/ }));
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Chest of drawers');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   await click(page.getByRole('radio', { name: /^(Front|Plan)$/ }));
   await page

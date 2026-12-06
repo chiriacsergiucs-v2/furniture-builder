@@ -7,6 +7,7 @@
 // optimizer's "Grain locked" toggle is 44 px tall on touch (C-4). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -82,7 +83,7 @@ for (const width of [390, 1280]) {
     .click();
   const dlg = page.locator('dialog[open]');
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-  await dlg.locator('.start-group .row-btn').first().click();
+  await pickCatalogRow(dlg);
   await page.waitForTimeout(600);
   const placeRight = page.getByRole('button', { name: 'Place to the right' });
   if (await placeRight.isVisible().catch(() => false)) await placeRight.click();

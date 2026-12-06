@@ -5,6 +5,7 @@
 // phone long-presses and drags with real touch events (CDP). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { catalogRows } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -213,7 +214,7 @@ for (const width of [1440, 390]) {
     await page.waitForTimeout(150);
     const body = list.locator('.piece-list-body');
     const top0 = await body.evaluate((el) => el.scrollTop);
-    const b = await body.locator('.start-group .row-btn').first().boundingBox();
+    const b = await catalogRows(body).first().boundingBox();
     const a = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
     await touch('touchStart', a);
     for (let i = 1; i <= 8; i++) {
@@ -232,7 +233,7 @@ for (const width of [1440, 390]) {
     );
     check(width, 'the swipe added nothing', (await pieces.count()) === n0 + 1);
     // A long-press released without dragging adds nothing (the sheet folds back in).
-    const hb = await body.locator('.start-group .row-btn').first().boundingBox();
+    const hb = await catalogRows(body).first().boundingBox();
     const h = { x: hb.x + hb.width / 2, y: hb.y + hb.height / 2 };
     await touch('touchStart', h);
     await page.waitForTimeout(600);

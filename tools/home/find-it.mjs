@@ -5,6 +5,7 @@
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { pickCatalogRow } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -112,7 +113,7 @@ for (const width of [1440, 375, 360]) {
 
   // 4. A single piece via New single piece → Start from, then both are listed.
   await page.getByRole('button', { name: 'New single piece' }).click();
-  await page.locator('dialog[open] .start-group .row-btn').first().click();
+  await pickCatalogRow(page.locator('dialog[open]'));
   await page.locator('main.work').waitFor({ state: 'visible' });
   check(
     width,
