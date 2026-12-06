@@ -110,7 +110,8 @@ export function MaterialDialog() {
   );
 }
 
-function MaterialFields() {
+/** The Material control's fields (ADR-163), for the dialog and the drawer's Material group (ADR-313). */
+export function MaterialFields() {
   const project = useDesign((s) => s.project);
   const editingItemId = useDesign((s) => s.editingItemId);
   const selectedItemId = useDesign((s) => s.selectedItemId);

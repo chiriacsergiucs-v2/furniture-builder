@@ -38,6 +38,10 @@ import { useCheckCounts } from './checkCounts';
 import { EstimateChip } from './EstimateChip';
 import { useCardHistory } from './useCardHistory';
 import { ViewerSlot, webglAvailable } from './ViewerSlot';
+import { DrawerGroupsFrame, useGroupOpen } from '../DrawerGroups';
+import { SettingsBody } from '../Settings';
+import { PieceSettingsBody } from '../PieceSettings';
+import { MaterialFields } from '../MaterialDialog';
 
 // The heavy children read the store themselves and take only stable props: the editor's own re-renders (the sheet,
 // the selection text, the cards) pass them by (G-500).
@@ -180,6 +184,65 @@ function StageTools({
 }
 
 /**
+ * The drawer groups that hold what was a dialog or another place (ADR-313): Construction is Settings (a project
+ * piece's own settings when one is selected), Material is the Material control, and Results opens the results.
+ */
+function GroupBodies({
+  onWizard,
+  phone,
+  outputs,
+}: {
+  onWizard: () => void;
+  phone: boolean;
+  outputs: [Tab, string][];
+}) {
+  const construction = useGroupOpen('construction');
+  const materials = useGroupOpen('materials');
+  const results = useGroupOpen('results');
+  const projectPiece = useDesign(
+    (s) =>
+      !!s.project &&
+      !s.editingItemId &&
+      s.selectedItemIds.length === 1 &&
+      s.drillItemId === s.selectedItemId,
+  );
+  if (construction)
+    return (
+      <section className="group-body-host" aria-label={t('Construction')}>
+        {projectPiece ? <PieceSettingsBody /> : <SettingsBody onWizard={onWizard} />}
+      </section>
+    );
+  if (materials)
+    return (
+      <section className="group-body-host inspector" aria-label={t('Material')}>
+        <MaterialFields />
+      </section>
+    );
+  // The phone keeps its Results fold, opening the output card; the desktop goes to the Cut list place.
+  if (results && !phone)
+    return (
+      <section className="group-body-host inspector" aria-label={t('Results')}>
+        <div className="results-block">
+          {outputs.map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              className="btn"
+              onClick={() => {
+                useUi.getState().setMode('build');
+                useDesign.getState().setTab(k);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  return null;
+}
+
+/**
  * The editor page (moved out of App, G-500): the Compose panel, the stage with its drawing and 3D view, the results,
  * and on a phone the editor sheet (ADR-312). It stays mounted, hidden, on the other pages.
  */
@@ -188,9 +251,12 @@ export function EditorWork({
   onRender,
   onCatalog,
   onWizardToProject,
+  onWizard = () => {},
 }: {
   /** The editor is the page shown. */
   active: boolean;
+  /** Opens the open piece in the New-piece wizard (Settings' Open in wizard, ADR-203). */
+  onWizard?: () => void;
   onRender: () => void;
   onCatalog: () => void;
   onWizardToProject: () => void;
@@ -248,6 +314,7 @@ export function EditorWork({
   // A size tag on the drawing (ADR-284): open the sheet, scroll to its block and focus the field, once it shows.
   useLensRequests((req) => {
     if (!phone) return;
+    if (req.group) useUi.getState().setDrawerGroup(req.group);
     setOutOpen(false);
     if (sheetStop === 'peek' || (req.showDrawing && sheetStop === 'full')) setSheetStop('half');
     scrollWhenShown(req.tab, (body) => {
@@ -428,24 +495,27 @@ export function EditorWork({
         {/* Phones: Settings and Material open here, the sheet at full height (ADR-247). */}
         <div id="sheet-slot" className="sheet-slot" />
         <div className="side-body" ref={sideBodyRef}>
-          {inProject ? (
-            <PanelProject mode="compose" onAdd={openPieces} />
-          ) : (
-            <PanelInspector mode="compose" />
-          )}
-          {/* On a phone the sheet ends with the results as a fold (ADR-295, ADR-312), each opening its output card
+          <DrawerGroupsFrame>
+            <GroupBodies onWizard={onWizard} phone={phone} outputs={outputs} />
+            {inProject ? (
+              <PanelProject mode="compose" onAdd={openPieces} />
+            ) : (
+              <PanelInspector mode="compose" />
+            )}
+            {/* On a phone the sheet ends with the results as a fold (ADR-295, ADR-312), each opening its output card
               (ADR-288). */}
-          {phone && (
-            <Group title={t('Results')} id="g-results">
-              <div className="results-block">
-                {outputs.map(([k, label]) => (
-                  <button key={k} type="button" className="btn" onClick={() => openOutput(k)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </Group>
-          )}
+            {phone && (
+              <Group title={t('Results')} id="g-results" drawerGroup="results">
+                <div className="results-block">
+                  {outputs.map(([k, label]) => (
+                    <button key={k} type="button" className="btn" onClick={() => openOutput(k)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </Group>
+            )}
+          </DrawerGroupsFrame>
         </div>
       </aside>
       <section

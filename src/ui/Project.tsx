@@ -96,6 +96,11 @@ import { effectiveSettings } from '../core/projectSettings';
 import { BindButton, bindingHint, VariablesPanel, VariablesStrip } from './Variables';
 import { ProjectHistory } from './History';
 import { setRoomMode, useRoomMode } from '../store/useRoomMode';
+import { InGroup, useAnyGroupOpen, useGroupsOn } from './DrawerGroups';
+import type { DrawerGroup } from '../store/drawerGroups';
+
+/** Clearance and merge share one fold (ADR-160): it serves Position and Piece in the drawer groups (ADR-313). */
+const CLEARANCE_GROUPS: readonly DrawerGroup[] = ['position', 'lifecycle'];
 import { FloorBackground, PlanPictureSection } from './RoomSurfaces';
 
 const FRONT_SIDE: Record<QuarterTurn, string> = {
@@ -149,6 +154,9 @@ export function ProjectPanel({
   const [moveRight, setMoveRight] = useState(true);
   // Room mode (N474): the panel shows only the room while it is on, and no room entry but its switch while off.
   const roomMode = useRoomMode();
+  // Drawer groups (ADR-313): the piece's blocks show under their groups.
+  const groupsOn = useGroupsOn();
+  const groupShown = useAnyGroupOpen();
   const item = project.items.find((i) => i.id === selectedId);
   const left = useMemo(
     () => (selectedId ? leftNeighbour(project, selectedId) : null),
@@ -248,91 +256,98 @@ export function ProjectPanel({
       </header>
       {!roomMode && (
         <>
-          <div className="list-head-row">
-            <h3 className="list-head" id="pieces-head">
-              {t('Pieces')}
-            </h3>
-            {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
-            {project.items.length > 0 && (
-              <>
-                <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
-                <SelectTip />
-              </>
-            )}
-            {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
-            <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
-              <Icon name="plus" className="sm" />
-              {t('Add a piece')}
-            </button>
-          </div>
-          {project.items.length === 0 ? (
-            <p className="empty center">
-              <Icon name="project" />
-              {t('No pieces yet. Add a cabinet, a corner unit or a desk to start.')}
-            </p>
-          ) : single ? (
-            // One piece selected: its editor replaces the list, which comes back from "All pieces" (ADR-160).
-            <nav className="piece-nav" aria-label={t('Pieces')}>
-              <button type="button" className="btn ghost sm" onClick={() => select(null)}>
-                <Icon name="chevron-left" className="sm" />
-                {t('All pieces ({n})', { n: project.items.length })}
-              </button>
-              <span className="piece-nav-step">
-                <button
-                  type="button"
-                  className="btn icon outline sm"
-                  aria-label={t('Previous piece')}
-                  disabled={project.items.length < 2}
-                  onClick={() => step(-1)}
-                >
-                  <Icon name="chevron-left" className="sm" />
+          {/* The pieces list is the project's summary: a group shown hides it (user 2026-12-06, G-677). */}
+          {!groupShown && (
+            <>
+              <div className="list-head-row">
+                <h3 className="list-head" id="pieces-head">
+                  {t('Pieces')}
+                </h3>
+                {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
+                {project.items.length > 0 && (
+                  <>
+                    <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
+                    <SelectTip />
+                  </>
+                )}
+                {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
+                <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
+                  <Icon name="plus" className="sm" />
+                  {t('Add a piece')}
                 </button>
-                <span className="num">
-                  {at + 1} / {project.items.length}
-                </span>
-                <button
-                  type="button"
-                  className="btn icon outline sm"
-                  aria-label={t('Next piece')}
-                  disabled={project.items.length < 2}
-                  onClick={() => step(1)}
-                >
-                  <Icon name="chevron-right" className="sm" />
-                </button>
-              </span>
-            </nav>
-          ) : (
-            <ul className="pieces" aria-labelledby="pieces-head">
-              {project.items.map((i) => {
-                const b = pm?.pieces.find((p) => p.item.id === i.id)?.bounds;
-                return (
-                  <li key={i.id}>
+              </div>
+              {project.items.length === 0 ? (
+                <p className="empty center">
+                  <Icon name="project" />
+                  {t('No pieces yet. Add a cabinet, a corner unit or a desk to start.')}
+                </p>
+              ) : single ? (
+                // One piece selected: its editor replaces the list, which comes back from "All pieces" (ADR-160).
+                <nav className="piece-nav" aria-label={t('Pieces')}>
+                  <button type="button" className="btn ghost sm" onClick={() => select(null)}>
+                    <Icon name="chevron-left" className="sm" />
+                    {t('All pieces ({n})', { n: project.items.length })}
+                  </button>
+                  <span className="piece-nav-step">
                     <button
                       type="button"
-                      className={`row-btn ${selectedIds.includes(i.id) ? 'on' : ''}`}
-                      aria-pressed={selectedIds.includes(i.id)}
-                      onClick={(e) =>
-                        multi || e.shiftKey || e.ctrlKey || e.metaKey
-                          ? toggleItem(i.id)
-                          : select(i.id)
-                      }
+                      className="btn icon outline sm"
+                      aria-label={t('Previous piece')}
+                      disabled={project.items.length < 2}
+                      onClick={() => step(-1)}
                     >
-                      <strong>
-                        {i.quantity > 1 ? `${i.quantity} × ` : ''}
-                        {tr(i.design.name)}
-                      </strong>
-                      {b && (
-                        <span className="sub num">
-                          {t('{w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })}
-                        </span>
-                      )}
+                      <Icon name="chevron-left" className="sm" />
                     </button>
-                  </li>
-                );
-              })}
-            </ul>
+                    <span className="num">
+                      {at + 1} / {project.items.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn icon outline sm"
+                      aria-label={t('Next piece')}
+                      disabled={project.items.length < 2}
+                      onClick={() => step(1)}
+                    >
+                      <Icon name="chevron-right" className="sm" />
+                    </button>
+                  </span>
+                </nav>
+              ) : (
+                <ul className="pieces" aria-labelledby="pieces-head">
+                  {project.items.map((i) => {
+                    const b = pm?.pieces.find((p) => p.item.id === i.id)?.bounds;
+                    return (
+                      <li key={i.id}>
+                        <button
+                          type="button"
+                          className={`row-btn ${selectedIds.includes(i.id) ? 'on' : ''}`}
+                          aria-pressed={selectedIds.includes(i.id)}
+                          onClick={(e) =>
+                            multi || e.shiftKey || e.ctrlKey || e.metaKey
+                              ? toggleItem(i.id)
+                              : select(i.id)
+                          }
+                        >
+                          <strong>
+                            {i.quantity > 1 ? `${i.quantity} × ` : ''}
+                            {tr(i.design.name)}
+                          </strong>
+                          {b && (
+                            <span className="sub num">
+                              {t('{w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
           )}
-          <SelectionCard />
+          <InGroup g="selection">
+            <SelectionCard />
+          </InGroup>
           {item && (
             <section
               className="piece-edit"
@@ -379,33 +394,48 @@ export function ProjectPanel({
               <SetNote item={item} />
               <LinkedCopies item={item} />
               {!(drillId === item.id && insideSelected) && (
-                <PieceSize
-                  // Not the bare item id: ArrangeFields below already uses it in this list (duplicate keys left stale rows).
-                  key={`size-${item.id}`}
-                  product={item.design.product}
-                  onChange={(k, v) => resizeItem(item.id, k, v)}
-                  locked={isSizeLocked(item) || !!item.set}
-                  lockedKeys={lockedAxes(item)}
-                  lockedHint={
-                    item.set ? t('A copy of the set-1 piece: change the size there.') : undefined
-                  }
-                  bind={(k) => ({
-                    button: <BindButton itemId={item.id} target={k} />,
-                    hint: bindingHint(project, item, k),
-                  })}
-                />
+                <InGroup g="sizing">
+                  <PieceSize
+                    // Not the bare item id: ArrangeFields below already uses it in this list (duplicate keys left stale rows).
+                    key={`size-${item.id}`}
+                    product={item.design.product}
+                    onChange={(k, v) => resizeItem(item.id, k, v)}
+                    locked={isSizeLocked(item) || !!item.set}
+                    lockedKeys={lockedAxes(item)}
+                    lockedHint={
+                      item.set ? t('A copy of the set-1 piece: change the size there.') : undefined
+                    }
+                    bind={(k) => ({
+                      button: <BindButton itemId={item.id} target={k} />,
+                      hint: bindingHint(project, item, k),
+                    })}
+                  />
+                </InGroup>
               )}
               {!item.set && (
-                <button
-                  type="button"
-                  className="btn solid block"
-                  onClick={() => editInPlace(item.id)}
-                >
-                  <Icon name="pencil" className="sm" />
-                  {t('Edit this piece')}
-                </button>
+                <InGroup g="contents">
+                  <button
+                    type="button"
+                    className="btn solid block"
+                    onClick={() => editInPlace(item.id)}
+                  >
+                    <Icon name="pencil" className="sm" />
+                    {t('Edit this piece')}
+                  </button>
+                </InGroup>
               )}
-              <ArrangeFields key={item.id} item={item} />
+              {groupsOn ? (
+                <>
+                  <InGroup g="lifecycle">
+                    <ArrangeFields key={item.id} item={item} only="copy" />
+                  </InGroup>
+                  <InGroup g="position">
+                    <ArrangeFields key={item.id} item={item} only="turn" />
+                  </InGroup>
+                </>
+              ) : (
+                <ArrangeFields key={item.id} item={item} />
+              )}
               {libMsg && (
                 <p className="hint" role="status">
                   {libMsg}
@@ -421,14 +451,17 @@ export function ProjectPanel({
                   <div className="card-title">
                     <span>{t('Inside this piece')}</span>
                   </div>
-                  <button
-                    type="button"
-                    className="btn outline"
-                    onClick={() => setPieceSettings(true)}
-                  >
-                    <Icon name="sliders" className="sm" />
-                    {t('Size, boards and construction')}
-                  </button>
+                  {/* Drawer groups (ADR-313): Construction holds these settings, so the dialog's button goes. */}
+                  {!groupsOn && (
+                    <button
+                      type="button"
+                      className="btn outline"
+                      onClick={() => setPieceSettings(true)}
+                    >
+                      <Icon name="sliders" className="sm" />
+                      {t('Size, boards and construction')}
+                    </button>
+                  )}
                   <InsideEditor />
                   <PieceSettingsDialog
                     open={pieceSettings}
@@ -437,7 +470,11 @@ export function ProjectPanel({
                 </section>
               )}
               {/* The most used group opens with the piece (ADR-160); the toolbar turns it. */}
-              <Group title={t('Position')} openOn={openKey(item.id, positionErrors)}>
+              <Group
+                title={t('Position')}
+                openOn={openKey(item.id, positionErrors)}
+                drawerGroup="position"
+              >
                 <GroupErrors messages={positionErrors} />
                 <ConnectedTo project={project} id={item.id} />
                 <AgainstWall project={project} id={item.id} />
@@ -501,12 +538,16 @@ export function ProjectPanel({
                 )}
               </Group>
               {(project.definitionLists?.length ?? 0) > 0 && (
-                <Group title={t('Definition list')} defaultOpen={!!item.list}>
+                <Group
+                  title={t('Definition list')}
+                  defaultOpen={!!item.list}
+                  drawerGroup="construction"
+                >
                   <PieceDefinitionList item={item} />
                 </Group>
               )}
               {effectiveSettings(project, item) && (
-                <Group title={t('Project settings')} defaultOpen={false}>
+                <Group title={t('Project settings')} defaultOpen={false} drawerGroup="construction">
                   <PieceProjectSettings item={item} />
                 </Group>
               )}
@@ -514,6 +555,7 @@ export function ProjectPanel({
               <Group
                 title={t('More: clearance, merge')}
                 defaultOpen={false}
+                drawerGroup={CLEARANCE_GROUPS}
                 openOn={openKey(item.id, clearanceErrors)}
               >
                 <h4 className="list-head">{t('Clearance')}</h4>
@@ -1065,7 +1107,9 @@ function LinkedCopies({ item }: { item: ProjectItem }) {
  * (ADR-160); Mirror the run is in More actions. Each is one undo step. Keys: Ctrl/Cmd+D duplicates, R / Shift+R turn
  * the piece focused on the plan.
  */
-function ArrangeFields({ item }: { item: ProjectItem }) {
+function ArrangeFields({ item, only }: { item: ProjectItem; only?: 'copy' | 'turn' }) {
+  const copy = only !== 'turn';
+  const turns = only !== 'copy';
   const duplicate = useDesign((s) => s.duplicateItem);
   const addLinked = useDesign((s) => s.addLinkedCopy);
   const turn = useDesign((s) => s.turnItem);
@@ -1074,55 +1118,65 @@ function ArrangeFields({ item }: { item: ProjectItem }) {
   return (
     <div className="arrange" role="group" aria-label={t('Arrange this piece')}>
       <div className="arrange-tools">
-        <button
-          type="button"
-          className="btn outline"
-          title={t('Duplicate (Ctrl+D)')}
-          onClick={() => {
-            setMsg(null);
-            duplicate(item.id);
-          }}
-        >
-          <Icon name="copy" className="sm" />
-          <span>{t('Duplicate')}</span>
-        </button>
-        <button
-          type="button"
-          className="btn outline"
-          aria-label={t('Add a linked copy')}
-          title={t('A copy that changes with this piece')}
-          onClick={() => {
-            setMsg(null);
-            addLinked(item.id);
-          }}
-        >
-          <Icon name="link" className="sm" />
-          <span>{t('Linked')}</span>
-        </button>
-        <button
-          type="button"
-          className="btn outline"
-          aria-label={t('Turn 90° anticlockwise about its centre')}
-          title={t('Turn about its centre (R)')}
-          onClick={() => setMsg(turn(item.id, 1))}
-        >
-          <Icon name="turn-left" className="sm" />
-          <span>{t('Turn ↺')}</span>
-        </button>
-        <button
-          type="button"
-          className="btn outline"
-          aria-label={t('Turn 90° clockwise about its centre')}
-          title={t('Turn about its centre (Shift+R)')}
-          onClick={() => setMsg(turn(item.id, -1))}
-        >
-          <Icon name="turn-right" className="sm" />
-          <span>{t('Turn ↻')}</span>
-        </button>
-        <button type="button" className="btn outline" onClick={() => setMsg(mirror(item.id))}>
-          <Icon name="mirror" className="sm" />
-          <span>{t('Mirror')}</span>
-        </button>
+        {copy && (
+          <button
+            type="button"
+            className="btn outline"
+            title={t('Duplicate (Ctrl+D)')}
+            onClick={() => {
+              setMsg(null);
+              duplicate(item.id);
+            }}
+          >
+            <Icon name="copy" className="sm" />
+            <span>{t('Duplicate')}</span>
+          </button>
+        )}
+        {copy && (
+          <button
+            type="button"
+            className="btn outline"
+            aria-label={t('Add a linked copy')}
+            title={t('A copy that changes with this piece')}
+            onClick={() => {
+              setMsg(null);
+              addLinked(item.id);
+            }}
+          >
+            <Icon name="link" className="sm" />
+            <span>{t('Linked')}</span>
+          </button>
+        )}
+        {turns && (
+          <button
+            type="button"
+            className="btn outline"
+            aria-label={t('Turn 90° anticlockwise about its centre')}
+            title={t('Turn about its centre (R)')}
+            onClick={() => setMsg(turn(item.id, 1))}
+          >
+            <Icon name="turn-left" className="sm" />
+            <span>{t('Turn ↺')}</span>
+          </button>
+        )}
+        {turns && (
+          <button
+            type="button"
+            className="btn outline"
+            aria-label={t('Turn 90° clockwise about its centre')}
+            title={t('Turn about its centre (Shift+R)')}
+            onClick={() => setMsg(turn(item.id, -1))}
+          >
+            <Icon name="turn-right" className="sm" />
+            <span>{t('Turn ↻')}</span>
+          </button>
+        )}
+        {turns && (
+          <button type="button" className="btn outline" onClick={() => setMsg(mirror(item.id))}>
+            <Icon name="mirror" className="sm" />
+            <span>{t('Mirror')}</span>
+          </button>
+        )}
       </div>
       {msg && (
         <p className="hint" role="status">

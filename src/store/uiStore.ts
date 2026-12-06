@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { t } from '@furniture-builder/i18n';
 import { nextFocusLook, type FocusLook } from '../core/selectPath';
 import type { Answers } from '../core/wizard/types';
+import type { DrawerGroup } from './drawerGroups';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 /** A closed new-piece wizard's answers, kept in memory for the session only, never stored (ADR-211, G-356). */
@@ -105,6 +106,12 @@ interface Ui {
   /** How strongly everything outside the selection fades (ADR-270); memory only, never stored. */
   focusLook: FocusLook;
   cycleFocus: () => void;
+  /**
+   * The drawer group last opened (ADR-313): it opens again for the next target that has it, else the drawer shows the
+   * summary. Null = the summary. Memory only, never stored.
+   */
+  drawerGroup: DrawerGroup | null;
+  setDrawerGroup: (g: DrawerGroup | null) => void;
 }
 
 /** UI-only state shared by the shell and the editors; nothing here is part of a design (remembered per device only). */
@@ -179,6 +186,8 @@ export const useUi = create<Ui>((set) => ({
     set((s) => (s.enteredId === null ? s : { enteredId: null, enteredDesignId: null })),
   focusLook: 'fade',
   cycleFocus: () => set((s) => ({ focusLook: nextFocusLook(s.focusLook) })),
+  drawerGroup: null,
+  setDrawerGroup: (drawerGroup) => set({ drawerGroup }),
 }));
 
 /**

@@ -2276,7 +2276,31 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low-medium
 - Necessity: Medium
 
-### G-676: Grouped Catalog page is 930 px wide on a 390 px phone
+### G-676: Drawer groups: browser find-it script
+
+- Status: Open
+- Origin: ADR-313, N486 (burst)
+- Missing: tools/drawer-groups/find-it.mjs against the production build at 360 and 390 px: the group row's sticky position and sideways scroll, 44 px targets, no page scroll at 390 px, Settings opening the sheet full on a phone
+- Request: user 2026-12-06: build the drawer groups rework as one PR (ui-rework, step 13 browser script per slice)
+- Questions: none
+- Suggested pick: write the script on catch-up; cost M
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-677: Drawer groups: Room as a group, notch and rail sizes in Contents
+
+- Status: Open
+- Origin: ADR-313, N486
+- Missing: Room stays its own switch, not a group; notch sizes and rail drop stay in Contents. (The pieces list part is done: user 2026-12-06 "hide pieces list in project groups"; a shown group hides it, `tests/find-it/drawer-groups.test.tsx`.)
+- Request: user 2026-12-06: if I click the sizing button it will only show the resizes of the chosen piece ... extrapolate and define the groups
+- Questions: Should Room become a group? Should notch and rail sizes move to Sizing?
+- Suggested pick: keep as built until the user reviews it on the phone
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low
+
+### G-678: Grouped Catalog page is 930 px wide on a 390 px phone
 
 - Status: Open
 - Origin: N486 (G-675 pass, 2026-12-06)
@@ -2288,7 +2312,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium-high
 
-### G-677: Desktop plan toolbar wraps Clear. to a second row since Move alone
+### G-679: Desktop plan toolbar wraps Clear. to a second row since Move alone
 
 - Status: Open
 - Origin: N486 (G-675 pass, 2026-12-06)

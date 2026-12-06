@@ -21,10 +21,6 @@ export function SettingsDialog({ onWizard }: { onWizard: () => void }) {
   const setOpen = useUi((s) => s.setSettingsOpen);
   const inProject = useDesign((s) => !!s.project && !s.editingItemId);
   const name = useDesign((s) => (s.project && !s.editingItemId ? s.project.name : s.design.name));
-  // A wizard-made piece, also one opened from a project (ADR-203, G-359): Update piece then replaces that project piece.
-  const wizard = useDesign(
-    (s) => (!s.project || !!s.editingItemId) && !s.templateEdit && !!s.design.wizard,
-  );
   const close = () => setOpen(false);
   return (
     <Dialog
@@ -47,40 +43,53 @@ export function SettingsDialog({ onWizard }: { onWizard: () => void }) {
       }
     >
       {open && (
-        <div className="settings-body">
-          {wizard && (
-            <div className="wz-reopen">
-              <span className="hint">{t('Made with the New-piece wizard.')}</span>
-              <button
-                type="button"
-                className="btn sm"
-                onClick={() => {
-                  close();
-                  onWizard();
-                }}
-              >
-                <Icon name="pencil" className="sm" />
-                {t('Open in wizard')}
-              </button>
-            </div>
-          )}
-          {inProject ? (
-            <ProjectPanel mode="configure" onAdd={() => {}} />
-          ) : (
-            <>
-              <Inspector mode="configure" />
-              <div className="inspector boards">
-                <MaterialsPanel />
-                <FastenersPanel />
-              </div>
-            </>
-          )}
-          {/* This device's saved data and backup (ADR-133), the same in every Settings. */}
-          <div className="inspector">
-            <SavedDataPanel />
-          </div>
-        </div>
+        <SettingsBody
+          onWizard={() => {
+            close();
+            onWizard();
+          }}
+        />
       )}
     </Dialog>
+  );
+}
+
+/**
+ * What Settings holds (ADR-080), for the dialog and for the drawer's Construction group (ADR-313): a project's own
+ * settings, or the open piece's size, construction, boards and fasteners; then this device's saved data.
+ */
+export function SettingsBody({ onWizard }: { onWizard: () => void }) {
+  const inProject = useDesign((s) => !!s.project && !s.editingItemId);
+  // A wizard-made piece, also one opened from a project (ADR-203, G-359): Update piece then replaces that project piece.
+  const wizard = useDesign(
+    (s) => (!s.project || !!s.editingItemId) && !s.templateEdit && !!s.design.wizard,
+  );
+  return (
+    <div className="settings-body">
+      {wizard && (
+        <div className="wz-reopen">
+          <span className="hint">{t('Made with the New-piece wizard.')}</span>
+          <button type="button" className="btn sm" onClick={onWizard}>
+            <Icon name="pencil" className="sm" />
+            {t('Open in wizard')}
+          </button>
+        </div>
+      )}
+      {inProject ? (
+        <ProjectPanel mode="configure" onAdd={() => {}} />
+      ) : (
+        <>
+          <Inspector mode="configure" />
+          <div className="inspector boards">
+            <MaterialsPanel />
+            <FastenersPanel />
+          </div>
+        </>
+      )}
+      {/* This device's saved data and backup (ADR-133), the same in every Settings. */}
+      <div className="inspector">
+        <SavedDataPanel />
+      </div>
+    </div>
   );
 }

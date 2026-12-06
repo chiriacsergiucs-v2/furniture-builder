@@ -19,6 +19,7 @@ import { useAssistant } from '../../store/assistantStore';
 import { useUi } from '../../store/uiStore';
 import { useCatalogFinder } from '../../store/useCatalogFinder';
 import { useNewWizard } from '../../store/useNewWizard';
+import { useDrawerGroups } from '../../store/useDrawerGroups';
 import { LanguageMenu } from './LanguageMenu';
 import { AppearanceDialog } from '../Appearance';
 import { t } from '@furniture-builder/i18n';
@@ -48,6 +49,7 @@ export function MoreMenu({
 }) {
   const [catalogFinder, setCatalogFinder] = useCatalogFinder();
   const [newWizard, setNewWizard] = useNewWizard();
+  const [drawerGroups, setDrawerGroups] = useDrawerGroups();
   const ref = useRef<HTMLDetailsElement>(null);
   const design = useDesign((s) => s.design);
   const model = useDesign((s) => s.model);
@@ -345,6 +347,20 @@ export function MoreMenu({
               {newWizard
                 ? t('on: one form with a live preview')
                 : t('off: the step-by-step wizard')}
+            </small>
+          </button>
+          {/* Drawer groups (ADR-313), on by default; off gives the full drawer back. */}
+          <button
+            type="button"
+            aria-pressed={drawerGroups}
+            onClick={run(() => setDrawerGroups(!drawerGroups))}
+          >
+            <Icon name="sliders" />
+            {t('Drawer groups')}{' '}
+            <small>
+              {drawerGroups
+                ? t('on: one kind of change at a time')
+                : t('off: every control in the drawer')}
             </small>
           </button>
           <span className="menu-sep" aria-hidden="true" />

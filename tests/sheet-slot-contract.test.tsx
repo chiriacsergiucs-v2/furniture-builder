@@ -12,6 +12,9 @@
 // Browser only (not pinned here): how the sheet dialog looks and its height at full (CSS), and the real top layer and
 // focus trap of `showModal` (jsdom has no showModal; it is stubbed below to set `open`).
 import 'fake-indexeddb/auto';
+// The full drawer (the old side of drawer groups, ADR-313): these checks find its blocks. Set before the app's modules
+// load, since the flag is read once.
+vi.hoisted(() => localStorage.setItem('fb:drawerGroups', 'off'));
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
