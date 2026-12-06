@@ -1,0 +1,191 @@
+[
+  {
+    "version": 1,
+    "stores": {
+      "designs": "id, updatedAt, name"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 2,
+    "stores": {
+      "designs": "id, updatedAt, name",
+      "projects": "id, updatedAt, name"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 3,
+    "stores": {
+      "designs": "id, updatedAt, name",
+      "projects": "id, updatedAt, name",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 4,
+    "stores": {
+      "designs": "id, updatedAt, name",
+      "projects": "id, updatedAt, name",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 5,
+    "stores": {
+      "designs": "id, updatedAt, name",
+      "images": "id",
+      "projects": "id, updatedAt, name",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 6,
+    "stores": {
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "images": "id",
+      "projects": "id, updatedAt, name",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 7,
+    "stores": {
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "images": "id",
+      "prices": "id",
+      "projects": "id, updatedAt, name",
+      "projectTemplates": "id, updatedAt, name",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 8,
+    "stores": {
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "images": "id",
+      "models": "id, createdAt",
+      "prices": "id",
+      "projects": "id, updatedAt, name",
+      "projectTemplates": "id, updatedAt, name",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 9,
+    "stores": {
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "gapMarks": "gapId, updatedAt",
+      "images": "id",
+      "models": "id, createdAt",
+      "prices": "id",
+      "projects": "id, updatedAt, name",
+      "projectTemplates": "id, updatedAt, name",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 10,
+    "stores": {
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "gapMarks": "gapId, updatedAt",
+      "images": "id",
+      "models": "id, createdAt",
+      "prices": "id",
+      "projects": "id, updatedAt, name",
+      "projectTemplates": "id, updatedAt, name",
+      "projectVersions": "id, projectId, savedAt",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 11,
+    "stores": {
+      "accountLinks": "[accountId+table+localId], accountId, remoteId",
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "gapMarks": "gapId, updatedAt",
+      "images": "id",
+      "models": "id, createdAt",
+      "prices": "id",
+      "projects": "id, updatedAt, name",
+      "projectTemplates": "id, updatedAt, name",
+      "projectVersions": "id, projectId, savedAt",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "settings": "key",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 12,
+    "stores": {
+      "accountLinks": "[accountId+table+localId], accountId, remoteId",
+      "bands": "id",
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "gapMarks": "gapId, updatedAt",
+      "images": "id",
+      "models": "id, createdAt",
+      "prices": "id",
+      "projects": "id, updatedAt, name",
+      "projectTemplates": "id, updatedAt, name",
+      "projectVersions": "id, projectId, savedAt",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "settings": "key",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  },
+  {
+    "version": 13,
+    "stores": {
+      "accountLinks": "[accountId+table+localId], accountId, remoteId",
+      "bands": "id",
+      "decors": "id",
+      "designs": "id, updatedAt, name",
+      "gapMarks": "gapId, updatedAt",
+      "images": "id",
+      "models": "id, createdAt",
+      "prices": "id",
+      "projects": "id, updatedAt, name",
+      "projectTemplates": "id, updatedAt, name",
+      "projectVersions": "id, projectId, savedAt",
+      "recentlyDeleted": "key, deletedAt",
+      "researchDocs": "key, docId",
+      "researchMarks": "id, updatedAt",
+      "settings": "key",
+      "templates": "id, updatedAt"
+    },
+    "upgrade": false
+  }
+]
