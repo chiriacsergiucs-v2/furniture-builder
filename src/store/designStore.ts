@@ -54,7 +54,8 @@ import { setProjectSetting, SETTING_LABEL, withSettings } from '../core/projectS
 import { countRows, countSubject, stepCount } from '../core/counts';
 import { deepestAt, drill, drillIn, insidePiece, type Selection } from '../core/selectPath';
 import { resizeBed, resizeProduct } from '../core/pieceSize';
-import { carryGroups, moveUnit, withGroups } from '../core/groupMove';
+import { carryGroups, withGroups } from '../core/groupMove';
+import { moveUnit } from '../core/wallStop';
 import { resizeGroup } from '../core/groupSize';
 import { resizeBlocked, setAxisLocked, setSizeLocked, sizeLockBlocked } from '../core/sizeLock';
 import {
