@@ -78,7 +78,7 @@ for (const width of [1440, 390]) {
       const place = btn('Place to the right');
       if (await place.isVisible().catch(() => false)) await place.click();
     } else {
-      await view('2D');
+      await view(/^(Front|Plan)$/);
       const pt = await plan.locator(':scope > svg').evaluate((s) => {
         const p = new DOMPoint(10, 10).matrixTransform(s.getScreenCTM());
         return { x: p.x, y: p.y };
@@ -88,7 +88,7 @@ for (const width of [1440, 390]) {
     await page.waitForTimeout(300);
   }
   await page.keyboard.press('Escape');
-  await view('2D');
+  await view(/^(Front|Plan)$/);
 
   // 2. Front view: Select → tap both → both pressed; Select checked on the plan too.
   const fr = front.locator('rect.front-hit');

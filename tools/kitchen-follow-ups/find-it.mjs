@@ -226,7 +226,7 @@ for (const width of [1280, 390]) {
   await canvas.screenshot({ path: `${out}/kitchen-follow-ups-3d-${width}.png` }).catch(() => {});
 
   // 9. A problem picked under Checks is drawn in 3D: its box and the chosen repair's "After repair" outline.
-  const plan2d = page.getByRole('radio', { name: '2D', exact: true });
+  const plan2d = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   if (await plan2d.isVisible().catch(() => false)) await click(plan2d);
   else await goCompose(page);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });

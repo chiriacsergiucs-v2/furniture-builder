@@ -256,7 +256,7 @@ for (const width of [1280, 390]) {
     await page.mouse.up();
     await page.waitForTimeout(500);
     await goCompose(page);
-    await page.getByRole('radio', { name: '2D', exact: true }).click();
+    await page.getByRole('radio', { name: /^(Front|Plan)$/ }).click();
     await page.waitForTimeout(1200);
     await openSheet();
     const planMoved = (await planText()).join('|');

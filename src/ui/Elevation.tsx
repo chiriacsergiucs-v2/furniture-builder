@@ -41,7 +41,7 @@ import type { Diagnostic, FurnitureModel, Material, Panel, SpaceOpening } from '
 import { frontOutline } from '../core/shape';
 import { boxIn, cardCorner, CountStepper } from './CountStepper';
 import { WallBehind } from './WallBehind';
-import { controlByLabel, openLens, OVERVIEW, useCanvas, useOutLens } from './CanvasEditor';
+import { controlByLabel, openLens, OVERVIEW, useOutLens, usePhoneEditor } from './drawingTools';
 import { useView } from '../store/useView';
 
 /** SVG points of a panel's front outline (y flipped so the floor is at the bottom). */
@@ -154,11 +154,12 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const [pxScale, setPxScale] = useState(0);
   const floorUnits = !print && pxScale > 0 ? MIN_LABEL_PX / pxScale : 0;
   const fontSize = Math.max(Math.max(b.w, b.h) / 26, floorUnits);
-  // Size tags (ADR-284): in the canvas editor a size on the drawing is a button that opens its field in the card.
-  const canvas = useCanvas() && !print;
+  // Size tags (ADR-284): on a phone a size on the drawing is a button that opens its field in the editor sheet
+  // (ADR-312); the handles, picks and pins below are phone tools too.
+  const onDrawing = usePhoneEditor() && !print;
   const hit = pxScale > 0 ? 44 / pxScale : fontSize * 3;
   const wholeTag = (field: 'Width' | 'Height' | 'Depth', n: number): DimTag | undefined =>
-    canvas
+    onDrawing
       ? {
           name:
             field === 'Width'
@@ -177,14 +178,14 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
       : undefined;
   // The split around the selected part, from the design tree (a part's size lives in its parent's Division).
   const partFound =
-    canvas && typeof selectedId === 'string'
+    onDrawing && typeof selectedId === 'string'
       ? findInProduct(design.product, selectedId)
       : undefined;
   const partSpace = partFound ? spaceParent(partFound.root, partFound.space.id) : undefined;
   const partParent: Selection = partSpace ? partSpace.id : null;
   const partAxis = partSpace?.kind === 'split' ? partSpace.axis : undefined;
   const partTag = (name: string): DimTag | undefined =>
-    canvas && partParent !== null && typeof selectedId === 'string'
+    onDrawing && partParent !== null && typeof selectedId === 'string'
       ? {
           name,
           hit,
@@ -201,7 +202,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   // Divide handles and dividers on the drawing (ADR-285): the same splits the Divide and Division blocks make.
   const updateSpace = useDesign((st) => st.updateSpace);
   const selFound =
-    canvas && typeof selectedId === 'string'
+    onDrawing && typeof selectedId === 'string'
       ? findInProduct(design.product, selectedId)
       : undefined;
   const selNode = selFound?.space;
@@ -291,7 +292,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     width: number;
     height: number;
   } | null>(null);
-  const picksOn = canvas && selNode !== undefined && selNode.kind === 'empty';
+  const picksOn = onDrawing && selNode !== undefined && selNode.kind === 'empty';
   useLayoutEffect(() => {
     const fig = figRef.current,
       sel = selRef.current;
@@ -314,18 +315,18 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const tab = useDesign((st) => st.tab);
   const view = useView();
   const partSizes = useMemo(() => {
-    if (!canvas || !outLens || tab !== 'parts') return [];
+    if (!onDrawing || !outLens || tab !== 'parts') return [];
     const rowOf = new Map<string, { length: number; width: number }>();
     for (const r of view.cutRows) for (const id of r.panelIds) rowOf.set(id, r);
     return fronts.flatMap((p) => {
       const r = rowOf.get(p.id);
       return r ? [{ p, label: `${r.length}×${r.width}` }] : [];
     });
-  }, [canvas, outLens, tab, view.cutRows, fronts]);
+  }, [onDrawing, outLens, tab, view.cutRows, fronts]);
 
   // Problem pins (ADR-287): one per space a check names, error first; a tap opens a callout with the messages.
   const pins = useMemo(() => {
-    if (!canvas) return [];
+    if (!onDrawing) return [];
     const by = new Map<string, Diagnostic[]>();
     for (const d of model.diagnostics) {
       if (!d.nodeId || !model.spaces.some((o) => o.nodeId === d.nodeId && o.view !== 'side'))
@@ -339,7 +340,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
       ),
       box: model.spaces.find((o) => o.nodeId === nodeId && o.view !== 'side')!.box,
     }));
-  }, [canvas, model]);
+  }, [onDrawing, model]);
   const [openPin, setOpenPin] = useState<{ nodeId: string; left: number; top: number } | null>(
     null,
   );
@@ -567,12 +568,12 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
           label={`${b.h}`}
           tag={wholeTag('Height', b.h)}
         />
-        {canvas && (
+        {onDrawing && (
           // At the right end of the overall width line, clear of the selected space's size above the piece.
           <TagPill
             x={b.x + b.w}
             y={pad * 0.75}
-            fontSize={fontSize * 0.85}
+            fontSize={Math.max(fontSize * 0.85, floorUnits)}
             label={t('D {n}', { n: b.d })}
             tag={wholeTag('Depth', b.d)!}
           />
@@ -605,7 +606,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
             )}
           </g>
         )}
-        {canvas && selNode && selNode.kind !== 'split' && selectedSpace && (
+        {onDrawing && selNode && selNode.kind !== 'split' && selectedSpace && (
           <>
             <PlusHandle
               x={selectedSpace.box.x + selectedSpace.box.w}
@@ -626,7 +627,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
             />
           </>
         )}
-        {canvas &&
+        {onDrawing &&
           barSplit?.kind === 'split' &&
           barBoxes.slice(0, -1).map((a, i) => {
             const bx = barBoxes[i + 1];
@@ -900,7 +901,7 @@ export function PieceElevation({
 }
 
 /**
- * A size label that is also a button (the canvas editor's size tags, ADR-284): its name for assistive tech, what a tap
+ * A size label that is also a button (the phone editor's size tags, ADR-284): its name for assistive tech, what a tap
  * does, and the hit size in drawing units (44 px at the current scale).
  */
 interface DimTag {

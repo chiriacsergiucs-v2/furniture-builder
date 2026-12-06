@@ -112,7 +112,7 @@ for (const width of widths) {
   };
   const showPlan = async () => {
     await goCompose(page);
-    const r = page.getByRole('radio', { name: '2D' });
+    const r = page.getByRole('radio', { name: /^(Front|Plan)$/ });
     if (await r.isVisible().catch(() => false)) await r.click();
   };
 

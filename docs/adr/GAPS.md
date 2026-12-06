@@ -2263,3 +2263,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Medium
 - Necessity: Low
+
+### G-671: Browser acceptance for the one phone editor (ADR-312)
+
+- Status: Open
+- Origin: ADR-312, N480
+- Missing: A Chromium check at 390x844 and 360 px of what jsdom cannot see: the drawing re-framing above the half-open sheet (--lens-h), the sheet heights at Half (40dvh) and Full, the handle drag, 44 px targets and no sideways scroll in the peek row with the Checks chip and the project actions, the in-space picks over an empty space
+- Request: User decision D5 2026-12-06: Merge into one; orchestrator design: the drawing re-frames to keep the selected part in view above the sheet
+- Questions: none
+- Suggested pick: Write tools/one-phone-editor/find-it.mjs from tools/mobile-middle and run it against pnpm build && pnpm preview
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-672: Browser scripts still drive the removed canvas editor (ADR-312)
+
+- Status: Open
+- Origin: ADR-312, N480
+- Missing: tools/mobile-middle, size-tags, divide-handles, divide-lens, space-picks, problem-pins, output-lenses, pin-and-deep, tool-row, touch-targets, exploded-why, nesting-package, wizard-rework, capture/flows3 and catch-up/live-verify still look for the edit bar, the selection ladder, the card head (Taller card, Jump to section) or Find an action, which ADR-312 removed; they need rewriting against the sheet (peek row, handle slider, Results fold). Not run: no browser run in this session
+- Request: Repo rule 2026-11-10: a change that makes tests or scripts stale fixes them in the same pull request, or lists each one as a blocker
+- Questions: none
+- Suggested pick: Rewrite each against the sheet in one pass with pnpm regress <word>
+- Work: Medium-high
+- Impact: Low-medium
+- Necessity: Medium

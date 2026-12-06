@@ -7,7 +7,7 @@
 // the piece editor goes up one level. Saved data is put in storage first (a returning user), then found by role and text.
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { newProjectNamed, renderApp, toProjects, WIDTHS } from './setup';
+import { newProjectNamed, renderApp, skipHints, toProjects, WIDTHS } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -303,11 +303,13 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   });
 
   it('Esc in the piece editor goes up one level: a space → the one around it → the whole piece → nothing', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(
       within(await screen.findByRole('dialog')).getAllByRole('button', { name: /Sideboard/ })[0],
     );
+    // The phone's first-run hints are a dialog, which takes Esc first (ADR-312).
+    await skipHints(user);
     const { useDesign } = await import('../../src/store/designStore');
     const { splitSpace } = await import('../../src/core/design');
     const root = useDesign.getState().model.spaces.find((s) => s.view !== 'side' && s.depth === 0)!;

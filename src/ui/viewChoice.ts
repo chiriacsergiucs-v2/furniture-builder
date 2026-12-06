@@ -9,20 +9,46 @@ interface ViewOption {
   id: StageView;
   label: string;
   disabled: boolean;
-  /** Why the option is disabled, shown as its title. */
+  /** What the option shows, as its title (ADR-312). */
+  about: string;
+  /** Why the option is disabled, shown as its title in place of `about`. */
   reason?: string;
 }
 
 /**
- * The View switch, the same in Compose and Build & Preview, piece and project (ADR-144): 2D · 3D · Both.
- * 3D and Both need WebGL.
+ * The View switch, the same in Compose and Build & Preview (ADR-144): the drawing · 3D · Both. 3D and Both need WebGL.
+ * The drawing is named for what it shows (ADR-312, was "2D"): Front for a piece, Plan for a project.
  */
-export function viewOptions(has3d: boolean): ViewOption[] {
+export function viewOptions(has3d: boolean, inProject = false): ViewOption[] {
   const no3d = has3d ? {} : { reason: NO_3D_REASON };
   return [
-    { id: 'front', label: '2D', disabled: false },
-    { id: '3d', label: '3D', disabled: !has3d, ...no3d },
-    { id: 'both', label: t('Both@@view'), disabled: !has3d, ...no3d },
+    inProject
+      ? {
+          id: 'front',
+          label: t('Plan@@view'),
+          disabled: false,
+          about: t('Plan: the room seen from above, to place and select pieces'),
+        }
+      : {
+          id: 'front',
+          label: t('Front@@view'),
+          disabled: false,
+          about: t('Front: the piece drawn face on, to select and size its spaces'),
+        },
+    {
+      id: '3d',
+      label: '3D',
+      disabled: !has3d,
+      about: t('3D: the whole model in 3D, to turn and look at it'),
+      ...no3d,
+    },
+    {
+      id: 'both',
+      label: t('Both@@view'),
+      disabled: !has3d,
+      about: t('Both: the drawing and the 3D view side by side'),
+      ...no3d,
+    },
   ];
 }
 

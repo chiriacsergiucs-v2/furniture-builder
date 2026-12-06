@@ -10,12 +10,13 @@ import {
   viewOptions,
 } from '../src/ui/viewChoice';
 
-describe('One view container: 2D · 3D · Both in both modes (ADR-144)', () => {
-  it('offers 2D, 3D and Both, in a piece and in a project alike; no Plan or Front label', () => {
-    const labels = viewOptions(true).map((o) => o.label);
-    expect(labels).toEqual(['2D', '3D', 'Both']);
-    expect(labels).not.toContain('Plan');
-    expect(labels).not.toContain('Front');
+describe('One view container: drawing · 3D · Both in both modes (ADR-144, ADR-312)', () => {
+  it('names the drawing Front in a piece and Plan in a project (ADR-312, was 2D); each option says what it shows', () => {
+    expect(viewOptions(true).map((o) => o.label)).toEqual(['Front', '3D', 'Both']);
+    expect(viewOptions(true, true).map((o) => o.label)).toEqual(['Plan', '3D', 'Both']);
+    expect(viewOptions(true).map((o) => o.label)).not.toContain('2D');
+    for (const o of [...viewOptions(true), ...viewOptions(true, true)])
+      expect(o.about.length).toBeGreaterThan(10);
     expect(viewOptions(true).some((o) => o.disabled)).toBe(false);
   });
   it('disables 3D and Both without WebGL, with the reason', () => {

@@ -36,12 +36,12 @@ describe('StructureTree (ADR-268)', () => {
     expect(names()).toEqual(['Whole cabinet', expect.stringMatching(/^Interior, \d+ × \d+ mm$/)]);
   });
 
-  it('is a flat, always open block in the canvas editor on a phone (ADR-295)', () => {
+  it('is a fold in the phone sheet too (ADR-312 brought the folds back; ADR-295 had a flat block)', () => {
     phone = true;
     render(<StructureTree />);
-    expect(screen.getByText('Structure').closest('details')).toBeNull();
-    expect(screen.getByRole('region', { name: 'Structure' }).classList.contains('flat')).toBe(true);
-    expect(screen.getByRole('tree', { name: 'Whole piece tree' })).toBeTruthy();
+    expect(screen.getByText('Structure').closest('details')).not.toBeNull();
+    expect(screen.queryByRole('region', { name: 'Structure' })).toBeNull();
+    expect(screen.getByRole('tree', { name: 'Whole piece tree', hidden: true })).toBeTruthy();
   });
 
   it('expands the ancestors of a space selected elsewhere and marks its row selected', () => {

@@ -26,7 +26,7 @@ const syncStatus = () => screen.getByRole('button', { name: SYNC_STATES });
 
 describe.each(WIDTHS)('accounts, backup and share links at %ipx (find-it, N130–N144)', (width) => {
   it('bare app → piece → notice → Saved data → sign in → In your account → share link → preview → account', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     const { fakeBackend, fakeServer } = await import('../../src/online/fake');
     const client = await import('../../src/online/client');
     const server = fakeServer();
@@ -187,7 +187,7 @@ describe.each(WIDTHS)('accounts, backup and share links at %ipx (find-it, N130�
     await backend.signOut();
     await client.sync();
     cleanup();
-    await renderApp(width, { old: ['canvasEditor'] });
+    await renderApp(width);
     expect((await screen.findByRole('button', { name: /^Account/ })).textContent).toBe('M');
     Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
   });

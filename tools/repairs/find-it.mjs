@@ -58,7 +58,7 @@ for (const width of [1280, 390]) {
   await page.locator('main.work').waitFor({ state: 'visible' });
   await addBase();
   await addBase();
-  const planRadio = page.getByRole('radio', { name: '2D' });
+  const planRadio = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   if (await planRadio.isVisible().catch(() => false)) await planRadio.click();
   check(width, 'two "Base cabinet" pieces on the plan', (await pieces.count()) === 2);
   const second = pieces.nth(1);

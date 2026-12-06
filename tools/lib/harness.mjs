@@ -31,15 +31,12 @@ export function chromiumPath() {
 }
 
 /**
- * Before the page's own scripts: the sheet editor on phones unless this context already chose. The canvas editor is the
- * phone default since ADR-290; most scripts were written for the sheet, and 70 of 94 timed out behind the canvas in the
- * `pnpm regress` run of the catch-up on 2026-11-26. A script that tests the canvas sets `fb:canvasEditor` itself (its own
- * init script runs after this one) or switches it in More, and a reload keeps that choice.
+ * Before the page's own scripts: the step-by-step wizard unless this context already chose. (Until ADR-312 this also
+ * chose the sheet editor over the canvas editor on phones; there is one phone editor now, the sheet, and the app ignores
+ * a stored `fb:canvasEditor`.)
  */
 function sheetEditorUnlessChosen() {
   try {
-    if (localStorage.getItem('fb:canvasEditor') === null)
-      localStorage.setItem('fb:canvasEditor', 'off');
     // Scripts written before ADR-310 test the step-by-step wizard; the one form is the default since then and has its
     // own script (tools/wizard-rework), which sets the flag itself.
     if (localStorage.getItem('fb:newWizard') === null) localStorage.setItem('fb:newWizard', 'off');

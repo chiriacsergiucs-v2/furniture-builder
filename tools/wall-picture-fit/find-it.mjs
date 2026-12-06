@@ -179,7 +179,7 @@ for (const width of [1280, 390]) {
   const shot0 = await sceneBelowTools(`${out}/wall-picture-3d-before-${width}.png`);
 
   // Straighten photo › drag the top-left handle onto the wall's corner › Apply.
-  await view('2D');
+  await view(/^(Front|Plan)$/);
   await sheet(true);
   await click(page.getByRole('button', { name: 'Straighten photo on Wall 1' }));
   check(
@@ -232,7 +232,7 @@ for (const width of [1280, 390]) {
   );
 
   // Reset restores it.
-  await view('2D');
+  await view(/^(Front|Plan)$/);
   await sheet(true);
   await click(page.getByRole('button', { name: 'Straighten photo on Wall 1' }));
   await click(dlg.getByRole('button', { name: 'Reset' }));
@@ -375,7 +375,7 @@ for (const width of [1280, 390]) {
   );
   await click(page.getByRole('button', { name: 'Undo' }));
   await page.waitForTimeout(400);
-  await view('2D');
+  await view(/^(Front|Plan)$/);
   const fx = Number(
     await frontImage()
       .getAttribute('x')

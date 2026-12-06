@@ -36,14 +36,14 @@ import {
   spacePlace,
 } from '../core/spaceNames';
 import { StructureTree } from './StructureTree';
-import { openLens } from './CanvasEditor';
+import { openLens } from './drawingTools';
 import { DEFAULT_STAGGER_WIDTHS, newSeed } from '../core/stagger';
 import { boardChoices } from '../core/boards';
 import type { Decor } from '../core/materials';
 import { BAR_SPACINGS, materialKey, runHandleFor, type RunHandle } from '../core/project';
 import { listDecors } from '../store/libraryStore';
 import { parentOf as parentSel, type FocusLook, type Selection } from '../core/selectPath';
-import { useMediaQuery } from '../store/useMediaQuery';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { usePieceLockHint } from './pieceLockHint';
 import type {
   CabinetParams,
@@ -439,28 +439,6 @@ function EditorRail({ steps, inside }: { steps: Step[]; inside?: () => void }) {
 const crumbName = (root: Space, s: Space) => placed(spacePlace(root, s.id), KIND_LABEL[s.kind]);
 
 /**
- * The levels from the piece's root space down to `id`, named as the breadcrumb names them, for the canvas editor's
- * selection ladder (ADR-283). Empty when nothing inside the piece is selected.
- */
-export function selectionChain(
-  prod: Parameters<typeof findInProduct>[0],
-  id: Selection,
-): { id: string; label: string }[] {
-  const found = typeof id === 'string' ? findInProduct(prod, id) : undefined;
-  if (!found) return [];
-  const chain: Space[] = [];
-  let cur: Space | undefined = findSpace(found.root, found.space.id);
-  while (cur) {
-    chain.unshift(cur);
-    cur = parentOf(found.root, cur.id);
-  }
-  return chain.map((sp, i) => ({
-    id: sp.id,
-    label: i === 0 ? tr(found.label) : crumbName(found.root, sp),
-  }));
-}
-
-/**
  * The drawer head (ADR-267): path, title and size stay at the top while the body scrolls. A change of `name` plays a
  * one-off tint (CSS, off under reduced motion) and, 150 ms after the last change, a status line says what is now
  * selected, so fast tapping announces only the last selection. It never moves focus.
@@ -496,12 +474,59 @@ function Crumbs({
   const select = useDesign((s) => s.select);
   const model = useDesign((s) => s.model);
   // Phones get a plain Up one level beside the path (ADR-211, G-388); desktop has Esc (ADR-203).
-  const phone = useMediaQuery('(max-width: 760px)');
+  const phone = useMediaQuery(PHONE);
   const chain: Space[] = [];
   let cur: Space | undefined = findSpace(root, id);
   while (cur) {
     chain.unshift(cur);
     cur = parentOf(root, cur.id);
+  }
+  const name = (s: Space, i: number) => (i === 0 ? rootLabel : crumbName(root, s));
+  // A phone shows a short path (ADR-312): the piece, "…" for the levels between, and the level reached; Up one level
+  // goes back one step at a time, and "…" shows the hidden levels for this selection. A desktop shows every level.
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  if (phone && openFor !== id) {
+    const between = chain.slice(0, -1).map(name);
+    const last = chain[chain.length - 1];
+    return (
+      <nav className="crumbs short" aria-label={t('Where this space sits')}>
+        <button
+          type="button"
+          className="up-level"
+          onClick={() => select(parentSel(model, id) ?? null)}
+        >
+          <Icon name="chevron-up" className="sm" />
+          {t('Up one level')}
+        </button>
+        <button type="button" onClick={() => select(null)}>
+          {wholeLabel}
+        </button>
+        {between.length > 0 && (
+          <span className="crumb-more">
+            <span aria-hidden="true" className="sep">
+              /
+            </span>
+            <button
+              type="button"
+              aria-label={t('Show the {n|# level|# levels} between', { n: between.length })}
+              aria-expanded={false}
+              title={between.join(' / ')}
+              onClick={() => setOpenFor(id)}
+            >
+              …
+            </button>
+          </span>
+        )}
+        {last && (
+          <span>
+            <span aria-hidden="true" className="sep">
+              /
+            </span>
+            <span aria-current="true">{name(last, chain.length - 1)}</span>
+          </span>
+        )}
+      </nav>
+    );
   }
   return (
     <nav className="crumbs" aria-label={t('Where this space sits')}>
@@ -578,6 +603,122 @@ function SpaceEditor({
   // Doors and handles go on the outside only: a space inside other doors gets none (N109).
   const behindDoors = insideDoors(root, space.id);
 
+  // What goes here (ADR-312): on a phone the first block of the sheet, right under the title, so a tapped space is one
+  // more tap from Shelves or Drawers; on a desktop it stays after Divide.
+  const phone = useMediaQuery(PHONE);
+  const contents =
+    space.kind === 'split' ? null : (
+      <Section title={t('Contents')}>
+        <Segmented<SpaceKind>
+          label={t('What goes here')}
+          value={space.kind}
+          options={(['empty', 'shelves', 'drawers', 'hanging'] as const).map((k) => ({
+            value: k,
+            label: KIND_LABEL[k],
+          }))}
+          onChange={async (k) => {
+            // A change of contents resets them: asked first when there is something to lose (ADR-246).
+            if (
+              space.kind !== 'empty' &&
+              !(await askConfirm(
+                t('Change what goes here? The {what} settings of this space are reset.', {
+                  what: KIND_LABEL[space.kind].toLowerCase(),
+                }),
+                { confirmLabel: t('Change') },
+              ))
+            )
+              return;
+            set((s) => changeKind(s, k));
+          }}
+        />
+        {space.kind === 'shelves' && (
+          <Counter
+            label={t('Shelves')}
+            value={space.count}
+            min={0}
+            max={MAX_SHELVES}
+            onChange={(v) => set((s) => ({ ...s, count: v }) as Space)}
+          />
+        )}
+        {space.kind === 'shelves' && space.count > 0 && (
+          <Toggle
+            label={t('Adjustable, on shelf pins')}
+            checked={!!space.adjustable}
+            onChange={(v) => set((s) => ({ ...s, adjustable: v }) as Space)}
+          />
+        )}
+        {space.kind === 'drawers' && (
+          <Counter
+            label={t('Drawers')}
+            value={space.count}
+            min={1}
+            max={MAX_DRAWERS}
+            onChange={(v) => set((s) => setDrawerCount(s, v))}
+          />
+        )}
+        {space.kind === 'drawers' && space.count > 1 && (
+          <DrawerHeights space={space} onChange={set} />
+        )}
+        {space.kind === 'drawers' && !space.front && (
+          <Toggle
+            label={t('Top drawer is a fixed front (sink false front)')}
+            checked={!!space.fixedTop}
+            onChange={(v) =>
+              set((s) => (s.kind === 'drawers' ? { ...s, fixedTop: v || undefined } : s))
+            }
+          />
+        )}
+        {space.kind === 'drawers' && (
+          <Toggle
+            label={t('Top drawer cut around a sink trap')}
+            checked={!!space.uCut}
+            onChange={(v) =>
+              set((s) =>
+                s.kind === 'drawers' ? { ...s, uCut: v ? { width: 250, depth: 200 } : null } : s,
+              )
+            }
+          />
+        )}
+        {space.kind === 'drawers' && space.uCut && (
+          <div className="dims2">
+            <MmField
+              label={t('Notch width')}
+              value={space.uCut.width}
+              min={50}
+              max={1000}
+              onChange={(v) =>
+                set((s) =>
+                  s.kind === 'drawers' && s.uCut ? { ...s, uCut: { ...s.uCut, width: v } } : s,
+                )
+              }
+            />
+            <MmField
+              label={t('Notch depth')}
+              value={space.uCut.depth}
+              min={50}
+              max={800}
+              onChange={(v) =>
+                set((s) =>
+                  s.kind === 'drawers' && s.uCut ? { ...s, uCut: { ...s.uCut, depth: v } } : s,
+                )
+              }
+              hint={t('Measure your trap and pipes')}
+            />
+          </div>
+        )}
+        {space.kind === 'hanging' && (
+          <MmField
+            label={t('Rail below top')}
+            value={space.railDrop}
+            min={0}
+            max={500}
+            step={10}
+            onChange={(v) => set((s) => ({ ...s, railDrop: v }) as Space)}
+          />
+        )}
+        {space.kind === 'empty' && <ApplianceEditor space={space} onChange={set} />}
+      </Section>
+    );
   // The same order rule as the project panel (ADR-160): no card frames, Divide right under the title, Layouts folded.
   const title = placed(
     spacePlace(root, space.id),
@@ -634,6 +775,8 @@ function SpaceEditor({
         </header>
       </DrawerHead>
 
+      {phone && contents}
+
       <StructureTree />
 
       {diags.length > 0 && (
@@ -667,116 +810,7 @@ function SpaceEditor({
           <SplitEditor space={space} onChange={set} onSelect={select} />
         </Section>
       ) : (
-        <Section title={t('Contents')}>
-          <Segmented<SpaceKind>
-            label={t('What goes here')}
-            value={space.kind}
-            options={(['empty', 'shelves', 'drawers', 'hanging'] as const).map((k) => ({
-              value: k,
-              label: KIND_LABEL[k],
-            }))}
-            onChange={async (k) => {
-              // A change of contents resets them: asked first when there is something to lose (ADR-246).
-              if (
-                space.kind !== 'empty' &&
-                !(await askConfirm(
-                  t('Change what goes here? The {what} settings of this space are reset.', {
-                    what: KIND_LABEL[space.kind].toLowerCase(),
-                  }),
-                  { confirmLabel: t('Change') },
-                ))
-              )
-                return;
-              set((s) => changeKind(s, k));
-            }}
-          />
-          {space.kind === 'shelves' && (
-            <Counter
-              label={t('Shelves')}
-              value={space.count}
-              min={0}
-              max={MAX_SHELVES}
-              onChange={(v) => set((s) => ({ ...s, count: v }) as Space)}
-            />
-          )}
-          {space.kind === 'shelves' && space.count > 0 && (
-            <Toggle
-              label={t('Adjustable, on shelf pins')}
-              checked={!!space.adjustable}
-              onChange={(v) => set((s) => ({ ...s, adjustable: v }) as Space)}
-            />
-          )}
-          {space.kind === 'drawers' && (
-            <Counter
-              label={t('Drawers')}
-              value={space.count}
-              min={1}
-              max={MAX_DRAWERS}
-              onChange={(v) => set((s) => setDrawerCount(s, v))}
-            />
-          )}
-          {space.kind === 'drawers' && space.count > 1 && (
-            <DrawerHeights space={space} onChange={set} />
-          )}
-          {space.kind === 'drawers' && !space.front && (
-            <Toggle
-              label={t('Top drawer is a fixed front (sink false front)')}
-              checked={!!space.fixedTop}
-              onChange={(v) =>
-                set((s) => (s.kind === 'drawers' ? { ...s, fixedTop: v || undefined } : s))
-              }
-            />
-          )}
-          {space.kind === 'drawers' && (
-            <Toggle
-              label={t('Top drawer cut around a sink trap')}
-              checked={!!space.uCut}
-              onChange={(v) =>
-                set((s) =>
-                  s.kind === 'drawers' ? { ...s, uCut: v ? { width: 250, depth: 200 } : null } : s,
-                )
-              }
-            />
-          )}
-          {space.kind === 'drawers' && space.uCut && (
-            <div className="dims2">
-              <MmField
-                label={t('Notch width')}
-                value={space.uCut.width}
-                min={50}
-                max={1000}
-                onChange={(v) =>
-                  set((s) =>
-                    s.kind === 'drawers' && s.uCut ? { ...s, uCut: { ...s.uCut, width: v } } : s,
-                  )
-                }
-              />
-              <MmField
-                label={t('Notch depth')}
-                value={space.uCut.depth}
-                min={50}
-                max={800}
-                onChange={(v) =>
-                  set((s) =>
-                    s.kind === 'drawers' && s.uCut ? { ...s, uCut: { ...s.uCut, depth: v } } : s,
-                  )
-                }
-                hint={t('Measure your trap and pipes')}
-              />
-            </div>
-          )}
-          {space.kind === 'hanging' && (
-            <MmField
-              label={t('Rail below top')}
-              value={space.railDrop}
-              min={0}
-              max={500}
-              step={10}
-              onChange={(v) => set((s) => ({ ...s, railDrop: v }) as Space)}
-            />
-          )}
-          {space.kind === 'empty' && <ApplianceEditor space={space} onChange={set} />}
-        </Section>
+        !phone && contents
       )}
 
       <Section

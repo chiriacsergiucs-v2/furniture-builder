@@ -43,7 +43,6 @@ import { ErrorAlert, Group, InfoTip, MmField, Segmented, Select, Toggle } from '
 import type { ScanResult } from '../persist/gltfRoom';
 import { heldScanFor, holdScan } from './roomScanHold';
 import { wallsFromModel } from './wallFromModel';
-import { useCanvas } from './CanvasEditor';
 import { WallBackground } from './WallBackground';
 import { RoomFeatures } from './RoomFeatures';
 import { OutletDistanceFields } from './OutletDistances';
@@ -1927,10 +1926,8 @@ function RoomSection({ open }: { open: boolean }) {
       .map((i) => i.message)
       .join(' ') || undefined;
   const walls = room ? room.outline.map((_, i) => i) : [];
-  // The canvas editor on a phone folds nothing (ADR-295): the room's fold is a plain block there.
-  // Room mode is the fold now (N474): its body is a plain block there too.
-  const canvas = useCanvas();
-  const flat = canvas || open;
+  // Room mode is the fold now (N474): its body is a plain block there.
+  const flat = open;
   const Fold = flat ? 'div' : 'details';
   const Sum = flat ? 'div' : 'summary';
   // Closed: the warnings stay in sight (ADR-008), the fields do not.

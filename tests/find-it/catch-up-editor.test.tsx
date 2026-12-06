@@ -8,7 +8,7 @@ import { openSheet, PHONE_WIDTH, piecesList, renderApp, WIDTHS } from './setup';
 describe.each(WIDTHS)('editor catch-up at %ipx (find-it, N75, N110, N119)', (width) => {
   it('modes, info buttons, Settings, linked copies, turn, plan checkboxes, Projects row, Back to the editor', async () => {
     const phone = width === PHONE_WIDTH;
-    const { user } = await renderApp(width, { old: ['canvasEditor', 'catalogFinder'] });
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     const name = `Catch-up ${width}`;
     await user.click(await screen.findByRole('button', { name: 'Create a new project' }));
     const create = await screen.findByRole('dialog');

@@ -24,7 +24,7 @@ const GUIDE = [
 
 describe.each(WIDTHS)('ADR-301 at %i px (find-it)', (width) => {
   it('bare app → single piece → Settings → Edge band → Tolerances and edgebander (guidance): empty, then kept', async () => {
-    const { user } = await renderApp(width, { old: ['canvasEditor'] });
+    const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const start = await screen.findByRole('dialog');
     await user.click(within(start).getAllByRole('button', { name: /Chest of drawers/ })[0]);

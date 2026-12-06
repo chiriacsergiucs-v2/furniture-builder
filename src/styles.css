@@ -1803,7 +1803,7 @@ td.note {
   gap: var(--s-3);
   padding: var(--s-2) 0 var(--s-3);
 }
-/* A group that never folds (ADR-295, the canvas editor on a phone): the summary's look, no chevron, no toggle. */
+/* A block with a group's title that never folds (the open room, N474): the summary's look, no chevron, no toggle. */
 .group.flat > .group-title {
   display: flex;
   align-items: center;
@@ -7816,192 +7816,28 @@ fieldset.group-locked {
   font-size: 1.1rem;
 }
 
-/* Canvas editor on phones (ADR-283, ADR-295): the Compose sheet becomes a card that shows the whole editor of the
-   selection in one scrolling panel, opened from the edit bar; a selection ladder names the level reached. Only while
-   the device flag is on (`.work.canvas`). */
-[data-lens-off] {
-  display: none !important;
-}
+/* The phone editor (ADR-312): the sheet keeps the canvas editor's re-framing (ADR-283) — the drawing fits into the
+   stage left above the half-open sheet, so the selection stays in sight — and sits on the keyboard while it is up
+   (ADR-284). The full sheet covers the drawing, which keeps its size. */
 @media (max-width: 760px) {
-  .work.canvas .sheet-peek-row {
-    display: none;
+  .work.mode-compose .side {
+    bottom: max(var(--actions-h, 64px), var(--kb, 0px));
   }
-  .work.canvas.mode-compose .side {
-    overflow: visible;
-    left: var(--s-2);
-    right: var(--s-2);
-    /* On the keyboard while it is up (ADR-284), else above the nav. */
-    bottom: calc(max(var(--actions-h, 64px), var(--kb, 0px)) + var(--s-2));
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--surface);
-  }
-  .work.canvas.mode-compose:not(.sheet-open) .side {
-    display: none;
-  }
-  .work.canvas.mode-compose.sheet-open .side {
-    max-height: 30dvh;
-  }
-  .work.canvas.mode-compose.sheet-full .side {
-    height: auto;
-    max-height: 55dvh;
-  }
-  /* Settings and Material open in the card (ADR-247) and are taller than it: the card scrolls while one is open, so
-     everything below its first screen stays reachable (G-599). The pointer above the card is clipped meanwhile. */
-  .work.canvas.mode-compose .side:has(.sheet-slot > dialog[open]) {
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-  .work.canvas.mode-compose .side-body {
-    padding: var(--s-3);
-  }
-  /* The card points at the selection (ADR-283). */
-  .work.canvas.mode-compose .side[data-anchored]::before {
-    content: '';
-    position: absolute;
-    top: -8px;
-    left: calc(var(--lens-anchor, 50%) - 7px);
-    width: 14px;
-    height: 14px;
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-    background: var(--surface);
-    transform: rotate(45deg);
-  }
-  /* The ladder replaces the space editor's breadcrumb, Up one level included. */
-  .work.canvas.mode-compose .side .crumbs {
-    display: none;
-  }
-  /* The drawing re-frames into the stage left above the card, so the selection stays in sight. */
-  .work.canvas.mode-compose.sheet-open .stage {
+  .work.mode-compose.sheet-open:not(.sheet-full) .stage {
     height: calc(
       100dvh - var(--bar-h, 50px) - var(--modes-h, 52px) -
-        max(var(--actions-h, 64px), var(--kb, 0px)) - var(--lens-h, 30dvh) - var(--s-2)
+        max(var(--actions-h, 64px), var(--kb, 0px)) - var(--lens-h, 40dvh)
     );
     min-height: 160px;
     padding-bottom: 0;
   }
-  .ladder {
-    display: flex;
-    align-items: center;
-    gap: var(--s-1);
-    min-width: 0;
-    margin: var(--s-1) var(--s-2);
-  }
-  .ladder-up {
-    flex: none;
-    border-radius: var(--r-pill);
-  }
-  .ladder-crumbs {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    background: var(--surface);
-    padding: 0 var(--s-1);
-  }
-  .ladder-step {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    color: var(--ink-2);
-  }
-  .ladder-crumb {
-    min-width: 0;
-    min-height: 44px;
-    padding: 0 var(--s-2);
-    overflow: hidden;
-    border: 0;
-    background: none;
-    color: var(--ink-2);
-    font: inherit;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .ladder-crumb.cur {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  /* The stage in Compose (ADR-295): ladder, view tools, the view filling the rest, the docked counts, the edit bar.
-     The rows are fixed, so the tools never float mid-screen and the 3D view keeps the free height. */
-  .work.canvas.mode-compose .stage {
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    padding-bottom: 0;
-  }
-  .work.canvas.mode-compose .stage > .ladder {
-    grid-row: 1;
-  }
-  .work.canvas.mode-compose .stage > .stage-tools {
-    grid-row: 2;
-  }
-  /* The tall card leaves the drawing little height: the view tools step aside until it is lowered. */
-  .work.canvas.mode-compose.sheet-full .stage > .stage-tools {
-    display: none;
-  }
-  .work.canvas.mode-compose .stage > .views {
-    grid-row: 3;
-    grid-column: 1 / -1;
-  }
-  .work.canvas.mode-compose .stage > .count-dock-slot {
-    grid-row: 4;
-    grid-column: 1 / -1;
-    min-width: 0;
-  }
-  .work.canvas.mode-compose .stage > .edit-bar {
-    grid-row: 5;
-    grid-column: 1 / -1;
-  }
-  /* The edit bar (ADR-295): one row in a fixed order that never scrolls; Edit and the Checks chip shrink first. */
-  .edit-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--s-1);
-    min-width: 0;
-    padding: var(--s-1) var(--s-2);
-    overflow: hidden;
-    border-top: 1px solid var(--line-2);
-    background: var(--bg);
-  }
-  /* Edit gives way first (its large shrink factor), down to one 44 px tap, so the chip and the actions stay whole
-     (360 px with a Checks chip and a selected piece, ADR-114). */
-  .edit-bar .btn.edit-open {
-    display: inline-flex;
-    flex: 1 100 auto;
-    align-items: center;
-    gap: var(--s-1);
-    min-width: 44px;
-    overflow: hidden;
-    min-height: 44px;
-    justify-content: flex-start;
-  }
-  .edit-bar .edit-open .edit-sel {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--ink-2);
-    text-overflow: ellipsis;
-  }
-  .edit-bar .btn.chip.problem {
+  /* The Checks chip in the peek row (ADR-287): it shrinks before the peek text's 44 px and the project actions. */
+  .sheet-peek-row .btn.chip.problem {
     flex: 0 1 auto;
     min-width: 2.75rem;
+    min-height: 44px;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .edit-bar .peek-actions {
-    display: flex;
-    flex: none;
-    gap: var(--s-1);
-  }
-  @media (max-width: 359px) {
-    .edit-bar {
-      padding-inline: var(--s-1);
-    }
-  }
-  .edit-bar .btn:focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 2px;
   }
   .btn.chip {
     flex: none;
@@ -8011,40 +7847,25 @@ fieldset.group-locked {
     box-shadow: var(--shadow-1);
     white-space: nowrap;
   }
-  .lens-head {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--s-1);
-    border-bottom: 1px solid var(--line-2);
-  }
-  /* The jump index (ADR-295): a native list, so every section is one tap and a pick away. */
-  .lens-head .jump-index {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 44px;
-  }
-  /* One scrolling panel (ADR-295): titled blocks keep their heading in sight while their controls scroll. Only the
-     outermost titled block's heading sticks, so a group's title never covers the title of the section around it. */
-  .work.canvas.mode-compose
-    .side-body
-    :is(
-      .section:not(:is(.section, .group.flat) *) > .card-title,
-      .group.flat:not(:is(.section, .group.flat) *) > .group-title
-    ) {
-    position: sticky;
-    top: calc(-1 * var(--s-3));
-    z-index: 2;
-    background: var(--surface);
-  }
   .results-block {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
     gap: var(--s-2);
   }
-  .ladder-crumb:focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: -2px;
+  /* The short path (ADR-312): one line; the level reached gives way with an ellipsis. */
+  .crumbs.short {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .crumbs.short > * {
+    flex: none;
+  }
+  .crumbs.short > span:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -8215,7 +8036,7 @@ fieldset.group-locked {
 
 /* Output lenses (ADR-288): the results become a card over the drawing; the drawing re-frames above it. */
 @media (max-width: 760px) {
-  .work.canvas.mode-compose.out-lens .output {
+  .work.mode-compose.out-lens .output {
     position: fixed;
     left: var(--s-2);
     right: var(--s-2);
@@ -8230,7 +8051,7 @@ fieldset.group-locked {
     background: var(--surface);
     box-shadow: var(--shadow-3);
   }
-  .work.canvas.mode-compose.out-lens .stage {
+  .work.mode-compose.out-lens .stage {
     height: calc(
       100dvh - var(--bar-h, 50px) - var(--modes-h, 52px) -
         max(var(--actions-h, 64px), var(--kb, 0px)) - var(--lens-h, 55dvh) - var(--s-2)
@@ -8247,7 +8068,7 @@ fieldset.group-locked {
     background: var(--surface);
     box-shadow: var(--shadow-1);
   }
-  .work.canvas.out-lens .output .tabs {
+  .work.out-lens .output .tabs {
     padding-right: calc(var(--s-8) + var(--s-5));
   }
 }
@@ -8263,8 +8084,7 @@ fieldset.group-locked {
   font-weight: 600;
 }
 
-/* Find an action and first-run hints (ADR-289). */
-.find-action,
+/* First-run hints (ADR-289, ADR-312). */
 .canvas-hints {
   width: min(560px, calc(100vw - 16px));
   max-height: 80dvh;
@@ -8274,65 +8094,6 @@ fieldset.group-locked {
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-3);
-}
-.find-action[open] {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--s-4);
-}
-.find-head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  padding: var(--s-2);
-  border-bottom: 1px solid var(--line-2);
-}
-.find-head input {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 var(--s-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  font: inherit;
-}
-.find-body {
-  overflow: auto;
-  padding: var(--s-2);
-}
-.find-body h3 {
-  margin: var(--s-2) var(--s-2) var(--s-1);
-  font-size: 13px;
-  color: var(--ink-2);
-}
-.find-body ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.find-row {
-  display: grid;
-  width: 100%;
-  min-height: 44px;
-  padding: var(--s-1) var(--s-2);
-  border: 0;
-  border-radius: var(--r);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.find-row:hover,
-.find-row:focus-visible {
-  background: var(--surface-2);
-}
-.find-row small {
-  color: var(--ink-2);
-}
-.find-detail {
-  margin: 0 var(--s-2) var(--s-2);
-  color: var(--ink-2);
 }
 .canvas-hints[open] {
   display: grid;

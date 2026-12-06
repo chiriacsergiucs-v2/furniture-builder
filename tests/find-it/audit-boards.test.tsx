@@ -41,7 +41,7 @@ describe.each(WIDTHS)('boards and edges at %ipx (find-it, ADR-255)', (width) => 
   });
 
   it('an emptied board name goes back and says why; each board row is a named group', async () => {
-    const { user } = await chest(width, { old: ['canvasEditor'] });
+    const { user } = await chest(width);
     await user.click(await screen.findByRole('button', { name: 'Settings' }));
     const settings = await screen.findByRole('dialog');
     await user.click(within(settings).getByText('Boards, sheets and saw cut'));
@@ -67,7 +67,7 @@ describe.each(WIDTHS)('boards and edges at %ipx (find-it, ADR-255)', (width) => 
   });
 
   it('the band list can be removed', async () => {
-    const { user } = await chest(width, { old: ['canvasEditor'] });
+    const { user } = await chest(width);
     const { replaceBands } = await import('../../src/store/libraryStore');
     await replaceBands([
       {

@@ -100,7 +100,7 @@ for (const width of [1280, 390]) {
   const drawing = plan.locator(':scope > svg');
   const showPlan = async () => {
     await sheet(false);
-    const r2d = page.getByRole('radio', { name: '2D' });
+    const r2d = page.getByRole('radio', { name: /^(Front|Plan)$/ });
     if (await r2d.isVisible().catch(() => false)) await r2d.click();
     await page.waitForTimeout(150);
   };

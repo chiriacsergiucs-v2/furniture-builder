@@ -90,15 +90,13 @@ afterEach(() => {
 });
 
 /**
- * The three device flags whose old side a test can still ask for (AUD-021, MU-05). Each one's new side is the app's
+ * The device flags whose old side a test can still ask for (AUD-021, MU-05). Each one's new side is the app's
  * default; the old side stays reachable from More, so it stays tested by explicit opt-in until the user decides which
- * side stays (MU-26 to MU-28).
- * - `canvasEditor`: the phone Compose sheet in place of the canvas editor (ADR-283, ADR-290); phones only.
+ * side stays (MU-26 to MU-28). The canvas editor's flag went when the two phone editors became one (ADR-312).
  * - `catalogFinder`: the grouped catalog page in place of the catalog finder (ADR-291).
  * - `newWizard`: the step-by-step New-piece wizard in place of the one form (ADR-310).
  */
 const OLD_SIDE = {
-  canvasEditor: 'fb:canvasEditor',
   catalogFinder: 'fb:catalogFinder',
   newWizard: 'fb:newWizard',
 } as const;
@@ -107,6 +105,12 @@ export type OldSide = keyof typeof OLD_SIDE;
 export interface RenderOptions {
   /** The flags set to their old side before the app loads, as the More switch does; none by default. */
   old?: readonly OldSide[];
+  /**
+   * Keep the phone editor's first-run hints (ADR-289, ADR-312) on the first visit. Off by default: they are an open
+   * dialog over the editor, and the tests written for the sheet editor (which had none until ADR-312) look for their
+   * own dialog by role; `tests/find-it/one-phone-editor.test.tsx` checks the hints with `hints: true`.
+   */
+  hints?: boolean;
   /** Seeds the device (localStorage, the fresh IndexedDB) after storage is reset and before the app's modules load. */
   seed?: () => void | Promise<void>;
 }
@@ -123,6 +127,7 @@ export async function renderApp(width: number, options: RenderOptions = {}) {
   window.history.replaceState(null, '', '/');
   vi.resetModules();
   for (const flag of options.old ?? []) localStorage.setItem(OLD_SIDE[flag], 'off');
+  if (!options.hints) localStorage.setItem('fb:canvas-coach', 'done');
   await options.seed?.();
   // The languages stored on the device (ADR-153, ADR-157), read before the app's modules, and the chosen language's
   // dictionary loaded before them (ADR-229), as main.tsx does.
@@ -153,6 +158,14 @@ export async function piecesList(
 }
 
 type User = ReturnType<typeof userEvent.setup>;
+
+/** Closes the phone editor's first-run hints (ADR-289, ADR-312) with Skip when they show; nothing otherwise. */
+export async function skipHints(user: User) {
+  const hints = screen.queryByRole('dialog', { name: 'Getting started' });
+  if (!hints) return;
+  await user.click(within(hints).getByRole('button', { name: 'Skip' }));
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Getting started' })).toBeNull());
+}
 
 /** The editor's Compose panel (the bottom sheet on a phone). */
 export const composePanel = () => screen.getByRole('complementary', { name: 'Compose' });
