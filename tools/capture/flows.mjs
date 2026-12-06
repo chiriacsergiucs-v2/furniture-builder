@@ -36,7 +36,7 @@ async function state(width, scheme, name, fn) {
   }
 }
 
-// The app's real phone default, the canvas editor (ADR-290), not the sheet the harness sets for older scripts (G-509).
+// The app's real phone default (G-509): the one phone editor, the sheet, since ADR-312 removed the canvas editor.
 const browser = await launchBrowser({ appDefault: true });
 for (const scheme of SCHEMES) {
   for (const width of WIDTHS) {

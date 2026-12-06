@@ -4872,3 +4872,15 @@ highest id in either file.
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-672: Browser scripts still drive the removed canvas editor (ADR-312)
+
+- Status: Done (N483: the 13 find-it scripts rewritten against the sheet; `pnpm regress --no-build` mobile-middle size-tags divide-handles divide-lens space-picks problem-pins output-lenses pin-and-deep tool-row touch-targets exploded-why nesting-package wizard-rework 13/13 PASS and `node tools/catch-up/live-verify.mjs` 79 passed, 0 failed, 2026-12-06; capture/flows3 had stale comments only, not run: on request only)
+- Origin: ADR-312, N480
+- Missing: tools/mobile-middle, size-tags, divide-handles, divide-lens, space-picks, problem-pins, output-lenses, pin-and-deep, tool-row, touch-targets, exploded-why, nesting-package, wizard-rework, capture/flows3 and catch-up/live-verify still look for the edit bar, the selection ladder, the card head (Taller card, Jump to section) or Find an action, which ADR-312 removed; they need rewriting against the sheet (peek row, handle slider, Results fold). Not run: no browser run in this session
+- Request: Repo rule 2026-11-10: a change that makes tests or scripts stale fixes them in the same pull request, or lists each one as a blocker
+- Questions: none
+- Suggested pick: Rewrite each against the sheet in one pass with pnpm regress <word>
+- Work: Medium-high
+- Impact: Low-medium
+- Necessity: Medium

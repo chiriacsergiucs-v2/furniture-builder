@@ -13,7 +13,7 @@ import { goBuild, openTab } from '../lib/steps.mjs';
 const url = previewUrl();
 const out = outDir('dist-acceptance/live-verify');
 mkdirSync(out, { recursive: true });
-// Checks the app as a first visit sees it, the phone canvas editor default included (ADR-290, N373).
+// Checks the app as a first visit sees it, the one phone editor (the sheet, ADR-312) included (N373).
 const browser = await launchBrowser({ appDefault: true });
 const results = [];
 const { check } = makeChecker(results);
@@ -67,7 +67,7 @@ const phoneOf = (page) => (page.viewportSize()?.width ?? 1280) < 500;
 /** ⋯ More (the summary labelled More). */
 const openMore = (page) => page.getByLabel('More', { exact: true }).first().click();
 
-/** The canvas editor's first-run hints (ADR-289) on a phone: skipped when they show. */
+/** The phone editor's first-run hints (ADR-289, rewritten for the sheet by ADR-312): skipped when they show. */
 async function skipHints(page) {
   const hints = page.getByRole('dialog', { name: 'Getting started' });
   await hints.waitFor({ timeout: 3000 }).catch(() => {});
@@ -83,27 +83,23 @@ async function newSingle(page, name) {
 }
 
 /**
- * Phones: ⋯ More › "Canvas editor (preview)" switches the canvas editor (the phone default, ADR-290) off, back to the
- * bottom sheet the jsdom find-it tests use.
+ * Catalog › New piece: the wizard dialog. The rows checked here (N302, N326, N339, N344, N345) are the step-by-step
+ * wizard, behind the More switch since the one form became the default (ADR-310; its own script is
+ * tools/wizard-rework): the stored choice is set to the stepper and the page reloaded, as the More switch would.
  */
-async function sheetEditor(page, ok) {
-  await openMore(page);
-  await page.getByRole('button', { name: /Canvas editor \(preview\)/ }).click();
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
-  ok(
-    'the canvas editor is off (no "Editor actions" rail)',
-    !(await visible(page.getByRole('toolbar', { name: 'Editor actions' }))),
-  );
-}
-
-/** Catalog › New piece: the wizard dialog. */
 async function openWizard(page) {
+  await page.evaluate(() => localStorage.setItem('fb:newWizard', 'off'));
+  await page.reload();
+  await page.getByRole('heading', { name: 'Projects', level: 1 }).waitFor({ timeout: 20000 });
   await page
     .getByRole('navigation', { name: 'Places' })
     .getByRole('link', { name: /Catalog/ })
     .click();
-  await page.getByRole('button', { name: 'New piece', exact: true }).click();
+  // The catalog finder keeps New piece under its "Catalog actions" menu.
+  const newPiece = page.getByRole('button', { name: 'New piece', exact: true });
+  if (!(await visible(newPiece)))
+    await page.getByRole('button', { name: 'Catalog actions' }).click();
+  await newPiece.click();
   const wiz = page.getByRole('dialog', { name: 'New piece' });
   await wiz.waitFor();
   return wiz;
@@ -138,10 +134,9 @@ async function retype(field, value) {
   await field.press('Tab');
 }
 
-/** N350's steps on a new Chest of drawers; `sheet` first switches a phone to the bottom sheet. */
-async function commonThickness(page, ok, sheet = false) {
+/** N350's steps on a new Chest of drawers. */
+async function commonThickness(page, ok) {
   await newSingle(page, /Chest of drawers/);
-  if (sheet) await sheetEditor(page, ok);
   const dlg = await openSettings(page);
   const boards = dlg.getByText('Boards, sheets and saw cut', { exact: true }).first();
   const reached = await reach(boards);
@@ -203,12 +198,8 @@ for (const width of WIDTHS) {
       'the tapped space is selected',
       (await spaces.first().getAttribute('aria-pressed')) === 'true',
     );
-    // A phone opens the Structure card from the chip rail; the Structure group starts closed there (ADR-268).
-    if (phoneOf(page))
-      await page
-        .getByRole('toolbar', { name: 'Editor actions' })
-        .getByRole('button', { name: 'Structure' })
-        .click();
+    // On a phone the tapped space opened the sheet (ADR-312; the canvas editor's chip rail is gone); its Structure
+    // fold starts closed there (ADR-268) and is opened below.
     const group = page
       .getByRole('complementary', { name: 'Compose' })
       .getByRole('group')
@@ -475,16 +466,16 @@ await run('N318', PHONE, 'no empty Options in 2D', async (page, ok) => {
 });
 
 // N318 (G-519): Escape in the Save as project template form closes the form, not Settings.
-async function escInForm(page, ok, sheet = false) {
+async function escInForm(page, ok) {
   await page.getByRole('button', { name: 'Create a new project' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Create project' }).click();
   await page.getByRole('region', { name: 'Drawing' }).waitFor({ timeout: 15000 });
   await skipHints(page);
-  if (sheet) await sheetEditor(page, ok);
   const peek = page
     .getByRole('complementary', { name: 'Compose' })
     .locator('[aria-expanded="false"]');
-  if (sheet && (await visible(peek.first()))) await peek.first().click();
+  // A phone's Add a piece is in the sheet (ADR-312): the peek row opens it.
+  if (await visible(peek.first())) await peek.first().click();
   await page.getByRole('button', { name: 'Add a piece' }).first().click();
   const add = page.getByRole('dialog', { name: 'Add a piece' });
   await add.getByRole('searchbox', { name: 'Search the items' }).fill('Base');
@@ -508,16 +499,10 @@ async function escInForm(page, ok, sheet = false) {
   ok('Settings stays open', await visible(page.getByRole('dialog', { name: /^Settings/ })));
 }
 await run('N318', PHONE, 'Esc closes only the form', (page, ok) => escInForm(page, ok));
-// The same with the canvas editor switched off (More › Canvas editor (preview)), the sheet the jsdom tests use; it
-// does not replace the default-path check above.
-await run('N318 (sheet editor)', PHONE, 'Esc closes only the form', (page, ok) =>
-  escInForm(page, ok, true),
-);
-await run('N350 (sheet editor)', PHONE, 'common thickness picker', (page, ok) =>
-  commonThickness(page, ok, true),
-);
+// ADR-312 removed the canvas editor and its More switch: the phone has one editor, the sheet, which the default-path
+// checks above already cover, so the "(sheet editor)" runs of N318 and N350 are gone.
 
-// N373: a first visit on a phone opens the canvas editor and shows "Getting started".
+// N373: a first visit on a phone opens the phone editor (the sheet since ADR-312) and shows "Getting started".
 await run('N373', PHONE, 'first visit Getting started', async (page, ok) => {
   await page.getByRole('button', { name: 'New single piece' }).click();
   await page
@@ -529,9 +514,10 @@ await run('N373', PHONE, 'first visit Getting started', async (page, ok) => {
   await hints.waitFor({ timeout: 10000 }).catch(() => {});
   ok('"Getting started" shows', await visible(hints));
   ok(
-    'the canvas editor shows (Editor actions, Selection path)',
-    (await visible(page.getByRole('toolbar', { name: 'Editor actions' }))) &&
-      (await visible(page.getByRole('navigation', { name: 'Selection path' }))),
+    'the sheet editor shows (the "Resize the sheet" handle; no Editor bar, no Selection path)',
+    (await visible(page.getByRole('slider', { name: 'Resize the sheet' }))) &&
+      (await page.getByRole('toolbar', { name: 'Editor bar' }).count()) === 0 &&
+      (await page.getByRole('navigation', { name: 'Selection path' }).count()) === 0,
   );
 });
 

@@ -2276,15 +2276,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-672: Browser scripts still drive the removed canvas editor (ADR-312)
+### G-675: Browser scripts still pick catalog rows by the removed .start-group .row-btn
 
 - Status: Open
-- Origin: ADR-312, N480
-- Missing: tools/mobile-middle, size-tags, divide-handles, divide-lens, space-picks, problem-pins, output-lenses, pin-and-deep, tool-row, touch-targets, exploded-why, nesting-package, wizard-rework, capture/flows3 and catch-up/live-verify still look for the edit bar, the selection ladder, the card head (Taller card, Jump to section) or Find an action, which ADR-312 removed; they need rewriting against the sheet (peek row, handle slider, Results fold). Not run: no browser run in this session
-- Request: Repo rule 2026-11-10: a change that makes tests or scripts stale fixes them in the same pull request, or lists each one as a blocker
+- Origin: N483 (G-672 pass, 2026-12-06)
+- Missing: About 45 browser find-it scripts outside G-672 (for example tools/move-3d, ensemble, materials, ar, plan-drag) pick the Add a piece row with dlg.locator('.start-group .row-btn'); grep finds no start-group class in src (the dialog lists the finder's tiles, list 'Start from'), so those steps likely time out. Not run in this pass (scope: G-672 covered the ADR-312 scripts only); tool-row and exploded-why were fixed to the role-based list
+- Request: Repo rule 2026-11-10: a change that makes tests or scripts stale fixes them or lists each one as a blocker; keep every browser find-it script green (R3)
 - Questions: none
-- Suggested pick: Rewrite each against the sheet in one pass with pnpm regress <word>
-- Work: Medium-high
+- Suggested pick: Replace the selector with getByRole('list', { name: 'Start from' }).getByRole('button') in every script, then pnpm regress --no-build
+- Work: Low-medium
 - Impact: Low-medium
 - Necessity: Medium
 

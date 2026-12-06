@@ -21,12 +21,8 @@ for (const width of WIDTHS) {
     hasTouch: phone,
     isMobile: phone,
   });
-  // The canvas editor is the phone default and shows first-run hints since ADR-290; this script tests the sheet editor,
-  // so it turns the canvas off and skips the hints, as the other scripts do (catch-up 2026-11-26).
-  await ctx.addInitScript(() => {
-    localStorage.setItem('fb:canvasEditor', 'off');
-    localStorage.setItem('fb:canvas-coach', 'done');
-  });
+  // The phone editor shows first-run hints once (ADR-312, the sheet's hints); this script skips them.
+  await ctx.addInitScript(() => localStorage.setItem('fb:canvas-coach', 'done'));
   const page = await ctx.newPage();
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
@@ -44,7 +40,8 @@ for (const width of WIDTHS) {
   await sheet(true);
   await btn('Add a piece').click();
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-  await dlg.locator('.start-group .row-btn').first().click();
+  // The catalog's rows are the finder grid's tiles (list "Start from"); `.start-group .row-btn` is gone.
+  await dlg.getByRole('list', { name: 'Start from' }).getByRole('button').first().click();
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
   const place = btn('Place to the right');
   await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});

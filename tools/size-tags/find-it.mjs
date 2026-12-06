@@ -1,9 +1,10 @@
 // Find-it acceptance for size tags on the drawing (ADR-284, backlog N367), run against a production build:
 //   pnpm build && pnpm preview &  node tools/size-tags/find-it.mjs [url] [out dir]
-// Starts from the bare app at 360 and 390 px, turns the canvas editor on from More, and finds the size tags by role and
-// name: the whole piece's width, height and depth, a side-by-side part's width and a stacked part's height.
+// Starts from the bare app at 360 and 390 px in the one phone editor (the sheet, ADR-312) and finds the size tags by role
+// and name: the whole piece's width, height and depth, a side-by-side part's width and a stacked part's height.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { sheetStop, sheetTo, skipHints, tapTo as tapToDepth } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -18,31 +19,17 @@ for (const width of [360, 390]) {
     hasTouch: true,
     isMobile: true,
   });
-  // Start from the sheet (More › switch off, ADR-290), so turning it on is part of the find-it path.
-  await ctx.addInitScript(() => localStorage.setItem('fb:canvasEditor', 'off'));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const side = page.locator('aside.side');
-  const pill = page.getByRole('navigation', { name: 'Selection path' });
-  const rail = page.getByRole('toolbar', { name: 'Editor bar' });
-  // The panel shows the whole editor (ADR-295): Edit opens it, the jump index goes to a block.
-  const openOn = async (title) => {
-    const edit = rail.getByRole('button', { name: /^Edit/ });
-    if ((await edit.getAttribute('aria-expanded')) !== 'true') await edit.click();
-    await page.getByLabel('Jump to section').selectOption({ label: title });
-    await page.waitForTimeout(150);
-  };
+  // The sheet holds the whole editor (ADR-312): a selected space opens it to Half; its blocks are regions by title.
+  const block = (title) => side.getByRole('region', { name: title });
   const tag = (re) => page.locator('svg').getByRole('button', { name: re });
   const focusedIn = (sel) => page.evaluate((s) => !!document.activeElement?.closest(s), sel);
-  const closeCard = async () => {
-    if (await side.isVisible()) await page.getByRole('button', { name: 'Close the card' }).click();
-  };
-  // Tap the drawing at the space until the pill is `depth` levels deep (each tap goes one space smaller, ADR-083).
-  const tapTo = async (loc, depth) => {
-    for (let n = 0; n < 6 && (await pill.getByRole('button').count()) < depth; n++)
-      await loc.click({ force: true });
-  };
+  const closeCard = () => sheetTo(page, 'Collapsed');
+  // Tap the drawing at the space until the selection is `depth` levels deep (each tap goes one space smaller, ADR-083).
+  const tapTo = (loc, depth) => tapToDepth(page, loc, depth);
 
   await page.goto(url);
   await page.getByRole('button', { name: 'New single piece' }).click();
@@ -52,14 +39,8 @@ for (const width of [360, 390]) {
     .first()
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  check(width, 'flag off: the sizes are not buttons', (await tag(/^Width \d+ mm$/).count()) === 0);
-  await page.locator('details.more > summary').first().click();
-  await page.getByRole('button', { name: /Canvas editor \(preview\)/ }).click();
-  // First-run hints (ADR-289) open once; skip them.
-  await page.waitForTimeout(200);
-  if (await page.getByRole('dialog', { name: 'Getting started' }).isVisible())
-    await page.getByRole('button', { name: 'Skip' }).click();
-  await page.waitForTimeout(300);
+  // ADR-312 removed the canvas editor switch: the tags are always on the phone drawing, so no "flag off" check.
+  await skipHints(page);
 
   // 1. The whole piece's tags, each at least 44 px.
   for (const re of [/^Width \d+ mm$/, /^Height \d+ mm$/, /^Depth \d+ mm$/]) {
@@ -82,8 +63,8 @@ for (const width of [360, 390]) {
   });
   check(
     width,
-    'Width tag focuses the Width field in the card',
-    (await side.isVisible()) && focusedLabel === 'Width',
+    'Width tag opens the sheet with the Width field focused',
+    (await sheetStop(page)) !== 'Collapsed' && focusedLabel === 'Width',
   );
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('900');
@@ -96,8 +77,9 @@ for (const width of [360, 390]) {
   // 3. Divide the space side by side; a part's width tag opens Division with its size focused.
   const space = page.locator('.el-space').first();
   await tapTo(space, 2);
-  await openOn('Divide this space');
-  await side.getByRole('button', { name: 'Side by side', exact: true }).click();
+  await block('Divide this space')
+    .getByRole('button', { name: 'Side by side', exact: true })
+    .click();
   await closeCard();
   await tapTo(page.locator('.el-space').first(), 3);
   const partW = page.locator('svg .dim.subtle.tag:not([aria-label^="Depth"])');
@@ -110,15 +92,14 @@ for (const width of [360, 390]) {
   await page.waitForTimeout(400);
   check(
     width,
-    'part width tag opens Division with the part size focused',
+    'part width tag opens the sheet on Division with the part size focused',
     (await focusedIn('[data-lens-key="Division"]')) && (await focusedIn('[data-part-id]')),
   );
   await closeCard();
 
   // 4. Divide a part stacked; a stacked part's height tag does the same.
   await tapTo(page.locator('.el-space').first(), 3);
-  await openOn('Divide this space');
-  await side.getByRole('button', { name: 'Stacked', exact: true }).click();
+  await block('Divide this space').getByRole('button', { name: 'Stacked', exact: true }).click();
   await closeCard();
   await tapTo(page.locator('.el-space').first(), 4);
   const partH = page.locator(
@@ -129,7 +110,7 @@ for (const width of [360, 390]) {
   await page.waitForTimeout(400);
   check(
     width,
-    'part height tag opens Division with the part size focused',
+    'part height tag opens the sheet on Division with the part size focused',
     (await focusedIn('[data-lens-key="Division"]')) && (await focusedIn('[data-part-id]')),
   );
   await page.screenshot({ path: `${out}/size-tags-part-${width}.png` });

@@ -103,7 +103,7 @@ async function state(width, scheme, name, fn) {
   }
 }
 
-// The app's real phone default, the canvas editor (ADR-290), not the sheet the harness sets for older scripts (G-589).
+// The app's real phone default (G-589): the one phone editor, the sheet, since ADR-312 removed the canvas editor.
 const browser = await launchBrowser({ appDefault: true });
 for (const scheme of SCHEMES) {
   for (const width of WIDTHS) {
@@ -135,10 +135,10 @@ for (const scheme of SCHEMES) {
       await wait(600);
     };
     const addBase = async () => {
-      // On the phone canvas a selected piece replaces the Add chip; Escape clears the selection (ui-review 2026-11-23).
+      // Escape clears a selected piece first, so the sheet shows the project's Add a piece (ui-review 2026-11-23).
       if (phone) await escape();
       await sheet(true);
-      // The phone canvas editor names it "Add a piece to the project" (ui-review 2026-11-23).
+      // The phone peek row names it "Add a piece to the project"; the open sheet has "Add a piece" (ADR-312).
       await page
         .getByRole('button', { name: /^Add a piece( to the project)?$/ })
         .first()
@@ -165,7 +165,8 @@ for (const scheme of SCHEMES) {
       await addBase();
       await showPieces(page);
       const n = await page.locator('ul.pieces li').count();
-      // The phone canvas editor has no piece list; the pieces are on the canvas (ui-review 2026-11-23).
+      // Phones were exempt while the canvas editor had no piece list (ui-review 2026-11-23); the sheet has it again
+      // since ADR-312, but this capture has not been re-run on a phone to tighten the check.
       if (n < 2 && !phone) throw new Error(`the piece list shows ${n} pieces, 2 expected`);
       seeded = true;
       await sheet(false);
