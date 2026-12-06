@@ -96,7 +96,7 @@ import { effectiveSettings } from '../core/projectSettings';
 import { BindButton, bindingHint, VariablesPanel, VariablesStrip } from './Variables';
 import { ProjectHistory } from './History';
 import { setRoomMode, useRoomMode } from '../store/useRoomMode';
-import { InGroup, useGroupsOn } from './DrawerGroups';
+import { InGroup, useAnyGroupOpen, useGroupsOn } from './DrawerGroups';
 import type { DrawerGroup } from '../store/drawerGroups';
 
 /** Clearance and merge share one fold (ADR-160): it serves Position and Piece in the drawer groups (ADR-313). */
@@ -156,6 +156,7 @@ export function ProjectPanel({
   const roomMode = useRoomMode();
   // Drawer groups (ADR-313): the piece's blocks show under their groups.
   const groupsOn = useGroupsOn();
+  const groupShown = useAnyGroupOpen();
   const item = project.items.find((i) => i.id === selectedId);
   const left = useMemo(
     () => (selectedId ? leftNeighbour(project, selectedId) : null),
@@ -255,89 +256,94 @@ export function ProjectPanel({
       </header>
       {!roomMode && (
         <>
-          <div className="list-head-row">
-            <h3 className="list-head" id="pieces-head">
-              {t('Pieces')}
-            </h3>
-            {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
-            {project.items.length > 0 && (
-              <>
-                <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
-                <SelectTip />
-              </>
-            )}
-            {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
-            <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
-              <Icon name="plus" className="sm" />
-              {t('Add a piece')}
-            </button>
-          </div>
-          {project.items.length === 0 ? (
-            <p className="empty center">
-              <Icon name="project" />
-              {t('No pieces yet. Add a cabinet, a corner unit or a desk to start.')}
-            </p>
-          ) : single ? (
-            // One piece selected: its editor replaces the list, which comes back from "All pieces" (ADR-160).
-            <nav className="piece-nav" aria-label={t('Pieces')}>
-              <button type="button" className="btn ghost sm" onClick={() => select(null)}>
-                <Icon name="chevron-left" className="sm" />
-                {t('All pieces ({n})', { n: project.items.length })}
-              </button>
-              <span className="piece-nav-step">
-                <button
-                  type="button"
-                  className="btn icon outline sm"
-                  aria-label={t('Previous piece')}
-                  disabled={project.items.length < 2}
-                  onClick={() => step(-1)}
-                >
-                  <Icon name="chevron-left" className="sm" />
+          {/* The pieces list is the project's summary: a group shown hides it (user 2026-12-06, G-677). */}
+          {!groupShown && (
+            <>
+              <div className="list-head-row">
+                <h3 className="list-head" id="pieces-head">
+                  {t('Pieces')}
+                </h3>
+                {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
+                {project.items.length > 0 && (
+                  <>
+                    <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
+                    <SelectTip />
+                  </>
+                )}
+                {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
+                <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
+                  <Icon name="plus" className="sm" />
+                  {t('Add a piece')}
                 </button>
-                <span className="num">
-                  {at + 1} / {project.items.length}
-                </span>
-                <button
-                  type="button"
-                  className="btn icon outline sm"
-                  aria-label={t('Next piece')}
-                  disabled={project.items.length < 2}
-                  onClick={() => step(1)}
-                >
-                  <Icon name="chevron-right" className="sm" />
-                </button>
-              </span>
-            </nav>
-          ) : (
-            <ul className="pieces" aria-labelledby="pieces-head">
-              {project.items.map((i) => {
-                const b = pm?.pieces.find((p) => p.item.id === i.id)?.bounds;
-                return (
-                  <li key={i.id}>
+              </div>
+              {project.items.length === 0 ? (
+                <p className="empty center">
+                  <Icon name="project" />
+                  {t('No pieces yet. Add a cabinet, a corner unit or a desk to start.')}
+                </p>
+              ) : single ? (
+                // One piece selected: its editor replaces the list, which comes back from "All pieces" (ADR-160).
+                <nav className="piece-nav" aria-label={t('Pieces')}>
+                  <button type="button" className="btn ghost sm" onClick={() => select(null)}>
+                    <Icon name="chevron-left" className="sm" />
+                    {t('All pieces ({n})', { n: project.items.length })}
+                  </button>
+                  <span className="piece-nav-step">
                     <button
                       type="button"
-                      className={`row-btn ${selectedIds.includes(i.id) ? 'on' : ''}`}
-                      aria-pressed={selectedIds.includes(i.id)}
-                      onClick={(e) =>
-                        multi || e.shiftKey || e.ctrlKey || e.metaKey
-                          ? toggleItem(i.id)
-                          : select(i.id)
-                      }
+                      className="btn icon outline sm"
+                      aria-label={t('Previous piece')}
+                      disabled={project.items.length < 2}
+                      onClick={() => step(-1)}
                     >
-                      <strong>
-                        {i.quantity > 1 ? `${i.quantity} × ` : ''}
-                        {tr(i.design.name)}
-                      </strong>
-                      {b && (
-                        <span className="sub num">
-                          {t('{w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })}
-                        </span>
-                      )}
+                      <Icon name="chevron-left" className="sm" />
                     </button>
-                  </li>
-                );
-              })}
-            </ul>
+                    <span className="num">
+                      {at + 1} / {project.items.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn icon outline sm"
+                      aria-label={t('Next piece')}
+                      disabled={project.items.length < 2}
+                      onClick={() => step(1)}
+                    >
+                      <Icon name="chevron-right" className="sm" />
+                    </button>
+                  </span>
+                </nav>
+              ) : (
+                <ul className="pieces" aria-labelledby="pieces-head">
+                  {project.items.map((i) => {
+                    const b = pm?.pieces.find((p) => p.item.id === i.id)?.bounds;
+                    return (
+                      <li key={i.id}>
+                        <button
+                          type="button"
+                          className={`row-btn ${selectedIds.includes(i.id) ? 'on' : ''}`}
+                          aria-pressed={selectedIds.includes(i.id)}
+                          onClick={(e) =>
+                            multi || e.shiftKey || e.ctrlKey || e.metaKey
+                              ? toggleItem(i.id)
+                              : select(i.id)
+                          }
+                        >
+                          <strong>
+                            {i.quantity > 1 ? `${i.quantity} × ` : ''}
+                            {tr(i.design.name)}
+                          </strong>
+                          {b && (
+                            <span className="sub num">
+                              {t('{w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
           )}
           <InGroup g="selection">
             <SelectionCard />
