@@ -10,6 +10,9 @@
 // has no layout, so `offsetParent` is stubbed below to the parent element; whether the control is really visible and
 // where the panel scrolls stays with the browser record of MU-06.
 import 'fake-indexeddb/auto';
+// The full drawer (the old side of drawer groups, ADR-313): these checks find its blocks. Set before the app's modules
+// load, since the flag is read once.
+vi.hoisted(() => localStorage.setItem('fb:drawerGroups', 'off'));
 import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

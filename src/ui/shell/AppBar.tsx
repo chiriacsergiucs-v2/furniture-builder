@@ -12,6 +12,7 @@ import { Icon } from '../icons';
 import { useCheckCounts } from './checkCounts';
 import { EstimateChip } from './EstimateChip';
 import { MoreMenu } from './MoreMenu';
+import { openDrawerGroup, useDrawerGroupState } from '../DrawerGroups';
 import { SaveStatus } from './SaveStatus';
 import type { Page } from './usePage';
 
@@ -197,6 +198,8 @@ function EditorTools() {
   const redoName = useDesign((s) => s.projectFutureNames[0]);
   const setSettingsOpen = useUi((s) => s.setSettingsOpen);
   const setMaterialOpen = useUi((s) => s.setMaterialOpen);
+  // Drawer groups (ADR-313): Settings and Material open their drawer group when the selection offers it.
+  const { offered } = useDrawerGroupState();
   const undo = () => {
     const st = useDesign.getState();
     if (st.project && !st.editingItemId) st.undoProject();
@@ -240,7 +243,7 @@ function EditorTools() {
       <button
         type="button"
         className="btn icon"
-        onClick={() => setSettingsOpen(true)}
+        onClick={() => openDrawerGroup('construction', offered) || setSettingsOpen(true)}
         aria-label={t('Settings')}
         title={inProject ? t('Project settings') : t('Size, construction, boards and drawers')}
       >
@@ -249,7 +252,7 @@ function EditorTools() {
       <button
         type="button"
         className="btn icon"
-        onClick={() => setMaterialOpen(true)}
+        onClick={() => openDrawerGroup('materials', offered) || setMaterialOpen(true)}
         aria-label={t('Material')}
         title={t('Material: put a board on parts of this item, a group or the whole project')}
       >

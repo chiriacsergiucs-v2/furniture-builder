@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+// Find-it for ADR-313 (drawer groups), in jsdom (ADR-108), from the bare app by role and visible text, at 390 and
+// 1280 px. On by default (user 2026-12-06); the More switch "Drawer groups" gives the full drawer back. A group button
+// shows only its blocks.
+// Browser only, recorded as debt: the row's sticky position, sideways scroll and 44 px targets.
+import { screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { composePanel, renderApp, WIDTHS } from './setup';
+
+type User = Awaited<ReturnType<typeof renderApp>>['user'];
+
+async function newChest(user: User) {
+  await user.click(await screen.findByRole('button', { name: 'New single piece' }));
+  await user.click(
+    within(await screen.findByRole('dialog')).getAllByRole('button', {
+      name: /Chest of drawers/,
+    })[0],
+  );
+  await screen.findByRole('complementary', { name: 'Compose' });
+  const hints = screen.queryByRole('dialog', { name: 'Getting started' });
+  if (hints) {
+    await user.click(within(hints).getByRole('button', { name: 'Skip' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Getting started' })).toBeNull(),
+    );
+  }
+}
+
+async function toggle(user: User) {
+  await user.click(screen.getByLabelText('More'));
+  await user.click(await screen.findByRole('button', { name: /Drawer groups/ }));
+}
+
+const row = () => within(composePanel()).queryByRole('toolbar', { name: 'What to change' });
+const where = () =>
+  within(composePanel()).queryByRole('navigation', { name: 'Where this space sits' });
+
+async function tapSpace(user: User) {
+  for (let n = 0; n < 3 && !where(); n++) {
+    screen.getAllByRole('button', { name: / space, \d+ by \d+ mm$/ })[0].focus();
+    await user.keyboard('{Enter}');
+  }
+  await waitFor(() => expect(where()).not.toBeNull());
+}
+
+describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
+  it('on by default; the More switch gives the full drawer back', async () => {
+    const { user } = await renderApp(width, { drawerGroups: true });
+    await newChest(user);
+    await waitFor(() => expect(row()).not.toBeNull());
+    await toggle(user);
+    await waitFor(() => expect(row()).toBeNull());
+  });
+
+  it('on: the whole piece offers Sizing, Construction, Material and Results; Sizing shows only the size', async () => {
+    const { user } = await renderApp(width, { drawerGroups: true });
+    await newChest(user);
+    const bar = await waitFor(() => row()!);
+    const names = within(bar)
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(names).toEqual(['Sizing', 'Construction', 'Material', 'Results']);
+    expect(within(composePanel()).queryByLabelText('Width')).toBeNull();
+    await user.click(within(bar).getByRole('button', { name: 'Sizing' }));
+    expect(within(bar).getByRole('button', { name: 'Sizing' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(within(composePanel()).getByLabelText('Width')).toBeTruthy();
+  });
+
+  it('on: a space offers its groups; Contents shows What goes here, Sizing does not', async () => {
+    const { user } = await renderApp(width, { drawerGroups: true });
+    await newChest(user);
+    await tapSpace(user);
+    const bar = await waitFor(() => row()!);
+    expect(within(bar).getByRole('button', { name: 'Contents' })).toBeTruthy();
+    await user.click(within(bar).getByRole('button', { name: 'Contents' }));
+    const panel = composePanel();
+    expect(within(panel).getByRole('region', { name: 'Contents' })).toBeTruthy();
+    expect(within(panel).queryByRole('region', { name: 'Doors and handles' })).toBeNull();
+    await user.click(within(bar).getByRole('button', { name: 'Sizing' }));
+    expect(within(panel).queryByRole('region', { name: 'Contents' })).toBeNull();
+    expect(within(panel).getByRole('region', { name: 'Size of this space' })).toBeTruthy();
+  });
+
+  it('on: Settings in the app bar opens the Construction group, not the dialog', async () => {
+    const { user } = await renderApp(width, { drawerGroups: true });
+    await newChest(user);
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    const bar = await waitFor(() => row()!);
+    expect(
+      within(bar).getByRole('button', { name: 'Construction' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(within(composePanel()).getByRole('region', { name: 'Construction' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: /Settings:/ })).toBeNull();
+  });
+});

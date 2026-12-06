@@ -159,6 +159,7 @@ export function App() {
           onRender={() => setDialog('render')}
           onCatalog={openCatalog}
           onWizardToProject={() => openWizard(null, true)}
+          onWizard={() => openWizard(useDesign.getState().design)}
         />
 
         {/* Closing one dialog to open another fires its close event after the switch: it may only clear itself. */}

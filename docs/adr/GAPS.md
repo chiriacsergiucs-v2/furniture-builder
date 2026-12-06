@@ -2275,3 +2275,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low-medium
 - Necessity: Medium
+
+### G-676: Drawer groups: browser find-it script
+
+- Status: Open
+- Origin: ADR-313, N486 (burst)
+- Missing: tools/drawer-groups/find-it.mjs against the production build at 360 and 390 px: the group row's sticky position and sideways scroll, 44 px targets, no page scroll at 390 px, Settings opening the sheet full on a phone
+- Request: user 2026-12-06: build the drawer groups rework as one PR (ui-rework, step 13 browser script per slice)
+- Questions: none
+- Suggested pick: write the script on catch-up; cost M
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-677: Drawer groups: project-level summary and Room as groups
+
+- Status: Open
+- Origin: ADR-313, N486
+- Missing: In a project with nothing selected the pieces list stays above every group (it is the summary); Room stays its own switch, not a group; notch sizes and rail drop stay in Contents
+- Request: user 2026-12-06: if I click the sizing button it will only show the resizes of the chosen piece ... extrapolate and define the groups
+- Questions: Should the pieces list hide when a project group is open? Should Room become a group?
+- Suggested pick: keep as built until the user reviews it on the phone
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low

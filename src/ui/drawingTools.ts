@@ -1,6 +1,7 @@
 import { useSyncExternalStore, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { createListeners } from '../store/deviceValue';
+import type { DrawerGroup } from '../store/drawerGroups';
 
 /**
  * The phone editor's drawing tools (ADR-312, from the canvas editor of ADR-283 to ADR-288): size tags, divide handles,
@@ -63,6 +64,8 @@ interface LensRequest {
   focus?: (body: HTMLElement) => HTMLElement | null;
   /** Lowers a full sheet to half, so the change shows on the drawing (Android report 2026-11-22). */
   showDrawing?: boolean;
+  /** The drawer group that holds the block, opened first while drawer groups are on (ADR-313). */
+  group?: DrawerGroup;
 }
 const LENS_EVENT = 'fb:lens';
 

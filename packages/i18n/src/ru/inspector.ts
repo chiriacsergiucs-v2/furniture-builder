@@ -263,4 +263,14 @@ export const ru_inspector = {
   'Unlock this kit? The piece becomes a normal design. You can undo this.':
     'Разблокировать комплект? Изделие станет обычным проектом. Это можно отменить.',
   'Kit unlocked.': 'Комплект разблокирован.',
+  // Drawer groups (ADR-313).
+  Divide: 'Разделить',
+  Selection: 'Выбор',
+  'What to change': 'Что изменить',
+  'Size of this space': 'Размер этой секции',
+  'This space fills the whole piece: change the size of the piece.':
+    'Эта секция занимает всё изделие: измените размер изделия.',
+  'Select the whole piece': 'Выбрать всё изделие',
+  'Width of this space': 'Ширина этой секции',
+  'Height of this space': 'Высота этой секции',
 } satisfies Record<string, string>;
