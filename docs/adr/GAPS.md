@@ -2000,18 +2000,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-656: Audit: no runtime measurement
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L24 (N470, review pass 1)
-- Missing: Render frequency, recalculation frequency and buildModel timings from a real browser run.
-- Request: Architecture audit specification, requirement 11 (metrics)
-- Questions: none
-- Suggested pick: Measure in the performance phase of the roadmap, with the browser-on-demand toggle
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-
 ### G-657: Audit: corrections after review passes 3 to 5 not re-reviewed
 
 - Status: Open

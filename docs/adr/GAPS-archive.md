@@ -4978,6 +4978,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-656: Audit: no runtime measurement
+
+- Status: Done (N496: `tools/perf-measure/measure.mjs` in Chromium against the dev server 2026-12-07, `docs/research/2026-12-04-architecture-audit/runtime-measurement.md`: buildModel median 0 to 0.2 ms per template, buildProjectModel 0.5 ms for 11 pieces, one model rebuild per action, long tasks 81 to 231 ms in rendering; React render counts, the 3D view and a production build are left to MU-24)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L24 (N470, review pass 1)
+- Missing: Render frequency, recalculation frequency and buildModel timings from a real browser run.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: none
+- Suggested pick: Measure in the performance phase of the roadmap, with the browser-on-demand toggle
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
 ### G-658: Audit: partial cross-links and proposed-state diagrams
 
 - Status: Done (N495, suggested pick: the first roadmap units are built (MU-12, MU-33), so `diagrams/target/migration-dependencies.mmd` was redrawn 2026-12-07 from `data/migration-plan.json` by unit id, MU-01 to MU-33 with every `dependsOn` edge and the gated units marked; README, roadmap and limitations L61 updated; `tools/architecture-audit/check.py stage3` OK. The rest is left, as the pick says)
