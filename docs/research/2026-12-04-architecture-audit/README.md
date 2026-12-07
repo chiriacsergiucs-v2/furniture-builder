@@ -165,7 +165,7 @@ Target state (5 files; proposed nodes are marked):
 
 - [diagrams/target/system-architecture.mmd](diagrams/target/system-architecture.mmd): System architecture, target state: the same layers and directions, the unenforced directions pinned, three proposed modules
 - [diagrams/target/proposed-module-extraction.mmd](diagrams/target/proposed-module-extraction.mmd): Proposed module extraction: which responsibility leaves which existing file, and where it goes
-- [diagrams/target/migration-dependencies.mmd](diagrams/target/migration-dependencies.mmd): Migration dependencies: the order between the proposed changes, by AD and RC id
+- [diagrams/target/migration-dependencies.mmd](diagrams/target/migration-dependencies.mmd): Migration dependencies: the order between the roadmap units MU-01 to MU-33 (redrawn 2026-12-07 from `data/migration-plan.json`, G-658)
 - [diagrams/target/editor-state-ownership.mmd](diagrams/target/editor-state-ownership.mmd): Editor state ownership, target model: one writer per fact, no new store
 - [diagrams/target/persistence-boundaries.mmd](diagrams/target/persistence-boundaries.mmd): Persistence and autosave boundary, target state: saving owned by a store-level module, schema and facade unchanged
 
@@ -253,7 +253,7 @@ derived from data. Names are files under `diagrams/`, linked in the index above.
 | Editor files, channels and flags | AUD-011, AUD-018, AUD-025, AUD-027 | `current/editor-component-hierarchy`, `current/editor-event-flow`, `current/editor-keyboard-flow`, `current/editor-data-flow`, `target/proposed-module-extraction` |
 | The 3D view | AUD-013, AUD-016 | `current/render-paint-pipeline` |
 | Tests and CI | AUD-020, AUD-021, AUD-023, AUD-024 | `current/testing-boundaries` |
-| The order of the work | all units | `target/migration-dependencies` (by decision and candidate id, not redrawn after review pass 5; `data/migration-plan.json` is the source for unit order, `limitations.md` L61) |
+| The order of the work | all units | `target/migration-dependencies` (by unit id, drawn from `data/migration-plan.json`, `limitations.md` L61) |
 
 ## How to reproduce
 

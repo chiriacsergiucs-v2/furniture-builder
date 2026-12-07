@@ -1,65 +1,94 @@
-%% Title: Migration dependencies between the proposed changes (proposal of batch S3-B; baseline commit ddd58af)
-%% Sources: architectural-decisions.md AD-01 to AD-19; editor-splitability.md "Ordering constraints for the roadmap".
-%% Every node is a proposed change (class proposed): none exists at the baseline. Solid arrow: must come before.
-%% Dotted arrow: convenient before, not required. Nothing depends on the do-nothing candidates
-%% (RC-04, RC-05, RC-12, RC-14, RC-19, RC-20, RC-21, RC-28) or on RC-29 (not evaluated), so they are not drawn.
+%% Title: Migration dependencies between the roadmap units MU-01 to MU-33 (redrawn 2026-12-07, gap G-658)
+%% Source: data/migration-plan.json (each unit's "dependsOn"), the same order as migration-roadmap.md "Dependencies".
+%% Every node is a proposed unit (class proposed); a gated unit (class gated) waits for a user decision as well.
+%% Solid arrow: must come before. Units with no arrow into them can start at once.
 flowchart TD
-  TESTS["AD-16: characterization tests, merged while the code is unchanged"]:::proposed
-  SURF["AD-10: store surface list test"]:::proposed
-  INDEP["Independent, any order: RC-06, RC-08, RC-09, RC-15 step 1 id leaf, AD-01 layer cases, AD-13 refusal value"]:::proposed
-  AD19["AD-19: correct docs/architecture.md and the CLAUDE.md lists"]:::proposed
-  subgraph CORETRACK["Core"]
-    RC23["RC-23, AD-03: projectDoc becomes a type leaf"]:::proposed
-    RC22["RC-22, AD-03: helpers and output functions leave cycle c; needs RC-23 first"]:::proposed
-    GOLDV["AD-16: validation golden and upgrade matrix"]:::proposed
-    RC15B["RC-15 step 2, AD-18: validation in its own file"]:::proposed
-    RC16["RC-16, AD-18: validators sectioned"]:::proposed
-    RC17["RC-17, AD-18: drawers branch, on its next feature change, after the model golden"]:::proposed
-    AD04["AD-04: any further package, own ADR each, on the user's request"]:::proposed
+  subgraph BASELINE_PROTECTION["Baseline protection"]
+    MU01["MU-01: Store and saving characterization tests"]:::proposed
+    MU02["MU-02: Core goldens: full model, validation messages, upgrade matrix"]:::proposed
+    MU03["MU-03: Persistence pins: shipped Dexie versions and the backup table list"]:::proposed
+    MU04["MU-04: Editor characterization tests (jsdom)"]:::proposed
+    MU05["MU-05: Find-it helper tests the app's default UI"]:::proposed
+    MU06["MU-06: Record the browser scripts' pass state once"]:::gated
+    MU33["MU-33: Stored-model invariant and undo property tests"]:::proposed
   end
-  subgraph STORETRACK["Store and saving"]
-    RC10["RC-10, AD-07 step 2: autosave module, behaviour identical; preview case 8 first"]:::proposed
-    AD07B["AD-07 step 3: failed-reopen handling of AUD-001 and pagehide flush, user decides"]:::proposed
-    AD10["AD-10: notice and pristine actions, then the setState scan case"]:::proposed
-    RC13["RC-13, AD-08: pinnedId and enteredId move into useDesign"]:::proposed
-    RC11["RC-11, AD-10: further action slices, one family per change"]:::proposed
+  subgraph SAFE_CLEANUP["Safe cleanup"]
+    MU07["MU-07: UI cleanup: the Dialog re-export, one export gate, named small rules"]:::proposed
+    MU08["MU-08: Failure handling: one shell error boundary, typed failure kinds"]:::proposed
   end
-  subgraph EDITORTRACK["Editor"]
-    USERFLAGS["AD-17: the user decides which wizard, editor presentation and catalog layout stay"]:::proposed
-    RC27["RC-27: delete the other wizard and its flag"]:::proposed
-    AD05["AD-05: wizard boards and safety flag become arguments"]:::proposed
-    RC01["RC-01, AD-11: one file per editor"]:::proposed
-    RC02["RC-02, AD-11: Project.tsx in four files, scan function out"]:::proposed
-    RC03["RC-03, AD-11: useEditorSheet and editorCrumbs"]:::proposed
-    RC07["RC-07, AD-11: catalog import function"]:::proposed
+  subgraph DEPENDENCY_UNTANGLING["Dependency untangling"]
+    MU09["MU-09: Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in"]:::proposed
+    MU10["MU-10: Workflow functions: create or import, save, then open"]:::proposed
+    MU11["MU-11: Core contracts named for their callers: panel ids and the safety confirmation"]:::proposed
   end
-  VIEWERWAIT["RC-24, RC-25, RC-26, AD-14: any viewer restructuring waits for a browser gate, the user's word"]:::proposed
-
-  TESTS --> RC01
-  TESTS --> RC02
-  TESTS --> RC03
-  TESTS --> RC10
-  TESTS --> RC17
-  TESTS --> GOLDV
-  TESTS --> SURF
-  GOLDV --> RC15B
-  RC15B --> RC16
-  RC23 --> RC22
-  RC22 --> AD04
-  RC23 -.->|"corrects the one-way sentence"| AD19
-  SURF --> RC10
-  RC10 --> RC13
-  RC10 --> AD10
-  RC10 --> AD07B
-  RC13 --> RC11
-  AD10 --> RC11
-  INDEP -.->|"RC-09 first shows where a workflow module lives"| RC10
-  USERFLAGS --> RC27
-  USERFLAGS --> RC03
-  USERFLAGS --> RC07
-  RC27 --> AD05
-  RC02 -.->|"RC-03 reads names from the project panel"| RC03
-  INDEP -.-> AD19
-  VIEWERWAIT -.->|"exception list written down in"| AD19
-
+  subgraph STATE_OWNERSHIP["State ownership"]
+    MU12["MU-12: Autosave and start-up reopen move to a store-level module"]:::proposed
+    MU13["MU-13: A failed reopen no longer overwrites the last-open pointers"]:::gated
+    MU14["MU-14: The store's write contract: actions only, a scan case, refusals as values"]:::proposed
+    MU15["MU-15: The selection context has one owner"]:::proposed
+    MU16["MU-16: Action families move behind the existing helper seam"]:::proposed
+    MU17["MU-17: Flush pending saves when the page is hidden"]:::gated
+  end
+  subgraph DOMAIN_EXTRACTION["Domain extraction"]
+    MU18["MU-18: Validation in its own file, validators in sections"]:::gated
+    MU19["MU-19: The drawers branch of the cabinet generator becomes a function"]:::gated
+  end
+  subgraph EDITOR_DECOMPOSITION["Editor decomposition"]
+    MU20["MU-20: One file per product editor"]:::proposed
+    MU21["MU-21: The project panel file in four files, the room scan as a function"]:::proposed
+    MU22["MU-22: The phone sheet and card controller as one hook with typed inputs"]:::gated
+    MU23["MU-23: The catalog page: the file import as a function"]:::gated
+  end
+  subgraph PERFORMANCE["Performance"]
+    MU24["MU-24: Measure run-time cost before any optimisation"]:::proposed
+    MU25["MU-25: Only the optimisations the measurement supports"]:::gated
+  end
+  subgraph LEGACY_REMOVAL["Legacy removal"]
+    MU26["MU-26: One New-piece wizard"]:::gated
+    MU27["MU-27: One catalog layout"]:::gated
+    MU28["MU-28: One phone editor presentation"]:::gated
+    MU29["MU-29: Test-only and unused code leaves production source; the guard sees it"]:::proposed
+  end
+  subgraph ARCHITECTURE_ENFORCEMENT["Architecture enforcement"]
+    MU30["MU-30: Guard cases for the layer directions that already hold"]:::proposed
+    MU31["MU-31: CI never skips the suite for a mixed pull request"]:::gated
+    MU32["MU-32: The written architecture matches the code"]:::proposed
+  end
+  MU04 --> MU07
+  MU02 --> MU09
+  MU01 --> MU10
+  MU01 --> MU12
+  MU12 --> MU13
+  MU01 --> MU14
+  MU12 --> MU14
+  MU33 --> MU14
+  MU01 --> MU15
+  MU12 --> MU15
+  MU33 --> MU15
+  MU14 --> MU16
+  MU15 --> MU16
+  MU12 --> MU17
+  MU02 --> MU18
+  MU02 --> MU19
+  MU04 --> MU20
+  MU08 --> MU20
+  MU04 --> MU21
+  MU08 --> MU21
+  MU04 --> MU22
+  MU08 --> MU22
+  MU28 --> MU22
+  MU27 --> MU23
+  MU24 --> MU25
+  MU33 --> MU25
+  MU05 --> MU26
+  MU05 --> MU27
+  MU05 --> MU28
+  MU06 --> MU28
+  MU07 --> MU29
+  MU09 --> MU32
+  MU12 --> MU32
+  MU14 --> MU32
+  MU15 --> MU32
+  MU30 --> MU32
   classDef proposed stroke:#b45309,stroke-width:2px,stroke-dasharray:6 4,fill:#fff7ed,color:#7c2d12;
+  classDef gated stroke:#7c2d12,stroke-width:3px,stroke-dasharray:6 4,fill:#fde68a,color:#7c2d12;
