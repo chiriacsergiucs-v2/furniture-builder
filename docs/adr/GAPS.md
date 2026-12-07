@@ -2335,3 +2335,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-685: Split piece: jsdom find-it test
+
+- Status: Open
+- Origin: N493 (burst, 2026-12-07)
+- Missing: tests/find-it test finding 'Split at divider 2: 2 left, 1 right' at 390 and 1280 px
+- Request: split it into 2 pieces. One would take 2 places and the second one would take 1
+- Questions: None
+- Suggested pick: Write the jsdom find-it on catch-up
+- Work: Low
+- Impact: Low-medium
+- Necessity: Medium
+
+### G-686: Split piece: live-verify after deploy
+
+- Status: Open
+- Origin: N493 (burst, 2026-12-07)
+- Missing: Open the published app and find 'Split at divider'
+- Request: split it into 2 pieces. One would take 2 places and the second one would take 1
+- Questions: None
+- Suggested pick: Live-verify on catch-up
+- Work: Low
+- Impact: Low
+- Necessity: Medium
