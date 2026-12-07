@@ -2,7 +2,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/materials/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, moreItem } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 
@@ -105,7 +105,7 @@ for (const width of [1440, 375]) {
   const dlg = page.locator('dialog[open]');
   // The boards live in Settings › "Boards, sheets and saw cut" since ADR-080 (it was the Materials dialog).
   const openMaterials = async () => {
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     await dlg.getByRole('heading', { name: /^Settings: / }).waitFor();
     const boards = dlg.locator('details', {
       has: page.locator('summary', { hasText: 'Boards, sheets and saw cut' }),
@@ -332,7 +332,7 @@ for (const width of [1440, 375]) {
   await closeDialog();
   // ADR-163: board choices live in the one Material dialog (top-bar "Material") and read "name, thickness mm"; the
   // "· maker, type" suffix was removed there and the labels stay on the Boards panel (checked above).
-  await page.getByRole('button', { name: 'Material', exact: true }).first().click();
+  await moreItem(page, 'Material');
   const matDlg = page.getByRole('dialog', { name: 'Material' });
   await matDlg.waitFor({ timeout: 5000 }).catch(() => {});
   const boardChoices = await matDlg

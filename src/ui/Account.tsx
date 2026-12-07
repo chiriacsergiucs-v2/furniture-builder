@@ -54,7 +54,14 @@ function syncTone(sync: NonNullable<SyncView>): 'failed' | 'saving' | 'waiting' 
  * status (ADR-139, G-260): a dot, the text in its title and label, and Retry on a failed upload. Hidden in a build
  * with no backend.
  */
-export function AccountButton({ inMenu = false }: { inMenu?: boolean }) {
+export function AccountButton({
+  inMenu = false,
+  onPicked,
+}: {
+  inMenu?: boolean;
+  /** In the More menu: closes the menu first, so Esc then closes the account dialog (G-680). */
+  onPicked?: () => void;
+}) {
   const configured = useAccount((s) => s.configured);
   const user = useAccount((s) => s.user);
   const sync = useAccount((s) => s.sync);
@@ -71,9 +78,11 @@ export function AccountButton({ inMenu = false }: { inMenu?: boolean }) {
       }
       aria-label={text ? `${t('Account')}, ${text}` : t('Account')}
       title={user ? (sync?.error ?? text ?? undefined) : t('Sign in')}
-      onClick={() =>
-        user && sync?.state === 'error' ? void syncNow() : setDialog(user ? 'account' : 'sign-in')
-      }
+      onClick={() => {
+        onPicked?.();
+        if (user && sync?.state === 'error') void syncNow();
+        else setDialog(user ? 'account' : 'sign-in');
+      }}
     >
       {user ? (
         <span className="account-initial">{initial(user.name || user.email)}</span>

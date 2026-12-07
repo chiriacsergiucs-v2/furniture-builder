@@ -6,7 +6,7 @@
 // and segmented label against its line height (one line each), and each control's height: 38 px with a mouse, 30 in
 // toolbars and tables (`--control-h`, `--control-h-sm`), and at least 44 × 44 with touch. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, showPieces } from '../lib/steps.mjs';
+import { goBuild, goCompose, showPieces, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -44,8 +44,7 @@ const audit = (page, scope) =>
       if (!r.width || !r.height || e.closest('svg, [hidden], .sr-only')) return false;
       return e.checkVisibility({ visibilityProperty: true, opacityProperty: false });
     };
-    const isLink = (e) =>
-      e.matches('.link, .btn.link, .danger-link, a:not(.btn)') || (!coarse && e.closest('.crumbs'));
+    const isLink = (e) => e.matches('.link, .btn.link, .danger-link, a:not(.btn)');
     // Library rows and catalog item tiles are cards (picture, name, size; cd5585ee), not one-line controls.
     const exempt = (e) => e.closest('ul.library .row-btn, ul.items button.tile');
     for (const root of roots) {
@@ -325,7 +324,7 @@ for (const width of [1280, 390]) {
 
   // 3. Project Settings: Run parts.
   await sheet(false);
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   await dlg.waitFor();
   const suggest = dlg.getByRole('button', { name: 'Suggest run parts', exact: true });
   await suggest.scrollIntoViewIfNeeded();
@@ -402,7 +401,7 @@ for (const width of [1280, 390]) {
   await unfold();
   await state('Piece, Compose (space editor)');
   await sheet(false);
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   await dlg.waitFor();
   await state('Piece Settings', 'dialog[open]');
   await page.keyboard.press('Escape');

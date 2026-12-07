@@ -8,7 +8,7 @@
 // hardware to the sides" lights the 3D view (`data-lit` on the 3D view, ADR-230), Move step up, Reset the steps; New single
 // piece → Lounger → Settings → Backrest end → Right. No page errors. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4307/furniture-builder/');
@@ -351,7 +351,7 @@ for (const width of [1280, 390]) {
     dlg.getByRole('button', { name: /Lounger with backrest|Adjustable backrest/ }).first(),
   );
   await page.waitForTimeout(300);
-  await click(btn('Settings'));
+  await moreItem(page, 'Settings');
   const end = dlg.getByRole('radiogroup', { name: 'Backrest end' });
   check(
     width,

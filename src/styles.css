@@ -2740,10 +2740,11 @@ table.buy {
     height: auto;
     min-height: 100%;
   }
+  /* Above the editor sheet (z-index 5, 30 at its full stop), so the More menu's items stay tappable over it (G-680). */
   .bar {
     position: sticky;
     top: 0;
-    z-index: 5;
+    z-index: 31;
     padding: var(--s-1) var(--s-3);
   }
   .bar .name {

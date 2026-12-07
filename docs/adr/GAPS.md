@@ -2300,18 +2300,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low-medium
 
-### G-680: Browser find-it scripts still use the removed UI (breadcrumb, Up one level, Fronts checkbox, Look, Section, Isolate, Export scene, bar Settings/Material)
-
-- Status: Open
-- Origin: N490, UI trim (user 2026-12-07)
-- Missing: tools/lib/steps.mjs selectionDepth reads the removed 'Where this space sits' path; about 47 `tools/*/find-it*.mjs` scripts query removed controls (grep list in N490). They were not run or updated in this burst.
-- Request: user 2026-12-07: remove breadcrumb, Up one level, realistic, section, isolate, exports; move Settings/Material/theme/account into the menu; Fronts as a button
-- Questions: none
-- Suggested pick: Rewrite selectionDepth from the drawer title and selection state, then run pnpm regress and fix each script
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-681: Browser find-it and live-verify for the UI trim (N490)
 
 - Status: Open
@@ -2321,5 +2309,41 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: none
 - Suggested pick: Run on catch-up
 - Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-682: Phone view row below the 44 px touch target after N490
+
+- Status: Open
+- Origin: N491 browser run (touch-targets, control-rule, ui-critique), 2026-12-07
+- Missing: At 390 px the View row buttons (Front, 3D, Both, Fronts) are 32 px tall and the segmented box 24.8 px; touch-targets wants 44 px, control-rule 38 or 30 px. Passes on the build before PR #416.
+- Request: User 2026-12-07: Plan/3d/both height smaller (N490)
+- Questions: Keep the smaller row and relax the touch-target rule for it, or restore 44 px taps on phones?
+- Suggested pick: Restore 44 px tap height on coarse pointers, keep the slim look on desktop
+- Work: Low
+- Impact: Medium
+- Necessity: Medium-high
+
+### G-683: Quick counts card over 3D fails at 1280 px after N490
+
+- Status: Open
+- Origin: N491 browser run (ui-polish), 2026-12-07
+- Missing: ui-polish: FAIL 1280px Quick counts card over 3D, twice on the current build; 52/52 on the build before PR #416. Cause not found.
+- Request: G-680 cleanup scripts
+- Questions: None
+- Suggested pick: Debug the card's placement with the trimmed view tools
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Medium
+
+### G-684: Browser scripts failing before N490 (room mode, catalog, stage card, gaps)
+
+- Status: Open
+- Origin: N491 browser run, 2026-12-07
+- Missing: Failing on main before PR #416 too: stage-card one-row check; gaps Gaps in More; ui-audit-3d waits for Move alone; project-actions .room-fold; room-surfaces Sideboard; catalog-flows page height; room-edit, room-glb, room-services, shell; divide-lens Divide this space region. look-render 1280 px hits the 300 s software-GPU cap.
+- Request: G-680 cleanup scripts
+- Questions: None
+- Suggested pick: Fix per script against current UI (room mode N474, drawer groups)
+- Work: Medium
 - Impact: Medium
 - Necessity: Medium

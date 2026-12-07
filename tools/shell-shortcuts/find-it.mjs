@@ -1,6 +1,6 @@
 // Production acceptance for ADR-198. Run with the existing Playwright browser tooling, as other tools/* scripts.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
-import { goCompose } from '../lib/steps.mjs';
+import { goCompose, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 const url = previewUrl('http://127.0.0.1:4173/furniture-builder/');
 const out = outDir('/tmp/furniture-shell-acceptance');
@@ -31,7 +31,7 @@ try {
       .getByRole('button', { name: /Sideboard/ })
       .first()
       .click();
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     let dialog = page.getByRole('dialog', { name: /^Settings:/ });
     const input = dialog.getByRole('textbox', { name: 'Width', exact: true });
     const before = Number(await input.inputValue());
@@ -62,7 +62,7 @@ try {
       .getByRole('navigation', { name: 'Places' })
       .getByRole('link', { name: 'Editor', exact: true })
       .click();
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     dialog = page.getByRole('dialog', { name: /^Settings:/ });
     check(
       'Catalog shortcuts leave hidden size intact',

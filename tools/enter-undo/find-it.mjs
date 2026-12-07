@@ -4,7 +4,7 @@
 // an edge band field and a clearance depth, a value typed + Enter must come back with one Undo. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow } from '../lib/steps.mjs';
+import { pickCatalogRow, moreItem } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -62,7 +62,7 @@ for (const width of [1280, 390]) {
     );
   };
   const reopenSettings = async () => {
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await moreItem(page, 'Settings');
     await dlg.waitFor({ state: 'visible' });
   };
 
@@ -74,7 +74,7 @@ for (const width of [1280, 390]) {
     .first()
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await moreItem(page, 'Settings');
   await dlg.waitFor({ state: 'visible' });
   const widthField = () => dlg.getByLabel('Width', { exact: true }).first();
   await enterThenUndo(

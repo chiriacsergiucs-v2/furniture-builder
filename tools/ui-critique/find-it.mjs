@@ -227,14 +227,16 @@ for (const width of [390, 1280, 1600]) {
       three.height >= 220,
       `${Math.round(three.height)} px`,
     );
-    // Doors and fronts stays in the toolbar row on a phone, as the short "Fronts" checkbox (G-269, ADR-144).
+    // Doors and fronts stays in the toolbar row on a phone, as the short "Fronts" button (G-269, ADR-144; a pressed
+    // button since user 2026-12-07, N490).
     check(
       width,
       'Build: "Fronts" stays in the toolbar row',
-      await tools.getByRole('checkbox', { name: 'Doors and fronts' }).isVisible(),
+      await tools.getByRole('button', { name: 'Doors and fronts', exact: true }).isVisible(),
     );
     await options.click();
-    for (const t of ['Exploded 3D', 'Reset view', 'Simple', 'Realistic', 'Render'])
+    // The Look (Simple, Realistic) is gone and Render moved to the Parts output (user 2026-12-07, N490).
+    for (const t of ['Exploded 3D', 'Reset view'])
       check(
         width,
         `Options shows "${t}"`,
@@ -248,7 +250,8 @@ for (const width of [390, 1280, 1600]) {
     check(width, 'Escape closes Options', !(await page.locator('.view-options-panel').isVisible()));
   } else {
     check(width, 'Build: no "Options" menu on a wide screen', !(await options.isVisible()));
-    for (const t of ['Exploded 3D', 'Reset view', 'Render'])
+    // Render moved to the Parts output (user 2026-12-07, N490).
+    for (const t of ['Exploded 3D', 'Reset view'])
       check(
         width,
         `Build: "${t}" visible in the toolbar`,

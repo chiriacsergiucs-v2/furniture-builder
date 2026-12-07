@@ -6,7 +6,7 @@
 // oak; Material → Fronts → Edge band › Your own band… → 2 mm → Apply → the Parts list names the 2 mm band; no
 // horizontal scroll, no page errors. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, openTab, pickCatalogRow } from '../lib/steps.mjs';
+import { goBuild, openTab, pickCatalogRow, moreItem, moreItemLocator } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -57,14 +57,15 @@ for (const width of [1280, 390]) {
   await sheet(false);
 
   // 2. Settings › Suggest run parts.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   const settings = page.locator('dialog[open]').last();
   await settings.getByRole('button', { name: 'Suggest run parts', exact: true }).click();
   await page.waitForTimeout(300);
   await settings.getByRole('button', { name: 'Done' }).click();
 
   // 3. Material › Run worktop › PAL 18 oak › Apply.
-  const material = page.getByRole('button', { name: 'Material', exact: true });
+  // Material moved from the header bar into the More menu (user 2026-12-07, N490).
+  const material = await moreItemLocator(page, 'Material');
   await material.click();
   const md = page.locator('dialog[open]', { has: page.getByRole('heading', { name: 'Material' }) });
   await md.waitFor({ state: 'visible' });

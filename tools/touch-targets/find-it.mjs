@@ -8,6 +8,7 @@
 // sideways scroll and that 1280 px (mouse) keeps the 38 px control height. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { moreItem } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -126,11 +127,11 @@ const scan = (page, exempt) =>
     await wait(800);
   });
   await state('Settings', async () => {
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
   });
   await page.keyboard.press('Escape').catch(() => {});
   await state('Material', async () => {
-    await page.getByRole('button', { name: 'Material', exact: true }).click();
+    await moreItem(page, 'Material');
   });
   await ctx.close();
 }

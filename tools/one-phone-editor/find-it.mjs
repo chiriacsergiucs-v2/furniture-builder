@@ -171,7 +171,11 @@ for (const width of [360, 390]) {
   await skipHints(page);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const addChest = async () => {
-    await row.getByRole('button', { name: 'Add a piece to the project' }).click();
+    // With a piece selected the peek row holds only Edit and Duplicate (user 2026-12-07, N490): Esc clears the
+    // selection, which brings back "Add a piece to the project".
+    const add = row.getByRole('button', { name: 'Add a piece to the project' });
+    if (!(await add.isVisible().catch(() => false))) await page.keyboard.press('Escape');
+    await add.click();
     const dlg = page.getByRole('dialog', { name: 'Add a piece' });
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Chest of drawers');
     await dlg
@@ -194,12 +198,11 @@ for (const width of [360, 390]) {
     .evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') || b.textContent.trim()));
   check(
     width,
-    'the peek row has the Checks chip and the project actions',
+    'the peek row has the Checks chip and the piece actions Edit and Duplicate only (no Add, no Turn, N490)',
     names.some((n) => /^Checks: 1 problem/.test(n)) &&
-      ['Add a piece to the project', 'Edit Chest of drawers', 'Duplicate Chest of drawers'].every(
-        (n) => names.includes(n),
-      ) &&
-      names.some((n) => /^Turn Chest of drawers/.test(n)),
+      ['Edit Chest of drawers', 'Duplicate Chest of drawers'].every((n) => names.includes(n)) &&
+      !names.includes('Add a piece to the project') &&
+      !names.some((n) => /^Turn Chest of drawers/.test(n)),
     names.join(' | '),
   );
   const rowFits = await row.evaluate((r) => {

@@ -9,7 +9,7 @@
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
+import { pickCatalogRow, addRoom, roomMode, moreItem } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -69,7 +69,7 @@ for (const width of [1280, 390]) {
   check(width, 'Two cabinets and a room', (await pieceCount()) === 2);
 
   // 2. A variable, bound to the selected cabinet's Height.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   const settings = page.getByRole('dialog', { name: /^Settings: / });
   await settings.getByLabel('New variable').fill('bottom height');
   await settings.getByLabel('Value or formula').fill('400');
@@ -88,7 +88,7 @@ for (const width of [1280, 390]) {
   );
 
   // 3. Add set, value 450 → a third cabinet 450 high, a second room tagged Set 2 in the plan.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   await settings.getByRole('button', { name: 'Add set' }).click();
   const v = settings.getByLabel('Set 2: value of bottom height');
   await v.fill('450');
@@ -151,7 +151,7 @@ for (const width of [1280, 390]) {
     .click();
 
   // 6. Save as separate project → Remove → one cabinet bound left, two pieces.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   await settings.getByRole('button', { name: 'Save as separate project' }).click();
   const ask = page.getByRole('dialog', { name: 'Confirm' });
   await ask.waitFor({ state: 'visible' });

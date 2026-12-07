@@ -6,11 +6,19 @@
 //      "Set by Handles for this run" in its Doors and handles.
 //   3. A wizard-made project piece: its Settings show "Open in wizard"; "Update piece" changes that piece's width.
 //   4. A piece turned 30° (] with Shift, ADR-169): tapped in 3D, its selection outline lies on the turned piece.
-//   5. A display-only 3D model (a cube the script writes): in 3D Move mode a drag moves it and "Turn 90° ↺" turns it.
+//   5. A display-only 3D model (a cube the script writes): in 3D Move mode a drag moves it (the 3D Turn buttons are
+//      gone, N490).
 //   6. Deleting a project with a kept version asks "Also delete its 1 kept version?"; Esc keeps it.
 // The script writes its own model file into <out dir>; no binary is committed. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, openPieceEditor, pickCatalogRow } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  openPieceEditor,
+  pickCatalogRow,
+  selectionDepth,
+  moreItem,
+} from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -180,9 +188,14 @@ for (const width of widths) {
       'Esc: one level up, the divided bay around it',
       (await hanging.getAttribute('aria-pressed')) !== 'true' &&
         // A space's name carries its side now ("Left: Divided space").
+        // A desktop names it in the drawer's title; the path "Where this space sits" that showed its level is gone
+        // (user 2026-12-07, N490), so the level comes from the Structure tree (a bay is level 3).
         (phone
           ? /Selected: (\w+: )?Divided space/.test(t)
-          : /Interior\s*\/?\s*(\w+: )?Divided/.test(t)),
+          : (await page
+              .locator('aside.side')
+              .getByRole('heading', { name: /^(\w+: )?Divided space$/ })
+              .isVisible()) && (await selectionDepth(page)) === 3),
       t.replace(/\s+/g, ' ').slice(0, 80),
     );
     await page.keyboard.press('Escape');
@@ -222,7 +235,7 @@ for (const width of widths) {
   for (let i = 0; i < 3; i++) await addBase();
   try {
     want(2);
-    await click(btn('Settings'));
+    await moreItem(page, 'Settings');
     const runParts = dlg.getByRole('region', { name: 'Run parts' });
     await click(runParts.getByRole('button', { name: /Suggest run parts/ }));
     await click(runParts.getByRole('button', { name: 'Handles for this run…' }));
@@ -305,7 +318,7 @@ for (const width of widths) {
     const pieces = plan.getByRole('button', { name: /, \d+ by \d+ mm$/ });
     const made = pieces.nth((await pieces.count()) - 1);
     await editPiece(made);
-    await click(btn('Settings'));
+    await moreItem(page, 'Settings');
     const openWiz = dlg.getByRole('button', { name: 'Open in wizard' });
     check(
       width,
@@ -327,7 +340,7 @@ for (const width of widths) {
     );
     await click(re.getByRole('button', { name: 'Update piece' }));
     await re.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
-    await click(btn('Settings'));
+    await moreItem(page, 'Settings');
     const w1 = Number(await dlg.getByRole('textbox', { name: 'Width' }).first().inputValue());
     check(width, '"Update piece" changed the project piece', w1 === w0 + 100, `${w0} → ${w1}`);
     await shot('wizard-updated');
@@ -382,17 +395,8 @@ for (const width of widths) {
       `${square} → ${angled}`,
     );
     await to3d(true);
-    {
-      // The Simple look draws fast enough in a software-rendered browser; on a phone it sits in a view menu.
-      const simple = page.getByRole('radio', { name: 'Simple' }).filter({ visible: true }).first();
-      const menu = page.locator('details.view-options').filter({ visible: true }).first();
-      const inMenu = !(await simple.isVisible().catch(() => false)) && (await menu.count()) > 0;
-      if (inMenu && !(await menu.evaluate((d) => d.open)))
-        await menu.locator(':scope > summary').click();
-      await simple.click();
-      if (inMenu) await page.keyboard.press('Escape');
-      await page.waitForTimeout(800);
-    }
+    // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
+    await page.waitForTimeout(800);
     // Nothing selected, then the turned piece tapped in 3D (the plan selection carries over): the outline appears.
     // One Esc goes up one level and the last clears the selection (ADR-269): press until nothing is selected.
     for (let i = 0; i < 4; i++) {
@@ -664,7 +668,7 @@ for (const width of widths) {
 
   // ---------------------------------------------------------------------------------------------------------------
   section = 'model';
-  // 5. A display-only 3D model: dragged in 3D Move mode, then Turn 90° ↺.
+  // 5. A display-only 3D model: dragged in 3D Move mode.
   try {
     want(5);
     await sheet(false);
@@ -770,26 +774,8 @@ for (const width of widths) {
     section = 'model: after drag';
     const moved = await readModel();
     check(width, 'the 3D drag moved the model', moved.x !== start.x, `${start.x} → ${moved.x}`);
-    if (phone) await to3d();
-    const turnBtn = tools.getByRole('button', { name: /Turn 90° anticlockwise/ });
-    check(
-      width,
-      '"Turn 90° ↺" shows over the 3D view for the selected model',
-      await turnBtn.isVisible(),
-    );
-    section = 'model: turn';
-    await click(turnBtn);
-    await page.waitForTimeout(400);
-    await shot('model-turned');
-    section = 'model: read after turn';
-    const end = await readModel();
-    const quarter = (d) => ((parseInt(d, 10) + 90) % 360) + '°';
-    check(
-      width,
-      'Turn 90° ↺ turned the model a quarter',
-      end.turn === quarter(moved.turn),
-      `${moved.turn} → ${end.turn}`,
-    );
+    // removed (user 2026-12-07, N490): '"Turn 90° ↺" shows over the 3D view for the selected model' and 'Turn 90° ↺
+    // turned the model a quarter' — the 3D view's Turn 90° buttons are gone.
   } catch (e) {
     if (e !== SKIP) check(width, 'model section ran', false, String(e).slice(0, 200));
     await shot('error-5');

@@ -2,7 +2,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/fasteners/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild } from '../lib/steps.mjs';
+import { goBuild, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -32,7 +32,7 @@ for (const width of [1440, 1280, 390, 375]) {
   const dlg = page.locator('dialog[open]');
   const group = (name) => dlg.locator('details.group > summary', { hasText: name });
   const openSettings = async () => {
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await moreItem(page, 'Settings');
     await dlg.waitFor({ state: 'visible' });
   };
   const closeSettings = async () => {

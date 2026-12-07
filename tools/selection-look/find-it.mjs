@@ -115,20 +115,7 @@ for (const width of [1280, 390]) {
   await page.getByRole('radio', { name: '3D', exact: true }).click();
   const canvas = three.locator('canvas');
   await canvas.waitFor({ state: 'visible', timeout: 20000 });
-  // A view option: on a phone in Build & Preview the view controls sit behind "Options" (N82); the menu closes after.
-  const viewOption = async (name) => {
-    const radio = page.getByRole('radio', { name });
-    const menu = page.locator('details.view-options');
-    const inMenu = (await menu.count()) > 0;
-    if (inMenu && !(await menu.evaluate((d) => d.open)))
-      await menu.locator(':scope > summary').click();
-    await radio.click();
-    // Closed with its own summary: Escape now also clears the selection, which this check keeps.
-    if (inMenu && (await menu.evaluate((d) => d.open)))
-      await menu.locator(':scope > summary').click();
-    await page.waitForTimeout(200);
-  };
-  await viewOption('Simple');
+  // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
   await page.waitForTimeout(1500);
   const at = async (fx, fy) => {
     const r = await canvas.boundingBox();
@@ -173,20 +160,8 @@ for (const width of [1280, 390]) {
       `canvas bottom ${Math.round(cv.y + cv.height)}, card top ${Math.round(cd.y)}`,
     );
   }
-  // Realistic (G-064): the same selection; the card has counts and no heading (N121).
-  await viewOption('Realistic');
-  await page.waitForTimeout(1500);
-  await at(0.62, 0.6);
-  check(
-    width,
-    'Realistic: a tap selects the bay, the card shows its counts',
-    /^(?:[A-Za-z]+: )?Shelves$/.test(await said()) &&
-      (await heading()) === '' &&
-      (await card(dock3).isVisible()),
-    `${await said()} / ${await heading()}`,
-  );
-  await shot('3d-realistic');
-  await viewOption('Simple');
+  // removed (user 2026-12-07, N490): 'Realistic: a tap selects the bay, the card shows its counts' — the 3D view has
+  // no realistic look any more.
   await shot('3d-whole');
   check(
     width,

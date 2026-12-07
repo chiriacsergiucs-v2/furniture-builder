@@ -2,8 +2,8 @@
 // production build:
 //   pnpm build && pnpm preview --port 4311 &  node tools/editor-nav/find-it.mjs http://localhost:4311/furniture-builder/ <out dir>
 // Starts from the bare app at 1280 and 390 px (touch) and finds everything by role and visible text:
-//  - 390 px: dragging the "Resize the sheet" handle reaches Full screen, Half and Collapsed; arrow keys step; "Up one
-//    level" selects the parent space; a bed in a project shows "Mattress width".
+//  - 390 px: dragging the "Resize the sheet" handle reaches Full screen, Half and Collapsed; arrow keys step; Esc selects
+//    the parent space; a bed in a project shows "Mattress width".
 //  - both: a drag box on empty front view selects two pieces; "Lock boards" turns Boards off with its hint; "About
 //    Select" opens; Gaps and Research show no "Back to the editor" with no design open; a closed New piece wizard
 //    reopens with "Continue where you left off" on its step; Fill a wall and Fill the room have different glyphs; after
@@ -11,7 +11,7 @@
 //    project" opens it and Delete asks and removes one.
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
-import { openPieceEditor, pickCatalogRow } from '../lib/steps.mjs';
+import { openPieceEditor, pickCatalogRow, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4311/furniture-builder/');
@@ -285,7 +285,7 @@ for (const width of [1280, 390]) {
   await shot('lock-menu');
   await click(menu.getByRole('button', { name: 'Lock boards' }));
   await openPieceEditor(page, card);
-  await click(btn('Settings'));
+  await moreItem(page, 'Settings');
   const settings = page.getByRole('dialog', { name: /^Settings/ });
   const boards = settings.locator('details#g-boards');
   if (!(await boards.evaluate((d) => d.open).catch(() => true)))
@@ -483,7 +483,9 @@ for (const width of [1280, 390]) {
     );
     await shot('bed');
 
-    // 8. Phones: Up one level on a space path (a single Wardrobe, Compose, its hanging space tapped).
+    // 8. Phones: one level up from a space (a single Wardrobe, Compose, its hanging space tapped). The path "Where
+    //    this space sits" and its "Up one level" button are gone (user 2026-12-07, N490): the peek row names the
+    //    selection, and Esc goes one level up.
     await home();
     await click(btn('New single piece'));
     await dlg
@@ -492,12 +494,13 @@ for (const width of [1280, 390]) {
       .click();
     await page.waitForTimeout(300);
     await view('Compose');
-    const crumbs = page.getByRole('navigation', { name: 'Where this space sits' });
     // Space names carry their path now ("Bottom: Hanging"); the last part is the space's own name.
     const isHanging = (n) => /(^|: )Hanging$/.test(n ?? '');
     const seen = [];
-    const current = async () =>
-      (await visible(crumbs)) ? await crumbs.locator('[aria-current]').textContent() : null;
+    const current = async () => {
+      const t = ((await page.locator('.sheet-peek').innerText()) ?? '').trim();
+      return /^Selected: /.test(t) ? t.replace(/^Selected: /, '') : null;
+    };
     for (let i = 0; i < 5 && !isHanging(seen.at(-1)); i++) {
       await sheet(false);
       const sp = page.getByRole('button', { name: /^Hanging.* space/ }).first();
@@ -509,19 +512,18 @@ for (const width of [1280, 390]) {
     }
     check(
       width,
-      'taps reach the hanging space inside a column ("Hanging" on the path)',
+      'taps reach the hanging space inside a column ("Hanging" in the peek row)',
       isHanging(seen.at(-1)) && !!seen.at(-2),
       seen.join(' › '),
     );
-    const up = crumbs.getByRole('button', { name: 'Up one level' });
-    check(width, '"Up one level" on the space path', await visible(up));
+    // removed (user 2026-12-07, N490): '"Up one level" on the space path' — the button is gone.
     await shot('up-level');
-    if (await visible(up)) await up.click();
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     const now = await current();
     check(
       width,
-      '"Up one level" selects the parent space',
+      'Esc selects the parent space',
       !!now && now === seen.at(-2),
       `${seen.join(' › ')} → ${now}`,
     );

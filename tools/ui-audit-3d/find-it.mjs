@@ -7,10 +7,10 @@
 //   both by the same "From left" amount, and one Undo puts both back.
 // - ADR-251 item 3: the same two pieces, connected; with Move alone on (Options on a phone), a plan drag of the second
 //   piece moves it alone and the pair is no longer Connected.
-// - ADR-259: the 3D view's one ⋯ "More 3D actions" menu holds Export for AR (.usdz), Export scene (.glb) and View in
-//   AR (a stand-in WebXR that offers immersive AR), and Export for AR says "Saved ….usdz.".
-// - G-619: each ⋯ item is inside the window and is the element under its own centre (at 390 px the tool row scrolls
-//   sideways and clipped the menu).
+// - ADR-259: the 3D view's "View in AR" button (a stand-in WebXR that offers immersive AR); the ⋯ menu and its two
+//   exports are gone (user 2026-12-07, N490).
+// - G-619: View in AR is inside the window and is the element under its own centre (at 390 px the tool row scrolls
+//   sideways).
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, WIDTHS, makeChecker } from '../lib/harness.mjs';
 import { goBuild, goCompose, showPieces, pickCatalogRow } from '../lib/steps.mjs';
@@ -250,58 +250,39 @@ for (const width of WIDTHS) {
   await selectBoth();
   check(width, 'the pair is no longer Connected', !(await connected.isChecked().catch(() => true)));
 
-  // ADR-259 items 3 and 6: one ⋯ menu with the three 3D actions; Export for AR says Saved ….usdz.
+  // ADR-259: View in AR is now a direct button over the 3D view; the ⋯ "More 3D actions" menu with Export for AR
+  // (.usdz) and Export scene (.glb) is gone (user 2026-12-07, N490).
+  // removed (user 2026-12-07, N490): '⋯ More 3D actions holds "Export for AR (.usdz)"' / '"Export scene (.glb)"', their
+  // G-619 tap checks, 'Export for AR downloads a .usdz' and 'Export for AR says "Saved ….usdz."'.
   await to3d();
-  await page.locator('details.three-more > summary').first().click();
-  const more = page.getByRole('group', { name: 'More 3D actions' }).first();
-  for (const name of ['Export for AR (.usdz)', 'Export scene (.glb)', 'View in AR'])
-    check(
-      width,
-      `⋯ More 3D actions holds "${name}"`,
-      await more.getByRole('button', { name, exact: true }).isVisible(),
-    );
-  // G-619: visible is not enough; each item must be inside the window and be the element under its own centre (at
-  // 390 px the tool row scrolls sideways and clipped the menu).
-  for (const name of ['Export for AR (.usdz)', 'Export scene (.glb)', 'View in AR']) {
-    const hit = await more
-      .getByRole('button', { name, exact: true })
-      .evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        const x = r.left + r.width / 2,
-          y = r.top + r.height / 2;
-        const inside =
-          r.left >= 0 &&
-          r.right <= document.documentElement.clientWidth &&
-          r.top >= 0 &&
-          r.bottom <= innerHeight;
-        const top = document.elementFromPoint(x, y);
-        return { ok: inside && !!top && el.contains(top), at: `${Math.round(x)},${Math.round(y)}` };
-      })
-      .catch((e) => ({ ok: false, at: e.message }));
-    check(width, `"${name}" can be seen and tapped (G-619)`, hit.ok, hit.at);
-  }
+  const viewAr = page.getByRole('button', { name: 'View in AR', exact: true });
+  check(width, 'the 3D view shows "View in AR"', await viewAr.first().isVisible());
+  // G-619: visible is not enough; the button must be inside the window and be the element under its own centre (at
+  // 390 px the tool row scrolls sideways).
+  const hit = await viewAr
+    .first()
+    .evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2,
+        y = r.top + r.height / 2;
+      const inside =
+        r.left >= 0 &&
+        r.right <= document.documentElement.clientWidth &&
+        r.top >= 0 &&
+        r.bottom <= innerHeight;
+      const top = document.elementFromPoint(x, y);
+      return { ok: inside && !!top && el.contains(top), at: `${Math.round(x)},${Math.round(y)}` };
+    })
+    .catch((e) => ({ ok: false, at: e.message }));
+  check(width, '"View in AR" can be seen and tapped (G-619)', hit.ok, hit.at);
   check(
     width,
-    'only one ⋯ menu over the 3D view',
-    (await page.getByRole('group', { name: 'More 3D actions', includeHidden: true }).count()) === 1,
+    'only one "View in AR" over the 3D view',
+    (await page
+      .getByRole('button', { name: 'View in AR', exact: true, includeHidden: true })
+      .count()) === 1,
   );
-  await shot('more-3d');
-  const download = page.waitForEvent('download', { timeout: 30000 }).catch(() => null);
-  await more.getByRole('button', { name: 'Export for AR (.usdz)', exact: true }).click();
-  const file = await download;
-  const notice = page.getByText(/^Saved .+\.usdz\.$/).first();
-  const said = await notice
-    .waitFor({ timeout: 30000 })
-    .then(() => true)
-    .catch(() => false);
-  check(
-    width,
-    'Export for AR downloads a .usdz',
-    !!file && /\.usdz$/.test(file.suggestedFilename()),
-    file?.suggestedFilename() ?? 'none',
-  );
-  check(width, 'Export for AR says "Saved ….usdz."', said, said ? await notice.textContent() : '');
-  await shot('usdz-saved');
+  await shot('view-in-ar');
 
   check(
     width,

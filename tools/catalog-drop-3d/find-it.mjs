@@ -128,9 +128,9 @@ for (const width of [1440]) {
         .inputValue({ timeout: 3000 })
         .catch(() => 'NaN'),
     );
-  // The 3D view alone (the list stays open), the Simple look, framed again by Reset view.
+  // The 3D view alone (the list stays open), framed again by Reset view.
+  // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
   await click(page.getByRole('radio', { name: '3D', exact: true }));
-  await click(page.getByRole('radio', { name: 'Simple', exact: true }));
   await click(btn('Reset view'));
   await page.waitForTimeout(1000);
   check(width, 'the list stays open with the 3D view alone', await list.isVisible());

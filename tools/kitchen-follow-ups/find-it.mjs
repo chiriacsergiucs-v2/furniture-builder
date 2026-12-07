@@ -6,7 +6,7 @@
 // Fasteners in project Settings; Parts with "Guidance: drilling positions from your values". Screenshots go to the out
 // dir. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4309/furniture-builder/');
@@ -55,7 +55,7 @@ for (const width of [1280, 390]) {
     await page.waitForTimeout(150);
   };
   const settingsOpen = async () => {
-    await click(page.getByRole('button', { name: 'Settings', exact: true }));
+    await moreItem(page, 'Settings');
     await dlg.getByRole('heading', { name: /^Settings: / }).waitFor();
   };
   const done = async () => {
