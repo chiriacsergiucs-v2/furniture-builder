@@ -5197,6 +5197,19 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-677: Drawer groups: notch and rail sizes in Contents
+
+- Status: Done (goal 2026-12-07 "auto accept recommended": suggested pick accepted, notch sizes and rail drop stay in Contents as built, no code change; reopen if the user's phone review wants them in Sizing)
+- Origin: ADR-313, N486
+- Missing: notch sizes and rail drop stay in Contents. (Done: the pieces list hides while a project group is shown, user 2026-12-06 "hide pieces list in project groups", N486; Room is a project group, user pick 2026-12-06, N487; both in `tests/find-it/drawer-groups.test.tsx`.)
+- Request: user 2026-12-06: if I click the sizing button it will only show the resizes of the chosen piece ... extrapolate and define the groups
+- Questions: Should notch and rail sizes move to Sizing?
+- Suggested pick: keep as built until the user reviews it on the phone
+- Note 2026-12-07 (goal "auto accept recommended"): the suggested pick is applied, the sizes stay in Contents as built; the gap stays Open because the pick itself waits for the user's review on the phone.
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low
+
 ### G-678: Grouped Catalog page is 930 px wide on a 390 px phone
 
 - Status: Done (N489: `.catalog-page` gets `grid-template-columns: minmax(0, 1fr)`; `node tools/editor-nav/find-it.mjs` 67/67 at 390 and 1280 px against a production build, 2026-12-06)
