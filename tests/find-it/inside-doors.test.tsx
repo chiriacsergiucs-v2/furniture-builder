@@ -3,7 +3,7 @@
 // doors, the inner space offers no Front or handle choice.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp, skipHints, WIDTHS } from './setup';
+import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', (width) => {
   it('Sideboard › Compose › whole interior gets a door › an inner space has no Front or handles', async () => {
@@ -12,8 +12,6 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getAllByRole('button', { name: /Sideboard/ })[0]);
     await user.click(await screen.findByRole('radio', { name: 'Compose' }));
-    // The phone's first-run hints are a dialog, which takes Esc first (ADR-312).
-    await skipHints(user);
 
     // The drawing hit-tests taps by screen position, which jsdom has no layout for; Enter on a space runs the same
     // tap. Each further tap at the same spot selects one space smaller, so tap until the drawer bank is selected.
@@ -29,10 +27,15 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     await tapBank();
     expect(screen.getByRole('radiogroup', { name: 'Front' })).toBeTruthy();
 
-    // The whole interior: one door over everything. Esc goes one level up to it (the path nav that named every level
-    // was removed, user 2026-12-07).
-    await user.keyboard('{Escape}');
-    console.log('DBG', document.activeElement?.outerHTML.slice(0,120), screen.getAllByRole('heading').map((h) => h.textContent));
+    // The whole interior: one door over everything. The Structure tree selects it (the path nav that named every level
+    // was removed, user 2026-12-07; Esc skips a lone interior, which is the whole piece again). On a phone the
+    // Structure group starts closed, so open it the way a user does.
+    const group = screen.getByText('Structure').closest('details')!;
+    if (!group.open) {
+      await user.click(within(group).getByText('Structure'));
+      group.dispatchEvent(new Event('toggle')); // jsdom does not fire the event itself
+    }
+    await user.click(await screen.findByRole('treeitem', { name: /^Interior/ }));
     expect(await screen.findByRole('heading', { name: 'Interior' })).toBeTruthy();
     const front = await screen.findByRole('radiogroup', { name: 'Front' });
     await user.click(within(front).getByRole('radio', { name: 'Door' }));
