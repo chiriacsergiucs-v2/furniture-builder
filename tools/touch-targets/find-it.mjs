@@ -21,7 +21,8 @@ const check = (name, ok, detail = '') => {
 };
 
 // A documented exception: a selector and why (repo rule or WCAG 2.5.8, 24 px). None yet.
-const EXEMPT = ['input[type=file]']; // 1×1 hidden file input: its visible button opens it (button is measured)
+// A 1×1 hidden file input: its visible button opens it (the button is measured). And the View row (View and Fronts over the stage) is slim by the user's choice (G-682, user 2026-12-07: keep 32 px everywhere).
+const EXEMPT = ['input[type=file]', '.stage-tools .segmented button'];
 
 const scan = (page, exempt) =>
   page.evaluate((exempt) => {
