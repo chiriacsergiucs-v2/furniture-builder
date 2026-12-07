@@ -63,6 +63,14 @@ for (const width of [360, 412]) {
   // Full sheet, as "Edit Bookcase" left it, so the drop to half is shown.
   await sheetTo(page, 'Full screen');
   await wait();
+  // Drawer groups are on by default (ADR-313, 2026-12-06): the drawer's "What to change" row shows one group at a
+  // time, and Divide this space sits in its Divide group. Open it as a user would (the row is absent with groups off).
+  const groups = page.locator('aside.side').getByRole('toolbar', { name: 'What to change' });
+  const divideGroup = groups.getByRole('button', { name: 'Divide', exact: true });
+  if (await divideGroup.isVisible().catch(() => false)) {
+    if ((await divideGroup.getAttribute('aria-pressed')) !== 'true') await divideGroup.tap();
+    await wait();
+  }
   await block('Divide this space').getByRole('button', { name: 'Stacked', exact: true }).tap();
   await wait(600);
 

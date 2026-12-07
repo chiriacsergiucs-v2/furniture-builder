@@ -4,7 +4,7 @@
 // room, "Add pipe" and "Add outlet" in the Room panel, both drawn on the plan, and the pipe behind the cabinet
 // reported as a warning. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, roomMode } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -61,16 +61,12 @@ for (const width of [1440, 1280, 390, 375]) {
   if (await btn('Place to the right').isVisible()) await click(btn('Place to the right'));
   await openSheet();
 
-  // 2. The Room panel: add the room, then "Add pipe" and "Add outlet".
+  // 2. The Room panel: Room mode on (N474), add the room, then "Add pipe" and "Add outlet".
   const room = page.getByRole('region', { name: 'Room' });
-  await click(room.getByRole('button', { name: 'Add the room' }));
-  /** ADR-160: a set room is a closed fold (its summary names the room); pipes and outlets are inside it. */
-  const openRoom = async () => {
-    const fold = page.getByRole('region', { name: 'Room' }).locator('details.room-fold');
-    if ((await fold.count()) && (await fold.getAttribute('open')) === null)
-      await click(fold.locator(':scope > summary'));
-  };
+  /** The room's fields show only in Room mode (N474), where the room is a plain block, not a fold. */
+  const openRoom = () => roomMode(page, true);
   await openRoom();
+  await click(room.getByRole('button', { name: 'Add the room' }));
   const addPipe = room.getByRole('button', { name: 'Add pipe' });
   const addOutlet = room.getByRole('button', { name: 'Add outlet' });
   await addPipe.scrollIntoViewIfNeeded();

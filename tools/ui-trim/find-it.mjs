@@ -1,0 +1,178 @@
+// Find-it acceptance for the UI trim (backlog N490, user 2026-12-07; gap G-681), run against a production build:
+//   pnpm build && pnpm exec vite preview --port 4173 &  node tools/ui-trim/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
+// Starts from the bare app at 390 and 1280 px and finds everything by role and visible text: the ⋯ More menu holds
+// Settings, Material and the theme switch (the bar no longer does); the project name in the bar is the smaller size;
+// the View row is slim (G-682: 32 px kept everywhere) with "Fronts" as a pressed button beside it; Render sits beside
+// "Client sheet" in the Parts output; the "What to change" buttons are rectangular like the View row. The account
+// item needs a backend build and is checked by tools/catch-up; "View in AR" needs WebXR and is checked by tools/ar.
+// Drawer groups are on here (the app default, ADR-313). Not part of `pnpm test`.
+import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  goCompose,
+  moreItemLocator,
+  closeMore,
+  partsRenderButton,
+  sheetTo,
+  skipHints,
+} from '../lib/steps.mjs';
+import { mkdirSync } from 'node:fs';
+
+const url = previewUrl();
+const out = outDir();
+mkdirSync(out, { recursive: true });
+
+const browser = await launchBrowser();
+const results = [];
+const { check } = makeChecker(results);
+
+for (const width of [390, 1280]) {
+  const phone = width < 500;
+  const ctx = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 900 },
+    hasTouch: phone,
+    isMobile: phone,
+  });
+  await ctx.addInitScript(() => localStorage.setItem('fb:drawerGroups', 'on'));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const shot = (name) => page.screenshot({ path: `${out}/ui-trim-${name}-${width}.png` });
+
+  // Bare app → New single piece → Sideboard → the editor.
+  await page.goto(url);
+  await page.getByRole('button', { name: 'New single piece' }).click();
+  await page
+    .locator('dialog[open]')
+    .getByRole('button', { name: /Sideboard/ })
+    .first()
+    .click();
+  await page.locator('main.work').waitFor({ state: 'visible' });
+  if (phone) await skipHints(page);
+  await goCompose(page);
+
+  // 1. The bar: no Settings, Material or theme buttons; the project name is the smaller size (0.875rem, 14 px).
+  const bar = page.locator('header.bar, .bar').first();
+  for (const name of [/^Settings$/, /^Material$/, /^Switch to the (light|dark) theme$/])
+    check(
+      width,
+      `bar has no ${name.source} button`,
+      (await bar.getByRole('button', { name }).count()) === 0 ||
+        !(await bar.getByRole('button', { name }).first().isVisible()),
+    );
+  const nameSize = await page
+    .locator('.bar .name')
+    .first()
+    .evaluate((e) => parseFloat(getComputedStyle(e).fontSize))
+    .catch(() => 0);
+  check(
+    width,
+    'project name in the bar is 14 px or smaller',
+    nameSize > 0 && nameSize <= 14.5,
+    `${nameSize} px`,
+  );
+
+  // 2. The ⋯ More menu: Settings, Material and the theme switch, and the theme switch works.
+  for (const name of ['Settings', 'Material']) {
+    const item = await moreItemLocator(page, name);
+    check(width, `More menu shows "${name}"`, await item.isVisible());
+  }
+  const theme = await moreItemLocator(page, /^Switch to the (light|dark) theme$/);
+  check(width, 'More menu shows the theme switch', await theme.isVisible());
+  const before = await page.evaluate(() => document.documentElement.dataset.theme ?? '');
+  await shot('more');
+  await theme.click();
+  await page.waitForTimeout(200);
+  const after = await page.evaluate(() => document.documentElement.dataset.theme ?? '');
+  check(
+    width,
+    'theme switch changes the theme',
+    before !== after && !!after,
+    `${before || '(system)'} → ${after}`,
+  );
+  await closeMore(page);
+  // Settings from the menu opens something: its dialog or the Construction group (ADR-313).
+  await (await moreItemLocator(page, 'Settings')).click();
+  await page.waitForTimeout(300);
+  const opened =
+    (await page.locator('dialog[open]').count()) > 0 ||
+    (await page
+      .getByRole('toolbar', { name: 'What to change' })
+      .getByRole('button', { pressed: true })
+      .count()) > 0 ||
+    (await page.locator('.drawer-groups button.on').count()) > 0;
+  check(width, 'Settings in the More menu opens settings', opened);
+  if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape');
+  // On a phone the group opens the sheet over the stage; fold it to reach the View row.
+  if (phone) await sheetTo(page, 'Collapsed');
+
+  // 3. The View row: slim, with Fronts as a pressed button (no checkbox) beside the View radios.
+  const view = page.getByRole('radiogroup', { name: 'View' }).first();
+  const vh = (await view.getByRole('radio').first().boundingBox())?.height ?? 0;
+  check(width, 'View row buttons are slim (≤ 32 px)', vh > 0 && vh <= 32.5, `${Math.round(vh)} px`);
+  const fronts = page.locator('.stage-tools').getByRole('button', { name: 'Doors and fronts' });
+  check(width, 'Fronts is a button in the view row', await fronts.isVisible());
+  check(
+    width,
+    'Fronts button reads "Fronts"',
+    ((await fronts.innerText().catch(() => '')) ?? '').trim() === 'Fronts',
+  );
+  check(
+    width,
+    'no Fronts checkbox in the view row',
+    (await page.locator('.stage-tools').getByRole('checkbox').count()) === 0,
+  );
+  const p0 = await fronts.getAttribute('aria-pressed');
+  await fronts.click();
+  const p1 = await fronts.getAttribute('aria-pressed');
+  check(width, 'Fronts button toggles', p0 !== p1, `${p0} → ${p1}`);
+  await fronts.click();
+  for (const gone of ['Simple', 'Realistic', 'Render'])
+    check(
+      width,
+      `no "${gone}" in the view row`,
+      (await page
+        .locator('.stage-tools')
+        .getByRole('button', { name: gone, exact: true })
+        .count()) +
+        (await page
+          .locator('.stage-tools')
+          .getByRole('radio', { name: gone, exact: true })
+          .count()) ===
+        0,
+    );
+  await shot('view-row');
+
+  // 4. The "What to change" group buttons: rectangular, the same corner as the View row's buttons.
+  // On a phone the toolbar heads the open sheet.
+  if (phone) await sheetTo(page, 'Half');
+  const groups = page.getByRole('toolbar', { name: 'What to change' }).first();
+  if (await groups.count()) {
+    const r = (loc) => loc.evaluate((e) => getComputedStyle(e).borderTopLeftRadius);
+    const g = await r(groups.getByRole('button').first());
+    const v = await r(view.getByRole('radio').first());
+    check(width, '"What to change" buttons have the View row corner', g === v, `${g} vs ${v}`);
+  } else check(width, '"What to change" toolbar shown (drawer groups on)', false);
+
+  // 5. Render beside Client sheet in the Parts output.
+  const render = await partsRenderButton(page);
+  check(width, 'Render button in the Parts output', await render.isVisible());
+  const sibling = await render.evaluate((e) => {
+    const box = e.parentElement;
+    return [...box.querySelectorAll('button')].map((b) => b.innerText.trim());
+  });
+  check(
+    width,
+    'Render sits beside "Client sheet"',
+    sibling.includes('Client sheet'),
+    sibling.join(' | '),
+  );
+  await shot('parts');
+
+  check(width, 'no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
+
+await browser.close();
+const failed = results.filter((r) => !r.ok).length;
+console.log(`${results.length - failed}/${results.length} passed`);
+process.exit(failed ? 1 : 0);

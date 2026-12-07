@@ -7,7 +7,7 @@
 // "Join with the next wall" removes it again; a split across a window says why it refused; dragging the plan handle
 // "Move wall 1" moves the wall and one Undo reverts the whole drag; no sideways scroll at 390 px. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, roomMode } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -46,11 +46,8 @@ for (const width of [1280, 390]) {
       await peek.click();
   };
   const room = page.getByRole('region', { name: 'Room', exact: true });
-  const openRoom = async () => {
-    const fold = room.locator('details.room-fold');
-    if ((await fold.count()) && (await fold.getAttribute('open')) === null)
-      await click(fold.locator(':scope > summary'));
-  };
+  /** The room's fields show only in Room mode (N474), where the room is a plain block, not a fold. */
+  const openRoom = () => roomMode(page, true);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const planText = () => plan.first().locator('text.wall-label').allTextContents();
   const label = async (n) => (await planText()).find((s) => s.startsWith(`Wall ${n} ·`));
@@ -75,7 +72,8 @@ for (const width of [1280, 390]) {
   if (await btn('Place to the right').isVisible()) await click(btn('Place to the right'));
   await openSheet();
 
-  // 2. Creation: "Type the walls" → three rows, the closing wall shown, "Make the room".
+  // 2. Creation: Room mode on (N474), "Type the walls" → three rows, the closing wall shown, "Make the room".
+  await openRoom();
   const typeBtn = room.getByRole('button', { name: 'Type the walls' });
   await typeBtn.scrollIntoViewIfNeeded();
   check(width, '"Type the walls" is in the Room panel', await typeBtn.isVisible());

@@ -15,7 +15,7 @@ import { type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
 import type { CabinetParams, Design, Mm, Space, SplitSize } from './types';
 
 /** One divider of the piece's top-level split that it can be cut at. */
-export interface SplitPoint {
+interface SplitPoint {
   /** 0-based: the cut goes between part `index` and part `index + 1`. */
   index: number;
   /** 'x' = a vertical divider (left and right pieces), 'y' = a fixed shelf (top and bottom pieces). */
