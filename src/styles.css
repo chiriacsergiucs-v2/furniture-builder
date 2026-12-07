@@ -3642,7 +3642,8 @@ ul.items {
   /* Brought into view below the sticky bar and search row (ADR-195). */
   .catalog-page > .alert,
   .catalog-page .family {
-    scroll-margin-top: calc(var(--bar-h, 0px) + 64px);
+    /* The sticky search row holds the room chips too since N466 (100 px at 390 px, G-684). */
+    scroll-margin-top: calc(var(--bar-h, 0px) + 64px + var(--s-8) + var(--s-2));
   }
   .family-head > .family-tools {
     grid-column: 1 / -1;
@@ -5454,12 +5455,13 @@ button.tile:hover {
 }
 .plan-tools {
   /* Room on the right for the info button. */
-  padding-right: calc(var(--s-8) + var(--s-4));
+  padding-right: var(--s-8);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  /* Fronts, Select, Snap, Move alone (ADR-251) and Clear. stay on one row in a 488 px plan at 1280 px. */
-  gap: var(--s-2);
+  /* Fronts, Select, Snap, Move alone (ADR-251) and Clear. stay on one row in the 448 px plan at 1280 px, since the
+     wider results column (N468) took 40 px from it (G-684). */
+  gap: var(--s-2) var(--s-1);
   min-width: 0;
 }
 .plan .drag-ghost.snapped rect {

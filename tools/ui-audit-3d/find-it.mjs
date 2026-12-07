@@ -209,14 +209,15 @@ for (const width of WIDTHS) {
   const two = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   if ((await two.getAttribute('aria-checked')) !== 'true') await two.click();
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
-  // On a phone Move alone sits behind the plan's Options menu (ADR-144), beside Snap.
-  const options = page
+  // On a phone Move alone sits behind the plan's Options menu (ADR-144), beside Snap. The plan's toggle is the one
+  // tested: the Move to group has its own Move alone since N482, so the toggle is looked for in the plan figure.
+  const options = plan
     .locator('details.view-options')
     .filter({ has: page.getByRole('checkbox', { name: 'Move alone', includeHidden: true }) });
   const inMenu = (await options.count()) > 0;
   if (inMenu && !(await options.evaluate((d) => d.open)))
     await options.locator(':scope > summary').click();
-  const alone = page.getByRole('checkbox', { name: 'Move alone', exact: true });
+  const alone = plan.getByRole('checkbox', { name: 'Move alone', exact: true });
   if (!(await alone.isChecked())) await click(alone);
   check(width, 'Move alone is on', await alone.isChecked());
   if (inMenu) await page.keyboard.press('Escape');

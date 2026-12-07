@@ -10,6 +10,7 @@
 // regress-timeout: 900 (software WebGL draws each wall slowly)
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { roomMode } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -175,6 +176,8 @@ for (const width of [1280, 390]) {
   await btn('Create project').click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await sheet(true);
+  // The room's tools, its import included, show only in Room mode (N474).
+  await roomMode(page, true);
 
   const importBtn = btn('Import room from 3D model');
   check(
@@ -213,10 +216,8 @@ for (const width of [1280, 390]) {
   check(width, 'every wall picture was drawn', !!total && drawn === total, doneText);
 
   await sheet(true);
-  const fold = page.locator('details.room-fold');
-  if (await fold.count()) {
-    if (!(await fold.evaluate((d) => d.open))) await fold.locator('summary').first().click();
-  }
+  // Room mode shows the room as a plain block (N474; the closed fold it opened before is gone there).
+  await roomMode(page, true);
   await page.waitForTimeout(500);
   const summary = await page
     .locator('.room-sum')

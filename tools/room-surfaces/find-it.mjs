@@ -18,6 +18,7 @@ import {
   addRoom,
   roomMode,
   partsRenderButton,
+  goCompose,
 } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -464,8 +465,8 @@ for (const width of [1280, 390]) {
   await dlg.waitFor({ state: 'detached' }).catch(() => {});
 
   // 7. The wall behind a single piece: the sideboard opened from the project shows Wall 1 behind it.
-  const compose = page.getByRole('radio', { name: 'Compose' });
-  if (await compose.isVisible().catch(() => false)) await compose.click();
+  // Back to the drawing: Render left a phone on the Cut list place, where no Compose radio shows (ADR-241).
+  await goCompose(page);
   const r2d = page.getByRole('radio', { name: /^(Front|Plan)$/ });
   if (await r2d.isVisible().catch(() => false)) await r2d.click();
   await sheet(true);
