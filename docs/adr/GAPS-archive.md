@@ -4978,6 +4978,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-657: Audit: corrections after review passes 3 to 5 not re-reviewed
+
+- Status: Done (N495: review pass 6, `docs/research/2026-12-04-architecture-audit/review/pass-6.md`, a separate subagent re-checked the 52 corrections of passes 3 to 5 from all eleven duties against baseline ddd58af: 47 hold, 5 in part, none false; its five minor defects corrected and logged under '## Pass 6' of `review/iteration-log.md`; three of them re-checked by the main session (`git grep -c 'buildModel(' ddd58af -- src/store/designStore.ts` gives 12); `check.py stage3` OK)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L63, L64, L72 (N470, review/specification-diff.md)
+- Missing: A further review of the corrections made after passes 3, 4 and 5. Passes 4 and 5 ran at the same time, and each reviewer applied one perspective to a sample, not all eleven duties to the whole package.
+- Request: Architecture audit specification, requirement 18 (review passes)
+- Questions: none
+- Suggested pick: Re-review the corrected synthesis documents before the first roadmap unit is built
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
 ### G-658: Audit: partial cross-links and proposed-state diagrams
 
 - Status: Done (N495, suggested pick: the first roadmap units are built (MU-12, MU-33), so `diagrams/target/migration-dependencies.mmd` was redrawn 2026-12-07 from `data/migration-plan.json` by unit id, MU-01 to MU-33 with every `dependsOn` edge and the gated units marked; README, roadmap and limitations L61 updated; `tools/architecture-audit/check.py stage3` OK. The rest is left, as the pick says)

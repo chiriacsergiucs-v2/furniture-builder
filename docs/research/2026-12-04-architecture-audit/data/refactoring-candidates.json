@@ -719,7 +719,7 @@
     "stateChanges": "none",
     "sideEffects": "none",
     "adapters": "none",
-    "requiredTests": "Protecting today: 99 test files import it (measured); `tests/core-boundary.test.ts:411` keeps the type files out of cycles. Missing: none Regression acceptance: not applicable",
+    "requiredTests": "Protecting today: 100 test files import it (measured); `tests/core-boundary.test.ts:411` keeps the type files out of cycles. Missing: none Regression acceptance: not applicable",
     "risks": "Churn 48 is the churn of the document shape itself, each change under ADR-011; it is not a sign of a design problem in this file.",
     "complexity": "none",
     "independentlyDeployable": "not applicable",

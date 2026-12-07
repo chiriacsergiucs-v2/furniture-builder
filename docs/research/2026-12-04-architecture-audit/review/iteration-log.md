@@ -332,3 +332,15 @@ in phase order.
 Not corrected in part 2: nothing from the items assigned to it. Outside it: the diagram
 `diagrams/target/migration-dependencies.mmd` was not redrawn for the three new dependency edges and the new unit
 (the roadmap's table of differences from the diagram names them).
+
+## Pass 6
+
+Review: [pass-6.md](pass-6.md), corrections re-review from all eleven duties by a separate subagent, 2026-12-07 (gap
+G-657). Verdict: CONDITIONAL PASS. Of 52 corrections from passes 3 to 5, 47 hold as stated, 5 in part, none is false.
+
+Corrections (2026-12-07): Minor 1, the test files importing `src/core/types.ts` are 100 (`editor-splitability.md`
+item 10, `data/refactoring-candidates.json`); Minor 2, 12 `buildModel` call sites in `designStore.ts`
+(`data/state-ownership.json`); Minor 3, the assistant preview is RC-10's case 8, not a ninth case (MU-01 in
+`migration-roadmap.md` and `data/migration-plan.json`); Minor 4, AUD-004's evidence names all four UI callers of
+`buildModel`; the `AD07B` node reference names `MU13` after the diagram's redraw. Not corrected: the "at least seven
+places" lower bound in `workflow-catalog.md:91` (true as written).

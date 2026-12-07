@@ -632,7 +632,7 @@ Measured: `src/core/types.ts`: 68 lines, cyclomatic max 1, cognitive max 0, long
 - **7. State ownership changes.** none
 - **8. Side-effect migration.** none
 - **9. Compatibility adapters.** none
-- **10. Required tests.** Protecting today: 99 test files import it (measured); `tests/core-boundary.test.ts:411` keeps the type files out of cycles. Missing: none Regression acceptance: not applicable
+- **10. Required tests.** Protecting today: 100 test files import it (measured); `tests/core-boundary.test.ts:411` keeps the type files out of cycles. Missing: none Regression acceptance: not applicable
 - **11. Risks and limitations.** Churn 48 is the churn of the document shape itself, each change under ADR-011; it is not a sign of a design problem in this file.
 - **12. Estimated complexity.** none
 - **13. Independently deployable.** not applicable
