@@ -2312,18 +2312,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-682: Phone view row below the 44 px touch target after N490
-
-- Status: Open
-- Origin: N491 browser run (touch-targets, control-rule, ui-critique), 2026-12-07
-- Missing: At 390 px the View row buttons (Front, 3D, Both, Fronts) are 32 px tall and the segmented box 24.8 px; touch-targets wants 44 px, control-rule 38 or 30 px. Passes on the build before PR #416.
-- Request: User 2026-12-07: Plan/3d/both height smaller (N490)
-- Questions: Keep the smaller row and relax the touch-target rule for it, or restore 44 px taps on phones?
-- Suggested pick: Restore 44 px tap height on coarse pointers, keep the slim look on desktop
-- Work: Low
-- Impact: Medium
-- Necessity: Medium-high
-
 ### G-683: Quick counts card over 3D fails at 1280 px after N490
 
 - Status: Open

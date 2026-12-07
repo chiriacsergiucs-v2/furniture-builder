@@ -47,6 +47,9 @@ const audit = (page, scope) =>
     const isLink = (e) => e.matches('.link, .btn.link, .danger-link, a:not(.btn)');
     // Library rows and catalog item tiles are cards (picture, name, size; cd5585ee), not one-line controls.
     const exempt = (e) => e.closest('ul.library .row-btn, ul.items button.tile');
+    // The View row (View and Fronts over the stage) is slim by the user's choice (G-682, user 2026-12-07: keep 32 px
+    // everywhere): its sizes are not measured; its labels are still checked.
+    const slim = (e) => e.closest('.stage-tools .segmented');
     for (const root of roots) {
       const controls = root.querySelectorAll(
         'button, [role=tab], [role=radio], summary.btn, label.btn, a.btn, select, input.input, .field > input, .mm, .counter, .search',
@@ -111,6 +114,7 @@ const audit = (page, scope) =>
           icons.push(
             `${tag(e)} "${name(e)}" ${Math.round(r.width)}×${Math.round(r.height)}${e.getAttribute('aria-label') ? '' : ', no aria-label'}`,
           );
+        if (slim(e)) continue;
         sizes.push({
           what: `${tag(e)} "${name(e)}"`,
           kind,
@@ -121,7 +125,7 @@ const audit = (page, scope) =>
         });
       }
       for (const s of root.querySelectorAll('.segmented')) {
-        if (seen.has(s) || !shown(s)) continue;
+        if (seen.has(s) || !shown(s) || slim(s)) continue;
         seen.add(s);
         const r = s.getBoundingClientRect();
         sizes.push({

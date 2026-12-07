@@ -36,6 +36,8 @@ const smallTargets = (page) =>
         continue;
       // The quick-count card is smaller on phones by the user's choice (N121, overrides the 44 px rule for it).
       if (e.closest('.count-stepper')) continue;
+      // And the View row (View and Fronts over the stage) is slim by the user's choice (G-682, user 2026-12-07: keep 32 px everywhere).
+      if (e.closest('.stage-tools .segmented')) continue;
       if (e.matches('input') && e.closest('.mm, .search')) continue; // the field box is the target
       if (r.width < 43.5 || r.height < 43.5)
         out.push(
