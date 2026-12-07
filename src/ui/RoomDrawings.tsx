@@ -353,12 +353,23 @@ export function RoomPlan({
         <SelectTip box />
         {/* Checkboxes like Fronts and Clear.: one toggle style in the row (ADR-120). On a phone Snap and the
             clearances sit behind Options; Fronts and Select stay in the row (ADR-144, G-269). */}
-        <ViewOptions menu={inOptions('snap', phone)}>
-          <Toggle label={t('Snap')} checked={snapOn} onChange={setSnapOn} />
-          {/* Move alone (ADR-251): Alt for connections, with a touch path; this session only. */}
-          <Toggle label={t('Move alone')} checked={moveAlone} onChange={setMoveAlone} />
-          <ZoneToolbar on={showZones} onChange={setShowZones} />
-        </ViewOptions>
+        {/* Move alone (ADR-251): Alt for connections, with a touch path; this session only. On a desktop it sits
+            behind Options so Fronts, Select, Snap and Clear. keep one row (G-679). */}
+        {inOptions('snap', phone) ? (
+          <ViewOptions menu>
+            <Toggle label={t('Snap')} checked={snapOn} onChange={setSnapOn} />
+            <Toggle label={t('Move alone')} checked={moveAlone} onChange={setMoveAlone} />
+            <ZoneToolbar on={showZones} onChange={setShowZones} />
+          </ViewOptions>
+        ) : (
+          <>
+            <Toggle label={t('Snap')} checked={snapOn} onChange={setSnapOn} />
+            <ZoneToolbar on={showZones} onChange={setShowZones} />
+            <ViewOptions menu>
+              <Toggle label={t('Move alone')} checked={moveAlone} onChange={setMoveAlone} />
+            </ViewOptions>
+          </>
+        )}
       </div>
       <InfoTip label={t('About the plan')}>
         <span className="info-lead">
