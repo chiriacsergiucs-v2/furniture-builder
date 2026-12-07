@@ -120,6 +120,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "button Room",
     "fold History (closed)",
     "button Edit history",
@@ -133,6 +134,7 @@
     "Selected: Whole cabinet.",
     "Draw the room first: a piece goes against its walls.",
     "No piece on its left at this height; set “From left” to place it.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | several pieces | 1280": [
@@ -232,6 +234,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "button Room",
     "fold History (closed)",
     "button Edit history",
@@ -245,6 +248,7 @@
     "600 × 578 mm of floor, 720 mm high",
     "Draw the room first: a piece goes against its walls.",
     "No piece on its left at this height; set “From left” to place it.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | a group, nothing selected | 1280": [
@@ -382,6 +386,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "region Groups",
     "button Group 12 pieces",
     "button Ungroup Group 1",
@@ -400,6 +405,7 @@
     "600 × 578 mm of floor, 720 mm high",
     "Draw the room first: a piece goes against its walls.",
     "No piece on its left at this height; set “From left” to place it.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | a locked piece | 1280": [
@@ -477,6 +483,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "button Room",
     "fold History (closed)",
     "button Edit history",
@@ -492,6 +499,7 @@
     "Selected: Whole cabinet.",
     "Draw the room first: a piece goes against its walls.",
     "Locked — unlock to move. It stays 0 mm from the left and 0 mm from the back, front faces you; turn, place and gap are off until it is unlocked. Its size and boards can still be changed.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | project settings | 1280": [
@@ -656,6 +664,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "button Room",
     "fold History (closed)",
     "button Edit history",
@@ -669,6 +678,7 @@
     "Selected: Whole cabinet.",
     "Draw the room first: a piece goes against its walls.",
     "No piece on its left at this height; set “From left” to place it.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | several pieces | 390": [
@@ -768,6 +778,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "button Room",
     "fold History (closed)",
     "button Edit history",
@@ -781,6 +792,7 @@
     "600 × 578 mm of floor, 720 mm high",
     "Draw the room first: a piece goes against its walls.",
     "No piece on its left at this height; set “From left” to place it.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | a group, nothing selected | 390": [
@@ -918,6 +930,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "region Groups",
     "button Group 12 pieces",
     "button Ungroup Group 1",
@@ -936,6 +949,7 @@
     "600 × 578 mm of floor, 720 mm high",
     "Draw the room first: a piece goes against its walls.",
     "No piece on its left at this height; set “From left” to place it.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | a locked piece | 390": [
@@ -1013,6 +1027,7 @@
     "button Guidance: standing a piece up",
     "h4 Merge",
     "button Merge with right piece Base cabinet",
+    "h4 Split",
     "button Room",
     "fold History (closed)",
     "button Edit history",
@@ -1028,6 +1043,7 @@
     "Selected: Whole cabinet.",
     "Draw the room first: a piece goes against its walls.",
     "Locked — unlock to move. It stays 0 mm from the left and 0 mm from the back, front faces you; turn, place and gap are off until it is unlocked. Its size and boards can still be changed.",
+    "It has no divider or fixed shelf across the whole piece to split at.",
     "Loading…"
   ],
   "panel | project settings | 390": [

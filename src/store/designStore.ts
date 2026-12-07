@@ -33,6 +33,7 @@ import {
   settleConnections,
 } from '../core/connections';
 import { mergeItems } from '../core/merge';
+import { splitItem } from '../core/split';
 import { describeChange } from '../core/history';
 import { insertTemplate } from '../core/insertTemplate';
 import { addLinkedCopy, linkIdentical, propagateLinks } from '../core/linked';
@@ -707,6 +708,19 @@ export const useDesign = create<State>((rawSet, get) => {
       if (why) return [why];
       set({ selectedItemId: res.mergedId });
       return res.issues;
+    },
+    splitItem: (id, index) => {
+      const p = get().project;
+      if (!p) return [t('No project is open.')];
+      const res = splitItem(p, id, index);
+      if (!res.ids) {
+        set({ notice: res.issues.join(' ') });
+        return res.issues;
+      }
+      const why = commitProject(res.project);
+      if (why) return [why];
+      set({ selectedItemId: res.ids[0] });
+      return [];
     },
     replaceItem: (id, design, opts) => {
       const { project: p, projectModel: pm } = get();

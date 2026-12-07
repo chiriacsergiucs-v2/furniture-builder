@@ -440,4 +440,11 @@ export const ru_project = {
     'Тяните, чтобы сдвинуть стену шагом 10 мм. Отмена вернёт её. Изделия и проёмы остаются на месте.',
   'Wall {n} · {len} mm · moved {by} mm': 'Стена {n} · {len} мм · сдвинута на {by} мм',
   'Tap to edit wall {n}': 'Нажмите, чтобы изменить стену {n}',
+  Split: 'Разделить',
+  'Split at divider {n}: {a} left, {b} right':
+    'Разделить по перегородке {n}: {a} слева, {b} справа',
+  'Split at fixed shelf {n}: {a} top, {b} bottom':
+    'Разделить по неподвижной полке {n}: {a} сверху, {b} снизу',
+  'Split “{name}” into two pieces? The divider goes and each piece gets its own board there; the outside size stays the same. Undo brings the piece back.':
+    'Разделить «{name}» на два изделия? Перегородка убирается, и у каждого изделия на её месте появляется своя плита; наружный размер не меняется. Отмена вернёт изделие.',
 } satisfies Record<string, string>;

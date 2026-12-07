@@ -782,4 +782,25 @@ export const ru_core2 = {
     '{name} движется вместе с ним и упирается в стену {n}; «Двигать отдельно» двигает изделие одно.',
   '{name} would go into wall {n}, so it stays.':
     '{name} остаётся на месте: иначе зайдёт в стену {n}.',
+  'Only a cabinet can be split (not corners, desks, frames, panels or panel sets).':
+    'Разделить можно только шкаф (не угловой, не стол, не каркас, не щит и не набор щитов).',
+  'It has no divider or fixed shelf across the whole piece to split at.':
+    'В нём нет перегородки или неподвижной полки через всё изделие, по которой можно разделить.',
+  'Its size, turn, boards or construction is locked; unlock it first.':
+    'Его размер, поворот, плиты или конструкция заблокированы; сначала разблокируйте.',
+  'It is turned at an angle.': 'Оно повёрнуто под углом.',
+  'A front covers the whole piece across the dividers; remove it first.':
+    'Фасад закрывает всё изделие поверх перегородок; сначала уберите его.',
+  'Its rows are staggered; a staggered split cannot be cut.':
+    'Его ряды смещены; смещённое деление разрезать нельзя.',
+  'Fix the errors in this piece first.': 'Сначала исправьте ошибки в этом изделии.',
+  'The piece is not in the project.': 'Этого изделия нет в проекте.',
+  'There is no such divider to split at.': 'Такой перегородки для разделения нет.',
+  'The part next to the cut would have no room left.':
+    'Для части рядом с разрезом не останется места.',
+  'One of the two pieces would not fit its contents; the split was not made.':
+    'Одно из двух изделий не вместит своё содержимое; разделение не выполнено.',
+  'One of the two pieces would be too narrow.': 'Одно из двух изделий будет слишком узким.',
+  'It sits on another piece and is turned sideways; place it on the floor first.':
+    'Оно стоит на другом изделии и повёрнуто боком; сначала поставьте его на пол.',
 } satisfies Record<string, string>;

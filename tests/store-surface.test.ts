@@ -168,6 +168,7 @@ const ACTIONS = [
   'setTurnLocked',
   'setWorktopEdge',
   'setWorktopJoint',
+  'splitItem',
   'startDrawRoom',
   'startScalePlan',
   'stepCount',
