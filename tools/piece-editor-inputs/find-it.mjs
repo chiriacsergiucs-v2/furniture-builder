@@ -1,6 +1,6 @@
 // Production acceptance for ADR-199: start from the bare app and use visible controls at both widths.
 import { launchBrowser, previewUrl, outDir, projectSchema } from '../lib/harness.mjs';
-import { goCompose, openPieceEditor } from '../lib/steps.mjs';
+import { goCompose, openPieceEditor, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 const url = previewUrl('http://127.0.0.1:4173/furniture-builder/');
 const out = outDir('/tmp/furniture-piece-editor-acceptance');
@@ -73,9 +73,13 @@ try {
     await page.screenshot({ path: `${out}/drawer-invalid-${width}.png` });
     await mm.fill('200');
     await mm.press('Enter');
-    await page
-      .getByRole('button', { name: 'Select the divided space around this one', exact: true })
-      .click();
+    // "Select the divided space around this one" is gone (user 2026-12-07, N490): Esc goes up (from a space of the
+    // interior to the whole piece, as taps do), and "Edit the interior" selects the divided interior again.
+    await mm.blur();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    await sheet();
+    await page.getByRole('button', { name: /Edit the interior/ }).click();
     await page.getByRole('button', { name: 'Left', exact: true }).click();
     await page.getByRole('radio', { name: 'Right', exact: true }).click();
     await page.getByRole('radio', { name: 'Pair', exact: true }).click();
@@ -129,7 +133,7 @@ try {
       .click();
     await sheet();
     await openPieceEditor(page);
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     const dialog = page.getByRole('dialog', { name: /^Settings:/ });
     check(
       'Settings disables only the locked width',

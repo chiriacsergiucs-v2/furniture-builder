@@ -8,7 +8,7 @@
 // scroll. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow } from '../lib/steps.mjs';
+import { pickCatalogRow, moreItem, moreItemLocator } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -40,8 +40,9 @@ for (const width of [1280, 390]) {
     .first()
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  const material = page.getByRole('button', { name: 'Material', exact: true });
-  check(width, 'Material button in the header bar', await material.isVisible());
+  // Material moved from the header bar into the More menu (user 2026-12-07, N490).
+  const material = await moreItemLocator(page, 'Material');
+  check(width, 'Material item in the More menu', await material.isVisible());
   await material.click();
   const md = page.locator('dialog[open]', { has: page.getByRole('heading', { name: 'Material' }) });
   await md.waitFor({ state: 'visible' });
@@ -96,7 +97,7 @@ for (const width of [1280, 390]) {
   check(width, 'No horizontal scroll (single piece)', await noScroll());
 
   // 2. Settings has no Materials or Part boards group.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   const sd = page.locator('dialog[open]').last();
   check(
     width,
@@ -137,7 +138,7 @@ for (const width of [1280, 390]) {
     (await card.locator('summary', { hasText: /^Finish$/ }).count()) === 0,
   );
   await sheet(false);
-  await material.click();
+  await moreItem(page, 'Material');
   await md.waitFor({ state: 'visible' });
   check(
     width,
@@ -167,7 +168,7 @@ for (const width of [1280, 390]) {
   await md.getByRole('button', { name: 'Close' }).click();
 
   // 4. Project settings has no Carcass / Front / Back board select.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   const ps = page.locator('dialog[open]').last();
   check(
     width,

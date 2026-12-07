@@ -11,6 +11,7 @@ import {
   pickCatalogRow,
   addRoom,
   roomMode,
+  moreItem,
 } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -137,7 +138,7 @@ for (const width of [1440, 375]) {
   // Run parts (Suggest run parts, scribe, Keep up to date) are in the project's top-bar Settings dialog
   // (ADR-080, ADR-160: ProjectPanel mode 'configure').
   const openProjectSettings = async () => {
-    await click(btn('Settings'));
+    await moreItem(page, 'Settings');
     await dlg.getByRole('region', { name: 'Run parts' }).waitFor();
   };
   const closeDialog = async () => {
@@ -239,7 +240,7 @@ for (const width of [1440, 375]) {
     await selectPiece(i);
     await openPieceEditor(page);
     // The construction choices are in the piece editor's Settings (ADR-160, ADR-247).
-    await click(btn('Settings'));
+    await moreItem(page, 'Settings');
     await click(page.getByRole('radio', { name: 'Under the sides' }));
     await closeDialog();
     await click(btn('Back to project', false));
@@ -291,7 +292,7 @@ for (const width of [1440, 375]) {
   const before = (await partsCsv()).split('\n').filter((l) => /: Ușă/.test(l));
   // The finish is the top-bar Material dialog since ADR-163/ADR-247 (was the card's Finish group, ADR-117):
   // Apply to "Group" (the run this item stands in, the old "This run"), Parts "Fronts", a Board, Apply material.
-  await click(btn('Material'));
+  await moreItem(page, 'Material');
   const finish = dlg;
   check(
     width,

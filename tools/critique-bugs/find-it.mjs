@@ -5,7 +5,7 @@
 // visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow } from '../lib/steps.mjs';
+import { pickCatalogRow, moreItem } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -92,7 +92,7 @@ for (const width of [390, 1280]) {
   await page.locator('main.work').waitFor({ state: 'visible' });
 
   // 2. Settings › Run parts: nothing spills past its card.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   const runParts = dlg.getByRole('region', { name: 'Run parts' });
   await runParts.waitFor();
   await runParts.getByRole('button', { name: /^Suggest/ }).scrollIntoViewIfNeeded();
@@ -202,7 +202,7 @@ for (const width of [390, 1280]) {
   await page.getByRole('button', { name: 'New single piece' }).click();
   await pickCatalogRow(dlg);
   await page.locator('main.work').waitFor({ state: 'visible' });
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   const whole = dlg.getByRole('heading', { name: 'Whole cabinet' });
   await whole.waitFor();
   const wh = await whole.evaluate((e) => {

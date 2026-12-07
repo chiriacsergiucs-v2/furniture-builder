@@ -327,18 +327,8 @@ for (const width of [1440, 390]) {
   await show3d();
   const canvas = page.locator('.view.three canvas');
   await canvas.waitFor({ state: 'visible', timeout: 20000 });
-  {
-    // The Simple look draws fast enough in a software-rendered browser.
-    const menu = page
-      .locator('details.view-options')
-      .filter({ has: page.getByRole('radio', { name: 'Simple', includeHidden: true }) });
-    const inMenu = (await menu.count()) > 0;
-    if (inMenu && !(await menu.evaluate((d) => d.open)))
-      await menu.locator(':scope > summary').click();
-    await page.getByRole('radio', { name: 'Simple' }).click();
-    if (inMenu) await page.keyboard.press('Escape');
-    await page.waitForTimeout(1200);
-  }
+  // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
+  await page.waitForTimeout(1200);
   const tools3d = page.getByRole('toolbar', { name: 'Place pieces in 3D' });
   const move3d = tools3d.getByRole('button', { name: 'Move', exact: true });
   if ((await move3d.getAttribute('aria-pressed')) !== 'true') await move3d.click();

@@ -4944,3 +4944,15 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium-high
+
+### G-680: Browser find-it scripts still use the removed UI (breadcrumb, Up one level, Fronts checkbox, Look, Section, Isolate, Export scene, bar Settings/Material)
+
+- Status: Done (N491, 2026-12-07: scripts rewritten for PR #416; ran by me in Chromium on the production preview: drill-select, editor-nav, material (2), one-phone-editor, drawer-shell, mobile-middle, piece-size all PASS; catch-up 101/101 on a test-backend build. Subagent full pass reported 85/102 (24/102 before); the rest are G-682, G-683, G-684)
+- Origin: N490, UI trim (user 2026-12-07)
+- Missing: tools/lib/steps.mjs selectionDepth reads the removed 'Where this space sits' path; about 47 `tools/*/find-it*.mjs` scripts query removed controls (grep list in N490). They were not run or updated in this burst.
+- Request: user 2026-12-07: remove breadcrumb, Up one level, realistic, section, isolate, exports; move Settings/Material/theme/account into the menu; Fronts as a button
+- Questions: none
+- Suggested pick: Rewrite selectionDepth from the drawer title and selection state, then run pnpm regress and fix each script
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium

@@ -146,8 +146,9 @@ for (const width of [1280, 390]) {
   );
   check(
     width,
-    'no "Inside this piece" needed',
-    !(await page.getByRole('region', { name: 'Inside this piece' }).isVisible()),
+    'no piece editor section (#inside-piece) needed',
+    // The section lost its "Inside this piece" title (user 2026-12-07, N490): found by its id.
+    !(await page.locator('#inside-piece').isVisible()),
   );
   await sheet(false);
   const planRadio = page.getByRole('radio', { name: /^(Front|Plan)$/ });
@@ -176,7 +177,7 @@ for (const width of [1280, 390]) {
     await page.mouse.click(p.x + p.width / 2, p.y + p.height / 2);
     await page.waitForTimeout(300);
   };
-  const inside = page.getByRole('region', { name: 'Inside this piece' });
+  const inside = page.locator('#inside-piece');
   await tapPlan();
   await sheet(true);
   check(
@@ -188,11 +189,10 @@ for (const width of [1280, 390]) {
   await sheet(false);
   await tapPlan();
   await sheet(true);
-  // ADR-160: the phone sheet hides the space's heading (`.side .insp-head`); its path ends at the space instead.
+  // ADR-160: the phone sheet hides the space's heading (`.side .insp-head`); the peek row names the level reached
+  // ("Sideboard › Interior") now the path "Where this space sits" is gone (user 2026-12-07, N490).
   const spaceShown = phone
-    ? inside
-        .getByRole('navigation', { name: 'Where this space sits' })
-        .locator('[aria-current="true"]', { hasText: 'Interior' })
+    ? page.locator('.sheet-peek', { hasText: /› Interior/ })
     : inside.getByRole('heading', { name: 'Divided space' });
   check(
     width,

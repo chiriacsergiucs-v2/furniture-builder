@@ -53,8 +53,13 @@ for (const width of [1280, 390]) {
     if (await allPieces.isVisible().catch(() => false)) await click(allPieces);
   };
   const addBase = async () => {
-    if (phone) await click(peekRow.getByRole('button', { name: 'Add a piece to the project' }));
-    else {
+    if (phone) {
+      // With a piece selected the peek row holds only Edit and Duplicate (user 2026-12-07, N490): Esc clears the
+      // selection, which brings back "Add a piece to the project".
+      const add = peekRow.getByRole('button', { name: 'Add a piece to the project' });
+      if (!(await add.isVisible().catch(() => false))) await page.keyboard.press('Escape');
+      await click(add);
+    } else {
       await showList();
       await click(side.getByRole('button', { name: 'Add a piece' }));
     }
@@ -173,19 +178,8 @@ for (const width of [1280, 390]) {
 
   // 4. 3D view → Move on → "Move alone" beside it, not pressed.
   await show3d();
-  {
-    // The Simple look draws fast enough in a software-rendered browser (as tools/connections).
-    const menu = page
-      .locator('details.view-options')
-      .filter({ has: page.getByRole('radio', { name: 'Simple', includeHidden: true }) });
-    const inMenu = (await menu.count()) > 0;
-    if (inMenu && !(await menu.evaluate((d) => d.open)))
-      await menu.locator(':scope > summary').click();
-    const simple = page.getByRole('radio', { name: 'Simple' });
-    if (await simple.isVisible().catch(() => false)) await simple.click();
-    if (inMenu) await page.keyboard.press('Escape');
-    await page.waitForTimeout(1200);
-  }
+  // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
+  await page.waitForTimeout(1200);
   check(width, 'no "Move alone" while Move is off', (await alone.count()) === 0);
   if ((await move.getAttribute('aria-pressed')) !== 'true') await click(move);
   check(width, '3D: "Move" is pressed', (await move.getAttribute('aria-pressed')) === 'true');

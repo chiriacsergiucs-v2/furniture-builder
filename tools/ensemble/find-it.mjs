@@ -13,6 +13,7 @@ import {
   openTab,
   showPieces,
   pickCatalogRow,
+  moreItem,
 } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -238,7 +239,7 @@ for (const width of [1440, 375]) {
   await page.getByRole('button', { name: 'New single piece' }).click();
   await pickCatalogRow(dlg);
   await page.locator('main.work').waitFor({ state: 'visible' });
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   await page.getByRole('dialog', { name: /^Settings: / }).waitFor();
   await dlg.locator('summary', { hasText: 'Boards, sheets and saw cut' }).click();
   check(

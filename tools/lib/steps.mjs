@@ -74,12 +74,51 @@ export async function openTab(page, name) {
 }
 
 /**
+ * The Render button (ADR-068): it moved from the 3D view's options to the Parts output's actions, beside "Client sheet"
+ * (user 2026-12-07, N490). Shows the results (`goBuild`) on the Parts tab and returns the button there, unclicked.
+ */
+export async function partsRenderButton(page) {
+  await goBuild(page);
+  await openTab(page, /^Parts/);
+  const tab = page.getByRole('tab', { name: /^Parts/ }).first();
+  const id = await tab.getAttribute('aria-controls');
+  const panel = id ? page.locator(`[id="${id}"]`) : page;
+  return panel.getByRole('button', { name: 'Render', exact: true });
+}
+
+/**
  * Open every page of the paged catalog lists (N311): tap each "Show … more" until none is left, so a script that measures
  * every card sees them all. A script that measures the default page leaves the lists as they open.
  */
 export async function showAllRows(page) {
   const more = page.locator('.group-more button');
   for (let guard = 0; guard < 200 && (await more.count()) > 0; guard++) await more.first().click();
+}
+
+/**
+ * Open the app bar's ⋯ More menu (`details.menu.more`, summary "More") and click the item named `name` (a string or a
+ * RegExp). Settings, Material, the theme ("Switch to the light theme"/"Switch to the dark theme") and the account
+ * ("Account") moved there from the bar (user 2026-12-07, N490); Settings and Material show only in the editor with a
+ * design open. Items inside a closed <details> cannot be clicked in a real browser, so the menu is opened first.
+ */
+export async function moreItem(page, name) {
+  await (await moreItemLocator(page, name)).click();
+}
+
+/** Open the ⋯ More menu (if closed) and return its item `name` (a string matches exactly, or a RegExp), unclicked. */
+export async function moreItemLocator(page, name) {
+  const menu = page.locator('details.menu.more').first();
+  if (!(await menu.evaluate((d) => d.open))) await menu.locator('summary').click();
+  return menu
+    .locator('.menu-items')
+    .getByRole('button', { name, exact: typeof name === 'string' })
+    .first();
+}
+
+/** Close the ⋯ More menu if it is open (Escape, as a user would). */
+export async function closeMore(page) {
+  const menu = page.locator('details.menu.more').first();
+  if (await menu.evaluate((d) => d.open)) await page.keyboard.press('Escape');
 }
 
 // ---- The one phone editor (ADR-312): the sheet with its handle, peek row, short path and folds -------------------
@@ -111,35 +150,23 @@ export async function skipHints(page) {
 }
 
 /**
- * How deep the selection is, read from the sheet: 0 nothing, 1 the whole piece, then one per level of the path
- * "Where this space sits" (piece / … / level reached; "…" names how many levels it hides).
+ * How deep the selection is: 0 nothing, 1 the whole piece, then one per level below it. Read from the drawer's Structure
+ * tree (ADR-268, the tree "Whole piece tree"): the selected row's aria-level is the depth (the whole piece is level 1, a
+ * space tree's root level 2, each split one more). The tree is in the DOM even while its Structure group is folded (a
+ * phone). Where no tree shows (a project piece selected but not entered), the peek row's "Selected: …" means 1. The path
+ * "Where this space sits" this read before is gone (user 2026-12-07, N490).
  */
 export async function selectionDepth(page) {
-  const where = page
-    .locator('aside.side')
-    .getByRole('navigation', { name: 'Where this space sits' });
-  if ((await where.count()) === 0) {
-    const peek =
-      (await page
-        .locator('.sheet-peek')
-        .innerText()
-        .catch(() => '')) ?? '';
-    return /^Selected:/.test(peek.trim()) ? 1 : 0;
-  }
-  const more = where.getByRole('button', { name: /^Show the \d+ levels? between$/ });
-  const hidden = (await more.count())
-    ? Number(/\d+/.exec((await more.getAttribute('aria-label')) ?? '')?.[0] ?? 0)
-    : 0;
-  const current = await where.locator('[aria-current="true"]').count();
-  // Every crumb button but Up one level and "…" is a level above the one reached (the piece first).
-  const crumbs = await where
-    .getByRole('button')
-    .evaluateAll(
-      (bs) =>
-        bs.filter((b) => !b.classList.contains('up-level') && !b.hasAttribute('aria-expanded'))
-          .length,
-    );
-  return crumbs + hidden + current;
+  const row = page
+    .locator('aside.side [role="tree"] [role="treeitem"][aria-selected="true"]')
+    .first();
+  if (await row.count()) return Number((await row.getAttribute('aria-level')) ?? 0);
+  const peek =
+    (await page
+      .locator('.sheet-peek')
+      .innerText()
+      .catch(() => '')) ?? '';
+  return /^Selected:/.test(peek.trim()) ? 1 : 0;
 }
 
 /** Tap the drawing at `loc` until the selection is `depth` levels deep (each tap goes one space smaller, ADR-083). */

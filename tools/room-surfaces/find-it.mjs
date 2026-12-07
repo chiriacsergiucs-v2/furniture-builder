@@ -5,16 +5,22 @@
 // sideboard and a room; Wall 1 › Colour (its 50 mm band on the plan); Room › "Floor background" (Colour, then a
 // Picture); Room › "Plan picture" › "Add a plan picture" › "Set the scale" (two taps on the plan) › "Known length"
 // (the picture's size on the plan follows) › "Show the plan picture" › "Remove the plan picture"; a 3D model from My
-// 3D models "Placed" › "On a piece", dragged on the plan (lifted onto the floor, one undo step); the 3D toolbar's ⋯
-// menu with "View in AR" (navigator.xr stubbed: the request must be `immersive-ar` with `hit-test` required) and
-// "Export for AR (.usdz)" (a zip holding a .usda, no request leaves the device); Render › "Engine: {name}" and the
+// 3D models "Placed" › "On a piece", dragged on the plan (lifted onto the floor, one undo step); the 3D toolbar's
+// "View in AR" (navigator.xr stubbed: the request must be `immersive-ar` with `hit-test` required; the ⋯ menu and
+// "Export for AR (.usdz)" are gone, N490); Parts › Render › "Engine: {name}" and the
 // first 8 samples; and the wall behind the sideboard opened with "Edit this piece". Not part of `pnpm test`.
 // Not checked here: AR on a real phone (Android View in AR, iPhone AR Quick Look); that needs the devices.
 // regress-timeout: 900 (both widths, with the picture steps, run longer than the default 300 s; `pnpm regress` reads this line)
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { openPieceEditor, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
+import {
+  openPieceEditor,
+  pickCatalogRow,
+  addRoom,
+  roomMode,
+  partsRenderButton,
+} from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const url = previewUrl();
 const out = outDir();
@@ -362,7 +368,7 @@ for (const width of [1280, 390]) {
   await sheet(true);
   check(width, 'one Undo puts it back on the piece (one undo step)', await onPiece());
 
-  // 5. 3D: the ⋯ menu with View in AR (stubbed WebXR) and Export for AR (.usdz).
+  // 5. 3D: View in AR (stubbed WebXR).
   await sheet(false);
   const build = page.getByRole('radio', { name: /Build & Preview/ });
   if (await build.isVisible().catch(() => false)) await build.click();
@@ -370,49 +376,20 @@ for (const width of [1280, 390]) {
   if (await r3d.isVisible().catch(() => false)) await r3d.click();
   await page.locator('.view.three canvas').first().waitFor({ timeout: 30000 });
   await page.waitForTimeout(2000);
-  const more = page.getByRole('group', { name: 'More 3D actions' });
-  const openMore = async () => {
-    if (!(await more.isVisible().catch(() => false)))
-      await page.locator('details.three-more > summary').click();
-  };
-  await openMore();
+  // View in AR is a direct button in the 3D view's tools; the ⋯ menu and Export for AR (.usdz) are gone (user
+  // 2026-12-07, N490).
+  const viewAr = page.getByRole('button', { name: 'View in AR', exact: true });
   check(
     width,
-    'the 3D toolbar ⋯ shows "Export for AR (.usdz)"',
-    await more.getByRole('button', { name: 'Export for AR (.usdz)' }).isVisible(),
+    'the 3D toolbar shows "View in AR" (immersive-ar supported)',
+    await viewAr.isVisible(),
   );
-  check(
-    width,
-    'the 3D toolbar ⋯ shows "View in AR" (immersive-ar supported)',
-    await more.getByRole('button', { name: 'View in AR' }).isVisible(),
-  );
-  const clipped = await more
-    .getByRole('button')
-    .evaluateAll((bs) =>
-      bs.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent),
-    );
-  check(width, 'the ⋯ menu labels are not clipped', clipped.length === 0, clipped.join(', '));
-  await page.screenshot({ path: `${out}/room-surfaces-3d-menu-${width}.png` });
-  const before = remote.length;
-  const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60000 }),
-    more.getByRole('button', { name: 'Export for AR (.usdz)' }).click(),
-  ]);
-  const file = `${out}/${download.suggestedFilename()}`;
-  await download.saveAs(file);
-  const bytes = readFileSync(file);
-  check(
-    width,
-    'Export for AR downloads <name>.usdz: a zip holding model.usda',
-    download.suggestedFilename().endsWith('.usdz') &&
-      bytes.subarray(0, 2).toString() === 'PK' &&
-      bytes.includes(Buffer.from('model.usda')) &&
-      bytes.includes(Buffer.from('#usda 1.0')),
-    `${download.suggestedFilename()} ${bytes.length} bytes`,
-  );
-  check(width, 'Export for AR makes no request off the device', remote.length === before);
-  await openMore();
-  await more.getByRole('button', { name: 'View in AR' }).click();
+  const clipped = await viewAr.evaluate((b) => b.scrollWidth > b.clientWidth + 1);
+  check(width, 'the "View in AR" label is not clipped', !clipped);
+  await page.screenshot({ path: `${out}/room-surfaces-3d-tools-${width}.png` });
+  // removed (user 2026-12-07, N490): 'the 3D toolbar ⋯ shows "Export for AR (.usdz)"', 'Export for AR downloads
+  // <name>.usdz: a zip holding model.usda' and 'Export for AR makes no request off the device'.
+  await viewAr.click();
   await page.waitForTimeout(500);
   const xr = await page.evaluate(() => window.__xr);
   check(
@@ -443,14 +420,8 @@ for (const width of [1280, 390]) {
     }
   });
   const expected = hasAdapter ? 'WebGPU' : 'WebGL 2';
-  // A phone keeps Render under the view's Options (N82).
-  const renderBtn = page.getByRole('button', { name: 'Render' });
-  if (!(await renderBtn.isVisible().catch(() => false)))
-    await page
-      .locator('details.view-options')
-      .evaluateAll((ds) => ds.forEach((d) => (d.open = true)))
-      .catch(() => {});
-  await click(renderBtn);
+  // Render sits in the Parts output beside "Client sheet" (user 2026-12-07, N490).
+  await click(await partsRenderButton(page));
   await dlg.getByRole('heading', { name: 'Render a picture' }).waitFor();
   const engine = dlg.getByText(/^Engine: /);
   await engine.waitFor({ timeout: 10000 }).catch(() => {});

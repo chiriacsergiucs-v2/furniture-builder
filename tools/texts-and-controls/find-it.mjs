@@ -9,6 +9,7 @@
 // - Arrow keys on Editor mode (G-361).
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { moreItem } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -135,7 +136,7 @@ for (const width of [375, 390, 1280]) {
   }
 
   // 2. Settings › Boards, sheets and saw cut: the Materials rows.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   await dlg.getByRole('heading', { name: /^Settings: / }).waitFor();
   const boards = dlg.locator('details', {
     has: page.locator('summary', { hasText: 'Boards, sheets and saw cut' }),

@@ -2,9 +2,9 @@
 // against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/move-3d/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text: a project with a base cabinet, the
-// 3D view, **Move**, a drag on the piece that changes its "From left", one **Undo** putting it back, **Turn 90° ↺**
-// turning it, and with Move off a drag that turns the view and moves nothing. Desktop drags with the mouse; the phone
-// with real touch (CDP). Not part of `pnpm test`.
+// 3D view, **Move**, a drag on the piece that changes its "From left", one **Undo** putting it back, and with Move off
+// a drag that turns the view and moves nothing (the 3D Turn 90° buttons are gone, N490). Desktop drags with the mouse;
+// the phone with real touch (CDP). Not part of `pnpm test`.
 // ADR-201 (G-351): the piece card has no "Turn" radiogroup any more (the typed rotation is hidden, TYPED_ROTATION), so
 // the turn is read from the plan piece's name, "<name>, W by D mm", whose W and D swap after a quarter turn; and a
 // phone opens Build & Preview in 2D (ADR-144), so `to3d()` taps "3D" there too.
@@ -171,19 +171,8 @@ for (const width of [1440, 390]) {
   await page.locator('main.work').waitFor({ state: 'visible' });
   await addBase();
   await to3d();
-  // The Simple look draws fast enough in a software-rendered browser (it is kept on this device).
-  {
-    // The Options menu that holds the Look (on a phone the plan has its own Options menu too).
-    const menu = page
-      .locator('details.view-options')
-      .filter({ has: page.getByRole('radio', { name: 'Simple', includeHidden: true }) });
-    const inMenu = (await menu.count()) > 0;
-    if (inMenu && !(await menu.evaluate((d) => d.open)))
-      await menu.locator(':scope > summary').click();
-    await page.getByRole('radio', { name: 'Simple' }).click();
-    if (inMenu) await page.keyboard.press('Escape');
-    await page.waitForTimeout(800);
-  }
+  // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
+  await page.waitForTimeout(800);
   check(width, 'the 3D view shows the project', await canvas.isVisible());
   check(width, 'a "Move" button is over the 3D view', await move.isVisible());
   await shot('start');
@@ -227,31 +216,9 @@ for (const width of [1440, 390]) {
   const undone = await read();
   check(width, 'one Undo puts it back', undone.x === start.x, `${undone.x}`);
 
-  // 4. Turn 90° ↺ over the 3D view turns the selected piece.
-  await click(move);
-  if ((await move.getAttribute('aria-pressed')) !== 'true') await click(move);
-  // Pressing the piece with Move on selects it (a tap without moving).
-  const r = await canvas.boundingBox();
-  if (phone) await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
-  else await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
-  await page.waitForTimeout(300);
-  const turnBtn = tools.getByRole('button', { name: /Turn 90° anticlockwise/ });
-  check(
-    width,
-    '"Turn 90° ↺" shows over the 3D view for the selected piece',
-    await turnBtn.isVisible(),
-  );
-  await click(turnBtn);
-  await page.waitForTimeout(400);
-  const turned = await read();
-  const [w0, d0] = start.size.split(' by ');
-  check(
-    width,
-    'Turn 90° ↺ turned the piece (the plan size swaps W and D)',
-    Boolean(w0) && w0 !== d0 && turned.size === `${d0} by ${w0}`,
-    `${start.size} → ${turned.size}; From left ${undone.x} → ${turned.x}`,
-  );
-  await shot('turned');
+  // removed (user 2026-12-07, N490): step 4, '"Turn 90° ↺" shows over the 3D view for the selected piece' and 'Turn
+  // 90° ↺ turned the piece' — the 3D view's Turn 90° buttons are gone.
+  const turned = undone;
 
   // 5. Move off → a drag on the piece turns the view and moves nothing.
   if ((await move.getAttribute('aria-pressed')) === 'true') await click(move);

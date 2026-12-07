@@ -9,11 +9,11 @@
 //   pnpm exec vite preview --port 4173 &  node tools/catch-up/find-it.mjs http://localhost:4173/furniture-builder/ <out>
 // From the bare app, by role and visible text, at 390, 1280 and 1600 px. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
-
-/** The Account button is named "Account, <sync state>" once signed in (navbar change 234f34d, ADR-139). */
-const ACCOUNT = /^Account(, .+)?$/;
+import { goBuild, goCompose, moreItem, moreItemLocator } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
+
+/** The Account item (⋯ More menu since N490) is named "Account, <sync state>" once signed in (234f34d, ADR-139). */
+const ACCOUNT = /^Account(, .+)?$/;
 
 const url = previewUrl();
 const out = outDir();
@@ -163,8 +163,8 @@ for (const width of [1280, 390, 1600]) {
       .allInnerTexts();
     check(
       width,
-      `N76 N145 ${mode}: View reads 2D · 3D · Both`,
-      labels.join(' · ') === '2D · 3D · Both',
+      `N76 N145 ${mode}: View reads Front · 3D · Both`,
+      labels.join(' · ') === 'Front · 3D · Both',
       labels.join(' · '),
     );
     await page.getByRole('radio', { name: '3D', exact: true }).click();
@@ -210,7 +210,7 @@ for (const width of [1280, 390, 1600]) {
   // N134: Settings › Saved data › Choose backup folder → Last backup; Back up now.
   await page.locator('a[href="#editor"]').first().click();
   await page.waitForTimeout(500);
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   const settings = page.locator('dialog[open]');
   const setSizes = await sizes(page);
   await settings.getByText('Saved data', { exact: true }).scrollIntoViewIfNeeded();
@@ -241,7 +241,8 @@ for (const width of [1280, 390, 1600]) {
   );
 
   // N136, N137: the sign-in screens.
-  await page.getByRole('button', { name: ACCOUNT }).click();
+  // The account is an item of the ⋯ More menu since user 2026-12-07 (N490).
+  await moreItem(page, ACCOUNT);
   const signIn = dialog(page, 'Sign in');
   await signIn.waitFor();
   check(
@@ -284,7 +285,13 @@ for (const width of [1280, 390, 1600]) {
   const c = await context(width, { offline: true });
   await c.page.goto(url);
   await c.page.waitForTimeout(800);
-  const initial = await c.page.getByRole('button', { name: ACCOUNT }).innerText();
+  // The account item sits in the ⋯ More menu (N490), its initial beside the word "Account".
+  const initial = await (
+    await moreItemLocator(c.page, ACCOUNT)
+  )
+    .locator('.account-initial')
+    .innerText({ timeout: 5000 })
+    .catch(() => '');
   check(
     width,
     'N135 offline start shows the remembered account (initial "M") with no request',
@@ -297,16 +304,17 @@ for (const width of [1280, 390, 1600]) {
   const b = await context(width, { signedIn: true });
   await b.page.goto(url);
   await b.page.waitForTimeout(1500);
-  // The sync status is the Account button's name, "Account, <state>" (navbar change 234f34d).
-  const status = b.page.getByRole('button', { name: /^Account, .+$/ });
+  // The sync status is the Account item's name, "Account, <state>" (navbar change 234f34d); the item moved from the top
+  // bar into the ⋯ More menu (user 2026-12-07, N490).
+  const status = await moreItemLocator(b.page, /^Account, .+$/);
   check(
     width,
-    'N140 the sync status is in the top bar',
+    'N140 the sync status is in the More menu',
     await status.isVisible(),
     await status.getAttribute('aria-label'),
   );
   check(width, 'N140 no horizontal scroll', await noSideScroll(b.page));
-  await b.page.getByRole('button', { name: ACCOUNT }).click();
+  await status.click();
   const acct = dialog(b.page, 'Account');
   await acct.waitFor();
   check(
@@ -316,6 +324,10 @@ for (const width of [1280, 390, 1600]) {
   );
   await b.page.screenshot({ path: `${out}/catch-up-account-${width}.png` });
   await b.page.keyboard.press('Escape');
+  await b.page.waitForTimeout(300);
+  // Opened from the ⋯ More menu (N490), one Esc must still close the Account dialog.
+  check(width, 'N143 Esc closes the Account dialog', !(await acct.isVisible()));
+  if (await acct.isVisible()) await b.page.keyboard.press('Escape');
   // A piece to share: the design as the app saved it.
   await newPiece(b.page);
   const design = await b.page.evaluate(
@@ -406,7 +418,7 @@ for (const width of [1280, 390, 1600]) {
     ['sb-catchup-test-auth-token', SESSION, USER],
   );
   await d.page.reload();
-  await d.page.getByRole('button', { name: /^Account, .+$/ }).click();
+  await moreItem(d.page, /^Account, .+$/);
   await dialog(d.page, 'Account').getByRole('button', { name: 'Sign out' }).click();
   // The confirmation is its own dialog, titled "Sign out".
   await dialog(d.page, 'Sign out').getByRole('button', { name: 'Sign out', exact: true }).click();
@@ -414,7 +426,7 @@ for (const width of [1280, 390, 1600]) {
   const stored = await d.page.evaluate(() => localStorage.getItem('sb-catchup-test-auth-token'));
   await d.page.reload();
   await d.page.waitForTimeout(800);
-  const signedOut = await d.page.getByRole('button', { name: 'Account', exact: true }).isVisible();
+  const signedOut = await (await moreItemLocator(d.page, 'Account')).isVisible();
   check(
     width,
     'N132 Sign out clears the stored session; a reload shows signed out',

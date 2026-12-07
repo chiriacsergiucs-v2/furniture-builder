@@ -1,10 +1,10 @@
-// Find-it acceptance for the realistic 3D look and rendered pictures (CLAUDE.md R3; ADR-067, ADR-068; N62, N63),
-// run against a production build:
+// Find-it acceptance for the board finish and rendered pictures (CLAUDE.md R3; ADR-067, ADR-068; N62, N63), run
+// against a production build (the realistic look is a render's only since N490):
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/look-render/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 // regress-timeout: 3300 (a software GPU needs ~25 min for the 256 samples at 1280 × 720; `pnpm regress` reads this line)
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, pickCatalogRow } from '../lib/steps.mjs';
+import { goBuild, partsRenderButton, pickCatalogRow, moreItem } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -54,7 +54,7 @@ for (const width of [1280, 390]) {
   // from the old Materials dialog into Settings).
   await page.goto(url);
   await openPiece();
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await moreItem(page, 'Settings');
   await dlg.getByRole('heading', { name: /^Settings: / }).waitFor();
   await dlg.getByText('Boards, sheets and saw cut', { exact: true }).click();
   const finish = dlg.getByRole('radiogroup', { name: 'Finish' }).first();
@@ -78,40 +78,16 @@ for (const width of [1280, 390]) {
   check(width, 'no sideways scroll (Settings › Boards)', await noSideScroll());
   await closeDialog();
 
-  // 2. 3D view → Look: Simple · Realistic, default by width.
+  // 2. The 3D view. The Look switch (Simple · Realistic) is gone: the 3D view draws the simple look and only a render
+  // uses the realistic one (user 2026-12-07, N490).
+  // removed (user 2026-12-07, N490): '"Look" visible in the 3D view', 'Look defaults to …' and the look screenshots.
   const before3d = chunks.length;
-  // A phone shows 3D in Build & Preview only (ADR-079), its view controls under "Options" (N82); a desktop picks 3D.
-  if (phone) {
-    await goBuild(page);
-    // The phone opens Build & Preview on the 2D view (ADR-144). The 2D/3D switch is outside Options, and Options holds
-    // no tool in 2D, so it is not shown there (audit F-25, N318): pick 3D first, then open Options for the Look.
-    const options = page.locator('details.view-options');
-    await page.getByRole('radio', { name: '3D', exact: true }).click();
-    await page.locator('.view.three canvas').waitFor({ timeout: 20000 });
-    if (!(await options.evaluate((d) => d.open))) await options.locator(':scope > summary').click();
-  } else await page.getByRole('radio', { name: '3D' }).click();
-  const lookGroup = page.getByRole('radiogroup', { name: 'Look' });
-  await lookGroup.waitFor();
-  check(width, '"Look" visible in the 3D view', await lookGroup.isVisible());
-  const expected = phone ? 'Simple' : 'Realistic';
-  check(
-    width,
-    `Look defaults to ${expected}`,
-    (await lookGroup.getByRole('radio', { name: expected }).getAttribute('aria-checked')) ===
-      'true',
-  );
+  // A phone shows 3D in the Cut list place (ADR-079, ADR-241); a desktop picks 3D in Compose.
+  if (phone) await goBuild(page);
+  await page.getByRole('radio', { name: '3D', exact: true }).click();
+  await page.locator('.view.three canvas').waitFor({ timeout: 20000 });
   await page.waitForTimeout(2500);
-  await page
-    .locator('.view.three canvas')
-    .screenshot({ path: `${out}/look-${expected.toLowerCase()}-${width}.png` });
-  const other = phone ? 'Realistic' : 'Simple';
-  await lookGroup.getByRole('radio', { name: other }).click();
-  await page.waitForTimeout(2500);
-  await page
-    .locator('.view.three canvas')
-    .screenshot({ path: `${out}/look-${other.toLowerCase()}-${width}.png` });
-  await lookGroup.getByRole('radio', { name: 'Realistic' }).click();
-  await page.waitForTimeout(1500);
+  await page.locator('.view.three canvas').screenshot({ path: `${out}/look-3d-${width}.png` });
   check(
     width,
     'path tracer not loaded before Render',
@@ -119,8 +95,11 @@ for (const width of [1280, 390]) {
   );
   check(width, 'no sideways scroll (3D)', await noSideScroll());
 
-  // 3. Render → "Render a picture" with both sizes.
-  await page.getByRole('button', { name: 'Render' }).click();
+  // 3. Parts › Render (moved from the view options beside "Client sheet", user 2026-12-07) → "Render a picture" with
+  // both sizes.
+  const renderBtn = await partsRenderButton(page);
+  check(width, 'Parts has "Render" beside "Client sheet"', await renderBtn.isVisible());
+  await renderBtn.click();
   await dlg.getByRole('heading', { name: 'Render a picture' }).waitFor();
   check(width, '"Render a picture" opens', true);
   for (const s of ['1920 × 1080', '1280 × 720'])
@@ -185,13 +164,7 @@ for (const width of [1280, 390]) {
   await closeDialog();
   page.setDefaultTimeout(30000);
 
-  // 5. The look survives a reload.
-  await page.reload();
-  check(
-    width,
-    'Look choice kept after reload',
-    (await page.evaluate(() => localStorage.getItem('fb:look'))) === 'realistic',
-  );
+  // removed (user 2026-12-07, N490): 'Look choice kept after reload' — there is no look choice.
 
   check(width, 'no requests leave the device', remote.length === 0, remote.slice(0, 3).join(' '));
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));

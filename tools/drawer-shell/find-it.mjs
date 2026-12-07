@@ -43,8 +43,12 @@ for (const width of [1280, 390]) {
     // The leaves are listed left to right: the first one is the left shelf bay.
     const left = page.locator('figure.elevation .el-space').first();
     const heading = page.getByRole('heading', { name: 'Left: Shelves' });
-    const crumbs = page.getByRole('navigation', { name: 'Where this space sits' });
-    const named = () => crumbs.innerText().then((t) => t.includes('Left: Shelves'));
+    // The path "Where this space sits" is gone (user 2026-12-07, N490): the title names the selection on a desktop,
+    // the peek row on a phone.
+    const named = async () =>
+      phone
+        ? (await page.locator('.sheet-peek').innerText()).includes('Left: Shelves')
+        : await heading.isVisible();
     for (let i = 0; i < 4 && !(await named().catch(() => false)); i++) {
       const b = await left.boundingBox();
       await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.25);
@@ -52,7 +56,7 @@ for (const width of [1280, 390]) {
     }
     // The phone sheet hides the title row (ADR-160): the peek row names the selection there, checked below.
     if (!phone) ck('title reads Left: Shelves', await heading.isVisible());
-    ck('path shows Left: Shelves', (await crumbs.innerText()).includes('Left: Shelves'));
+    // removed (user 2026-12-07, N490): 'path shows Left: Shelves' — the path is gone.
     if (phone) {
       const peek = await page.locator('.sheet-peek').innerText();
       ck('peek row names the bay', peek.includes('Left: Shelves'), peek.slice(0, 60));

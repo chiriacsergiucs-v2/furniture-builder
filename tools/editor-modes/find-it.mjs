@@ -3,7 +3,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/editor-modes/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, moreItem, moreItemLocator, closeMore } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -57,7 +57,7 @@ for (const [width, scheme] of [
   const dlg = page.locator('dialog[open]');
   const dgroup = (name) => dlg.locator('details.group > summary', { hasText: name });
   const openSettings = async () => {
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     await dlg.getByRole('heading', { name: /^Settings: / }).waitFor();
   };
   const closeSettings = async () => {
@@ -89,10 +89,11 @@ for (const [width, scheme] of [
   );
   ck(
     width,
-    'no Configure mode; "Settings" button in the app bar',
+    'no Configure mode; "Settings" in the More menu (moved from the app bar, user 2026-12-07, N490)',
     (await mode('Configure').count()) === 0 &&
-      (await page.getByRole('button', { name: 'Settings', exact: true }).isVisible()),
+      (await (await moreItemLocator(page, 'Settings')).isVisible()),
   );
+  await closeMore(page);
 
   // 2. Compose: tap a space; its editor has contents, doors and divide, and no whole-piece settings.
   await goCompose(page);

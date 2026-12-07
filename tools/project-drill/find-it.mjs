@@ -32,7 +32,8 @@ for (const width of [1280, 390]) {
     if (phone && (await peek.getAttribute('aria-expanded')) !== String(open)) await peek.click();
     await page.waitForTimeout(250);
   };
-  const inside = page.getByRole('region', { name: 'Inside this piece' });
+  // The piece's section lost its "Inside this piece" title (user 2026-12-07, N490): found by its id.
+  const inside = page.locator('#inside-piece');
   // A phone has no "Project" heading (ADR-241); there the project's Add a piece button shows it is still open.
   const inProject = async () =>
     phone
@@ -68,7 +69,11 @@ for (const width of [1280, 390]) {
   // A piece just added is already selected; the next tap is the whole piece, inside the project.
   await tapPlan();
   await sheet(true);
-  check(width, 'plan, 1st tap: "Inside this piece" in the project panel', await inside.isVisible());
+  check(
+    width,
+    'plan, 1st tap: the piece editor section (#inside-piece) in the project panel',
+    await inside.isVisible(),
+  );
   check(
     width,
     'plan, 1st tap: whole piece selected',
@@ -122,7 +127,7 @@ for (const width of [1280, 390]) {
     await page.getByRole('radio', { name: '3D', exact: true }).click();
     const canvas = page.locator('.view.three canvas');
     await canvas.waitFor({ state: 'visible', timeout: 20000 });
-    await page.getByRole('radio', { name: 'Simple' }).click();
+    // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
     await page.waitForTimeout(1500);
     const tap = async () => {
       const r = await canvas.boundingBox();

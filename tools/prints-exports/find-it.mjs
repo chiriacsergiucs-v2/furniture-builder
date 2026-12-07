@@ -4,8 +4,7 @@
 // Starts from the bare app at 1280 and 390 px and finds everything by visible text:
 //   1. a chest of drawers takes a Regency board with a shipped picture; its drawer fronts fill with the picture in the
 //      front view; ⋯ › Front view drawing saves an SVG that embeds the picture as a JPEG data URL (G-001);
-//   2. the 3D view's ⋯ › Export scene (.glb) saves `<name>-scene.glb`, starting with `glTF`, with the panels' meshes
-//      and the board picture, and makes no fetch or XHR (G-021);
+//   2. the 3D view shows the piece (its ⋯ › Export scene (.glb), G-021, is gone: user 2026-12-07, N490);
 //   3. Assembly › Print assembly steps with the 3D view open prints one picture per step (G-343);
 //   4. Parts › Client sheet prints one A4 page with the 3D still, the piece and the estimate (G-020);
 //   5. a project with two base cabinets and suggested run parts: Shopping › Product on the worktop line (G-314);
@@ -13,7 +12,7 @@
 // window.print is replaced by a counter so the print sheet stays on screen for checks; Chromium's own PDF printer
 // counts the client sheet's pages. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, moreItem } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4306/furniture-builder/');
@@ -79,7 +78,7 @@ for (const width of [1280, 390]) {
     await page.locator('.print-root').waitFor({ state: 'detached' });
   };
   const settingsBoards = async () => {
-    await click(btn('Settings'));
+    await moreItem(page, 'Settings');
     await dlg.getByRole('heading', { name: /^Settings: / }).waitFor();
     // A group the user opened stays open (ADR-267): click its summary only while it is closed.
     const boards = dlg.locator('details.group', {
@@ -187,52 +186,12 @@ for (const width of [1280, 390]) {
   check(width, 'the SVG carries no device-only blob: URL', !svg.includes('blob:'));
 
   // ---------------------------------------------------------------------------------------------------------------
-  // 2. 3D › ⋯ › Export scene (.glb)
+  // 2. 3D view. The ⋯ menu with Export scene (.glb) is gone (user 2026-12-07, N490).
   // ---------------------------------------------------------------------------------------------------------------
   await results3d();
   await page.locator('.view.three canvas').screenshot({ path: `${out}/three-${width}.png` });
-  if (phone) await click(page.locator('details.view-options > summary'));
-  const more3d = page
-    .getByRole('group')
-    .locator('summary[aria-label="More 3D actions"]')
-    .or(page.locator('summary[aria-label="More 3D actions"]'));
-  check(width, '3D toolbar has "More 3D actions" (⋯)', await more3d.first().isVisible());
-  await click(more3d.first());
-  const glbItem = btn(/^Export scene \(\.glb\)/, false);
-  check(width, '⋯ has "Export scene (.glb)"', await glbItem.isVisible());
-  const before = requests.length;
-  const [glbDl] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60000 }),
-    click(glbItem),
-  ]);
-  const glbFile = `${out}/${glbDl.suggestedFilename()}`;
-  await glbDl.saveAs(glbFile);
-  const glb = readFileSync(glbFile);
-  check(
-    width,
-    'the file is named <name>-scene.glb',
-    glbDl.suggestedFilename() === 'chest-of-drawers-scene.glb',
-    glbDl.suggestedFilename(),
-  );
-  check(width, 'the .glb starts with glTF', glb.subarray(0, 4).toString() === 'glTF');
-  const jsonLen = glb.readUInt32LE(12);
-  const gltf = JSON.parse(glb.subarray(20, 20 + jsonLen).toString());
-  const panels = await page.evaluate(() => Number(document.body.dataset.panels ?? 0));
-  check(
-    width,
-    'the .glb holds the panels’ meshes with materials and the board picture',
-    (gltf.meshes?.length ?? 0) >= 10 &&
-      (gltf.materials?.length ?? 0) > 0 &&
-      (gltf.images?.length ?? 0) > 0,
-    `${gltf.meshes?.length} meshes, ${gltf.materials?.length} materials, ${gltf.images?.length} images${panels ? `, ${panels} panels` : ''}`,
-  );
-  const sent = requests.slice(before).filter((r) => r.type === 'fetch' || r.type === 'xhr');
-  check(
-    width,
-    'Export scene makes no fetch or XHR',
-    sent.length === 0,
-    sent.map((r) => r.url).join(' '),
-  );
+  // removed (user 2026-12-07, N490): '3D toolbar has "More 3D actions" (⋯)', '⋯ has "Export scene (.glb)"', the file
+  // name, glTF, meshes and "Export scene makes no fetch or XHR" checks — the 3D scene export is gone.
   check(width, 'no sideways scroll (3D)', await noSideScroll());
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -355,7 +314,7 @@ for (const width of [1280, 390]) {
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
     if (await place.isVisible()) await click(place);
   }
-  await click(btn('Settings'));
+  await moreItem(page, 'Settings');
   const runParts = dlg.getByRole('region', { name: 'Run parts' });
   await click(runParts.getByRole('button', { name: 'Suggest run parts' }));
   await runParts

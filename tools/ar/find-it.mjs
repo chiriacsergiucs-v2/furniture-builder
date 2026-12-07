@@ -2,7 +2,7 @@
 // N218 to N220), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/ar/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at 1280 and 390 px and finds everything by role and visible text: a piece, the 3D view,
-// ⋯ › "View in AR", the hints while looking for the floor, a wall hit that shows nothing, "Point: Centre" cycling,
+// "View in AR", the hints while looking for the floor, a wall hit that shows nothing, "Point: Centre" cycling,
 // "Room corner" with its two hints and "Cancel corner", two floor taps that place it, the fine-tune buttons and step
 // switch, "Place again" and "Exit AR". WebXR is a stand-in session: frames come from a timer, the hit-test result is
 // whatever the script sets, taps are `select` events. Not part of `pnpm test`. Not checked here: a real phone (G-482).
@@ -158,7 +158,7 @@ for (const width of [1280, 390]) {
   const setHit = (m) => page.evaluate((m) => (window.__hit = m), m);
   const tap = () => page.evaluate(() => window.__xrSession.fire('select'));
 
-  // 1. Bare app → a piece → 3D view → ⋯ › View in AR.
+  // 1. Bare app → a piece → 3D view → View in AR.
   await page.goto(url);
   await page.getByRole('button', { name: 'New single piece' }).click();
   await pickCatalogRow(dlg);
@@ -173,11 +173,8 @@ for (const width of [1280, 390]) {
   if (await r3d.isVisible().catch(() => false)) await r3d.click();
   await page.locator('.view.three canvas').first().waitFor({ timeout: 30000 });
   await page.waitForTimeout(1500);
-  await page.locator('details.three-more > summary').click();
-  await page
-    .getByRole('group', { name: 'More 3D actions' })
-    .getByRole('button', { name: 'View in AR' })
-    .click();
+  // View in AR is a direct button in the 3D view's tools; the ⋯ menu is gone (user 2026-12-07, N490).
+  await page.getByRole('button', { name: 'View in AR', exact: true }).click();
   const xr = await page.evaluate(() => window.__xr);
   check(
     width,

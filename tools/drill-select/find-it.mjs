@@ -2,7 +2,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/drill-select/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, selectionDepth } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -21,6 +21,12 @@ for (const width of [390, 1280]) {
   const ck = (name, ok, detail) => check(width, name, ok, detail);
   // What is selected, by visible text: the phone sheet's peek row, or the side inspector on a desktop.
   const said = () => (phone ? page.locator('.sheet-peek') : page.locator('aside.side')).innerText();
+  // A desktop's drawer names the space in its title; the path "Where this space sits" that also showed its level is
+  // gone (user 2026-12-07, N490), so the level comes from the Structure tree (`selectionDepth`: Whole cabinet 1,
+  // Interior 2, a bay 3, a space in it 4).
+  const deskSel = async (name, depth) =>
+    (await page.locator('aside.side').getByRole('heading', { name, exact: true }).isVisible()) &&
+    (await selectionDepth(page)) === depth;
 
   // 1. Bare app → New single piece → Wardrobe (two bays; the left bay divided into a top and a hanging space).
   await page.goto(url);
@@ -51,14 +57,14 @@ for (const width of [390, 1280]) {
   t = await said();
   ck(
     '2nd tap: the left bay',
-    phone ? t.includes('Selected: Left: Divided space') : /Interior\s*\/?\s*Left: Divided/.test(t),
+    phone ? t.includes('Selected: Left: Divided space') : await deskSel('Left: Divided space', 3),
     t.replace(/\n/g, ' | ').slice(0, 160),
   );
   await tap();
   t = await said();
   ck(
     '3rd tap: the hanging space',
-    phone ? t.includes('Selected: Bottom: Hanging') : /Divided\s*\/?\s*Bottom: Hanging/.test(t),
+    phone ? t.includes('Selected: Bottom: Hanging') : await deskSel('Bottom: Hanging', 4),
     t.slice(0, 80),
   );
   ck('hanging space marked selected', (await hanging.getAttribute('aria-pressed')) === 'true');
@@ -172,7 +178,8 @@ for (const width of [390, 1280]) {
   await sheet(true);
   // textContent: the phone sheet may skip rendering the region off screen, so innerText holds only its title. The
   // phone has no "Project" heading (ADR-241); the project's Add a piece button shows the project is still open.
-  t = await page.getByRole('region', { name: 'Inside this piece' }).textContent();
+  // The section lost its "Inside this piece" title (user 2026-12-07, N490): found by its id.
+  t = await page.locator('#inside-piece').textContent();
   ck(
     'project: a tap on the selected piece selects the whole piece, project still open',
     t.includes('Selected: Whole cabinet') &&

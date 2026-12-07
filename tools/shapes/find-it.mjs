@@ -4,7 +4,7 @@
 // Since ADR-079/080 the editor has two modes: Compose (drawing + editor, the editor in a bottom sheet on a phone) and
 // Build & Preview (3D and the parts with Download CSV and Print). "No errors" is read as Download CSV enabled there.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -67,7 +67,7 @@ for (const width of [1440, 375]) {
   // The piece's own editor (type, recline positions, back rake…) is the Settings dialog since ADR-080.
   const settings = page.locator('dialog[open]');
   const openSettings = async () => {
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     await settings.waitFor({ state: 'visible' });
   };
   const closeSettings = async () => {

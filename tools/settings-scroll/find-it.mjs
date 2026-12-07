@@ -4,6 +4,7 @@
 //   pnpm build:ci && pnpm exec vite preview --port 4173 &  node tools/settings-scroll/find-it.mjs [url]
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl } from '../lib/harness.mjs';
+import { moreItem } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const browser = await launchBrowser();
@@ -23,7 +24,7 @@ for (const touch of [false, true]) {
       .first()
       .click();
     await page.locator('main.work').waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+    await moreItem(page, 'Settings');
     await page.waitForTimeout(500);
     // Any element in the dialog that scrolls sideways (inputs scroll their own text, the clipped name has no scrollbar).
     const wide = await page.evaluate(() => {

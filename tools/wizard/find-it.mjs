@@ -3,6 +3,7 @@
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { moreItem } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -289,7 +290,7 @@ for (const width of [1440, 375]) {
   // Size and "Open in wizard" are in the Settings dialog since ADR-080.
   const settings = page.locator('dialog[open]');
   const settingsWidth = () => settings.getByLabel('Width', { exact: true }).first();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await moreItem(page, 'Settings');
   await settingsWidth().fill('1100');
   await settingsWidth().press('Enter');
   await page.waitForTimeout(600);
@@ -325,7 +326,7 @@ for (const width of [1440, 375]) {
     '"Update piece" keeps the piece and its name',
     (await page.getByLabel('Name of this piece').inputValue()) === cabName &&
       (await (async () => {
-        await page.getByRole('button', { name: 'Settings' }).click();
+        await moreItem(page, 'Settings');
         const w = await settingsWidth().inputValue();
         await settings.getByRole('button', { name: 'Done' }).click();
         return w;

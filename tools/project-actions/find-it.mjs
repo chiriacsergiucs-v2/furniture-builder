@@ -1,6 +1,7 @@
 // Production acceptance for ADR-200. IndexedDB failure switches simulate quota failures, never delete test data.
 import { launchBrowser, previewUrl, outDir, projectSchema } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
+import { moreItem } from '../lib/steps.mjs';
 const url = previewUrl('http://127.0.0.1:4173/furniture-builder/');
 const out = outDir('/tmp/furniture-project-acceptance');
 mkdirSync(out, { recursive: true });
@@ -96,7 +97,7 @@ try {
         };
       }
     });
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     let settings = page.getByRole('dialog', { name: /^Settings:/ });
     await settings.getByRole('button', { name: 'Save as project template', exact: true }).click();
     let form = page.getByRole('dialog', { name: 'Save as project template', exact: true });
@@ -113,7 +114,7 @@ try {
         .count()) === 0,
     );
     await place('Editor');
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     settings = page.getByRole('dialog', { name: /^Settings:/ });
     await settings.getByRole('button', { name: 'Save as project template', exact: true }).click();
     await page.keyboard.press('Escape');
@@ -132,7 +133,7 @@ try {
         .count()) === 0,
     );
     await place('Editor');
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     settings = page.getByRole('dialog', { name: /^Settings:/ });
     await settings.getByRole('button', { name: 'Save as project template', exact: true }).click();
     form = page.getByRole('dialog', { name: 'Save as project template', exact: true });

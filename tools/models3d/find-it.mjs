@@ -106,9 +106,7 @@ for (const width of widths) {
     const r = page.getByRole('radio', { name: '3D', exact: true });
     if (await r.isVisible().catch(() => false)) await r.click();
     await page.locator('.view.three canvas').first().waitFor({ timeout: 30000 });
-    // The simple look draws the same model with less work (no occlusion pass).
-    const simple = page.getByRole('radio', { name: 'Simple' });
-    if (await simple.isVisible().catch(() => false)) await simple.click();
+    // The Simple/Realistic look switch is gone: the 3D view always draws the simple look (user 2026-12-07, N490).
   };
   const showPlan = async () => {
     await goCompose(page);

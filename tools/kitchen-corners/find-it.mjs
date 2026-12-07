@@ -10,7 +10,7 @@
 // snapping to the worktop line (**Snapped to the worktop line**) and placing freely with Alt, and the **Clearances**
 // button in the 3D view drawing the zones. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker, projectSchema } from '../lib/harness.mjs';
-import { goBuild } from '../lib/steps.mjs';
+import { goBuild, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4305/furniture-builder/');
@@ -162,7 +162,7 @@ for (const width of [390, 1280]) {
   // 2. Settings › Run parts: Suggest also plans the side-wall run, and the corner card asks for a joint.
   await sheet(false);
   const openSettings = async () => {
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await moreItem(page, 'Settings');
     await dlg.waitFor();
   };
   const closeSettings = async () => {

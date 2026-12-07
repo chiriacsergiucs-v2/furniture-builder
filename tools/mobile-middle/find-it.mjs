@@ -11,7 +11,7 @@
 // emulation `innerWidth` grows with a page wider than the screen, so a check against it always passed (G-610).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
-import { sheetStop, pickCatalogRow } from '../lib/steps.mjs';
+import { sheetStop, pickCatalogRow, moreItemLocator } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -307,7 +307,8 @@ const sheetSurface = async (vp, state, button) => {
   const { ctx, page } = await freshPage(vp);
   try {
     await select(page, state);
-    await tap(page.getByRole('button', { name: button, exact: true }).first());
+    // Settings and Material are in the ⋯ More menu since user 2026-12-07 (N490).
+    await tap(await moreItemLocator(page, button));
     await page.waitForTimeout(500);
     const root = await page.evaluate(() => {
       const vis = (e) => {

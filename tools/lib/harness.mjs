@@ -31,15 +31,21 @@ export function chromiumPath() {
 }
 
 /**
- * Before the page's own scripts: the step-by-step wizard and the phone hints skipped, unless this context already chose. (Until ADR-312 this also
- * chose the sheet editor over the canvas editor on phones; there is one phone editor now, the sheet, and the app ignores
- * a stored `fb:canvasEditor`.)
+ * Before the page's own scripts: the step-by-step wizard, the phone hints skipped and the full drawer (drawer groups
+ * off), unless this context already chose. (Until ADR-312 this also chose the sheet editor over the canvas editor on
+ * phones; there is one phone editor now, the sheet, and the app ignores a stored `fb:canvasEditor`.)
  */
 function sheetEditorUnlessChosen() {
   try {
     // Scripts written before ADR-310 test the step-by-step wizard; the one form is the default since then and has its
     // own script (tools/wizard-rework), which sets the flag itself.
     if (localStorage.getItem('fb:newWizard') === null) localStorage.setItem('fb:newWizard', 'off');
+    // Scripts written before drawer groups (ADR-313, on by default since 2026-12-06) test the full drawer, which the
+    // app keeps behind the More menu's switch: with groups on, Settings opens the Construction group instead of the
+    // Settings dialog and the selected-piece card's Position and arrange tools sit behind their groups (G-680). A
+    // script that tests drawer groups launches with `{ appDefault: true }` or sets this key itself.
+    if (localStorage.getItem('fb:drawerGroups') === null)
+      localStorage.setItem('fb:drawerGroups', 'off');
     // The phone editor's first-run hints (ADR-312) are a modal that blocks every tap; scripts written before them do
     // not skip them (G-675). A script that tests the hints launches with `{ appDefault: true }` or removes this key.
     if (localStorage.getItem('fb:canvas-coach') === null)

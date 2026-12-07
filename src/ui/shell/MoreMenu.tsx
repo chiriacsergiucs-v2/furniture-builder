@@ -412,7 +412,7 @@ export function MoreMenu({
           </button>
           <span className="menu-sep" aria-hidden="true" />
           {/* The account and the theme, moved here from the top bar (user 2026-12-07). */}
-          <AccountButton inMenu />
+          <AccountButton inMenu onPicked={() => close(true)} />
           <button
             type="button"
             onClick={run(() => setTheme(theme === 'dark' ? 'light' : 'dark'))}

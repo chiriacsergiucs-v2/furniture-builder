@@ -2,8 +2,8 @@
 // against a production build:
 //   pnpm build && pnpm preview &  node tools/ui-review/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at 390 px (touch) and 1280 px (mouse) and finds each fix by role and visible text:
-// the Catalog search shows a focus ring (A-1), the Information groups are 44 px tall on touch (A-2), the phone canvas
-// keeps "Add a piece to the project" while a piece is selected (B-1), the 3D view region is named (B-4) and the
+// the Catalog search shows a focus ring (A-1), the Information groups are 44 px tall on touch (A-2), a piece added on the
+// phone is selected (B-1's keep-Add check removed: user 2026-12-07, N490), the 3D view region is named (B-4) and the
 // optimizer's "Grain locked" toggle is 44 px tall on touch (C-4). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
@@ -90,15 +90,12 @@ for (const width of [390, 1280]) {
   await page.waitForTimeout(400);
   if (phone) {
     const edit = page.getByRole('button', { name: /^Edit Base cabinet/ }).first();
-    const add = page.getByRole('button', { name: 'Add a piece to the project' }).first();
     check(
       '390px a piece is selected (its Edit chip shows)',
       await edit.isVisible().catch(() => false),
     );
-    check(
-      '390px "Add a piece to the project" stays on the chip rail while a piece is selected',
-      await add.isVisible().catch(() => false),
-    );
+    // removed (user 2026-12-07, N490): '390px "Add a piece to the project" stays on the chip rail while a piece is
+    // selected' — with a piece selected the peek row holds only Edit and Duplicate.
     await page.screenshot({ path: `${out}/ui-review-selected-390.png` });
   }
   // The 3D view is out of the accessibility tree until it is shown; without WebGL the radio is disabled, so the
