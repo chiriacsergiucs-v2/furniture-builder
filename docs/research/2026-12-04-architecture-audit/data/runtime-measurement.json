@@ -1,0 +1,152 @@
+{
+  "sameStore": true,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "buildModelMs": {
+    "chest": {
+      "panels": 30,
+      "runs": 40,
+      "median": 0.2,
+      "p95": 0.6,
+      "max": 2.6
+    },
+    "bookcase": {
+      "panels": 10,
+      "runs": 40,
+      "median": 0,
+      "p95": 0.1,
+      "max": 0.1
+    },
+    "base-door": {
+      "panels": 8,
+      "runs": 40,
+      "median": 0,
+      "p95": 0.2,
+      "max": 2.3
+    },
+    "sideboard": {
+      "panels": 30,
+      "runs": 40,
+      "median": 0.1,
+      "p95": 0.3,
+      "max": 0.5
+    },
+    "wardrobe": {
+      "panels": 15,
+      "runs": 40,
+      "median": 0.1,
+      "p95": 0.4,
+      "max": 0.4
+    },
+    "wall-cabinet": {
+      "panels": 8,
+      "runs": 40,
+      "median": 0.1,
+      "p95": 0.2,
+      "max": 0.3
+    },
+    "corner-blind": {
+      "panels": 15,
+      "runs": 40,
+      "median": 0,
+      "p95": 0.1,
+      "max": 0.1
+    },
+    "corner-l": {
+      "panels": 15,
+      "runs": 40,
+      "median": 0.1,
+      "p95": 0.2,
+      "max": 0.4
+    },
+    "panels": {
+      "panels": 1,
+      "runs": 40,
+      "median": 0,
+      "p95": 0.1,
+      "max": 0.2
+    },
+    "desk-pedestal": {
+      "panels": 26,
+      "runs": 40,
+      "median": 0.1,
+      "p95": 0.2,
+      "max": 0.5
+    },
+    "desk-gables": {
+      "panels": 4,
+      "runs": 40,
+      "median": 0,
+      "p95": 0.1,
+      "max": 0.1
+    }
+  },
+  "buildProjectModelMs": {
+    "pieces": 11,
+    "runs": 20,
+    "median": 0.5,
+    "p95": 3.8,
+    "max": 3.8
+  },
+  "actions": [
+    {
+      "action": "piece: updateCabinet height 800",
+      "storeNotifications": 1,
+      "modelRebuilds": 1,
+      "projectModelRebuilds": 0,
+      "domUpdateFrames": 2,
+      "syncMs": 0.9,
+      "longTasksMs": [
+        81
+      ]
+    },
+    {
+      "action": "piece: updateCabinet height 900",
+      "storeNotifications": 1,
+      "modelRebuilds": 1,
+      "projectModelRebuilds": 0,
+      "domUpdateFrames": 2,
+      "syncMs": 0.7,
+      "longTasksMs": []
+    },
+    {
+      "action": "piece: rename",
+      "storeNotifications": 1,
+      "modelRebuilds": 1,
+      "projectModelRebuilds": 0,
+      "domUpdateFrames": 2,
+      "syncMs": 1.5,
+      "longTasksMs": []
+    },
+    {
+      "action": "piece: undo",
+      "storeNotifications": 1,
+      "modelRebuilds": 1,
+      "projectModelRebuilds": 0,
+      "domUpdateFrames": 2,
+      "syncMs": 1.1,
+      "longTasksMs": []
+    },
+    {
+      "action": "project: addPiece chest",
+      "storeNotifications": 3,
+      "modelRebuilds": 0,
+      "projectModelRebuilds": 1,
+      "domUpdateFrames": 5,
+      "syncMs": 1.3,
+      "longTasksMs": [
+        231
+      ]
+    },
+    {
+      "action": "project: undoProject",
+      "storeNotifications": 1,
+      "modelRebuilds": 0,
+      "projectModelRebuilds": 1,
+      "domUpdateFrames": 4,
+      "syncMs": 1.5,
+      "longTasksMs": [
+        81
+      ]
+    }
+  ]
+}

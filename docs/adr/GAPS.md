@@ -2000,18 +2000,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-656: Audit: no runtime measurement
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L24 (N470, review pass 1)
-- Missing: Render frequency, recalculation frequency and buildModel timings from a real browser run.
-- Request: Architecture audit specification, requirement 11 (metrics)
-- Questions: none
-- Suggested pick: Measure in the performance phase of the roadmap, with the browser-on-demand toggle
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-
 ### G-668: Wardrobe walls with TV: no picture on the tile and no add to the open project
 
 - Status: Open
@@ -2035,18 +2023,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low-medium
 - Necessity: Low
-
-### G-679: Desktop plan toolbar wraps Clear. to a second row (Move alone in the row since ADR-251)
-
-- Status: Open
-- Origin: N488 (G-675 pass, 2026-12-06)
-- Missing: At 1280 px the project plan's toolbar is Fronts, Select, Snap, Move alone (ADR-251, PR #332, 2026-11-26) and Clear.; Clear. now wraps to a second row (y 135 vs 100), so tools/stage-card/find-it.mjs fails its check '"Fronts", "Snap", "Select" and "Clear." on one row' (G-269, ADR-144). Either the row should fit (Move alone behind Options, or shorter labels) or the one-row rule no longer holds and the check changes
-- Request: Keep every browser find-it script green (R3); the one-row toolbar came from ADR-144 / G-269
-- Questions: Should the desktop plan toolbar stay on one row now that it has Move alone? A: yes, fit the row (app change); B: no, two rows are fine (change the script's check)
-- Suggested pick: A: keep one row; move Move alone into the toolbar's Options menu on desktop as on a phone, then rerun pnpm regress --no-build stage-card
-- Work: Low
-- Impact: Low
-- Necessity: Low-medium
 
 ### G-685: Catalog page at 390 px is 20641 px tall as it opens, over the 17 000 px check
 

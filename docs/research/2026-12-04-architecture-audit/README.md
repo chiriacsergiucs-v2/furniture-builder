@@ -165,6 +165,7 @@ Target state (5 files; proposed nodes are marked):
 
 - [diagrams/target/system-architecture.mmd](diagrams/target/system-architecture.mmd): System architecture, target state: the same layers and directions, the unenforced directions pinned, three proposed modules
 - [diagrams/target/proposed-module-extraction.mmd](diagrams/target/proposed-module-extraction.mmd): Proposed module extraction: which responsibility leaves which existing file, and where it goes
+- [runtime-measurement.md](runtime-measurement.md) and [data/runtime-measurement.json](data/runtime-measurement.json): first run-time numbers (buildModel, buildProjectModel, rebuilds and long tasks per store action), 2026-12-07, gap G-656
 - [diagrams/target/migration-dependencies.mmd](diagrams/target/migration-dependencies.mmd): Migration dependencies: the order between the roadmap units MU-01 to MU-33 (redrawn 2026-12-07 from `data/migration-plan.json`, G-658)
 - [diagrams/target/editor-state-ownership.mmd](diagrams/target/editor-state-ownership.mmd): Editor state ownership, target model: one writer per fact, no new store
 - [diagrams/target/persistence-boundaries.mmd](diagrams/target/persistence-boundaries.mmd): Persistence and autosave boundary, target state: saving owned by a store-level module, schema and facade unchanged

@@ -4990,6 +4990,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-656: Audit: no runtime measurement
+
+- Status: Done (N496: `tools/perf-measure/measure.mjs` in Chromium against the dev server 2026-12-07, `docs/research/2026-12-04-architecture-audit/runtime-measurement.md`: buildModel median 0 to 0.2 ms per template, buildProjectModel 0.5 ms for 11 pieces, one model rebuild per action, long tasks 81 to 231 ms in rendering; React render counts, the 3D view and a production build are left to MU-24)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L24 (N470, review pass 1)
+- Missing: Render frequency, recalculation frequency and buildModel timings from a real browser run.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: none
+- Suggested pick: Measure in the performance phase of the roadmap, with the browser-on-demand toggle
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
 ### G-658: Audit: partial cross-links and proposed-state diagrams
 
 - Status: Done (N495, suggested pick: the first roadmap units are built (MU-12, MU-33), so `diagrams/target/migration-dependencies.mmd` was redrawn 2026-12-07 from `data/migration-plan.json` by unit id, MU-01 to MU-33 with every `dependsOn` edge and the gated units marked; README, roadmap and limitations L61 updated; `tools/architecture-audit/check.py stage3` OK. The rest is left, as the pick says)
@@ -5196,6 +5208,18 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium-high
+
+### G-679: Desktop plan toolbar wraps Clear. to a second row (Move alone in the row since ADR-251)
+
+- Status: Done (N496, suggested pick A: on a desktop Move alone sits behind the plan toolbar's Options menu; `tools/stage-card/find-it.mjs` 61/61, `tools/move-alone/find-it.mjs` 30/30, `tools/ui-audit-3d/find-it.mjs` 28/28 on the production preview 2026-12-07)
+- Origin: N488 (G-675 pass, 2026-12-06)
+- Missing: At 1280 px the project plan's toolbar is Fronts, Select, Snap, Move alone (ADR-251, PR #332, 2026-11-26) and Clear.; Clear. now wraps to a second row (y 135 vs 100), so tools/stage-card/find-it.mjs fails its check '"Fronts", "Snap", "Select" and "Clear." on one row' (G-269, ADR-144). Either the row should fit (Move alone behind Options, or shorter labels) or the one-row rule no longer holds and the check changes
+- Request: Keep every browser find-it script green (R3); the one-row toolbar came from ADR-144 / G-269
+- Questions: Should the desktop plan toolbar stay on one row now that it has Move alone? A: yes, fit the row (app change); B: no, two rows are fine (change the script's check)
+- Suggested pick: A: keep one row; move Move alone into the toolbar's Options menu on desktop as on a phone, then rerun pnpm regress --no-build stage-card
+- Work: Low
+- Impact: Low
+- Necessity: Low-medium
 
 ### G-680: Browser find-it scripts still use the removed UI (breadcrumb, Up one level, Fronts checkbox, Look, Section, Isolate, Export scene, bar Settings/Material)
 
