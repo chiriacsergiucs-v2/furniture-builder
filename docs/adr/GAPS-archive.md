@@ -3764,6 +3764,15 @@ highest id in either file.
 - Questions: None; it is a bug.
 - Suggested pick: Let the Depth field shrink in the three-column size row so the dialog fits at 375 px. (estimate: effort +2 %, value +4 %)
 
+### G-475: Client sheet: occasional second page and table at the page edge
+
+- Status: Done (N495: not reproduced 2026-12-07; a chest of drawers' Client sheet printed by Chromium on the production build gave one A4 page in 12 of 12 runs at 1280 and 390 px, printed 100 ms and 2.5 s after it was asked for; the table ends at the 12 mm page margin, the same as the left edge)
+- Origin: ADR-206 tests, 2026-11-06; agent found it
+- Missing: The client sheet (Parts > Client sheet) came out as 2 PDF pages on one run; every later run gave 1 page; cause not found. Also, in the 390 px PDF the sheet's table reaches the right page edge.
+- Request: Not asked; ADR-206 Done when says the client sheet prints one A4 page.
+- Questions: None; it is a bug.
+- Suggested pick: Reproduce with tools/prints-exports/find-it.mjs on repeated runs, find the layout race (the sheet prints 50 ms after it is asked for), and give the table a page margin. (estimate: effort +4 %, value +4 %)
+
 ### G-477: AR corner snap does not detect walls automatically
 
 - Status: Done (ADR-218)

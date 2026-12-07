@@ -1119,15 +1119,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Keep the core-only selection (it saves little for widely imported files), or drop it and keep the full suite on every PR?
 - Suggested pick: Keep it: it saves 70 to 90 % on narrow core changes and costs nothing otherwise. Record a CI run id once a core-only PR runs. (estimate: effort +0 %, value +3 %)
 
-### G-475: Client sheet: occasional second page and table at the page edge
-
-- Status: Open
-- Origin: ADR-206 tests, 2026-11-06; agent found it
-- Missing: The client sheet (Parts > Client sheet) came out as 2 PDF pages on one run; every later run gave 1 page; cause not found. Also, in the 390 px PDF the sheet's table reaches the right page edge.
-- Request: Not asked; ADR-206 Done when says the client sheet prints one A4 page.
-- Questions: None; it is a bug.
-- Suggested pick: Reproduce with tools/prints-exports/find-it.mjs on repeated runs, find the layout race (the sheet prints 50 ms after it is asked for), and give the table a page margin. (estimate: effort +4 %, value +4 %)
-
 ### G-476: Mirrored sliding doors are not a mirror image
 
 - Status: Open
