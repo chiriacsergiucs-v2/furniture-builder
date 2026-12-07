@@ -868,8 +868,7 @@ it(
         probs.push(...check(m.design).map((p) => `mirrored-${p}`));
         const mir = buildModel(m.design);
         // The mirrored copy's parts match the original's to the mm: every part's size, height and depth, and its place
-        // reflected across the middle. A front placed by the outer reveal may sit 1 mm over when the gap is odd (its
-        // half-gap rounds the same way on both copies, as before ADR-205); its size still matches.
+        // reflected across the middle, exactly (G-473: the outer reveal is reflected since G-558, so no 1 mm slack).
         const W = 2 * orig.bounds.x + orig.bounds.w;
         const sized = (p: { role: string; box: Box }) => key(p.role, { ...p.box, x: 0 });
         const want = orig.panels.map(sized).sort(),
@@ -890,7 +889,7 @@ it(
         if (
           !sliding &&
           a.length === b.length &&
-          a.some(([k, x], j) => b[j][0] !== k || Math.abs(b[j][1] - x) > 1)
+          a.some(([k, x], j) => b[j][0] !== k || b[j][1] !== x)
         )
           probs.push(`not-reflected`);
         // Twice gives the same design back (an explicit left hinge comes back as absent, which means left, ADR-024).
