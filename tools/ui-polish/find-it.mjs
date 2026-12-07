@@ -147,10 +147,18 @@ for (const width of [390, 1280]) {
   // 4. Quick counts over 3D (G-058): a phone folds the card to one row and remembers it; wide screens never fold.
   await goCompose(page);
   await pickView(page, /^(Front|Plan)$/);
-  const svg = page.locator('.view.front svg').first();
-  const b = await svg.boundingBox();
-  if (phone) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height * 0.7);
-  else await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.7);
+  // Tap inside the piece, in its upper bay: the drawing's largest rectangle is the carcass. A fixed share of the svg's
+  // height missed the piece once the view row got slimmer (G-683, N490) and landed on the floor line under it.
+  const b = await page
+    .locator('.view.front svg')
+    .first()
+    .evaluate((svg) => {
+      const rs = [...svg.querySelectorAll('rect')].map((r) => r.getBoundingClientRect());
+      const big = rs.reduce((a, r) => (r.width * r.height > a.width * a.height ? r : a));
+      return { x: big.x, y: big.y, width: big.width, height: big.height };
+    });
+  if (phone) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height * 0.3);
+  else await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.3);
   await page.waitForTimeout(300);
   await goBuild(page);
   await pickView(page, '3D');

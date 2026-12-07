@@ -2302,7 +2302,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-681: Browser find-it and live-verify for the UI trim (N490)
 
-- Status: Open
+- Status: Done (N493, 2026-12-07: new tools/ui-trim/find-it.mjs, 42/42 at 390 and 1280 px on the local production preview and 42/42 on the live site https://chiriacsergiucs-v2.github.io/furniture-builder/ at main 61800e7, Deploy run 47764018353; View in AR by tools/ar 94/94; the account item by tools/catch-up 101/101 in N491)
 - Origin: N490, burst 2026-12-07
 - Missing: No browser run at 390 and 1280 px of: More menu Settings, Material, Light/Dark theme, Sign in/Account; the smaller project name in the bar; the Fronts button and the lower Plan/3D/Both row; Render beside Client sheet; View in AR button; rectangular What to change buttons. Not live-verified.
 - Request: user 2026-12-07 UI trim, delivery pick: One PR, burst
@@ -2314,7 +2314,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-683: Quick counts card over 3D fails at 1280 px after N490
 
-- Status: Open
+- Status: Done (N493, 2026-12-07: stale script, not an app bug: ui-polish clicked at 70 % of the svg height, which landed on the floor line once the view row got slimmer; it now clicks inside the carcass. ui-polish 52/52 in Chromium on the production preview)
 - Origin: N491 browser run (ui-polish), 2026-12-07
 - Missing: ui-polish: FAIL 1280px Quick counts card over 3D, twice on the current build; 52/52 on the build before PR #416. Cause not found.
 - Request: G-680 cleanup scripts
