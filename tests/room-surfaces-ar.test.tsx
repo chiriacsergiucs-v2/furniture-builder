@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-// AR, Export for AR and the render engine switch (ADR-208 items 7 and 8, N213), with the browser parts stubbed:
-// `navigator.xr` decides whether View in AR is offered and receives the session request (`immersive-ar`, `hit-test`
-// required, `dom-overlay` optional); Export for AR builds a USDZ (a zip holding a `.usda`) on this device with no
-// request; the render engine is WebGPU with an adapter and WebGL 2 without. The real-device AR check (an Android phone
+// AR and the render engine switch (ADR-208 items 7 and 8, N213), with the browser parts stubbed: `navigator.xr`
+// decides whether View in AR is offered and receives the session request (`immersive-ar`, `hit-test` required,
+// `dom-overlay` optional; Export for AR was removed, user 2026-12-07); the render engine is WebGPU with an adapter and WebGL 2 without. The real-device AR check (an Android phone
 // and an iPhone) is not something a test can do; it stays with the user (ADR-208 Done when).
 import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react';
 import { BoxGeometry, Mesh, MeshStandardMaterial, Scene, Vector3 } from 'three';

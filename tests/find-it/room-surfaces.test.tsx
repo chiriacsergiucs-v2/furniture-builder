@@ -4,7 +4,7 @@
 // picture → Add a plan picture → Set the scale (two taps) → Known length → Show the plan picture → Remove the plan
 // picture, the wall behind a piece opened from the project, and a 3D model's Placed control (On a piece). jsdom has no
 // canvas or image decoding, so `createImageBitmap` and a 2D context are stood in for the picture import; the 3D view
-// (and so the ⋯ menu with View in AR and Export for AR) is checked by tools/room-surfaces/find-it.mjs in Chromium.
+// (and so its View in AR button) is checked by tools/room-surfaces/find-it.mjs in Chromium.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {

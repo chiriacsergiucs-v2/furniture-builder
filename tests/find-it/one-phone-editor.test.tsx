@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Find-it for ADR-312 (one phone editor: the sheet with the canvas editor's drawing tools), in jsdom (ADR-108), from
 // the bare app by role and visible text. At 390 px each design point of ADR-312 has its check below; at 1280 px the
-// desktop editor keeps its layout (no sheet, the whole path, Divide before Contents, no Results block in the panel).
+// desktop editor keeps its layout (no sheet, Divide before Contents, no Results block in the panel).
 // Until ADR-312 this file was the canvas editor's find-it (ADR-283, ADR-290, ADR-295); the canvas editor, its More
 // switch and its Find an action were removed, and these checks pin their replacement.
 //
@@ -9,7 +9,7 @@
 // half-open sheet (`--lens-h`), the sheet's heights per stop, the handle drag, 44 px targets and no sideways scroll.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { composePanel, DESKTOP_WIDTH, PHONE_WIDTH, renderApp, WIDTHS } from './setup';
+import { composePanel, PHONE_WIDTH, renderApp, WIDTHS } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -32,15 +32,15 @@ async function newChest(user: User) {
 }
 
 const drawing = () => screen.getByRole('region', { name: 'Drawing' });
-const where = () =>
-  within(composePanel()).queryByRole('navigation', { name: 'Where this space sits' });
+// A space is selected once the panel asks what goes in it (its path nav was removed, user 2026-12-07).
+const where = () => within(composePanel()).queryByRole('radiogroup', { name: 'What goes here' });
 const slider = () => screen.queryByRole('slider', { name: 'Resize the sheet' });
 const regions = () =>
   within(composePanel())
     .getAllByRole('region')
     .map((r) => r.getAttribute('aria-label'));
 
-/** Selects the first drawn space with Enter (the same tap path, ADR-269) until the panel shows its path. */
+/** Selects the first drawn space with Enter (the same tap path, ADR-269) until the panel shows its choices. */
 async function tapSpace(user: User) {
   for (let n = 0; n < 3 && !where(); n++) {
     screen.getAllByRole('button', { name: / space, \d+ by \d+ mm$/ })[0].focus();
@@ -77,24 +77,7 @@ describe.each(WIDTHS)('one phone editor at %ipx (find-it, ADR-312)', (width) => 
     expect(within(composePanel()).getByRole('radiogroup', { name: 'What goes here' })).toBeTruthy();
   });
 
-  it('the path: short with one Up one level on a phone, every level on a desktop', async () => {
-    const { user } = await renderApp(width);
-    await newChest(user);
-    await tapSpace(user);
-    await user.click(within(composePanel()).getByRole('button', { name: 'Side by side' }));
-    const buttons = () =>
-      within(where()!)
-        .getAllByRole('button')
-        .map((b) => b.textContent);
-    if (phone) {
-      // The divided space is selected after Divide: piece, then the level reached (no levels between yet).
-      expect(buttons()).toEqual(['Up one level', 'Whole cabinet']);
-      expect(screen.getAllByRole('button', { name: 'Up one level' })).toHaveLength(1);
-    } else {
-      expect(buttons()[0]).toBe('Whole cabinet');
-      expect(screen.queryByRole('button', { name: 'Up one level' })).toBeNull();
-    }
-  });
+  // "The path: short with one Up one level on a phone" removed (user 2026-12-07): no path, no Up one level.
 
   it('the view switch names the drawing Front, each option with a title', async () => {
     const { user } = await renderApp(width);
@@ -153,10 +136,5 @@ describe('one phone editor at 390px: a stored canvas editor choice is ignored (A
     expect(localStorage.getItem('fb:canvasEditor')).toBe(v);
   });
 
-  it('the desktop at 1280 px keeps its whole path with every level a button', async () => {
-    const { user } = await renderApp(DESKTOP_WIDTH);
-    await newChest(user);
-    await tapSpace(user);
-    expect(where()!.textContent).not.toContain('…');
-  });
+  // "The desktop at 1280 px keeps its whole path" removed (user 2026-12-07): no path.
 });

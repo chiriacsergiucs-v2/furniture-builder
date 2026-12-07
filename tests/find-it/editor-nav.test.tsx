@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 // Find-it for ADR-211 (N216), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop
 // widths. The sheet's "Resize the sheet" slider steps with arrow keys and a tap (phones only); each further tap at one
-// spot selects one space smaller ("Up one level" was removed, user 2026-12-07); Start something new rows each have their own glyph; Gaps shows Back to the
-// editor only with a design open; the three Select toggles have "About Select"; Lock boards and Lock construction
+// spot selects one space smaller ("Up one level" was removed, user 2026-12-07); Start something new rows each have
+// their own glyph; Gaps shows Back to the editor only with a design open; the three Select toggles have "About Select"; Lock boards and Lock construction
 // sit in More actions and turn off Boards with its hint; History lists "Versions of deleted projects" with Restore as a
 // new project and Delete. Drags (the sheet, the front-view box) need layout: `tools/editor-nav/find-it.mjs`.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { addPiece, openGaps, openMore, openSheet, PHONE_WIDTH, renderApp, WIDTHS } from './setup';
+import {
+  addPiece,
+  composePanel,
+  openGaps,
+  openMore,
+  openSheet,
+  PHONE_WIDTH,
+  renderApp,
+  WIDTHS,
+} from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -68,7 +77,11 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
     // (bigger to smaller, G-388): tap the hanging space until it is selected, noting the selected step each time.
     // The drawer title names the selected space (the path nav was removed, user 2026-12-07).
     const current = () =>
-      document.querySelector('.space-editor .insp-head h2')?.textContent ?? null;
+      within(composePanel())
+        .queryAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent)
+        .filter((n) => n !== 'Compose')
+        .at(0) ?? null;
     const seen: (string | null)[] = [];
     for (let i = 0; i < 5 && seen.at(-1) !== 'Bottom: Hanging'; i++) {
       screen.getByRole('button', { name: /^Hanging.* space/ }).focus();

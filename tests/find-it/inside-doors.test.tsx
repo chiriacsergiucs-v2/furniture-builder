@@ -36,7 +36,9 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
       group.dispatchEvent(new Event('toggle')); // jsdom does not fire the event itself
     }
     await user.click(await screen.findByRole('treeitem', { name: /^Interior/ }));
-    expect(await screen.findByRole('heading', { name: 'Interior' })).toBeTruthy();
+    const { useDesign } = await import('../../src/store/designStore');
+    const root = useDesign.getState().model.spaces.find((s) => s.view !== 'side' && s.depth === 0);
+    expect(useDesign.getState().selectedId).toBe(root?.nodeId);
     const front = await screen.findByRole('radiogroup', { name: 'Front' });
     await user.click(within(front).getByRole('radio', { name: 'Door' }));
     expect(screen.getByRole('radiogroup', { name: 'Handles on the doors' })).toBeTruthy();

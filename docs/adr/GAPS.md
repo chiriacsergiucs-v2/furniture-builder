@@ -2304,7 +2304,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N490, UI trim (user 2026-12-07)
-- Missing: tools/lib/steps.mjs selectionDepth reads the removed 'Where this space sits' path; about 47 tools/*/find-it*.mjs scripts query removed controls (grep list in N490). They were not run or updated in this burst.
+- Missing: tools/lib/steps.mjs selectionDepth reads the removed 'Where this space sits' path; about 47 `tools/*/find-it*.mjs` scripts query removed controls (grep list in N490). They were not run or updated in this burst.
 - Request: user 2026-12-07: remove breadcrumb, Up one level, realistic, section, isolate, exports; move Settings/Material/theme/account into the menu; Fronts as a button
 - Questions: none
 - Suggested pick: Rewrite selectionDepth from the drawer title and selection state, then run pnpm regress and fix each script
