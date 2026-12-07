@@ -24,18 +24,8 @@ afterAll(dropDeterminism);
 
 const caseName = (c: ActionCase) => `${c.fixture}: ${c.action}`;
 
-/**
- * Known exceptions, pinned as they are (AUD-004): a piece edit made in the piece editor (`editItem`) writes the
- * project's copy of the piece (`commit`, src/store/designStore.ts, the `project && editingItemId` branch, and
- * `syncItem` after `undo` and `redo`) without rebuilding `projectModel`, so the project view's model stays the one
- * from before the editor opened until `backToProject` commits the session. Not fixed here (RC-14, AD-09: do nothing).
- */
-const KNOWN_BREAKS: Record<string, string[]> = {
-  'editing: rename': ['projectModel'],
-  'editing: updateCabinet': ['projectModel'],
-  'editing: resizePiece': ['projectModel'],
-  'editing: redo': ['projectModel'],
-};
+/** Known exceptions (AUD-004): none since the piece editor's edits rebuild the project's model too (G-666). */
+const KNOWN_BREAKS: Record<string, string[]> = {};
 
 /**
  * Cases whose call leaves both documents (`design` and `project`) the same objects: view state, selection, gestures
@@ -111,10 +101,10 @@ describe('MU-33 stored-model invariant (AUD-004)', () => {
     expect(NO_DOCUMENT_CHANGE.filter((n) => !names.has(n))).toEqual([]);
   });
 
-  it('the piece editor session ends with the invariant holding again (backToProject)', () => {
+  it('the invariant holds during and after a piece editor session (G-666)', () => {
     setUp('editing');
     st().rename('Edited in the piece editor');
-    expect(invariantBreaks()).toEqual(['projectModel']);
+    expect(invariantBreaks()).toEqual([]);
     st().backToProject();
     expect(invariantBreaks()).toEqual([]);
   });

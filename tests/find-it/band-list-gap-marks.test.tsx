@@ -6,9 +6,7 @@
 //   offers From your band list with Matching bands (same decor code, at least as wide as the board) first and Other
 //   bands in your list; a pick fills the band's type, thickness, width and code and keeps the trim allowance (G-038).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import Dexie from 'dexie';
-import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findFamily } from '../../src/core/catalog';
 import { setPrintLang } from '@furniture-builder/i18n/print';
 import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog';
@@ -29,12 +27,6 @@ vi.mock('../../docs/adr/GAPS.md?raw', () => ({
   default: ['# Gaps\n', gap('G-901', 'Drawer runners'), gap('G-902', 'Wall map')].join('\n'),
 }));
 
-// `renderApp` gives the page a fresh `indexedDB`, but Dexie (not reset by `vi.resetModules`) keeps the factory it
-// read when first loaded, so marks made at one width would still be there at the next. Each run starts empty here.
-beforeEach(() => {
-  Dexie.dependencies.indexedDB = new IDBFactory();
-  Dexie.dependencies.IDBKeyRange = IDBKeyRange;
-});
 afterEach(() => {
   vi.restoreAllMocks();
   setPrintLang('ro');

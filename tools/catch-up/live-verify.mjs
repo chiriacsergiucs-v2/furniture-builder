@@ -8,7 +8,7 @@
 // check saves a screenshot and the page's accessibility tree in the out dir. Not part of `pnpm test`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl, WIDTHS } from '../lib/harness.mjs';
-import { goBuild, openTab } from '../lib/steps.mjs';
+import { goBuild, moreItem, openTab } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir('dist-acceptance/live-verify');
@@ -108,12 +108,14 @@ async function openWizard(page) {
 /** The wizard's step rail. */
 const rail = (wiz) => wiz.getByRole('list', { name: 'Wizard steps' });
 
-/** Settings (the top bar button) and its dialog. */
+/** Settings (in the ⋯ More menu since the UI trim, N490) and its dialog. */
 async function openSettings(page) {
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  await moreItem(page, 'Settings');
+  // With drawer groups on (ADR-313) Settings opens the Construction group in the drawer instead of a dialog.
   const dlg = page.getByRole('dialog', { name: /^Settings/ });
-  await dlg.waitFor();
-  return dlg;
+  const group = page.getByRole('region', { name: 'Construction' });
+  await dlg.or(group).first().waitFor();
+  return (await visible(dlg)) ? dlg : group;
 }
 
 /**
@@ -496,7 +498,7 @@ async function escInForm(page, ok) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   ok('the template form closed', !(await visible(name)));
-  ok('Settings stays open', await visible(page.getByRole('dialog', { name: /^Settings/ })));
+  ok('Settings stays open', await visible(settings));
 }
 await run('N318', PHONE, 'Esc closes only the form', (page, ok) => escInForm(page, ok));
 // ADR-312 removed the canvas editor and its More switch: the phone has one editor, the sheet, which the default-path

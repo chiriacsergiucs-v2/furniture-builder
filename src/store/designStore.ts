@@ -201,22 +201,21 @@ export const useDesign = create<State>((rawSet, get) => {
         undefined,
         { also: partial },
       );
-    // One `set` per edit (ADR-231).
-    set(
-      project && editingItemId
-        ? {
-            ...partial,
-            project: {
-              ...project,
-              updatedAt: stamped.updatedAt,
-              items: project.items.map((i) =>
-                i.id === editingItemId ? { ...i, design: stamped } : i,
-              ),
-            },
-            projectDirtyAt: Date.now(),
-          }
-        : partial,
-    );
+    // One `set` per edit (ADR-231). The project's model follows its copy of the piece at once (G-666), so nothing
+    // reads a model from before the editor opened.
+    if (project && editingItemId) {
+      const next: Project = {
+        ...project,
+        updatedAt: stamped.updatedAt,
+        items: project.items.map((i) => (i.id === editingItemId ? { ...i, design: stamped } : i)),
+      };
+      set({
+        ...partial,
+        project: next,
+        projectModel: buildProjectModel(next),
+        projectDirtyAt: Date.now(),
+      });
+    } else set(partial);
     return null;
   };
   /**
@@ -265,14 +264,13 @@ export const useDesign = create<State>((rawSet, get) => {
   /** Keep the project's embedded copy in step with the piece editor (undo/redo included). */
   const syncItem = () => {
     const { project, editingItemId, design } = get();
-    if (project && editingItemId)
-      set({
-        project: {
-          ...project,
-          items: project.items.map((i) => (i.id === editingItemId ? { ...i, design } : i)),
-        },
-        projectDirtyAt: Date.now(),
-      });
+    if (project && editingItemId) {
+      const next: Project = {
+        ...project,
+        items: project.items.map((i) => (i.id === editingItemId ? { ...i, design } : i)),
+      };
+      set({ project: next, projectModel: buildProjectModel(next), projectDirtyAt: Date.now() });
+    }
   };
   /** The project as it was when its piece editor opened; one undo step if the piece changed (ADR-051). */
   let projectBeforeEdit: Project | null = null;

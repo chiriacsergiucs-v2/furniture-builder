@@ -1116,15 +1116,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Can you run Render on a laptop or phone with WebGPU and report Engine: WebGPU and the sample count?
 - Suggested pick: You run it once on a WebGPU device. (estimate: effort +0 % for Claude, value +4 %)
 
-### G-466: find-it helper leaks Dexie data between widths
-
-- Status: Open
-- Origin: ADR-212 tests, 2026-11-06; agent found it
-- Missing: tests/find-it/setup.tsx renderApp sets a fresh indexedDB, but Dexie keeps the first factory it saw (vi.resetModules does not reset node_modules), so saved data leaks between the 390 and 1280 px runs in one file, against ADR-108 (each run starts with empty storage). Two find-it files work around it in their own beforeEach.
-- Request: Not asked; ADR-108 rule: each find-it run starts from the bare app.
-- Questions: None; it is a test-helper bug. Other find-it tests may depend on the leaked data.
-- Suggested pick: Set Dexie.dependencies.indexedDB to a fresh factory in renderApp, then fix any find-it test that relied on leftover data. (estimate: effort +4 %, value +3 %)
-
 ### G-467: Door near a corner is blocked by the neighbouring wall run
 
 - Status: Open
@@ -1134,15 +1125,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: How deep a clear zone should a door keep on the neighbouring wall, in mm?
 - Suggested pick: You give a swing depth (or say to use the door width); Claude frees that range on the neighbouring wall. (estimate: effort +6 %, value +6 %)
 
-### G-468: removeChild error with a selected model in 3D Move mode
-
-- Status: Open
-- Origin: ADR-203 tests, 2026-11-06; agent found it
-- Missing: With a 3D model selected in Move mode, the page logs NotFoundError: Failed to execute 'removeChild' on 'Node' when the 3D view opens or closes or Move is turned off. It may come from ResizeHandles in src/viewer/Viewer3D.tsx (ADR-102) rather than ADR-203; not proven. The app keeps working. tools/piece-safety/find-it.mjs 'no page errors' fails at 390 and 1280 px because of it.
-- Request: Not asked; found while testing ADR-203 (G-105, models in 3D Move mode).
-- Questions: None; it is a bug.
-- Suggested pick: Reproduce with the piece-safety script, find which unmount removes the node twice, and fix it. (estimate: effort +5 %, value +5 %)
-
 ### G-472: Core-only test selection: saving unproven
 
 - Status: Open
@@ -1151,15 +1133,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not asked in words; ADR-201 Decision for G-368: measure, and ask the user if the saving is under 10 %.
 - Questions: Keep the core-only selection (it saves little for widely imported files), or drop it and keep the full suite on every PR?
 - Suggested pick: Keep it: it saves 70 to 90 % on narrow core changes and costs nothing otherwise. Record a CI run id once a core-only PR runs. (estimate: effort +0 %, value +3 %)
-
-### G-473: Mirrored copies can still drift 1 mm at the outer reveal
-
-- Status: Open
-- Origin: ADR-205 tests, 2026-11-06; agent found it
-- Missing: After Mirror, a front placed by the outer reveal (half-overlay or inset fronts with an odd gap) can sit 1 mm off with the same size. This rounding predates ADR-205; the fuzz therefore accepts reflection within 1 mm and requires exact sizes. ADR-205 promises mirrored copies match to the mm.
-- Request: Not asked in words; ADR-205 Decision G-032: mirrored copies match the original to the mm.
-- Questions: Make the outer reveal round symmetrically too, which changes the 1 mm position of such fronts in new mirrored copies only?
-- Suggested pick: Yes: apply the remainderFirst rounding to the outer reveal, for new mirrored copies only. (estimate: effort +5 %, value +4 %)
 
 ### G-475: Client sheet: occasional second page and table at the page edge
 
@@ -1344,15 +1317,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Which row keeps each of N164, N281 and N302, or does the second get a new id?
 - Suggested pick: Leave the ids as they are and keep the listed exceptions in scripts/check-docs.py until the user decides
 
-### G-529: Main CI red after the navbar change (234f34d)
-
-- Status: Open
-- Origin: Catch-up 2026-11-17 (N330), PR #281 CI
-- Missing: main commit 234f34d (Simplify the navbar: merge sync into Account, rename to Cut List, move Gaps to Information) made CI red on main: tests/find-it/accounts.test.tsx fails at 1280 and 390 px (no button named Your account, Uploading…, … In your account). The same failure is in PR #281 (test shard 3 and verify) although this PR does not touch it. The browser scripts were verified on d189439, before that commit, and were not re-run against it. Cost: M
-- Request: Run it (catch-up of the burst debt, all in 1 PR, cover every gap added on the way)
-- Questions: Fix tests/find-it/accounts.test.tsx and the browser scripts for the new navbar in a separate change?
-- Suggested pick: Update the accounts find-it test to the merged Account button, then run pnpm regress against main (not built here: the cause is the navbar change, not this pull request)
-
 ### G-536: Seller pictures load by default against the written network rule (bug-hunt H-1)
 
 - Status: Open
@@ -1499,42 +1463,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 - Necessity: Low
-
-### G-553: Live-verify for the Common thickness picker (N350)
-
-- Status: Open
-- Origin: N350, burst 2026-11-19
-- Missing: live-verify after merge (find-it paid: tests/find-it/common-thickness.test.tsx)
-- Request: Add 16 and 22 mm PAL thickness choices
-- Questions: None
-- Suggested pick: open the live URL after merge and find "Common thickness (mm)"
-- Work: Low
-- Impact: Low
-- Necessity: Medium
-
-### G-554: Live-verify the i18n package move (N351)
-
-- Status: Open
-- Origin: N351, ADR-280, burst 2026-11-19
-- Missing: Open the live URL after deploy and switch More › Language to Русский; check a printed sheet is Romanian
-- Request: Continue ADR-279 split
-- Questions: None
-- Suggested pick: Open the live URL after merge and switch the language
-- Work: Low
-- Impact: Low
-- Necessity: Medium
-
-### G-555: Catalog tiles: layout not seen in a browser
-
-- Status: Open
-- Origin: N352, user request 2026-11-19 (catalog redesign)
-- Missing: live-verify only. Paid 2026-11-20 on the production build (Chromium): `pnpm regress catalog`, `shapes` and `template-revision` pass; 2 columns at 390 px, 4 at 1280 px, no sideways scroll; Wardrobe tiles seen in screenshots. Not done: the published URL
-- Request: After deploy, open the live Catalog and find the Wardrobe tiles (picture, name, size; no Add button)
-- Questions: none
-- Suggested pick: Run pnpm regress when the user asks (browser-on-demand)
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
 
 ### G-557: Variants for sink-base, desk and chest
 
@@ -1765,15 +1693,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium-high
 
-### G-600: Five browser find-it scripts stale after the navbar change
-
-- Status: Open
-- Origin: pnpm regress, catch-up 2026-11-26 (N366 debt): 86 of 94 pass after the harness sheet-editor default
-- Missing: tools/gaps and tools/editor-nav look for Gaps in the More menu (moved to Information, 234f34d); tools/ui-polish looks for the Furniture Builder brand mark (dropped, 234f34d) and fails 3 more phone checks (G-556); tools/control-rule waits for a Build & Preview radio that no longer exists; tools/wall-background times out on Add a piece at 390 px after 11 passes. tools/catalog-flows fails only the known G-586 height check. Also, after ADR-295 (phone editor middle ground, no chip rail) merged: tools/catch-up/live-verify.mjs fails at 390 px N373 'the canvas editor shows (Editor actions, Selection path)' and N286 'structure tree follows the selection' (click timeout), on the production preview of main plus N386, 2026-11-26.
-- Request: catch up burst debt
-- Questions: Repair each script to the current navigation, or retire the ones whose screens were redesigned (ui-polish, control-rule)?
-- Suggested pick: Repair gaps, editor-nav and wall-background; retire ui-polish and control-rule checks that the newer scripts cover
-
 ### G-601: Project room drawings collapse to 20 px high at short landscape (844x390)
 
 - Status: Open
@@ -1810,18 +1729,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 - Necessity: Low
-
-### G-605: 3D drag review leftovers: FloorShadow and press-tracking glue untested, StrictMode twins, thin-line width
-
-- Status: Open
-- Origin: ADR-295, code-reviewer re-review of c61d8d0
-- Missing: No test for the FloorShadow freeze/thaw, the orbitEvents buttons filter or the Fit press wiring; in dev StrictMode the thin twins are emptied by the simulated unmount; the thin twin is 1 device px while the fat line is 1 CSS px
-- Request: User 2026-11-26: review reports no open issues
-- Questions: None (touch slop answered 2026-11-26: a wobbling touch tap still selects; built, mouse-only slop)
-- Suggested pick: Add jsdom tests for the glue; build twins in an effect
-- Work: Low-medium
-- Impact: Low
-- Necessity: Medium
 
 ### G-606: Four diagnostic codes still cover more than one wording
 
@@ -1964,18 +1871,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Offer legs under cabinets now (a model change, ADR)?
 - Suggested pick: Not now, as answered for ADR-044; recorded so it is findable
 - Work: Medium
-- Impact: Low
-- Necessity: Low
-
-### G-624: tools/mobile-middle/find-it.mjs: 16 checks fail at 390x844 and 320x640
-
-- Status: Open
-- Origin: G-610 build (N447), 2026-11-27
-- Missing: 16 checks fail before and after G-610: at 390x844 the editor flow, the Edit panel, Settings, Results, Jump-to-section order, five section-reachable checks and the quick-count card (23 px below the viewport); at 320x640 'edit bar exists'. Most are 10 s timeouts finding controls (stale selectors after the canvas editor became the phone default)
-- Request: User 2026-11-27: "Also do the medium work"
-- Questions: Repair the script's phone steps for the canvas editor, and check the quick-count card position?
-- Suggested pick: Repair the phone steps against the canvas chip rail (as G-589 did for flows3); keep any check that shows a real bug failing and record it
-- Work: Low-medium
 - Impact: Low
 - Necessity: Low
 
@@ -2213,45 +2108,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-659: Board from a seller in Material: find-it and live check not run
-
-- Status: Open
-- Origin: N472
-- Missing: No find-it test for Material → Board from a seller and project Settings → Choose a board for parts…; no live check after deploy
-- Request: User 2026-12-05: Add to Material dialog, add material dialog to settings of project
-- Questions: None
-- Suggested pick: None
-- Work: Medium
-- Impact: Low
-- Necessity: Low-medium
-- Issue: Burst skipped the find-it test (the jsdom test needs the seller catalog in the product picker) and the live check
-- Fix: tests/find-it test at 390 and 1280 px finding both texts; open the live URL after the deploy
-
-### G-662: Browser find-it scripts not updated for Room mode
-
-- Status: Open
-- Origin: N474
-- Missing: 14 browser find-it scripts still click 'Add the room', 'Move walls', 'Adjust wall picture' or 'Solid walls' without turning Room mode on: tools/{clearances,connections-typed,ensemble,exploded-why,kitchen-follow-ups,move-to,room-edit,room-services,room-surfaces,side-panel,variables,wall-background,wall-picture-fit}/find-it*.mjs and tools/capture/flows3.mjs
-- Request: Move entire room editing feature into a separate place, still in the editor (user 2026-12-06)
-- Questions: none
-- Suggested pick: Room mode toggle
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Medium
-- Fix: Click the Room switch before each room step and off before each piece step, then run pnpm regress for those scripts; blocker: each needs a browser run, cost M
-
-### G-666: Piece-editor edits leave projectModel stale
-
-- Status: Open
-- Origin: N475
-- Missing: An edit made in the piece editor (rename, updateCabinet, resizePiece, redo) updates the project's copy but does not rebuild projectModel until backToProject; pinned as a known exception in tests/store-model-invariant.test.ts
-- Request: Found by MU-33 invariant test
-- Questions: none; fix is a store change (MU-14 territory)
-- Suggested pick: fix in the store write-contract unit
-- Work: Low-medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-668: Wardrobe walls with TV: no picture on the tile and no add to the open project
 
 - Status: Open
@@ -2263,18 +2119,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Medium
 - Necessity: Low
-
-### G-676: Drawer groups: browser find-it script
-
-- Status: Open
-- Origin: ADR-313, N486 (burst)
-- Missing: tools/drawer-groups/find-it.mjs against the production build at 360 and 390 px: the group row's sticky position and sideways scroll, 44 px targets, no page scroll at 390 px, Settings opening the sheet full on a phone
-- Request: user 2026-12-06: build the drawer groups rework as one PR (ui-rework, step 13 browser script per slice)
-- Questions: none
-- Suggested pick: write the script on catch-up; cost M
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
 
 ### G-677: Drawer groups: notch and rail sizes in Contents
 
@@ -2311,39 +2155,3 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low-medium
-
-### G-686: look-render at 1280 px exceeds the 300 s browser-run cap
-
-- Status: Open
-- Origin: N491 browser run, 2026-12-07
-- Missing: look-render 1280 px: every check passes up to the sample count; the software-GPU path trace then runs about 25 minutes and hits the 300 s cap in pnpm regress. 390 px passes 16/16.
-- Request: G-680 cleanup scripts
-- Questions: None
-- Suggested pick: Lower the render target size or sample goal in the script at 1280 px
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
-### G-687: Split piece: jsdom find-it test
-
-- Status: Open
-- Origin: N494 (burst, 2026-12-07)
-- Missing: tests/find-it test finding 'Split at divider 2: 2 left, 1 right' at 390 and 1280 px
-- Request: split it into 2 pieces. One would take 2 places and the second one would take 1
-- Questions: None
-- Suggested pick: Write the jsdom find-it on catch-up
-- Work: Low
-- Impact: Low-medium
-- Necessity: Medium
-
-### G-688: Split piece: live-verify after deploy
-
-- Status: Open
-- Origin: N494 (burst, 2026-12-07)
-- Missing: Open the published app and find 'Split at divider'
-- Request: split it into 2 pieces. One would take 2 places and the second one would take 1
-- Questions: None
-- Suggested pick: Live-verify on catch-up
-- Work: Low
-- Impact: Low
-- Necessity: Medium

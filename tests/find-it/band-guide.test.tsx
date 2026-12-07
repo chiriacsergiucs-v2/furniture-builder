@@ -5,15 +5,8 @@
 // per side (mm) and Edgebander settings, all empty; typed values are kept after the dialog is closed and reopened, and
 // an out-of-range tolerance is marked.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import Dexie from 'dexie';
-import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { renderApp, WIDTHS } from './setup';
-
-beforeEach(() => {
-  Dexie.dependencies.indexedDB = new IDBFactory();
-  Dexie.dependencies.IDBKeyRange = IDBKeyRange;
-});
 
 const GUIDE = [
   ['Thickness tolerance ± (mm)', '0.1'],
