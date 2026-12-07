@@ -5185,6 +5185,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium-high
 
+### G-679: Desktop plan toolbar wraps Clear. to a second row (Move alone in the row since ADR-251)
+
+- Status: Done (N496, suggested pick A: on a desktop Move alone sits behind the plan toolbar's Options menu; `tools/stage-card/find-it.mjs` 61/61, `tools/move-alone/find-it.mjs` 30/30, `tools/ui-audit-3d/find-it.mjs` 28/28 on the production preview 2026-12-07)
+- Origin: N488 (G-675 pass, 2026-12-06)
+- Missing: At 1280 px the project plan's toolbar is Fronts, Select, Snap, Move alone (ADR-251, PR #332, 2026-11-26) and Clear.; Clear. now wraps to a second row (y 135 vs 100), so tools/stage-card/find-it.mjs fails its check '"Fronts", "Snap", "Select" and "Clear." on one row' (G-269, ADR-144). Either the row should fit (Move alone behind Options, or shorter labels) or the one-row rule no longer holds and the check changes
+- Request: Keep every browser find-it script green (R3); the one-row toolbar came from ADR-144 / G-269
+- Questions: Should the desktop plan toolbar stay on one row now that it has Move alone? A: yes, fit the row (app change); B: no, two rows are fine (change the script's check)
+- Suggested pick: A: keep one row; move Move alone into the toolbar's Options menu on desktop as on a phone, then rerun pnpm regress --no-build stage-card
+- Work: Low
+- Impact: Low
+- Necessity: Low-medium
+
 ### G-680: Browser find-it scripts still use the removed UI (breadcrumb, Up one level, Fronts checkbox, Look, Section, Isolate, Export scene, bar Settings/Material)
 
 - Status: Done (N491, 2026-12-07: scripts rewritten for PR #416; ran by me in Chromium on the production preview: drill-select, editor-nav, material (2), one-phone-editor, drawer-shell, mobile-middle, piece-size all PASS; catch-up 101/101 on a test-backend build. Subagent full pass reported 85/102 (24/102 before); the rest are G-682, G-683, G-684)
