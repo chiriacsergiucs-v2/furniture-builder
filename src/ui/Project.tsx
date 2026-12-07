@@ -10,6 +10,7 @@ import { bedSizeFields, sizeFields } from '../core/pieceSize';
 import { touchingRun } from '../core/arrange';
 import { identicalPieces, linkCount } from '../core/linked';
 import { mergeCandidates } from '../core/merge';
+import { splitIssues, splitPoints } from '../core/split';
 import {
   isLocked,
   leftNeighbour,
@@ -557,6 +558,8 @@ export function ProjectPanel({
                 <ClearanceFields item={item} />
                 <h4 className="list-head">{t('Merge')}</h4>
                 <MergeFields item={item} />
+                <h4 className="list-head">{t('Split')}</h4>
+                <SplitFields item={item} />
               </Group>
             </section>
           )}
@@ -1222,6 +1225,67 @@ function MergeFields({ item }: { item: ProjectItem }) {
             )}
           </div>
         ))
+      )}
+    </div>
+  );
+}
+
+/** Split the selected cabinet into two at one of its top-level dividers or fixed shelves. */
+function SplitFields({ item }: { item: ProjectItem }) {
+  const split = useDesign((s) => s.splitItem);
+  const issues = useMemo(() => splitIssues(item), [item]);
+  const points = useMemo(() => splitPoints(item), [item]);
+  if (points.length === 0)
+    return (
+      <p className="hint">
+        {t('It has no divider or fixed shelf across the whole piece to split at.')}
+      </p>
+    );
+  return (
+    <div className="merge-fields">
+      {points.map((sp) => {
+        const label =
+          sp.axis === 'x'
+            ? t('Split at divider {n}: {a} left, {b} right', {
+                n: sp.index + 1,
+                a: sp.first,
+                b: sp.second,
+              })
+            : t('Split at fixed shelf {n}: {a} top, {b} bottom', {
+                n: sp.index + 1,
+                a: sp.first,
+                b: sp.second,
+              });
+        return (
+          <button
+            key={sp.index}
+            type="button"
+            className="btn outline stack"
+            disabled={issues.length > 0}
+            onClick={async () => {
+              if (
+                !(await askConfirm(
+                  t(
+                    'Split “{name}” into two pieces? The divider goes and each piece gets its own board there; the outside size stays the same. Undo brings the piece back.',
+                    { name: tr(item.design.name) },
+                  ),
+                  { confirmLabel: t('Split') },
+                ))
+              )
+                return;
+              split(item.id, sp.index);
+            }}
+          >
+            <span className="lbl">{label}</span>
+          </button>
+        );
+      })}
+      {issues.length > 0 && (
+        <ul className="hint" role="note">
+          {issues.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
       )}
     </div>
   );

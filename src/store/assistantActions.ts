@@ -258,6 +258,10 @@ export const CATALOG: Record<string, Entry> = {
   addLinkedCopy: { description: 'Place a linked copy beside the piece.', args: [id()] },
   linkIdentical: { description: 'Link every piece identical to this one.', args: [id()] },
   mergeItems: { description: 'Merge two touching pieces into one.', args: [str('a'), str('b')] },
+  splitItem: {
+    description: 'Split a cabinet into two at divider index (0-based) of its top-level split.',
+    args: [id(), int('index')],
+  },
   updateItem: {
     description: 'Change fields of a project item (position, label…).',
     args: [id(), obj('patch')],

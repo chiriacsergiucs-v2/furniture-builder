@@ -289,6 +289,8 @@ export interface State {
   removeItem: (id: string) => void;
   /** Merge two touching cabinets into one (ADR-047); returns why not, or an empty list. */
   mergeItems: (a: string, b: string) => string[];
+  /** Split a cabinet into two at divider `index` of its top-level split; returns why not, or an empty list. */
+  splitItem: (id: string, index: number) => string[];
   /** Duplicate, turn about the centre, mirror a piece or its run (ADR-069); each is one undo step. */
   duplicateItem: (id: string) => void;
   /** Place a linked copy beside the piece (ADR-111); one undo step. */

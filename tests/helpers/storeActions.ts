@@ -561,6 +561,15 @@ const PROJECT_ACTIONS: ActionCase[] = [
   },
   { action: 'removeItem', fixture: 'project', run: () => st().removeItem(FX.d) },
   { action: 'mergeItems', fixture: 'project', run: () => void st().mergeItems(FX.a, FX.b) },
+  {
+    action: 'splitItem',
+    fixture: 'project',
+    // The fixture's units have no divider: merge two, then split the merged one at its divider.
+    run: () => {
+      st().mergeItems(FX.a, FX.b);
+      void st().splitItem(st().selectedItemId!, 0);
+    },
+  },
   { action: 'duplicateItem', fixture: 'project', run: () => st().duplicateItem(FX.a) },
   { action: 'addLinkedCopy', fixture: 'project', run: () => st().addLinkedCopy(FX.a) },
   {
