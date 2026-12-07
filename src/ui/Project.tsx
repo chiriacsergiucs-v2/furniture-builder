@@ -443,14 +443,8 @@ export function ProjectPanel({
               )}
               {savedId === item.id && <SavedToCatalog />}
               {drillId === item.id && (
-                <section
-                  id="inside-piece"
-                  className="inside-piece"
-                  aria-label={t('Inside this piece')}
-                >
-                  <div className="card-title">
-                    <span>{t('Inside this piece')}</span>
-                  </div>
+                // The piece's own editor, with no "Inside this piece" title (user 2026-12-07).
+                <section id="inside-piece" className="inside-piece">
                   {/* Drawer groups (ADR-313): Construction holds these settings, so the dialog's button goes. */}
                   {!groupsOn && (
                     <button
@@ -593,12 +587,12 @@ export function ProjectPanel({
 }
 
 /**
- * The phone sheet's peek row actions (ADR-160): with one piece selected, edit, duplicate and turn it with the sheet
- * closed; with none, add a piece.
+ * The phone sheet's peek row actions (ADR-160): with one piece selected, edit and duplicate it with the sheet closed;
+ * with none, add a piece.
  */
 /**
  * Edit this piece without leaving the project (ADR-241, replaces ADR-088's "the only way into the piece editor"): the
- * piece is selected and loaded for edits in place, the phone sheet opens full and its "Inside this piece" section
+ * piece is selected and loaded for edits in place, the phone sheet opens full and its own editor
  * comes into view. The piece editor screen stays one step away under More actions › Open in the piece editor.
  */
 function editInPlace(id: string) {
@@ -616,7 +610,6 @@ export function PeekActions({ onAdd }: { onAdd: () => void }) {
   const selectedId = useDesign((s) => s.selectedItemId);
   const count = useDesign((s) => s.selectedItemIds.length);
   const duplicate = useDesign((s) => s.duplicateItem);
-  const turn = useDesign((s) => s.turnItem);
   const item = project?.items.find((i) => i.id === selectedId);
   if (!project || count > 1) return null;
   if (!item)
@@ -634,16 +627,9 @@ export function PeekActions({ onAdd }: { onAdd: () => void }) {
       </span>
     );
   const name = tr(item.design.name);
+  // With a piece selected: Edit and Duplicate only; Add and Turn left this row (user 2026-12-07).
   return (
     <span className="peek-actions">
-      <button
-        type="button"
-        className="btn icon outline sm"
-        aria-label={t('Add a piece to the project')}
-        onClick={onAdd}
-      >
-        <Icon name="plus" className="sm" />
-      </button>
       <button
         type="button"
         className="btn icon outline sm"
@@ -662,14 +648,6 @@ export function PeekActions({ onAdd }: { onAdd: () => void }) {
         }}
       >
         <Icon name="copy" className="sm" />
-      </button>
-      <button
-        type="button"
-        className="btn icon outline sm"
-        aria-label={t('Turn {name} 90° clockwise', { name })}
-        onClick={() => turn(item.id, -1)}
-      >
-        <Icon name="turn-right" className="sm" />
       </button>
     </span>
   );

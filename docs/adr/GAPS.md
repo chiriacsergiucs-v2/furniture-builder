@@ -2299,3 +2299,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 - Necessity: Low-medium
+
+### G-680: Browser find-it scripts still use the removed UI (breadcrumb, Up one level, Fronts checkbox, Look, Section, Isolate, Export scene, bar Settings/Material)
+
+- Status: Open
+- Origin: N490, UI trim (user 2026-12-07)
+- Missing: tools/lib/steps.mjs selectionDepth reads the removed 'Where this space sits' path; about 47 tools/*/find-it*.mjs scripts query removed controls (grep list in N490). They were not run or updated in this burst.
+- Request: user 2026-12-07: remove breadcrumb, Up one level, realistic, section, isolate, exports; move Settings/Material/theme/account into the menu; Fronts as a button
+- Questions: none
+- Suggested pick: Rewrite selectionDepth from the drawer title and selection state, then run pnpm regress and fix each script
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-681: Browser find-it and live-verify for the UI trim (N490)
+
+- Status: Open
+- Origin: N490, burst 2026-12-07
+- Missing: No browser run at 390 and 1280 px of: More menu Settings, Material, Light/Dark theme, Sign in/Account; the smaller project name in the bar; the Fronts button and the lower Plan/3D/Both row; Render beside Client sheet; View in AR button; rectangular What to change buttons. Not live-verified.
+- Request: user 2026-12-07 UI trim, delivery pick: One PR, burst
+- Questions: none
+- Suggested pick: Run on catch-up
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium

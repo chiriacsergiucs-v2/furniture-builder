@@ -127,12 +127,16 @@ export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
   return (
     <ShownCtx.Provider value={{ on, group }}>
       {on && (
-        <div className="drawer-groups" role="toolbar" aria-label={t('What to change')}>
+        <div
+          className="drawer-groups segmented small"
+          role="toolbar"
+          aria-label={t('What to change')}
+        >
           {offered.map((g) => (
             <button
               key={g}
               type="button"
-              className={`btn chip${group === g ? ' on' : ''}`}
+              className={group === g ? 'on' : ''}
               aria-pressed={group === g}
               onClick={() => {
                 const next = group === g ? null : g;

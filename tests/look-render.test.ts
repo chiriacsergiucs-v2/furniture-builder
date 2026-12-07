@@ -12,7 +12,6 @@ import type { Design, Material } from '../src/core/types';
 import { loadDesign, saveDesign } from '../src/persist/db';
 import { takePictures, withPictures } from '../src/persist/images';
 import { hasWebGL2, RENDER_SIZES, renderFileName } from '../src/shared/renderSupport';
-import { defaultLook, parseLook } from '../src/store/useLook';
 
 const withFinish = (d: Design, finish: unknown): Design => ({
   ...d,
@@ -69,18 +68,6 @@ describe('board finish (ADR-067)', () => {
     expect(s.roughness).toBeGreaterThan(g.roughness);
     expect(g.clearcoat).toBeGreaterThan(0);
     expect(finishLook(undefined)).toEqual(m);
-  });
-});
-
-describe('3D look setting (ADR-067)', () => {
-  it('defaults to realistic on laptops and simple on phones; reads only known values', () => {
-    expect(defaultLook(1280)).toBe('realistic');
-    expect(defaultLook(1024)).toBe('realistic');
-    expect(defaultLook(390)).toBe('simple');
-    expect(parseLook('realistic')).toBe('realistic');
-    expect(parseLook('simple')).toBe('simple');
-    expect(parseLook('fancy')).toBeNull();
-    expect(parseLook(null)).toBeNull();
   });
 });
 

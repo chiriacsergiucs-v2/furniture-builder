@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Find-it for ADR-211 (N216), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop
-// widths. The sheet's "Resize the sheet" slider steps with arrow keys and a tap (phones only); "Up one level" selects
-// the parent space on a phone; Start something new rows each have their own glyph; Gaps shows Back to the
+// widths. The sheet's "Resize the sheet" slider steps with arrow keys and a tap (phones only); each further tap at one
+// spot selects one space smaller ("Up one level" was removed, user 2026-12-07); Start something new rows each have their own glyph; Gaps shows Back to the
 // editor only with a design open; the three Select toggles have "About Select"; Lock boards and Lock construction
 // sit in More actions and turn off Boards with its hint; History lists "Versions of deleted projects" with Restore as a
 // new project and Delete. Drags (the sheet, the front-view box) need layout: `tools/editor-nav/find-it.mjs`.
@@ -58,22 +58,17 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
     await user.click(within(gaps).getByRole('button', { name: 'Back to the editor' }));
   });
 
-  it('a space path on a phone has Up one level, which selects the parent space', async () => {
+  it('each further tap at one spot selects one space smaller, down to the nested space', async () => {
     const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getAllByRole('button', { name: /Wardrobe/ })[0]);
     await user.click(await screen.findByRole('radio', { name: 'Compose' }));
-    // The whole piece has no path and no Up one level.
-    expect(screen.queryByRole('button', { name: 'Up one level' })).toBeNull();
     // Enter on a space runs the same tap as the drawing; each further tap at the same spot selects one space smaller
     // (bigger to smaller, G-388): tap the hanging space until it is selected, noting the selected step each time.
-    const current = () => {
-      const nav = screen.queryByRole('navigation', { name: 'Where this space sits' });
-      return nav
-        ? (within(nav).queryByRole('generic', { current: true })?.textContent ?? null)
-        : null;
-    };
+    // The drawer title names the selected space (the path nav was removed, user 2026-12-07).
+    const current = () =>
+      document.querySelector('.space-editor .insp-head h2')?.textContent ?? null;
     const seen: (string | null)[] = [];
     for (let i = 0; i < 5 && seen.at(-1) !== 'Bottom: Hanging'; i++) {
       screen.getByRole('button', { name: /^Hanging.* space/ }).focus();
@@ -83,16 +78,6 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
     expect(seen.at(-1)).toBe('Bottom: Hanging');
     // A nested space: the step before it is a space too.
     expect(seen.at(-2)).toBeTruthy();
-    const up = within(
-      screen.getByRole('navigation', { name: 'Where this space sits' }),
-    ).queryByRole('button', { name: 'Up one level' });
-    if (!phone) {
-      expect(up).toBeNull();
-      return;
-    }
-    // Up one level goes back one tap: the space around it (ADR-203's parentOf).
-    await user.click(up!);
-    expect(current()).toBe(seen.at(-2));
   });
 
   it('Resize the sheet: a slider on phones only; arrow keys step Collapsed, Half, Full screen; a tap toggles', async () => {

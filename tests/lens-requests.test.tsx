@@ -101,9 +101,7 @@ describe('EditorWork answers fb:lens on a phone (MU-04, ADR-312)', () => {
   const askWidth = () =>
     act(() => openLens({ tab: OVERVIEW, focus: (b) => controlByLabel(b, 'Width') }));
   const renderEditor = () =>
-    render(
-      <EditorWork active onRender={() => {}} onCatalog={() => {}} onWizardToProject={() => {}} />,
-    );
+    render(<EditorWork active onCatalog={() => {}} onWizardToProject={() => {}} />);
 
   beforeEach(() => {
     screenW = 390;

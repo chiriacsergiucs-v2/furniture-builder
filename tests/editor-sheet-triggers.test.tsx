@@ -80,9 +80,7 @@ function projectWithTwo() {
 }
 
 function renderEditor() {
-  return render(
-    <EditorWork active onRender={() => {}} onCatalog={() => {}} onWizardToProject={() => {}} />,
-  );
+  return render(<EditorWork active onCatalog={() => {}} onWizardToProject={() => {}} />);
 }
 
 /** The sheet stop as EditorWork writes it on its <main>. */

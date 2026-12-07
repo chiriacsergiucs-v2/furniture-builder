@@ -6367,13 +6367,13 @@ p > .info-tip {
    scene and no tool sits alone below. While a panel under it is open (Move to, Section cut, the ⋯ menu) it wraps as
    before: a scrolling row clips what hangs below it, and the ⋯ menu could not be seen or tapped (G-619). */
 @media (max-width: 760px) {
-  .three-tools:not(:has(.three-move-to, .section-tools, .three-more[open])) {
+  .three-tools:not(:has(.three-move-to)) {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-block: var(--s-1);
     scrollbar-width: none;
   }
-  .three-tools:not(:has(.three-move-to, .section-tools, .three-more[open])) > * {
+  .three-tools:not(:has(.three-move-to)) > * {
     flex: 0 0 auto;
   }
 }
@@ -6412,28 +6412,6 @@ p > .info-tip {
 .three-tools .three-move-to .hint {
   background: var(--surface);
   padding: var(--s-1);
-}
-
-/* Section and Isolate in the project's 3D view (ADR-122) ------------------- */
-.three-tools .section-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-1) var(--s-2);
-  flex-basis: 100%;
-}
-.three-tools .section-cut {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  padding: 0 var(--s-2);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-}
-.three-tools .section-cut input {
-  width: 140px;
 }
 
 /* 3D model resize handles in Move mode (ADR-102) --------------------------- */
@@ -7372,41 +7350,6 @@ ul.plain {
 .wall-behind {
   pointer-events: none;
 }
-/* The 3D toolbar's ⋯ menu (ADR-208): View in AR and Export for AR. */
-.three-more {
-  position: relative;
-}
-.three-more > summary {
-  list-style: none;
-  cursor: pointer;
-  min-width: 32px;
-  min-height: 32px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  font-weight: 600;
-}
-.three-more > summary:focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-}
-.three-more-panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 3;
-  display: grid;
-  gap: var(--s-1);
-  padding: var(--s-2);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
-  /* As wide as its longest button: the 32 px ⋯ button it hangs from would clip the labels (ADR-208). */
-  width: max-content;
-  max-width: calc(100vw - 32px);
-}
 /* The AR overlay (dom-overlay): the hint at the top, Turn and Exit at the bottom. */
 .ar-overlay {
   position: fixed;
@@ -7643,11 +7586,6 @@ fieldset.group-locked {
 @media (pointer: coarse) {
   .estimate-chip,
   .bar button.crumb.back {
-    min-height: 44px;
-  }
-  /* The "More 3D actions" menu (ADR-206, ADR-208, one since ADR-259) was 32 px wide. */
-  .three-more > summary {
-    min-width: 44px;
     min-height: 44px;
   }
   .bar button.crumb.back {
@@ -8417,27 +8355,43 @@ fieldset.group-locked {
   position: sticky;
   top: 0;
   z-index: 2;
-  display: flex;
-  gap: var(--s-2);
+  flex-wrap: nowrap;
   overflow-x: auto;
-  padding: var(--s-2) 0;
-  background: var(--surface);
   scrollbar-width: thin;
 }
-.drawer-groups .btn {
+/* Rectangular options like the Plan / 3D / Both switch (user 2026-12-07), not pills. */
+.drawer-groups button {
   flex: none;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-pill);
-  white-space: nowrap;
-}
-.drawer-groups .btn[aria-pressed='true'] {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--ink);
 }
 .group-body-host .results-block {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
   gap: var(--s-2);
+}
+
+/* The open project's or piece's name: smaller text, inside the bar's row also on a phone (user 2026-12-07). */
+.bar .name {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .bar > .path:not(.template):not(.piece) {
+    order: 0;
+    flex: 1 1 auto;
+    flex-basis: auto;
+    min-width: 0;
+  }
+  .bar > .path:not(.template):not(.piece) .name {
+    width: 100%;
+  }
+}
+/* The view row (Plan, 3D, Both, Fronts) is lower: a thinner inset and shorter options (user 2026-12-07). */
+.stage-tools {
+  padding-block: var(--s-1);
+}
+.stage-tools .segmented.small {
+  padding: calc(var(--s-1) / 2);
+}
+.stage-tools .segmented.small button {
+  min-height: calc(var(--control-h-sm) - 3 * var(--s-1));
 }

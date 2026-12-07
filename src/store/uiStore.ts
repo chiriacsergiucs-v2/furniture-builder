@@ -64,6 +64,9 @@ interface Ui {
   /** The Settings dialog (ADR-080) is open for what is open in the editor. */
   settingsOpen: boolean;
   setSettingsOpen: (v: boolean) => void;
+  /** The Render dialog (ADR-068) is open; opened beside Client sheet (user 2026-12-07). */
+  renderOpen: boolean;
+  setRenderOpen: (v: boolean) => void;
   /** The Material dialog (ADR-163) is open. */
   materialOpen: boolean;
   setMaterialOpen: (v: boolean) => void;
@@ -150,6 +153,8 @@ export const useUi = create<Ui>((set) => ({
   setNotice: (notice) => set({ notice }),
   settingsOpen: false,
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+  renderOpen: false,
+  setRenderOpen: (renderOpen) => set({ renderOpen }),
   materialOpen: false,
   setMaterialOpen: (materialOpen) => set({ materialOpen }),
   savedDataOpen: false,

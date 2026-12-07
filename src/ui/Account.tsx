@@ -54,7 +54,7 @@ function syncTone(sync: NonNullable<SyncView>): 'failed' | 'saving' | 'waiting' 
  * status (ADR-139, G-260): a dot, the text in its title and label, and Retry on a failed upload. Hidden in a build
  * with no backend.
  */
-export function AccountButton() {
+export function AccountButton({ inMenu = false }: { inMenu?: boolean }) {
   const configured = useAccount((s) => s.configured);
   const user = useAccount((s) => s.user);
   const sync = useAccount((s) => s.sync);
@@ -64,7 +64,11 @@ export function AccountButton() {
   return (
     <button
       type="button"
-      className={`btn icon account-btn${user ? ' signed-in' : ''}`}
+      className={
+        inMenu
+          ? `account-btn${user ? ' signed-in' : ''}`
+          : `btn icon account-btn${user ? ' signed-in' : ''}`
+      }
       aria-label={text ? `${t('Account')}, ${text}` : t('Account')}
       title={user ? (sync?.error ?? text ?? undefined) : t('Sign in')}
       onClick={() =>
@@ -77,6 +81,8 @@ export function AccountButton() {
         <Icon name="user" />
       )}
       {user && sync && <span className={`sync-dot ${syncTone(sync)}`} aria-hidden="true" />}
+      {/* In the More menu (user 2026-12-07) the item names itself. */}
+      {inMenu && <span aria-hidden="true">{user ? t('Account') : t('Sign in')}</span>}
     </button>
   );
 }

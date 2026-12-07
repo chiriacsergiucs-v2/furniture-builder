@@ -7,7 +7,7 @@
 // the piece editor goes up one level. Saved data is put in storage first (a returning user), then found by role and text.
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { newProjectNamed, renderApp, skipHints, toProjects, WIDTHS } from './setup';
+import { newProjectNamed, openMore, renderApp, skipHints, toProjects, WIDTHS } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -322,9 +322,7 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
       .model.spaces.find((s) => s.view !== 'side' && s.depth === 2)!.nodeId;
     expect(root.leaf).toBe(false);
     act(() => useDesign.getState().select(inner));
-    expect(
-      screen.getAllByRole('button', { name: 'Select the divided space around this one' }).length,
-    ).toBeGreaterThan(0);
+    expect(useDesign.getState().selectedId).toBe(inner);
     await user.keyboard('{Escape}');
     expect(useDesign.getState().selectedId).toBe(bay);
     await user.keyboard('{Escape}');
@@ -336,6 +334,8 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
     expect(useDesign.getState().selectedId).toBeUndefined();
     // An open dialog takes Esc first: the selection stays (ADR-160).
     act(() => useDesign.getState().select(inner));
+    // Settings is a More menu item (user 2026-12-07).
+    await openMore(user);
     await user.click(screen.getByRole('button', { name: 'Settings' }));
     const settings = await screen.findByRole('dialog', { name: /^Settings: / });
     await user.keyboard('{Escape}');

@@ -88,7 +88,6 @@ export const ru_project = {
   'Keep its width, height and depth: nothing resizes it':
     'Сохранить ширину, высоту и глубину: ничто не изменит размер',
   'Unlock size': 'Открепить размер',
-  'Inside this piece': 'Внутри изделия',
   'Size, boards and construction': 'Размер, материалы и конструкция',
   'It stays {x} mm from the left and {z} mm from the back, {side}; turn, place and gap are off until it is unlocked. Its size and boards can still be changed.':
     'Оно остаётся в {x} мм слева и {z} мм от задней стены, {side}; поворот, размещение и зазор недоступны, пока его не открепят. Размер и материалы по-прежнему можно менять.',
@@ -277,7 +276,6 @@ export const ru_project = {
   'Turn ↻': 'Повернуть ↻',
   'Add a piece to the project': 'Добавить изделие в проект',
   'Edit {name}': 'Изменить {name}',
-  'Turn {name} 90° clockwise': 'Повернуть {name} на 90° по часовой',
   '{shape} · {w} × {d} × {h} mm': '{shape} · {w} × {d} × {h} мм',
   'Drawn wall by wall · {h} mm high': 'Нарисована по стенам · высота {h} мм',
   '{w|# wall|# walls} · {n|# item|# items}':

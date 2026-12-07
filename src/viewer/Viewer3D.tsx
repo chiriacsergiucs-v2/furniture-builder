@@ -1,8 +1,6 @@
 import { Canvas, events } from '@react-three/fiber';
 import {
   CountsAnchor,
-  CUT_ACROSS,
-  CUT_POSITION,
   DragNote,
   Fit,
   FloorShadow,
@@ -21,7 +19,6 @@ import {
   RoomLight,
   RoomWalls,
   SeamLines,
-  SectionClip,
   SetRoomWalls,
   ShadowCatcher,
   Stage,
@@ -50,7 +47,6 @@ import { aabbOf } from '../core/shape';
 import { useDesign } from '../store/designStore';
 import { useView, ViewOverride } from '../store/useView';
 import { useTheme } from '../store/useTheme';
-import { useLook } from '../store/useLook';
 import { setSolidWalls, useSolidWalls } from '../store/useSolidWalls';
 import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { useRendering } from './renderBridge';
@@ -62,7 +58,6 @@ import { SNAP_RANGE } from '../core/snap';
 import { S, useMoveMode } from './pieceDrag';
 import { ExplodedWhy } from './ExplodedWhy';
 import { ARBridge, useARState } from './AR';
-import { AXIS_LABEL, cutAt, setSection, useSection, type SectionAxis } from './section';
 
 /**
  * Non-authoritative preview: renders the model's panels exactly as built, never edits them.
@@ -92,10 +87,9 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
   const preview = !!useContext(ViewOverride);
   const exploded = useDesign((s) => s.exploded);
   const theme = useTheme();
-  const look = useLook();
-  // A render (ADR-068) always uses the realistic look.
+  // Only a render (ADR-068) uses the realistic look; the Look switch is gone (user 2026-12-07).
   const rendering = useRendering();
-  const realistic = rendering || look === 'realistic';
+  const realistic = rendering;
   // In AR, drei's contact shadows would render their depth pass through the XR camera: a wrong blob under the pieces.
   const arOn = useARState() !== 'off';
   // Stage colours come from the stylesheet tokens so the canvas matches the light or dark theme.
@@ -114,16 +108,11 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
   }, [theme]);
   const designId = `${preview ? `preview:${view.title}` : view.mode === 'project' ? 'project' : `design:${useDesign.getState().design.id}`}:${exploded ? 'exploded' : 'built'}`;
   // Exploded: positions only, for looking; parts, sheets and checks always use the built model.
-  // Isolate (ADR-122): only the selected project pieces are shown; the model, checks and exports are unchanged.
-  const section = useSection();
   const selectedIds = useDesign((s) => s.selectedItemIds);
-  const isolating = view.mode === 'project' && section.isolate && selectedIds.length > 0;
-  const panels = useMemo(() => {
-    const all = exploded ? explode(view.pieces) : view.model.panels;
-    if (!isolating) return all;
-    const keep = new Set(selectedIds);
-    return all.filter((p) => keep.has(p.nodeId.split(':')[0]));
-  }, [exploded, view, isolating, selectedIds]);
+  const panels = useMemo(
+    () => (exploded ? explode(view.pieces) : view.model.panels),
+    [exploded, view],
+  );
   // A project's display-only 3D models (ADR-076) are framed too.
   const extent = useDesign((s) => (view.mode === 'project' ? s.projectModel?.extent : undefined));
   const bounds = useMemo(
@@ -211,31 +200,18 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
   const roomMode = roomModeOn;
   const hasPicture = useDesign((s) => inProject && !!s.project?.room?.walls?.some((f) => f.image));
   const [adjustOn, setAdjustOn] = useAdjustMode();
-  const adjusting =
-    adjustOn && roomMode && hasPicture && !exploded && !rendering && !tapping && !isolating;
+  const adjusting = adjustOn && roomMode && hasPicture && !exploded && !rendering && !tapping;
   const [adjustWall] = useAdjustWall();
   // Moving a room wall from 3D (ADR-308): only one of Move, Adjust wall picture and Move walls is on.
   const hasWalls = useDesign((s) => inProject && !!s.project?.room);
   const [wallsOn, setWallsOn] = useMoveWalls();
-  const movingWalls =
-    wallsOn && roomMode && hasWalls && !exploded && !rendering && !tapping && !isolating;
+  const movingWalls = wallsOn && roomMode && hasWalls && !exploded && !rendering && !tapping;
   const turnId = useDesign((s) =>
     inProject && s.selectedItemId && s.project?.items.some((i) => i.id === s.selectedItemId)
       ? s.selectedItemId
       : null,
   );
   const turnItem = useDesign((s) => s.turnItem);
-  // A selected display-only model turns too (ADR-203, G-105).
-  const modelTurnId = useDesign((s) =>
-    inProject && s.selectedItemId && s.project?.models?.some((m) => m.id === s.selectedItemId)
-      ? s.selectedItemId
-      : null,
-  );
-  const turnModel = useDesign((s) => s.turnModel);
-  const turnSelected = (dir: 1 | -1) => {
-    if (turnId) turnItem(turnId, dir);
-    else if (modelTurnId) turnModel(modelTurnId, dir);
-  };
   const [moveToOpen, setMoveToOpen] = useState(false);
   // Several pieces selected: Move to moves them as one block (ADR-182).
   const pieceItems = useDesign((s) => s.project?.items);
@@ -259,17 +235,6 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [turnId, rendering, tapping, turnItem]);
-  // Section (ADR-122): a cut across one axis of what is shown, in the project's 3D view; never in a rendered picture.
-  const sectionOn = inProject && section.on && !rendering;
-  const span = (a: SectionAxis): [number, number] =>
-    a === 'x'
-      ? [bounds.x, bounds.x + bounds.w]
-      : a === 'y'
-        ? [bounds.y, bounds.y + bounds.h]
-        : [bounds.z, bounds.z + bounds.d];
-  const [lo, hi] = span(section.axis);
-  const cut = sectionOn ? cutAt(section, lo, hi) : null;
-  const canIsolate = inProject && selectedIds.length > 0;
   const hasRoom = useDesign((s) => !!s.project?.room);
   const solidWalls = useSolidWalls();
   // The plan's Clearances switch also draws the zones in 3D (ADR-205).
@@ -330,17 +295,17 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
         {counts && !docked && (
           <CountsAnchor place={placeCard} inProject={view.mode === 'project'} />
         )}
-        {view.mode === 'project' && !exploded && !isolating && (
+        {view.mode === 'project' && !exploded && (
           <>
             <RoomWalls adjusting={adjusting} movingWalls={movingWalls} snapOn={snapOn} />
             <SetRoomWalls />
           </>
         )}
-        {view.mode === 'project' && !exploded && !isolating && (
+        {view.mode === 'project' && !exploded && (
           <ModelItems plain={rendering} moving={moving} snapOn={snapOn} />
         )}
         {view.mode === 'project' && !exploded && !rendering && !preview && (
-          <SeamLines color={primary} only={isolating ? selectedIds : undefined} />
+          <SeamLines color={primary} />
         )}
         {/* A catalog item dragged from the piece list lands on the floor here too (ADR-303). */}
         {view.mode === 'project' && !exploded && !rendering && !preview && !arOn && (
@@ -349,7 +314,6 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
         {moving && turnId && <HeightHandle id={turnId} />}
         {view.mode === 'project' && zonesOn && !exploded && !rendering && <ZoneBoxes />}
         {view.mode === 'project' && !exploded && !rendering && !preview && <ProblemBoxes />}
-        {sectionOn && <SectionClip axis={section.axis} at={cut!} />}
         {showLocks && <LockAnchors pieces={locked} badges={lockBadges} />}
         <Fit key={designId} bounds={bounds} />
         {!preview && <ARBridge bounds={bounds} pieces={arPieces} />}
@@ -373,7 +337,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
       )}
       {!(hasPieces || hasPicture || hasWalls) && !rendering && !preview && (
         <div className="three-tools" role="toolbar" aria-label={t('3D view tools')}>
-          <ThreeMore name={view.title} />
+          <ThreeMore />
           {inProject && (
             <button
               type="button"
@@ -389,7 +353,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
       )}
       {(hasPieces || hasPicture || hasWalls) && !rendering && (
         <div className="three-tools" role="toolbar" aria-label={t('Place pieces in 3D')}>
-          {!preview && <ThreeMore name={view.title} />}
+          {!preview && <ThreeMore />}
           {inProject && !preview && (
             <button
               type="button"
@@ -521,28 +485,6 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               {t('Snap')}
             </button>
           )}
-          {(turnId || modelTurnId) && !tapping && (
-            <>
-              <button
-                type="button"
-                className="btn sm outline"
-                aria-label={t('Turn 90° anticlockwise about its centre')}
-                title={t('Turn about its centre (R)')}
-                onClick={() => turnSelected(1)}
-              >
-                {t('Turn 90° ↺')}
-              </button>
-              <button
-                type="button"
-                className="btn sm outline"
-                aria-label={t('Turn 90° clockwise about its centre')}
-                title={t('Turn about its centre (Shift+R)')}
-                onClick={() => turnSelected(-1)}
-              >
-                {t('Turn 90° ↻')}
-              </button>
-            </>
-          )}
           {/* One-tap Move to over the 3D view while Move is on (ADR-147), behind a toggle so it does not cover it. */}
           {moving && turnId && (
             <button
@@ -558,28 +500,6 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
             <Fragment key={typeof moveToIds === 'string' ? moveToIds : moveToIds?.join(',')}>
               {moveTo(moveToIds ?? turnId, 'three-move-to')}
             </Fragment>
-          )}
-          <button
-            type="button"
-            className="btn sm outline section-toggle"
-            aria-pressed={section.on}
-            title={t('Cut through the project to see inside')}
-            onClick={() => setSection({ on: !section.on })}
-          >
-            {t('Section')}
-          </button>
-          {(canIsolate || section.isolate) && (
-            <button
-              type="button"
-              className="btn sm outline isolate-toggle"
-              // Pressed while Isolate is on, also with nothing selected (it then waits for a selection): the tap turns
-              // off what the button shows (G-181), not a value it hid.
-              aria-pressed={section.isolate}
-              title={t('Show only the selected pieces')}
-              onClick={() => setSection({ isolate: !section.isolate })}
-            >
-              {t('Isolate')}
-            </button>
           )}
           {view.mode === 'project' && roomMode && hasRoom && (
             <button
@@ -602,34 +522,6 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
             >
               {t('Clearances')}
             </button>
-          )}
-          {sectionOn && (
-            <div className="section-tools" role="group" aria-label={t('Section cut')}>
-              {(['x', 'y', 'z'] as const).map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  className="btn sm outline"
-                  aria-pressed={section.axis === a}
-                  title={CUT_ACROSS[a]}
-                  onClick={() => setSection({ axis: a, at: null })}
-                >
-                  {AXIS_LABEL[a]}
-                </button>
-              ))}
-              <label className="section-cut">
-                <span>{t('Cut at {n} mm', { n: cut ?? '' })}</span>
-                <input
-                  type="range"
-                  min={lo}
-                  max={hi}
-                  step={1}
-                  value={cut ?? lo}
-                  aria-label={CUT_POSITION[section.axis]}
-                  onChange={(e) => setSection({ at: Number(e.target.value) })}
-                />
-              </label>
-            </div>
           )}
         </div>
       )}

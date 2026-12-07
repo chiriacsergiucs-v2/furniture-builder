@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Find-it for ADR-267 (N285), in jsdom (ADR-108): from the bare app, by role and visible text, at phone and desktop
-// widths. Sibling spaces of one kind get different names in the path, the title and the phone peek row; a selection
+// widths. Sibling spaces of one kind get different names in the title and the phone peek row (the path was
+// removed, user 2026-12-07); a selection
 // change is announced once; a group the user opened stays open when the selection changes. The sticky head and the
 // tint animation need layout and CSS: `tools/drawer-shell/find-it.mjs`.
 import { act, screen, within } from '@testing-library/react';
@@ -26,15 +27,12 @@ describe.each(WIDTHS)('keep the drawer still at %ipx (find-it, ADR-267)', (width
     return { user, pick };
   }
 
-  it('two shelf bays read Left and Right in the path, the title and the peek row', async () => {
+  it('two shelf bays read Left and Right in the title and the peek row', async () => {
     const { pick } = await sideboard();
     pick(0);
-    const crumbs = await screen.findByRole('navigation', { name: 'Where this space sits' });
-    expect(within(crumbs).getByText('Left: Shelves')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Left: Shelves' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Left: Shelves' })).toBeTruthy();
     expect(screen.getByText('Selected: Left: Shelves')).toBeTruthy();
     pick(2);
-    expect(within(crumbs).getByText('Right: Shelves')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Right: Shelves' })).toBeTruthy();
     pick(1);
     expect(screen.getByRole('heading', { name: 'Middle: Drawers' })).toBeTruthy();

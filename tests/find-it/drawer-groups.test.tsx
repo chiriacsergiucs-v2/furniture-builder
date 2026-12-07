@@ -32,8 +32,11 @@ async function toggle(user: User) {
 }
 
 const row = () => within(composePanel()).queryByRole('toolbar', { name: 'What to change' });
-const where = () =>
-  within(composePanel()).queryByRole('navigation', { name: 'Where this space sits' });
+// A space is selected once its own group (Contents) is offered; the path nav was removed (user 2026-12-07).
+const where = () => {
+  const bar = row();
+  return bar ? within(bar).queryByRole('button', { name: 'Contents' }) : null;
+};
 
 async function tapSpace(user: User) {
   for (let n = 0; n < 3 && !where(); n++) {

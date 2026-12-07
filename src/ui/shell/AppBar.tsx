@@ -3,16 +3,13 @@ import { t, tr } from '@furniture-builder/i18n';
 import { catalogFamilies } from '../../core/catalog';
 import { useDesign } from '../../store/designStore';
 import { useMediaQuery } from '../../store/useMediaQuery';
-import { setTheme, useTheme } from '../../store/useTheme';
 import { MODE_LABEL, MODES, useUi } from '../../store/uiStore';
 import { cancelTemplateEdit, saveTemplateEdit } from '../../store/templatesStore';
-import { AccountButton } from '../Account';
 import { rovingKeys, rovingTab } from '../controls';
 import { Icon } from '../icons';
 import { useCheckCounts } from './checkCounts';
 import { EstimateChip } from './EstimateChip';
 import { MoreMenu } from './MoreMenu';
-import { openDrawerGroup, useDrawerGroupState } from '../DrawerGroups';
 import { SaveStatus } from './SaveStatus';
 import type { Page } from './usePage';
 
@@ -183,7 +180,7 @@ function EditorPath({ setPage }: { setPage: (p: Page) => void }) {
   );
 }
 
-/** Undo, Redo, Settings and Material in the editor's bar. */
+/** Undo and Redo in the editor's bar; Settings and Material are in the More menu (user 2026-12-07). */
 function EditorTools() {
   const inProject = useDesign((s) => !!s.project && !s.editingItemId);
   // The project view undoes project changes (ADR-051); the piece editor undoes piece edits.
@@ -196,10 +193,6 @@ function EditorTools() {
   // The step each would undo or redo, named (ADR-123).
   const undoName = useDesign((s) => s.projectPastNames[s.projectPastNames.length - 1]);
   const redoName = useDesign((s) => s.projectFutureNames[0]);
-  const setSettingsOpen = useUi((s) => s.setSettingsOpen);
-  const setMaterialOpen = useUi((s) => s.setMaterialOpen);
-  // Drawer groups (ADR-313): Settings and Material open their drawer group when the selection offers it.
-  const { offered } = useDrawerGroupState();
   const undo = () => {
     const st = useDesign.getState();
     if (st.project && !st.editingItemId) st.undoProject();
@@ -240,40 +233,7 @@ function EditorTools() {
       >
         <Icon name="redo" />
       </button>
-      <button
-        type="button"
-        className="btn icon"
-        onClick={() => openDrawerGroup('construction', offered) || setSettingsOpen(true)}
-        aria-label={t('Settings')}
-        title={inProject ? t('Project settings') : t('Size, construction, boards and drawers')}
-      >
-        <Icon name="sliders" />
-      </button>
-      <button
-        type="button"
-        className="btn icon"
-        onClick={() => openDrawerGroup('materials', offered) || setMaterialOpen(true)}
-        aria-label={t('Material')}
-        title={t('Material: put a board on parts of this item, a group or the whole project')}
-      >
-        <Icon name="swatch" />
-      </button>
     </>
-  );
-}
-
-function ThemeButton() {
-  const theme = useTheme();
-  return (
-    <button
-      type="button"
-      className="btn icon theme"
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      aria-label={theme === 'dark' ? t('Switch to the light theme') : t('Switch to the dark theme')}
-      title={theme === 'dark' ? t('Light theme') : t('Dark theme')}
-    >
-      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-    </button>
   );
 }
 
@@ -382,9 +342,9 @@ export function AppBar({
         {page === 'editor' && !phone && <EstimateChip />}
         <div className="bar-tools">
           {page === 'editor' && <EditorTools />}
-          <AccountButton />
-          <ThemeButton />
+          {/* Account, theme, Settings and Material are in the More menu (user 2026-12-07). */}
           <MoreMenu
+            editor={page === 'editor' && designOpen}
             onNew={onNew}
             onOpened={() => setPage('editor')}
             onInfo={() => setPage('info')}

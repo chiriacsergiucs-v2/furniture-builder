@@ -4,7 +4,6 @@ import type { Tab } from '../../store/designState';
 import { useDesign } from '../../store/designStore';
 import { usePieceList } from '../../store/pieceListStore';
 import { useProblem } from '../../store/problemStore';
-import { setLook, useLook } from '../../store/useLook';
 import { useMediaQuery } from '../../store/useMediaQuery';
 import { takeKeepSheetClosed, useUi } from '../../store/uiStore';
 import { useViewStore } from '../../store/viewStore';
@@ -59,8 +58,6 @@ function StageTools({
   inProject,
   frontsInPlan,
   compact,
-  mount3d,
-  onRender,
 }: {
   shown: StageView;
   setView: (v: StageView) => void;
@@ -69,15 +66,12 @@ function StageTools({
   inProject: boolean;
   frontsInPlan: boolean;
   compact: boolean;
-  mount3d: boolean;
-  onRender: () => void;
 }) {
   const showFronts = useDesign((s) => s.showFronts);
   const setShowFronts = useDesign((s) => s.setShowFronts);
   const exploded = useDesign((s) => s.exploded);
   const setExploded = useDesign((s) => s.setExploded);
   const requestFit = useViewStore((s) => s.requestFit);
-  const look = useLook();
   return (
     <div className="stage-tools">
       <div
@@ -115,18 +109,18 @@ function StageTools({
           )}
         </p>
       )}
-      {/* Fronts stays in the row on a phone too (G-269); the other tools go behind Options there. */}
+      {/* Fronts is a button in the view row, on a phone too (G-269; user 2026-12-07). */}
       {!frontsInPlan && (
-        <label className="toggle small">
-          <input
-            type="checkbox"
+        <div className="segmented small multi">
+          <button
+            type="button"
+            aria-pressed={showFronts}
             aria-label={t('Doors and fronts')}
-            checked={showFronts}
-            onChange={(e) => setShowFronts(e.target.checked)}
-          />
-          <span className="fronts-long">{t('Doors and fronts')}</span>
-          <span className="fronts-short">{t('Fronts')}</span>
-        </label>
+            onClick={() => setShowFronts(!showFronts)}
+          >
+            {t('Fronts')}
+          </button>
+        </div>
       )}
       <ViewOptions menu={inOptions('exploded', compact)}>
         {shows3d(shown) && (
@@ -143,39 +137,6 @@ function StageTools({
           <button type="button" className="btn sm" onClick={requestFit}>
             <Icon name="refresh" className="sm" />
             {t('Reset view')}
-          </button>
-        )}
-        {mount3d && (
-          <div
-            className="segmented small"
-            role="radiogroup"
-            aria-label={t('Look')}
-            onKeyDown={rovingKeys}
-          >
-            {(['simple', 'realistic'] as const).map((l, i) => (
-              <button
-                key={l}
-                type="button"
-                role="radio"
-                aria-checked={look === l}
-                tabIndex={rovingTab(look === l, i, true)}
-                className={look === l ? 'on' : ''}
-                onClick={() => setLook(l)}
-              >
-                {l === 'simple' ? t('Simple') : t('Realistic')}
-              </button>
-            ))}
-          </div>
-        )}
-        {mount3d && (
-          <button
-            type="button"
-            className="btn sm"
-            title={t('Render a photo-quality picture. Best on a laptop; a phone may be slow.')}
-            onClick={onRender}
-          >
-            <Icon name="camera" className="sm" />
-            {t('Render')}
           </button>
         )}
       </ViewOptions>
@@ -248,7 +209,6 @@ function GroupBodies({
  */
 export function EditorWork({
   active,
-  onRender,
   onCatalog,
   onWizardToProject,
   onWizard = () => {},
@@ -257,7 +217,6 @@ export function EditorWork({
   active: boolean;
   /** Opens the open piece in the New-piece wizard (Settings' Open in wizard, ADR-203). */
   onWizard?: () => void;
-  onRender: () => void;
   onCatalog: () => void;
   onWizardToProject: () => void;
 }) {
@@ -538,8 +497,6 @@ export function EditorWork({
           inProject={inProject}
           frontsInPlan={frontsInPlan}
           compact={phone || short}
-          mount3d={mount3d}
-          onRender={onRender}
         />
         <div className={`views ${shown === 'both' ? 'both' : ''}`}>
           <div className={`view front ${showsDrawing(shown) ? 'active' : ''}`}>

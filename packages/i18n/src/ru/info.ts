@@ -251,13 +251,9 @@ export const ru_info = {
   '3D view': '3D-вид',
   '3D preview, select by click': '3D-просмотр, выбор щелчком',
   'Exploded 3D view': '3D-вид в разнесённом виде',
-  'Realistic look': 'Реалистичный вид',
-  'Board finishes, room light and soft shadows.':
-    'Поверхности материалов, освещение комнаты и мягкие тени.',
   'Render a photo-quality picture': 'Отрисовать фотореалистичное изображение',
   'Saved as PNG; best on a laptop, a phone may be slow.':
     'Сохраняется в PNG; лучше на ноутбуке, на телефоне может быть медленно.',
-  'Section view and Isolate': 'Разрез и изоляция',
   'Draws only when something changes': 'Отрисовка только при изменениях',
   'Imported 3D models': 'Импортированные 3D-модели',
   'Import GLB and glTF models': 'Импорт моделей GLB и glTF',
@@ -488,9 +484,6 @@ export const ru_info = {
     'Протягивание по пустому месту выбирает все изделия, которых касается рамка; Shift, Ctrl или Cmd добавляет.',
   'An ⓘ beside each Select says what a tap, a click and a drag do.':
     'Значок ⓘ рядом с каждым «Выбор» объясняет, что делают касание, щелчок и протягивание.',
-  'Up one level on a phone': 'На уровень выше на телефоне',
-  'A button beside the path selects the space around the selected one.':
-    'Кнопка рядом с путём выбирает пространство вокруг выбранного.',
   'Mattress size where a bed is selected': 'Размер матраса там, где выбрана кровать',
   'Mattress width and length beside the selected bed, as in its Settings.':
     'Ширина и длина матраса рядом с выбранной кроватью, как в её настройках.',

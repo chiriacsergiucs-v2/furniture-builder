@@ -70,13 +70,13 @@ import {
   type FloorTrack,
   type Placement,
 } from './arPlace';
-import { getStage, SHADOW_CATCHER } from './renderBridge';
+import { SHADOW_CATCHER } from './renderBridge';
 import { S } from './pieceDrag';
 import { createListeners } from '../store/deviceValue';
 
 /**
  * AR (ADR-208, G-008): View in AR with three's own WebXR support (`renderer.xr`; no `@react-three/xr`, no controller
- * models, nothing from a CDN) and Export for AR (.usdz) with three's `USDZExporter`, loaded on demand. AR only shows
+ * models, nothing from a CDN). AR only shows
  * the scene: a tap on the floor puts the shown pieces and models there at 1:1, front to the phone; nothing is edited.
  * ADR-213: steady floor-only hits, anchors, a grounding shadow, native framebuffer scale. ADR-214: footprint outline,
  * point switch, two-tap room corner. ADR-215: fine-tune buttons and W × H × D labels. The maths is in `arPlace.ts`.
@@ -1154,57 +1154,3 @@ function lightFrame(f: XRFrameLike) {
 
 /** For tests: the room-light group once an estimate came, the occluder, the drag under way. */
 export const arInternals = () => ({ estLight, occluder, dragging: !!drag, hiddenLights });
-
-// ---------------------------------------------------------------------------
-// Export for AR (.usdz)
-// ---------------------------------------------------------------------------
-
-/** A file name from the design or project name, with characters file systems refuse replaced. */
-const fileName = (name: string) =>
-  `${
-    Array.from(name, (ch) => (ch < ' ' || '\\/:*?"<>|'.includes(ch) ? ' ' : ch))
-      .join('')
-      .replace(/\s+/g, ' ')
-      .trim() || 'Furniture'
-  }.usdz`;
-
-/**
- * Export for AR (.usdz): the shown pieces and models (not the room) as a USDZ file made on this device with three's
- * `USDZExporter`. On an iPhone (`rel="ar"` supported) AR Quick Look opens it; elsewhere it downloads. No request.
- * Returns a message when it fails; never throws.
- */
-export async function exportUsdz(name: string): Promise<string | null> {
-  const stage = getStage();
-  if (!stage) return t('Open the 3D view first.');
-  try {
-    const { USDZExporter } = await import('three/examples/jsm/exporters/USDZExporter.js');
-    const out = new Scene();
-    stage.scene.updateMatrixWorld(true);
-    stage.scene.traverseVisible((o) => {
-      const mesh = o as Mesh;
-      if (!mesh.isMesh || displayOnly(o) || Array.isArray(mesh.material)) return;
-      if (!(mesh.material as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) return;
-      const copy = new Mesh(mesh.geometry, mesh.material);
-      copy.applyMatrix4(mesh.matrixWorld);
-      out.add(copy);
-    });
-    const bytes = await new USDZExporter().parseAsync(out, { quickLookCompatible: true });
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'model/vnd.usdz+zip' }));
-    const a = document.createElement('a');
-    a.href = url;
-    if (a.relList?.supports?.('ar')) {
-      a.rel = 'ar';
-      // AR Quick Look needs a picture inside the link.
-      a.appendChild(document.createElement('img'));
-    } else a.download = fileName(name);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return null;
-  } catch (e) {
-    return t('Could not export for AR: {message}', {
-      message: e instanceof Error ? e.message : String(e),
-    });
-  }
-}
