@@ -4957,6 +4957,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-681: Browser find-it and live-verify for the UI trim (N490)
+
+- Status: Done (N493, 2026-12-07: new tools/ui-trim/find-it.mjs, 42/42 at 390 and 1280 px on the local production preview and 42/42 on the live site https://chiriacsergiucs-v2.github.io/furniture-builder/ at main 61800e7, Deploy run 47764018353; View in AR by tools/ar 94/94; the account item by tools/catch-up 101/101 in N491)
+- Origin: N490, burst 2026-12-07
+- Missing: No browser run at 390 and 1280 px of: More menu Settings, Material, Light/Dark theme, Sign in/Account; the smaller project name in the bar; the Fronts button and the lower Plan/3D/Both row; Render beside Client sheet; View in AR button; rectangular What to change buttons. Not live-verified.
+- Request: user 2026-12-07 UI trim, delivery pick: One PR, burst
+- Questions: none
+- Suggested pick: Run on catch-up
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-682: Phone view row below the 44 px touch target after N490
 
 - Status: Done (N492, 2026-12-07: user picked "Keep 32 px everywhere"; touch-targets, control-rule and ui-critique exempt the View row and PASS in Chromium on the production preview)
@@ -4968,3 +4980,27 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium-high
+
+### G-683: Quick counts card over 3D fails at 1280 px after N490
+
+- Status: Done (N493, 2026-12-07: stale script, not an app bug: ui-polish clicked at 70 % of the svg height, which landed on the floor line once the view row got slimmer; it now clicks inside the carcass. ui-polish 52/52 in Chromium on the production preview)
+- Origin: N491 browser run (ui-polish), 2026-12-07
+- Missing: ui-polish: FAIL 1280px Quick counts card over 3D, twice on the current build; 52/52 on the build before PR #416. Cause not found.
+- Request: G-680 cleanup scripts
+- Questions: None
+- Suggested pick: Debug the card's placement with the trimmed view tools
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Medium
+
+### G-684: Browser scripts failing before N490 (room mode, catalog, stage card, gaps)
+
+- Status: Done (N493, 2026-12-07: run by me in Chromium on the production preview: gaps 40, ui-audit-3d 28, shell 119, divide-lens 12, project-actions 24, room-services 52, room-edit 55, room-surfaces 64, room-glb 36, stage-card 61/61, all pass. Stale scripts updated for N463, N468, N474, N482, ADR-291 and ADR-313; two app fixes: the plan tool row fits the 448 px plan, and the catalog family scrolls below the taller sticky search row. Left open: catalog-flows page height G-685, look-render run time G-686)
+- Origin: N491 browser run, 2026-12-07
+- Missing: Failing on main before PR #416 too: stage-card one-row check; gaps Gaps in More; ui-audit-3d waits for Move alone; project-actions .room-fold; room-surfaces Sideboard; catalog-flows page height; room-edit, room-glb, room-services, shell; divide-lens Divide this space region. look-render 1280 px hits the 300 s software-GPU cap.
+- Request: G-680 cleanup scripts
+- Questions: None
+- Suggested pick: Fix per script against current UI (room mode N474, drawer groups)
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium

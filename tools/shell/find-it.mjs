@@ -18,6 +18,9 @@ for (const width of [1280, 390, 360]) {
     viewport: { width, height: phone ? 844 : 900 },
     acceptDownloads: true,
   });
+  // Step 8 edits a template from the grouped catalog (Edit template, Template files); the catalog finder is the default
+  // since ADR-291 and has its own script, so this one chooses the grouped catalog, as tools/editor-nav does (N463).
+  await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -165,8 +168,14 @@ for (const width of [1280, 390, 360]) {
 
   // 6. Projects: open, duplicate, delete, import — the Library content lives here.
   await place('Projects').click();
-  await page.getByRole('heading', { name: 'Single pieces' }).waitFor();
-  check(width, 'Projects lists single pieces', true);
+  // The "Single pieces" heading shows only when projects are listed too (G-648, N468: the duplicate heading went), so
+  // the single piece is found by its row in the list.
+  const pieceRow = page
+    .locator('main.projects-page ul.library > li')
+    .filter({ hasText: 'Imported via menu' })
+    .first();
+  await pieceRow.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
+  check(width, 'Projects lists single pieces ("Imported via menu")', await pieceRow.isVisible());
   check(
     width,
     'Projects has "Import a file"',

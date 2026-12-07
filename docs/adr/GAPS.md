@@ -2300,38 +2300,26 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low-medium
 
-### G-681: Browser find-it and live-verify for the UI trim (N490)
+### G-685: Catalog page at 390 px is 20641 px tall as it opens, over the 17 000 px check
 
 - Status: Open
-- Origin: N490, burst 2026-12-07
-- Missing: No browser run at 390 and 1280 px of: More menu Settings, Material, Light/Dark theme, Sign in/Account; the smaller project name in the bar; the Fronts button and the lower Plan/3D/Both row; Render beside Client sheet; View in AR button; rectangular What to change buttons. Not live-verified.
-- Request: user 2026-12-07 UI trim, delivery pick: One PR, burst
-- Questions: none
-- Suggested pick: Run on catch-up
+- Origin: N493 browser run (catalog-flows), 2026-12-07
+- Missing: catalog-flows: FAIL 390px page under 17 000 px tall as it opens (paged, N311) — 20641 px. Paging works (at most 4 families per room group); groups are taller (Kitchen 3605 px, Hallway 3424). N311 measured 15996 px; the 17 000 limit was an agent's pick.
+- Request: User 2026-12-07: Fix it (G-684)
+- Questions: Shorten the catalog page at 390 px, or raise the limit to fit the current catalog?
+- Suggested pick: Ask the user
 - Work: Low-medium
-- Impact: Medium
-- Necessity: Medium
+- Impact: Low
+- Necessity: Low-medium
 
-### G-683: Quick counts card over 3D fails at 1280 px after N490
-
-- Status: Open
-- Origin: N491 browser run (ui-polish), 2026-12-07
-- Missing: ui-polish: FAIL 1280px Quick counts card over 3D, twice on the current build; 52/52 on the build before PR #416. Cause not found.
-- Request: G-680 cleanup scripts
-- Questions: None
-- Suggested pick: Debug the card's placement with the trimmed view tools
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Medium
-
-### G-684: Browser scripts failing before N490 (room mode, catalog, stage card, gaps)
+### G-686: look-render at 1280 px exceeds the 300 s browser-run cap
 
 - Status: Open
 - Origin: N491 browser run, 2026-12-07
-- Missing: Failing on main before PR #416 too: stage-card one-row check; gaps Gaps in More; ui-audit-3d waits for Move alone; project-actions .room-fold; room-surfaces Sideboard; catalog-flows page height; room-edit, room-glb, room-services, shell; divide-lens Divide this space region. look-render 1280 px hits the 300 s software-GPU cap.
+- Missing: look-render 1280 px: every check passes up to the sample count; the software-GPU path trace then runs about 25 minutes and hits the 300 s cap in pnpm regress. 390 px passes 16/16.
 - Request: G-680 cleanup scripts
 - Questions: None
-- Suggested pick: Fix per script against current UI (room mode N474, drawer groups)
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
+- Suggested pick: Lower the render target size or sample goal in the script at 1280 px
+- Work: Low
+- Impact: Low
+- Necessity: Low

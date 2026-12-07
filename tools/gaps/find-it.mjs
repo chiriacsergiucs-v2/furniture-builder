@@ -28,9 +28,19 @@ for (const width of [1280, 390]) {
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   await page.goto(url);
+  // The Gaps page is reached from the Information page since the More menu was trimmed (backlog N463,
+  // src/ui/shell/MoreMenu.tsx: "The Gaps page (ADR-101) is reached from the Information page").
   await page.locator('summary[aria-label="More"]').click();
-  const item = page.getByRole('button', { name: /^Gaps/ });
-  check(width, 'visible "Gaps" in the ⋯ More menu', await item.isVisible());
+  await page.getByRole('button', { name: /^Information and guides/ }).click();
+  const item = page
+    .getByRole('main', { name: 'Information and guides' })
+    .getByRole('button', { name: /^Gaps/ });
+  await item.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  check(
+    width,
+    'visible "Gaps" on the Information page (⋯ More › Information and guides)',
+    await item.isVisible(),
+  );
   await item.click();
   const heading = page.getByRole('heading', { name: 'Gaps', exact: true });
   await heading.waitFor();

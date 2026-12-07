@@ -1,7 +1,7 @@
 // Production acceptance for ADR-200. IndexedDB failure switches simulate quota failures, never delete test data.
 import { launchBrowser, previewUrl, outDir, projectSchema } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { moreItem } from '../lib/steps.mjs';
+import { moreItem, roomMode } from '../lib/steps.mjs';
 const url = previewUrl('http://127.0.0.1:4173/furniture-builder/');
 const out = outDir('/tmp/furniture-project-acceptance');
 mkdirSync(out, { recursive: true });
@@ -187,8 +187,10 @@ try {
       'version retry succeeds',
       (await page.getByRole('button', { name: 'Restore', exact: true }).count()) === 1,
     );
-    // A real picture preparation is paused while the user edits the room.
-    await page.locator('.room-fold > summary').click();
+    // A real picture preparation is paused while the user edits the room. The room's fields show in Room mode
+    // (N474; the closed room fold it opened before is a plain block there).
+    await sheet();
+    await roomMode(page, true);
     await page
       .getByRole('combobox', { name: 'Wall 1 background', exact: true })
       .selectOption('picture');
@@ -232,11 +234,16 @@ try {
       .getByRole('combobox', { name: 'Wall 1 background', exact: true })
       .selectOption('none');
     await page.evaluate(() => window.releasePicture());
-    await page
-      .getByText('The prepared picture was not applied because its wall or background changed.', {
-        exact: true,
-      })
-      .waitFor();
+    // A change made with this control cancels the pick quietly: no stale notice (G-372, PR #329, N388).
+    await page.waitForTimeout(500);
+    check(
+      'own background change cancels the delayed picture with no stale notice',
+      (await page
+        .getByText('The prepared picture was not applied because its wall or background changed.', {
+          exact: true,
+        })
+        .count()) === 0,
+    );
     saved = await exported(/^Project file/);
     check('changed background rejects delayed picture', !saved.room.walls?.length);
     await place(/Catalog/);
