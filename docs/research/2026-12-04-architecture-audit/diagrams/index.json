@@ -2491,144 +2491,171 @@
     "state": "target",
     "name": "migration-dependencies",
     "file": "diagrams/target/migration-dependencies.mmd",
-    "title": "Migration dependencies: the order between the proposed changes, by AD and RC id",
+    "title": "Migration dependencies: the order between the roadmap units MU-01 to MU-33",
     "nodes": [
       {
-        "id": "TESTS",
-        "label": "AD-16 characterization tests",
+        "id": "MU01",
+        "label": "MU-01: Store and saving characterization tests",
         "proposed": true
       },
       {
-        "id": "SURF",
-        "label": "AD-10 store surface list test",
+        "id": "MU02",
+        "label": "MU-02: Core goldens: full model, validation messages, upgrade matrix",
         "proposed": true
       },
       {
-        "id": "INDEP",
-        "label": "Independent changes: RC-06, RC-08, RC-09, RC-15 step 1, AD-01, AD-13",
+        "id": "MU03",
+        "label": "MU-03: Persistence pins: shipped Dexie versions and the backup table list",
         "proposed": true
       },
       {
-        "id": "AD19",
-        "label": "AD-19 document corrections",
+        "id": "MU04",
+        "label": "MU-04: Editor characterization tests (jsdom)",
         "proposed": true
       },
       {
-        "id": "CORETRACK",
-        "label": "Changes in core (subgraph of proposed changes)",
-        "ref": "src/core",
+        "id": "MU05",
+        "label": "MU-05: Find-it helper tests the app's default UI",
         "proposed": true
       },
       {
-        "id": "RC23",
-        "label": "RC-23 project document as a type leaf",
+        "id": "MU06",
+        "label": "MU-06: Record the browser scripts' pass state once",
         "proposed": true
       },
       {
-        "id": "RC22",
-        "label": "RC-22 cycle (c) reduced, after RC-23",
+        "id": "MU33",
+        "label": "MU-33: Stored-model invariant and undo property tests",
         "proposed": true
       },
       {
-        "id": "GOLDV",
-        "label": "Validation golden and upgrade matrix",
+        "id": "MU07",
+        "label": "MU-07: UI cleanup: the Dialog re-export, one export gate, named small rules",
         "proposed": true
       },
       {
-        "id": "RC15B",
-        "label": "RC-15 step 2 validation file",
+        "id": "MU08",
+        "label": "MU-08: Failure handling: one shell error boundary, typed failure kinds",
         "proposed": true
       },
       {
-        "id": "RC16",
-        "label": "RC-16 validators sectioned",
+        "id": "MU09",
+        "label": "MU-09: Core cycles shrink in two ordered steps; the id leaf lowers a hub's fan-in",
         "proposed": true
       },
       {
-        "id": "RC17",
-        "label": "RC-17 drawers branch",
+        "id": "MU10",
+        "label": "MU-10: Workflow functions: create or import, save, then open",
         "proposed": true
       },
       {
-        "id": "AD04",
-        "label": "AD-04 further packages (waits)",
+        "id": "MU11",
+        "label": "MU-11: Core contracts named for their callers: panel ids and the safety confirmation",
         "proposed": true
       },
       {
-        "id": "STORETRACK",
-        "label": "Changes in the store and saving (subgraph of proposed changes)",
-        "ref": "src/store",
+        "id": "MU12",
+        "label": "MU-12: Autosave and start-up reopen move to a store-level module",
         "proposed": true
       },
       {
-        "id": "RC10",
-        "label": "RC-10 autosave module",
+        "id": "MU13",
+        "label": "MU-13: A failed reopen no longer overwrites the last-open pointers",
         "proposed": true
       },
       {
-        "id": "AD07B",
-        "label": "AD-07 step 3, user-decided behaviour changes (failed reopen of AUD-001, pagehide flush)",
+        "id": "MU14",
+        "label": "MU-14: The store's write contract: actions only, a scan case, refusals as values",
         "proposed": true
       },
       {
-        "id": "AD10",
-        "label": "AD-10 actions and the setState scan case",
+        "id": "MU15",
+        "label": "MU-15: The selection context has one owner",
         "proposed": true
       },
       {
-        "id": "RC13",
-        "label": "RC-13 pinned and entered ids move",
+        "id": "MU16",
+        "label": "MU-16: Action families move behind the existing helper seam",
         "proposed": true
       },
       {
-        "id": "RC11",
-        "label": "RC-11 further action slices",
+        "id": "MU17",
+        "label": "MU-17: Flush pending saves when the page is hidden",
         "proposed": true
       },
       {
-        "id": "EDITORTRACK",
-        "label": "Changes in the editor UI (subgraph of proposed changes)",
-        "ref": "src/ui",
+        "id": "MU18",
+        "label": "MU-18: Validation in its own file, validators in sections",
         "proposed": true
       },
       {
-        "id": "USERFLAGS",
-        "label": "AD-17 the user decides the variants",
+        "id": "MU19",
+        "label": "MU-19: The drawers branch of the cabinet generator becomes a function",
         "proposed": true
       },
       {
-        "id": "RC27",
-        "label": "RC-27 one wizard",
+        "id": "MU20",
+        "label": "MU-20: One file per product editor",
         "proposed": true
       },
       {
-        "id": "AD05",
-        "label": "AD-05 core module state becomes arguments",
+        "id": "MU21",
+        "label": "MU-21: The project panel file in four files, the room scan as a function",
         "proposed": true
       },
       {
-        "id": "RC01",
-        "label": "RC-01 one file per editor",
+        "id": "MU22",
+        "label": "MU-22: The phone sheet and card controller as one hook with typed inputs",
         "proposed": true
       },
       {
-        "id": "RC02",
-        "label": "RC-02 project panel in four files",
+        "id": "MU23",
+        "label": "MU-23: The catalog page: the file import as a function",
         "proposed": true
       },
       {
-        "id": "RC03",
-        "label": "RC-03 sheet hook and crumbs",
+        "id": "MU24",
+        "label": "MU-24: Measure run-time cost before any optimisation",
         "proposed": true
       },
       {
-        "id": "RC07",
-        "label": "RC-07 catalog import function",
+        "id": "MU25",
+        "label": "MU-25: Only the optimisations the measurement supports",
         "proposed": true
       },
       {
-        "id": "VIEWERWAIT",
-        "label": "RC-24 to RC-26 wait for a browser gate",
+        "id": "MU26",
+        "label": "MU-26: One New-piece wizard",
+        "proposed": true
+      },
+      {
+        "id": "MU27",
+        "label": "MU-27: One catalog layout",
+        "proposed": true
+      },
+      {
+        "id": "MU28",
+        "label": "MU-28: One phone editor presentation",
+        "proposed": true
+      },
+      {
+        "id": "MU29",
+        "label": "MU-29: Test-only and unused code leaves production source; the guard sees it",
+        "proposed": true
+      },
+      {
+        "id": "MU30",
+        "label": "MU-30: Guard cases for the layer directions that already hold",
+        "proposed": true
+      },
+      {
+        "id": "MU31",
+        "label": "MU-31: CI never skips the suite for a mixed pull request",
+        "proposed": true
+      },
+      {
+        "id": "MU32",
+        "label": "MU-32: The written architecture matches the code",
         "proposed": true
       }
     ]

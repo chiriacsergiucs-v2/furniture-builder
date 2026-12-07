@@ -1236,21 +1236,10 @@ In words (the `dependsOn` arrays of the JSON are the same statements):
   below). MU-29 needs MU-07 (which gives `hasErrors` its production callers). MU-25 needs MU-24 and MU-33.
 - **MU-32 closes the roadmap:** it describes what MU-09, MU-12, MU-14, MU-15 and MU-30 changed.
 
-The diagram [diagrams/target/migration-dependencies.mmd](diagrams/target/migration-dependencies.mmd) was drawn by
-batch S3-B from AD and RC ids. This roadmap follows it; the differences are:
-
-| Diagram | This roadmap | Why |
-| ------- | ------------ | --- |
-| `TESTS`, `SURF` and `GOLDV` are three nodes | MU-01 holds the save cases and the surface list; MU-33 the invariant and undo tests; MU-02 the goldens; MU-04 the editor tests | grouped by area so that three sessions can write them at once |
-| `RC10 --> AD07B` (one node for both behaviour changes) | MU-12, then MU-13 (failed reopen, D1) and MU-17 (`pagehide`, D2) as two units | two separate decisions; the order is the diagram's |
-| `USERFLAGS --> RC03` and `USERFLAGS --> RC07` directly; a removal node only for the wizard (`RC27`) | the removal units MU-28 and MU-27 sit between the decision and MU-22, MU-23 | ordering constraint 2: the removal deletes part of what the split would move; AUD-025 names all three flags |
-| `RC27 --> AD05` | the wizard half of AD-05 is inside MU-26; the catalog safety flag half is in MU-11, not gated | the two halves touch different files and only the wizard half waits for D3 |
-| `INDEP` holds the AD-13 refusal value | AD-13 is inside MU-14, after MU-12 | file grouping, not a logical dependency: it edits the same store file and the same notice writes |
-| `INDEP` holds RC-15 step 1; `RC23 --> RC22` | all three are commits of MU-09, in the order RC-23, RC-22, id leaf | one pull request for the import-only core steps; the id leaf stays independent as a commit and is not counted as a cycle change |
-| `GOLDV --> RC15B --> RC16` | one unit, MU-18, with RC-15 step 2 as its first commit | same order, one delivery |
-| `INDEP -.-> RC10` (RC-09 first is convenient) | no dependency between MU-10 and MU-12 | they share no file; either order |
-| not drawn | the edges MU-02 to MU-09, MU-01 to MU-10 and MU-04 to MU-07 | added in review pass 5 (protection before a move); the diagram was not redrawn |
-| not drawn | MU-03, MU-05, MU-06, MU-08, MU-11 (panel id), MU-24, MU-25, MU-27, MU-28, MU-29, MU-31 | the diagram draws AD and RC ids; these units come from findings with no candidate or decision, or from the bloat audit |
+The diagram [diagrams/target/migration-dependencies.mmd](diagrams/target/migration-dependencies.mmd) draws these
+units and their dependencies. Batch S3-B first drew it from AD and RC ids, and this section listed where the roadmap
+differed from it; on 2026-12-07 it was redrawn from `data/migration-plan.json` (each unit's `dependsOn`, gap G-658), so
+it now shows MU-01 to MU-33 with the edges above and marks the gated units.
 
 ### Critical path
 

@@ -2024,18 +2024,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-658: Audit: partial cross-links and proposed-state diagrams
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L61, L69, L70, L71 (N470, review/specification-diff.md)
-- Missing: Finding-to-diagram links in the findings register; proposed-state diagrams beyond the five drawn; the per-file facts in human-readable tables (they are complete in JSON only); the migration-dependencies diagram redrawn for units MU-01 to MU-33.
-- Request: Architecture audit specification, requirement 14 and 17 (diagrams, documentation package)
-- Questions: none
-- Suggested pick: Redraw the migration-dependencies diagram when the first roadmap unit is picked; leave the rest
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-
 ### G-668: Wardrobe walls with TV: no picture on the tile and no add to the open project
 
 - Status: Open

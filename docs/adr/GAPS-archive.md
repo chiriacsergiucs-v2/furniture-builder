@@ -4978,6 +4978,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-658: Audit: partial cross-links and proposed-state diagrams
+
+- Status: Done (N495, suggested pick: the first roadmap units are built (MU-12, MU-33), so `diagrams/target/migration-dependencies.mmd` was redrawn 2026-12-07 from `data/migration-plan.json` by unit id, MU-01 to MU-33 with every `dependsOn` edge and the gated units marked; README, roadmap and limitations L61 updated; `tools/architecture-audit/check.py stage3` OK. The rest is left, as the pick says)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L61, L69, L70, L71 (N470, review/specification-diff.md)
+- Missing: Finding-to-diagram links in the findings register; proposed-state diagrams beyond the five drawn; the per-file facts in human-readable tables (they are complete in JSON only); the migration-dependencies diagram redrawn for units MU-01 to MU-33.
+- Request: Architecture audit specification, requirement 14 and 17 (diagrams, documentation package)
+- Questions: none
+- Suggested pick: Redraw the migration-dependencies diagram when the first roadmap unit is picked; leave the rest
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
 ### G-659: Board from a seller in Material: find-it and live check not run
 
 - Status: Done (N495, 2026-12-07: tools/material/find-it-seller.mjs 16/16 at 1280 and 390 px on the production preview and on the published URL: Material › "Board from a seller" opens the seller picker (30 products), a pick closes it; project Settings › "Choose a board for parts…" opens Material)
