@@ -60,6 +60,8 @@ for (const width of [1280, 390]) {
   };
   const sheet = async (open) => {
     const peek = page.locator('.sheet-peek');
+    // Right after Create project the peek is not drawn yet: wait for it before reading it.
+    if (phone) await peek.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
     if (phone && (await peek.isVisible().catch(() => false)))
       if ((await peek.getAttribute('aria-expanded')) === String(!open)) await peek.click();
     await page.waitForTimeout(200);
