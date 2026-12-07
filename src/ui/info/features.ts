@@ -423,12 +423,6 @@ export const FEATURES: FeatureDomain[] = [
         adrs: ['ADR-211'],
         checked: '2026-11-06',
       },
-      {
-        name: 'Up one level on a phone',
-        detail: 'A button beside the path selects the space around the selected one.',
-        adrs: ['ADR-211'],
-        checked: '2026-11-06',
-      },
       { name: 'Cycle through overlapping pieces', adrs: ['ADR-097'], checked: '2026-11-05' },
       {
         name: 'Keep pieces as named groups',
@@ -924,23 +918,10 @@ export const FEATURES: FeatureDomain[] = [
           { name: '3D preview, select by click', adrs: ['ADR-014'], checked: '2026-11-05' },
           { name: 'Exploded 3D view', adrs: ['ADR-014'], checked: '2026-11-05' },
           {
-            name: 'Realistic look',
-            detail: 'Board finishes, room light and soft shadows.',
-            adrs: ['ADR-067'],
-            checked: '2026-11-05',
-          },
-          {
             name: 'Render a photo-quality picture',
             detail: 'Saved as PNG; best on a laptop, a phone may be slow.',
             adrs: ['ADR-068'],
             checked: '2026-11-05',
-          },
-          {
-            name: 'Export scene (.glb)',
-            detail:
-              'The 3D scene with its boards and their pictures as one binary glTF file, for Blender or another renderer; made on this device.',
-            adrs: ['ADR-206'],
-            checked: '2026-11-06',
           },
           {
             name: 'WebGPU rendering',
@@ -950,9 +931,8 @@ export const FEATURES: FeatureDomain[] = [
             checked: '2026-11-06',
           },
           {
-            name: 'View in AR and export for AR',
-            detail:
-              'From the 3D toolbar ⋯: View in AR on phones that offer it, and a .usdz file for AR Quick Look.',
+            name: 'View in AR',
+            detail: 'A View in AR button in the 3D view on phones that offer it.',
             adrs: ['ADR-208'],
             checked: '2026-11-06',
           },
@@ -983,7 +963,6 @@ export const FEATURES: FeatureDomain[] = [
             adrs: ['ADR-218'],
             checked: '2026-11-07',
           },
-          { name: 'Section view and Isolate', adrs: ['ADR-122'], checked: '2026-11-05' },
           { name: 'Draws only when something changes', adrs: ['ADR-121'], checked: '2026-11-05' },
         ],
       },

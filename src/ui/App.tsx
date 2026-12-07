@@ -68,9 +68,8 @@ function Notice() {
  */
 export function App() {
   const [page, setPage] = usePage();
-  const [dialog, setDialog] = useState<
-    null | 'new' | 'wizard' | 'render' | 'wallfill' | 'roomfill'
-  >(null);
+  const renderOpen = useUi((s) => s.renderOpen);
+  const [dialog, setDialog] = useState<null | 'new' | 'wizard' | 'wallfill' | 'roomfill'>(null);
   const openCatalog = () => {
     setDialog(null);
     setPage('catalog');
@@ -156,7 +155,6 @@ export function App() {
         </Suspense>
         <EditorWork
           active={page === 'editor'}
-          onRender={() => setDialog('render')}
           onCatalog={openCatalog}
           onWizardToProject={() => openWizard(null, true)}
           onWizard={() => openWizard(useDesign.getState().design)}
@@ -201,8 +199,8 @@ export function App() {
         <SharedItemDialog onOpened={() => setPage('editor')} />
         <BackupReminder />
         <RenderDialog
-          open={dialog === 'render'}
-          onClose={() => setDialog((d) => (d === 'render' ? null : d))}
+          open={renderOpen}
+          onClose={() => useUi.getState().setRenderOpen(false)}
           name={renderName}
         />
       </div>

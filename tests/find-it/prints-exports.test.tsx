@@ -3,7 +3,7 @@
 // Parts → Client sheet prints one page with the front view (no 3D still here), the piece and the estimate; the
 // Assembly print without the 3D view says step pictures need it; Shopping → Product on a fastener line and on a run
 // part line (the worktop), each priced by the seller; and formula functions in a variable (max with ";", a reserved
-// name refused). The 3D parts (step pictures, Export scene (.glb), the SVG file, one A4 page) are checked by the
+// name refused). The 3D parts (step pictures, the SVG file, one A4 page) are checked by the
 // browser script `tools/prints-exports/find-it.mjs`. No request leaves the test.
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

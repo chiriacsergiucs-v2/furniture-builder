@@ -20,6 +20,9 @@ import { useUi } from '../../store/uiStore';
 import { useCatalogFinder } from '../../store/useCatalogFinder';
 import { useNewWizard } from '../../store/useNewWizard';
 import { useDrawerGroups } from '../../store/useDrawerGroups';
+import { setTheme, useTheme } from '../../store/useTheme';
+import { AccountButton } from '../Account';
+import { openDrawerGroup, useDrawerGroupState } from '../DrawerGroups';
 import { LanguageMenu } from './LanguageMenu';
 import { AppearanceDialog } from '../Appearance';
 import { t } from '@furniture-builder/i18n';
@@ -38,7 +41,10 @@ export function MoreMenu({
   onInfo,
   onOptimizer,
   current,
+  editor = false,
 }: {
+  /** A piece or project is open in the editor: Settings and Material head the menu (user 2026-12-07). */
+  editor?: boolean;
   onNew: () => void;
   onOpened: () => void;
   onInfo: () => void;
@@ -50,6 +56,9 @@ export function MoreMenu({
   const [catalogFinder, setCatalogFinder] = useCatalogFinder();
   const [newWizard, setNewWizard] = useNewWizard();
   const [drawerGroups, setDrawerGroups] = useDrawerGroups();
+  const theme = useTheme();
+  // Settings and Material open their drawer group when the selection offers it, else their dialogs (ADR-313).
+  const { offered } = useDrawerGroupState();
   const ref = useRef<HTMLDetailsElement>(null);
   const design = useDesign((s) => s.design);
   const model = useDesign((s) => s.model);
@@ -162,6 +171,44 @@ export function MoreMenu({
           <Icon name="more" />
         </summary>
         <div className="menu-items">
+          {/* Settings and Material, moved here from the top bar (user 2026-12-07). */}
+          {editor && (
+            <>
+              <button
+                type="button"
+                title={
+                  inProject ? t('Project settings') : t('Size, construction, boards and drawers')
+                }
+                onClick={run(
+                  () =>
+                    void (
+                      openDrawerGroup('construction', offered) ||
+                      useUi.getState().setSettingsOpen(true)
+                    ),
+                )}
+              >
+                <Icon name="sliders" />
+                {t('Settings')}
+              </button>
+              <button
+                type="button"
+                title={t(
+                  'Material: put a board on parts of this item, a group or the whole project',
+                )}
+                onClick={run(
+                  () =>
+                    void (
+                      openDrawerGroup('materials', offered) ||
+                      useUi.getState().setMaterialOpen(true)
+                    ),
+                )}
+              >
+                <Icon name="swatch" />
+                {t('Material')}
+              </button>
+              <span className="menu-sep" aria-hidden="true" />
+            </>
+          )}
           <button type="button" onClick={run(onNew)}>
             <Icon name="plus" />
             {t('New…')} <small>{t('piece or project')}</small>
@@ -364,6 +411,18 @@ export function MoreMenu({
             </small>
           </button>
           <span className="menu-sep" aria-hidden="true" />
+          {/* The account and the theme, moved here from the top bar (user 2026-12-07). */}
+          <AccountButton inMenu />
+          <button
+            type="button"
+            onClick={run(() => setTheme(theme === 'dark' ? 'light' : 'dark'))}
+            aria-label={
+              theme === 'dark' ? t('Switch to the light theme') : t('Switch to the dark theme')
+            }
+          >
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+            {theme === 'dark' ? t('Light theme') : t('Dark theme')}
+          </button>
           <button type="button" onClick={run(() => setAppearance(true))}>
             <Icon name="sliders" />
             {t('Appearance')} <small>{t('font size, gaps, paddings')}</small>

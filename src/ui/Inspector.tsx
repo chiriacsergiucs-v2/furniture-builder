@@ -14,7 +14,6 @@ import {
   newId,
   setDrawerCount,
   findInProduct,
-  findSpace,
   productRoots,
   insideDoors,
   parentOf,
@@ -42,7 +41,7 @@ import { boardChoices } from '../core/boards';
 import type { Decor } from '../core/materials';
 import { BAR_SPACINGS, materialKey, runHandleFor, type RunHandle } from '../core/project';
 import { listDecors } from '../store/libraryStore';
-import { parentOf as parentSel, type FocusLook, type Selection } from '../core/selectPath';
+import { type FocusLook, type Selection } from '../core/selectPath';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { usePieceLockHint } from './pieceLockHint';
 import type {
@@ -166,16 +165,7 @@ export function Inspector({ mode }: { mode: 'compose' | 'configure' }) {
   // A kit (ADR-298) shows only its banner (Compose) or its size (Settings); the rest is fixed until unlocked.
   if (design.catalog?.kit) return mode === 'compose' ? <KitBanner /> : <KitEditor />;
   if (mode === 'compose')
-    return found ? (
-      <SpaceEditor
-        space={found.space}
-        root={found.root}
-        rootLabel={found.label}
-        wholeLabel={WHOLE[prod.kind]}
-      />
-    ) : (
-      <ComposeStart />
-    );
+    return found ? <SpaceEditor space={found.space} root={found.root} /> : <ComposeStart />;
   const editor =
     prod.kind === 'desk' ? (
       <DeskEditor p={prod.params} deskId={prod.id} materials={design.materials} />
@@ -247,15 +237,7 @@ export function InsideEditor() {
   const selectedId = useShownId();
   const prod = design.product;
   const found = typeof selectedId === 'string' ? findInProduct(prod, selectedId) : undefined;
-  if (found)
-    return (
-      <SpaceEditor
-        space={found.space}
-        root={found.root}
-        rootLabel={found.label}
-        wholeLabel={WHOLE[prod.kind]}
-      />
-    );
+  if (found) return <SpaceEditor space={found.space} root={found.root} />;
   return (
     <>
       <EnteredStatus />
@@ -446,11 +428,8 @@ function EditorRail({ steps, inside }: { steps: Step[]; inside?: () => void }) {
   );
 }
 
-/** A level of the path with its place among its siblings: "Left: Drawers" (ADR-267). */
-const crumbName = (root: Space, s: Space) => placed(spacePlace(root, s.id), KIND_LABEL[s.kind]);
-
 /**
- * The drawer head (ADR-267): path, title and size stay at the top while the body scrolls. A change of `name` plays a
+ * The drawer head (ADR-267): title and size stay at the top while the body scrolls. A change of `name` plays a
  * one-off tint (CSS, off under reduced motion) and, 150 ms after the last change, a status line says what is now
  * selected, so fast tapping announces only the last selection. It never moves focus.
  */
@@ -471,118 +450,7 @@ function DrawerHead({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function Crumbs({
-  root,
-  id,
-  rootLabel,
-  wholeLabel,
-}: {
-  root: Space;
-  id: string;
-  rootLabel: string;
-  wholeLabel: string;
-}) {
-  const select = useDesign((s) => s.select);
-  const model = useDesign((s) => s.model);
-  // Phones get a plain Up one level beside the path (ADR-211, G-388); desktop has Esc (ADR-203).
-  const phone = useMediaQuery(PHONE);
-  const chain: Space[] = [];
-  let cur: Space | undefined = findSpace(root, id);
-  while (cur) {
-    chain.unshift(cur);
-    cur = parentOf(root, cur.id);
-  }
-  const name = (s: Space, i: number) => (i === 0 ? rootLabel : crumbName(root, s));
-  // A phone shows a short path (ADR-312): the piece, "…" for the levels between, and the level reached; Up one level
-  // goes back one step at a time, and "…" shows the hidden levels for this selection. A desktop shows every level.
-  const [openFor, setOpenFor] = useState<string | null>(null);
-  if (phone && openFor !== id) {
-    const between = chain.slice(0, -1).map(name);
-    const last = chain[chain.length - 1];
-    return (
-      <nav className="crumbs short" aria-label={t('Where this space sits')}>
-        <button
-          type="button"
-          className="up-level"
-          onClick={() => select(parentSel(model, id) ?? null)}
-        >
-          <Icon name="chevron-up" className="sm" />
-          {t('Up one level')}
-        </button>
-        <button type="button" onClick={() => select(null)}>
-          {wholeLabel}
-        </button>
-        {between.length > 0 && (
-          <span className="crumb-more">
-            <span aria-hidden="true" className="sep">
-              /
-            </span>
-            <button
-              type="button"
-              aria-label={t('Show the {n|# level|# levels} between', { n: between.length })}
-              aria-expanded={false}
-              title={between.join(' / ')}
-              onClick={() => setOpenFor(id)}
-            >
-              …
-            </button>
-          </span>
-        )}
-        {last && (
-          <span>
-            <span aria-hidden="true" className="sep">
-              /
-            </span>
-            <span aria-current="true">{name(last, chain.length - 1)}</span>
-          </span>
-        )}
-      </nav>
-    );
-  }
-  return (
-    <nav className="crumbs" aria-label={t('Where this space sits')}>
-      {phone && (
-        <button
-          type="button"
-          className="up-level"
-          onClick={() => select(parentSel(model, id) ?? null)}
-        >
-          <Icon name="chevron-up" className="sm" />
-          {t('Up one level')}
-        </button>
-      )}
-      <button type="button" onClick={() => select(null)}>
-        {wholeLabel}
-      </button>
-      {chain.map((s, i) => (
-        <span key={s.id}>
-          <span aria-hidden="true" className="sep">
-            /
-          </span>
-          {i === chain.length - 1 ? (
-            <span aria-current="true">{i === 0 ? rootLabel : crumbName(root, s)}</span>
-          ) : (
-            <button type="button" onClick={() => select(s.id)}>
-              {i === 0 ? rootLabel : crumbName(root, s)}
-            </button>
-          )}
-        </span>
-      ))}
-    </nav>
-  );
-}
-
-function SpaceEditor({
-  space,
-  root,
-  rootLabel,
-  wholeLabel,
-}: {
-  space: Space;
-  root: Space;
-  rootLabel: string;
-  wholeLabel: string;
-}) {
+function SpaceEditor({ space, root }: { space: Space; root: Space }) {
   const update = useDesign((s) => s.updateSpace);
   const select = useDesign((s) => s.select);
   const designId = useDesign((s) => s.design.id);
@@ -741,7 +609,6 @@ function SpaceEditor({
   return (
     <div className="inspector space-editor">
       <DrawerHead name={title}>
-        <Crumbs root={root} id={space.id} rootLabel={rootLabel} wholeLabel={wholeLabel} />
         <header className="insp-head">
           <div className="info-row">
             <h2>{title}</h2>
@@ -869,11 +736,6 @@ function SpaceEditor({
       <Group title={t('Layouts')} defaultOpen={false} drawerGroup="divide">
         <LayoutPicker space={space} onChange={set} />
       </Group>
-      {parent && (
-        <button type="button" className="link" onClick={() => select(parent.id)}>
-          {t('Select the divided space around this one')}
-        </button>
-      )}
     </div>
   );
 }

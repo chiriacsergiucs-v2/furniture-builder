@@ -122,17 +122,8 @@ describe('complaints (1) and (3): breadcrumb and Contents at 390 px (ADR-312)', 
     expect(within(composePanel()).getAllByRole('region')[0].getAttribute('aria-label')).toBe(
       'Contents',
     );
-    // One short path, one Up one level; no second breadcrumb in the page.
+    // The path and Up one level were removed (user 2026-12-07); the peek row names the space.
     expect(peekRow()!.textContent).toBe('Selected: Interior');
-    const where = within(composePanel()).getByRole('navigation', { name: 'Where this space sits' });
-    expect(within(where).getAllByRole('button').map(label)).toEqual([
-      'Up one level',
-      'Whole cabinet',
-    ]);
-    expect(
-      screen.getAllByRole('navigation', { name: /Where this space sits|Selection path/ }),
-    ).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Up one level' })).toHaveLength(1);
     // From the tapped space: Drawers is 1 tap, plus the reset confirm (2).
     c.n = 0;
     await chooseDrawers(c);
@@ -153,37 +144,7 @@ describe('complaints (1) and (3): breadcrumb and Contents at 390 px (ADR-312)', 
     expect(c.n).toBe(4);
   });
 
-  it('a deeper space reads piece / … / level, and a tapped crumb selects with the sheet left open', async () => {
-    const { user } = await open();
-    await freshPiece(user);
-    const c = counter(user);
-    await tapUntilContents(c);
-    await user.click(within(drawing()).getByRole('button', { name: 'Divide side by side' }));
-    await waitFor(() => expect(spaces()).toHaveLength(2));
-    // Select the left half: Enter on it goes one level in from the divided space.
-    for (let i = 0; i < 3 && !/^Selected: Left/.test(peekRow()!.textContent ?? ''); i++)
-      await c.enter(spaces()[0]);
-    expect(peekRow()!.textContent).toMatch(/^Selected: Left/);
-    const where = within(composePanel()).getByRole('navigation', { name: 'Where this space sits' });
-    expect(where.textContent).toMatch(/^Up one levelWhole cabinet\/…\/Left: /);
-    // "…" shows the hidden level as a crumb; tapping it selects that level and the sheet stays open.
-    await user.click(within(where).getByRole('button', { name: 'Show the 1 level between' }));
-    await user.click(
-      within(
-        within(composePanel()).getByRole('navigation', { name: 'Where this space sits' }),
-      ).getByRole('button', { name: 'Interior' }),
-    );
-    expect(peekRow()!.textContent).toMatch(/^Selected: /);
-    expect(panelUp()).toBe(true);
-    // Tapping the piece's crumb selects it; the sheet stays open, with no separate Edit tap.
-    await user.click(
-      within(
-        within(composePanel()).getByRole('navigation', { name: 'Where this space sits' }),
-      ).getByRole('button', { name: 'Whole cabinet' }),
-    );
-    expect(peekRow()!.textContent).toBe('Selected: Whole cabinet');
-    expect(panelUp()).toBe(true);
-  });
+  // "A deeper space reads piece / … / level, and a tapped crumb selects" removed (user 2026-12-07): no path.
 
   it('a third tap on the same spot goes back to the whole piece', async () => {
     const { user } = await open();
@@ -218,7 +179,7 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
     expect(within(drawing()).getByRole('radiogroup', { name: 'View' })).toBeTruthy();
   });
 
-  it('in a project the peek row holds Add, Edit, Duplicate and Turn, each name once', async () => {
+  it('in a project with a piece selected the peek row holds Edit and Duplicate, each name once', async () => {
     const { user } = await open();
     await projectWithTwoPieces(user);
     await skipHints(user);
@@ -230,12 +191,8 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
         .getAllByRole('button')
         .map(label)
         .filter((n) => !n.startsWith('Selected') && n !== 'Resize the sheet'),
-    ).toEqual([
-      'Add a piece to the project',
-      'Edit Base cabinet, 1 door',
-      'Duplicate Base cabinet, 1 door',
-      'Turn Base cabinet, 1 door 90° clockwise',
-    ]);
+      // Add and Turn left this row (user 2026-12-07).
+    ).toEqual(['Edit Base cabinet, 1 door', 'Duplicate Base cabinet, 1 door']);
     expect(screen.getAllByRole('button', { name: 'Edit Base cabinet, 1 door' })).toHaveLength(1);
   });
 });

@@ -188,7 +188,10 @@ describe.each(WIDTHS)('accounts, backup and share links at %ipx (find-it, N130â€
     await client.sync();
     cleanup();
     await renderApp(width);
-    expect((await screen.findByRole('button', { name: /^Account/ })).textContent).toBe('M');
+    expect((await screen.findByRole('button', { name: /^Account/ })).textContent).toBe(
+      // The avatar letter, then the menu item's own text (the account moved to the More menu, user 2026-12-07).
+      'MAccount',
+    );
     Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
   });
 });

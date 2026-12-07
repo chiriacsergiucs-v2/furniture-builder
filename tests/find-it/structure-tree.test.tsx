@@ -57,14 +57,12 @@ describe.each(WIDTHS)('structure tree at %ipx (find-it, ADR-268)', (width) => {
     expect(Number(row.getAttribute('aria-level'))).toBeGreaterThan(2);
   });
 
-  it('a row click selects that space; the title and path follow; the whole-piece row selects the piece', async () => {
+  it('a row click selects that space; the title follows; the whole-piece row selects the piece', async () => {
     const { user, pick } = await sideboard();
     const tree = await structure(user);
     pick(0); // opens the tree down to the bays
     await user.click(await tree.findByRole('treeitem', { name: /^Right: Shelves/ }));
     expect(await screen.findByRole('heading', { name: 'Right: Shelves' })).toBeTruthy();
-    const crumbs = screen.getByRole('navigation', { name: 'Where this space sits' });
-    expect(within(crumbs).getByText('Right: Shelves')).toBeTruthy();
     expect(
       tree.getByRole('treeitem', { name: /^Right: Shelves/ }).getAttribute('aria-selected'),
     ).toBe('true');

@@ -80,9 +80,7 @@ function projectWithTwo() {
 }
 
 function renderEditor() {
-  return render(
-    <EditorWork active onRender={() => {}} onCatalog={() => {}} onWizardToProject={() => {}} />,
-  );
+  return render(<EditorWork active onCatalog={() => {}} onWizardToProject={() => {}} />);
 }
 
 /** The sheet stop as EditorWork writes it on its <main>. */
@@ -101,11 +99,8 @@ function peekButton() {
 }
 const peekText = () => peekButton().textContent;
 
-/** The sheet's short path (Inspector Crumbs on a phone, ADR-312): its buttons and text, top level first. */
-function crumbs() {
-  const nav = screen.getByRole('navigation', { name: 'Where this space sits' });
-  return nav.textContent;
-}
+/** The drawer title: the selected space's name (its path nav was removed, user 2026-12-07). */
+const drawerTitle = () => document.querySelector('.space-editor .insp-head h2')?.textContent;
 
 beforeEach(() => {
   stubWidth(PHONE);
@@ -287,19 +282,18 @@ describe('EditorWork sheet triggers at 390 px (MU-04, ADR-312)', () => {
   });
 });
 
-describe('EditorWork peek text and short path at 390 px (MU-04, ADR-312)', () => {
+describe('EditorWork peek text at 390 px (MU-04, ADR-312)', () => {
   it('piece, nothing selected', () => {
     renderEditor();
     expect(peekText()).toBe('Tap a space to edit it');
-    expect(screen.queryByRole('navigation', { name: 'Where this space sits' })).toBeNull();
   });
 
-  it('piece, a space selected: the path is the piece, "…" and the level reached, with one Up one level', () => {
+  // The path and its Up one level were removed (user 2026-12-07); the peek text and the drawer title remain.
+  it('piece, a space selected: the peek text and the drawer title name the space', () => {
     renderEditor();
     act(() => st().select(bays(st().design).bays[1]));
     expect(peekText()).toBe('Selected: Middle: Drawers');
-    expect(crumbs()).toBe('Up one levelWhole cabinet/…/Middle: Drawers');
-    expect(screen.getAllByRole('button', { name: 'Up one level' })).toHaveLength(1);
+    expect(drawerTitle()).toBe('Middle: Drawers');
   });
 
   it('project, nothing selected', () => {
@@ -335,11 +329,12 @@ describe('EditorWork peek text and short path at 390 px (MU-04, ADR-312)', () =>
 describe('EditorWork at 1280 px (MU-04)', () => {
   beforeEach(() => stubWidth(DESKTOP));
 
-  it('the desktop has no sheet handle and shows the whole path; a selection still sets the open state', () => {
+  it('the desktop has no sheet handle and shows the selected space; a selection still sets the open state', () => {
     renderEditor();
     expect(screen.queryByRole('slider', { name: 'Resize the sheet' })).toBeNull();
     act(() => st().select(bays(st().design).bays[0]));
     expect(stop()).toBe('half');
-    expect(crumbs()).toBe('Whole cabinet/Interior/Left: Shelves');
+    // The whole path was removed (user 2026-12-07); the drawer title names the space.
+    expect(drawerTitle()).toBe('Left: Shelves');
   });
 });

@@ -36,7 +36,6 @@ export const ru_surfaces = {
 
   // 3D view: models in Move mode, AR, render engine (src/viewer)
   '3D view tools': 'Инструменты 3D-вида',
-  'More 3D actions': 'Другие действия в 3D',
   'View in AR': 'Посмотреть в AR',
   // AR placement (ADR-213 to ADR-215)
   'Looking for the floor — move the phone slowly.': 'Ищем пол — медленно ведите телефон.',
@@ -77,10 +76,8 @@ export const ru_surfaces = {
   'H {mm} mm': 'В {mm} мм',
   'D {mm} mm': 'Г {mm} мм',
   'Exit AR': 'Выйти из AR',
-  'Export for AR (.usdz)': 'Экспорт для AR (.usdz)',
   'AR is not available on this device.': 'AR недоступна на этом устройстве.',
   'AR could not start on this device.': 'Не удалось запустить AR на этом устройстве.',
-  'Could not export for AR: {message}': 'Не удалось экспортировать для AR: {message}',
   'Engine: {name}': 'Движок: {name}',
 
   // Feature tree (src/ui/info/features.ts, ADR-158)
@@ -102,7 +99,6 @@ export const ru_surfaces = {
   'Place and drag 3D models': 'Размещение и перетаскивание 3D-моделей',
   'On the floor, on the wall or on a piece; dragged with snapping on the plan and in Move mode; kept in project templates.':
     'На полу, на стене или на изделии; перетаскиваются с привязкой на плане и в режиме перемещения; сохраняются в шаблонах проектов.',
-  'View in AR and export for AR': 'Просмотр в AR и экспорт для AR',
   'AR furniture sits on the real floor': 'Мебель в AR стоит на настоящем полу',
   'Steady floor-only hits, anchors so it does not drift, a soft shadow under it, sharper edges.':
     'Только устойчивые попадания в пол, якоря против смещения, мягкая тень под мебелью, более чёткие края.',
@@ -116,8 +112,8 @@ export const ru_surfaces = {
     'Угол комнаты одним нажатием, когда видны обе стены, зазор от стены, реальные предметы закрывают мебель, свет комнаты, перетаскивание одним пальцем, размеры по предметам.',
   'Move 1 cm or 10 cm, turn 1° or 15°, Place again, and W × H × D labels in mm.':
     'Сдвиг на 1 или 10 см, поворот на 1° или 15°, повторное размещение и подписи Ш × В × Г в мм.',
-  'From the 3D toolbar ⋯: View in AR on phones that offer it, and a .usdz file for AR Quick Look.':
-    'Из меню ⋯ панели 3D: просмотр в AR на телефонах, которые это поддерживают, и файл .usdz для AR Quick Look.',
+  'A View in AR button in the 3D view on phones that offer it.':
+    'Кнопка «Просмотр в AR» в 3D-виде на телефонах, которые это поддерживают.',
   'WebGPU rendering': 'Рендеринг через WebGPU',
   'Render uses the WebGPU path tracer when the device has WebGPU, WebGL 2 otherwise.':
     'Рендеринг использует трассировщик WebGPU, если устройство поддерживает WebGPU, иначе WebGL 2.',

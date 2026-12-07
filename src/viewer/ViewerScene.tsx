@@ -28,7 +28,6 @@ import {
   type Material,
   Mesh,
   PMREMGenerator,
-  Plane,
   PlaneGeometry,
   type Raycaster,
   Shape,
@@ -102,7 +101,6 @@ import {
   cycleARPoint,
   enterAR,
   exitAR,
-  exportUsdz,
   keepTapsForButtons,
   nudgeAR,
   placeARAgain,
@@ -131,7 +129,6 @@ import {
   useOrbiting,
 } from './orbiting';
 import { trackPresses, useShadowFreeze, useThinTwins } from './dragGlue';
-import { type SectionAxis } from './section';
 import { heightDraggable, heightLabel } from '../core/height';
 import type { Box, Panel, Yaw } from '../core/types';
 
@@ -145,25 +142,15 @@ import {
 } from './sceneGeometry';
 
 /**
- * The 3D toolbar's ⋯ menu (ADR-208): View in AR when this device offers immersive AR, and Export for AR (.usdz). The
- * AR overlay (dom-overlay) holds the hint, Turn 90° ↻ and Exit AR.
+ * The 3D view's AR (ADR-208): a View in AR button when this device offers immersive AR. The AR overlay (dom-overlay)
+ * holds the hint, Turn 90° ↻ and Exit AR.
  */
-/** A file name from a design or project name (as the app's files use, ADR-206). */
-const sceneFileName = (s: string) =>
-  s
-    .trim()
-    .replace(/[^\w\- ]+/g, '')
-    .replace(/\s+/g, '-')
-    .toLowerCase() || 'design';
-
-export function ThreeMore({ name }: { name: string }) {
+export function ThreeMore() {
   const canAR = useARSupported();
   const arUi = useARUi();
   const ar = arUi.state;
   const [note, setNote] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const overlay = useRef<HTMLDivElement>(null);
-  const menu = useRef<HTMLDetailsElement>(null);
   // Taps on the overlay's buttons must not also place the furniture (WebXR 'beforexrselect'); taps elsewhere must.
   useEffect(() => {
     const el = overlay.current;
@@ -198,74 +185,16 @@ export function ThreeMore({ name }: { name: string }) {
         : t('Back-right');
   return (
     <>
-      <details className="menu three-more" ref={menu}>
-        <summary aria-label={t('More 3D actions')}>⋯</summary>
-        <div className="three-more-panel" role="group" aria-label={t('More 3D actions')}>
-          {canAR && (
-            <button
-              type="button"
-              className="btn sm outline"
-              onClick={async () => {
-                menu.current?.removeAttribute('open');
-                setNote(await enterAR(overlay.current));
-              }}
-            >
-              {t('View in AR')}
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn sm outline"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              // Said like the scene export, in the app's notice: saved, or why not (ADR-259).
-              const why = await exportUsdz(name);
-              setBusy(false);
-              menu.current?.removeAttribute('open');
-              useUi
-                .getState()
-                .setNotice(
-                  why
-                    ? { ok: false, text: why }
-                    : { ok: true, text: t('Saved {name}.', { name: `${name}.usdz` }) },
-                );
-            }}
-          >
-            {t('Export for AR (.usdz)')}
-          </button>
-          {/* Export scene (.glb) (ADR-206) lives here too, so one ⋯ holds the 3D actions (ADR-259). */}
-          <button
-            type="button"
-            className="btn sm outline"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              menu.current?.removeAttribute('open');
-              const { exportSceneGlb } = await import('./exportScene');
-              try {
-                const blob = await exportSceneGlb();
-                const file = `${sceneFileName(name)}-scene.glb`;
-                const url = URL.createObjectURL(blob);
-                Object.assign(document.createElement('a'), { href: url, download: file }).click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                useUi.getState().setNotice({ ok: true, text: t('Saved {name}.', { name: file }) });
-              } catch (e) {
-                useUi.getState().setNotice({
-                  ok: false,
-                  text: t('The scene could not be exported: {message}', {
-                    message: e instanceof Error ? e.message : String(e),
-                  }),
-                });
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {t('Export scene (.glb)')}
-          </button>
-        </div>
-      </details>
+      {/* View in AR is a button in the 3D view's tools; the ⋯ menu and its exports are gone (user 2026-12-07). */}
+      {canAR && (
+        <button
+          type="button"
+          className="btn sm outline three-ar"
+          onClick={async () => setNote(await enterAR(overlay.current))}
+        >
+          {t('View in AR')}
+        </button>
+      )}
       {note && (
         <span className="plan-drag-note three-drag-note locked" role="alert">
           {note}
@@ -770,18 +699,6 @@ const HANDLES: { axis: HandleAxis; label: string; glyph: string }[] = [
   { axis: 'z', label: t('Resize depth'), glyph: '⤢' },
 ];
 
-/** The Section axis buttons' titles and the cut slider's label, one whole sentence per axis. */
-export const CUT_ACROSS: Record<SectionAxis, string> = {
-  x: t('Cut across the width'),
-  y: t('Cut across the height'),
-  z: t('Cut across the depth'),
-};
-export const CUT_POSITION: Record<SectionAxis, string> = {
-  x: t('Cut position across the width, mm'),
-  y: t('Cut position across the height, mm'),
-  z: t('Cut position across the depth, mm'),
-};
-
 /**
  * The selected model's resize handles in Move mode (ADR-102): on the right face (width along the room), the top
  * (height) and the front (depth); the left, bottom and back stay put. Dragging one goes through `dragResize` (core).
@@ -873,27 +790,6 @@ export function HeightNote() {
       {preview.height < 0 ? t(' — below the floor, it will not move') : ''}
     </span>
   );
-}
-
-/**
- * Section (ADR-122): the renderer clips everything past the cut, `at` mm across `axis`; what is shown only (the model,
- * checks and exports are unchanged). Kept: the side toward the back wall, the floor or the left.
- */
-export function SectionClip({ axis, at }: { axis: SectionAxis; at: number }) {
-  const get = useThree((s) => s.get);
-  useEffect(() => {
-    // The renderer is read when the cut changes (not held as React state, which is never written to).
-    const renderer = get().gl;
-    const n = new Vector3(axis === 'x' ? -1 : 0, axis === 'y' ? -1 : 0, axis === 'z' ? -1 : 0);
-    renderer.clippingPlanes = [new Plane(n, at * S)];
-    // Drawn on demand (ADR-121): a cut set outside React's props needs a frame of its own.
-    invalidate();
-    return () => {
-      renderer.clippingPlanes = [];
-      invalidate();
-    };
-  }, [get, axis, at]);
-  return null;
 }
 
 /** The live size while a 3D model's handle is dragged (ADR-102). */

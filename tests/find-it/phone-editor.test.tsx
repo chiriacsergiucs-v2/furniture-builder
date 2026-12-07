@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Find-it for ADR-241, in jsdom (ADR-108): from the bare app, by role and visible text, at 1280 and 390 px.
 // - Edit this piece edits the piece inside the project: the project stays open with its pieces and the piece's
-//   "Inside this piece" section; the piece editor screen is under More actions › Open in the piece editor.
+//   own editor in place (its "Inside this piece" title was removed, user 2026-12-07); the piece editor screen is under More actions › Open in the piece editor.
 // - On a phone the Cut list place (bottom nav) opens the results; on a desktop there is no such place.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -28,7 +28,8 @@ describe.each(WIDTHS)('phone editor structure at %ipx (find-it, ADR-241)', (widt
 
     // Edit this piece: still the project (its name field, its pieces), with the piece's inside in place.
     await user.click(within(card).getByRole('button', { name: 'Edit this piece' }));
-    expect(await screen.findByRole('region', { name: 'Inside this piece' })).toBeTruthy();
+    // The section lost its "Inside this piece" title and name (user 2026-12-07); it keeps its id.
+    await waitFor(() => expect(document.getElementById('inside-piece')).not.toBeNull());
     expect(screen.getByLabelText('Name of this project')).toBeTruthy();
     expect(within(composePanel()).getByRole('button', { name: /^All pieces \(2\)$/ })).toBeTruthy();
 

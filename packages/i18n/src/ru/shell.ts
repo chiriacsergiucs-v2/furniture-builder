@@ -46,9 +46,6 @@ export const ru_shell = {
   Fronts: 'Фасады',
   'Exploded 3D': '3D в разнесённом виде',
   'Reset view': 'Сбросить вид',
-  Look: 'Отображение',
-  Simple: 'Простое',
-  Realistic: 'Реалистичное',
   'Render a photo-quality picture. Best on a laptop; a phone may be slow.':
     'Создать изображение фотокачества. Лучше на ноутбуке; на телефоне может быть медленно.',
   Render: 'Рендер',
@@ -444,7 +441,6 @@ export const ru_shell = {
     'Нажмите на чертёж, чтобы выбрать: каждое нажатие — на уровень глубже. «На уровень выше» в панели ведёт обратно.',
   'Selecting opens the sheet below the drawing. Drag its handle for more room; What goes here comes first.':
     'Выбор открывает панель под чертежом. Потяните за её ручку, чтобы стало больше места; «Что здесь будет» идёт первым.',
-  'Show the {n|# level|# levels} between': 'Показать {n|# уровень|# уровня|# уровней} между',
   'Front@@view': 'Фасад',
   'Plan@@view': 'План',
   'Front: the piece drawn face on, to select and size its spaces':

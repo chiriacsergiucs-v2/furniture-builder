@@ -139,8 +139,6 @@
     "button See the parts30 parts"
   ],
   "cabinet (sideboard) | root 1 | compose | 1280": [
-    "navigation Where this space sits",
-    "button Whole cabinet",
     "h2 Divided space",
     "button About selecting",
     "button Pin the drawer",
@@ -178,9 +176,6 @@
     "combobox Apply a layout from the catalog"
   ],
   "cabinet (sideboard) | drawer bank | compose | 1280": [
-    "navigation Where this space sits",
-    "button Whole cabinet",
-    "button Interior",
     "h2 Middle: Drawers",
     "button About selecting",
     "button Pin the drawer",
@@ -222,13 +217,9 @@
     "radio Push to open",
     "fold Layouts (closed)",
     "button About applying a layout",
-    "combobox Apply a layout from the catalog",
-    "button Select the divided space around this one"
+    "combobox Apply a layout from the catalog"
   ],
   "cabinet (sideboard) | bay with a door | compose | 1280": [
-    "navigation Where this space sits",
-    "button Whole cabinet",
-    "button Interior",
     "h2 Left: Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -269,8 +260,7 @@
     "radio Push to open",
     "fold Layouts (closed)",
     "button About applying a layout",
-    "combobox Apply a layout from the catalog",
-    "button Select the divided space around this one"
+    "combobox Apply a layout from the catalog"
   ],
   "corner (blind) | nothing | compose | 1280": [
     "h2 Compose",
@@ -375,8 +365,6 @@
     "button See the parts15 parts"
   ],
   "corner (blind) | root 1 | compose | 1280": [
-    "navigation Where this space sits",
-    "button Whole corner unit",
     "h2 Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -524,8 +512,6 @@
     "button See the parts15 parts"
   ],
   "corner (L-shape) | root 1 | compose | 1280": [
-    "navigation Where this space sits",
-    "button Whole corner unit",
     "h2 Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -567,8 +553,6 @@
     "combobox Apply a layout from the catalog"
   ],
   "corner (L-shape) | root 2 | compose | 1280": [
-    "navigation Where this space sits",
-    "button Whole corner unit",
     "h2 Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -715,8 +699,6 @@
     "button See the parts26 parts"
   ],
   "desk (pedestal) | root 1 | compose | 1280": [
-    "navigation Where this space sits",
-    "button Whole desk",
     "h2 Drawers",
     "button About selecting",
     "button Pin the drawer",
@@ -1269,9 +1251,6 @@
     "button See the parts30 parts"
   ],
   "cabinet (sideboard) | root 1 | compose | 390": [
-    "navigation Where this space sits",
-    "button Up one level",
-    "button Whole cabinet",
     "h2 Divided space",
     "button About selecting",
     "button Pin the drawer",
@@ -1309,10 +1288,6 @@
     "combobox Apply a layout from the catalog"
   ],
   "cabinet (sideboard) | drawer bank | compose | 390": [
-    "navigation Where this space sits",
-    "button Up one level",
-    "button Whole cabinet",
-    "button Show the 1 level between",
     "h2 Middle: Drawers",
     "button About selecting",
     "button Pin the drawer",
@@ -1354,14 +1329,9 @@
     "radio Push to open",
     "fold Layouts (closed)",
     "button About applying a layout",
-    "combobox Apply a layout from the catalog",
-    "button Select the divided space around this one"
+    "combobox Apply a layout from the catalog"
   ],
   "cabinet (sideboard) | bay with a door | compose | 390": [
-    "navigation Where this space sits",
-    "button Up one level",
-    "button Whole cabinet",
-    "button Show the 1 level between",
     "h2 Left: Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -1402,8 +1372,7 @@
     "radio Push to open",
     "fold Layouts (closed)",
     "button About applying a layout",
-    "combobox Apply a layout from the catalog",
-    "button Select the divided space around this one"
+    "combobox Apply a layout from the catalog"
   ],
   "corner (blind) | nothing | compose | 390": [
     "h2 Compose",
@@ -1508,9 +1477,6 @@
     "button See the parts15 parts"
   ],
   "corner (blind) | root 1 | compose | 390": [
-    "navigation Where this space sits",
-    "button Up one level",
-    "button Whole corner unit",
     "h2 Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -1658,9 +1624,6 @@
     "button See the parts15 parts"
   ],
   "corner (L-shape) | root 1 | compose | 390": [
-    "navigation Where this space sits",
-    "button Up one level",
-    "button Whole corner unit",
     "h2 Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -1702,9 +1665,6 @@
     "combobox Apply a layout from the catalog"
   ],
   "corner (L-shape) | root 2 | compose | 390": [
-    "navigation Where this space sits",
-    "button Up one level",
-    "button Whole corner unit",
     "h2 Shelves",
     "button About selecting",
     "button Pin the drawer",
@@ -1851,9 +1811,6 @@
     "button See the parts26 parts"
   ],
   "desk (pedestal) | root 1 | compose | 390": [
-    "navigation Where this space sits",
-    "button Up one level",
-    "button Whole desk",
     "h2 Drawers",
     "button About selecting",
     "button Pin the drawer",

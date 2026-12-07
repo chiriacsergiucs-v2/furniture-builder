@@ -208,6 +208,16 @@ function Parts() {
           <Icon name="printer" />
           {t('Client sheet')}
         </button>
+        {/* Render lives beside Client sheet, whose picture it makes (user 2026-12-07). */}
+        <button
+          type="button"
+          className="btn outline"
+          title={t('Render a photo-quality picture. Best on a laptop; a phone may be slow.')}
+          onClick={() => useUi.getState().setRenderOpen(true)}
+        >
+          <Icon name="camera" />
+          {t('Render')}
+        </button>
       </div>
       {blocked && (
         <p className="alert error blocked">

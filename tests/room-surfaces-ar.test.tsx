@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-// AR, Export for AR and the render engine switch (ADR-208 items 7 and 8, N213), with the browser parts stubbed:
-// `navigator.xr` decides whether View in AR is offered and receives the session request (`immersive-ar`, `hit-test`
-// required, `dom-overlay` optional); Export for AR builds a USDZ (a zip holding a `.usda`) on this device with no
-// request; the render engine is WebGPU with an adapter and WebGL 2 without. The real-device AR check (an Android phone
+// AR and the render engine switch (ADR-208 items 7 and 8, N213), with the browser parts stubbed: `navigator.xr`
+// decides whether View in AR is offered and receives the session request (`immersive-ar`, `hit-test` required,
+// `dom-overlay` optional; Export for AR was removed, user 2026-12-07); the render engine is WebGPU with an adapter and WebGL 2 without. The real-device AR check (an Android phone
 // and an iPhone) is not something a test can do; it stays with the user (ADR-208 Done when).
 import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react';
-import { BoxGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Vector3 } from 'three';
-import { unzipSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { BoxGeometry, Mesh, MeshStandardMaterial, Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // jsdom's Uint8Array is not the one Node's TextEncoder returns, so fflate (inside USDZExporter) would take the encoded
@@ -235,95 +233,6 @@ describe('AR taps and hints (fix: nothing happened on taps)', () => {
     expect(st.result.current[0]).toBe('placed');
     await act(async () => ar.exitAR());
     expect(st.result.current).toEqual(['off', false]);
-  });
-});
-
-describe('Export for AR (.usdz) (ADR-208 item 7)', () => {
-  it('builds a USDZ (a zip holding a .usda) of the pieces on this device, with no request; downloads <name>.usdz', async () => {
-    vi.resetModules();
-    const { setStage } = await import('../src/viewer/renderBridge');
-    const { exportUsdz } = await import('../src/viewer/AR');
-    const scene = new Scene();
-    const box = new Mesh(
-      new BoxGeometry(0.6, 0.87, 0.56),
-      new MeshStandardMaterial({ color: '#c8a070' }),
-    );
-    box.position.set(0.3, 0.435, 0.28);
-    scene.add(box);
-    // A display-only room mesh (its own raycast) is left out.
-    const wall = new Mesh(new BoxGeometry(3, 2.5, 0.1), new MeshStandardMaterial());
-    wall.raycast = () => {};
-    scene.add(wall);
-    setStage({ scene, camera: new PerspectiveCamera() });
-
-    const fetchSpy = vi.fn(() => Promise.reject(new Error('no network')));
-    vi.stubGlobal('fetch', fetchSpy);
-    const XHR = vi.fn();
-    vi.stubGlobal('XMLHttpRequest', XHR);
-    let blob: Blob | null = null;
-    URL.createObjectURL = vi.fn((b: Blob) => {
-      blob = b;
-      return 'blob:usdz';
-    }) as never;
-    URL.revokeObjectURL = vi.fn();
-    const clicked: HTMLAnchorElement[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      clicked.push(this);
-    });
-    // Not an iPhone: no AR Quick Look, so the file downloads.
-    vi.spyOn(DOMTokenList.prototype, 'supports').mockReturnValue(false);
-
-    expect(await exportUsdz('Kitchen: wall 1')).toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
-    expect(XHR).not.toHaveBeenCalled();
-    expect(clicked).toHaveLength(1);
-    expect(clicked[0].download).toBe('Kitchen wall 1.usdz');
-    expect(clicked[0].rel).toBe('');
-    expect(blob!.type).toBe('model/vnd.usdz+zip');
-    const bytes = new Uint8Array(await blob!.arrayBuffer());
-    expect(String.fromCharCode(bytes[0], bytes[1])).toBe('PK');
-    const files = unzipSync(bytes);
-    const usda = Object.keys(files).filter((n) => n.endsWith('.usda'));
-    expect(usda.length).toBeGreaterThan(0);
-    expect(usda).toContain('model.usda');
-    const text = new TextDecoder().decode(files['model.usda']);
-    expect(text).toMatch(/^#usda/);
-    // One geometry: the piece, not the room's wall.
-    expect(usda.filter((n) => n.startsWith('geometries/'))).toHaveLength(1);
-    setStage(null);
-    vi.unstubAllGlobals();
-  });
-
-  it('on an iPhone (rel="ar" supported) the link opens AR Quick Look with a picture inside', async () => {
-    vi.resetModules();
-    const { setStage } = await import('../src/viewer/renderBridge');
-    const { exportUsdz } = await import('../src/viewer/AR');
-    const scene = new Scene();
-    scene.add(new Mesh(new BoxGeometry(0.5, 0.5, 0.5), new MeshStandardMaterial()));
-    setStage({ scene, camera: new PerspectiveCamera() });
-    URL.createObjectURL = vi.fn(() => 'blob:usdz') as never;
-    URL.revokeObjectURL = vi.fn();
-    const clicked: HTMLAnchorElement[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      clicked.push(this);
-    });
-    vi.spyOn(DOMTokenList.prototype, 'supports').mockImplementation((t: string) => t === 'ar');
-    expect(await exportUsdz('Sideboard')).toBeNull();
-    expect(clicked[0].rel).toBe('ar');
-    expect(clicked[0].download).toBe('');
-    expect(clicked[0].href).toBe('blob:usdz');
-    expect(clicked[0].querySelector('img')).not.toBeNull();
-    setStage(null);
-  });
-
-  it('without an open 3D view it says so instead of throwing', async () => {
-    vi.resetModules();
-    const { exportUsdz } = await import('../src/viewer/AR');
-    expect(await exportUsdz('x')).toBe('Open the 3D view first.');
   });
 });
 

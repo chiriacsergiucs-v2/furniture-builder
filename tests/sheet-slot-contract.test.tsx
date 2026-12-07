@@ -64,14 +64,7 @@ const stop = () => {
   return main.classList.contains('sheet-open') ? 'half' : 'peek';
 };
 const renderEditor = (active = true) =>
-  render(
-    <EditorWork
-      active={active}
-      onRender={() => {}}
-      onCatalog={() => {}}
-      onWizardToProject={() => {}}
-    />,
-  );
+  render(<EditorWork active={active} onCatalog={() => {}} onWizardToProject={() => {}} />);
 
 /** A Dialog opened after the editor mounted (the slot is looked up while the dialog renders). */
 function Opener({ inSheet = true }: { inSheet?: boolean }) {
