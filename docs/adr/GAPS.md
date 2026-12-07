@@ -1667,6 +1667,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Suggested pick: Draw drag frames into a reduced-size render target allocated once and copied to the canvas, so a drag never resizes the canvas
 - Note: Tried 2026-11-27 (N434), not landed: drag frames drawn in a share of the canvas's own drawing buffer, copied into a FramebufferTexture of the buffer's size (allocated on mount and resize) and stretched back with a full-screen quad, so the canvas kept its size and pixel ratio (mid-drag screenshot correct). `node tools/mobile-middle/drag-perf.mjs` (SwiftShader, 390 x 844, machine load average 6.6-8.6 on 2 cores shared with other agents), 6 runs each, runs 4-6 interleaved: drag 4x fps before 32.3/35.1/17.4/38.5/43.9/33.8 (mean 33.5), after 31.4/50.0/31.5/23.7/23.9/32.8 (mean 32.2); first long task (first 300 ms after the press, new `firstLongTask` field) before 79/0/67/106/0/64 ms, after 149/0/0/79/76/93 ms; main ms per frame before mean 30.9, after 31.4; drag 1x fps before 53.8-56.1, after 48.6-55.3. No gain, slightly worse (the full-size quad draw and the full-size canvas composite each frame cost what the avoided resize saved), so the change was reverted. A retry needs a quiet machine or a real phone GPU to tell the 11 ms resize apart from the noise.
 - Note 2026-12-07: re-measured on a quiet machine (load average 0.4 to 0.9), production preview, `node tools/mobile-middle/drag-perf.mjs --json`, 10 runs: drag 4x 51.9 to 56.5 fps; no long task in 8 runs, a 55 ms first-drag task (59 ms held) in 2 runs. The long task is rarer than on 2026-11-27 but not gone; the suggested pick already measured worse (N434), so no change is made until a real phone GPU shows where the 55 ms goes (G-596).
+- Note 2026-12-07 (goal "auto accept recommended"): not auto-accepted; the suggested pick was built and measured worse (N434), so confidence in it is below 85%. Open for the user's choice: close as acceptable (8 of 10 runs meet the target) or wait for G-596.
 - Work: Medium
 - Impact: Low-medium
 - Necessity: Medium
@@ -2021,6 +2022,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: user 2026-12-06: if I click the sizing button it will only show the resizes of the chosen piece ... extrapolate and define the groups
 - Questions: Should notch and rail sizes move to Sizing?
 - Suggested pick: keep as built until the user reviews it on the phone
+- Note 2026-12-07 (goal "auto accept recommended"): the suggested pick is applied, the sizes stay in Contents as built; the gap stays Open because the pick itself waits for the user's review on the phone.
 - Work: Low-medium
 - Impact: Low-medium
 - Necessity: Low
@@ -2033,6 +2035,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: User 2026-12-07: Fix it (G-684)
 - Questions: Shorten the catalog page at 390 px, or raise the limit to fit the current catalog?
 - Suggested pick: Ask the user
+- Note 2026-12-07 (goal "auto accept recommended"): the suggested pick is "Ask the user", so there is nothing to auto-accept; asked in the session reply.
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low-medium
