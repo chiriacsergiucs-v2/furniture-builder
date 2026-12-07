@@ -1026,6 +1026,21 @@ highest id in either file.
 - Questions: Allow a tolerance (mm) before warning?
 - Suggested pick: Any difference warns until the user names a tolerance (never invent a physical value, ADR-010).
 
+### G-094: Stop hook not yet observed in a live session
+
+- Status: Done (N495, 2026-12-07: observed in a real top-level cloud session: a reply listing skipped items without a G id was blocked once by scripts/gaps_hook.py ("Stop hook blocking error from command: command hook 1 … Record each one with pnpm gaps add"), and the next reply passed after the ids were recorded)
+- Origin: ADR-082, 2026-10-26; the Stop hook was tested with sample inputs only (Done when), not observed in a live Claude Code session
+- Missing: Evidence that the Stop hook in .claude/settings.json fires and asks once in a real Claude Code session (a worker subagent gets SubagentStop, not Stop, so it could not observe it)
+- Request: “How to configure to have it always up to date? Hook?”
+- Questions: Should someone end a real top-level session with a reply that lists skipped items and confirm the hook asks once?
+- Suggested pick: Yes: one manual check in the next top-level session that ends with a Skipped this iteration list (estimate: effort +2%, value +10% of the hook's request)
+- Work: Low
+- Impact: Low
+- Necessity: Low-medium
+- Issue: The gaps Stop hook was tested only with sample input, never seen firing in a real session.
+- Fix: End one real top-level session with a skipped list and confirm the hook asks once.
+- Conflicts: none
+
 ### G-095: Catalog counts agreement unconfirmed
 
 - Status: Done (ADR-201)
@@ -3962,6 +3977,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-507: Auto-merge not tried on this repo
+
+- Status: Done (N495, 2026-12-07: auto-merge is enabled: PR #419 got auto-merge (squash) through the API, waited for CI and merged by itself as a38a579; PR #421 likewise)
+- Origin: Flow modes, 2026-11-15
+- Missing: The cloud landing path for ff and auto (ready PR plus auto-merge) was never run. Checked 2026-11-15 (enable_pr_auto_merge on PR #219): GitHub answered "Auto-merge is not enabled for this repository"; branch protection is unchecked. Checked again 2026-11-16 on PR #248 (ready, CI green): same answer; the user must turn on Settings → General → Pull Requests → Allow auto-merge. Burst automerge merged #248 by hand instead
+- Request: Suggest best approach to include a auto-pilot fast forward and the normal flow.
+- Questions: Is Allow auto-merge enabled on the repository, and which checks are required?
+- Suggested pick: Enable Allow auto-merge, then test on one ready docs-only PR (estimate: effort +5 %, value +10 %)
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-508: UI flow audit report not written
 
 - Status: Done (N301)
@@ -4309,6 +4336,18 @@ highest id in either file.
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-551: N343 find-it marker cannot be met
+
+- Status: Done (N495, 2026-12-07: obsolete: three-mesh-bvh is already 0.9.18 (package.json:50, pnpm-lock.yaml:2843), so the peer warning is gone)
+- Origin: catch-up 2026-11-19, N343 marker
+- Missing: N343 find-it marker is mis-specified: the three-mesh-bvh peer warning (installed 0.9.16, pathtracer wants >=0.9.17) is an install message, not visible UI text. Evidence: pnpm-lock.yaml:2838. 0.9.17 and 0.9.18 exist on npm
+- Request: Replace the N343 find-it marker with a lockfile check, or bump three-mesh-bvh
+- Questions: Approve the three-mesh-bvh bump to 0.9.18?
+- Suggested pick: Ask user to approve the bump
+- Work: Low
+- Impact: Low
+- Necessity: Low
 
 ### G-552: look-render find-it incomplete in sandbox
 
@@ -4723,6 +4762,30 @@ highest id in either file.
 - Questions: Repair the script's phone steps for the canvas editor, and check the quick-count card position?
 - Suggested pick: Repair the phone steps against the canvas chip rail (as G-589 did for flows3); keep any check that shows a real bug failing and record it
 - Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
+### G-629: Room from 3D model: wall picture render not proven in a real browser
+
+- Status: Done (N495: tools/room-glb/find-it.mjs, synthetic box-room GLB, checks every wall picture; 36/36 on the production preview and the live URL 2026-12-07)
+- Origin: N457, room GLB import, 2026-11-29
+- Missing: renderWallImage (src/persist/gltfRoom.ts) is mocked in tests/find-it/room-glb.test.tsx because jsdom has no WebGL; the 0.5 m camera near/far values and the 100 px/m size are untested on a real scan.
+- Request: gbl importer for the room. Also allly wall background.
+- Questions: Is a real scan file available to test with?
+- Suggested pick: Add tools/room-glb/find-it.mjs against the production build in Chromium with a synthetic box-room GLB; check the wall picture pixels.
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-634: tests/find-it/mesh-edit.test.tsx failed once in the full suite, passes alone
+
+- Status: Done (N495, 2026-12-07: not reproduced: tests/find-it/mesh-edit.test.tsx passed 12/12 in three runs at the same time under load, and CI has been green on main since (run 47868811254); reopen with a CI run id if it fails again)
+- Origin: N461, 2026-11-29
+- Missing: 'Download started: Cabinet-edited.glb' was not found in one full-suite run (agent report); the same file passes alone (12 of 12) and the next full run passed (348 files). Cause not found: a timing race under load is suspected, unproven.
+- Request: Fix this error (living-room-v11-contrast.glb)
+- Questions: Does it fail in CI? A waitFor timeout, or a real race in the download note?
+- Suggested pick: If it fails again in CI, find the race in src/ui/MeshEditDialog.tsx (download note) before raising the test timeout.
+- Work: Low
 - Impact: Low
 - Necessity: Low
 

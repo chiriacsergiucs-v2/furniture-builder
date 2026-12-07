@@ -222,21 +222,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Keep the rules read-only for now; a rule editor would come in its own ADR.
 - Conflicts: none
 
-### G-094: Stop hook not yet observed in a live session
-
-- Status: Open
-- Origin: ADR-082, 2026-10-26; the Stop hook was tested with sample inputs only (Done when), not observed in a live Claude Code session
-- Missing: Evidence that the Stop hook in .claude/settings.json fires and asks once in a real Claude Code session (a worker subagent gets SubagentStop, not Stop, so it could not observe it)
-- Request: “How to configure to have it always up to date? Hook?”
-- Questions: Should someone end a real top-level session with a reply that lists skipped items and confirm the hook asks once?
-- Suggested pick: Yes: one manual check in the next top-level session that ends with a Skipped this iteration list (estimate: effort +2%, value +10% of the hook's request)
-- Work: Low
-- Impact: Low
-- Necessity: Low-medium
-- Issue: The gaps Stop hook was tested only with sample input, never seen firing in a real session.
-- Fix: End one real top-level session with a skipped list and confirm the hook asks once.
-- Conflicts: none
-
 ### G-099: Group gaps by origin
 
 - Status: Acknowledged (2026-11-27)
@@ -1285,18 +1270,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 
-### G-507: Auto-merge not tried on this repo
-
-- Status: Open
-- Origin: Flow modes, 2026-11-15
-- Missing: The cloud landing path for ff and auto (ready PR plus auto-merge) was never run. Checked 2026-11-15 (enable_pr_auto_merge on PR #219): GitHub answered "Auto-merge is not enabled for this repository"; branch protection is unchecked. Checked again 2026-11-16 on PR #248 (ready, CI green): same answer; the user must turn on Settings → General → Pull Requests → Allow auto-merge. Burst automerge merged #248 by hand instead
-- Request: Suggest best approach to include a auto-pilot fast forward and the normal flow.
-- Questions: Is Allow auto-merge enabled on the repository, and which checks are required?
-- Suggested pick: Enable Allow auto-merge, then test on one ready docs-only PR (estimate: effort +5 %, value +10 %)
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
 ### G-523: Two backlog rows share id N326
 
 - Status: Open
@@ -1451,18 +1424,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Suggested pick: One ADR per package in the order above, each following the ADR-279 recipe (estimate: effort +10 % per package, value +5 % each)
 - Work: High
 - Impact: Medium
-
-### G-551: N343 find-it marker cannot be met
-
-- Status: Open
-- Origin: catch-up 2026-11-19, N343 marker
-- Missing: N343 find-it marker is mis-specified: the three-mesh-bvh peer warning (installed 0.9.16, pathtracer wants >=0.9.17) is an install message, not visible UI text. Evidence: pnpm-lock.yaml:2838. 0.9.17 and 0.9.18 exist on npm
-- Request: Replace the N343 find-it marker with a lockfile check, or bump three-mesh-bvh
-- Questions: Approve the three-mesh-bvh bump to 0.9.18?
-- Suggested pick: Ask user to approve the bump
-- Work: Low
-- Impact: Low
-- Necessity: Low
 
 ### G-557: Variants for sink-base, desk and chest
 
@@ -1928,18 +1889,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: Touch behaviour of the 3D wall drag is unverified on a device.
 - Fix: Check on a phone, adjust the pointer handling if needed.
 
-### G-629: Room from 3D model: wall picture render not proven in a real browser
-
-- Status: Open
-- Origin: N457, room GLB import, 2026-11-29
-- Missing: renderWallImage (src/persist/gltfRoom.ts) is mocked in tests/find-it/room-glb.test.tsx because jsdom has no WebGL; the 0.5 m camera near/far values and the 100 px/m size are untested on a real scan.
-- Request: gbl importer for the room. Also allly wall background.
-- Questions: Is a real scan file available to test with?
-- Suggested pick: Add tools/room-glb/find-it.mjs against the production build in Chromium with a synthetic box-room GLB; check the wall picture pixels.
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-630: Room from 3D model: scans with door or window openings, thick walls, instanced or skinned meshes are refused or ignored
 
 - Status: Open
@@ -1987,18 +1936,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Medium
 - Necessity: Low-medium
-
-### G-634: tests/find-it/mesh-edit.test.tsx failed once in the full suite, passes alone
-
-- Status: Open
-- Origin: N461, 2026-11-29
-- Missing: 'Download started: Cabinet-edited.glb' was not found in one full-suite run (agent report); the same file passes alone (12 of 12) and the next full run passed (348 files). Cause not found: a timing race under load is suspected, unproven.
-- Request: Fix this error (living-room-v11-contrast.glb)
-- Questions: Does it fail in CI? A waitFor timeout, or a real race in the download note?
-- Suggested pick: If it fails again in CI, find the race in src/ui/MeshEditDialog.tsx (download note) before raising the test timeout.
-- Work: Low
-- Impact: Low
-- Necessity: Low
 
 ### G-635: Room from 3D model: wall ring height rule, fallback to other loops, slice speed
 
@@ -2155,3 +2092,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low-medium
+
+### G-689: Room from 3D model: the user's own GLB files not checked on the live URL
+
+- Status: Open
+- Origin: N458, N459 burst debt, 2026-12-07
+- Missing: Import room from 3D model and Use this room were proven live with a synthetic box-room GLB (tools/room-glb/find-it.mjs 36/36); the user's living-room-v5-contrast.glb was never loaded on the published site.
+- Request: The 3d model is complete.
+- Questions: Can the user attach the GLB file to a session, or check it on the live site?
+- Suggested pick: User loads the file on the live site and reports, or attaches it so tools/room-glb/find-it.mjs can run with it.
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
