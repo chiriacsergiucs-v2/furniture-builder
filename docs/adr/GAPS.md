@@ -2001,18 +2001,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-657: Audit: corrections after review passes 3 to 5 not re-reviewed
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L63, L64, L72 (N470, review/specification-diff.md)
-- Missing: A further review of the corrections made after passes 3, 4 and 5. Passes 4 and 5 ran at the same time, and each reviewer applied one perspective to a sample, not all eleven duties to the whole package.
-- Request: Architecture audit specification, requirement 18 (review passes)
-- Questions: none
-- Suggested pick: Re-review the corrected synthesis documents before the first roadmap unit is built
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-
 ### G-668: Wardrobe walls with TV: no picture on the tile and no add to the open project
 
 - Status: Open

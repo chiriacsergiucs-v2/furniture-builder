@@ -44,7 +44,7 @@
         "src/store/useView.ts:202"
       ],
       "issues": [
-        "derived but stored: rebuilt by hand at 14 buildModel call sites in designStore.ts (e.g. designStore.ts:184, designStore.ts:1352); a set() that changes design without model would leave it stale (none found)",
+        "derived but stored: rebuilt by hand at 12 buildModel call sites in designStore.ts (e.g. designStore.ts:184, designStore.ts:1352); a set() that changes design without model would leave it stale (none found)",
         "built twice per commit for a staggered piece (designStore.ts:176 and designStore.ts:184)"
       ]
     },
