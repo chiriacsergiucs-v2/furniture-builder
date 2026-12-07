@@ -4978,18 +4978,6 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
-### G-657: Audit: corrections after review passes 3 to 5 not re-reviewed
-
-- Status: Done (N495: review pass 6, `docs/research/2026-12-04-architecture-audit/review/pass-6.md`, a separate subagent re-checked the 52 corrections of passes 3 to 5 from all eleven duties against baseline ddd58af: 47 hold, 5 in part, none false; its five minor defects corrected and logged under '## Pass 6' of `review/iteration-log.md`; three of them re-checked by the main session (`git grep -c 'buildModel(' ddd58af -- src/store/designStore.ts` gives 12); `check.py stage3` OK)
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L63, L64, L72 (N470, review/specification-diff.md)
-- Missing: A further review of the corrections made after passes 3, 4 and 5. Passes 4 and 5 ran at the same time, and each reviewer applied one perspective to a sample, not all eleven duties to the whole package.
-- Request: Architecture audit specification, requirement 18 (review passes)
-- Questions: none
-- Suggested pick: Re-review the corrected synthesis documents before the first roadmap unit is built
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-
 ### G-656: Audit: no runtime measurement
 
 - Status: Done (N496: `tools/perf-measure/measure.mjs` in Chromium against the dev server 2026-12-07, `docs/research/2026-12-04-architecture-audit/runtime-measurement.md`: buildModel median 0 to 0.2 ms per template, buildProjectModel 0.5 ms for 11 pieces, one model rebuild per action, long tasks 81 to 231 ms in rendering; React render counts, the 3D view and a production build are left to MU-24)
@@ -4998,6 +4986,18 @@ highest id in either file.
 - Request: Architecture audit specification, requirement 11 (metrics)
 - Questions: none
 - Suggested pick: Measure in the performance phase of the roadmap, with the browser-on-demand toggle
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
+### G-657: Audit: corrections after review passes 3 to 5 not re-reviewed
+
+- Status: Done (N495: review pass 6, `docs/research/2026-12-04-architecture-audit/review/pass-6.md`, a separate subagent re-checked the 52 corrections of passes 3 to 5 from all eleven duties against baseline ddd58af: 47 hold, 5 in part, none false; its five minor defects corrected and logged under '## Pass 6' of `review/iteration-log.md`; three of them re-checked by the main session (`git grep -c 'buildModel(' ddd58af -- src/store/designStore.ts` gives 12); `check.py stage3` OK)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L63, L64, L72 (N470, review/specification-diff.md)
+- Missing: A further review of the corrections made after passes 3, 4 and 5. Passes 4 and 5 ran at the same time, and each reviewer applied one perspective to a sample, not all eleven duties to the whole package.
+- Request: Architecture audit specification, requirement 18 (review passes)
+- Questions: none
+- Suggested pick: Re-review the corrected synthesis documents before the first roadmap unit is built
 - Work: Medium
 - Impact: Low
 - Necessity: Low
@@ -5280,6 +5280,19 @@ highest id in either file.
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-685: Catalog page at 390 px is 20641 px tall as it opens, over the 17 000 px check
+
+- Status: Done (N497, 2026-12-07: user pick "Raise the limit"; catalog-flows checks under 22 000 px, 35/35 in Chromium on the production preview)
+- Origin: N493 browser run (catalog-flows), 2026-12-07
+- Missing: catalog-flows: FAIL 390px page under 17 000 px tall as it opens (paged, N311) — 20641 px. Paging works (at most 4 families per room group); groups are taller (Kitchen 3605 px, Hallway 3424). N311 measured 15996 px; the 17 000 limit was an agent's pick.
+- Request: User 2026-12-07: Fix it (G-684)
+- Questions: Shorten the catalog page at 390 px, or raise the limit to fit the current catalog?
+- Suggested pick: Ask the user
+- Note 2026-12-07 (goal "auto accept recommended"): the suggested pick is "Ask the user", so there is nothing to auto-accept; asked in the session reply.
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low-medium
 
 ### G-686: look-render at 1280 px exceeds the 300 s browser-run cap
 
