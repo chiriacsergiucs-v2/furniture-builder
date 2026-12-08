@@ -5489,3 +5489,15 @@ highest id in either file.
 - Work: Medium
 - Impact: Low
 - Necessity: Low-medium
+
+### G-697: one-phone-editor script needs a new overlap setup
+
+- Status: Done (2026-12-08: the second chest's From left set to 0 makes the overlap; `node tools/one-phone-editor/find-it.mjs` 40/40 PASS on the production preview)
+- Origin: N509
+- Missing: tools/one-phone-editor/find-it.mjs made an overlap by tapping the plan while placing the second chest; with P4 the chest is placed beside the first, so its Checks chip check fails until the overlap is made another way (for example From left in Position)
+- Request: Place right away (user 2026-12-08, P4)
+- Questions: None
+- Suggested pick: Set the second chest's From left to 0 in the sheet, then check the Checks chip
+- Work: Low-medium
+- Impact: Low
+- Necessity: Medium
