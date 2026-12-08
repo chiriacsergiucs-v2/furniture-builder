@@ -5478,6 +5478,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-696: Placing state unreachable after P4
+
+- Status: Done (N512, 2026-12-08, user pick "Remove after #449": the placing state, `placeAt`, `stopPlacing`, the placing banner, the place-on-tap branch and their three texts with their Russian entries removed; `pnpm exec vitest related` on the changed source 362 files, 3025 passed; the 21 changed test files 203 passed; typecheck, lint, format:check exit 0)
+- Origin: N509
+- Missing: addPiece and insertTemplate no longer set placingItemId; the placing banner, placeAt, stopPlacing, the tapMode place branch and their texts (with ru entries) remain as unreachable code
+- Request: Place right away (user 2026-12-08, P4)
+- Questions: None
+- Suggested pick: Remove the placing state, banner and texts in one cleanup change
+- Work: Medium
+- Impact: Low
+- Necessity: Low-medium
+
 ### G-697: one-phone-editor script needs a new overlap setup
 
 - Status: Done (2026-12-08: the second chest's From left set to 0 makes the overlap; `node tools/one-phone-editor/find-it.mjs` 40/40 PASS on the production preview)

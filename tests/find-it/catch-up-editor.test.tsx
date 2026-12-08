@@ -30,8 +30,6 @@ describe.each(WIDTHS)('editor catch-up at %ipx (find-it, N75, N110, N119)', (wid
       within(dlg).getAllByRole('button', { name: /Base cabinet, doors: 1 door/ })[0],
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    const placeRight = screen.queryByRole('button', { name: 'Place to the right' });
-    if (placeRight) await user.click(placeRight);
 
     // N75: the plan's and the front view's info buttons.
     expect(await screen.findByRole('button', { name: 'About the plan' })).toBeTruthy();

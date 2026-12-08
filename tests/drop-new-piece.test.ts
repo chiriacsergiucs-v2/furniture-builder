@@ -1,7 +1,13 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { templates } from '../src/core/design';
-import { makeItem, newProject, placeItem, type ProjectItem } from '../src/core/project';
+import {
+  makeItem,
+  newProject,
+  placeItem,
+  tapPosition,
+  type ProjectItem,
+} from '../src/core/project';
 import { dropNewPiece } from '../src/core/snap';
 import { useDesign } from '../src/store/designStore';
 
@@ -24,7 +30,6 @@ describe('dropping a catalog item from the piece list onto the plan (ADR-094)', 
   beforeEach(() => {
     st().openProject(newProject('Drop'));
     st().addPiece(t('base-door'));
-    st().stopPlacing();
   });
 
   it('gives the same piece and position as tap-to-place at that room point', () => {
@@ -34,13 +39,11 @@ describe('dropping a catalog item from the piece list onto the plan (ADR-094)', 
       ['wall-cabinet', 2500, 300],
     ] as const) {
       const p0 = st().project!;
-      // Tap-to-place (ADR-056): add, then tap the plan.
+      // Tap-to-place (ADR-056): add, then put its left-back corner at the room point.
       const d = t(tpl);
       st().addPiece(d);
-      // Added pieces are placed right away (P4); placeAt is driven by hand here.
-      useDesign.setState({ placingItemId: st().project!.items.at(-1)!.id });
-      st().placeAt(x, z);
-      const tapped = st().project!.items.at(-1)!;
+      const added = st().project!.items.at(-1)!;
+      const tapped = { ...added, position: tapPosition(added, x, z) };
       // Back to the same project, then drop at the same point with Snap off.
       st().openProject(p0);
       drop(d, x, z, false);
@@ -77,7 +80,6 @@ describe('dropping a catalog item from the piece list onto the plan (ADR-094)', 
     const p0 = st().project!;
     drop('base-door', 1500, 0, false);
     expect(st().project!.items).toHaveLength(2);
-    expect(st().placingItemId).toBeNull();
     expect(st().selectedItemId).toBe(st().project!.items[1].id);
     st().undoProject();
     expect(st().project).toBe(p0);

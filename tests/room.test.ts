@@ -296,7 +296,6 @@ describe('drawing the room on the plan (ADR-059)', () => {
     const st = () => useDesign.getState();
     st().openProject(newProject('Draw'));
     st().addPiece(t('base-door'));
-    st().stopPlacing();
     st().startDrawRoom();
     for (const [x, z] of [
       [-3, -4],

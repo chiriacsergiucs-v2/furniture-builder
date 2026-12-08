@@ -517,8 +517,6 @@ export const EXCLUDED: Record<string, string> = {
   tapItem: 'a tap gesture; selectItem instead',
   dropItemAt: 'a 3D drag gesture; moveItemBy instead',
   dropModel: 'a 3D drag gesture; moveItemBy instead',
-  placeAt: 'a tap gesture; addTemplatePiece instead',
-  stopPlacing: 'a gesture state',
   startDrawRoom: 'a drawing gesture; setRoom instead',
   addRoomCorner: 'a drawing gesture; setRoom instead',
   finishDrawRoom: 'a drawing gesture; setRoom instead',

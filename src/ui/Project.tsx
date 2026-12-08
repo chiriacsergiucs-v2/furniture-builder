@@ -4,7 +4,6 @@ import { isSizeLocked, lockedAxes } from '../core/sizeLock';
 import { RoomFront, RoomPlan } from './RoomDrawings';
 import { SelectTip } from './RoomDrawingParts';
 import { t, tr } from '@furniture-builder/i18n';
-import { tNode } from './i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bedSizeFields, sizeFields } from '../core/pieceSize';
 import { touchingRun } from '../core/arrange';
@@ -1470,14 +1469,7 @@ function PlacementFields({ item }: { item: ProjectItem }) {
 /** The project drawing: the plan from above, and the whole room seen from the front below it. */
 export function PlanView({ fronts, card }: { fronts?: boolean; card?: boolean }) {
   const pm = useDesign((s) => s.projectModel);
-  const placingId = useDesign((s) => s.placingItemId);
-  const stop = useDesign((s) => s.stopPlacing);
-  // Cancel takes the just-added piece out again: a project undo, which also ends placing.
-  const undoProject = useDesign((s) => s.undoProject);
   const ref = useRef<HTMLDivElement>(null);
-  const placing = pm?.pieces.find((pc) => pc.item.id === placingId);
-  // A just-inserted project template is placed as one block (ADR-123).
-  const blockCount = useDesign((s) => s.placingIds.length);
   const drawing = useDesign((s) => s.drawingRoom);
   const hasRoom = useDesign((s) => !!s.project?.room);
   const finishDraw = useDesign((s) => s.finishDrawRoom);
@@ -1488,8 +1480,8 @@ export function PlanView({ fronts, card }: { fronts?: boolean; card?: boolean })
   const cancelScale = useDesign((s) => s.cancelScalePlan);
   const hasPicture = useDesign((s) => !!s.project?.planPicture);
   useEffect(() => {
-    if (placingId || drawing) ref.current?.scrollIntoView({ block: 'nearest' });
-  }, [placingId, drawing]);
+    if (drawing) ref.current?.scrollIntoView({ block: 'nearest' });
+  }, [drawing]);
   // A check tapped under Checks (ADR-071): bring the plan, with the problem and its repairs, into view.
   const problem = useFocusedProblem();
   const tapped = useProblem((s) => s.tapped);
@@ -1511,7 +1503,7 @@ export function PlanView({ fronts, card }: { fronts?: boolean; card?: boolean })
       </div>
     );
   return (
-    <div className={`plan-views ${placing || drawing || scaling ? 'placing' : ''}`} ref={ref}>
+    <div className={`plan-views ${drawing || scaling ? 'placing' : ''}`} ref={ref}>
       {scaling && (
         <div className="place-banner" role="status">
           <span>
@@ -1545,29 +1537,10 @@ export function PlanView({ fronts, card }: { fronts?: boolean; card?: boolean })
           </button>
         </div>
       )}
-      {placing && (
-        <div className="place-banner" role="status">
-          <span>
-            {blockCount > 1
-              ? tNode("Tap the plan to place the template's {pieces}", {
-                  pieces: <strong>{t('{n} pieces', { n: blockCount })}</strong>,
-                })
-              : tNode('Tap the plan to place {name}', {
-                  name: <strong>{tr(placing.item.design.name)}</strong>,
-                })}
-          </span>
-          <button type="button" className="btn sm" onClick={stop}>
-            {t('Place to the right')}
-          </button>
-          <button type="button" className="btn sm ghost" onClick={undoProject}>
-            {t('Cancel')}
-          </button>
-        </div>
-      )}
-      {problem && !placing && !drawing && <ProblemBanner problem={problem} />}
+      {problem && !drawing && <ProblemBanner problem={problem} />}
       <RoomPlan pm={pm} problem={problem} fronts={fronts} />
       {/* While a problem is shown the plan takes the room the front view had (ADR-071). */}
-      {(pm.pieces.length > 0 || pm.models.length > 0) && !(problem && !placing && !drawing) && (
+      {(pm.pieces.length > 0 || pm.models.length > 0) && !(problem && !drawing) && (
         <RoomFront pm={pm} card={card} />
       )}
     </div>

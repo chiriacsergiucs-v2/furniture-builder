@@ -116,8 +116,6 @@ export function setUp(fixture: Fixture, design?: () => Design): void {
     scalingPlan: null,
     scaleSamePoint: false,
     roomWall: null,
-    placingItemId: null,
-    placingIds: [],
     notice: null,
     linkAll: true,
     multiSelect: false,
@@ -491,22 +489,6 @@ const PROJECT_ACTIONS: ActionCase[] = [
     action: 'addPieceAt',
     fixture: 'project',
     run: () => st().addPieceAt(tpl('chest'), 2400, 1500),
-  },
-  {
-    action: 'placeAt',
-    fixture: 'project',
-    run: () => {
-      st().addPiece(tpl('chest'));
-      st().placeAt(1000, 1500);
-    },
-  },
-  {
-    action: 'stopPlacing',
-    fixture: 'project',
-    run: () => {
-      st().addPiece(tpl('chest'));
-      st().stopPlacing();
-    },
   },
   {
     action: 'updateItem',

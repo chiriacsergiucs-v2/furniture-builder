@@ -33,7 +33,7 @@ export function useFocusedProblem(): FocusedProblem | null {
   const choice = useProblem((s) => s.choice);
   const project = useDesign((s) => s.project);
   const pm = useDesign((s) => s.projectModel);
-  const busy = useDesign((s) => !!s.placingItemId || !!s.drawingRoom);
+  const busy = useDesign((s) => !!s.drawingRoom);
   const found = useMemo(() => {
     if (!focus || !project || !pm || busy || project.id !== focusProject) return null;
     // The plan and the 3D view (ADR-209) both show the problem: the repairs are worked out once per project.

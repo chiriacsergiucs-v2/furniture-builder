@@ -23,8 +23,6 @@ describe.each(WIDTHS)('templates keep variables at %ipx (find-it, ADR-170)', (wi
       within(dlg).getAllByRole('button', { name: /Base cabinet, doors: 1 door/ })[0],
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    const placeRight = screen.queryByRole('button', { name: 'Place to the right' });
-    if (placeRight) await user.click(placeRight);
 
     // A variable, bound to the piece's height.
     await user.click(screen.getByRole('button', { name: 'Settings' }));

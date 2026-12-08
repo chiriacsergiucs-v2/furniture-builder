@@ -26,7 +26,6 @@ describe('modelDrop in 3D: the plan drop of a model (ADR-203, G-105)', () => {
   beforeEach(() => {
     st().openProject(newProject('Models'));
     st().addPiece(t('base-door'));
-    st().stopPlacing();
     p = { ...st().project!, schemaVersion: PROJECT_SCHEMA, models: [fridge()] };
   });
 

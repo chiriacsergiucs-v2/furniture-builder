@@ -108,8 +108,6 @@ export interface State {
    */
   projectPastNames: string[];
   projectFutureNames: string[];
-  /** The pieces of a just-inserted project template, placed together by the next tap on the plan (ADR-123). */
-  placingIds: string[];
   /**
    * The project as it was opened, until its first change (ADR-123, G-155): kept as a "When opened" version then.
    * Taken (and cleared) by `takeSessionBase`.
@@ -120,8 +118,6 @@ export interface State {
    * selection. UI state only.
    */
   notice: string | null;
-  /** A piece just added and waiting to be placed by a tap on the plan (ADR-056). */
-  placingItemId: string | null;
   /** Corners tapped so far while drawing the room on the plan (ADR-059), or null. */
   drawingRoom: Pt[] | null;
   /** The room wall being edited (ADR-308): its index in the room's outline, or none. */
@@ -506,9 +502,6 @@ export interface State {
   setOwnedParts: (key: string, count: number) => string | null;
   /** Forget a part's own board (ADR-151) on a project item (`id`) or the open piece (null). */
   clearPartBoard: (id: string | null, panelId: string) => string | null;
-  /** Put the piece being placed with its left-back corner at a plan point (whole mm, x and z ≥ 0), or stop placing (ADR-056). */
-  placeAt: (x: number, z: number) => void;
-  stopPlacing: () => void;
   /** The room (ADR-058/059); undefined removes it. */
   setRoom: (room: Room | undefined) => void;
   startDrawRoom: () => void;
