@@ -2025,3 +2025,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-690: Live-verify the 3D-first view and the Each section / Whole space question (N501)
+
+- Status: Open
+- Origin: N501 burst, 2026-12-08
+- Missing: Not opened on the live URL: View switch Front · 3D opening on 3D; a front on a divided space asking Each section or Whole space.
+- Request: User 2026-12-08: Remove the both, 3d is the default one always; flaps should apply for each of the divided spaces
+- Questions: none
+- Suggested pick: Run tools/ui-trim and the find-it steps on the live site after merge
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
