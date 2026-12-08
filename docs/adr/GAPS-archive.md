@@ -5390,3 +5390,15 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-692: Drawer bloat fixes from the 2026-12-08 audit not picked
+
+- Status: Done (2026-12-08, N504: all 21 findings D1-D21 fixed; Chromium on the production preview: tools/drawer-groups, tools/editor-nav 66/66, tools/multi-select-views pass at 390 and 1280 px; pnpm test 3024 passed)
+- Origin: N503, docs/research/2026-12-08-drawer-ux-audit.md
+- Missing: None of the findings D1-D21 is fixed; the audit was read-only by request
+- Request: identify what is bloating the UX/UI unnecessarily
+- Questions: Which findings to fix, and in which order?
+- Suggested pick: Fix the five summary items first (D1, D2, D14, D5-D8, D3-D4), one PR in burst
+- Work: Medium
+- Impact: High
+- Necessity: Medium-high

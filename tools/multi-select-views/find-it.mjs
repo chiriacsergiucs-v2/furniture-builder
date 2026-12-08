@@ -92,11 +92,16 @@ for (const width of [1440, 390]) {
   await page.keyboard.press('Escape');
   await view(/^(Front|Plan)$/);
 
-  // 2. Front view: Select → tap both → both pressed; Select checked on the plan too.
+  // 2. Front view: the plan's Select (the front view has none of its own since the drawer audit 2026-12-08, D20) →
+  // tap both in the front view → both pressed.
   const fr = front.locator('rect.front-hit');
   check(width, 'two pieces in the front view', (await fr.count()) === 2, `${await fr.count()}`);
-  const sel = front.getByRole('checkbox', { name: 'Select', exact: true });
-  check(width, 'a "Select" checkbox is on the front view', await sel.isVisible());
+  check(
+    width,
+    'no second "Select" on the front view',
+    (await front.getByRole('checkbox', { name: 'Select', exact: true }).count()) === 0,
+  );
+  const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
   // A phone taps: a mouse click leaves the pointer over the view, and once the drawing re-frames (ADR-312) it hovers
   // the Select tip open over the pieces.
   await (phone ? sel.tap() : sel.click());
@@ -115,11 +120,7 @@ for (const width of [1440, 390]) {
     fp.join() === 'true,true',
     fp.join(),
   );
-  check(
-    width,
-    'Select is shared: the plan shows it checked',
-    await plan.getByRole('checkbox', { name: 'Select', exact: true }).isChecked(),
-  );
+  check(width, 'Select is on: the plan shows it checked', await sel.isChecked());
   await shot('front');
   await sheet(true);
   await btn('Group').click();

@@ -59,6 +59,11 @@ export function MoreMenu({
   const theme = useTheme();
   // Settings and Material open their drawer group when the selection offers it, else their dialogs (ADR-313).
   const { offered } = useDrawerGroupState();
+  // While the drawer's group row offers Construction or Material, More does not repeat them (drawer audit 2026-12-08,
+  // D16); in Build, or where no group row shows, they open as before.
+  const composeMode = useUi((s) => s.mode === 'compose');
+  const settingsInRow = composeMode && offered.includes('construction');
+  const materialInRow = composeMode && offered.includes('materials');
   const ref = useRef<HTMLDetailsElement>(null);
   const design = useDesign((s) => s.design);
   const model = useDesign((s) => s.model);
@@ -172,40 +177,44 @@ export function MoreMenu({
         </summary>
         <div className="menu-items">
           {/* Settings and Material, moved here from the top bar (user 2026-12-07). */}
-          {editor && (
+          {editor && !(settingsInRow && materialInRow) && (
             <>
-              <button
-                type="button"
-                title={
-                  inProject ? t('Project settings') : t('Size, construction, boards and drawers')
-                }
-                onClick={run(
-                  () =>
-                    void (
-                      openDrawerGroup('construction', offered) ||
-                      useUi.getState().setSettingsOpen(true)
-                    ),
-                )}
-              >
-                <Icon name="sliders" />
-                {t('Settings')}
-              </button>
-              <button
-                type="button"
-                title={t(
-                  'Material: put a board on parts of this item, a group or the whole project',
-                )}
-                onClick={run(
-                  () =>
-                    void (
-                      openDrawerGroup('materials', offered) ||
-                      useUi.getState().setMaterialOpen(true)
-                    ),
-                )}
-              >
-                <Icon name="swatch" />
-                {t('Material')}
-              </button>
+              {!settingsInRow && (
+                <button
+                  type="button"
+                  title={
+                    inProject ? t('Project settings') : t('Size, construction, boards and drawers')
+                  }
+                  onClick={run(
+                    () =>
+                      void (
+                        openDrawerGroup('construction', offered) ||
+                        useUi.getState().setSettingsOpen(true)
+                      ),
+                  )}
+                >
+                  <Icon name="sliders" />
+                  {t('Settings')}
+                </button>
+              )}
+              {!materialInRow && (
+                <button
+                  type="button"
+                  title={t(
+                    'Material: put a board on parts of this item, a group or the whole project',
+                  )}
+                  onClick={run(
+                    () =>
+                      void (
+                        openDrawerGroup('materials', offered) ||
+                        useUi.getState().setMaterialOpen(true)
+                      ),
+                  )}
+                >
+                  <Icon name="swatch" />
+                  {t('Material')}
+                </button>
+              )}
               <span className="menu-sep" aria-hidden="true" />
             </>
           )}

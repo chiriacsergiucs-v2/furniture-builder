@@ -212,8 +212,11 @@ for (const width of [1280, 390]) {
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const front = page.getByRole('figure', { name: /Room seen from the front/ });
   await front.scrollIntoViewIfNeeded().catch(() => {});
-  const aboutSelect = front.getByRole('button', { name: 'About Select' });
-  check(width, '"About Select" on the front view', await visible(aboutSelect));
+  // The plan's Select and its tip serve the front view too: the front view has none of its own (drawer audit
+  // 2026-12-08, D20).
+  await plan.scrollIntoViewIfNeeded().catch(() => {});
+  const aboutSelect = plan.getByRole('button', { name: 'About Select' });
+  check(width, '"About Select" on the plan', await visible(aboutSelect));
   if (await visible(aboutSelect)) {
     await aboutSelect.click();
     const note = page.getByRole('note').filter({ hasText: /With Select on, each tap adds/ });
@@ -229,25 +232,29 @@ for (const width of [1280, 390]) {
   }
   check(
     width,
-    '"About Select" on the plan',
-    await visible(plan.getByRole('button', { name: 'About Select' })),
+    'no "About Select" of its own on the front view',
+    (await front.getByRole('button', { name: 'About Select' }).count()) === 0,
   );
 
   // The drag box: from empty wall above the pieces down across both. A touch needs Select on.
   const hits = front.locator('rect.front-hit');
   check(width, 'two pieces in the front view', (await hits.count()) === 2, `${await hits.count()}`);
   if (phone) {
-    const sel = front.getByRole('checkbox', { name: 'Select', exact: true });
+    // The plan's Select: the front view has none of its own (drawer audit 2026-12-08, D20).
+    const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
     if (!(await sel.isChecked())) await click(sel);
   }
+  // The front view under the plan, back on screen for the drag.
+  await front.scrollIntoViewIfNeeded().catch(() => {});
   const b0 = await hits.nth(0).boundingBox();
   const b1 = await hits.nth(1).boundingBox();
   if (b0 && b1) {
     const left = Math.min(b0.x, b1.x),
       right = Math.max(b0.x + b0.width, b1.x + b1.width),
       top = Math.min(b0.y, b1.y);
-    // From empty space right of the pieces, near their top, to the middle of the left one.
-    await drag({ x: right + 15, y: top + 15 }, { x: left + 15, y: top + b0.height / 2 });
+    // From empty space right of the pieces, a third down (clear of the view's info tip at the top right, now that the
+    // front view has no tool row, D20), to the middle of the left one.
+    await drag({ x: right + 15, y: top + b0.height / 3 }, { x: left + 15, y: top + b0.height / 2 });
   }
   const pressed = await hits.evaluateAll((rs) => rs.map((r) => r.getAttribute('aria-pressed')));
   check(
@@ -260,7 +267,8 @@ for (const width of [1280, 390]) {
   if (phone) {
     // The selection opened the sheet: fold it to reach Select again.
     await sheet(false);
-    const sel = front.getByRole('checkbox', { name: 'Select', exact: true });
+    // The plan's Select: the front view has none of its own (drawer audit 2026-12-08, D20).
+    const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
     if (await sel.isChecked()) await click(sel);
   }
 

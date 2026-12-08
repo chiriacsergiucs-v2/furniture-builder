@@ -1,3 +1,4 @@
+import { useGroupsOn } from './DrawerGroups';
 import { useMediaQuery } from '../store/useMediaQuery';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
@@ -64,6 +65,9 @@ export function SettingsBody({ onWizard }: { onWizard: () => void }) {
   const wizard = useDesign(
     (s) => (!s.project || !!s.editingItemId) && !s.templateEdit && !!s.design.wizard,
   );
+  // In the drawer (drawer audit 2026-12-08): the boards sit under Material (D9), and this device's saved data stays in
+  // More › Saved data and backup only (D1), so Construction holds the piece or project alone.
+  const groupsOn = useGroupsOn();
   return (
     <div className="settings-body">
       {wizard && (
@@ -81,15 +85,17 @@ export function SettingsBody({ onWizard }: { onWizard: () => void }) {
         <>
           <Inspector mode="configure" />
           <div className="inspector boards">
-            <MaterialsPanel />
+            {!groupsOn && <MaterialsPanel />}
             <FastenersPanel />
           </div>
         </>
       )}
-      {/* This device's saved data and backup (ADR-133), the same in every Settings. */}
-      <div className="inspector">
-        <SavedDataPanel />
-      </div>
+      {/* This device's saved data and backup (ADR-133), in the Settings dialog; the drawer leaves it to More (D1). */}
+      {!groupsOn && (
+        <div className="inspector">
+          <SavedDataPanel />
+        </div>
+      )}
     </div>
   );
 }

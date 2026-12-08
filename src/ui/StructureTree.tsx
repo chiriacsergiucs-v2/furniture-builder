@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { ancestorIds, structureRows } from '../core/spaceTree';
+import { productRoots } from '../core/design';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
@@ -17,6 +18,9 @@ const keyOf = (id: string | null) => id ?? WHOLE_KEY;
  */
 export function StructureTree() {
   const phone = useMediaQuery(PHONE);
+  // A piece with no spaces (a table, loose panels) has nothing to show here (drawer audit 2026-12-08, D19).
+  const hasSpaces = useDesign((s) => productRoots(s.design.product).length > 0);
+  if (!hasSpaces) return null;
   return (
     <Group title={t('Structure')} id="g-structure" defaultOpen={!phone}>
       <Tree />

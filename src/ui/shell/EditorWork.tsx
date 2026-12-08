@@ -40,6 +40,8 @@ import { ViewerSlot, webglAvailable } from './ViewerSlot';
 import { DrawerGroupsFrame, useGroupOpen } from '../DrawerGroups';
 import { SettingsBody } from '../Settings';
 import { PieceSettingsBody } from '../PieceSettings';
+import { productRoots } from '../../core/design';
+import { MaterialsPanel } from '../Dialogs';
 import { MaterialFields } from '../MaterialDialog';
 
 // The heavy children read the store themselves and take only stable props: the editor's own re-renders (the sheet,
@@ -146,20 +148,12 @@ function StageTools({
 
 /**
  * The drawer groups that hold what was a dialog or another place (ADR-313): Construction is Settings (a project
- * piece's own settings when one is selected), Material is the Material control, and Results opens the results.
+ * piece's own settings when one is selected), Material is the Material control and the piece's boards (drawer audit
+ * 2026-12-08, D9). Results is the phone's fold below; a desktop shows the outputs beside the drawer (D2).
  */
-function GroupBodies({
-  onWizard,
-  phone,
-  outputs,
-}: {
-  onWizard: () => void;
-  phone: boolean;
-  outputs: [Tab, string][];
-}) {
+function GroupBodies({ onWizard }: { onWizard: () => void }) {
   const construction = useGroupOpen('construction');
   const materials = useGroupOpen('materials');
-  const results = useGroupOpen('results');
   const projectPiece = useDesign(
     (s) =>
       !!s.project &&
@@ -167,6 +161,7 @@ function GroupBodies({
       s.selectedItemIds.length === 1 &&
       s.drillItemId === s.selectedItemId,
   );
+  const inProject = useDesign((s) => !!s.project && !s.editingItemId);
   if (construction)
     return (
       <section className="group-body-host" aria-label={t('Construction')}>
@@ -177,27 +172,12 @@ function GroupBodies({
     return (
       <section className="group-body-host inspector" aria-label={t('Material')}>
         <MaterialFields />
-      </section>
-    );
-  // The phone keeps its Results fold, opening the output card; the desktop goes to the Cut list place.
-  if (results && !phone)
-    return (
-      <section className="group-body-host inspector" aria-label={t('Results')}>
-        <div className="results-block">
-          {outputs.map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              className="btn"
-              onClick={() => {
-                useUi.getState().setMode('build');
-                useDesign.getState().setTab(k);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {/* The piece's boards, sheets and saw cut (D9): with the material, not in Construction. */}
+        {(!inProject || projectPiece) && (
+          <div className="inspector boards">
+            <MaterialsPanel />
+          </div>
+        )}
       </section>
     );
   return null;
@@ -407,7 +387,11 @@ export function EditorWork({
           })
         : t('{name}: {n|# piece|# pieces}', { name: tr(project!.name), n: project!.items.length })
     : (() => {
-        const l = selectionLabel(designProduct, selectedId);
+        // A piece with no spaces names itself, never "Tap a space" (drawer audit 2026-12-08, D19).
+        const l = selectionLabel(
+          designProduct,
+          productRoots(designProduct).length ? selectedId : null,
+        );
         return l ? t('Selected: {name}', { name: l }) : t('Tap a space to edit it');
       })();
 
@@ -449,7 +433,7 @@ export function EditorWork({
         <div id="sheet-slot" className="sheet-slot" />
         <div className="side-body" ref={sideBodyRef}>
           <DrawerGroupsFrame>
-            <GroupBodies onWizard={onWizard} phone={phone} outputs={outputs} />
+            <GroupBodies onWizard={onWizard} />
             {inProject ? (
               <PanelProject mode="compose" onAdd={openPieces} />
             ) : (

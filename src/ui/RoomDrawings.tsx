@@ -1036,7 +1036,6 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
   // Several selected pieces (ADR-159): Select on, or Shift/Ctrl/Cmd, adds or removes the whole piece.
   const selectedIds = useDesign((s) => s.selectedItemIds);
   const multi = useDesign((s) => s.multiSelect);
-  const setMulti = useDesign((s) => s.setMultiSelect);
   const toggleItem = useDesign((s) => s.toggleItem);
   const selectItems = useDesign((s) => s.selectItems);
   /** The selection box being drawn on empty front view (room mm, y up from the floor), or null (ADR-211, G-308). */
@@ -1245,11 +1244,8 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
       ref={figRef}
       aria-label={t('Room seen from the front. Select a piece.')}
     >
-      <div className="plan-tools">
-        {/* The plan's Select (ADR-097), shared: taps add and remove pieces (ADR-159). */}
-        <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
-        <SelectTip box />
-      </div>
+      {/* No Select of its own: the front view always sits under the plan, whose Select is the same switch (drawer
+          audit 2026-12-08, D20). */}
       {lift && (
         <span className="plan-drag-note" role="status">
           {lift.hint ?? heightLabel(lift.height)}

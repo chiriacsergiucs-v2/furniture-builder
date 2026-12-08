@@ -1,4 +1,4 @@
-import { SizeOutsideGroups } from './DrawerGroups';
+import { SizeOutsideGroups, useGroupsOn } from './DrawerGroups';
 import { useMemo } from 'react';
 import { catalogFamilies } from '../core/catalog';
 import { applyLayout, layoutPresets } from '../core/catalog/presets';
@@ -386,6 +386,8 @@ export function PieceInfo() {
 
 /** Guidance thresholds (ADR-035): typical defaults the user can change for this piece. */
 export function ChecksGroup() {
+  // In the drawer "Checks" is also the output tab's name: the fold says what it holds (drawer audit 2026-12-08, D18).
+  const groupsOn = useGroupsOn();
   const rules = useDesign((s) => s.design.settings?.rules);
   const settings = useDesign((s) => s.design.settings);
   const updateMeta = useDesign((s) => s.updateMeta);
@@ -393,7 +395,7 @@ export function ChecksGroup() {
     updateMeta({ settings: { ...settings, rules: { ...rules, ...patch } } });
   return (
     <Group
-      title={t('Checks')}
+      title={groupsOn ? t('Warning limits') : t('Checks')}
       id="g-checks"
       defaultOpen={false}
       info={

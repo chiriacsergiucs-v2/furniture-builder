@@ -103,7 +103,13 @@ import {
   PanelEditor,
   PieceInfo,
 } from './Editors';
-import { InGroup, useGroupOpen, useGroupsOn, useShowGroup } from './DrawerGroups';
+import {
+  InGroup,
+  SizeOutsideGroups,
+  useGroupOpen,
+  useGroupsOn,
+  useShowGroup,
+} from './DrawerGroups';
 import type { DrawerGroup } from '../store/drawerGroups';
 
 /** The Division block serves two drawer groups (ADR-313): its layout under Divide, its part sizes under Sizing. */
@@ -255,11 +261,17 @@ export function InsideEditor() {
   );
 }
 
-/** Compose with nothing selected: where to tap, or a way into each space tree. */
-function ComposeStart() {
+/**
+ * The title of the piece's build fold: inside the drawer's Construction group it may not repeat the group's name
+ * (drawer audit 2026-12-08, D18).
+ */
+function useBuildTitle(): string {
+  return useGroupsOn() ? t('Build details') : t('Construction');
+}
+
+/** The whole piece's width, height and depth, with its locks (ADR-122, ADR-171). */
+function WholePieceSize() {
   const prod = useDesign((s) => s.design.product);
-  const select = useDesign((s) => s.select);
-  const whole = useDesign((s) => s.selectedId === null);
   const resize = useDesign((s) => s.resizePiece);
   // A project piece drilled into with its size locked (ADR-122): its size fields are off.
   const sizeLocked = useDesign((s) =>
@@ -273,10 +285,18 @@ function ComposeStart() {
     () => (lockedKeysText ? (lockedKeysText.split(',') as SizeAxis[]) : []),
     [lockedKeysText],
   );
+  return <PieceSize product={prod} onChange={resize} locked={sizeLocked} lockedKeys={lockedKeys} />;
+}
+
+/** Compose with nothing selected: where to tap, or a way into each space tree. */
+function ComposeStart() {
+  const prod = useDesign((s) => s.design.product);
+  const select = useDesign((s) => s.select);
+  const whole = useDesign((s) => s.selectedId === null);
   const setSettingsOpen = useUi((s) => s.setSettingsOpen);
-  const partCount = useDesign((s) => s.model.panels.length);
   // Drawer groups (ADR-313): Sizing shows the piece's size whatever is selected.
   const sizingOpen = useGroupOpen('sizing');
+  const groupsOn = useGroupsOn();
   const roots = productRoots(prod);
   return (
     <div className="inspector compose-start">
@@ -294,17 +314,18 @@ function ComposeStart() {
         {whole && (
           <p className="selected-whole">{t('Selected: {name}', { name: WHOLE[prod.kind] })}</p>
         )}
-        {!roots.length && (
+        {!roots.length && !groupsOn && (
           <p className="hint">
             {t('This piece has no spaces to fill. Its sizes and boards are under Settings.')}
           </p>
         )}
       </header>
       <EnteredStatus />
-      <StructureTree />
+      {!groupsOn && <StructureTree />}
       {(whole || sizingOpen) && (
         <InGroup g="sizing">
-          <PieceSize product={prod} onChange={resize} locked={sizeLocked} lockedKeys={lockedKeys} />
+          <WholePieceSize />
+          {prod.kind === 'panels' && <PanelSizes p={prod.params} />}
         </InGroup>
       )}
       {roots.map((r) => (
@@ -319,26 +340,9 @@ function ComposeStart() {
           <Icon name="chevron-right" className="chev sm" />
         </button>
       ))}
-      {roots.length > 0 && (
-        <button
-          type="button"
-          className="row-btn"
-          onClick={() => {
-            useUi.getState().setMode('build');
-            useDesign.getState().setTab('parts');
-          }}
-        >
-          <span className="glyph">
-            <Icon name="layers" />
-          </span>
-          <span>
-            <strong>{t('See the parts')}</strong>
-            <span className="sub">{t('{n|# part|# parts}', { n: partCount })}</span>
-          </span>
-          <Icon name="chevron-right" className="chev sm" />
-        </button>
-      )}
-      {!roots.length && (
+      {groupsOn && <StructureTree />}
+      {/* With drawer groups the Construction button above is Settings; a second way to it in a dialog went (D4). */}
+      {!roots.length && !groupsOn && (
         <button type="button" className="btn outline" onClick={() => setSettingsOpen(true)}>
           <Icon name="sliders" className="sm" />
           {t('Open Settings')}
@@ -390,6 +394,9 @@ const FRONT_LABEL: Record<FrontStyle, string> = {
  * of each. Nothing is gated; each entry jumps to its section, so the frequent paths stay as short as before.
  */
 function EditorRail({ steps, inside }: { steps: Step[]; inside?: () => void }) {
+  // In the drawer the group row is the way around (drawer audit 2026-12-08, D8): the rail's Size and Boards led
+  // nowhere there, and Inside repeated the "Edit the …" rows.
+  const groupsOn = useGroupsOn();
   const diags = useDesign((s) => s.model.diagnostics);
   const setTab = useDesign((s) => s.setTab);
   const setMode = useUi((s) => s.setMode);
@@ -421,6 +428,7 @@ function EditorRail({ steps, inside }: { steps: Step[]; inside?: () => void }) {
       setMode('build');
     } else revealGroup(`g-${id}`);
   };
+  if (groupsOn) return null;
   return (
     <div className="rail">
       <Steps label={t('Stages of this piece')} steps={[...steps, cut]} onSelect={go} />
@@ -488,6 +496,11 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
   // Drawer groups (ADR-313): sizes show only under Sizing, so the drawer heights leave Contents there.
   const groupsOn = useGroupsOn();
   const sizingOpen = useGroupOpen('sizing');
+  // A cabinet's whole interior: its equal bays sit under Divide in the drawer, not in Construction (audit D10).
+  const isCabinetInterior = useDesign(
+    (s) => s.design.product.kind === 'cabinet' && s.design.product.params.interior.id === space.id,
+  );
+  const updateCabinet = useDesign((s) => s.updateCabinet);
   const contents =
     space.kind === 'split' ? null : (
       <Section title={t('Contents')} drawerGroup="contents">
@@ -660,7 +673,8 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
 
       {sizingOpen && <SpaceSize space={space} parent={parent} onChange={set} onSelect={select} />}
 
-      <StructureTree />
+      {/* In the drawer the tree closes every group, so a group's own block is always first (audit D15). */}
+      {!groupsOn && <StructureTree />}
 
       {diags.length > 0 && (
         <ul className="inline-diags">
@@ -689,7 +703,11 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
         </Section>
       )}
       {space.kind === 'split' ? (
-        <Section title={t('Division')} drawerGroup={DIVISION_GROUPS}>
+        <Section
+          // Under Sizing it holds the part sizes only: its own title, unlike Divide's (audit D13).
+          title={sizingOpen ? t('Part sizes') : t('Division')}
+          drawerGroup={DIVISION_GROUPS}
+        >
           <SplitEditor space={space} onChange={set} onSelect={select} />
         </Section>
       ) : (
@@ -736,6 +754,12 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
       <Group title={t('Layouts')} defaultOpen={false} drawerGroup="divide">
         <LayoutPicker space={space} onChange={set} />
       </Group>
+      {groupsOn && isCabinetInterior && (
+        <InGroup g="divide">
+          <BaysGroup interior={space} onChange={(interior) => updateCabinet({ interior })} />
+        </InGroup>
+      )}
+      {groupsOn && <StructureTree />}
     </div>
   );
 }
@@ -934,6 +958,7 @@ function SpaceSize({
 }) {
   const update = useDesign((s) => s.updateSpace);
   const drawers = space.kind === 'drawers' && space.count > 1;
+  const groupsOn = useGroupsOn();
   return (
     <Section title={t('Size of this space')}>
       {parent?.kind === 'split' ? (
@@ -948,9 +973,14 @@ function SpaceSize({
           <p className="hint">
             {t('This space fills the whole piece: change the size of the piece.')}
           </p>
-          <button type="button" className="btn outline sm" onClick={() => onSelect(null)}>
-            {t('Select the whole piece')}
-          </button>
+          {/* In the drawer the piece's size is right here, not one selection away (drawer audit 2026-12-08, D12). */}
+          {groupsOn ? (
+            <WholePieceSize />
+          ) : (
+            <button type="button" className="btn outline sm" onClick={() => onSelect(null)}>
+              {t('Select the whole piece')}
+            </button>
+          )}
         </>
       )}
       {drawers && <DrawerHeights space={space} onChange={onChange} />}
@@ -1075,9 +1105,14 @@ function SplitEditor({
               return (
                 // data-part-id: a size tag on the drawing focuses this part's size (ADR-284).
                 <li key={c.id} data-part-id={c.id}>
-                  <button type="button" className="part-name" onClick={() => onSelect(c.id)}>
-                    {names(i)}
-                  </button>
+                  {only ? (
+                    // The selected space's own row (D11): its name is not a link to itself.
+                    <span className="part-name static">{names(i)}</span>
+                  ) : (
+                    <button type="button" className="part-name" onClick={() => onSelect(c.id)}>
+                      {names(i)}
+                    </button>
+                  )}
                   <select
                     aria-label={t('{name} sizing', { name: names(i) })}
                     value={z.mode}
@@ -1236,6 +1271,7 @@ function PieceDims({ children }: { children: ReactNode }) {
 function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material[] }) {
   const set = useDesign((s) => s.updateCabinet);
   const constructionLock = usePieceLockHint('construction');
+  const buildTitle = useBuildTitle();
   // Bound to the piece's own variable (ADR-210): the field is off and says what it follows.
   const mountBound = useDesign((s) => designBindingHint(s.design, 'mountHeight'));
   const select = useDesign((s) => s.select);
@@ -1290,10 +1326,16 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
           onChange={(v) => set({ depth: v })}
         />
       </PieceDims>
-      <button type="button" className="link" onClick={() => select(p.interior.id)}>
-        {t('Edit the interior')}
-      </button>
-      <BaysGroup interior={p.interior} onChange={(interior) => set({ interior })} />
+      {/* The drawer's summary has "Edit the interior" already (D8). */}
+      <SizeOutsideGroups>
+        <button type="button" className="link" onClick={() => select(p.interior.id)}>
+          {t('Edit the interior')}
+        </button>
+      </SizeOutsideGroups>
+      {/* In the drawer the bays sit under the interior's Divide group (D10). */}
+      <SizeOutsideGroups>
+        <BaysGroup interior={p.interior} onChange={(interior) => set({ interior })} />
+      </SizeOutsideGroups>
       <Segmented<'floor' | 'wall'>
         label={t('Stands on')}
         value={p.mount ?? 'floor'}
@@ -1323,7 +1365,7 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
           trailing={<DesignBindButton target="mountHeight" />}
         />
       )}
-      <Group title={t('Construction')} id="g-build" locked={constructionLock}>
+      <Group title={buildTitle} id="g-build" locked={constructionLock}>
         <Segmented
           label={t('Top@@panel')}
           value={p.top}
@@ -1638,6 +1680,7 @@ function LoosePanelName({
 function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[] }) {
   const set = useDesign((s) => s.updateCorner);
   const constructionLock = usePieceLockHint('construction');
+  const buildTitle = useBuildTitle();
   const select = useDesign((s) => s.select);
   const blind = p.variant === 'blind',
     diagonal = p.variant === 'diagonal';
@@ -1770,23 +1813,30 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           onChange={(v) => set({ wingWidth: v })}
         />
       )}
-      <div className="field">
-        <span className="field-label">{t('Inside')}</span>
-        <div className="split-actions">
-          <button type="button" className="btn outline" onClick={() => select(p.interior.id)}>
-            {blind
-              ? t('Edit usable section')
-              : diagonal
-                ? t('Edit shelves and doors')
-                : t('Edit back-wall wing')}
-          </button>
-          {!blind && !diagonal && (
-            <button type="button" className="btn outline" onClick={() => select(p.wingInterior.id)}>
-              {t('Edit side-wall wing')}
+      {/* The drawer's summary has "Edit the …" rows for each wing already (D8). */}
+      <SizeOutsideGroups>
+        <div className="field">
+          <span className="field-label">{t('Inside')}</span>
+          <div className="split-actions">
+            <button type="button" className="btn outline" onClick={() => select(p.interior.id)}>
+              {blind
+                ? t('Edit usable section')
+                : diagonal
+                  ? t('Edit shelves and doors')
+                  : t('Edit back-wall wing')}
             </button>
-          )}
+            {!blind && !diagonal && (
+              <button
+                type="button"
+                className="btn outline"
+                onClick={() => select(p.wingInterior.id)}
+              >
+                {t('Edit side-wall wing')}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </SizeOutsideGroups>
       <Segmented<'floor' | 'wall'>
         label={t('Stands on')}
         value={p.mount ?? 'floor'}
@@ -1812,7 +1862,7 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           hint={t('Position only; the hardware list asks you to choose the hanging brackets.')}
         />
       )}
-      <Group title={t('Construction')} id="g-build" locked={constructionLock}>
+      <Group title={buildTitle} id="g-build" locked={constructionLock}>
         <Segmented
           label={t('Top@@panel')}
           value={p.top}
@@ -1870,6 +1920,52 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
 }
 
 /** Panel set (ADR-041): a list of cut sizes. No assembly, so no inside and no construction choices. */
+/**
+ * Loose panels' sizes in the drawer's Sizing group (drawer audit 2026-12-08, D3): each panel's length, width and
+ * quantity, which Construction held alone before.
+ */
+function PanelSizes({ p }: { p: PanelSetParams }) {
+  const set = useDesign((s) => s.updatePanelSet);
+  const change = (id: string, patch: Partial<LoosePanel>) =>
+    set({ panels: p.panels.map((lp) => (lp.id === id ? { ...lp, ...patch } : lp)) });
+  return (
+    <>
+      {p.panels.map((lp) => (
+        <section key={lp.id} className="section" aria-label={lp.name || t('Panel')}>
+          <div className="card-title">
+            <span>{lp.name || t('Panel')}</span>
+          </div>
+          <div className="dims3">
+            <MmField
+              label={t('Length')}
+              value={lp.length}
+              min={1}
+              max={5000}
+              step={1}
+              onChange={(v) => change(lp.id, { length: v })}
+            />
+            <MmField
+              label={t('Width')}
+              value={lp.width}
+              min={1}
+              max={3000}
+              step={1}
+              onChange={(v) => change(lp.id, { width: v })}
+            />
+            <Counter
+              label={t('Quantity')}
+              value={lp.quantity}
+              min={1}
+              max={MAX_LOOSE}
+              onChange={(v) => change(lp.id, { quantity: v })}
+            />
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
 function PanelSetEditor({ p, materials }: { p: PanelSetParams; materials: Material[] }) {
   const set = useDesign((s) => s.updatePanelSet);
   const setBoard = useDesign((s) => s.setLoosePanelBoard);
@@ -1941,7 +2037,7 @@ function PanelSetEditor({ p, materials }: { p: PanelSetParams; materials: Materi
             name={lp.name}
             onChange={(name) => change(lp.id, { name })}
           />
-          <div className="dims3">
+          <PieceDims>
             <MmField
               label={t('Length')}
               value={lp.length}
@@ -1965,7 +2061,7 @@ function PanelSetEditor({ p, materials }: { p: PanelSetParams; materials: Materi
               max={MAX_LOOSE}
               onChange={(v) => change(lp.id, { quantity: v })}
             />
-          </div>
+          </PieceDims>
           <Select
             label={t('Board')}
             value={keyOf(lp.materialId)}
@@ -2146,7 +2242,9 @@ function DeskEditor({
   const select = useDesign((s) => s.select);
   const set = useDesign((s) => s.updateDesk);
   const constructionLock = usePieceLockHint('construction');
+  const buildTitle = useBuildTitle();
   const ped = p.support !== 'gables';
+  const groupsOn = useGroupsOn();
   const sides = (['left', 'right'] as const).filter((sd) => usesPedestal(p, sd));
   const steps: Step[] = [
     { id: 'size', label: t('Size'), meta: `${p.width}×${p.height}×${p.depth}`, done: true },
@@ -2222,7 +2320,8 @@ function DeskEditor({
           />
         </div>
       )}
-      {ped && (
+      {/* The drawer's summary has "Edit the … drawer unit" rows already (D8). */}
+      {ped && !groupsOn && (
         <div className="field">
           <div className="label-row">
             <span className="field-label">{t('Inside the drawer units')}</span>
@@ -2244,7 +2343,7 @@ function DeskEditor({
           </div>
         </div>
       )}
-      <Group title={t('Construction')} id="g-build" locked={constructionLock}>
+      <Group title={buildTitle} id="g-build" locked={constructionLock}>
         <MmField
           label={t('Top overhang at the front')}
           value={p.frontOverhang}
