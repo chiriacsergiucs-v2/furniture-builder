@@ -17,7 +17,7 @@
 | C9 | Build | PASS | `pnpm build` exit 0 | 1 |
 | C10 | Docs and ids | PASS | `pnpm docs:check` exit 0 | 1 |
 | C11 | Review by a non-writer | MANUAL PASS | code-reviewer: no findings (one optional note: `aabbOf` is computed twice for shaped panels, speed only) | 1 |
-| C12 | Bookkeeping | MANUAL PASS | backlog N509; G-617 in `docs/adr/GAPS-archive.md` with the C3 numbers | 1 |
+| C12 | Bookkeeping | MANUAL PASS | backlog N510; G-617 in `docs/adr/GAPS-archive.md` with the C3 numbers | 1 |
 | C13 | Landed | CI | pull request with auto-merge (burst) | 1 |
 
 ## Goal file fix

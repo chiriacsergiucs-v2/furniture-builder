@@ -4779,7 +4779,7 @@ highest id in either file.
 
 ### G-617: Project commit takes 13-24 ms on a 60-item project
 
-- Status: Done (N509, 2026-12-08: `openingChecks` tests each clearance against one box per owner's panels first; `G487_LOG=1 pnpm exec vitest run tests/project-edit-time.test.ts --silent=false --reporter=verbose` three runs: commit 4.49, 4.06, 4.12 ms and after 5.98, 5.75, 5.39 ms, against 12.88-14.23 and 14.09-15.83 ms on origin/main; tests/project-model-cache.test.ts 7 passed; goals/reports/project-edit-speed-2026-12-08.md)
+- Status: Done (N510, 2026-12-08: `openingChecks` tests each clearance against one box per owner's panels first; `G487_LOG=1 pnpm exec vitest run tests/project-edit-time.test.ts --silent=false --reporter=verbose` three runs: commit 4.49, 4.06, 4.12 ms and after 5.98, 5.75, 5.39 ms, against 12.88-14.23 and 14.09-15.83 ms on origin/main; tests/project-model-cache.test.ts 7 passed; goals/reports/project-edit-speed-2026-12-08.md)
 - Origin: G-487 remainder (N435), 2026-11-27
 - Missing: After one view per state (N435), commitProject with buildProjectModel alone takes 13-24 ms for a 60-item edit, over the 10 ms target
 - Request: Architecture review I-03
@@ -4815,7 +4815,7 @@ highest id in either file.
 
 ### G-625: prompt-to-goal skill is written but not run
 
-- Status: Done (N509, 2026-12-08: the skill ran end to end on two prompts; goals/project-edit-speed.md and goals/phone-drag-speed.md merged in PR #445, and goals/project-edit-speed.md was driven by goal-runner to its report)
+- Status: Done (N510, 2026-12-08: the skill ran end to end on two prompts; goals/project-edit-speed.md and goals/phone-drag-speed.md merged in PR #445, and goals/project-edit-speed.md was driven by goal-runner to its report)
 - Origin: N455, PR #376, user 2026-11-29
 - Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository
 - Request: a clean skill that can be used on any repo and on any user prompt
