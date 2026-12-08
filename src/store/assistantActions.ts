@@ -186,6 +186,11 @@ export const CATALOG: Record<string, Entry> = {
     args: [str('key'), obj('hp', undefined, true)],
     run: (s, a) => s.setHardwareProduct(a.key as string, (a.hp ?? undefined) as never),
   },
+  setHardwareProductIn: {
+    description:
+      'Seller product (hp object) for a hardware line, in one piece (the edited or selected one) or in all pieces of the project.',
+    args: [str('key'), obj('hp'), one('scope', ['piece', 'all'])],
+  },
   addSellerItem: { description: 'Add a seller item to the shopping list.', args: [obj('item')] },
   setSellerItemQuantity: {
     description: "An added item's quantity by index; 0 removes it.",

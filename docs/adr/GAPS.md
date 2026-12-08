@@ -2013,3 +2013,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-691: Browser find-it and live-verify of the Hardware tab product choice (N502)
+
+- Status: Open
+- Origin: N502 burst, 2026-12-08
+- Missing: No Chromium run or live check of: a Hardware line opening the product picker; All pieces / Only this piece in a project.
+- Request: User 2026-12-08: In the hardware tab, add possibility to click on an entry and choose a product, choice can be applied to any or all
+- Questions: none
+- Suggested pick: Browser script on the production preview, then the live site after merge
+- Work: Low
+- Impact: Medium
+- Necessity: Medium

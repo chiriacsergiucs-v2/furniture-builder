@@ -146,6 +146,11 @@ export interface State {
   unlockKit: () => void;
   /** ADR-161: a seller product for a hardware line (undefined removes it); in a project view, in every piece. */
   setHardwareProduct: (key: string, hp: HardwareProduct | undefined) => void;
+  /**
+   * The Hardware tab's product for a line (N502): `piece` links it in one piece (the piece being edited, or the piece
+   * selected in the project view), `all` in every piece of the project. Outside a project both link the open piece.
+   */
+  setHardwareProductIn: (key: string, hp: HardwareProduct, scope: 'piece' | 'all') => void;
   /** ADR-161: a seller product added to the open piece's shopping list; in a project view, the project's (ADR-210). */
   addSellerItem: (it: SellerItem) => void;
   /** ADR-161: an added item's quantity; 0 removes it. */

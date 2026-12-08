@@ -566,4 +566,9 @@ export const ru_editors = {
   'Whole space': 'Всё пространство',
   'Each section has its own front: select a section to change it.':
     'У каждой секции свой фасад: выберите секцию, чтобы изменить его.',
+  'Use {product} for {item} in every piece of the project, or only in {piece}?':
+    'Использовать {product} для «{item}» во всех предметах проекта или только в «{piece}»?',
+  'All pieces': 'Все предметы',
+  'Only this piece': 'Только этот предмет',
+  'Choose a product for {item}': 'Выбрать товар для «{item}»',
 } satisfies Record<string, string>;

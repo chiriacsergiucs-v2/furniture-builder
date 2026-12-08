@@ -26,6 +26,7 @@ import { captureStill } from '../viewer/renderBridge';
 import { mayRepair, problemPanels } from '../core/repairs';
 import { useProblem } from '../store/problemStore';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
+import { HardwareItemCell } from './HardwareProduct';
 
 export function Output() {
   const tab = useDesign((s) => s.tab);
@@ -538,7 +539,9 @@ function Hardware() {
           {items.map((h, i) => (
             <tr key={i}>
               <td className="num">{h.quantity}</td>
-              <td>{tr(h.label)}</td>
+              <td>
+                <HardwareItemCell h={h} />
+              </td>
               <td className="num">{h.sizeMm ? t('{n} mm', { n: h.sizeMm }) : ''}</td>
               <td className="note">{h.note ? tr(h.note) : h.note}</td>
             </tr>
