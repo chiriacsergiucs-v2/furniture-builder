@@ -1,0 +1,6053 @@
+{
+ "cost": {
+  "act": 1,
+  "scroll": 1,
+  "sheet": 1,
+  "group": 2,
+  "hidden": 3,
+  "dead": 5
+ },
+ "runs": [
+  {
+   "id": 1,
+   "title": "Size first, then split",
+   "width": 390,
+   "cost": 39,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Bookcase \\(with back\\)/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1200",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Height = 2000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Depth = 400",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 3",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Pair",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Pair: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    },
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    },
+    {
+     "step": "click Pair",
+     "kind": "prompt",
+     "note": "asked \"This space is divided into 3 sections. Put the front on each section, or one across the whole space?\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 1,
+   "title": "Size first, then split",
+   "width": 1280,
+   "cost": 31,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 4,
+     "how": "More menu",
+     "note": ""
+    },
+    {
+     "step": "pick /^Bookcase \\(with back\\)/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1200",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Height = 2000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Depth = 400",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 3",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Pair",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Pair: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "start: New single piece",
+     "kind": "hidden",
+     "note": "More menu"
+    },
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    },
+    {
+     "step": "click Pair",
+     "kind": "prompt",
+     "note": "asked \"This space is divided into 3 sections. Put the front on each section, or one across the whole space?\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 2,
+   "title": "Split first, size last",
+   "width": 390,
+   "cost": 24,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 3",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 900",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Height = 800",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    },
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 2,
+   "title": "Split first, size last",
+   "width": 1280,
+   "cost": 19,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 3",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 900",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Height = 800",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 3,
+   "title": "Fronts before insides",
+   "width": 390,
+   "cost": 25,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 800",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Pair",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    },
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 3,
+   "title": "Fronts before insides",
+   "width": 1280,
+   "cost": 18,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 800",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Pair",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 4,
+   "title": "Material-driven",
+   "width": 390,
+   "cost": 27,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Chest of drawers: 4 drawers/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click Carcass",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "open fold Board",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "choose /Board/ #1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Apply material",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 900",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 3,
+     "how": "back to the Editor place",
+     "note": ""
+    },
+    {
+     "step": "click Fronts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "open fold Board",
+     "cost": 1,
+     "how": "scroll (already open)",
+     "note": ""
+    },
+    {
+     "step": "choose /Board/ #2",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Apply material",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 4,
+   "title": "Material-driven",
+   "width": 1280,
+   "cost": 19,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Chest of drawers: 4 drawers/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Carcass",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "open fold Board",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "choose /Board/ #1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Apply material",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 900",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Fronts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "open fold Board",
+     "cost": 0,
+     "how": "on screen (already open)",
+     "note": ""
+    },
+    {
+     "step": "choose /Board/ #2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Apply material",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 5,
+   "title": "Construction-driven",
+   "width": 390,
+   "cost": 18,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Construction",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click Inset",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Two rails",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "open fold Fasteners",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "type Carcass joint: how many per joint = 4",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Hardware/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 5,
+   "title": "Construction-driven",
+   "width": 1280,
+   "cost": 14,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Construction",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Inset",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Two rails",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "open fold Fasteners",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "type Carcass joint: how many per joint = 4",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Hardware/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 6,
+   "title": "Catalog and adapt",
+   "width": 390,
+   "cost": 19,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Wardrobe: 2 doors, hanging/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row /Hanging/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Drawers: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Sliding",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Sliding: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row /Hanging/",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    },
+    {
+     "step": "click Drawers",
+     "kind": "prompt",
+     "note": "asked \"Change what goes here? The hanging settings of this space are reset.\""
+    },
+    {
+     "step": "click Sliding",
+     "kind": "prompt",
+     "note": "asked \"This space is divided into 2 sections. Put the front on each section, or one across the whole space?\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 6,
+   "title": "Catalog and adapt",
+   "width": 1280,
+   "cost": 15,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Wardrobe: 2 doors, hanging/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row /Hanging/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Drawers: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Sliding",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Sliding: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row /Hanging/",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    },
+    {
+     "step": "click Drawers",
+     "kind": "prompt",
+     "note": "asked \"Change what goes here? The hanging settings of this space are reset.\""
+    },
+    {
+     "step": "click Sliding",
+     "kind": "prompt",
+     "note": "asked \"This space is divided into 2 sections. Put the front on each section, or one across the whole space?\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 7,
+   "title": "Wizard and fine-tune",
+   "width": 390,
+   "cost": 17,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^New piece, step by step/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Cabinet \\(closed box\\)/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "wizard steps: Create piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 7,
+   "title": "Wizard and fine-tune",
+   "width": 1280,
+   "cost": 10,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^New piece, step by step/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Cabinet \\(closed box\\)/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "wizard steps: Create piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 8,
+   "title": "Cut list check loop",
+   "width": 390,
+   "cost": 27,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 3,
+     "how": "back to the Editor place",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 3,
+     "how": "back to the Editor place",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 3,
+     "how": "back to the Editor place",
+     "note": ""
+    },
+    {
+     "step": "type Depth = 420",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 8,
+   "title": "Cut list check loop",
+   "width": 1280,
+   "cost": 10,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Depth = 420",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 9,
+   "title": "Inside-out from one space",
+   "width": 390,
+   "cost": 19,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 0",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 9,
+   "title": "Inside-out from one space",
+   "width": 1280,
+   "cost": 13,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 0",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 10,
+   "title": "Panel or frame only",
+   "width": 390,
+   "cost": 11,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Panel|Shelf board|Frame/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 10,
+   "title": "Panel or frame only",
+   "width": 1280,
+   "cost": 7,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Panel|Shelf board|Frame/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 11,
+   "title": "Room, then fill",
+   "width": 390,
+   "cost": 19,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Fill the room/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Width = 4000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Depth = 3500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add outlet",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "fill the room: Next",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "fill the room: Show suggestions",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "fill the room: Use this mix",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 900",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 11,
+   "title": "Room, then fill",
+   "width": 1280,
+   "cost": 16,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Fill the room/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Width = 4000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Depth = 3500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add outlet",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "fill the room: Next",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "fill the room: Show suggestions",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "fill the room: Use this mix",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 900",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 12,
+   "title": "Room, piece, room, piece",
+   "width": 390,
+   "cost": 40,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Room width = 3600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Wall cabinet: 2 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Wall cabinet: 2 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 5,
+     "how": "no button: Esc only",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Room width = 3000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Wall cabinet: 2 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "back to the pieces list",
+     "kind": "dead end",
+     "note": "no visible way out of the project piece; only Esc (keyboard) goes up a level"
+    },
+    {
+     "step": "select piece 0",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 12,
+   "title": "Room, piece, room, piece",
+   "width": 1280,
+   "cost": 35,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "type Room width = 3600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Wall cabinet: 2 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Wall cabinet: 2 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 5,
+     "how": "no button: Esc only",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Room width = 3000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Wall cabinet: 2 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "back to the pieces list",
+     "kind": "dead end",
+     "note": "no visible way out of the project piece; only Esc (keyboard) goes up a level"
+    },
+    {
+     "step": "select piece 0",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 13,
+   "title": "Imported room",
+   "width": 390,
+   "cost": 23,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "upload Import room from 3D model",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type From left = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 13,
+   "title": "Imported room",
+   "width": 1280,
+   "cost": 20,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "upload Import room from 3D model",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type From left = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 14,
+   "title": "TV wall",
+   "width": 390,
+   "cost": 25,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "search TV",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /TV/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1800",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Door",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Door: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "click Knob",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    },
+    {
+     "step": "click Door",
+     "kind": "prompt",
+     "note": "asked \"This space is divided into 3 sections. Put the front on each section, or one across the whole space?\""
+    },
+    {
+     "step": "click Knob",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f14-390-click_Knob.png"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 14,
+   "title": "TV wall",
+   "width": 1280,
+   "cost": 17,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "search TV",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /TV/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1800",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Door",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Door: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "click Knob",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Door",
+     "kind": "prompt",
+     "note": "asked \"This space is divided into 3 sections. Put the front on each section, or one across the whole space?\""
+    },
+    {
+     "step": "click Knob",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f14-1280-click_Knob.png"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 15,
+   "title": "Around an outlet",
+   "width": 390,
+   "cost": 29,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click Add outlet",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 2 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 2 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type From left = 300",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Base cabinet, doors: 2 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 15,
+   "title": "Around an outlet",
+   "width": 1280,
+   "cost": 24,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add outlet",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 2 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 2 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type From left = 300",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Base cabinet, doors: 2 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 16,
+   "title": "Wall picture as a guide",
+   "width": 390,
+   "cost": 22,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "choose Wall 1 background #0",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type From left = 200",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1400",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 16,
+   "title": "Wall picture as a guide",
+   "width": 1280,
+   "cost": 19,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "choose Wall 1 background #0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type From left = 200",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1400",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 17,
+   "title": "Kitchen run",
+   "width": 390,
+   "cost": 31,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, drawers: 3 drawers/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, drawers: 3 drawers/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "pick /Sink base: 2 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Sink base: 2 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Construction",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click Suggest run parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "pick /Base cabinet, drawers: 3 drawers/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "pick /Sink base: 2 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 17,
+   "title": "Kitchen run",
+   "width": 1280,
+   "cost": 22,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, drawers: 3 drawers/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, drawers: 3 drawers/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sink base: 2 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Sink base: 2 doors/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Construction",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Suggest run parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "pick /Base cabinet, drawers: 3 drawers/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "pick /Sink base: 2 doors/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 18,
+   "title": "Corner first",
+   "width": 390,
+   "cost": 27,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /L corner: Base L/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /L corner: Base L/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type From left = 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "close group Construction",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 3,
+     "how": "scroll, raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /L corner: Base L/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "hidden while the Construction group is open; it shows only after pressing Construction again"
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 18,
+   "title": "Corner first",
+   "width": 1280,
+   "cost": 23,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Add the room",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "Room off",
+     "note": ""
+    },
+    {
+     "step": "pick /L corner: Base L/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /L corner: Base L/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type From left = 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 3,
+     "how": "close group Construction",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "Room mode hid this control; it shows only after pressing Room again"
+    },
+    {
+     "step": "pick /L corner: Base L/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "click Add a piece",
+     "kind": "mode",
+     "note": "hidden while the Construction group is open; it shows only after pressing Construction again"
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 19,
+   "title": "One piece, then copies",
+   "width": 390,
+   "cost": 34,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Drawers: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 5,
+     "how": "no button: Esc only",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Piece",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Duplicate",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type From left = 600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    },
+    {
+     "step": "click Drawers",
+     "kind": "prompt",
+     "note": "asked \"Change what goes here? The shelves settings of this space are reset.\""
+    },
+    {
+     "step": "back to the pieces list",
+     "kind": "dead end",
+     "note": "no visible way out of the project piece; only Esc (keyboard) goes up a level"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 19,
+   "title": "One piece, then copies",
+   "width": 1280,
+   "cost": 27,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Base cabinet, doors: 1 door/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Edit this piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Drawers",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Drawers: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 5,
+     "how": "no button: Esc only",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Piece",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Duplicate",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Position",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type From left = 600",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "pick /Base cabinet, doors: 1 door/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "click Drawers",
+     "kind": "prompt",
+     "note": "asked \"Change what goes here? The shelves settings of this space are reset.\""
+    },
+    {
+     "step": "back to the pieces list",
+     "kind": "dead end",
+     "note": "no visible way out of the project piece; only Esc (keyboard) goes up a level"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 20,
+   "title": "Batch edit",
+   "width": 390,
+   "cost": 24,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Kitchen and desk/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Select",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "select piece 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Whole project",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "open fold Board",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "choose /Board/ #1",
+     "cost": 3,
+     "how": "group Material",
+     "note": ""
+    },
+    {
+     "step": "click Apply material",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "open fold Board",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f20-390-open_fold_Board.png"
+    },
+    {
+     "step": "click Apply material",
+     "kind": "error",
+     "note": "locator.click: Timeout 4000ms exceeded."
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 20,
+   "title": "Batch edit",
+   "width": 1280,
+   "cost": 20,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Kitchen and desk/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Select",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Material",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Whole project",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "open fold Board",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "choose /Board/ #1",
+     "cost": 3,
+     "how": "group Material",
+     "note": ""
+    },
+    {
+     "step": "click Apply material",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Sheets/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "open fold Board",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f20-1280-open_fold_Board.png"
+    },
+    {
+     "step": "click Apply material",
+     "kind": "error",
+     "note": "locator.click: Timeout 4000ms exceeded."
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 21,
+   "title": "Group and resize",
+   "width": 390,
+   "cost": 22,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Bedroom: bed/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Select",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "select piece 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Group",
+     "cost": 3,
+     "how": "group Selection",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "type Height = 900",
+     "cost": 4,
+     "how": "scroll, group Selection",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "group Sizing",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f21-390-group_Sizing.png"
+    },
+    {
+     "step": "type Height = 900",
+     "kind": "hidden",
+     "note": "scroll, group Selection"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 21,
+   "title": "Group and resize",
+   "width": 1280,
+   "cost": 19,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Bedroom: bed/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Select",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Group",
+     "cost": 3,
+     "how": "group Selection",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "type Height = 900",
+     "cost": 4,
+     "how": "scroll, group Selection",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "group Sizing",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f21-1280-group_Sizing.png"
+    },
+    {
+     "step": "type Height = 900",
+     "kind": "hidden",
+     "note": "scroll, group Selection"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 22,
+   "title": "Replace a piece",
+   "width": 390,
+   "cost": 15,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Home office/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select piece 1",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click More actions",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Replace/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Chest of drawers: 4 drawers/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 22,
+   "title": "Replace a piece",
+   "width": 1280,
+   "cost": 11,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Home office/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More actions",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Replace/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Chest of drawers: 4 drawers/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 23,
+   "title": "Remove and rebalance",
+   "width": 390,
+   "cost": 17,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Kitchen and desk/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click More actions",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Remove from project",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click Remove from project: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 0,
+     "how": "list already shown",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Remove from project",
+     "kind": "prompt",
+     "note": "asked \"Remove \u201cTall cabinet 600\u201d from this project?\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 23,
+   "title": "Remove and rebalance",
+   "width": 1280,
+   "cost": 12,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Kitchen and desk/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More actions",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Remove from project",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Remove from project: answer the prompt",
+     "cost": 1,
+     "how": "prompt",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 0,
+     "how": "list already shown",
+     "note": ""
+    },
+    {
+     "step": "select piece 0",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1000",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click Remove from project",
+     "kind": "prompt",
+     "note": "asked \"Remove \u201cTall cabinet 600\u201d from this project?\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 24,
+   "title": "Template project",
+   "width": 390,
+   "cost": 34,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Home office/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 5,
+     "how": "no button: Esc only",
+     "note": ""
+    },
+    {
+     "step": "group Construction",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "click Save as project template",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "save the template: Save template",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "pick /Home office/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Home office/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "type Room width = 3200",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "back to the pieces list",
+     "kind": "dead end",
+     "note": "no visible way out of the project piece; only Esc (keyboard) goes up a level"
+    },
+    {
+     "step": "pick /Home office/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "group Room",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f24-390-group_Room.png"
+    },
+    {
+     "step": "type Room width = 3200",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f24-390-type_Room_width_3200.png"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 24,
+   "title": "Template project",
+   "width": 1280,
+   "cost": 25,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Room preset/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /^Home office/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "back to the pieces list",
+     "cost": 0,
+     "how": "list already shown",
+     "note": ""
+    },
+    {
+     "step": "group Construction",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Save as project template",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "save the template: Save template",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Home office/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Home office/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Room",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "type Room width = 3200",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "pick /Home office/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    },
+    {
+     "step": "group Room",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f24-1280-group_Room.png"
+    },
+    {
+     "step": "type Room width = 3200",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f24-1280-type_Room_width_3200.png"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 25,
+   "title": "Change of mind on width",
+   "width": 390,
+   "cost": 22,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: Doors \u00b7 drawers \u00b7 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 3,
+     "how": "back to the Editor place",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1400",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 450",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    },
+    {
+     "step": "type Width = 450",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f25-390-type_Width_450.png"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 25,
+   "title": "Change of mind on width",
+   "width": 1280,
+   "cost": 15,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: Doors \u00b7 drawers \u00b7 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1400",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 450",
+     "cost": 5,
+     "how": "dead end",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    },
+    {
+     "step": "type Width = 450",
+     "kind": "dead end",
+     "note": "not reachable; screenshot f25-1280-type_Width_450.png"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 26,
+   "title": "Undo exploration",
+   "width": 390,
+   "cost": 18,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Undo",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Undo",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 26,
+   "title": "Undo exploration",
+   "width": 1280,
+   "cost": 13,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Side by side",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Undo",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Undo",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Divide",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Stacked",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click More parts",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 27,
+   "title": "Shared design",
+   "width": 390,
+   "cost": 16,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Chest of drawers: 4 drawers/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click /^Copy code/",
+     "cost": 4,
+     "how": "More menu",
+     "note": ""
+    },
+    {
+     "step": "click Projects",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Open from code",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Editor",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click /^Copy code/",
+     "kind": "hidden",
+     "note": "More menu"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 27,
+   "title": "Shared design",
+   "width": 1280,
+   "cost": 14,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Chest of drawers: 4 drawers/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "click /^Copy code/",
+     "cost": 4,
+     "how": "More menu",
+     "note": ""
+    },
+    {
+     "step": "click Projects",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Open from code",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Editor",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 700",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "click /^Copy code/",
+     "kind": "hidden",
+     "note": "More menu"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 28,
+   "title": "Reuse my own piece",
+   "width": 390,
+   "cost": 26,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 4,
+     "how": "fold \"Structure\"",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Catalog/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /Catalog actions/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Save this piece as a template",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "save to catalog: Save",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "search Bin",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 1",
+     "kind": "hidden",
+     "note": "fold \"Structure\""
+    },
+    {
+     "step": "pick /Bin/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 28,
+   "title": "Reuse my own piece",
+   "width": 1280,
+   "cost": 20,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin cabinet/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "select tree row 1",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Contents",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "click Shelves",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Catalog/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /Catalog actions/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Save this piece as a template",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "save to catalog: Save",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "start: /^Project with several pieces/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click Add a piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "search Bin",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "pick /Bin/: place it",
+     "cost": 1,
+     "how": "placement banner",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "type Width = 500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "pick /Bin/",
+     "kind": "mode",
+     "note": "the new piece waits for a tap on the plan before anything else can be done"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 29,
+   "title": "Resume tomorrow",
+   "width": 390,
+   "cost": 13,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "reopen the app",
+     "cost": 1,
+     "how": "reload",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 2,
+     "how": "raise sheet",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1550",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 29,
+   "title": "Resume tomorrow",
+   "width": 1280,
+   "cost": 7,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1500",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "reopen the app",
+     "cost": 1,
+     "how": "reload",
+     "note": ""
+    },
+    {
+     "step": "group Sizing",
+     "cost": 0,
+     "how": "already open",
+     "note": ""
+    },
+    {
+     "step": "type Width = 1550",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Parts/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [],
+   "stopped": null
+  },
+  {
+   "id": 30,
+   "title": "Shopping last",
+   "width": 390,
+   "cost": 15,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "results /^Hardware/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Knob",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Shopping/",
+     "cost": 3,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Print/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    }
+   ],
+   "stopped": null
+  },
+  {
+   "id": 30,
+   "title": "Shopping last",
+   "width": 1280,
+   "cost": 11,
+   "steps": [
+    {
+     "step": "start: New single piece",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "pick /Sideboard: 3 doors/",
+     "cost": 2,
+     "how": "scroll",
+     "note": ""
+    },
+    {
+     "step": "results /^Hardware/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "expand a tree row",
+     "cost": 1,
+     "how": "tree",
+     "note": ""
+    },
+    {
+     "step": "select tree row 2",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "group Fronts",
+     "cost": 2,
+     "how": "group switch",
+     "note": ""
+    },
+    {
+     "step": "click Knob",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "results /^Shopping/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    },
+    {
+     "step": "click /^Print/",
+     "cost": 1,
+     "how": "on screen",
+     "note": ""
+    }
+   ],
+   "problems": [
+    {
+     "step": "select tree row 2",
+     "kind": "hidden",
+     "note": "the part is under a collapsed tree row"
+    }
+   ],
+   "stopped": null
+  }
+ ]
+}

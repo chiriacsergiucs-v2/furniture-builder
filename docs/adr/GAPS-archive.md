@@ -5429,3 +5429,15 @@ highest id in either file.
 - Work: Medium
 - Impact: High
 - Necessity: Medium-high
+
+### G-694: Flow components: order-free flows not played in a browser
+
+- Status: Done (N507, 2026-12-08: tools/flow-cost/run.mjs played all 30 flows at 1280 and 390 px in Chromium on the production preview, 60 runs; docs/research/2026-12-08-flow-cost-audit.md)
+- Origin: N505, docs/research/2026-12-08-flow-components.md
+- Missing: No browser run plays a size-first, room-first, project and revisit flow; flows 12, 17, 23 and 25 (resize after later steps, a run after a resize, shrinking the room under placed pieces) are inferred, not run
+- Request: define all of the components that could define an entire flow (user 2026-12-08)
+- Questions: none
+- Suggested pick: One browser script per section of the doc, four flows, on the production preview
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
