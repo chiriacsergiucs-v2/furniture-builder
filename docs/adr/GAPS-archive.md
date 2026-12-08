@@ -4624,6 +4624,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-596: Phone middle-ground editor: device check on a real Android phone
+
+- Status: Done (user 2026-12-08 "No, you do it": no real Android phone in the session, so emulated mobile Chromium (390 x 844 and 844 x 390, touch, isMobile) on the published URL instead; `node tools/mobile-middle/find-it.mjs` 67/67 PASS 2026-12-08; a real-device check was not done)
+- Origin: ADR-295, N385
+- Missing: The middle-ground panel, 3D counters and drag were checked only in headless Chromium (SwiftShader); no check on the user's Android phone in Chrome
+- Request: user 2026-11-26: fix the mobile UI (Android Chrome)
+- Questions: none
+- Suggested pick: User opens the live URL on the phone after merge and reports
+- Work: Low
+- Impact: Medium
+- Necessity: Medium-high
+
 ### G-597: Top-bar name field under 44 px wide on phones
 
 - Status: Done (N386, 2026-11-26: the top-bar name field keeps min-width 44 px on phones, src/styles.css; tools/touch-targets/find-it.mjs 33 of 33 on the production preview)
@@ -4665,6 +4677,21 @@ highest id in either file.
 - Request: catch up burst debt
 - Questions: Repair each script to the current navigation, or retire the ones whose screens were redesigned (ui-polish, control-rule)?
 - Suggested pick: Repair gaps, editor-nav and wall-background; retire ui-polish and control-rule checks that the newer scripts cover
+
+### G-602: 3D drag: first frame of a drag is a 52-56 ms long task under SwiftShader
+
+- Status: Done (user pick 2026-12-08 "Close as acceptable": 8 of 10 drag runs meet the target on a quiet machine and the fps target is met; the suggested pick measured worse, N434)
+- Origin: ADR-295, goal runner loop 4 (C8)
+- Missing: The pixel-ratio change at drag start resizes the canvas (11 ms) and the pointerdown raycast takes 13 ms; with SwiftShader GPU wait the first drag frame is 52-56 ms in 2 of 3 runs. Average fps target (>=50) is met.
+- Request: User 2026-11-26: drag >=50 fps with 4x CPU throttle and no long task >50 ms over a 3 s drag
+- Questions: None
+- Suggested pick: Draw drag frames into a reduced-size render target allocated once and copied to the canvas, so a drag never resizes the canvas
+- Note: Tried 2026-11-27 (N434), not landed: drag frames drawn in a share of the canvas's own drawing buffer, copied into a FramebufferTexture of the buffer's size (allocated on mount and resize) and stretched back with a full-screen quad, so the canvas kept its size and pixel ratio (mid-drag screenshot correct). `node tools/mobile-middle/drag-perf.mjs` (SwiftShader, 390 x 844, machine load average 6.6-8.6 on 2 cores shared with other agents), 6 runs each, runs 4-6 interleaved: drag 4x fps before 32.3/35.1/17.4/38.5/43.9/33.8 (mean 33.5), after 31.4/50.0/31.5/23.7/23.9/32.8 (mean 32.2); first long task (first 300 ms after the press, new `firstLongTask` field) before 79/0/67/106/0/64 ms, after 149/0/0/79/76/93 ms; main ms per frame before mean 30.9, after 31.4; drag 1x fps before 53.8-56.1, after 48.6-55.3. No gain, slightly worse (the full-size quad draw and the full-size canvas composite each frame cost what the avoided resize saved), so the change was reverted. A retry needs a quiet machine or a real phone GPU to tell the 11 ms resize apart from the noise.
+- Note 2026-12-07: re-measured on a quiet machine (load average 0.4 to 0.9), production preview, `node tools/mobile-middle/drag-perf.mjs --json`, 10 runs: drag 4x 51.9 to 56.5 fps; no long task in 8 runs, a 55 ms first-drag task (59 ms held) in 2 runs. The long task is rarer than on 2026-11-27 but not gone; the suggested pick already measured worse (N434), so no change is made until a real phone GPU shows where the 55 ms goes (G-596).
+- Note 2026-12-07 (goal "auto accept recommended"): not auto-accepted; the suggested pick was built and measured worse (N434), so confidence in it is below 85%. Open for the user's choice: close as acceptable (8 of 10 runs meet the target) or wait for G-596.
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Medium
 
 ### G-604: Phone middle ground: layouts not measured (320 px edit bar, room drawings in short landscape)
 
