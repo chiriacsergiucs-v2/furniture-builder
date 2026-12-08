@@ -13,8 +13,8 @@ Facts taken from the repo, not measured here:
 - N434: drawing drag frames into a reduced copy instead of lowering the pixel ratio measured no gain, slightly worse
   (`docs/backlog.md:488`, numbers in `docs/adr/GAPS-archive.md:4689`).
 - An earlier profile showed each ratio change as a long frame of its own ("MO.setSize 67 ms", `src/viewer/orbiting.ts:141-144`).
-- The script drives the drag with the mouse (`tools/mobile-middle/drag-perf.mjs:117-127`) in a context with
-  `hasTouch: true` (`tools/mobile-middle/drag-perf.mjs:37`); SwiftShader draws in the GPU process, which CDP throttling
+- The script drives the drag with the mouse (`tools/mobile-middle/drag-perf.mjs:138-152`) in a context with
+  `hasTouch: true` (`tools/mobile-middle/drag-perf.mjs:40`); SwiftShader draws in the GPU process, which CDP throttling
   does not slow down (`tools/mobile-middle/drag-perf.mjs:10-11`).
 
 Nothing in this file was run or profiled; the inventory is read from the code.
@@ -27,11 +27,12 @@ What happens, in order, from the press to the first frames of a drag in the plai
    `dpr={[1, 2]}` (`src/viewer/Viewer3D.tsx:248`) and shadows only while rendering (`shadows={realistic}`,
    `src/viewer/Viewer3D.tsx:250`). At 390 × 844 with Playwright's default device scale factor the still ratio is 1
    (R3F clamps `window.devicePixelRatio` into `[1, 2]`; the default scale factor of 1 is unverified for this context).
-   In the plain view there is no shadow map and no ambient occlusion: `Occlusion` mounts only when `realistic`
-   (`src/viewer/Viewer3D.tsx:261-266`), and `realistic` is true only while rendering a picture (`src/viewer/Viewer3D.tsx:90-92`).
+   In the plain view there is no shadow map and no ambient occlusion: `realistic` is `rendering` (`src/viewer/Viewer3D.tsx:90-92`), and `Occlusion` sits inside the `realistic` branch
+   behind `!rendering` (`src/viewer/Viewer3D.tsx:261-266`), so it never mounts in the current code; `orbiting.ts` still
+   keeps an occlusion budget path.
 2. **pointerdown, R3F raycast.** R3F's event manager raycasts every interactive object on each pointer event
    (`handleEvent` → `intersect`, `node_modules/@react-three/fiber/dist/events-e51d7528.esm.js:933-947`), and on
-   `onPointerDown` stores the hits (`:953-956`). Every panel mesh has `onPointerDown={onDown}` and `onClick`
+   `onPointerDown` stores the hits (`:950-955`). Every panel mesh has `onPointerDown={onDown}` and `onClick`
    (`src/viewer/ViewerScene.tsx:1491`, `:1505-1506`), so the press raycasts all boards. In a single design (not Move
    mode) the handler itself returns at once (`if (!enabled) return`, `src/viewer/pieceDrag.ts:150`). G-602 puts this
    raycast at 13 ms (`docs/adr/GAPS-archive.md:4685`).
@@ -71,7 +72,7 @@ What happens, in order, from the press to the first frames of a drag in the plai
 9. **Floor shadow freeze.** `FloorShadow` sets `frozen` during its render when the camera starts moving
    (`src/viewer/dragGlue.ts:99-100`), reads the shadow signature, a traverse of every visible mesh's matrix, in a layout
    effect (`src/viewer/dragGlue.ts:110-112`, `src/viewer/orbiting.ts:294-301`), and passes `frames={0}` to drei's
-   `ContactShadows` (`src/viewer/ViewerScene.tsx:1305`), whose `useFrame` then stops redrawing the depth pass
+   `ContactShadows` (`src/viewer/ViewerScene.tsx:1306`), whose `useFrame` then stops redrawing the depth pass
    (`node_modules/.pnpm/@react-three+drei@10.7.9_…/node_modules/@react-three/drei/core/ContactShadows.js:75-84`).
 10. **First drag frame.** With `frameloop="demand"`, the controls' change and `invalidate()` (`src/viewer/ViewerScene.tsx:1282`)
     request a frame; the frame draws the scene at the new ratio into the freshly reallocated buffer. Under SwiftShader
@@ -196,7 +197,7 @@ Expected effects are qualitative; no number below was measured.
 
 | Candidate fix | Expected effect on the first-drag long task | Risk | Effort |
 | --- | --- | --- | --- |
-| A. Set the touch drag ratio before the first drag: apply `orbitStartDpr` at `pointerdown` (or when the view mounts on a coarse pointer, before any input) instead of at the first `change` | Moves the 11 ms resize out of the first move; at mount it leaves the first drag entirely | Low at press (a tap that never moves resizes for nothing; restore on release). At mount the still view would draw at 0.5, which changes the still look (ADR-295 decision 9 keeps the still view unchanged), so press-time is the safe form | S |
+| A. Set the touch drag ratio before the first drag: apply `orbitStartDpr` at `pointerdown` (or when the view mounts on a coarse pointer, before any input) instead of at the first `change` | Moves the 11 ms resize out of the first move; at mount it leaves the first drag entirely | Low-medium at press (a tap that never moves resizes for nothing and must restore and `invalidate()` on release, or `frameloop="demand"` leaves a blank frame, since a resize clears the canvas; the cost moves into the press task, which already holds the 13 ms raycast). At mount the still view would draw at 0.5, which changes the still look (ADR-295 decision 9 keeps the still view unchanged), so press-time is the safe form | S |
 | B. Keep the resize but split it from the first draw: resize in the press task, draw on the next frame | Spreads the resize and the first draw over two tasks, each under 50 ms if neither is near 50 alone | Low | S (same change as A at press) |
 | C. Cheaper press raycast: give R3F's raycast a bounding-box first pass, or set `raycast` only on what needs a press in the current mode | Cuts part of the 13 ms pointerdown task | Medium: selection and Move-mode drags depend on the press hits (`src/viewer/ViewerScene.tsx:1491`, `src/viewer/pieceDrag.ts:147-160`); a missed hit is a wrong selection | M |
 | D. Warm-up compile (`gl.compileAsync(scene, camera)`) after the scene mounts | Helps only if the profile shows a shader compile or link at drag start; the inventory found none (thin twins already warm) | Low | S |
@@ -206,7 +207,8 @@ Expected effects are qualitative; no number below was measured.
 
 ## Recommendation
 
-Try first:
+Try first (written before the profile; see `## Profile` for what was done: G built, A not needed while no first-drag
+long task shows):
 
 1. **A at press time (with B).** Apply the touch start ratio in the `pointerdown` capture listener that already exists
    (`src/viewer/dragGlue.ts:53-61`) rather than in the effect that runs after the first `change`
@@ -256,8 +258,20 @@ every run. The 55 ms first-drag task recorded in G-602 did not show in any run.
 
 No `compileShader`, `linkProgram` or `getProgramParameter` entry appears, so no first-use shader compile. The
 largest non-idle entry is `setSize`: the pixel-ratio drop during the drag (Inventory, `orbiting.ts`). Spread over the
-whole drag, it made no task longer than 50 ms in any of the eleven runs.
+whole drag, it made no task longer than 50 ms in any of the ten timed runs (the profile run reports the target met but
+no longest-task value). This profile covers the whole 3-second drag, not only its first 300 ms, and does not show
+when the `setSize` calls ran; R3F's own resize path also calls `setSize`, so their source is not proven.
 
-**Decision:** no code change in this goal. The target already holds in 10 of 10 runs, and moving the resize to the
+**First 300 ms, by script** (fix G, built in this goal: `drag-perf.mjs` now reports `firstFrames`, the long animation
+frames over 50 ms in the first 300 ms of the drag with their longest scripts). Three runs at load average 1.10 to 1.40:
+drag 4× at 57.1, 57.1 and 57.5 fps, longest task 0 ms, `firstFrames` empty in all three: no slow frame at the start of
+the drag.
+
+**Load:** the first ten runs started at load average 2.28 and ended near 1.9, just over the goal's threshold of 2 at
+the start. The ten C2 runs of the goal report and the three `firstFrames` runs ran below 2.
+
+**Decision:** no app code change in this goal; fix G (the measurement) is built. The target already holds in 10 of 10 runs, and moving the resize to the
 press (fix A) would move the `setSize` cost, not remove it, with nothing failing to show the gain. Fix A stays the
-first thing to try if a later run shows a first-drag long task again.
+first thing to try if a later run shows a first-drag long task again, and `firstFrames` will name its script. The
+cause of the 55 ms task seen on 2026-12-07 stays unexplained: the target is met by margin in these runs, not by a
+change, and ten runs of 10 against 8 of 10 the day before is within run-to-run noise.
