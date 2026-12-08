@@ -85,7 +85,8 @@ describe.each(WIDTHS)('history, templates and styles at %ipx (find-it, ADR-123)'
       within(templates).getByRole('button', { name: new RegExp(`History test ${width}`) }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(await screen.findByText(/Tap the plan to place/)).toBeTruthy();
+    // Placed right away, no banner (flow cost audit P4).
+    expect(screen.queryByText(/Tap the plan to place/)).toBeNull();
     expect((await piecesList(user, panel)).children).toHaveLength(2);
   });
 });

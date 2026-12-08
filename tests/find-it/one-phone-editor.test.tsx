@@ -56,7 +56,8 @@ describe.each(WIDTHS)('one phone editor at %ipx (find-it, ADR-312)', (width) => 
     const { user } = await renderApp(width);
     await newChest(user);
     expect(!!slider()).toBe(phone);
-    if (phone) expect(slider()!.getAttribute('aria-valuetext')).toBe('Collapsed');
+    // A piece just made starts with the sheet at Half (flow cost audit P1).
+    if (phone) expect(slider()!.getAttribute('aria-valuetext')).toBe('Half');
     for (const name of ['Find an action', 'Taller card', 'Close the card'])
       expect(screen.queryByRole('button', { name })).toBeNull();
     expect(screen.queryByRole('toolbar', { name: 'Editor bar' })).toBeNull();

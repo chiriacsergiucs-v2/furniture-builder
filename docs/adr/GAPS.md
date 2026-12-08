@@ -1730,18 +1730,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-617: Project commit takes 13-24 ms on a 60-item project
-
-- Status: Open
-- Origin: G-487 remainder (N435), 2026-11-27
-- Missing: After one view per state (N435), commitProject with buildProjectModel alone takes 13-24 ms for a 60-item edit, over the 10 ms target
-- Request: Architecture review I-03
-- Questions: Profile buildProjectModel and cache per item?
-- Suggested pick: Profile first; cache unchanged items' built models across commits
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low
-
 ### G-618: UI audit: signed-in, live-site and gesture states not captured
 
 - Status: Open
@@ -1801,18 +1789,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
-
-### G-625: prompt-to-goal skill is written but not run
-
-- Status: Open
-- Origin: N455, PR #376, user 2026-11-29
-- Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository
-- Request: a clean skill that can be used on any repo and on any user prompt
-- Questions: none
-- Suggested pick: Run prompt-to-goal on one prompt here, then run goal-runner on the goal it writes on the user's word
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
 
 ### G-626: Room walls have no thickness
 
@@ -1980,10 +1956,34 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N507, docs/research/2026-12-08-flow-cost-audit.md
-- Missing: None of the plan items P1-P14 is built; the audit was read-only on app code
+- Missing: P5-P14 are not built; P1-P4 were picked and built in N509 (user 2026-12-08: "P1–P4", "Place right away")
 - Request: come up with a plan how to adjust the switching between groups and the overall usage of the UI (user 2026-12-08)
-- Questions: Which plan items to build, and in which order?
-- Suggested pick: P1-P4 first (phone sheet, Structure on a phone, Room mode, placement): 84 of the measured points at 390 px
+- Questions: Which of P5-P14 to build next, and in which order?
+- Suggested pick: P5-P8 next, in the audit's order
 - Work: Medium-high
 - Impact: High
 - Necessity: Medium-high
+
+### G-696: Placing state unreachable after P4
+
+- Status: Open
+- Origin: N509
+- Missing: addPiece and insertTemplate no longer set placingItemId; the placing banner, placeAt, stopPlacing, the tapMode place branch and their texts (with ru entries) remain as unreachable code
+- Request: Place right away (user 2026-12-08, P4)
+- Questions: None
+- Suggested pick: Remove the placing state, banner and texts in one cleanup change
+- Work: Medium
+- Impact: Low
+- Necessity: Low-medium
+
+### G-697: one-phone-editor script needs a new overlap setup
+
+- Status: Open
+- Origin: N509
+- Missing: tools/one-phone-editor/find-it.mjs made an overlap by tapping the plan while placing the second chest; with P4 the chest is placed beside the first, so its Checks chip check fails until the overlap is made another way (for example From left in Position)
+- Request: Place right away (user 2026-12-08, P4)
+- Questions: None
+- Suggested pick: Set the second chest's From left to 0 in the sheet, then check the Checks chip
+- Work: Low-medium
+- Impact: Low
+- Necessity: Medium

@@ -580,7 +580,9 @@ export const useDesign = create<State>((rawSet, get) => {
       // A new piece follows the project settings (ADR-124).
       const item = makeItem(p, withSettings(d, p.settings), libraryId);
       commitProject({ ...p, items: [...p.items, item] });
-      set({ selectedItemId: item.id, placingItemId: item.id });
+      // Placed right away, to the right of the others (flow cost audit 2026-12-08, P4, user pick "Place right
+      // away"): no tap on the plan; Move moves it.
+      set({ selectedItemId: item.id, placingItemId: null });
     },
     addPieceAt: (d, x, z, libraryId, snapped) => {
       const p = get().project;
@@ -1117,7 +1119,8 @@ export const useDesign = create<State>((rawSet, get) => {
       const res = insertTemplate(p, tpl);
       if (!res.ids.length) return [];
       commitProject(res.project, t('Insert {name}', { name: tpl.name }));
-      set({ placingIds: res.ids, placingItemId: res.ids[0] });
+      // Placed right away where insertTemplate put them (P4); Move moves them.
+      set({ placingIds: [], placingItemId: null });
       get().selectItems(res.ids);
       return res.ids;
     },

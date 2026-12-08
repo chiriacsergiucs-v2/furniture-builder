@@ -72,17 +72,15 @@ describe('insert a project template into an open project (ADR-123)', () => {
     expect(validateProject(res.project)).toEqual([]);
   });
 
-  it('in the store: one undo step for insert and the tap that places it', () => {
+  it('in the store: one undo step; the template is placed right away (flow cost audit P4)', () => {
     const tpl = templateFromProject(run(['base-door', 'wall-cabinet']), 'Kit');
     s().openProject(run(['base-door']));
     const before = s().project!;
     const ids = s().insertTemplate(tpl);
     expect(ids).toHaveLength(2);
     expect(s().selectedItemIds).toEqual(ids);
-    expect(s().placingIds).toEqual(ids);
-    s().placeAt(3000, 500);
-    const placed = s().project!.items.filter((i) => ids.includes(i.id));
-    expect(Math.min(...placed.map((i) => i.position.x))).toBe(3000);
+    expect(s().placingIds).toEqual([]);
+    expect(s().placingItemId).toBeNull();
     expect(s().projectPast).toHaveLength(1);
     expect(s().projectPastNames).toEqual(['Insert Kit']);
     s().undoProject();

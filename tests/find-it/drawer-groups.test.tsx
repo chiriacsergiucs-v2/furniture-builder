@@ -123,7 +123,7 @@ describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
     expect(head()).not.toBeNull();
   });
 
-  it('on: Room is a project group; it shows the room and hides the pieces list (G-677)', async () => {
+  it('on: Room is a project group; it shows the room and keeps the pieces list (G-677, flow cost P3)', async () => {
     const { user } = await renderApp(width, { drawerGroups: true });
     await user.click(screen.getByLabelText('More'));
     await user.click(await screen.findByRole('button', { name: /New…/ }));
@@ -138,7 +138,8 @@ describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
     expect(within(bar).getByRole('button', { name: 'Room' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
-    expect(head()).toBeNull();
+    expect(head()).not.toBeNull();
+    expect(within(panel()).getByRole('button', { name: 'Add a piece' })).toBeTruthy();
     await user.click(within(bar).getByRole('button', { name: 'Material' }));
     expect(within(bar).getByRole('button', { name: 'Room' }).getAttribute('aria-pressed')).toBe(
       'false',

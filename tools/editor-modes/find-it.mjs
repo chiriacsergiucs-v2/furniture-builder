@@ -309,11 +309,11 @@ for (const [width, scheme] of [
   await page.waitForTimeout(300);
   ck(
     width,
-    'placing a piece switches to Compose',
+    'adding a piece switches to Compose and places it (no banner, P4)',
     (phone
       ? (await place('Editor').getAttribute('aria-current')) === 'page'
       : (await mode('Compose').getAttribute('aria-checked')) === 'true') &&
-      (await page.getByText('Tap the plan to place').isVisible()),
+      !(await page.getByText('Tap the plan to place').isVisible()),
   );
   ck(width, 'no sideways scroll (project)', await noSideScroll());
   await shot('placing');

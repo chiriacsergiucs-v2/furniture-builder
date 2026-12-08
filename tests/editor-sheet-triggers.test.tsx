@@ -172,24 +172,30 @@ describe('EditorWork sheet triggers at 390 px (MU-04, ADR-312)', () => {
     act(() => st().selectItem(a));
     expect(stop()).toBe('half');
   });
-  it('placing: a piece waiting to be placed closes the sheet to peek, and its selection does not open it', () => {
+  it('adding a piece places it right away and keeps the sheet where it was (flow cost audit P1, P4)', () => {
     projectWithTwo();
     renderEditor();
-    act(() => useUi.getState().askSheet('half'));
-    expect(stop()).toBe('half');
-    // addPiece selects the new piece and starts placing it in one step (ADR-056).
+    act(() => useUi.getState().askSheet('full'));
     act(() => st().addPiece(sideboard()));
-    expect(st().placingItemId).not.toBeNull();
+    expect(st().placingItemId).toBeNull();
+    expect(stop()).toBe('full');
+  });
+
+  it('placing: the sheet steps aside to peek, then goes back to the stop it left (P1)', () => {
+    const [a] = projectWithTwo();
+    renderEditor();
+    act(() => useUi.getState().askSheet('full'));
+    act(() => useDesign.setState({ placingItemId: a }));
     expect(stop()).toBe('peek');
-    // Placing puts the editor in Compose.
-    expect(useUi.getState().mode).toBe('compose');
+    act(() => st().stopPlacing());
+    expect(stop()).toBe('full');
   });
 
   it('placing from the Cut list place switches the mode back to Compose', () => {
-    projectWithTwo();
+    const [a] = projectWithTwo();
     act(() => useUi.getState().setMode('build'));
     renderEditor();
-    act(() => st().addPiece(sideboard()));
+    act(() => useDesign.setState({ placingItemId: a }));
     expect(useUi.getState().mode).toBe('compose');
   });
 
