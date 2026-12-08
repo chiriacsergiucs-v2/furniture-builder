@@ -2013,3 +2013,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-694: Flow components: order-free flows not played in a browser
+
+- Status: Open
+- Origin: N505, docs/research/2026-12-08-flow-components.md
+- Missing: No browser run plays a size-first, room-first, project and revisit flow; flows 12, 17, 23 and 25 (resize after later steps, a run after a resize, shrinking the room under placed pieces) are inferred, not run
+- Request: define all of the components that could define an entire flow (user 2026-12-08)
+- Questions: none
+- Suggested pick: One browser script per section of the doc, four flows, on the production preview
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
