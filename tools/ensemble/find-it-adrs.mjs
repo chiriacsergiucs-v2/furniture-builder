@@ -284,7 +284,7 @@ for (const width of [1440, 375]) {
   const unused = thick >= 0 ? thick : opts.findIndex(free);
   const boardIndex = unused >= 0 ? unused : opts.length > 1 ? 1 : 0;
   const boardName = opts[boardIndex].split(',')[0];
-  await click(finish.getByRole('radio', { name: 'Group', exact: true }));
+  await click(finish.getByRole('radio', { name: 'Material for: Group', exact: true }));
   await click(finish.getByRole('button', { name: 'Fronts', exact: true }));
   await board.selectOption({ index: boardIndex });
   await click(finish.getByRole('button', { name: 'Apply material' }));

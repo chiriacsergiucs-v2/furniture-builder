@@ -1121,7 +1121,8 @@ export const useDesign = create<State>((rawSet, get) => {
       commitProject(res.project, t('Insert {name}', { name: tpl.name }));
       // Placed right away where insertTemplate put them (P4); Move moves them.
       set({ placingIds: [], placingItemId: null });
-      get().selectItems(res.ids);
+      // Nothing stays selected: the row offers the project's actions again, not the template's (P9).
+      get().selectItem(null);
       return res.ids;
     },
     restoreProjectTo: (next) => {

@@ -27,6 +27,8 @@ export interface DrawerTarget {
   room?: boolean;
   /** Project pieces selected (0 in the piece editor). */
   pieces: number;
+  /** The selected pieces are exactly one group (ADR-148): its Width and Height show under Sizing (P11). */
+  group?: boolean;
   /** One display-only 3D model is selected in the project. */
   model?: boolean;
   /** The selected space of the open piece: a plain space, a divided one, or none (the whole piece). */
@@ -74,7 +76,9 @@ function offeredGroups(t: DrawerTarget): DrawerGroup[] {
         : [];
   if (t.where === 'piece')
     return t.space ? spaceGroups : ['sizing', 'construction', 'materials', 'results'];
-  if (t.pieces > 1) return ['selection', 'materials'];
+  // A group's size is its Sizing, as one piece's is (flow cost audit 2026-12-08, P11).
+  if (t.pieces > 1)
+    return t.group ? ['sizing', 'selection', 'materials'] : ['selection', 'materials'];
   // Inside a project piece, a space is edited: where the piece stands and its copies wait until the whole piece is
   // selected again, so the row fits a phone (drawer audit 2026-12-08, D21).
   if (t.pieces === 1)

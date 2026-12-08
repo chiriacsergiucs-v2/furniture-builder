@@ -20,9 +20,8 @@ export const ru_flows = {
   'Go back to the project to use its edit history':
     'Вернитесь в проект, чтобы пользоваться историей изменений',
   // Data-loss confirms (ADR-246)
-  'Change what goes here? The {what} settings of this space are reset.':
-    'Изменить содержимое? Настройки «{what}» этого пространства будут сброшены.',
-  Change: 'Изменить',
+  'The {what} settings of this space were reset.':
+    'Настройки «{what}» этого пространства сброшены.',
   'Remove the last parts and what is in them?': 'Удалить последние части и их содержимое?',
   'Remove the dividers? Only the first part keeps what is in it.':
     'Удалить перегородки? Содержимое сохранится только у первой части.',

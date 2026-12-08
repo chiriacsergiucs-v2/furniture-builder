@@ -247,6 +247,7 @@ export const ru_project = {
   'Remove the room': 'Убрать комнату',
   // ADR-160: the side panel reordered by use.
   'All pieces ({n})': 'Все изделия ({n})',
+  'Back to the pieces': 'Назад к изделиям',
   'Previous piece': 'Предыдущее изделие',
   'Next piece': 'Следующее изделие',
   '{w} × {d} mm of floor, {h} mm high': '{w} × {d} мм пола, высота {h} мм',

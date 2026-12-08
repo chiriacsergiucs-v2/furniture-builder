@@ -52,7 +52,8 @@ for (const width of [1280, 390]) {
     'Scopes Part and Item for a single piece, no Group or Whole project',
     (await scopes.getByRole('radio', { name: 'Part', exact: true }).count()) === 1 &&
       (await scopes.getByRole('radio', { name: 'Item', exact: true }).count()) === 1 &&
-      (await scopes.getByRole('radio', { name: 'Group', exact: true }).count()) === 0 &&
+      (await scopes.getByRole('radio', { name: 'Material for: Group', exact: true }).count()) ===
+        0 &&
       (await scopes.getByRole('radio', { name: 'Whole project', exact: true }).count()) === 0,
   );
   const chips = md.getByRole('group', { name: 'Parts' });
@@ -145,13 +146,13 @@ for (const width of [1280, 390]) {
     'Scopes Part / Item / Group / Whole project in a project',
     (
       await Promise.all(
-        ['Part', 'Item', 'Group', 'Whole project'].map((n) =>
+        ['Part', 'Item', 'Material for: Group', 'Whole project'].map((n) =>
           scopes.getByRole('radio', { name: n, exact: true }).isVisible(),
         ),
       )
     ).every(Boolean),
   );
-  const group = scopes.getByRole('radio', { name: 'Group', exact: true });
+  const group = scopes.getByRole('radio', { name: 'Material for: Group', exact: true });
   check(width, 'Group is enabled for a piece in a run of two', await group.isEnabled());
   await group.click();
   await chips.getByRole('button', { name: 'Fronts', exact: true }).click();

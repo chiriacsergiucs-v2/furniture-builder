@@ -90,5 +90,16 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     expect(
       useDesign.getState().model.diagnostics.some((d) => d.code === 'doors-behind-doors'),
     ).toBe(false);
+    // The handles of every section are set here at once (flow cost audit 2026-12-08, P8).
+    const handles = screen.getByRole('radiogroup', { name: 'Handles on the doors' });
+    await user.click(within(handles).getByRole('radio', { name: 'Knob' }));
+    const after = useDesign.getState().design.product;
+    if (after.kind !== 'cabinet' || after.params.interior.kind !== 'split')
+      throw new Error('split');
+    expect(
+      after.params.interior.children.map((k) =>
+        k.kind === 'drawers' ? 'drawers' : k.handle?.kind,
+      ),
+    ).toEqual(['knob', 'drawers', 'knob']);
   });
 });

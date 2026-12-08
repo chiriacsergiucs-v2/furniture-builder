@@ -78,7 +78,7 @@ describe('insert a project template into an open project (ADR-123)', () => {
     const before = s().project!;
     const ids = s().insertTemplate(tpl);
     expect(ids).toHaveLength(2);
-    expect(s().selectedItemIds).toEqual(ids);
+    expect(s().selectedItemIds).toEqual([]); // nothing stays selected (P9)
     expect(s().placingIds).toEqual([]);
     expect(s().placingItemId).toBeNull();
     expect(s().projectPast).toHaveLength(1);

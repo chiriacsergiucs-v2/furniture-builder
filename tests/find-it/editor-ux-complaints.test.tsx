@@ -95,19 +95,18 @@ async function tapUntilContents(c: ReturnType<typeof counter>) {
   return c.n;
 }
 
-/** Contents › Drawers, then Change in the reset question (a shelves space has settings to lose, ADR-246). */
+/** Contents › Drawers: done at once, the notice offers Undo (flow cost audit P10; was a question, ADR-246). */
 async function chooseDrawers(c: ReturnType<typeof counter>) {
   await c.tap(within(whatGoesHere()!).getByRole('radio', { name: 'Drawers' }));
-  const ask = await screen.findByRole('dialog', { name: 'Confirm' });
-  expect(ask.textContent).toContain('Change what goes here?');
-  await c.tap(within(ask).getByRole('button', { name: 'Change' }));
+  expect(screen.queryByRole('dialog', { name: 'Confirm' })).toBeNull();
+  expect(await screen.findByText('The shelves settings of this space were reset.')).toBeTruthy();
   await waitFor(() =>
     expect(screen.getAllByRole('button', { name: /^3 drawers space, / })).toHaveLength(1),
   );
 }
 
 describe('complaints (1) and (3): breadcrumb and Contents at 390 px (ADR-312)', () => {
-  it('on the drawing: the sheet opens itself on the space, Contents first; 2 taps to Contents, 4 to drawers', async () => {
+  it('on the drawing: the sheet opens itself on the space, Contents first; 2 taps to Contents, 3 to drawers', async () => {
     const { user } = await open();
     await freshPiece(user);
     const c = counter(user);
@@ -124,13 +123,13 @@ describe('complaints (1) and (3): breadcrumb and Contents at 390 px (ADR-312)', 
     );
     // The path and Up one level were removed (user 2026-12-07); the peek row names the space.
     expect(peekRow()!.textContent).toBe('Selected: Interior');
-    // From the tapped space: Drawers is 1 tap, plus the reset confirm (2).
+    // From the tapped space: Drawers is 1 tap; no reset confirm, the notice offers Undo (flow cost audit P10).
     c.n = 0;
     await chooseDrawers(c);
-    expect(c.n).toBe(2);
+    expect(c.n).toBe(1);
   });
 
-  it('from the panel: peek row › Edit the interior = 2 taps to Contents, 4 to drawers', async () => {
+  it('from the panel: peek row › Edit the interior = 2 taps to Contents, 3 to drawers', async () => {
     const { user } = await open();
     await freshPiece(user);
     const c = counter(user);
@@ -141,7 +140,7 @@ describe('complaints (1) and (3): breadcrumb and Contents at 390 px (ADR-312)', 
     expect(panelUp()).toBe(true);
     expect(c.n).toBe(2);
     await chooseDrawers(c);
-    expect(c.n).toBe(4);
+    expect(c.n).toBe(3);
   });
 
   // "A deeper space reads piece / … / level, and a tapped crumb selects" removed (user 2026-12-07): no path.

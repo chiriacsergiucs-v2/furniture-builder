@@ -13,6 +13,7 @@ import {
 } from '../store/drawerGroups';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { findInProduct } from '../core/design';
+import { groupOf, sameIds } from '../core/selection';
 
 /**
  * Drawer groups (ADR-313): a row of group buttons heads the editor drawer, one per category of actions the selection
@@ -94,6 +95,11 @@ function useDrawerTarget(): DrawerTarget {
       s.selectedItemIds.length === 1 &&
       !!s.project?.models?.some((m) => m.id === s.selectedItemId),
   );
+  const group = useDesign((s) => {
+    if (!inProject || !s.project || s.selectedItemIds.length < 2) return false;
+    const g = groupOf(s.project, s.selectedItemIds[0]);
+    return !!g && sameIds(g.itemIds, s.selectedItemIds);
+  });
   const pinnedId = useUi((s) => s.pinnedId);
   const space = useDesign((s) => {
     // In a project only the drilled piece's spaces count (ADR-088).
@@ -106,7 +112,16 @@ function useDrawerTarget(): DrawerTarget {
   });
   // A desktop shows the outputs beside the drawer, so Results is not offered there (drawer audit 2026-12-08, D2).
   const outputsShown = !useMediaQuery(PHONE);
-  return { where: inProject ? 'project' : 'piece', kit, room, pieces, model, space, outputsShown };
+  return {
+    where: inProject ? 'project' : 'piece',
+    kit,
+    room,
+    pieces,
+    group,
+    model,
+    space,
+    outputsShown,
+  };
 }
 
 /** The groups offered now and the one shown, or `on: false` when the flag is off or nothing is offered. */

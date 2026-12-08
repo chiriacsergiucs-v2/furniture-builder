@@ -5453,3 +5453,15 @@ highest id in either file.
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-695: Flow cost plan P1-P14 not picked
+
+- Status: Done (2026-12-08: P1-P4 built in N509; P5, P7-P9, P10 for the Contents reset, P11-P14 built in N512; P6 is G-698 and P10's front question is G-699)
+- Origin: N507, docs/research/2026-12-08-flow-cost-audit.md
+- Missing: P5-P14 are not built; P1-P4 were picked and built in N509 (user 2026-12-08: "P1–P4", "Place right away")
+- Request: come up with a plan how to adjust the switching between groups and the overall usage of the UI (user 2026-12-08)
+- Questions: Which of P5-P14 to build next, and in which order?
+- Suggested pick: P5-P8 next, in the audit's order
+- Work: Medium-high
+- Impact: High
+- Necessity: Medium-high

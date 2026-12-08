@@ -1976,18 +1976,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-695: Flow cost plan P1-P14 not picked
-
-- Status: Open
-- Origin: N507, docs/research/2026-12-08-flow-cost-audit.md
-- Missing: P5-P14 are not built; P1-P4 were picked and built in N509 (user 2026-12-08: "P1–P4", "Place right away")
-- Request: come up with a plan how to adjust the switching between groups and the overall usage of the UI (user 2026-12-08)
-- Questions: Which of P5-P14 to build next, and in which order?
-- Suggested pick: P5-P8 next, in the audit's order
-- Work: Medium-high
-- Impact: High
-- Necessity: Medium-high
-
 ### G-696: Placing state unreachable after P4
 
 - Status: Open
@@ -2011,3 +1999,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Medium
+
+### G-698: Phone Cut list results inside the drawer (flow cost P6)
+
+- Status: Open
+- Origin: N512
+- Missing: On a phone the results are still their own place (Cut list); the next edit first goes back to Editor (+2 per flow). The Results group already opens each output as a card over the drawing (ADR-288); P6 would route Cut list there or drop the place
+- Request: Flow cost plan P1-P14 (user 2026-12-08)
+- Questions: Keep the Cut list place and also open results in the drawer, or remove the place from the phone bar?
+- Suggested pick: Keep the place; add a Results shortcut in the peek row
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-699: Front on a divided space: default instead of the question (flow cost P10, P-b)
+
+- Status: Open
+- Origin: N512
+- Missing: Pair, Sliding or Door on a divided space still asks 'each section, or one across the whole space?'; P10 asked for Undo instead of the prompt, which needs a default choice
+- Request: Flow cost plan P10 (user 2026-12-08)
+- Questions: Which default: one front across the whole space, or one on each section?
+- Suggested pick: One across the whole space, with Undo and a 'Put one on each section' link in the notice
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low-medium
