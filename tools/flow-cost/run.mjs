@@ -1155,6 +1155,7 @@ for (const width of widths) {
       problems: run.problems,
       stopped,
     });
+    writeFileSync(`${out}/flow-cost.json`, JSON.stringify({ cost: COST, runs: all }, null, 1));
     console.log(
       `${id} ${width} ${title}: ${run.cost} pts, ${run.problems.filter((p) => p.kind === 'dead end').length} dead ends`,
     );
