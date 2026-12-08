@@ -369,10 +369,8 @@ export function EditorWork({
     setSheetStop('peek');
   }, [setPiecesOpen]);
 
-  // A piece waiting to be placed (ADR-056) or a room being drawn (ADR-059) is done on the plan, in Compose.
-  const tapMode = useDesign((s) =>
-    s.placingItemId ? `place:${s.placingItemId}` : s.drawingRoom ? 'draw' : '',
-  );
+  // A room being drawn (ADR-059) is done on the plan, in Compose.
+  const tapMode = useDesign((s) => (s.drawingRoom ? 'draw' : ''));
   // Choosing a piece or a space opens the phone sheet to half so its editor shows (user 2026-11-14, replaces the
   // 2026-11-09 peek-only rule).
   const selKey = inProject ? selectedItemId : selectedId;
@@ -380,7 +378,7 @@ export function EditorWork({
   const [lastSel, setLastSel] = useState(selKey);
   if (tapMode !== lastTap) {
     setLastTap(tapMode);
-    // Placing a piece or drawing the room needs the plan: on a phone the sheet steps aside.
+    // Drawing the room needs the plan: on a phone the sheet steps aside.
     if (tapMode) {
       setView(bringDrawingForward);
       stepAside();

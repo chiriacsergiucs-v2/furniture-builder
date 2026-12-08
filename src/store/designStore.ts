@@ -423,9 +423,7 @@ export const useDesign = create<State>((rawSet, get) => {
       projectFuture,
       projectPastNames,
       projectFutureNames,
-      placingIds: [],
       projectDirtyAt: Date.now(),
-      placingItemId: null,
       notice: null,
       // The selected pieces that still exist stay selected (ADR-097), the main one first.
       ...(() => {
@@ -480,9 +478,7 @@ export const useDesign = create<State>((rawSet, get) => {
     projectFuture: [],
     projectPastNames: [],
     projectFutureNames: [],
-    placingIds: [],
     sessionBase: null,
-    placingItemId: null,
     drawingRoom: null,
     roomWall: null,
     scalingPlan: null,
@@ -511,7 +507,6 @@ export const useDesign = create<State>((rawSet, get) => {
         projectFuture: [],
         projectPastNames: [],
         projectFutureNames: [],
-        placingIds: [],
         sessionBase: null,
       });
     },
@@ -562,9 +557,7 @@ export const useDesign = create<State>((rawSet, get) => {
         projectFuture: [],
         projectPastNames: [],
         projectFutureNames: [],
-        placingIds: [],
         sessionBase: p,
-        placingItemId: null,
         drawingRoom: null,
         scalingPlan: null,
         notice: null,
@@ -582,7 +575,7 @@ export const useDesign = create<State>((rawSet, get) => {
       commitProject({ ...p, items: [...p.items, item] });
       // Placed right away, to the right of the others (flow cost audit 2026-12-08, P4, user pick "Place right
       // away"): no tap on the plan; Move moves it.
-      set({ selectedItemId: item.id, placingItemId: null });
+      set({ selectedItemId: item.id });
     },
     addPieceAt: (d, x, z, libraryId, snapped) => {
       const p = get().project;
@@ -594,7 +587,7 @@ export const useDesign = create<State>((rawSet, get) => {
       const item: ProjectItem = { ...made, position };
       // A snapped drop against a valid neighbour connects them (ADR-168), in the same step.
       commitProject(settleConnections({ ...p, items: [...p.items, item] }, [item.id], !!snapped));
-      set({ selectedItemId: item.id, placingItemId: null });
+      set({ selectedItemId: item.id });
     },
     updateItem: (id, patch) => {
       const p = get().project;
@@ -1120,7 +1113,6 @@ export const useDesign = create<State>((rawSet, get) => {
       if (!res.ids.length) return [];
       commitProject(res.project, t('Insert {name}', { name: tpl.name }));
       // Placed right away where insertTemplate put them (P4); Move moves them.
-      set({ placingIds: [], placingItemId: null });
       get().selectItems(res.ids);
       return res.ids;
     },

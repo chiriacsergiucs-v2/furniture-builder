@@ -68,7 +68,7 @@ export function useEditorShortcuts(page: Page) {
       // Ctrl/Cmd+D duplicates the piece selected in a project (ADR-069).
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
         const st = useDesign.getState();
-        const busy = st.placingItemId || st.drawingRoom;
+        const busy = st.drawingRoom;
         if (
           !e.repeat &&
           page === 'editor' &&
@@ -86,7 +86,7 @@ export function useEditorShortcuts(page: Page) {
       // Ctrl/Cmd+A selects every piece of the open project (ADR-097).
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
         const st = useDesign.getState();
-        if (page === 'editor' && st.project && !st.editingItemId && !st.placingItemId) {
+        if (page === 'editor' && st.project && !st.editingItemId) {
           e.preventDefault();
           st.selectAll();
         }

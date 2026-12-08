@@ -148,11 +148,8 @@ export function RoomPlan({
   );
   const select = useDesign((s) => s.selectItem);
   const tapItem = useDesign((s) => s.tapItem);
-  const placingId = useDesign((s) => s.placingItemId);
-  const placeAt = useDesign((s) => s.placeAt);
   const [hover, setHover] = useState<{ x: number; z: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const placing = pm.pieces.find((pc) => pc.item.id === placingId);
   const room = useDesign((s) => s.project?.room);
   const drawing = useDesign((s) => s.drawingRoom);
   const wallPick = useDesign((s) => s.roomWall);
@@ -163,7 +160,7 @@ export function RoomPlan({
   const planPicture = useDesign((s) => s.project?.planPicture);
   const pictureRect = usePlanPictureRect(planPicture);
   const board = useBoardFills(pm.pieces);
-  const tapping = !!placing || !!drawing || !!scaling;
+  const tapping = !!drawing || !!scaling;
   const moveItemBy = useDesign((s) => s.moveItemBy);
   // Shared with the 3D view (ADR-205): one Clearances switch shows the zones in both.
   const [showZones, setShowZones] = useClearances();
@@ -173,7 +170,7 @@ export function RoomPlan({
   const notice = useDesign((s) => s.notice);
   /** The press or drag in progress (ADR-065); the ref keeps pointer handlers in step between renders. */
   const [pressed, setDragState] = useState<DragGesture | null>(null);
-  // Tap modes (placing a new piece, drawing the room) turn dragging off (ADR-056, ADR-059).
+  // Tap modes (drawing the room, scaling the plan picture) turn dragging off (ADR-059, ADR-208).
   const drag = tapping ? null : pressed;
   const dragRef = useRef<DragGesture | null>(null);
   // Snapping (ADR-070): the Snap toggle, and Alt held while dragging to place freely.
@@ -464,12 +461,7 @@ export function RoomPlan({
                   if (planPicture) addScalePoint(roomToPicture(planPicture, p.x, p.z));
                   return;
                 }
-                if (drawing) {
-                  addCorner(p.x, p.z);
-                  return;
-                }
-                setHover(null);
-                placeAt(p.x, p.z);
+                if (drawing) addCorner(p.x, p.z);
               }
             : undefined
         }
@@ -785,15 +777,6 @@ export function RoomPlan({
               </text>
             )}
           </g>
-        )}
-        {placing && hover && (
-          <rect
-            className="place-ghost"
-            x={hover.x}
-            y={hover.z}
-            width={placing.bounds.w}
-            height={placing.bounds.d}
-          />
         )}
         <Dim x1={x0} x2={x1} y={z1 + pad * 0.7} fontSize={dfs} label={`${x1 - x0}`} />
         <DimV y1={z0} y2={z1} x={x0 - pad * 0.6} fontSize={dfs} label={`${z1 - z0}`} />

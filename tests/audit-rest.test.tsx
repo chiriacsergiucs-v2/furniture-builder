@@ -167,8 +167,6 @@ describe('ADR-254 construction fields', () => {
       const list = await screen.findByRole('dialog', { name: 'Add a piece' });
       await user.click(within(list).getAllByRole('button', { name: what })[0]);
       await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a piece' })).toBeNull());
-      const right = screen.queryByRole('button', { name: 'Place to the right' });
-      if (right) await user.click(right);
     }
     const { useDesign } = await import('../src/store/designStore');
     const st = () => useDesign.getState();

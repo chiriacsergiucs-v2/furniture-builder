@@ -1964,18 +1964,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: High
 - Necessity: Medium-high
 
-### G-696: Placing state unreachable after P4
-
-- Status: Open
-- Origin: N509
-- Missing: addPiece and insertTemplate no longer set placingItemId; the placing banner, placeAt, stopPlacing, the tapMode place branch and their texts (with ru entries) remain as unreachable code
-- Request: Place right away (user 2026-12-08, P4)
-- Questions: None
-- Suggested pick: Remove the placing state, banner and texts in one cleanup change
-- Work: Medium
-- Impact: Low
-- Necessity: Low-medium
-
 ### G-697: one-phone-editor script needs a new overlap setup
 
 - Status: Open

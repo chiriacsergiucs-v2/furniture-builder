@@ -234,9 +234,7 @@ describe('snap off or Alt held (ADR-070)', () => {
   beforeEach(() => {
     st().openProject(newProject('Snap'));
     st().addPiece(t('base-door'));
-    st().stopPlacing();
     st().addPiece(t('base-door'));
-    st().stopPlacing();
   });
   it('the drop is exactly the ADR-065 drop; with snap on it is flush, in one undo step', () => {
     const p = st().project!;

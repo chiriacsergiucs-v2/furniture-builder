@@ -4461,14 +4461,6 @@ button.tile:hover {
 .plan svg.placing {
   cursor: crosshair;
 }
-.plan .place-ghost {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 6 4;
-  vector-effect: non-scaling-stroke;
-  pointer-events: none;
-}
 .plan .blocked-clearance {
   fill: var(--error-soft);
   fill-opacity: 0.5;
