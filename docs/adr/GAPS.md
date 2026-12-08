@@ -2014,19 +2014,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low
 
-### G-685: Catalog page at 390 px is 20641 px tall as it opens, over the 17 000 px check
-
-- Status: Open
-- Origin: N493 browser run (catalog-flows), 2026-12-07
-- Missing: catalog-flows: FAIL 390px page under 17 000 px tall as it opens (paged, N311) — 20641 px. Paging works (at most 4 families per room group); groups are taller (Kitchen 3605 px, Hallway 3424). N311 measured 15996 px; the 17 000 limit was an agent's pick.
-- Request: User 2026-12-07: Fix it (G-684)
-- Questions: Shorten the catalog page at 390 px, or raise the limit to fit the current catalog?
-- Suggested pick: Ask the user
-- Note 2026-12-07 (goal "auto accept recommended"): the suggested pick is "Ask the user", so there is nothing to auto-accept; asked in the session reply.
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low-medium
-
 ### G-689: Room from 3D model: the user's own GLB files not checked on the live URL
 
 - Status: Open

@@ -5294,6 +5294,19 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-685: Catalog page at 390 px is 20641 px tall as it opens, over the 17 000 px check
+
+- Status: Done (N497, 2026-12-07: user pick "Raise the limit"; catalog-flows checks under 22 000 px, 35/35 in Chromium on the production preview)
+- Origin: N493 browser run (catalog-flows), 2026-12-07
+- Missing: catalog-flows: FAIL 390px page under 17 000 px tall as it opens (paged, N311) — 20641 px. Paging works (at most 4 families per room group); groups are taller (Kitchen 3605 px, Hallway 3424). N311 measured 15996 px; the 17 000 limit was an agent's pick.
+- Request: User 2026-12-07: Fix it (G-684)
+- Questions: Shorten the catalog page at 390 px, or raise the limit to fit the current catalog?
+- Suggested pick: Ask the user
+- Note 2026-12-07 (goal "auto accept recommended"): the suggested pick is "Ask the user", so there is nothing to auto-accept; asked in the session reply.
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low-medium
+
 ### G-686: look-render at 1280 px exceeds the 300 s browser-run cap
 
 - Status: Done (N495, 2026-12-07: run by me in the background with no 300 s cap: tools/look-render/find-it.mjs at 1280 px 16/16 in Chromium on the production preview, the whole 1280 × 720 render and Save PNG (render.png 1280×720), no requests leave the device; 390 px passed 16/16 before. The cap was the agent run's, not pnpm regress, which reads the script's regress-timeout: 3300)

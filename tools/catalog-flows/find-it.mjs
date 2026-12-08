@@ -124,9 +124,11 @@ try {
       `${cards.columns} columns`,
     );
     if (phone) {
+      // 17 000 px (N311, 15 996 px then) raised to 22 000 px for the grown catalog (20 641 px on 2026-12-07; user pick
+      // "Raise the limit", G-685). Paging still caps each room group at 4 families.
       check(
-        'page under 17 000 px tall as it opens (paged, N311)',
-        pageHeight < 17000,
+        'page under 22 000 px tall as it opens (paged, N311)',
+        pageHeight < 22000,
         `${pageHeight} px`,
       );
     }
