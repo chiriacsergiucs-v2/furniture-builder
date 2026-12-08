@@ -1987,14 +1987,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-694: Flow components: order-free flows not played in a browser
+### G-695: Flow cost plan P1-P14 not picked
 
 - Status: Open
-- Origin: N505, docs/research/2026-12-08-flow-components.md
-- Missing: No browser run plays a size-first, room-first, project and revisit flow; flows 12, 17, 23 and 25 (resize after later steps, a run after a resize, shrinking the room under placed pieces) are inferred, not run
-- Request: define all of the components that could define an entire flow (user 2026-12-08)
-- Questions: none
-- Suggested pick: One browser script per section of the doc, four flows, on the production preview
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
+- Origin: N507, docs/research/2026-12-08-flow-cost-audit.md
+- Missing: None of the plan items P1-P14 is built; the audit was read-only on app code
+- Request: come up with a plan how to adjust the switching between groups and the overall usage of the UI (user 2026-12-08)
+- Questions: Which plan items to build, and in which order?
+- Suggested pick: P1-P4 first (phone sheet, Structure on a phone, Room mode, placement): 84 of the measured points at 390 px
+- Work: Medium-high
+- Impact: High
+- Necessity: Medium-high
