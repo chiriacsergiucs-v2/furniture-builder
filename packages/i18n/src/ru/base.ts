@@ -10,7 +10,6 @@ export const ru_base = {
   'Top@@side': 'Сверху',
   'Top@@panel': 'Крышка',
   'Top@@table': 'Столешница',
-  'Both@@view': 'Оба',
   'Parts@@split': 'Части',
   'None.': 'Нет.',
   none: 'нет',

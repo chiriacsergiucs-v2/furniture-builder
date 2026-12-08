@@ -13,7 +13,9 @@ export interface Ask {
   /** The safe answer is the default: it takes the focus, so Enter keeps (ADR-203, G-469). */
   cancelFirst?: boolean;
   input?: string;
-  resolve: (v: string | boolean | null) => void;
+  /** A third answer between Cancel and the confirm button; choosing it resolves 'alt' (N501, a front on a divided space). */
+  altLabel?: string;
+  resolve: (v: string | boolean | null | 'alt') => void;
 }
 /** The question on screen, if any (ADR-030). */
 export const useAsk = create<{ ask: Ask | null }>(() => ({ ask: null }));

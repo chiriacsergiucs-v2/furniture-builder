@@ -241,12 +241,10 @@ export function EditorWork({
   // Seams and lit parts the 3D view draws (ADR-230), shown as data attributes for the find-it scripts.
   const seams = useViewStore((s) => s.seams);
   const lit = useViewStore((s) => s.lit);
-  const wide = useMediaQuery('(min-width: 1500px)');
   const [has3d] = useState(webglAvailable);
-  // The View switch (ADR-081, ADR-144): 2D · 3D · Both, the same in both modes. The choice stays when the mode
-  // changes (G-266); only crossing 1500 px starts again from the default (G-268).
-  const [view, setView] = useState<StageView>(() => defaultView(wide, has3d));
-  const [lastWide, setLastWide] = useState(wide);
+  // The View switch (ADR-081, ADR-144): the drawing · 3D, the same in both modes, 3D first (user 2026-12-08, N501).
+  // The choice stays when the mode changes (G-266).
+  const [view, setView] = useState<StageView>(() => defaultView(has3d));
   // The phone Compose sheet's stop (ADR-211, G-027): peek, half (today's open sheet) or full.
   const [sheetStop, setSheetStop] = useState<SheetStop>('peek');
   const sheetOpen = sheetStop !== 'peek';
@@ -330,11 +328,7 @@ export function EditorWork({
     if (sheetAsk) setSheetStop(sheetAsk.stop);
   }
   const setSheetOpen = (open: boolean) => setSheetStop(open ? 'half' : 'peek');
-  if (wide !== lastWide) {
-    setLastWide(wide);
-    setView(defaultView(wide, has3d));
-  }
-  // 3D mounts only while 3D or Both is shown, in either mode, phone included (ADR-014, G-267).
+  // 3D mounts only while 3D is shown, in either mode, phone included (ADR-014, G-267).
   const shown = view;
   // A project's drawing has its own tool row (Snap, Select, Clearances): Doors and fronts joins it there (ADR-109).
   const frontsInPlan = inProject && mode === 'compose' && showsDrawing(shown);
@@ -477,10 +471,7 @@ export function EditorWork({
           </DrawerGroupsFrame>
         </div>
       </aside>
-      <section
-        className={`stage ${shown === 'both' ? 'both' : ''} ${piecesShown ? 'with-pieces' : ''}`}
-        aria-label={t('Drawing')}
-      >
+      <section className={`stage ${piecesShown ? 'with-pieces' : ''}`} aria-label={t('Drawing')}>
         {piecesShown && (
           <PieceList
             onBrowse={() => {
@@ -498,7 +489,7 @@ export function EditorWork({
           frontsInPlan={frontsInPlan}
           compact={phone || short}
         />
-        <div className={`views ${shown === 'both' ? 'both' : ''}`}>
+        <div className="views">
           <div className={`view front ${showsDrawing(shown) ? 'active' : ''}`}>
             {inProject ? (
               <DrawingPlan fronts={frontsInPlan} card={!(phone && shows3d(shown))} />

@@ -449,7 +449,6 @@ export const ru_shell = {
     'План: комната сверху, чтобы расставлять и выбирать предметы',
   '3D: the whole model in 3D, to turn and look at it':
     '3D: вся модель в 3D, чтобы вращать и осматривать её',
-  'Both: the drawing and the 3D view side by side': 'Оба: чертёж и 3D-вид рядом',
   // Size tags (ADR-284).
   'Width {n} mm': 'Ширина {n} мм',
   'Height {n} mm': 'Высота {n} мм',

@@ -53,6 +53,35 @@ function sheetEditorUnlessChosen() {
   } catch {
     /* storage blocked: the app falls back to its default */
   }
+  // The editor opens on 3D since the user removed Both (2026-12-08, N501); scripts written before then tap the drawing,
+  // which was the default below 1500 px. Once per page load, when the View switch first shows with 3D chosen, pick the
+  // drawing (Front, or Plan in a project), as that default did; later choices are the script's own. A script that
+  // tests the app's own default launches with `{ appDefault: true }`, or stores `fb:scriptView` = `app` in its own
+  // init script (read when the switch shows, after every init script ran). Not an app setting: the app never reads it.
+  const pickDrawing = () => {
+    const group = document.querySelector('[role="radiogroup"][aria-label="View"]');
+    if (!group) return false;
+    try {
+      if (localStorage.getItem('fb:scriptView') === 'app') return true;
+    } catch {
+      /* storage blocked: pick the drawing */
+    }
+    const radios = [...group.querySelectorAll('[role="radio"]')];
+    const three = radios.find((r) => r.textContent?.trim() === '3D');
+    const drawing = radios.find((r) => /^(Front|Plan)$/.test(r.textContent?.trim() ?? ''));
+    if (three?.getAttribute('aria-checked') === 'true' && drawing && !drawing.disabled)
+      drawing.click();
+    return true;
+  };
+  const watch = () => {
+    if (pickDrawing()) return;
+    const obs = new MutationObserver(() => {
+      if (pickDrawing()) obs.disconnect();
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+  else watch();
 }
 
 /**

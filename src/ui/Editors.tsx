@@ -7,7 +7,8 @@ import { RULE_DEFAULTS } from '../core/rules';
 import { seatingDefaults } from '../core/frame';
 import { t, tr } from '@furniture-builder/i18n';
 import { holdsSomething } from '../core/design';
-import { askConfirm } from './Confirm';
+import { askChoice, askConfirm } from './Confirm';
+import { frontOnEachSection, frontOverWhole, sectionsForFronts } from '../core/sectionFronts';
 import { boardLabel } from '../core/boards';
 import type {
   ApplianceNiche,
@@ -51,8 +52,15 @@ export function FrontEditor({
 }) {
   const f = space.front;
   const set = (front: Front | null) => onChange((s) => ({ ...s, front }));
+  const sections = sectionsForFronts(space);
+  const eachHasFront = !f && sections.length > 0 && sections.every((c) => !!c.front);
   return (
     <>
+      {eachHasFront && (
+        <p className="hint">
+          {t('Each section has its own front: select a section to change it.')}
+        </p>
+      )}
       <Segmented<FrontKind>
         label={t('Front')}
         value={frontKind(f)}
@@ -63,8 +71,8 @@ export function FrontEditor({
           { value: 'sliding', label: t('Sliding') },
           { value: 'flap', label: t('Flap') },
         ]}
-        onChange={(k) =>
-          set(
+        onChange={(k) => {
+          const front: Front | null =
             k === 'none'
               ? null
               : k === 'doors1'
@@ -73,9 +81,22 @@ export function FrontEditor({
                   ? { ...(f?.kind === 'doors' ? f : {}), kind: 'doors', count: 2 }
                   : k === 'sliding'
                     ? { kind: 'sliding', count: 2 }
-                    : { kind: 'flap', count: 1, direction: 'up' },
-          )
-        }
+                    : { kind: 'flap', count: 1, direction: 'up' };
+          // A divided space asks: one front across it all, or one on each section (N501).
+          if (!front || sections.length === 0) return set(front);
+          void askChoice(
+            t(
+              'This space is divided into {n} sections. Put the front on each section, or one across the whole space?',
+              {
+                n: space.kind === 'split' ? space.children.length : sections.length,
+              },
+            ),
+            { confirmLabel: t('Each section'), altLabel: t('Whole space') },
+          ).then((pick) => {
+            if (pick === 'confirm') onChange((s) => frontOnEachSection(s, front));
+            else if (pick === 'alt') onChange((s) => frontOverWhole(s, front));
+          });
+        }}
       />
       {f?.kind === 'doors' && f.count === 1 && (
         <Segmented<'left' | 'right'>

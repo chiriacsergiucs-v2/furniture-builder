@@ -464,7 +464,7 @@ await run('N318', PHONE, 'no empty Options in 2D', async (page, ok) => {
   const options = page.getByText('Options', { exact: true });
   let shown = 0;
   for (let i = 0; i < (await options.count()); i++) if (await visible(options.nth(i))) shown++;
-  ok('no "Options" menu beside 2D · 3D · Both', shown === 0, `${shown}`);
+  ok('no "Options" menu beside the View switch', shown === 0, `${shown}`);
 });
 
 // N318 (G-519): Escape in the Save as project template form closes the form, not Settings.

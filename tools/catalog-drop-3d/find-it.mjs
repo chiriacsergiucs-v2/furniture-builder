@@ -55,7 +55,7 @@ for (const width of [1440]) {
     await page.waitForTimeout(500);
   };
 
-  // 1. Bare app → new project → Compose → Add a piece → Both; the 3D view is on screen beside the plan.
+  // 1. Bare app → new project → Compose → Add a piece → 3D; the 3D view is on screen beside the list.
   await page.goto(url);
   await click(btn('Create a new project'));
   await page.locator('dialog[open] input').fill(`Drop 3D ${width}`);
@@ -77,8 +77,8 @@ for (const width of [1440]) {
   await page.waitForTimeout(200);
   check(width, '"Add a piece" opens the piece list', await list.isVisible());
   check(width, 'the list has "Base cabinet…"', await item.isVisible());
-  // Both: the plan and the 3D view side by side (Add a piece keeps Both, ADR-094).
-  const both = page.getByRole('radio', { name: 'Both', exact: true });
+  // The 3D view (Both, side by side, removed by the user 2026-12-08, N501).
+  const both = page.getByRole('radio', { name: '3D', exact: true });
   if (
     (await both.isVisible().catch(() => false)) &&
     (await both.getAttribute('aria-checked')) !== 'true'

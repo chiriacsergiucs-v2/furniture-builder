@@ -23,7 +23,7 @@ type User = Awaited<ReturnType<typeof renderApp>>['user'];
 /** The bare app at 390 px. */
 async function open(webgl = false) {
   return renderApp(PHONE_WIDTH, {
-    // A WebGL stand-in, so the 3D and Both views can be chosen (the viewer itself is mocked in setup.tsx).
+    // A WebGL stand-in, so the 3D view can be chosen (the viewer itself is mocked in setup.tsx).
     seed: webgl
       ? () => {
           HTMLCanvasElement.prototype.getContext = ((k: string) =>
@@ -264,14 +264,14 @@ describe('complaint (2): the sheet (drawer) keeps its functions at 390 px (ADR-3
 });
 
 describe('complaint (6): the view buttons say what they show at 390 px (ADR-312)', () => {
-  it('without WebGL: Front is chosen and explained; 3D and Both are off with a reason', async () => {
+  it('without WebGL: Front is chosen and explained; 3D is off with a reason', async () => {
     const { user } = await open();
     await freshPiece(user);
     const view = within(drawing()).getByRole('radiogroup', { name: 'View' });
     const radios = within(view).getAllByRole('radio');
-    expect(radios.map((r) => r.textContent)).toEqual(['Front', '3D', 'Both']);
-    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
-    expect(radios.map((r) => (r as HTMLButtonElement).disabled)).toEqual([false, true, true]);
+    expect(radios.map((r) => r.textContent)).toEqual(['Front', '3D']);
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(radios.map((r) => (r as HTMLButtonElement).disabled)).toEqual([false, true]);
     expect(radios[0].getAttribute('title')).toBe(
       'Front: the piece drawn face on, to select and size its spaces',
     );
@@ -282,22 +282,17 @@ describe('complaint (6): the view buttons say what they show at 390 px (ADR-312)
     ).toBeGreaterThan(0);
   });
 
-  it('with WebGL, 3D and Both mount the 3D view, each with its title; Front unmounts it', async () => {
+  it('with WebGL, 3D is the default and mounts the 3D view (user 2026-12-08, N501); Front unmounts it', async () => {
     const { user } = await open(true);
     await freshPiece(user);
     const radio = (n: string) => screen.getByRole('radio', { name: n });
     expect(radio('3D').getAttribute('title')).toBe(
       '3D: the whole model in 3D, to turn and look at it',
     );
-    expect(radio('Both').getAttribute('title')).toBe(
-      'Both: the drawing and the 3D view side by side',
-    );
-    expect(screen.queryAllByTestId('viewer3d')).toHaveLength(0);
-    await user.click(radio('3D'));
+    expect(screen.queryByRole('radio', { name: 'Both' })).toBeNull();
+    expect(radio('3D').getAttribute('aria-checked')).toBe('true');
     expect(await screen.findAllByTestId('viewer3d')).toHaveLength(1);
     expect(within(drawing()).getByRole('button', { name: 'Reset view' })).toBeTruthy();
-    await user.click(radio('Both'));
-    expect(screen.getAllByTestId('viewer3d')).toHaveLength(1);
     await user.click(radio('Front'));
     await waitFor(() => expect(screen.queryAllByTestId('viewer3d')).toHaveLength(0));
   });
@@ -310,7 +305,7 @@ describe('complaint (6): the view buttons say what they show at 390 px (ADR-312)
       within(view)
         .getAllByRole('radio')
         .map((r) => r.textContent),
-    ).toEqual(['Plan', '3D', 'Both']);
+    ).toEqual(['Plan', '3D']);
     expect(within(view).getByRole('radio', { name: 'Plan' }).getAttribute('title')).toBe(
       'Plan: the room seen from above, to place and select pieces',
     );

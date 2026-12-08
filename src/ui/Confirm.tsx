@@ -29,6 +29,26 @@ export const askConfirm = (
     }),
   );
 
+/**
+ * A choice of two answers and Cancel (N501): resolves 'confirm' for the confirm button, 'alt' for the other answer,
+ * and null for Cancel or Escape, so a dismissed question changes nothing.
+ */
+export const askChoice = (
+  message: string,
+  opts: { confirmLabel: string; altLabel: string },
+): Promise<'confirm' | 'alt' | null> =>
+  new Promise((resolve) =>
+    useAsk.setState({
+      ask: {
+        message,
+        confirmLabel: opts.confirmLabel,
+        altLabel: opts.altLabel,
+        danger: false,
+        resolve: (v) => resolve(v === true ? 'confirm' : v === 'alt' ? 'alt' : null),
+      },
+    }),
+  );
+
 export const askText = (
   message: string,
   initial = '',
@@ -65,7 +85,7 @@ export function ConfirmHost() {
     }
     if (!ask && d.open) d.close();
   }, [ask]);
-  const done = (v: string | boolean | null) => {
+  const done = (v: string | boolean | null | 'alt') => {
     ask?.resolve(v);
     useAsk.setState({ ask: null });
     (opener.current as HTMLElement | null)?.focus?.();
@@ -112,6 +132,11 @@ export function ConfirmHost() {
             >
               {ask.cancelLabel ?? t('Cancel')}
             </button>
+            {ask.altLabel && (
+              <button type="button" className="btn outline" onClick={() => done('alt')}>
+                {ask.altLabel}
+              </button>
+            )}
             <button
               type="submit"
               className={`btn ${ask.danger ? 'danger solid' : 'primary'}`}

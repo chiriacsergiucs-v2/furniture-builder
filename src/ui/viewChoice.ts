@@ -1,7 +1,7 @@
 import { t } from '@furniture-builder/i18n';
 
-/** What the stage shows (ADR-081): the 2D drawing, the 3D view, or both side by side. */
-export type StageView = 'front' | '3d' | 'both';
+/** What the stage shows (ADR-081): the 2D drawing or the 3D view (Both, side by side, removed by the user 2026-12-08, N501). */
+export type StageView = 'front' | '3d';
 
 export const NO_3D_REASON = t('3D preview is not available in this browser');
 
@@ -16,7 +16,7 @@ interface ViewOption {
 }
 
 /**
- * The View switch, the same in Compose and Build & Preview (ADR-144): the drawing · 3D · Both. 3D and Both need WebGL.
+ * The View switch, the same in Compose and Build & Preview (ADR-144): the drawing · 3D. 3D needs WebGL.
  * The drawing is named for what it shows (ADR-312, was "2D"): Front for a piece, Plan for a project.
  */
 export function viewOptions(has3d: boolean, inProject = false): ViewOption[] {
@@ -42,25 +42,18 @@ export function viewOptions(has3d: boolean, inProject = false): ViewOption[] {
       about: t('3D: the whole model in 3D, to turn and look at it'),
       ...no3d,
     },
-    {
-      id: 'both',
-      label: t('Both@@view'),
-      disabled: !has3d,
-      about: t('Both: the drawing and the 3D view side by side'),
-      ...no3d,
-    },
   ];
 }
 
-/** The view the editor opens with, in either mode (ADR-144, G-268): 2D below 1500 px, Both from 1500 px. */
-export function defaultView(wide: boolean, has3d: boolean): StageView {
-  return has3d && wide ? 'both' : 'front';
+/** The view the editor opens with, in either mode and at every width: 3D (user 2026-12-08, N501), the drawing without WebGL. */
+export function defaultView(has3d: boolean): StageView {
+  return has3d ? '3d' : 'front';
 }
 
-export const shows3d = (v: StageView): boolean => v !== 'front';
-export const showsDrawing = (v: StageView): boolean => v !== '3d';
+export const shows3d = (v: StageView): boolean => v === '3d';
+export const showsDrawing = (v: StageView): boolean => v === 'front';
 
-/** Placing, drawing the room or a tapped check needs the drawing: 3D gives way to it, Both already shows it. */
+/** Placing, drawing the room or a tapped check needs the drawing: 3D gives way to it. */
 export function bringDrawingForward(view: StageView): StageView {
   return view === '3d' ? 'front' : view;
 }

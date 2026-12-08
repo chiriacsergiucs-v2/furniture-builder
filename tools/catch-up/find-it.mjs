@@ -63,6 +63,8 @@ async function context(width, { signedIn = false, offline = false } = {}) {
     if (u.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(u.hostname))
       foreign.add(u.hostname);
   });
+  // This script checks the app's own default view (3D, N501): the harness leaves the View switch alone.
+  await page.addInitScript(() => localStorage.setItem('fb:scriptView', 'app'));
   // The folder picker returns a folder of the origin private file system: a real directory handle, no OS dialog.
   await page.addInitScript(() => {
     window.showDirectoryPicker = async () =>
@@ -149,8 +151,9 @@ for (const width of [1280, 390, 1600]) {
   const def = await checked(page);
   check(
     width,
-    'N145 default view: Front below 1500 px, Both from 1500 px',
-    def === (width >= 1500 ? 'Both' : 'Front'),
+    // 3D at every width since the user removed Both (2026-12-08, N501).
+    'N145 default view: 3D at every width',
+    def === '3D',
     def,
   );
   for (const mode of ['Compose', 'Build & Preview']) {
@@ -163,18 +166,14 @@ for (const width of [1280, 390, 1600]) {
       .allInnerTexts();
     check(
       width,
-      `N76 N145 ${mode}: View reads Front · 3D · Both`,
-      labels.join(' · ') === 'Front · 3D · Both',
+      `N76 N145 ${mode}: View reads Front · 3D`,
+      labels.join(' · ') === 'Front · 3D',
       labels.join(' · '),
     );
     await page.getByRole('radio', { name: '3D', exact: true }).click();
     await page.waitForTimeout(1200);
     check(width, `N145 ${mode}: 3D shows the 3D view`, await canvasShown(page));
-    await page.getByRole('radio', { name: 'Both' }).click();
-    await page.waitForTimeout(800);
-    const both =
-      (await canvasShown(page)) && (await page.locator('.view.front.active').isVisible());
-    check(width, `N76 N145 ${mode}: Both shows 2D and 3D`, both);
+    // removed (user 2026-12-08, N501): "Both shows 2D and 3D" — Both is gone.
     if (phone) {
       const fronts = await page.getByText('Fronts', { exact: true }).isVisible();
       await page.locator('.stage-tools summary', { hasText: 'Options' }).click();
@@ -185,7 +184,7 @@ for (const width of [1280, 390, 1600]) {
     check(width, `N145 ${mode}: no horizontal scroll`, await noSideScroll(page));
   }
   await goCompose(page);
-  check(width, 'N145 the view stays when the mode changes', (await checked(page)) === 'Both');
+  check(width, 'N145 the view stays when the mode changes', (await checked(page)) === '3D');
   await page.screenshot({ path: `${out}/catch-up-views-${width}.png` });
   const edSizes = await sizes(page);
 

@@ -84,7 +84,7 @@ describe.each(WIDTHS)('one phone editor at %ipx (find-it, ADR-312)', (width) => 
     await newChest(user);
     const view = within(drawing()).getByRole('radiogroup', { name: 'View' });
     const radios = within(view).getAllByRole('radio');
-    expect(radios.map((r) => r.textContent)).toEqual(['Front', '3D', 'Both']);
+    expect(radios.map((r) => r.textContent)).toEqual(['Front', '3D']);
     expect(radios.every((r) => (r.getAttribute('title') ?? '').length > 0)).toBe(true);
   });
 

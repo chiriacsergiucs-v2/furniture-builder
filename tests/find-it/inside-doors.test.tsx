@@ -41,12 +41,54 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     expect(useDesign.getState().selectedId).toBe(root?.nodeId);
     const front = await screen.findByRole('radiogroup', { name: 'Front' });
     await user.click(within(front).getByRole('radio', { name: 'Door' }));
-    expect(screen.getByRole('radiogroup', { name: 'Handles on the doors' })).toBeTruthy();
+    // A divided space asks where the front goes (N501): one door across the whole space here.
+    await user.click(await screen.findByRole('button', { name: 'Whole space' }));
+    expect(await screen.findByRole('radiogroup', { name: 'Handles on the doors' })).toBeTruthy();
 
     // Back to the drawer bank: no Front, no handles, and the reason.
     await tapBank();
     expect(screen.getByText(/Doors and handles go on the outside only/)).toBeTruthy();
     expect(screen.queryByRole('radiogroup', { name: 'Front' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: /^Handles on/ })).toBeNull();
+  });
+
+  it('Sideboard › Compose › Interior › Flap › Each section: a flap on each section, none across, no nested doors (N501)', async () => {
+    const { user } = await renderApp(width);
+    await user.click(await screen.findByRole('button', { name: 'New single piece' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getAllByRole('button', { name: /Sideboard/ })[0]);
+    await user.click(await screen.findByRole('radio', { name: 'Compose' }));
+    const group = screen.getByText('Structure').closest('details')!;
+    if (!group.open) {
+      await user.click(within(group).getByText('Structure'));
+      group.dispatchEvent(new Event('toggle'));
+    }
+    await user.click(await screen.findByRole('treeitem', { name: /^Interior/ }));
+    const front = await screen.findByRole('radiogroup', { name: 'Front' });
+    await user.click(within(front).getByRole('radio', { name: 'Flap' }));
+    expect(
+      await screen.findByText(
+        /This space is divided into 3 sections\. Put the front on each section/,
+      ),
+    ).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Each section' }));
+    expect(
+      await screen.findByText('Each section has its own front: select a section to change it.'),
+    ).toBeTruthy();
+    const { useDesign } = await import('../../src/store/designStore');
+    const design = useDesign.getState().design;
+    const product = design.product;
+    if (product.kind !== 'cabinet' || product.params.interior.kind !== 'split')
+      throw new Error('split');
+    const kids = product.params.interior.children;
+    expect(product.params.interior.front ?? null).toBeNull();
+    expect(kids.map((k) => (k.kind === 'drawers' ? 'drawers' : k.front?.kind))).toEqual([
+      'flap',
+      'drawers',
+      'flap',
+    ]);
+    expect(
+      useDesign.getState().model.diagnostics.some((d) => d.code === 'doors-behind-doors'),
+    ).toBe(false);
   });
 });
