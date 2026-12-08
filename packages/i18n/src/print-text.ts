@@ -7,6 +7,17 @@ export const PRINT_RU = {
     'Перегородка в ряду {i} совпадает с перегородкой в ряду выше.',
   // Units and the parts CSV (src/core/ro.ts)
   mm: 'мм',
+  // Shopping list print texts (G-693 follow-up)
+  'pentru {boards}': 'для {boards}',
+  'pentru {boards}, cu surplusul de tăiat pe muchie':
+    'для {boards}, со свесом под обрезку на каждую кромку',
+  'Cant pentru {name}': 'Кромка для {name}',
+  'denumiți cantul (tip, grosime, lățime) pe placă înainte de cumpărare':
+    'укажите кромку (тип, толщину, ширину) на плите перед покупкой',
+  'lemn masiv, {n} piese': 'массив, деталей: {n}',
+  '{t} mm, placă {l} × {w}, {m2} m² de piese': '{t} мм, лист {l} × {w}, {m2} м² деталей',
+  '{t} mm, {m2} m² de piese': '{t} мм, {m2} м² деталей',
+  'alegeți produsul înainte de cumpărare': 'выберите товар перед покупкой',
   Denumire: 'Наименование',
   Material: 'Материал',
   Grosime: 'Толщина',
@@ -609,6 +620,17 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'Un despărțitor din rândul {i} este aliniat cu unul din rândul de deasupra.':
     'A divider in row {i} lines up with one in the row above.',
   mm: 'mm',
+  // Shopping list print texts (G-693 follow-up)
+  'pentru {boards}': 'for {boards}',
+  'pentru {boards}, cu surplusul de tăiat pe muchie':
+    'for {boards}, with the trim allowance per edge',
+  'Cant pentru {name}': 'Edge band for {name}',
+  'denumiți cantul (tip, grosime, lățime) pe placă înainte de cumpărare':
+    'name the band (type, thickness, width) on the board before buying',
+  'lemn masiv, {n} piese': 'solid stock, {n} parts',
+  '{t} mm, placă {l} × {w}, {m2} m² de piese': '{t} mm, sheet {l} × {w}, {m2} m² of parts',
+  '{t} mm, {m2} m² de piese': '{t} mm, {m2} m² of parts',
+  'alegeți produsul înainte de cumpărare': 'choose the product before buying',
   Denumire: 'Part',
   Material: 'Material',
   Grosime: 'Thickness',
