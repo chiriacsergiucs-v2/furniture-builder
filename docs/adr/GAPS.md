@@ -1730,18 +1730,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-617: Project commit takes 13-24 ms on a 60-item project
-
-- Status: Open
-- Origin: G-487 remainder (N435), 2026-11-27
-- Missing: After one view per state (N435), commitProject with buildProjectModel alone takes 13-24 ms for a 60-item edit, over the 10 ms target
-- Request: Architecture review I-03
-- Questions: Profile buildProjectModel and cache per item?
-- Suggested pick: Profile first; cache unchanged items' built models across commits
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low
-
 ### G-618: UI audit: signed-in, live-site and gesture states not captured
 
 - Status: Open
@@ -1801,18 +1789,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
-
-### G-625: prompt-to-goal skill is written but not run
-
-- Status: Open
-- Origin: N455, PR #376, user 2026-11-29
-- Missing: The prompt-to-goal skill has not been run end to end on a prompt or in another repository
-- Request: a clean skill that can be used on any repo and on any user prompt
-- Questions: none
-- Suggested pick: Run prompt-to-goal on one prompt here, then run goal-runner on the goal it writes on the user's word
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
 
 ### G-626: Room walls have no thickness
 
