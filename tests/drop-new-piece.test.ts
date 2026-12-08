@@ -37,6 +37,8 @@ describe('dropping a catalog item from the piece list onto the plan (ADR-094)', 
       // Tap-to-place (ADR-056): add, then tap the plan.
       const d = t(tpl);
       st().addPiece(d);
+      // Added pieces are placed right away (P4); placeAt is driven by hand here.
+      useDesign.setState({ placingItemId: st().project!.items.at(-1)!.id });
       st().placeAt(x, z);
       const tapped = st().project!.items.at(-1)!;
       // Back to the same project, then drop at the same point with Snap off.

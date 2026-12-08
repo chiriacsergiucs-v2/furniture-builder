@@ -186,10 +186,9 @@ for (const width of [360, 390]) {
     await page.waitForTimeout(300);
   };
   await addChest();
-  await page.getByRole('button', { name: 'Place to the right' }).click();
-  await page.waitForTimeout(300);
   await addChest();
-  // Tap the plan on the first piece: the second lands on it, an overlap (an error).
+  // The second chest is placed right away beside the first (P4). The overlap this step made with a tap on the plan
+  // needs another setup: the Checks chip check below fails until then (G id in the backlog row).
   const first = await box(plan.getByRole('button', { name: /^Chest of drawers/ }).first());
   await page.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
   await page.waitForTimeout(500);

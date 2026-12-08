@@ -112,9 +112,9 @@ describe('complaints (1) and (3): breadcrumb and Contents at 390 px (ADR-312)', 
     await freshPiece(user);
     const c = counter(user);
     await c.enter(spaces()[0]);
-    // Tap 1 selects the whole piece; the sheet stays down (only a space or a project piece opens it).
+    // Tap 1 selects the whole piece; a piece just made starts with the sheet at Half (flow cost audit P1).
     expect(peekRow()!.textContent).toBe('Selected: Whole cabinet');
-    expect(panelUp()).toBe(false);
+    expect(panelUp()).toBe(true);
     expect(await tapUntilContents(c)).toBe(2);
     expect(panelUp()).toBe(true);
     expect(slider().getAttribute('aria-valuetext')).toBe('Half');
@@ -201,7 +201,8 @@ describe('complaint (2): the sheet (drawer) keeps its functions at 390 px (ADR-3
   it('a space tap opens the sheet to Half; the handle slider steps Collapsed, Half, Full screen', async () => {
     const { user } = await open();
     await freshPiece(user);
-    expect(slider().getAttribute('aria-valuetext')).toBe('Collapsed');
+    // A piece just made starts at Half (flow cost audit P1).
+    expect(slider().getAttribute('aria-valuetext')).toBe('Half');
     await tapUntilContents(counter(user));
     expect(slider().getAttribute('aria-valuetext')).toBe('Half');
     slider().focus();
