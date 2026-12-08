@@ -27,16 +27,10 @@ describe.each(WIDTHS)('structure tree at %ipx (find-it, ADR-268)', (width) => {
     return { user, pick };
   }
 
-  /** The Structure group; on a phone it starts closed, so open it the way a user does. */
-  async function structure(user: Awaited<ReturnType<typeof renderApp>>['user']) {
+  /** The Structure group: open at every width since the flow cost audit (2026-12-08, P2). */
+  async function structure(_user: Awaited<ReturnType<typeof renderApp>>['user']) {
     const group = (await screen.findByText('Structure')).closest('details')!;
-    if (width < 500) {
-      expect(group.open).toBe(false);
-      await user.click(within(group).getByText('Structure'));
-      group.dispatchEvent(new Event('toggle')); // jsdom does not fire the event itself
-    } else {
-      expect(group.open).toBe(true);
-    }
+    expect(group.open).toBe(true);
     // Query the screen, not `within(group)`: the group's element is replaced when the selection changes.
     return screen;
   }

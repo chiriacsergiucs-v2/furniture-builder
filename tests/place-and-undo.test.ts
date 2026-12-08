@@ -64,13 +64,24 @@ describe('project undo/redo with run parts, merge and gaps (ADR-051)', () => {
   });
 });
 
-describe('tap the plan to place (ADR-056)', () => {
-  it('an added piece waits to be placed; a plan point sets its left-back corner in whole mm, one undo step', () => {
+describe('placed right away (flow cost audit P4, replaces ADR-056 tap-to-place for added pieces)', () => {
+  it('an added piece is placed and selected at once, one undo step', () => {
+    st().openProject(newProject('Place'));
+    st().addPiece(t('base-door'));
+    const one = st().project!;
+    st().addPiece(t('chest'));
+    expect(st().placingItemId).toBeNull();
+    expect(st().selectedItemId).toBe(st().project!.items[1].id);
+    expect(st().project!.items[1].position.x).toBeGreaterThan(st().project!.items[0].position.x);
+    st().undoProject();
+    expect(st().project).toBe(one);
+  });
+  it('placeAt still sets the left-back corner of a placing piece in whole mm, one undo step', () => {
     st().openProject(newProject('Place'));
     st().addPiece(t('base-door'));
     st().addPiece(t('chest'));
-    const id = st().placingItemId!;
-    expect(id).toBe(st().project!.items[1].id);
+    const id = st().project!.items[1].id;
+    useDesign.setState({ placingItemId: id });
     const before = st().project!;
     st().placeAt(1234.4, 456.6);
     const it = st().project!.items[1];
@@ -79,6 +90,7 @@ describe('tap the plan to place (ADR-056)', () => {
     st().undoProject();
     expect(st().project).toBe(before);
     st().addPiece(t('wall-cabinet'));
+    useDesign.setState({ placingItemId: st().project!.items[2].id });
     st().placeAt(-50, -10);
     const w = st().project!.items[2];
     expect([w.position.x, w.position.z, w.position.y]).toEqual([0, 0, 1450]);

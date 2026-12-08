@@ -129,8 +129,9 @@ Each problem lists the flows and widths where it ran. "Both" means 1280 and 390 
 - **M-a Room mode hides the pieces.** With Room on, Add a piece and the pieces list vanish until Room is pressed again.
   Flows 12, 13, 15, 16 and 18 (both).
   ![Room mode hides the pieces](ui-capture/flow-cost/room-mode-hides-pieces-1280.png)
-- **M-b A new piece waits to be placed.** "Tap the plan to place …" blocks Add a piece and the other tools until the
-  piece is placed. It happens with or without a room. Flows 12, 13 and 15–19, 24, 28 (both).
+- **M-b A new piece waits to be placed.** "Tap the plan to place …" costs one more tap per piece ("Place to the
+  right" or a tap on the plan), and on a phone the sheet steps aside for it. Corrected 2026-12-08: it does not block
+  Add a piece on desktop; there Add a piece was hidden by the open group (M-c). It happens with or without a room. Flows 12, 13 and 15–19, 24, 28 (both).
   ![Place banner](ui-capture/flow-cost/place-banner-1280.png)
 - **M-c An open project group hides Add a piece.** With a group open (for example Construction), Add a piece shows
   only after that group is pressed again. Flow 18 (both).
@@ -175,7 +176,7 @@ points saved across both widths.
 | P1  | Phone: the sheet stays at the height the user left it, and picking a group raises it to show that group's content                            | H-c          | 0 / 72             |
 | P2  | Phone: Structure opens unfolded (or a tap on the drawing selects without it), and a split's parts are listed expanded                          | H-a, H-b     | 7 / 43             |
 | P3  | Room mode keeps Add a piece and the pieces list; Room only adds the room tools                                                                 | M-a          | 12 / 12            |
-| P4  | A new piece is placed right away (next to the last one); the plan tap moves it later                                                           | M-b          | 12 / 12            |
+| P4  | A new piece is placed right away (next to the last one); Move moves it later                                                                   | M-b          | 12 / 12            |
 | P5  | A visible "Back to the pieces" button inside a project piece (the same step as Esc)                                                           | D-a          | 8 / 12             |
 | P6  | Phone: Cut list results open inside the drawer's Results group, so the Editor place stays                                                     | H-d          | 0 / 10             |
 | P7  | A part's Sizing shows its own width (writing the share on the parent)                                                                        | D-b          | 4 / 4              |

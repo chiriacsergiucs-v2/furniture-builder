@@ -32,6 +32,7 @@ import { listDecors, listDesigns, readableDesign, type DesignListing } from '../
 import { decorBrands, usesBrand } from '../core/catalog/decorBrands';
 import { kindName, type Decor } from '../core/materials';
 import { useDesign } from '../store/designStore';
+import { useUi } from '../store/uiStore';
 import { useCatalogFinder } from '../store/useCatalogFinder';
 import { saveRevision, useTemplates } from '../store/templatesStore';
 import { saveDesignToCatalog } from '../store/saveToCatalog';
@@ -165,8 +166,11 @@ export function CatalogPage({
   const editingItem = useDesign((s) => s.editingItemId);
   const toProject = !!project && !editingItem;
   const take = (d: Design) => {
-    if (toProject) useDesign.getState().addPiece(d);
-    else useDesign.getState().load(d);
+    if (toProject) {
+      useDesign.getState().addPiece(d);
+      // The piece is placed right away (P4); Compose shows it, as placing did.
+      useUi.getState().setMode('compose');
+    } else useDesign.getState().load(d);
     onDone();
   };
   const q = query.trim().toLowerCase();

@@ -114,7 +114,8 @@ for (const width of [360, 390]) {
   await closeMore(page);
   await page.screenshot({ path: `${out}/drawer-groups-${width}.png` });
 
-  // A project offers Room as a group (G-677): picking it turns Room mode on and hides the pieces list.
+  // A project offers Room as a group (G-677): picking it turns Room mode on and keeps the pieces list
+  // (flow cost audit 2026-12-08, P3).
   await moreItem(page, /New…/);
   await page
     .locator('dialog[open]')
@@ -129,8 +130,8 @@ for (const width of [360, 390]) {
   check(width, 'Room picked (pressed)', (await room.getAttribute('aria-pressed')) === 'true');
   check(
     width,
-    'Room hides the pieces list',
-    !(await page.getByRole('heading', { name: 'Pieces' }).isVisible()),
+    'Room keeps the pieces list',
+    await page.getByRole('heading', { name: 'Pieces' }).isVisible(),
   );
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();

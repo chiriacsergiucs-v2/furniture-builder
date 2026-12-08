@@ -4,7 +4,7 @@ import { ancestorIds, structureRows } from '../core/spaceTree';
 import { productRoots } from '../core/design';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
-import { PHONE, useMediaQuery } from '../store/useMediaQuery';
+import { useMediaQuery } from '../store/useMediaQuery';
 import { Group } from './controls';
 import { Icon } from './icons';
 
@@ -13,16 +13,16 @@ const keyOf = (id: string | null) => id ?? WHOLE_KEY;
 
 /**
  * The structure group of the compose drawer (ADR-268): the piece as a tree of its spaces, following the selection.
- * Open on desktop, closed in the phone sheet. Keyboard model of the W3C tree pattern: arrows move focus, and focus
+ * Open on desktop and in the phone sheet: a closed fold cost every phone selection an extra tap (flow cost audit
+ * 2026-12-08, P2, user pick). Keyboard model of the W3C tree pattern: arrows move focus, and focus
  * never selects; Enter or Space (or a click) does.
  */
 export function StructureTree() {
-  const phone = useMediaQuery(PHONE);
   // A piece with no spaces (a table, loose panels) has nothing to show here (drawer audit 2026-12-08, D19).
   const hasSpaces = useDesign((s) => productRoots(s.design.product).length > 0);
   if (!hasSpaces) return null;
   return (
-    <Group title={t('Structure')} id="g-structure" defaultOpen={!phone}>
+    <Group title={t('Structure')} id="g-structure" defaultOpen>
       <Tree />
     </Group>
   );
@@ -52,9 +52,11 @@ function Tree() {
   const refs = useRef(new Map<string, HTMLDivElement>());
   const box = useRef<HTMLDivElement>(null);
 
-  // Follow the selection: open its ancestors, then bring its row into view inside the tree only.
+  // Follow the selection: open its ancestors and the selected row itself, so a divided space lists its parts (flow
+  // cost audit 2026-12-08, P2: each part took an extra tap on the collapsed row), then bring its row into view inside
+  // the tree only.
   useEffect(() => {
-    if (typeof selectedId === 'string') openTree(ancestorIds(prod, selectedId));
+    if (typeof selectedId === 'string') openTree([...ancestorIds(prod, selectedId), selectedId]);
   }, [selectedId, prod, openTree]);
   useEffect(() => {
     const el = selKey ? refs.current.get(selKey) : undefined;

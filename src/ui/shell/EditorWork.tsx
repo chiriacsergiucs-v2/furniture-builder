@@ -202,6 +202,7 @@ export function EditorWork({
 }) {
   const designProduct = useDesign((s) => s.design.product);
   const project = useDesign((s) => s.project);
+  const designId = useDesign((s) => s.design.id);
   const editingItemId = useDesign((s) => s.editingItemId);
   const selectedId = useDesign((s) => s.selectedId);
   const drillItemId = useDesign((s) => s.drillItemId);
@@ -228,6 +229,11 @@ export function EditorWork({
   // The phone Compose sheet's stop (ADR-211, G-027): peek, half (today's open sheet) or full.
   const [sheetStop, setSheetStop] = useState<SheetStop>('peek');
   const sheetOpen = sheetStop !== 'peek';
+  // Read by the memoised openPieces (G-500), which must not change with the stop.
+  const stopRef = useRef(sheetStop);
+  useLayoutEffect(() => {
+    stopRef.current = sheetStop;
+  });
   const workRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const sideBodyRef = useRef<HTMLDivElement>(null);
@@ -308,6 +314,32 @@ export function EditorWork({
     if (sheetAsk) setSheetStop(sheetAsk.stop);
   }
   const setSheetOpen = (open: boolean) => setSheetStop(open ? 'half' : 'peek');
+  // The stop the sheet left to step aside for the plan (placing, the room drawing, the piece list): it goes back there
+  // once that is done, so the user does not raise it again (flow cost audit 2026-12-08, P1).
+  const [asideFrom, setAsideFrom] = useState<SheetStop | null>(null);
+  const stepAside = () => {
+    if (sheetStop !== 'peek') setAsideFrom(sheetStop);
+    setSheetStop('peek');
+  };
+  const stepBack = () => {
+    if (asideFrom && sheetStop === 'peek') setSheetStop(asideFrom);
+    setAsideFrom(null);
+  };
+  // Picking a group shows its content: a sheet at peek rises to half (P1).
+  const drawerGroup = useUi((s) => s.drawerGroup);
+  const [lastGroup, setLastGroup] = useState(drawerGroup);
+  if (drawerGroup !== lastGroup) {
+    setLastGroup(drawerGroup);
+    if (phone && drawerGroup && sheetStop === 'peek') setSheetStop('half');
+  }
+  // A design or project just opened starts with the sheet at half, its controls in reach (P1).
+  const openedKey = project ? `p:${project.id}` : `d:${designId}`;
+  const [lastOpened, setLastOpened] = useState(openedKey);
+  if (openedKey !== lastOpened) {
+    setLastOpened(openedKey);
+    setAsideFrom(null);
+    if (phone && sheetStop === 'peek') setSheetStop('half');
+  }
   // 3D mounts only while 3D is shown, in either mode, phone included (ADR-014, G-267).
   const shown = view;
   // A project's drawing has its own tool row (Snap, Select, Clearances): Doors and fronts joins it there (ADR-109).
@@ -322,11 +354,18 @@ export function EditorWork({
   useEffect(() => {
     if (piecesOpen && !(inProject && mode === 'compose')) setPiecesOpen(false);
   }, [piecesOpen, inProject, mode, setPiecesOpen]);
+  // The piece list closed: the sheet goes back where it was (P1).
+  const [lastPieces, setLastPieces] = useState(piecesOpen);
+  if (piecesOpen !== lastPieces) {
+    setLastPieces(piecesOpen);
+    if (!piecesOpen) stepBack();
+  }
   // Stable, so the memoised project panel is passed by when the editor re-renders (G-500).
   const openPieces = useCallback(() => {
     setPiecesOpen(true);
     // Items are dropped on the plan: it comes forward, and on a phone the Compose sheet steps aside.
     setView(bringDrawingForward);
+    if (stopRef.current !== 'peek') setAsideFrom(stopRef.current);
     setSheetStop('peek');
   }, [setPiecesOpen]);
 
@@ -344,8 +383,8 @@ export function EditorWork({
     // Placing a piece or drawing the room needs the plan: on a phone the sheet steps aside.
     if (tapMode) {
       setView(bringDrawingForward);
-      setSheetOpen(false);
-    }
+      stepAside();
+    } else stepBack();
   }
   if (selKey !== lastSel) {
     setLastSel(selKey);

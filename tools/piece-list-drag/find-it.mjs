@@ -245,31 +245,23 @@ for (const width of [1440, 390]) {
       (await pieces.count()) === n0 + 1 && (await list.isVisible()),
       `${await pieces.count()}`,
     );
-    // 4. Tap-to-place still works: tap an item, then tap the plan.
+    // 4. A tap on an item adds it right away, to the right; no banner (flow cost audit 2026-12-08, P4).
     await list.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
     await page.waitForTimeout(150);
     const ib = await item.boundingBox();
     await page.touchscreen.tap(ib.x + ib.width / 2, ib.y + ib.height / 2);
     await page.waitForTimeout(300);
-    const banner = page.getByText(/Tap the plan to place/);
-    check(width, 'tapping an item shows "Tap the plan to place …"', await banner.isVisible());
-    check(width, 'and closes the sheet', !(await list.isVisible()));
-    const p = await screen(600, 500);
-    await page.touchscreen.tap(p.x, p.y);
-    await page.waitForTimeout(300);
     check(
       width,
-      'a tap on the plan places it',
-      (await pieces.count()) === n0 + 2 && !(await banner.isVisible()),
-      `${await pieces.count()}`,
+      'tapping an item shows no "Tap the plan to place" banner',
+      !(await page.getByText(/Tap the plan to place/).isVisible()),
     );
-    await sheet(true);
+    check(width, 'and closes the list', !(await list.isVisible()));
     check(
       width,
-      'it is where the plan was tapped',
-      Math.abs((await field('From left')) - 600) <= 15 &&
-        Math.abs((await field('From back')) - 500) <= 15,
-      `${await field('From left')}, ${await field('From back')}`,
+      'the piece is added right away',
+      (await pieces.count()) === n0 + 2,
+      `${await pieces.count()}`,
     );
     await shot('tapped');
   }
