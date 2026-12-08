@@ -49,6 +49,18 @@ function Notice() {
     >
       <Icon name={notice.ok ? 'info' : 'alert-circle'} className="sm" />
       <span>{notice.text}</span>
+      {notice.undo && (
+        <button
+          type="button"
+          className="btn ghost sm"
+          onClick={() => {
+            notice.undo!();
+            setNotice(null);
+          }}
+        >
+          {t('Undo')}
+        </button>
+      )}
       <button
         type="button"
         className="btn icon ghost sm"

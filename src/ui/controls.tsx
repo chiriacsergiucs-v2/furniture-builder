@@ -174,7 +174,8 @@ export function Segmented<T extends string | number>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: ReactNode; title?: string }[];
+  /** `ariaLabel` names an option apart from a same-named one elsewhere (flow cost audit 2026-12-08, P12). */
+  options: { value: T; label: ReactNode; title?: string; ariaLabel?: string }[];
   onChange: (v: T) => void;
   info?: ReactNode;
   /** Labels stay whole on one line and the control wraps to a second row when it runs out of room (ADR-202). */
@@ -204,6 +205,7 @@ export function Segmented<T extends string | number>({
             aria-checked={o.value === value}
             tabIndex={rovingTab(o.value === value, i, anyOn)}
             title={o.title}
+            aria-label={o.ariaLabel}
             className={o.value === value ? 'on' : ''}
             onClick={() => onChange(o.value)}
           >

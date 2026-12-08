@@ -253,7 +253,9 @@ describe('ADR-255 the Group scope', () => {
     act(() => useDesign.getState().selectItem(useDesign.getState().project!.items[0].id));
     await user.click(screen.getByRole('button', { name: 'Material' }));
     const dlg = await screen.findByRole('dialog', { name: 'Material' });
-    const group = within(dlg).getByRole('radio', { name: 'Group' }) as HTMLButtonElement;
+    const group = within(dlg).getByRole('radio', {
+      name: 'Material for: Group',
+    }) as HTMLButtonElement;
     expect(group.disabled).toBe(true);
     const why = document.getElementById(group.getAttribute('aria-describedby')!)!;
     expect(why.textContent).toMatch(/Not in a run/);

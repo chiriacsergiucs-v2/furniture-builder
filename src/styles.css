@@ -8271,6 +8271,17 @@ fieldset.group-locked {
 .drawer-groups button {
   flex: none;
 }
+/* The row starts at its first group: a centred row that overflows cut off its start (flow cost audit 2026-12-08,
+   H-f). On a desktop it wraps instead of scrolling (P14); a phone keeps the sideways scroll (G-676). */
+.drawer-groups {
+  justify-content: flex-start;
+}
+@media (min-width: 761px) {
+  .drawer-groups {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
 .group-body-host .results-block {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));

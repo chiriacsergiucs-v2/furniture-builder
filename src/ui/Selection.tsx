@@ -12,13 +12,36 @@ import { askConfirm } from './Confirm';
 import { InfoTip, MmField, Segmented, Toggle } from './controls';
 import { Icon } from './icons';
 import { MoveToButtons } from './MoveTo';
+import { useGroupsOn } from './DrawerGroups';
 
 /**
  * Several pieces selected (ADR-097): what acts on the whole selection — Delete, Duplicate, Turn about its centre,
  * Group or Ungroup, Align, and Move to as one block (ADR-182). Each is one undo step; the main piece's card follows below for what is one piece's.
  */
+/** A selected group's Width and Height, shown under the drawer's Sizing group (flow cost audit 2026-12-08, P11). */
+export function SelectionSize() {
+  const ids = useDesign((s) => s.selectedItemIds);
+  const project = useDesign((s) => s.project);
+  const groupsOn = useGroupsOn();
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!groupsOn || !project || ids.length < 2) return null;
+  const g = groupOf(project, ids[0]);
+  if (!g || !sameIds(g.itemIds, ids)) return null;
+  return (
+    <section className="selection-card section" aria-label={g.name}>
+      <GroupSize project={project} group={g} say={setMsg} />
+      {msg && (
+        <p className="hint" role="status">
+          {msg}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function SelectionCard() {
   const ids = useDesign((s) => s.selectedItemIds);
+  const groupsOn = useGroupsOn();
   const project = useDesign((s) => s.project);
   const del = useDesign((s) => s.deleteSelection);
   const dup = useDesign((s) => s.duplicateSelection);
@@ -217,7 +240,8 @@ export function SelectionCard() {
       {pieceIds.length === 2 && (
         <ConnectToggle project={project} ids={pieceIds} setConnected={setConnected} say={say} />
       )}
-      {isGroup && <GroupSize project={project} group={g!} say={say} />}
+      {/* With drawer groups, a group's size is under Sizing (P11, `SelectionSize`). */}
+      {isGroup && !groupsOn && <GroupSize project={project} group={g!} say={say} />}
       {msg.for === key && msg.text && (
         <p className="hint" role="status">
           {msg.text}

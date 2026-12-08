@@ -1,4 +1,5 @@
 import { POSITION_MAX } from '../core/limits';
+import { sectionsForFronts } from '../core/sectionFronts';
 import { KitBanner, KitEditor } from './KitPanel';
 import { axesText, isSizeLocked, lockedAxes } from '../core/sizeLock';
 import type { SizeAxis } from '../core/project';
@@ -489,6 +490,10 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
   );
   // Doors and handles go on the outside only: a space inside other doors gets none (N109).
   const behindDoors = insideDoors(root, space.id);
+  // A divided space whose sections each have a front (N501): the first one, for the handles of them all (P8).
+  const fronted = sectionsForFronts(space);
+  const eachSection =
+    !space.front && fronted.length > 0 && fronted.every((c) => !!c.front) ? fronted[0] : null;
 
   // What goes here (ADR-312): on a phone the first block of the sheet, right under the title, so a tapped space is one
   // more tap from Shelves or Drawers; on a desktop it stays after Divide.
@@ -511,19 +516,23 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
             value: k,
             label: KIND_LABEL[k],
           }))}
-          onChange={async (k) => {
-            // A change of contents resets them: asked first when there is something to lose (ADR-246).
-            if (
-              space.kind !== 'empty' &&
-              !(await askConfirm(
-                t('Change what goes here? The {what} settings of this space are reset.', {
-                  what: KIND_LABEL[space.kind].toLowerCase(),
-                }),
-                { confirmLabel: t('Change') },
-              ))
-            )
-              return;
+          onChange={(k) => {
+            // A change of contents resets them: done at once, with Undo in the notice instead of a question first
+            // (flow cost audit 2026-12-08, P10; was asked first, ADR-246).
+            const lost = space.kind !== 'empty' && k !== space.kind ? space.kind : null;
             set((s) => changeKind(s, k));
+            if (lost)
+              useUi.getState().setNotice({
+                ok: true,
+                text: t('The {what} settings of this space were reset.', {
+                  what: KIND_LABEL[lost].toLowerCase(),
+                }),
+                undo: () => {
+                  const st = useDesign.getState();
+                  if (st.project && !st.editingItemId) st.undoProject();
+                  else st.undo();
+                },
+              });
           }}
         />
         {space.kind === 'shelves' && (
@@ -742,6 +751,24 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
             <FrontEditor space={space} onChange={set} />
             {runHandle && (space.front || (space.kind === 'drawers' && !behindDoors)) ? (
               <RunHandleNote handle={runHandle.handle} />
+            ) : eachSection ? (
+              // Each section has its own front: their handles are set here for all of them at once, read from the
+              // first (flow cost audit 2026-12-08, P8); a section selected alone still sets its own.
+              <HandleEditor
+                space={eachSection}
+                onChange={(fn) =>
+                  set((s) =>
+                    s.kind === 'split'
+                      ? {
+                          ...s,
+                          children: s.children.map((c) =>
+                            c.kind !== 'drawers' && c.front ? { ...c, handle: fn(c).handle } : c,
+                          ),
+                        }
+                      : s,
+                  )
+                }
+              />
             ) : space.front || space.handle || (space.kind === 'drawers' && !behindDoors) ? (
               <HandleEditor space={space} onChange={set} />
             ) : (
@@ -1102,17 +1129,31 @@ function SplitEditor({
               if (only && c.id !== only) return null;
               const z = space.sizes[i];
               const actual = openings.find((o) => o.nodeId === c.id)?.box;
+              // The selected part's own size, typed in mm like the piece's: it becomes a Fixed size on the split
+              // around it (flow cost audit 2026-12-08, P7). Share stays in the Division block.
+              if (only)
+                return (
+                  <li key={c.id} data-part-id={c.id}>
+                    <MmField
+                      label={across ? t('Width') : t('Height')}
+                      value={
+                        actual ? (across ? actual.w : actual.h) : z.mode === 'mm' ? z.value : 0
+                      }
+                      min={1}
+                      max={POSITION_MAX}
+                      disabled={!!bound(c.id, i)}
+                      hint={bound(c.id, i)}
+                      onChange={(v) => setSize(i, { mode: 'mm', value: v })}
+                    />
+                    {drilled && <BindButton itemId={drilled.id} target={`split:${c.id}:${i}`} />}
+                  </li>
+                );
               return (
                 // data-part-id: a size tag on the drawing focuses this part's size (ADR-284).
                 <li key={c.id} data-part-id={c.id}>
-                  {only ? (
-                    // The selected space's own row (D11): its name is not a link to itself.
-                    <span className="part-name static">{names(i)}</span>
-                  ) : (
-                    <button type="button" className="part-name" onClick={() => onSelect(c.id)}>
-                      {names(i)}
-                    </button>
-                  )}
+                  <button type="button" className="part-name" onClick={() => onSelect(c.id)}>
+                    {names(i)}
+                  </button>
                   <select
                     aria-label={t('{name} sizing', { name: names(i) })}
                     value={z.mode}
@@ -2429,9 +2470,9 @@ function BaysGroup({ interior, onChange }: { interior: Space; onChange: (s: Spac
         label={t('Doors on each bay')}
         value={cur.doors}
         options={[
-          { value: 0, label: t('None') },
-          { value: 1, label: t('One') },
-          { value: 2, label: t('Pair') },
+          { value: 0, label: t('None'), ariaLabel: t('Bay doors: None') },
+          { value: 1, label: t('One'), ariaLabel: t('Bay doors: One') },
+          { value: 2, label: t('Pair'), ariaLabel: t('Bay doors: Pair') },
         ]}
         onChange={(v) => apply({ doors: v })}
       />

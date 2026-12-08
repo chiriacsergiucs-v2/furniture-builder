@@ -108,17 +108,22 @@ describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
     expect(screen.queryByRole('dialog', { name: /Settings:/ })).toBeNull();
   });
 
-  it('on: a project group hides the pieces list; the summary shows it (G-677)', async () => {
+  it('on: a project group hides the pieces list, not its header (P13); the summary shows it (G-677)', async () => {
     const { user } = await renderApp(width, { drawerGroups: true });
     await user.click(screen.getByLabelText('More'));
     await user.click(await screen.findByRole('button', { name: /New…/ }));
     const start = await screen.findByRole('dialog');
     await user.click(within(start).getByRole('button', { name: /^Project with several pieces/ }));
     const bar = await waitFor(() => row()!);
-    const head = () => within(composePanel()).queryByRole('heading', { name: 'Pieces' });
+    // The list, or its empty line for a project with no pieces yet.
+    const head = () =>
+      within(composePanel()).queryByRole('list', { name: 'Pieces' }) ??
+      within(composePanel()).queryByText(/^No pieces yet/);
     expect(head()).not.toBeNull();
     await user.click(within(bar).getByRole('button', { name: 'Material' }));
     expect(head()).toBeNull();
+    // Add a piece stays in the header whatever group is open (flow cost audit 2026-12-08, P13).
+    expect(within(composePanel()).getByRole('button', { name: 'Add a piece' })).toBeTruthy();
     await user.click(within(bar).getByRole('button', { name: 'Material' }));
     expect(head()).not.toBeNull();
   });

@@ -308,7 +308,6 @@ const CLICKS: {
     sel: 'bay with a door',
     role: 'radio',
     name: 'Drawers',
-    confirm: 'Change what goes here? The shelves settings of this space are reset.',
     action: 'updateSpace',
     read: (s) => s?.kind,
     want: 'drawers',

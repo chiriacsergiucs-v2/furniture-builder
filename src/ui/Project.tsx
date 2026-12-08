@@ -90,7 +90,7 @@ import { useProblem } from '../store/problemStore';
 import { ReplaceDialog } from './Replace';
 import { SavedToCatalog, SaveToCatalogDialog } from './SaveToCatalog';
 import { NewerTemplates, TemplateNotice } from './TemplateRevision';
-import { GroupList, SelectionCard } from './Selection';
+import { GroupList, SelectionCard, SelectionSize } from './Selection';
 import { PieceProjectSettings, ProjectSettingsPanel } from './ProjectSettings';
 import { DefinitionListsPanel, PieceDefinitionList } from './DefinitionLists';
 import { effectiveSettings } from '../core/projectSettings';
@@ -259,27 +259,42 @@ export function ProjectPanel({
           </InfoTip>
         </div>
       </header>
+      {/* The pieces header and its Add a piece stay whatever group is open (flow cost audit 2026-12-08, P13). */}
+      <div className="list-head-row">
+        <h3 className="list-head" id="pieces-head">
+          {t('Pieces')}
+        </h3>
+        {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
+        {project.items.length > 0 && (
+          <>
+            <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
+            <SelectTip />
+          </>
+        )}
+        {/* A group hides the list: a visible way back to it from a piece, besides Esc (flow cost audit, P5). */}
+        {groupShown && !roomMode && selectedIds.length > 0 && (
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={() => {
+              select(null);
+              useUi.getState().setDrawerGroup(null);
+            }}
+          >
+            <Icon name="chevron-left" className="sm" />
+            {t('Back to the pieces')}
+          </button>
+        )}
+        {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
+        <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
+          <Icon name="plus" className="sm" />
+          {t('Add a piece')}
+        </button>
+      </div>
       {/* The pieces list is the project's summary: a group shown hides it (user 2026-12-06, G-677), Room excepted:
-          Room only adds the room tools, so Add a piece and the list stay (flow cost audit 2026-12-08, P3). */}
+          Room only adds the room tools, so the list stays (flow cost audit 2026-12-08, P3). */}
       {(!groupShown || roomMode) && (
         <>
-          <div className="list-head-row">
-            <h3 className="list-head" id="pieces-head">
-              {t('Pieces')}
-            </h3>
-            {/* The views' Select (ADR-097), shared: a tap on a row adds or removes the piece (ADR-159). */}
-            {project.items.length > 0 && (
-              <>
-                <Toggle label={t('Select')} checked={multi} onChange={setMulti} />
-                <SelectTip />
-              </>
-            )}
-            {/* The most used action of a room's day sits at the top of the panel (ADR-160). */}
-            <button type="button" className="btn sm primary add-piece" onClick={onAdd}>
-              <Icon name="plus" className="sm" />
-              {t('Add a piece')}
-            </button>
-          </div>
           {project.items.length === 0 ? (
             <p className="empty center">
               <Icon name="project" />
@@ -353,6 +368,9 @@ export function ProjectPanel({
         <>
           <InGroup g="selection">
             <SelectionCard />
+          </InGroup>
+          <InGroup g="sizing">
+            <SelectionSize />
           </InGroup>
           {item && (
             <section

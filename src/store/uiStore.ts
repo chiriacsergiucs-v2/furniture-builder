@@ -59,8 +59,9 @@ interface Ui {
     pictures: { client?: string | null; steps?: Record<string, string> | null },
   ) => void;
   /** A one-line result of an import or export started from a menu, shown until dismissed. */
-  notice: { ok: boolean; text: string } | null;
-  setNotice: (n: { ok: boolean; text: string } | null) => void;
+  /** `undo` adds an Undo button: a step done without asking first (flow cost audit 2026-12-08, P10). */
+  notice: { ok: boolean; text: string; undo?: () => void } | null;
+  setNotice: (n: { ok: boolean; text: string; undo?: () => void } | null) => void;
   /** The Settings dialog (ADR-080) is open for what is open in the editor. */
   settingsOpen: boolean;
   setSettingsOpen: (v: boolean) => void;

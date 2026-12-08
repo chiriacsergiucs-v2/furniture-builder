@@ -43,6 +43,7 @@ export const ru_material = {
   'Part@@scope': 'Деталь',
   'Item@@scope': 'Изделие',
   'Group@@scope': 'Группа',
+  'Material for: Group': 'Материал для: группа',
   'Group: the selected items, or the run this item stands in':
     'Группа: выбранные изделия или ряд, в котором стоит это изделие',
   'Not in a run; select two or more items for a group':

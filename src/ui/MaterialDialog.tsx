@@ -352,7 +352,13 @@ export function MaterialFields() {
   };
   const toggleRole = (r: MaterialRole | RunRole) =>
     setRoles((rs) => (rs.includes(r) ? rs.filter((x) => x !== r) : [...rs, r]));
-  const scopes: { value: MaterialScope; label: string; disabled?: boolean; title?: string }[] = [
+  const scopes: {
+    value: MaterialScope;
+    label: string;
+    disabled?: boolean;
+    title?: string;
+    ariaLabel?: string;
+  }[] = [
     { value: 'part', label: t('Part@@scope') },
     { value: 'item', label: t('Item@@scope') },
     ...(inProject
@@ -360,6 +366,7 @@ export function MaterialFields() {
           {
             value: 'group' as const,
             label: t('Group@@scope'),
+            ariaLabel: t('Material for: Group'),
             disabled: !groupOk,
             title: groupOk
               ? t('Group: the selected items, or the run this item stands in')
@@ -403,6 +410,7 @@ export function MaterialFields() {
               className={scope === s.value ? 'on' : ''}
               disabled={s.disabled}
               title={s.title}
+              aria-label={s.ariaLabel}
               aria-describedby={s.disabled && s.title ? 'material-scope-why' : undefined}
               onClick={() => {
                 setScope(s.value);
