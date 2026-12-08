@@ -1502,27 +1502,6 @@ td.note {
 .view.active {
   display: block;
 }
-/* View › Both (ADR-081): the drawing and 3D side by side, stacked when the stage is taller than wide. */
-.stage.both {
-  container: stage / size;
-}
-.views.both {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1px;
-  background: var(--line);
-}
-.views.both .view {
-  background: var(--bg);
-}
-.views.both .view.three {
-  background: var(--stage-3d);
-}
-@container stage (aspect-ratio < 1) {
-  .views.both {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
 .view.three {
   background: var(--stage-3d);
 }
@@ -5293,11 +5272,6 @@ button.tile:hover {
     min-height: 260px;
     border-bottom: 1px solid var(--line);
   }
-  /* Both stacks the drawing over 3D: the stage grows so each keeps a usable height (ADR-081). */
-  .work.mode-build .stage.both {
-    height: 72vh;
-    min-height: 440px;
-  }
 }
 /* The boards list follows the whole-piece editor under Configure (ADR-079): no second top gap. */
 .inspector.boards {
@@ -5902,15 +5876,15 @@ p > .info-tip {
 /* A project's room drawings on a short landscape screen (G-601, 844 × 390): split with the results the plan and the
    front view were about 20 px high. While the stage shows them alone (2D), it is at least 560 px high and the
    results get a screen of their own below it; the work column scrolls and the side panel stays in sight. The 3D
-   view and Both keep the stage within the screen (ADR-295). */
+   view keeps the stage within the screen (ADR-295). */
 @media (min-width: 761px) and (max-width: 1180px) and (max-height: 500px) {
-  .app > .work:has(.views:not(.both) > .view.active > .plan-views) {
+  .app > .work:has(.views > .view.active > .plan-views) {
     overflow-y: auto;
     grid-template-rows:
       max(calc(100dvh - var(--bar-h, 62px)), 560px)
       calc(100dvh - var(--bar-h, 62px));
   }
-  .work:has(.views:not(.both) > .view.active > .plan-views) > .side {
+  .work:has(.views > .view.active > .plan-views) > .side {
     position: sticky;
     top: 0;
     align-self: start;

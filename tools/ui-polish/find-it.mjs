@@ -36,7 +36,7 @@ const yellows = (page) =>
   });
 
 /**
- * Pick a view on the 2D · 3D · Both switch (ADR-144). The view is kept across Compose and Build & Preview (and the
+ * Pick a view on the Front · 3D switch (ADR-144; Both removed, N501). The view is kept across Compose and Build & Preview (and the
  * phone's Editor and Cut list places, ADR-241), so a script picks the one it needs in each.
  */
 const pickView = async (page, name) => {

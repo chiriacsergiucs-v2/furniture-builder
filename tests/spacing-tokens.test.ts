@@ -9,7 +9,6 @@ const CSS = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
  * show up here.
  */
 const ALLOW: { selector: string; prop: string; why: string }[] = [
-  { selector: '.views.both', prop: 'gap', why: 'the 1 px hairline between the two drawings' },
   {
     selector: '.tabs button',
     prop: 'margin-bottom',

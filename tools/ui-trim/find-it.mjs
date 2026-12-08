@@ -1,4 +1,4 @@
-// Find-it acceptance for the UI trim (backlog N490, user 2026-12-07; gap G-681), run against a production build:
+// Find-it acceptance for the UI trim (backlog N490, user 2026-12-07; gap G-681) and the 3D-first View switch (N501), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/ui-trim/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at 390 and 1280 px and finds everything by role and visible text: the ⋯ More menu holds
 // Settings, Material and the theme switch (the bar no longer does); the project name in the bar is the smaller size;
@@ -49,6 +49,41 @@ for (const width of [390, 1280]) {
   await page.locator('main.work').waitFor({ state: 'visible' });
   if (phone) await skipHints(page);
   await goCompose(page);
+
+  // 0. The View switch is Front · 3D, no Both, and the editor opens on 3D (user 2026-12-08, N501). The harness picks
+  // the drawing for older scripts; this context asks for the app's own default.
+  {
+    const own = await browser.newContext({
+      viewport: { width, height: phone ? 844 : 900 },
+      hasTouch: phone,
+      isMobile: phone,
+    });
+    await own.addInitScript(() => localStorage.setItem('fb:scriptView', 'app'));
+    const p2 = await own.newPage();
+    await p2.goto(url);
+    await p2.getByRole('button', { name: 'New single piece' }).click();
+    await p2
+      .locator('dialog[open]')
+      .getByRole('button', { name: /Sideboard/ })
+      .first()
+      .click();
+    const v2 = p2.getByRole('radiogroup', { name: 'View' }).first();
+    await v2.waitFor();
+    const labels = await v2.getByRole('radio').allInnerTexts();
+    check(
+      width,
+      'View reads Front · 3D (no Both)',
+      labels.join(' · ') === 'Front · 3D',
+      labels.join(' · '),
+    );
+    check(
+      width,
+      'the editor opens on 3D',
+      (await v2.getByRole('radio', { name: '3D', exact: true }).getAttribute('aria-checked')) ===
+        'true',
+    );
+    await own.close();
+  }
 
   // 1. The bar: no Settings, Material or theme buttons; the project name is the smaller size (0.875rem, 14 px).
   const bar = page.locator('header.bar, .bar').first();
