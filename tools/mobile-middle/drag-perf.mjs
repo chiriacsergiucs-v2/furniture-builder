@@ -4,7 +4,8 @@
 // reports the page's requestAnimationFrame rate (fps); the long tasks (PerformanceObserver 'longtask', > 50 ms), the
 // longest one, and the longest that started while the button was held (maxLongTaskHeld; the rest come from the release,
 // when the still view is drawn at full quality again) and the longest in the first FIRST_MS after the press
-// (firstLongTask, the start of the drag, G-602); the main-thread busy time from a CPU profile (ms per frame), so
+// (firstLongTask, the start of the drag, G-602), with the slow frames of that window and their longest scripts from the
+// Long Animation Frames API (firstFrames, null where unsupported); the main-thread busy time from a CPU profile (ms per frame), so
 // main-thread cost can be told apart from GPU cost; and the canvas's lowest drawing pixel ratio (minDpr: a drag lowers it
 // only when its frames are measured slow, src/viewer/orbiting.ts; the wheel must keep the full ratio).
 // Headless Chromium draws WebGL with SwiftShader (software, on the CPU, in the GPU process, which CDP throttling does
@@ -98,6 +99,26 @@ async function run({ throttle, drag, wheel = false }) {
       l.getEntries().forEach((e) => window.__lt.push([e.startTime, e.duration])),
     );
     window.__obs.observe({ type: 'longtask' });
+    // Long animation frames name the scripts behind a slow frame (G-602 follow-up, research fix G).
+    window.__loaf = [];
+    window.__loafObs?.disconnect();
+    try {
+      window.__loafObs = new PerformanceObserver((l) =>
+        l.getEntries().forEach((e) =>
+          window.__loaf.push({
+            t: e.startTime,
+            d: e.duration,
+            scripts: (e.scripts ?? []).map((x) => ({
+              d: Math.round(x.duration),
+              who: `${x.invoker || x.invokerType || ''} ${(x.sourceURL || '').split('/').pop()}${x.sourceFunctionName ? ` ${x.sourceFunctionName}` : ''}`.trim(),
+            })),
+          }),
+        ),
+      );
+      window.__loafObs.observe({ type: 'long-animation-frame' });
+    } catch {
+      window.__loafObs = null;
+    }
     window.__f = 0;
     window.__run = true;
     window.__minDpr = Infinity;
@@ -159,6 +180,18 @@ async function run({ throttle, drag, wheel = false }) {
         ),
       ),
       minDpr: Number.isFinite(window.__minDpr) ? +window.__minDpr.toFixed(2) : null,
+      // The slow frames of the first FIRST_MS of a drag and their longest scripts; null when unsupported.
+      firstFrames: window.__loafObs
+        ? window.__loaf
+            .filter((f) => f.t >= window.__down && f.t < window.__down + FIRST_MS && f.d > 50)
+            .map((f) => ({
+              ms: Math.round(f.d),
+              scripts: f.scripts
+                .sort((a, b) => b.d - a.d)
+                .slice(0, 3)
+                .map((x) => `${x.d} ms ${x.who}`),
+            }))
+        : null,
     };
   }, FIRST_MS);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -172,6 +205,7 @@ async function run({ throttle, drag, wheel = false }) {
     maxLongTask: r.maxLongTask,
     maxLongTaskHeld: r.maxLongTaskHeld,
     firstLongTask: r.firstLongTask,
+    firstFrames: r.firstFrames,
     mainBusyPct: Math.round((100 * busy) / r.ms),
     mainMsPerFrame: r.frames ? +(busy / r.frames).toFixed(1) : null,
     minDpr: r.minDpr,
