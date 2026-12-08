@@ -232,4 +232,32 @@ the first 300 ms after the press:
 
 ## Profile
 
-To be filled by the profile step.
+Measured 2026-12-08 in the cloud sandbox (4 cores, load average 1.05 to 2.28) on fresh production builds served by
+`tools/mobile-middle/with-preview.sh`.
+
+**Ten runs before any change** (`drag-perf.mjs --json`, then `--assert`, origin/main): met the target in **10 of 10**.
+Drag 4× fps: 58, 56.9, 55.5, 57.4, 54.1, 55.8, 55.1, 54.6, 56.5, 52.5; longest task 0 ms and `firstLongTask` 0 ms in
+every run. The 55 ms first-drag task recorded in G-602 did not show in any run.
+
+**CPU profile of the throttled drag** (`drag-perf.mjs --profile`, one run, target met). Self time, top entries:
+
+| Function                       | Self ms |
+| ------------------------------ | ------: |
+| (idle)                         |   748.8 |
+| `WebGLRenderer.setSize` (`B3.setSize`) |    50.1 |
+| (anonymous)                    |    37.5 |
+| three.js render list (`EP`)    |    15.9 |
+| `evaluate`                     |    15.7 |
+| `requestAnimationFrame`        |    14.5 |
+| `drawElements`                 |    14.4 |
+| `uniformMatrix4fv`             |    12.0 |
+| `clear`                        |    11.2 |
+| `renderBufferDirect`           |    10.1 |
+
+No `compileShader`, `linkProgram` or `getProgramParameter` entry appears, so no first-use shader compile. The
+largest non-idle entry is `setSize`: the pixel-ratio drop during the drag (Inventory, `orbiting.ts`). Spread over the
+whole drag, it made no task longer than 50 ms in any of the eleven runs.
+
+**Decision:** no code change in this goal. The target already holds in 10 of 10 runs, and moving the resize to the
+press (fix A) would move the `setSize` cost, not remove it, with nothing failing to show the gain. Fix A stays the
+first thing to try if a later run shows a first-drag long task again.
