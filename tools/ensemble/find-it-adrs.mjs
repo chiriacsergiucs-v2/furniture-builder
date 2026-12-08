@@ -608,7 +608,7 @@ for (const width of [1440, 375]) {
   check(
     width,
     'ADR-054 fixed front: fixing listed as user-specified',
-    await page.getByText('Fixing for the fixed (false) front').isVisible(),
+    await page.getByText('Fixing for the fixed (false) front').first().isVisible(),
   );
   await openTab(page, 'Shopping list');
   check(

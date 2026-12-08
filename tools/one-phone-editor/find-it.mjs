@@ -73,7 +73,8 @@ for (const width of [360, 390]) {
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await skipHints(page);
-  check(width, 'the handle reads Collapsed before a tap', (await sheetStop(page)) === 'Collapsed');
+  // A piece just made starts with the sheet at Half (flow cost audit 2026-12-08, P1).
+  check(width, 'the handle reads Half before a tap', (await sheetStop(page)) === 'Half');
 
   // 2. A tap on a space opens the sheet at Half (40 % of the height); the drawing re-frames above it.
   await tapTo(page, page.locator('.el-space').first(), 2);
@@ -187,8 +188,27 @@ for (const width of [360, 390]) {
   };
   await addChest();
   await addChest();
-  // The second chest is placed right away beside the first (P4). The overlap this step made with a tap on the plan
-  // needs another setup: the Checks chip check below fails until then (G id in the backlog row).
+  // The second chest is placed right away beside the first (P4): its From left set to 0 puts it on the first, an
+  // overlap (an error) (G-697).
+  await row.getByRole('button', { name: 'Edit Chest of drawers' }).click();
+  await page.waitForTimeout(400);
+  const posGroup = page.getByRole('button', { name: 'Position', exact: true });
+  if (await posGroup.isVisible().catch(() => false)) await posGroup.click();
+  const posFold = page
+    .locator('details.group > summary')
+    .filter({ hasText: /^Position$/ })
+    .first();
+  if (
+    (await posFold.isVisible().catch(() => false)) &&
+    !(await posFold.evaluate((el) => el.parentElement.open))
+  )
+    await posFold.click();
+  const fromLeft = page.getByLabel('From left', { exact: true }).first();
+  await fromLeft.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await fromLeft.fill('0');
+  await fromLeft.press('Enter');
+  await page.waitForTimeout(300);
+  await sheetTo(page, 'Collapsed');
   const first = await box(plan.getByRole('button', { name: /^Chest of drawers/ }).first());
   await page.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
   await page.waitForTimeout(500);
