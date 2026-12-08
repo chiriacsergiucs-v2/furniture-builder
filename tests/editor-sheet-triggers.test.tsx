@@ -73,7 +73,6 @@ function projectWithTwo() {
   act(() => {
     st().addPiece(sideboard());
     st().addPiece(sideboard());
-    useDesign.setState({ placingItemId: null });
     st().selectItem(null);
   });
   return st().project!.items.map((i) => i.id);
@@ -108,7 +107,7 @@ beforeEach(() => {
   useUi.setState({ mode: 'compose', sheetAsk: null, enteredId: null, enteredDesignId: null });
   useProblem.setState({ tapped: 0, focus: null, projectId: null });
   act(() => st().load(sideboard()));
-  useDesign.setState({ placingItemId: null, drawingRoom: null });
+  useDesign.setState({ drawingRoom: null });
 });
 afterEach(() => {
   cleanup();
@@ -177,25 +176,24 @@ describe('EditorWork sheet triggers at 390 px (MU-04, ADR-312)', () => {
     renderEditor();
     act(() => useUi.getState().askSheet('full'));
     act(() => st().addPiece(sideboard()));
-    expect(st().placingItemId).toBeNull();
     expect(stop()).toBe('full');
   });
 
-  it('placing: the sheet steps aside to peek, then goes back to the stop it left (P1)', () => {
-    const [a] = projectWithTwo();
+  it('drawing the room: the sheet steps aside to peek, then goes back to the stop it left (P1)', () => {
+    projectWithTwo();
     renderEditor();
     act(() => useUi.getState().askSheet('full'));
-    act(() => useDesign.setState({ placingItemId: a }));
+    act(() => st().startDrawRoom());
     expect(stop()).toBe('peek');
-    act(() => st().stopPlacing());
+    act(() => st().cancelDrawRoom());
     expect(stop()).toBe('full');
   });
 
-  it('placing from the Cut list place switches the mode back to Compose', () => {
-    const [a] = projectWithTwo();
+  it('drawing the room from the Cut list place switches the mode back to Compose', () => {
+    projectWithTwo();
     act(() => useUi.getState().setMode('build'));
     renderEditor();
-    act(() => useDesign.setState({ placingItemId: a }));
+    act(() => st().startDrawRoom());
     expect(useUi.getState().mode).toBe('compose');
   });
 

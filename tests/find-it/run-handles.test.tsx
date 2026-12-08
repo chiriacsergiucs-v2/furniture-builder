@@ -24,8 +24,6 @@ describe.each(WIDTHS)('run handles and sinks at %ipx (find-it, ADR-125)', (width
         within(dlg).getAllByRole('button', { name: /Base cabinet, doors: 1 door/ })[0],
       );
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-      const right = screen.queryByRole('button', { name: 'Place to the right' });
-      if (right) await user.click(right);
     }
 
     await user.click(screen.getByRole('button', { name: 'Settings' }));

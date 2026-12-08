@@ -188,8 +188,8 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
   const [moveOn, setMoveOn] = useMoveMode();
   const [moveAlone, setMoveAlone] = useMoveAlone();
   const roomModeOn = useRoomMode() && inProject;
-  // Placing a new piece or drawing the room on the Plan turns moving and turning off, as on the Plan (ADR-056, 059).
-  const tapping = useDesign((s) => !!s.placingItemId || !!s.drawingRoom);
+  // Drawing the room on the Plan turns moving and turning off, as on the Plan (ADR-059).
+  const tapping = useDesign((s) => !!s.drawingRoom);
   const moving = moveOn && !roomModeOn && hasPieces && !exploded && !rendering && !tapping;
   // The views' shared Select (ADR-097, ADR-159): taps add and remove whole pieces.
   const multi = useDesign((s) => s.multiSelect);

@@ -182,8 +182,6 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
     const { user } = await open();
     await projectWithTwoPieces(user);
     await skipHints(user);
-    const place = screen.queryByRole('button', { name: 'Place to the right' });
-    if (place) await user.click(place);
     const row = peekRow()!.closest('.sheet-peek-row') as HTMLElement;
     expect(
       within(row)
@@ -327,8 +325,6 @@ describe('parity rows measured at 390 px (shared app bar and panel)', () => {
     const { user } = await open();
     await projectWithTwoPieces(user);
     await skipHints(user);
-    const place = screen.queryByRole('button', { name: 'Place to the right' });
-    if (place) await user.click(place);
     const panel = composePanel();
     expect(within(panel).getAllByText('Position')[0].closest('details')).not.toBeNull();
     expect(within(panel).getByRole('group', { name: 'Move to' })).toBeTruthy();

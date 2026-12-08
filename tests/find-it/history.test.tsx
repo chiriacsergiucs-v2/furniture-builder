@@ -25,8 +25,6 @@ describe.each(WIDTHS)('history, templates and styles at %ipx (find-it, ADR-123)'
       within(dlg).getAllByRole('button', { name: /Base cabinet, doors: 1 door/ })[0],
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    const placeRight = screen.queryByRole('button', { name: 'Place to the right' });
-    if (placeRight) await user.click(placeRight);
 
     // Move the piece: Undo names the step.
     await user.click(within(await piecesList(user, panel)).getAllByRole('button')[0]);

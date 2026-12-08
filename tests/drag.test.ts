@@ -72,7 +72,6 @@ describe('moving a piece in the store (ADR-065)', () => {
   beforeEach(() => {
     st().openProject(newProject('Drag'));
     st().addPiece(t('base-door'));
-    st().stopPlacing();
   });
   it('one drop is one undo step; undo puts it back', () => {
     const before = st().project!;
@@ -129,7 +128,6 @@ describe('moving a piece in the store (ADR-065)', () => {
   });
   it('a floor piece on another piece is lifted off to the floor; pieces on a dragged base follow it', () => {
     st().addPiece(t('base-door'));
-    st().stopPlacing();
     const [base, top] = st().project!.items;
     st().updateItem(top.id, { placement: { kind: 'above', baseId: base.id, gap: 0, offsetX: 0 } });
     const onBase = st().project!.items[1];
@@ -147,7 +145,6 @@ describe('moving a piece in the store (ADR-065)', () => {
   });
   it('a wall-hung piece above another is lifted off to the wall at its current height', () => {
     st().addPiece(wallTemplate());
-    st().stopPlacing();
     const [base, wall] = st().project!.items;
     st().updateItem(wall.id, {
       placement: { kind: 'above', baseId: base.id, gap: 600, offsetX: 0 },

@@ -75,7 +75,6 @@ describe('Lock menu (ADR-253)', () => {
     await projectWithTwoPieces(user);
     act(() => {
       useDesign.getState().addPiece(bed);
-      useDesign.getState().stopPlacing();
       useDesign.getState().selectItem(useDesign.getState().project!.items.at(-1)!.id);
     });
     const card = await screen.findByRole('region', { name: /^Selected piece: / });
@@ -97,7 +96,6 @@ describe('Lock menu (ADR-253)', () => {
     await projectWithTwoPieces(user);
     act(() => {
       useDesign.getState().addPiece(panel);
-      useDesign.getState().stopPlacing();
       useDesign.getState().selectItem(useDesign.getState().project!.items.at(-1)!.id);
     });
     const card = await screen.findByRole('region', { name: /^Selected piece: / });

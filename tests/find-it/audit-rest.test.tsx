@@ -31,7 +31,6 @@ describe.each(WIDTHS)('UI audit, the rest, at %ipx (find-it)', (width) => {
     act(() => {
       st().selectItems([a.id, b.id]);
       st().setConnected(true);
-      useDesign.setState({ placingItemId: null });
     });
     const plan = await screen.findByRole('figure', { name: /Room plan, seen from above/ });
     const options = within(plan).queryByRole('button', { name: 'Options' });

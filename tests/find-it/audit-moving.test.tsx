@@ -13,7 +13,6 @@ async function twoPieces(width: number) {
   const { useDesign } = await import('../../src/store/designStore');
   const st = () => useDesign.getState();
   await waitFor(() => expect(st().project!.items.length).toBe(2));
-  useDesign.setState({ placingItemId: null });
   return { ...app, useDesign, st };
 }
 

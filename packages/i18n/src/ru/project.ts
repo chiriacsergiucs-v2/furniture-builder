@@ -146,10 +146,6 @@ export const ru_project = {
   'Tap the corners of the room, going round it ({n} so far). Walls snap along the room.':
     'Нажимайте на углы комнаты по порядку (пока {n}). Стены привязываются вдоль комнаты.',
   'Close the room': 'Замкнуть комнату',
-  "Tap the plan to place the template's {pieces}":
-    'Нажмите на план, чтобы разместить {pieces} шаблона',
-  'Tap the plan to place {name}': 'Нажмите на план, чтобы разместить {name}',
-  'Place to the right': 'Поставить справа',
   'Room plan, seen from above. Select a piece.': 'План комнаты, вид сверху. Выберите изделие.',
   Select: 'Выбор',
   'About the plan': 'О плане',

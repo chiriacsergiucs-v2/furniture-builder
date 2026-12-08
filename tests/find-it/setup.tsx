@@ -206,8 +206,6 @@ export async function addPiece(
     await user.type(within(list).getByRole('searchbox', { name: 'Search the items' }), search);
   await user.click(within(list).getAllByRole('button', { name })[0]);
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a piece' })).toBeNull());
-  const place = screen.queryByRole('button', { name: 'Place to the right' });
-  if (place) await user.click(place);
 }
 
 /** ⋯ › New…: opens the "Start something new" dialog. */
@@ -309,8 +307,6 @@ export async function projectWithRoom(user: User, search = 'Sideboard') {
   await user.type(within(dlg).getByRole('searchbox', { name: 'Search the items' }), search);
   await user.click(within(dlg).getAllByRole('button', { name: new RegExp(search) })[0]);
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a piece' })).toBeNull());
-  const place = screen.queryByRole('button', { name: 'Place to the right' });
-  if (place) await user.click(place);
   await openSheet(user, panel);
   await roomMode(user);
   await user.click(await screen.findByRole('button', { name: 'Add the room' }));

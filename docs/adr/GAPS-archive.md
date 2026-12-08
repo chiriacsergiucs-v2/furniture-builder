@@ -5480,7 +5480,7 @@ highest id in either file.
 
 ### G-695: Flow cost plan P1-P14 not picked
 
-- Status: Done (2026-12-08: P1-P4 built in N509; P5, P7-P9, P10 for the Contents reset, P11-P14 built in N512; P6 is G-698 and P10's front question is G-699)
+- Status: Done (2026-12-08: P1-P4 built in N509; P5, P7-P9, P10 for the Contents reset, P11-P14 built in N514; P6 is G-698 and P10's front question is G-699)
 - Origin: N507, docs/research/2026-12-08-flow-cost-audit.md
 - Missing: P5-P14 are not built; P1-P4 were picked and built in N509 (user 2026-12-08: "P1–P4", "Place right away")
 - Request: come up with a plan how to adjust the switching between groups and the overall usage of the UI (user 2026-12-08)
@@ -5489,6 +5489,18 @@ highest id in either file.
 - Work: Medium-high
 - Impact: High
 - Necessity: Medium-high
+
+### G-696: Placing state unreachable after P4
+
+- Status: Done (N512, 2026-12-08, user pick "Remove after #449": the placing state, `placeAt`, `stopPlacing`, the placing banner, the place-on-tap branch and their three texts with their Russian entries removed; `pnpm exec vitest related` on the changed source 362 files, 3025 passed; the 21 changed test files 203 passed; typecheck, lint, format:check exit 0)
+- Origin: N509
+- Missing: addPiece and insertTemplate no longer set placingItemId; the placing banner, placeAt, stopPlacing, the tapMode place branch and their texts (with ru entries) remain as unreachable code
+- Request: Place right away (user 2026-12-08, P4)
+- Questions: None
+- Suggested pick: Remove the placing state, banner and texts in one cleanup change
+- Work: Medium
+- Impact: Low
+- Necessity: Low-medium
 
 ### G-697: one-phone-editor script needs a new overlap setup
 

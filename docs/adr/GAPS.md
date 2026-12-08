@@ -1952,22 +1952,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-696: Placing state unreachable after P4
-
-- Status: Open
-- Origin: N509
-- Missing: addPiece and insertTemplate no longer set placingItemId; the placing banner, placeAt, stopPlacing, the tapMode place branch and their texts (with ru entries) remain as unreachable code
-- Request: Place right away (user 2026-12-08, P4)
-- Questions: None
-- Suggested pick: Remove the placing state, banner and texts in one cleanup change
-- Work: Medium
-- Impact: Low
-- Necessity: Low-medium
-
 ### G-698: Phone Cut list results inside the drawer (flow cost P6)
 
 - Status: Open
-- Origin: N512
+- Origin: N514
 - Missing: On a phone the results are still their own place (Cut list); the next edit first goes back to Editor (+2 per flow). The Results group already opens each output as a card over the drawing (ADR-288); P6 would route Cut list there or drop the place
 - Request: Flow cost plan P1-P14 (user 2026-12-08)
 - Questions: Keep the Cut list place and also open results in the drawer, or remove the place from the phone bar?
@@ -1979,7 +1967,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 ### G-699: Front on a divided space: default instead of the question (flow cost P10, P-b)
 
 - Status: Open
-- Origin: N512
+- Origin: N514
 - Missing: Pair, Sliding or Door on a divided space still asks 'each section, or one across the whole space?'; P10 asked for Undo instead of the prompt, which needs a default choice
 - Request: Flow cost plan P10 (user 2026-12-08)
 - Questions: Which default: one front across the whole space, or one on each section?

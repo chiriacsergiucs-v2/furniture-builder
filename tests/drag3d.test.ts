@@ -33,9 +33,7 @@ describe('floorDrop: a 3D drag gives the Plan’s drop (ADR-093, ADR-065, ADR-07
   beforeEach(() => {
     st().openProject(newProject('3D'));
     st().addPiece(t('base-door'));
-    st().stopPlacing();
     st().addPiece(t('base-door'));
-    st().stopPlacing();
     p = st().project!;
   });
   it('matches a Plan drag by the same move, snap on and off (Alt), in whole mm', () => {
@@ -107,7 +105,6 @@ describe('turning in 3D (ADR-093, ADR-069)', () => {
   beforeEach(() => {
     st().openProject(newProject('Turn'));
     st().addPiece(t('base-door'));
-    st().stopPlacing();
   });
   it('is the ADR-069 turn about the centre, one undo step each way', () => {
     const p = st().project!;

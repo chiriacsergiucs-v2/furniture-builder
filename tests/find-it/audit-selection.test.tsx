@@ -65,7 +65,6 @@ describe('selection core (ADR-252)', () => {
       useDesign.getState().openProject(newProject('P'));
       for (let i = 0; i < 2; i++) {
         useDesign.getState().addPiece(templates.find((x) => x.id === 'base-door')!.create());
-        useDesign.getState().stopPlacing();
       }
     });
     act(() => {

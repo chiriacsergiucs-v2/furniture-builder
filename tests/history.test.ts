@@ -79,8 +79,6 @@ describe('insert a project template into an open project (ADR-123)', () => {
     const ids = s().insertTemplate(tpl);
     expect(ids).toHaveLength(2);
     expect(s().selectedItemIds).toEqual([]); // nothing stays selected (P9)
-    expect(s().placingIds).toEqual([]);
-    expect(s().placingItemId).toBeNull();
     expect(s().projectPast).toHaveLength(1);
     expect(s().projectPastNames).toEqual(['Insert Kit']);
     s().undoProject();
@@ -266,7 +264,6 @@ describe('kept project versions (ADR-123, Dexie v10)', () => {
     const v1 = await saveVersionNow();
     const kept = structuredClone(v1);
     s().addPiece(t('sideboard'));
-    s().stopPlacing();
     expect(s().project!.items).toHaveLength(2);
     expect(await restoreVersion(v1!)).toBe(true);
     expect(s().project!.items).toHaveLength(1);

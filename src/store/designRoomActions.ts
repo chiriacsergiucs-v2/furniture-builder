@@ -1,14 +1,11 @@
 import { modelDrop, moveModelTo } from '../core/modelPlace';
-import { moveItems } from '../core/selection';
 import { closeOutline, DEFAULT_ROOM_HEIGHT, keepWallFinishes, snapCorner } from '../core/room';
 import { mergeWalls, moveWall, splitWall, walkOutline } from '../core/roomEdit';
-import { PROJECT_SCHEMA, tapPosition } from '../core/project';
+import { PROJECT_SCHEMA } from '../core/project';
 import type { State, StoreHelpers } from './designState';
 
 type RoomActions = Pick<
   State,
-  | 'placeAt'
-  | 'stopPlacing'
   | 'setRoom'
   | 'startDrawRoom'
   | 'addRoomCorner'
@@ -23,32 +20,10 @@ type RoomActions = Pick<
   | 'cancelScalePlan'
 >;
 
-/** The placing, room-drawing and plan-scale actions, split out of designStore.ts. */
+/** The room-drawing and plan-scale actions, split out of designStore.ts. */
 export function roomActions(h: StoreHelpers): RoomActions {
   const { set, get, commitProject } = h;
   return {
-    placeAt: (x, z) => {
-      const { project: p, placingItemId: id, placingIds } = get();
-      const it = p?.items.find((i) => i.id === id);
-      set({ placingItemId: null, placingIds: [] });
-      if (!p || !it) return;
-      const position = tapPosition(it, x, z);
-      // A just-inserted template moves as a block, in the same undo step as its insert (ADR-123).
-      if (placingIds.length) {
-        const left = Math.min(
-          ...p.items.filter((i) => placingIds.includes(i.id)).map((i) => i.position.x),
-        );
-        const back = Math.min(
-          ...p.items.filter((i) => placingIds.includes(i.id)).map((i) => i.position.z),
-        );
-        const res = moveItems(p, placingIds, position.x - left, position.z - back);
-        if (!res.reason && res.project !== p)
-          commitProject(res.project, undefined, { amend: true });
-        return;
-      }
-      commitProject({ ...p, items: p.items.map((i) => (i.id === it.id ? { ...i, position } : i)) });
-    },
-    stopPlacing: () => set({ placingItemId: null, placingIds: [] }),
     setRoom: (room) => {
       const p = get().project;
       if (!p) return;
@@ -60,7 +35,7 @@ export function roomActions(h: StoreHelpers): RoomActions {
         commitProject(rest);
       }
     },
-    startDrawRoom: () => set({ drawingRoom: [], placingItemId: null }),
+    startDrawRoom: () => set({ drawingRoom: [] }),
     addRoomCorner: (x, z) => {
       const pts = get().drawingRoom;
       if (!pts) return;
@@ -131,8 +106,7 @@ export function roomActions(h: StoreHelpers): RoomActions {
       const next = moveModelTo(p, id, d.position);
       if (next !== p) commitProject(next);
     },
-    startScalePlan: () =>
-      set({ scalingPlan: [], scaleSamePoint: false, drawingRoom: null, placingItemId: null }),
+    startScalePlan: () => set({ scalingPlan: [], scaleSamePoint: false, drawingRoom: null }),
     addScalePoint: (pt) => {
       const pts = get().scalingPlan;
       const p = get().project;
