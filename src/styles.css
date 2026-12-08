@@ -3705,6 +3705,11 @@ ul.items {
 .home-list .row-btn[aria-current='true'] {
   border-color: var(--primary);
 }
+/* G-668: Add to project under a wardrobe wall's row, at the right. */
+.home-list .tv-wall-add {
+  display: block;
+  margin: var(--s-1) 0 0 auto;
+}
 @media (max-width: 760px) {
   .home-page {
     padding: var(--s-4) var(--s-4) var(--s-6);

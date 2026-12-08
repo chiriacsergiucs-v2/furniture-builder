@@ -7,6 +7,9 @@
 // preview, presses "Use this room" and checks that every wall got its picture drawn from the model (the pictures are
 // read back from the page: not the clear colour #c9cdc8; a plain wall is one flat colour, the window wall has more) and that the room lists the window. WebGL in a
 // headless browser needs the software-GL launch args below. Not part of `pnpm test`.
+// With ROOM_GLB=<path> it imports that file instead (G-689: the user's own room) and only logs the checks that hold
+// for the box room alone (size, the window and its numbers); the preview, every wall picture, no errors and no remote
+// request are still checked.
 // regress-timeout: 900 (software WebGL draws each wall slowly)
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -126,8 +129,9 @@ const parts = [
   // Floor: a flat quad facing up.
   { name: 'floor', v: [0, 0, 0, 0, 0, D, W, 0, D, W, 0, 0], i: [0, 1, 2, 0, 2, 3] },
 ];
-const file = `${out}/box-room-window.glb`;
-writeFileSync(file, glbOf(parts));
+const own = process.env.ROOM_GLB;
+const file = own || `${out}/box-room-window.glb`;
+if (!own) writeFileSync(file, glbOf(parts));
 
 const browser = await launchBrowser({
   args: [
@@ -140,6 +144,11 @@ const browser = await launchBrowser({
 });
 const results = [];
 const { check } = makeChecker(results);
+/** A check that holds for the box room alone: logged, not counted, for the user's own file. */
+const boxCheck = (w, name, ok, info) =>
+  own
+    ? console.log(`INFO ${w}px ${name}: ${ok ? 'yes' : 'no'}${info ? ` — ${info}` : ''}`)
+    : check(w, name, ok, info);
 
 for (const width of [1280, 390]) {
   const phone = width < 500;
@@ -190,13 +199,13 @@ for (const width of [1280, 390]) {
   await preview.waitFor({ timeout: 60000 }).catch(() => {});
   const text = await preview.innerText().catch(() => '');
   console.log(`PREVIEW ${width}px: ${text.replace(/\n+/g, ' | ')}`);
-  check(
+  boxCheck(
     width,
     'the preview shows the measured size',
     /4000 × 3000 × 2600 mm/.test(text),
     text.slice(0, 80),
   );
-  check(
+  boxCheck(
     width,
     'the preview names the window found',
     /0 doors and 1 window found in the model\./.test(text),
@@ -225,8 +234,8 @@ for (const width of [1280, 390]) {
     .innerText()
     .catch(() => '');
   console.log(`ROOM ${width}px: ${summary.replace(/\n+/g, ' | ')}`);
-  check(width, 'the room lists the window (1 item)', /\b1 item\b/.test(summary), summary);
-  check(
+  boxCheck(width, 'the room lists the window (1 item)', /\b1 item\b/.test(summary), summary);
+  boxCheck(
     width,
     'the room lists "Window 1" among its doors and windows',
     (await page.locator('input[value="Window 1"]').count()) > 0 ||
@@ -279,7 +288,7 @@ for (const width of [1280, 390]) {
   const windowWall =
     stats.reduce((best, s, k) => (s && s.buckets > (stats[best]?.buckets ?? -1) ? k : best), 0) + 1;
   const plain = stats.filter((_, k) => k + 1 !== windowWall && stats[k]);
-  check(
+  boxCheck(
     width,
     'the window wall picture has more colours than every plain wall, and shows the gap',
     plain.length > 0 &&
@@ -310,13 +319,13 @@ for (const width of [1280, 390]) {
   console.log(
     `WINDOW ${width}px: on=${on} from=${from} width=${width_} sill=${sill} height=${height}`,
   );
-  check(
+  boxCheck(
     width,
     'Window 1 is on the wall whose picture shows the gap',
     on === `Wall ${windowWall}`,
     on,
   );
-  check(
+  boxCheck(
     width,
     'Window 1 numbers: from 1000 or 2000, width 1000, sill 900, height 1200',
     [1000, 2000].includes(from) && width_ === 1000 && sill === 900 && height === 1200,

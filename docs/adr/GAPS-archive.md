@@ -5101,6 +5101,18 @@ highest id in either file.
 - Impact: Low-medium
 - Necessity: Low-medium
 
+### G-668: Wardrobe walls with TV: no picture on the tile and no add to the open project
+
+- Status: Done (N499, 2026-12-08: Add to project under each wardrobe wall with a project open; tests/find-it/tv-walls.test.tsx 4 passed)
+- Origin: N476
+- Missing: Catalog › Highlights lists the four walls as text rows with no 3D picture, and a tap always makes a new project; it cannot add the pieces to the open project.
+- Request: Add to the highlighted templates the possibility, the furniture of a L shape, C shape, G shape, and U shape furniture made of wardrobes and generally applied to the bedroom
+- Questions: Should a wall join the open project, at which wall?
+- Suggested pick: Tile picture from the built project model; Add to project beside Create project
+- Work: Medium
+- Impact: Medium
+- Necessity: Low
+
 ### G-669: Wardrobe walls with TV: layout not checked in a real browser
 
 - Status: Done (N476; `node tools/tv-walls/find-it.mjs` against the production preview: 12 of 12 PASS at 390 and 1280 px, run 2026-12-06)
@@ -5341,4 +5353,16 @@ highest id in either file.
 - Suggested pick: Live-verify on catch-up
 - Work: Low
 - Impact: Low
+- Necessity: Medium
+
+### G-689: Room from 3D model: the user's own GLB files not checked on the live URL
+
+- Status: Done (N500, 2026-12-08: the user's living-room-v12-contrast.glb on the published URL, tools/room-glb/find-it.mjs with ROOM_GLB 46/46)
+- Origin: N458, N459 burst debt, 2026-12-07
+- Missing: Import room from 3D model and Use this room were proven live with a synthetic box-room GLB (tools/room-glb/find-it.mjs 36/36); the user's living-room-v5-contrast.glb was never loaded on the published site.
+- Request: The 3d model is complete.
+- Questions: Can the user attach the GLB file to a session, or check it on the live site?
+- Suggested pick: User loads the file on the live site and reports, or attaches it so tools/room-glb/find-it.mjs can run with it.
+- Work: Low
+- Impact: Medium
 - Necessity: Medium
