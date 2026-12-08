@@ -144,6 +144,21 @@ async function reach(run, step, make) {
       }
     }
   }
+  if (!loc && run.phone) {
+    // A phone's results are a place of their own (Cut list): the drawer is back in the Editor place.
+    const editor = page
+      .getByRole('navigation', { name: 'Places' })
+      .getByRole('link', { name: 'Editor' });
+    if ((await visible(editor)) && (await editor.getAttribute('aria-current')) !== 'page') {
+      await editor.click().catch(() => {});
+      await page.waitForTimeout(500);
+      loc = await found();
+      if (loc) {
+        extra += COST.group;
+        hows.push('back to the Editor place');
+      }
+    }
+  }
   if (!loc) loc = await inFolds();
   if (!loc && (await visible(bar(page)))) {
     const names = await bar(page).getByRole('button').allInnerTexts();
@@ -784,7 +799,7 @@ const FLOWS = {
       through(next, 'fill the room'),
       pieceAt(0),
       group('Contents'),
-      click('Edit this piece'),
+      click(/^Edit this piece$|^Edit (?!wall|history)/, 'click Edit this piece'),
       group('Sizing'),
       type('Width', 900),
       results(/^Parts/),
@@ -807,7 +822,7 @@ const FLOWS = {
       group('Room'),
       pieceAt(0),
       group('Contents'),
-      click('Edit this piece'),
+      click(/^Edit this piece$|^Edit (?!wall|history)/, 'click Edit this piece'),
       select(1),
       group('Divide'),
       click('Side by side'),
@@ -827,7 +842,7 @@ const FLOWS = {
       group('Position'),
       type('From left', 500),
       group('Contents'),
-      click('Edit this piece'),
+      click(/^Edit this piece$|^Edit (?!wall|history)/, 'click Edit this piece'),
       group('Sizing'),
       type('Width', 700),
       results(/^Parts/),
@@ -861,7 +876,7 @@ const FLOWS = {
       group('Position'),
       type('From left', 300),
       group('Contents'),
-      click('Edit this piece'),
+      click(/^Edit this piece$|^Edit (?!wall|history)/, 'click Edit this piece'),
       select(1),
       group('Divide'),
       click('Stacked'),
@@ -897,7 +912,7 @@ const FLOWS = {
       group('Construction'),
       click('Suggest run parts'),
       group('Contents'),
-      click('Edit this piece'),
+      click(/^Edit this piece$|^Edit (?!wall|history)/, 'click Edit this piece'),
       select(1),
       group('Contents'),
       click('Shelves'),
@@ -930,14 +945,14 @@ const FLOWS = {
       group('Sizing'),
       type('Width', 500),
       group('Contents'),
-      click('Edit this piece'),
+      click(/^Edit this piece$|^Edit (?!wall|history)/, 'click Edit this piece'),
       select(1),
       group('Contents'),
       click('Drawers'),
       allPieces,
       pieceAt(0),
       group('Piece'),
-      click('Duplicate'),
+      click(/^Duplicate/, 'click Duplicate'),
       group('Position'),
       type('From left', 600),
       results(/^Parts/),
