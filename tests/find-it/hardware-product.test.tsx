@@ -27,11 +27,13 @@ describe.each(WIDTHS)('a product from the Hardware tab at %ipx (find-it, N502)',
       name: /^Product for Ball-bearing side runner pair/,
     });
     const first = (await within(picker).findAllByRole('listitem', {}, { timeout: 15000 }))[0];
-    const name = within(first).getAllByText(/\S/)[0].textContent ?? '';
     await user.click(within(first).getByRole('button', { name: 'Use this' }));
     // A single piece: no project, so no question; the product shows under the line.
     expect(screen.queryByRole('dialog', { name: 'Confirm' })).toBeNull();
-    expect(line.querySelector('.hw-product')?.textContent?.length).toBeGreaterThan(0);
-    expect(name.length).toBeGreaterThan(0);
+    // The button's visible text now reads the line and, under it, the product picked.
+    expect((line.textContent ?? '').length).toBeGreaterThan(
+      'Ball-bearing side runner pair'.length + 3,
+    );
+    expect(screen.getByRole('button', { name: /^Choose a product for Ball-bearing/ })).toBe(line);
   });
 });
