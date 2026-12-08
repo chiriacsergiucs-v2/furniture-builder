@@ -51,7 +51,7 @@
    - Command: `pnpm exec vitest run tests/project-model-cache.test.ts`
    - Fix agent: test-writer
 3. C3: One 60-piece edit is under 16 ms median in 2 of 3 runs.
-   - Command: `n=0; for i in 1 2 3; do G487_LOG=1 pnpm exec vitest run tests/project-edit-time.test.ts --silent=false 2>&1 | grep -oE 'after [0-9.]+' | awk '{exit !($2<16)}' && n=$((n+1)); done; [ $n -ge 2 ]`
+   - Command: `n=0; for i in 1 2 3; do G487_LOG=1 pnpm exec vitest run tests/project-edit-time.test.ts --silent=false --reporter=verbose 2>&1 | grep -oE 'after [0-9.]+' | awk '{exit !($2<16)}' && n=$((n+1)); done; [ $n -ge 2 ]`
    - Fix agent: performance-optimizer
 4. C4: Fuzz passes after the change.
    - Command: `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts`
