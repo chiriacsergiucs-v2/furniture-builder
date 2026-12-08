@@ -2001,3 +2001,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-693: Live scripts cannot reach a cut-sheet print window or a project's wall-picture Shopping CSV
+
+- Status: Open
+- Origin: N324/N388-era burst debt, backlog rows at lines 384 and 413; catch-up 2026-12-08
+- Missing: No live run opens the print window with a cut-sheet warning, or exports Shopping CSV from a project with wall pictures; jsdom tests cover the print text only
+- Request: catch up (user 2026-12-08)
+- Questions: none
+- Suggested pick: Extend tools/print and the Shopping CSV script to a project with a wall picture, then run them on the live URL
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
