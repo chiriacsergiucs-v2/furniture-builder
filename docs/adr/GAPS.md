@@ -150,6 +150,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: “R1: evidence from the running app the user will use”.
 - Questions: Allow chiriacsergiucs-v2.github.io in the environment network policy? Run the phone and screen-reader check together?
 - Suggested pick: Allow chiriacsergiucs-v2.github.io in this environment's network policy, so the find-it scripts can run against the live URL. Phone and screen-reader checks need you, about 15 minutes with a short script Claude writes. (estimate: effort +5%, value +20%)
+- Note 2026-12-08 (user pick "Record live, keep open"): the published URL is reachable from cloud sessions now; browser scripts ran on it on 2026-12-07 and 2026-12-08 (for example `tools/mobile-middle/find-it.mjs` 67/67, `tools/catch-up/live-verify.mjs` 79/79, `tools/critique-fixes/find-it.mjs` 28/28). Still open: a real phone and a screen reader, which need the user.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
@@ -1971,18 +1972,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Architecture audit specification, requirement 11 (metrics)
 - Questions: May @vitest/coverage-v8 be added as a dev dependency?
 - Suggested pick: Add the provider in the baseline-protection phase of the roadmap
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-
-### G-693: Live scripts cannot reach a cut-sheet print window or a project's wall-picture Shopping CSV
-
-- Status: Open
-- Origin: N324/N388-era burst debt, backlog rows at lines 384 and 413; catch-up 2026-12-08
-- Missing: No live run opens the print window with a cut-sheet warning, or exports Shopping CSV from a project with wall pictures; jsdom tests cover the print text only
-- Request: catch up (user 2026-12-08)
-- Questions: none
-- Suggested pick: Extend tools/print and the Shopping CSV script to a project with a wall picture, then run them on the live URL
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
