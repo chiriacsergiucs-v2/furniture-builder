@@ -1,16 +1,9 @@
 // Browser find-it for drawer groups (ADR-313, G-676): what jsdom cannot see. From the bare app at 360 and 390 px,
 // with More › Drawer groups turned on: the "What to change" row stays at the top of the drawer while it scrolls
 // (sticky), scrolls sideways itself when its buttons do not fit while the page never does, its buttons are 44 px
-// tall, and the app's Settings opens Construction in the drawer with the sheet at Full screen.
+// tall, and More does not repeat Construction while the row offers it (drawer audit 2026-12-08, D16).
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import {
-  moreItem,
-  moreItemLocator,
-  closeMore,
-  sheetStop,
-  sheetTo,
-  skipHints,
-} from '../lib/steps.mjs';
+import { moreItem, moreItemLocator, closeMore, sheetTo, skipHints } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -62,8 +55,8 @@ for (const width of [360, 390]) {
   const names = await buttons.allInnerTexts();
   check(
     width,
-    'Sizing, Construction, Material and Results offered',
-    ['Sizing', 'Construction', 'Material', 'Results'].every((n) => names.includes(n)),
+    'Sizing, Material, Construction and Results offered, in that order',
+    names.join() === 'Sizing,Material,Construction,Results',
     names.join(', '),
   );
   const heights = await buttons.evaluateAll((bs) =>
@@ -112,18 +105,13 @@ for (const width of [360, 390]) {
     `scrolled ${scrolled}, y ${before} → ${after}`,
   );
 
-  // Settings opens Construction in the drawer, the phone sheet at Full screen.
-  await bar.getByRole('button', { name: 'Sizing' }).click();
-  await moreItem(page, 'Settings');
-  await page.waitForTimeout(400);
+  // More does not repeat Construction while the row offers it (drawer audit 2026-12-08, D16).
   check(
     width,
-    'Settings opens Construction (pressed), no dialog',
-    (await bar.getByRole('button', { name: 'Construction' }).getAttribute('aria-pressed')) ===
-      'true' && (await page.locator('dialog[open]').count()) === 0,
+    'no Settings in More while the row offers Construction',
+    (await (await moreItemLocator(page, 'Settings')).count()) === 0,
   );
-  const stop = await sheetStop(page).catch(() => null);
-  check(width, 'sheet at Full screen after Settings', stop === 'Full screen', String(stop));
+  await closeMore(page);
   await page.screenshot({ path: `${out}/drawer-groups-${width}.png` });
 
   // A project offers Room as a group (G-677): picking it turns Room mode on and hides the pieces list.

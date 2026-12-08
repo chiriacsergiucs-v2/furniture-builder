@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 // Find-it for N469 (G-643, G-646), in jsdom (ADR-108), from the bare app at 390 and 1280 px: a single piece's Compose
-// panel has a "See the parts" row that opens the parts list, and the Information page has a "Show ADR numbers" switch.
+// panel had a "See the parts" row (removed by the drawer audit 2026-12-08, D2: the Results group, the Cut List tab and
+// the Checks chip reach the parts), and the Information page has a "Show ADR numbers" switch.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { composePanel, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('critique rows at %ipx (find-it, N469)', (width) => {
-  it('"See the parts" in Compose; "Show ADR numbers" on the Information page', async () => {
+  it('no "See the parts" row in Compose; "Show ADR numbers" on the Information page', async () => {
     const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     await user.click(
@@ -14,8 +15,8 @@ describe.each(WIDTHS)('critique rows at %ipx (find-it, N469)', (width) => {
         name: /Chest of drawers/,
       })[0],
     );
-    const row = await within(composePanel()).findByRole('button', { name: /See the parts/ });
-    expect(row.textContent).toMatch(/\d+ parts/);
+    await within(composePanel()).findByRole('button', { name: /^Edit the interior/ });
+    expect(within(composePanel()).queryByRole('button', { name: /See the parts/ })).toBeNull();
 
     await user.click(screen.getByLabelText('More'));
     await user.click(screen.getByRole('button', { name: /^Information and guides/ }));

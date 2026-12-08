@@ -1,6 +1,8 @@
 # Editor drawer UX audit: what bloats the drawer groups (2026-12-08)
 
-Audit only: no app code was changed. Scope: the editor drawer with drawer groups (ADR-313), its group row "What to
+Audit only: no app code was changed. The fixes followed in N504 (the user's picks: boards to Material, Position and
+Piece hidden inside a project piece, "See the parts" dropped, the fitting group opens with no toggle-off); this record
+describes the drawer before them. Scope: the editor drawer with drawer groups (ADR-313), its group row "What to
 change", every group the selection offers, and the edits made through it, in the piece editor and in a project.
 
 ## Method and evidence

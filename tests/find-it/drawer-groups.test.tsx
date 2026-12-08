@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Find-it for ADR-313 (drawer groups), in jsdom (ADR-108), from the bare app by role and visible text, at 390 and
 // 1280 px. On by default (user 2026-12-06); the More switch "Drawer groups" gives the full drawer back. A group button
-// shows only its blocks.
+// shows only its blocks; the group that fits the selection opens with it (drawer audit 2026-12-08, D14).
 // Browser only, recorded as debt: the row's sticky position, sideways scroll and 44 px targets.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -55,20 +55,28 @@ describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
     await waitFor(() => expect(row()).toBeNull());
   });
 
-  it('on: the whole piece offers Sizing, Construction, Material and Results; Sizing shows only the size', async () => {
+  it('on: the whole piece opens Sizing; Results only on a phone (audit D2, D14, D17)', async () => {
     const { user } = await renderApp(width, { drawerGroups: true });
     await newChest(user);
     const bar = await waitFor(() => row()!);
     const names = within(bar)
       .getAllByRole('button')
       .map((b) => b.textContent);
-    expect(names).toEqual(['Sizing', 'Construction', 'Material', 'Results']);
-    expect(within(composePanel()).queryByLabelText('Width')).toBeNull();
-    await user.click(within(bar).getByRole('button', { name: 'Sizing' }));
+    expect(names).toEqual(
+      width < 500
+        ? ['Sizing', 'Material', 'Construction', 'Results']
+        : ['Sizing', 'Material', 'Construction'],
+    );
+    // The fitting group opens with the selection, so the size shows at once.
     expect(within(bar).getByRole('button', { name: 'Sizing' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
     expect(within(composePanel()).getByLabelText('Width')).toBeTruthy();
+    // Pressing the shown group keeps it: the summary alone was a dead end.
+    await user.click(within(bar).getByRole('button', { name: 'Sizing' }));
+    expect(within(bar).getByRole('button', { name: 'Sizing' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
   });
 
   it('on: a space offers its groups; Contents shows What goes here, Sizing does not', async () => {
@@ -86,15 +94,17 @@ describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
     expect(within(panel).getByRole('region', { name: 'Size of this space' })).toBeTruthy();
   });
 
-  it('on: Settings in the app bar opens the Construction group, not the dialog', async () => {
+  it('on: More does not repeat Construction and Material while the row offers them (audit D16)', async () => {
     const { user } = await renderApp(width, { drawerGroups: true });
     await newChest(user);
-    await user.click(screen.getByRole('button', { name: 'Settings' }));
     const bar = await waitFor(() => row()!);
-    expect(
-      within(bar).getByRole('button', { name: 'Construction' }).getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+    await user.click(within(bar).getByRole('button', { name: 'Construction' }));
     expect(within(composePanel()).getByRole('region', { name: 'Construction' })).toBeTruthy();
+    // Construction holds the piece only: this device's saved data stays in More (audit D1).
+    expect(
+      within(composePanel()).queryByRole('button', { name: 'Restore from backup' }),
+    ).toBeNull();
     expect(screen.queryByRole('dialog', { name: /Settings:/ })).toBeNull();
   });
 

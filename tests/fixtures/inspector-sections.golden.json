@@ -6,8 +6,7 @@
     "tree Whole piece tree",
     "treeitem Whole cabinet",
     "treeitem Interior, 1564 × 684 mm",
-    "button Edit the interior3 drawers, 2 shelves, 2 doors",
-    "button See the parts30 parts"
+    "button Edit the interior3 drawers, 2 shelves, 2 doors"
   ],
   "cabinet (sideboard) | nothing | configure | 1280": [
     "button Size1600×800×450",
@@ -135,8 +134,7 @@
     "button Decrease Depth",
     "textbox Depth",
     "button Increase Depth",
-    "button Edit the interior3 drawers, 2 shelves, 2 doors",
-    "button See the parts30 parts"
+    "button Edit the interior3 drawers, 2 shelves, 2 doors"
   ],
   "cabinet (sideboard) | root 1 | compose | 1280": [
     "h2 Divided space",
@@ -269,8 +267,7 @@
     "tree Whole piece tree",
     "treeitem Whole corner unit",
     "treeitem Usable section, 354 × 584 mm",
-    "button Edit the usable section1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the usable section1 shelf, 1 door"
   ],
   "corner (blind) | nothing | configure | 1280": [
     "button Size1000×720×560",
@@ -361,8 +358,7 @@
     "button Decrease Depth",
     "textbox Depth",
     "button Increase Depth",
-    "button Edit the usable section1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the usable section1 shelf, 1 door"
   ],
   "corner (blind) | root 1 | compose | 1280": [
     "h2 Shelves",
@@ -413,8 +409,7 @@
     "treeitem Back-wall wing, 864 × 584 mm",
     "treeitem Side-wall wing, 542 × 584 mm",
     "button Edit the back-wall wing1 shelf, 1 door",
-    "button Edit the side-wall wing1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the side-wall wing1 shelf, 1 door"
   ],
   "corner (L-shape) | nothing | configure | 1280": [
     "button Size900×720×560",
@@ -508,8 +503,7 @@
     "textbox Depth",
     "button Increase Depth",
     "button Edit the back-wall wing1 shelf, 1 door",
-    "button Edit the side-wall wing1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the side-wall wing1 shelf, 1 door"
   ],
   "corner (L-shape) | root 1 | compose | 1280": [
     "h2 Shelves",
@@ -600,8 +594,7 @@
     "tree Whole piece tree",
     "treeitem Whole desk",
     "treeitem Left drawer unit, 384 × 696 mm",
-    "button Edit the left drawer unit3 drawers",
-    "button See the parts26 parts"
+    "button Edit the left drawer unit3 drawers"
   ],
   "desk (pedestal) | nothing | configure | 1280": [
     "button Size1400×750×700",
@@ -695,8 +688,7 @@
     "button Decrease Depth",
     "textbox Depth",
     "button Increase Depth",
-    "button Edit the left drawer unit3 drawers",
-    "button See the parts26 parts"
+    "button Edit the left drawer unit3 drawers"
   ],
   "desk (pedestal) | root 1 | compose | 1280": [
     "h2 Drawers",
@@ -739,13 +731,7 @@
     "button About applying a layout",
     "combobox Apply a layout from the catalog"
   ],
-  "desk (gables) | nothing | compose | 1280": [
-    "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole desk",
-    "button Open Settings"
-  ],
+  "desk (gables) | nothing | compose | 1280": ["h2 Compose", "button Open Settings"],
   "desk (gables) | nothing | configure | 1280": [
     "button Size1200×750×600",
     "button UnitsNo drawer units [disabled]",
@@ -804,9 +790,6 @@
   ],
   "desk (gables) | whole piece | compose | 1280": [
     "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole desk",
     "group Size of the whole piece",
     "button Decrease Width",
     "textbox Width",
@@ -819,13 +802,7 @@
     "button Increase Depth",
     "button Open Settings"
   ],
-  "panels (loose) | nothing | compose | 1280": [
-    "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole panel set",
-    "button Open Settings"
-  ],
+  "panels (loose) | nothing | compose | 1280": ["h2 Compose", "button Open Settings"],
   "panels (loose) | nothing | configure | 1280": [
     "button Panels1 part",
     "button Cut1 to check",
@@ -854,18 +831,18 @@
   ],
   "panels (loose) | whole piece | compose | 1280": [
     "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole panel set",
+    "region Panel",
+    "button Decrease Length",
+    "textbox Length",
+    "button Increase Length",
+    "button Decrease Width",
+    "textbox Width",
+    "button Increase Width",
+    "button Fewer quantity [disabled]",
+    "button More quantity",
     "button Open Settings"
   ],
-  "panel (dishwasher) | nothing | compose | 1280": [
-    "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole panel",
-    "button Open Settings"
-  ],
+  "panel (dishwasher) | nothing | compose | 1280": ["h2 Compose", "button Open Settings"],
   "panel (dishwasher) | nothing | configure | 1280": [
     "h3 Dishwasher front",
     "button About this panel",
@@ -907,9 +884,6 @@
   ],
   "panel (dishwasher) | whole piece | compose | 1280": [
     "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole panel",
     "group Size of the whole piece",
     "button Decrease Width",
     "textbox Width",
@@ -919,13 +893,7 @@
     "button Increase Height",
     "button Open Settings"
   ],
-  "frame (table) | nothing | compose | 1280": [
-    "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
-    "button Open Settings"
-  ],
+  "frame (table) | nothing | compose | 1280": ["h2 Compose", "button Open Settings"],
   "frame (table) | nothing | configure | 1280": [
     "h3 Table",
     "button About this frame",
@@ -997,9 +965,6 @@
   ],
   "frame (table) | whole piece | compose | 1280": [
     "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
     "group Size of the whole piece",
     "button Decrease Width",
     "textbox Width",
@@ -1012,13 +977,7 @@
     "button Increase Depth",
     "button Open Settings"
   ],
-  "frame (bed) | nothing | compose | 1280": [
-    "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
-    "button Open Settings"
-  ],
+  "frame (bed) | nothing | compose | 1280": ["h2 Compose", "button Open Settings"],
   "frame (bed) | nothing | configure | 1280": [
     "h3 Bed",
     "button About this frame",
@@ -1080,9 +1039,6 @@
   ],
   "frame (bed) | whole piece | compose | 1280": [
     "h2 Compose",
-    "fold Structure (open)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
     "group Size of the whole piece",
     "button Decrease Mattress width",
     "textbox Mattress width",
@@ -1118,8 +1074,7 @@
     "tree Whole piece tree",
     "treeitem Whole cabinet",
     "treeitem Interior, 1564 × 684 mm",
-    "button Edit the interior3 drawers, 2 shelves, 2 doors",
-    "button See the parts30 parts"
+    "button Edit the interior3 drawers, 2 shelves, 2 doors"
   ],
   "cabinet (sideboard) | nothing | configure | 390": [
     "button Size1600×800×450",
@@ -1247,8 +1202,7 @@
     "button Decrease Depth",
     "textbox Depth",
     "button Increase Depth",
-    "button Edit the interior3 drawers, 2 shelves, 2 doors",
-    "button See the parts30 parts"
+    "button Edit the interior3 drawers, 2 shelves, 2 doors"
   ],
   "cabinet (sideboard) | root 1 | compose | 390": [
     "h2 Divided space",
@@ -1381,8 +1335,7 @@
     "tree Whole piece tree",
     "treeitem Whole corner unit",
     "treeitem Usable section, 354 × 584 mm",
-    "button Edit the usable section1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the usable section1 shelf, 1 door"
   ],
   "corner (blind) | nothing | configure | 390": [
     "button Size1000×720×560",
@@ -1473,8 +1426,7 @@
     "button Decrease Depth",
     "textbox Depth",
     "button Increase Depth",
-    "button Edit the usable section1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the usable section1 shelf, 1 door"
   ],
   "corner (blind) | root 1 | compose | 390": [
     "h2 Shelves",
@@ -1525,8 +1477,7 @@
     "treeitem Back-wall wing, 864 × 584 mm",
     "treeitem Side-wall wing, 542 × 584 mm",
     "button Edit the back-wall wing1 shelf, 1 door",
-    "button Edit the side-wall wing1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the side-wall wing1 shelf, 1 door"
   ],
   "corner (L-shape) | nothing | configure | 390": [
     "button Size900×720×560",
@@ -1620,8 +1571,7 @@
     "textbox Depth",
     "button Increase Depth",
     "button Edit the back-wall wing1 shelf, 1 door",
-    "button Edit the side-wall wing1 shelf, 1 door",
-    "button See the parts15 parts"
+    "button Edit the side-wall wing1 shelf, 1 door"
   ],
   "corner (L-shape) | root 1 | compose | 390": [
     "h2 Shelves",
@@ -1712,8 +1662,7 @@
     "tree Whole piece tree",
     "treeitem Whole desk",
     "treeitem Left drawer unit, 384 × 696 mm",
-    "button Edit the left drawer unit3 drawers",
-    "button See the parts26 parts"
+    "button Edit the left drawer unit3 drawers"
   ],
   "desk (pedestal) | nothing | configure | 390": [
     "button Size1400×750×700",
@@ -1807,8 +1756,7 @@
     "button Decrease Depth",
     "textbox Depth",
     "button Increase Depth",
-    "button Edit the left drawer unit3 drawers",
-    "button See the parts26 parts"
+    "button Edit the left drawer unit3 drawers"
   ],
   "desk (pedestal) | root 1 | compose | 390": [
     "h2 Drawers",
@@ -1851,13 +1799,7 @@
     "button About applying a layout",
     "combobox Apply a layout from the catalog"
   ],
-  "desk (gables) | nothing | compose | 390": [
-    "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole desk",
-    "button Open Settings"
-  ],
+  "desk (gables) | nothing | compose | 390": ["h2 Compose", "button Open Settings"],
   "desk (gables) | nothing | configure | 390": [
     "button Size1200×750×600",
     "button UnitsNo drawer units [disabled]",
@@ -1916,9 +1858,6 @@
   ],
   "desk (gables) | whole piece | compose | 390": [
     "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole desk",
     "group Size of the whole piece",
     "button Decrease Width",
     "textbox Width",
@@ -1931,13 +1870,7 @@
     "button Increase Depth",
     "button Open Settings"
   ],
-  "panels (loose) | nothing | compose | 390": [
-    "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole panel set",
-    "button Open Settings"
-  ],
+  "panels (loose) | nothing | compose | 390": ["h2 Compose", "button Open Settings"],
   "panels (loose) | nothing | configure | 390": [
     "button Panels1 part",
     "button Cut1 to check",
@@ -1966,18 +1899,18 @@
   ],
   "panels (loose) | whole piece | compose | 390": [
     "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole panel set",
+    "region Panel",
+    "button Decrease Length",
+    "textbox Length",
+    "button Increase Length",
+    "button Decrease Width",
+    "textbox Width",
+    "button Increase Width",
+    "button Fewer quantity [disabled]",
+    "button More quantity",
     "button Open Settings"
   ],
-  "panel (dishwasher) | nothing | compose | 390": [
-    "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole panel",
-    "button Open Settings"
-  ],
+  "panel (dishwasher) | nothing | compose | 390": ["h2 Compose", "button Open Settings"],
   "panel (dishwasher) | nothing | configure | 390": [
     "h3 Dishwasher front",
     "button About this panel",
@@ -2019,9 +1952,6 @@
   ],
   "panel (dishwasher) | whole piece | compose | 390": [
     "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole panel",
     "group Size of the whole piece",
     "button Decrease Width",
     "textbox Width",
@@ -2031,13 +1961,7 @@
     "button Increase Height",
     "button Open Settings"
   ],
-  "frame (table) | nothing | compose | 390": [
-    "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
-    "button Open Settings"
-  ],
+  "frame (table) | nothing | compose | 390": ["h2 Compose", "button Open Settings"],
   "frame (table) | nothing | configure | 390": [
     "h3 Table",
     "button About this frame",
@@ -2109,9 +2033,6 @@
   ],
   "frame (table) | whole piece | compose | 390": [
     "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
     "group Size of the whole piece",
     "button Decrease Width",
     "textbox Width",
@@ -2124,13 +2045,7 @@
     "button Increase Depth",
     "button Open Settings"
   ],
-  "frame (bed) | nothing | compose | 390": [
-    "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
-    "button Open Settings"
-  ],
+  "frame (bed) | nothing | compose | 390": ["h2 Compose", "button Open Settings"],
   "frame (bed) | nothing | configure | 390": [
     "h3 Bed",
     "button About this frame",
@@ -2192,9 +2107,6 @@
   ],
   "frame (bed) | whole piece | compose | 390": [
     "h2 Compose",
-    "fold Structure (closed)",
-    "tree Whole piece tree",
-    "treeitem Whole frame",
     "group Size of the whole piece",
     "button Decrease Mattress width",
     "textbox Mattress width",

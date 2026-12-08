@@ -4,6 +4,7 @@ import { useDesign } from '../store/designStore';
 import { Dialog, MaterialsPanel } from './Dialogs';
 import { FastenersPanel } from './Fasteners';
 import { Inspector } from './Inspector';
+import { useGroupsOn } from './DrawerGroups';
 
 /**
  * A project piece's own settings (ADR-090): size, construction, boards and drawers, edited from the project editor
@@ -33,11 +34,13 @@ export function PieceSettingsDialog({ open, onClose }: { open: boolean; onClose:
 
 /** A project piece's settings (ADR-090), for the dialog and the drawer's Construction group (ADR-313). */
 export function PieceSettingsBody() {
+  // In the drawer the boards sit under Material (drawer audit 2026-12-08, D9).
+  const groupsOn = useGroupsOn();
   return (
     <div className="settings-body">
       <Inspector mode="configure" />
       <div className="inspector boards">
-        <MaterialsPanel />
+        {!groupsOn && <MaterialsPanel />}
         <FastenersPanel />
       </div>
     </div>

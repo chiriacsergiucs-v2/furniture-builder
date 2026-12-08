@@ -32,6 +32,9 @@ export const ru_inspector = {
   'Stages of this piece': 'Этапы этого изделия',
   '{w} wide × {h} high × {d} deep inside': 'внутри: ширина {w} × высота {h} × глубина {d}',
   Division: 'Деление',
+  'Part sizes': 'Размеры частей',
+  'Build details': 'Детали конструкции',
+  'Warning limits': 'Пороги предупреждений',
   'What goes here': 'Что здесь будет',
   'Adjustable, on shelf pins': 'Регулируемые, на полкодержателях',
   'Top drawer is a fixed front (sink false front)':
@@ -161,7 +164,6 @@ export const ru_inspector = {
   'Edit back-wall wing': 'Изменить крыло у задней стены',
   'Edit side-wall wing': 'Изменить крыло у боковой стены',
   Panels: 'Панели',
-  'See the parts': 'Посмотреть детали',
   '{n|# part|# parts}': '{n|# деталь|# детали|# деталей}',
   'About loose panels': 'Об отдельных панелях',
   'Parts known by their cut sizes. They go to the cut list and sheets. Parts with a known place are built where they sit; the rest lie in a pile beside them.':

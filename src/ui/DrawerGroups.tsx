@@ -4,7 +4,14 @@ import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { useDrawerGroups } from '../store/useDrawerGroups';
-import { groupsFor, shownGroup, type DrawerGroup, type DrawerTarget } from '../store/drawerGroups';
+import {
+  fittingGroup,
+  groupsFor,
+  shownGroup,
+  type DrawerGroup,
+  type DrawerTarget,
+} from '../store/drawerGroups';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { findInProduct } from '../core/design';
 
 /**
@@ -97,16 +104,27 @@ function useDrawerTarget(): DrawerTarget {
     const f = findInProduct(s.design.product, id);
     return f ? (f.space.kind === 'split' ? 'split' : 'leaf') : null;
   });
-  return { where: inProject ? 'project' : 'piece', kit, room, pieces, model, space };
+  // A desktop shows the outputs beside the drawer, so Results is not offered there (drawer audit 2026-12-08, D2).
+  const outputsShown = !useMediaQuery(PHONE);
+  return { where: inProject ? 'project' : 'piece', kit, room, pieces, model, space, outputsShown };
 }
 
 /** The groups offered now and the one shown, or `on: false` when the flag is off or nothing is offered. */
-export function useDrawerGroupState(): Shown & { offered: DrawerGroup[] } {
+export function useDrawerGroupState(): Shown & {
+  offered: DrawerGroup[];
+  fitting: DrawerGroup | null;
+} {
   const [flag] = useDrawerGroups();
   const target = useDrawerTarget();
   const last = useUi((s) => s.drawerGroup);
   const offered = flag ? groupsFor(target) : [];
-  return { on: offered.length > 0, group: shownGroup(last, offered, target.room), offered };
+  const fitting = fittingGroup(target, offered);
+  return {
+    on: offered.length > 0,
+    group: shownGroup(last, offered, target.room, fitting),
+    offered,
+    fitting,
+  };
 }
 
 /**
@@ -122,7 +140,7 @@ export function openDrawerGroup(g: DrawerGroup, offered: DrawerGroup[]): boolean
 
 /** The drawer's group row and the filter for its blocks (ADR-313). */
 export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
-  const { on, group, offered } = useDrawerGroupState();
+  const { on, group, offered, fitting } = useDrawerGroupState();
   const setGroup = useUi((s) => s.setDrawerGroup);
   return (
     <ShownCtx.Provider value={{ on, group }}>
@@ -139,8 +157,11 @@ export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
               className={group === g ? 'on' : ''}
               aria-pressed={group === g}
               onClick={() => {
-                const next = group === g ? null : g;
-                // Room is Room mode (N474): picking it turns the room tools on, anything else turns them off.
+                // Pressing the shown group keeps it where the summary would be near empty (drawer audit 2026-12-08,
+                // D14); a project's pieces have no fitting group, and their summary is the pieces list (G-677), so
+                // there it still goes back. Room is Room mode (N474): picking it turns the room tools on,
+                // anything else, or Room again, turns them off.
+                const next = group === g && (g === 'room' || !fitting) ? null : g;
                 setRoomMode(next === 'room');
                 setGroup(next);
               }}

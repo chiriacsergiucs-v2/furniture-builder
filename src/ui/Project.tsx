@@ -49,6 +49,7 @@ import { RoomFeatures } from './RoomFeatures';
 import { OutletDistanceFields } from './OutletDistances';
 import { MoveToButtons } from './MoveTo';
 import { keepSheetClosedOnce, useUi } from '../store/uiStore';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { CompatRules } from './CompatRules';
 import { consumeDragClick, dragSource } from './pieceDrag';
 import { usePieceList } from '../store/pieceListStore';
@@ -100,8 +101,11 @@ import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { InGroup, useAnyGroupOpen, useGroupsOn } from './DrawerGroups';
 import type { DrawerGroup } from '../store/drawerGroups';
 
-/** Clearance and merge share one fold (ADR-160): it serves Position and Piece in the drawer groups (ADR-313). */
-const CLEARANCE_GROUPS: readonly DrawerGroup[] = ['position', 'lifecycle'];
+/**
+ * Clearance and merge share one fold (ADR-160). In the drawer groups (ADR-313) it is the Piece group's alone: shown in
+ * Position too it was the same 16 controls twice (drawer audit 2026-12-08, D5).
+ */
+const CLEARANCE_GROUPS: readonly DrawerGroup[] = ['lifecycle'];
 import { FloorBackground, PlanPictureSection } from './RoomSurfaces';
 
 const FRONT_SIDE: Record<QuarterTurn, string> = {
@@ -157,6 +161,7 @@ export function ProjectPanel({
   const roomMode = useRoomMode();
   // Drawer groups (ADR-313): the piece's blocks show under their groups.
   const groupsOn = useGroupsOn();
+  const phone = useMediaQuery(PHONE);
   const groupShown = useAnyGroupOpen();
   const item = project.items.find((i) => i.id === selectedId);
   const left = useMemo(
@@ -413,7 +418,8 @@ export function ProjectPanel({
                   />
                 </InGroup>
               )}
-              {!item.set && (
+              {/* A phone's peek row has Edit already (user 2026-12-07); Contents does not repeat it (audit D6). */}
+              {!item.set && !(phone && groupsOn) && (
                 <InGroup g="contents">
                   <button
                     type="button"
@@ -1094,6 +1100,8 @@ function LinkedCopies({ item }: { item: ProjectItem }) {
 function ArrangeFields({ item, only }: { item: ProjectItem; only?: 'copy' | 'turn' }) {
   const copy = only !== 'turn';
   const turns = only !== 'copy';
+  // A phone's peek row has Duplicate already (user 2026-12-07); the Piece group does not repeat it (audit D7).
+  const phone = useMediaQuery(PHONE);
   const duplicate = useDesign((s) => s.duplicateItem);
   const addLinked = useDesign((s) => s.addLinkedCopy);
   const turn = useDesign((s) => s.turnItem);
@@ -1102,7 +1110,7 @@ function ArrangeFields({ item, only }: { item: ProjectItem; only?: 'copy' | 'tur
   return (
     <div className="arrange" role="group" aria-label={t('Arrange this piece')}>
       <div className="arrange-tools">
-        {copy && (
+        {copy && !(phone && only === 'copy') && (
           <button
             type="button"
             className="btn outline"
