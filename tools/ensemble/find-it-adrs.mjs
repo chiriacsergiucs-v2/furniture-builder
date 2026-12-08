@@ -176,40 +176,19 @@ for (const width of [1440, 375]) {
   await answer(`ADRs ${width}`, 'Create project');
   await page.locator('main.work').waitFor({ state: 'visible' });
 
-  // ADR-056: an added piece waits; "Place to the right" or a tap on the plan places it.
+  // An added piece is placed right away, to the right (flow cost audit 2026-12-08, P4; replaces ADR-056's wait).
   await addPiece('Base cabinet');
   check(
     width,
-    'ADR-056 banner "Tap the plan to place" after adding',
-    await page.getByText('Tap the plan to place').isVisible(),
-  );
-  // Cancel takes the just-added piece out again (project undo) and ends placing.
-  await click(btn('Cancel'));
-  await page.waitForTimeout(150);
-  check(
-    width,
-    'ADR-056 Cancel removes the just-added piece (0 pieces, banner gone)',
-    (await pieces.count()) === 0 && !(await page.getByText('Tap the plan to place').isVisible()),
-    `${await pieces.count()} pieces`,
+    'P4 no "Tap the plan to place" banner after adding',
+    !(await page.getByText('Tap the plan to place').isVisible()),
   );
   await addPiece('Base cabinet');
-  await click(btn('Place to the right'));
-  await addPiece('Base cabinet');
-  // The plan fits the two pieces (about -150…1350 mm wide) at every width, so the tap goes in front of them (G-675).
-  const [tapX, tapZ] = [700, 800];
-  await tapPlan(tapX, tapZ);
   await openSheet();
   await openGroup('Position');
-  check(
-    width,
-    `ADR-056 tapped piece placed at the tapped point (From left ≈ ${tapX})`,
-    Math.abs(Number(await field('From left').inputValue()) - tapX) <= 15,
-    await field('From left').inputValue(),
-  );
   await setField('From left', 600);
   await setField('From back', 0);
   await addPiece('Base cabinet');
-  await click(btn('Place to the right'));
   await showPieces(page);
   check(width, 'three base cabinets in the project', (await pieces.count()) === 3);
   await shot('placed');
@@ -284,7 +263,6 @@ for (const width of [1440, 375]) {
 
   // ADR-055: finish scope. A wardrobe away from the run must keep its own doors.
   await addPiece('Wardrobe');
-  await click(btn('Place to the right'));
   await showPieces(page);
   check(width, 'ADR-055 wardrobe added away from the run', (await pieces.count()) === 4);
   await selectPiece(0);
