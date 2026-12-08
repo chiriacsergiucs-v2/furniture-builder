@@ -265,4 +265,38 @@ ADR-221's golden test did), a language switch that changes carried warning text,
 
 ## Profile
 
-To be filled by the profile step.
+Measured 2026-12-08 in the cloud sandbox (4 cores, load average under 2). Sub-steps were timed with
+`performance.now` over 125 edits of the 60-piece project of `tests/project-edit-time.test.ts`, median of the last
+100. A CPU profile came from 400 edits under `node --cpu-prof`.
+
+| Step (before the change)         | Median ms per edit |
+| -------------------------------- | -----------------: |
+| commit (whole)                   |              13.64 |
+| `buildProjectModel` (whole)      |              13.49 |
+| `resolvePlacements`              |              0.027 |
+| `applyRunHandles`                |              0.003 |
+| `plinthCovered`                  |              0.004 |
+| `commonBuilds`                   |              0.004 |
+| `sharedBuilds`                   |              0.003 |
+| `placeItem` × 60 (all cache hits) |              0.022 |
+| rest of `commitProject`          |         about 0.15 |
+
+- `placeItem` is already cached (ADR-221, `src/core/projectPlace.ts`); all 60 calls hit. The cache this report set out
+  to recommend was not the bottleneck.
+- `openingChecks` took 77 % of `buildProjectModel` in the CPU profile (4428 of 5712 ms): every clearance (about 200)
+  against every panel in the project (about 900). Next were `clearanceZones` (656 ms) and `viewOf` (552 ms).
+
+**Change made:** `openingChecks` first tests each clearance against one box per owner's run of panels (a piece, the
+run parts, the common tops) and runs the exact panel test only inside the runs whose box shares volume with it.
+`overlaps` already needs that shared volume, so no hit can be skipped; panel order is kept, so the nearest hit is the
+same. Nothing is cached and nothing is stored.
+
+**Result** (`G487_LOG=1 pnpm exec vitest run tests/project-edit-time.test.ts --silent=false --reporter=verbose`,
+three runs each, by the orchestrating session):
+
+| Code                 | commit ms           | after (commit plus shared view) ms |
+| -------------------- | ------------------- | ---------------------------------- |
+| before (origin/main) | 12.88, 13.11, 14.23 | 14.09, 14.16, 15.83                |
+| after                | 4.49, 4.06, 4.12    | 5.98, 5.75, 5.39                   |
+
+`clearanceZones` (about 1.5 ms per edit) is now the largest step and is left as it is.

@@ -9,7 +9,15 @@ import { setRooms } from './setRoom';
 import { variableDiagnostics } from './variables';
 import { bandFor, bandText } from './materials';
 import { sheetOf } from './design';
-import { cutDimensions, intersection, overlaps, penetration, union, yawPoint } from './geometry';
+import {
+  cutDimensions,
+  enclosing,
+  intersection,
+  overlaps,
+  penetration,
+  union,
+  yawPoint,
+} from './geometry';
 import { commonBuilds, commonPanels } from './common';
 import { connectionDiagnostics } from './connections';
 import { bounds2 } from './outline';
@@ -592,6 +600,37 @@ function freeBefore(c: Clearance, f: PlacedPiece['facing'], hit: Box): Mm {
 }
 
 /**
+ * The panels in runs of one owner (a piece, the run parts, the common tops: the id before its first `:`), in their
+ * order, each run with the whole-mm box around it. Lets `openingChecks` test a clearance against a run's box first
+ * instead of every panel (G-487: most of an edit's time on a 60-piece project).
+ */
+function panelGroups(panels: Panel[]): { panels: Panel[]; box: Box }[] {
+  const runs: { key: string; panels: Panel[] }[] = [];
+  for (const p of panels) {
+    const i = p.id.indexOf(':');
+    const key = i < 0 ? p.id : p.id.slice(0, i);
+    const last = runs[runs.length - 1];
+    if (last?.key === key) last.panels.push(p);
+    else runs.push({ key, panels: [p] });
+  }
+  return runs.map((r) => ({ panels: r.panels, box: union(r.panels.map(aabbOf)) }));
+}
+
+/**
+ * False only when the two axis-aligned boxes share no volume, so nothing inside `around` can overlap `b`: `overlaps`
+ * and `overlapsBox` need the enclosing boxes to share volume on every axis. Any NaN gives true, so the exact test runs.
+ */
+const mayMeet = (around: Box, b: Box): boolean =>
+  !(
+    around.x + around.w <= b.x ||
+    b.x + b.w <= around.x ||
+    around.y + around.h <= b.y ||
+    b.y + b.h <= around.y ||
+    around.z + around.d <= b.z ||
+    b.z + b.d <= around.z
+  );
+
+/**
  * Warn when the space a front needs to open is taken by another piece, a run part or a wall feature (`obstacles`),
  * and when two pieces' openings swing into the same space. Warnings only: export stays allowed (ADR-008, ADR-010).
  */
@@ -602,11 +641,14 @@ function openingChecks(
   obstacles: { label: string; box: Box }[] = [],
 ): { itemId: string; box: Box }[] {
   const blocked: { itemId: string; box: Box }[] = [];
+  const groups = panelGroups(allPanels);
   for (const pc of pieces) {
     const own = `${pc.item.id}:`;
     for (const c of pc.clearances) {
+      const reach = enclosing(c.box);
       const hits = [
-        ...allPanels
+        ...groups
+          .flatMap((g) => (mayMeet(g.box, reach) ? g.panels : []))
           // A door's swing (G-011): only what reaches into the quarter circle about its hinge.
           .filter((q) => !q.id.startsWith(own) && overlapsBox(q, c.box) && reachesArc(c, aabbOf(q)))
           .map((q) => ({
