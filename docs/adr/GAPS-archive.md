@@ -5430,6 +5430,18 @@ highest id in either file.
 - Impact: High
 - Necessity: Medium-high
 
+### G-693: Live scripts cannot reach a cut-sheet print window or a project's wall-picture Shopping CSV
+
+- Status: Done (N508, 2026-12-08: tools/prints-exports/find-it-warnings.mjs 34/34 on the live URL, run in this session: the print window shows the "De verificat" heading with the Romanian door-width warning, and a project with a Wall 1 picture exports a Shopping CSV with the Romanian header, the board row and no picture data. The run also found English hardware, band and board text in the Romanian Shopping CSV; fixed in the same change, tests/shopping-csv.test.ts)
+- Origin: N324/N388-era burst debt, backlog rows at lines 384 and 413; catch-up 2026-12-08
+- Missing: No live run opens the print window with a cut-sheet warning, or exports Shopping CSV from a project with wall pictures; jsdom tests cover the print text only
+- Request: catch up (user 2026-12-08)
+- Questions: none
+- Suggested pick: Extend tools/print and the Shopping CSV script to a project with a wall picture, then run them on the live URL
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
 ### G-694: Flow components: order-free flows not played in a browser
 
 - Status: Done (N507, 2026-12-08: tools/flow-cost/run.mjs played all 30 flows at 1280 and 390 px in Chromium on the production preview, 60 runs; docs/research/2026-12-08-flow-cost-audit.md)

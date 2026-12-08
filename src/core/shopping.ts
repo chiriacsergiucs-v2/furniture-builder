@@ -6,6 +6,7 @@
 import { t } from '@furniture-builder/i18n';
 import { areaM2, bandKey, rowBandMetres, type CutRow } from './cutlist';
 import { bandText } from './materials';
+import { bandRo, hardwareRo } from './ro';
 import type { Project, RunPart } from './projectDoc';
 import { runPartNames, worktopCorners } from './projectWorktops';
 import {
@@ -78,7 +79,14 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 function bandingLines(rows: CutRow[]): ShopLine[] {
   const named = new Map<
     string,
-    { label: string; metres: number; boards: string[]; extra: boolean; product?: ProductRef }
+    {
+      label: string;
+      band: NonNullable<CutRow['band']>;
+      metres: number;
+      boards: string[];
+      extra: boolean;
+      product?: ProductRef;
+    }
   >();
   const unnamed = new Map<string, { name: string; metres: number }>();
   for (const r of rows) {
@@ -91,7 +99,13 @@ function bandingLines(rows: CutRow[]): ShopLine[] {
       continue;
     }
     const k = bandKey(r.band);
-    const g = named.get(k) ?? { label: bandText(r.band), metres: 0, boards: [], extra: false };
+    const g = named.get(k) ?? {
+      label: bandText(r.band),
+      band: r.band,
+      metres: 0,
+      boards: [],
+      extra: false,
+    };
     g.metres += metres;
     if (!g.boards.includes(r.materialName)) g.boards.push(r.materialName);
     if (r.band.allowance) g.extra = true;
@@ -103,11 +117,21 @@ function bandingLines(rows: CutRow[]): ShopLine[] {
     out.push({
       section: 'banding',
       label: g.label,
+      // Read in the print language at print time (ADR-202), like the board lines.
+      get printLabel() {
+        return bandRo(g.band);
+      },
       quantity: r2(g.metres),
       unit: 'm',
       detail: g.extra
         ? t('for {boards}, with the trim allowance per edge', { boards: g.boards.join(', ') })
         : t('for {boards}', { boards: g.boards.join(', ') }),
+      get printDetail() {
+        const boards = g.boards.map((b) => printBoardName(b)).join(', ');
+        return g.extra
+          ? pt('pentru {boards}, cu surplusul de tăiat pe muchie', { boards })
+          : pt('pentru {boards}', { boards });
+      },
       priceKey: `band:${g.label}`,
       ...(g.product ? { product: g.product } : {}),
     });
@@ -116,9 +140,15 @@ function bandingLines(rows: CutRow[]): ShopLine[] {
     out.push({
       section: 'choose',
       label: t('Edge band for {name}', { name: u.name }),
+      get printLabel() {
+        return pt('Cant pentru {name}', { name: printBoardName(u.name) });
+      },
       quantity: r2(u.metres),
       unit: 'm',
       detail: t('name the band (type, thickness, width) on the board before buying'),
+      get printDetail() {
+        return pt('denumiți cantul (tip, grosime, lățime) pe placă înainte de cumpărare');
+      },
     });
   return out;
 }
@@ -198,6 +228,9 @@ export function shoppingList(input: {
         quantity: metres,
         unit: 'm',
         detail: t('solid stock, {n} parts', { n: list.reduce((n, r) => n + r.quantity, 0) }),
+        get printDetail() {
+          return pt('lemn masiv, {n} piese', { n: list.reduce((n, r) => n + r.quantity, 0) });
+        },
         priceKey: key,
         ...(m?.product ? { product: m.product } : {}),
       });
@@ -222,6 +255,16 @@ export function shoppingList(input: {
             m2,
           })
         : t('{t} mm, {m2} m² of parts', { t: list[0].thickness, m2 }),
+      get printDetail() {
+        return sheet
+          ? pt('{t} mm, placă {l} × {w}, {m2} m² de piese', {
+              t: list[0].thickness,
+              l: sheet.length,
+              w: sheet.width,
+              m2,
+            })
+          : pt('{t} mm, {m2} m² de piese', { t: list[0].thickness, m2 });
+      },
       priceKey: key,
       sheets: n,
       m2,
@@ -248,18 +291,30 @@ export function shoppingList(input: {
       lines.push({
         section: 'choose',
         label: h.label,
+        get printLabel() {
+          return hardwareRo(h).item;
+        },
         quantity: h.quantity,
         unit: 'piece',
         detail: h.note ?? t('choose the product before buying'),
+        get printDetail() {
+          return hardwareRo(h).note || (h.note ? '' : pt('alegeți produsul înainte de cumpărare'));
+        },
         ...seller,
       });
     else
       lines.push({
         section: 'hardware',
         label: `${h.label}${size}`,
+        get printLabel() {
+          return `${hardwareRo(h).item}${h.sizeMm ? `, ${h.sizeMm} ${pt('mm')}` : ''}`;
+        },
         quantity: h.quantity,
         unit: 'piece',
         detail: h.note ?? '',
+        get printDetail() {
+          return hardwareRo(h).note;
+        },
         priceKey: productKey,
         ...seller,
       });

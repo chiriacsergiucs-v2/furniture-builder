@@ -10,6 +10,7 @@ import {
 import { worktopMaterial } from '../src/core/project';
 import { shoppingCsvRo, shoppingList, type ShopLine } from '../src/core/shopping';
 import type { CutRow } from '../src/core/cutlist';
+import { setPrintLang } from '@furniture-builder/i18n/print';
 
 const line = (label: string, detail = ''): ShopLine => ({
   section: 'hardware',
@@ -147,5 +148,66 @@ describe('worktop boards priced per piece (ADR-062)', () => {
     expect(unitsFor(b)).toEqual(['sheet', 'm2']);
     const p: PriceEntry = { id: b.priceKey!, unit: 'piece', amount: 100 };
     expect(linePrice(b, new Map([[p.id, p]]))).toBeNull();
+  });
+});
+
+describe('shopping CSV item and detail in the print language (G-693 follow-up)', () => {
+  const row: CutRow = {
+    materialId: 'pal',
+    materialName: 'PAL alb',
+    thickness: 18,
+    length: 700,
+    width: 500,
+    quantity: 2,
+    labels: ['Side'],
+    panelIds: ['p1'],
+    edgesL: 1,
+    edgesW: 0,
+    band: { kind: 'abs', thickness: 8, width: 22 },
+    grain: true,
+    drilling: '',
+  };
+  const lines = () =>
+    shoppingList({
+      rows: [row],
+      materials: [],
+      hardware: [
+        {
+          nodeId: 'n',
+          kind: 'hinge',
+          label: 'Hinge, 35 mm cup, soft-close, clip-on',
+          quantity: 4,
+          note: '2 per door (guidance)',
+        },
+        {
+          nodeId: 'n',
+          kind: 'drawer-runner-pair',
+          label: 'Ball-bearing side runner pair',
+          quantity: 1,
+          sizeMm: 400,
+          note: '12.5 mm per side',
+        },
+      ],
+      sheets: null,
+    });
+  it('prints Romanian hardware names, sizes and notes, and Romanian band and board details', () => {
+    const csv = shoppingCsvRo(lines());
+    expect(csv).toContain('Balama aplicată, cupă 35 mm, soft-close, clip-on');
+    expect(csv).toContain('Pereche glisiere cu bile, montaj lateral, 400 mm');
+    expect(csv).toContain('pentru PAL alb');
+    expect(csv).toMatch(/18 mm, [\d,.]+ m² de piese/);
+    expect(csv).not.toContain('Hinge, 35 mm');
+    expect(csv).not.toContain('Ball-bearing');
+    expect(csv).not.toContain('of parts');
+  });
+  it('prints English in English', () => {
+    setPrintLang('en');
+    try {
+      const csv = shoppingCsvRo(lines());
+      expect(csv).toContain('for PAL alb');
+      expect(csv).toMatch(/18 mm, [\d,.]+ m² of parts/);
+    } finally {
+      setPrintLang('ro');
+    }
   });
 });
