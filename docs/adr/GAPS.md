@@ -1964,18 +1964,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low-medium
 
-### G-697: one-phone-editor script needs a new overlap setup
-
-- Status: Open
-- Origin: N509
-- Missing: tools/one-phone-editor/find-it.mjs made an overlap by tapping the plan while placing the second chest; with P4 the chest is placed beside the first, so its Checks chip check fails until the overlap is made another way (for example From left in Position)
-- Request: Place right away (user 2026-12-08, P4)
-- Questions: None
-- Suggested pick: Set the second chest's From left to 0 in the sheet, then check the Checks chip
-- Work: Low-medium
-- Impact: Low
-- Necessity: Medium
-
 ### G-698: Phone Cut list results inside the drawer (flow cost P6)
 
 - Status: Open
