@@ -1141,6 +1141,36 @@ export const useDesign = create<State>((rawSet, get) => {
       const d = get().design;
       commit({ ...d, cutting: { ...d.cutting, kerf } });
     },
+    setHardwareProductIn: (key, hp, scope) => {
+      const { project, editingItemId, selectedItemId, design } = get();
+      if (!project) return void commit(withHardwareProduct(design, key, hp));
+      if (editingItemId) {
+        // The piece being edited takes it through its own commit; with `all`, the other pieces of the project too, in
+        // the same piece-editor session (one project undo step on Back, ADR-226).
+        if (commit(withHardwareProduct(design, key, hp)) || scope === 'piece') return;
+        const p = get().project;
+        if (!p) return;
+        const next: Project = {
+          ...p,
+          items: p.items.map((i) =>
+            i.id === editingItemId ? i : { ...i, design: withHardwareProduct(i.design, key, hp) },
+          ),
+        };
+        return void set({
+          project: next,
+          projectModel: buildProjectModel(next),
+          projectDirtyAt: Date.now(),
+        });
+      }
+      if (scope === 'piece' && selectedItemId)
+        return void commitProject({
+          ...project,
+          items: project.items.map((i) =>
+            i.id === selectedItemId ? { ...i, design: withHardwareProduct(i.design, key, hp) } : i,
+          ),
+        });
+      commitProject(projectWithHardwareProduct(project, key, hp));
+    },
     setHardwareProduct: (key, hp) => {
       const { project, editingItemId } = get();
       if (project && !editingItemId) commitProject(projectWithHardwareProduct(project, key, hp));

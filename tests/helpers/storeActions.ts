@@ -211,6 +211,11 @@ const PIECE_ACTIONS: ActionCase[] = [
     run: () => st().setHardwareProduct('fs:carcass-joint', hp),
   },
   {
+    action: 'setHardwareProductIn',
+    fixture: 'piece',
+    run: () => st().setHardwareProductIn('hw:Hinge', hp, 'piece'),
+  },
+  {
     action: 'addSellerItem',
     fixture: 'piece',
     run: () => st().addSellerItem({ seller: 'test-seller', id: 's1', name: 'Hook', quantity: 2 }),
@@ -985,6 +990,11 @@ const PROJECT_ACTIONS: ActionCase[] = [
     action: 'setHardwareProduct',
     fixture: 'project',
     run: () => st().setHardwareProduct('fs:carcass-joint', hp),
+  },
+  {
+    action: 'setHardwareProductIn',
+    fixture: 'project',
+    run: () => st().setHardwareProductIn('hw:Hinge', hp, 'all'),
   },
   {
     action: 'addSellerItem',

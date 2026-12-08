@@ -138,6 +138,7 @@ const ACTIONS = [
   'setExploded',
   'setGap',
   'setHardwareProduct',
+  'setHardwareProductIn',
   'setHighlight',
   'setHob',
   'setItemHeight',

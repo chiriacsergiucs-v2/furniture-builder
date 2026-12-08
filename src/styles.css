@@ -8311,3 +8311,13 @@ fieldset.group-locked {
 .stage-tools .segmented.small button {
   min-height: calc(var(--control-h-sm) - 3 * var(--s-1));
 }
+
+/* Hardware tab: a line opens the product picker (N502); its linked product shows under the name. */
+.hardware .hw-pick {
+  text-align: start;
+}
+.hardware .hw-pick .hw-product {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+}

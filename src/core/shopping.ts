@@ -28,6 +28,10 @@ import type {
   SellerItem,
 } from './types';
 
+/** The key a hardware line's seller product is saved under in `Design.hardwareProducts` (ADR-161; Hardware tab, N502). */
+export const hardwareProductKey = (h: { label: string; sizeMm?: number }): string =>
+  `hw:${h.label}${h.sizeMm ? `, ${h.sizeMm} mm` : ''}`;
+
 export type { ShopLine, ShopSection, ShopUnit } from './shopping-types';
 
 /** The key a run part's seller product is saved under (`Project.runProducts`, ADR-206). */
@@ -229,7 +233,7 @@ export function shoppingList(input: {
   lines.push(...banding.filter((l) => l.section === 'banding'));
   for (const h of hardware) {
     const size = h.sizeMm ? `, ${h.sizeMm} mm` : '';
-    const productKey = `hw:${h.label}${size}`;
+    const productKey = hardwareProductKey(h);
     const link = input.hardwareProducts?.[productKey];
     const seller: Partial<ShopLine> = {
       productKey,
