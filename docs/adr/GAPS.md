@@ -2002,30 +2002,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-690: Live-verify the 3D-first view and the Each section / Whole space question (N501)
-
-- Status: Open
-- Origin: N501 burst, 2026-12-08
-- Missing: Not opened on the live URL: View switch Front · 3D opening on 3D; a front on a divided space asking Each section or Whole space.
-- Request: User 2026-12-08: Remove the both, 3d is the default one always; flaps should apply for each of the divided spaces
-- Questions: none
-- Suggested pick: Run tools/ui-trim and the find-it steps on the live site after merge
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
-### G-691: Browser find-it and live-verify of the Hardware tab product choice (N502)
-
-- Status: Open
-- Origin: N502 burst, 2026-12-08
-- Missing: No Chromium run or live check of: a Hardware line opening the product picker; All pieces / Only this piece in a project.
-- Request: User 2026-12-08: In the hardware tab, add possibility to click on an entry and choose a product, choice can be applied to any or all
-- Questions: none
-- Suggested pick: Browser script on the production preview, then the live site after merge
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
 ### G-692: Drawer bloat fixes from the 2026-12-08 audit not picked
 
 - Status: Open
