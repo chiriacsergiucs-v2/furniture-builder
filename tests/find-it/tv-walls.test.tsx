@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 // Find-it for the wardrobe walls with a TV (N476), in jsdom (ADR-108): from the bare app, Catalog › Highlights lists
-// the L, C, G and U shapes; the search finds them by "TV"; a tap opens a project of separate pieces.
+// the L, C, G and U shapes; the search finds them by "TV"; a tap opens a project of separate pieces. With a project
+// open, "Add to project" puts a wall's pieces into it (G-668).
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { tvWallPresets } from '../../src/core/catalog/tvWalls';
 import { openCatalog, openSheet, piecesList, renderApp, WIDTHS } from './setup';
 
 const NAMES = ['L', 'C', 'G', 'U'].map((s) => `${s}-shape wardrobe with TV`);
@@ -32,5 +34,28 @@ describe.each(WIDTHS)('Wardrobe walls with TV at %ipx (find-it, N476)', (width) 
     expect(pieces.textContent).toMatch(/TV unit/);
     expect(pieces.textContent).toMatch(/Bridge over the TV/);
     expect(pieces.textContent).toMatch(/Open shelf column/);
+  });
+
+  it('with a project open, Add to project puts a wall into it (G-668)', async () => {
+    const { user } = await renderApp(width);
+    await openCatalog(user);
+    await user.click(screen.getByRole('tab', { name: 'Highlights' }));
+    let group = await screen.findByRole('region', { name: 'Wardrobe walls with TV' });
+    // No project open: no Add button.
+    expect(within(group).queryByRole('button', { name: /to the open project/ })).toBeNull();
+    await user.click(within(group).getByRole('button', { name: `Create project ${NAMES[2]}` }));
+    const panel = await screen.findByRole('complementary', { name: 'Compose' });
+    await openCatalog(user);
+    await user.click(screen.getByRole('tab', { name: 'Highlights' }));
+    group = await screen.findByRole('region', { name: 'Wardrobe walls with TV' });
+    await user.click(
+      within(group).getByRole('button', { name: `Add ${NAMES[0]} to the open project` }),
+    );
+    const lPieces = tvWallPresets().find((p) => p.name === NAMES[0])!.template.items.length;
+    const compose = await screen.findByRole('complementary', { name: 'Compose' });
+    await openSheet(user, compose);
+    const pieces = await piecesList(user, compose);
+    expect(panel).toBeTruthy();
+    expect(within(pieces).getAllByRole('listitem')).toHaveLength(4 + lPieces);
   });
 });

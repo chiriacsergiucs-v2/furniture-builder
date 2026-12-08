@@ -262,6 +262,9 @@ export const ru_catalog = {
   'For a bedroom wall: separate wardrobes around an open TV area. Each one opens as a new project.':
     'Для стены спальни: отдельные шкафы вокруг открытой зоны под ТВ. Каждый открывается как новый проект.',
   'Create project {name}': 'Создать проект {name}',
+  'Add {name} to the open project': 'Добавить {name} в открытый проект',
+  'For a bedroom wall: separate wardrobes around an open TV area. Each one opens as a new project or joins the open one.':
+    'Для стены спальни: отдельные шкафы вокруг открытой зоны под ТВ. Каждый открывается как новый проект или добавляется в открытый.',
   ', {size} mm, TV area {tv} mm': ', {size} мм, зона ТВ {tv} мм',
   'The decor list could not be read on this device.':
     'Не удалось прочитать список декоров на этом устройстве.',
