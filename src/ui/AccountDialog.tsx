@@ -1,6 +1,7 @@
 // The account dialog's states (ADR-136), split from Account.tsx so they load on first use (ADR-222).
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { t, type Key } from '@furniture-builder/i18n';
+import { trashDaysLeft, type TrashedRecord } from '../core/account';
 import {
   continueWithGoogle,
   createAccount,
@@ -378,6 +379,7 @@ function AccountPanel() {
   const error = useAccount((s) => s.error);
   const setDialog = useAccount((s) => s.setDialog);
   const others = known.filter((k) => k.user.id !== user.id);
+  const onlineNow = useOnline();
   // "Kept both" stays in the top bar until this panel has shown it (G-226).
   useEffect(
     () => () => {
@@ -415,6 +417,7 @@ function AccountPanel() {
         {t('Sync now')}
       </button>
       <SharedLinks />
+      {onlineNow && <AccountTrash />}
       {others.length > 0 && (
         <div className="account-switch">
           <p className="hint">{t('Other accounts on this device')}</p>
@@ -533,6 +536,110 @@ function SharedLinks() {
             </button>
           </li>
         ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The account Trash (G-228, G-279): deleted pieces and templates kept 7 days on the server, each with Restore. Shown
+ * signed in and online only; a failed list or Restore is said here, never hidden as an empty Trash (ADR-263).
+ */
+function AccountTrash() {
+  const [list, setList] = useState<TrashedRecord[] | null>(null);
+  const [round, setRound] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [restored, setRestored] = useState<string | null>(null);
+  const [listFailed, setListFailed] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    let live = true;
+    online()
+      .then((c) => c.listTrash())
+      .then(
+        (l) => {
+          if (!live) return;
+          setList(l);
+          setNow(Date.now());
+          setListFailed(false);
+        },
+        () => {
+          if (!live) return;
+          setList([]);
+          setListFailed(true);
+        },
+      );
+    return () => {
+      live = false;
+    };
+  }, [round]);
+  if (listFailed)
+    return (
+      <div className="shared-links">
+        <p className="alert error" role="alert">
+          {t('The Trash could not be loaded.')}{' '}
+          <button type="button" className="btn sm" onClick={() => setRound((n) => n + 1)}>
+            {t('Retry')}
+          </button>
+        </p>
+      </div>
+    );
+  if (!list?.length && !error && !restored) return null;
+  const restore = async (r: TrashedRecord) => {
+    setError(null);
+    setRestored(null);
+    setBusy(true);
+    try {
+      await (await online()).restoreFromTrash(r.id);
+      setRestored(r.name);
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message ? e.message : t('Check your connection and try again.'),
+      );
+    }
+    setBusy(false);
+    setRound((n) => n + 1);
+  };
+  return (
+    <div className="shared-links">
+      <p className="hint">{t('Trash')}</p>
+      {error && (
+        <p className="alert error" role="alert">
+          {error}
+        </p>
+      )}
+      {restored && (
+        <p className="alert info" role="status">
+          {t('“{name}” is back in your account. Open it from In your account.', {
+            name: restored,
+          })}
+        </p>
+      )}
+      <ul className="plain">
+        {(list ?? []).map((r) => {
+          const name = r.name || t('Item');
+          return (
+            <li key={r.id}>
+              <span>
+                {name}{' '}
+                <small className="sub">
+                  {t('deleted {date}', { date: new Date(r.deletedAt).toLocaleDateString() })} ·{' '}
+                  {t('{n|# day left|# days left}', { n: trashDaysLeft(r.deletedAt, now) })}
+                </small>
+              </span>
+              <button
+                type="button"
+                className="btn sm"
+                disabled={busy}
+                aria-label={t('Restore {name}', { name })}
+                onClick={() => void restore(r)}
+              >
+                {t('Restore')}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
