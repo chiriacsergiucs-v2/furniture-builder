@@ -1714,9 +1714,9 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N531 (G-708)
-- Missing: The pressed-point plane and the edge stop for a finger drag in 3D are proven by unit and jsdom tests only; no real touch drag was run on a phone or in Chromium touch emulation
+- Missing: No real touch drag was run on a phone. Chromium touch emulation (390 x 844, preview build, 2026-12-09): an 80 px finger drag of the selected piece in 3D Move moved it from 'From left 600, From back 0' to 'From left 1220, From back -400 mm', so it follows the finger along the pressed-point plane, but screen-right also moved it 400 mm behind the back wall; a press off the selected piece moved nothing
 - Request: user 2026-12-08 goal: mobile is hard to work with
-- Questions: Can you drag a piece in 3D Move mode on your phone and say whether it now follows your finger?
+- Questions: Can you drag a piece in 3D Move mode on your phone and say whether it now follows your finger? Should a drag stop at the room's walls?
 - Suggested pick: You try it on the phone; Claude fixes what you report
 - Work: Low
 - Impact: Medium
