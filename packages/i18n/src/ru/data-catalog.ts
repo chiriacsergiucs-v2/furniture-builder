@@ -12,18 +12,14 @@ export const data_catalog: Record<string, string> = {
   '1000 wide, 720 carcass on the plinth': 'Ширина 1000, корпус 720 на цоколе',
   '1000 wide, deeper towards the floor': 'Ширина 1000, к полу глубже',
   '1000 wide, shelf 150 above the floor': 'Ширина 1000, полка на 150 над полом',
-  '1000 × 720 × 560, 610 mm blind section on the left, one door':
-    '1000 × 720 × 560, глухая секция 610 мм слева, одна дверца',
   '1100 × 1950 × 600': '1100 × 1950 × 600',
   '1100 × 420 × 600': '1100 × 420 × 600',
   '1200 × 2100 × 600': '1200 × 2100 × 600',
   '1200 × 2100 × 600, hanging + shelves behind two doors':
     '1200 × 2100 × 600, штанга + полки за двумя дверцами',
   '1200 × 450 × 380': '1200 × 450 × 380',
-  '1200 × 600 × 750, two panel gables': '1200 × 600 × 750, две щитовые опоры',
   '1200 × 750 × 600 on two gables': '1200 × 750 × 600 на двух опорах',
   '1200 × 750 × 800': '1200 × 750 × 800',
-  '1400 × 700 × 750, three-drawer pedestal left': '1400 × 700 × 750, тумба с тремя ящиками слева',
   '1400 × 750 × 700': '1400 × 750 × 700',
   '1400 × 800 × 500': '1400 × 800 × 500',
   '1400 × 900 × 500': '1400 × 900 × 500',
@@ -89,7 +85,7 @@ export const data_catalog: Record<string, string> = {
   '600 wide, rails, no back': 'Ширина 600, царги, без задней стенки',
   '600 × 300, add more': '600 × 300, добавьте ещё',
   '600 × 360, open below for the duct': '600 × 360, снизу открыт под воздуховод',
-  '600 × 720 × 560, one shelf behind a door': '600 × 720 × 560, одна полка за дверцей',
+  '610 mm blind section on the left, one door': 'глухая секция 610 мм слева, одна дверца',
   '720 high, 320 deep': 'Высота 720, глубина 320',
   '720 high, 320 deep, no plinth': 'Высота 720, глубина 320, без цоколя',
   '800 wide': 'Ширина 800',
@@ -108,8 +104,6 @@ export const data_catalog: Record<string, string> = {
   '900 × 1000 × 950, seat 470': '900 × 1000 × 950, сиденье 470',
   '900 × 1600, no back': '900 × 1600, без задней стенки',
   '900 × 720 × 500': '900 × 720 × 500',
-  '900 × 900 × 720, two wings open to each other, folding door pair':
-    '900 × 900 × 720, два крыла открыты друг к другу, складная пара дверец',
   '900 × 900, 720 carcass on the plinth': '900 × 900, корпус 720 на цоколе',
   'A blind section covered by the neighbouring cabinet, joined to a normal cabinet with a door.':
     'Глухая секция, закрытая соседним шкафом, соединена с обычным шкафом с дверцей.',
@@ -718,6 +712,11 @@ export const data_catalog: Record<string, string> = {
   noptiera: 'прикроватная тумба',
   'occasional chair': 'кресло для отдыха',
   'office sideboard': 'офисная тумба',
+  'one shelf behind a door': 'одна полка за дверцей',
+  'three-drawer pedestal left': 'тумба с тремя ящиками слева',
+  'two panel gables': 'две щитовые опоры',
+  'two wings open to each other, folding door pair':
+    'два крыла открыты друг к другу, складная пара дверец',
   'outdoor bench': 'уличная скамья',
   'outdoor table': 'уличный стол',
   'oven and microwave — enter their niche sizes from the installation drawings':
