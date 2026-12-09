@@ -314,6 +314,22 @@ describe('replacing in the store: run parts follow, one undo step (ADR-098, ADR-
     expect(report.text).toMatch(/Not kept: .*width — /);
   });
 
+  it('a carried size that overlaps a neighbour shows pieces-overlap; the neighbours do not move (G-202)', () => {
+    const [left, mid, right] = s().project!.items;
+    resized(mid.id, { width: 700 });
+    const at = (id: string) => s().project!.items.find((i) => i.id === id)!.position;
+    const before = { left: at(left.id), right: at(right.id) };
+    const report = s().replaceItem(mid.id, drawers3())!;
+    const now = s().project!.items.find((i) => i.id === mid.id)!;
+    expect(now.design.catalog?.origin?.variantId).toBe('drawers-3');
+    expect((now.design.product.params as { width: number }).width).toBe(700);
+    expect(at(left.id)).toEqual(before.left);
+    expect(at(right.id)).toEqual(before.right);
+    // The overlap came with the resize, so the report does not count it as new; the model still shows it.
+    expect(report.text).toMatch(/Kept: .*width/);
+    expect(s().projectModel!.diagnostics.some((d) => d.code === 'pieces-overlap')).toBe(true);
+  });
+
   it('a piece at its catalog size takes the new item size (nothing of its own to carry)', () => {
     const last = s().project!.items[2];
     s().replaceItem(last.id, drawers800());
