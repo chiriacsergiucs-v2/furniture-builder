@@ -281,7 +281,7 @@ describe('complaint (6): the view buttons say what they show at 390 px (ADR-312)
     ).toBeGreaterThan(0);
   });
 
-  it('with WebGL, 3D is the default and mounts the 3D view (user 2026-12-08, N501); Front unmounts it', async () => {
+  it('with WebGL, a piece opens on Front on a phone (G-708); 3D mounts the 3D view and Front unmounts it', async () => {
     const { user } = await open(true);
     await freshPiece(user);
     const radio = (n: string) => screen.getByRole('radio', { name: n });
@@ -289,7 +289,9 @@ describe('complaint (6): the view buttons say what they show at 390 px (ADR-312)
       '3D: the whole model in 3D, to turn and look at it',
     );
     expect(screen.queryByRole('radio', { name: 'Both' })).toBeNull();
-    expect(radio('3D').getAttribute('aria-checked')).toBe('true');
+    expect(radio('Front').getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryAllByTestId('viewer3d')).toHaveLength(0);
+    await user.click(radio('3D'));
     expect(await screen.findAllByTestId('viewer3d')).toHaveLength(1);
     expect(within(drawing()).getByRole('button', { name: 'Reset view' })).toBeTruthy();
     await user.click(radio('Front'));

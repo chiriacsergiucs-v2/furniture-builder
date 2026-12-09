@@ -7,6 +7,26 @@
 /** Screen pixels a press must move before it counts as a drag. */
 export const DRAG_THRESHOLD_PX = 4;
 
+/** A screen rectangle, in pixels (a DOMRect's left, top, width and height). */
+interface FrameRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The pointer kept inside the view's frame: a point past an edge is moved onto it, so a dragged piece stops at the
+ * edge of the view instead of leaving it (mobile review 2026-12-09, F21; G-708). An empty frame leaves the point.
+ */
+export function insideFrame(x: number, y: number, r: FrameRect): { x: number; y: number } {
+  if (!(r.width > 0 && r.height > 0)) return { x, y };
+  return {
+    x: Math.min(Math.max(x, r.left), r.left + r.width),
+    y: Math.min(Math.max(y, r.top), r.top + r.height),
+  };
+}
+
 export interface DragGesture {
   /** The piece being pressed. */
   id: string;

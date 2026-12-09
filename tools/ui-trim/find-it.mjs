@@ -76,11 +76,13 @@ for (const width of [390, 1280]) {
       labels.join(' · ') === 'Front · 3D',
       labels.join(' · '),
     );
+    // A single piece on a phone opens on Front (G-708).
     check(
       width,
-      'the editor opens on 3D',
-      (await v2.getByRole('radio', { name: '3D', exact: true }).getAttribute('aria-checked')) ===
-        'true',
+      phone ? 'a piece opens on Front on a phone' : 'the editor opens on 3D',
+      (await v2
+        .getByRole('radio', { name: phone ? 'Front' : '3D', exact: true })
+        .getAttribute('aria-checked')) === 'true',
     );
     await own.close();
   }

@@ -5741,3 +5741,15 @@ highest id in either file.
 - Work: Medium-high
 - Impact: High
 - Necessity: Medium-high
+
+### G-708: Touch Move gain and frame; editor opens on 3D (F8, F21 rest)
+
+- Status: Done (2026-12-09: user pick; row N531: a finger drag in 3D slides on the plane through the pressed point and stops at the view edge; a single piece opens on Front on a phone; unit and jsdom tests; a real-phone check is G-711)
+- Origin: N526
+- Missing: A touch Move drag of the selected piece still moves about 1090 mm for 80 px and can leave the frame; a single piece opens the editor on 3D (F8). The G-706 picks (drag only the selected piece, stop at the deepest space) are built
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: Open a single piece on Front by default on a phone?
+- Suggested pick: Lower the touch gain; keep the piece inside the frame; open on Front
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium

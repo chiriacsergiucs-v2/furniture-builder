@@ -25,9 +25,14 @@ describe('One view container: drawing · 3D in both modes (ADR-144, ADR-312; Bot
     expect(opts.filter((o) => o.disabled).map((o) => o.reason)).toEqual([NO_3D_REASON]);
     expect(opts[0].reason).toBeUndefined();
   });
-  it('defaults to 3D at every width (user 2026-12-08, N501); the drawing without WebGL', () => {
+  it('defaults to 3D (user 2026-12-08, N501); the drawing without WebGL', () => {
     expect(defaultView(true)).toBe('3d');
     expect(defaultView(false)).toBe('front');
+  });
+  it('a single piece on a phone opens on Front (G-708)', () => {
+    expect(defaultView(true, true)).toBe('front');
+    expect(defaultView(false, true)).toBe('front');
+    expect(defaultView(true, false)).toBe('3d');
   });
   it('only 3D mounts the canvas', () => {
     expect([shows3d('front'), showsDrawing('front')]).toEqual([false, true]);

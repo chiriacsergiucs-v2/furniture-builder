@@ -1,12 +1,12 @@
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Raycaster, Vector2 } from 'three';
-import { floorDrop, floorPoint, modelDrop, type FloorPoint } from '../core/drag3d';
+import { floorDrop, floorPoint, grabHeight, modelDrop, type FloorPoint } from '../core/drag3d';
 import { isLocked, LOCKED_HINT, moveBlocked } from '../core/project';
 import type { SnapResult } from '../core/snap';
 import { useDesign } from '../store/designStore';
 import { takeMoveAlone } from '../store/useMoveAlone';
-import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
+import { DRAG_THRESHOLD_PX, insideFrame } from '../shared/planDrag';
 
 /** mm → metres: the 3D scene's scale, shared with Viewer3D so pointer and boards agree. */
 export const S = 0.001;
@@ -60,7 +60,7 @@ interface Gesture {
   pointerId: number;
   sx: number;
   sy: number;
-  /** The piece's base height (mm): the floor plane the pointer is projected onto. */
+  /** The height (mm) of the plane the pointer is projected onto: the piece's base, or for a finger the pressed point. */
   y: number;
   from: FloorPoint;
   to: FloorPoint;
@@ -68,6 +68,8 @@ interface Gesture {
   alt: boolean;
   /** A display-only 3D model (ADR-203, G-105). */
   model: boolean;
+  /** A finger (not a mouse): the point pressed follows it and stays inside the view (G-708). */
+  touch: boolean;
 }
 
 /**
@@ -161,7 +163,11 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
         e.stopPropagation();
         return;
       }
-      const baseY = pc ? pc.bounds.y : mb!.y;
+      const box = pc ? pc.bounds : mb!;
+      const touch = ne.pointerType !== 'mouse';
+      // A finger slides the piece on the plane through the point it pressed, so that point stays under it (G-708);
+      // a mouse keeps the plane at the piece's base (ADR-093).
+      const baseY = touch ? grabHeight(box.y, box.h, e.point.y / S) : box.y;
       const from = toFloor(ne.clientX, ne.clientY, baseY);
       if (!from) return;
       e.stopPropagation();
@@ -193,14 +199,19 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
         dragging: false,
         alt: ne.altKey,
         model: !pc,
+        touch,
       };
       const onMove = (ev: PointerEvent) => {
         const g = gesture.current;
         if (!g || ev.pointerId !== g.pointerId) return;
         const dragging =
           g.dragging || Math.hypot(ev.clientX - g.sx, ev.clientY - g.sy) > DRAG_THRESHOLD_PX;
+        // A finger past the edge of the view drags as if at the edge: the piece stays in the frame (G-708).
+        const at = g.touch
+          ? insideFrame(ev.clientX, ev.clientY, gl.domElement.getBoundingClientRect())
+          : { x: ev.clientX, y: ev.clientY };
         // Off the floor (towards the horizon): keep the last valid point.
-        const to = toFloor(ev.clientX, ev.clientY, g.y) ?? g.to;
+        const to = toFloor(at.x, at.y, g.y) ?? g.to;
         const next = { ...g, dragging, to: dragging ? to : g.from, alt: ev.altKey };
         gesture.current = next;
         if (dragging) live.current.onGhost(ghostOf(next));
@@ -284,7 +295,7 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
         window.removeEventListener('keyup', onKey, true);
       };
     },
-    [enabled, toFloor, orbit, end],
+    [enabled, toFloor, orbit, end, gl],
   );
 
   /** Whether the click that ends this press is part of a move (and must not select or open anything). */

@@ -44,6 +44,18 @@ export function floorPoint(ray: Ray, y: Mm, reach: Mm = MAX_REACH): FloorPoint |
 }
 
 /**
+ * The height (mm) of the plane a touch drag slides on: through the point the finger pressed, kept within the piece
+ * (`base` to `base + h`), so that point stays under the finger and the piece follows it at the view's own scale.
+ * A plane at the base, under a finger pressed high on a front, lands behind the piece, farther from the camera, and
+ * the piece then ran ahead of the finger (mobile review 2026-12-09, F21: 80 px moved about 1090 mm; G-708).
+ * `base` when the pressed point is unknown. Never throws.
+ */
+export function grabHeight(base: Mm, h: Mm, hit: number): Mm {
+  if (!Number.isFinite(hit) || !Number.isFinite(base)) return base;
+  return Math.min(Math.max(hit, base), base + Math.max(0, Number.isFinite(h) ? h : 0));
+}
+
+/**
  * Where along a room axis a ray passes closest to the line through `at` along that axis (mm on that axis), or null
  * when the ray runs parallel to it or the point lies behind the camera or beyond `reach`. Used to drag a 3D model's
  * resize handle (ADR-102). Never throws.

@@ -2,10 +2,11 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { templates } from '../src/core/design';
 import { turnAboutCentre } from '../src/core/arrange';
-import { floorDrop, floorPoint, landingY, MAX_REACH } from '../src/core/drag3d';
+import { floorDrop, floorPoint, grabHeight, landingY, MAX_REACH } from '../src/core/drag3d';
 import { buildProjectModel, newProject } from '../src/core/project';
 import { dropTarget } from '../src/core/snap';
 import { useDesign } from '../src/store/designStore';
+import { insideFrame } from '../src/shared/planDrag';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const st = () => useDesign.getState();
@@ -132,5 +133,36 @@ describe('landingY: the preview’s height (ADR-093, ADR-065 lift-off)', () => {
     expect(landingY(on as never)).toBe(0);
     const wall = { ...base, design: t('wall-cabinet'), placement: { kind: 'above', baseId: 'x' } };
     expect(landingY(wall as never)).toBe(870);
+  });
+});
+
+describe('a touch Move drag follows the finger and stays in the view (G-708)', () => {
+  it('slides on the plane through the pressed point, within the piece', () => {
+    expect(grabHeight(0, 720, 600)).toBe(600);
+    expect(grabHeight(1500, 700, 1200)).toBe(1500);
+    expect(grabHeight(0, 720, 900)).toBe(720);
+    expect(grabHeight(0, 720, Number.NaN)).toBe(0);
+    expect(grabHeight(0, Number.NaN, 300)).toBe(0);
+  });
+  it('the pressed point moves with the finger; the base plane ran ahead of it', () => {
+    // Camera 1500 mm up, 3000 mm in front of a front at z = 600; the finger over a point 600 mm up on that front moves
+    // to the point 100 mm to its right.
+    const cam: [number, number, number] = [0, 1500, 3600];
+    const through = (x: number): [number, number, number] => [x, 600 - 1500, 600 - 3600];
+    const ray = (x: number) => ({ origin: cam, dir: through(x) });
+    const move = (y: number) => floorPoint(ray(100), y)!.x - floorPoint(ray(0), y)!.x;
+    expect(move(grabHeight(0, 720, 600))).toBeCloseTo(100, 6);
+    // The plane at the base: the same finger move carried the piece 167 mm (5000 / 3000 of it).
+    expect(move(0)).toBeCloseTo(166.667, 2);
+  });
+  it('keeps the pointer inside the view: past an edge it stops on the edge', () => {
+    const r = { left: 0, top: 56, width: 390, height: 400 };
+    expect(insideFrame(200, 300, r)).toEqual({ x: 200, y: 300 });
+    expect(insideFrame(-40, 20, r)).toEqual({ x: 0, y: 56 });
+    expect(insideFrame(500, 900, r)).toEqual({ x: 390, y: 456 });
+    expect(insideFrame(500, 900, { left: 0, top: 0, width: 0, height: 0 })).toEqual({
+      x: 500,
+      y: 900,
+    });
   });
 });

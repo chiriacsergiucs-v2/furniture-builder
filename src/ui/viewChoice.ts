@@ -45,9 +45,13 @@ export function viewOptions(has3d: boolean, inProject = false): ViewOption[] {
   ];
 }
 
-/** The view the editor opens with, in either mode and at every width: 3D (user 2026-12-08, N501), the drawing without WebGL. */
-export function defaultView(has3d: boolean): StageView {
-  return has3d ? '3d' : 'front';
+/**
+ * The view the editor opens with, in either mode: 3D (user 2026-12-08, N501), the drawing without WebGL. A single
+ * piece opened on a phone starts on Front, where taps select and size its spaces (mobile review 2026-12-09, F8; user
+ * pick for G-708); a project keeps 3D.
+ */
+export function defaultView(has3d: boolean, phonePiece = false): StageView {
+  return has3d && !phonePiece ? '3d' : 'front';
 }
 
 export const shows3d = (v: StageView): boolean => v === '3d';

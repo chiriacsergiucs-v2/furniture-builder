@@ -151,9 +151,9 @@ for (const width of [1280, 390, 1600]) {
   const def = await checked(page);
   check(
     width,
-    // 3D at every width since the user removed Both (2026-12-08, N501).
-    'N145 default view: 3D at every width',
-    def === '3D',
+    // 3D since the user removed Both (2026-12-08, N501); a single piece on a phone opens on Front (G-708).
+    'N145 default view: 3D, Front for a piece on a phone',
+    def === (phone ? 'Front' : '3D'),
     def,
   );
   for (const mode of ['Compose', 'Build & Preview']) {
