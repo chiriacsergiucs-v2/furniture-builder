@@ -24,6 +24,16 @@ export const ru_project = {
   'The model uses instanced or skinned meshes, which a room import does not support.':
     'Модель использует инстансированные или скиннинговые меши; импорт комнаты их не поддерживает.',
   'Wall {n} turned {a}° onto its axis.': 'Стена {n} повёрнута на {a}° на свою ось.',
+  'The floor and ceiling of the model are not clearly separate levels, so the height of {h} mm may be wrong. Check it before you use the room.':
+    'Пол и потолок модели не являются чётко разделёнными уровнями, поэтому высота {h} мм может быть неверной. Проверьте её, прежде чем использовать комнату.',
+  '{n|# point of the model is not a number and was left out.|# points of the model are not numbers and were left out.}':
+    '{n|# точка модели не является числом и пропущена.|# точки модели не являются числами и пропущены.|# точек модели не являются числами и пропущены.}',
+  '{n|# triangle of the model refers to a point it does not have and was left out.|# triangles of the model refer to points they do not have and were left out.}':
+    '{n|# треугольник модели ссылается на отсутствующую точку и пропущен.|# треугольника модели ссылаются на отсутствующие точки и пропущены.|# треугольников модели ссылаются на отсутствующие точки и пропущены.}',
+  '{n|# wall piece shorter than 0.5 mm at the measured height was left out.|# wall pieces shorter than 0.5 mm at the measured height were left out.}':
+    '{n|# отрезок стены короче 0,5 мм на высоте измерения пропущен.|# отрезка стен короче 0,5 мм на высоте измерения пропущены.|# отрезков стен короче 0,5 мм на высоте измерения пропущены.}',
+  '{name} was drawn at {p} pixels per metre instead of {q}, because its picture would be longer than {max} pixels.':
+    '{name} нарисована с разрешением {p} пикселей на метр вместо {q}, потому что изображение было бы длиннее {max} пикселей.',
   "The model's walls cannot be matched to this room, so wall pictures from it are not offered.":
     'Стены модели не удалось сопоставить с этой комнатой, поэтому изображения стен из неё не предлагаются.',
   '3D model file for the room': 'Файл 3D-модели для комнаты',

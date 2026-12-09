@@ -4981,6 +4981,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-631: Room from 3D model: height heuristic, large-scan speed, silent drops, held scan not saved
+
+- Status: Done (N538: the unclear-levels warning, counts of dropped points, triangles and wall pieces, the scaled-down picture note, a linear mergeCollinear and the replaced scene freed; tests/room-glb.test.ts and tests/room-glb-glue.test.ts, 6 new cases that fail on the old code, 2026-12-09. Not part of the pick: a worker, only if a measured scan freezes the page, and storing the held scan, which needs an ADR and a Dexie version)
+- Origin: N457, room GLB import, review 2026-11-29
+- Missing: Floor and ceiling are the two largest vertex-height groups, so an open-top scan or a big shelf can give a wrong height that is shown but not flagged (src/core/roomScan.ts:92-101); mergeCollinear is O(n^2) and scanToRoom runs synchronously on up to 500k triangles, unmeasured (roomScan.ts:150-173, gltfRoom.ts:38-85); NaN vertices, bad indices and degenerate segments are dropped without a count; the held scan is memory only so the wall-picture button disappears after a reload or project switch and the replaced scene is not disposed (src/ui/roomScanHold.ts); pictures above 4096 px are scaled down without telling the user.
+- Request: gbl importer for the room. Also allly wall background.
+- Questions: Are scans above a few hundred thousand triangles expected? Should the scan be kept on the device (needs an ADR and a Dexie version)?
+- Suggested pick: Warn when the two levels are not clear; move the scan to a worker if a measured scan freezes the page; leave storing the scan out until asked.
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low-medium
+
 ### G-634: tests/find-it/mesh-edit.test.tsx failed once in the full suite, passes alone
 
 - Status: Done (N495, 2026-12-07: not reproduced: tests/find-it/mesh-edit.test.tsx passed 12/12 in three runs at the same time under load, and CI has been green on main since (run 47868811254); reopen with a CI run id if it fails again)
@@ -4992,6 +5004,18 @@ highest id in either file.
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-635: Room from 3D model: wall ring height rule, fallback to other loops, slice speed
+
+- Status: Done (N538: roomWallLoop takes the first fraction in preference order whose loop makes an outline, trying the loops at a height from the largest down; meshes outside a height are not sliced, triangles on one side are skipped first, and the slice loop allocates no arrays per triangle; tests/room-walls.test.ts 3 new cases that fail on the old code, 2026-12-09. Speed on a 500k-triangle phone scan not measured)
+- Origin: N461, review 2026-11-29
+- Missing: The ring height is the fraction whose biggest hole loop has the largest area, so a model with recesses can pick a non-representative height (src/core/roomWalls.ts); if the best loop fails footprintFromSegments (an off-axis bay) no other loop or height is tried; slicing is 9 height passes over every triangle with per-triangle allocations and no y-range culling, likely seconds on a phone for 500k triangles (unmeasured).
+- Request: Fix this error (living-room-v11-contrast.glb)
+- Questions: Is the first valid fraction in preference order better than the largest area? Are 500k-triangle room files expected on phones?
+- Suggested pick: Take the first fraction in preference order whose loop passes footprintFromSegments, then try the next loop; cull meshes by y-range before slicing.
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low-medium
 
 ### G-636: Three browser find-it scripts fail on main: editor-nav, piece-safety, texts-and-controls
 

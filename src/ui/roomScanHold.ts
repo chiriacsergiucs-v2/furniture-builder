@@ -9,8 +9,43 @@ type Scene = Extract<ScanResult, { ok: true }>['scene'];
  */
 let held: { projectId: string; room: Room; scene: Scene; rotationDeg: number } | undefined;
 
+type Disposable = { dispose?: () => void };
+
+/**
+ * Free the graphics memory of a model that is no longer held (G-631): its geometries, materials and their textures.
+ * Duck-typed so this file does not pull three into the main bundle; a part that fails to free is skipped.
+ */
+function release(scene: Scene) {
+  const seen = new Set<unknown>();
+  const free = (x: unknown) => {
+    if (!x || typeof x !== 'object' || seen.has(x)) return;
+    seen.add(x);
+    try {
+      (x as Disposable).dispose?.();
+    } catch (e) {
+      console.error('could not free part of a 3D model', e);
+    }
+  };
+  try {
+    scene.traverse((o) => {
+      const m = o as { geometry?: unknown; material?: unknown };
+      free(m.geometry);
+      for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+        if (!mat || typeof mat !== 'object') continue;
+        for (const v of Object.values(mat as Record<string, unknown>))
+          if ((v as { isTexture?: boolean } | null)?.isTexture) free(v);
+        free(mat);
+      }
+    });
+  } catch (e) {
+    console.error('could not free a 3D model', e);
+  }
+}
+
 export function holdScan(projectId: string, room: Room, scene: Scene, rotationDeg: number) {
+  const before = held?.scene;
   held = { projectId, room, scene, rotationDeg };
+  if (before && before !== scene) release(before);
 }
 
 const same = (a: Room, b: Room) =>
