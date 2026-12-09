@@ -5631,6 +5631,18 @@ highest id in either file.
 - Impact: Low-medium
 - Necessity: Low-medium
 
+### G-700: Phone drawing labels and in-space picks too small (F3, F4)
+
+- Status: Done (2026-12-09: F3 in N518; F4 in N527, plan labels at least 11 px and hidden when they do not fit, user pick "Floor + hide overflow"; measured on the production preview: labels 13 px high, were 3 px on the live site at 390 px; the plan height left as G-709)
+- Origin: N515
+- Missing: Elevation in-space picks over a narrow space read 'She'/'Dra' at 39 px and overlap the divider handle; plan labels are 3 px tall (F3, F4)
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: none
+- Suggested pick: Move narrow-space picks to the sheet; fit the plan to the pieces with an 11 px label floor
+- Work: Medium
+- Impact: High
+- Necessity: Medium-high
+
 ### G-701: Phone sheet hides primary actions and fields (F5, F6, F13)
 
 - Status: Done (2026-12-09, N526, ADR-314 with N517: Half sheet at 60 %, body 448 px at 390 x 844; Apply pinned and search sticky since N517; tools/one-phone-editor/find-it.mjs 40/40)
