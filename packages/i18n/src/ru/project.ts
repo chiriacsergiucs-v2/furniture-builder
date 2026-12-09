@@ -91,6 +91,7 @@ export const ru_project = {
   'Size, boards and construction': 'Размер, материалы и конструкция',
   'It stays {x} mm from the left and {z} mm from the back, {side}; turn, place and gap are off until it is unlocked. Its size and boards can still be changed.':
     'Оно остаётся в {x} мм слева и {z} мм от задней стены, {side}; поворот, размещение и зазор недоступны, пока его не открепят. Размер и материалы по-прежнему можно менять.',
+  'Exact angle…': 'Точный угол…',
   'Rotation (°)': 'Поворот (°)',
   'About rotation': 'О повороте',
   "Whole degrees, 0 to 359, about the piece's centre. Overlaps, the room and door clearances are checked on the turned piece. A piece at an angle is not part of a run, so it gets no shared worktop or plinth.":
