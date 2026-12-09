@@ -352,21 +352,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Keep the 40-piece limit; longer runs are better split into several walls.
 - Conflicts: none
 
-### G-124: Fill a wall: wall row reaching into the base row
-
-- Status: Open
-- Origin: ADR-104, 2026-10-27; Claude changed the agreed handling while building (ADR-008)
-- Missing: The ADR said a wall cabinet reaching into the base row would be warned and still offered. It overlaps the base cabinet, which projects report as an error (pieces-overlap), and mixes with errors are never offered. Such wall rows are now dropped and the Suggestions step says by how much and to lower the wall cabinet height.
-- Request: Catalog height, Refine field (answer to: How tall are the wall cabinets themselves?)
-- Questions: When the wall cabinets would reach into the base row, should the wizard drop the wall row (now), shorten the wall cabinets to fit, or offer the mix with the overlap error shown?
-- Suggested pick: Shorten the wall cabinets to the room left above the base row (never below the catalog minimum), labelled on the card, so a wall row still appears. (estimate: effort +5%, value +10%)
-- Work: Low-medium
-- Impact: Medium
-- Necessity: Medium
-- Issue: Wall rows that would reach into the base row are dropped, so low walls get no wall row.
-- Fix: Shorten wall cabinets to the room above the base row, never below catalog minimum, labelled on the card.
-- Conflicts: ADR-104: decided overlapping wall rows are not offered and nothing is clamped; user chose height field
-
 ### G-127: Fill a wall: the over-hood cabinet is not placed over a hood
 
 - Status: Acknowledged (2026-11-23)
@@ -1605,18 +1590,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low-medium
 - Necessity: Low
-
-### G-601: Project room drawings collapse to 20 px high at short landscape (844x390)
-
-- Status: Open
-- Origin: N385 / ADR-295, G-604 check (tools/mobile-middle/find-it.mjs); same on main
-- Missing: At 844x390 the work area is 275 px high and split stage/output (max-width 1180 px rule); the stage tools and the place banner leave the plan and front view 20 px each, and the plan's tool row overlaps the output tabs
-- Request: User 2026-11-26: the 3D view and controls must fit at 390x844 and 844x390
-- Questions: In short landscape, should the output (Cut List) panel leave the stage column, or should the work area scroll with a minimum stage height?
-- Suggested pick: Short landscape: give the stage a minimum height and let the work column scroll
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
 
 ### G-603: 3D view: matrixAutoUpdate off for static meshes
 

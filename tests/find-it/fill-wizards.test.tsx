@@ -41,6 +41,35 @@ describe.each(WIDTHS)('Fill a wall and Fill the room at %ipx (find-it, ADR-204)'
     expect(dlg.textContent).not.toMatch(/must be a whole number/);
   });
 
+  it('Fill a wall on a low wall: the wall cabinets are shortened and labelled on the card; too low says why (G-124)', async () => {
+    const { user } = await renderApp(width);
+    const dlg = await startNew(user, /^Fill a wall/, 'Fill a wall');
+    // 1400 − 820 (base) = 580 mm left above the base row for the 720 mm wall cabinets.
+    await retype(user, dlg, 'Height', '1400');
+    await user.click(step(dlg, 'Fill a wall steps', 'Refine'));
+    await user.click(within(dlg).getByRole('button', { name: 'Suggest again' }));
+    expect(
+      (await within(dlg).findAllByRole('button', { name: 'Use this mix' })).length,
+    ).toBeGreaterThan(0);
+    expect(
+      within(dlg).getAllByText(
+        'Wall cabinets shortened from 720 to 580 mm to fit the room above the base row (catalog minimum 300 mm).',
+      ).length,
+    ).toBeGreaterThan(0);
+
+    // 1100 − 820 = 280 mm, under the 300 mm minimum: no wall row, and the Suggestions step says why.
+    await user.click(step(dlg, 'Fill a wall steps', 'Wall'));
+    await retype(user, dlg, 'Height', '1100');
+    await user.click(step(dlg, 'Fill a wall steps', 'Refine'));
+    await user.click(within(dlg).getByRole('button', { name: 'Suggest again' }));
+    expect(
+      await within(dlg).findByText(
+        /the room above it is only 280 mm, under the catalog minimum of 300 mm/,
+      ),
+    ).toBeTruthy();
+    expect(dlg.textContent).not.toMatch(/Wall cabinets shortened from/);
+  });
+
   it('Fill the room → Room: the doors-and-windows list; Add door; Refine fields; the mix keeps the door free', async () => {
     const { user } = await renderApp(width);
     const dlg = await startNew(user, /^Fill the room/, 'Fill the room');

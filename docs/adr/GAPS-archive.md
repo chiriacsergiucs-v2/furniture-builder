@@ -1309,6 +1309,21 @@ highest id in either file.
 - Fix: Add a Wall cabinet depth field in Refine, catalog value prefilled.
 - Conflicts: none
 
+### G-124: Fill a wall: wall row reaching into the base row
+
+- Status: Done (N411 built it: wall cabinets shortened to the room above the base row, never below the wall family's catalog minimum of 300 mm, `src/core/wallfill.ts`; closed 2026-12-09 (N523) with a find-it test in tests/find-it/fill-wizards.test.tsx at 390 and 1280 px: "Wall cabinets shortened from 720 to 580 mm …" at Height 1400 and the too-tight note at 1100; 39 passed with tests/wallfill.test.ts)
+- Origin: ADR-104, 2026-10-27; Claude changed the agreed handling while building (ADR-008)
+- Missing: The ADR said a wall cabinet reaching into the base row would be warned and still offered. It overlaps the base cabinet, which projects report as an error (pieces-overlap), and mixes with errors are never offered. Such wall rows are now dropped and the Suggestions step says by how much and to lower the wall cabinet height.
+- Request: Catalog height, Refine field (answer to: How tall are the wall cabinets themselves?)
+- Questions: When the wall cabinets would reach into the base row, should the wizard drop the wall row (now), shorten the wall cabinets to fit, or offer the mix with the overlap error shown?
+- Suggested pick: Shorten the wall cabinets to the room left above the base row (never below the catalog minimum), labelled on the card, so a wall row still appears. (estimate: effort +5%, value +10%)
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+- Issue: Wall rows that would reach into the base row are dropped, so low walls get no wall row.
+- Fix: Shorten wall cabinets to the room above the base row, never below catalog minimum, labelled on the card.
+- Conflicts: ADR-104: decided overlapping wall rows are not offered and nothing is clamped; user chose height field
+
 ### G-125: Width and depth card over the project view for a selected piece
 
 - Status: Done (ADR-109)
@@ -4705,6 +4720,18 @@ highest id in either file.
 - Request: catch up burst debt
 - Questions: Repair each script to the current navigation, or retire the ones whose screens were redesigned (ui-polish, control-rule)?
 - Suggested pick: Repair gaps, editor-nav and wall-background; retire ui-polish and control-rule checks that the newer scripts cover
+
+### G-601: Project room drawings collapse to 20 px high at short landscape (844x390)
+
+- Status: Done (N415 built the fix: `src/styles.css` short-landscape rule, stage at least 560 px, work column scrolls; closed 2026-12-09 with `tools/mobile-middle/find-it-short-landscape.mjs` 16/16 on a fresh production build: at 844 × 390 plan 193 px and front 237 px high, tool row and result tabs do not overlap, no sideways scroll; 390 × 844 heights unchanged)
+- Origin: N385 / ADR-295, G-604 check (tools/mobile-middle/find-it.mjs); same on main
+- Missing: At 844x390 the work area is 275 px high and split stage/output (max-width 1180 px rule); the stage tools and the place banner leave the plan and front view 20 px each, and the plan's tool row overlaps the output tabs
+- Request: User 2026-11-26: the 3D view and controls must fit at 390x844 and 844x390
+- Questions: In short landscape, should the output (Cut List) panel leave the stage column, or should the work area scroll with a minimum stage height?
+- Suggested pick: Short landscape: give the stage a minimum height and let the work column scroll
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
 
 ### G-602: 3D drag: first frame of a drag is a 52-56 ms long task under SwiftShader
 
