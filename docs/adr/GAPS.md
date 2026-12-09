@@ -1859,18 +1859,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-704: Whole-project material takes 7 taps on a phone (F18)
-
-- Status: Open
-- Origin: N515
-- Missing: Whole-project material still needs a part filter; the board select has no accessible name; Apply below the fold (F18)
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: Default parts to All when Whole project is picked?
-- Suggested pick: Default to all parts; label the select Board
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-707: Phone review questions: Front view doors, notices, first-run modal (F10, F24, F25)
 
 - Status: Open

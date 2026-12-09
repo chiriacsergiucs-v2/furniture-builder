@@ -1,5 +1,5 @@
 import { useMediaQuery } from '../store/useMediaQuery';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { boardChoices, projectBands } from '../core/boards';
 import { bandKey } from '../core/cutlist';
 import { buildModel } from '../core/build';
@@ -202,6 +202,14 @@ export function MaterialFields() {
     for (const rp of reachedRuns) set.add(runRoleOf(rp));
     return [...MATERIAL_ROLES, ...RUN_ROLES].filter((r) => set.has(r));
   }, [targets, reachedRuns]);
+  // Whole project starts with every part ticked, so a project-wide board is one tap less per part on a phone
+  // (G-704, mobile review F18); the parts can still be unticked.
+  const allParts = useRef(false);
+  useEffect(() => {
+    if (scope !== 'project' || !allParts.current) return;
+    allParts.current = false;
+    setRoles(available);
+  }, [scope, available]);
   const parts = useMemo(() => {
     const own = target ? partRows(target) : [];
     if (!inProject || !itemId) return own;
@@ -413,6 +421,7 @@ export function MaterialFields() {
               aria-label={s.ariaLabel}
               aria-describedby={s.disabled && s.title ? 'material-scope-why' : undefined}
               onClick={() => {
+                if (s.value === 'project' && scope !== 'project') allParts.current = true;
                 setScope(s.value);
                 setMsg(null);
               }}

@@ -5679,6 +5679,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-704: Whole-project material takes 7 taps on a phone (F18)
+
+- Status: Done (2026-12-09: suggested pick auto-accepted; Whole project now starts with every part ticked (`src/ui/MaterialDialog.tsx`); the board select already had the name Board; `tests/find-it/board-choices.test.tsx` 2/2, fails 2/2 without the change; row N528)
+- Origin: N515
+- Missing: Whole-project material still needs a part filter; the board select has no accessible name; Apply below the fold (F18)
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: Default parts to All when Whole project is picked?
+- Suggested pick: Default to all parts; label the select Board
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-705: Tab row and Move toolbar overflow with no cue (F19)
 
 - Status: Done (2026-12-09, N516: edge shade on the phone group row; 3D tool row fades its end until scrolled there, measured on the preview build)
