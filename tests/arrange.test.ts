@@ -12,7 +12,14 @@ import {
 import { buildModel } from '../src/core/build';
 import { catalogFamilies, insertVariant } from '../src/core/catalog';
 import { cutlist } from '../src/core/cutlist';
-import { cornerDefaults, deskDefaults, frameDefaults, templates, wrap } from '../src/core/design';
+import {
+  cornerDefaults,
+  deskDefaults,
+  frameDefaults,
+  templates,
+  validateDesign,
+  wrap,
+} from '../src/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -227,6 +234,49 @@ describe('mirror a piece (ADR-069)', () => {
     expect(holes(one)).toBeLessThan(door.box.w / 2);
   });
 
+  it('sliding doors mirror to the mm: widths, planes and handle sides reflect (ADR-315)', () => {
+    const d = t('wardrobe');
+    if (d.product.kind !== 'cabinet') throw new Error();
+    // An odd width so the equal split leaves a remainder, and three doors so the planes are not symmetric.
+    d.product.params.width = 1201;
+    d.product.params.interior = {
+      id: 'sl',
+      kind: 'shelves',
+      count: 2,
+      front: { kind: 'sliding', count: 3 },
+      handle: { kind: 'knob' },
+    };
+    const m = mirrorDesign(d);
+    expect(m.ok).toBe(true);
+    expect(m.design.schemaVersion).toBe(16);
+    expect(validateDesign(m.design)).toEqual([]);
+    const doors = (x: Design) => {
+      const model = buildModel(x);
+      const W = 2 * model.bounds.x + model.bounds.w;
+      return {
+        W,
+        list: model.panels.filter((p) => p.label.startsWith('Sliding door')),
+      };
+    };
+    const a = doors(d),
+      b = doors(m.design);
+    expect(a.list.map((p) => p.box.w)).not.toEqual([...a.list.map((p) => p.box.w)].reverse());
+    const reflect = a.list
+      .map((p) => [a.W - (p.box.x + p.box.w), p.box.w, p.box.z])
+      .sort((p, q) => p[0] - q[0]);
+    expect(b.list.map((p) => [p.box.x, p.box.w, p.box.z])).toEqual(reflect);
+    // Each handle stays at the same physical edge, reflected.
+    const hole = (p: (typeof a.list)[number]) => p.handleHoles!.at[0][0] > p.box.w / 2;
+    expect(b.list.map(hole)).toEqual([...a.list].reverse().map((p) => !hole(p)));
+    // Twice takes the flag off again.
+    expect(mirrorDesign(m.design).design.product).toEqual(d.product);
+    // The flag is `true` only, and only from schemaVersion 16; older documents still load.
+    expect(validateDesign({ ...m.design, schemaVersion: 15 })).toContain(
+      'Mirrored sliding doors need schemaVersion 16',
+    );
+    expect(validateDesign({ ...d, schemaVersion: 15 })).toEqual([]);
+  });
+
   it('desk: pedestal-left ↔ pedestal-right; corner: side swaps', () => {
     const desk = mirrorDesign(t('desk-pedestal')).design;
     expect(desk.product.kind === 'desk' && desk.product.params.support).toBe('pedestal-right');
@@ -282,7 +332,6 @@ describe('mirror a piece (ADR-069)', () => {
     const plain: Design[] = [
       t('bookcase'),
       t('chest'),
-      t('wall-cabinet'),
       t('desk-gables'),
       t('panels'),
       wrap('Table', { kind: 'frame', id: 'f', params: frameDefaults('table') }),
@@ -300,6 +349,22 @@ describe('mirror a piece (ADR-069)', () => {
     }
     const p = project([t('bookcase')]);
     expect(mirrorItem(p, p.items[0].id)).toEqual({ project: p, reason: NOTHING_TO_MIRROR });
+    // ADR-315: a door pair with an odd millimetre mirrors (the remainder moves to the right door); an even pair does not.
+    const pair = (width: number) => {
+      const d = t('wall-cabinet');
+      if (d.product.kind !== 'cabinet') throw new Error();
+      d.product.params.width = width;
+      return d;
+    };
+    const odd = mirrorDesign(pair(800));
+    expect(odd.ok).toBe(true);
+    const doors = (x: Design) =>
+      buildModel(x)
+        .panels.filter((q) => q.role === 'door')
+        .map((q) => q.box.w);
+    expect(doors(odd.design)).toEqual([...doors(pair(800))].reverse());
+    expect(doors(pair(800))[0]).not.toBe(doors(pair(800))[1]);
+    expect(mirrorDesign(pair(801)).ok).toBe(false);
   });
 
   it('every product kind has its handed fields listed, and every catalog piece mirrors twice back', () => {

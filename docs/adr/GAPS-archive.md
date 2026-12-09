@@ -3849,6 +3849,15 @@ highest id in either file.
 - Questions: None; it is a bug.
 - Suggested pick: Reproduce with tools/prints-exports/find-it.mjs on repeated runs, find the layout race (the sheet prints 50 ms after it is asked for), and give the table a page margin. (estimate: effort +4 %, value +4 %)
 
+### G-476: Mirrored sliding doors are not a mirror image
+
+- Status: Done (ADR-315, N534: tests/arrange.test.ts and the mirror fuzz test with sliding fronts, 9/9 at FUZZ_N=30000, 2026-12-09)
+- Origin: ADR-205 tests, 2026-11-06; CI found it on PR #188
+- Missing: Mirror does not keep sliding doors symmetric: the first sliding door always runs in the front plane and takes the rounding remainder, so a mirrored set of sliding doors differs by 1 mm in two widths and by one door plane. The mirror fuzz test leaves sliding fronts out of its reflection check.
+- Request: Not asked in words; ADR-205 Decision G-032: mirrored copies match the original to the mm.
+- Questions: Should Mirror also reverse the door planes and the width remainder of a sliding set (a real mirror image), or keep the planes as the design convention?
+- Suggested pick: Reverse both for new mirrored copies: widths by remainderFirst, and the plane parity from the right. (estimate: effort +5 %, value +3 %)
+
 ### G-477: AR corner snap does not detect walls automatically
 
 - Status: Done (ADR-218)
@@ -5793,3 +5802,16 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low-medium
+
+### G-712: Narrow pieces keep no plan label on a phone
+
+- Status: Done (user decision 2026-12-09 "Keep hidden", N534)
+- Origin: G-709 / N532
+- Missing: On a 390 px phone the plan of a 2.6 m run draws at most 0.111 px/mm whatever its height, so an 11 px label of a 600 mm piece ('Base cabinet, 1 door', about 100 px) does not fit and is hidden; only wide pieces (a desk) show a name
+- Request: user 2026-12-08 goal: mobile is hard to work with; G-700, G-709
+- Questions: Let the phone plan pan sideways inside its frame (page still does not scroll), fit the phone plan to the pieces only (against ADR-167 and ADR-208), shorten labels on a phone, or keep narrow labels hidden?
+- Suggested pick: Ask the user
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+- Conflicts: ADR-167 and ADR-208 frame the room, set rooms and plan picture
