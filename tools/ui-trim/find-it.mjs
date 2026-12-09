@@ -109,9 +109,23 @@ for (const width of [390, 1280]) {
   );
 
   // 2. The ⋯ More menu: Settings, Material and the theme switch, and the theme switch works.
-  for (const name of ['Settings', 'Material']) {
+  // While the drawer's group row offers Construction or Material, More does not repeat them (D16, G-710).
+  for (const [name, tab] of [
+    ['Settings', 'Construction'],
+    ['Material', 'Material'],
+  ]) {
     const item = await moreItemLocator(page, name);
-    check(width, `More menu shows "${name}"`, await item.isVisible());
+    const inRow = await page
+      .locator('.drawer-groups')
+      .getByRole('button', { name: tab, exact: true })
+      .first()
+      .isVisible()
+      .catch(() => false);
+    check(
+      width,
+      `"${name}" is in the More menu or the drawer's "${tab}" tab`,
+      (await item.isVisible()) || inRow,
+    );
   }
   const theme = await moreItemLocator(page, /^Switch to the (light|dark) theme$/);
   check(width, 'More menu shows the theme switch', await theme.isVisible());
@@ -127,8 +141,17 @@ for (const width of [390, 1280]) {
     `${before || '(system)'} → ${after}`,
   );
   await closeMore(page);
-  // Settings from the menu opens something: its dialog or the Construction group (ADR-313).
-  await (await moreItemLocator(page, 'Settings')).click();
+  // Settings from the menu (or its Construction tab, when the drawer row has it) opens something (ADR-313, G-710).
+  const settingsItem = await moreItemLocator(page, 'Settings');
+  if (await settingsItem.isVisible()) await settingsItem.click();
+  else {
+    await closeMore(page);
+    await page
+      .locator('.drawer-groups')
+      .getByRole('button', { name: 'Construction', exact: true })
+      .first()
+      .click();
+  }
   await page.waitForTimeout(300);
   const opened =
     (await page.locator('dialog[open]').count()) > 0 ||
@@ -137,7 +160,7 @@ for (const width of [390, 1280]) {
       .getByRole('button', { pressed: true })
       .count()) > 0 ||
     (await page.locator('.drawer-groups button.on').count()) > 0;
-  check(width, 'Settings in the More menu opens settings', opened);
+  check(width, 'Settings (More menu or Construction tab) opens settings', opened);
   if (await page.locator('dialog[open]').count()) await page.keyboard.press('Escape');
   // On a phone the group opens the sheet over the stage; fold it to reach the View row.
   if (phone) await sheetTo(page, 'Collapsed');

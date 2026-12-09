@@ -1829,6 +1829,18 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low-medium
 - Necessity: Low
 
+### G-711: Touch Move drag not tried on a real phone
+
+- Status: Open
+- Origin: N531 (G-708)
+- Missing: The pressed-point plane and the edge stop for a finger drag in 3D are proven by unit and jsdom tests only; no real touch drag was run on a phone or in Chromium touch emulation
+- Request: user 2026-12-08 goal: mobile is hard to work with
+- Questions: Can you drag a piece in 3D Move mode on your phone and say whether it now follows your finger?
+- Suggested pick: You try it on the phone; Claude fixes what you report
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-712: Narrow pieces keep no plan label on a phone
 
 - Status: Open
@@ -1841,27 +1853,3 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low-medium
 - Conflicts: ADR-167 and ADR-208 frame the room, set rooms and plan picture
-
-### G-710: catch-up and ui-trim browser scripts fail on main
-
-- Status: Open
-- Origin: N531 check run (G-708), 2026-12-09
-- Missing: tools/catch-up/find-it.mjs crashes at its More › Account step (TimeoutError at steps.mjs:105) and tools/ui-trim/find-it.mjs fails 'More menu shows Settings' and 'More menu shows Material' at 390 px, on a clean origin/main build too
-- Request: R3 find-it scripts must pass
-- Questions: Fix the two scripts to the current More menu now, or leave them until pnpm regress is next run?
-- Suggested pick: Fix them to the current menu (Work Low-medium)
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low-medium
-
-### G-711: Touch Move drag not tried on a real phone
-
-- Status: Open
-- Origin: N531 (G-708)
-- Missing: The pressed-point plane and the edge stop for a finger drag in 3D are proven by unit and jsdom tests only; no real touch drag was run on a phone or in Chromium touch emulation
-- Request: user 2026-12-08 goal: mobile is hard to work with
-- Questions: Can you drag a piece in 3D Move mode on your phone and say whether it now follows your finger?
-- Suggested pick: You try it on the phone; Claude fixes what you report
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
