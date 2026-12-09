@@ -2,7 +2,14 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { templates } from '../src/core/design';
 import { turnAboutCentre } from '../src/core/arrange';
-import { floorDrop, floorPoint, grabHeight, landingY, MAX_REACH } from '../src/core/drag3d';
+import {
+  floorDrop,
+  floorPoint,
+  grabHeight,
+  keepInRoom,
+  landingY,
+  MAX_REACH,
+} from '../src/core/drag3d';
 import { buildProjectModel, newProject } from '../src/core/project';
 import { dropTarget } from '../src/core/snap';
 import { useDesign } from '../src/store/designStore';
@@ -164,5 +171,51 @@ describe('a touch Move drag follows the finger and stays in the view (G-708)', (
       x: 500,
       y: 900,
     });
+  });
+});
+
+describe('keepInRoom: a drag stops at the walls (G-711)', () => {
+  const rect = [
+    [0, 0],
+    [3000, 0],
+    [3000, 2000],
+    [0, 2000],
+  ] as [number, number][];
+  // An L: the part right of x 2000 reaches only to z 1000.
+  const ell = [
+    [0, 0],
+    [3000, 0],
+    [3000, 1000],
+    [2000, 1000],
+    [2000, 2000],
+    [0, 2000],
+  ] as [number, number][];
+  const project = (outline?: [number, number][]) =>
+    ({ room: outline ? { outline } : undefined }) as unknown as Parameters<typeof keepInRoom>[0];
+  const box = { x: 600, y: 0, z: 0, w: 600, h: 820, d: 560 };
+
+  it('keeps a move that stays inside', () => {
+    expect(keepInRoom(project(rect), box, 1000, 300)).toEqual({ dx: 1000, dz: 300 });
+  });
+  it('stops at the back wall and slides along it', () => {
+    // The step in the review: 620 right and 400 behind the back wall → 620 right, against the wall.
+    expect(keepInRoom(project(rect), box, 620, -400)).toEqual({ dx: 620, dz: 0 });
+  });
+  it('stops at a side wall and in a corner', () => {
+    expect(keepInRoom(project(rect), box, 5000, 0)).toEqual({ dx: 1800, dz: 0 });
+    expect(keepInRoom(project(rect), box, 5000, 5000)).toEqual({ dx: 1800, dz: 1440 });
+  });
+  it('follows an L-shaped room: the inner corner stops the move, then it slides in depth', () => {
+    // Diagonally towards the narrow arm: the piece meets the wall at x 2000 first, then slides to the far wall.
+    expect(keepInRoom(project(ell), box, 1800, 2000)).toEqual({ dx: 800, dz: 1440 });
+    // Straight along the back wall into the arm: the whole move fits.
+    expect(keepInRoom(project(ell), box, 1800, 0)).toEqual({ dx: 1800, dz: 0 });
+  });
+  it('without a room stops only at the back wall (z = 0); from outside it moves freely, in whole mm', () => {
+    expect(keepInRoom(project(), box, 9000.4, -400.6)).toEqual({ dx: 9000, dz: 0 });
+    expect(keepInRoom(project(), { ...box, z: 300 }, -9000, -400)).toEqual({ dx: -9000, dz: -300 });
+    expect(keepInRoom(project(), { ...box, z: -50 }, 0, -400)).toEqual({ dx: 0, dz: -400 });
+    const out = { ...box, z: -100 };
+    expect(keepInRoom(project(rect), out, 0, -500)).toEqual({ dx: 0, dz: -500 });
   });
 });

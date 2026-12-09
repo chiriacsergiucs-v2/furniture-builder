@@ -9,7 +9,9 @@ import { type PlacedPiece } from './projectPlace';
 import { type Project, type ProjectItem } from './projectDoc';
 import { dropTarget, SNAP_RANGE, type SnapResult } from './snap';
 import { modelDrop as placeDrop } from './modelPlace';
-import type { Mm } from './types';
+import type { Box, Mm } from './types';
+import { boxInside } from './room';
+import { footprintOf } from './geometry';
 
 /** A room point on the plan, in mm (x along the back wall, z away from it). */
 export interface FloorPoint {
@@ -134,4 +136,51 @@ export function modelDrop(
     hint: d.hint,
     refused: [],
   };
+}
+
+/**
+ * How far a piece with floor box `box` may move by (`dx`, `dz`) and stay inside the project's room (G-711, user pick
+ * 2026-12-09 "Stop at walls"): the whole move when it stays inside; else the piece goes as far as it can and then
+ * slides along the wall it met. Without a room the one wall is the plan's back wall (z = 0). A piece that already
+ * reaches outside moves freely (the room check reports it). Whole mm. Never throws.
+ */
+export function keepInRoom(
+  project: Project,
+  box: Box,
+  dx: number,
+  dz: number,
+): { dx: number; dz: number } {
+  const outline = project.room?.outline;
+  const free = { dx: Math.round(dx), dz: Math.round(dz) };
+  if (!project.room) {
+    // Without a room the plan's back wall (z = 0, endless) is the one wall, as the snap and the plan have it.
+    const back = box.yaw ? Math.min(...footprintOf(box).map(([, z]) => z)) : box.z;
+    return back < 0 ? free : { dx: free.dx, dz: Math.max(free.dz, -back) + 0 };
+  }
+  if (!outline || outline.length < 3) return free;
+  const fits = (x: number, z: number) => boxInside(outline, { ...box, x: box.x + x, z: box.z + z });
+  if (!fits(0, 0) || fits(free.dx, free.dz)) return free;
+  // The largest whole step along a path from (x0, z0) by (sx, sz) times k, k in 0..n, that still fits.
+  const farthest = (x0: number, z0: number, sx: number, sz: number, n: number) => {
+    let lo = 0,
+      hi = n;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (fits(x0 + sx * mid, z0 + sz * mid)) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
+  // Along the straight path first, in whole mm of the longer axis.
+  const n = Math.max(Math.abs(free.dx), Math.abs(free.dz));
+  const k = farthest(0, 0, free.dx / n, free.dz / n, n);
+  let x = Math.round((free.dx * k) / n),
+    z = Math.round((free.dz * k) / n);
+  if (!fits(x, z)) x = z = 0;
+  // Then slide the rest along each axis.
+  const restX = free.dx - x;
+  if (restX) x += Math.sign(restX) * farthest(x, z, Math.sign(restX), 0, Math.abs(restX));
+  const restZ = free.dz - z;
+  if (restZ) z += Math.sign(restZ) * farthest(x, z, 0, Math.sign(restZ), Math.abs(restZ));
+  return { dx: x + 0, dz: z + 0 };
 }
