@@ -3,6 +3,8 @@ export const ru_editors = {
   Front: 'Фасад',
   'Based on {name} (catalog revision {revision})':
     'Основано на {name} (ревизия каталога {revision})',
+  'Differs from original ({n})': 'Отличается от оригинала ({n})',
+  'Differs from original': 'Отличается от оригинала',
   None: 'Нет',
   Door: 'Дверца',
   Pair: 'Пара',

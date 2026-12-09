@@ -352,21 +352,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Keep the 40-piece limit; longer runs are better split into several walls.
 - Conflicts: none
 
-### G-124: Fill a wall: wall row reaching into the base row
-
-- Status: Open
-- Origin: ADR-104, 2026-10-27; Claude changed the agreed handling while building (ADR-008)
-- Missing: The ADR said a wall cabinet reaching into the base row would be warned and still offered. It overlaps the base cabinet, which projects report as an error (pieces-overlap), and mixes with errors are never offered. Such wall rows are now dropped and the Suggestions step says by how much and to lower the wall cabinet height.
-- Request: Catalog height, Refine field (answer to: How tall are the wall cabinets themselves?)
-- Questions: When the wall cabinets would reach into the base row, should the wizard drop the wall row (now), shorten the wall cabinets to fit, or offer the mix with the overlap error shown?
-- Suggested pick: Shorten the wall cabinets to the room left above the base row (never below the catalog minimum), labelled on the card, so a wall row still appears. (estimate: effort +5%, value +10%)
-- Work: Low-medium
-- Impact: Medium
-- Necessity: Medium
-- Issue: Wall rows that would reach into the base row are dropped, so low walls get no wall row.
-- Fix: Shorten wall cabinets to the room above the base row, never below catalog minimum, labelled on the card.
-- Conflicts: ADR-104: decided overlapping wall rows are not offered and nothing is clamped; user chose height field
-
 ### G-127: Fill a wall: the over-hood cabinet is not placed over a hood
 
 - Status: Acknowledged (2026-11-23)
@@ -523,21 +508,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: Angled pieces are left out of runs: no shared worktop, plinth, fillers or trims.
 - Fix: Leave angled pieces out of runs; run parts are straight boards along a wall.
 - Conflicts: none
-
-### G-202: Replace and the outer size
-
-- Status: Open
-- Origin: ADR-124 (found while building)
-- Missing: Replace never carries the piece's own outer width, height or depth; this narrows the accepted G-160 pick 'every changed setting'
-- Request: Accept default, /batch all ready
-- Questions: Carry size too (neighbours may then overlap; those become diagnostics), or keep the catalog item's size?
-- Suggested pick: Carry size too (closest to the pick; estimate +10 % work, +15 % of value)
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Low-medium
-- Issue: Replace never carries the piece's own outer width, height or depth to the new item.
-- Fix: Carry the piece's own size on Replace too; resulting overlaps show as diagnostics.
-- Conflicts: ADR-124: Decision says outer sizes are the new item's and listed as not kept.
 
 ### G-276: Reset emails and the built-in sender
 
@@ -742,22 +712,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: The parts CSV uses semicolons in every print language, though English Excel expects commas.
 - Fix: Ask the user; if yes, use commas for English CSV and keep semicolons otherwise.
 - Conflicts: none
-
-### G-311: Rotation (°) field hidden
-
-- Status: Open
-- Origin: ADR-160 (side panel critique, 2026-10-30)
-- Missing: The typed rotation field (ADR-121) is hidden from the selected-piece card; angles other than quarter turns cannot be typed.
-- Request: Agree with all, implement, fix, remove the how many completely, there already is rotation in toolbar, no more need for the 4 buttons, also remove the rotation degree input, hidden for now
-- Questions: When and where should the typed angle come back (a link under Position, the More menu)?
-- Suggested pick: A small 'Exact angle…' link under Position, as in the critique.
-- Work: Low
-- Impact: Low
-- Necessity: Low
-- Issue: The typed rotation angle field is hidden from the selected-piece card, by user choice.
-- Fix: Keep hidden until the user wants it; then add an 'Exact angle...' link under Position.
-- Conflicts: none
-- Answer (user, 2026-10-30): "Keep hidden"; stays open until the user wants it back.
 
 ### G-312: Seller catalogs are a bundled snapshot
 
@@ -1622,18 +1576,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low-medium
 - Necessity: Low
 
-### G-601: Project room drawings collapse to 20 px high at short landscape (844x390)
-
-- Status: Open
-- Origin: N385 / ADR-295, G-604 check (tools/mobile-middle/find-it.mjs); same on main
-- Missing: At 844x390 the work area is 275 px high and split stage/output (max-width 1180 px rule); the stage tools and the place banner leave the plan and front view 20 px each, and the plan's tool row overlaps the output tabs
-- Request: User 2026-11-26: the 3D view and controls must fit at 390x844 and 844x390
-- Questions: In short landscape, should the output (Cut List) panel leave the stage column, or should the work area scroll with a minimum stage height?
-- Suggested pick: Short landscape: give the stage a minimum height and let the work column scroll
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-603: 3D view: matrixAutoUpdate off for static meshes
 
 - Status: Acknowledged (2026-11-26)
@@ -1727,18 +1669,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Provide a test account, and allow scripted gesture captures?
 - Suggested pick: Script the gesture and error states now; the account states once a test account exists (G-277)
 - Work: Medium
-- Impact: Low
-- Necessity: Low
-
-### G-620: Catalog copy: what differs from the original
-
-- Status: Open
-- Origin: G-615 re-check of N15 (N448), 2026-11-27
-- Missing: A catalog piece keeps its origin (ADR-028) and Replace and a newer revision carry its own edits (src/core/ownEdits.ts:109), but no screen lists what a piece changed from the item it was taken from (the N15 note's Differs from original)
-- Request: Catalog metadata and origin link kept on edited copies (N15)
-- Questions: Show a list of the piece's own changes against its catalog item?
-- Suggested pick: A Differs from original list under the piece's template line, from ownEdits, no model change
-- Work: Low-medium
 - Impact: Low
 - Necessity: Low
 

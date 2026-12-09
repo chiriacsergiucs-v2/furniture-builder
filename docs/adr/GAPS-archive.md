@@ -1309,6 +1309,21 @@ highest id in either file.
 - Fix: Add a Wall cabinet depth field in Refine, catalog value prefilled.
 - Conflicts: none
 
+### G-124: Fill a wall: wall row reaching into the base row
+
+- Status: Done (N411 built it: wall cabinets shortened to the room above the base row, never below the wall family's catalog minimum of 300 mm, `src/core/wallfill.ts`; closed 2026-12-09 (N523) with a find-it test in tests/find-it/fill-wizards.test.tsx at 390 and 1280 px: "Wall cabinets shortened from 720 to 580 mm …" at Height 1400 and the too-tight note at 1100; 39 passed with tests/wallfill.test.ts)
+- Origin: ADR-104, 2026-10-27; Claude changed the agreed handling while building (ADR-008)
+- Missing: The ADR said a wall cabinet reaching into the base row would be warned and still offered. It overlaps the base cabinet, which projects report as an error (pieces-overlap), and mixes with errors are never offered. Such wall rows are now dropped and the Suggestions step says by how much and to lower the wall cabinet height.
+- Request: Catalog height, Refine field (answer to: How tall are the wall cabinets themselves?)
+- Questions: When the wall cabinets would reach into the base row, should the wizard drop the wall row (now), shorten the wall cabinets to fit, or offer the mix with the overlap error shown?
+- Suggested pick: Shorten the wall cabinets to the room left above the base row (never below the catalog minimum), labelled on the card, so a wall row still appears. (estimate: effort +5%, value +10%)
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+- Issue: Wall rows that would reach into the base row are dropped, so low walls get no wall row.
+- Fix: Shorten wall cabinets to the room above the base row, never below catalog minimum, labelled on the card.
+- Conflicts: ADR-104: decided overlapping wall rows are not offered and nothing is clamped; user chose height field
+
 ### G-125: Width and depth card over the project view for a selected piece
 
 - Status: Done (ADR-109)
@@ -1730,6 +1745,21 @@ highest id in either file.
 - Issue: Design codes carry only the document; board pictures and 3D models stay on the device.
 - Fix: Keep codes document-only; the project file carries pictures and models.
 - Conflicts: none
+
+### G-202: Replace and the outer size
+
+- Status: Done (2026-12-09: built on main as N412, commits 2bee082c and e088ef64; overlap test added in tests/replace.test.ts, 18/18 pass; row N524)
+- Origin: ADR-124 (found while building)
+- Missing: Replace never carries the piece's own outer width, height or depth; this narrows the accepted G-160 pick 'every changed setting'
+- Request: Accept default, /batch all ready
+- Questions: Carry size too (neighbours may then overlap; those become diagnostics), or keep the catalog item's size?
+- Suggested pick: Carry size too (closest to the pick; estimate +10 % work, +15 % of value)
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low-medium
+- Issue: Replace never carries the piece's own outer width, height or depth to the new item.
+- Fix: Carry the piece's own size on Replace too; resulting overlaps show as diagnostics.
+- Conflicts: ADR-124: Decision says outer sizes are the new item's and listed as not kept.
 
 ### G-203: Wizard and template pieces and the project settings
 
@@ -2635,6 +2665,22 @@ highest id in either file.
 - Questions: Should Build & Preview show a different side panel (for example finishes and checks only)?
 - Suggested pick: Keep the same panel until the user says what Build & Preview should show.
 - Answer (user, 2026-10-30): "Same as Compose".
+
+### G-311: Rotation (°) field hidden
+
+- Status: Done (N522, 2026-12-09, user pick "Build all three": an "Exact angle…" link under Position in the selected-piece card opens the typed Rotation (°) field; tests/find-it/exact-angle.test.tsx 2 passed at 390 and 1280 px, the field is hidden until the link is used)
+- Origin: ADR-160 (side panel critique, 2026-10-30)
+- Missing: The typed rotation field (ADR-121) is hidden from the selected-piece card; angles other than quarter turns cannot be typed.
+- Request: Agree with all, implement, fix, remove the how many completely, there already is rotation in toolbar, no more need for the 4 buttons, also remove the rotation degree input, hidden for now
+- Questions: When and where should the typed angle come back (a link under Position, the More menu)?
+- Suggested pick: A small 'Exact angle…' link under Position, as in the critique.
+- Work: Low
+- Impact: Low
+- Necessity: Low
+- Issue: The typed rotation angle field is hidden from the selected-piece card, by user choice.
+- Fix: Keep hidden until the user wants it; then add an 'Exact angle...' link under Position.
+- Conflicts: none
+- Answer (user, 2026-10-30): "Keep hidden"; stays open until the user wants it back.
 
 ### G-313: Extra seller items only per piece
 
@@ -4690,6 +4736,18 @@ highest id in either file.
 - Questions: Repair each script to the current navigation, or retire the ones whose screens were redesigned (ui-polish, control-rule)?
 - Suggested pick: Repair gaps, editor-nav and wall-background; retire ui-polish and control-rule checks that the newer scripts cover
 
+### G-601: Project room drawings collapse to 20 px high at short landscape (844x390)
+
+- Status: Done (N415 built the fix: `src/styles.css` short-landscape rule, stage at least 560 px, work column scrolls; closed 2026-12-09 with `tools/mobile-middle/find-it-short-landscape.mjs` 16/16 on a fresh production build: at 844 × 390 plan 193 px and front 237 px high, tool row and result tabs do not overlap, no sideways scroll; 390 × 844 heights unchanged)
+- Origin: N385 / ADR-295, G-604 check (tools/mobile-middle/find-it.mjs); same on main
+- Missing: At 844x390 the work area is 275 px high and split stage/output (max-width 1180 px rule); the stage tools and the place banner leave the plan and front view 20 px each, and the plan's tool row overlaps the output tabs
+- Request: User 2026-11-26: the 3D view and controls must fit at 390x844 and 844x390
+- Questions: In short landscape, should the output (Cut List) panel leave the stage column, or should the work area scroll with a minimum stage height?
+- Suggested pick: Short landscape: give the stage a minimum height and let the work column scroll
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-602: 3D drag: first frame of a drag is a 52-56 ms long task under SwiftShader
 
 - Status: Done (user pick 2026-12-08 "Close as acceptable": 8 of 10 drag runs meet the target on a quiet machine and the fps target is met; the suggested pick measured worse, N434)
@@ -4812,6 +4870,18 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-620: Catalog copy: what differs from the original
+
+- Status: Done (N521, 2026-12-09, user pick "Build all three": a folded "Differs from original (N)" list under the piece's template line, in Project › Selected piece and the piece editor, from `differsFromOriginal` in `src/core/ownEdits.ts`; tests/differs-from-original.test.ts 5 passed, tests/find-it/differs-from-original.test.tsx 2 passed at 390 and 1280 px)
+- Origin: G-615 re-check of N15 (N448), 2026-11-27
+- Missing: A catalog piece keeps its origin (ADR-028) and Replace and a newer revision carry its own edits (src/core/ownEdits.ts:109), but no screen lists what a piece changed from the item it was taken from (the N15 note's Differs from original)
+- Request: Catalog metadata and origin link kept on edited copies (N15)
+- Questions: Show a list of the piece's own changes against its catalog item?
+- Suggested pick: A Differs from original list under the piece's template line, from ownEdits, no model change
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
 
 ### G-624: tools/mobile-middle/find-it.mjs: 16 checks fail at 390x844 and 320x640
 
