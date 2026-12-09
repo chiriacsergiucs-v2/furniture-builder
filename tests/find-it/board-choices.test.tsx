@@ -25,7 +25,7 @@ describe.each(WIDTHS)('board choices at %ipx (find-it, ADR-164)', (width) => {
     expect(await within(settings).findByText(/1 decor imported from mine\.csv/)).toBeTruthy();
     await user.click(within(settings).getByRole('button', { name: 'Done' }));
 
-    // ⋯ › New… › Project with several pieces, with one base cabinet; Material › Whole project › Carcass › PAL 18 oak.
+    // ⋯ › New… › Project with several pieces, with one base cabinet; Material › Whole project (all parts) › PAL 18 oak.
     await user.click(screen.getByLabelText('More'));
     await user.click(await screen.findByRole('button', { name: /New…/ }));
     const start = await screen.findByRole('dialog', { name: 'Start something new' });
@@ -37,7 +37,14 @@ describe.each(WIDTHS)('board choices at %ipx (find-it, ADR-164)', (width) => {
     await user.click(screen.getByRole('button', { name: 'Material' }));
     const md = await screen.findByRole('dialog', { name: 'Material' });
     await user.click(within(md).getByRole('radio', { name: 'Whole project' }));
-    await user.click(within(md).getByRole('button', { name: 'Carcass' }));
+    // Whole project starts with every part ticked (G-704): Carcass is on without a tap.
+    const partsGroup = within(md).getByRole('group', { name: 'Parts' });
+    const partButtons = within(partsGroup).getAllByRole('button');
+    expect(partButtons.length).toBeGreaterThan(0);
+    for (const b of partButtons) expect(b.getAttribute('aria-pressed')).toBe('true');
+    expect(within(md).getByRole('button', { name: 'Carcass' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
     await user.selectOptions(
       within(md).getByRole('combobox', { name: 'Board' }),
       'PAL 18 oak, 18 mm',
