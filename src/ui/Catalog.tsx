@@ -19,6 +19,7 @@ import {
 } from '../core/catalog';
 import { mergeCatalog, type LocalTemplate, type ViewFamily } from '../core/catalog/local';
 import { VARIANT_RO } from '../core/catalog/ro';
+import { variantSize } from '../core/catalog/size';
 import { templates } from '../core/design';
 import type { Design } from '../core/types';
 import { useTemplates } from '../store/templatesStore';
@@ -174,10 +175,19 @@ export function CatalogActions({ phone, children }: { phone: boolean; children: 
   );
 }
 
-/** Each built-in template's description by its id, shown under the Start from row of that id (ADR-216). */
-const TEMPLATE_TEXT = new Map(
-  templates.filter((x) => x.description).map((x) => [x.id, x.description]),
-);
+/** Each built-in template by its id, its description shown under the Start from row of that id (ADR-216). */
+const TEMPLATE_BY_ID = new Map(templates.filter((x) => x.description).map((x) => [x.id, x]));
+
+/**
+ * The built-in template's text under a Start from row: its description, translated; a template whose description leaves
+ * out the size gets the size the row builds before it, read from the row's model bounds (G-484). Null for no template.
+ */
+function templateText(f: ViewFamily, v: CatalogVariant): string | null {
+  const tpl = TEMPLATE_BY_ID.get(v.id);
+  if (!tpl) return null;
+  const size = tpl.sizeFromModel ? variantSize(f, v) : null;
+  return size ? `${size}, ${tr(tpl.description)}` : tr(tpl.description);
+}
 
 /** The finder's filters without the search (ADR-291). */
 export type FinderChoice = Omit<FinderFilter, 'q'>;
@@ -269,6 +279,7 @@ export function StartFrom(props: StartProps) {
 
 /** The text of one Start from item: its name, summary, built-in description and Romanian name. */
 function StartItemText({ f, v }: { f: ViewFamily; v: CatalogVariant }) {
+  const text = templateText(f, v);
   return (
     <span>
       <strong>
@@ -276,7 +287,7 @@ function StartItemText({ f, v }: { f: ViewFamily; v: CatalogVariant }) {
       </strong>
       <span className="sub">{tr(v.summary)}</span>
       {/* The built-in template's description, under the row of the same id (ADR-216). */}
-      {TEMPLATE_TEXT.has(v.id) && <span className="sub">{tr(TEMPLATE_TEXT.get(v.id) ?? '')}</span>}
+      {text && <span className="sub">{text}</span>}
       {/* The Romanian name on its own line, not inside the English text (ADR-120). */}
       {VARIANT_RO[v.id] && (
         <span className="sub ro-line" lang="ro">

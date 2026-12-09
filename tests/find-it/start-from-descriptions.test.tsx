@@ -2,6 +2,7 @@
 // Find-it for ADR-216 (N221, G-470), in jsdom (ADR-108), from the bare app by role and visible text at 1280 and
 // 390 px: More → New… → Start from shows each built-in template's description under its row; the blind corner row
 // reads its defaults (610 mm blind section, cornerDefaults('blind')); a row with no built-in template shows none.
+// G-484: the size before a description is the one the row builds (its model bounds, plinth included), W × H × D.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { cornerDefaults } from '../../src/core/design';
@@ -15,7 +16,8 @@ describe.each(WIDTHS)('Start from template descriptions at %ipx (find-it, ADR-21
     const start = await screen.findByRole('dialog', { name: 'Start something new' });
     expect(within(start).getByRole('heading', { name: /^Start from/ })).toBeTruthy();
     const c = cornerDefaults('blind');
-    const text = `${c.width} × ${c.height} × ${c.depth}, ${c.blindWidth} mm blind section on the left, one door`;
+    // The row builds the corner at 820 with its plinth (catalog: height 820), not the template's 720 carcass.
+    const text = `${c.width} × 820 × 578, ${c.blindWidth} mm blind section on the left, one door`;
     expect(text).toContain('610 mm blind section');
     const [blind] = within(start).getAllByRole('button', {
       name: /^Blind corner: Blind left \+ shelf/,
@@ -30,5 +32,22 @@ describe.each(WIDTHS)('Start from template descriptions at %ipx (find-it, ADR-21
     // Another built-in template's row: the chest of drawers.
     const [chest] = within(start).getAllByRole('button', { name: /^Chest of drawers: / });
     expect(within(chest).getByText('800 × 900 × 450, four drawers on a plinth')).toBeTruthy();
+    // G-484: the base cabinet row says the 820 mm it builds (720 carcass on a 100 plinth), not 720.
+    const [base] = within(start).getAllByRole('button', {
+      name: /^Base cabinet, doors: 1 door \+ shelf/,
+    });
+    expect(within(base).getByText('600 × 820 × 578, one shelf behind a door')).toBeTruthy();
+    expect(base.textContent).not.toMatch(/600 × 720 × 560/);
+    // G-484: the desk rows read W × H × D like their summaries.
+    const [desk] = within(start).getAllByRole('button', { name: /^Desk: Pedestal left/ });
+    expect(within(desk).getByText('1400 × 750 × 700, three-drawer pedestal left')).toBeTruthy();
+    const [gables] = within(start).getAllByRole('button', { name: /^Desk: Panel desk/ });
+    expect(within(gables).getByText('1200 × 750 × 600, two panel gables')).toBeTruthy();
+    const [corner] = within(start).getAllByRole('button', {
+      name: /^L corner: Base L, folding doors/,
+    });
+    expect(
+      within(corner).getByText('900 × 820 × 900, two wings open to each other, folding door pair'),
+    ).toBeTruthy();
   });
 });

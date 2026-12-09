@@ -1,5 +1,5 @@
-import { buildModel } from '../build';
-import { catalogFamilies, insertVariant } from './index';
+import { catalogFamilies } from './index';
+import { variantSize } from './size';
 import {
   FUNCTION_LABEL,
   FUNCTIONS,
@@ -24,8 +24,7 @@ const variantCell = (v: CatalogVariant) => {
 function defaultSize(f: CatalogFamily): string {
   const v = f.variants.find(insertable);
   if (!v) return '—';
-  const b = buildModel(insertVariant(f, v)!).bounds;
-  return `${b.w} × ${b.h} × ${b.d}`;
+  return variantSize(f, v) ?? '—';
 }
 
 /** The family tables of `docs/catalog.md`, generated from the code catalog so the two cannot drift (ADR-032). */

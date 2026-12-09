@@ -664,9 +664,9 @@ describe('build only what the user set, and say why a part cannot be built (ADR-
   it('7. the blind corner template says the blind width it builds', () => {
     const t = templates.find((x) => x.id === 'corner-blind')!;
     const c = cornerDefaults('blind');
-    expect(t.description).toBe(
-      `${c.width} × ${c.height} × ${c.depth}, ${c.blindWidth} mm blind section on the left, one door`,
-    );
+    // The size is shown from the catalog row's model bounds, not written in the description (G-484).
+    expect(t.description).toBe(`${c.blindWidth} mm blind section on the left, one door`);
+    expect(t.sizeFromModel).toBe(true);
     expect(t.description).toContain('610 mm blind section');
     const p = t.create().product;
     expect(p.kind === 'corner' && p.params.blindWidth).toBe(c.blindWidth);

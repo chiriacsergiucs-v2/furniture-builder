@@ -13,6 +13,7 @@ import {
 } from '../src/core/catalog';
 import { VARIANT_RO } from '../src/core/catalog/ro';
 import { CATALOG_BEGIN, CATALOG_END, catalogMarkdown } from '../src/core/catalog/markdown';
+import { variantSize } from '../src/core/catalog/size';
 import { templates, validateDesign } from '../src/core/design';
 import type { Design } from '../src/core/types';
 
@@ -182,5 +183,23 @@ describe('brand entries from the catalog feed (ADR-027, ADR-029)', () => {
     });
     expect(validateDesign(copy)).toEqual([]);
     expect(JSON.stringify(entry)).toBe(before);
+  });
+});
+
+// G-484: the size Start from shows before a built-in template's description comes from the row's model bounds.
+describe('variantSize (G-484)', () => {
+  const size = (id: string) => {
+    const f = catalogFamilies.find((x) => x.variants.some((v) => v.id === id))!;
+    return variantSize(
+      f,
+      f.variants.find((v) => v.id === id)!,
+    );
+  };
+  it('reads W × H × D from the built model, plinth included', () => {
+    expect(size('base-door')).toBe('600 × 820 × 578');
+    expect(size('corner-blind')).toBe('1000 × 820 × 578');
+    expect(size('corner-l')).toBe('900 × 820 × 900');
+    expect(size('desk-pedestal')).toBe('1400 × 750 × 700');
+    expect(size('desk-gables')).toBe('1200 × 750 × 600');
   });
 });
