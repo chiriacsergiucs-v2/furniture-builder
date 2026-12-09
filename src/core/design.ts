@@ -343,13 +343,18 @@ export const cabinet = (name: string, over: Partial<CabinetParams>, interior: Sp
 /** The blind corner template's description, read from its defaults so it says what it builds (ADR-196). */
 function blindDescription(): string {
   const c = cornerDefaults('blind');
-  return `${c.width} × ${c.height} × ${c.depth}, ${c.blindWidth} mm blind section on the ${c.side}, one door`;
+  return `${c.blindWidth} mm blind section on the ${c.side}, one door`;
 }
 
 export interface Template {
   id: string;
   name: string;
   description: string;
+  /**
+   * The description leaves out the size: Start from shows it before the description, read from the bounds of the
+   * catalog row with the same id (G-484), so it states what that row builds, plinth and fronts included.
+   */
+  sizeFromModel?: true;
   create: () => Design;
 }
 
@@ -374,7 +379,8 @@ export const templates: Template[] = [
   {
     id: 'base-door',
     name: 'Base cabinet',
-    description: '600 × 720 × 560, one shelf behind a door',
+    description: 'one shelf behind a door',
+    sizeFromModel: true,
     create: () =>
       cabinet(
         'Base cabinet',
@@ -457,13 +463,15 @@ export const templates: Template[] = [
     id: 'corner-blind',
     name: 'Blind corner base',
     description: blindDescription(),
+    sizeFromModel: true,
     create: () =>
       wrap('Blind corner base', { kind: 'corner', id: newId(), params: cornerDefaults('blind') }),
   },
   {
     id: 'corner-l',
     name: 'L-shaped corner base',
-    description: '900 × 900 × 720, two wings open to each other, folding door pair',
+    description: 'two wings open to each other, folding door pair',
+    sizeFromModel: true,
     create: () =>
       wrap('L-shaped corner base', {
         kind: 'corner',
@@ -496,13 +504,15 @@ export const templates: Template[] = [
   {
     id: 'desk-pedestal',
     name: 'Desk with pedestal',
-    description: '1400 × 700 × 750, three-drawer pedestal left',
+    description: 'three-drawer pedestal left',
+    sizeFromModel: true,
     create: () => wrap('Desk with pedestal', { kind: 'desk', id: newId(), params: deskDefaults() }),
   },
   {
     id: 'desk-gables',
     name: 'Panel desk',
-    description: '1200 × 600 × 750, two panel gables',
+    description: 'two panel gables',
+    sizeFromModel: true,
     create: () =>
       wrap('Panel desk', {
         kind: 'desk',
