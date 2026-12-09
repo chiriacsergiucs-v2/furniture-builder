@@ -321,6 +321,12 @@ function StartSearch({ value, onChange }: { value: string; onChange: (v: string)
         type="search"
         placeholder={t('Search, e.g. wardrobe, dulap, bed')}
         aria-label={t('Search the items')}
+        // On a phone the field goes to the top of the list, so the results show above the keyboard (mobile review
+        // 2026-12-09, F13, G-701).
+        onFocus={(e) => {
+          if (window.matchMedia?.('(max-width: 760px)').matches)
+            e.currentTarget.scrollIntoView?.({ block: 'start' });
+        }}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
