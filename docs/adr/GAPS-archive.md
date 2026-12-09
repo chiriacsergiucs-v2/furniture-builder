@@ -4813,6 +4813,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-620: Catalog copy: what differs from the original
+
+- Status: Done (N521, 2026-12-09, user pick "Build all three": a folded "Differs from original (N)" list under the piece's template line, in Project › Selected piece and the piece editor, from `differsFromOriginal` in `src/core/ownEdits.ts`; tests/differs-from-original.test.ts 5 passed, tests/find-it/differs-from-original.test.tsx 2 passed at 390 and 1280 px)
+- Origin: G-615 re-check of N15 (N448), 2026-11-27
+- Missing: A catalog piece keeps its origin (ADR-028) and Replace and a newer revision carry its own edits (src/core/ownEdits.ts:109), but no screen lists what a piece changed from the item it was taken from (the N15 note's Differs from original)
+- Request: Catalog metadata and origin link kept on edited copies (N15)
+- Questions: Show a list of the piece's own changes against its catalog item?
+- Suggested pick: A Differs from original list under the piece's template line, from ownEdits, no model change
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
 ### G-624: tools/mobile-middle/find-it.mjs: 16 checks fail at 390x844 and 320x640
 
 - Status: Done (N495, 2026-12-07: tools/mobile-middle/find-it.mjs 67/67 in Chromium on the production preview)
