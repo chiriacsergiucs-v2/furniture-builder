@@ -4899,6 +4899,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low-medium
 
+### G-609: Leftover sheets on a project's Sheets tab
+
+- Status: Done (ADR-317, N540: `tests/project-leftovers.test.ts` 3/3 and `tests/find-it/project-sheets-leftovers.test.tsx` 2/2, 2026-12-09)
+- Origin: ADR-302 (N429)
+- Missing: A project's Sheets tab lays out full sheets only; leftovers are edited and used per piece in design mode
+- Request: User 2026-11-27: reuse a leftover on the Sheets tab
+- Questions: Should project leftovers belong to the project (shared by all pieces) or to each piece's board?
+- Suggested pick: Leftovers on the project, by merged board
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+
 ### G-610: Project editor 1035 px wide at 844x390 on a phone
 
 - Status: Done (N447)

@@ -35,6 +35,7 @@ import {
 } from './projectWorktops';
 import {
   type Project,
+  projectLeftoversOf,
   requestKey,
   type RunPart,
   type RunRequest,
@@ -516,6 +517,7 @@ export function projectHardware(input: Project, projectModel?: ProjectModel): Ha
   });
 }
 
+/** One nesting job per merged board of the project, its own leftovers first (ADR-018, ADR-317). */
 export function projectNestingJobs(
   project: Project,
   rows = projectCutlist(project),
@@ -527,6 +529,8 @@ export function projectNestingJobs(
     const s = sheetOf(m);
     settings.set(m.id, {
       sheet: { length: s.length, width: s.width, count: s.count },
+      // The project's own leftovers of this merged board go first (ADR-317); the pieces' own are not used.
+      leftovers: projectLeftoversOf(project, m.id),
       trim: s.trim,
       kerf,
     });

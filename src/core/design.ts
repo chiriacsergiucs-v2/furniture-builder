@@ -920,6 +920,11 @@ export const MAX_LEFTOVERS = 50;
 /** A board's leftover pieces (ADR-302, schemaVersion 15): whole mm from 1 to 20 000, at most 50; null = fine. */
 function leftoverProblem(v: unknown, version: unknown): string | null {
   if ((version as number) < 15) return t('leftovers need schemaVersion 15');
+  return leftoverListProblem(v);
+}
+
+/** A list of leftover pieces, a board's (ADR-302) or a project's merged board's (ADR-317); null = fine. */
+export function leftoverListProblem(v: unknown): string | null {
   if (!Array.isArray(v) || v.length > MAX_LEFTOVERS)
     return t('at most {n} pieces', { n: MAX_LEFTOVERS });
   for (const o of v)

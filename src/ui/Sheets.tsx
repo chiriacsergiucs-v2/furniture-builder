@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { MAX_LEFTOVERS, sheetOf } from '../core/design';
-import type { Material } from '../core/types';
+import { projectLeftoversOf, withProjectLeftovers } from '../core/project';
+import type { Leftover, Material } from '../core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import type { NestJob, NestResult, SheetLayout } from '@furniture-builder/nesting';
 import { useDesign } from '../store/designStore';
@@ -62,7 +63,12 @@ export function Sheets() {
             onHover={setHighlight}
             trim={m ? sheetOf(m).trim : n.jobs[i].trim}
           >
-            {view.mode === 'design' && m && <Leftovers material={m} />}
+            {m &&
+              (view.mode === 'design' ? (
+                <Leftovers material={m} />
+              ) : (
+                <ProjectLeftovers material={m} />
+              ))}
           </MaterialSheets>
         );
       })}
@@ -211,21 +217,58 @@ export function textOnColor(hex: string): 'light' | 'dark' {
  */
 function Leftovers({ material: m }: { material: Material }) {
   const update = useDesign((s) => s.updateMaterial);
-  const list = m.leftovers ?? [];
+  return (
+    <LeftoverList
+      material={m}
+      list={m.leftovers ?? []}
+      hint={t(
+        'Pieces of this board you already have. Parts go on them first; only full sheets are bought.',
+      )}
+      save={(next) => update(m.id, { leftovers: next.length ? next : undefined })}
+    />
+  );
+}
+
+/**
+ * The project's own leftover pieces of a merged board (ADR-317): saved on the project by the board's key, filled
+ * before any full sheet of the project's layout. Each change is one undo step.
+ */
+function ProjectLeftovers({ material: m }: { material: Material }) {
+  const project = useDesign((s) => s.project);
+  const updateProject = useDesign((s) => s.updateProject);
+  if (!project) return null;
+  return (
+    <LeftoverList
+      material={m}
+      list={projectLeftoversOf(project, m.id)}
+      hint={t(
+        "Pieces of this board you already have, for the whole project. Parts go on them first; only full sheets are bought. A piece's own leftovers count only when it is laid out alone.",
+      )}
+      save={(next) => updateProject((p) => withProjectLeftovers(p, m.id, next))}
+    />
+  );
+}
+
+/** The editable list of leftover pieces of one board, a design's (ADR-302) or a project's (ADR-317). */
+function LeftoverList({
+  material: m,
+  list,
+  hint,
+  save,
+}: {
+  material: Material;
+  list: Leftover[];
+  hint: string;
+  save: (next: Leftover[]) => void;
+}) {
   const sheet = sheetOf(m);
   const min = 2 * sheet.trim + 1;
-  const save = (next: NonNullable<Material['leftovers']>) =>
-    update(m.id, { leftovers: next.length ? next : undefined });
   return (
     <details className="leftovers" open={list.length > 0 || undefined}>
       <summary>
         {t('Leftovers')} {list.length > 0 && <span className="count">{list.length}</span>}
       </summary>
-      <p className="hint">
-        {t(
-          'Pieces of this board you already have. Parts go on them first; only full sheets are bought.',
-        )}
-      </p>
+      <p className="hint">{hint}</p>
       {list.map((o, i) => (
         <div className="sheet-fields leftover" key={i}>
           <MmField

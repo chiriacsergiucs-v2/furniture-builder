@@ -5,7 +5,7 @@
       "undoName": null,
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -132,7 +132,7 @@
       "undoName": "Bind to variable",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -272,7 +272,7 @@
       "undoName": "Connect",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -421,7 +421,7 @@
       "undoName": "Shared sides",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -579,7 +579,7 @@
       "undoName": "Common top",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -747,7 +747,7 @@
       "undoName": "Group 2 pieces",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -925,7 +925,7 @@
       "undoName": "Change run parts",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -1187,7 +1187,7 @@
       "undoName": "Edit Base cabinet",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -1516,7 +1516,7 @@
       "undoName": "Change value set",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -1998,7 +1998,7 @@
       "undoName": "Change variable",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -2480,7 +2480,7 @@
       "undoName": "Remove Base cabinet",
       "notice": null,
       "project": {
-        "schemaVersion": 23,
+        "schemaVersion": 24,
         "id": "id0",
         "name": "Golden",
         "createdAt": "2026-12-01T00:00:00.000Z",
@@ -3017,7 +3017,7 @@
     }
   ],
   "finalProject": {
-    "schemaVersion": 23,
+    "schemaVersion": 24,
     "id": "id0",
     "name": "Golden",
     "createdAt": "2026-12-01T00:00:00.000Z",

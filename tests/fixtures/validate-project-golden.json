@@ -222,6 +222,18 @@
  "definition lists at schemaVersion 22": [
   "Definition lists need project schemaVersion 23"
  ],
+ "leftovers not an object": [
+  "Invalid leftovers"
+ ],
+ "leftovers at schemaVersion 23": [
+  "Leftovers need project schemaVersion 24"
+ ],
+ "leftovers bad size": [
+  "Invalid leftovers for mat:MDF|18|plain: sizes must be whole mm from 1 to 20 000"
+ ],
+ "leftovers bad board key": [
+  "Invalid leftovers for MDF: not a board key"
+ ],
  "unknown top-level key": [],
  "many problems at once": [
   "Missing project id or name",

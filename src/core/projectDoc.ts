@@ -18,6 +18,7 @@ import type {
   FrontStyle,
   Handle,
   HardwareProduct,
+  Leftover,
   Material,
   Mm,
   Panel,
@@ -302,9 +303,10 @@ export interface WorktopEdge {
  * placements (ADR-208), worktop corner joints, hobs and backs cut around pipes and outlets (ADR-205), board and
  * construction locks (ADR-211), the project's own seller items (ADR-210), moulding profiles, request bindings and
  * repair fillers on run requests, cut-out positions and worktop edges (ADR-209); 22 = the outlet distances the user
- * sets on the room (ADR-299); 23 = definition lists and the pieces' links to them (ADR-307).
+ * sets on the room (ADR-299); 23 = definition lists and the pieces' links to them (ADR-307); 24 = the project's own
+ * leftover pieces per merged board (ADR-317).
  */
-export const PROJECT_SCHEMA = 23 as const;
+export const PROJECT_SCHEMA = 24 as const;
 export const PROJECT_SCHEMAS: readonly number[] = [
   1,
   2,
@@ -328,6 +330,7 @@ export const PROJECT_SCHEMAS: readonly number[] = [
   20,
   21,
   22,
+  23,
   PROJECT_SCHEMA,
 ];
 type ProjectSchemaVersion =
@@ -353,6 +356,7 @@ type ProjectSchemaVersion =
   | 20
   | 21
   | 22
+  | 23
   | typeof PROJECT_SCHEMA;
 export const RUN_REQUESTS_SINCE = 4;
 export const MODELS_SINCE = 5;
@@ -381,6 +385,7 @@ export const FOLLOW_UPS_SINCE = 21;
 export const OWNED_SINCE = 21;
 export const OUTLET_DISTANCES_SINCE = 22;
 export const LISTS_SINCE = 23;
+export const LEFTOVERS_SINCE = 24;
 
 export interface Project {
   schemaVersion: ProjectSchemaVersion;
@@ -451,7 +456,37 @@ export interface Project {
   worktopEdges?: WorktopEdge[];
   /** Definition lists pieces link to (ADR-307, schemaVersion 23). Absent = none. */
   definitionLists?: DefinitionList[];
+  /**
+   * Leftover pieces the user owns, per merged board (ADR-317, schemaVersion 24): the board's key as the project
+   * merges boards (`materialKey`) → its pieces, filled before any full sheet of the project's layout. The pieces'
+   * own leftovers (ADR-302) are not used here. Absent = none.
+   */
+  leftovers?: Record<string, Leftover[]>;
 }
+
+/** Most boards a project keeps leftovers for (ADR-317). */
+export const MAX_LEFTOVER_BOARDS = 200;
+
+/**
+ * The project with `list` as the leftovers of the merged board `key` (ADR-317); an empty list drops the board, and
+ * no board left drops the field. Never changes `p`.
+ */
+export function withProjectLeftovers(p: Project, key: string, list: Leftover[]): Project {
+  const copy = list.map((o) => ({ length: o.length, width: o.width }));
+  const next: Record<string, Leftover[]> = {};
+  let put = false;
+  for (const [k, v] of Object.entries(p.leftovers ?? {}))
+    if (k !== key) next[k] = v;
+    else if (copy.length) [next[k], put] = [copy, true];
+  if (copy.length && !put) next[key] = copy;
+  const { leftovers: _was, ...rest } = p;
+  void _was;
+  return Object.keys(next).length ? { ...rest, leftovers: next } : rest;
+}
+
+/** The project's leftovers of the merged board `key` (ADR-317); none = an empty list. */
+export const projectLeftoversOf = (p: Project, key: string): Leftover[] =>
+  (p.leftovers && Object.hasOwn(p.leftovers, key) && p.leftovers[key]) || [];
 
 /**
  * Everything in a project that can hold a picture (ADR-048, ADR-145): the pieces' materials, the run parts' and the
