@@ -1,6 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { MAX_LEFTOVERS, sheetOf } from '../core/design';
-import { projectLeftoversOf, withProjectLeftovers } from '../core/project';
+import {
+  leftoverKeyLabel,
+  moveProjectLeftovers,
+  orphanLeftovers,
+  projectLeftoversOf,
+  withProjectLeftovers,
+} from '../core/project';
 import type { Leftover, Material } from '../core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import type { NestJob, NestResult, SheetLayout } from '@furniture-builder/nesting';
@@ -72,7 +78,79 @@ export function Sheets() {
           </MaterialSheets>
         );
       })}
+      {view.mode !== 'design' && <UnusedLeftovers boards={view.materials} />}
     </div>
+  );
+}
+
+/**
+ * Leftover lists saved on the project for a board no piece uses now, e.g. after a rename (G-714): each is shown with its
+ * old board and can be moved to a board laid out now.
+ */
+function UnusedLeftovers({ boards }: { boards: Material[] }) {
+  const project = useDesign((s) => s.project);
+  const updateProject = useDesign((s) => s.updateProject);
+  const [target, setTarget] = useState<Record<string, string>>({});
+  const [problem, setProblem] = useState<{ key: string; text: string } | null>(null);
+  const live = useMemo(() => boards.map((m) => m.id), [boards]);
+  if (!project) return null;
+  const orphans = orphanLeftovers(project, live);
+  if (!orphans.length) return null;
+  return (
+    <section className="unused-leftovers">
+      <h3>{t('Leftovers of boards no piece uses')}</h3>
+      <p className="hint">
+        {t(
+          'A board was renamed or removed, so these leftovers are not laid out. Move them to a board the project uses.',
+        )}
+      </p>
+      {orphans.map(({ key, list }) => {
+        const { name, thickness } = leftoverKeyLabel(key);
+        const board = thickness === null ? name : t('{name}, {t} mm', { name, t: thickness });
+        const to = target[key] ?? boards[0]?.id ?? '';
+        return (
+          <div className="unused-leftover" key={key}>
+            <p>{t('{board}: {n|# leftover|# leftovers}', { board, n: list.length })}</p>
+            {boards.length > 0 && (
+              <div className="sheet-fields">
+                <label>
+                  {t('Move to board')}
+                  <select
+                    value={to}
+                    onChange={(e) => setTarget({ ...target, [key]: e.target.value })}
+                  >
+                    {boards.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {tr(m.name)}, {m.thickness} mm
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const r = moveProjectLeftovers(project, key, to);
+                    if (!r.ok) return setProblem({ key, text: r.problem });
+                    setProblem(null);
+                    updateProject((p) => {
+                      const now = moveProjectLeftovers(p, key, to);
+                      return now.ok ? now.project : p;
+                    });
+                  }}
+                >
+                  {t('Move')}
+                </button>
+              </div>
+            )}
+            {problem?.key === key && (
+              <p className="alert error" role="alert">
+                {t('Cannot move these leftovers: {problem}', { problem: problem.text })}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </section>
   );
 }
 

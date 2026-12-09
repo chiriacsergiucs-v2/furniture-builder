@@ -5925,3 +5925,15 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-714: Project leftovers are lost from view when a board is renamed
+
+- Status: Done (N543: tests/project-leftovers.test.ts and tests/find-it/project-sheets-leftovers.test.tsx pass, 2026-12-09)
+- Origin: ADR-317, N540, 2026-12-09
+- Missing: Project leftovers are keyed by the merged board key (name, thickness, grain); renaming a board in a piece changes the key, so the old list stays saved but unused and does not show on the Sheets tab
+- Request: G-609: leftovers on the project, by merged board
+- Questions: Move the list to the new key on rename, or show orphaned lists for the user to reassign?
+- Suggested pick: Show orphaned lists on the Sheets tab with a Move to board choice
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
