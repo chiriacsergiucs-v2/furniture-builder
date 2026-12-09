@@ -302,7 +302,8 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     const fig = figRef.current,
       sel = selRef.current;
     if (!picksOn || !fig || !sel) return setPickBox(null);
-    const [bx] = boxIn(fig.getBoundingClientRect(), sel);
+    const [raw] = boxIn(fig.getBoundingClientRect(), sel);
+    const bx = raw && pickStyle(raw, fig.clientWidth);
     setPickBox((p) =>
       bx &&
       (!p ||
@@ -829,6 +830,25 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
       )}
     </figure>
   );
+}
+
+/**
+ * Where the in-space picks go (ADR-286): over the selected space, or, for a space too narrow for its four picks, a
+ * 2-by-2 group centred on it and kept inside the figure, so no pick is cut to "She" or "Dra" (mobile review
+ * 2026-12-09, F3).
+ */
+export function pickStyle(
+  box: { left: number; top: number; width: number; height: number },
+  figWidth: number,
+): { left: number; top: number; width: number; height: number } {
+  const MIN_W = 192;
+  const MIN_H = 104;
+  if (box.width >= MIN_W && box.height >= MIN_H) return box;
+  const width = Math.max(box.width, MIN_W);
+  const height = Math.max(box.height, MIN_H);
+  const room = Math.max(figWidth - width, 0);
+  const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, 0), room);
+  return { left, top: box.top + box.height / 2 - height / 2, width, height };
 }
 
 /**

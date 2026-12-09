@@ -50,6 +50,11 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     expect(screen.getByText(/Doors and handles go on the outside only/)).toBeTruthy();
     expect(screen.queryByRole('radiogroup', { name: 'Front' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: /^Handles on/ })).toBeNull();
+
+    // One tap to the space that holds the doors (mobile review 2026-12-09, F2): its front choice shows again.
+    await user.click(screen.getByRole('button', { name: 'Edit the doors around it' }));
+    expect(useDesign.getState().selectedId).toBe(root?.nodeId);
+    expect(await screen.findByRole('radiogroup', { name: 'Front' })).toBeTruthy();
   });
 
   it('Sideboard › Compose › Interior › Flap › Each section: a flap on each section, none across, no nested doors (N501)', async () => {
