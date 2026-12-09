@@ -1878,6 +1878,7 @@ function RoomSection({ open }: { open: boolean }) {
     wallPictures: boolean;
     source: 'walls' | 'floor';
     sliceMm: number | null;
+    warnings: string[];
     openings: Extract<ScanResult, { ok: true }>['openings'];
   };
   // A preview or its problems belong to one project and one room: they show only while both are unchanged, and a read
@@ -1946,7 +1947,11 @@ function RoomSection({ open }: { open: boolean }) {
     }
     useUi.getState().setNotice({
       ok: r.drawn === r.total,
-      text: `${made} ${t('{n} of {m} wall pictures drawn.', { n: r.drawn, m: r.total })}`,
+      text: [
+        made,
+        t('{n} of {m} wall pictures drawn.', { n: r.drawn, m: r.total }),
+        ...r.notes,
+      ].join(' '),
     });
   };
   const latest = useRef({ id: project.id, room });
@@ -2116,6 +2121,11 @@ function RoomSection({ open }: { open: boolean }) {
                   )}
                 </p>
               )}
+              {scanned.warnings.map((w, k) => (
+                <p key={`${k}-${w}`} className="hint warn">
+                  {w}
+                </p>
+              ))}
               {scanned.openings.failed ? (
                 <p className="hint warn" role="status">
                   {t('The search for doors and windows failed.')}
