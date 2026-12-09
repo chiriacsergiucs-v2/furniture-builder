@@ -8380,3 +8380,23 @@ fieldset.group-locked {
     min-height: 44px;
   }
 }
+
+/* On a phone the sheet's Apply material stays in sight at the sheet's bottom while the board and band are picked
+   above it (mobile review 2026-12-09, F5, G-701). */
+@media (max-width: 760px) {
+  .side-body .material-apply {
+    position: sticky;
+    bottom: var(--s-2);
+    z-index: 1;
+    box-shadow: var(--shadow-1);
+  }
+}
+/* The search stays at the top of the dialog while the items scroll under it (mobile review 2026-12-09, F13, G-701). */
+@media (max-width: 760px) {
+  .start-from > .search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+}

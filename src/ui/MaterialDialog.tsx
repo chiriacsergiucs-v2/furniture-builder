@@ -675,7 +675,12 @@ export function MaterialFields() {
           )}
         </div>
       )}
-      <button type="button" className="btn primary" onClick={go} disabled={!canApply}>
+      <button
+        type="button"
+        className="btn primary material-apply"
+        onClick={go}
+        disabled={!canApply}
+      >
         {t('Apply material')}
       </button>
       {msg && (

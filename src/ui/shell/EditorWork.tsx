@@ -254,6 +254,28 @@ export function EditorWork({
     const body = sideBodyRef.current;
     if (phone && body) body.scrollTop = 0;
   }, [phone, selectedId, selectedItemId]);
+  // A field focused in the phone sheet scrolls to the middle once the keyboard is up, so it is not left behind the
+  // keyboard or the bottom bar (mobile review 2026-12-09, F6, G-701).
+  useEffect(() => {
+    const body = sideBodyRef.current;
+    if (!phone || !body) return;
+    let timer = 0;
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target as HTMLElement;
+      if (!el.matches('input:not([type=checkbox]):not([type=radio]), select, textarea')) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        // Only a field under the keyboard or the bottom bar moves; one in sight stays put.
+        const seen = (window.visualViewport?.height ?? window.innerHeight) - 72;
+        if (el.getBoundingClientRect().bottom > seen) el.scrollIntoView?.({ block: 'center' });
+      }, 300);
+    };
+    body.addEventListener('focusin', onFocus);
+    return () => {
+      window.clearTimeout(timer);
+      body.removeEventListener('focusin', onFocus);
+    };
+  }, [phone]);
   // The drawing re-frames into the stage left above the half-open sheet, so the selection stays in sight (ADR-312,
   // from the canvas editor's card, ADR-283); the full sheet covers the drawing, which keeps its size.
   useLensHeight(sideRef, workRef, phone && mode === 'compose' && sheetStop === 'half');
