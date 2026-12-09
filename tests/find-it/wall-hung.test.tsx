@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Find-it for ADR-318 (N547) in jsdom (ADR-108), from the bare app at 1280 and 390 px: two pieces selected → Hang on
+// Find-it for ADR-318 (N548) in jsdom (ADR-108), from the bare app at 1280 and 390 px: two pieces selected → Hang on
 // wall rail hangs both with their backs set in by the rail gap (one undo step); Settings → Rail gap behind the back
 // moves the hung pieces to the new gap, saved on the project (schemaVersion 25).
 import { screen, waitFor, within } from '@testing-library/react';

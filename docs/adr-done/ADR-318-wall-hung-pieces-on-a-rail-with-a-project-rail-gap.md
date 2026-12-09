@@ -5,7 +5,7 @@
 - Implemented: 2026-12-09
 - Depends on: ADR-025, ADR-124, ADR-177
 - Design: docs/ui-design.md
-- Backlog: N547
+- Backlog: N548
 
 ## Context
 
