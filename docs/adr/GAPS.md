@@ -605,21 +605,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Keep sign-out-and-sign-in; several simultaneous Supabase sessions would cost about 25 % more.
 - Conflicts: none
 
-### G-282: Restored copies lose version and template links
-
-- Status: Open
-- Origin: ADR-133, 2026-10-28; found while building (Claude)
-- Missing: Restore gives every restored piece, project and template a new id (G-244), so kept project versions and template links in the backup point at the old ids and stay apart from the restored copies.
-- Request: Answer G-244: “New copies (Recommended)”
-- Questions: Keep new ids always, or keep the old id when nothing on this device uses it?
-- Suggested pick: Keep the old id when it is free (closer to a full restore; estimate effort +3 %)
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Low-medium
-- Issue: Restored items get new ids, so backed-up versions and template links no longer point at them.
-- Fix: On restore, keep the item's old id when nothing on this device already uses it.
-- Conflicts: ADR-133: restore makes new copies with new ids, per user answer G-244.
-
 ### G-287: Lens distortion of wall photos
 
 - Status: Open
