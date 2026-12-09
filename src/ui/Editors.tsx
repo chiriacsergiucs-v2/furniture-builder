@@ -1,5 +1,6 @@
 import { SizeOutsideGroups, useGroupsOn } from './DrawerGroups';
 import { useMemo } from 'react';
+import { DiffersFromOriginal } from './DiffersFromOriginal';
 import { catalogFamilies } from '../core/catalog';
 import { applyLayout, layoutPresets } from '../core/catalog/presets';
 import { DEFAULT_SLIDING_OVERLAP, DEFAULT_SLIDING_TRACK } from '../core/cabinet';
@@ -330,6 +331,12 @@ export function LayoutPicker({
   );
 }
 
+/** The edited design's own differences from its catalog item (G-620). */
+function DiffersFromOriginalOfDesign() {
+  const design = useDesign((s) => s.design);
+  return <DiffersFromOriginal item={{ design }} />;
+}
+
 /** Where the piece came from (ADR-028) and the hardware still to choose (ADR-033). */
 export function PieceInfo() {
   const catalog = useDesign((s) => s.design.catalog);
@@ -361,6 +368,7 @@ export function PieceInfo() {
           )}
         </p>
       )}
+      {o && <DiffersFromOriginalOfDesign />}
       {catalog.hardwareToChoose && (
         <p className="alert warning">
           <Icon name="alert-triangle" className="sm" />

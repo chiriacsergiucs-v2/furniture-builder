@@ -1661,18 +1661,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-620: Catalog copy: what differs from the original
-
-- Status: Open
-- Origin: G-615 re-check of N15 (N448), 2026-11-27
-- Missing: A catalog piece keeps its origin (ADR-028) and Replace and a newer revision carry its own edits (src/core/ownEdits.ts:109), but no screen lists what a piece changed from the item it was taken from (the N15 note's Differs from original)
-- Request: Catalog metadata and origin link kept on edited copies (N15)
-- Questions: Show a list of the piece's own changes against its catalog item?
-- Suggested pick: A Differs from original list under the piece's template line, from ownEdits, no model change
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-
 ### G-621: Drawers built into a frame
 
 - Status: Open
