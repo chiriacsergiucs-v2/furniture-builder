@@ -673,23 +673,28 @@ export function buildCabinet(
           s.id,
         );
       else {
-        const widths = equalParts(f.x1 - f.x0 + (n - 1) * ov, n);
+        // A mirrored set (ADR-315) counts from the right: the remainder goes to the last doors and the front plane holds
+        // the doors at an even place from the right, so the copy is the original reflected to the mm.
+        const mir = !!sf.mirrored;
+        const even = equalParts(f.x1 - f.x0 + (n - 1) * ov, n);
+        const widths = mir ? even.reverse() : even;
         let x = f.x0;
         widths.forEach((w, i) => {
           const h = f.y1 - f.y0;
+          const frontPlane = (mir ? n - 1 - i : i) % 2 === 0;
           add(
             s.id,
             'door',
             `Sliding door ${i + 1}`,
             front.id,
-            box(x, f.y0, D + (i % 2 === 0 ? 0 : tf + SLIDING_PLANE_GAP), w, h, tf),
+            box(x, f.y0, D + (frontPlane ? 0 : tf + SLIDING_PLANE_GAP), w, h, tf),
             'z',
             'y',
             ['-x', '+x', '-y', '+y'],
             i,
             { front: 'sliding' },
           );
-          placeHandle(s.handle, 'door', w, h, i % 2 === 0 ? 'right' : 'left', s.id);
+          placeHandle(s.handle, 'door', w, h, frontPlane !== mir ? 'right' : 'left', s.id);
           if (w < 100 || h < 100)
             err('door-small', tx('Door {w}×{h} mm is too small.', { w, h }), s.id);
           x += w - ov;
@@ -755,7 +760,9 @@ export function buildCabinet(
       const f = fzone;
       const n = s.front.count;
       const totalW = f.x1 - f.x0 - (n - 1) * g;
-      const widths = equalParts(totalW, n);
+      const even = equalParts(totalW, n);
+      // A mirrored pair (ADR-315) gives the remainder to the right door, so the copy is the original reflected.
+      const widths = s.front.mirrored ? even.reverse() : even;
       let x = f.x0;
       widths.forEach((w, i) => {
         const h = f.y1 - f.y0;

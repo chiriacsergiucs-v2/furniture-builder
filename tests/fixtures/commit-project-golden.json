@@ -3026,7 +3026,7 @@
       {
         "id": "id1",
         "design": {
-          "schemaVersion": 15,
+          "schemaVersion": 16,
           "id": "id15",
           "name": "Base cabinet",
           "createdAt": "2026-12-01T00:00:00.000Z",
@@ -3169,7 +3169,7 @@
       {
         "id": "id3",
         "design": {
-          "schemaVersion": 15,
+          "schemaVersion": 16,
           "id": "id18",
           "name": "Base cabinet",
           "createdAt": "2026-12-01T00:00:00.000Z",
@@ -3306,7 +3306,7 @@
       {
         "id": "id4",
         "design": {
-          "schemaVersion": 15,
+          "schemaVersion": 16,
           "id": "id21",
           "name": "Base cabinet",
           "createdAt": "2026-12-01T00:00:00.000Z",
@@ -3443,7 +3443,7 @@
       {
         "id": "id5",
         "design": {
-          "schemaVersion": 15,
+          "schemaVersion": 16,
           "id": "id24",
           "name": "Base cabinet",
           "createdAt": "2026-12-01T00:00:00.000Z",
@@ -3581,7 +3581,7 @@
       {
         "id": "id12",
         "design": {
-          "schemaVersion": 15,
+          "schemaVersion": 16,
           "id": "id27",
           "name": "Base cabinet",
           "createdAt": "2026-12-01T00:00:00.000Z",
@@ -3719,7 +3719,7 @@
       {
         "id": "id13",
         "design": {
-          "schemaVersion": 15,
+          "schemaVersion": 16,
           "id": "id28",
           "name": "Base cabinet",
           "createdAt": "2026-12-01T00:00:00.000Z",

@@ -341,7 +341,11 @@ describe('moved, slid, freed, mirrored, merged (ADR-207, store)', () => {
     // The run is one base unit: mirrored about its own centre the wall unit (same width, same x) stays over it.
     const res = mirrorRun(joined, base);
     expect(res.refused).toBeUndefined();
-    expect(res.reasons.some((r) => r.startsWith('Wall cabinet'))).toBe(true);
+    // The wall unit is taken: its odd-width door pair is mirrored (ADR-315), or it is reported as nothing to mirror.
+    expect(
+      res.reasons.some((r) => r.startsWith('Wall cabinet')) ||
+        JSON.stringify(item(res.project, wall).design.product).includes('"mirrored":true'),
+    ).toBe(true);
     // A three-piece run with the wall unit over the left end: mirrored, it lands over the right end.
     let r = row('base-door', 'base-door', 'base-door', 'wall-cabinet');
     const [a, , c, w] = ids(r);
@@ -465,7 +469,7 @@ describe('documents (ADR-207, ADR-011)', () => {
   });
 
   it('design 9 validates the steps and the ends; design 8 files load unchanged and refuse them', () => {
-    expect(SCHEMA_VERSION).toBe(15);
+    expect(SCHEMA_VERSION).toBe(16);
     const base = t('base-door');
     const v8 = { ...base, schemaVersion: 8 } as Design;
     expect(validateDesign(v8)).toEqual([]);
@@ -621,7 +625,7 @@ describe('editable steps (ADR-207, G-344)', () => {
     expect(st().projectPastNames).toHaveLength(n + 1);
     expect(st().projectPastNames.at(-1)).toBe('Move step up');
     expect(item(st().project!, a).design.assembly).toEqual(edit);
-    expect(item(st().project!, a).design.schemaVersion).toBe(15);
+    expect(item(st().project!, a).design.schemaVersion).toBe(16);
     expect(item(st().project!, copy).design.assembly).toEqual(edit);
     expect(validateProject(st().project!)).toEqual([]);
     st().setAssembly(a, undefined, 'Reset the steps');

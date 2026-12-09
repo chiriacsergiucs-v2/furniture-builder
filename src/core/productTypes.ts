@@ -9,6 +9,8 @@ export interface DoorsFront {
   count: 1 | 2;
   /** Hinge side of a single door (default left, so it opens from the right). */
   hinge?: 'left' | 'right';
+  /** A mirrored pair (ADR-315, schemaVersion 16): the width remainder goes to the right door; a single door ignores it. */
+  mirrored?: true;
 }
 
 /** Sliding doors in two planes in front of the carcass (ADR-037). The track system is the user's choice. */
@@ -19,6 +21,8 @@ interface SlidingFront {
   overlap?: Mm;
   /** Depth the track needs in front of the carcass (default 80). */
   track?: Mm;
+  /** A mirrored copy (ADR-315, schemaVersion 16): the planes and the width remainder count from the right. */
+  mirrored?: true;
 }
 
 /** One front hinged at its top (lift-up) or bottom (drop-down) edge (ADR-037). */

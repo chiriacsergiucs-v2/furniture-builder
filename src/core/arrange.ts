@@ -4,6 +4,7 @@
  * to the usual diagnostics (ADR-008).
  */
 import { t } from '@furniture-builder/i18n';
+import { buildModel } from './build';
 import { newId, SCHEMA_VERSION } from './design';
 import { overlaps, sizeOn, startOn } from './geometry';
 import {
@@ -39,6 +40,7 @@ export const HANDED_FIELDS: Record<Product['kind'], string[]> = {
   cabinet: [
     'interior: order of side-by-side spaces',
     'interior: single door hinge (handle follows)',
+    'interior: width remainder of a door pair, and planes of a sliding set (ADR-315)',
   ],
   corner: ['side (the generator mirrors the whole unit, inside and fronts included)'],
   desk: [
@@ -57,6 +59,12 @@ export function mirrorSpace(s: Space): Space {
     const { hinge, ...rest } = s.front;
     // Absent means left (ADR-024), so a right hinge goes back to absent: mirroring twice gives the same design.
     out = { ...out, front: hinge === 'right' ? rest : { ...rest, hinge: 'right' } };
+  }
+  // ADR-315: a door pair or a sliding set counts its width remainder (and a sliding set its planes) from the other
+  // side; twice takes the flag off.
+  if ((s.front?.kind === 'doors' && s.front.count === 2) || s.front?.kind === 'sliding') {
+    const { mirrored, ...rest } = s.front;
+    out = { ...out, front: mirrored ? rest : { ...rest, mirrored: true } };
   }
   if (s.kind === 'split') {
     const children = s.children.map(mirrorSpace);
@@ -88,14 +96,21 @@ export function mirrorDesign(d: Design): MirrorResult {
   const prod = d.product;
   const same = (reason: string): MirrorResult => ({ ok: false, design: d, reason });
   const withProduct = (product: Product): MirrorResult => {
-    // A split's remainder order needs design schemaVersion 9 (ADR-205).
-    const flagged = JSON.stringify(product).includes('"remainderFirst"');
+    // A split's remainder order needs design schemaVersion 9 (ADR-205), a mirrored sliding set 16 (ADR-315).
+    const json = JSON.stringify(product);
+    const flagged = json.includes('"remainderFirst"') || json.includes('"mirrored"');
     const design: Design = flagged
       ? { ...d, schemaVersion: SCHEMA_VERSION, product }
       : { ...d, product };
-    return JSON.stringify(product) === JSON.stringify(prod)
-      ? same(NOTHING_TO_MIRROR)
-      : { ok: true, design };
+    if (JSON.stringify(product) === JSON.stringify(prod)) return same(NOTHING_TO_MIRROR);
+    // ADR-315: a door pair that splits evenly looks the same mirrored; when only such flags changed, nothing did.
+    const unflagged = (p: Product) => JSON.stringify(p).replaceAll(',"mirrored":true', '');
+    if (
+      unflagged(product) === unflagged(prod) &&
+      JSON.stringify(buildModel(design).panels) === JSON.stringify(buildModel(d).panels)
+    )
+      return same(NOTHING_TO_MIRROR);
+    return { ok: true, design };
   };
   switch (prod.kind) {
     case 'cabinet':

@@ -873,10 +873,8 @@ it(
         const sized = (p: { role: string; box: Box }) => key(p.role, { ...p.box, x: 0 });
         const want = orig.panels.map(sized).sort(),
           got = mir.panels.map(sized).sort();
-        // Sliding doors are left out of the reflection check: the first door always runs in the front plane and takes
-        // the rounding remainder, so a mirrored set differs by 1 mm in two widths and by one plane (G-476).
-        const sliding = JSON.stringify(d.product).includes('"sliding"');
-        if (!sliding && JSON.stringify(want) !== JSON.stringify(got)) {
+        // Sliding doors are checked too: a mirrored set counts its planes and width remainder from the right (ADR-315).
+        if (JSON.stringify(want) !== JSON.stringify(got)) {
           const miss = want.filter((x) => !got.includes(x)).slice(0, 2);
           probs.push(`size-differs ${miss.join(' | ')}`);
         }
@@ -886,8 +884,10 @@ it(
             .sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1]));
         const a = xs(orig.panels, true),
           b = xs(mir.panels, false);
+        // A sink drawer's notch keeps its odd millimetre on the right in a mirrored copy too (G-713).
+        const notch = /"uCut":\{/.test(JSON.stringify(d.product));
         if (
-          !sliding &&
+          !notch &&
           a.length === b.length &&
           a.some(([k, x], j) => b[j][0] !== k || b[j][1] !== x)
         )
@@ -897,6 +897,7 @@ it(
         if (
           JSON.stringify(twice.product).includes('"remainderFirst"') !==
             JSON.stringify(d.product).includes('"remainderFirst"') ||
+          JSON.stringify(twice.product).includes('"mirrored"') ||
           !isDeepStrictEqual(buildModel(twice).panels, orig.panels)
         )
           probs.push('twice-differs');

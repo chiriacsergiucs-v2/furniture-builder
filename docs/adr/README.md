@@ -376,3 +376,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-312](../adr-done/ADR-312-one-phone-editor-the-sheet-with-the-canvas-editor-s-drawing.md) | One phone editor: the sheet with the canvas editor's drawing tools | ADR-283, ADR-284, ADR-285, ADR-286, ADR-287, ADR-288, ADR-289, ADR-290 | ✅ Implemented |
 | [ADR-313](../adr-done/ADR-313-drawer-groups-one-kind-of-change-at-a-time.md) | Drawer groups: one kind of change at a time | ADR-312 | ✅ Implemented |
 | [ADR-314](../adr-done/ADR-314-phone-editor-touch-picks.md) | Phone editor touch picks: taller sheet, fronts at once, taps stop at the deepest space | ADR-083, ADR-093, ADR-112, ADR-312 | ✅ Implemented |
+| [ADR-315](../adr-done/ADR-315-mirror-sliding-doors-as-a-true-mirror-image.md) | Mirror sliding doors as a true mirror image | ADR-037, ADR-069, ADR-205 | ✅ Implemented |
