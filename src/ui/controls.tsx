@@ -4,12 +4,13 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ButtonHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { clamp } from '../core/clamp';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { useUi } from '../store/uiStore';
 import { useGroupOpen, useShowGroup, type GroupTag } from './DrawerGroups';
 
@@ -642,5 +643,56 @@ export function ErrorAlert({ message }: { message: string | null | undefined }) 
       <Icon name="alert-circle" className="sm" />
       <span>{message}</span>
     </p>
+  );
+}
+
+/**
+ * The body of a list row button (G-614): an optional glyph, a bold heading, an optional sub line, any extra lines,
+ * then a chevron. Every other button prop (onClick, drag props, aria, title, disabled) passes through. The class is
+ * `row-btn`, or `row-btn <className>` when `className` is given (an empty one keeps the space, as the rows wrote it).
+ */
+export function RowButton({
+  icon,
+  media,
+  heading,
+  sub,
+  subNum = false,
+  chevron = 'chevron-right',
+  className,
+  children,
+  ...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
+  /** Drawn in the row's `glyph` box. */
+  icon?: IconName;
+  /** Drawn as is before the text (a picture or thumbnail). */
+  media?: ReactNode;
+  heading: ReactNode;
+  /** The first sub line; left out when undefined. */
+  sub?: ReactNode;
+  /** The sub line holds numbers (`sub num`). */
+  subNum?: boolean;
+  chevron?: IconName;
+  /** Extra lines after the sub line, inside the text block. */
+  children?: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={className === undefined ? 'row-btn' : `row-btn ${className}`}
+      {...rest}
+    >
+      {icon && (
+        <span className="glyph">
+          <Icon name={icon} />
+        </span>
+      )}
+      {media}
+      <span>
+        <strong>{heading}</strong>
+        {sub !== undefined && <span className={subNum ? 'sub num' : 'sub'}>{sub}</span>}
+        {children}
+      </span>
+      <Icon name={chevron} className="chev sm" />
+    </button>
   );
 }
