@@ -4923,6 +4923,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-614: Row-button body repeated in 9 UI files
+
+- Status: Done (N542: `RowButton` in `src/ui/controls.tsx` replaces 19 row-button bodies in 9 files; tests/row-button.test.tsx 3/3 compares its markup with the old inline markup; vitest related 168 files, 909 tests passed, 2026-12-09)
+- Origin: G-570 remainder (N441), 2026-11-27
+- Missing: The row-button body (glyph, title, sub line, chevron) repeats 17 times in 9 UI files with variants (picture or icon, number sub lines, extra lines, drag props); it may be what the original reuse M6 meant
+- Request: Reuse health check round 1
+- Questions: Extract one RowButton with slots?
+- Suggested pick: Extract RowButton with slots for the glyph and sub lines, no visible change
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
 ### G-615: Old backlog notes with no seed gap (N15, N17, N21, N28, N30, N33, N34)
 
 - Status: Done (N448)

@@ -1548,18 +1548,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-614: Row-button body repeated in 9 UI files
-
-- Status: Open
-- Origin: G-570 remainder (N441), 2026-11-27
-- Missing: The row-button body (glyph, title, sub line, chevron) repeats 17 times in 9 UI files with variants (picture or icon, number sub lines, extra lines, drag props); it may be what the original reuse M6 meant
-- Request: Reuse health check round 1
-- Questions: Extract one RowButton with slots?
-- Suggested pick: Extract RowButton with slots for the glyph and sub lines, no visible change
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-
 ### G-618: UI audit: signed-in, live-site and gesture states not captured
 
 - Status: Open

@@ -71,6 +71,7 @@ import {
   InfoTip,
   MmField,
   revealGroup,
+  RowButton,
   Section,
   Segmented,
   Select,
@@ -330,16 +331,13 @@ function ComposeStart() {
         </InGroup>
       )}
       {roots.map((r) => (
-        <button key={r.root.id} type="button" className="row-btn" onClick={() => select(r.root.id)}>
-          <span className="glyph">
-            <Icon name="grid" />
-          </span>
-          <span>
-            <strong>{t('Edit the {name}', { name: tr(r.label).toLowerCase() })}</strong>
-            <span className="sub">{insideSummary([r.root])}</span>
-          </span>
-          <Icon name="chevron-right" className="chev sm" />
-        </button>
+        <RowButton
+          key={r.root.id}
+          onClick={() => select(r.root.id)}
+          icon="grid"
+          heading={t('Edit the {name}', { name: tr(r.label).toLowerCase() })}
+          sub={insideSummary([r.root])}
+        />
       ))}
       {groupsOn && <StructureTree />}
       {/* With drawer groups the Construction button above is Settings; a second way to it in a dialog went (D4). */}
