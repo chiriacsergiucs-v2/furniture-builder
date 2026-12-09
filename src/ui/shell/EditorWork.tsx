@@ -225,6 +225,7 @@ export function EditorWork({
   const [has3d] = useState(webglAvailable);
   // The View switch (ADR-081, ADR-144): the drawing · 3D, the same in both modes, 3D first (user 2026-12-08, N501).
   // The choice stays when the mode changes (G-266).
+  // A single piece opened on a phone switches to Front below (G-708).
   const [view, setView] = useState<StageView>(() => defaultView(has3d));
   // The phone Compose sheet's stop (ADR-211, G-027): peek, half (today's open sheet) or full.
   const [sheetStop, setSheetStop] = useState<SheetStop>('peek');
@@ -367,6 +368,9 @@ export function EditorWork({
     setLastOpened(openedKey);
     setAsideFrom(null);
     if (phone && sheetStop === 'peek') setSheetStop('half');
+    // On a phone a single piece opens on Front (G-708). A project, and any wider screen, keeps the view: the browser
+    // scripts' harness picks the drawing once per page load (tools/lib/harness.mjs) and relies on it staying.
+    if (phone && !project) setView(defaultView(has3d, true));
   }
   // 3D mounts only while 3D is shown, in either mode, phone included (ADR-014, G-267).
   const shown = view;
