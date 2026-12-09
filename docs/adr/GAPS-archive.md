@@ -2455,7 +2455,7 @@ highest id in either file.
 
 ### G-279: No Trash list to restore from
 
-- Status: Done (2026-12-09: user pick; Account › Trash lists deleted items with days left and Restore, row N529; against the fake backend only, a live Supabase check waits on G-277)
+- Status: Done (2026-12-09: user pick; Account › Trash lists deleted items with days left and Restore, row N530; against the fake backend only, a live Supabase check waits on G-277)
 - Origin: ADR-129, 2026-10-28; found while building (Claude)
 - Missing: Deleted account items go to the Trash for 7 days on the server, but the app has no Trash list to restore them from.
 - Request: Answer G-228: “Account Trash”, 7 days
