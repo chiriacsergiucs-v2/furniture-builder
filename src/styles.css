@@ -6301,6 +6301,30 @@ p > .info-tip {
     flex: 0 0 auto;
   }
 }
+/* Its end fades while more tools wait behind it, and stops fading once scrolled to the end (mobile review
+   2026-12-09, F19: "Snap" was cut at 360 px with no cue). Browsers without scroll timelines keep the plain row. */
+@property --tools-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tools-fade {
+  from {
+    --tools-fade: 28px;
+  }
+  to {
+    --tools-fade: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 760px) {
+    .three-tools:not(:has(.three-move-to)) {
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--tools-fade)), transparent);
+      animation: tools-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
 
 /* One-tap Move to buttons (ADR-147) ----------------------------------------- */
 .move-to {
@@ -8279,6 +8303,20 @@ fieldset.group-locked {
    H-f). On a desktop it wraps instead of scrolling (P14); a phone keeps the sideways scroll (G-676). */
 .drawer-groups {
   justify-content: flex-start;
+}
+/* A phone row that scrolls shows a shade at the edge with more groups behind it; the shade covers it once scrolled
+   to that end (mobile review 2026-12-09, F19). */
+@media (max-width: 760px) {
+  .drawer-groups {
+    background:
+      linear-gradient(to right, var(--surface) 30%, transparent) left / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 30%, transparent) right / 24px 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left /
+        14px 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right /
+        14px 100% no-repeat scroll,
+      var(--surface);
+  }
 }
 @media (min-width: 761px) {
   .drawer-groups {

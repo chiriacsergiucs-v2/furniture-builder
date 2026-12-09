@@ -280,6 +280,14 @@ function fitText(text: string, l: number, w: number, fs: number) {
   return upright > across * 1.2 ? { size: upright, turn: true } : { size: across, turn: false };
 }
 
+/** A part's name cut to the room its rect gives, ending in "…" (mobile review 2026-12-09, F15); the full name is
+ * the part's title and its accessible name. */
+export function clipLabel(text: string, room: number, size: number): string {
+  const fits = Math.floor((room * 0.9) / (size * 0.62));
+  if (text.length <= fits) return text;
+  return fits < 4 ? '' : `${text.slice(0, fits - 1).trimEnd()}…`;
+}
+
 export function SheetSvg({
   sheet,
   color,
@@ -417,7 +425,7 @@ export function SheetSvg({
                     textAnchor="middle"
                     style={textStyle}
                   >
-                    {p.info?.labels[0] ? tr(p.info.labels[0]) : ''}
+                    {p.info?.labels[0] ? clipLabel(tr(p.info.labels[0]), p.length, fs * 0.8) : ''}
                   </text>
                 )}
               </g>

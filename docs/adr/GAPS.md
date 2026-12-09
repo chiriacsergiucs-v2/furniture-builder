@@ -2012,18 +2012,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-703: Sheet layout labels overflow on a phone (F15)
-
-- Status: Open
-- Origin: N515
-- Missing: Sheet layout part labels overflow their rects and collide (F15)
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: none
-- Suggested pick: Clip labels to the part rect; drop the piece prefix when narrow
-- Work: Low-medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-704: Whole-project material takes 7 taps on a phone (F18)
 
 - Status: Open
@@ -2033,18 +2021,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Default parts to All when Whole project is picked?
 - Suggested pick: Default to all parts; label the select Board
 - Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
-### G-705: Tab row and Move toolbar overflow with no cue (F19)
-
-- Status: Open
-- Origin: N515
-- Missing: Project piece tabs overflow sideways with no cue; the 3D Move toolbar cuts 'Snap' at 360 px (F19)
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: none
-- Suggested pick: Edge fade on the tab row; wrap the toolbar at 360
-- Work: Low-medium
 - Impact: Medium
 - Necessity: Medium
 
