@@ -573,6 +573,13 @@ export const ru_editors = {
   'Only this piece': 'Только этот предмет',
   'Choose a product for {item}': 'Выбрать товар для «{item}»',
   // The project's own leftovers on its Sheets tab (ADR-317).
+  'Leftovers of boards no piece uses': 'Остатки плит, которые не использует ни одна деталь',
+  'A board was renamed or removed, so these leftovers are not laid out. Move them to a board the project uses.':
+    'Плиту переименовали или удалили, поэтому эти остатки не раскладываются. Перенесите их на плиту, которую использует проект.',
+  '{name}, {t} mm': '{name}, {t} мм',
+  '{board}: {n|# leftover|# leftovers}': '{board}: {n|# остаток|# остатка|# остатков}',
+  'Move to board': 'Перенести на плиту',
+  'Cannot move these leftovers: {problem}': 'Нельзя перенести эти остатки: {problem}',
   "Pieces of this board you already have, for the whole project. Parts go on them first; only full sheets are bought. A piece's own leftovers count only when it is laid out alone.":
     'Куски этой плиты, которые у вас уже есть, для всего проекта. Детали сначала раскладываются на них; покупаются только целые листы. Собственные остатки изделия учитываются, только когда оно раскладывается отдельно.',
 } satisfies Record<string, string>;
