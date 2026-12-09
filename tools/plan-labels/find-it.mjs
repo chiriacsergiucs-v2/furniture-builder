@@ -2,7 +2,8 @@
 //   bash tools/mobile-middle/with-preview.sh 'node tools/plan-labels/find-it.mjs "$URL" out'
 // From the bare app it creates a project, adds two base cabinets and a desk, opens the plan and checks, at 1280 and 390 px,
 // that every piece label drawn on the plan is at least 11 CSS px high (the live site drew 3 px at 390 px), and at 1280 px
-// that "Desk with pedestal" is on the plan. A label that does not fit its piece at 11 px is not drawn (user pick
+// that "Desk with pedestal" is on the plan, at 390 px too (G-709, the taller phone plan), with no horizontal page scroll.
+// A 600 mm cabinet's name cannot fit at 11 px on a 390 px plan of a 2.6 m run whatever its height (G-712). A label that does not fit its piece at 11 px is not drawn (user pick
 // 2026-12-09, "Floor + hide overflow"). Writes `<out dir>/plan-labels-<w>.png`. Exit 1 when any check fails.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
@@ -63,12 +64,35 @@ for (const w of [1280, 390]) {
       small.length === 0,
       JSON.stringify(labels),
     );
+    const svgBox = await page
+      .locator('figure.plan > svg')
+      .first()
+      .evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height) };
+      });
+    console.log(
+      `${w}px: plan svg ${svgBox.w}x${svgBox.h}; labels ${labels.map((l) => `${l.text} ${l.h.toFixed(1)}px`).join(', ') || 'none'}`,
+    );
     if (w === 1280)
       check(
         w,
         'finds "Desk with pedestal" on the plan',
         labels.some((l) => l.text === 'Desk with pedestal'),
       );
+    if (w === 390) {
+      // G-709 (user pick 2026-12-09, "Taller phone plan"): the plan is tall enough for the desk's name.
+      check(
+        w,
+        'finds "Desk with pedestal" on the plan',
+        labels.some((l) => l.text === 'Desk with pedestal'),
+      );
+      const scroll = await page.evaluate(() => ({
+        sw: document.documentElement.scrollWidth,
+        iw: window.innerWidth,
+      }));
+      check(w, 'no horizontal page scroll', scroll.sw <= scroll.iw, JSON.stringify(scroll));
+    }
     await page
       .locator('figure.plan')
       .first()

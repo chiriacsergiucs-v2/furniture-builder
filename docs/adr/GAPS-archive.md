@@ -5768,3 +5768,16 @@ highest id in either file.
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-709: Phone plan is about 100 px tall, so no piece label fits
+
+- Status: Done (2026-12-09: user pick "Taller phone plan"; row N532: each phone view is at least 260 px high and scrolls inside the stage; plan 358 × 210 px, was 358 × 49; "Desk with pedestal" now shows at 14 px on a phone; narrow pieces stay hidden, G-712)
+- Origin: G-700 / N527 (mobile review F4)
+- Missing: On a 390 px phone the plan draws a 2.6 m run about 100 px tall; with the 11 px label floor every piece label is hidden there (measured 2026-12-09, production preview)
+- Request: user 2026-12-08 goal: mobile is hard to work with; G-700 suggested pick: fit the plan to the pieces
+- Questions: Fit the phone plan to the pieces only (drops the room outline, set rooms and plan picture from the frame, against ADR-167 and ADR-208), give the plan more height on a phone, or keep labels hidden there?
+- Suggested pick: Ask the user
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+- Conflicts: ADR-167 and ADR-208 frame the room, set rooms and plan picture
