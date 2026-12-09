@@ -5940,6 +5940,14 @@ p > .info-tip {
     font-size: var(--fs-sm);
     padding-inline: var(--s-1) var(--s-2);
   }
+  /* Compose with nothing selected holds a few rows: the panel ends under them, so no empty white column runs to the
+     bottom of the window (main-pages critique, G-637). A selected space's editor still fills the column. */
+  .work .side:has(.compose-start) {
+    align-self: start;
+    max-height: 100%;
+    border-bottom: 1px solid var(--line);
+    border-bottom-right-radius: var(--r);
+  }
 }
 /* The stage's view controls behind "Options" on a phone in Build & Preview (one toolbar row). */
 .view-options > summary {
