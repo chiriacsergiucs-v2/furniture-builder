@@ -239,6 +239,12 @@ for (const width of [1280, 390, 1600]) {
     JSON.stringify(all),
   );
 
+  // The Account item shows only in a build with a backend configured (Account.tsx); a local build has none (G-710).
+  if ((await (await moreItemLocator(page, ACCOUNT)).count()) === 0) {
+    console.log(`  skipped at ${width}: N132 N135 N136 N137 (no backend configured in this build)`);
+    await a.ctx.close();
+    continue;
+  }
   // N136, N137: the sign-in screens.
   // The account is an item of the ⋯ More menu since user 2026-12-07 (N490).
   await moreItem(page, ACCOUNT);

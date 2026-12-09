@@ -5781,3 +5781,15 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Low-medium
 - Conflicts: ADR-167 and ADR-208 frame the room, set rooms and plan picture
+
+### G-710: catch-up and ui-trim browser scripts fail on main
+
+- Status: Done (N533: ui-trim 46/46, catch-up 41/41 on the production preview, 2026-12-09)
+- Origin: N531 check run (G-708), 2026-12-09
+- Missing: tools/catch-up/find-it.mjs crashes at its More › Account step (TimeoutError at steps.mjs:105) and tools/ui-trim/find-it.mjs fails 'More menu shows Settings' and 'More menu shows Material' at 390 px, on a clean origin/main build too
+- Request: R3 find-it scripts must pass
+- Questions: Fix the two scripts to the current More menu now, or leave them until pnpm regress is next run?
+- Suggested pick: Fix them to the current menu (Work Low-medium)
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low-medium
