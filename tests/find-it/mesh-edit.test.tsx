@@ -3,7 +3,8 @@
 // text: Add a piece → My 3D models → Edit meshes → the node list → a typed move, Undo, Reset, bad values → Download.
 // jsdom has no WebGL, so the tool says so and the list still works; picking a mesh by a tap on the 3D view is therefore
 // NOT tested here (it is in tools/mesh-edit/find-it.mjs, in Chromium). The file reading, the edits and the export are real.
-import { screen, waitFor, within } from '@testing-library/react';
+// G-633: Hide node, Show node, Delete node and Base colour, and what the downloaded file then holds.
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { WIDTHS, openSheet, renderApp } from './setup';
 
@@ -83,7 +84,9 @@ function modelGlb(doorName = 'Door'): Uint8Array {
 
 /** The JSON chunk of a GLB. */
 function glbJson(bytes: Uint8Array): {
-  nodes: { name?: string; translation?: number[]; matrix?: number[] }[];
+  nodes: { name?: string; translation?: number[]; matrix?: number[]; mesh?: number }[];
+  meshes?: { primitives: { material?: number }[] }[];
+  materials?: { pbrMetallicRoughness?: { baseColorFactor?: number[] } }[];
 } {
   const len = new DataView(bytes.buffer, bytes.byteOffset).getUint32(12, true);
   return JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + len)));
@@ -317,6 +320,67 @@ describe.each(WIDTHS)('Edit meshes at %ipx (find-it)', (width) => {
   });
 });
 
+describe.each(WIDTHS)('Hide, delete and recolour at %ipx (find-it, G-633)', (width) => {
+  it('Hide node, Delete node and Base colour change the list and the downloaded file; Undo brings a node back', async () => {
+    const { user, dlg } = await openTool(width);
+    const names = () =>
+      within(within(dlg).getByRole('list', { name: 'Nodes of the model' }))
+        .getAllByRole('button')
+        .map((b) => b.textContent);
+
+    await user.click(node(dlg, 'Door'));
+    await user.click(within(dlg).getByRole('button', { name: 'Hide node' }));
+    expect(names()).toEqual(['Cabinet', 'Door (hidden)', 'Node 3', 'Shelf']);
+    expect(
+      within(dlg).getByRole('button', { name: 'Show node' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    await user.click(within(dlg).getByRole('button', { name: 'Show node' }));
+    expect(names()).toEqual(['Cabinet', 'Door', 'Node 3', 'Shelf']);
+    await user.click(within(dlg).getByRole('button', { name: 'Hide node' }));
+
+    await user.click(node(dlg, 'Shelf'));
+    await user.click(within(dlg).getByRole('button', { name: 'Delete node' }));
+    expect(names()).toEqual(['Cabinet', 'Door (hidden)', 'Node 3']);
+    expect(within(dlg).getByText('Deleted: Shelf. Undo brings it back.')).toBeTruthy();
+    expect(within(dlg).getByText('Nothing is picked yet.')).toBeTruthy();
+    await user.click(within(dlg).getByRole('button', { name: 'Undo' }));
+    expect(names()).toEqual(['Cabinet', 'Door (hidden)', 'Node 3', 'Shelf']);
+    await user.click(within(dlg).getByRole('button', { name: 'Redo' }));
+    expect(names()).toEqual(['Cabinet', 'Door (hidden)', 'Node 3']);
+
+    // A node with no mesh has no colour to change.
+    await user.click(node(dlg, 'Cabinet'));
+    expect(within(dlg).queryByLabelText('Base colour')).toBeNull();
+    await user.click(node(dlg, 'Node 3'));
+    const colour = within(dlg).getByLabelText('Base colour') as HTMLInputElement;
+    expect(colour.value).toBe('#ffffff');
+    fireEvent.change(colour, { target: { value: '#ff0000' } });
+    await user.click(within(dlg).getByRole('button', { name: 'Apply colour' }));
+    expect((within(dlg).getByLabelText('Base colour') as HTMLInputElement).value).toBe('#ff0000');
+
+    const blobs: Blob[] = [];
+    URL.createObjectURL = vi.fn((b: Blob) => {
+      blobs.push(b);
+      return 'blob:edited';
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await user.click(within(dlg).getByRole('button', { name: 'Download edited .glb' }));
+    await waitFor(() => expect(blobs).toHaveLength(1));
+    expect(within(dlg).getByText('Deleted nodes left out: 1.')).toBeTruthy();
+    expect(within(dlg).getByText('Hidden nodes left out: 1.')).toBeTruthy();
+    const json = glbJson(await readBlob(blobs[0]));
+    const kept = json.nodes.map((n) => n.name ?? '');
+    expect(kept).toContain('Cabinet');
+    expect(kept).not.toContain('Door');
+    expect(kept).not.toContain('Shelf');
+    expect(json.nodes).toHaveLength(2);
+    // The one mesh left carries the new colour (linear red is exactly 1, 0, 0).
+    const meshNode = json.nodes.find((n) => n.mesh !== undefined)!;
+    const mat = json.materials![json.meshes![meshNode.mesh!]!.primitives[0]!.material!]!;
+    expect(mat.pbrMetallicRoughness?.baseColorFactor).toEqual([1, 0, 0, 1]);
+  });
+});
+
 describe('the edit session (no WebGL needed)', () => {
   const open = async (bytes: Uint8Array) => {
     await renderApp(1280);
@@ -352,13 +416,57 @@ describe('the edit session (no WebGL needed)', () => {
     s.dispose();
   });
 
-  it('exports hidden nodes and lists what differs: a sanitised node name', async () => {
+  it('lists what differs: a sanitised node name', async () => {
     const s = await open(modelGlb('Left door'));
-    s.nodeById(1)!.visible = false;
     const { bytes, lost } = await s.exportGlb();
     const json = glbJson(new Uint8Array(bytes));
     expect(json.nodes.some((n) => n.name === 'Left_door')).toBe(true);
     expect(lost).toContain('Node names changed by three.js: Left door.');
+    s.dispose();
+  });
+
+  it('hide, delete and recolour are undone, redone and reset like a move (G-633)', async () => {
+    const s = await open(modelGlb());
+    const door = s.nodeById(1)!;
+    expect(s.setHidden(1, true).status).toBe('applied');
+    expect(s.setHidden(1, true).status).toBe('same');
+    expect([door.visible, s.isHidden(1)]).toEqual([false, true]);
+    // Deleting the parent takes its subtree; the hidden child counts as deleted.
+    expect(s.remove(0).status).toBe('applied');
+    expect(s.remove(0).status).toBe('same');
+    expect(s.leftOut()).toEqual({ deleted: [0, 1, 2], hidden: [] });
+    s.undo();
+    expect(s.leftOut()).toEqual({ deleted: [], hidden: [1] });
+    s.undo();
+    expect([door.visible, s.isHidden(1)]).toEqual([true, false]);
+    s.redo();
+    expect(door.visible).toBe(false);
+
+    expect(s.colourOf(3)).toBe('#ffffff');
+    expect(s.colourOf(0)).toBeNull();
+    expect(s.recolour(0, '#ff0000').status).toBe('problem');
+    expect(s.recolour(3, 'red')).toEqual({
+      status: 'problem',
+      problem: 'A colour must be written as #rrggbb, for example #c8a27a.',
+    });
+    expect(s.recolour(3, '#FFFFFF').status).toBe('same');
+    expect(s.recolour(3, '#ff0000').status).toBe('applied');
+    expect(s.colourOf(3)).toBe('#ff0000');
+    // The material shared with the other meshes keeps its colour.
+    expect(s.colourOf(2)).toBe('#ffffff');
+    s.undo();
+    expect(s.colourOf(3)).toBe('#ffffff');
+    s.redo();
+    expect(s.colourOf(3)).toBe('#ff0000');
+
+    s.reset();
+    expect(s.leftOut()).toEqual({ deleted: [], hidden: [] });
+    expect([door.visible, s.colourOf(3), s.canUndo, s.canRedo]).toEqual([
+      true,
+      '#ffffff',
+      false,
+      false,
+    ]);
     s.dispose();
   });
 });

@@ -1666,7 +1666,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-309, N460, 2026-11-29
-- Missing: ADR-309 builds only move, turn and scale of a picked node and a download of a new .glb. Not built: delete or hide a mesh, recolour a material, replace a mesh with a panel, store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
+- Missing: ADR-309 builds move, turn and scale of a picked node and a download of a new .glb; N539 (2026-12-09) adds delete, hide and recolour. Not built: replace a mesh with a panel, store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
 - Request: Can the 3d editor edit directly in gbl?
 - Questions: Which of delete/hide and recolour comes first? Should an edited model be stored and reused for a room?
 - Suggested pick: Delete or hide a mesh next (clears clutter from CAD scenes), then recolour; store and room link only on request (needs an ADR and a Dexie version).
