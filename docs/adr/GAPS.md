@@ -2000,18 +2000,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: High
 - Necessity: High
 
-### G-702: Phone quick counts and Cut List place lose room to the stage and sheet (F9, F16)
-
-- Status: Open
-- Origin: N515
-- Missing: Quick-count card sits under the Half sheet and cannot be tapped; the Cut List place keeps the 400 px stage so results start at y 777 (F9, F16)
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: none
-- Suggested pick: Anchor the card under the view switch; collapse the stage in the Cut List place
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-704: Whole-project material takes 7 taps on a phone (F18)
 
 - Status: Open

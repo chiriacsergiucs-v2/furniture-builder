@@ -5514,6 +5514,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Medium
 
+### G-702: Phone quick counts and Cut List place lose room to the stage and sheet (F9, F16)
+
+- Status: Done (2026-12-09, N519: in Compose the quick-count card docks above the view with 44 × 44 steppers, each hit-testing to itself; with a results tab open the Build stage is 28vh, so the Sheets layout starts at y 659, before 777; measured on the preview build at 390 px)
+- Origin: N515
+- Missing: Quick-count card sits under the Half sheet and cannot be tapped; the Cut List place keeps the 400 px stage so results start at y 777 (F9, F16)
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: none
+- Suggested pick: Anchor the card under the view switch; collapse the stage in the Cut List place
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-703: Sheet layout labels overflow on a phone (F15)
 
 - Status: Done (2026-12-09, N516: clipLabel cuts a part name to its rect; tests/sheet-label-clip.test.ts 3/3; 0 overflowing labels at 390 px on the preview build)
