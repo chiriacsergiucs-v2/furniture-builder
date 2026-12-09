@@ -24,6 +24,7 @@ import { openingsFromTriangles, type OpeningsResult } from '../core/roomOpenings
 import { footprintFromFloor } from '../core/roomFloor';
 import { ringMatchesFloor, roomWallLoop } from '../core/roomWalls';
 import {
+  degenerateSegments,
   footprintFromSegments,
   heightFromVertices,
   roomFromScan,
@@ -57,6 +58,8 @@ export type ScanResult =
       source: 'walls' | 'floor';
       /** Height above the floor (whole mm) where the walls were read; null when the outline is from the floor. */
       sliceMm: number | null;
+      /** What the user should check or what the scan left out: unclear levels, dropped points, triangles, pieces. */
+      warnings: string[];
     }
   | { ok: false; problems: string[] };
 
@@ -168,6 +171,11 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     const idx: number[] = [];
     // Each mesh's triangles, [from, to) in `idx`, so a mesh can be sliced alone.
     const ranges: [number, number][] = [];
+    // Each mesh's lowest and highest vertex (metres), so a height outside it is not sliced at all (G-635).
+    const yRanges: [number, number][] = [];
+    // What the scan leaves out, counted and told to the user (G-631).
+    let badVertices = 0,
+      badTriangles = 0;
     const v = new Vector3();
     scene.traverse((o) => {
       if (!(o instanceof Mesh)) return;
@@ -184,19 +192,34 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
       const p = g.attributes.position;
       if (!p) return;
       const base = pos.length / 3;
+      let lo = Infinity,
+        hi = -Infinity;
       for (let i = 0; i < p.count; i++) {
         v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
         pos.push(v.x, v.y, v.z);
+        if (Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z)) {
+          if (v.y < lo) lo = v.y;
+          if (v.y > hi) hi = v.y;
+        } else badVertices++;
       }
       // A mirrored node turns every triangle inside out: swap two corners so up-facing means up in the world.
       const flip = o.matrixWorld.determinant() < 0;
       const count = g.index ? g.index.count : p.count;
-      ranges.push([idx.length / 3, idx.length / 3 + Math.floor(count / 3)]);
+      const from = idx.length / 3;
+      // An index outside this mesh's own vertices would reach into another mesh: the triangle is left out and counted.
+      const at = (i: number) => (g.index ? g.index.getX(i) : i);
+      const fits = (k: number) => Number.isInteger(k) && k >= 0 && k < p.count;
       for (let i = 0; i + 2 < count; i += 3) {
-        const at = (k: number) => base + (g.index ? g.index.getX(i + k) : i + k);
-        if (flip) idx.push(at(0), at(2), at(1));
-        else idx.push(at(0), at(1), at(2));
+        const [a, b, c] = [at(i), at(i + 1), at(i + 2)];
+        if (!fits(a) || !fits(b) || !fits(c)) {
+          badTriangles++;
+          continue;
+        }
+        if (flip) idx.push(base + a, base + c, base + b);
+        else idx.push(base + a, base + b, base + c);
       }
+      ranges.push([from, idx.length / 3]);
+      yRanges.push([lo, hi]);
     });
     if (unsupported)
       return {
@@ -211,10 +234,6 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     const h = heightFromVertices(ys);
     if (!h.ok) return { ok: false, problems: [h.problem] };
     const indices = Uint32Array.from(idx);
-    // (a) The wall ring of one mesh, its inner face, at the height where it closes.
-    const ring = roomWallLoop(h.floorM, h.ceilingM, (y) =>
-      ranges.map((r) => sliceTriangles(positions, indices, y, r)),
-    );
     let segments: Segment[] = [];
     let foot: FootResult = { ok: false, problems: [] };
     let floorOrigin: [number, number] | undefined;
@@ -226,32 +245,55 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     const floorOf = () =>
       (floorFoot ??= footprintFromFloor(floorTriangles(positions, idx, h.floorM)));
     // A wall outline is taken only when it is about as large as the floor, when there is one (roomWalls.ts header).
-    const take = (segs: Segment[], mm: number) => {
+    const check = (segs: Segment[]): FootResult => {
       const f = footprintFromSegments(segs);
+      if (!f.ok) return f;
+      const fl = floorOf();
+      if (fl.ok && !ringMatchesFloor(f.outline, fl.outline))
+        return {
+          ok: false,
+          problems: [
+            t(
+              'The wall ring found in the model does not match its floor, so it was not used as the outline.',
+            ),
+          ],
+        };
+      return f;
+    };
+    const take = (segs: Segment[], mm: number, f: FootResult) => {
       if (!f.ok) {
         problems.push(...f.problems);
-        return;
-      }
-      const fl = floorOf();
-      if (fl.ok && !ringMatchesFloor(f.outline, fl.outline)) {
-        problems.push(
-          t(
-            'The wall ring found in the model does not match its floor, so it was not used as the outline.',
-          ),
-        );
         return;
       }
       foot = f;
       segments = segs;
       sliceMm = mm;
     };
-    if (ring) take(ring.segments, ring.aboveFloorMm);
+    // (a) The wall ring of one mesh, its inner face: the first height in the order of preference with a loop that
+    // makes an outline, the larger loops first (G-635). A mesh that does not reach a height is not sliced there.
+    let accepted = undefined as FootResult | undefined;
+    let firstRefusal = undefined as FootResult | undefined;
+    const ring = roomWallLoop(
+      h.floorM,
+      h.ceilingM,
+      (y) =>
+        ranges.map((r, k) =>
+          y <= yRanges[k][0] || y > yRanges[k][1] ? [] : sliceTriangles(positions, indices, y, r),
+        ),
+      (segs) => {
+        const f = check(segs);
+        if (f.ok) accepted = f;
+        else firstRefusal ??= f;
+        return f.ok;
+      },
+    );
+    if (ring && accepted) take(ring.segments, ring.aboveFloorMm, accepted);
+    else if (firstRefusal) take([], 0, firstRefusal);
     // (b) Every mesh together at mid-height (a closed shell).
-    if (!foot.ok)
-      take(
-        sliceTriangles(positions, indices, h.floorM + (h.ceilingM - h.floorM) / 2),
-        Math.round((h.ceilingM - h.floorM) * 500),
-      );
+    if (!foot.ok) {
+      const mid = sliceTriangles(positions, indices, h.floorM + (h.ceilingM - h.floorM) / 2);
+      take(mid, Math.round((h.ceilingM - h.floorM) * 500), check(mid));
+    }
     if (!foot.ok) {
       // (c) The walls do not close (separate wall boxes, open sides): the floor still shows the room.
       const fl = floorOf();
@@ -281,7 +323,39 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     const withOpenings = search
       ? openingFeatures(made.room, search.openings)
       : { room: made.room, doors: 0, windows: 0, dropped: [] as string[] };
+    // What the user should check, and what was left out (never silent, ADR-008, G-631).
+    const warnings: string[] = [];
+    if (h.unclear)
+      warnings.push(
+        t(
+          'The floor and ceiling of the model are not clearly separate levels, so the height of {h} mm may be wrong. Check it before you use the room.',
+          { h: made.room.height },
+        ),
+      );
+    if (badVertices)
+      warnings.push(
+        t(
+          '{n|# point of the model is not a number and was left out.|# points of the model are not numbers and were left out.}',
+          { n: badVertices },
+        ),
+      );
+    if (badTriangles)
+      warnings.push(
+        t(
+          '{n|# triangle of the model refers to a point it does not have and was left out.|# triangles of the model refer to points they do not have and were left out.}',
+          { n: badTriangles },
+        ),
+      );
+    const tiny = source === 'walls' ? degenerateSegments(segments) : 0;
+    if (tiny)
+      warnings.push(
+        t(
+          '{n|# wall piece shorter than 0.5 mm at the measured height was left out.|# wall pieces shorter than 0.5 mm at the measured height were left out.}',
+          { n: tiny },
+        ),
+      );
     return {
+      warnings,
       ok: true,
       room: withOpenings.room,
       openings: {
@@ -312,7 +386,17 @@ const IN_FRONT_M = 0.5;
 const BEHIND_M = 0.5;
 const CLEAR = '#c9cdc8';
 
-type WallDrawing = { ok: true; file: File } | { ok: false; problem: string };
+/**
+ * The picture, and when it had to be drawn smaller than asked (a wall larger than the longest side allowed), the
+ * pixels per metre used and that longest side, so the user is told (G-631).
+ */
+type WallDrawing =
+  | {
+      ok: true;
+      file: File;
+      scaledDown?: { pxPerMetre: number; askedPxPerMetre: number; maxPx: number };
+    }
+  | { ok: false; problem: string };
 
 /** True when some sampled pixel differs from the clear colour: the model was drawn into the picture. */
 function drawn(gl: WebGLRenderingContext | WebGL2RenderingContext, w: number, h: number): boolean {
@@ -339,7 +423,7 @@ function drawn(gl: WebGLRenderingContext | WebGL2RenderingContext, w: number, h:
 /**
  * Wall `wall` of the room seen from inside as a PNG: its left end at the left edge, the floor at the bottom, so the
  * picture covers the whole wall exactly (ADR-146, no fit). `pxPerMetre` is 100 unless the wall is too large for one
- * canvas or the graphics card. A problem names the cause: no frame, no WebGL, nothing drawn, or an unknown failure.
+ * canvas or the graphics card; then `scaledDown` says so. A problem names the cause: no frame, no WebGL, nothing drawn, or an unknown failure.
  */
 export async function drawWall(
   scene: Object3D,
@@ -402,7 +486,19 @@ export async function drawWall(
     if (!drawn(gl, w, hpx)) return fail(t('Nothing of the 3D model was drawn on this wall.'));
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/png'));
     if (!blob) return fail(t('The 3D model could not draw this wall.'));
-    return { ok: true, file: new File([blob], `wall-${wall + 1}.png`, { type: 'image/png' }) };
+    return {
+      ok: true,
+      file: new File([blob], `wall-${wall + 1}.png`, { type: 'image/png' }),
+      ...(scale < pxPerMetre
+        ? {
+            scaledDown: {
+              pxPerMetre: Math.floor(scale),
+              askedPxPerMetre: pxPerMetre,
+              maxPx: Math.floor(limit),
+            },
+          }
+        : {}),
+    };
   } catch (e) {
     console.error('drawWall failed', e);
     return fail(t('The 3D model could not draw this wall.'));

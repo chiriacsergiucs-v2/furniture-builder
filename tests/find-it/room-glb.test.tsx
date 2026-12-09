@@ -12,6 +12,7 @@ const gate = vi.hoisted(() => ({
   wait: undefined as Promise<void> | undefined,
   calls: [] as number[],
   fail: undefined as number | undefined,
+  scaled: undefined as number | undefined,
 }));
 
 vi.mock('../../src/persist/gltfRoom', async (orig) => ({
@@ -22,6 +23,9 @@ vi.mock('../../src/persist/gltfRoom', async (orig) => ({
       return { ok: false, problem: 'Nothing of the 3D model was drawn on this wall.' };
     return {
       ok: true,
+      ...(gate.scaled === wall
+        ? { scaledDown: { pxPerMetre: 80, askedPxPerMetre: 100, maxPx: 4096 } }
+        : {}),
       file: await (async () => {
         await gate.wait;
         return new File(
@@ -111,6 +115,7 @@ function roomGlb(): File {
 async function start(width: number) {
   gate.calls.length = 0;
   gate.fail = undefined;
+  gate.scaled = undefined;
   gate.wait = undefined;
   const { user } = await renderApp(width);
   // Picture import without a real canvas (as tests/find-it/room-surfaces.test.tsx does).
@@ -271,6 +276,30 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     expect(
       within(group).getByText(
         'The walls of the model do not close, so the outline was taken from its floor. Check the sizes before you use it.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('the preview warns when the floor and ceiling are not clear levels; a smaller wall picture is told (G-631)', async () => {
+    const { user, panel } = await start(width);
+    // Sixty down-facing triangles on the floor level (not a floor surface): many more vertices at 0 than at 2.5 m.
+    const extra: number[] = [];
+    for (let i = 0; i < 60; i++) extra.push(0.1, 0, 0.1, 0.2, 0, 0.1, 0.1, 0, 0.2);
+    await user.upload(
+      within(panel).getByLabelText('3D model file for the room'),
+      glbFromTriangles([...cadRoomTriangles(), ...extra]),
+    );
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    expect(
+      within(group).getByText(
+        'The floor and ceiling of the model are not clearly separate levels, so the height of 2500 mm may be wrong. Check it before you use the room.',
+      ),
+    ).toBeTruthy();
+    gate.scaled = 0;
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    expect(
+      await screen.findByText(
+        /Wall 1 was drawn at 80 pixels per metre instead of 100, because its picture would be longer than 4096 pixels\./,
       ),
     ).toBeTruthy();
   });

@@ -8,6 +8,7 @@
 import {
   Box3,
   BoxHelper,
+  Color,
   DirectionalLight,
   Euler,
   HemisphereLight,
@@ -26,7 +27,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { t } from '@furniture-builder/i18n';
-import { tryEdit, type MeshEdit } from '../core/meshEdit';
+import { leftOut, parseColour, tryEdit, type MeshEdit } from '../core/meshEdit';
 
 /** One node of the model as the list shows it. `index` numbers the nodes from 1 in file order, for unnamed ones. */
 interface EditNode {
@@ -35,7 +36,11 @@ interface EditNode {
   name: string;
   depth: number;
   isMesh: boolean;
+  /** The parent node's id, or null for a top-level node. */
+  parent: number | null;
 }
+
+type Mats = Material | Material[];
 
 /** A node's position, rotation and scale, assigned back as they were (no matrix round trip). */
 interface Trs {
@@ -44,12 +49,11 @@ interface Trs {
   s: Vector3;
 }
 
-/** One applied edit, kept for Undo and Redo. */
-interface Step {
-  id: number;
-  before: Trs;
-  after: Trs;
-}
+/** One applied edit, kept for Undo and Redo: a move/turn/scale, a hide or delete flag, or a new material. */
+type Step =
+  | { kind: 'trs'; id: number; before: Trs; after: Trs }
+  | { kind: 'flag'; id: number; flag: 'hidden' | 'deleted'; on: boolean }
+  | { kind: 'colour'; id: number; before: Mats; after: Mats };
 
 /** What `apply` did: changed the node, found nothing to change, or was refused with the core's problem. */
 type ApplyResult =
@@ -64,9 +68,20 @@ interface MeshSession {
     scale: [number, number, number];
   };
   apply(id: number, edit: MeshEdit): ApplyResult;
+  /** Hides or shows a node (and so its subtree) in the view and in the new file. */
+  setHidden(id: number, hidden: boolean): ApplyResult;
+  /** Deletes a node and its subtree: gone from the list, the view and the new file; Undo brings it back. */
+  remove(id: number): ApplyResult;
+  /** Sets the base colour of a mesh node's materials (copies, so other meshes sharing them keep theirs). */
+  recolour(id: number, colour: string): ApplyResult;
+  isHidden(id: number): boolean;
+  /** The nodes left out of the new file and the view (see `leftOut` in src/core/meshEdit.ts). */
+  leftOut(): { deleted: number[]; hidden: number[] };
+  /** A mesh node's base colour as `#rrggbb`, or null when the node has no material with a colour. */
+  colourOf(id: number): string | null;
   undo(): boolean;
   redo(): boolean;
-  /** Restores every node's original position, rotation and scale and empties both stacks. */
+  /** Restores every node's original position, rotation, scale, visibility and materials and empties both stacks. */
   reset(): void;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
@@ -87,18 +102,20 @@ const round = (v: number, digits: number) => {
   return Math.round(v * f) / f || 0;
 };
 
-function disposeTree(root: Object3D) {
-  root.traverse((o) => {
-    if (!(o instanceof Mesh)) return;
-    o.geometry.dispose();
-    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-      for (const v of Object.values(m as Material & Record<string, unknown>)) {
-        const tex = v as { isTexture?: boolean; dispose?: () => void } | null;
-        if (tex?.isTexture) tex.dispose?.();
-      }
-      m.dispose();
+const matList = (m: Mats): Material[] => (Array.isArray(m) ? m : [m]);
+
+/** Frees the nodes' geometries and every material the session used (the originals and the recoloured copies). */
+function disposeAll(objects: Object3D[], materials: Iterable<Material>) {
+  for (const o of objects) if (o instanceof Mesh) o.geometry.dispose();
+  const textures = new Set<{ dispose?: () => void }>();
+  for (const m of materials) {
+    for (const v of Object.values(m as Material & Record<string, unknown>)) {
+      const tex = v as { isTexture?: boolean; dispose?: () => void } | null;
+      if (tex?.isTexture) textures.add(tex);
     }
-  });
+    m.dispose();
+  }
+  for (const tex of textures) tex.dispose?.();
 }
 
 type Json = {
@@ -122,12 +139,18 @@ function jsonOf(buf: ArrayBuffer): Json | null {
 }
 
 /** What the new file lacks compared with the original: counts of nodes, meshes, animations and skins, and names. */
-function lostIn(source: Json | null, made: ArrayBuffer): string[] {
+function lostIn(
+  source: Json | null,
+  made: ArrayBuffer,
+  left: { deleted: number[]; hidden: number[] },
+): string[] {
   const out = jsonOf(made);
   if (!source || !out) return [];
   const n = (j: Json, k: 'nodes' | 'meshes' | 'animations' | 'skins') =>
     Array.isArray(j[k]) ? j[k].length : 0;
   const lost: string[] = [];
+  if (left.deleted.length) lost.push(t('Deleted nodes left out: {n}.', { n: left.deleted.length }));
+  if (left.hidden.length) lost.push(t('Hidden nodes left out: {n}.', { n: left.hidden.length }));
   if (n(source, 'animations'))
     lost.push(t('Animations are not exported ({n} left out).', { n: n(source, 'animations') }));
   if (n(source, 'skins'))
@@ -174,7 +197,7 @@ export async function openSession(
   const objects: Object3D[] = [];
   const nodes: EditNode[] = [];
   const ids = new Map<Object3D, number>();
-  const walk = (o: Object3D, depth: number) => {
+  const walk = (o: Object3D, depth: number, parent: number | null) => {
     for (const c of o.children) {
       const id = objects.length;
       objects.push(c);
@@ -187,17 +210,51 @@ export async function openSession(
         name: typeof own === 'string' ? own : '',
         depth,
         isMesh: c instanceof Mesh,
+        parent,
       });
-      walk(c, depth + 1);
+      walk(c, depth + 1, id);
     }
   };
-  walk(root, 0);
+  walk(root, 0, null);
+  const parents = nodes.map((n) => n.parent);
   const snap = (o: Object3D): Trs => ({
     p: o.position.clone(),
     q: o.quaternion.clone(),
     s: o.scale.clone(),
   });
   const original = objects.map(snap);
+  const originalMats = objects.map((o) => (o instanceof Mesh ? (o.material as Mats) : null));
+  // Every material the session used, freed on dispose (a recoloured copy may be off the tree after Undo).
+  const allMats = new Set<Material>(originalMats.flatMap((m) => (m ? matList(m) : [])));
+  const flags = { hidden: new Set<number>(), deleted: new Set<number>() };
+  const show = (id: number) => {
+    const o = objects[id];
+    if (o) o.visible = !flags.hidden.has(id) && !flags.deleted.has(id);
+  };
+  const setFlag = (id: number, flag: 'hidden' | 'deleted', on: boolean) => {
+    if (on) flags[flag].add(id);
+    else flags[flag].delete(id);
+    show(id);
+  };
+  const setMats = (id: number, m: Mats) => {
+    const o = objects[id];
+    if (o instanceof Mesh) o.material = m;
+  };
+  /** Runs a step forward (`after`) or back (`before`). */
+  const run = (s: Step, forward: boolean) => {
+    if (s.kind === 'trs') assign(s.id, forward ? s.after : s.before);
+    else if (s.kind === 'flag') setFlag(s.id, s.flag, forward ? s.on : !s.on);
+    else setMats(s.id, forward ? s.after : s.before);
+  };
+  const record = (s: Step): ApplyResult => {
+    done.push(s);
+    undone.length = 0;
+    run(s, true);
+    session.onChange?.();
+    return { status: 'applied' };
+  };
+  const colourable = (m: Material): m is Material & { color: Color } =>
+    (m as { color?: unknown }).color instanceof Color;
   const done: Step[] = [];
   const undone: Step[] = [];
   const assign = (id: number, v: Trs) => {
@@ -248,17 +305,52 @@ export async function openSession(
         tiny(Math.abs(before.q.dot(after.q)), 1)
       )
         return { status: 'same' };
-      done.push({ id, before, after });
-      undone.length = 0;
-      assign(id, after);
-      session.onChange?.();
-      return { status: 'applied' };
+      return record({ kind: 'trs', id, before, after });
+    },
+    setHidden(id, hidden) {
+      if (!objects[id] || flags.deleted.has(id) || flags.hidden.has(id) === hidden)
+        return { status: 'same' };
+      return record({ kind: 'flag', id, flag: 'hidden', on: hidden });
+    },
+    remove(id) {
+      if (!objects[id] || flags.deleted.has(id)) return { status: 'same' };
+      return record({ kind: 'flag', id, flag: 'deleted', on: true });
+    },
+    recolour(id, colour) {
+      const o = objects[id];
+      const c = parseColour(colour);
+      if (!c.ok) return { status: 'problem', problem: c.problem };
+      if (!(o instanceof Mesh) || !matList(o.material as Mats).some(colourable))
+        return { status: 'problem', problem: t('This node has no material colour to change.') };
+      if (session.colourOf(id) === c.hex) return { status: 'same' };
+      const before = o.material as Mats;
+      const copy = (m: Material) => {
+        if (!colourable(m)) return m;
+        const n = m.clone() as Material & { color: Color };
+        n.color.set(c.hex);
+        allMats.add(n);
+        return n;
+      };
+      return record({
+        kind: 'colour',
+        id,
+        before,
+        after: Array.isArray(before) ? before.map(copy) : copy(before),
+      });
+    },
+    isHidden: (id) => flags.hidden.has(id),
+    leftOut: () => leftOut(parents, flags.deleted, flags.hidden),
+    colourOf(id) {
+      const o = objects[id];
+      if (!(o instanceof Mesh)) return null;
+      const m = matList(o.material as Mats).find(colourable);
+      return m ? `#${m.color.getHexString()}` : null;
     },
     undo() {
       const s = done.pop();
       if (!s) return false;
       undone.push(s);
-      assign(s.id, s.before);
+      run(s, false);
       session.onChange?.();
       return true;
     },
@@ -266,16 +358,21 @@ export async function openSession(
       const s = undone.pop();
       if (!s) return false;
       done.push(s);
-      assign(s.id, s.after);
+      run(s, true);
       session.onChange?.();
       return true;
     },
     reset() {
       done.length = 0;
       undone.length = 0;
+      flags.hidden.clear();
+      flags.deleted.clear();
       original.forEach((v, id) => {
         const o = objects[id];
         if (!same(snap(o), v)) assign(id, v);
+        show(id);
+        const m = originalMats[id];
+        if (m) setMats(id, m);
       });
       root.updateMatrixWorld(true);
       session.onChange?.();
@@ -287,14 +384,14 @@ export async function openSession(
       return undone.length > 0;
     },
     async exportGlb() {
-      // The root's children, so the file keeps the model's own top-level nodes (no extra "Scene" node); hidden nodes
-      // are listed in the tool, so they are exported too.
+      // The root's children, so the file keeps the model's own top-level nodes (no extra "Scene" node). Only the
+      // shown nodes: a deleted or hidden node is not visible, so it and its subtree are left out (G-633).
       const out = await new GLTFExporter().parseAsync(root.children.slice(), {
         binary: true,
-        onlyVisible: false,
+        onlyVisible: true,
       });
       if (!(out instanceof ArrayBuffer)) throw new Error('not binary');
-      return { bytes: out, lost: lostIn(source, out) };
+      return { bytes: out, lost: lostIn(source, out, session.leftOut()) };
     },
     onChange: undefined,
     root,
@@ -302,7 +399,7 @@ export async function openSession(
     nodeById: (id) => objects[id],
     dispose() {
       session.onChange = undefined;
-      disposeTree(root);
+      disposeAll(objects, allMats);
     },
   };
   return session;
@@ -400,9 +497,12 @@ export function mountCanvas(
       ),
       cam,
     );
+    // The ray also meets hidden and deleted nodes: only a mesh drawn now (it and its ancestors visible) is picked.
+    const drawn = (o: Object3D | null): boolean =>
+      !o || o === session.root || (o.visible && drawn(o.parent));
     const hit = ray
       .intersectObjects(session.root.children, true)
-      .find((h) => session.idOf(h.object) !== undefined);
+      .find((h) => session.idOf(h.object) !== undefined && drawn(h.object));
     const id = hit && session.idOf(hit.object);
     if (id !== undefined) onPick(id);
   };

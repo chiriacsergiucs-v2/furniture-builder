@@ -39,7 +39,16 @@ import {
 } from '../store/libraryStore';
 import type { ProjectTemplate } from '../core/projectTemplate';
 import { useDesign } from '../store/designStore';
-import { ErrorAlert, Group, InfoTip, MmField, Segmented, Select, Toggle } from './controls';
+import {
+  ErrorAlert,
+  Group,
+  InfoTip,
+  MmField,
+  RowButton,
+  Segmented,
+  Select,
+  Toggle,
+} from './controls';
 import type { ScanResult } from '../persist/gltfRoom';
 import { heldScanFor, holdScan } from './roomScanHold';
 import { wallsFromModel } from './wallFromModel';
@@ -1629,25 +1638,15 @@ export function AddPieceList({
         </p>
       )}
       {onWizard && (
-        <button
-          type="button"
-          className="row-btn"
+        <RowButton
           onClick={() => {
             onDone();
             onWizard();
           }}
-        >
-          <span className="glyph">
-            <Icon name="plus" />
-          </span>
-          <span>
-            <strong>{t('New piece, step by step')}</strong>
-            <span className="sub">
-              {t('The wizard; the piece is saved on this device and added to this project.')}
-            </span>
-          </span>
-          <Icon name="chevron-right" className="chev sm" />
-        </button>
+          icon="plus"
+          heading={t('New piece, step by step')}
+          sub={t('The wizard; the piece is saved on this device and added to this project.')}
+        />
       )}
       <StartFrom
         onPick={(d) => {
@@ -1671,25 +1670,15 @@ export function AddPieceList({
           <ul className="template-list">
             {saved.map((r) => (
               <li key={r.id}>
-                <button
-                  type="button"
-                  className="row-btn"
+                <RowButton
                   {...(drag ? dragSource(() => ({ design: r.design, libraryId: r.id })) : {})}
                   onClick={() => {
                     if (add(r.design, r.id)) onDone();
                   }}
-                >
-                  <span className="glyph">
-                    <Icon name={templateGlyph(r.design.product.kind)} />
-                  </span>
-                  <span>
-                    <strong>{r.name}</strong>
-                    <span className="sub">
-                      {t('A copy is added; “Update from saved piece” pulls later changes.')}
-                    </span>
-                  </span>
-                  <Icon name="chevron-right" className="chev sm" />
-                </button>
+                  icon={templateGlyph(r.design.product.kind)}
+                  heading={r.name}
+                  sub={t('A copy is added; “Update from saved piece” pulls later changes.')}
+                />
               </li>
             ))}
           </ul>
@@ -1703,9 +1692,7 @@ export function AddPieceList({
           <ul className="template-list" aria-labelledby="project-templates-head">
             {projectTemplates.map((tpl) => (
               <li key={tpl.id}>
-                <button
-                  type="button"
-                  className="row-btn"
+                <RowButton
                   onClick={() => {
                     // A variable the project already has keeps its value; the inserted pieces follow it (ADR-170).
                     const kept = project ? keptVariables(project, tpl) : [];
@@ -1733,20 +1720,12 @@ export function AddPieceList({
                       useUi.getState().setNotice({ ok: true, text: notes.join(' ') });
                     onDone();
                   }}
-                >
-                  <span className="glyph">
-                    <Icon name="project" />
-                  </span>
-                  <span>
-                    <strong>{tpl.name}</strong>
-                    <span className="sub">
-                      {t('{n|# piece|# pieces}, added together; tap the plan to place them.', {
-                        n: tpl.items.length,
-                      })}
-                    </span>
-                  </span>
-                  <Icon name="chevron-right" className="chev sm" />
-                </button>
+                  icon="project"
+                  heading={tpl.name}
+                  sub={t('{n|# piece|# pieces}, added together; tap the plan to place them.', {
+                    n: tpl.items.length,
+                  })}
+                />
               </li>
             ))}
           </ul>
@@ -1899,6 +1878,7 @@ function RoomSection({ open }: { open: boolean }) {
     wallPictures: boolean;
     source: 'walls' | 'floor';
     sliceMm: number | null;
+    warnings: string[];
     openings: Extract<ScanResult, { ok: true }>['openings'];
   };
   // A preview or its problems belong to one project and one room: they show only while both are unchanged, and a read
@@ -1967,7 +1947,11 @@ function RoomSection({ open }: { open: boolean }) {
     }
     useUi.getState().setNotice({
       ok: r.drawn === r.total,
-      text: `${made} ${t('{n} of {m} wall pictures drawn.', { n: r.drawn, m: r.total })}`,
+      text: [
+        made,
+        t('{n} of {m} wall pictures drawn.', { n: r.drawn, m: r.total }),
+        ...r.notes,
+      ].join(' '),
     });
   };
   const latest = useRef({ id: project.id, room });
@@ -2137,6 +2121,11 @@ function RoomSection({ open }: { open: boolean }) {
                   )}
                 </p>
               )}
+              {scanned.warnings.map((w, k) => (
+                <p key={`${k}-${w}`} className="hint warn">
+                  {w}
+                </p>
+              ))}
               {scanned.openings.failed ? (
                 <p className="hint warn" role="status">
                   {t('The search for doors and windows failed.')}

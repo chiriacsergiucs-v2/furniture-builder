@@ -8,7 +8,7 @@ import { heldScanFor } from './roomScanHold';
 type Held = NonNullable<ReturnType<typeof heldScanFor>>;
 
 /** One wall of the held model as that wall's background: drawn, stored as a picture, applied (ADR-145, ADR-146). */
-type WallFromModel = { ok: true } | { ok: false; problem: string } | { stale: true };
+type WallFromModel = { ok: true; note?: string } | { ok: false; problem: string } | { stale: true };
 
 /**
  * The one step both the per-wall button and "Use this room" use: draw wall `wall` from the model, keep it with
@@ -22,7 +22,7 @@ export async function wallFromModel(
   held: Pick<Held, 'scene' | 'rotationDeg'>,
   isStale: () => boolean,
 ): Promise<WallFromModel> {
-  let drawn: { ok: true; file: File } | { ok: false; problem: string };
+  let drawn: Awaited<ReturnType<typeof import('../persist/gltfRoom').drawWall>>;
   try {
     const { drawWall } = await import('../persist/gltfRoom');
     drawn = await drawWall(held.scene, room, wall, held.rotationDeg);
@@ -51,7 +51,22 @@ export async function wallFromModel(
     colour: r.color,
     image: { id: r.image.id, name: r.image.name },
   };
-  if (applyWallFinish(projectId, room, wall, next)) return { ok: true };
+  if (applyWallFinish(projectId, room, wall, next))
+    return drawn.scaledDown
+      ? {
+          ok: true,
+          // A picture drawn smaller than asked is told, not hidden (G-631).
+          note: t(
+            '{name} was drawn at {p} pixels per metre instead of {q}, because its picture would be longer than {max} pixels.',
+            {
+              name: t('Wall {n}', { n: wall + 1 }),
+              p: drawn.scaledDown.pxPerMetre,
+              q: drawn.scaledDown.askedPxPerMetre,
+              max: drawn.scaledDown.maxPx,
+            },
+          ),
+        }
+      : { ok: true };
   await drop();
   return {
     ok: false,
@@ -69,20 +84,30 @@ export async function wallsFromModel(
   held: Pick<Held, 'scene' | 'rotationDeg'>,
   isStale: () => boolean,
   onWall: (n: number, of: number) => void,
-): Promise<{ drawn: number; total: number; done: number[]; problems: string[]; stopped: boolean }> {
+): Promise<{
+  drawn: number;
+  total: number;
+  done: number[];
+  problems: string[];
+  notes: string[];
+  stopped: boolean;
+}> {
   const total = room.outline.length;
   const problems: string[] = [];
+  const notes: string[] = [];
   const done: number[] = [];
   for (let w = 0; w < total; w++) {
-    if (isStale()) return { drawn: done.length, total, done, problems, stopped: true };
+    if (isStale()) return { drawn: done.length, total, done, problems, notes, stopped: true };
     onWall(w + 1, total);
     const r = await wallFromModel(projectId, room, w, held, isStale);
-    if ('stale' in r) return { drawn: done.length, total, done, problems, stopped: true };
-    if (r.ok) done.push(w + 1);
-    else
+    if ('stale' in r) return { drawn: done.length, total, done, problems, notes, stopped: true };
+    if (r.ok) {
+      done.push(w + 1);
+      if (r.note) notes.push(r.note);
+    } else
       problems.push(
         `${t('Wall {n}', { n: w + 1 })}: ${r.problem} ${t('{name} keeps its current background.', { name: t('Wall {n}', { n: w + 1 }) })}`,
       );
   }
-  return { drawn: done.length, total, done, problems, stopped: false };
+  return { drawn: done.length, total, done, problems, notes, stopped: false };
 }

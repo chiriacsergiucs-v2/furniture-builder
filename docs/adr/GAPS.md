@@ -1536,18 +1536,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-614: Row-button body repeated in 9 UI files
-
-- Status: Open
-- Origin: G-570 remainder (N441), 2026-11-27
-- Missing: The row-button body (glyph, title, sub line, chevron) repeats 17 times in 9 UI files with variants (picture or icon, number sub lines, extra lines, drag props); it may be what the original reuse M6 meant
-- Request: Reuse health check round 1
-- Questions: Extract one RowButton with slots?
-- Suggested pick: Extract RowButton with slots for the glyph and sub lines, no visible change
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-
 ### G-618: UI audit: signed-in, live-site and gesture states not captured
 
 - Status: Open
@@ -1650,18 +1638,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-631: Room from 3D model: height heuristic, large-scan speed, silent drops, held scan not saved
-
-- Status: Open
-- Origin: N457, room GLB import, review 2026-11-29
-- Missing: Floor and ceiling are the two largest vertex-height groups, so an open-top scan or a big shelf can give a wrong height that is shown but not flagged (src/core/roomScan.ts:92-101); mergeCollinear is O(n^2) and scanToRoom runs synchronously on up to 500k triangles, unmeasured (roomScan.ts:150-173, gltfRoom.ts:38-85); NaN vertices, bad indices and degenerate segments are dropped without a count; the held scan is memory only so the wall-picture button disappears after a reload or project switch and the replaced scene is not disposed (src/ui/roomScanHold.ts); pictures above 4096 px are scaled down without telling the user.
-- Request: gbl importer for the room. Also allly wall background.
-- Questions: Are scans above a few hundred thousand triangles expected? Should the scan be kept on the device (needs an ADR and a Dexie version)?
-- Suggested pick: Warn when the two levels are not clear; move the scan to a worker if a measured scan freezes the page; leave storing the scan out until asked.
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low-medium
-
 ### G-632: Room from 3D model: opening detection constants tuned on one file, extra undo steps
 
 - Status: Open
@@ -1678,37 +1654,13 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-309, N460, 2026-11-29
-- Missing: ADR-309 builds only move, turn and scale of a picked node and a download of a new .glb. Not built: delete or hide a mesh, recolour a material, replace a mesh with a panel, store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
+- Missing: ADR-309 builds move, turn and scale of a picked node and a download of a new .glb; N539 (2026-12-09) adds delete, hide and recolour. Not built: replace a mesh with a panel, store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
 - Request: Can the 3d editor edit directly in gbl?
 - Questions: Which of delete/hide and recolour comes first? Should an edited model be stored and reused for a room?
 - Suggested pick: Delete or hide a mesh next (clears clutter from CAD scenes), then recolour; store and room link only on request (needs an ADR and a Dexie version).
 - Work: Medium
 - Impact: Medium
 - Necessity: Low-medium
-
-### G-635: Room from 3D model: wall ring height rule, fallback to other loops, slice speed
-
-- Status: Open
-- Origin: N461, review 2026-11-29
-- Missing: The ring height is the fraction whose biggest hole loop has the largest area, so a model with recesses can pick a non-representative height (src/core/roomWalls.ts); if the best loop fails footprintFromSegments (an off-axis bay) no other loop or height is tried; slicing is 9 height passes over every triangle with per-triangle allocations and no y-range culling, likely seconds on a phone for 500k triangles (unmeasured).
-- Request: Fix this error (living-room-v11-contrast.glb)
-- Questions: Is the first valid fraction in preference order better than the largest area? Are 500k-triangle room files expected on phones?
-- Suggested pick: Take the first fraction in preference order whose loop passes footprintFromSegments, then try the next loop; cull meshes by y-range before slicing.
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low-medium
-
-### G-637: Main-pages critique: items not fixed (Editor Compose panel, tile density, find-it, visual check)
-
-- Status: Open
-- Origin: N466, user 2026-11-30: 'Fix all' after the main-pages design critique
-- Missing: Left Compose panel at 1280 px is still one card with empty space; Catalog tile density (stale capture, not re-checked); six-icon phone editor bar not reduced; no find-it test or fresh capture for the changed pages
-- Request: Fix all critique priorities in one pull request
-- Questions: Fresh browser:capture was not run (user answered Stop to the capture question, then Fix all)
-- Suggested pick: Fix from code; capture and find-it after merge on request
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low
 
 ### G-651: Audit diagrams are linted, not rendered
 
