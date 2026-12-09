@@ -1248,19 +1248,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-542: Picture and row validation on file import and restore (security M-1, M-4)
-
-- Status: Open
-- Origin: security health 2026-11-18 M-1, M-4, .tmp/current/security-scan-report.md
-- Missing: File pictures stored without decoding or re-encoding (src/persist/images.ts:128); backup restore inserts non-design rows with only a string check (src/core/backup.ts:211-219)
-- Request: Route file pictures through the decode/re-encode path; validate rows per table
-- Questions: Approach for stricter picture and row validation on import and restore?
-- Suggested pick: User approves approach (ADR-011 implication)
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-- Note: User 2026-11-27: re-encode file pictures through the decode path and validate restored rows per table.
-
 ### G-543: Hosted Supabase auth settings: confirmations and password length (security M-5)
 
 - Status: Open
