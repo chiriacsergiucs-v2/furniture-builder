@@ -44,6 +44,25 @@ for (const width of [390, 1280]) {
   );
   check(width, 'no sideways scroll (Projects)', await noSideScroll());
 
+  // Catalog tile density (G-637): the finder's family tiles fill the row, 2 across on a phone, 5 or more on a desktop.
+  await places.getByRole('link', { name: /^Catalog/ }).click();
+  const tile = page.getByRole('button', { name: /^Base cabinet, doors/ }).first();
+  await tile.waitFor({ timeout: 10000 });
+  const across = await tile.evaluate((el) => {
+    const list = el.closest('ul');
+    const tops = [...list.querySelectorAll(':scope > li')].map((li) =>
+      Math.round(li.getBoundingClientRect().top),
+    );
+    return tops.filter((t) => t === tops[0]).length;
+  });
+  check(
+    width,
+    `catalog tiles: ${phone ? '2' : '5 or more'} across`,
+    phone ? across === 2 : across >= 5,
+    `${across} across`,
+  );
+  check(width, 'no sideways scroll (Catalog finder)', await noSideScroll());
+
   // Catalog: the group chips sit in the sticky toolbar, one row that scrolls itself. They belong to the classic list,
   // which the Catalog finder (on by default, More switch) replaces, so the finder is turned off as the switch would.
   await page.evaluate(() => localStorage.setItem('fb:catalogFinder', 'off'));
@@ -97,6 +116,48 @@ for (const width of [390, 1280]) {
       });
     });
     check(width, 'name field on its own row (no control beside it)', own);
+    // The six-icon phone bar of the critique (G-637): the editor's top row now holds the name, Undo, Redo and More.
+    const row = await name.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const bar = el.closest('header') ?? document.body;
+      return [...bar.querySelectorAll('button, a, summary')]
+        .filter((b) => {
+          const q = b.getBoundingClientRect();
+          return b.checkVisibility() && q.width && q.top < r.bottom && q.bottom > r.top;
+        })
+        .map((b) => b.getAttribute('aria-label') ?? b.textContent.trim());
+    });
+    check(
+      width,
+      'phone editor bar: at most 3 icon buttons beside the name',
+      row.length <= 3,
+      row.join(', '),
+    );
+  } else {
+    // Compose with nothing selected (G-637): the panel ends under its rows instead of an empty column to the bottom.
+    const side = page.getByRole('complementary', { name: 'Compose' });
+    await side.getByRole('button', { name: /^Edit the interior/ }).waitFor();
+    const fit = () =>
+      side.evaluate((el) => ({
+        h: el.getBoundingClientRect().height,
+        work: el.closest('main').getBoundingClientRect().height,
+      }));
+    const start = await fit();
+    check(
+      width,
+      'Compose panel ends under its rows (no empty column)',
+      start.h < start.work * 0.6,
+      `${Math.round(start.h)} of ${Math.round(start.work)} px`,
+    );
+    await side.getByRole('button', { name: /^Edit the interior/ }).click();
+    await side.getByRole('heading', { name: 'Drawers' }).waitFor();
+    const editing = await fit();
+    check(
+      width,
+      'a selected space still fills the Compose column',
+      editing.h >= editing.work - 2,
+      `${Math.round(editing.h)} of ${Math.round(editing.work)} px`,
+    );
   }
   const chip = page.locator('.estimate-chip').first();
   if (await chip.isVisible())

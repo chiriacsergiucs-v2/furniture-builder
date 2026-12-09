@@ -5079,6 +5079,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-637: Main-pages critique: items not fixed (Editor Compose panel, tile density, find-it, visual check)
+
+- Status: Done (N537: Compose panel fitted in src/styles.css; tile density and phone bar shown resolved; tools/critique-fixes/find-it.mjs 35/35 on the production preview, 2026-12-09)
+- Origin: N466, user 2026-11-30: 'Fix all' after the main-pages design critique
+- Missing: Left Compose panel at 1280 px is still one card with empty space; Catalog tile density (stale capture, not re-checked); six-icon phone editor bar not reduced; no find-it test or fresh capture for the changed pages
+- Request: Fix all critique priorities in one pull request
+- Questions: Fresh browser:capture was not run (user answered Stop to the capture question, then Fix all)
+- Suggested pick: Fix from code; capture and find-it after merge on request
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low
+
 ### G-638: Catalog: the room chips fix (N466) is not visible; the default page is the finder grid
 
 - Status: Done (N468: the room filter is the finder's own 'All rooms' select; the grouped-page chips stay for the grouped page; fresh capture 2026-11-30 shows the finder)
