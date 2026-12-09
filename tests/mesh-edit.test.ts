@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyEdit,
+  leftOut,
+  parseColour,
   tryEdit,
   isNeutral,
   NEUTRAL_EDIT,
@@ -178,5 +180,47 @@ describe('parseEdit', () => {
     expect(() =>
       parseEdit({ move: 'x', turn: {}, scale: 3 } as unknown as Parameters<typeof parseEdit>[0]),
     ).not.toThrow();
+  });
+});
+
+describe('leftOut (G-633)', () => {
+  // 0 Cabinet { 1 Door, 2 unnamed { 3 Knob } }, 4 Shelf
+  const parents = [null, 0, 0, 2, null];
+
+  it('nothing deleted or hidden leaves nothing out', () => {
+    expect(leftOut(parents, [], [])).toEqual({ deleted: [], hidden: [] });
+  });
+
+  it('a deleted node takes its whole subtree; a hidden one too, unless deleted', () => {
+    expect(leftOut(parents, [2], [])).toEqual({ deleted: [2, 3], hidden: [] });
+    expect(leftOut(parents, [], [0])).toEqual({ deleted: [], hidden: [0, 1, 2, 3] });
+    expect(leftOut(parents, [2], [0])).toEqual({ deleted: [2, 3], hidden: [0, 1] });
+    expect(leftOut(parents, new Set([4]), new Set([3]))).toEqual({ deleted: [4], hidden: [3] });
+  });
+
+  it('a bad parent id or a loop ends the walk and never throws', () => {
+    expect(leftOut([1, 0, 99, -1], [0], [])).toEqual({ deleted: [0, 1], hidden: [] });
+    expect(leftOut(null as unknown as number[], [], [])).toEqual({ deleted: [], hidden: [] });
+    expect(leftOut(parents, null as unknown as number[], [])).toEqual({
+      deleted: [],
+      hidden: [],
+    });
+  });
+});
+
+describe('parseColour (G-633)', () => {
+  it('reads #rrggbb and #rgb, with or without #, as lower-case #rrggbb', () => {
+    expect(parseColour('#C8A27A')).toEqual({ ok: true, hex: '#c8a27a' });
+    expect(parseColour(' c8a27a ')).toEqual({ ok: true, hex: '#c8a27a' });
+    expect(parseColour('#F0a')).toEqual({ ok: true, hex: '#ff00aa' });
+  });
+
+  it('anything else is a problem, never a guessed colour', () => {
+    for (const bad of ['', 'red', '#12345', '#1234567', '#ggg', 'rgb(1,2,3)', null, 7, {}]) {
+      const r = parseColour(bad);
+      expect(r.ok, String(bad)).toBe(false);
+      if (!r.ok)
+        expect(r.problem).toBe('A colour must be written as #rrggbb, for example #c8a27a.');
+    }
   });
 });

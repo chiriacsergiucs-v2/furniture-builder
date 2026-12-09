@@ -23,7 +23,7 @@ import {
 import { forgetModelScene, importModelFile } from '../persist/models';
 import { useDesign } from '../store/designStore';
 import { askConfirm } from './Confirm';
-import { InfoTip, MmField, Segmented, Select, Toggle } from './controls';
+import { InfoTip, MmField, RowButton, Segmented, Select, Toggle } from './controls';
 import { useKeepProportions } from '../store/keepProportions';
 import { Icon } from './icons';
 import {
@@ -319,20 +319,18 @@ export function ModelList({ pm }: { pm: ProjectModel | null }) {
       <ul className="pieces">
         {pm.models.map(({ item, box }) => (
           <li key={item.id}>
-            <button
-              type="button"
-              className={`row-btn ${item.id === selectedId ? 'on' : ''}`}
+            <RowButton
+              className={item.id === selectedId ? 'on' : ''}
               aria-pressed={item.id === selectedId}
               onClick={() => select(item.id)}
-            >
-              <span>
-                <strong>{item.name}</strong>
-                <span className="sub num">
+              heading={item.name}
+              sub={
+                <>
                   {box.w} × {box.h} × {box.d} {t('mm')}
-                </span>
-              </span>
-              <Icon name="chevron-right" className="chev sm" />
-            </button>
+                </>
+              }
+              subNum
+            />
           </li>
         ))}
       </ul>
@@ -480,23 +478,27 @@ export function MyModels({ onDone }: { onDone: () => void }) {
         <ul className="template-list">
           {rows.map((r) => (
             <li key={r.id} className="model-row">
-              <button type="button" className="row-btn" onClick={() => add(r)}>
-                <span className="glyph">
-                  {thumbs.get(r.id) ? (
-                    <img src={thumbs.get(r.id)} alt="" width={36} height={36} />
-                  ) : (
-                    <Icon name="cube" />
-                  )}
-                </span>
-                <span>
-                  <strong>{r.name}</strong>
-                  <span className="sub num">
+              <RowButton
+                onClick={() => add(r)}
+                media={
+                  <span className="glyph">
+                    {thumbs.get(r.id) ? (
+                      <img src={thumbs.get(r.id)} alt="" width={36} height={36} />
+                    ) : (
+                      <Icon name="cube" />
+                    )}
+                  </span>
+                }
+                heading={r.name}
+                sub={
+                  <>
                     {r.size.w} × {r.size.h} × {r.size.d} {t('mm')} ·{' '}
                     {t('{n} triangles', { n: r.triangles.toLocaleString('en') })}
-                  </span>
-                </span>
-                <Icon name="plus" className="chev sm" />
-              </button>
+                  </>
+                }
+                subNum
+                chevron="plus"
+              />
               <button
                 type="button"
                 className="btn sm outline"

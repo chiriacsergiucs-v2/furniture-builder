@@ -12,7 +12,7 @@ import {
 import { useDesign } from '../store/designStore';
 import { ItemPicture, useCatalog } from './Catalog';
 import { askConfirm } from './Confirm';
-import { InfoTip, Toggle } from './controls';
+import { InfoTip, RowButton, Toggle } from './controls';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
 import { useProblem } from '../store/problemStore';
@@ -93,26 +93,28 @@ export function ReplaceDialog({ item, onClose }: { item: ProjectItem; onClose: (
         <ul className="template-list replace-list" aria-label={t('Alternatives')}>
           {shown.map((o) => (
             <li key={`${o.family.id}:${o.variant.id}`}>
-              <button type="button" className="row-btn" onClick={() => void pick(o)}>
-                <ItemPicture
-                  f={o.family}
-                  v={o.variant}
-                  className="thumb"
-                  width={64}
-                  height={44}
-                  alt=""
-                />
-                <span>
-                  <strong>
+              <RowButton
+                onClick={() => void pick(o)}
+                media={
+                  <ItemPicture
+                    f={o.family}
+                    v={o.variant}
+                    className="thumb"
+                    width={64}
+                    height={44}
+                    alt=""
+                  />
+                }
+                heading={
+                  <>
                     {tr(o.family.name)}: {tr(o.variant.name)}
-                  </strong>
-                  <span className="sub num">
-                    {t('{w} × {h} × {d} mm', { w: o.w, h: o.h, d: o.d })}
-                  </span>
-                  {!o.sameWidth && <span className="sub">{t('Neighbours may need moving.')}</span>}
-                </span>
-                <Icon name="chevron-right" className="chev sm" />
-              </button>
+                  </>
+                }
+                sub={t('{w} × {h} × {d} mm', { w: o.w, h: o.h, d: o.d })}
+                subNum
+              >
+                {!o.sameWidth && <span className="sub">{t('Neighbours may need moving.')}</span>}
+              </RowButton>
             </li>
           ))}
         </ul>

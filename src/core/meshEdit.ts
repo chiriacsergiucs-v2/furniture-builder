@@ -15,6 +15,10 @@
  *
  * Limits are software parameters, not physical facts (ADR-010): a typed value outside them is a problem shown to
  * the user, never clamped silently (ADR-008). Nothing here throws.
+ *
+ * Delete, hide and recolour (G-633): `leftOut` says which nodes the new file leaves out (a deleted or hidden node takes
+ * its whole subtree with it: core glTF has no node visibility and three.js reads none, so a hidden node is left out of
+ * the file, as three's exporter does with `onlyVisible`), and `parseColour` reads a typed base colour.
  */
 import { t } from '@furniture-builder/i18n';
 
@@ -213,4 +217,60 @@ export function tryEdit(
 export function applyEdit(local: number[], edit: MeshEdit): number[] {
   const r = tryEdit(local, edit);
   return r.ok ? r.matrix : Array.isArray(local) ? local.slice() : [];
+}
+
+/**
+ * The nodes the new file leaves out, as two sorted id lists: `deleted` (the node or an ancestor is deleted) and `hidden`
+ * (not deleted, but the node or an ancestor is hidden). `parents[id]` is the parent's id, or null for a top-level node.
+ * A parent id that is not a node, or a loop, ends the walk up; nothing throws.
+ */
+export function leftOut(
+  parents: readonly (number | null)[],
+  deleted: Iterable<number>,
+  hidden: Iterable<number>,
+): { deleted: number[]; hidden: number[] } {
+  const out = { deleted: [] as number[], hidden: [] as number[] };
+  try {
+    const del = new Set(deleted);
+    const hid = new Set(hidden);
+    for (let id = 0; id < parents.length; id++) {
+      let gone = false;
+      let off = false;
+      const seen = new Set<number>();
+      for (
+        let at: number | null | undefined = id;
+        typeof at === 'number' && at >= 0 && at < parents.length && !seen.has(at);
+        at = parents[at]
+      ) {
+        seen.add(at);
+        if (del.has(at)) gone = true;
+        if (hid.has(at)) off = true;
+      }
+      if (gone) out.deleted.push(id);
+      else if (off) out.hidden.push(id);
+    }
+  } catch {
+    // Input that cannot be read leaves nothing out.
+    return { deleted: [], hidden: [] };
+  }
+  return out;
+}
+
+const HEX6 = /^#?([0-9a-f]{6})$/i;
+const HEX3 = /^#?([0-9a-f]{3})$/i;
+
+/** A typed base colour, `#rrggbb` or `#rgb` (the # may be left out), as lower-case `#rrggbb`; anything else is a problem. */
+export function parseColour(
+  raw: unknown,
+): { ok: true; hex: string } | { ok: false; problem: string } {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  const six = HEX6.exec(s)?.[1];
+  if (six) return { ok: true, hex: `#${six.toLowerCase()}` };
+  const short = HEX3.exec(s)?.[1];
+  if (short)
+    return {
+      ok: true,
+      hex: `#${[...short.toLowerCase()].map((c) => c + c).join('')}`,
+    };
+  return { ok: false, problem: t('A colour must be written as #rrggbb, for example #c8a27a.') };
 }

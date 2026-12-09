@@ -192,6 +192,21 @@ export const ru_viewer = {
   'Node names changed by three.js: {list}.': 'Имена узлов изменены three.js: {list}.',
   'Nothing is picked yet.': 'Пока ничего не выбрано.',
   'Download edited .glb': 'Скачать изменённый .glb',
+  // Delete, hide and recolour a node (G-633)
+  '(hidden)': '(скрыт)',
+  'Hide node': 'Скрыть узел',
+  'Show node': 'Показать узел',
+  'Delete node': 'Удалить узел',
+  'Deleted: {name}. Undo brings it back.': 'Удалено: {name}. «Отменить» вернёт его.',
+  'A hidden or deleted node and the nodes inside it are left out of the new file; Undo brings them back.':
+    'Скрытый или удалённый узел и узлы внутри него не попадают в новый файл; «Отменить» вернёт их.',
+  'Base colour': 'Основной цвет',
+  'Apply colour': 'Применить цвет',
+  'This node has no material colour to change.': 'У этого узла нет цвета материала для изменения.',
+  'A colour must be written as #rrggbb, for example #c8a27a.':
+    'Цвет записывается как #rrggbb, например #c8a27a.',
+  'Deleted nodes left out: {n}.': 'Не включено удалённых узлов: {n}.',
+  'Hidden nodes left out: {n}.': 'Не включено скрытых узлов: {n}.',
   'The edited file did not pass the check: {problem}':
     'Изменённый файл не прошёл проверку: {problem}',
   'The edited file could not be written: {message}':

@@ -8,8 +8,8 @@ import { ErrorAlert } from './controls';
 
 /**
  * Edit meshes (ADR-309): a tool of its own, opened from My 3D models. It reads the stored file's bytes, lets the user
- * pick a node (from the list or by a tap on its 3D view), move, turn and scale it by typed values, and downloads a new
- * .glb. It never writes the stored model, the project or the original file. This module is loaded on demand; the three
+ * pick a node (from the list or by a tap on its 3D view), move, turn and scale it by typed values, hide, show or delete
+ * it, set a mesh's base colour (G-633), and downloads a new .glb. It never writes the stored model, the project or the original file. This module is loaded on demand; the three
  * scene it draws lives in src/viewer/meshEditScene.ts and is imported only when the dialog opens (ADR-014).
  */
 
@@ -155,9 +155,9 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
 
   const neutral = parsed.ok && isNeutral(parsed.edit);
   const apply = () => {
-    if (picked === null || !parsed.ok) return;
+    if (live === null || !parsed.ok) return;
     if (neutral) return setNote({ ok: false, text: t('Nothing to apply.') });
-    const r = session.apply(picked, parsed.edit);
+    const r = session.apply(live, parsed.edit);
     if (r.status === 'problem') return setNote({ ok: false, text: r.problem });
     if (r.status === 'same') return setNote({ ok: false, text: t('Nothing to apply.') });
     setText(BLANK);
@@ -203,9 +203,45 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
     }
   };
 
-  // `rev` makes this read the session again after each change.
-  const now = picked === null ? null : (void rev, session.fields(picked));
-  const pickedNode = picked === null ? undefined : session.nodes[picked];
+  // `rev` makes these read the session again after each change.
+  const left = (void rev, session.leftOut());
+  const gone = new Set(left.deleted);
+  const offNodes = new Set(left.hidden);
+  // A node deleted (also by Redo) is no longer picked.
+  const live = picked !== null && !gone.has(picked) ? picked : null;
+  const now = live === null ? null : session.fields(live);
+  const pickedNode = live === null ? undefined : session.nodes[live];
+  const colour = live === null ? null : session.colourOf(live);
+  const hidden = live !== null && session.isHidden(live);
+  useEffect(() => {
+    if (picked !== null && live === null) canvas.current?.select(null);
+  }, [picked, live]);
+  const changed = () => {
+    setNote(null);
+    setLost([]);
+    setRev((r) => r + 1);
+  };
+  const toggleHidden = () => {
+    if (live === null) return;
+    const r = session.setHidden(live, !hidden);
+    if (r.status === 'applied') changed();
+  };
+  const remove = () => {
+    if (live === null || !pickedNode) return;
+    const name = nodeName(pickedNode);
+    if (session.remove(live).status !== 'applied') return;
+    changed();
+    setPicked(null);
+    setNote({ ok: true, text: t('Deleted: {name}. Undo brings it back.', { name }) });
+  };
+  const colourInput = useRef<HTMLInputElement>(null);
+  const recolour = () => {
+    if (live === null || !colourInput.current) return;
+    const r = session.recolour(live, colourInput.current.value);
+    if (r.status === 'problem') return setNote({ ok: false, text: r.problem });
+    if (r.status === 'same') return setNote({ ok: false, text: t('Nothing to apply.') });
+    changed();
+  };
 
   return (
     <div className="mesh-edit">
@@ -226,18 +262,21 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
         <p className="hint">{t('This model has no nodes to edit.')}</p>
       ) : (
         <ul className="mesh-nodes" aria-labelledby={`${idBase}-nodes`}>
-          {session.nodes.map((n) => (
-            <li key={n.id} style={{ paddingLeft: `${n.depth * 12}px` }}>
-              <button
-                type="button"
-                className={`row-btn ${n.id === picked ? 'on' : ''}`}
-                aria-pressed={n.id === picked}
-                onClick={() => pick(n.id)}
-              >
-                <strong>{nodeName(n)}</strong>
-              </button>
-            </li>
-          ))}
+          {session.nodes
+            .filter((n) => !gone.has(n.id))
+            .map((n) => (
+              <li key={n.id} style={{ paddingLeft: `${n.depth * 12}px` }}>
+                <button
+                  type="button"
+                  className={`row-btn ${n.id === live ? 'on' : ''}`}
+                  aria-pressed={n.id === live}
+                  onClick={() => pick(n.id)}
+                >
+                  <strong>{nodeName(n)}</strong>
+                  {offNodes.has(n.id) && <span className="hint"> {t('(hidden)')}</span>}
+                </button>
+              </li>
+            ))}
         </ul>
       )}
       <section className="section" aria-label={t('Edit the picked node')}>
@@ -300,6 +339,41 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
                 );
               })}
             </div>
+            <div className="mesh-actions">
+              <button
+                type="button"
+                className="btn sm outline"
+                aria-pressed={hidden}
+                onClick={toggleHidden}
+              >
+                {hidden ? t('Show node') : t('Hide node')}
+              </button>
+              <button type="button" className="btn sm outline" onClick={remove}>
+                {t('Delete node')}
+              </button>
+            </div>
+            <p className="hint">
+              {t(
+                'A hidden or deleted node and the nodes inside it are left out of the new file; Undo brings them back.',
+              )}
+            </p>
+            {colour !== null && (
+              <div className="field">
+                <label htmlFor={`${idBase}-colour`}>{t('Base colour')}</label>
+                <div className="mesh-actions">
+                  <input
+                    id={`${idBase}-colour`}
+                    ref={colourInput}
+                    key={`${live}-${rev}`}
+                    type="color"
+                    defaultValue={colour}
+                  />
+                  <button type="button" className="btn sm outline" onClick={recolour}>
+                    {t('Apply colour')}
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <p className="hint">{t('Nothing is picked yet.')}</p>
@@ -308,7 +382,7 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
           <button
             type="button"
             className="btn sm primary"
-            disabled={picked === null || !parsed.ok}
+            disabled={live === null || !parsed.ok}
             onClick={apply}
           >
             {t('Apply')}

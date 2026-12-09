@@ -9,7 +9,7 @@ import { projectFromTemplate } from '../core/projectTemplate';
 import type { Project } from '../core/projectDoc';
 import { useDesign } from '../store/designStore';
 import { saveProject } from '../store/libraryStore';
-import { Icon } from './icons';
+import { RowButton } from './controls';
 
 /** Whether a wardrobe wall matches the catalog search (lower-case `q`; empty matches all). */
 const tvWallMatches = (p: TvWallPreset, q: string) =>
@@ -73,25 +73,18 @@ export function TvWalls({ presets, onDone }: { presets: TvWallPreset[]; onDone: 
       <ul className="home-list" aria-label={t('Wardrobe walls with TV')}>
         {presets.map((pr) => (
           <li key={pr.id}>
-            <button
-              type="button"
-              className="row-btn"
+            <RowButton
               aria-label={t('Create project {name}', { name: tr(pr.name) })}
               onClick={() => void use(pr)}
+              icon="project"
+              heading={tr(pr.name)}
+              sub={tr(pr.summary)}
             >
-              <span className="glyph">
-                <Icon name="project" />
+              <span className="sub num">
+                {t('{n|# piece|# pieces}', { n: pr.template.items.length })}
+                {t(', {size} mm, TV area {tv} mm', { size, tv })}
               </span>
-              <span>
-                <strong>{tr(pr.name)}</strong>
-                <span className="sub">{tr(pr.summary)}</span>
-                <span className="sub num">
-                  {t('{n|# piece|# pieces}', { n: pr.template.items.length })}
-                  {t(', {size} mm, TV area {tv} mm', { size, tv })}
-                </span>
-              </span>
-              <Icon name="chevron-right" className="chev sm" />
-            </button>
+            </RowButton>
             {projectOpen && (
               <button
                 type="button"
