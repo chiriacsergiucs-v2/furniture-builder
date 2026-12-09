@@ -1674,32 +1674,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low-medium
 
-<<<<<<< HEAD
-### G-635: Room from 3D model: wall ring height rule, fallback to other loops, slice speed
-
-- Status: Open
-- Origin: N461, review 2026-11-29
-- Missing: The ring height is the fraction whose biggest hole loop has the largest area, so a model with recesses can pick a non-representative height (src/core/roomWalls.ts); if the best loop fails footprintFromSegments (an off-axis bay) no other loop or height is tried; slicing is 9 height passes over every triangle with per-triangle allocations and no y-range culling, likely seconds on a phone for 500k triangles (unmeasured).
-- Request: Fix this error (living-room-v11-contrast.glb)
-- Questions: Is the first valid fraction in preference order better than the largest area? Are 500k-triangle room files expected on phones?
-- Suggested pick: Take the first fraction in preference order whose loop passes footprintFromSegments, then try the next loop; cull meshes by y-range before slicing.
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low-medium
-=======
-### G-637: Main-pages critique: items not fixed (Editor Compose panel, tile density, find-it, visual check)
-
-- Status: Open
-- Origin: N466, user 2026-11-30: 'Fix all' after the main-pages design critique
-- Missing: Left Compose panel at 1280 px is still one card with empty space; Catalog tile density (stale capture, not re-checked); six-icon phone editor bar not reduced; no find-it test or fresh capture for the changed pages
-- Request: Fix all critique priorities in one pull request
-- Questions: Fresh browser:capture was not run (user answered Stop to the capture question, then Fix all)
-- Suggested pick: Fix from code; capture and find-it after merge on request
-- Work: Medium
-- Impact: Low-medium
-- Necessity: Low
->>>>>>> origin/main
-
 ### G-651: Audit diagrams are linted, not rendered
 
 - Status: Open
