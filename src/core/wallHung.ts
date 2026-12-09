@@ -26,8 +26,7 @@ export function pieceRailGap(project: Project | null | undefined, itemId: string
 }
 
 /** Whether the piece can hang on a rail: cabinets and corner units (ADR-025, ADR-177). */
-export const canHang = (d: Design): boolean =>
-  d.product.kind === 'cabinet' || d.product.kind === 'corner';
+const canHang = (d: Design): boolean => d.product.kind === 'cabinet' || d.product.kind === 'corner';
 
 /** The piece's back inset while it is wall-hung with an inset back; undefined otherwise (ADR-318 following). */
 export function hungBackInset(d: Design): Mm | undefined {
