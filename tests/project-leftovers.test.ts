@@ -34,7 +34,7 @@ const mainBoard = (p: Project) =>
 
 describe("a project's leftovers (ADR-317)", () => {
   it('validate from project schemaVersion 24; older files load unchanged and refuse them', () => {
-    expect(PROJECT_SCHEMA).toBe(24);
+    expect(PROJECT_SCHEMA).toBe(25);
     expect(LEFTOVERS_SINCE).toBe(24);
     for (const v of [1, 22, 23]) expect(PROJECT_SCHEMAS).toContain(v);
     const p0 = twoBookcases();

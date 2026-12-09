@@ -52,6 +52,7 @@ import { replaceItem, replaceReport } from '../core/replace';
 import { catalogFamilies } from '../core/catalog';
 import { carryEdits, carryText, ownEdits, syncRef } from '../core/ownEdits';
 import { setProjectSetting, SETTING_LABEL, withSettings } from '../core/projectSettings';
+import { setWallHung } from '../core/wallHung';
 import { countRows, countSubject, stepCount } from '../core/counts';
 import { deepestAt, drill, drillIn, insidePiece, type Selection } from '../core/selectPath';
 import { resizeBed, resizeProduct } from '../core/pieceSize';
@@ -748,6 +749,17 @@ export const useDesign = create<State>((rawSet, get) => {
       )
         return [];
       return res.applied;
+    },
+    setWallHung: (on) => {
+      const p = get().project;
+      if (!p) return { applied: [], skipped: [] };
+      const ids = get().selectedItemIds;
+      return commitApplied(
+        p,
+        setWallHung(p, ids, on),
+        on ? t('Hang on wall rail') : t('Stand on floor'),
+        ['constructionLocked'],
+      );
     },
     ...variableActions(h),
     duplicateItem: (id) => {

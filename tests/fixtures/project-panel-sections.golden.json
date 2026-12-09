@@ -157,6 +157,9 @@
     "button Group",
     "button Delete",
     "button Clear selection",
+    "group Wall rail",
+    "button Hang on wall rail",
+    "button Stand on floor",
     "group Align to the first selected piece",
     "button Align left",
     "button Align centre",
@@ -297,6 +300,9 @@
     "button Ungroup",
     "button Delete",
     "button Clear selection",
+    "group Wall rail",
+    "button Hang on wall rail",
+    "button Stand on floor",
     "group Align to the first selected piece",
     "button Align left",
     "button Align centre",
@@ -524,6 +530,9 @@
     "combobox Handle",
     "combobox Front overlay",
     "checkbox Same plinth height for every piece",
+    "button Decrease Rail gap behind the back",
+    "textbox Rail gap behind the back",
+    "button Increase Rail gap behind the back",
     "region Variables",
     "h3 Variables",
     "button About variables",
@@ -544,7 +553,8 @@
     "button About the rules"
   ],
   "panel notes | project settings | 1280": [
-    "Cut fillers this much wider to scribe them to fit; 0 = exact"
+    "Cut fillers this much wider to scribe them to fit; 0 = exact",
+    "Wall-hung pieces get their back set in by this much, for the wall rail."
   ],
   "panel | empty project | 390": [
     "h2 Project",
@@ -704,6 +714,9 @@
     "button Group",
     "button Delete",
     "button Clear selection",
+    "group Wall rail",
+    "button Hang on wall rail",
+    "button Stand on floor",
     "group Align to the first selected piece",
     "button Align left",
     "button Align centre",
@@ -844,6 +857,9 @@
     "button Ungroup",
     "button Delete",
     "button Clear selection",
+    "group Wall rail",
+    "button Hang on wall rail",
+    "button Stand on floor",
     "group Align to the first selected piece",
     "button Align left",
     "button Align centre",
@@ -1071,6 +1087,9 @@
     "combobox Handle",
     "combobox Front overlay",
     "checkbox Same plinth height for every piece",
+    "button Decrease Rail gap behind the back",
+    "textbox Rail gap behind the back",
+    "button Increase Rail gap behind the back",
     "region Variables",
     "h3 Variables",
     "button About variables",
@@ -1091,7 +1110,8 @@
     "button About the rules"
   ],
   "panel notes | project settings | 390": [
-    "Cut fillers this much wider to scribe them to fit; 0 = exact"
+    "Cut fillers this much wider to scribe them to fit; 0 = exact",
+    "Wall-hung pieces get their back set in by this much, for the wall rail."
   ],
   "room | no room | 1280": [
     "button Add the room",

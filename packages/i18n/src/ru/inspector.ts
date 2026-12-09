@@ -101,10 +101,10 @@ export const ru_inspector = {
   'The floor': 'На полу',
   'Wall brackets': 'На настенных кронштейнах',
   'Underside above the floor': 'Низ над полом',
-  'Position only; brackets and a rail are added to the hardware list.':
-    'Только положение; кронштейны и шина добавляются в список фурнитуры.',
-  'Position only; the hardware list asks you to choose the hanging brackets.':
-    'Только положение; навесы вы выбираете сами — об этом напомнит список фурнитуры.',
+  'Position only; the back is set in by the rail gap, and brackets and a rail are added to the hardware list.':
+    'Только положение; задняя стенка утапливается на зазор под шину, кронштейны и шина добавляются в список фурнитуры.',
+  'Position only; the back is set in by the rail gap and the hardware list asks you to choose the hanging brackets.':
+    'Только положение; задняя стенка утапливается на зазор под шину, а навесы вы выбираете сами — об этом напомнит список фурнитуры.',
   'On the sides': 'На боковинах',
   'Between sides': 'Между боковинами',
   'Top made of': 'Крышка из',

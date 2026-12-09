@@ -379,3 +379,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-315](../adr-done/ADR-315-mirror-sliding-doors-as-a-true-mirror-image.md) | Mirror sliding doors as a true mirror image | ADR-037, ADR-069, ADR-205 | ✅ Implemented |
 | [ADR-316](../adr-done/ADR-316-mirror-a-sink-drawer-s-notch-to-the-millimetre.md) | Mirror a sink drawer's notch to the millimetre | ADR-040, ADR-315 | ✅ Implemented |
 | [ADR-317](../adr-done/ADR-317-leftover-sheets-on-a-project-s-sheets-tab.md) | Leftover sheets on a project's Sheets tab | ADR-302 | ✅ Implemented |
+| [ADR-318](../adr-done/ADR-318-wall-hung-pieces-on-a-rail-with-a-project-rail-gap.md) | Wall-hung pieces on a rail, with a project rail gap | ADR-025, ADR-124, ADR-177 | ✅ Implemented |

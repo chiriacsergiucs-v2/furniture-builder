@@ -160,6 +160,9 @@ function corpus(): [string, unknown][] {
       cur((p) => (p.leftovers = { 'mat:MDF|18|plain': [{ length: 0, width: 5 }] })),
     ],
     ['leftovers bad board key', cur((p) => (p.leftovers = { MDF: [] }))],
+    // The rail gap behind wall-hung pieces (ADR-318).
+    ['rail gap at schemaVersion 24', cur((p) => (p.settings = { railGap: 18 }), 24)],
+    ['rail gap out of range', cur((p) => (p.settings = { railGap: 101 }))],
     // Pinned as-is: a key the validator does not know is ignored, so a misspelt field passes.
     ['unknown top-level key', cur((p) => (p.lists = {}))],
     // Many problems at once: the order of the list is pinned.

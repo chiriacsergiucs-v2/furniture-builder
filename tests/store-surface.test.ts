@@ -164,6 +164,7 @@ const ACTIONS = [
   'setSizeLocked',
   'setTab',
   'setTurnLocked',
+  'setWallHung',
   'setWorktopEdge',
   'setWorktopJoint',
   'splitItem',

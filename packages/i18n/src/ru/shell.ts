@@ -149,6 +149,8 @@ export const ru_shell = {
   'Half overlay': 'Полунакладные',
   Inset: 'Вкладные',
   'Same plinth height for every piece': 'Одинаковая высота цоколя для всех изделий',
+  'Wall-hung pieces get their back set in by this much, for the wall rail.':
+    'У подвесных изделий задняя стенка утапливается на этот зазор — под настенную шину.',
   'No project settings apply to this piece. Set them in Settings › Project settings.':
     'К этому изделию не применяются настройки проекта. Задайте их в Настройки › Настройки проекта.',
   'Follows project': 'Следует проекту',

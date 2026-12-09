@@ -234,6 +234,12 @@
  "leftovers bad board key": [
   "Invalid leftovers for MDF: not a board key"
  ],
+ "rail gap at schemaVersion 24": [
+  "The rail gap needs project schemaVersion 25"
+ ],
+ "rail gap out of range": [
+  "Project rail gap must be 0 to 100 mm"
+ ],
  "unknown top-level key": [],
  "many problems at once": [
   "Missing project id or name",

@@ -235,6 +235,14 @@ export const ru_editors = {
     'Повернуть выбранное на 90° по часовой стрелке вокруг центра',
   'Turn 90° ↻': 'Повернуть на 90° ↻',
   'Mirror the selection left to right': 'Отразить выбранное слева направо',
+  'Wall rail': 'Настенная шина',
+  'Hang on wall rail': 'Повесить на шину',
+  'Stand on floor': 'Поставить на пол',
+  'No piece changed.': 'Ни одно изделие не изменилось.',
+  'Hung on the wall rail: {n|# piece|# pieces}.':
+    'Повешено на шину: {n|# изделие|# изделия|# изделий}.',
+  'Standing on the floor: {n|# piece|# pieces}.':
+    'Стоит на полу: {n|# изделие|# изделия|# изделий}.',
   Mirror: 'Отразить',
   Group: 'Сгруппировать',
   'Delete these {n} pieces from this project?': 'Удалить эти изделия ({n}) из проекта?',

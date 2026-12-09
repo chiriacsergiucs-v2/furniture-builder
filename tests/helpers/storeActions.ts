@@ -1029,6 +1029,11 @@ const PROJECT_ACTIONS: ActionCase[] = [
     run: () => withSelected([FX.a, FX.b], 2, () => st().setConnected(true)),
   },
   {
+    action: 'setWallHung',
+    fixture: 'project',
+    run: () => withSelected([FX.a, FX.b], 2, () => st().setWallHung(true)),
+  },
+  {
     action: 'setAgainstWall',
     fixture: 'project',
     run: () => {

@@ -1,3 +1,4 @@
+import { pieceRailGap } from '../core/wallHung';
 import { POSITION_MAX } from '../core/limits';
 import { sectionsForFronts } from '../core/sectionFronts';
 import { KitBanner, KitEditor } from './KitPanel';
@@ -1319,6 +1320,8 @@ function PieceDims({ children }: { children: ReactNode }) {
 
 function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material[] }) {
   const set = useDesign((s) => s.updateCabinet);
+  // The gap a wall-hung back is set in by (ADR-318): the piece's list's, the project's, else 18 mm.
+  const railGap = useDesign((s) => pieceRailGap(s.project, s.editingItemId ?? s.selectedItemId));
   const constructionLock = usePieceLockHint('construction');
   const buildTitle = useBuildTitle();
   // Bound to the piece's own variable (ADR-210): the field is off and says what it follows.
@@ -1393,9 +1396,15 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
           { value: 'wall', label: t('Wall brackets') },
         ]}
         onChange={(v) =>
+          // Wall brackets hang the piece on the rail with its back set in by the rail gap (ADR-318).
           set(
             v === 'wall'
-              ? { mount: v, mountHeight: p.mountHeight ?? DEFAULT_MOUNT_HEIGHT }
+              ? {
+                  mount: v,
+                  mountHeight: p.mountHeight ?? DEFAULT_MOUNT_HEIGHT,
+                  back: 'inset',
+                  backInset: railGap,
+                }
               : { mount: v },
           )
         }
@@ -1409,7 +1418,10 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
           onChange={(v) => set({ mountHeight: v })}
           disabled={!!mountBound}
           hint={
-            mountBound ?? t('Position only; brackets and a rail are added to the hardware list.')
+            mountBound ??
+            t(
+              'Position only; the back is set in by the rail gap, and brackets and a rail are added to the hardware list.',
+            )
           }
           trailing={<DesignBindButton target="mountHeight" />}
         />
@@ -1728,6 +1740,8 @@ function LoosePanelName({
 
 function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[] }) {
   const set = useDesign((s) => s.updateCorner);
+  // The gap a wall-hung back is set in by (ADR-318): the piece's list's, the project's, else 18 mm.
+  const railGap = useDesign((s) => pieceRailGap(s.project, s.editingItemId ?? s.selectedItemId));
   const constructionLock = usePieceLockHint('construction');
   const buildTitle = useBuildTitle();
   const select = useDesign((s) => s.select);
@@ -1894,9 +1908,15 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           { value: 'wall', label: t('Wall brackets') },
         ]}
         onChange={(v) =>
+          // Wall brackets hang the piece on the rail with its back set in by the rail gap (ADR-318).
           set(
             v === 'wall'
-              ? { mount: v, mountHeight: p.mountHeight ?? DEFAULT_MOUNT_HEIGHT }
+              ? {
+                  mount: v,
+                  mountHeight: p.mountHeight ?? DEFAULT_MOUNT_HEIGHT,
+                  back: 'inset',
+                  backInset: railGap,
+                }
               : { mount: v },
           )
         }
@@ -1908,7 +1928,9 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           min={0}
           max={2500}
           onChange={(v) => set({ mountHeight: v })}
-          hint={t('Position only; the hardware list asks you to choose the hanging brackets.')}
+          hint={t(
+            'Position only; the back is set in by the rail gap and the hardware list asks you to choose the hanging brackets.',
+          )}
         />
       )}
       <Group title={buildTitle} id="g-build" locked={constructionLock}>

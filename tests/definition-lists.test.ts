@@ -160,7 +160,7 @@ describe('definition lists (ADR-307)', () => {
   it('schemaVersion 23 validates, a 22 file loads, an unknown list is refused', () => {
     const { p: p0, ids, a } = room();
     const p = linkItem(p0, ids[0], a);
-    expect(PROJECT_SCHEMA).toBe(24);
+    expect(PROJECT_SCHEMA).toBe(25);
     expect(validateProject({ ...p, schemaVersion: 23 })).toEqual([]);
     const { definitionLists: _d, ...old } = { ...p0, schemaVersion: 22 as const };
     void _d;

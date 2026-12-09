@@ -320,6 +320,11 @@ export interface State {
   setProjectSetting: (key: SettingKey, value: ProjectSettings[SettingKey] | undefined) => string[];
   /** The piece takes the project's value of the setting again (ADR-124). One undo step. */
   followProject: (id: string, key: SettingKey) => void;
+  /**
+   * Hang the selected pieces on the wall rail, backs set in by the rail gap, or stand them on the floor (ADR-318). One
+   * undo step; locked pieces are kept and named in `skipped` (ADR-244).
+   */
+  setWallHung: (on: boolean) => { applied: string[]; skipped: string[] };
   /** Project variables (ADR-166); each is one undo step. Deleting unbinds the pieces that used it. */
   addVariable: (name: string, expr: string) => string;
   updateVariable: (id: string, patch: { name?: string; expr?: string }) => void;

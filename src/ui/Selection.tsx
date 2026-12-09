@@ -54,6 +54,7 @@ export function SelectionCard() {
   const setCommon = useDesign((s) => s.setCommon);
   const setShared = useDesign((s) => s.setShared);
   const setConnected = useDesign((s) => s.setConnected);
+  const hang = useDesign((s) => s.setWallHung);
   const [msg, setMsg] = useState<{ for: string; text: string | null }>({ for: '', text: null });
   // Align, distribute and Move to act on the pieces (3D models are display only, ADR-076), to the first selected one.
   const pieceIds = useMemo(
@@ -176,6 +177,30 @@ export function SelectionCard() {
           {t('Clear selection')}
         </button>
       </div>
+      {/* Hang the pieces on the wall rail, backs set in by the rail gap, or stand them (ADR-318); one undo step. */}
+      {pieceIds.length >= 2 && (
+        <div className="arrange-actions" role="group" aria-label={t('Wall rail')}>
+          {([true, false] as const).map((on) => (
+            <button
+              key={String(on)}
+              type="button"
+              className="btn outline sm"
+              onClick={() => {
+                const r = hang(on);
+                const n = r.applied.length;
+                const done = !n
+                  ? t('No piece changed.')
+                  : on
+                    ? t('Hung on the wall rail: {n|# piece|# pieces}.', { n })
+                    : t('Standing on the floor: {n|# piece|# pieces}.', { n });
+                say([done, ...r.skipped].join(' '));
+              }}
+            >
+              {on ? t('Hang on wall rail') : t('Stand on floor')}
+            </button>
+          ))}
+        </div>
+      )}
       {/* Align to the first selected piece and distribute along the wall (ADR-099); each is one undo step. */}
       {pieceIds.length >= 2 && (
         <div
