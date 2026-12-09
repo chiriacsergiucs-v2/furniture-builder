@@ -1898,7 +1898,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 ### G-708: Touch Move gain and frame; editor opens on 3D (F8, F21 rest)
 
 - Status: Open
-- Origin: N525
+- Origin: N526
 - Missing: A touch Move drag of the selected piece still moves about 1090 mm for 80 px and can leave the frame; a single piece opens the editor on 3D (F8). The G-706 picks (drag only the selected piece, stop at the deepest space) are built
 - Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
 - Questions: Open a single piece on Front by default on a phone?

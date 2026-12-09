@@ -5,7 +5,7 @@
 - Depends on: ADR-083, ADR-093, ADR-112, ADR-312
 - Design: this ADR (Decision); findings in the phone review of 2026-12-09 (F5, F8, F20, F21) and the flow cost plan
   (P6, P10)
-- Backlog: N525
+- Backlog: N526
 - Acceptance: browser
 
 ## Context
