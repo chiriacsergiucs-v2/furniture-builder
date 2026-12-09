@@ -16,7 +16,7 @@ const withLeftover = (d: Design, leftovers: unknown): Design =>
 
 describe('leftover sheets (ADR-302)', () => {
   it('validate in schemaVersion 15 and are refused in an older file', () => {
-    expect(SCHEMA_VERSION).toBe(16);
+    expect(SCHEMA_VERSION).toBe(17);
     const d = upgradeDesign(t('bookcase'));
     expect(validateDesign(withLeftover(d, [{ length: 1200, width: 600 }]))).toEqual([]);
     expect(

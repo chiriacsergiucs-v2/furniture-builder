@@ -708,6 +708,8 @@ export const ru_core2 = {
   'Piece variables need schemaVersion 9': 'Переменные изделия требуют schemaVersion 9',
   'Invalid piece bindings': 'Неверные привязки изделия',
   'Invalid staggered rows': 'Неверные смещённые ряды',
+  'A mirrored sink drawer needs schemaVersion 17':
+    'Зеркальный ящик под мойку требует schemaVersion 17',
   'Mirrored sliding doors need schemaVersion 16':
     'Зеркальные раздвижные двери требуют schemaVersion 16',
   'Staggered rows need schemaVersion 10': 'Смещённые ряды требуют schemaVersion 10',

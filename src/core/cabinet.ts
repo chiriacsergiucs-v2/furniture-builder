@@ -1150,7 +1150,8 @@ export function buildCabinet(
           if (u) {
             // Sink drawer (ADR-040): a notch for the trap at the middle of the back. The bottom is cut to a U; the back
             // runs round the notch in five parts. Notch sizes come from the trap; they are not checked against it.
-            const n0 = Math.floor((bw - u.width) / 2),
+            // A mirrored notch (ADR-316) keeps the odd millimetre on its left, so the copy is the original reflected.
+            const n0 = (u.mirrored ? Math.ceil : Math.floor)((bw - u.width) / 2),
               nx0 = bx + n0,
               nx1 = nx0 + u.width;
             if (

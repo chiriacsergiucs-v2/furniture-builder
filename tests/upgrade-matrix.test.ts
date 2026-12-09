@@ -7,11 +7,11 @@
  * The fixtures are frozen inputs: written once from the Sideboard template with fixed ids and stamps, then each
  * version given the fields it introduced, cumulatively, where the shape was simple: 1 has no cutting settings and no
  * stock sheets; 2 has them (ADR-019); 3 a board's edge band; 4 a board per part; 6 a board per role; 8 an edge band
- * per part; 9 a split's remainder order; 12 a kit; 14 a band overhang; 15 a board's leftovers; 16 the same shape (its field has its own fixture).
+ * per part; 9 a split's remainder order; 12 a kit; 14 a band overhang; 15 a board's leftovers; 16 and 17 the same shape (their fields have their own fixtures).
  * G-667: the fields of 5, 7, 10, 11 and 13 need other shapes, so each has a second fixture (`extras`, v<N>-<tag>.json)
  * built from the same version's Sideboard fixture: 5 seller products on a hardware line and an added seller item
  * (ADR-161); 7 a blind corner hung on the wall (ADR-177); 10 staggered rows (ADR-282); 11 Open both sides (ADR-292);
- * 13 merged assembly steps (ADR-300); 16 a mirrored sliding set (ADR-315). Each extra is checked like vN.json and must fail validation one version lower.
+ * 13 merged assembly steps (ADR-300); 16 a mirrored sliding set (ADR-315); 17 a mirrored sink-drawer notch (ADR-316). Each extra is checked like vN.json and must fail validation one version lower.
  * The fixtures are never rewritten by a test. A new `SCHEMA_VERSION` fails here until its fixture is added.
  *
  * The upgrade golden is written only with `WRITE_GOLDEN=1` (the switch tests/diagnostic-golden.test.ts,
@@ -20,7 +20,7 @@
  *
  * Pinned as-is: `upgradeDesign` only stamps the current version, adds `cutting` when missing and a stock sheet per
  * board when missing (by the board's name, MDF or not); every other field passes through unchanged. Its doc comment
- * says "Older versions → 16" and it stamps 16 (src/core/design.ts).
+ * says "Older versions → 17" and it stamps 17 (src/core/design.ts).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -41,6 +41,7 @@ const extras: [name: string, version: number][] = [
   ['11-two-faced', 11],
   ['13-merged', 13],
   ['16-sliding', 16],
+  ['17-notch', 17],
 ];
 /** Every fixture: one per version, then the extras (golden keys keep this order). */
 const all: (number | string)[] = [...versions, ...extras.map(([n]) => n)];
