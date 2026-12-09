@@ -509,21 +509,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Leave angled pieces out of runs; run parts are straight boards along a wall.
 - Conflicts: none
 
-### G-202: Replace and the outer size
-
-- Status: Open
-- Origin: ADR-124 (found while building)
-- Missing: Replace never carries the piece's own outer width, height or depth; this narrows the accepted G-160 pick 'every changed setting'
-- Request: Accept default, /batch all ready
-- Questions: Carry size too (neighbours may then overlap; those become diagnostics), or keep the catalog item's size?
-- Suggested pick: Carry size too (closest to the pick; estimate +10 % work, +15 % of value)
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Low-medium
-- Issue: Replace never carries the piece's own outer width, height or depth to the new item.
-- Fix: Carry the piece's own size on Replace too; resulting overlaps show as diagnostics.
-- Conflicts: ADR-124: Decision says outer sizes are the new item's and listed as not kept.
-
 ### G-276: Reset emails and the built-in sender
 
 - Status: Open
