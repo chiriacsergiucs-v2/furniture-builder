@@ -2116,10 +2116,12 @@ td.note {
   justify-content: space-between;
   gap: var(--s-2);
 }
+/* --plan-min: the least height of the plan and the front view; 0 on a desktop, raised on a phone (G-709). */
 .plan-views {
+  --plan-min: 0px;
   height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(var(--plan-min), 1fr) minmax(var(--plan-min), 1fr);
 }
 .plan {
   position: relative;
@@ -4454,7 +4456,7 @@ button.tile:hover {
   flex: 1 1 200px;
 }
 .plan-views.placing {
-  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--plan-min), 1fr) minmax(var(--plan-min), 1fr);
 }
 .plan svg.placing {
   cursor: crosshair;
@@ -5289,7 +5291,17 @@ button.tile:hover {
 
 /* Select the problem and offer previewed repairs (ADR-071) ------------------- */
 .plan-views:has(> .problem-banner) {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--plan-min), 1fr);
+}
+@media (max-width: 760px) {
+  /* A taller phone plan (G-709, user pick 2026-12-09 "Taller phone plan"): above the half-open sheet the plan was
+     about 50 px high, so no piece label reached the 11 px floor (G-700). Each view keeps at least 260 px, which holds
+     a 2.6 m run at the full width of a 390 px screen, and the views scroll within the stage instead of shrinking. */
+  .plan-views {
+    --plan-min: 260px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 .problem-banner {
   display: grid;

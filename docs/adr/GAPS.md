@@ -1841,15 +1841,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-709: Phone plan is about 100 px tall, so no piece label fits
+### G-712: Narrow pieces keep no plan label on a phone
 
 - Status: Open
-- Origin: G-700 / N527 (mobile review F4)
-- Missing: On a 390 px phone the plan draws a 2.6 m run about 100 px tall; with the 11 px label floor every piece label is hidden there (measured 2026-12-09, production preview)
-- Request: user 2026-12-08 goal: mobile is hard to work with; G-700 suggested pick: fit the plan to the pieces
-- Questions: Fit the phone plan to the pieces only (drops the room outline, set rooms and plan picture from the frame, against ADR-167 and ADR-208), give the plan more height on a phone, or keep labels hidden there?
+- Origin: G-709 / N532
+- Missing: On a 390 px phone the plan of a 2.6 m run draws at most 0.111 px/mm whatever its height, so an 11 px label of a 600 mm piece ('Base cabinet, 1 door', about 100 px) does not fit and is hidden; only wide pieces (a desk) show a name
+- Request: user 2026-12-08 goal: mobile is hard to work with; G-700, G-709
+- Questions: Let the phone plan pan sideways inside its frame (page still does not scroll), fit the phone plan to the pieces only (against ADR-167 and ADR-208), shorten labels on a phone, or keep narrow labels hidden?
 - Suggested pick: Ask the user
 - Work: Medium
 - Impact: Medium
 - Necessity: Low-medium
-- Conflicts: ADR-167 and ADR-208 frame the room, set rooms and plan picture
