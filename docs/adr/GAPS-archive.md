@@ -5513,3 +5513,27 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Low
 - Necessity: Medium
+
+### G-703: Sheet layout labels overflow on a phone (F15)
+
+- Status: Done (2026-12-09, N516: clipLabel cuts a part name to its rect; tests/sheet-label-clip.test.ts 3/3; 0 overflowing labels at 390 px on the preview build)
+- Origin: N515
+- Missing: Sheet layout part labels overflow their rects and collide (F15)
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: none
+- Suggested pick: Clip labels to the part rect; drop the piece prefix when narrow
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-705: Tab row and Move toolbar overflow with no cue (F19)
+
+- Status: Done (2026-12-09, N516: edge shade on the phone group row; 3D tool row fades its end until scrolled there, measured on the preview build)
+- Origin: N515
+- Missing: Project piece tabs overflow sideways with no cue; the 3D Move toolbar cuts 'Snap' at 360 px (F19)
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: none
+- Suggested pick: Edge fade on the tab row; wrap the toolbar at 360
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
