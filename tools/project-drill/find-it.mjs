@@ -163,8 +163,7 @@ for (const width of [1280, 390]) {
       `${await outlines.count()} outlines`,
     );
     await shot('plan-space');
-    // Taps on the room front view drill too: at the bay's spot, the bay (innermost) wraps to the whole piece, then
-    // the bay again.
+    // Taps on the room front view drill too: at the bay's spot, the bay (innermost) stays selected (ADR-314).
     const hit = page.locator('.view.front .front-hit').first();
     const tapFront = async () => {
       const b = await hit.boundingBox();
@@ -172,8 +171,7 @@ for (const width of [1280, 390]) {
       await page.waitForTimeout(300);
     };
     await tapFront();
-    const wrapped = await inside.getByText('Selected: Whole cabinet').isVisible();
-    await tapFront();
+    const wrapped = !(await inside.getByText('Selected: Whole cabinet').isVisible());
     const again = await inside
       .getByRole('heading')
       .first()
@@ -181,7 +179,7 @@ for (const width of [1280, 390]) {
       .catch(() => '');
     check(
       width,
-      'room front view: taps drill (bay → whole piece → bay), still the project editor',
+      'room front view: a tap on the bay keeps the bay, still the project editor',
       wrapped && SHELVES.test(again) && (await inProject()),
       `${wrapped} / ${again}`,
     );
@@ -207,8 +205,8 @@ for (const width of [1280, 390]) {
     await tap();
     check(
       width,
-      '3D, the next tap: the whole piece again',
-      await inside.getByText('Selected: Whole cabinet').isVisible(),
+      '3D, the next tap: the bay stays selected (ADR-314)',
+      !(await inside.getByText('Selected: Whole cabinet').isVisible()),
     );
     await openPieceEditor(page);
     await page.waitForTimeout(300);

@@ -1859,30 +1859,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-698: Phone Cut list results inside the drawer (flow cost P6)
-
-- Status: Open
-- Origin: N514
-- Missing: On a phone the results are still their own place (Cut list); the next edit first goes back to Editor (+2 per flow). The Results group already opens each output as a card over the drawing (ADR-288); P6 would route Cut list there or drop the place
-- Request: Flow cost plan P1-P14 (user 2026-12-08)
-- Questions: Keep the Cut list place and also open results in the drawer, or remove the place from the phone bar?
-- Suggested pick: Keep the place; add a Results shortcut in the peek row
-- Work: Medium
-- Impact: Medium
-- Necessity: Low-medium
-
-### G-699: Front on a divided space: default instead of the question (flow cost P10, P-b)
-
-- Status: Open
-- Origin: N514
-- Missing: Pair, Sliding or Door on a divided space still asks 'each section, or one across the whole space?'; P10 asked for Undo instead of the prompt, which needs a default choice
-- Request: Flow cost plan P10 (user 2026-12-08)
-- Questions: Which default: one front across the whole space, or one on each section?
-- Suggested pick: One across the whole space, with Undo and a 'Put one on each section' link in the notice
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Low-medium
-
 ### G-700: Phone drawing labels and in-space picks too small (F3, F4)
 
 - Status: Open
@@ -1894,18 +1870,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: High
 - Necessity: Medium-high
-
-### G-701: Phone sheet hides primary actions and fields (F5, F6, F13)
-
-- Status: Open
-- Origin: N515
-- Missing: Half sheet body is 280 px; Apply material and the Width field sit below the bottom nav; catalog search is below the fold and the keyboard hides results (F5, F6, F13)
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: Raise Half to ~60 % or pin the primary action?
-- Suggested pick: Pin primary actions to the sheet bottom; search first and sticky
-- Work: Medium-high
-- Impact: High
-- Necessity: High
 
 ### G-704: Whole-project material takes 7 taps on a phone (F18)
 
@@ -1919,18 +1883,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-706: Touch selection and Move drag imprecise (F8, F20, F21)
-
-- Status: Open
-- Origin: N515
-- Missing: Move drag on touch grabs the piece under the finger, moves 80 px to 1090 mm and leaves the frame; 3D taps wrap between whole and space; drawing taps wrap back to Whole cabinet on the 3rd tap; editor opens on 3D (F8, F20, F21)
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: Open a single piece on Front by default?
-- Suggested pick: Drag only the selected piece; lower touch gain; stop drill-in at the deepest space
-- Work: Medium-high
-- Impact: High
-- Necessity: Medium-high
-
 ### G-707: Phone review questions: Front view doors, notices, first-run modal (F10, F24, F25)
 
 - Status: Open
@@ -1942,3 +1894,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low-medium
 - Necessity: Low
+
+### G-708: Touch Move gain and frame; editor opens on 3D (F8, F21 rest)
+
+- Status: Open
+- Origin: N526
+- Missing: A touch Move drag of the selected piece still moves about 1090 mm for 80 px and can leave the frame; a single piece opens the editor on 3D (F8). The G-706 picks (drag only the selected piece, stop at the deepest space) are built
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: Open a single piece on Front by default on a phone?
+- Suggested pick: Lower the touch gain; keep the piece inside the frame; open on Front
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium

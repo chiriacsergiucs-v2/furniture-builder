@@ -1,9 +1,9 @@
 // Find-it acceptance for a front on a divided space (backlog N501, user 2026-12-08; gap G-690), against a production
 // build or the live site:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/section-fronts/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
-// From the bare app at 390 and 1280 px, by role and visible text: Sideboard → Compose → Structure → Interior → Flap asks
-// "Each section" or "Whole space"; Each section says each section has its own front; Door → Whole space shows the
-// handles for one door. The View switch (Front · 3D, opens on 3D) is checked by tools/ui-trim. Not part of `pnpm test`.
+// From the bare app at 390 and 1280 px, by role and visible text: Sideboard → Compose → Structure → Interior → Flap puts
+// one flap across the whole space at once, with Undo and "Put one on each section" in the notice (ADR-314); Put one on
+// each section says each section has its own front; Door puts one door across and shows its handles. The View switch (Front · 3D, opens on 3D) is checked by tools/ui-trim. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { goCompose, skipHints } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
@@ -50,19 +50,17 @@ for (const width of [390, 1280]) {
   await interior.click();
   const front = page.getByRole('radiogroup', { name: 'Front' }).first();
   await front.getByRole('radio', { name: 'Flap' }).click();
-  const question = page.getByText(
-    /This space is divided into \d+ sections\. Put the front on each section/,
-  );
-  await question.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  const notice = page.getByText(/^One front across the whole space \(\d+ sections\)/);
+  await notice.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   check(
     width,
-    'Flap on a divided space asks Each section / Whole space',
-    (await question.isVisible()) &&
-      (await btn('Each section').isVisible()) &&
-      (await btn('Whole space').isVisible()),
+    'Flap on a divided space: one across at once, with Undo and Put one on each section',
+    (await notice.isVisible()) &&
+      (await page.locator('.notice').getByRole('button', { name: 'Undo' }).isVisible()) &&
+      (await btn('Put one on each section').isVisible()),
   );
-  await shot('question');
-  await btn('Each section').click();
+  await shot('notice');
+  await btn('Put one on each section').click();
   const hint = page.getByText('Each section has its own front: select a section to change it.');
   await hint.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   check(
@@ -72,17 +70,10 @@ for (const width of [390, 1280]) {
   );
 
   await front.getByRole('radio', { name: 'Door' }).click();
-  await btn('Whole space')
-    .click({ timeout: 5000 })
-    .catch(() => {});
   const handles = page.getByRole('radiogroup', { name: 'Handles on the doors' }).first();
   await handles.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-  check(
-    width,
-    'Door → Whole space: one door across, its handles offered',
-    await handles.isVisible(),
-  );
-  check(width, 'Whole space: the each-section note is gone', !(await hint.isVisible()));
+  check(width, 'Door: one door across, its handles offered', await handles.isVisible());
+  check(width, 'Door across: the each-section note is gone', !(await hint.isVisible()));
   await shot('whole');
 
   if (phone)

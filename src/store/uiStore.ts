@@ -6,6 +6,14 @@ import type { DrawerGroup } from './drawerGroups';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 /** A closed new-piece wizard's answers, kept in memory for the session only, never stored (ADR-211, G-356). */
+/** The app-wide notice under the bar. */
+export interface Notice {
+  ok: boolean;
+  text: string;
+  undo?: () => void;
+  alt?: { label: string; run: () => void };
+}
+
 export interface WizardDraft {
   answers: Answers;
   stepId: string;
@@ -59,9 +67,10 @@ interface Ui {
     pictures: { client?: string | null; steps?: Record<string, string> | null },
   ) => void;
   /** A one-line result of an import or export started from a menu, shown until dismissed. */
-  /** `undo` adds an Undo button: a step done without asking first (flow cost audit 2026-12-08, P10). */
-  notice: { ok: boolean; text: string; undo?: () => void } | null;
-  setNotice: (n: { ok: boolean; text: string; undo?: () => void } | null) => void;
+  /** `undo` adds an Undo button: a step done without asking first (flow cost audit 2026-12-08, P10). `alt` adds a
+   * button for the other choice of that step (ADR-314: "Put one on each section"). */
+  notice: Notice | null;
+  setNotice: (n: Notice | null) => void;
   /** The Settings dialog (ADR-080) is open for what is open in the editor. */
   settingsOpen: boolean;
   setSettingsOpen: (v: boolean) => void;

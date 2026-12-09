@@ -496,6 +496,21 @@ export function EditorWork({
               <span aria-hidden="true">{checkErrors}</span>
             </button>
           )}
+          {/* The results card over the drawing in one tap, without leaving for the Cut list place (ADR-314, G-698). */}
+          {phone && (
+            <button
+              type="button"
+              className="btn icon outline peek-results"
+              aria-label={t('Results')}
+              title={t('Results')}
+              onClick={() => {
+                const tab = useDesign.getState().tab;
+                openOutput(tab === 'checks' ? 'parts' : tab);
+              }}
+            >
+              <Icon name="layers" className="sm" />
+            </button>
+          )}
           {phone && inProject && <PeekActions onAdd={openPieces} />}
         </div>
         {/* Phones: Settings and Material open here, the sheet at full height (ADR-247). */}

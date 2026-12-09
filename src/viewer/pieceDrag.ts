@@ -170,6 +170,12 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
       const several = !pc
         ? false
         : st.selectedItemIds.length > 1 && st.selectedItemIds.includes(id);
+      // On touch, a drag that starts on a piece other than the selected one moves nothing and keeps the selection: the
+      // finger often lands on a neighbour (ADR-314, phone review F20). A tap on it still selects it (the click).
+      if (ne.pointerType !== 'mouse' && !several && st.selectedItemId && st.selectedItemId !== id) {
+        e.stopPropagation();
+        return;
+      }
       // Pressing a piece selects it; the click that follows must not also open it (ADR-083).
       if (!several && st.selectedItemId !== id) {
         st.selectItem(id);

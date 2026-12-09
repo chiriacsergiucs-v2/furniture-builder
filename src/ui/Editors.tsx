@@ -8,7 +8,7 @@ import { RULE_DEFAULTS } from '../core/rules';
 import { seatingDefaults } from '../core/frame';
 import { t, tr } from '@furniture-builder/i18n';
 import { holdsSomething } from '../core/design';
-import { askChoice, askConfirm } from './Confirm';
+import { askConfirm } from './Confirm';
 import { frontOnEachSection, frontOverWhole, sectionsForFronts } from '../core/sectionFronts';
 import { boardLabel } from '../core/boards';
 import type {
@@ -21,6 +21,7 @@ import type {
   Space,
 } from '../core/types';
 import { useDesign } from '../store/designStore';
+import { useUi } from '../store/uiStore';
 import {
   Counter,
   Group,
@@ -83,19 +84,28 @@ export function FrontEditor({
                   : k === 'sliding'
                     ? { kind: 'sliding', count: 2 }
                     : { kind: 'flap', count: 1, direction: 'up' };
-          // A divided space asks: one front across it all, or one on each section (N501).
+          // A divided space gets one front across it all at once, with Undo and the other choice in the notice
+          // (ADR-314, user 2026-12-09; it asked before, N501).
           if (!front || sections.length === 0) return set(front);
-          void askChoice(
-            t(
-              'This space is divided into {n} sections. Put the front on each section, or one across the whole space?',
-              {
-                n: space.kind === 'split' ? space.children.length : sections.length,
+          onChange((s) => frontOverWhole(s, front));
+          const back = () => {
+            const st = useDesign.getState();
+            if (st.project && !st.editingItemId) st.undoProject();
+            else st.undo();
+          };
+          useUi.getState().setNotice({
+            ok: true,
+            text: t('One front across the whole space ({n} sections).', {
+              n: space.kind === 'split' ? space.children.length : sections.length,
+            }),
+            undo: back,
+            alt: {
+              label: t('Put one on each section'),
+              run: () => {
+                back();
+                onChange((s) => frontOnEachSection(s, front));
               },
-            ),
-            { confirmLabel: t('Each section'), altLabel: t('Whole space') },
-          ).then((pick) => {
-            if (pick === 'confirm') onChange((s) => frontOnEachSection(s, front));
-            else if (pick === 'alt') onChange((s) => frontOverWhole(s, front));
+            },
           });
         }}
       />

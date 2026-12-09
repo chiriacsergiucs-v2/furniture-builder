@@ -45,7 +45,9 @@ for (const width of [390, 1280]) {
   const hanging = page.getByRole('button', { name: /^Hanging space, / });
   const tap = async () => {
     const b = await hanging.boundingBox();
-    await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.25);
+    // The middle: with the half sheet at 60 % (ADR-314) the drawing is small and a selected space's "+" split
+    // handles cover its upper quarter.
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.5);
     await page.waitForTimeout(250);
   };
   await tap();
@@ -71,7 +73,12 @@ for (const width of [390, 1280]) {
   await page.screenshot({ path: `${out}/drill-3-${width}.png` });
   await tap();
   t = await said();
-  ck('4th tap: whole piece again', t.includes('Selected: Whole cabinet'), t.slice(0, 80));
+  // The innermost space stays (ADR-314; it wrapped back to the whole piece before, G-051).
+  ck(
+    '4th tap: the hanging space stays',
+    phone ? t.includes('Selected: Bottom: Hanging') : await deskSel('Bottom: Hanging', 4),
+    t.slice(0, 80),
+  );
 
   // 3. A tap in the right bay after the left bay is selected selects the right bay.
   await tap();
@@ -123,18 +130,18 @@ for (const width of [390, 1280]) {
       seen.push((await said()).split('\n')[0].replace('Selected: ', ''));
       green.push(await greenPixels());
     }
-    // The hanging space (2nd tap) marks only its own panels: fewer selection pixels than its bay (1st) or the whole
-    // piece (3rd), and some.
+    // The hanging space (2nd tap) marks only its own panels: fewer selection pixels than its bay (1st), and some.
     ck(
       '3D: selecting one space highlights only its panels',
-      green[1] > 0 && green[1] < green[0] && green[1] < green[2],
+      green[1] > 0 && green[1] < green[0],
       green.join(' / '),
     );
     // Names carry their path ("Left: Divided space", "Bottom: Hanging"). The tap before these left the right bay selected; the 1st 3D tap lands in the left bay.
     ck(
-      '3D: taps at one spot drill in and wrap',
+      // The innermost space stays (ADR-314; it wrapped back to the whole piece before).
+      '3D: taps at one spot drill in and stay on the innermost space',
       seen.join(' › ') ===
-        'Left: Divided space › Bottom: Hanging › Whole cabinet › Left: Divided space',
+        'Left: Divided space › Bottom: Hanging › Bottom: Hanging › Bottom: Hanging',
       seen.join(' › '),
     );
     await goCompose(page);

@@ -49,14 +49,14 @@ describe('outside-in selection (ADR-083)', () => {
     expect(pathAt(model, bx, by)).toEqual([p.middle, p.bottom]);
   });
 
-  it('taps at one point: whole piece → middle bay → bottom space → whole piece again', () => {
+  it('taps at one point: whole piece → middle bay → bottom space, then it stays there (ADR-314)', () => {
     const seq = [];
     let sel = drill(model, bx, by, undefined);
     for (let i = 0; i < 4; i++) {
       seq.push(sel);
       sel = drill(model, bx, by, sel);
     }
-    expect(seq).toEqual([null, p.middle, p.bottom, null]);
+    expect(seq).toEqual([null, p.middle, p.bottom, p.bottom]);
   });
 
   it('with the middle bay selected, a tap in the left bay selects the left bay', () => {
@@ -148,9 +148,9 @@ describe('store: tapping a project piece (ADR-083, ADR-088)', () => {
       expect(st().selectedId).toBe(p.middle);
       st().tapItem(id, at);
       expect(st().selectedId).toBe(p.bottom);
-      // The innermost level wraps back to the whole piece (G-051).
+      // The innermost level stays (ADR-314; it wrapped back to the whole piece before, G-051).
       st().tapItem(id, at);
-      expect(st().selectedId).toBeNull();
+      expect(st().selectedId).toBe(p.bottom);
       expect(st().editingItemId).toBeNull();
     });
 
@@ -251,7 +251,7 @@ describe('the selection look follows the selection (ADR-087)', () => {
   const st = useDesign.getState;
   beforeEach(() => st().load(piece().design));
 
-  it("the user's steps: piece, bay, tap again → the whole piece is outlined and the card acts on it", () => {
+  it("the user's steps: piece, bay, one level up → the whole piece is outlined and the card acts on it", () => {
     const p = piece();
     st().load(p.design);
     const [x, y] = centre(opening(p.design, p.left));
@@ -259,7 +259,10 @@ describe('the selection look follows the selection (ADR-087)', () => {
     st().tapPiece(x, y);
     expect(st().selectedId).toBe(p.left);
     expect(selectionBox(st().model, st().selectedId)).toEqual(opening(p.design, p.left).box);
+    // A third tap stays on the bay (ADR-314); one level up (Esc, ADR-203) is the whole piece.
     st().tapPiece(x, y);
+    expect(st().selectedId).toBe(p.left);
+    st().select(parentOf(st().model, st().selectedId));
     expect(st().selectedId).toBeNull();
     const model = st().model;
     expect(selectionBox(model, st().selectedId)).toEqual(model.bounds);

@@ -562,10 +562,9 @@ export const ru_editors = {
   'Sheet {n} · leftover {l} × {w} mm': 'Лист {n} · остаток {l} × {w} мм',
   'Tap a part to see what it is.': 'Нажмите на деталь, чтобы увидеть, что это.',
   '{size} mm': '{size} мм',
-  'This space is divided into {n} sections. Put the front on each section, or one across the whole space?':
-    'Это пространство разделено на {n} секции. Поставить фасад на каждую секцию или один на всё пространство?',
-  'Each section': 'Каждую секцию',
-  'Whole space': 'Всё пространство',
+  'One front across the whole space ({n} sections).':
+    'Один фасад на всё пространство ({n} секции).',
+  'Put one on each section': 'Поставить на каждую секцию',
   'Each section has its own front: select a section to change it.':
     'У каждой секции свой фасад: выберите секцию, чтобы изменить его.',
   'Use {product} for {item} in every piece of the project, or only in {piece}?':

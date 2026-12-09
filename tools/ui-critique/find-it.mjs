@@ -124,12 +124,14 @@ for (const width of [390, 1280, 1600]) {
   if (phone) {
     // 1. A tap selects; the sheet stays closed, the drawing keeps its height, the card is right above the selection.
     // The upper part, clear of the card, which now lies in a lower corner of the drawing (ADR-112).
-    const svg = front.locator('svg').first();
-    const b = await svg.boundingBox();
-    await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.4);
-    await page.waitForTimeout(500);
-    await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.4);
-    await page.waitForTimeout(500);
+    // Aimed at the space, measured before each tap: the half-open sheet (60 %, ADR-314) shrinks the drawing, and a
+    // fixed spot of the SVG box landed on the side panel.
+    const space = front.getByRole('button', { name: / space, / }).first();
+    for (let i = 0; i < 2; i++) {
+      const b = await space.boundingBox();
+      await page.touchscreen.tap(b.x + b.width * 0.3, b.y + b.height * 0.3);
+      await page.waitForTimeout(500);
+    }
     const peek = page.locator('.sheet-peek');
     check(
       width,
@@ -159,7 +161,7 @@ for (const width of [390, 1280, 1600]) {
     );
     check(width, '"Quick counts" card shown in the drawing', await card(front).isVisible());
     await shot('compose-selected');
-    // The peek row opens the editor: at most 40 % of the screen; the card steps aside.
+    // The peek row opens the editor: at most 60 % of the screen (ADR-314); the card steps aside.
     await peek.click();
     await page.waitForTimeout(500);
     const side = await page.locator('.work .side').boundingBox();
@@ -170,8 +172,8 @@ for (const width of [390, 1280, 1600]) {
     );
     check(
       width,
-      'open sheet ≤ 40 % of the screen',
-      side.height <= 0.4 * H + 1,
+      'open sheet ≤ 60 % of the screen',
+      side.height <= 0.6 * H + 1,
       `${Math.round(side.height)} px`,
     );
     const stage2 = await page.locator('.work .stage').boundingBox();
@@ -225,8 +227,9 @@ for (const width of [390, 1280, 1600]) {
     const three = await page.locator('.view.three').boundingBox();
     check(
       width,
-      'Build: 3D view ≥ 220 px tall',
-      three.height >= 220,
+      // With a results tab open the stage is 28vh (min 180 px), so the list starts higher (F16, N519).
+      'Build: 3D view ≥ 150 px tall',
+      three.height >= 150,
       `${Math.round(three.height)} px`,
     );
     // Doors and fronts stays in the toolbar row on a phone, as the short "Fronts" button (G-269, ADR-144; a pressed

@@ -10,8 +10,10 @@ import { readLocal, writeLocal } from '../persist/localPrefs';
 
 // Folded or open over 3D on a phone (G-058), kept on this device only (localStorage, ADR-002). Open until folded.
 const FOLD_KEY = 'fb:counts3d';
+// Folded until opened (ADR-314): on a phone the open card above the 3D view, with the taller Half sheet, left the view
+// no room. The choice is remembered.
 function storedFolded() {
-  return readLocal(FOLD_KEY, (v) => v === 'folded', false);
+  return readLocal(FOLD_KEY, (v) => v !== 'open', true);
 }
 
 // Short visible labels for the compact card over the drawing (ADR-112); accessible names keep the full words.
