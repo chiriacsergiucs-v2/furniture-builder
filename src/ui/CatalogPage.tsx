@@ -41,7 +41,7 @@ import { TvWalls, useTvWalls } from './TvWalls';
 import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { CatalogSaveForm } from './SaveToCatalog';
-import { InfoTip, rovingKeys, rovingTab } from './controls';
+import { InfoTip, RowButton, rovingKeys, rovingTab } from './controls';
 import { t, tr } from '@furniture-builder/i18n';
 import { MAX_IMPORT_BYTES } from './shell/importFile';
 import { tNode } from './i18n';
@@ -479,27 +479,23 @@ export function CatalogPage({
           <ul className="template-list template-grid">
             {brandEntries.map((e) => (
               <li key={e.catalogId}>
-                <button
-                  type="button"
-                  className="row-btn"
+                <RowButton
                   onClick={() => take(copyBrandEntry(e, newId()))}
-                >
-                  <span className="glyph">
-                    <Icon name={templateGlyph(e.design.product.kind)} />
-                  </span>
-                  <span>
-                    <strong>
+                  icon={templateGlyph(e.design.product.kind)}
+                  heading={
+                    <>
                       {e.design.catalog!.brand} {e.design.catalog!.productName ?? tr(e.design.name)}
-                    </strong>
-                    <span className="sub">
+                    </>
+                  }
+                  sub={
+                    <>
                       {e.design.catalog!.category ? categoryLabel(e.design.catalog!.category) : ''}
                       {e.design.catalog!.articleNumber
                         ? ` · ${e.design.catalog!.articleNumber}`
                         : ''}
-                    </span>
-                  </span>
-                  <Icon name="chevron-right" className="chev sm" />
-                </button>
+                    </>
+                  }
+                />
               </li>
             ))}
           </ul>
@@ -1123,15 +1119,11 @@ function BrandBody({
           <ul className="template-list template-grid">
             {piecePage.visible.map((r) => (
               <li key={r.id}>
-                <button type="button" className="row-btn" onClick={() => onTake(r.design)}>
-                  <span className="glyph">
-                    <Icon name={templateGlyph(r.design.product.kind)} />
-                  </span>
-                  <span>
-                    <strong>{r.name}</strong>
-                  </span>
-                  <Icon name="chevron-right" className="chev sm" />
-                </button>
+                <RowButton
+                  onClick={() => onTake(r.design)}
+                  icon={templateGlyph(r.design.product.kind)}
+                  heading={r.name}
+                />
               </li>
             ))}
           </ul>
@@ -1262,20 +1254,16 @@ function SavedList({ onTake }: { onTake: (d: Design) => void }) {
       <ul className="template-list template-grid">
         {visible.map((r) => (
           <li key={r.id}>
-            <button type="button" className="row-btn" onClick={() => onTake(r.design)}>
-              <span className="glyph">
-                <Icon name={templateGlyph(r.design.product.kind)} />
-              </span>
-              <span>
-                <strong>{r.name}</strong>
-                <span className="sub">
-                  {r.design.catalog?.origin
-                    ? t('Based on {name}', { name: tr(r.design.catalog.origin.productName) })
-                    : t('Your design')}
-                </span>
-              </span>
-              <Icon name="chevron-right" className="chev sm" />
-            </button>
+            <RowButton
+              onClick={() => onTake(r.design)}
+              icon={templateGlyph(r.design.product.kind)}
+              heading={r.name}
+              sub={
+                r.design.catalog?.origin
+                  ? t('Based on {name}', { name: tr(r.design.catalog.origin.productName) })
+                  : t('Your design')
+              }
+            />
           </li>
         ))}
       </ul>
