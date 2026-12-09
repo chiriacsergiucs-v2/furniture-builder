@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import {
   areaM2,
   bandMetersFromRows,
@@ -117,6 +117,10 @@ function Parts() {
     [view.cutRows, view.owned.cutKeys],
   );
   const ownedCount = view.owned.owned.reduce((n, e) => n + e.owned, 0);
+  // One "I own some of these…" button above the list shows each row's own button, so the rows carry no repeated
+  // button by default (mobile review F24, G-707, user pick 2026-12-09 "Show once per list"); a row already marked keeps
+  // its "Change owned…".
+  const [owning, setOwning] = useState(false);
   // One part is marked at once; several ask how many (0 clears the mark).
   const askOwned = async (key: string) => {
     const total = view.owned.totals[key] ?? 0;
@@ -254,6 +258,16 @@ function Parts() {
           )}
         </p>
       )}
+      {!readOnly && rows.length > 0 && (
+        <button
+          type="button"
+          className="btn sm ghost own-toggle"
+          aria-pressed={owning}
+          onClick={() => setOwning(!owning)}
+        >
+          {owning ? t('Done marking owned parts') : t('I own some of these…')}
+        </button>
+      )}
       {byMat.map(([mid, list]) => {
         const name = tr(list[0].materialName);
         // Said once in the summary when no board names its band yet (G-059), else per board.
@@ -315,15 +329,19 @@ function Parts() {
                           .map((id) => view.fixings?.parts.get(id))
                           .find((x) => x !== undefined)}
                       />
-                      {!readOnly && keyOf.get(r) !== undefined && (
-                        <button
-                          type="button"
-                          className="btn sm ghost own-btn"
-                          onClick={() => void askOwned(keyOf.get(r)!)}
-                        >
-                          {view.owned.marks[keyOf.get(r)!] ? t('Change owned…') : t('I own this…')}
-                        </button>
-                      )}
+                      {!readOnly &&
+                        keyOf.get(r) !== undefined &&
+                        (owning || !!view.owned.marks[keyOf.get(r)!]) && (
+                          <button
+                            type="button"
+                            className="btn sm ghost own-btn"
+                            onClick={() => void askOwned(keyOf.get(r)!)}
+                          >
+                            {view.owned.marks[keyOf.get(r)!]
+                              ? t('Change owned…')
+                              : t('I own this…')}
+                          </button>
+                        )}
                     </td>
                   </tr>
                 );

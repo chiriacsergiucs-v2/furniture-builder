@@ -318,7 +318,7 @@ export function MaterialFields() {
       band ?? undefined,
       scope !== 'part' && force,
     );
-    setMsg(
+    const said =
       scope === 'part'
         ? r.applied.length
           ? t('{part}: board set.', { part: part ? tr(part.label.split(' — ')[0]) : '' })
@@ -327,8 +327,18 @@ export function MaterialFields() {
             : t('No item is selected.')
         : r.applied.length
           ? `${t('Applied to {n|# item|# items}', { n: r.applied.length })}${r.skipped.length ? t(', {n} skipped: {list}', { n: r.skipped.length, list: r.skipped.join('; ') }) : ''}.`
-          : t('Nothing changed: {why}.', { why: r.skipped.join('; ') || t('no piece reached') }),
-    );
+          : t('Nothing changed: {why}.', { why: r.skipped.join('; ') || t('no piece reached') });
+    // A board on the whole project: the Cut list's Sheets tab opens on the new boards, the dialog closes and the
+    // result shows as a notice (G-715, user pick 2026-12-09 "After Apply, show Sheets").
+    if (scope === 'project' && r.applied.length) {
+      if (location.hash !== '#editor') location.hash = 'editor';
+      useUi.getState().setMode('build');
+      useDesign.getState().setTab('sheets');
+      useDesign.setState({ notice: said });
+      useUi.getState().setMaterialOpen(false);
+      return;
+    }
+    setMsg(said);
   };
   const toggleRole = (r: MaterialRole | RunRole) =>
     setRoles((rs) => (rs.includes(r) ? rs.filter((x) => x !== r) : [...rs, r]));

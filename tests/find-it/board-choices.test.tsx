@@ -50,8 +50,11 @@ describe.each(WIDTHS)('board choices at %ipx (find-it, ADR-164)', (width) => {
       'PAL 18 oak, 18 mm',
     );
     await user.click(within(md).getByRole('button', { name: 'Apply material' }));
-    expect(within(md).getByRole('status').textContent).toMatch(/Applied to 1 item/);
-    await user.click(within(md).getByRole('button', { name: 'Close' }));
+    // A whole-project board closes the dialog and opens the Sheets tab on the new boards (G-715).
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Material' })).toBeNull());
+    expect(await screen.findByText(/Applied to 1 item/)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^Sheets/ }).getAttribute('aria-selected')).toBe('true');
+    await user.click(await screen.findByRole('radio', { name: 'Compose' }));
 
     // Add a piece › New piece, step by step: Board starts on PAL 18 oak and lists the decor.
     const side = screen.getByRole('complementary', { name: 'Compose' });

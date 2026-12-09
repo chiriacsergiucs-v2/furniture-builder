@@ -17,6 +17,9 @@ describe.each(WIDTHS)('owned parts at %ipx (find-it, ADR-271)', (width) => {
       /^(\d+) parts in/.exec(within(panel).getByText(/parts in/).textContent!)![1];
     const before = Number(total());
 
+    // The rows carry no button until "I own some of these…" is pressed (F24, G-707).
+    expect(within(panel).queryAllByRole('button', { name: 'I own this…' })).toHaveLength(0);
+    await user.click(within(panel).getByRole('button', { name: 'I own some of these…' }));
     // A row of several identical parts asks how many; one part would be marked at once.
     await user.click(within(panel).getAllByRole('button', { name: 'I own this…' })[0]);
     const ask = await screen.findByRole('dialog');
