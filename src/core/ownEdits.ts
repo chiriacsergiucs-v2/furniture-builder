@@ -127,7 +127,7 @@ function editLabel(path: string): string {
 }
 
 /** One setting a piece changed from the catalog item it was taken from (G-620): its path and its English label. */
-export interface OriginDifference {
+interface OriginDifference {
   path: string;
   label: string;
 }
