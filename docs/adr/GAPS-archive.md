@@ -4720,6 +4720,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-588: Appearance dialog: colours and control height not editable
+
+- Status: Done (N417 built it; N541: tests/theme-colours.test.ts and tests/find-it/appearance.test.tsx 19/19, 2026-12-09)
+- Origin: N378, PR #317, 2026-11-22
+- Missing: Colour tokens and --control-h are not in the Appearance dialog: the dark set overrides colours, touch targets stay 44 px (ADR-114)
+- Request: Make the entire website variables for theming are cobfigurable in ui, font size, gaps, paddings and other relevant info
+- Questions: Should colours be editable per light and dark set? Allow --control-h below 44 px on touch screens?
+- Suggested pick: Add editable accent and primary colours for light and dark, keep --control-h fixed
+- Work: Medium
+- Impact: Medium
+- Necessity: Low
+
 ### G-589: Phone capture of room, 3D, results, Gaps and Research states
 
 - Status: Done (N443)
