@@ -90,6 +90,7 @@ import { useProblem } from '../store/problemStore';
 import { ReplaceDialog } from './Replace';
 import { SavedToCatalog, SaveToCatalogDialog } from './SaveToCatalog';
 import { NewerTemplates, TemplateNotice } from './TemplateRevision';
+import { DiffersFromOriginal } from './DiffersFromOriginal';
 import { GroupList, SelectionCard, SelectionSize } from './Selection';
 import { PieceProjectSettings, ProjectSettingsPanel } from './ProjectSettings';
 import { DefinitionListsPanel, PieceDefinitionList } from './DefinitionLists';
@@ -417,6 +418,7 @@ export function ProjectPanel({
                 </p>
               )}
               <TemplateNotice item={item} />
+              <DiffersFromOriginal item={item} />
               <SetNote item={item} />
               <LinkedCopies item={item} />
               {!(drillId === item.id && insideSelected) && (

@@ -126,6 +126,25 @@ function editLabel(path: string): string {
     .join(' ');
 }
 
+/** One setting a piece changed from the catalog item it was taken from (G-620): its path and its English label. */
+interface OriginDifference {
+  path: string;
+  label: string;
+}
+
+/**
+ * What the piece changed from its catalog template, sorted by path (G-620): the paths of `ownEdits` as labels
+ * ("interior space 3 handle"); empty for a piece with no edits or of the user's own design.
+ */
+export function differsFromOriginal(
+  item: Pick<ProjectItem, 'design' | 'ref'>,
+  families: readonly CatalogFamily[],
+): OriginDifference[] {
+  return Object.keys(ownEdits(item, families))
+    .sort((a, b) => a.localeCompare(b))
+    .map((path) => ({ path, label: editLabel(path) }));
+}
+
 /** The value as it goes into `d`: each board becomes a reference to `d`'s own copy of it (added when missing). */
 function placeBoards(d: Design, v: unknown, key = ''): { d: Design; v: unknown } {
   if (isBoardKey(key) && isBoard(v)) {
