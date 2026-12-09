@@ -112,3 +112,34 @@ export function shareIdFrom(hash: string): string | null {
   const id = hash.slice(SHARE_KEY.length);
   return /^[A-Za-z0-9_-]{22,64}$/.test(id) ? id : null;
 }
+
+/** Days an account item stays in the Trash before `purge_trash` removes it (G-228). */
+const TRASH_DAYS = 7;
+const DAY_MS = 864e5;
+
+/**
+ * Whole days left before a trashed record is removed (G-279): rounded up, so an item due later today reads 1; 0 once
+ * it is due. An unreadable date reads 0.
+ */
+export function trashDaysLeft(deletedAt: string, now: number): number {
+  const at = Date.parse(deletedAt);
+  if (!Number.isFinite(at)) return 0;
+  return Math.max(0, Math.ceil((at + TRASH_DAYS * DAY_MS - now) / DAY_MS));
+}
+
+/**
+ * The account Trash list (G-279): pieces and templates in the Trash and not yet due, most recently deleted first.
+ * Pictures are left out: they come back with the item that uses them.
+ */
+export function trashList(records: RemoteRecord[], now: number): TrashedRecord[] {
+  return records
+    .filter(
+      (r): r is TrashedRecord =>
+        r.kind !== 'image' &&
+        typeof r.deletedAt === 'string' &&
+        trashDaysLeft(r.deletedAt, now) > 0,
+    )
+    .sort((a, b) => Date.parse(b.deletedAt) - Date.parse(a.deletedAt));
+}
+
+export type TrashedRecord = RemoteRecord & { deletedAt: string };

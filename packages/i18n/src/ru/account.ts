@@ -270,4 +270,10 @@ export const ru_account = {
   'Your account is full.': 'Ваш аккаунт заполнен.',
   'Too many links in the last hour.': 'Слишком много ссылок за последний час.',
   'Google sign-in did not finish. Try again.': 'Вход через Google не завершён. Попробуйте снова.',
+  // Account Trash (G-279)
+  Trash: 'Корзина',
+  'The Trash could not be loaded.': 'Не удалось загрузить корзину.',
+  '{n|# day left|# days left}': '{n|остался # день|осталось # дня|осталось # дней}',
+  '“{name}” is back in your account. Open it from In your account.':
+    '«{name}» снова в вашем аккаунте. Откройте его в разделе «В вашем аккаунте».',
 } satisfies Record<string, string>;

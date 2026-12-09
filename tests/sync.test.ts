@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { RemoteRecord } from '../src/core/account';
-import { newShareId, shareIdFrom, shareLink } from '../src/core/account';
+import { newShareId, shareIdFrom, shareLink, trashDaysLeft, trashList } from '../src/core/account';
 import { templates } from '../src/core/design';
 import { contentHash, planSync, type AccountLink, type LocalItem } from '../src/core/sync';
 import { db, saveDesign, saveTemplate } from '../src/persist/db';
@@ -322,6 +322,51 @@ describe('sync engine with a fake server (ADR-129, ADR-137)', () => {
     expect({ ...back!.template, id: 'x' }).toEqual({ ...t, id: 'x' });
   });
 
+  it('the account Trash lists a deleted piece and Restore brings it back with its trashed pictures (G-279)', async () => {
+    const { b, server } = await signedIn();
+    const d = templates[0].create();
+    await saveDesign(d);
+    await client.sync();
+    await db.designs.delete(d.id);
+    await client.sync();
+    const trash = await client.listTrash();
+    expect(trash.map((r) => r.name)).toEqual([d.name]);
+    await client.restoreFromTrash(trash[0].id);
+    await client.sync();
+    expect([...server.records.values()].filter((r) => r.deletedAt)).toHaveLength(0);
+    expect(await client.listTrash()).toEqual([]);
+    let st: client.SyncStatus | undefined;
+    client.onSyncStatus((s) => (st = s))();
+    expect(st!.elsewhere.map((r) => r.name)).toEqual([d.name]); // open it from "In your account"
+    expect(await db.designs.count()).toBe(0); // nothing on this device changes
+
+    const pic = await b.saveRecord({
+      kind: 'image',
+      name: 'p',
+      body: { id: 'pic-1' },
+      bodySchema: 1,
+    });
+    const other = await b.saveRecord({
+      kind: 'image',
+      name: 'q',
+      body: { id: 'pic-2' },
+      bodySchema: 1,
+    });
+    const piece = await b.saveRecord({
+      kind: 'design',
+      name: 'With picture',
+      body: { parts: [{ image: { id: 'pic-1' } }] },
+      bodySchema: 3,
+    });
+    if (!pic.ok || !other.ok || !piece.ok) throw new Error('save failed');
+    for (const r of [pic, other, piece]) await b.trashRecord(r.record.id, true);
+    await client.restoreFromTrash(piece.record.id);
+    await client.sync();
+    expect(server.records.get(piece.record.id)!.deletedAt).toBeNull();
+    expect(server.records.get(pic.record.id)!.deletedAt).toBeNull();
+    expect(server.records.get(other.record.id)!.deletedAt).not.toBeNull(); // not used by it
+  });
+
   it('accounts on one device: another account’s copies are hidden, device-only items are not (ADR-142)', async () => {
     const { user } = await signedIn();
     const d = templates[0].create();
@@ -329,5 +374,34 @@ describe('sync engine with a fake server (ADR-129, ADR-137)', () => {
     await client.sync();
     expect([...(await client.otherAccountsItems('someone-else'))]).toEqual([`designs:${d.id}`]);
     expect((await client.otherAccountsItems(user.id)).size).toBe(0);
+  });
+});
+
+describe('account Trash helpers (G-279)', () => {
+  const day = 864e5;
+  const at = Date.parse('2026-12-01T12:00:00Z');
+  it('days left round up over the 7 days and reach 0 when due; a bad date reads 0', () => {
+    const del = new Date(at).toISOString();
+    expect(trashDaysLeft(del, at)).toBe(7);
+    expect(trashDaysLeft(del, at + 1)).toBe(7);
+    expect(trashDaysLeft(del, at + 6.5 * day)).toBe(1);
+    expect(trashDaysLeft(del, at + 7 * day)).toBe(0);
+    expect(trashDaysLeft(del, at + 9 * day)).toBe(0);
+    expect(trashDaysLeft('not a date', at)).toBe(0);
+  });
+  it('lists trashed pieces and templates not yet due, newest first, without pictures', () => {
+    const iso = (d: number) => new Date(at - d * day).toISOString();
+    const list = trashList(
+      [
+        remote('live', 1),
+        remote('old', 1, iso(3)),
+        remote('new', 1, iso(1)),
+        remote('due', 1, iso(8)),
+        { ...remote('pic', 1, iso(1)), kind: 'image' },
+        { ...remote('tpl', 1, iso(2)), kind: 'template' },
+      ],
+      at,
+    );
+    expect(list.map((r) => r.id)).toEqual(['new', 'tpl', 'old']);
   });
 });
