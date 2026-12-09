@@ -4,7 +4,8 @@
 // From the bare app it creates a project, adds two base cabinets and the room and measures, at 844 × 390, the plan and front view
 // drawings (each at least 120 px high), the plan's tool row against the result tabs (no overlap) and the page width
 // (no sideways scroll). At 390 × 844 it measures the same boxes and compares them with main: `--baseline` reads a file
-// this script wrote with `--json` on main; without it the main values below are used (measured 2026-12-09 on 0e22243b).
+// this script wrote with `--json` on main; without it the main values below are used (measured 2026-12-09 with the
+// taller phone plan, G-709).
 // Writes screenshots `<out dir>/sl-<w>x<h>.png`. Exit 1 when any check fails; a failing step is a FAIL, never a crash.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
@@ -28,7 +29,7 @@ const MIN_DRAWING = 120;
 // The 390 × 844 boxes on main (0e22243b), in px; replaced by `--baseline`.
 const MAIN_PORTRAIT = baselinePath
   ? JSON.parse(readFileSync(baselinePath, 'utf8'))['390x844']
-  : { plan: 110, front: 154, stage: 394, output: 0 };
+  : { plan: 196, front: 240, stage: 226, output: 0 };
 
 const tag = (vp) => `${vp.width}x${vp.height}`;
 const msg = (e) => String(e?.message ?? e).split('\n')[0];
