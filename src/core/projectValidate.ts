@@ -23,6 +23,7 @@ import {} from './nesting';
 import type {} from '@furniture-builder/nesting';
 import { t } from '@furniture-builder/i18n';
 import { validOwned } from './owned';
+import { RAIL_GAP_MAX } from './wallHung';
 
 import {
   ANGLE_SINCE,
@@ -36,6 +37,7 @@ import {
   GROUPS_SINCE,
   KITCHEN_SINCE,
   LEFTOVERS_SINCE,
+  RAIL_GAP_SINCE,
   LINKS_SINCE,
   LOCKS_SINCE,
   MAX_LEFTOVER_BOARDS,
@@ -98,8 +100,8 @@ const validBoard = (m: unknown) =>
   (m.band === undefined || bandProblems(m.band).length === 0) &&
   (m.frontBand === undefined || bandProblems(m.frontBand).length === 0);
 
-/** Project-wide settings (ADR-124): each one optional, each one checked. */
-function validateSettings(s: unknown): string[] {
+/** Project-wide settings (ADR-124): each one optional, each one checked; `version` is the project's schemaVersion. */
+function validateSettings(s: unknown, version: number): string[] {
   if (!isObj(s)) return [t('Invalid project settings')];
   const errs: string[] = [];
   for (const k of ['body', 'front', 'back'] as const)
@@ -123,6 +125,13 @@ function validateSettings(s: unknown): string[] {
     !(isInt(s.plinthHeight, 0) && (s.plinthHeight as number) <= 500)
   )
     errs.push(t('Project plinth height must be 0 to 500 mm'));
+  // The rail gap behind wall-hung pieces (ADR-318).
+  if (s.railGap !== undefined) {
+    if (version < RAIL_GAP_SINCE)
+      errs.push(t('The rail gap needs project schemaVersion {v}', { v: RAIL_GAP_SINCE }));
+    if (!(isInt(s.railGap, 0) && (s.railGap as number) <= RAIL_GAP_MAX))
+      errs.push(t('Project rail gap must be 0 to {max} mm', { max: RAIL_GAP_MAX }));
+  }
   return errs;
 }
 
@@ -622,7 +631,7 @@ export function validateProject(p: unknown): string[] {
   if (p.settings !== undefined) {
     if ((p.schemaVersion as number) < REFS_SINCE)
       errs.push(t('Project settings need project schemaVersion {v}', { v: REFS_SINCE }));
-    errs.push(...validateSettings(p.settings));
+    errs.push(...validateSettings(p.settings, p.schemaVersion as number));
   }
   if (p.runHandles !== undefined || p.sinks !== undefined) {
     if ((p.schemaVersion as number) < RUN_EXTRAS_SINCE)
@@ -856,7 +865,8 @@ function validateLists(p: Record<string, unknown>): string[] {
         errs.push(t('Invalid definition list'));
         continue;
       }
-      if (l.settings !== undefined) errs.push(...validateSettings(l.settings));
+      if (l.settings !== undefined)
+        errs.push(...validateSettings(l.settings, p.schemaVersion as number));
       ids.add(l.id);
       names.add(name);
     }

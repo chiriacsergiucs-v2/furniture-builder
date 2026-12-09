@@ -12,6 +12,7 @@ import { type Project, type ProjectItem, type ProjectSettings } from './projectD
 import type { Design, FrontStyle, Handle, Material, Mm } from './types';
 import { isObj } from './guards';
 import { listOf } from './listValues';
+import { hungBackInset, RAIL_GAP_DEFAULT, railGapOf } from './wallHung';
 
 export type SettingKey = keyof ProjectSettings;
 export const SETTING_KEYS: SettingKey[] = [
@@ -21,6 +22,7 @@ export const SETTING_KEYS: SettingKey[] = [
   'handle',
   'frontStyle',
   'plinthHeight',
+  'railGap',
 ];
 export const SETTING_LABEL: Record<SettingKey, string> = {
   body: t('Carcass board'),
@@ -29,6 +31,7 @@ export const SETTING_LABEL: Record<SettingKey, string> = {
   handle: t('Handle'),
   frontStyle: t('Front overlay'),
   plinthHeight: t('Plinth height'),
+  railGap: t('Rail gap behind the back'),
 };
 
 /** A board as one value: name, thickness, grain, picture and banding (its id does not count). */
@@ -75,12 +78,17 @@ function settingOf(d: Design, key: SettingKey): unknown {
       return (p.kind === 'cabinet' || p.kind === 'corner') && p.params.mount !== 'wall'
         ? p.params.plinthHeight
         : undefined;
+    case 'railGap':
+      // Only a wall-hung piece with an inset back has a rail gap (ADR-318).
+      return hungBackInset(d);
   }
 }
 
 /** The project's value of a setting, in the same form as `settingOf`; undefined when not set. */
 function projectValue(s: ProjectSettings | undefined, key: SettingKey): unknown {
   const v = s?.[key];
+  // The rail gap is 18 mm while no one sets it (ADR-318), so pieces hung with it follow from the start.
+  if (key === 'railGap') return v ?? RAIL_GAP_DEFAULT;
   if (v === undefined) return undefined;
   if (key === 'body' || key === 'front' || key === 'back') return boardKey(v as Material);
   if (key === 'handle') return JSON.stringify(v ?? null);
@@ -114,6 +122,11 @@ function withSetting(d: Design, key: SettingKey, s: ProjectSettings): Design {
     return {
       ...d,
       product: { ...p, params: { ...p.params, plinthHeight: v as Mm } },
+    } as Design;
+  if (key === 'railGap' && (p.kind === 'cabinet' || p.kind === 'corner'))
+    return {
+      ...d,
+      product: { ...p, params: { ...p.params, backInset: v as Mm } },
     } as Design;
   return d;
 }
@@ -237,10 +250,14 @@ export function followProject(project: Project, itemId: string, key: SettingKey)
   let changed = false;
   const items = project.items.map((it) => {
     if (it.id !== itemId) return it;
-    const s = effectiveSettings(project, it);
+    const own = effectiveSettings(project, it);
+    // The rail gap has a value while no one sets it (ADR-318): Follow project puts 18 mm back.
+    const s = key === 'railGap' ? { ...own, railGap: railGapOf(own) } : own;
     if (!s) return it;
+    const design = withSetting(it.design, key, s);
+    if (design === it.design) return it;
     changed = true;
-    return { ...it, design: withSetting(it.design, key, s) };
+    return { ...it, design };
   });
   return changed ? { ...project, items } : project;
 }

@@ -146,6 +146,11 @@ export interface ProjectSettings {
   handle?: Handle | null;
   frontStyle?: FrontStyle;
   plinthHeight?: Mm;
+  /**
+   * Space behind a wall-hung piece's back for the wall rail (ADR-318, schemaVersion 25): a piece marked wall-hung gets
+   * its back set in by it. Absent = `RAIL_GAP_DEFAULT` (18 mm).
+   */
+  railGap?: Mm;
 }
 
 /** Cabinets standing side by side that share their sides, left to right (ADR-190, schemaVersion 20). */
@@ -304,9 +309,9 @@ export interface WorktopEdge {
  * construction locks (ADR-211), the project's own seller items (ADR-210), moulding profiles, request bindings and
  * repair fillers on run requests, cut-out positions and worktop edges (ADR-209); 22 = the outlet distances the user
  * sets on the room (ADR-299); 23 = definition lists and the pieces' links to them (ADR-307); 24 = the project's own
- * leftover pieces per merged board (ADR-317).
+ * leftover pieces per merged board (ADR-317); 25 = the rail gap behind wall-hung pieces (ADR-318).
  */
-export const PROJECT_SCHEMA = 24 as const;
+export const PROJECT_SCHEMA = 25 as const;
 export const PROJECT_SCHEMAS: readonly number[] = [
   1,
   2,
@@ -331,6 +336,7 @@ export const PROJECT_SCHEMAS: readonly number[] = [
   21,
   22,
   23,
+  24,
   PROJECT_SCHEMA,
 ];
 type ProjectSchemaVersion =
@@ -357,6 +363,7 @@ type ProjectSchemaVersion =
   | 21
   | 22
   | 23
+  | 24
   | typeof PROJECT_SCHEMA;
 export const RUN_REQUESTS_SINCE = 4;
 export const MODELS_SINCE = 5;
@@ -386,6 +393,7 @@ export const OWNED_SINCE = 21;
 export const OUTLET_DISTANCES_SINCE = 22;
 export const LISTS_SINCE = 23;
 export const LEFTOVERS_SINCE = 24;
+export const RAIL_GAP_SINCE = 25;
 
 export interface Project {
   schemaVersion: ProjectSchemaVersion;

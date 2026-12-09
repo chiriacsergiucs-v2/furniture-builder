@@ -13,6 +13,7 @@ import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { InfoTip, MmField, Select, Toggle } from './controls';
 import { Icon } from './icons';
+import { RAIL_GAP_MAX, railGapOf } from '../core/wallHung';
 
 const NOT_SET = '';
 const HANDLES: Record<string, Handle | null> = {
@@ -25,7 +26,8 @@ const handleValue = (h: Handle | null | undefined) =>
   h === undefined ? NOT_SET : h === null ? 'none' : h.kind;
 
 /**
- * Project settings in Configure (ADR-124): boards, handle, front overlay and plinth height every piece follows while
+ * Project settings in Configure (ADR-124): boards, handle, front overlay, plinth height and rail gap (ADR-318) every
+ * piece follows while
  * its own value is the project's. A change reaches every following piece in one undo step; pieces with their own
  * value keep it.
  */
@@ -99,6 +101,15 @@ export function ProjectSettingsPanel() {
           onChange={(v) => apply('plinthHeight', v)}
         />
       )}
+      {/* The gap behind a wall-hung piece's back for the rail (ADR-318); 18 mm while not set. */}
+      <MmField
+        label={SETTING_LABEL.railGap}
+        value={railGapOf(s)}
+        min={0}
+        max={RAIL_GAP_MAX}
+        hint={t('Wall-hung pieces get their back set in by this much, for the wall rail.')}
+        onChange={(v) => apply('railGap', v)}
+      />
       {msg && (
         <p className="hint" role="status">
           {msg}

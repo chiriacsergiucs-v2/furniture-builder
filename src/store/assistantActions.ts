@@ -355,6 +355,11 @@ export const CATALOG: Record<string, Entry> = {
   },
   setShared: { description: 'Shared sides between the selected pieces.', args: [bool('on')] },
   setConnected: { description: 'Connect the selected pieces.', args: [bool('on')] },
+  setWallHung: {
+    description:
+      'Hang the selected pieces on the wall rail (backs set in by the rail gap), or stand them on the floor.',
+    args: [bool('on')],
+  },
 
   // ---- Materials and styles ------------------------------------------------------------------------------------------
   applyMaterial: {
