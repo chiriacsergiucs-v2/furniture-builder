@@ -28,7 +28,16 @@ import {
   saveProject,
 } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';
-import { ErrorAlert, Group, InfoTip, MmField, Segmented, Select, Toggle } from './controls';
+import {
+  ErrorAlert,
+  Group,
+  InfoTip,
+  MmField,
+  RowButton,
+  Segmented,
+  Select,
+  Toggle,
+} from './controls';
 import { Icon } from './icons';
 import { BoardBand } from './BoardBand';
 import { BoardProduct } from './SellerLinks';
@@ -125,67 +134,43 @@ export function NewDialog({
       }
     >
       {onWizard && (
-        <button type="button" className="row-btn" onClick={onWizard}>
-          <span className="glyph">
-            <Icon name="plus" />
-          </span>
-          <span>
-            <strong>{t('New piece, step by step')}</strong>
-            <span className="sub">
-              {t(
-                'Size, type, then only the questions that apply (dividers, shelves, drawers, doors, base), with suggested combinations. Saved to the Catalog.',
-              )}
-            </span>
-          </span>
-          <Icon name="chevron-right" className="chev sm" />
-        </button>
+        <RowButton
+          onClick={onWizard}
+          icon="plus"
+          heading={t('New piece, step by step')}
+          sub={t(
+            'Size, type, then only the questions that apply (dividers, shelves, drawers, doors, base), with suggested combinations. Saved to the Catalog.',
+          )}
+        />
       )}
-      <button type="button" className="row-btn" onClick={() => void newProjectOpened()}>
-        <span className="glyph">
-          <Icon name="project" />
-        </span>
-        <span>
-          <strong>{t('Project with several pieces')}</strong>
-          <span className="sub">
-            {t(
-              'A kitchen, a bedroom or a room: place pieces, then get one parts list and one set of sheets.',
-            )}
-          </span>
-        </span>
-        <Icon name="chevron-right" className="chev sm" />
-      </button>
+      <RowButton
+        onClick={() => void newProjectOpened()}
+        icon="project"
+        heading={t('Project with several pieces')}
+        sub={t(
+          'A kitchen, a bedroom or a room: place pieces, then get one parts list and one set of sheets.',
+        )}
+      />
       <ErrorAlert message={saveError} />
       {onFillWall && (
-        <button type="button" className="row-btn" onClick={onFillWall}>
-          <span className="glyph">
-            <Icon name="wall" />
-          </span>
-          <span>
-            <strong>{t('Fill a wall')}</strong>
-            <span className="sub">
-              {t(
-                "Enter a wall's width, depth and height; get suggested mixes of tall and base cabinets that fill it exactly, then refine them.",
-              )}
-            </span>
-          </span>
-          <Icon name="chevron-right" className="chev sm" />
-        </button>
+        <RowButton
+          onClick={onFillWall}
+          icon="wall"
+          heading={t('Fill a wall')}
+          sub={t(
+            "Enter a wall's width, depth and height; get suggested mixes of tall and base cabinets that fill it exactly, then refine them.",
+          )}
+        />
       )}
       {onFillRoom && (
-        <button type="button" className="row-btn" onClick={onFillRoom}>
-          <span className="glyph">
-            <Icon name="room-plan" />
-          </span>
-          <span>
-            <strong>{t('Fill the room')}</strong>
-            <span className="sub">
-              {t(
-                'Pick a room shape; get suggested mixes for every wall at once, with a corner cabinet at each inside corner, then refine them.',
-              )}
-            </span>
-          </span>
-          <Icon name="chevron-right" className="chev sm" />
-        </button>
+        <RowButton
+          onClick={onFillRoom}
+          icon="room-plan"
+          heading={t('Fill the room')}
+          sub={t(
+            'Pick a room shape; get suggested mixes for every wall at once, with a corner cabinet at each inside corner, then refine them.',
+          )}
+        />
       )}
       <RoomPresets open={open} onOpened={opened} />
       {open && (
@@ -247,42 +232,31 @@ function RoomPresets({ open, onOpened }: { open: boolean; onOpened: () => void }
   };
   return (
     <>
-      <button
-        type="button"
-        className="row-btn"
+      <RowButton
         aria-expanded={shown}
         onClick={() => setShown((v) => !v)}
-      >
-        <span className="glyph">
-          <Icon name="project" />
-        </span>
-        <span>
-          <strong>{t('Room preset')}</strong>
-          <span className="sub">
-            {t(
-              'A ready room with its pieces against the walls: a bedroom, a home office, a kitchen and desk.',
-            )}
-          </span>
-        </span>
-        <Icon name={shown ? 'chevron-down' : 'chevron-right'} className="chev sm" />
-      </button>
+        icon="project"
+        heading={t('Room preset')}
+        sub={t(
+          'A ready room with its pieces against the walls: a bedroom, a home office, a kitchen and desk.',
+        )}
+        chevron={shown ? 'chevron-down' : 'chevron-right'}
+      />
       {shown && (
         <ul className="home-list" aria-label={t('Room presets')}>
           {presets.map((pr) => (
             <li key={pr.id}>
-              <button type="button" className="row-btn" onClick={() => void use(pr.template)}>
-                <span className="glyph">
-                  <Icon name="project" />
-                </span>
-                <span>
-                  <strong>{tr(pr.name)}</strong>
-                  <span className="sub">
+              <RowButton
+                onClick={() => void use(pr.template)}
+                icon="project"
+                heading={tr(pr.name)}
+                sub={
+                  <>
                     {t('{n|# piece|# pieces}', { n: pr.template.items.length })}
                     {t(', with the room')}
-                  </span>
-                </span>
-                <Icon name="chevron-right" className="chev sm" />
-              </button>
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>

@@ -9,8 +9,7 @@ import { pieceName, type Project } from '../core/project';
 import { groupOf, sameIds, type Group } from '../core/selection';
 import { useDesign } from '../store/designStore';
 import { askConfirm } from './Confirm';
-import { InfoTip, MmField, Segmented, Toggle } from './controls';
-import { Icon } from './icons';
+import { InfoTip, MmField, RowButton, Segmented, Toggle } from './controls';
 import { MoveToButtons } from './MoveTo';
 import { useGroupsOn } from './DrawerGroups';
 
@@ -434,18 +433,13 @@ export function GroupList() {
           const on = sameIds(ids, g.itemIds);
           return (
             <li key={g.id} className="group-row">
-              <button
-                type="button"
-                className={`row-btn ${on ? 'on' : ''}`}
+              <RowButton
+                className={on ? 'on' : ''}
                 aria-pressed={on}
                 onClick={() => selectItems(g.itemIds)}
-              >
-                <span>
-                  <strong>{g.name}</strong>
-                  <span className="sub">{t('{n|# piece|# pieces}', { n: g.itemIds.length })}</span>
-                </span>
-                <Icon name="chevron-right" className="chev sm" />
-              </button>
+                heading={g.name}
+                sub={t('{n|# piece|# pieces}', { n: g.itemIds.length })}
+              />
               <button
                 type="button"
                 className="btn sm ghost"

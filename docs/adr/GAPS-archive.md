@@ -4405,6 +4405,19 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-542: Picture and row validation on file import and restore (security M-1, M-4)
+
+- Status: Done (built in N407; N536 re-run 2026-12-09: tests/backup.test.ts 'restore checks each row against its table (G-542)' and tests/picture-import.test.ts pass)
+- Origin: security health 2026-11-18 M-1, M-4, .tmp/current/security-scan-report.md
+- Missing: File pictures stored without decoding or re-encoding (src/persist/images.ts:128); backup restore inserts non-design rows with only a string check (src/core/backup.ts:211-219)
+- Request: Route file pictures through the decode/re-encode path; validate rows per table
+- Questions: Approach for stricter picture and row validation on import and restore?
+- Suggested pick: User approves approach (ADR-011 implication)
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+- Note: User 2026-11-27: re-encode file pictures through the decode path and validate restored rows per table.
+
 ### G-544: Security low items: migration grants, workflow pins, dev dependency advisories, localhost redirect (security L-2, L-4, L-5, L-6)
 
 - Status: Done (N410)
@@ -4538,6 +4551,19 @@ highest id in either file.
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-565: Re-encode or sniff pictures inside imported files
+
+- Status: Done (N536: magic-byte check and cap built in N407; cap set to 500 in src/core/surface.ts; tests/picture-import.test.ts 12/12 pass, 2026-12-09)
+- Origin: Security health check round 1, 2026-11-19 (L-2)
+- Missing: src/persist/images.ts:105-135 stores pictures from imported design or project files without matching declared type to bytes and without a picture-count cap (suspicion, not exploited)
+- Request: /health-security, loop prompt; user approved Medium only
+- Questions: Is a picture-count cap acceptable, and what value (not a physical fact)?
+- Suggested pick: Sniff magic bytes and cap the count (Work Medium, Value Low)
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+- Note: Covered with G-542 by the user's 2026-11-27 pick (re-encode, which also sniffs and caps).
 
 ### G-566: Pin GitHub Actions by commit SHA
 
@@ -4720,6 +4746,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-588: Appearance dialog: colours and control height not editable
+
+- Status: Done (N417 built it; N541: tests/theme-colours.test.ts and tests/find-it/appearance.test.tsx 19/19, 2026-12-09)
+- Origin: N378, PR #317, 2026-11-22
+- Missing: Colour tokens and --control-h are not in the Appearance dialog: the dark set overrides colours, touch targets stay 44 px (ADR-114)
+- Request: Make the entire website variables for theming are cobfigurable in ui, font size, gaps, paddings and other relevant info
+- Questions: Should colours be editable per light and dark set? Allow --control-h below 44 px on touch screens?
+- Suggested pick: Add editable accent and primary colours for light and dark, keep --control-h fixed
+- Work: Medium
+- Impact: Medium
+- Necessity: Low
+
 ### G-589: Phone capture of room, 3D, results, Gaps and Research states
 
 - Status: Done (N443)
@@ -4882,6 +4920,18 @@ highest id in either file.
 - Questions: Break it as part of the G-548 types.ts split?
 - Suggested pick: Break it in the G-548 split
 - Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-614: Row-button body repeated in 9 UI files
+
+- Status: Done (N542: `RowButton` in `src/ui/controls.tsx` replaces 19 row-button bodies in 9 files; tests/row-button.test.tsx 3/3 compares its markup with the old inline markup; vitest related 168 files, 909 tests passed, 2026-12-09)
+- Origin: G-570 remainder (N441), 2026-11-27
+- Missing: The row-button body (glyph, title, sub line, chevron) repeats 17 times in 9 UI files with variants (picture or icon, number sub lines, extra lines, drag props); it may be what the original reuse M6 meant
+- Request: Reuse health check round 1
+- Questions: Extract one RowButton with slots?
+- Suggested pick: Extract RowButton with slots for the glyph and sub lines, no visible change
+- Work: Medium
 - Impact: Low
 - Necessity: Low
 

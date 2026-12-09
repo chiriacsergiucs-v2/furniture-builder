@@ -10,10 +10,10 @@ import type { Axis, BoardFinish, Face, MaterialImage, Mm, Panel } from './types'
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 type ImageType = (typeof IMAGE_TYPES)[number];
 /**
- * Most pictures one imported design, project or template file may carry (G-565, not a physical fact); pictures past it
- * are skipped and reported.
+ * Most pictures one imported design, project or template file may carry (G-565, not a physical fact; 500 decided
+ * 2026-12-09, N536, was 200 in N407); pictures past it are skipped and reported.
  */
-export const MAX_FILE_PICTURES = 200;
+export const MAX_FILE_PICTURES = 500;
 /** Larger files are refused before decoding (phones run out of memory on huge photos). */
 export const MAX_IMAGE_BYTES = 30 * 1024 * 1024;
 /** Longest edge kept after import; larger pictures are scaled down, keeping their proportions. */

@@ -15,7 +15,7 @@ import { projectTemplateFile } from '../persist/projectTemplateFile';
 import { useDesign } from '../store/designStore';
 import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
-import { Toggle } from './controls';
+import { RowButton, Toggle } from './controls';
 import { Icon } from './icons';
 import { t } from '@furniture-builder/i18n';
 
@@ -301,25 +301,19 @@ export function ProjectTemplateList({
         <ul className="home-list">
           {rows.map((pt) => (
             <li key={pt.id} className={manage ? 'with-actions' : undefined}>
-              <button
-                type="button"
-                className="row-btn"
+              <RowButton
                 disabled={busy}
                 onClick={() => choose({ kind: 'create', template: pt })}
-              >
-                <span className="glyph">
-                  <Icon name="project" />
-                </span>
-                <span>
-                  <strong>{pt.name}</strong>
-                  <span className="sub">
+                icon="project"
+                heading={pt.name}
+                sub={
+                  <>
                     {t('{n|# piece|# pieces}', { n: pt.items.length })}
                     {pt.room ? t(', with the room') : ''}
                     {pt.runRecipe ? t(', run parts suggested') : ''}
-                  </span>
-                </span>
-                <Icon name="chevron-right" className="chev sm" />
-              </button>
+                  </>
+                }
+              />
               {manage && (
                 <span className="row-actions">
                   <button

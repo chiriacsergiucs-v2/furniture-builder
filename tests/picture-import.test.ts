@@ -122,6 +122,46 @@ describe('pictures in an imported file (G-542, G-565)', () => {
   });
 });
 
+describe('picture checks on import, decided values (G-565, N536)', () => {
+  it('the cap is 500 pictures per file', () => {
+    expect(MAX_FILE_PICTURES).toBe(500);
+  });
+
+  it('a PNG declared as JPEG is refused and reported; a valid JPEG passes', async () => {
+    const { seen, encode } = encoder();
+    const { problems } = await takePictures(
+      { pictures: [pic('img-liar', 'image/jpeg', PNG), pic('img-ok', 'image/jpeg', JPEG)] },
+      db,
+      encode,
+    );
+    expect(problems).toEqual(['A picture was skipped: picture bytes do not match its type.']);
+    expect(seen).toEqual(['img-ok.jpg:image/jpeg:7']);
+    expect(await loadImage('img-liar')).toBeUndefined();
+    expect(await loadImage('img-ok')).toBeTruthy();
+  });
+
+  it('500 pictures are all read', async () => {
+    const { seen, encode } = encoder();
+    const many = Array.from({ length: 500 }, (_, i) => pic(`img-${i}`));
+    const { problems } = await takePictures({ pictures: many }, db, encode);
+    expect(problems).toEqual([]);
+    expect(seen).toHaveLength(500);
+    expect(await db.images.count()).toBe(500);
+  });
+
+  it('a file with 501 pictures refuses the one over the cap and reports it', async () => {
+    const { seen, encode } = encoder();
+    const many = Array.from({ length: 501 }, (_, i) => pic(`img-${i}`));
+    const { problems } = await takePictures({ pictures: many }, db, encode);
+    expect(problems).toEqual([
+      'The file holds 501 pictures; 1 over the limit of 500 were skipped.',
+    ]);
+    expect(seen).toHaveLength(500);
+    expect(await loadImage('img-500')).toBeUndefined();
+    expect(await db.images.count()).toBe(500);
+  });
+});
+
 describe('pictures in a backup (G-542)', () => {
   const row = (id: string, bytes = JPEG) => ({
     path: `images/${id}.json`,
