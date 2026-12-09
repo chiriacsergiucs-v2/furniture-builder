@@ -22,7 +22,6 @@ import {
   bandOffers,
   boardOffers,
   boardPatch,
-  loadSellerCatalogs,
   type Offer,
   type SellerCatalog,
 } from '../core/sellers';
@@ -34,7 +33,6 @@ import { InfoTip, MmField, rovingKeys, rovingTab, Select } from './controls';
 import { Dialog } from './Dialogs';
 import { StyleSuggestions } from './History';
 import { useUi } from '../store/uiStore';
-import { useCatalogFinder } from '../store/useCatalogFinder';
 import { Icon } from './icons';
 import { ProductPicker } from './ProductPicker';
 import { sellerPicture } from './SellerLinks';
@@ -142,7 +140,7 @@ export function MaterialFields() {
       .then(setDecors)
       .catch(() => setDecors([]));
   }, []);
-  // Edge band (ADR-188): keep the board's, a band of the project, a seller's, or your own.
+  // Edge band (ADR-188): keep the board's, a band of the project, one picked from a seller, or your own.
   const [bandChoice, setBandChoice] = useState(KEEP);
   const [own, setOwn] = useState<{
     kind: EdgeBandKind;
@@ -155,21 +153,9 @@ export function MaterialFields() {
     width: 22,
     code: '',
   });
-  // With the catalog finder on (ADR-291, G-584) a seller's band is picked in the product picker, not listed in the select.
-  const [finder] = useCatalogFinder();
+  // A seller's band is picked in the product picker ("Band from a seller"), never listed in the select (G-584).
   const [picker, setPicker] = useState(false);
   const [picked, setPicked] = useState<{ b: EdgeBand; name: string } | null>(null);
-  const [cats, setCats] = useState<SellerCatalog[]>([]);
-  useEffect(() => {
-    if (finder) return;
-    let live = true;
-    loadSellerCatalogs()
-      .then((c) => live && setCats(c))
-      .catch(() => live && setCats([]));
-    return () => {
-      live = false;
-    };
-  }, [finder]);
 
   const run = useMemo(
     () => (inProject && itemId ? runOf(project, itemId) : null),
@@ -264,18 +250,6 @@ export function MaterialFields() {
     () => projectBands(inProject ? project : null, target),
     [inProject, project, target],
   );
-  const sellerBands = useMemo(
-    () =>
-      chosen && !finder
-        ? bandOffers(cats, chosen.board)
-            .slice(0, 20)
-            .flatMap((o) => {
-              const b = bandFromOffer(o);
-              return b ? [{ b, name: o.p.n }] : [];
-            })
-        : [],
-    [cats, chosen, finder],
-  );
   const badThickness = own.thickness.trim() !== '' && parseTenths(own.thickness) === null;
   const ownBand: EdgeBand | null = (() => {
     const th = parseTenths(own.thickness);
@@ -295,9 +269,7 @@ export function MaterialFields() {
         ? ownBand
         : bandChoice === PICKED
           ? picked?.b
-          : bandChoice.startsWith('seller:')
-            ? sellerBands[Number(bandChoice.slice(7))]?.b
-            : bands.find((b) => `band:${bandKey(b)}` === bandChoice);
+          : bands.find((b) => `band:${bandKey(b)}` === bandChoice);
   const board = chosen?.board;
   const pickerOffers = useCallback(
     (c: SellerCatalog[], q: string) => (board ? bandOffers(c, board, q) : []),
@@ -584,10 +556,6 @@ export function MaterialFields() {
         options={[
           { value: KEEP, label: t("Keep the board's band") },
           ...bands.map((b) => ({ value: `band:${bandKey(b)}`, label: bandText(b) })),
-          ...sellerBands.map((s, i) => ({
-            value: `seller:${i}`,
-            label: t('{band} (seller: {name})', { band: bandText(s.b), name: s.name }),
-          })),
           ...(picked
             ? [
                 {
@@ -606,7 +574,7 @@ export function MaterialFields() {
           setMsg(null);
         }}
       />
-      {finder && board && (
+      {board && (
         <div className="seller-row">
           <button type="button" className="btn sm outline" onClick={() => setPicker(true)}>
             <Icon name="search" className="sm" />
