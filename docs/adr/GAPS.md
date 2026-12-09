@@ -1334,19 +1334,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Low
 - Note: Suggested pick accepted (revisit when a new capability lands); auto-accepted 2026-11-27.
 
-### G-565: Re-encode or sniff pictures inside imported files
-
-- Status: Open
-- Origin: Security health check round 1, 2026-11-19 (L-2)
-- Missing: src/persist/images.ts:105-135 stores pictures from imported design or project files without matching declared type to bytes and without a picture-count cap (suspicion, not exploited)
-- Request: /health-security, loop prompt; user approved Medium only
-- Questions: Is a picture-count cap acceptable, and what value (not a physical fact)?
-- Suggested pick: Sniff magic bytes and cap the count (Work Medium, Value Low)
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-- Note: Covered with G-542 by the user's 2026-11-27 pick (re-encode, which also sniffs and caps).
-
 ### G-569: Share find-it helpers in tools/lib/harness.mjs
 
 - Status: Open

@@ -4539,6 +4539,19 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-565: Re-encode or sniff pictures inside imported files
+
+- Status: Done (N536: magic-byte check and cap built in N407; cap set to 500 in src/core/surface.ts; tests/picture-import.test.ts 12/12 pass, 2026-12-09)
+- Origin: Security health check round 1, 2026-11-19 (L-2)
+- Missing: src/persist/images.ts:105-135 stores pictures from imported design or project files without matching declared type to bytes and without a picture-count cap (suspicion, not exploited)
+- Request: /health-security, loop prompt; user approved Medium only
+- Questions: Is a picture-count cap acceptable, and what value (not a physical fact)?
+- Suggested pick: Sniff magic bytes and cap the count (Work Medium, Value Low)
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+- Note: Covered with G-542 by the user's 2026-11-27 pick (re-encode, which also sniffs and caps).
+
 ### G-566: Pin GitHub Actions by commit SHA
 
 - Status: Done (N400)
