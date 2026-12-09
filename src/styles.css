@@ -2871,9 +2871,6 @@ table.buy {
 .start-head .list-head {
   margin-right: auto;
 }
-.start-group h4 {
-  margin: 0 0 var(--s-1);
-}
 
 .catalog-toolbar {
   display: flex;

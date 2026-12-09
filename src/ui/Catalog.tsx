@@ -23,7 +23,6 @@ import { variantSize } from '../core/catalog/size';
 import { templates } from '../core/design';
 import type { Design } from '../core/types';
 import { useTemplates } from '../store/templatesStore';
-import { useCatalogFinder } from '../store/useCatalogFinder';
 import {
   finderFamilies,
   finderRooms,
@@ -269,12 +268,11 @@ interface StartProps {
 
 /**
  * "Start from" (ADR-032) in New and in a project's "Add a piece": every catalog item, with search. Picking one makes an
- * independent copy with its origin recorded. With the catalog finder on (ADR-291, G-584) the items show in the finder's
- * grid with its Room and Type filters; with it off, grouped by room or type as before.
+ * independent copy with its origin recorded. The items show in the catalog finder's grid with its Room and Type filters
+ * (ADR-291), whichever way More › Catalog finder is set: the grouped list is gone from here (G-584).
  */
 export function StartFrom(props: StartProps) {
-  const [finder] = useCatalogFinder();
-  return finder ? <StartFinder {...props} /> : <StartGrouped {...props} />;
+  return <StartFinder {...props} />;
 }
 
 /** The text of one Start from item: its name, summary, built-in description and Romanian name. */
@@ -298,22 +296,13 @@ function StartItemText({ f, v }: { f: ViewFamily; v: CatalogVariant }) {
   );
 }
 
-/** The head of Start from: its title with the count of ready items, the grouping when asked, and Open the Catalog. */
-function StartHead({
-  total,
-  onBrowse,
-  children,
-}: {
-  total: number;
-  onBrowse?: () => void;
-  children?: ReactNode;
-}) {
+/** The head of Start from: its title with the count of ready items, and Open the Catalog. */
+function StartHead({ total, onBrowse }: { total: number; onBrowse?: () => void }) {
   return (
     <div className="start-head">
       <h3>
         {t('Start from')} <span className="count">{t('{n} ready items', { n: total })}</span>
       </h3>
-      {children}
       {onBrowse && (
         <button type="button" className="btn sm" onClick={onBrowse}>
           <Icon name="catalog" className="sm" />
@@ -405,62 +394,6 @@ function StartFinder({ onPick, onBrowse, dragFor }: StartProps) {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-/** Start from grouped by room or type (ADR-032): the layout while the catalog finder is off. */
-function StartGrouped({ onPick, onBrowse, dragFor }: StartProps) {
-  const families = useCatalog();
-  const [grouping, setGrouping] = useGrouping();
-  const [query, setQuery] = useState('');
-  const q = query.trim().toLowerCase();
-  const groups = useMemo(
-    () => groupFamilies(startFamilies(families) as ViewFamily[], grouping),
-    [families, grouping],
-  );
-  const total = useMemo(
-    () => startFamilies(families).reduce((n, f) => n + f.variants.filter(insertable).length, 0),
-    [families],
-  );
-  return (
-    <div className="start-from">
-      <StartHead total={total} onBrowse={onBrowse}>
-        <GroupToggle value={grouping} onChange={setGrouping} />
-      </StartHead>
-      <StartSearch value={query} onChange={setQuery} />
-      {groups.map((g) => {
-        const rows = g.items.flatMap(({ family: f }) =>
-          f.variants.filter((v) => insertable(v) && matches(f, v, q)).map((v) => ({ f, v })),
-        );
-        if (!rows.length) return null;
-        return (
-          <section key={g.key} className="start-group" aria-label={g.label}>
-            <h4 className="list-head">
-              {g.label} <span className="count">{rows.length}</span>
-            </h4>
-            <ul className="template-list template-grid">
-              {rows.map(({ f, v }) => (
-                <li key={`${g.key}:${f.id}:${v.id}`}>
-                  <button
-                    type="button"
-                    className="row-btn"
-                    {...dragFor?.(() => insertVariant(f, v, now()))}
-                    onClick={() => {
-                      const d = insertVariant(f, v, now());
-                      if (d) onPick(d);
-                    }}
-                  >
-                    <ItemPicture f={f} v={v} className="thumb" width={64} height={44} alt="" />
-                    <StartItemText f={f} v={v} />
-                    <Icon name="chevron-right" className="chev sm" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </div>
   );
 }

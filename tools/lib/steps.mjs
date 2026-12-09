@@ -181,14 +181,10 @@ export async function tapTo(page, loc, depth) {
 
 /**
  * The item buttons of Start from in `scope` (the Add a piece or New dialog), optionally only those whose text has
- * `text` (a string or a RegExp). With the catalog finder on (the default since ADR-291, G-584) they are the tiles of
- * the list "Start from"; with it off, the grouped rows (`.start-group .row-btn`).
+ * `text` (a string or a RegExp): the tiles of the list "Start from", the catalog finder's grid in every mode (G-584).
  */
 export function catalogRows(scope, text) {
-  const rows = scope
-    .getByRole('list', { name: 'Start from' })
-    .getByRole('button')
-    .or(scope.locator('.start-group .row-btn'));
+  const rows = scope.getByRole('list', { name: 'Start from' }).getByRole('button');
   return text === undefined ? rows : rows.filter({ hasText: text });
 }
 
