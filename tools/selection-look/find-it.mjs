@@ -90,7 +90,20 @@ for (const width of [1280, 390]) {
   share = await outlineShare();
   check(
     width,
-    '3rd tap: "Whole cabinet" again, outlined round the piece, nothing faded',
+    // The innermost space stays (ADR-314; it went back to the whole piece before).
+    '3rd tap: the bay stays, only the bay outlined',
+    /^(?:[A-Za-z]+: )?Shelves$/.test(await said()) && share < 0.6 && (await faded()) > 0,
+    `${await said()}, outline ${share.toFixed(2)}`,
+  );
+  // Esc goes up one level at a time (ADR-269), back to the whole piece.
+  for (let i = 0; i < 3 && (await said()) !== 'Whole cabinet'; i++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+  }
+  share = await outlineShare();
+  check(
+    width,
+    'Esc back to "Whole cabinet", outlined round the piece, nothing faded',
     (await said()) === 'Whole cabinet' && share > 0.95 && (await faded()) === 0,
     `${await said()}, outline ${share.toFixed(2)}`,
   );
@@ -140,8 +153,8 @@ for (const width of [1280, 390]) {
   }
   check(
     width,
-    '3D: whole piece → the bay → whole piece again',
-    /^Whole cabinet → (?:[A-Za-z]+: )?Shelves → Whole cabinet$/.test(titles.join(' → ')),
+    '3D: whole piece → the bay → the bay stays (ADR-314)',
+    /^Whole cabinet → ((?:[A-Za-z]+: )?Shelves) → \1$/.test(titles.join(' → ')),
     titles.join(' → '),
   );
   check(

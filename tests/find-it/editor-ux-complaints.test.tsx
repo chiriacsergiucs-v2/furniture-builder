@@ -145,14 +145,15 @@ describe('complaints (1) and (3): breadcrumb and Contents at 390 px (ADR-312)', 
 
   // "A deeper space reads piece / … / level, and a tapped crumb selects" removed (user 2026-12-07): no path.
 
-  it('a third tap on the same spot goes back to the whole piece', async () => {
+  it('a third tap on the same spot stays on the space (ADR-314)', async () => {
     const { user } = await open();
     await freshPiece(user);
     const c = counter(user);
     await tapUntilContents(c);
+    const before = peekRow()!.textContent;
     await c.enter(spaces()[0]);
-    expect(whatGoesHere()).toBeNull();
-    expect(peekRow()!.textContent).toBe('Selected: Whole cabinet');
+    expect(whatGoesHere()).not.toBeNull();
+    expect(peekRow()!.textContent).toBe(before);
   });
 
   it('the quick counts on the drawing change the shelves in one tap from a selected space', async () => {
@@ -178,7 +179,7 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
     expect(within(drawing()).getByRole('radiogroup', { name: 'View' })).toBeTruthy();
   });
 
-  it('in a project with a piece selected the peek row holds Edit and Duplicate, each name once', async () => {
+  it('in a project with a piece selected the peek row holds Results, Edit and Duplicate, each name once', async () => {
     const { user } = await open();
     await projectWithTwoPieces(user);
     await skipHints(user);
@@ -188,8 +189,8 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
         .getAllByRole('button')
         .map(label)
         .filter((n) => !n.startsWith('Selected') && n !== 'Resize the sheet'),
-      // Add and Turn left this row (user 2026-12-07).
-    ).toEqual(['Edit Base cabinet, 1 door', 'Duplicate Base cabinet, 1 door']);
+      // Add and Turn left this row (user 2026-12-07); Results opens the results card (ADR-314).
+    ).toEqual(['Results', 'Edit Base cabinet, 1 door', 'Duplicate Base cabinet, 1 door']);
     expect(screen.getAllByRole('button', { name: 'Edit Base cabinet, 1 door' })).toHaveLength(1);
   });
 });

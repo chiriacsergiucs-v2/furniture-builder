@@ -151,8 +151,9 @@ describe.each(WIDTHS)('model diagnostics at %ipx (find-it, ADR-196)', (width) =>
     await user.click(screen.getByRole('button', { name: /^Edit the interior/ }));
     const front = screen.getByRole('radiogroup', { name: 'Front' });
     await user.click(within(front).getByRole('radio', { name: 'None' }));
+    // Up to the whole piece (taps stay on the innermost space since ADR-314; Esc goes one level up, ADR-203).
     screen.getByRole('button', { name: /space, \d+ by \d+ mm$/ }).focus();
-    await user.keyboard('{Enter}');
+    await user.keyboard('{Escape}');
     const card = await screen.findByRole('group', { name: 'Quick counts' });
     await user.click(within(card).getByRole('button', { name: 'More vertical dividers' }));
     await user.click(screen.getByRole('button', { name: /^Edit the interior/ }));

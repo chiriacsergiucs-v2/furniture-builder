@@ -26,13 +26,16 @@ export function pathAt(model: FurnitureModel, x: Mm, y: Mm): string[] {
   return path;
 }
 
-/** The selection after a tap at (x, y): whole piece first, then one level smaller per tap, then the whole piece again. */
+/**
+ * The selection after a tap at (x, y): whole piece first, then one level smaller per tap, staying on the innermost space
+ * (ADR-314, user 2026-12-09; it wrapped back to the whole piece before, ADR-083, G-051).
+ */
 export function drill(model: FurnitureModel, x: Mm, y: Mm, current: Selection): Selection {
   if (!insidePiece(model, x, y)) return undefined;
   if (current === undefined) return null;
   const full: (string | null)[] = [null, ...pathAt(model, x, y)];
   const at = full.indexOf(current);
-  if (at >= 0) return at + 1 < full.length ? full[at + 1] : null;
+  if (at >= 0) return at + 1 < full.length ? full[at + 1] : full[at];
   // A tap elsewhere: go to where the two paths part, then one level down (a sibling bay, not the whole piece).
   const sel = model.spaces.find((s) => s.nodeId === current && s.view !== 'side');
   if (!sel) return full[1] ?? null;

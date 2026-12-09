@@ -41,8 +41,8 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     expect(useDesign.getState().selectedId).toBe(root?.nodeId);
     const front = await screen.findByRole('radiogroup', { name: 'Front' });
     await user.click(within(front).getByRole('radio', { name: 'Door' }));
-    // A divided space asks where the front goes (N501): one door across the whole space here.
-    await user.click(await screen.findByRole('button', { name: 'Whole space' }));
+    // A divided space gets one door across the whole space at once, with Undo (ADR-314).
+    expect(await screen.findByText(/^One front across the whole space/)).toBeTruthy();
     expect(await screen.findByRole('radiogroup', { name: 'Handles on the doors' })).toBeTruthy();
 
     // Back to the drawer bank: no Front, no handles, and the reason.
@@ -57,7 +57,7 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     expect(await screen.findByRole('radiogroup', { name: 'Front' })).toBeTruthy();
   });
 
-  it('Sideboard › Compose › Interior › Flap › Each section: a flap on each section, none across, no nested doors (N501)', async () => {
+  it('Sideboard › Compose › Interior › Flap › Put one on each section: a flap on each section, none across, no nested doors (N501)', async () => {
     const { user } = await renderApp(width);
     await user.click(await screen.findByRole('button', { name: 'New single piece' }));
     const dialog = await screen.findByRole('dialog');
@@ -71,12 +71,11 @@ describe.each(WIDTHS)('doors and handles inside doors at %ipx (find-it, N109)', 
     await user.click(await screen.findByRole('treeitem', { name: /^Interior/ }));
     const front = await screen.findByRole('radiogroup', { name: 'Front' });
     await user.click(within(front).getByRole('radio', { name: 'Flap' }));
+    // One across first (ADR-314); the notice puts one on each section instead.
     expect(
-      await screen.findByText(
-        /This space is divided into 3 sections\. Put the front on each section/,
-      ),
+      await screen.findByText(/^One front across the whole space \(3 sections\)/),
     ).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Each section' }));
+    await user.click(screen.getByRole('button', { name: 'Put one on each section' }));
     expect(
       await screen.findByText('Each section has its own front: select a section to change it.'),
     ).toBeTruthy();

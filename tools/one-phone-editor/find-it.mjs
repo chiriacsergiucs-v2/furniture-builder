@@ -76,7 +76,7 @@ for (const width of [360, 390]) {
   // A piece just made starts with the sheet at Half (flow cost audit 2026-12-08, P1).
   check(width, 'the handle reads Half before a tap', (await sheetStop(page)) === 'Half');
 
-  // 2. A tap on a space opens the sheet at Half (40 % of the height); the drawing re-frames above it.
+  // 2. A tap on a space opens the sheet at Half (60 % of the height, ADR-314); the drawing re-frames above it.
   await tapTo(page, page.locator('.el-space').first(), 2);
   await page.waitForTimeout(400);
   check(
@@ -88,8 +88,8 @@ for (const width of [360, 390]) {
   let d = await box(drawing);
   check(
     width,
-    'the half sheet is about 40 % of the height',
-    Math.abs(s.height - height * 0.4) <= 4,
+    'the half sheet is about 60 % of the height',
+    Math.abs(s.height - height * 0.6) <= 4,
     `${Math.round(s.height)} px`,
   );
   check(

@@ -5526,6 +5526,42 @@ highest id in either file.
 - Impact: Low
 - Necessity: Medium
 
+### G-698: Phone Cut list results inside the drawer (flow cost P6)
+
+- Status: Done (2026-12-09, N525, ADR-314: the Cut list place stays; a Results button in the phone peek row opens the results card, checked at 360 and 390 px on the preview build)
+- Origin: N514
+- Missing: On a phone the results are still their own place (Cut list); the next edit first goes back to Editor (+2 per flow). The Results group already opens each output as a card over the drawing (ADR-288); P6 would route Cut list there or drop the place
+- Request: Flow cost plan P1-P14 (user 2026-12-08)
+- Questions: Keep the Cut list place and also open results in the drawer, or remove the place from the phone bar?
+- Suggested pick: Keep the place; add a Results shortcut in the peek row
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-699: Front on a divided space: default instead of the question (flow cost P10, P-b)
+
+- Status: Done (2026-12-09, N525, ADR-314: one front across the whole space at once, with Undo and "Put one on each section" in the notice; tools/section-fronts/find-it.mjs 11/11)
+- Origin: N514
+- Missing: Pair, Sliding or Door on a divided space still asks 'each section, or one across the whole space?'; P10 asked for Undo instead of the prompt, which needs a default choice
+- Request: Flow cost plan P10 (user 2026-12-08)
+- Questions: Which default: one front across the whole space, or one on each section?
+- Suggested pick: One across the whole space, with Undo and a 'Put one on each section' link in the notice
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low-medium
+
+### G-701: Phone sheet hides primary actions and fields (F5, F6, F13)
+
+- Status: Done (2026-12-09, N525, ADR-314 with N517: Half sheet at 60 %, body 448 px at 390 x 844; Apply pinned and search sticky since N517; tools/one-phone-editor/find-it.mjs 40/40)
+- Origin: N515
+- Missing: Half sheet body is 280 px; Apply material and the Width field sit below the bottom nav; catalog search is below the fold and the keyboard hides results (F5, F6, F13)
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: Raise Half to ~60 % or pin the primary action?
+- Suggested pick: Pin primary actions to the sheet bottom; search first and sticky
+- Work: Medium-high
+- Impact: High
+- Necessity: High
+
 ### G-702: Phone quick counts and Cut List place lose room to the stage and sheet (F9, F16)
 
 - Status: Done (2026-12-09, N519: in Compose the quick-count card docks above the view with 44 × 44 steppers, each hit-testing to itself; with a results tab open the Build stage is 28vh, so the Sheets layout starts at y 659, before 777; measured on the preview build at 390 px)
@@ -5561,3 +5597,15 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-706: Touch selection and Move drag imprecise (F8, F20, F21)
+
+- Status: Done (2026-12-09, N525, ADR-314: a touch Move drag moves only the selected piece (CDP touch drag on the preview build); taps stop at the deepest space (drill-select 26/26, selection-look 21/21); the rest is G-708)
+- Origin: N515
+- Missing: Move drag on touch grabs the piece under the finger, moves 80 px to 1090 mm and leaves the frame; 3D taps wrap between whole and space; drawing taps wrap back to Whole cabinet on the 3rd tap; editor opens on 3D (F8, F20, F21)
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: Open a single piece on Front by default?
+- Suggested pick: Drag only the selected piece; lower touch gain; stop drill-in at the deepest space
+- Work: Medium-high
+- Impact: High
+- Necessity: Medium-high

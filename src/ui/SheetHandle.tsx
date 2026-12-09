@@ -9,7 +9,7 @@ const PEEK_PX = 56;
 /** A move under this many pixels is a tap, not a drag (ADR-211). */
 const TAP_PX = 8;
 
-/** The height of each stop in pixels for this window: half is 40 % of the height (N82), full reaches the top bar. */
+/** The height of each stop in pixels for this window: half is 60 % of the height (ADR-314; 40 % before, N82), full reaches the top bar. */
 function stopHeights(side: HTMLElement): Record<SheetStop, number> {
   const vh = window.innerHeight;
   const style = getComputedStyle(side.ownerDocument.documentElement);
@@ -18,7 +18,7 @@ function stopHeights(side: HTMLElement): Record<SheetStop, number> {
     return Number.isFinite(v) && v > 0 ? v : fallback;
   };
   const full = Math.max(PEEK_PX, vh - px('--bar-h', 50) - px('--actions-h', 64));
-  return { peek: PEEK_PX, half: Math.min(full, Math.round(vh * 0.4)), full };
+  return { peek: PEEK_PX, half: Math.min(full, Math.round(vh * 0.6)), full };
 }
 
 function nearestStop(h: number, heights: Record<SheetStop, number>): SheetStop {

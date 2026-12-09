@@ -61,6 +61,18 @@ function Notice() {
           {t('Undo')}
         </button>
       )}
+      {notice.alt && (
+        <button
+          type="button"
+          className="btn ghost sm"
+          onClick={() => {
+            notice.alt!.run();
+            setNotice(null);
+          }}
+        >
+          {notice.alt.label}
+        </button>
+      )}
       <button
         type="button"
         className="btn icon ghost sm"
