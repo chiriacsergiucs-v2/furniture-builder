@@ -378,3 +378,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-314](../adr-done/ADR-314-phone-editor-touch-picks.md) | Phone editor touch picks: taller sheet, fronts at once, taps stop at the deepest space | ADR-083, ADR-093, ADR-112, ADR-312 | ✅ Implemented |
 | [ADR-315](../adr-done/ADR-315-mirror-sliding-doors-as-a-true-mirror-image.md) | Mirror sliding doors as a true mirror image | ADR-037, ADR-069, ADR-205 | ✅ Implemented |
 | [ADR-316](../adr-done/ADR-316-mirror-a-sink-drawer-s-notch-to-the-millimetre.md) | Mirror a sink drawer's notch to the millimetre | ADR-040, ADR-315 | ✅ Implemented |
+| [ADR-317](../adr-done/ADR-317-leftover-sheets-on-a-project-s-sheets-tab.md) | Leftover sheets on a project's Sheets tab | ADR-302 | ✅ Implemented |

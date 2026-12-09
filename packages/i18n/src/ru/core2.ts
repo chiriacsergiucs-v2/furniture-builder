@@ -807,4 +807,8 @@ export const ru_core2 = {
   'One of the two pieces would be too narrow.': 'Одно из двух изделий будет слишком узким.',
   'It sits on another piece and is turned sideways; place it on the floor first.':
     'Оно стоит на другом изделии и повёрнуто боком; сначала поставьте его на пол.',
+  // A project's own leftovers per merged board (ADR-317).
+  'Leftovers need project schemaVersion {v}': 'Остатки требуют schemaVersion проекта {v}',
+  'Invalid leftovers': 'Неверные остатки',
+  'not a board key': 'не ключ плиты',
 } satisfies Record<string, string>;

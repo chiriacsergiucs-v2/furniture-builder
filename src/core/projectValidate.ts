@@ -14,7 +14,7 @@ import {
   nameProblem,
 } from './variables';
 import { bandProblems, productRefProblems } from './materials';
-import { validateDesign, validPer } from './design';
+import { leftoverListProblem, validateDesign, validPer } from './design';
 import {} from './outline';
 import { validateModelItems } from './model3d';
 import { planPictureProblems } from './planPicture';
@@ -35,8 +35,10 @@ import {
   OWNED_SINCE,
   GROUPS_SINCE,
   KITCHEN_SINCE,
+  LEFTOVERS_SINCE,
   LINKS_SINCE,
   LOCKS_SINCE,
+  MAX_LEFTOVER_BOARDS,
   MODELS_SINCE,
   PARAM_LOCKS_SINCE,
   PIECE_LOCKS_SINCE,
@@ -673,6 +675,24 @@ export function validateProject(p: unknown): string[] {
     if ((p.schemaVersion as number) < OWNED_SINCE)
       errs.push(t('Owned parts need project schemaVersion {v}', { v: OWNED_SINCE }));
     if (!validOwned(p.ownedParts)) errs.push(t('Invalid owned parts'));
+  }
+  // The project's own leftover pieces per merged board (ADR-317).
+  if (p.leftovers !== undefined) {
+    if ((p.schemaVersion as number) < LEFTOVERS_SINCE)
+      errs.push(t('Leftovers need project schemaVersion {v}', { v: LEFTOVERS_SINCE }));
+    if (!isObj(p.leftovers) || Object.keys(p.leftovers).length > MAX_LEFTOVER_BOARDS)
+      errs.push(t('Invalid leftovers'));
+    else
+      for (const [k, v] of Object.entries(p.leftovers)) {
+        const problem = k.startsWith('mat:') && k.length <= 300 ? leftoverListProblem(v) : '';
+        if (problem !== null)
+          errs.push(
+            t('Invalid leftovers for {name}: {problem}', {
+              name: k,
+              problem: problem || t('not a board key'),
+            }),
+          );
+      }
   }
   if (p.runProducts !== undefined) {
     if ((p.schemaVersion as number) < RUN_PRODUCTS_SINCE)

@@ -572,4 +572,7 @@ export const ru_editors = {
   'All pieces': 'Все предметы',
   'Only this piece': 'Только этот предмет',
   'Choose a product for {item}': 'Выбрать товар для «{item}»',
+  // The project's own leftovers on its Sheets tab (ADR-317).
+  "Pieces of this board you already have, for the whole project. Parts go on them first; only full sheets are bought. A piece's own leftovers count only when it is laid out alone.":
+    'Куски этой плиты, которые у вас уже есть, для всего проекта. Детали сначала раскладываются на них; покупаются только целые листы. Собственные остатки изделия учитываются, только когда оно раскладывается отдельно.',
 } satisfies Record<string, string>;

@@ -1512,18 +1512,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-609: Leftover sheets on a project's Sheets tab
-
-- Status: Open
-- Origin: ADR-302 (N429)
-- Missing: A project's Sheets tab lays out full sheets only; leftovers are edited and used per piece in design mode
-- Request: User 2026-11-27: reuse a leftover on the Sheets tab
-- Questions: Should project leftovers belong to the project (shared by all pieces) or to each piece's board?
-- Suggested pick: Leftovers on the project, by merged board
-- Work: Medium
-- Impact: Medium
-- Necessity: Low-medium
-
 ### G-611: Drilling positions for hanging points, worktop fixings and feet
 
 - Status: Open
@@ -1745,3 +1733,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-714: Project leftovers are lost from view when a board is renamed
+
+- Status: Open
+- Origin: ADR-317, N540, 2026-12-09
+- Missing: Project leftovers are keyed by the merged board key (name, thickness, grain); renaming a board in a piece changes the key, so the old list stays saved but unused and does not show on the Sheets tab
+- Request: G-609: leftovers on the project, by merged board
+- Questions: Move the list to the new key on rename, or show orphaned lists for the user to reassign?
+- Suggested pick: Show orphaned lists on the Sheets tab with a Move to board choice
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low

@@ -202,7 +202,7 @@ describe('board and construction locks are saved under project schema 21 (ADR-21
   });
 
   it('schema 21 validates the flags; schema 20 refuses them; bad values are refused', () => {
-    expect(PROJECT_SCHEMA).toBe(23);
+    expect(PROJECT_SCHEMA).toBe(24);
     const p0 = row('base-door');
     const id = p0.items[0].id;
     const both = setConstructionLocked(setBoardsLocked(p0, id, true), id, true);

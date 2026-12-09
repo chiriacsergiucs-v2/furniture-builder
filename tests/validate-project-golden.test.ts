@@ -152,6 +152,14 @@ function corpus(): [string, unknown][] {
     ['room invalid', cur((p) => (p.room = 'kitchen'))],
     ['definition lists not a list', cur((p) => (p.definitionLists = {}))],
     ['definition lists at schemaVersion 22', cur((p) => (p.definitionLists = []), 22)],
+    // A project's own leftovers per merged board (ADR-317).
+    ['leftovers not an object', cur((p) => (p.leftovers = []))],
+    ['leftovers at schemaVersion 23', cur((p) => (p.leftovers = {}), 23)],
+    [
+      'leftovers bad size',
+      cur((p) => (p.leftovers = { 'mat:MDF|18|plain': [{ length: 0, width: 5 }] })),
+    ],
+    ['leftovers bad board key', cur((p) => (p.leftovers = { MDF: [] }))],
     // Pinned as-is: a key the validator does not know is ignored, so a misspelt field passes.
     ['unknown top-level key', cur((p) => (p.lists = {}))],
     // Many problems at once: the order of the list is pinned.
