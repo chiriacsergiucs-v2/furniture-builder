@@ -93,6 +93,7 @@ export function WallBackground({
     // Cancelled by another choice or by unmount: nothing to report.
     if ('stale' in r) return;
     if (!r.ok) setProblem(`${r.problem} ${t('{name} keeps its current background.', { name })}`);
+    else if (r.note) useUi.getState().setNotice({ ok: true, text: r.note });
   };
   return (
     <div className="wall-bg">

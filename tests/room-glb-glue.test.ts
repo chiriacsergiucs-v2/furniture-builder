@@ -407,3 +407,84 @@ describe('room scan glue', () => {
     }
   });
 });
+
+describe('room scan glue, what it tells the user (G-631)', () => {
+  it('warns when the floor and ceiling levels are not clearly separate', async () => {
+    const root = new Group();
+    root.add(new Mesh(geo(RECT, 0, 2.5), mat));
+    // Twelve down-facing triangles on the floor level (not a floor surface): 36 more vertices at 0 than at 2.5 m.
+    const flat: number[] = [];
+    for (let i = 0; i < 12; i++) flat.push(0.1, 0, 0.1, 0.2, 0, 0.1, 0.1, 0, 0.2);
+    root.add(new Mesh(soup(flat), mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'open.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.room.height).toBe(2500);
+    expect(r.warnings).toEqual([
+      'The floor and ceiling of the model are not clearly separate levels, so the height of 2500 mm may be wrong. Check it before you use the room.',
+    ]);
+  });
+
+  it('counts the points and triangles it leaves out instead of dropping them silently', async () => {
+    const root = new Group();
+    root.add(new Mesh(geo(RECT, 0, 2.5), mat));
+    // One point that is not a number, and a triangle that refers to a point the mesh does not have.
+    const g = new BufferGeometry();
+    g.setAttribute(
+      'position',
+      new BufferAttribute(Float32Array.from([NaN, 0, 0, 1, 1, 1, 2, 2, 2]), 3),
+    );
+    g.setIndex([0, 1, 2, 0, 1, 7]);
+    root.add(new Mesh(g, mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'bad.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.source).toBe('walls');
+    expect(r.warnings).toEqual([
+      '1 point of the model is not a number and was left out.',
+      '1 triangle of the model refers to a point it does not have and was left out.',
+    ]);
+  });
+
+  it('says nothing for a clean room', async () => {
+    const root = new Group();
+    root.add(new Mesh(geo(RECT, 0, 2.5), mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
+    expect(r.ok && r.warnings).toEqual([]);
+  });
+
+  it('frees the model it no longer holds', async () => {
+    const { holdScan, heldScanFor } = await import('../src/ui/roomScanHold');
+    const room = {
+      height: 2500,
+      outline: [
+        [0, 0],
+        [4000, 0],
+        [4000, 3000],
+        [0, 3000],
+      ] as [number, number][],
+      features: [],
+    };
+    const old = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+    const next = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+    const [g0, m0, g1] = [
+      vi.spyOn(old.geometry, 'dispose'),
+      vi.spyOn(old.material, 'dispose'),
+      vi.spyOn(next.geometry, 'dispose'),
+    ];
+    holdScan('p', room, old, 0);
+    holdScan('p', room, old, 0);
+    expect(g0).not.toHaveBeenCalled();
+    holdScan('p', room, next, 0);
+    expect(g0).toHaveBeenCalledTimes(1);
+    expect(m0).toHaveBeenCalledTimes(1);
+    expect(g1).not.toHaveBeenCalled();
+    expect(heldScanFor('p', room)?.scene).toBe(next);
+  });
+});

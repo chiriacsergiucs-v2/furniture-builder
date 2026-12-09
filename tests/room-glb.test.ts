@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   OFF_AXIS_TOLERANCE_DEG,
+  degenerateSegments,
   footprintFromSegments,
   heightFromVertices,
   roomFromScan,
@@ -54,7 +55,7 @@ const RECT_MM: Pt[] = [
 describe('GLB room scan, pure core', () => {
   it('reads a 4000 x 3000 x 2500 box exactly', () => {
     const { h, fp } = scan(RECT);
-    expect(h).toEqual({ ok: true, floorM: 0, ceilingM: 2.5 });
+    expect(h).toEqual({ ok: true, floorM: 0, ceilingM: 2.5, unclear: false });
     expect(fp.ok).toBe(true);
     if (!fp.ok) return;
     expect(key(fp.outline)).toEqual(key(RECT_MM));
@@ -70,7 +71,7 @@ describe('GLB room scan, pure core', () => {
   it('finds the two levels, not the bounding box', () => {
     const ys = [0, 0, 0, 0, 2.5, 2.5, 2.5, 2.5, 3.4];
     const h = heightFromVertices(ys);
-    expect(h).toEqual({ ok: true, floorM: 0, ceilingM: 2.5 });
+    expect(h).toEqual({ ok: true, floorM: 0, ceilingM: 2.5, unclear: false });
   });
 
   it('refuses heights with no two clear levels', () => {
@@ -241,5 +242,53 @@ describe('GLB room scan, pure core', () => {
     // The wall number is the outline's: the most turned wall is the one that runs along z.
     const [a, b] = [fp.outline[top.wall - 1], fp.outline[top.wall % 4]];
     expect(a[0]).toBe(b[0]);
+  });
+});
+
+describe('GLB room scan, what it tells the user (G-631)', () => {
+  it('flags levels that are not clearly separate, and not a clear room', () => {
+    // A floor with 40 vertices and a top level with 4: a ceiling holds about as many as the floor, so this top is more
+    // likely open wall tops or a shelf.
+    const weak = heightFromVertices([...Array<number>(40).fill(0), 2.4, 2.4, 2.4, 2.4]);
+    expect(weak.ok && weak.unclear).toBe(true);
+    expect(weak.ok && weak.ceilingM).toBeCloseTo(2.4, 6);
+    // Ten floor and four ceiling vertices: not under a quarter, so clear.
+    const fair = heightFromVertices([...Array<number>(10).fill(0), 2.5, 2.5, 2.5, 2.5]);
+    expect(fair.ok && fair.unclear).toBe(false);
+  });
+
+  it('counts the slice pieces it cannot use', () => {
+    expect(
+      degenerateSegments([
+        [0, 0, 0.0001, 0],
+        [0, 0, 1, 0],
+        [NaN, 0, 1, 1],
+        [1, 1, 1, 1],
+      ]),
+    ).toBe(3);
+    expect(degenerateSegments(null as never)).toBe(0);
+  });
+
+  it('merges a straight run that crosses the start of the loop', () => {
+    // The loop starts and ends in the middle of the bottom wall, so the seam has points to drop on both sides.
+    const seg: [number, number, number, number][] = [];
+    const pts: [number, number][] = [
+      [2, 0],
+      [3, 0],
+      [4, 0],
+      [4, 1.5],
+      [4, 3],
+      [2, 3],
+      [0, 3],
+      [0, 1.5],
+      [0, 0],
+      [1, 0],
+    ];
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length];
+      seg.push([p[0], p[1], q[0], q[1]]);
+    });
+    const fp = footprintFromSegments(seg);
+    expect(fp.ok && key(fp.outline)).toEqual(key(RECT_MM));
   });
 });

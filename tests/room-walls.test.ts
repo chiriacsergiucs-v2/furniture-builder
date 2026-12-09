@@ -138,3 +138,50 @@ describe('roomWallLoop', () => {
     ).toBeUndefined();
   });
 });
+
+describe('roomWallLoop picks the first good height, then the next loop (G-635)', () => {
+  // A room 4 x 3 m whose top 0.6 m has a recess 0.5 m deep in one wall: its loop up there is larger but is not the room.
+  const room = sides(rect(0, 0, 4, 3), 0, 2.6, 'in');
+  const recess = sides(rect(0, 0, 4.5, 3), 0, 2.6, 'in');
+  const sliceAt = (y: number) => [slice(y < 2 ? room : recess, y)];
+
+  it('takes the first fraction in preference order, not the largest loop', () => {
+    const r = roomWallLoop(0, 2.6, sliceAt);
+    // 0.5 (1.3 m) is the first fraction; the largest-area rule took 0.85 (2.21 m) with the recess.
+    expect(r?.aboveFloorMm).toBe(1300);
+    expect(r?.area).toBeCloseTo(12, 4);
+  });
+
+  it('tries the next loop at a height when the largest one makes no outline', () => {
+    // An off-axis bay: one wall about 11 degrees off, larger than the square room next to it.
+    const bay = sides(
+      [
+        [0, 0],
+        [6, 0],
+        [7, 5],
+        [0, 5],
+      ],
+      0,
+      2.6,
+      'in',
+    );
+    const square = sides(rect(10, 10, 14, 13), 0, 2.6, 'in');
+    const r = roomWallLoop(0, 2.6, (y) => [slice(bay, y), slice(square, y)]);
+    expect(r?.aboveFloorMm).toBe(1300);
+    expect(r?.area).toBeCloseTo(12, 4);
+    expect(bounds(r!.segments)).toEqual([10, 10, 14, 13].map((v) => expect.closeTo(v, 5)));
+    // The largest loop is still the bay: only the outline test moves past it.
+    expect(roomLoopFromSlices([slice(bay, 1.3), slice(square, 1.3)])?.area).toBeCloseTo(32.5, 4);
+  });
+
+  it('gives none when the caller accepts no loop at any height', () => {
+    let asked = 0;
+    const r = roomWallLoop(0, 2.6, sliceAt, () => {
+      asked++;
+      return false;
+    });
+    expect(r).toBeUndefined();
+    // One loop at each of the nine heights.
+    expect(asked).toBe(9);
+  });
+});

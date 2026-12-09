@@ -5,12 +5,15 @@
  * Slicing every mesh together mixes those; here each mesh is sliced alone. A closed loop of one mesh's slice is a HOLE
  * loop when the solid lies outside it (the inner face of a ring, the inside surface of a scan shell) and a SOLID loop
  * when it lies inside (a furniture box, a wall piece). That is decided from the triangle winding, which
- * `sliceTriangles` leaves in the direction of its segments (solid on the left), never from nesting. The room is the
- * hole loop with the largest area.
+ * `sliceTriangles` leaves in the direction of its segments (solid on the left), never from nesting. The room is a
+ * hole loop, chosen as below.
  *
  * Software parameters, not physical facts (ADR-010): `SLICE_FRACTIONS` are the heights tried, as shares of the height
- * between the floor and the ceiling, in the order of preference. The height whose largest hole loop has the greatest
- * area is used; a ring broken by a window has none at that height. Ties go to the earlier fraction.
+ * between the floor and the ceiling, in the order of preference. The first height in that order with a hole loop that
+ * makes an outline (`footprintFromSegments`, or the caller's own test) is used; at each height the hole loops are tried
+ * from the largest down, so an off-axis bay that fails does not hide a good loop behind it (G-635). A ring broken by a
+ * window has no hole loop at that height. The largest area is no longer the rule: a recess or a soffit at one height
+ * gave a larger loop that was not the room.
  *
  * The largest hole loop can be the wrong thing (a hollow cabinet, a sky or ground mesh with inward faces). So the glue
  * accepts the ring only when its outline area is between `RING_MIN_SHARE` and `RING_MAX_SHARE` times the area of the
@@ -18,12 +21,9 @@
  * enough for the floor reaching under walls or the ring holding columns, narrow enough to refuse a piece of furniture
  * or a skybox. With no usable floor the ring is accepted as it is.
  */
-import { JOIN_M, type Segment } from './roomScan';
+import { footprintFromSegments, JOIN_M, type Segment } from './roomScan';
 
 const SLICE_FRACTIONS = [0.5, 0.15, 0.25, 0.35, 0.65, 0.75, 0.85, 0.95, 0.05];
-
-/** Two areas closer than this share of the larger are equal (float noise between heights of one ring). */
-const TIE_SHARE = 1e-6;
 
 const RING_MIN_SHARE = 0.5;
 const RING_MAX_SHARE = 2;
@@ -152,6 +152,21 @@ function loopsOf(segments: Segment[]): { loops: Loop[]; skipped: number } {
   return { loops, skipped };
 }
 
+/** Every hole loop among the slices of every mesh, largest first, and how many pieces were not closed loops. */
+function holeLoops(perMesh: Segment[][]): { loops: Loop[]; skipped: number } {
+  const loops: Loop[] = [];
+  let skipped = 0;
+  for (const m of perMesh) {
+    if (!Array.isArray(m)) continue;
+    const r = loopsOf(m);
+    skipped += r.skipped;
+    for (const l of r.loops) if (l.hole) loops.push(l);
+  }
+  // Stable: equal areas keep the mesh order.
+  loops.sort((a, b) => b.area - a.area);
+  return { loops, skipped };
+}
+
 /**
  * The hole loop with the largest area among the slices of every mesh (one `Segment[]` per mesh, oriented as
  * `sliceTriangles` makes them): its segments, its area in square metres, and how many pieces were not closed loops.
@@ -162,41 +177,43 @@ export function roomLoopFromSlices(
 ): { segments: Segment[]; area: number; skipped: number } | undefined {
   try {
     if (!Array.isArray(perMesh)) return undefined;
-    let best: Loop | undefined;
-    let skipped = 0;
-    for (const m of perMesh) {
-      if (!Array.isArray(m)) continue;
-      const r = loopsOf(m);
-      skipped += r.skipped;
-      for (const l of r.loops) if (l.hole && (!best || l.area > best.area)) best = l;
-    }
-    return best ? { segments: best.segments, area: best.area, skipped } : undefined;
+    const { loops, skipped } = holeLoops(perMesh);
+    return loops.length ? { segments: loops[0].segments, area: loops[0].area, skipped } : undefined;
   } catch {
     return undefined;
   }
 }
 
 /**
- * The wall ring's inner loop at the height where it is largest: `sliceAt(y)` gives each mesh's segments at height `y`
- * (metres). Also the height used, in whole millimetres above the floor. Undefined when no tried height has one.
+ * The wall ring's inner loop: `sliceAt(y)` gives each mesh's segments at height `y` (metres). The heights are tried in
+ * the order of `SLICE_FRACTIONS` and, at each, the hole loops from the largest down; the first loop that `accept`
+ * takes is the result (by default one that `footprintFromSegments` turns into an outline). Also the height used, in
+ * whole millimetres above the floor. Undefined when no loop at any tried height is accepted.
  */
 export function roomWallLoop(
   floorM: number,
   ceilingM: number,
   sliceAt: (y: number) => Segment[][],
+  accept: (segments: Segment[]) => boolean = (segments) => footprintFromSegments(segments).ok,
 ): { segments: Segment[]; area: number; skipped: number; aboveFloorMm: number } | undefined {
   try {
     if (!Number.isFinite(floorM) || !Number.isFinite(ceilingM) || !(ceilingM > floorM))
       return undefined;
-    let best:
-      { segments: Segment[]; area: number; skipped: number; aboveFloorMm: number } | undefined;
     for (const f of SLICE_FRACTIONS) {
       const above = (ceilingM - floorM) * f;
-      const r = roomLoopFromSlices(sliceAt(floorM + above));
-      if (r && (!best || r.area > best.area * (1 + TIE_SHARE)))
-        best = { ...r, aboveFloorMm: Math.round(above * 1000) };
+      const perMesh = sliceAt(floorM + above);
+      if (!Array.isArray(perMesh)) continue;
+      const { loops, skipped } = holeLoops(perMesh);
+      for (const l of loops)
+        if (accept(l.segments))
+          return {
+            segments: l.segments,
+            area: l.area,
+            skipped,
+            aboveFloorMm: Math.round(above * 1000),
+          };
     }
-    return best;
+    return undefined;
   } catch {
     return undefined;
   }

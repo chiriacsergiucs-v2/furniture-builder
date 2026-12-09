@@ -30,6 +30,12 @@ const LEVEL_MIN_SHARE = 0.05;
 /** The ceiling level (and any level that may be the floor) holds at least this share and number of the vertices. */
 const LEVEL_TOP_SHARE = 0.005;
 const LEVEL_TOP_VERTICES = 4;
+/**
+ * The levels are not clearly separated when the ceiling level holds fewer than this share of the floor level's
+ * vertices (G-631). A floor and a ceiling are surfaces of about the same size, so a much weaker top level is more likely
+ * the top of open walls or a big shelf than a ceiling. A software parameter, not a physical fact (ADR-010).
+ */
+const LEVEL_CLEAR_RATIO = 0.25;
 /** Segment ends and chain nodes closer than this many metres (0.5 mm) are the same point. */
 export const JOIN_M = 0.0005;
 /** Walls off their axis by less than this many degrees are not reported as straightened (rounding noise). */
@@ -53,52 +59,92 @@ export function sliceTriangles(
   if (!positions || !Number.isFinite(y)) return out;
   const nv = Math.floor(positions.length / 3);
   const nt = Math.floor((indices ? indices.length : nv) / 3);
-  const at = (k: number) => (indices ? indices[k] : k);
   const from = Math.max(0, range ? Math.floor(range[0]) : 0);
   const to = Math.min(nt, range ? Math.floor(range[1]) : nt);
+  // No arrays per triangle: a large scan is sliced at up to ten heights (G-635).
   for (let i = from; i < to; i++) {
-    const v = [at(3 * i), at(3 * i + 1), at(3 * i + 2)];
-    if (v.some((k) => !(k >= 0 && k < nv))) continue;
-    const pts: [number, number][] = [];
+    const i0 = indices ? indices[3 * i] : 3 * i,
+      i1 = indices ? indices[3 * i + 1] : 3 * i + 1,
+      i2 = indices ? indices[3 * i + 2] : 3 * i + 2;
+    if (!(i0 >= 0 && i0 < nv && i1 >= 0 && i1 < nv && i2 >= 0 && i2 < nv)) continue;
+    const a = i0 * 3,
+      b = i1 * 3,
+      c = i2 * 3;
+    // A vertex exactly on the plane counts as above it, so a shared vertex is crossed once on each side.
+    const ua = positions[a + 1] >= y,
+      ub = positions[b + 1] >= y,
+      uc = positions[c + 1] >= y;
+    // All on one side (or a height that is not a number): no crossing. Checked before any other work.
+    if (ua === ub && ub === uc) continue;
+    let k = 0,
+      x0 = 0,
+      z0 = 0,
+      x1 = 0,
+      z1 = 0;
     for (let e = 0; e < 3; e++) {
-      const a = v[e] * 3,
-        b = v[(e + 1) % 3] * 3;
-      const da = positions[a + 1] - y,
-        db = positions[b + 1] - y;
-      if (!Number.isFinite(da) || !Number.isFinite(db)) continue;
-      // A vertex exactly on the plane counts as above it, so a shared vertex is crossed once on each side.
-      if (da >= 0 === db >= 0) continue;
-      const f = da / (da - db);
-      pts.push([
-        positions[a] + f * (positions[b] - positions[a]),
-        positions[a + 2] + f * (positions[b + 2] - positions[a + 2]),
-      ]);
+      const p = e === 0 ? a : e === 1 ? b : c,
+        q = e === 0 ? b : e === 1 ? c : a;
+      const dp = positions[p + 1] - y,
+        dq = positions[q + 1] - y;
+      if (!Number.isFinite(dp) || !Number.isFinite(dq)) continue;
+      if (dp >= 0 === dq >= 0) continue;
+      const f = dp / (dp - dq);
+      const x = positions[p] + f * (positions[q] - positions[p]),
+        z = positions[p + 2] + f * (positions[q + 2] - positions[p + 2]);
+      if (k === 0) [x0, z0] = [x, z];
+      else [x1, z1] = [x, z];
+      k++;
     }
     if (
-      pts.length === 2 &&
-      pts.flat().every(Number.isFinite) &&
-      (pts[0][0] !== pts[1][0] || pts[0][1] !== pts[1][1])
-    ) {
-      // Horizontal part of (b - a) x (c - a): the outward normal for a counter-clockwise triangle.
-      const [a, b, c] = [v[0] * 3, v[1] * 3, v[2] * 3];
-      const nx =
-        (positions[b + 1] - positions[a + 1]) * (positions[c + 2] - positions[a + 2]) -
-        (positions[b + 2] - positions[a + 2]) * (positions[c + 1] - positions[a + 1]);
-      const nz =
-        (positions[b] - positions[a]) * (positions[c + 1] - positions[a + 1]) -
-        (positions[b + 1] - positions[a + 1]) * (positions[c] - positions[a]);
-      const along = (pts[1][0] - pts[0][0]) * -nz + (pts[1][1] - pts[0][1]) * nx;
-      if (along < 0) pts.reverse();
-      out.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
-    }
+      k !== 2 ||
+      !Number.isFinite(x0) ||
+      !Number.isFinite(z0) ||
+      !Number.isFinite(x1) ||
+      !Number.isFinite(z1) ||
+      (x0 === x1 && z0 === z1)
+    )
+      continue;
+    // Horizontal part of (b - a) x (c - a): the outward normal for a counter-clockwise triangle.
+    const nx =
+      (positions[b + 1] - positions[a + 1]) * (positions[c + 2] - positions[a + 2]) -
+      (positions[b + 2] - positions[a + 2]) * (positions[c + 1] - positions[a + 1]);
+    const nz =
+      (positions[b] - positions[a]) * (positions[c + 1] - positions[a + 1]) -
+      (positions[b + 1] - positions[a + 1]) * (positions[c] - positions[a]);
+    const along = (x1 - x0) * -nz + (z1 - z0) * nx;
+    out.push(along < 0 ? [x1, z1, x0, z0] : [x0, z0, x1, z1]);
   }
   return out;
 }
 
-/** Floor and ceiling heights (metres) from the two dominant levels of the vertex heights, not the bounding box. */
+/**
+ * How many slice segments a loop search leaves out as unusable: not four finite numbers, or both ends the same point
+ * (closer than `JOIN_M`). Reported to the user instead of dropped silently (G-631).
+ */
+export function degenerateSegments(segments: Segment[]): number {
+  if (!Array.isArray(segments)) return 0;
+  let n = 0;
+  for (const s of segments)
+    if (
+      !Array.isArray(s) ||
+      s.length !== 4 ||
+      !s.every(Number.isFinite) ||
+      (cell(s[0]) === cell(s[2]) && cell(s[1]) === cell(s[3]))
+    )
+      n++;
+  return n;
+}
+
+/**
+ * Floor and ceiling heights (metres) from the two dominant levels of the vertex heights, not the bounding box.
+ * `unclear` is true when the ceiling level holds fewer than `LEVEL_CLEAR_RATIO` of the floor level's vertices: the
+ * height is still measured, and the caller warns that it may be wrong (an open-top scan, a big shelf).
+ */
 export function heightFromVertices(
   ys: Float32Array | number[],
-): { ok: true; floorM: number; ceilingM: number } | { ok: false; problem: string } {
+):
+  | { ok: true; floorM: number; ceilingM: number; unclear: boolean }
+  | { ok: false; problem: string } {
   const bad = {
     ok: false as const,
     problem: t('The scan has no two clear floor and ceiling levels.'),
@@ -122,7 +168,12 @@ export function heightFromVertices(
     hi = real[real.length - 1];
   if (share(lo) < LEVEL_MIN_SHARE) return bad;
   const median = (g: number[]) => g[Math.floor(g.length / 2)];
-  return { ok: true, floorM: median(lo), ceilingM: median(hi) };
+  return {
+    ok: true,
+    floorM: median(lo),
+    ceilingM: median(hi),
+    unclear: hi.length < lo.length * LEVEL_CLEAR_RATIO,
+  };
 }
 
 const cell = (m: number) => Math.round(m / JOIN_M);
@@ -170,30 +221,44 @@ function chain(segments: Segment[]): { pts: [number, number][] } | { problem: st
   return { pts: loop.map((k) => nodes.get(k)!.p) };
 }
 
-/** Drop vertices that lie on the line of their neighbours (within `tol`) and repeated points. */
+/**
+ * Drop vertices that lie on the line of their neighbours (within `tol`) and repeated points. One pass with a stack, so
+ * linear in the number of points (G-631): a point is dropped when it lies on the line from the last kept point to the
+ * next one, and dropping it checks the kept point before it again; the seam between the last and the first kept points
+ * is checked until neither end changes. No point that stays has a droppable middle position, as with the repeated scan
+ * this replaces.
+ */
 function mergeCollinear<P extends [number, number]>(pts: P[], tol: number): P[] {
-  const p = pts.slice();
-  for (let changed = true; changed && p.length > 2;) {
+  const drop = (a: P, b: P, c: P) => {
+    const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    const dist =
+      len === 0
+        ? Math.hypot(b[0] - a[0], b[1] - a[1])
+        : Math.abs((c[0] - a[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (c[1] - a[1])) / len;
+    // A spike back along the same line is a wall of no area, not a straight run: keep it so the gate names it.
+    const forward = (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) >= 0;
+    return dist <= tol && (forward || len === 0);
+  };
+  const out: P[] = [];
+  for (const q of pts) {
+    out.push(q);
+    while (out.length >= 3 && drop(out[out.length - 3], out[out.length - 2], q))
+      out.splice(out.length - 2, 1);
+  }
+  // The seam: the last kept point between its neighbour and the first, then the first between the last and the second.
+  let head = 0;
+  for (let changed = true; changed && out.length - head > 2;) {
     changed = false;
-    for (let i = 0; i < p.length && p.length > 2; i++) {
-      const a = p[(i + p.length - 1) % p.length],
-        b = p[i],
-        c = p[(i + 1) % p.length];
-      const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
-      const dist =
-        len === 0
-          ? Math.hypot(b[0] - a[0], b[1] - a[1])
-          : Math.abs((c[0] - a[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (c[1] - a[1])) / len;
-      // A spike back along the same line is a wall of no area, not a straight run: keep it so the gate names it.
-      const forward = (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) >= 0;
-      if (dist <= tol && (forward || len === 0)) {
-        p.splice(i, 1);
-        changed = true;
-        i--;
-      }
+    const n = out.length;
+    if (drop(out[n - 2], out[n - 1], out[head])) {
+      out.pop();
+      changed = true;
+    } else if (drop(out[n - 1], out[head], out[head + 1])) {
+      head++;
+      changed = true;
     }
   }
-  return p;
+  return out.slice(head);
 }
 
 /**
