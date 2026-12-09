@@ -5864,6 +5864,18 @@ highest id in either file.
 - Impact: High
 - Necessity: Medium-high
 
+### G-707: Phone review questions: Front view doors, notices, first-run modal (F10, F24, F25)
+
+- Status: Done (2026-12-09: F10 door swing marks in N544; F24 one "I own some of these…" button per parts list in N545 (user pick "Show once per list"); F25 the first-run modal stays (user pick "Keep it"); tests/find-it/owned-parts.test.tsx 2/2)
+- Origin: N515
+- Missing: 'I own this' notice noise; first-run modal (F24, F25). F10 (doors in the Front view) is built in N544: a swing mark on each hinged door; knobs show where a handle is chosen
+- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
+- Questions: Quieter 'I own this' notices? Keep the first-run modal?
+- Suggested pick: Ask the user
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low
+
 ### G-708: Touch Move gain and frame; editor opens on 3D (F8, F21 rest)
 
 - Status: Done (2026-12-09: user pick; row N531: a finger drag in 3D slides on the plane through the pressed point and stops at the view edge; a single piece opens on Front on a phone; unit and jsdom tests; a real-phone check is G-711)
@@ -5934,6 +5946,18 @@ highest id in either file.
 - Request: G-609: leftovers on the project, by merged board
 - Questions: Move the list to the new key on rename, or show orphaned lists for the user to reassign?
 - Suggested pick: Show orphaned lists on the Sheets tab with a Move to board choice
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
+### G-715: Material: 'defaults to sheets' answer unclear after N528
+
+- Status: Done (2026-12-09, N545: user pick "After Apply, show Sheets": a board on the whole project closes Material, opens the Cut list on its Sheets tab and shows the result as a notice; tests/find-it/board-choices.test.tsx 2/2)
+- Origin: N544
+- Missing: The user answered 'Open on Sheets tab' for whole-project material (2026-12-09), after N528 already made Whole project tick every part; what the Sheets tab should do in the material flow is not settled
+- Request: user 2026-12-09 pick 'Matrtial: defaults to sheets', then 'Open on Sheets tab'
+- Questions: After Apply on Whole project, open the Cut list Sheets tab? Or start whole-project material from the Sheets tab?
+- Suggested pick: Ask the user
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low

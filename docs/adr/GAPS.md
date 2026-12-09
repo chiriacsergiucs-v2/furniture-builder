@@ -1710,18 +1710,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-707: Phone review questions: Front view doors, notices, first-run modal (F10, F24, F25)
-
-- Status: Open
-- Origin: N515
-- Missing: Front view draws no doors or knobs (intent unverified); 'I own this' notice noise; first-run modal (F10, F24, F25)
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: Is the Front view meant to show doors? Keep the first-run modal?
-- Suggested pick: Ask the user
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Low
-
 ### G-711: Touch Move drag not tried on a real phone
 
 - Status: Open

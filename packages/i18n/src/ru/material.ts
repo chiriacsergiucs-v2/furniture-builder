@@ -4,6 +4,8 @@ export const ru_material = {
   'Owned parts': 'Свои детали',
   'Already owned': 'Уже есть',
   'I own this…': 'У меня это есть…',
+  'I own some of these…': 'Часть из этого у меня есть…',
+  'Done marking owned parts': 'Готово с отметкой имеющихся деталей',
   'Change owned…': 'Изменить количество…',
   'Not owned': 'Нет в наличии',
   'Mark as owned': 'Отметить как имеющиеся',
