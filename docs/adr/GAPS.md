@@ -1710,18 +1710,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-707: Phone review questions: Front view doors, notices, first-run modal (F10, F24, F25)
-
-- Status: Open
-- Origin: N515
-- Missing: 'I own this' notice noise; first-run modal (F24, F25). F10 (doors in the Front view) is built in N544: a swing mark on each hinged door; knobs show where a handle is chosen
-- Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
-- Questions: Quieter 'I own this' notices? Keep the first-run modal?
-- Suggested pick: Ask the user
-- Work: Low-medium
-- Impact: Low-medium
-- Necessity: Low
-
 ### G-711: Touch Move drag not tried on a real phone
 
 - Status: Open
@@ -1733,15 +1721,3 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
-
-### G-715: Material: 'defaults to sheets' answer unclear after N528
-
-- Status: Open
-- Origin: N544
-- Missing: The user answered 'Open on Sheets tab' for whole-project material (2026-12-09), after N528 already made Whole project tick every part; what the Sheets tab should do in the material flow is not settled
-- Request: user 2026-12-09 pick 'Matrtial: defaults to sheets', then 'Open on Sheets tab'
-- Questions: After Apply on Whole project, open the Cut list Sheets tab? Or start whole-project material from the Sheets tab?
-- Suggested pick: Ask the user
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
