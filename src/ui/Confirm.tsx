@@ -119,6 +119,9 @@ export function ConfirmHost() {
                 aria-label={ask.message}
                 value={text}
                 autoFocus
+                // The suggested name is selected, so typing replaces it (mobile review 2026-12-09, F12: "New
+                // projectKitchen").
+                onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => setText(e.target.value)}
               />
             )}

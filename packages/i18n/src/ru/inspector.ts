@@ -48,6 +48,7 @@ export const ru_inspector = {
   'About drawers behind doors': 'О ящиках за дверцами',
   'Drawers behind doors are built as internal drawers without their own fronts.':
     'Ящики за дверцами делаются внутренними, без собственных фасадов.',
+  'Edit the doors around it': 'Изменить двери вокруг',
   'This space is inside the doors of the space around it. Doors and handles go on the outside only.':
     'Эта секция находится за дверцами внешней секции. Дверцы и ручки ставятся только снаружи.',
   'This space is inside other doors. Set its front and handles to None.':

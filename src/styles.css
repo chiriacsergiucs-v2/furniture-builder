@@ -1653,7 +1653,8 @@ td.note {
 /* The drawer head stays put while the body scrolls (ADR-267); a change of selection tints it once. */
 .insp-sticky {
   position: sticky;
-  top: 0;
+  /* Under the drawer's group row when it shows (mobile review 2026-12-09, F1). */
+  top: var(--groups-h, 0);
   z-index: 2;
   display: grid;
   gap: var(--s-2);
@@ -6629,6 +6630,8 @@ p > .info-tip {
   gap: var(--s-4);
   overflow: auto;
   min-height: 0;
+  /* Rows take their content height: a wrapping row (the wizard card) is never squeezed to 44 px (mobile review 2026-12-09, F14). */
+  grid-auto-rows: max-content;
   overscroll-behavior: contain;
 }
 .piece-list-body .hint {
@@ -7697,11 +7700,12 @@ fieldset.group-locked {
   }
   /* The Checks chip in the peek row (ADR-287): it shrinks before the peek text's 44 px and the project actions. */
   .sheet-peek-row .btn.chip.problem {
-    flex: 0 1 auto;
-    min-width: 2.75rem;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    min-width: 44px;
     min-height: 44px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .btn.chip {
     flex: none;
@@ -8296,8 +8300,9 @@ fieldset.group-locked {
 @media (max-width: 760px) {
   .bar > .path:not(.template):not(.piece) {
     order: 0;
-    flex: 1 1 auto;
-    flex-basis: auto;
+    /* A zero basis: the name shrinks to the room the tools leave instead of wrapping them to a second row at
+       360 px (mobile review 2026-12-09, F7). */
+    flex: 1 1 0;
     min-width: 0;
   }
   .bar > .path:not(.template):not(.piece) .name {
@@ -8323,4 +8328,17 @@ fieldset.group-locked {
   display: block;
   color: var(--ink-2);
   font-size: var(--fs-xs);
+}
+
+/* Touch targets on a phone (mobile review 2026-12-09, F23): a structure-tree row and a block danger link
+   ("Remove dividers") take a 44 px tap height. The view switch stays low by the user's choice (2026-12-07). */
+@media (pointer: coarse) {
+  .tree-row {
+    min-height: 44px;
+  }
+  .inspector .danger-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }

@@ -248,6 +248,12 @@ export function EditorWork({
     };
     requestAnimationFrame(go);
   };
+  // A new selection starts the sheet at its top, so its first block shows, not the old scroll (mobile review
+  // 2026-12-09, F2). A size-tag request scrolls to its block after this, in the next frame.
+  useEffect(() => {
+    const body = sideBodyRef.current;
+    if (phone && body) body.scrollTop = 0;
+  }, [phone, selectedId, selectedItemId]);
   // The drawing re-frames into the stage left above the half-open sheet, so the selection stays in sight (ADR-312,
   // from the canvas editor's card, ADR-283); the full sheet covers the drawing, which keeps its size.
   useLensHeight(sideRef, workRef, phone && mode === 'compose' && sheetStop === 'half');
@@ -456,12 +462,16 @@ export function EditorWork({
             <button
               type="button"
               className="btn chip problem"
+              // An icon and the count, so the peek label keeps the room; the name says it in full (mobile
+              // review 2026-12-09, F17).
+              aria-label={t('Checks: {n|# problem|# problems}', { n: checkErrors })}
               onClick={() => {
                 setMode('build');
                 useDesign.getState().setTab('checks');
               }}
             >
-              {t('Checks: {n|# problem|# problems}', { n: checkErrors })}
+              <Icon name="alert-circle" className="sm" />
+              <span aria-hidden="true">{checkErrors}</span>
             </button>
           )}
           {phone && inProject && <PeekActions onAdd={openPieces} />}
