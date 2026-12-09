@@ -381,6 +381,43 @@ describe.each(WIDTHS)('Hide, delete and recolour at %ipx (find-it, G-633)', (wid
   });
 });
 
+describe.each(WIDTHS)('Replace with panel at %ipx (find-it, G-633)', (width) => {
+  it('Replace with panel swaps a mesh for a box of its own size in the downloaded file; Undo brings the shape back', async () => {
+    const { user, dlg } = await openTool(width);
+    await user.click(node(dlg, 'Cabinet'));
+    expect(within(dlg).queryByRole('button', { name: 'Replace with panel' })).toBeNull();
+    await user.click(node(dlg, 'Shelf'));
+    await user.click(within(dlg).getByRole('button', { name: 'Replace with panel' }));
+    const done = within(dlg).getByRole('button', { name: 'Replaced with a panel' });
+    expect((done as HTMLButtonElement).disabled).toBe(true);
+    await user.click(within(dlg).getByRole('button', { name: 'Undo' }));
+    expect(within(dlg).getByRole('button', { name: 'Replace with panel' })).toBeTruthy();
+    await user.click(within(dlg).getByRole('button', { name: 'Redo' }));
+
+    const blobs: Blob[] = [];
+    URL.createObjectURL = vi.fn((b: Blob) => {
+      blobs.push(b);
+      return 'blob:edited';
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await user.click(within(dlg).getByRole('button', { name: 'Download edited .glb' }));
+    await waitFor(() => expect(blobs).toHaveLength(1));
+    const json = glbJson(await readBlob(blobs[0])) as ReturnType<typeof glbJson> & {
+      accessors: { count: number; min?: number[]; max?: number[] }[];
+      meshes: { primitives: { attributes: { POSITION: number } }[] }[];
+    };
+    const shelf = json.nodes.find((n) => n.name === 'Shelf')!;
+    const door = json.nodes.find((n) => n.name === 'Door')!;
+    const posOf = (m: number) =>
+      json.accessors[json.meshes![m]!.primitives[0]!.attributes.POSITION!]!;
+    // The panel is a box (24 corners, one per face) with the mesh's own bounds; the other meshes keep theirs (8).
+    expect(posOf(shelf.mesh!).count).toBe(24);
+    expect(posOf(door.mesh!).count).toBe(8);
+    expect(posOf(shelf.mesh!).min).toEqual(posOf(door.mesh!).min);
+    expect(posOf(shelf.mesh!).max).toEqual(posOf(door.mesh!).max);
+  });
+});
+
 describe('the edit session (no WebGL needed)', () => {
   const open = async (bytes: Uint8Array) => {
     await renderApp(1280);
@@ -459,7 +496,20 @@ describe('the edit session (no WebGL needed)', () => {
     s.redo();
     expect(s.colourOf(3)).toBe('#ff0000');
 
+    // Replace with panel (G-633): a node with no mesh is refused; Undo, Redo and Reset swap the shape back and forth.
+    expect(s.replaceWithPanel(0).status).toBe('problem');
+    const shelf = s.nodeById(3) as unknown as { geometry: unknown };
+    const shape = shelf.geometry;
+    expect(s.replaceWithPanel(3).status).toBe('applied');
+    expect(s.replaceWithPanel(3).status).toBe('same');
+    expect([s.isPanel(3), s.isPanel(2), shelf.geometry === shape]).toEqual([true, false, false]);
+    s.undo();
+    expect([s.isPanel(3), shelf.geometry === shape]).toEqual([false, true]);
+    s.redo();
+    expect(s.isPanel(3)).toBe(true);
+
     s.reset();
+    expect([s.isPanel(3), shelf.geometry === shape]).toEqual([false, true]);
     expect(s.leftOut()).toEqual({ deleted: [], hidden: [] });
     expect([door.visible, s.colourOf(3), s.canUndo, s.canRedo]).toEqual([
       true,

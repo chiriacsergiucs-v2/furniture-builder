@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyEdit,
   leftOut,
+  panelBox,
   parseColour,
   tryEdit,
   isNeutral,
@@ -222,5 +223,31 @@ describe('parseColour (G-633)', () => {
       if (!r.ok)
         expect(r.problem).toBe('A colour must be written as #rrggbb, for example #c8a27a.');
     }
+  });
+});
+
+describe('panelBox (G-633)', () => {
+  it('gives the size and centre of the bounds; a flat mesh gives zero thickness', () => {
+    expect(panelBox([0, 0, 0], [0.6, 0.018, 0.4])).toEqual({
+      ok: true,
+      size: [0.6, 0.018, 0.4],
+      centre: [0.3, 0.009, 0.2],
+    });
+    expect(panelBox([-1, 0, 2], [1, 2, 2])).toEqual({
+      ok: true,
+      size: [2, 2, 0],
+      centre: [0, 1, 2],
+    });
+  });
+  it('refuses an empty, inverted, point or unreadable box with a problem and never throws', () => {
+    const problem = { ok: false, problem: 'This mesh has no size to replace with a panel.' };
+    expect(panelBox([Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity])).toEqual(
+      problem,
+    );
+    expect(panelBox([1, 0, 0], [0, 1, 1])).toEqual(problem);
+    expect(panelBox([1, 1, 1], [1, 1, 1])).toEqual(problem);
+    expect(panelBox([0, 0], [1, 1])).toEqual(problem);
+    expect(panelBox([0, NaN, 0], [1, 1, 1])).toEqual(problem);
+    expect(panelBox(null as unknown as number[], [1, 1, 1])).toEqual(problem);
   });
 });

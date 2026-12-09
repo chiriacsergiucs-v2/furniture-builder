@@ -7,17 +7,21 @@
  */
 import {
   Box3,
+  BoxGeometry,
   BoxHelper,
+  type BufferGeometry,
   Color,
   DirectionalLight,
   Euler,
   HemisphereLight,
+  InstancedMesh,
   Matrix4,
   Mesh,
   PerspectiveCamera,
   Quaternion,
   Raycaster,
   Scene,
+  SkinnedMesh,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -27,7 +31,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { t } from '@furniture-builder/i18n';
-import { leftOut, parseColour, tryEdit, type MeshEdit } from '../core/meshEdit';
+import { leftOut, panelBox, parseColour, tryEdit, type MeshEdit } from '../core/meshEdit';
 
 /** One node of the model as the list shows it. `index` numbers the nodes from 1 in file order, for unnamed ones. */
 interface EditNode {
@@ -49,11 +53,12 @@ interface Trs {
   s: Vector3;
 }
 
-/** One applied edit, kept for Undo and Redo: a move/turn/scale, a hide or delete flag, or a new material. */
+/** One applied edit, kept for Undo and Redo: a move/turn/scale, a hide or delete flag, a new material or a panel. */
 type Step =
   | { kind: 'trs'; id: number; before: Trs; after: Trs }
   | { kind: 'flag'; id: number; flag: 'hidden' | 'deleted'; on: boolean }
-  | { kind: 'colour'; id: number; before: Mats; after: Mats };
+  | { kind: 'colour'; id: number; before: Mats; after: Mats }
+  | { kind: 'panel'; id: number; before: BufferGeometry; after: BufferGeometry };
 
 /** What `apply` did: changed the node, found nothing to change, or was refused with the core's problem. */
 type ApplyResult =
@@ -74,6 +79,10 @@ interface MeshSession {
   remove(id: number): ApplyResult;
   /** Sets the base colour of a mesh node's materials (copies, so other meshes sharing them keep theirs). */
   recolour(id: number, colour: string): ApplyResult;
+  /** Replaces a mesh's shape with a panel: a box of the mesh's own bounding box (see `panelBox` in src/core/meshEdit.ts). */
+  replaceWithPanel(id: number): ApplyResult;
+  /** Whether the mesh node's shape is a panel made by `replaceWithPanel`. */
+  isPanel(id: number): boolean;
   isHidden(id: number): boolean;
   /** The nodes left out of the new file and the view (see `leftOut` in src/core/meshEdit.ts). */
   leftOut(): { deleted: number[]; hidden: number[] };
@@ -81,7 +90,7 @@ interface MeshSession {
   colourOf(id: number): string | null;
   undo(): boolean;
   redo(): boolean;
-  /** Restores every node's original position, rotation, scale, visibility and materials and empties both stacks. */
+  /** Restores every node's original position, rotation, scale, visibility, materials and shapes and empties both stacks. */
   reset(): void;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
@@ -104,9 +113,9 @@ const round = (v: number, digits: number) => {
 
 const matList = (m: Mats): Material[] => (Array.isArray(m) ? m : [m]);
 
-/** Frees the nodes' geometries and every material the session used (the originals and the recoloured copies). */
-function disposeAll(objects: Object3D[], materials: Iterable<Material>) {
-  for (const o of objects) if (o instanceof Mesh) o.geometry.dispose();
+/** Frees every geometry and material the session used (the originals, the panels and the recoloured copies). */
+function disposeAll(geometries: Iterable<BufferGeometry>, materials: Iterable<Material>) {
+  for (const g of geometries) g.dispose();
   const textures = new Set<{ dispose?: () => void }>();
   for (const m of materials) {
     for (const v of Object.values(m as Material & Record<string, unknown>)) {
@@ -226,6 +235,16 @@ export async function openSession(
   const originalMats = objects.map((o) => (o instanceof Mesh ? (o.material as Mats) : null));
   // Every material the session used, freed on dispose (a recoloured copy may be off the tree after Undo).
   const allMats = new Set<Material>(originalMats.flatMap((m) => (m ? matList(m) : [])));
+  const originalGeos = objects.map((o) =>
+    o instanceof Mesh ? (o.geometry as BufferGeometry) : null,
+  );
+  // Every geometry the session used, freed on dispose (a panel may be off the tree after Undo).
+  const allGeos = new Set<BufferGeometry>(originalGeos.flatMap((g) => (g ? [g] : [])));
+  const panels = new Set<BufferGeometry>();
+  const setGeo = (id: number, g: BufferGeometry) => {
+    const o = objects[id];
+    if (o instanceof Mesh) o.geometry = g;
+  };
   const flags = { hidden: new Set<number>(), deleted: new Set<number>() };
   const show = (id: number) => {
     const o = objects[id];
@@ -244,6 +263,7 @@ export async function openSession(
   const run = (s: Step, forward: boolean) => {
     if (s.kind === 'trs') assign(s.id, forward ? s.after : s.before);
     else if (s.kind === 'flag') setFlag(s.id, s.flag, forward ? s.on : !s.on);
+    else if (s.kind === 'panel') setGeo(s.id, forward ? s.after : s.before);
     else setMats(s.id, forward ? s.after : s.before);
   };
   const record = (s: Step): ApplyResult => {
@@ -338,6 +358,30 @@ export async function openSession(
         after: Array.isArray(before) ? before.map(copy) : copy(before),
       });
     },
+    replaceWithPanel(id) {
+      const o = objects[id];
+      if (!(o instanceof Mesh))
+        return { status: 'problem', problem: t('Only a mesh can be replaced with a panel.') };
+      if (o instanceof SkinnedMesh || o instanceof InstancedMesh)
+        return {
+          status: 'problem',
+          problem: t('A skinned or instanced mesh cannot be replaced with a panel.'),
+        };
+      const before = o.geometry as BufferGeometry;
+      if (panels.has(before)) return { status: 'same' };
+      before.computeBoundingBox();
+      const b = before.boundingBox;
+      const box = panelBox(b ? b.min.toArray() : [], b ? b.max.toArray() : []);
+      if (!box.ok) return { status: 'problem', problem: box.problem };
+      const after = new BoxGeometry(...box.size).translate(...box.centre);
+      allGeos.add(after);
+      panels.add(after);
+      return record({ kind: 'panel', id, before, after });
+    },
+    isPanel(id) {
+      const o = objects[id];
+      return o instanceof Mesh && panels.has(o.geometry as BufferGeometry);
+    },
     isHidden: (id) => flags.hidden.has(id),
     leftOut: () => leftOut(parents, flags.deleted, flags.hidden),
     colourOf(id) {
@@ -373,6 +417,8 @@ export async function openSession(
         show(id);
         const m = originalMats[id];
         if (m) setMats(id, m);
+        const g = originalGeos[id];
+        if (g) setGeo(id, g);
       });
       root.updateMatrixWorld(true);
       session.onChange?.();
@@ -399,7 +445,7 @@ export async function openSession(
     nodeById: (id) => objects[id],
     dispose() {
       session.onChange = undefined;
-      disposeAll(objects, allMats);
+      disposeAll(allGeos, allMats);
     },
   };
   return session;

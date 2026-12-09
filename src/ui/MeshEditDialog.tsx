@@ -9,7 +9,7 @@ import { ErrorAlert } from './controls';
 /**
  * Edit meshes (ADR-309): a tool of its own, opened from My 3D models. It reads the stored file's bytes, lets the user
  * pick a node (from the list or by a tap on its 3D view), move, turn and scale it by typed values, hide, show or delete
- * it, set a mesh's base colour (G-633), and downloads a new .glb. It never writes the stored model, the project or the original file. This module is loaded on demand; the three
+ * it, set a mesh's base colour or replace it with a panel (G-633), and downloads a new .glb. It never writes the stored model, the project or the original file. This module is loaded on demand; the three
  * scene it draws lives in src/viewer/meshEditScene.ts and is imported only when the dialog opens (ADR-014).
  */
 
@@ -213,6 +213,7 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
   const pickedNode = live === null ? undefined : session.nodes[live];
   const colour = live === null ? null : session.colourOf(live);
   const hidden = live !== null && session.isHidden(live);
+  const panel = live !== null && session.isPanel(live);
   useEffect(() => {
     if (picked !== null && live === null) canvas.current?.select(null);
   }, [picked, live]);
@@ -233,6 +234,12 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
     changed();
     setPicked(null);
     setNote({ ok: true, text: t('Deleted: {name}. Undo brings it back.', { name }) });
+  };
+  const toPanel = () => {
+    if (live === null) return;
+    const r = session.replaceWithPanel(live);
+    if (r.status === 'problem') return setNote({ ok: false, text: r.problem });
+    if (r.status === 'applied') changed();
   };
   const colourInput = useRef<HTMLInputElement>(null);
   const recolour = () => {
@@ -351,6 +358,11 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
               <button type="button" className="btn sm outline" onClick={remove}>
                 {t('Delete node')}
               </button>
+              {pickedNode?.isMesh && (
+                <button type="button" className="btn sm outline" disabled={panel} onClick={toPanel}>
+                  {panel ? t('Replaced with a panel') : t('Replace with panel')}
+                </button>
+              )}
             </div>
             <p className="hint">
               {t(
