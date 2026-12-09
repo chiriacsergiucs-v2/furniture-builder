@@ -39,6 +39,7 @@ import { useEntered } from '../store/useEntered';
 import { useMediaQuery } from '../store/useMediaQuery';
 import type { Diagnostic, FurnitureModel, Material, Panel, SpaceOpening } from '../core/types';
 import { frontOutline } from '../core/shape';
+import { hingeSide } from '../core/clearance';
 import { boxIn, cardCorner, CountStepper } from './CountStepper';
 import { WallBehind } from './WallBehind';
 import { controlByLabel, openLens, OVERVIEW, useOutLens, usePhoneEditor } from './drawingTools';
@@ -488,6 +489,25 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
                   points={outlinePoints(p)}
                   style={pic ? { fill: pic } : undefined}
                   data-plain={pic ? mats.get(p.materialId)?.color : undefined}
+                />
+              );
+            })}
+        {/* A hinged door's swing mark (G-707): two lines from the opening edge's corners meet at the middle of the
+            hinge edge, so a door reads as a door even where its outline lies on the carcass's. The side comes from
+            the model (the hinge plates' panels, `hingeSide`). */}
+        {showFronts &&
+          fronts
+            .filter((p) => shown(p.box))
+            .map((p) => {
+              const side = hingeSide(model, p);
+              if (!side) return null;
+              const { x, y, w, h } = p.box;
+              const [hx, ox] = side === 'left' ? [x, x + w] : [x + w, x];
+              return (
+                <polyline
+                  key={`sw-${p.id}`}
+                  className={`el-swing${fade(p.box)}`}
+                  points={`${ox},${-(y + h)} ${hx},${-(y + h / 2)} ${ox},${-y}`}
                 />
               );
             })}
