@@ -207,7 +207,8 @@ export function Segmented<T extends string | number>({
             title={o.title}
             aria-label={o.ariaLabel}
             className={o.value === value ? 'on' : ''}
-            onClick={() => onChange(o.value)}
+            // The checked option does nothing again (mobile review 2026-12-09, F11: Door re-tapped asked a question).
+            onClick={() => o.value !== value && onChange(o.value)}
           >
             {o.label}
           </button>

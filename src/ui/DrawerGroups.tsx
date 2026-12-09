@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
@@ -157,10 +157,27 @@ export function openDrawerGroup(g: DrawerGroup, offered: DrawerGroup[]): boolean
 export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
   const { on, group, offered, fitting } = useDrawerGroupState();
   const setGroup = useUi((s) => s.setDrawerGroup);
+  // The drawer head sticks under this row, not behind it (mobile review 2026-12-09, F1): the row's height, as a CSS
+  // variable on the scrolling body.
+  const rowRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const host = row?.parentElement;
+    if (!row || !host) return;
+    const put = () => host.style.setProperty('--groups-h', `${row.offsetHeight}px`);
+    put();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(put);
+    ro?.observe(row);
+    return () => {
+      ro?.disconnect();
+      host.style.removeProperty('--groups-h');
+    };
+  }, [on]);
   return (
     <ShownCtx.Provider value={{ on, group }}>
       {on && (
         <div
+          ref={rowRef}
           className="drawer-groups segmented small"
           role="toolbar"
           aria-label={t('What to change')}

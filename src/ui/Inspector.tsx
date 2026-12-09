@@ -490,6 +490,8 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
   );
   // Doors and handles go on the outside only: a space inside other doors gets none (N109).
   const behindDoors = insideDoors(root, space.id);
+  let doorsHolder = behindDoors ? parentOf(root, space.id) : undefined;
+  while (doorsHolder && !doorsHolder.front) doorsHolder = parentOf(root, doorsHolder.id);
   // A divided space whose sections each have a front (N501): the first one, for the handles of them all (P8).
   const fronted = sectionsForFronts(space);
   const eachSection =
@@ -736,11 +738,19 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
         }
       >
         {behindDoors && !space.front && !space.handle ? (
-          <p className="hint">
-            {t(
-              'This space is inside the doors of the space around it. Doors and handles go on the outside only.',
+          <>
+            <p className="hint">
+              {t(
+                'This space is inside the doors of the space around it. Doors and handles go on the outside only.',
+              )}
+            </p>
+            {/* One tap to the space that holds the doors (mobile review 2026-12-09, F2). */}
+            {doorsHolder && (
+              <button type="button" className="btn outline" onClick={() => select(doorsHolder.id)}>
+                {t('Edit the doors around it')}
+              </button>
             )}
-          </p>
+          </>
         ) : (
           <>
             {behindDoors && (
