@@ -202,6 +202,12 @@ export const ru_viewer = {
     'Скрытый или удалённый узел и узлы внутри него не попадают в новый файл; «Отменить» вернёт их.',
   'Base colour': 'Основной цвет',
   'Apply colour': 'Применить цвет',
+  'Replace with panel': 'Заменить панелью',
+  'Replaced with a panel': 'Заменено панелью',
+  'Only a mesh can be replaced with a panel.': 'Панелью можно заменить только сетку.',
+  'A skinned or instanced mesh cannot be replaced with a panel.':
+    'Сетку со скелетом или экземплярами нельзя заменить панелью.',
+  'This mesh has no size to replace with a panel.': 'У этой сетки нет размера для замены панелью.',
   'This node has no material colour to change.': 'У этого узла нет цвета материала для изменения.',
   'A colour must be written as #rrggbb, for example #c8a27a.':
     'Цвет записывается как #rrggbb, например #c8a27a.',

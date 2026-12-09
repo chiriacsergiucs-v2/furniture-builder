@@ -274,3 +274,27 @@ export function parseColour(
     };
   return { ok: false, problem: t('A colour must be written as #rrggbb, for example #c8a27a.') };
 }
+
+/**
+ * The panel that replaces a mesh (G-633): a box with the size and centre of the mesh's own bounding box, in the mesh's
+ * own (local) units, so the node's move, turn and scale still apply to it. A box that is empty or not finite is a
+ * problem; a flat mesh gives a box of zero thickness on that axis. Nothing throws.
+ */
+export function panelBox(
+  min: readonly number[],
+  max: readonly number[],
+):
+  | { ok: true; size: [number, number, number]; centre: [number, number, number] }
+  | { ok: false; problem: string } {
+  const bad = { ok: false as const, problem: t('This mesh has no size to replace with a panel.') };
+  try {
+    if (min?.length !== 3 || max?.length !== 3) return bad;
+    const size = [0, 1, 2].map((i) => max[i]! - min[i]!) as [number, number, number];
+    const centre = [0, 1, 2].map((i) => (max[i]! + min[i]!) / 2) as [number, number, number];
+    if (![...size, ...centre].every(Number.isFinite) || size.some((v) => v < 0)) return bad;
+    if (size.every((v) => v === 0)) return bad;
+    return { ok: true, size, centre };
+  } catch {
+    return bad;
+  }
+}

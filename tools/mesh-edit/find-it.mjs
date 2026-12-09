@@ -343,6 +343,19 @@ for (const width of [1280, 390]) {
   );
   await page.screenshot({ path: `${out}/mesh-edit-${width}.png` }).catch(() => {});
 
+  // 6b. Replace with panel (G-633): the picked mesh becomes a box in the canvas; Undo brings its shape back.
+  const toPanel = dlg.getByRole('button', { name: 'Replace with panel' });
+  check(width, '"Replace with panel" is found on the picked mesh', await toPanel.isVisible());
+  await click(toPanel);
+  const replaced = dlg.getByRole('button', { name: 'Replaced with a panel' });
+  check(
+    width,
+    'the button reads "Replaced with a panel" and is disabled',
+    await replaced.isDisabled().catch(() => false),
+  );
+  await click(dlg.getByRole('button', { name: 'Undo' }));
+  check(width, 'Undo brings "Replace with panel" back', await toPanel.isVisible());
+
   // 7. Close.
   await click(dlg.getByRole('button', { name: 'Close' }).last());
   await dlg.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
