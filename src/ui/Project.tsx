@@ -155,6 +155,8 @@ export function ProjectPanel({
   /** The piece just saved to the catalog (ADR-107): its card shows the confirmation. */
   const [savedId, setSavedId] = useState<string | null>(null);
   const [pieceSettings, setPieceSettings] = useState(false);
+  /** The piece whose typed rotation field is shown (ADR-121, G-311): folded by default, for one piece at a time. */
+  const [exactAngleFor, setExactAngleFor] = useState<string | null>(null);
   const [moveRight, setMoveRight] = useState(true);
   // Room mode (N474): the panel adds the room while it is on (P3: the pieces list stays), and no room entry but its switch while off.
   const roomMode = useRoomMode();
@@ -506,8 +508,14 @@ export function ProjectPanel({
                     )}
                   </p>
                 )}
-                {/* Any whole degree, about the piece's centre (ADR-121); hidden for now (ADR-160, G-311). */}
-                {TYPED_ROTATION && !blocked && (
+                {/* Any whole degree, about the piece's centre (ADR-121): folded behind a link so the card stays as
+                    ADR-160 left it until the link is used (G-311). */}
+                {!blocked && exactAngleFor !== item.id && (
+                  <button type="button" className="link" onClick={() => setExactAngleFor(item.id)}>
+                    {t('Exact angle…')}
+                  </button>
+                )}
+                {!blocked && exactAngleFor === item.id && (
                   <MmField
                     label={t('Rotation (°)')}
                     unit="°"
@@ -679,9 +687,6 @@ export function PeekActions({ onAdd }: { onAdd: () => void }) {
     </span>
   );
 }
-
-/** The typed rotation field (ADR-121) is hidden from the card for now (ADR-160, G-311). */
-const TYPED_ROTATION = false;
 
 /** One chip naming what is locked on the piece (ADR-095, ADR-122, ADR-171): "Locked: place, turn, width". */
 function LockChip({ item }: { item: ProjectItem }) {
