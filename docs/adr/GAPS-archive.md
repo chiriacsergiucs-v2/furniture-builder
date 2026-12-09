@@ -1746,6 +1746,21 @@ highest id in either file.
 - Fix: Keep codes document-only; the project file carries pictures and models.
 - Conflicts: none
 
+### G-202: Replace and the outer size
+
+- Status: Done (2026-12-09: built on main as N412, commits 2bee082c and e088ef64; overlap test added in tests/replace.test.ts, 18/18 pass; row N524)
+- Origin: ADR-124 (found while building)
+- Missing: Replace never carries the piece's own outer width, height or depth; this narrows the accepted G-160 pick 'every changed setting'
+- Request: Accept default, /batch all ready
+- Questions: Carry size too (neighbours may then overlap; those become diagnostics), or keep the catalog item's size?
+- Suggested pick: Carry size too (closest to the pick; estimate +10 % work, +15 % of value)
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low-medium
+- Issue: Replace never carries the piece's own outer width, height or depth to the new item.
+- Fix: Carry the piece's own size on Replace too; resulting overlaps show as diagnostics.
+- Conflicts: ADR-124: Decision says outer sizes are the new item's and listed as not kept.
+
 ### G-203: Wizard and template pieces and the project settings
 
 - Status: Done (ADR-170)
