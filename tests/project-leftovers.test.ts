@@ -9,6 +9,9 @@ import {
   newProject,
   PROJECT_SCHEMA,
   PROJECT_SCHEMAS,
+  leftoverKeyLabel,
+  moveProjectLeftovers,
+  orphanLeftovers,
   projectLeftoversOf,
   projectNestingJobs,
   validateProject,
@@ -109,5 +112,40 @@ describe("a project's leftovers (ADR-317)", () => {
         .lines.filter((l) => l.unit === 'sheet')
         .reduce((s, l) => s + l.quantity, 0);
     expect(sheets(p)).toBe(sheets(withPieceLeftover) - 1);
+  });
+
+  it('orphaned lists are found, named and moved to a live board (G-714)', () => {
+    const p0 = twoBookcases();
+    const key = mainBoard(p0);
+    const old = 'mat:Old|oak|18|grain';
+    const p = withProjectLeftovers(
+      withProjectLeftovers(p0, old, [{ length: 900, width: 400 }]),
+      key,
+      [{ length: 1200, width: 600 }],
+    );
+    const live = projectNestingJobs(p).map((j) => j.materialId);
+    expect(orphanLeftovers(p, live)).toEqual([{ key: old, list: [{ length: 900, width: 400 }] }]);
+    expect(leftoverKeyLabel(old)).toEqual({ name: 'Old|oak', thickness: 18 });
+    expect(leftoverKeyLabel('mat:PAL 18 white|18|plain|img:abc')).toEqual({
+      name: 'PAL 18 white',
+      thickness: 18,
+    });
+    const moved = moveProjectLeftovers(p, old, key);
+    if (!moved.ok) throw new Error(moved.problem);
+    expect(projectLeftoversOf(moved.project, key)).toEqual([
+      { length: 1200, width: 600 },
+      { length: 900, width: 400 },
+    ]);
+    expect(orphanLeftovers(moved.project, live)).toEqual([]);
+    expect(validateProject(moved.project)).toEqual([]);
+    // More than 50 pieces on one board is refused, and nothing changes.
+    const many = withProjectLeftovers(
+      p,
+      old,
+      Array.from({ length: 50 }, () => ({ length: 500, width: 300 })),
+    );
+    const refused = moveProjectLeftovers(many, old, key);
+    expect(refused.ok).toBe(false);
+    expect(projectLeftoversOf(many, old)).toHaveLength(50);
   });
 });

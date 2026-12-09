@@ -1714,7 +1714,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N515
-- Missing: 'I own this' notice noise; first-run modal (F24, F25). F10 (doors in the Front view) is built in N543: a swing mark on each hinged door; knobs show where a handle is chosen
+- Missing: 'I own this' notice noise; first-run modal (F24, F25). F10 (doors in the Front view) is built in N544: a swing mark on each hinged door; knobs show where a handle is chosen
 - Request: user 2026-12-08 goal: mobile is hard to work with; mobile review 2026-12-09
 - Questions: Quieter 'I own this' notices? Keep the first-run modal?
 - Suggested pick: Ask the user
@@ -1734,22 +1734,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-714: Project leftovers are lost from view when a board is renamed
-
-- Status: Open
-- Origin: ADR-317, N540, 2026-12-09
-- Missing: Project leftovers are keyed by the merged board key (name, thickness, grain); renaming a board in a piece changes the key, so the old list stays saved but unused and does not show on the Sheets tab
-- Request: G-609: leftovers on the project, by merged board
-- Questions: Move the list to the new key on rename, or show orphaned lists for the user to reassign?
-- Suggested pick: Show orphaned lists on the Sheets tab with a Move to board choice
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-
 ### G-715: Material: 'defaults to sheets' answer unclear after N528
 
 - Status: Open
-- Origin: N543
+- Origin: N544
 - Missing: The user answered 'Open on Sheets tab' for whole-project material (2026-12-09), after N528 already made Whole project tick every part; what the Sheets tab should do in the material flow is not settled
 - Request: user 2026-12-09 pick 'Matrtial: defaults to sheets', then 'Open on Sheets tab'
 - Questions: After Apply on Whole project, open the Cut list Sheets tab? Or start whole-project material from the Sheets tab?

@@ -7,7 +7,7 @@ import { type Room } from './room';
 import { type VariableSet } from './setRoom';
 import type { Placement } from './placement';
 import { type Binding, type ProjectVariable } from './variables';
-import { DEFAULT_KERF, newId } from './design';
+import { DEFAULT_KERF, leftoverListProblem, newId } from './design';
 import { type Connection } from './connections';
 import { type ModelItem } from './model3d';
 import { type PlanPicture } from './planPicture';
@@ -487,6 +487,44 @@ export function withProjectLeftovers(p: Project, key: string, list: Leftover[]):
 /** The project's leftovers of the merged board `key` (ADR-317); none = an empty list. */
 export const projectLeftoversOf = (p: Project, key: string): Leftover[] =>
   (p.leftovers && Object.hasOwn(p.leftovers, key) && p.leftovers[key]) || [];
+
+/**
+ * The project's leftover lists whose board no longer shows on its Sheets tab (G-714): a board renamed or removed in
+ * every piece changes or drops its merged key, so its list stays saved but unused. `live` are the keys laid out now.
+ */
+export const orphanLeftovers = (
+  p: Project,
+  live: readonly string[],
+): { key: string; list: Leftover[] }[] =>
+  Object.entries(p.leftovers ?? {})
+    .filter(([k]) => !live.includes(k))
+    .map(([key, list]) => ({ key, list }));
+
+/** The board name and thickness a merged board key names (`mat:<name>|<thickness>|<grain>[|img:<id>]`, G-714). */
+export function leftoverKeyLabel(key: string): { name: string; thickness: number | null } {
+  const parts = key.replace(/^mat:/, '').split('|');
+  if (parts.at(-1)?.startsWith('img:')) parts.pop();
+  parts.pop();
+  const thickness = Number(parts.pop());
+  return { name: parts.join('|'), thickness: Number.isInteger(thickness) ? thickness : null };
+}
+
+/**
+ * Move the leftovers saved under `from` to the board `to` (G-714), after any it already has. Refused with a reason when
+ * the joined list would break the ADR-302 rule (at most 50 pieces); `p` is never changed.
+ */
+export function moveProjectLeftovers(
+  p: Project,
+  from: string,
+  to: string,
+): { ok: true; project: Project } | { ok: false; problem: string } {
+  const moved = projectLeftoversOf(p, from);
+  if (from === to || !moved.length) return { ok: true, project: p };
+  const joined = [...projectLeftoversOf(p, to), ...moved];
+  const problem = leftoverListProblem(joined);
+  if (problem) return { ok: false, problem };
+  return { ok: true, project: withProjectLeftovers(withProjectLeftovers(p, from, []), to, joined) };
+}
 
 /**
  * Everything in a project that can hold a picture (ADR-048, ADR-145): the pieces' materials, the run parts' and the
