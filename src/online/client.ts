@@ -1,6 +1,8 @@
 import {
   newShareId,
+  trashList,
   type AccountUser,
+  type TrashedRecord,
   type AuthResult,
   type Backend,
   type RemoteRecord,
@@ -450,6 +452,33 @@ export async function openFromAccount(
   });
   await refreshStatus(user, status.conflicts).catch(() => {});
   return { ok: true, table, id };
+}
+
+// ---- Account Trash (G-228, G-279) -----------------------------------------------------------------------------------
+
+/** Pieces and templates in the account Trash, not yet due, most recently deleted first. */
+export async function listTrash(now = Date.now()): Promise<TrashedRecord[]> {
+  return trashList(await (await getBackend()).listRecords(), now);
+}
+
+/**
+ * Restore an item from the account Trash, with the trashed pictures it uses. It comes back to the account, where
+ * "In your account" lists it to open on this device (ADR-137); nothing on this device changes.
+ */
+export async function restoreFromTrash(id: string): Promise<void> {
+  const b = await getBackend();
+  const records = await b.listRecords();
+  const rec = records.find((r) => r.id === id);
+  if (!rec) return;
+  await b.trashRecord(id, false);
+  const pics = imageIdsIn(rec.body, new Set());
+  if (pics.size)
+    for (const r of records)
+      if (r.kind === 'image' && r.deletedAt) {
+        const pid = (r.body as { id?: string })?.id;
+        if (pid && pics.has(pid)) await b.trashRecord(r.id, false);
+      }
+  void sync();
 }
 
 // ---- Sign-in (ADR-134, ADR-135, ADR-136) -----------------------------------------------------------------------------

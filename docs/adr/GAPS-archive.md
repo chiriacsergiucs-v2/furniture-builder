@@ -2453,6 +2453,21 @@ highest id in either file.
 - Fix: Fill the wall finish floor-to-room-height behind the piece when opened from a project with a room.
 - Conflicts: none
 
+### G-279: No Trash list to restore from
+
+- Status: Done (2026-12-09: user pick; Account › Trash lists deleted items with days left and Restore, row N530; against the fake backend only, a live Supabase check waits on G-277)
+- Origin: ADR-129, 2026-10-28; found while building (Claude)
+- Missing: Deleted account items go to the Trash for 7 days on the server, but the app has no Trash list to restore them from.
+- Request: Answer G-228: “Account Trash”, 7 days
+- Questions: Add a Trash list in Account with Restore?
+- Suggested pick: Yes, in Account (estimate effort +10 %)
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+- Issue: Deleted account items sit in a 7-day server Trash but the app offers no way to restore them.
+- Fix: Add a Trash list with Restore in the Account screen.
+- Conflicts: none
+
 ### G-282: Restored copies lose version and template links
 
 - Status: Done (2026-12-09: already built as N413, user pick 2026-11-27 "Keep the old id when it is free"; `planRestore` in `src/core/backup.ts`; `tests/backup.test.ts` 21/21 run 2026-12-09; the ledger entry was left Open)

@@ -558,21 +558,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Keep the current limits until one is hit, then let the user set new values.
 - Conflicts: none
 
-### G-279: No Trash list to restore from
-
-- Status: Open
-- Origin: ADR-129, 2026-10-28; found while building (Claude)
-- Missing: Deleted account items go to the Trash for 7 days on the server, but the app has no Trash list to restore them from.
-- Request: Answer G-228: “Account Trash”, 7 days
-- Questions: Add a Trash list in Account with Restore?
-- Suggested pick: Yes, in Account (estimate effort +10 %)
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-- Issue: Deleted account items sit in a 7-day server Trash but the app offers no way to restore them.
-- Fix: Add a Trash list with Restore in the Account screen.
-- Conflicts: none
-
 ### G-280: Conflict copies are not named after a device
 
 - Status: Acknowledged (2026-11-23)
