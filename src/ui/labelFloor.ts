@@ -1,0 +1,32 @@
+/** The smallest on-screen size of a plan label, in CSS pixels (G-700, mobile review F4: labels read 3 px on a phone). */
+export const LABEL_FLOOR_PX = 11;
+
+/**
+ * The plan label size, in drawing units (mm), that renders at least `floorPx` CSS pixels tall: an SVG drawn with the
+ * default `xMidYMid meet` scales by the smaller of its two axis ratios. Zero while the drawing is not measured yet
+ * (jsdom, hidden), so labels keep their own size then.
+ */
+export function labelFloorMm(
+  svgW: number,
+  svgH: number,
+  viewW: number,
+  viewH: number,
+  floorPx: number = LABEL_FLOOR_PX,
+): number {
+  if (!(svgW > 0 && svgH > 0 && viewW > 0 && viewH > 0)) return 0;
+  const pxPerMm = Math.min(svgW / viewW, svgH / viewH);
+  return floorPx / pxPerMm;
+}
+
+/** Average glyph width of the app font as a share of its size: an estimate, used only to drop labels that cannot fit. */
+const GLYPH = 0.55;
+
+/**
+ * Whether a label raised to the floor still fits across its piece (user pick 2026-12-09 for G-700: "Floor + hide
+ * overflow"). A label left at its own size always shows, as before; a raised one that would spill past the piece is not
+ * drawn, and the piece keeps its name in its accessible label and the Pieces list.
+ */
+export function showsLabel(text: string, sizeMm: number, ownMm: number, widthMm: number): boolean {
+  if (sizeMm <= ownMm) return true;
+  return text.length * sizeMm * GLYPH <= widthMm;
+}

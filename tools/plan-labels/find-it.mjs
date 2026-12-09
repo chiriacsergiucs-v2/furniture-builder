@@ -1,0 +1,85 @@
+// Find-it acceptance for the plan label floor (G-700, N527; mobile review F4), run against a production build:
+//   bash tools/mobile-middle/with-preview.sh 'node tools/plan-labels/find-it.mjs "$URL" out'
+// From the bare app it creates a project, adds two base cabinets and a desk, opens the plan and checks, at 1280 and 390 px,
+// that every piece label drawn on the plan is at least 11 CSS px high (the live site drew 3 px at 390 px), and at 1280 px
+// that "Desk with pedestal" is on the plan. A label that does not fit its piece at 11 px is not drawn (user pick
+// 2026-12-09, "Floor + hide overflow"). Writes `<out dir>/plan-labels-<w>.png`. Exit 1 when any check fails.
+import { mkdirSync } from 'node:fs';
+import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+
+const url = previewUrl();
+const out = outDir();
+mkdirSync(out, { recursive: true });
+const results = [];
+const { check } = makeChecker(results);
+const FLOOR = 11;
+const browser = await launchBrowser();
+
+for (const w of [1280, 390]) {
+  const page = await browser.newPage({ viewport: { width: w, height: 844 } });
+  page.setDefaultTimeout(10_000);
+  try {
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Create a new project' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Create project' }).click();
+    await page
+      .getByRole('button', { name: 'Skip' })
+      .click({ timeout: 3000 })
+      .catch(() => {});
+    const panel = page.getByRole('complementary', { name: 'Compose' });
+    for (const [q, name] of [
+      ['Base', /Base cabinet, doors: 1 door/],
+      ['Base', /Base cabinet, doors: 1 door/],
+      ['Desk', /Desk/],
+    ]) {
+      const all = panel.getByRole('button', { name: /^All pieces/ }).filter({ visible: true });
+      if (await all.count()) await all.first().click();
+      await panel
+        .getByRole('button', { name: 'Add a piece' })
+        .filter({ visible: true })
+        .first()
+        .click();
+      const list = page.getByRole('dialog', { name: 'Add a piece' });
+      await list.getByRole('searchbox', { name: 'Search the items' }).fill(q);
+      await list.getByRole('button', { name }).first().click();
+      await list.waitFor({ state: 'detached' });
+    }
+    await page
+      .getByRole('button', { name: 'Plan', exact: true })
+      .filter({ visible: true })
+      .first()
+      .click()
+      .catch(() => {});
+    await page.waitForTimeout(800);
+    const labels = await page
+      .locator('figure.plan svg .plan-piece text')
+      .evaluateAll((els) =>
+        els.map((e) => ({ text: e.textContent, h: e.getBoundingClientRect().height })),
+      );
+    const small = labels.filter((l) => l.h < FLOOR);
+    check(
+      w,
+      `every plan label at least ${FLOOR} px high`,
+      small.length === 0,
+      JSON.stringify(labels),
+    );
+    if (w === 1280)
+      check(
+        w,
+        'finds "Desk with pedestal" on the plan',
+        labels.some((l) => l.text === 'Desk with pedestal'),
+      );
+    await page
+      .locator('figure.plan')
+      .first()
+      .screenshot({ path: `${out}/plan-labels-${w}.png` });
+  } catch (e) {
+    check(w, 'plan labels (script error)', false, String(e).split('\n')[0]);
+  } finally {
+    await page.close();
+  }
+}
+await browser.close();
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} checks pass`);
+process.exit(failed.length ? 1 : 0);

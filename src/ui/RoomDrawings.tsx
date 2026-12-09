@@ -1,5 +1,6 @@
 // The project's plan and room front view (ADR-022, ADR-056, ADR-059, ADR-065): moved out of Project.tsx unchanged (cleanup audit 2026-11-09, item 13).
 import { svgId } from './svgId';
+import { labelFloorMm, showsLabel } from './labelFloor';
 import { lockedAxes } from '../core/sizeLock';
 import { t, tr } from '@furniture-builder/i18n';
 import {
@@ -150,6 +151,20 @@ export function RoomPlan({
   const tapItem = useDesign((s) => s.tapItem);
   const [hover, setHover] = useState<{ x: number; z: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  // The plan's rendered size, so its piece labels never shrink below a readable floor on a phone (G-700, F4).
+  const [svgPx, setSvgPx] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof ResizeObserver === 'undefined') return;
+    const put = () => {
+      const r = svg.getBoundingClientRect();
+      setSvgPx((o) => (o.w === r.width && o.h === r.height ? o : { w: r.width, h: r.height }));
+    };
+    put();
+    const ro = new ResizeObserver(put);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, []);
   const room = useDesign((s) => s.project?.room);
   const drawing = useDesign((s) => s.drawingRoom);
   const wallPick = useDesign((s) => s.roomWall);
@@ -316,6 +331,8 @@ export function RoomPlan({
   const pad = span * 0.1,
     fs = span / 40,
     dfs = span / 32;
+  // Piece labels render at least 11 CSS px tall, whatever the room's span (G-700, F4).
+  const labelMin = labelFloorMm(svgPx.w, svgPx.h, x1 - x0 + pad * 2.4, z1 - z0 + pad * 2.8);
   const sel =
     pm.pieces.find((p) => p.item.id === selectedId)?.bounds ??
     pm.models.find((m) => m.item.id === selectedId)?.box;
@@ -524,7 +541,9 @@ export function RoomPlan({
               q.bounds.z < b.z + b.d &&
               b.z < q.bounds.z + q.bounds.d,
           );
-          const size = Math.min(fs, b.w / 7);
+          const own = Math.min(fs, b.w / 7);
+          const size = Math.max(own, labelMin);
+          const label = `${pc.item.quantity > 1 ? `${pc.item.quantity}× ` : ''}${tr(pc.item.design.name)}`;
           const dy = (stack.indexOf(pc) - (stack.length - 1) / 2) * size * 1.3;
           const locked = isLocked(pc.item);
           return (
@@ -705,16 +724,17 @@ export function RoomPlan({
                   <line className="front" x1={fx1} y1={fz1} x2={fx2} y2={fz2} />
                 </>
               )}
-              <text
-                x={boxCentre(b).x}
-                y={boxCentre(b).z + dy}
-                fontSize={size}
-                textAnchor="middle"
-                dominantBaseline="middle"
-              >
-                {pc.item.quantity > 1 ? `${pc.item.quantity}× ` : ''}
-                {tr(pc.item.design.name)}
-              </text>
+              {showsLabel(label, size, own, b.w) && (
+                <text
+                  x={boxCentre(b).x}
+                  y={boxCentre(b).z + dy}
+                  fontSize={size}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                >
+                  {label}
+                </text>
+              )}
               {/* The badge shows for any lock: place, turn or a size (ADR-095, ADR-171). */}
               {(locked ||
                 isTurnLocked(pc.item) ||
