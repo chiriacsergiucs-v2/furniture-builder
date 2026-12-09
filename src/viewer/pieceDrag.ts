@@ -1,7 +1,14 @@
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Raycaster, Vector2 } from 'three';
-import { floorDrop, floorPoint, grabHeight, modelDrop, type FloorPoint } from '../core/drag3d';
+import {
+  floorDrop,
+  floorPoint,
+  grabHeight,
+  keepInRoom,
+  modelDrop,
+  type FloorPoint,
+} from '../core/drag3d';
 import { isLocked, LOCKED_HINT, moveBlocked } from '../core/project';
 import type { SnapResult } from '../core/snap';
 import { useDesign } from '../store/designStore';
@@ -146,6 +153,17 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
     return target ? { id: g.id, target, snapping, ...(blocked ? { blocked } : {}) } : null;
   };
 
+  /** A single piece stops at the room's walls and slides along them (G-711, user pick "Stop at walls"). */
+  const inRoom = (g: Gesture, to: FloorPoint): FloorPoint => {
+    const st = useDesign.getState();
+    if (g.model || !st.project) return to;
+    if (st.selectedItemIds.length > 1 && st.selectedItemIds.includes(g.id)) return to;
+    const pc = st.projectModel?.pieces.find((p) => p.item.id === g.id);
+    if (!pc) return to;
+    const d = keepInRoom(st.project, pc.bounds, to.x - g.from.x, to.z - g.from.z);
+    return { x: g.from.x + d.dx, z: g.from.z + d.dz };
+  };
+
   const press = useCallback(
     (e: ThreeEvent<PointerEvent>, id: string) => {
       swallow.current = false;
@@ -211,7 +229,7 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
           ? insideFrame(ev.clientX, ev.clientY, gl.domElement.getBoundingClientRect())
           : { x: ev.clientX, y: ev.clientY };
         // Off the floor (towards the horizon): keep the last valid point.
-        const to = toFloor(at.x, at.y, g.y) ?? g.to;
+        const to = inRoom(g, toFloor(at.x, at.y, g.y) ?? g.to);
         const next = { ...g, dragging, to: dragging ? to : g.from, alt: ev.altKey };
         gesture.current = next;
         if (dragging) live.current.onGhost(ghostOf(next));
