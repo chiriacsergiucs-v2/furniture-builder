@@ -5815,3 +5815,15 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Low-medium
 - Conflicts: ADR-167 and ADR-208 frame the room, set rooms and plan picture
+
+### G-713: A mirrored sink drawer's notch is 1 mm off the reflected place
+
+- Status: Done (ADR-316, N535: tests/arrange.test.ts and the mirror fuzz test with notches, 9/9 at FUZZ_N=30000, 2026-12-09)
+- Origin: ADR-315 fuzz, 2026-12-09
+- Missing: A sink drawer's U-cut notch is centred with floor((box width - notch width) / 2), so on an odd width the extra 1 mm is always on the right; a mirrored copy puts its notch, back parts and trap sides 1 mm from the reflected place. The mirror fuzz test leaves designs with a U-cut out of its reflection check
+- Request: ADR-205 Decision G-032: mirrored copies match the original to the mm
+- Questions: Add a mirrored marker to the U-cut (a design-document change, new ADR), or accept the 1 mm?
+- Suggested pick: Ask the user
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low

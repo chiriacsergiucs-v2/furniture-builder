@@ -248,7 +248,7 @@ describe('mirror a piece (ADR-069)', () => {
     };
     const m = mirrorDesign(d);
     expect(m.ok).toBe(true);
-    expect(m.design.schemaVersion).toBe(16);
+    expect(m.design.schemaVersion).toBe(17);
     expect(validateDesign(m.design)).toEqual([]);
     const doors = (x: Design) => {
       const model = buildModel(x);
@@ -275,6 +275,44 @@ describe('mirror a piece (ADR-069)', () => {
       'Mirrored sliding doors need schemaVersion 16',
     );
     expect(validateDesign({ ...d, schemaVersion: 15 })).toEqual([]);
+  });
+
+  it("a sink drawer's notch mirrors to the mm, and twice comes back (ADR-316)", () => {
+    const reflected = (width: number) => {
+      const d = t('base-door');
+      if (d.product.kind !== 'cabinet') throw new Error();
+      d.product.params.width = width;
+      d.product.params.interior = {
+        id: 'sk',
+        kind: 'drawers',
+        count: 2,
+        uCut: { width: 250, depth: 200 },
+      };
+      const m = mirrorDesign(d);
+      const o = buildModel(d);
+      const W = 2 * o.bounds.x + o.bounds.w;
+      const backs = (x: Design, flip: boolean) =>
+        buildModel(x)
+          .panels.filter((p) => p.role === 'drawer-back')
+          .map((p) => [flip ? W - p.box.x - p.box.w : p.box.x, p.box.w, p.box.d].join())
+          .sort();
+      return {
+        d,
+        m,
+        same: JSON.stringify(backs(d, true)) === JSON.stringify(backs(m.design, false)),
+      };
+    };
+    // One of two neighbouring widths leaves the notch an odd millimetre; that one mirrors, the other has nothing to.
+    const [a, b] = [reflected(600), reflected(601)];
+    expect([a.m.ok, b.m.ok].sort()).toEqual([false, true]);
+    const { d, m, same } = a.m.ok ? a : b;
+    expect(buildModel(d).diagnostics.filter((x) => x.severity === 'error')).toEqual([]);
+    expect(same).toBe(true);
+    expect(validateDesign(m.design)).toEqual([]);
+    expect(mirrorDesign(m.design).design.product).toEqual(d.product);
+    expect(validateDesign({ ...m.design, schemaVersion: 16 })).toContain(
+      'A mirrored sink drawer needs schemaVersion 17',
+    );
   });
 
   it('desk: pedestal-left ↔ pedestal-right; corner: side swaps', () => {

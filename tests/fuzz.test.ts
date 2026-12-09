@@ -884,13 +884,7 @@ it(
             .sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1]));
         const a = xs(orig.panels, true),
           b = xs(mir.panels, false);
-        // A sink drawer's notch keeps its odd millimetre on the right in a mirrored copy too (G-713).
-        const notch = /"uCut":\{/.test(JSON.stringify(d.product));
-        if (
-          !notch &&
-          a.length === b.length &&
-          a.some(([k, x], j) => b[j][0] !== k || b[j][1] !== x)
-        )
+        if (a.length === b.length && a.some(([k, x], j) => b[j][0] !== k || b[j][1] !== x))
           probs.push(`not-reflected`);
         // Twice gives the same design back (an explicit left hinge comes back as absent, which means left, ADR-024).
         const twice = mirrorDesign(m.design).design;

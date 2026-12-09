@@ -41,6 +41,7 @@ export const HANDED_FIELDS: Record<Product['kind'], string[]> = {
     'interior: order of side-by-side spaces',
     'interior: single door hinge (handle follows)',
     'interior: width remainder of a door pair, and planes of a sliding set (ADR-315)',
+    "interior: a sink drawer notch's odd millimetre (ADR-316)",
   ],
   corner: ['side (the generator mirrors the whole unit, inside and fronts included)'],
   desk: [
@@ -65,6 +66,11 @@ export function mirrorSpace(s: Space): Space {
   if ((s.front?.kind === 'doors' && s.front.count === 2) || s.front?.kind === 'sliding') {
     const { mirrored, ...rest } = s.front;
     out = { ...out, front: mirrored ? rest : { ...rest, mirrored: true } };
+  }
+  // ADR-316: a sink drawer's notch keeps its odd millimetre on the other side; twice takes the flag off.
+  if (s.kind === 'drawers' && s.uCut) {
+    const { mirrored, ...rest } = s.uCut;
+    out = { ...(out as typeof s), uCut: mirrored ? rest : { ...rest, mirrored: true } };
   }
   if (s.kind === 'split') {
     const children = s.children.map(mirrorSpace);

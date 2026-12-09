@@ -88,7 +88,12 @@ export interface DrawersSpace extends SpaceBase {
    * Sink drawer (ADR-040): the top drawer box is cut around the trap, a `width` × `depth` notch at the middle of its
    * back. Its bottom is a profiled board; its back runs around the notch. The front stays whole.
    */
-  uCut?: { width: Mm; depth: Mm } | null;
+  uCut?: {
+    width: Mm;
+    depth: Mm;
+    /** A mirrored copy (ADR-316, schemaVersion 17): the notch's odd millimetre goes to its left, not its right. */
+    mirrored?: true;
+  } | null;
   /** Sink false front (ADR-054): the top drawer is a fixed front only — no box, no runners; fixing user-specified. */
   fixedTop?: boolean;
   /**
