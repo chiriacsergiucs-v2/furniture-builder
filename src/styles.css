@@ -6253,6 +6253,12 @@ p > .info-tip {
   .output.collapsed {
     grid-template-rows: auto;
   }
+  /* With a results tab open, the drawing above it is a smaller preview, so the list or sheet starts higher (mobile
+     review 2026-12-09, F16: the Sheets layout started at y 777 of 844). */
+  .work.mode-build:not(:has(.output.collapsed)) .stage {
+    height: 28vh;
+    min-height: 180px;
+  }
   .work.mode-build:has(.output.collapsed) .stage {
     height: calc(
       100dvh - var(--bar-h, 50px) - var(--modes-h, 52px) - var(--actions-h, 64px) - 96px
@@ -8398,5 +8404,21 @@ fieldset.group-locked {
     top: 0;
     z-index: 1;
     background: var(--surface);
+  }
+}
+/* In Compose the half-open sheet covers what sits under the stage, so the docked quick-count card goes above the
+   view instead, where it can be tapped (mobile review 2026-12-09, F9: its centre hit-tested to the sheet). */
+@media (max-width: 760px) {
+  .work.mode-compose > .count-dock-slot {
+    order: -1;
+  }
+}
+/* The docked card's steppers are full touch targets on a phone (mobile review 2026-12-09, F9: they were 29 × 18). */
+@media (max-width: 760px) {
+  .count-dock-slot .count-stepper .cs-counter {
+    grid-template-columns: 44px 32px 44px;
+  }
+  .count-dock-slot .count-stepper .cs-counter button {
+    height: 44px;
   }
 }
