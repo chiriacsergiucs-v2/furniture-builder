@@ -2636,6 +2636,22 @@ highest id in either file.
 - Suggested pick: Keep the same panel until the user says what Build & Preview should show.
 - Answer (user, 2026-10-30): "Same as Compose".
 
+### G-311: Rotation (°) field hidden
+
+- Status: Done (N522, 2026-12-09, user pick "Build all three": an "Exact angle…" link under Position in the selected-piece card opens the typed Rotation (°) field; tests/find-it/exact-angle.test.tsx 2 passed at 390 and 1280 px, the field is hidden until the link is used)
+- Origin: ADR-160 (side panel critique, 2026-10-30)
+- Missing: The typed rotation field (ADR-121) is hidden from the selected-piece card; angles other than quarter turns cannot be typed.
+- Request: Agree with all, implement, fix, remove the how many completely, there already is rotation in toolbar, no more need for the 4 buttons, also remove the rotation degree input, hidden for now
+- Questions: When and where should the typed angle come back (a link under Position, the More menu)?
+- Suggested pick: A small 'Exact angle…' link under Position, as in the critique.
+- Work: Low
+- Impact: Low
+- Necessity: Low
+- Issue: The typed rotation angle field is hidden from the selected-piece card, by user choice.
+- Fix: Keep hidden until the user wants it; then add an 'Exact angle...' link under Position.
+- Conflicts: none
+- Answer (user, 2026-10-30): "Keep hidden"; stays open until the user wants it back.
+
 ### G-313: Extra seller items only per piece
 
 - Status: Done (ADR-210)
