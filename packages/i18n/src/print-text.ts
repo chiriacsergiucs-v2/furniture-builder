@@ -92,6 +92,12 @@ export const PRINT_RU = {
     'по одному в верхних задних углах (сверьтесь с техпаспортом и типом стены)',
   'Șină de perete pentru agățători': 'Монтажная шина для навесов',
   'tăiată la lățimea corpului': 'отрезать по ширине корпуса',
+  'o șină pentru corpurile suspendate alăturate; tăiată la lungimea șirului':
+    'одна шина на соседние навесные шкафы; отрезать по длине ряда',
+  'pe peretele din spate; tăiată pe măsură unde se întâlnesc cele două șine':
+    'по задней стене; подрезать по месту, где сходятся две шины',
+  'pe peretele lateral; tăiată pe măsură unde se întâlnesc cele două șine':
+    'по боковой стене; подрезать по месту, где сходятся две шины',
   'Agățători de perete pentru corpul de colț: la alegerea dvs.':
     'Навесы для углового модуля: на ваш выбор',
   'alegeți agățătorile, câte și unde, după fișa tehnică și tipul peretelui':
@@ -428,6 +434,8 @@ export const PRINT_RU = {
     '{name} поднято над полом, и под ним ничего нет; повесьте его на настенные кронштейны (Весь шкаф → Опора).',
   '{name} este făcut să se agațe pe perete, dar este așezat pe podea.':
     '{name} сделано для подвеса на стену, но стоит на полу.',
+  '{name}: spatele este retras {inset} mm, mai puțin decât spațiul de {gap} mm pentru șină; șina de perete s-ar putea să nu încapă în spate.':
+    '{name}: задняя стенка утоплена на {inset} мм — меньше зазора под шину {gap} мм; шина может не поместиться.',
   '{board} are setări de placă diferite în {name}; placa primei piese ({l} × {w}) este folosită pentru tot proiectul.':
     '{board} имеет другие настройки листа в {name}; для всего проекта используется лист первого изделия ({l} × {w}).',
   '{front} de la {name} nu se poate deschide complet: lovește {other} (are nevoie de {need} mm, sunt {free} mm liberi).':
@@ -698,6 +706,12 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     'one in each top back corner (check the data sheet and the wall type)',
   'Șină de perete pentru agățători': 'Wall rail for hanging brackets',
   'tăiată la lățimea corpului': 'cut to the cabinet width',
+  'o șină pentru corpurile suspendate alăturate; tăiată la lungimea șirului':
+    'one rail for side-by-side wall-hung units; cut to the run length',
+  'pe peretele din spate; tăiată pe măsură unde se întâlnesc cele două șine':
+    'along the back wall; cut to fit where the two rails meet',
+  'pe peretele lateral; tăiată pe măsură unde se întâlnesc cele două șine':
+    'along the side wall; cut to fit where the two rails meet',
   'Agățători de perete pentru corpul de colț: la alegerea dvs.':
     'Wall hanging brackets: choose for this corner unit',
   'alegeți agățătorile, câte și unde, după fișa tehnică și tipul peretelui':
@@ -1013,6 +1027,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     '{name} is off the floor with nothing under it; set it to hang on wall brackets (Whole cabinet → Stands on).',
   '{name} este făcut să se agațe pe perete, dar este așezat pe podea.':
     '{name} is built to hang on the wall but is placed on the floor.',
+  '{name}: spatele este retras {inset} mm, mai puțin decât spațiul de {gap} mm pentru șină; șina de perete s-ar putea să nu încapă în spate.':
+    '{name}: its back is set in {inset} mm, less than the {gap} mm rail gap; the wall rail may not fit behind it.',
   '{board} are setări de placă diferite în {name}; placa primei piese ({l} × {w}) este folosită pentru tot proiectul.':
     "{board} has different sheet settings in {name}; the first piece's sheet ({l} × {w}) is used for the whole project.",
   '{front} de la {name} nu se poate deschide complet: lovește {other} (are nevoie de {need} mm, sunt {free} mm liberi).':

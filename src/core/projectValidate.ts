@@ -23,7 +23,7 @@ import {} from './nesting';
 import type {} from '@furniture-builder/nesting';
 import { t } from '@furniture-builder/i18n';
 import { validOwned } from './owned';
-import { RAIL_GAP_MAX } from './wallHung';
+import { RAIL_GAP_MAX } from './railGap';
 
 import {
   ANGLE_SINCE,

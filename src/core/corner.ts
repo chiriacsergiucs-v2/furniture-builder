@@ -16,6 +16,7 @@ import type {
   CornerParams,
   Face,
   Material,
+  Mm,
   Panel,
   SpaceOpening,
 } from './types';
@@ -440,8 +441,9 @@ function mirrorDiagonal(m: PartialModel, W: number): PartialModel {
 }
 
 /**
- * A hung corner (ADR-177): no brackets or rail are scheduled — the user chooses them for the unit (ADR-010), so one
- * line asks for them, with no count or size of its own (quantity 1 is the line, as for other user-chosen fittings).
+ * A hung corner (ADR-177): no brackets are scheduled — the user chooses them for the unit (ADR-010), so one line asks
+ * for them, with no count or size of its own (quantity 1 is the line, as for other user-chosen fittings). Its wall rails
+ * are scheduled (G-716).
  */
 export function buildCorner(
   p: CornerParams,
@@ -457,7 +459,29 @@ export function buildCorner(
       quantity: 1,
       note: 'user-specified: choose the brackets, how many and where, from the bracket datasheet and the wall type',
     });
+  // The wall rails (G-716, user pick "Rail on both walls"): a blind corner stands along one wall, an L-shape and a
+  // diagonal along both; where the two rails meet is cut to fit (guidance, ADR-010).
+  if (p.mount === 'wall')
+    for (const r of cornerRails(p))
+      out.hardware.push({
+        nodeId: id,
+        kind: 'wall-rail',
+        label: 'Wall rail for hanging brackets',
+        quantity: 1,
+        sizeMm: r.length,
+        note: r.note,
+      });
   return out;
+}
+
+/** A hung corner's wall rails (G-716): along the back wall, and along the side wall for an L-shape or a diagonal. */
+export function cornerRails(p: CornerParams): { length: Mm; note: string }[] {
+  if (p.variant === 'blind') return [{ length: p.width, note: 'cut to cabinet width' }];
+  const side = p.variant === 'l-shape' ? p.wingWidth : p.width;
+  return [
+    { length: p.width, note: 'along the back wall; cut to fit where the two rails meet' },
+    { length: side, note: 'along the side wall; cut to fit where the two rails meet' },
+  ];
 }
 
 function buildCornerUnit(

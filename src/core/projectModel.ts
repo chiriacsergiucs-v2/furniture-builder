@@ -28,6 +28,8 @@ import type { Box, Diagnostic, FurnitureModel, HardwareItem, Material, Mm, Panel
 import { t, tr } from '@furniture-builder/i18n';
 import { type PlacedPiece, placeItem } from './projectPlace';
 import { type Project, requestKey } from './projectDoc';
+import { hungBackInset, pieceRailGap } from './railGap';
+import { joinRunRails, railRuns } from './wallRails';
 import {
   applyRunHandles,
   plinthCovered,
@@ -428,10 +430,27 @@ export function buildProjectModel(input: Project): ProjectModel {
     overlapping,
     obstacles,
   );
+  // A wall-hung piece whose back is set in less than its rail gap (G-717): the rail may not fit behind it.
+  for (const pc of pieces) {
+    const inset = hungBackInset(pc.item.design);
+    const gap = pieceRailGap(project, pc.item.id);
+    if (inset !== undefined && inset < gap)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'wall-rail-gap',
+        message: t(
+          '{name}: its back is set in {inset} mm, less than the {gap} mm rail gap; the wall rail may not fit behind it.',
+          { name: tr(pc.item.design.name), inset, gap },
+        ),
+        nodeId: pc.item.id,
+        itemIds: [pc.item.id],
+      });
+  }
   const model: FurnitureModel = {
     panels,
     spaces: [],
-    hardware,
+    // Hung cabinets side by side share one rail (G-716).
+    hardware: joinRunRails(hardware, railRuns(pieces)),
     diagnostics,
     bounds: union(panels.map(aabbOf)),
   };

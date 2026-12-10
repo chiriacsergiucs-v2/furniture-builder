@@ -27,7 +27,7 @@ const LINE = 'Wall hanging brackets: choose for this corner unit';
 afterEach(() => setPrintLang('ro'));
 
 describe('hung corner pieces (ADR-177)', () => {
-  it('a hung corner has no plinth panel, one choose-the-brackets line and no bracket or rail lines', () => {
+  it('a hung corner has no plinth panel, one choose-the-brackets line, no bracket lines and its wall rails (ADR-319)', () => {
     for (const v of VARIANTS) {
       const floor = buildModel(corner(v));
       expect(
@@ -48,9 +48,12 @@ describe('hung corner pieces (ADR-177)', () => {
       expect(lines, v).toHaveLength(1);
       expect(lines[0].label).toBe(LINE);
       expect(lines[0].sizeMm).toBeUndefined();
-      expect(m.hardware.some((h) => h.kind === 'wall-bracket' || h.kind === 'wall-rail')).toBe(
-        false,
-      );
+      expect(m.hardware.some((h) => h.kind === 'wall-bracket')).toBe(false);
+      // ADR-319: one rail for a blind corner, one per wall otherwise.
+      expect(
+        m.hardware.filter((h) => h.kind === 'wall-rail'),
+        v,
+      ).toHaveLength(v === 'blind' ? 1 : 2);
       // No anti-tip fixing: it hangs.
       expect(m.hardware.some((h) => h.kind === 'wall-fixing')).toBe(false);
     }

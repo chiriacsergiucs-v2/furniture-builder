@@ -288,7 +288,14 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
     case 'wall-rail':
       return {
         item: pt('Șină de perete pentru agățători'),
-        note: pt('tăiată la lățimea corpului'),
+        // A run's shared rail and a corner's two rails (G-716) say where they go.
+        note: h.note?.startsWith('one rail for')
+          ? pt('o șină pentru corpurile suspendate alăturate; tăiată la lungimea șirului')
+          : h.note?.startsWith('along the back wall')
+            ? pt('pe peretele din spate; tăiată pe măsură unde se întâlnesc cele două șine')
+            : h.note?.startsWith('along the side wall')
+              ? pt('pe peretele lateral; tăiată pe măsură unde se întâlnesc cele două șine')
+              : pt('tăiată la lățimea corpului'),
       };
     case 'wall-hanging':
       return {
