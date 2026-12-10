@@ -93,6 +93,8 @@ export const ru_core = {
   'Project rail gap must be 0 to {max} mm': 'Зазор под шину в проекте должен быть от 0 до {max} мм',
   '{name} cannot hang on a wall rail': '«{name}» нельзя повесить на настенную шину',
   'Rail gap behind the back': 'Зазор под шину за задней стенкой',
+  '{name}: its back is set in {inset} mm, less than the {gap} mm rail gap; the wall rail may not fit behind it.':
+    '«{name}»: задняя стенка утоплена на {inset} мм — меньше зазора под шину {gap} мм; шина может не поместиться.',
   'Project must be an object': 'Проект должен быть объектом',
   'Unsupported project schemaVersion': 'Неподдерживаемая schemaVersion проекта',
   'Missing project id or name': 'Нет id или названия проекта',

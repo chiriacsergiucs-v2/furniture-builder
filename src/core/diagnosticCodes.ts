@@ -196,6 +196,7 @@ export const DIAGNOSTIC_CODES = [
   'wall-many',
   'wall-narrow',
   'wall-none',
+  'wall-rail-gap',
   'wall-range',
   'wall-row-low',
   'wall-row-none',

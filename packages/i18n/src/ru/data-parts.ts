@@ -122,6 +122,12 @@ const FIXED: Record<string, string> = {
     'по одному в каждом верхнем заднем углу (сверьте с техпаспортом навеса и типом стены)',
   'Wall rail for hanging brackets': 'Монтажная шина для навесов',
   'cut to cabinet width': 'отрезать по ширине шкафа',
+  'one rail for side-by-side wall-hung units; cut to the run length':
+    'одна шина на соседние навесные шкафы; отрезать по длине ряда',
+  'along the back wall; cut to fit where the two rails meet':
+    'по задней стене; подрезать по месту, где сходятся две шины',
+  'along the side wall; cut to fit where the two rails meet':
+    'по боковой стене; подрезать по месту, где сходятся две шины',
   'Wall hanging brackets: choose for this corner unit': 'Навесы для углового модуля: на ваш выбор',
   'user-specified: choose the brackets, how many and where, from the bracket datasheet and the wall type':
     'на ваш выбор: подберите навесы, их количество и места по техпаспорту и типу стены',

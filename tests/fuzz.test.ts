@@ -422,13 +422,16 @@ function check(d: Design): string[] {
   for (let i = 0; i < E.length; i++)
     for (let j = i + 1; j < E.length; j++)
       if (panelsOverlap(E[i], E[j])) probs.push(`exploded-overlap ${E[i].id} ${E[j].id}`);
-  // ADR-177: a hung corner has no plinth and one choose-the-brackets line, never brackets or a rail of its own.
+  // ADR-177: a hung corner has no plinth and one choose-the-brackets line, never brackets of its own; ADR-319: one wall
+  // rail for a blind corner, one per wall for an L-shape or a diagonal.
   if (d.product.kind === 'corner' && d.product.params.mount === 'wall') {
     if (P.some((p) => p.role === 'plinth')) probs.push('corner-hung-plinth');
     if (m.hardware.filter((h) => h.kind === 'wall-hanging').length !== 1)
       probs.push('corner-hung-line');
-    if (m.hardware.some((h) => h.kind === 'wall-bracket' || h.kind === 'wall-rail'))
-      probs.push('corner-hung-brackets');
+    if (m.hardware.some((h) => h.kind === 'wall-bracket')) probs.push('corner-hung-brackets');
+    const railsWanted = d.product.params.variant === 'blind' ? 1 : 2;
+    if (m.hardware.filter((h) => h.kind === 'wall-rail').length !== railsWanted)
+      probs.push('corner-hung-rails');
   }
   const tf = d.materials.find((m) => m.id === 'front')!.thickness;
   const fronts = P.filter((p) => FRONT.has(p.role));
