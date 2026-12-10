@@ -384,7 +384,8 @@ asks, never automatic.
   fewer calls or passes) and **Both** against one sequential pass. If Parallel or Batched saves, ask with the choice
   selector, options lettered A, B, C, the recommended one first, each with a one-line saving marked "estimate"; offer
   Both only when it saves more than either alone; start after the pick. Otherwise start sequentially and give a one-line
-  reason. Defaults the user can change: size L is 3 or more independent parts, about 10 or more files, or several rounds
+  reason. In `auto` and burst (no questions) do not ask: pick the plan with the lowest estimated cost and record the
+  pick and its estimate in the pull request (user pick 2026-12-10, N551: "Pick it myself in auto"). Defaults the user can change: size L is 3 or more independent parts, about 10 or more files, or several rounds
   of agent work; parallel uses only agents and sessions that already exist.
 - Smallest functional slice; for each change ask "needed to demonstrate this now?" — if not, it goes under
   _Skipped this iteration_.
