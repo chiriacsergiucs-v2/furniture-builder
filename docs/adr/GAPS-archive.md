@@ -4274,6 +4274,17 @@ highest id in either file.
 - Impact: Low-medium
 - Necessity: Low
 
+### G-523: Two backlog rows share id N326
+
+- Status: Done (2026-12-10, N552: user pick "Suffix the second row": the later row of N164, N281, N302 and N326 is N164b, N281b, N302b and N326b; the first keeps its id; scripts/check-docs.py accepts a one-letter suffix and fails any repeated id; pnpm docs:check passes)
+- Origin: Docs session 2026-11-16 (N327)
+- Missing: Two backlog rows share id N326 (More menu F-01/F-02 and disabled reasons F-04); ids are never renumbered, so the clash needs the user's decision
+- Request: Docs: mark fixed audit findings; F-11
+- Questions: Which N326 row keeps the id, or is a new id given to the second?
+- Suggested pick: Leave both as they are until the user decides
+- Work: Low
+- Impact: Low
+
 ### G-524: verify.sh fails two Commands rows
 
 - Status: Done (fd36837)
@@ -4300,6 +4311,15 @@ highest id in either file.
 - Request: Run it (catch-up of the burst debt, all in 1 PR, cover every gap added on the way)
 - Questions: none
 - Suggested pick: A repeated id fails docs:check except N164, N281, N302 and N326, which are listed (built, commit fd36837)
+
+### G-527: Three more backlog ids shared by two rows
+
+- Status: Done (2026-12-10, N552: user pick "Suffix the second row": the later row of N164, N281, N302 and N326 is N164b, N281b, N302b and N326b; the first keeps its id; scripts/check-docs.py accepts a one-letter suffix and fails any repeated id; pnpm docs:check passes)
+- Origin: Catch-up 2026-11-17 (N330), skip-review gap 3
+- Missing: Backlog ids N164, N281 and N302 are each used by two rows (G-523 covers N326); ids are never renumbered, so the clash needs the user's decision
+- Request: Run it (catch-up of the burst debt, all in 1 PR, cover every gap added on the way)
+- Questions: Which row keeps each of N164, N281 and N302, or does the second get a new id?
+- Suggested pick: Leave the ids as they are and keep the listed exceptions in scripts/check-docs.py until the user decides
 
 ### G-528: Live-verify blocked from the sandbox
 
