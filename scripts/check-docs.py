@@ -61,20 +61,20 @@ for ledger in ("docs/backlog.md", "docs/adr/README.md"):
 MARKER = "find-it pending (light, ADR-066)"
 # "N60" -> (status, evidence)
 backlog = {m.group(1): (m.group(2).strip(), m.group(3))
-           for m in re.finditer(r"^\| ([FND]\d{2,}) +\|[^|\n]*\|([^|\n]*)\|?(.*)$",
+           for m in re.finditer(r"^\| ([FND]\d{2,}[a-z]?) +\|[^|\n]*\|([^|\n]*)\|?(.*)$",
                                 (REPO / "docs/backlog.md").read_text(), re.M)}
 
-# A backlog id names one row (G-526; G-523 and G-527 hold the clashes that need the user). These four were each used twice before the check existed, and ids
-# are never renumbered (CLAUDE.md), so they are listed here; any other repeated id fails.
-KNOWN_DUPLICATE_BACKLOG_IDS = {"N164", "N281", "N302", "N326"}
-_backlog_ids = re.findall(r"^\| ([FND]\d{2,}) +\|", (REPO / "docs/backlog.md").read_text(), re.M)
-for _id in sorted({i for i in _backlog_ids if _backlog_ids.count(i) > 1} - KNOWN_DUPLICATE_BACKLOG_IDS):
+# A backlog id names one row (G-526). Ids are never renumbered (CLAUDE.md), so the second row of the four ids that were
+# each used twice before this check existed carries a letter (N164b, N281b, N302b, N326b; user pick 2026-12-10, G-523,
+# G-527); any other repeated id fails.
+_backlog_ids = re.findall(r"^\| ([FND]\d{2,}[a-z]?) +\|", (REPO / "docs/backlog.md").read_text(), re.M)
+for _id in sorted({i for i in _backlog_ids if _backlog_ids.count(i) > 1}):
     errors.append(f"docs/backlog.md: backlog id {_id} is used by more than one row")
 
 # Evidence gates (retro 2026-11-20, P4 and P10); every row, so a repeated id is checked twice.
 errors += ledger_gates.backlog_problems(
     [(m.group(1), m.group(2).strip(), m.group(3))
-     for m in re.finditer(r"^\| ([FND]\d{2,}) +\|[^|\n]*\|([^|\n]*)\|?(.*)$", (REPO / "docs/backlog.md").read_text(), re.M)])
+     for m in re.finditer(r"^\| ([FND]\d{2,}[a-z]?) +\|[^|\n]*\|([^|\n]*)\|?(.*)$", (REPO / "docs/backlog.md").read_text(), re.M)])
 
 # Index rows: | [ADR-NNN](link) | title | depends | status |
 index = (ADR / "README.md").read_text()
