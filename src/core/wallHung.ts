@@ -4,36 +4,12 @@
  */
 import { t } from '@furniture-builder/i18n';
 import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION } from './design';
-import { listOf } from './listValues';
-import type { Placement, Project, ProjectSettings } from './projectDoc';
+import type { Placement, Project } from './projectDoc';
+import { pieceRailGap } from './railGap';
 import type { Design, Mm } from './types';
-
-/** The rail gap when the project sets none: the user's pick (ADR-318), the inset the catalog's hung units use. */
-export const RAIL_GAP_DEFAULT: Mm = 18;
-/** Largest rail gap a project file may hold (ADR-318): a document bound, not a physical fact. */
-export const RAIL_GAP_MAX: Mm = 100;
-
-/** The rail gap of these settings (a project's or a definition list's); absent = `RAIL_GAP_DEFAULT`. */
-export const railGapOf = (s: ProjectSettings | undefined): Mm => s?.railGap ?? RAIL_GAP_DEFAULT;
-
-/**
- * The rail gap for one piece of a project (ADR-318): its definition list's when the list sets one (ADR-307), else the
- * project's, else `RAIL_GAP_DEFAULT`; the default too when there is no project or no such piece.
- */
-export function pieceRailGap(project: Project | null | undefined, itemId: string | null): Mm {
-  const it = project && itemId ? project.items.find((i) => i.id === itemId) : undefined;
-  return (it && listOf(project!, it)?.settings?.railGap) ?? railGapOf(project?.settings);
-}
 
 /** Whether the piece can hang on a rail: cabinets and corner units (ADR-025, ADR-177). */
 const canHang = (d: Design): boolean => d.product.kind === 'cabinet' || d.product.kind === 'corner';
-
-/** The piece's back inset while it is wall-hung with an inset back; undefined otherwise (ADR-318 following). */
-export function hungBackInset(d: Design): Mm | undefined {
-  const p = d.product;
-  if (p.kind !== 'cabinet' && p.kind !== 'corner') return undefined;
-  return p.params.mount === 'wall' && p.params.back === 'inset' ? p.params.backInset : undefined;
-}
 
 /** The piece hung on the wall rail: mount wall, back set in by `gap`. Unchanged when it cannot hang or already is. */
 export function withWallHung(d: Design, gap: Mm): Design {

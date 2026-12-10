@@ -13,7 +13,7 @@ import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { InfoTip, MmField, Select, Toggle } from './controls';
 import { Icon } from './icons';
-import { RAIL_GAP_MAX, railGapOf } from '../core/wallHung';
+import { RAIL_GAP_MAX, railGapOf } from '../core/railGap';
 
 const NOT_SET = '';
 const HANDLES: Record<string, Handle | null> = {

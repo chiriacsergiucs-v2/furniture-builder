@@ -3,8 +3,16 @@
  * same height against the same wall share one rail, as long as the run; each loses its own rail line. A lone hung
  * cabinet keeps its own rail. Corner units keep their own rails (`cornerRails`).
  */
-import type { HardwareItem, Mm } from './types';
-import type { PlacedPiece } from './projectPlace';
+import type { Box, Design, HardwareItem, Mm } from './types';
+
+/**
+ * A placed piece as the rails read it: named by its fields, not by `PlacedPiece`, so this file stays out of the model
+ * import cycle (tests/core-boundary.test.ts).
+ */
+interface PlacedPiece {
+  item: { id: string; design: Design; quantity: number; rotationY: number; angle?: number };
+  bounds: Box;
+}
 
 /** Largest gap between two hung cabinets that one rail still spans: the run rule's filler gap (ADR-036). */
 const RAIL_RUN_MAX_GAP: Mm = 150;

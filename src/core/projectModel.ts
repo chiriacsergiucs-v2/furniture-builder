@@ -28,7 +28,7 @@ import type { Box, Diagnostic, FurnitureModel, HardwareItem, Material, Mm, Panel
 import { t, tr } from '@furniture-builder/i18n';
 import { type PlacedPiece, placeItem } from './projectPlace';
 import { type Project, requestKey } from './projectDoc';
-import { hungBackInset, pieceRailGap } from './wallHung';
+import { hungBackInset, pieceRailGap } from './railGap';
 import { joinRunRails, railRuns } from './wallRails';
 import {
   applyRunHandles,

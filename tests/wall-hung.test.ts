@@ -12,13 +12,8 @@ import {
 } from '../src/core/project';
 import { follows, followProject, setProjectSetting } from '../src/core/projectSettings';
 import { buildModel } from '../src/core/build';
-import {
-  pieceRailGap,
-  RAIL_GAP_DEFAULT,
-  setWallHung,
-  withFloorStanding,
-  withWallHung,
-} from '../src/core/wallHung';
+import { setWallHung, withFloorStanding, withWallHung } from '../src/core/wallHung';
+import { pieceRailGap, RAIL_GAP_DEFAULT } from '../src/core/railGap';
 import type { Design } from '../src/core/types';
 
 const make = (id: string) => templates.find((x) => x.id === id)!.create();

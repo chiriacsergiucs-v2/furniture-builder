@@ -1,4 +1,4 @@
-import { pieceRailGap } from '../core/wallHung';
+import { pieceRailGap } from '../core/railGap';
 import { POSITION_MAX } from '../core/limits';
 import { sectionsForFronts } from '../core/sectionFronts';
 import { KitBanner, KitEditor } from './KitPanel';

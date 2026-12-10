@@ -12,7 +12,7 @@ import { type Project, type ProjectItem, type ProjectSettings } from './projectD
 import type { Design, FrontStyle, Handle, Material, Mm } from './types';
 import { isObj } from './guards';
 import { listOf } from './listValues';
-import { hungBackInset, RAIL_GAP_DEFAULT, railGapOf } from './wallHung';
+import { hungBackInset, RAIL_GAP_DEFAULT, railGapOf } from './railGap';
 
 export type SettingKey = keyof ProjectSettings;
 export const SETTING_KEYS: SettingKey[] = [
