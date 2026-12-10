@@ -5311,6 +5311,11 @@ button.tile:hover {
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  /* The banner scrolls inside, so an `auto` row let the 260 px plan squeeze it to 17 px in the 28vh Cut List stage
+     and its repairs were hidden (user 2026-12-10, "shows no repair option"): it keeps its own height, the views scroll. */
+  .plan-views:has(> .problem-banner) {
+    grid-template-rows: max-content minmax(var(--plan-min), 1fr);
+  }
 }
 .problem-banner {
   display: grid;

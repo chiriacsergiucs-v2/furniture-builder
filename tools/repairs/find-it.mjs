@@ -112,6 +112,21 @@ for (const width of [1280, 390]) {
   );
   const radios = banner.getByRole('radio');
   const first = banner.locator('label').first();
+  // Present is not seen: the phone's short Cut List stage once squeezed the banner to 17 px (user 2026-12-10).
+  check(
+    width,
+    'the first repair is on screen, not clipped by the stage',
+    await first.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const box = el.closest('.problem-banner').getBoundingClientRect();
+      return (
+        r.height > 20 &&
+        r.top >= box.top &&
+        r.bottom <= box.bottom &&
+        r.bottom <= window.innerHeight
+      );
+    }),
+  );
   const firstText = ((await first.textContent()) ?? '').trim();
   check(
     width,
