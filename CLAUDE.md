@@ -377,6 +377,15 @@ asks, never automatic.
   hook names the incident or retro it answers (commit, PR, G id or retro file). Removing or loosening a rule names that
   incident and says why it no longer applies, or that the user accepts it may come back. Rules written before 2026-11-20
   without a citation get one when they are next changed (G-574).
+- Execution plan for size L requests (user 2026-12-10, N550: "When the user sends a prompt and the work that needs to be
+  done seems to be of size L, analyze whether the possibility of parallelizing or batched execution would bring benefit
+  token wise and cost wise"), in every mode: list the independent and the dependent parts; estimate tokens and cost of
+  **Parallel** (independent parts in separate subagents or sessions at once), **Batched** (similar steps grouped into
+  fewer calls or passes) and **Both** against one sequential pass. If Parallel or Batched saves, ask with the choice
+  selector, options lettered A, B, C, the recommended one first, each with a one-line saving marked "estimate"; offer
+  Both only when it saves more than either alone; start after the pick. Otherwise start sequentially and give a one-line
+  reason. Defaults the user can change: size L is 3 or more independent parts, about 10 or more files, or several rounds
+  of agent work; parallel uses only agents and sessions that already exist.
 - Smallest functional slice; for each change ask "needed to demonstrate this now?" — if not, it goes under
   _Skipped this iteration_.
 - Cover small leftovers (user rule 2026-11-26, PR #325: the final replies listed G-602, G-603, G-604 and G-605 as "still
