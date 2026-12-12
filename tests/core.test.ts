@@ -330,7 +330,25 @@ describe('regressions from independent review', () => {
     const tooMany = withCab(byTemplate('chest'), {
       interior: { id: 'a', kind: 'drawers', count: 15 },
     });
-    expect(errors(tooMany).map((e) => e.code)).toContain('drawer-low');
+    expect(errors(tooMany).map((e) => e.code)).toContain('drawer-count');
+  });
+  it('loads a design with more than 12 shelves or 10 drawers and reports an error (G-546)', () => {
+    const shelves = withCab(byTemplate('chest'), {
+      interior: { id: 'a', kind: 'shelves', count: 13 },
+    });
+    expect(validateDesign(shelves)).toEqual([]);
+    expect(errors(shelves).map((e) => e.message)).toContain(
+      'Shelf count must be a whole number from 0 to 12.',
+    );
+    const ok = withCab(byTemplate('chest'), { interior: { id: 'a', kind: 'shelves', count: 12 } });
+    expect(errors(ok).map((e) => e.code)).not.toContain('shelf-count');
+    const drawers = withCab(byTemplate('chest'), {
+      interior: { id: 'a', kind: 'drawers', count: 11 },
+    });
+    expect(validateDesign(drawers)).toEqual([]);
+    expect(errors(drawers).map((e) => e.message)).toContain(
+      'Drawer count must be a whole number from 1 to 10.',
+    );
   });
   it('warns when fixed split sizes do not add up', () => {
     const d = withCab(byTemplate('chest'), {

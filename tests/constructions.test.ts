@@ -688,17 +688,18 @@ describe('build only what the user set, and say why a part cannot be built (ADR-
     );
     expect(codes(drawers(106, 87))).not.toContain('drawer-low');
     // Equal heights: the named front is the one that works once it is chosen for that drawer.
-    const equal = cab({}, { id: 'd', kind: 'drawers', count: 12 });
+    // 10 drawers, the most a space holds (G-546), in an 800 mm cabinet.
+    const equal = cab({ height: 800 }, { id: 'd', kind: 'drawers', count: 10 });
     expect(message(equal, 'drawer-low')).toBe(
-      'Drawer 1 box would be only 36 mm high (front 66, slot 66, clearance 30 mm); give it a front of at least 106 mm.',
+      'Drawer 1 box would be only 39 mm high (front 70, slot 69, clearance 30 mm); give it a front of at least 106 mm.',
     );
     const chosen = cab(
-      {},
+      { height: 800 },
       {
         id: 'd',
         kind: 'drawers',
-        count: 12,
-        heights: [mm(106), ...Array.from({ length: 11 }, () => fr())],
+        count: 10,
+        heights: [mm(106), ...Array.from({ length: 9 }, () => fr())],
       },
     );
     expect(message(chosen, 'drawer-low')).not.toMatch(/^Drawer 1 /);

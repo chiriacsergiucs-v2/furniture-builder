@@ -30,8 +30,8 @@ interface CountRow {
 
 /** The counters' bounds, one source for the inspector and the quick counts (parts 2–8 → dividers 0–7). */
 export const MAX_DIVIDERS = MAX_SPLIT_PARTS - 1;
-export const MAX_SHELVES = 12;
-export const MAX_DRAWERS = 10;
+import { MAX_DRAWERS, MAX_SHELVES } from './limits';
+export { MAX_DRAWERS, MAX_SHELVES };
 
 const DIV: Record<'x' | 'y', { key: CountKey; label: string }> = {
   x: { key: 'vdiv', label: t('Vertical dividers') },
