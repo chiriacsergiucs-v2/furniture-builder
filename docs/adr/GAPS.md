@@ -668,21 +668,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Conflicts: none
 - Note: User 2026-11-27: "Save this as a gap, to be done when releasing a stable version". Blocker: no stable release yet.
 
-### G-306: CSV separator per print language
-
-- Status: Open
-- Origin: ADR-157 (open question)
-- Missing: The CSV column separator per print language (semicolon in all three today)
-- Request: add support for Russian language ... also translate all the existing content
-- Questions: Should the English CSV use commas, as English Excel expects?
-- Suggested pick: Ask the user; semicolons stay until answered
-- Work: Low
-- Impact: Low-medium
-- Necessity: Low-medium
-- Issue: The parts CSV uses semicolons in every print language, though English Excel expects commas.
-- Fix: Ask the user; if yes, use commas for English CSV and keep semicolons otherwise.
-- Conflicts: none
-
 ### G-312: Seller catalogs are a bundled snapshot
 
 - Status: Open
@@ -785,18 +770,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: Every merge runs the full checks on the pull request and again on main.
 - Fix: Keep while ff pushes straight to main; revisit if ff stops.
 - Conflicts: ADR-197 deploy waits on the main CI run
-
-### G-376: Include the room starts ticked in Save as project template
-
-- Status: Open
-- Origin: Review of PR #169 (ADR-198..200), 2026-11-05
-- Missing: ADR-200 approved an explicit Include room checkbox; the default (ticked) was chosen by the implementer, not the user.
-- Request: Check PR 169 code, it was written by a chatgpt
-- Questions: Should Include the room start ticked or unticked?
-- Suggested pick: No recommendation until the user picks: ticked keeps the room (most complete template); unticked matches the old Cancel-path result. Both are a one-line change.
-- Work: Low
-- Impact: Low
-- Necessity: Medium
 
 ### G-421: L-shape and diagonal corners and desk pedestal ends share no side
 
@@ -1154,18 +1127,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Suggested pick: Keep the two class reads (equal strictness, no change users see) until a role-based marker is chosen (estimate: effort +5 %, value +2 %)
 - Work: Low
 - Impact: Low
-
-### G-536: Seller pictures load by default against the written network rule (bug-hunt H-1)
-
-- Status: Open
-- Origin: bug-hunt 2026-11-17 H-1, .tmp/current/bug-hunting-report.md
-- Missing: CLAUDE.md network rule does not name the ADR-161 seller-picture exception; src/ui/ProductPicker.tsx:56 defaults pictures on
-- Request: Reconcile the rule with ADR-161 or change the default to off
-- Questions: Keep pictures on by default (ADR-161), or make them opt-in?
-- Suggested pick: ADR for the exception, or change the default (user decides)
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
 
 ### G-537: Print path does not translate built-in material name 'Worktop 38' (bug-hunt M-1 follow-up)
 
@@ -1625,18 +1586,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Architecture audit specification, requirement 11 (metrics)
 - Questions: May a bundle analyser be added as a dev dependency?
 - Suggested pick: Add an analyser only if the performance phase of the roadmap is picked up
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-
-### G-655: Audit: no test coverage percentage
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L23 (N470, review pass 1)
-- Missing: Line and branch coverage per file. No coverage provider is installed.
-- Request: Architecture audit specification, requirement 11 (metrics)
-- Questions: May @vitest/coverage-v8 be added as a dev dependency?
-- Suggested pick: Add the provider in the baseline-protection phase of the roadmap
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
