@@ -15,7 +15,7 @@ import {
   type FastenerChoice,
   type FastenerCount,
 } from './fasteners';
-import { printBoardName, pt, type PrintKey } from '@furniture-builder/i18n/print';
+import { printBoardName, printCsvSep, pt, type PrintKey } from '@furniture-builder/i18n/print';
 import { csvCell, formatMoney, type UnitPer, type UnitPrice } from './prices';
 import { materialKey } from './projectModel';
 import { runPartKey } from './projectWorktops';
@@ -452,7 +452,7 @@ export function unitPricePrint(u: UnitPrice, currency: string): string {
 }
 
 /**
- * Shopping list as CSV (`;`), like the Parts CSV (ADR-020): headers, sections and units in the print language,
+ * Shopping list as CSV (`;`, `,` in English, G-306), like the Parts CSV (ADR-020): headers, sections and units in the print language,
  * Romanian by default (ADR-157, ADR-181). With `unitOf`, a Unit price column after the price: "45,00 / m²".
  */
 export function shoppingCsvRo(
@@ -461,8 +461,10 @@ export function shoppingCsvRo(
   currency = 'lei',
   unitOf?: (l: ShopLine) => UnitPrice | null,
 ): string {
-  const esc = csvCell;
-  const money = (minor: number) => (minor / 100).toFixed(2).replace('.', ',');
+  const sep = printCsvSep();
+  const dec = (s: string) => (sep === ',' ? s : s.replace('.', ','));
+  const esc = (v: string | number) => csvCell(v, sep);
+  const money = (minor: number) => dec((minor / 100).toFixed(2));
   const head = [
     pt('Secțiune'),
     pt('Articol'),
@@ -478,14 +480,16 @@ export function shoppingCsvRo(
     return [
       shopSectionPrint(l.section),
       l.printLabel ?? l.label,
-      String(l.quantity).replace('.', ','),
+      dec(String(l.quantity)),
       pt(UNIT_PRINT[l.unit]),
       l.printDetail ?? l.detail,
       ...(priceOf ? [p === null || p === undefined ? '' : money(p)] : []),
       ...(unitOf ? [u ? `${money(u.amount)} ${pt(PER_PRINT[u.per])}` : ''] : []),
     ]
       .map(esc)
-      .join(';');
+      .join(sep);
   });
-  return '\uFEFF' + [head.join(';'), ...body, esc(notCountedPrint())].join('\r\n') + '\r\n';
+  return (
+    '\uFEFF' + [head.map(esc).join(sep), ...body, esc(notCountedPrint())].join('\r\n') + '\r\n'
+  );
 }

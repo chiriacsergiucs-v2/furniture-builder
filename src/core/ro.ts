@@ -13,6 +13,7 @@ import {
   pt,
   WARNING_RO,
   type PrintKey,
+  printCsvSep,
 } from '@furniture-builder/i18n/print';
 import { tenthsText } from './materials';
 import { csvCell } from './prices';
@@ -430,7 +431,7 @@ export const CSV_HEADERS_RO = [
 const csvHeaders = (): string[] => CSV_HEADERS_RO.map((h) => pt(h));
 
 /**
- * Parts CSV for panel shops: semicolon-separated (Romanian Excel's list separator), UTF-8 with BOM so
+ * Parts CSV for panel shops: semicolon-separated (Romanian Excel's list separator), comma-separated in English (G-306), UTF-8 with BOM so
  * diacritics and Cyrillic open correctly, formula-leading cells escaped. Sizes are finished sizes (ADR-009).
  * Words in the print language (ADR-157). `pieceNames` maps a stored piece name to its printed name
  * (`printPieceNames`, ADR-212): the `Piece:` prefix of each label is swapped for it.
@@ -464,7 +465,8 @@ export function cutlistCsvRo(rows: CutRow[], pieceNames?: ReadonlyMap<string, st
       drillingRo(r.drilling),
     ]),
   ];
-  return '﻿' + lines.map((l) => l.map(csvCell).join(';')).join('\r\n') + '\r\n';
+  const sep = printCsvSep();
+  return '﻿' + lines.map((l) => l.map((c) => csvCell(c, sep)).join(sep)).join('\r\n') + '\r\n';
 }
 
 /**

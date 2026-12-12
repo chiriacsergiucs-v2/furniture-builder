@@ -164,7 +164,10 @@ describe('project templates (ADR-200)', () => {
     const name = within(d).getByRole('textbox', { name: 'Name of the project template' });
     await ctx.user.clear(name);
     await ctx.user.type(name, 'Keep this name');
-    await ctx.user.click(within(d).getByRole('checkbox', { name: 'Include the room' }));
+    // Include the room starts unticked (G-376, user 2026-12-12).
+    expect(
+      (within(d).getByRole('checkbox', { name: 'Include the room' }) as HTMLInputElement).checked,
+    ).toBe(false);
     await ctx.user.click(within(d).getByRole('button', { name: 'Save template' }));
     await within(d).findByRole('alert');
     expect((name as HTMLInputElement).value).toBe('Keep this name');

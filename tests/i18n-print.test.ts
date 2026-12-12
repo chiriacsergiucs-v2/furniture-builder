@@ -10,7 +10,7 @@ const chestCsv = () => {
   const d = templates.find((t) => t.id === 'chest')!.create();
   const csv = cutlistCsvRo(cutlist(buildModel(d), d.materials));
   const [head, ...lines] = csv.slice(1).trim().split('\r\n');
-  return { csv, head: head.split(';'), lines };
+  return { csv, head: head.split(getPrintLang() === 'en' ? ',' : ';'), lines };
 };
 
 describe('print language (ADR-157)', () => {
@@ -65,6 +65,8 @@ describe('print language (ADR-157)', () => {
       'Grain',
       'Drilling',
     ]);
+    // English CSV is comma-separated (G-306, user 2026-12-12 "Commas for English").
+    expect(csv.slice(1).startsWith('Part,Material,')).toBe(true);
     expect(csv).toContain('Left side / Right side');
     expect(csv).toContain('Drawer front');
     expect(partRo('Drawer 2 side')).toBe('Drawer side');

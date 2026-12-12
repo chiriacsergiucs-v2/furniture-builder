@@ -87,10 +87,14 @@ describe.each(WIDTHS)('shipped seller board pictures at %ipx (find-it, ADR-162)'
     const picker = await screen.findByRole('dialog', {
       name: 'Product from a seller for PAL 18 white',
     });
-    // Pictures switched off: the shipped picture still shows; the other board shows none.
-    await user.click(
-      within(picker).getByRole('checkbox', { name: 'Show seller pictures (online)' }),
-    );
+    // Seller pictures start off (opt-in, ADR-320): the shipped picture still shows; the other board shows none.
+    expect(
+      (
+        within(picker).getByRole('checkbox', {
+          name: 'Show seller pictures (online)',
+        }) as HTMLInputElement
+      ).checked,
+    ).toBe(false);
     const items = await within(picker).findAllByRole('listitem', {}, { timeout: 15000 });
     const hosted = items.find((li) => li.textContent?.includes('hosted blue'))!;
     const remote = items.find((li) => li.textContent?.includes('remote red'))!;

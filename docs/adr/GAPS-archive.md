@@ -2652,6 +2652,21 @@ highest id in either file.
 - Questions: Translate user-typed names?
 - Suggested pick: No: they are the user's own text
 
+### G-306: CSV separator per print language
+
+- Status: Done (user 2026-12-12 "Commas for English": the English parts and shopping CSVs use `,` and a decimal point; Romanian and Russian keep `;`, N556; tests/i18n-print, shopping-unit-price, print-board-names pass)
+- Origin: ADR-157 (open question)
+- Missing: The CSV column separator per print language (semicolon in all three today)
+- Request: add support for Russian language ... also translate all the existing content
+- Questions: Should the English CSV use commas, as English Excel expects?
+- Suggested pick: Ask the user; semicolons stay until answered
+- Work: Low
+- Impact: Low-medium
+- Necessity: Low-medium
+- Issue: The parts CSV uses semicolons in every print language, though English Excel expects commas.
+- Fix: Ask the user; if yes, use commas for English CSV and keep semicolons otherwise.
+- Conflicts: none
+
 ### G-307: Plan layer filter (All / Floor / Wall) for stacked pieces
 
 - Status: Done (obsolete: user decision 2026-11-05, the plan keeps no layer filter)
@@ -3411,6 +3426,18 @@ highest id in either file.
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-376: Include the room starts ticked in Save as project template
+
+- Status: Done (user 2026-12-12 "Start unticked": Include the room starts unticked, N556; tests/project-actions.test.tsx passes)
+- Origin: Review of PR #169 (ADR-198..200), 2026-11-05
+- Missing: ADR-200 approved an explicit Include room checkbox; the default (ticked) was chosen by the implementer, not the user.
+- Request: Check PR 169 code, it was written by a chatgpt
+- Questions: Should Include the room start ticked or unticked?
+- Suggested pick: No recommendation until the user picks: ticked keeps the room (most complete template); unticked matches the old Cancel-path result. Both are a one-line change.
+- Work: Low
+- Impact: Low
+- Necessity: Medium
 
 ### G-377: Remove the Rapier devDependency once its trial test is gone
 
@@ -4424,6 +4451,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-536: Seller pictures load by default against the written network rule (bug-hunt H-1)
+
+- Status: Done (user 2026-12-12 "Off until opted in": ADR-320, Show seller pictures (online) starts off, N556; tests/find-it/seller-pictures.test.tsx passes)
+- Origin: bug-hunt 2026-11-17 H-1, .tmp/current/bug-hunting-report.md
+- Missing: CLAUDE.md network rule does not name the ADR-161 seller-picture exception; src/ui/ProductPicker.tsx:56 defaults pictures on
+- Request: Reconcile the rule with ADR-161 or change the default to off
+- Questions: Keep pictures on by default (ADR-161), or make them opt-in?
+- Suggested pick: ADR for the exception, or change the default (user decides)
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-538: Box-centre arithmetic left in UI and viewer sites with a different formula (bug-hunt L-2 skipped sites)
 
 - Status: Done (PR #329, N388)
@@ -5339,6 +5378,18 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-655: Audit: no test coverage percentage
+
+- Status: Done (user 2026-12-12 "Coverage only": @vitest/coverage-v8 4.1.12 (MIT) and `pnpm coverage`, N556; a run over tests/core.test.ts printed the summary; the full-suite run was killed for memory in the sandbox)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L23 (N470, review pass 1)
+- Missing: Line and branch coverage per file. No coverage provider is installed.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: May @vitest/coverage-v8 be added as a dev dependency?
+- Suggested pick: Add the provider in the baseline-protection phase of the roadmap
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
 
 ### G-656: Audit: no runtime measurement
 
