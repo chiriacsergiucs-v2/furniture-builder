@@ -4451,6 +4451,18 @@ highest id in either file.
 - Necessity: Low
 - Note: User 2026-11-27: fix L-6, L-5 and L-2 (L-4 done in G-566); applying the L-2 migration to a live project still needs G-277.
 
+### G-546: MAX_SHELVES and MAX_DRAWERS have two values (dead-code finding, intent unconfirmed)
+
+- Status: Done (2026-12-12, N554: user picks "One limit: 12/10" and "Load, then warn": the model reports more than 12 shelves or 10 drawers in a space as an error (shelf-count, drawer-count) that blocks export; saved and imported designs with more still load; one definition in src/core/limits.ts; tests/core.test.ts 63/63, tests/constructions.test.ts 38/38, related 3124 tests, fuzz 9/9)
+- Origin: cleanup health 2026-11-18, .tmp/current/dead-code-report.md items 2-3
+- Missing: src/core/design.ts:755-757 exports MAX_SHELVES=50, MAX_DRAWERS=20; src/core/counts.ts:32-33 has private 12 and 10. Export removed only; values kept
+- Request: Confirm which limit each name means, then merge or rename
+- Questions: The user picked one limit, 12 shelves and 10 drawers (2026-12-10). The design check (src/core/design.ts, 50/20) also gates loading saved and imported designs, so lowering it would make designs with 13-50 shelves or 11-20 drawers fail to load: a design-document change (ADR-011). Write an ADR that lowers it with a migration (clamp or split), or limit only the editors?
+- Suggested pick: User decides
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
 ### G-548: The types.ts and project.ts hubs are not split
 
 - Status: Done (N449)

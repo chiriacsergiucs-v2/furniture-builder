@@ -1,4 +1,5 @@
 import type { DiagnosticCode } from './diagnosticCodes';
+import { MAX_DRAWERS, MAX_SHELVES } from './limits';
 import { t as tx, tr } from '@furniture-builder/i18n';
 import { box, distribute, equalParts, halfHi, halfLo } from './geometry';
 import type {
@@ -846,8 +847,12 @@ export function buildCabinet(
       }
       case 'shelves': {
         const n = s.count;
-        if (n < 0 || !Number.isInteger(n) || n > 50) {
-          err('shelf-count', tx('Shelf count must be a whole number from 0 to 50.'), s.id);
+        if (n < 0 || !Number.isInteger(n) || n > MAX_SHELVES) {
+          err(
+            'shelf-count',
+            tx('Shelf count must be a whole number from 0 to {max}.', { max: MAX_SHELVES }),
+            s.id,
+          );
           return;
         }
         if (n === 0) return;
@@ -915,8 +920,12 @@ export function buildCabinet(
       }
       case 'drawers': {
         const n = s.count;
-        if (n < 1 || !Number.isInteger(n) || n > 20) {
-          err('drawer-count', tx('Drawer count must be a whole number from 1 to 20.'), s.id);
+        if (n < 1 || !Number.isInteger(n) || n > MAX_DRAWERS) {
+          err(
+            'drawer-count',
+            tx('Drawer count must be a whole number from 1 to {max}.', { max: MAX_DRAWERS }),
+            s.id,
+          );
           return;
         }
         if (n * 60 > ip.h) {

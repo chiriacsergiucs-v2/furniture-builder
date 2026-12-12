@@ -1252,18 +1252,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-546: MAX_SHELVES and MAX_DRAWERS have two values (dead-code finding, intent unconfirmed)
-
-- Status: Open
-- Origin: cleanup health 2026-11-18, .tmp/current/dead-code-report.md items 2-3
-- Missing: src/core/design.ts:755-757 exports MAX_SHELVES=50, MAX_DRAWERS=20; src/core/counts.ts:32-33 has private 12 and 10. Export removed only; values kept
-- Request: Confirm which limit each name means, then merge or rename
-- Questions: The user picked one limit, 12 shelves and 10 drawers (2026-12-10). The design check (src/core/design.ts, 50/20) also gates loading saved and imported designs, so lowering it would make designs with 13-50 shelves or 11-20 drawers fail to load: a design-document change (ADR-011). Write an ADR that lowers it with a migration (clamp or split), or limit only the editors?
-- Suggested pick: User decides
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
 ### G-547: H1 leftovers: Seating, Sleeping and lying, stored Wardrobe name (context-key pass)
 
 - Status: Open
