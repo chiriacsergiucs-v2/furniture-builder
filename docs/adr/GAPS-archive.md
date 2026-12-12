@@ -3913,6 +3913,17 @@ highest id in either file.
 - Work: Medium
 - Impact: Low
 
+### G-482: Real-phone check of the AR grounding, corner and fine-tune work
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the simulated WebXR tests; reopen if the user's phone shows a problem)
+- Origin: ADR-213 to ADR-215, 2026-11-07; agent cannot run a real AR session
+- Missing: Floor grounding, anchors, shadow, corner placement, fine-tune and dimension labels were tested only with a simulated WebXR, not on a phone.
+- Request: Enhance ar corners/floating/accuracy
+- Questions: Can you try View in AR on your Android phone after the merge and report what you see?
+- Suggested pick: You run it after the deploy and tell Claude; Claude records it in the backlog (estimate: effort +0 % for Claude, value +15 %: the only proof AR works)
+- Work: Low
+- Impact: Medium-high
+
 ### G-483: Catalog cards: meta line still cut on most cards at 390 px
 
 - Status: Done (N322)
@@ -4718,6 +4729,18 @@ highest id in either file.
 - Impact: High
 - Necessity: Medium
 
+### G-581: Stacked fix: live-verify and a real Android device check
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the Chromium phone-emulation check of PR #315; reopen if the user's phone shows a problem)
+- Origin: N374, PR #315 (2026-11-22)
+- Missing: The fix is checked only in Chromium phone emulation on a local build; not on the live URL and not on a real Android phone
+- Request: Editing a piece does not allow to move to stacked, nothing happens, android
+- Questions: Does the fix behave on the user's phone?
+- Suggested pick: After merge, open the live URL on Android: Edit Bookcase › Divide this space › Stacked shows Division with Stacked chosen
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-582: Catalog finder: on by default or keep the grouped page
 
 - Status: Done (PR #329, N388)
@@ -5062,6 +5085,20 @@ highest id in either file.
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-628: 3D wall drag not checked on a real phone
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the Chromium emulation check of ADR-308; reopen if the user's phone shows a problem)
+- Origin: ADR-308, 2026-11-29
+- Missing: Move walls in 3D is checked in Chromium emulation only; one finger on the wall versus orbit and two-finger pan on a real phone is not.
+- Request: Research list 2026-11-29: how a wall drag avoids clashing with orbit and pan on touch.
+- Questions: Can you try Move walls on your phone and say if a finger drag orbits or moves the wall?
+- Suggested pick: You test on the device; Claude fixes what you report. (estimate: effort +5 %, value +10 %)
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+- Issue: Touch behaviour of the 3D wall drag is unverified on a device.
+- Fix: Check on a phone, adjust the pointer handling if needed.
 
 ### G-629: Room from 3D model: wall picture render not proven in a real browser
 
@@ -5944,6 +5981,18 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low-medium
+
+### G-711: Touch Move drag not tried on a real phone
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the Chromium touch-emulation drag, live on Deploy 48425510339, an 80 px drag stops at the back wall, "From back 0 mm"; reopen if the user's phone shows a problem)
+- Origin: N531 (G-708)
+- Missing: No real touch drag was run on a phone. Chromium touch emulation (390 x 844, preview build, 2026-12-09): an 80 px finger drag of the selected piece in 3D Move moved it from 'From left 600, From back 0' to 'From left 1220, From back -400 mm', so it follows the finger along the pressed-point plane, but screen-right also moved it 400 mm behind the back wall (a drag now stops at the walls, N547); a press off the selected piece moved nothing
+- Request: user 2026-12-08 goal: mobile is hard to work with
+- Questions: Can you drag a piece in 3D Move mode on your phone and say whether it now follows your finger?
+- Suggested pick: You try it on the phone; Claude fixes what you report
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
 
 ### G-712: Narrow pieces keep no plan label on a phone
 
