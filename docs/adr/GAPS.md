@@ -1412,8 +1412,8 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Origin: ADR-298
 - Missing: A kit keeps only the outer size and the boards open; handles are not a kit edit, because no kit has fronts yet.
 - Request: User 2026-11-26: "Build template means when we do it you get that prebuilt item, but your customisations are much more limited"
-- Questions: Should handles be a kit edit once a kit has fronts?
-- Suggested pick: Later: no kit has fronts
+- Questions: none. User 2026-12-14: "Yes, kit edit" — handles become a kit edit (one choice for every front in the kit) once a kit has fronts.
+- Suggested pick: Build with the first kit that has fronts; it needs an ADR (`KitEdit` in src/core/designTypes.ts gains `handles`). Blocker: every kit today (src/core/catalog/custom.ts) is open shelving without fronts.
 - Work: Low
 - Impact: Low
 - Necessity: Low
