@@ -5125,6 +5125,20 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-627: No numeric entry while dragging a wall
+
+- Status: Done (user 2026-12-14 "Move by is enough": no number entry during a wall drag)
+- Origin: ADR-308, 2026-11-29
+- Missing: While a wall is dragged on the plan or in 3D only the snapped distance moved is shown; a value cannot be typed mid-drag. The typed Move by field in Edit wall does the exact case.
+- Request: Research list 2026-11-29: numeric entry while dragging.
+- Questions: Is the typed Move by field enough, or should a drag open an inline field?
+- Suggested pick: Keep the typed field (works on a phone keyboard without a hovering input). (estimate: effort +0 %, value +0 %)
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+- Issue: No inline typing during a wall drag.
+- Fix: Keep Move by; add an inline field only if asked.
+
 ### G-628: 3D wall drag not checked on a real phone
 
 - Status: Done (user 2026-12-12 "Accept emulation": closed on the Chromium emulation check of ADR-308; reopen if the user's phone shows a problem)
@@ -5367,6 +5381,18 @@ highest id in either file.
 - Impact: High
 - Necessity: Medium
 
+### G-651: Audit diagrams are linted, not rendered
+
+- Status: Done (user 2026-12-14 "Yes, one-off run": mermaid 11 in headless Chromium rendered 24/24 `.mmd` diagrams under docs/research/2026-12-04-architecture-audit; nothing added to the repo)
+- Origin: goals/architecture-audit.md (N470)
+- Missing: Mermaid syntax validation by a renderer; tools/architecture-audit/check.py checks the diagram type, brackets and node references only
+- Request: Tooling: in-repo scripts only (user 2026-12-04); Mermaid is not in the repo
+- Questions: Allow a one-off Mermaid run to validate the diagrams?
+- Suggested pick: Structural lint, limit stated in limitations.md
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
 ### G-652: Repository auto-merge setting is off
 
 - Status: Done (the user turned it on 2026-12-04; `gh api repos/chiriacsergiucs-v2/furniture-builder` returns `allow_auto_merge: true`, and ruleset "Am" on `main` requires the check `verify`)
@@ -5378,6 +5404,18 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-654: Audit: no per-module bundle contribution
+
+- Status: Done (user 2026-12-14 "Close as declined": no bundle analyser; coverage only, N556)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L18 (N470, review pass 1)
+- Missing: Bytes each source module adds to each chunk. No bundle analyser is in the repository.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: May a bundle analyser be added as a dev dependency?
+- Suggested pick: Add an analyser only if the performance phase of the roadmap is picked up
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
 
 ### G-655: Audit: no test coverage percentage
 

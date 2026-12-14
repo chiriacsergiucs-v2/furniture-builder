@@ -1504,20 +1504,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: A wall's thickness cannot be set or seen.
 - Fix: A new ADR for an optional per-wall thickness once the user gives the value.
 
-### G-627: No numeric entry while dragging a wall
-
-- Status: Open
-- Origin: ADR-308, 2026-11-29
-- Missing: While a wall is dragged on the plan or in 3D only the snapped distance moved is shown; a value cannot be typed mid-drag. The typed Move by field in Edit wall does the exact case.
-- Request: Research list 2026-11-29: numeric entry while dragging.
-- Questions: Is the typed Move by field enough, or should a drag open an inline field?
-- Suggested pick: Keep the typed field (works on a phone keyboard without a hovering input). (estimate: effort +0 %, value +0 %)
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-- Issue: No inline typing during a wall drag.
-- Fix: Keep Move by; add an inline field only if asked.
-
 ### G-630: Room from 3D model: scans with door or window openings, thick walls, instanced or skinned meshes are refused or ignored
 
 - Status: Open
@@ -1554,18 +1540,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low-medium
 
-### G-651: Audit diagrams are linted, not rendered
-
-- Status: Open
-- Origin: goals/architecture-audit.md (N470)
-- Missing: Mermaid syntax validation by a renderer; tools/architecture-audit/check.py checks the diagram type, brackets and node references only
-- Request: Tooling: in-repo scripts only (user 2026-12-04); Mermaid is not in the repo
-- Questions: Allow a one-off Mermaid run to validate the diagrams?
-- Suggested pick: Structural lint, limit stated in limitations.md
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
 ### G-653: Audit: no cohesion index
 
 - Status: Open
@@ -1575,17 +1549,5 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Which cohesion measure is wanted (LCOM variant, shared-import ratio)?
 - Suggested pick: Leave unmeasured; coupling numbers carry the ranking
 - Work: Medium
-- Impact: Low
-- Necessity: Low
-
-### G-654: Audit: no per-module bundle contribution
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L18 (N470, review pass 1)
-- Missing: Bytes each source module adds to each chunk. No bundle analyser is in the repository.
-- Request: Architecture audit specification, requirement 11 (metrics)
-- Questions: May a bundle analyser be added as a dev dependency?
-- Suggested pick: Add an analyser only if the performance phase of the roadmap is picked up
-- Work: Low-medium
 - Impact: Low
 - Necessity: Low
