@@ -2727,6 +2727,22 @@ highest id in either file.
 - Conflicts: none
 - Answer (user, 2026-10-30): "Keep hidden"; stays open until the user wants it back.
 
+### G-312: Seller catalogs are a bundled snapshot
+
+- Status: Done (user 2026-12-14 "You, per new export": the user supplies each new export; Claude runs the converter (ADR-172 workflow) and releases; no schedule)
+- Origin: ADR-161, 2026-10-30; agent scoped it out
+- Missing: Seller prices and stock are a snapshot bundled in the app build (Regency export of 2026-10-29). The app never updates them itself; ADR-172 added a hand-started workflow (.github/workflows/seller-prices.yml) that takes an export URL and opens a pull request, and a newer file still needs a release. Nothing runs on a schedule. Live feeds were rejected (ADR-063, Rejected 2026-11-07).
+- Request: Import these as products for materials, keep it regency agnostic, more sellers will follow
+- Questions: Refresh seller data how often, and by whom?
+- Suggested pick: Re-run the converter on each new export the user provides and release (estimate: effort 5 %, value: prices stay current)
+- Work: Low
+- Impact: Medium
+- Necessity: Low-medium
+- Issue: Seller prices and stock are a bundled snapshot that only changes with a new release.
+- Fix: Re-run the seller-price workflow on each new export the user provides, then release.
+- Conflicts: none
+- Note: Re-checked 2026-11-05 on main 0c26d0b (code read, no browser): Missing text updated to the current code.
+
 ### G-313: Extra seller items only per piece
 
 - Status: Done (ADR-210)
@@ -3848,6 +3864,15 @@ highest id in either file.
 - Questions: Raise the limit to 16000 px, or shorten the catalog page?
 - Suggested pick: Raise the limit to the current height plus a margin and record it, since the page grows with the catalog. (estimate: effort +1 %, value +1 %)
 - Fix: Stale; the Catalog is paged (N311). Ran 2026-11-16 on the production build (`pnpm build:ci`, preview, Playwright, light theme): `tools/catalog-compact/find-it.mjs` passes 'Catalog page under 15000 px tall' at 1280 px (8455 px) and 'under 30000 px' at 390 px (15994 px). No limit changed.
+
+### G-472: Core-only test selection: saving unproven
+
+- Status: Done (user 2026-12-14 "Keep it": the core-only test selection stays)
+- Origin: ADR-201 tests, 2026-11-06; agent found it
+- Missing: G-368 (CI runs only related tests on core-only PRs) is unproven: no CI run id exists for a core-only PR, and for widely imported core files the saving can be under 10 % (src/core/sizeLock.ts selects 136 of 151 test files; shareCode.ts selects 45). ADR-201 says to ask the user when the saving is under 10 %.
+- Request: Not asked in words; ADR-201 Decision for G-368: measure, and ask the user if the saving is under 10 %.
+- Questions: Keep the core-only selection (it saves little for widely imported files), or drop it and keep the full suite on every PR?
+- Suggested pick: Keep it: it saves 70 to 90 % on narrow core changes and costs nothing otherwise. Record a CI run id once a core-only PR runs. (estimate: effort +0 %, value +3 %)
 
 ### G-473: Mirrored copies can still drift 1 mm at the outer reveal
 
