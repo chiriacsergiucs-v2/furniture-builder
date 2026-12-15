@@ -8,7 +8,12 @@ import { worktopMaterial } from '../src/core/project';
 import type { CutRow } from '../src/core/cutlist';
 import { cutlistCsvRo } from '../src/core/ro';
 import { shoppingCsvRo, shoppingList } from '../src/core/shopping';
-import { printBoardName, setPrintLang, type PrintLang } from '@furniture-builder/i18n/print';
+import {
+  getPrintLang,
+  printBoardName,
+  setPrintLang,
+  type PrintLang,
+} from '@furniture-builder/i18n/print';
 import { PrintSheet } from '../src/ui/PrintSheet';
 import { useDesign } from '../src/store/designStore';
 
@@ -39,7 +44,8 @@ const csvMaterials = (csv: string) =>
     .trim()
     .split('\r\n')
     .slice(1)
-    .map((l) => l.split(';')[1]);
+    // English is comma-separated (G-306).
+    .map((l) => l.split(getPrintLang() === 'en' ? ',' : ';')[1]);
 
 const WORKTOP: Record<PrintLang, string> = { ro: 'Blat 38', ru: 'Столешница 38', en: 'Worktop 38' };
 

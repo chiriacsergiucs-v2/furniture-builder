@@ -108,9 +108,10 @@ describe('Unit price column in the CSV and the print, in ro, ru and en (ADR-181)
     ],
     [
       'en',
-      'Section;Item;Quantity;Unit;Details;Price (lei);Unit price (lei)',
-      'Boards;PAL alb;2;sheets;18 mm;337,50;45,00 / m²',
-      'Hardware;Hinge;4;pcs;;;',
+      // Comma-separated, decimal point (G-306).
+      'Section,Item,Quantity,Unit,Details,Price (lei),Unit price (lei)',
+      'Boards,PAL alb,2,sheets,18 mm,337.50,45.00 / m²',
+      'Hardware,Hinge,4,pcs,,,',
       '45,00 lei / m²',
     ],
   ] as const)('%s', (lang, head, boardRow, hingeRow, print) => {

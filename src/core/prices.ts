@@ -200,10 +200,12 @@ export function validatePrice(p: unknown): string[] {
 const KIND_PREFIX: Record<string, string> = { board: 'board:', band: 'band:', hardware: 'hw:' };
 
 /** Cells starting with = + - @ tab or CR are prefixed with ' so a spreadsheet does not run them as formulas (like the Parts CSV). */
-export function csvCell(v: string | number): string {
+export function csvCell(v: string | number, sep: ';' | ',' = ';'): string {
   const s = String(v);
   const safe = /^[\t\r=+\-@]/.test(s) ? `'${s}` : s;
-  return /[";\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  return /[";\r\n]/.test(safe) || (sep === ',' && safe.includes(','))
+    ? `"${safe.replace(/"/g, '""')}"`
+    : safe;
 }
 
 /** One `;` row into cells: quoted cells may hold `;` and `""`; a neutralising leading ' is removed again. */
@@ -246,7 +248,10 @@ export function pricesCsv(list: PriceEntry[]): string {
       ? [kind, p.id.slice(KIND_PREFIX[kind].length), p.unit, (p.amount / 100).toFixed(2)]
       : ['', p.id, p.unit, (p.amount / 100).toFixed(2)];
   });
-  return ['kind;key;unit;price', ...rows.map((r) => r.map(csvCell).join(';'))].join('\n') + '\n';
+  return (
+    ['kind;key;unit;price', ...rows.map((r) => r.map((c) => csvCell(c)).join(';'))].join('\n') +
+    '\n'
+  );
 }
 
 /** Reads `kind;key;unit;price` files and the earlier `key;unit;price` ones (key with its `board:`… prefix). */

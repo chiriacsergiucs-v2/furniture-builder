@@ -34,6 +34,9 @@ export const PRINT_DATE_LOCALE: Record<PrintLang, string> = {
   en: 'en-GB',
 };
 
+/** The parts and shopping CSV separator per print language (G-306): `;` for Romanian and Russian Excel, `,` for English. */
+export const PRINT_CSV_SEP: Record<PrintLang, ';' | ','> = { ro: ';', ru: ';', en: ',' };
+
 let printLang: PrintLang = 'ro';
 
 /** Choose the print language; Russian and English need `loadPrintTables()` first, or `pt` throws. */
@@ -42,6 +45,10 @@ export function setPrintLang(l: PrintLang): void {
 }
 export function getPrintLang(): PrintLang {
   return printLang;
+}
+/** The CSV separator of the chosen print language (G-306). */
+export function printCsvSep(): ';' | ',' {
+  return PRINT_CSV_SEP[printLang];
 }
 /** A stored print language, or Romanian for anything else. */
 export function parsePrintLang(v: string | null | undefined): PrintLang {

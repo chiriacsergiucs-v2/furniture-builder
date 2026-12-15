@@ -2652,6 +2652,21 @@ highest id in either file.
 - Questions: Translate user-typed names?
 - Suggested pick: No: they are the user's own text
 
+### G-306: CSV separator per print language
+
+- Status: Done (user 2026-12-12 "Commas for English": the English parts and shopping CSVs use `,` and a decimal point; Romanian and Russian keep `;`, N556; tests/i18n-print, shopping-unit-price, print-board-names pass)
+- Origin: ADR-157 (open question)
+- Missing: The CSV column separator per print language (semicolon in all three today)
+- Request: add support for Russian language ... also translate all the existing content
+- Questions: Should the English CSV use commas, as English Excel expects?
+- Suggested pick: Ask the user; semicolons stay until answered
+- Work: Low
+- Impact: Low-medium
+- Necessity: Low-medium
+- Issue: The parts CSV uses semicolons in every print language, though English Excel expects commas.
+- Fix: Ask the user; if yes, use commas for English CSV and keep semicolons otherwise.
+- Conflicts: none
+
 ### G-307: Plan layer filter (All / Floor / Wall) for stacked pieces
 
 - Status: Done (obsolete: user decision 2026-11-05, the plan keeps no layer filter)
@@ -2711,6 +2726,22 @@ highest id in either file.
 - Fix: Keep hidden until the user wants it; then add an 'Exact angle...' link under Position.
 - Conflicts: none
 - Answer (user, 2026-10-30): "Keep hidden"; stays open until the user wants it back.
+
+### G-312: Seller catalogs are a bundled snapshot
+
+- Status: Done (user 2026-12-14 "You, per new export": the user supplies each new export; Claude runs the converter (ADR-172 workflow) and releases; no schedule)
+- Origin: ADR-161, 2026-10-30; agent scoped it out
+- Missing: Seller prices and stock are a snapshot bundled in the app build (Regency export of 2026-10-29). The app never updates them itself; ADR-172 added a hand-started workflow (.github/workflows/seller-prices.yml) that takes an export URL and opens a pull request, and a newer file still needs a release. Nothing runs on a schedule. Live feeds were rejected (ADR-063, Rejected 2026-11-07).
+- Request: Import these as products for materials, keep it regency agnostic, more sellers will follow
+- Questions: Refresh seller data how often, and by whom?
+- Suggested pick: Re-run the converter on each new export the user provides and release (estimate: effort 5 %, value: prices stay current)
+- Work: Low
+- Impact: Medium
+- Necessity: Low-medium
+- Issue: Seller prices and stock are a bundled snapshot that only changes with a new release.
+- Fix: Re-run the seller-price workflow on each new export the user provides, then release.
+- Conflicts: none
+- Note: Re-checked 2026-11-05 on main 0c26d0b (code read, no browser): Missing text updated to the current code.
 
 ### G-313: Extra seller items only per piece
 
@@ -3412,6 +3443,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-376: Include the room starts ticked in Save as project template
+
+- Status: Done (user 2026-12-12 "Start unticked": Include the room starts unticked, N556; tests/project-actions.test.tsx passes)
+- Origin: Review of PR #169 (ADR-198..200), 2026-11-05
+- Missing: ADR-200 approved an explicit Include room checkbox; the default (ticked) was chosen by the implementer, not the user.
+- Request: Check PR 169 code, it was written by a chatgpt
+- Questions: Should Include the room start ticked or unticked?
+- Suggested pick: No recommendation until the user picks: ticked keeps the room (most complete template); unticked matches the old Cancel-path result. Both are a one-line change.
+- Work: Low
+- Impact: Low
+- Necessity: Medium
+
 ### G-377: Remove the Rapier devDependency once its trial test is gone
 
 - Status: Done (ADR-212)
@@ -3822,6 +3865,15 @@ highest id in either file.
 - Suggested pick: Raise the limit to the current height plus a margin and record it, since the page grows with the catalog. (estimate: effort +1 %, value +1 %)
 - Fix: Stale; the Catalog is paged (N311). Ran 2026-11-16 on the production build (`pnpm build:ci`, preview, Playwright, light theme): `tools/catalog-compact/find-it.mjs` passes 'Catalog page under 15000 px tall' at 1280 px (8455 px) and 'under 30000 px' at 390 px (15994 px). No limit changed.
 
+### G-472: Core-only test selection: saving unproven
+
+- Status: Done (user 2026-12-14 "Keep it": the core-only test selection stays)
+- Origin: ADR-201 tests, 2026-11-06; agent found it
+- Missing: G-368 (CI runs only related tests on core-only PRs) is unproven: no CI run id exists for a core-only PR, and for widely imported core files the saving can be under 10 % (src/core/sizeLock.ts selects 136 of 151 test files; shareCode.ts selects 45). ADR-201 says to ask the user when the saving is under 10 %.
+- Request: Not asked in words; ADR-201 Decision for G-368: measure, and ask the user if the saving is under 10 %.
+- Questions: Keep the core-only selection (it saves little for widely imported files), or drop it and keep the full suite on every PR?
+- Suggested pick: Keep it: it saves 70 to 90 % on narrow core changes and costs nothing otherwise. Record a CI run id once a core-only PR runs. (estimate: effort +0 %, value +3 %)
+
 ### G-473: Mirrored copies can still drift 1 mm at the outer reveal
 
 - Status: Done (N495, 2026-12-07: the outer reveal is already reflected (G-558); the fuzz mirror check now requires an exact reflection, FUZZ_N=30000 passed, 9 tests)
@@ -3912,6 +3964,17 @@ highest id in either file.
 - Suggested pick: Leave out (user picked overall W x H x D, 2026-11-07; estimate: work +30 %, value +10 %)
 - Work: Medium
 - Impact: Low
+
+### G-482: Real-phone check of the AR grounding, corner and fine-tune work
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the simulated WebXR tests; reopen if the user's phone shows a problem)
+- Origin: ADR-213 to ADR-215, 2026-11-07; agent cannot run a real AR session
+- Missing: Floor grounding, anchors, shadow, corner placement, fine-tune and dimension labels were tested only with a simulated WebXR, not on a phone.
+- Request: Enhance ar corners/floating/accuracy
+- Questions: Can you try View in AR on your Android phone after the merge and report what you see?
+- Suggested pick: You run it after the deploy and tell Claude; Claude records it in the backlog (estimate: effort +0 % for Claude, value +15 %: the only proof AR works)
+- Work: Low
+- Impact: Medium-high
 
 ### G-483: Catalog cards: meta line still cut on most cards at 390 px
 
@@ -4413,6 +4476,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-536: Seller pictures load by default against the written network rule (bug-hunt H-1)
+
+- Status: Done (user 2026-12-12 "Off until opted in": ADR-320, Show seller pictures (online) starts off, N556; tests/find-it/seller-pictures.test.tsx passes)
+- Origin: bug-hunt 2026-11-17 H-1, .tmp/current/bug-hunting-report.md
+- Missing: CLAUDE.md network rule does not name the ADR-161 seller-picture exception; src/ui/ProductPicker.tsx:56 defaults pictures on
+- Request: Reconcile the rule with ADR-161 or change the default to off
+- Questions: Keep pictures on by default (ADR-161), or make them opt-in?
+- Suggested pick: ADR for the exception, or change the default (user decides)
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-538: Box-centre arithmetic left in UI and viewer sites with a different formula (bug-hunt L-2 skipped sites)
 
 - Status: Done (PR #329, N388)
@@ -4450,6 +4525,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 - Note: User 2026-11-27: fix L-6, L-5 and L-2 (L-4 done in G-566); applying the L-2 migration to a live project still needs G-277.
+
+### G-546: MAX_SHELVES and MAX_DRAWERS have two values (dead-code finding, intent unconfirmed)
+
+- Status: Done (2026-12-12, N554: user picks "One limit: 12/10" and "Load, then warn": the model reports more than 12 shelves or 10 drawers in a space as an error (shelf-count, drawer-count) that blocks export; saved and imported designs with more still load; one definition in src/core/limits.ts; tests/core.test.ts 63/63, tests/constructions.test.ts 38/38, related 3124 tests, fuzz 9/9)
+- Origin: cleanup health 2026-11-18, .tmp/current/dead-code-report.md items 2-3
+- Missing: src/core/design.ts:755-757 exports MAX_SHELVES=50, MAX_DRAWERS=20; src/core/counts.ts:32-33 has private 12 and 10. Export removed only; values kept
+- Request: Confirm which limit each name means, then merge or rename
+- Questions: The user picked one limit, 12 shelves and 10 drawers (2026-12-10). The design check (src/core/design.ts, 50/20) also gates loading saved and imported designs, so lowering it would make designs with 13-50 shelves or 11-20 drawers fail to load: a design-document change (ADR-011). Write an ADR that lowers it with a migration (clamp or split), or limit only the editors?
+- Suggested pick: User decides
+- Work: Low
+- Impact: Low
+- Necessity: Low
 
 ### G-548: The types.ts and project.ts hubs are not split
 
@@ -4704,6 +4791,18 @@ highest id in either file.
 - Suggested pick: Ask the user: removing UI is a consent item
 - Work: Medium
 - Impact: High
+- Necessity: Medium
+
+### G-581: Stacked fix: live-verify and a real Android device check
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the Chromium phone-emulation check of PR #315; reopen if the user's phone shows a problem)
+- Origin: N374, PR #315 (2026-11-22)
+- Missing: The fix is checked only in Chromium phone emulation on a local build; not on the live URL and not on a real Android phone
+- Request: Editing a piece does not allow to move to stacked, nothing happens, android
+- Questions: Does the fix behave on the user's phone?
+- Suggested pick: After merge, open the live URL on Android: Edit Bookcase › Divide this space › Stacked shows Division with Stacked chosen
+- Work: Low
+- Impact: Medium
 - Necessity: Medium
 
 ### G-582: Catalog finder: on by default or keep the grouped page
@@ -5051,6 +5150,34 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-627: No numeric entry while dragging a wall
+
+- Status: Done (user 2026-12-14 "Move by is enough": no number entry during a wall drag)
+- Origin: ADR-308, 2026-11-29
+- Missing: While a wall is dragged on the plan or in 3D only the snapped distance moved is shown; a value cannot be typed mid-drag. The typed Move by field in Edit wall does the exact case.
+- Request: Research list 2026-11-29: numeric entry while dragging.
+- Questions: Is the typed Move by field enough, or should a drag open an inline field?
+- Suggested pick: Keep the typed field (works on a phone keyboard without a hovering input). (estimate: effort +0 %, value +0 %)
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+- Issue: No inline typing during a wall drag.
+- Fix: Keep Move by; add an inline field only if asked.
+
+### G-628: 3D wall drag not checked on a real phone
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the Chromium emulation check of ADR-308; reopen if the user's phone shows a problem)
+- Origin: ADR-308, 2026-11-29
+- Missing: Move walls in 3D is checked in Chromium emulation only; one finger on the wall versus orbit and two-finger pan on a real phone is not.
+- Request: Research list 2026-11-29: how a wall drag avoids clashing with orbit and pan on touch.
+- Questions: Can you try Move walls on your phone and say if a finger drag orbits or moves the wall?
+- Suggested pick: You test on the device; Claude fixes what you report. (estimate: effort +5 %, value +10 %)
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+- Issue: Touch behaviour of the 3D wall drag is unverified on a device.
+- Fix: Check on a phone, adjust the pointer handling if needed.
+
 ### G-629: Room from 3D model: wall picture render not proven in a real browser
 
 - Status: Done (N495: tools/room-glb/find-it.mjs, synthetic box-room GLB, checks every wall picture; 36/36 on the production preview and the live URL 2026-12-07)
@@ -5279,6 +5406,18 @@ highest id in either file.
 - Impact: High
 - Necessity: Medium
 
+### G-651: Audit diagrams are linted, not rendered
+
+- Status: Done (user 2026-12-14 "Yes, one-off run": mermaid 11 in headless Chromium rendered 24/24 `.mmd` diagrams under docs/research/2026-12-04-architecture-audit; nothing added to the repo)
+- Origin: goals/architecture-audit.md (N470)
+- Missing: Mermaid syntax validation by a renderer; tools/architecture-audit/check.py checks the diagram type, brackets and node references only
+- Request: Tooling: in-repo scripts only (user 2026-12-04); Mermaid is not in the repo
+- Questions: Allow a one-off Mermaid run to validate the diagrams?
+- Suggested pick: Structural lint, limit stated in limitations.md
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
 ### G-652: Repository auto-merge setting is off
 
 - Status: Done (the user turned it on 2026-12-04; `gh api repos/chiriacsergiucs-v2/furniture-builder` returns `allow_auto_merge: true`, and ruleset "Am" on `main` requires the check `verify`)
@@ -5290,6 +5429,30 @@ highest id in either file.
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-654: Audit: no per-module bundle contribution
+
+- Status: Done (user 2026-12-14 "Close as declined": no bundle analyser; coverage only, N556)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L18 (N470, review pass 1)
+- Missing: Bytes each source module adds to each chunk. No bundle analyser is in the repository.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: May a bundle analyser be added as a dev dependency?
+- Suggested pick: Add an analyser only if the performance phase of the roadmap is picked up
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
+### G-655: Audit: no test coverage percentage
+
+- Status: Done (user 2026-12-12 "Coverage only": @vitest/coverage-v8 4.1.12 (MIT) and `pnpm coverage`, N556; a run over tests/core.test.ts printed the summary; the full-suite run was killed for memory in the sandbox)
+- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L23 (N470, review pass 1)
+- Missing: Line and branch coverage per file. No coverage provider is installed.
+- Request: Architecture audit specification, requirement 11 (metrics)
+- Questions: May @vitest/coverage-v8 be added as a dev dependency?
+- Suggested pick: Add the provider in the baseline-protection phase of the roadmap
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low
 
 ### G-656: Audit: no runtime measurement
 
@@ -5932,6 +6095,18 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low-medium
+
+### G-711: Touch Move drag not tried on a real phone
+
+- Status: Done (user 2026-12-12 "Accept emulation": closed on the Chromium touch-emulation drag, live on Deploy 48425510339, an 80 px drag stops at the back wall, "From back 0 mm"; reopen if the user's phone shows a problem)
+- Origin: N531 (G-708)
+- Missing: No real touch drag was run on a phone. Chromium touch emulation (390 x 844, preview build, 2026-12-09): an 80 px finger drag of the selected piece in 3D Move moved it from 'From left 600, From back 0' to 'From left 1220, From back -400 mm', so it follows the finger along the pressed-point plane, but screen-right also moved it 400 mm behind the back wall (a drag now stops at the walls, N547); a press off the selected piece moved nothing
+- Request: user 2026-12-08 goal: mobile is hard to work with
+- Questions: Can you drag a piece in 3D Move mode on your phone and say whether it now follows your finger?
+- Suggested pick: You try it on the phone; Claude fixes what you report
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
 
 ### G-712: Narrow pieces keep no plan label on a phone
 

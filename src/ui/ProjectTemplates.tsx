@@ -41,7 +41,7 @@ function TemplateNameDialog({
 }) {
   const id = useId();
   const [name, setName] = useState(initialName);
-  const [includeRoom, setIncludeRoom] = useState(true);
+  const [includeRoom, setIncludeRoom] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [error, setError] = useState<string | null>(null);

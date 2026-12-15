@@ -381,3 +381,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-317](../adr-done/ADR-317-leftover-sheets-on-a-project-s-sheets-tab.md) | Leftover sheets on a project's Sheets tab | ADR-302 | ✅ Implemented |
 | [ADR-318](../adr-done/ADR-318-wall-hung-pieces-on-a-rail-with-a-project-rail-gap.md) | Wall-hung pieces on a rail, with a project rail gap | ADR-025, ADR-124, ADR-177 | ✅ Implemented |
 | [ADR-319](../adr-done/ADR-319-wall-rails-for-runs-and-hung-corner-units.md) | Wall rails for runs and hung corner units | ADR-177, ADR-318 | ✅ Implemented |
+| [ADR-320](../adr-done/ADR-320-seller-pictures-off-until-the-user-opts-in.md) | Seller pictures off until the user opts in | ADR-002, ADR-126, ADR-161 | ✅ Implemented |

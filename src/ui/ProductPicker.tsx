@@ -73,7 +73,7 @@ function AppPicture({ src }: { src: string }) {
 }
 
 function readPictures(): boolean {
-  return readLocal(PICTURES_KEY, (v) => v !== 'off', true);
+  return readLocal(PICTURES_KEY, (v) => v === 'on', false);
 }
 
 /** The bundled seller catalogs, loaded on first use (a lazy chunk, ADR-161). */

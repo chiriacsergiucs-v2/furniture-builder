@@ -42,13 +42,15 @@ export const ru_core2 = {
   'No depth left behind the inset doors.': 'За вкладными дверцами не осталось глубины.',
   'The {kind} niche {w}×{h}×{d} mm does not fit in {iw}×{ih}×{id} mm.':
     'Ниша ({kind}) {w}×{h}×{d} мм не помещается в {iw}×{ih}×{id} мм.',
-  'Shelf count must be a whole number from 0 to 50.': 'Число полок должно быть целым от 0 до 50.',
+  'Shelf count must be a whole number from 0 to {max}.':
+    'Число полок должно быть целым от 0 до {max}.',
   '{n} shelves do not fit in {h} mm.': 'Полки ({n} шт.) не помещаются в {h} мм.',
   'Shelves would be shallower than 50 mm.': 'Полки получились бы мельче 50 мм.',
   'Adjustable shelves would be narrower than 50 mm.': 'Переставные полки получились бы уже 50 мм.',
   'Rail position is outside the space.': 'Штанга расположена вне отсека.',
   'Only {h} mm of height for hanging.': 'Для вешалок всего {h} мм высоты.',
-  'Drawer count must be a whole number from 1 to 20.': 'Число ящиков должно быть целым от 1 до 20.',
+  'Drawer count must be a whole number from 1 to {max}.':
+    'Число ящиков должно быть целым от 1 до {max}.',
   '{n} drawers do not fit in {h} mm of height.': 'Ящики ({n} шт.) не помещаются в {h} мм высоты.',
   'No runner length fits {max} mm of depth (available: {list}).':
     'Ни одна длина направляющих не помещается в {max} мм глубины (есть: {list}).',

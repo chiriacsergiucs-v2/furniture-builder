@@ -146,7 +146,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Verification, all sessions; blocked by the environment
-- Missing: Nothing has been live-verified: the deployed site, a real phone and a screen reader were never checked. github.io is refused by this environment.
+- Missing: A real phone and a screen reader were never checked. The deployed site is now reachable and checked by scripts (2026-12-14, Deploy 48956050455; user: "Keep open for phone").
 - Request: “R1: evidence from the running app the user will use”.
 - Questions: Allow chiriacsergiucs-v2.github.io in the environment network policy? Run the phone and screen-reader check together?
 - Suggested pick: Allow chiriacsergiucs-v2.github.io in this environment's network policy, so the find-it scripts can run against the live URL. Phone and screen-reader checks need you, about 15 minutes with a short script Claude writes. (estimate: effort +5%, value +20%)
@@ -515,7 +515,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Origin: ADR-136, 2026-10-28; found while building (Claude)
 - Missing: Supabase's built-in email sender reportedly sends only to the project team's addresses, about 2 emails per hour (web search 2026-10-28; supabase.com not reachable from the build session). With public sign-up (G-214) and the built-in sender (G-250), password-reset emails will not reach other users.
 - Request: “New adr for ui login (including gmail)/logout/forgot password/reset password”; answer G-250: Supabase built-in email
-- Questions: Keep the built-in sender (resets only for team addresses), or set a custom SMTP sender in Supabase?
+- Questions: none. User 2026-12-14: "Custom SMTP, you set it". Blocker: the user adds an SMTP sender in the Supabase dashboard (no app change); closes once a reset email reaches a non-team address.
 - Suggested pick: A custom SMTP sender in Supabase (no app change; estimate effort +2 %, value: forgot password works for everyone)
 - Work: Low
 - Impact: High
@@ -668,37 +668,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Conflicts: none
 - Note: User 2026-11-27: "Save this as a gap, to be done when releasing a stable version". Blocker: no stable release yet.
 
-### G-306: CSV separator per print language
-
-- Status: Open
-- Origin: ADR-157 (open question)
-- Missing: The CSV column separator per print language (semicolon in all three today)
-- Request: add support for Russian language ... also translate all the existing content
-- Questions: Should the English CSV use commas, as English Excel expects?
-- Suggested pick: Ask the user; semicolons stay until answered
-- Work: Low
-- Impact: Low-medium
-- Necessity: Low-medium
-- Issue: The parts CSV uses semicolons in every print language, though English Excel expects commas.
-- Fix: Ask the user; if yes, use commas for English CSV and keep semicolons otherwise.
-- Conflicts: none
-
-### G-312: Seller catalogs are a bundled snapshot
-
-- Status: Open
-- Origin: ADR-161, 2026-10-30; agent scoped it out
-- Missing: Seller prices and stock are a snapshot bundled in the app build (Regency export of 2026-10-29). The app never updates them itself; ADR-172 added a hand-started workflow (.github/workflows/seller-prices.yml) that takes an export URL and opens a pull request, and a newer file still needs a release. Nothing runs on a schedule. Live feeds were rejected (ADR-063, Rejected 2026-11-07).
-- Request: Import these as products for materials, keep it regency agnostic, more sellers will follow
-- Questions: Refresh seller data how often, and by whom?
-- Suggested pick: Re-run the converter on each new export the user provides and release (estimate: effort 5 %, value: prices stay current)
-- Work: Low
-- Impact: Medium
-- Necessity: Low-medium
-- Issue: Seller prices and stock are a bundled snapshot that only changes with a new release.
-- Fix: Re-run the seller-price workflow on each new export the user provides, then release.
-- Conflicts: none
-- Note: Re-checked 2026-11-05 on main 0c26d0b (code read, no browser): Missing text updated to the current code.
-
 ### G-315: Band and hardware pictures not shipped
 
 - Status: Acknowledged (2026-11-27)
@@ -785,18 +754,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: Every merge runs the full checks on the pull request and again on main.
 - Fix: Keep while ff pushes straight to main; revisit if ff stops.
 - Conflicts: ADR-197 deploy waits on the main CI run
-
-### G-376: Include the room starts ticked in Save as project template
-
-- Status: Open
-- Origin: Review of PR #169 (ADR-198..200), 2026-11-05
-- Missing: ADR-200 approved an explicit Include room checkbox; the default (ticked) was chosen by the implementer, not the user.
-- Request: Check PR 169 code, it was written by a chatgpt
-- Questions: Should Include the room start ticked or unticked?
-- Suggested pick: No recommendation until the user picks: ticked keeps the room (most complete template); unticked matches the old Cancel-path result. Both are a one-line change.
-- Work: Low
-- Impact: Low
-- Necessity: Medium
 
 ### G-421: L-shape and diagonal corners and desk pedestal ends share no side
 
@@ -1035,26 +992,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: How deep a clear zone should a door keep on the neighbouring wall, in mm?
 - Suggested pick: You give a swing depth (or say to use the door width); Claude frees that range on the neighbouring wall. (estimate: effort +6 %, value +6 %)
 
-### G-472: Core-only test selection: saving unproven
-
-- Status: Open
-- Origin: ADR-201 tests, 2026-11-06; agent found it
-- Missing: G-368 (CI runs only related tests on core-only PRs) is unproven: no CI run id exists for a core-only PR, and for widely imported core files the saving can be under 10 % (src/core/sizeLock.ts selects 136 of 151 test files; shareCode.ts selects 45). ADR-201 says to ask the user when the saving is under 10 %.
-- Request: Not asked in words; ADR-201 Decision for G-368: measure, and ask the user if the saving is under 10 %.
-- Questions: Keep the core-only selection (it saves little for widely imported files), or drop it and keep the full suite on every PR?
-- Suggested pick: Keep it: it saves 70 to 90 % on narrow core changes and costs nothing otherwise. Record a CI run id once a core-only PR runs. (estimate: effort +0 %, value +3 %)
-
-### G-482: Real-phone check of the AR grounding, corner and fine-tune work
-
-- Status: Open
-- Origin: ADR-213 to ADR-215, 2026-11-07; agent cannot run a real AR session
-- Missing: Floor grounding, anchors, shadow, corner placement, fine-tune and dimension labels were tested only with a simulated WebXR, not on a phone.
-- Request: Enhance ar corners/floating/accuracy
-- Questions: Can you try View in AR on your Android phone after the merge and report what you see?
-- Suggested pick: You run it after the deploy and tell Claude; Claude records it in the backlog (estimate: effort +0 % for Claude, value +15 %: the only proof AR works)
-- Work: Low
-- Impact: Medium-high
-
 ### G-486: The CI build job does not cache Vite build output
 
 - Status: Acknowledged (2026-11-23)
@@ -1166,18 +1103,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 
-### G-536: Seller pictures load by default against the written network rule (bug-hunt H-1)
-
-- Status: Open
-- Origin: bug-hunt 2026-11-17 H-1, .tmp/current/bug-hunting-report.md
-- Missing: CLAUDE.md network rule does not name the ADR-161 seller-picture exception; src/ui/ProductPicker.tsx:56 defaults pictures on
-- Request: Reconcile the rule with ADR-161 or change the default to off
-- Questions: Keep pictures on by default (ADR-161), or make them opt-in?
-- Suggested pick: ADR for the exception, or change the default (user decides)
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
 ### G-537: Print path does not translate built-in material name 'Worktop 38' (bug-hunt M-1 follow-up)
 
 - Status: Open
@@ -1251,18 +1176,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: High
 - Impact: Medium
 - Necessity: Medium
-
-### G-546: MAX_SHELVES and MAX_DRAWERS have two values (dead-code finding, intent unconfirmed)
-
-- Status: Open
-- Origin: cleanup health 2026-11-18, .tmp/current/dead-code-report.md items 2-3
-- Missing: src/core/design.ts:755-757 exports MAX_SHELVES=50, MAX_DRAWERS=20; src/core/counts.ts:32-33 has private 12 and 10. Export removed only; values kept
-- Request: Confirm which limit each name means, then merge or rename
-- Questions: The user picked one limit, 12 shelves and 10 drawers (2026-12-10). The design check (src/core/design.ts, 50/20) also gates loading saved and imported designs, so lowering it would make designs with 13-50 shelves or 11-20 drawers fail to load: a design-document change (ADR-011). Write an ADR that lowers it with a migration (clamp or split), or limit only the editors?
-- Suggested pick: User decides
-- Work: Low
-- Impact: Low
-- Necessity: Low
 
 ### G-547: H1 leftovers: Seating, Sleeping and lying, stored Wardrobe name (context-key pass)
 
@@ -1363,18 +1276,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Run them on ADR-283's build or before it?
 - Suggested pick: On ADR-283's build (blocker: no device or test users in the session)
 - Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
-### G-581: Stacked fix: live-verify and a real Android device check
-
-- Status: Open
-- Origin: N374, PR #315 (2026-11-22)
-- Missing: The fix is checked only in Chromium phone emulation on a local build; not on the live URL and not on a real Android phone
-- Request: Editing a piece does not allow to move to stacked, nothing happens, android
-- Questions: Does the fix behave on the user's phone?
-- Suggested pick: After merge, open the live URL on Android: Edit Bookcase › Divide this space › Stacked shows Division with Stacked chosen
-- Work: Low
 - Impact: Medium
 - Necessity: Medium
 
@@ -1486,8 +1387,8 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Origin: ADR-298
 - Missing: A kit keeps only the outer size and the boards open; handles are not a kit edit, because no kit has fronts yet.
 - Request: User 2026-11-26: "Build template means when we do it you get that prebuilt item, but your customisations are much more limited"
-- Questions: Should handles be a kit edit once a kit has fronts?
-- Suggested pick: Later: no kit has fronts
+- Questions: none. User 2026-12-14: "Yes, kit edit" — handles become a kit edit (one choice for every front in the kit) once a kit has fronts.
+- Suggested pick: Build with the first kit that has fronts; it needs an ADR (`KitEdit` in src/core/designTypes.ts gains `handles`). Blocker: every kit today (src/core/catalog/custom.ts) is open shelving without fronts.
 - Work: Low
 - Impact: Low
 - Necessity: Low
@@ -1578,34 +1479,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: A wall's thickness cannot be set or seen.
 - Fix: A new ADR for an optional per-wall thickness once the user gives the value.
 
-### G-627: No numeric entry while dragging a wall
-
-- Status: Open
-- Origin: ADR-308, 2026-11-29
-- Missing: While a wall is dragged on the plan or in 3D only the snapped distance moved is shown; a value cannot be typed mid-drag. The typed Move by field in Edit wall does the exact case.
-- Request: Research list 2026-11-29: numeric entry while dragging.
-- Questions: Is the typed Move by field enough, or should a drag open an inline field?
-- Suggested pick: Keep the typed field (works on a phone keyboard without a hovering input). (estimate: effort +0 %, value +0 %)
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-- Issue: No inline typing during a wall drag.
-- Fix: Keep Move by; add an inline field only if asked.
-
-### G-628: 3D wall drag not checked on a real phone
-
-- Status: Open
-- Origin: ADR-308, 2026-11-29
-- Missing: Move walls in 3D is checked in Chromium emulation only; one finger on the wall versus orbit and two-finger pan on a real phone is not.
-- Request: Research list 2026-11-29: how a wall drag avoids clashing with orbit and pan on touch.
-- Questions: Can you try Move walls on your phone and say if a finger drag orbits or moves the wall?
-- Suggested pick: You test on the device; Claude fixes what you report. (estimate: effort +5 %, value +10 %)
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-- Issue: Touch behaviour of the 3D wall drag is unverified on a device.
-- Fix: Check on a phone, adjust the pointer handling if needed.
-
 ### G-630: Room from 3D model: scans with door or window openings, thick walls, instanced or skinned meshes are refused or ignored
 
 - Status: Open
@@ -1642,18 +1515,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low-medium
 
-### G-651: Audit diagrams are linted, not rendered
-
-- Status: Open
-- Origin: goals/architecture-audit.md (N470)
-- Missing: Mermaid syntax validation by a renderer; tools/architecture-audit/check.py checks the diagram type, brackets and node references only
-- Request: Tooling: in-repo scripts only (user 2026-12-04); Mermaid is not in the repo
-- Questions: Allow a one-off Mermaid run to validate the diagrams?
-- Suggested pick: Structural lint, limit stated in limitations.md
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
 ### G-653: Audit: no cohesion index
 
 - Status: Open
@@ -1665,42 +1526,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
-
-### G-654: Audit: no per-module bundle contribution
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L18 (N470, review pass 1)
-- Missing: Bytes each source module adds to each chunk. No bundle analyser is in the repository.
-- Request: Architecture audit specification, requirement 11 (metrics)
-- Questions: May a bundle analyser be added as a dev dependency?
-- Suggested pick: Add an analyser only if the performance phase of the roadmap is picked up
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-
-### G-655: Audit: no test coverage percentage
-
-- Status: Open
-- Origin: docs/research/2026-12-04-architecture-audit/limitations.md L23 (N470, review pass 1)
-- Missing: Line and branch coverage per file. No coverage provider is installed.
-- Request: Architecture audit specification, requirement 11 (metrics)
-- Questions: May @vitest/coverage-v8 be added as a dev dependency?
-- Suggested pick: Add the provider in the baseline-protection phase of the roadmap
-- Work: Low-medium
-- Impact: Low
-- Necessity: Low
-
-### G-711: Touch Move drag not tried on a real phone
-
-- Status: Open
-- Origin: N531 (G-708)
-- Missing: No real touch drag was run on a phone. Chromium touch emulation (390 x 844, preview build, 2026-12-09): an 80 px finger drag of the selected piece in 3D Move moved it from 'From left 600, From back 0' to 'From left 1220, From back -400 mm', so it follows the finger along the pressed-point plane, but screen-right also moved it 400 mm behind the back wall (a drag now stops at the walls, N547); a press off the selected piece moved nothing
-- Request: user 2026-12-08 goal: mobile is hard to work with
-- Questions: Can you drag a piece in 3D Move mode on your phone and say whether it now follows your finger?
-- Suggested pick: You try it on the phone; Claude fixes what you report
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
 
 ### G-718: Common top/bottom cannot take its own edge band
 
