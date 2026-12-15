@@ -1526,3 +1526,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
+
+### G-718: Common top/bottom cannot take its own edge band
+
+- Status: Open
+- Origin: Project-file review session 2026-12-15 (mobila living)
+- Missing: A common top or bottom (ADR-165) takes only its board's band; commonPanels copies no per-part band (src/core/common.ts:370-380), so a 2 mm band on its exposed front edge and end cannot be stored.
+- Request: Update banded edges to have all banded as required
+- Questions: Should the common panel take the widest band of the parts it replaces, or its own partBands entry?
+- Suggested pick: Recommended (closest to the request): let the common panel carry its own band, set under Material → Part like other parts. Confirm. (estimate: effort +5%, value +5%)
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low-medium
+
+### G-719: Wall-unit sides cannot be notched for a continuous wall rail
+
+- Status: Open
+- Origin: Project-file review session 2026-12-12 (mobila living)
+- Missing: With backs set in for the rail gap (ADR-318), a joined wall rail crosses the hung units' sides at the wall; the model draws no notch and the project file cannot store one (backCuts only cut a back around room features).
+- Request: Notch sides, keep shared bottom
+- Questions: Notch size from the rail's height and depth, or the user's own size? Where on the side (rail height from the bracket datasheet)?
+- Suggested pick: Recommended (closest to the request): add the rail notch to each side automatically when wall rails are joined across sides, sized from the rail the user names. Confirm. (estimate: effort +10%, value +10%)
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
