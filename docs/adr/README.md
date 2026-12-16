@@ -382,3 +382,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-318](../adr-done/ADR-318-wall-hung-pieces-on-a-rail-with-a-project-rail-gap.md) | Wall-hung pieces on a rail, with a project rail gap | ADR-025, ADR-124, ADR-177 | ✅ Implemented |
 | [ADR-319](../adr-done/ADR-319-wall-rails-for-runs-and-hung-corner-units.md) | Wall rails for runs and hung corner units | ADR-177, ADR-318 | ✅ Implemented |
 | [ADR-320](../adr-done/ADR-320-seller-pictures-off-until-the-user-opts-in.md) | Seller pictures off until the user opts in | ADR-002, ADR-126, ADR-161 | ✅ Implemented |
+| [ADR-321](../adr-done/ADR-321-build-a-cabinet-with-no-top-under-a-separate-worktop.md) | Build a cabinet with no top under a separate worktop | ADR-036 | ✅ Implemented |

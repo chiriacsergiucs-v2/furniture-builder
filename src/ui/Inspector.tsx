@@ -1427,32 +1427,36 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
         />
       )}
       <Group title={buildTitle} id="g-build" locked={constructionLock}>
-        <Segmented
-          label={t('Top@@panel')}
-          value={p.top}
-          options={[
-            { value: 'over', label: t('On the sides') },
-            { value: 'between', label: t('Between sides') },
-          ]}
-          onChange={(v) => set({ top: v })}
-        />
-        <Segmented<'panel' | 'rails'>
+        {p.topKind !== 'none' && (
+          <Segmented
+            label={t('Top@@panel')}
+            value={p.top}
+            options={[
+              { value: 'over', label: t('On the sides') },
+              { value: 'between', label: t('Between sides') },
+            ]}
+            onChange={(v) => set({ top: v })}
+          />
+        )}
+        <Segmented<'panel' | 'rails' | 'none'>
           label={t('Top made of')}
           value={p.topKind ?? 'panel'}
           options={[
             { value: 'panel', label: t('A full panel') },
             { value: 'rails', label: t('Two rails') },
+            // No top under a separate worktop (ADR-321): the sides run the full height.
+            { value: 'none', label: t('None') },
           ]}
           // Two rails take a single top (user 2026-11-10, ADR-254): a doubled one becomes single in the same step.
           onChange={(v) =>
             set(
-              v === 'rails' && (p.topLayers ?? 1) > 1
+              v !== 'panel' && (p.topLayers ?? 1) > 1
                 ? { topKind: v, topLayers: 1 }
                 : { topKind: v },
             )
           }
         />
-        {p.topKind !== 'rails' && (
+        {(p.topKind ?? 'panel') === 'panel' && (
           <Segmented<1 | 2>
             label={t('Top layers')}
             value={p.topLayers ?? 1}

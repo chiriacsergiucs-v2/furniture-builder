@@ -106,6 +106,8 @@ export const DIAGNOSTIC_CODES = [
   'modesty-setback',
   'narrow-part',
   'no-bottom',
+  'no-top',
+  'no-top-or-bottom',
   'no-knee-space',
   'no-panels',
   'non-integer',

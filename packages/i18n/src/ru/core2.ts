@@ -20,6 +20,10 @@ export const ru_core2 = {
     'Верхние планки глубиной {rd} мм не помещаются в корпус глубиной {d} мм.',
   'A floor cabinet without a bottom has nothing to stand its contents on; this is meant for units over a cooker hood.':
     'У напольного шкафа без дна содержимому не на что опираться; так делают только шкафы над вытяжкой.',
+  'A cabinet needs a top or a bottom: with neither, nothing ties its sides together.':
+    'Шкафу нужна крышка или дно: без них боковины ничем не связаны.',
+  'A cabinet without a top needs a worktop or a cover fixed over it to tie the sides together.':
+    'Шкафу без крышки нужна столешница или накладка, закреплённая сверху, чтобы связать боковины.',
   'Back inset does not fit in the carcass depth.':
     'Утопленная задняя стенка не помещается в глубину корпуса.',
   'Hanging brackets usually need the back set in about 15–20 mm; check the bracket datasheet.':
@@ -712,6 +716,7 @@ export const ru_core2 = {
   'Invalid staggered rows': 'Неверные смещённые ряды',
   'A mirrored sink drawer needs schemaVersion 17':
     'Зеркальный ящик под мойку требует schemaVersion 17',
+  'A cabinet with no top needs schemaVersion 18': 'Шкафу без крышки нужна schemaVersion 18',
   'Mirrored sliding doors need schemaVersion 16':
     'Зеркальные раздвижные двери требуют schemaVersion 16',
   'Staggered rows need schemaVersion 10': 'Смещённые ряды требуют schemaVersion 10',

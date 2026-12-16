@@ -248,7 +248,7 @@ describe('mirror a piece (ADR-069)', () => {
     };
     const m = mirrorDesign(d);
     expect(m.ok).toBe(true);
-    expect(m.design.schemaVersion).toBe(17);
+    expect(m.design.schemaVersion).toBe(18);
     expect(validateDesign(m.design)).toEqual([]);
     const doors = (x: Design) => {
       const model = buildModel(x);
