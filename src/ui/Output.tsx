@@ -19,6 +19,7 @@ import { askText } from './Confirm';
 import { GuidanceTip, InfoTip, rovingKeys, rovingTab } from './controls';
 import { Icon } from './icons';
 import { cutlistCsvRo } from '../core/ro';
+import { regencyOrderXlsx } from '../core/regencyOrder';
 import { printPieceNames } from '../core/catalog/printName';
 import { download, fileName } from './shell/files';
 import { useUi } from '../store/uiStore';
@@ -186,6 +187,30 @@ function Parts() {
         >
           <Icon name="download" />
           {t('Download CSV')}
+        </button>
+        <button
+          type="button"
+          className="btn outline"
+          disabled={blocked}
+          title={
+            why ??
+            t('Download the parts as a Regency cutting order (xlsx, Regency template columns)')
+          }
+          onClick={() =>
+            download(
+              `${fileName(view.title)}-regency.xlsx`,
+              regencyOrderXlsx(
+                view.cutRows,
+                view.mode === 'project' && project
+                  ? printPieceNames(project.items.map((i) => i.design))
+                  : undefined,
+              ).bytes,
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            )
+          }
+        >
+          <Icon name="download" />
+          {t('Regency order')}
         </button>
         <button
           type="button"

@@ -1,0 +1,81 @@
+/**
+ * The parts list as a Regency Company cutting order ("șablon debitare", N559): the columns of Regency's own template,
+ * filled from the cut list. Pure; the UI downloads the bytes.
+ *
+ * Regency's column names and band codes are the supplier's file format, written as the template has them in every
+ * language; only the part names (column M, for the user) follow the print language.
+ */
+import type { CutRow } from './cutlist';
+import type { EdgeBand } from './types';
+import { printedPartLabel } from './ro';
+import { printBoardName, pt } from '@furniture-builder/i18n/print';
+import { xlsxWorkbook, type XlsxCell } from './xlsx';
+
+/** Regency's template header, columns A to J (A is left empty, as in the template). */
+const HEADER: XlsxCell[] = [
+  null,
+  'CODUL DE PAL',
+  'Lungime',
+  'Latime',
+  'Nr. Buc.',
+  'Fibra',
+  'ABS Lungime',
+  'ABS Lungime',
+  'ABS latime',
+  'ABS latime',
+];
+
+/**
+ * Regency's code for a band in the board's colour, by thickness in tenths of a mm. Regency lists 0.4, 1, 1.3 and 2 mm;
+ * a 0.8 mm band is ordered as 1 mm (user 2026-12-16: "ABS-1 (1 mm)"). Any other thickness has no code.
+ */
+const BAND_CODES: Readonly<Record<number, string>> = {
+  4: 'ABS-0.4',
+  8: 'ABS-1',
+  10: 'ABS-1',
+  13: 'ABS-1.3',
+  20: 'ABS-2',
+};
+
+export const regencyBandCode = (band: EdgeBand | undefined): string | null =>
+  band ? (BAND_CODES[band.thickness] ?? null) : null;
+
+interface RegencyOrder {
+  bytes: Uint8Array;
+  /** Rows whose banded edges have no Regency code (no band named, or a thickness Regency does not list). */
+  unmapped: number;
+}
+
+export function regencyOrderXlsx(
+  rows: CutRow[],
+  pieceNames?: ReadonlyMap<string, string>,
+): RegencyOrder {
+  let unmapped = 0;
+  const body = rows
+    .filter((r) => !r.solid)
+    .map((r): XlsxCell[] => {
+      const banded = r.edgesL + r.edgesW > 0;
+      const code = regencyBandCode(r.band);
+      if (banded && !code) unmapped++;
+      // An unmapped band leaves its cells empty and says so in the name column, never a guessed code.
+      const edge = (n: number, k: number) => (n >= k ? (code ?? null) : null);
+      const name = [...new Set(r.labels.map((l) => printedPartLabel(l, pieceNames)))].join(' / ');
+      return [
+        null,
+        `${printBoardName(r.materialName)} ${r.thickness} mm`,
+        r.length,
+        r.width,
+        r.quantity,
+        r.grain ? 1 : 0,
+        edge(r.edgesL, 1),
+        edge(r.edgesL, 2),
+        edge(r.edgesW, 1),
+        edge(r.edgesW, 2),
+        null,
+        null,
+        banded && !code ? `${name} (${pt('cant fără cod Regency')})` : name,
+      ];
+    });
+  const header = [...HEADER, null, null, pt('Denumire')];
+  return { bytes: xlsxWorkbook('Sheet1', [header, ...body]), unmapped };
+}

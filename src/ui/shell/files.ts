@@ -2,8 +2,8 @@ import { bytesToBase64 } from '../../core/surface';
 import type { Design } from '../../core/types';
 import { loadImage } from '../../store/libraryStore';
 
-export function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+export function download(name: string, text: string | Uint8Array, type: string) {
+  const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

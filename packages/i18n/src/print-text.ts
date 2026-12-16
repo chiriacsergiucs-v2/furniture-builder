@@ -30,6 +30,7 @@ export const PRINT_RU = {
   Fibră: 'Текстура',
   Găurire: 'Присадка',
   nespecificat: 'не указана',
+  'cant fără cod Regency': 'кромка без кода Regency',
   'pe lungime': 'вдоль длины',
   nu: 'нет',
   // Edge band
@@ -651,6 +652,7 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   Fibră: 'Grain',
   Găurire: 'Drilling',
   nespecificat: 'not named',
+  'cant fără cod Regency': 'band without a Regency code',
   'pe lungime': 'along length',
   nu: 'no',
   melamină: 'melamine',
