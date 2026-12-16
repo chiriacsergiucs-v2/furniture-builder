@@ -160,8 +160,11 @@ export interface CabinetParams {
   frontMaterialId: string;
   backMaterialId: string;
   top: 'over' | 'between';
-  /** 'rails': two rails between the sides instead of a full top, e.g. under a worktop or over a sink (ADR-036). */
-  topKind?: 'panel' | 'rails';
+  /**
+   * 'rails': two rails between the sides instead of a full top, e.g. under a worktop or over a sink (ADR-036).
+   * 'none': no top at all, for a unit under a separate worktop; the sides run the full height (ADR-321, schemaVersion 18).
+   */
+  topKind?: 'panel' | 'rails' | 'none';
   /**
    * Set only while the cabinet shares a side with a neighbour (ADR-190), never saved. `right`: its right side is left
    * out (the neighbour's left side serves); `left`: its left side is shared. Fronts meet over the shared side's middle.

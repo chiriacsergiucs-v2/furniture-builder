@@ -29,6 +29,10 @@ export const WARNING_RO = {
     'Un blat dublat se aplică unui panou de blat întreg; cele două traverse de sus rămân simple.',
   'A floor cabinet without a bottom has nothing to stand its contents on; this is meant for units over a cooker hood.':
     'Un corp de podea fără fund nu are pe ce să sprijine conținutul; este gândit pentru corpurile de deasupra unei hote.',
+  'A cabinet needs a top or a bottom: with neither, nothing ties its sides together.':
+    'Un corp are nevoie de capac sau de fund: fără niciunul, nimic nu leagă lateralele.',
+  'A cabinet without a top needs a worktop or a cover fixed over it to tie the sides together.':
+    'Un corp fără capac are nevoie de un blat sau de un panou fixat deasupra care să lege lateralele.',
   'Hanging brackets usually need the back set in about 15–20 mm; check the bracket datasheet.':
     'Suporturile de agățare cer de obicei spatele retras cu aproximativ 15–20 mm; verificați fișa tehnică a suportului.',
   'Sliding doors run in front of the carcass; the inset front style does not apply to them.':

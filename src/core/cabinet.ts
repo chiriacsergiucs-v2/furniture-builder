@@ -390,14 +390,16 @@ export function buildCabinet(
   const noBottom = p.bottom === 'none';
   const sideY = under ? ph + t : 0;
   // A doubled top (ADR-105) is two panels stacked down from H; only a full panel top is doubled.
-  const doubled = p.topLayers === 2 && p.topKind !== 'rails';
+  const noTop = p.topKind === 'none';
+  const doubled = p.topLayers === 2 && p.topKind !== 'rails' && !noTop;
   if (p.topLayers === 2 && p.topKind === 'rails')
     warn(
       'top-layers-rails',
       tx('A doubled top applies to a full top panel; the two top rails stay single.'),
       opts.productNodeId,
     );
-  const tt = doubled ? 2 * t : t;
+  // No top (ADR-321): the sides run the full height and the opening reaches the top edge.
+  const tt = noTop ? 0 : doubled ? 2 * t : t;
   const sideH = (p.top === 'over' ? H - tt : H) - sideY;
   // Inner span between the sides; an omitted side lets everything run to that edge.
   // A shared side (ADR-190): the right side is left out like an L-corner's, the neighbour's left side serves.
@@ -419,7 +421,21 @@ export function buildCabinet(
       ['+z'],
       1,
     );
-  if (p.topKind === 'rails') {
+  if (noTop && noBottom)
+    err(
+      'no-top-or-bottom',
+      tx('A cabinet needs a top or a bottom: with neither, nothing ties its sides together.'),
+      pid,
+    );
+  else if (noTop)
+    warn(
+      'no-top',
+      tx(
+        'A cabinet without a top needs a worktop or a cover fixed over it to tie the sides together.',
+      ),
+      pid,
+    );
+  else if (p.topKind === 'rails') {
     // Two rails instead of a full top (ADR-036): front rail at the front edge, back rail at the back.
     const rd = p.railDepth ?? DEFAULT_RAIL_DEPTH;
     const x0 = p.top === 'over' ? 0 : L,
@@ -552,7 +568,8 @@ export function buildCabinet(
           // The right reveal is the left one reflected (G-558): a mirrored copy then matches the original to the mm.
           x1: W - lo(t) - hi(g),
           y0: ph + lo(t) + hi(g),
-          y1: H - tt + lo(t) - lo(g),
+          // With no top (ADR-321) nothing sits over the sides: the front stops a reveal short of the top edge.
+          y1: noTop ? H - r : H - tt + lo(t) - lo(g),
         }
       : { x0: r, x1: W - r, y0: ph + r, y1: H - r };
   // Over a shared side (ADR-190) both fronts meet over its middle, half a gap short each, as at a divider.

@@ -365,6 +365,10 @@ export const PRINT_RU = {
     'Двойная крышка применяется только к сплошной крышке; две верхние планки остаются одинарными.',
   'Un corp de podea fără fund nu are pe ce să sprijine conținutul; este gândit pentru corpurile de deasupra unei hote.':
     'У напольного шкафа без дна содержимому не на что опираться; так делают только шкафы над вытяжкой.',
+  'Un corp are nevoie de capac sau de fund: fără niciunul, nimic nu leagă lateralele.':
+    'Шкафу нужна крышка или дно: без них боковины ничем не связаны.',
+  'Un corp fără capac are nevoie de un blat sau de un panou fixat deasupra care să lege lateralele.':
+    'Шкафу без крышки нужна столешница или накладка, закреплённая сверху, чтобы связать боковины.',
   'Suporturile de agățare cer de obicei spatele retras cu aproximativ 15–20 mm; verificați fișa tehnică a suportului.':
     'Для навесов задняя стенка обычно утоплена примерно на 15–20 мм; сверьтесь с техпаспортом навеса.',
   'Ușile glisante merg în fața corpului; stilul de front încastrat nu li se aplică.':
@@ -959,6 +963,10 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     'A doubled top applies to a full top panel; the two top rails stay single.',
   'Un corp de podea fără fund nu are pe ce să sprijine conținutul; este gândit pentru corpurile de deasupra unei hote.':
     'A floor cabinet without a bottom has nothing to stand its contents on; this is meant for units over a cooker hood.',
+  'Un corp are nevoie de capac sau de fund: fără niciunul, nimic nu leagă lateralele.':
+    'A cabinet needs a top or a bottom: with neither, nothing ties its sides together.',
+  'Un corp fără capac are nevoie de un blat sau de un panou fixat deasupra care să lege lateralele.':
+    'A cabinet without a top needs a worktop or a cover fixed over it to tie the sides together.',
   'Suporturile de agățare cer de obicei spatele retras cu aproximativ 15–20 mm; verificați fișa tehnică a suportului.':
     'Hanging brackets usually need the back set in about 15–20 mm; check the bracket datasheet.',
   'Ușile glisante merg în fața corpului; stilul de front încastrat nu li se aplică.':

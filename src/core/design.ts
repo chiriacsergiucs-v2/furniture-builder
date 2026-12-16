@@ -53,18 +53,19 @@ export const sheetOf = (m: Material) => m.sheet ?? defaultSheetFor(m);
 export const kerfOf = (d: Design) => d.cutting?.kerf ?? DEFAULT_KERF;
 
 /**
- * The document shape this app writes: 17 adds a mirrored sink-drawer notch (ADR-316); 16 added a mirrored sliding set
+ * The document shape this app writes: 18 adds a cabinet with no top (ADR-321); 17 added a mirrored sink-drawer notch
+ * (ADR-316); 16 added a mirrored sliding set
  * (ADR-315); 15 added a board's leftover pieces (ADR-302); 14 added a band's tolerances and
  * edgebander settings (ADR-301); 13 added merged
  * assembly steps (ADR-300); 12 added a kit lock and the room Custom (ADR-298); 11 added a cabinet's Open
  * both sides (ADR-292); 10 added a split's staggered rows (ADR-282); 9 added the user's assembly steps and the lounger and daybed ends (ADR-207)
  * and a split's `remainderFirst` on mirrored copies (ADR-205); 8 added role and part bands (ADR-188); 7 added corner
- * mount (ADR-177); 6 added role boards (ADR-163); 1 to 16 still load.
+ * mount (ADR-177); 6 added role boards (ADR-163); 1 to 17 still load.
  */
-export const SCHEMA_VERSION = 17;
+export const SCHEMA_VERSION = 18;
 
 /**
- * Older versions → 17 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 13 add only optional fields
+ * Older versions → 18 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 13 add only optional fields
  * (band specs, part boards, seller products, role boards, corner mount, role and part bands, assembly steps and
  * frame ends, a split's remainder order, staggered rows, Open both sides, a kit lock), so nothing else changes.
  * Returns the same object when already current.
@@ -1205,12 +1206,20 @@ export function validateDesign(d: unknown): string[] {
   const errs: string[] = [];
   if (!isObj(d)) return [t('Design must be an object')];
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(d.schemaVersion as number)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(
+      d.schemaVersion as number,
+    )
   )
     errs.push(t('Unsupported schemaVersion'));
   // A band's tolerances and edgebander settings (ADR-301) came with schemaVersion 14.
   if ((d.schemaVersion as number) < 14 && hasBandGuide(d))
     errs.push(t('Band tolerances and edgebander settings need schemaVersion 14'));
+  // A cabinet with no top (ADR-321) came with schemaVersion 18.
+  if (
+    (d.schemaVersion as number) < 18 &&
+    JSON.stringify(d.product ?? null).includes('"topKind":"none"')
+  )
+    errs.push(t('A cabinet with no top needs schemaVersion 18'));
   // A mirrored sink-drawer notch (ADR-316) came with schemaVersion 17.
   if (
     (d.schemaVersion as number) < 17 &&
@@ -1440,7 +1449,10 @@ export function validateDesign(d: unknown): string[] {
       !['between', 'under', 'none'].includes(params.bottom as string)
     )
       errs.push(t('Invalid bottom joint'));
-    if (params.topKind !== undefined && params.topKind !== 'panel' && params.topKind !== 'rails')
+    if (
+      params.topKind !== undefined &&
+      !['panel', 'rails', 'none'].includes(params.topKind as string)
+    )
       errs.push(t('Invalid top kind'));
     if (
       params.railDepth !== undefined &&

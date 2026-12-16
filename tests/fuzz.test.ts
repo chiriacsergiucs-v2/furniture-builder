@@ -308,7 +308,7 @@ function genCabinet(): Design {
     backMaterialId: 'back',
     top: pick(['over', 'between'] as const),
     bottom: pick(['between', 'between', 'under', 'none'] as const),
-    topKind: pick(['panel', 'panel', 'rails'] as const),
+    topKind: pick(['panel', 'panel', 'rails', 'none'] as const),
     railDepth: pick([80, 100, 120]),
     topLayers: pick([1, 1, 2] as const),
     back: pick(['none', 'applied', 'inset'] as const),
@@ -325,7 +325,8 @@ function genCabinet(): Design {
     interior: genSpace(0, false),
   };
   return {
-    schemaVersion: 1,
+    // ADR-321: a cabinet with no top needs schemaVersion 18.
+    schemaVersion: params.topKind === 'none' ? 18 : 1,
     id: 'd',
     name: 'f',
     createdAt: '',
@@ -491,15 +492,17 @@ function check(d: Design): string[] {
   if (d.product.kind === 'cabinet') {
     // Outer limits per front style (ADR-006, ADR-024).
     const bt = d.product.params.bottom === 'none' ? 0 : t;
+    // With no top (ADR-321) the opening reaches the top edge.
+    const noTop = d.product.params.topKind === 'none';
     const lim =
       style === 'inset'
-        ? { x0: t + g, x1: W - t - g, y0: ph + bt + g, y1: H - t - g }
+        ? { x0: t + g, x1: W - t - g, y0: ph + bt + g, y1: H - (noTop ? 0 : t) - g }
         : style === 'half'
           ? {
               x0: lo(t) + hi(g),
               x1: W - lo(t) - hi(g),
               y0: ph + lo(t) + hi(g),
-              y1: H - t + lo(t) - lo(g),
+              y1: noTop ? H - lo(g) : H - t + lo(t) - lo(g),
             }
           : { x0: lo(g), x1: W - lo(g), y0: ph + lo(g), y1: H - lo(g) };
     for (const f of fronts) {
