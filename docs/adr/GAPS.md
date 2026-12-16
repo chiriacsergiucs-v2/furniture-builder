@@ -1550,3 +1550,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-720: Cabinet cannot be built without a top
+
+- Status: Open
+- Origin: Living project-file review 2026-12-16 (base units under a separate worktop)
+- Missing: A cabinet's top is always a panel or two rails (productTypes.ts:162-164); there is no 'none', so a unit covered by a separate worktop still lists its own top in the cut list and nesting.
+- Request: User 2026-12-16: remove the base-unit tops, a separate worktop goes on top (cuts the D143 order from 4 to 3 sheets).
+- Questions: How are the sides tied at the top without a top (rails, worktop screwed from below)? Should the worktop be a project piece?
+- Suggested pick: Add top: 'none' only with a worktop or rails decision; until then edit the cut list by hand.
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
