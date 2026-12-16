@@ -40,7 +40,7 @@ const BAND_CODES: Readonly<Record<number, string>> = {
 export const regencyBandCode = (band: EdgeBand | undefined): string | null =>
   band ? (BAND_CODES[band.thickness] ?? null) : null;
 
-export interface RegencyOrder {
+interface RegencyOrder {
   bytes: Uint8Array;
   /** Rows whose banded edges have no Regency code (no band named, or a thickness Regency does not list). */
   unmapped: number;
