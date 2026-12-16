@@ -399,6 +399,9 @@ export const ru_editors = {
   'Download the parts list as CSV (in the print language)':
     'Скачать список деталей в CSV (на языке печати)',
   'Download CSV': 'Скачать CSV',
+  'Download the parts as a Regency cutting order (xlsx, Regency template columns)':
+    'Скачать детали как заказ на раскрой Regency (xlsx, столбцы шаблона Regency)',
+  'Regency order': 'Заказ Regency',
   'Print the cutting sheet (in the print language, A4) or save it as PDF':
     'Распечатать лист раскроя (на языке печати, A4) или сохранить в PDF',
   Print: 'Печать',

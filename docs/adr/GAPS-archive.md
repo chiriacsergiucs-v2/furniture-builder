@@ -6180,3 +6180,16 @@ highest id in either file.
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-721: Export the cut list into a seller's cutting-order template (Regency)
+
+- Status: Done (N559)
+- Origin: Living project-file review 2026-12-16
+- Missing: The app bundles Regency products (src/core/sellers/regency.json) but cannot write its cut list into Regency's cutting-order template; the template's format is not in the repo.
+- Request: User 2026-12-16: 'Can we export it into a Regency template?' then picked 'Upload + add to the app'.
+- Questions: Which file is Regency's blank order template (xlsx or csv) and which columns does it need?
+- Suggested pick: User uploads the template; build a 'Regency order' export from projectCutlist.
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+- Closed 2026-12-16 (N559): template uploaded by the user (SABLON_DEBITARE_NOU_1.xlsx); Results → Regency order writes its columns; `tests/regency-order.test.ts` 5/5 and the v10 export opened with openpyxl.
