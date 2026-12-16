@@ -1,7 +1,8 @@
 # ADR-321: Build a cabinet with no top under a separate worktop
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-16
+- Implemented: 2026-12-16
 - Depends on: ADR-036
 - Design: n/a (one more option on the existing Inspector control "Top made of")
 - Backlog: N560
