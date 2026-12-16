@@ -1562,3 +1562,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-722: Applied back cannot be cut larger than the carcass
+
+- Status: Open
+- Origin: Living project-file review 2026-12-16 (v12 order)
+- Missing: An applied (nailed-on) back is always cut to the carcass width and height; there is no oversize, so the original orders' backs at body width + 2 mm (1060 for 1058, 570 for 568) must be edited by hand in the order file.
+- Request: User 2026-12-16: 'Update the pfl backs to match', picked 'All nailed-on, body +2 mm'.
+- Questions: Is the +2 mm always on the width only, or per edge (1 mm each side)? Should the oversize be a board setting or per piece?
+- Suggested pick: Add a back oversize (mm on width and height) to the cabinet, default 0.
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Medium
