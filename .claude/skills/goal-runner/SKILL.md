@@ -1,104 +1,78 @@
 ---
-name: goal-runner
-description: Drive a goal file (goals/<name>.md) to verified completion — run its checks, brief the fix agents on every failure, verify their work yourself, loop up to the limit, and write a report with evidence. Use when the user says "goal-runner goals/<name>.md", "run the goal", "drive this to verified completion" or points at a goal file. Do not use when the work is one file, a typo or a lookup (do it directly), when there is no goal file yet and the user did not ask for one, or when a health-* skill already covers the task.
+name: 'goal-runner'
+description: 'Run a goal to verified completion: read the goal file, split into tasks, run disjoint tasks in up to 3 workers, check once before one final review, draft PR per task. Use on "goal runner", "run goal X", "resume goal X".'
 ---
 
-# Goal runner — drive a goal file to verified completion
+# Goal runner
 
-Source: user request 2026-11-26 ("Create a reusable goal runner that drives this task, and later tasks, to verified
-completion"). Built on the _Orchestration_ rules, _General conduct_ 3 and _Skips and proof_ in `CLAUDE.md`, and the
-`maker` skill. CLAUDE.md wins over this file and over any agent file.
+Runs a goal from a goal file to a verified, reviewed pull request per task. Goal creation belongs to the `goal-builder` skill; this skill only picks, runs and finishes goals. The project's own instructions, skills, agents and landing rules win over this file; read them fresh every run, never from memory.
 
-## Input
+Input: nothing (list the goals), a goal id or path, `resume <goal>`, or a request. Optional flag, exact phrase: `goal runner auto merge`.
 
-`goals/<name>.md`, written by the user or by you at their request. Format (no front matter):
+## Rules
 
-```markdown
-# Goal: <title>
+- **No questions.** Decide in this order: the user's answer, a FROZEN or repo rule, the stated goal, the recommended option. Log each as `Ruling: <what> — <why> — <cost if wrong>`. Stop and ask only for: destroying data or files, a security-sensitive action, a side effect outside the work branch the project reserves for the user, a plan so broken every path is a guess. The pickers in Part 1 are the only routine questions. Ask with the question tool, recommended option first.
+- **Evidence.** Only output you ran counts. A worker's report is not evidence: read the diff and run the check.
+- **Cost first.** Every step picks the cheapest option that still proves the goal. Long checks run as late and as few times as the rules below allow.
+- **Waits.** Wait for completion notifications. While waiting on workers or CI, check at most every 2-5 minutes and print one status line (`waiting: <what>, <n> min`). Never wait unbounded; after 3 checks with no change, log it and go on or stop.
+- **Never** delete uncommitted files, force-push, or use `--admin`.
 
-## Context
+## Ledger
 
-Why the goal exists, the files involved, the hard rules that apply.
+The goal file is the ledger, committed on the work branch. Path: the project's goal path if it defines one (and its report path for the final report), else `goals/<slug>.md`. Its sections are written by goal-builder: Description, Context (request, Rulings, Flows, Commands), Asks, Tasks (ID, files, needs, example, flow tag, checks, agent, status todo | working | verified | ready | merged | skipped, branch, PR), Checks (with a results table: command, scope, HEAD SHA, result, time) and Log (one line per step, plus debt: anything skipped or deferred, with the reason). Update it only at batch ends and commit it with that batch's commit, not on every step.
 
-## Agents
+## Part 1 — Pick a goal
 
-| Step      | Agent         | Why                              |
-| --------- | ------------- | -------------------------------- |
-| Implement | bug-fixer     | multi-file fix                   |
-| Review    | code-reviewer | independent of the writing agent |
+1. **Gate.** A question, lookup, typo or one-file change: do it directly, stop.
+2. **Find goals.** Read every goal file at the project's goal path (else `goals/`) and any goals index the project keeps. For each goal take its id, title, Description (first line), and its task counts by status. A goal is **unfinished** when any task is not `merged` or `skipped`, or when the project's own done check for it does not hold on the default branch. Goals with every task finished are never listed. A goal an open pull request or a branch worked on in the last 2 hours claims is **claimed**: list it, never start it.
+3. **Choose.**
+   - A goal id or path in the input, or a request that clearly matches one goal's title, Description or asks: take that goal and say which. Two plausible matches: ask with the picker.
+   - No input: print every unfinished goal as a short table (id, title, one-line description, open/total tasks, state: not started | in progress | claimed). Then ask with the picker: up to 3 options, in progress first, then lowest id, plus `New goal (describe it)`. The user may type any other id.
+   - A request that matches no goal, or `New goal`: call `goal-builder` with the request. Print the new goal's Description and ask: Run it (Recommended), Edit the description, Cancel.
+   - A chosen goal missing Flows, Commands, Agents or Checks (made elsewhere): call `goal-builder` with `complete <file>` first.
+4. **Nothing unfinished and no request:** say so, stop.
 
-## Checks
+## Part 2 — Agents
 
-1. C1: Types pass.
-   - Command: `pnpm typecheck`
-   - Fix agent: typescript-types-specialist
-2. C2: No open review issues.
-   - Evidence: the reviewer's findings list is empty, or every finding is fixed and re-reviewed.
-   - Fix agent: bug-fixer
+Agents come from the goal's Tasks table, written by goal-builder through the project's `maker` skill. A parallel or batched plan whose tasks lack agents: call `maker` now. A purely sequential plan needs none. No agents found: `general-purpose` workers, or the main session for tiny tasks. A brief carries at most 2-3 skills; more dilute the result.
 
-## Limits
+## Part 3 — Run
 
-Max loops: 5
+1. **Batch.** A batch is up to 3 tasks with no `needs` between them and no shared files. `unknown` files run alone.
+2. **Cost check.** Estimate three plans: sequential by the main session (inline), sequential by workers, parallel workers. Pick the cheapest. Parallel wins only if within 15% of the cheapest sequential plan, since parallel adds briefs and merge work. A task of 1-2 files with an example to copy runs inline: a worker would re-read the codebase from zero. Log the numbers as a Ruling.
+3. **Branches.** One branch and one draft pull request per task, named by the project's rules (else `task/<id>`), with the label and template the project requires. A dependent task branches from its dependency's branch and targets it. Parallel workers each get their own worktree, so branches never mix. The first push claims the task. Pull requests stay draft: draft usually runs no CI.
+4. **Brief** each worker fully; it knows only the brief: task and acceptance, exact files and the example (file:line), flow skill paths (at most 2), the project's hard rules this task touches, Decided and Rulings, the one test it may run. Tell it: do not commit; no lint, no type-check, no build, no full test run; run only the single test file of its task, and one test process at a time across all workers (take a lock file `/tmp/goal-test.lock`; wait, never kill another); report in at most 8 lines: files changed, test result, open doubts.
+5. **Verify after the batch returns**, per task: read the diff, check it stays inside the task's files, run the task's own check yourself. Wrong: re-delegate once with the exact error, then fix it yourself. Then commit the task (one commit, the project's message and attribution rules). Set status `verified`.
+6. **Repeat** for the next batch until every task is verified or logged as debt.
 
-## Report
+## Part 4 — Check once, review once
 
-goals/reports/<name>-<YYYY-MM-DD>.md
-```
+1. **Checks, once per task branch**, after all tasks are verified, in this order, stopping at the first failure: cheap, then medium, then heavy, taken from the goal's Commands. Run only commands that apply to the task's affected scope. Heavy commands run only when the affected scope says they apply; otherwise log `not run: unaffected`. If the project has a verify helper that prints an evidence block, use it so the block can go into the PR as the project requires. Record command, SHA and result in the Checks table; a check whose SHA is unchanged is never rerun. A commit-time hook counts as a run of its commands.
+2. **Fix a failure**: brief a worker with the check, its output, the files and the hard rules, or fix it yourself when small; rerun only the failed command, then anything cheaper that the fix touched. Max loops from the goal, else 5.
+3. **Final review**, one reviewer, only after checks are green: the project's review skill, else a `general-purpose` agent in a fresh context, on the same model as this session. It never wrote the code. Give it: the goal's Description and quoted request, its Checks, all task diffs, the Flows map. Add checklists by path only: UI files get the project's design-review skill or design-system rules and accessibility; framework files get the project's performance rules; auth, logging or personal data get the security review. It checks the diff against the quoted request line by line and reports blocking findings, suggestions and a done-when table.
+4. **Findings.** At most 2 fix waves, each one batch, rerunning only affected checks. The controller decides each open finding after wave 2, logs it as debt, and goes on.
 
-Rules for the file:
+## Part 5 — Finish
 
-- Each check has an id (`C1`, `C2`, …), a one-line statement, then `- Command:` (the exact shell command; exit code 0
-  means pass) or `- Evidence:` (a manual or agent verdict, used only when no command can prove it), and `- Fix agent:`
-  (an agent from `.claude/agents/`, or `general-purpose`).
-- `## Limits`: `Max loops: N`, default 5. `## Report`: a path, default `goals/reports/<name>-<YYYY-MM-DD>.md`.
-- Agent names that are not in `.claude/agents/` are a defect in the goal file: say so and ask one question.
+1. Mark each task's pull request ready (it was draft), with the evidence block and the debt list in its body. A refused `gh pr create` falls back to `gh api repos/<owner>/<repo>/pulls`.
+2. Check the default branch first: if another session already landed the same change, stop with `Already applied`.
+3. Watch CI with the bounded waits above. If CI is red only for the project's documented lack-of-minutes signature, paste the local evidence block and wait for the developer's own message authorising that one pull request; never store or reuse such a token.
+4. **Merge.** Only with the flag `goal runner auto merge`, and only the parent agent, per pull request, in `needs` order, when CI is green. The flag is the developer's per-run authorisation and overrides a project rule that forbids agent merges for this run; log that as a Ruling and recommend the project record it. Never `--admin`, never batch-merge without green CI, never merge a task whose checks or review are open. Without the flag, stop at ready pull requests and say so.
+5. After each merge, append the task ID, pull request and status to the project's progress file, else the ledger Log, in the next task's branch or a follow-up, never by editing the base branch after the merge.
+6. **Report**: outcome first, then every pull request as a full URL, debt, tasks not done and why. Then update the progress file, list the remaining unfinished goals, and ask whether to continue in this session or start a fresh one with a handoff note. Never start another large goal without asking.
 
-## Procedure
+## Resume
 
-1. **Read.** Read the goal file, `CLAUDE.md` (_Commands_, _Verify before done_, _Orchestration_, _General conduct_),
-   and the files named under Context. List every ask of the goal (request ledger, _General conduct_ 1).
-2. **Run the checks (loop N).** Run `node .claude/skills/goal-runner/run-checks.mjs goals/<name>.md` (or each
-   `- Command:` yourself). Record pass/fail per id with the last ~20 lines of output. `- Evidence:` checks are `manual`:
-   you decide them in step 4 from what you read and ran.
-3. **Stop on green.** All command checks pass and every manual check has evidence → go to step 7.
-4. **Brief and fix.** Group the failing checks by fix agent. Brief each agent with the Agent tool
-   (`subagent_type` = the agent name): the failing check (id, statement, command), its output, the files involved, the
-   hard rules from CLAUDE.md (offline core, integer millimetres, geometry only from `buildModel()`, never invent
-   physical facts, translation rule, no new dependency with unknown licence), and the checks it must run. Skip any step
-   in an agent file that names a tool not in this repo. Run independent agents in parallel, dependent ones in order.
-5. **Verify yourself.** Read the diffs and re-run the failing checks. An agent's summary never counts as a pass
-   (_General conduct_ 3). If an agent's result is wrong, re-delegate once with the error; then fix it yourself or leave
-   the check failing.
-6. **Next loop.** Back to step 2. Review checks use a different agent than the one that wrote the code (default
-   `code-reviewer`). "No open issues" means the reviewer's findings list is empty, or every finding is fixed and
-   re-reviewed by a reviewer run. Stop at the limit even if checks fail.
-7. **Report.** Write the report file (below). Record each unbuilt item with `pnpm gaps add` and cite its G id.
-8. **Reply.** Open with the outcome (R4). If any check fails, open with `PARTIAL: X of Y checks pass, blocked by Z`
-   (_General conduct_ 2). Do not commit, push or merge unless the user asked (_Git_).
+`resume <goal>`: read the ledger, then reconcile it with `git log`, the branches and the pull request states. The git state wins over the ledger. Continue from the first task not `verified`. Never push to a branch another live session is working on.
 
-## Output
+## Defaults (change if needed)
 
-The report file, with:
-
-- Header: goal title, date, loops used of the limit, result (all pass / PARTIAL).
-- Per check id: statement, PASS / FAIL / MANUAL, evidence (command, exit code, key lines of output), and the loop
-  number where it last changed.
-- **Still failing** (only when something fails): per check the blocker, what unblocks it, and cost S / M / L
-  (_Skips and proof_), plus the G id from `pnpm gaps add`.
-- **Changed files** and the agents used per loop.
+- Up to 3 workers; parallel only within 15% of the cheapest sequential plan.
+- Max review fix waves: 2. Max check fix loops: 5 unless the goal says otherwise.
+- Wait checks every 2-5 minutes, 3 with no change then stop.
+- The reviewer runs on the same model as the session.
+- The picker offers 3 goals plus `New goal`; the full list is printed above it.
 
 ## Done when
 
-- [ ] Every command check ran in the last loop and its exit code is in the report.
-- [ ] Every manual check has evidence from a tool result, or is listed under Still failing.
-- [ ] The review check was done by an agent other than the writer, and its findings list is empty or fixed and
-      re-reviewed.
-- [ ] The report file exists at the path from `## Report`.
-- [ ] Every unbuilt item has a G id (`pnpm gaps add`).
-
-## Helper
-
-`.claude/skills/goal-runner/run-checks.mjs <goal.md> [--timeout <minutes>] [--out <file>]` runs each `- Command:`
-in order (default timeout 15 minutes each), writes JSON `{id, statement, command, exitCode, pass, tail}` to
-`goals/reports/<name>-checks.json` (or `--out`), and prints a markdown table. Exit code 0 only when every command
-check passes; `manual` checks do not affect it.
+Every task is `ready`, `merged` or logged debt; every ready pull request shows its evidence block; the final review ran once on green checks; the report lists full pull request URLs.
