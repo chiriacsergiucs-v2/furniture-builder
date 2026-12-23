@@ -6206,6 +6206,18 @@ highest id in either file.
 - Necessity: Medium
 - Closed 2026-12-16 (N559): template uploaded by the user (SABLON_DEBITARE_NOU_1.xlsx); Results → Regency order writes its columns; `tests/regency-order.test.ts` 5/5 and the v10 export opened with openpyxl.
 
+### G-727: Four browser find-it scripts fail on main
+
+- Status: Done (already fixed on main: count-stepper 44/44, stage-card 61/61, divide-lens 12/12, piece-list-drag 37/37, all exit 0 on the production build, 2026-12-23)
+- Origin: N563 design review checks
+- Missing: tools find-it scripts count-stepper, stage-card, divide-lens and piece-list-drag print FAIL lines on a build of e68416b, before the audit fixes (reported by the fix agent, not re-run by the orchestrator).
+- Request: run a security audit and a design review and fix all findings
+- Questions: Fix the scripts or the behaviour they test?
+- Suggested pick: Run pnpm regress on the four, fix whichever side is wrong
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-728: Saved work can be lost by sync, backup folder choice or model delete
 
 - Status: Done (N566, 2026-12-23: typecheck, lint, format:check, build, docs:check exit 0; related tests 3164 passed)
