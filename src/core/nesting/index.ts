@@ -1,8 +1,20 @@
 import type { CutRow } from '../cutlist';
-import type { NestJob } from '@furniture-builder/nesting';
+import type { NestJob, NestResult } from '@furniture-builder/nesting';
 
 // The engine lives in the @furniture-builder/nesting package (ADR-279); core adds the cut-list bridge.
 export * from '@furniture-builder/nesting';
+
+/**
+ * Full sheets to buy per board, from its layout. A board with a part that was not placed has no count: the sheets laid
+ * out would leave that part out (N572), so the caller shows its m² instead.
+ */
+export function sheetsToBuy(results: readonly NestResult[]): Map<string, number> {
+  return new Map(
+    results
+      .filter((r) => r.valid && !r.unplaced.length)
+      .map((r) => [r.materialId, r.stats.sheetsUsed - r.stats.leftoversUsed]),
+  );
+}
 
 export interface SheetSettings {
   sheet: NestJob['sheet'];

@@ -125,6 +125,7 @@ export const DIAGNOSTIC_CODES = [
   'panel-too-small',
   'part-band-lost',
   'part-board-lost',
+  'part-over-sheet',
   'piece-errors',
   'pieces-overlap',
   'pin-rows-no-panel',

@@ -200,12 +200,27 @@ function split(
 }
 
 /** The usable rectangle of a sheet `length` × `width` after the job's trim. */
-const usableOf = (job: NestJob, length: number, width: number): Rect => ({
+const usableOf = (job: Pick<NestJob, 'trim'>, length: number, width: number): Rect => ({
   x: job.trim,
   y: job.trim,
   length: length - 2 * job.trim,
   width: width - 2 * job.trim,
 });
+
+/**
+ * Whether a part of `length` × `width` fits an empty sheet or leftover of the job, by the placer's own rules. False
+ * means no layout can ever place it.
+ */
+export function partFitsStock(
+  job: Pick<NestJob, 'sheet' | 'leftovers' | 'trim' | 'kerf' | 'grain'>,
+  part: { length: number; width: number },
+): boolean {
+  const ors = orientations({ key: '', instance: 1, ...part }, job.grain, false);
+  return [job.sheet, ...(job.leftovers ?? [])].some((s) => {
+    const usable = usableOf(job, s.length, s.width);
+    return ors.some(([l, w]) => fits(usable, l, w, job.kerf));
+  });
+}
 
 function runAttempt(
   job: NestJob,

@@ -12,6 +12,7 @@ import {
   runUnitFits,
   type SellerLookup,
 } from '../core/prices';
+import { sheetsToBuy } from '../core/nesting';
 import { sinkList } from '../core/project';
 import { productIndex, sellerPriceLookup } from '../core/sellers';
 import { shoppingList, worktopJointList, type ShopLine } from '../core/shopping';
@@ -30,7 +31,7 @@ interface EstimateView {
   seller: SellerLookup | undefined;
   est: Estimate;
   currency: string;
-  /** The sheets per board from the layout, or null until it is laid out. */
+  /** The sheets per board from the layout, or null until it is laid out; a board with a part not placed has none. */
   sheets: Map<string, number> | null;
 }
 
@@ -55,17 +56,7 @@ export function useEstimate(): EstimateView {
   const priceState = usePrices((s) => s.state);
   const load = usePrices((s) => s.load);
   useEffect(() => load(), [load]);
-  const sheets = useMemo(
-    () =>
-      n.status === 'done'
-        ? new Map(
-            n.results
-              .filter((r) => r.valid)
-              .map((r) => [r.materialId, r.stats.sheetsUsed - r.stats.leftoversUsed]),
-          )
-        : null,
-    [n],
-  );
+  const sheets = useMemo(() => (n.status === 'done' ? sheetsToBuy(n.results) : null), [n]);
   // Seller prices (ADR-161): the bundled catalogs load only when a line links a seller product (a run part's too).
   const cats = useSellerCatalogs(
     !!runProducts ||

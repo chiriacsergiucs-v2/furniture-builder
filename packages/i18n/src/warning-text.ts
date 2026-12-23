@@ -18,6 +18,8 @@ export const WARNING_RO = {
     'O piesă cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.',
   '{n} parts with their own board no longer exist (the piece changed); the board choice is not used. Clear it under Material → Part.':
     '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.',
+  '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.':
+    '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.',
   '{part} is only {w} mm wide.': '{part} are doar {w} mm lățime.',
   '{board} is labelled kitchen worktop but is used for {part} (guidance).':
     '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).',

@@ -590,6 +590,8 @@ export const ru_core2 = {
     'Детали со своей плитой ({n} шт.) больше не существуют (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
   '{part} has a non-integer dimension.': '«{part}»: размер не целый.',
   '{part} has no size ({l}×{w} mm).': '«{part}»: нет размера ({l}×{w} мм).',
+  '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.':
+    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте деталь из двух.',
   '{part} is only {w} mm wide.': '«{part}» шириной всего {w} мм.',
   '{part} thickness {t} mm does not match {board}.':
     '«{part}»: толщина {t} мм не совпадает с «{board}».',

@@ -357,6 +357,8 @@ export const PRINT_RU = {
     'Деталь со своей плитой больше не существует (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
   '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.':
     'Детали со своей плитой ({n} шт.) больше не существуют (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
+  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.':
+    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте деталь из двух.',
   '{part} are doar {w} mm lățime.': '«{part}» шириной всего {w} мм.',
   '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).':
     '«{board}» отмечена как кухонная столешница, но используется для детали «{part}» (ориентир).',
@@ -962,6 +964,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     'A part with its own board no longer exists (the piece changed); the board choice is not used. Clear it under Material → Part.',
   '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.':
     '{n} parts with their own board no longer exist (the piece changed); the board choice is not used. Clear it under Material → Part.',
+  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.':
+    '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.',
   '{part} are doar {w} mm lățime.': '{part} is only {w} mm wide.',
   '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).':
     '{board} is labelled kitchen worktop but is used for {part} (guidance).',

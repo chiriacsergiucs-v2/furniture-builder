@@ -4257,6 +4257,7 @@
     "Remove Base cabinet"
   ],
   "diagnostics": [
-    "warning door-wide"
+    "warning door-wide",
+    "warning part-over-sheet"
   ]
 }

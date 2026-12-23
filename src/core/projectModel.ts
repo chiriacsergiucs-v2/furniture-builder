@@ -8,7 +8,7 @@ import { boxInside, outlineIssues, outletDistanceChecks, roomChecks, serviceChec
 import { setRooms } from './setRoom';
 import { variableDiagnostics } from './variables';
 import { bandFor, bandText } from './materials';
-import { sheetOf } from './design';
+import { DEFAULT_KERF, sheetOf } from './design';
 import {
   cutDimensions,
   enclosing,
@@ -27,7 +27,8 @@ import { modelBox, modelChecks, type ModelItem } from './model3d';
 import type { Box, Diagnostic, FurnitureModel, HardwareItem, Material, Mm, Panel } from './types';
 import { t, tr } from '@furniture-builder/i18n';
 import { type PlacedPiece, placeItem } from './projectPlace';
-import { type Project, requestKey } from './projectDoc';
+import { type Project, projectLeftoversOf, requestKey } from './projectDoc';
+import { sheetFitWarnings } from './sheetFit';
 import { hungBackInset, pieceRailGap } from './railGap';
 import { joinRunRails, railRuns } from './wallRails';
 import {
@@ -150,9 +151,10 @@ export function buildProjectModel(input: Project): ProjectModel {
         quantity: h.quantity * pc.item.quantity,
       });
     // A piece's own warnings reach the project's checks and prints (ADR-258), named by the piece; its errors are
-    // summarised below. Panel ids follow the project's `item:panel` form.
+    // summarised below. Panel ids follow the project's `item:panel` form. Parts too large for a sheet are checked again
+    // below, against the project's own sheets and leftovers (N572).
     for (const d of pc.model.diagnostics)
-      if (d.severity === 'warning') {
+      if (d.severity === 'warning' && d.code !== 'part-over-sheet') {
         const carried: Diagnostic = {
           ...d,
           message: t('{name}: {message}', { name: tr(pc.item.design.name), message: d.message }),
@@ -296,6 +298,24 @@ export function buildProjectModel(input: Project): ProjectModel {
         nodeId: `run:${rp.id}`,
       });
   }
+  // Parts no sheet of the merged board can hold (N572): each piece's, then the common panels and run parts.
+  const fit = (list: Panel[]) =>
+    sheetFitWarnings(list, materials, project.cutting?.kerf ?? DEFAULT_KERF, (m) =>
+      projectLeftoversOf(project, m.id),
+    );
+  pieces.forEach((pc, n) => {
+    for (const d of fit(piecePanels[n])) {
+      const named: Diagnostic = {
+        ...d,
+        message: t('{name}: {message}', { name: tr(pc.item.design.name), message: d.message }),
+        nodeId: pc.item.id,
+        itemIds: [pc.item.id],
+      };
+      PIECE_WARNINGS.add(named);
+      diagnostics.push(named);
+    }
+  });
+  diagnostics.push(...fit(piecePanels.slice(pieces.length).flat()));
   diagnostics.push(
     ...cutoutChecks(project, placedById, 'sink'),
     ...cutoutChecks(project, placedById, 'hob'),

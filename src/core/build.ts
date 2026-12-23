@@ -9,6 +9,7 @@ import { buildPanel } from './panel';
 import { bandFor, bandText } from './materials';
 import { runRules } from './rules';
 import { designVariableDiagnostics } from './variableCore';
+import { designSheetFit } from './sheetFit';
 import { staggerDiagnostics } from './stagger';
 import { box, contains, cutDimensions, isMm, union } from './geometry';
 import { aabbOf, panelsOverlap, shapeProblems } from './shape';
@@ -229,6 +230,9 @@ export function buildModel(design: Design): FurnitureModel {
         t,
       }),
     });
+
+  // Parts no sheet of their board can hold (N572).
+  diagnostics.push(...designSheetFit(design, panels, materials));
 
   // A board labelled kitchen worktop on other parts: guidance only, the user may mean it (ADR-049).
   for (const m of design.materials) {
