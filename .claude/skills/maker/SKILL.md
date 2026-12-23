@@ -1,6 +1,6 @@
 ---
 name: maker
-description: Pick the right subagent(s) from .claude/agents/ for a task, write each one a full brief, run it, and verify its result in the main session. Use when the user says "maker", "/maker", "pick an agent for X", "delegate X to an agent" or "brief the agents". Do not use when the work is one file, a typo, a config line or a lookup (do it directly), or when a health-* skill already covers the task (use that skill).
+description: Pick the right subagent(s) from .claude/agents/ for a task or for each task of a goal file, record the pick in the goal file, or brief, run and verify a single task in the main session. Use when the user says "maker", "/maker", "pick an agent for X", "delegate X to an agent" or "brief the agents". Do not use when the work is one file, a typo, a config line or a lookup (do it directly), or when a health-* skill already covers the task (use that skill).
 ---
 
 # Maker — pick and brief subagents
@@ -8,6 +8,14 @@ description: Pick the right subagent(s) from .claude/agents/ for a task, write e
 Source: user request 2026-11-22 ("save it as a skill named maker"), compiled with APL from the _Orchestration_ rules in
 CLAUDE.md. Test question and PR notice added on user request 2026-11-22 ("ask the user if tests are to be done, or
 skipped and tell you when pr is open"). CLAUDE.md wins over this file and over any agent file.
+Merged 2026-12-23 with the personal `maker` skill (`ai-config`, `skills/personal/maker`; user: "Merge into one").
+
+## Two modes
+
+- **Goal file** (input is `goals/<name>.md`, or `goal-runner` calls): only pick. Follow _One agent inventory per run_,
+  _Pick once per task_ and _Model routing_ at the end of this file; write the picks into the goal file and stop. The
+  runner briefs and verifies.
+- **Single task** (anything else): pick, brief, run and verify with _Procedure_ below.
 
 ## Objective
 
@@ -25,7 +33,7 @@ Repo: `chiriacsergiucs-v2/furniture-builder`, a phone-first offline PWA (React 1
 lazy, Dexie, no backend except the opt-in `supabase/`). The agent files come from another stack
 (`maslennikov-ig/claude-code-orchestrator-kit`).
 
-## Agent map (pick by task; 40 agents)
+## Agent map (pick by task)
 
 - Bugs: `bug-hunter` (find) → `bug-fixer` (fix approved priorities), via the `health-bugs` skill
 - Security: `security-scanner` → `vulnerability-fixer`, via `health-security`
@@ -51,6 +59,14 @@ From `affaan-m/everything-claude-code` (`.claude/agents/ecc/`, user 2026-11-26, 
 - Clean-up of recently changed code (no refactor without the user's ask, ADR-016): `ecc-code-simplifier`
 - Planning and mapping (read-only): `ecc-planner`, `ecc-code-explorer`
 - UI quality second opinion: `ecc-a11y-architect`, `ecc-performance-optimizer` (no Lighthouse against a URL)
+
+From `chiriacsergiucs-v2/REPS` (`.claude/agents/reps/`, user 2026-12-23; pick by name, never by default):
+
+- Review: `security-reviewer`, `architect-reviewer`, `database-reviewer` (`supabase/`), `qa-expert`, `ux-microcopy-reviewer`,
+  `gdpr-ccpa-compliance`
+- Build and fix: `debugger`, `tdd-guide`, `typescript-pro`, `performance-engineer`, `postgres-pro`,
+  `engineering-i18n-engineer`, `doc-updater`
+- Other stacks, not used here: `expo-react-native-expert`, `fitness-app-architect`
 
 Health pairs: run the hunter, show its report to the user, run the fixer only on the priorities the user approves.
 
@@ -115,3 +131,33 @@ Defaults (change if needed):
 
 Done when every delegated change passes step 6 with tool output shown, or a stop condition is reported with what is
 built and what is not.
+
+## One agent inventory per run
+
+Use Builder's preloaded agent filenames and model hints to locate candidates. The index may be partial. Verify eligibility from agent definitions. Never rebuild project context here.
+
+Reuse the inventory only within the same run and checkout. Cover all declared agent sources, starting with `.claude/agents/`. Check for added, removed or edited agents, including uncommitted changes. Drop removed entries. Extract frontmatter for missing, changed or uncertain entries in one local pass. With no inventory, scan all declared sources once. For Markdown agents:
+
+```sh
+awk '
+  FNR == 1 { header = ($0 ~ /^---[[:space:]]*$/); print FILENAME; next }
+  header && /^---[[:space:]]*$/ { header = 0 }
+  header { print }
+' .claude/agents/*.md
+```
+
+Keep name, description, tools, model and source in session for the caller and all tasks. Inspect missing or ambiguous metadata directly. Read full instructions only for shortlisted agents. Recheck availability, pins and scope before reusing a pick. Use shell tools to expand paths and detect overlap, including new files. Do not start scouts per task, source or flow.
+
+## Pick once per task
+
+1. Read the title, files, flow, mechanical tag, example and checks. Flag shared files and unknown scope for sequential work. Reuse a suitable existing pick unless the task or agent changed.
+2. Match by description, tools and role. Keep the default implementer unless another fits better. Use only actual agents, with `general-purpose` where available or the main session as fallback. A separate non-writer reviews the work. The implementer may fix its own failures.
+3. Apply project requirements first. Respect concrete model pins. If a pin conflicts with the role or required capability, choose another eligible agent. For `inherit` or missing model, use the routing below when an explicit choice is supported. Otherwise record the actual fallback. A model listed here is a requested assignment, never proof of usage.
+4. Record `<agent> (<model>) — <reason> — <source>` and up to two relevant skill paths in the goal's agent fields only. Return one line per task with its pick and overlap flags. For a single description return the pick directly. Stop.
+
+## Model routing
+
+- **Inline** for tiny edits with an example when briefing costs more than doing them. Use deterministic tools for inventory, path checks and formatting.
+- **Haiku** only for `mechanical: yes` work with 1–3 known, unshared files, an exact example, a cheap proof and no design, security, authorization or personal-data judgment. Recheck old tags against actual scope. Exclude reviewers, security decisions and any check's `Fix agent` even if pinned to Haiku. A failed Haiku task goes to Sonnet or the parent once.
+- **Sonnet** by default for bounded implementation, debugging, check fixes and independent review. Keep related tasks with one qualified worker when they share context.
+- **Opus** for project-mandated work, complex architecture, ambiguous cross-package contracts or unresolved high-impact trade-offs. Match the required expertise before increasing model cost.

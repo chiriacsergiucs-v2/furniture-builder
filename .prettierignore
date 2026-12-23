@@ -24,3 +24,11 @@ goals/reports/
 # Copied from affaan-m/everything-claude-code (MIT); see .claude/agents/ecc/LICENSE (N383).
 .claude/agents/ecc/
 .claude/skills/ecc-*/
+# Copied verbatim from the personal ai-config hub and from chiriacsergiucs-v2/REPS (user 2026-12-23).
+.claude/agents/reps/*.md
+.claude/skills/apf/
+.claude/skills/apl/
+.claude/skills/cleanup-sweep/
+.claude/skills/goal-builder/
+.claude/skills/goal-improver/
+.claude/skills/pick/
