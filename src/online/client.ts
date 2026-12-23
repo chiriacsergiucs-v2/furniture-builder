@@ -524,12 +524,29 @@ export const sendReset = async (email: string) => (await getBackend()).sendPassw
 export const updatePassword = async (password: string) =>
   (await getBackend()).updatePassword(password);
 
-/** Sign out. With `removeCopies`, this device's copies of the account's items go too (G-227; default keep). */
-export async function signOut(accountId: string, removeCopies = false): Promise<void> {
+/**
+ * Sign out. With `removeCopies`, this device's copies of the account's items go too (G-227; default keep), except the
+ * ones with changes the account does not have yet: those stay, linked, and upload at the next sign-in. Returns how
+ * many stayed for that reason.
+ */
+export async function signOut(accountId: string, removeCopies = false): Promise<number> {
   stopAutoSync();
+  let stayed = 0;
   if (removeCopies) {
-    for (const l of await links(accountId)) {
+    const ls = await links(accountId);
+    const { items, unreadable } = await localItems();
+    const here = new Map(items.map((i) => [`${i.table}:${i.id}`, i]));
+    for (const l of ls) {
       if (!l.remoteId) continue;
+      if (l.table !== 'images') {
+        const key = `${l.table}:${l.localId}`;
+        const item = here.get(key);
+        // A row this app cannot read is never deleted (ADR-012).
+        if (unreadable.has(key) || (item && item.hash !== l.syncedHash)) {
+          stayed++;
+          continue;
+        }
+      }
       if (l.table === 'designs') await deleteDesign(l.localId);
       else if (l.table === 'templates') await deleteTemplate(l.localId);
       await dropLink(l);
@@ -537,6 +554,7 @@ export async function signOut(accountId: string, removeCopies = false): Promise<
   }
   await (await getBackend()).signOut();
   setStatus({ state: 'idle', waiting: 0, conflicts: [], items: {}, elsewhere: [] });
+  return stayed;
 }
 
 /** Local items that belong to another account than this one (ADR-142): hidden, never removed. */

@@ -2,7 +2,14 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/enter-undo/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Enter used to commit and then blur, and the blur committed again: two undo steps per Enter. For a millimetre field,
 // an edge band field and a clearance depth, a value typed + Enter must come back with one Undo. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, moreItem } from '../lib/steps.mjs';
 
@@ -27,11 +34,7 @@ for (const width of [1280, 390]) {
     if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
       await s.click({ timeout: 5000 });
   };
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const dlg = page.locator('dialog[open]');
   // ADR-198: Ctrl+Z never reaches the design from a field or from under an open dialog, so the undo step is taken with
   // the bar's Undo button; a dialog is closed first (Done) and reopened (`reopen`) to read the field again.
@@ -141,7 +144,4 @@ for (const width of [1280, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

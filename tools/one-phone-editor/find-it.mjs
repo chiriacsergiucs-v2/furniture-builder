@@ -8,7 +8,7 @@
 // project actions and the chip fits without sideways scroll. The in-space picks over an empty space have their own
 // script (tools/space-picks/find-it.mjs). Not part of `pnpm test`.
 import { mkdirSync } from 'node:fs';
-import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { launchBrowser, makeChecker, outDir, previewUrl, finish } from '../lib/harness.mjs';
 import { sheetHandle, sheetStop, sheetTo, skipHints, tapTo } from '../lib/steps.mjs';
 
 const url = previewUrl();
@@ -248,7 +248,4 @@ for (const width of [360, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} PASS`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

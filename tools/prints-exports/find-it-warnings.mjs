@@ -6,7 +6,14 @@
 //   b. a project with a Sideboard and a room whose Wall 1 has a picture from the device: Shopping › Shopping list CSV
 //      downloads a non-empty CSV with the piece's board, and the picture does not break it.
 // window.print is replaced by a counter so the print sheet stays on screen for checks. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import { addRoom, goBuild, moreItem, openTab, pickCatalogRow, strictClick } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -72,11 +79,7 @@ for (const [width, part] of [1280, 390].flatMap((w) => [
   });
   const page = await ctx.newPage();
   page.setDefaultTimeout(30000);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const dlg = page.locator('dialog[open]');
   const btn = (name) => page.getByRole('button', { name, exact: true });
   const click = (loc) => strictClick(loc);
@@ -282,7 +285,4 @@ for (const [width, part] of [1280, 390].flatMap((w) => [
   check(width, `${part}. no page errors`, errors.length === 0, errors.slice(0, 3).join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

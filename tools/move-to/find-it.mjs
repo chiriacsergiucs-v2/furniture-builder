@@ -6,7 +6,15 @@
 // why when tapped, **To ceiling** making the piece wall-hung under the ceiling, one **Undo** putting it back, and in the
 // 3D view with **Move** on, **Move to…** showing the same buttons, where **To ceiling** and **Down** move the piece.
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, addRoom, roomMode, strictClick } from '../lib/steps.mjs';
 
@@ -38,17 +46,11 @@ for (const width of [1280, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/move-to-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const click = (loc) => strictClick(loc);
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   // On a phone the project's pieces sit in the Compose sheet: open it to read or tap, close it to see the view.
   const sheet = async (open) => {
     const peek = page.locator('.sheet-peek');
@@ -156,7 +158,7 @@ for (const width of [1280, 390]) {
   await page.waitForTimeout(300);
   const undone = await placed();
   check(width, 'one Undo puts it back on the floor', undone.kind === 'Floor', undone.kind);
-  check(width, 'no sideways scroll (panel)', await noSideScroll());
+  check(width, 'no sideways scroll (panel)', await noSideScroll(page));
 
   // 5. The 3D view: Move on → Move to… → the same buttons; To ceiling and Down move the piece.
   await sheet(false);
@@ -202,12 +204,9 @@ for (const width of [1280, 390]) {
   const down3d = await placed();
   check(width, 'Down in 3D puts it back on the floor', down3d.kind === 'Floor', down3d.kind);
 
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

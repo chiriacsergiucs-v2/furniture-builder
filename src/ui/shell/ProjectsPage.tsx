@@ -12,6 +12,7 @@ import {
   type DesignListing,
   type ProjectListing,
 } from '../../store/libraryStore';
+import { flushAutosave } from '../../store/autosave';
 import { useDesign } from '../../store/designStore';
 import { askConfirm, askText } from '../Confirm';
 import { ProjectTemplateList } from '../ProjectTemplates';
@@ -106,9 +107,9 @@ export function ProjectsPage({
   const settingsOpen = useUi((s) => s.settingsOpen);
   const setSettingsOpen = useUi((s) => s.setSettingsOpen);
   const narrow = useMediaQuery(NARROW);
-  // Read again when Settings close, and after a sync that may bring or change items (ADR-137).
+  // Read again when Settings close (once their last edit is stored), and after a sync that may bring or change items (ADR-137).
   useEffect(() => {
-    if (!settingsOpen) refresh();
+    if (!settingsOpen) void flushAutosave().then(refresh);
   }, [settingsOpen, lastSync]);
 
   const create = async () => {
@@ -170,6 +171,8 @@ export function ProjectsPage({
         return;
       }
       openProject(fresh);
+      // Its last edit is stored before it moves to Recently deleted, so it is neither lost nor written back after.
+      await flushAutosave();
     }
     if (kind === 'project') {
       // Its kept versions (ADR-123) are asked about apart; Keep (also Esc) deletes none (ADR-203, G-190, ADR-012).
@@ -235,7 +238,8 @@ export function ProjectsPage({
           className="row-btn"
           aria-current={r.id === currentId ? 'true' : undefined}
           onClick={() => {
-            open();
+            // The item open now is not read again: this list may be older than its last edit.
+            if (r.id !== currentId) open();
             onOpened();
           }}
         >

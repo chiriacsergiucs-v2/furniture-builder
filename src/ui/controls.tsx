@@ -15,6 +15,17 @@ import { useUi } from '../store/uiStore';
 import { useGroupOpen, useShowGroup, type GroupTag } from './DrawerGroups';
 
 /**
+ * Escape in a field whose typed text is not saved yet restores the saved value and stops there, so the dialog or sheet
+ * around the field stays open; a second Escape, with nothing to restore, closes it.
+ */
+export function escapeRestores(e: ReactKeyboardEvent, changed: boolean, restore: () => void) {
+  if (e.key !== 'Escape' || !changed) return;
+  e.preventDefault();
+  e.stopPropagation();
+  restore();
+}
+
+/**
  * Whole-millimetre input. Commits on blur or Enter so typing "1" on the way to "1200" never rebuilds a 1 mm cabinet.
  * What is typed stays on screen until it is valid or Escape restores the saved value (ADR-253, ADR-254, as ADR-199):
  * an invalid draft keeps its error after blur; "." and "," stay in the text, so "2.5" is refused, never read as 25.
@@ -103,7 +114,7 @@ export function MmField({
           onKeyDown={(e) => {
             // Enter leaves the field; the blur commits, once (committing here too made two undo steps).
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-            if (e.key === 'Escape') setText(String(value));
+            escapeRestores(e, text !== String(value), () => setText(String(value)));
           }}
         />
         <span className="unit">{unit}</span>

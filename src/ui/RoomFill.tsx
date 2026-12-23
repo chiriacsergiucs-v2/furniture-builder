@@ -41,6 +41,7 @@ import {
   type RoomSizeField,
   type ShapeSizes,
 } from '../core/room';
+import { familySize, type RoomUse } from '../core/roomFamilies';
 import { useDesign } from '../store/designStore';
 import { ErrorAlert, Segmented, Steps } from './controls';
 import { Dialog } from './Dialogs';
@@ -69,6 +70,8 @@ const STEPS: { id: StepId; label: string }[] = [
 
 /** What the user typed, kept as text so a wrong entry shows as a problem instead of vanishing (ADR-008). */
 interface Form {
+  /** What the room is (G-446): kitchen cabinets, wardrobes, or bookcases and a desk. */
+  use: RoomUse;
   shape: RoomShape;
   width: string;
   depth: string;
@@ -102,6 +105,7 @@ interface Form {
 }
 
 const START: Form = {
+  use: 'kitchen',
   shape: 'rectangle',
   width: '3600',
   depth: '3000',
@@ -131,6 +135,24 @@ const START: Form = {
   // No prefilled walkway: the user's own size (ADR-010, ADR-073).
   walkway: '',
 };
+
+/** The cabinet depth and height a room type starts with: the kitchen's, or its family template's (G-446). */
+const startSizes = (use: RoomUse): Pick<Form, 'pieceDepth' | 'tallHeight'> => {
+  if (use === 'kitchen') return { pieceDepth: START.pieceDepth, tallHeight: START.tallHeight };
+  const s = familySize(use);
+  return { pieceDepth: String(s.depth), tallHeight: String(s.height) };
+};
+/** Another room type: the sizes still at their starting values follow it, a size the user typed stays. */
+function withUse(f: Form, use: RoomUse): Form {
+  const was = startSizes(f.use),
+    now = startSizes(use);
+  return {
+    ...f,
+    use,
+    pieceDepth: f.pieceDepth === was.pieceDepth ? now.pieceDepth : f.pieceDepth,
+    tallHeight: f.tallHeight === was.tallHeight ? now.tallHeight : f.tallHeight,
+  };
+}
 
 const sizesOf = (f: Form): ShapeSizes => ({
   width: num(f.width),
@@ -201,24 +223,29 @@ interface Extras {
 function toInput(f: Form, room: Room, walls: number[], extras?: Extras): RoomInput {
   const ceiling = f.ceiling.trim() ? parseMoney(f.ceiling) : null;
   const style = f.style ? extras?.styles.find((s) => s.id === f.style) : undefined;
-  return {
+  const shared = {
     ...(ceiling !== null ? { ceiling } : {}),
     ...(style ? { style } : {}),
-    ...(f.island ? { island: { walkway: opt(f.walkway) } } : {}),
     prices: extras?.prices ?? [],
     room,
     walls,
     depth: num(f.pieceDepth),
-    tallDepth: opt(f.tallDepth),
     minWidth: opt(f.minWidth),
     maxWidth: opt(f.maxWidth),
+    tallHeight: opt(f.tallHeight),
+  };
+  // Only the answers its steps ask for (G-446): a kitchen answer left wrong never blocks a bedroom.
+  if (f.use !== 'kitchen') return { ...shared, use: f.use };
+  return {
+    ...shared,
+    ...(f.island ? { island: { walkway: opt(f.walkway) } } : {}),
+    tallDepth: opt(f.tallDepth),
     baseHeight: opt(f.baseHeight),
     tallCount: opt(f.tallCount),
     tallPosition: f.tallPosition === 'auto' ? undefined : f.tallPosition,
     atLeast: { shelves: opt(f.shelves), drawers: opt(f.drawers), door: opt(f.door) },
     wallRow: f.wallRow,
     wallHeight: opt(f.wallHeight),
-    tallHeight: opt(f.tallHeight),
     wallDepth: opt(f.wallDepth),
     corner: f.corner,
   };
@@ -405,6 +432,19 @@ function RoomFill({
     { value: 'u-shape', label: t('U') },
     { value: 'alcove', label: t('Alcove') },
   ];
+  const kitchen = form.use === 'kitchen';
+  const roomType = (
+    <Segmented<RoomUse>
+      label={t('Room type')}
+      value={form.use}
+      onChange={(v) => setForm((f) => withUse(f, v))}
+      options={[
+        { value: 'kitchen', label: tr('Kitchen') },
+        { value: 'bedroom', label: tr('Bedroom') },
+        { value: 'office', label: tr('Home office') },
+      ]}
+    />
+  );
   return (
     <form className="wizard wall-fill room-fill" onSubmit={submit} noValidate>
       <Steps
@@ -423,6 +463,7 @@ function RoomFill({
           <p className="hint">
             {t('A ready shape and its sizes, in mm, with its doors, windows and other features.')}
           </p>
+          {roomType}
           <Segmented
             label={t('Shape')}
             value={form.shape}
@@ -512,6 +553,7 @@ function RoomFill({
           </ul>
           {/* The cabinet depths come before the cards, as in Fill a wall (ADR-193). */}
           <h4>{t('Cabinets')}</h4>
+          {projectRoom && roomType}
           <div className="wf-grid">
             <Field
               label={t('Depth')}
@@ -519,13 +561,15 @@ function RoomFill({
               onChange={set('pieceDepth')}
               problem={problem('pieceDepth')}
             />
-            <Field
-              label={t('Tall cabinet depth')}
-              value={form.tallDepth}
-              onChange={set('tallDepth')}
-              placeholder={t('same as depth')}
-              problem={problem('tallDepth')}
-            />
+            {kitchen && (
+              <Field
+                label={t('Tall cabinet depth')}
+                value={form.tallDepth}
+                onChange={set('tallDepth')}
+                placeholder={t('same as depth')}
+                problem={problem('tallDepth')}
+              />
+            )}
           </div>
           <Problems list={problems} idOf={problemId} />
         </section>
@@ -538,18 +582,45 @@ function RoomFill({
               'Leave a field empty for any. Applied to every ticked wall; shelves wider than the shelf-span guidance get a centre divider.',
             )}
           </p>
-          <RefineFields form={form} set={set} problem={problem} />
-          <Segmented
-            label={t('Corner cabinet')}
-            value={form.corner}
-            onChange={(v) => setForm((f) => ({ ...f, corner: v }))}
-            options={[
-              { value: 'blind', label: t('Blind corner') },
-              { value: 'l-shape', label: t('L corner') },
-              { value: 'none', label: t('None') },
-            ]}
-          />
-          <RowAndTallChoices form={form} onChange={(p) => setForm((f) => ({ ...f, ...p }))} />
+          {kitchen ? (
+            <RefineFields form={form} set={set} problem={problem} />
+          ) : (
+            <div className="wf-grid">
+              <Field
+                label={t('Min piece width')}
+                value={form.minWidth}
+                onChange={set('minWidth')}
+                problem={problem('minWidth')}
+              />
+              <Field
+                label={t('Max piece width')}
+                value={form.maxWidth}
+                onChange={set('maxWidth')}
+                problem={problem('maxWidth')}
+              />
+              <Field
+                label={t('Tall cabinet height')}
+                value={form.tallHeight}
+                onChange={set('tallHeight')}
+                problem={problem('tallHeight')}
+              />
+            </div>
+          )}
+          {kitchen && (
+            <>
+              <Segmented
+                label={t('Corner cabinet')}
+                value={form.corner}
+                onChange={(v) => setForm((f) => ({ ...f, corner: v }))}
+                options={[
+                  { value: 'blind', label: t('Blind corner') },
+                  { value: 'l-shape', label: t('L corner') },
+                  { value: 'none', label: t('None') },
+                ]}
+              />
+              <RowAndTallChoices form={form} onChange={(p) => setForm((f) => ({ ...f, ...p }))} />
+            </>
+          )}
           <div className="wf-grid">
             <Field
               label={t('Budget ceiling')}
@@ -582,24 +653,28 @@ function RoomFill({
               <span>{t('The budget ceiling is not an amount; it is not applied.')}</span>
             </p>
           )}
-          <label className="toggle small">
-            <input
-              type="checkbox"
-              checked={form.island}
-              disabled={!rectangle}
-              onChange={(e) => setForm((f) => ({ ...f, island: e.target.checked }))}
-            />
-            <span>{t('Add an island')}</span>
-          </label>
-          {!rectangle && <p className="hint">{t('An island needs a rectangle room.')}</p>}
-          {form.island && (
-            <Field
-              label={t('Walkway width')}
-              value={form.walkway}
-              onChange={set('walkway')}
-              problem={problem('walkway')}
-              hint={t('Your walkway around the island, in front of it and behind it.')}
-            />
+          {kitchen && (
+            <>
+              <label className="toggle small">
+                <input
+                  type="checkbox"
+                  checked={form.island}
+                  disabled={!rectangle}
+                  onChange={(e) => setForm((f) => ({ ...f, island: e.target.checked }))}
+                />
+                <span>{t('Add an island')}</span>
+              </label>
+              {!rectangle && <p className="hint">{t('An island needs a rectangle room.')}</p>}
+              {form.island && (
+                <Field
+                  label={t('Walkway width')}
+                  value={form.walkway}
+                  onChange={set('walkway')}
+                  problem={problem('walkway')}
+                  hint={t('Your walkway around the island, in front of it and behind it.')}
+                />
+              )}
+            </>
           )}
           <Problems list={problems} idOf={problemId} />
         </section>

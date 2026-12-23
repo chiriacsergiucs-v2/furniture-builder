@@ -19,6 +19,8 @@ import {
   type RoomInput,
 } from '../src/core/roomfill';
 import { shapeOutline, wallBox, wallLength, type Room, type RoomFeature } from '../src/core/room';
+import { buildModel } from '../src/core/build';
+import { familyPiece, familySize } from '../src/core/roomFamilies';
 import { BASE_HEIGHT, MIXES_FIRST, WALL_HEIGHT } from '../src/core/wallfill';
 
 const rect = (features: RoomFeature[] = []): Room => ({
@@ -157,6 +159,28 @@ describe('suggestRoomMixes (ADR-173)', () => {
         return it.rotationY === 0 && it.placement?.kind === 'floor' && a1 > 1200 && a0 < 2400;
       });
       expect(under.length).toBeGreaterThan(0);
+    }
+  });
+  it('a door near a corner: nothing on either wall, nor a corner cabinet, stands in its swing (G-467)', () => {
+    // 100 mm from the corner that walls 1 and 2 share, on wall 2: its swing reaches 900 mm into the room.
+    const room = rect([{ ...door, from: 100 }]);
+    const swing = wallBox(room, 1, 100, door.width, door.width, 0, 1);
+    for (const corner of ['blind', 'l-shape', 'none'] as const) {
+      const r = suggestRoomMixes(input(room, { walls: [0, 1], corner }));
+      expect(r.mixes.length).toBeGreaterThan(0);
+      for (const m of r.mixes) {
+        expect(m.corners).toBe(0);
+        for (const it of m.project.items) {
+          const b = placedBounds(it);
+          const meets =
+            b.x < swing.x + swing.w &&
+            swing.x < b.x + b.w &&
+            b.z < swing.z + swing.d &&
+            swing.z < b.z + b.d;
+          expect(meets, `${corner}: ${it.design.name}`).toBe(false);
+        }
+        expect(m.project.items.some((it) => it.rotationY === 0)).toBe(true);
+      }
     }
   });
   it('an L room gets a corner cabinet at each inside corner, both runs start after it; the same input gives the same mixes', () => {
@@ -629,5 +653,50 @@ describe('ADR-216: one corner per short wall', () => {
     expect(trimStretches(r, [s], [{ x: 300, y: 0, z: 0, w: 3300, h: 1, d: 10 }], 600, 400)).toEqual(
       [],
     );
+  });
+});
+
+describe('room types beyond the kitchen (G-446)', () => {
+  const kindsOf = (m: { project: { items: ProjectItem[] } }) =>
+    m.project.items.map((i) => i.design.name.replace(/ \d+$/, ''));
+  it('a bedroom gets wardrobes that fill each wall exactly; no corner cabinets, wall row or errors', () => {
+    const { depth, height } = familySize('bedroom');
+    const r = suggestRoomMixes(
+      input(rect(), { use: 'bedroom', walls: [0, 1], depth, tallHeight: height }),
+    );
+    expect(r.problems).toEqual([]);
+    expect(r.mixes).toHaveLength(MIXES_FIRST);
+    for (const m of r.mixes) {
+      expect(validateProject(m.project)).toEqual([]);
+      expect(m.model.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+      expect(new Set(kindsOf(m))).toEqual(new Set(['Wardrobe']));
+      expect(m.corners).toBe(0);
+      const wall0 = m.project.items.filter((i) => i.rotationY === 0);
+      expect(wall0.reduce((a, i) => a + placedBounds(i).w, 0)).toBe(3600);
+      expect(m.summary).toMatch(/^Wall 1: \d wardrobes; Wall 2: \d wardrobes$/);
+    }
+  });
+  it('an office gets bookcases and one desk, on the longest stretch; nothing stands at a window or a door', () => {
+    const { depth, height } = familySize('office');
+    const room = rect([door, window_]);
+    const r = suggestRoomMixes(input(room, { use: 'office', depth, tallHeight: height }));
+    expect(r.mixes.length).toBeGreaterThan(0);
+    const m = r.mixes[0];
+    expect(kindsOf(m).filter((k) => /^Desk/.test(k))).toHaveLength(1);
+    expect(kindsOf(m)).toContain('Bookcase');
+    expect(m.model.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    for (const it of m.project.items.filter((i) => i.rotationY === 0)) {
+      const [a0, a1] = along(room, 0, placedBounds(it));
+      expect(a1 <= 1200 || a0 >= 2400).toBe(true);
+    }
+  });
+  it('every piece of a family keeps clear of sag and wide door warnings over the default range', () => {
+    for (const family of ['wardrobe', 'bookcase'] as const)
+      for (let width = 400; width <= 1200; width += 100) {
+        const d = familyPiece({ kind: 'tall', width, family }, { width, depth: 400, height: 2600 });
+        const codes = buildModel(d).diagnostics.map((x) => x.code);
+        expect(codes, `${family} ${width}`).not.toContain('shelf-span');
+        expect(codes, `${family} ${width}`).not.toContain('door-wide');
+      }
   });
 });

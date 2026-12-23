@@ -160,6 +160,7 @@ export const data_catalog: Record<string, string> = {
   'Blind right + shelf': 'Глухая секция справа + полка',
   'Blind width': 'Ширина глухой секции',
   Bookcase: 'Книжный шкаф',
+  'Bookcase {w}': 'Книжный шкаф {w}',
   'Bookcase (with back)': 'Книжный шкаф (с задней стенкой)',
   'Bottom drawer': 'Нижний ящик',
   'Bought assembly: gas lift, mechanism, five-star base, adjustable seat, back and arms.':
@@ -600,6 +601,7 @@ export const data_catalog: Record<string, string> = {
   'Wall clearance': 'Зазор до стены',
   'Wall-hung': 'Подвесной',
   Wardrobe: 'Шкаф для одежды',
+  'Wardrobe {w}': 'Шкаф для одежды {w}',
   'Wardrobe, 3 sections': 'Шкаф для одежды, 3 секции',
   'Wardrobe, 4 doors': 'Шкаф для одежды, 4 дверцы',
   'Wardrobe, double hanging': 'Шкаф для одежды, две штанги',

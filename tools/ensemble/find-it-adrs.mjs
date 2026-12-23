@@ -1,7 +1,15 @@
 // Find-it acceptance for ADR-051 and ADR-054…062, ADR-064 (check labels name the ADR) (backlog N46, N49–N57, N59), run against a production build:
 //   npm run build && npx vite preview --port 4173 &  node tools/ensemble/find-it-adrs.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `npm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import {
   goBuild,
   goCompose,
@@ -40,13 +48,7 @@ for (const width of [1440, 375]) {
     if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
       await s.click({ timeout: 5000 });
   };
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const wide = () =>
     page.evaluate(() =>
       [...document.querySelectorAll('body *')]
@@ -618,11 +620,8 @@ for (const width of [1440, 375]) {
       .isVisible(),
   );
 
-  check(width, 'no sideways scroll', await noSideScroll(), await wide());
+  check(width, 'no sideways scroll', await noSideScroll(page), await wide());
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

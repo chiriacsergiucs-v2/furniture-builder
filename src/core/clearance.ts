@@ -64,6 +64,49 @@ export function reachesArc(c: Clearance, hit: Box): boolean {
   return dx * dx + dz * dz < c.arc.r2;
 }
 
+/**
+ * Whether two openings, whose boxes overlap, take the same floor (G-612): two door swings only where their quarter
+ * circles meet, a swing and a box (a drawer, a flap) as `reachesArc`; touching is not meeting. A turned box (ADR-121)
+ * keeps the box test. Two swings: the point of the first, within both boxes, that is nearest the second's hinge.
+ */
+export function openingsMeet(a: Clearance, b: Clearance): boolean {
+  if (a.box.yaw || b.box.yaw) return true;
+  if (!a.arc || !b.arc) return a.arc ? reachesArc(a, b.box) : reachesArc(b, a.box);
+  const x0 = Math.max(a.box.x, b.box.x),
+    x1 = Math.min(a.box.x + a.box.w, b.box.x + b.box.w),
+    z0 = Math.max(a.box.z, b.box.z),
+    z1 = Math.min(a.box.z + a.box.d, b.box.z + b.box.d);
+  const [ax, az] = a.arc.pivot,
+    [bx, bz] = b.arc.pivot;
+  const r = Math.sqrt(a.arc.r2);
+  const between = Math.hypot(bx - ax, bz - az);
+  // The nearest point is the hinge itself moved into the shared rectangle, or lies on the first circle: straight
+  // towards the hinge, or where the circle crosses the rectangle's edges.
+  const points: [number, number][] = [
+    [Math.min(Math.max(bx, x0), x1), Math.min(Math.max(bz, z0), z1)],
+  ];
+  if (between > 0) points.push([ax + (r * (bx - ax)) / between, az + (r * (bz - az)) / between]);
+  for (const x of [x0, x1]) {
+    const h2 = a.arc.r2 - (x - ax) ** 2;
+    if (h2 >= 0) points.push([x, az - Math.sqrt(h2)], [x, az + Math.sqrt(h2)]);
+  }
+  for (const z of [z0, z1]) {
+    const h2 = a.arc.r2 - (z - az) ** 2;
+    if (h2 >= 0) points.push([ax - Math.sqrt(h2), z], [ax + Math.sqrt(h2), z]);
+  }
+  // A hair of tolerance for the square roots, far below the whole millimetres of the model.
+  const e = 1e-6;
+  return points.some(
+    ([x, z]) =>
+      x >= x0 - e &&
+      x <= x1 + e &&
+      z >= z0 - e &&
+      z <= z1 + e &&
+      Math.hypot(x - ax, z - az) <= r + e &&
+      Math.hypot(x - bx, z - bz) < Math.sqrt(b.arc!.r2) - e,
+  );
+}
+
 export function localClearances(model: FurnitureModel): Clearance[] {
   const out: Clearance[] = [];
   for (const p of model.panels) {

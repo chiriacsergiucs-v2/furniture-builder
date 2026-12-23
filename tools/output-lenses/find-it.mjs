@@ -3,7 +3,7 @@
 // Starts from the bare app at 360 and 390 px in the one phone editor (the sheet, ADR-312), and opens each output from
 // the sheet's Results fold as a card over the drawing.
 import { mkdirSync } from 'node:fs';
-import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { launchBrowser, makeChecker, outDir, previewUrl, finish } from '../lib/harness.mjs';
 import { sheetStop, sheetTo, skipHints } from '../lib/steps.mjs';
 
 const url = previewUrl();
@@ -104,7 +104,4 @@ for (const width of [360, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} PASS`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

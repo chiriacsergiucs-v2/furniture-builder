@@ -54,6 +54,12 @@ function runCalls(calls: readonly PlanCall[]): string[] {
   return notes;
 }
 
+/** The store as it was, and the one choice a call also writes to this device (_Change all copies_). */
+function putBack(start: Store) {
+  if (useDesign.getState().linkAll !== start.linkAll) start.setLinkAll(start.linkAll);
+  useDesign.setState(start, true);
+}
+
 /** Check and preview a plan on the open document; the store is left exactly as it was. */
 export function previewPlan(calls: PlanCall[]): RunResult {
   const problems = planProblems(calls, actionSpecs());
@@ -77,7 +83,7 @@ export function previewPlan(calls: PlanCall[]): RunResult {
     return { ok: false, problems: [e instanceof Error ? e.message : String(e)] };
   } finally {
     // Back to the state before, functions and history included: the preview leaves no trace.
-    useDesign.setState(start, true);
+    putBack(start);
   }
 }
 
@@ -104,7 +110,7 @@ export function applyPlan(p: Preview): string | null {
     }
     return null;
   } catch (e) {
-    useDesign.setState(start, true);
+    putBack(start);
     return e instanceof Error ? e.message : String(e);
   }
 }

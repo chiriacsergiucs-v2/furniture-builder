@@ -11,7 +11,14 @@
 //   6. G-316: five Regency boards with shipped pictures, each seen in 3D (screenshots `g316-<code>-<width>.png`).
 // window.print is replaced by a counter so the print sheet stays on screen for checks; Chromium's own PDF printer
 // counts the client sheet's pages. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -68,8 +75,6 @@ for (const width of [1280, 390]) {
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const click = (loc) => strictClick(loc);
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const endPrint = async () => {
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await page.locator('.print-root').waitFor({ state: 'detached' });
@@ -189,7 +194,7 @@ for (const width of [1280, 390]) {
   await page.locator('.view.three canvas').screenshot({ path: `${out}/three-${width}.png` });
   // removed (user 2026-12-07, N490): '3D toolbar has "More 3D actions" (⋯)', '⋯ has "Export scene (.glb)"', the file
   // name, glTF, meshes and "Export scene makes no fetch or XHR" checks — the 3D scene export is gone.
-  check(width, 'no sideways scroll (3D)', await noSideScroll());
+  check(width, 'no sideways scroll (3D)', await noSideScroll(page));
 
   // ---------------------------------------------------------------------------------------------------------------
   // 3. Assembly › Print assembly steps with the 3D view open: one picture per step.
@@ -350,13 +355,10 @@ for (const width of [1280, 390]) {
     (await priced.count()) > 0 && /seller price/.test(await priced.first().innerText()),
   );
   await page.screenshot({ path: `${out}/shopping-run-part-${width}.png`, fullPage: true });
-  check(width, 'no sideways scroll (Shopping)', await noSideScroll());
+  check(width, 'no sideways scroll (Shopping)', await noSideScroll(page));
 
   check(width, 'no requests leave the device', remote.length === 0, remote.slice(0, 3).join(' '));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

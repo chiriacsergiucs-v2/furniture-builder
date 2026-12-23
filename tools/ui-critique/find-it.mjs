@@ -1,7 +1,14 @@
 // Find-it acceptance for the UI critique fixes (backlog N82, 2026-10-26), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/ui-critique/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -89,8 +96,6 @@ for (const width of [390, 1280, 1600]) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) => page.screenshot({ path: `${out}/ui-critique-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const H = phone ? 844 : 900;
@@ -249,7 +254,7 @@ for (const width of [390, 1280, 1600]) {
       );
     const s = await smallTargets(page);
     check(width, 'Build with Options open: every control ≥ 44 px', !s.length, s.join(', '));
-    check(width, 'no sideways scroll (Options open)', await noSideScroll());
+    check(width, 'no sideways scroll (Options open)', await noSideScroll(page));
     await shot('build-options');
     await page.keyboard.press('Escape');
     check(width, 'Escape closes Options', !(await page.locator('.view-options-panel').isVisible()));
@@ -268,7 +273,7 @@ for (const width of [390, 1280, 1600]) {
   for (const t of await tabsInSight(page)) check(width, `tab "${t.t}" in sight`, t.ok);
   const t1 = await tinyText(page);
   check(width, 'Build: no text under 13 px', !t1.length, t1.join(', '));
-  check(width, 'no sideways scroll (Build)', await noSideScroll());
+  check(width, 'no sideways scroll (Build)', await noSideScroll(page));
   await shot('build');
 
   // 4. Catalog: chips, badges and tags at 13 px or more; touch targets.
@@ -284,13 +289,10 @@ for (const width of [390, 1280, 1600]) {
     const s = await smallTargets(page);
     check(width, 'Catalog: every control ≥ 44 px', !s.length, s.join(', '));
   }
-  check(width, 'no sideways scroll (Catalog)', await noSideScroll());
+  check(width, 'no sideways scroll (Catalog)', await noSideScroll(page));
   await shot('catalog');
 
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

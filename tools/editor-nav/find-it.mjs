@@ -10,7 +10,14 @@
 //    deleting a project and keeping its versions, History lists "Versions of deleted projects", "Restore as a new
 //    project" opens it and Delete asks and removes one.
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { openPieceEditor, pickCatalogRow, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -35,11 +42,7 @@ for (const width of [1280, 390]) {
   await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/editor-nav-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
@@ -48,8 +51,6 @@ for (const width of [1280, 390]) {
     await page.waitForTimeout(200);
   };
   const visible = (loc) => loc.isVisible().catch(() => false);
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const peek = page.locator('.sheet-peek');
   const sheet = async (open) => {
     if (!(await visible(peek))) return;
@@ -542,12 +543,9 @@ for (const width of [1280, 390]) {
     );
   }
 
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

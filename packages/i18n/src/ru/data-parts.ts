@@ -296,7 +296,7 @@ const FIXED: Record<string, string> = {
   'Top box {w}': 'Антресоль {w}',
   'Wall {w} mm': 'Стена {w} мм',
   'Crown over {names}': 'Карниз над {names}',
-  'Pelmet over {names}': 'Нижний карниз над {names}',
+  'Pelmet over {names}': 'Нижний карниз под {names}',
   'Worktop over {names}': 'Столешница над {names}',
   'Ceiling filler over {names}': 'Добор до потолка над {names}',
 };
@@ -305,6 +305,42 @@ const FIXED: Record<string, string> = {
  * Numbered part names: the generators put the number after the first word ("Shelf 2", "Drawer 3 front"). `tr` is an
  * exact lookup, so each form is listed for 1 to 50; `cutlist.ts` `baseLabel` strips the number for grouped rows.
  */
+/** Why a run part is there (`RunPart.reason`), with the pieces' names and the sizes as placeholders. */
+const RUN_REASONS: Record<string, string> = {
+  'gap {gap} mm between {a} and {b}': 'зазор {gap} мм между «{a}» и «{b}»',
+  'gap {gap} mm + {scribe} mm scribe between {a} and {b}':
+    'зазор {gap} мм + {scribe} мм на подгонку между «{a}» и «{b}»',
+  'exposed left end of {name}': 'открытый левый торец: {name}',
+  'exposed right end of {name}': 'открытый правый торец: {name}',
+  'run of {n} piece, {mm} mm long; replaces their own plinths':
+    'ряд из {n} предмета, длина {mm} мм; заменяет их собственные цоколи',
+  'run of {n} pieces, {mm} mm long; replaces their own plinths':
+    'ряд из {n} {n|предмета|предметов|предметов}, длина {mm} мм; заменяет их собственные цоколи',
+  'run of {n} piece, {mm} mm long': 'ряд из {n} предмета, длина {mm} мм',
+  'run of {n} pieces, {mm} mm long': 'ряд из {n} {n|предмета|предметов|предметов}, длина {mm} мм',
+  'over {n} piece, {mm} mm long': 'над {n} предметом, длина {mm} мм',
+  'over {n} pieces, {mm} mm long': 'над {n} {n|предметом|предметами|предметами}, длина {mm} мм',
+  'run of {n} piece, {mm} mm long, overhang {front} mm front, {side} mm sides':
+    'ряд из {n} предмета, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+  'run of {n} pieces, {mm} mm long, overhang {front} mm front, {side} mm sides':
+    'ряд из {n} {n|предмета|предметов|предметов}, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+  'over {n} piece, {mm} mm long, overhang {front} mm front, {side} mm sides':
+    'над {n} предметом, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+  'over {n} pieces, {mm} mm long, overhang {front} mm front, {side} mm sides':
+    'над {n} {n|предметом|предметами|предметами}, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+  'from {y} mm up to the {h} mm ceiling, {mm} mm along {n} piece':
+    'от {y} мм до потолка {h} мм, {mm} мм вдоль {n} предмета',
+  'from {y} mm up to the {h} mm ceiling, {mm} mm along {n} pieces':
+    'от {y} мм до потолка {h} мм, {mm} мм вдоль {n} {n|предмета|предметов|предметов}',
+  'on top, {h} mm high, {mm} mm along {n} piece':
+    'сверху, высота {h} мм, {mm} мм вдоль {n} предмета',
+  'on top, {h} mm high, {mm} mm along {n} pieces':
+    'сверху, высота {h} мм, {mm} мм вдоль {n} {n|предмета|предметов|предметов}',
+  'under the units, {h} mm high, {mm} mm along {n} piece':
+    'под шкафами, высота {h} мм, {mm} мм вдоль {n} предмета',
+  'under the units, {h} mm high, {mm} mm along {n} pieces':
+    'под шкафами, высота {h} мм, {mm} мм вдоль {n} {n|предмета|предметов|предметов}',
+};
 const NUMBERED: Record<string, string> = {
   'Shelf {n}': 'Полка {n}',
   'Adjustable shelf {n}': 'Переставная полка {n}',
@@ -326,6 +362,7 @@ const MAX = 50;
 
 export const data_parts: Record<string, string> = {
   ...FIXED,
+  ...RUN_REASONS,
   ...Object.fromEntries(
     Object.entries(NUMBERED).flatMap(([en, ru]) =>
       Array.from({ length: MAX }, (_, i) => [

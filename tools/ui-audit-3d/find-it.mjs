@@ -12,7 +12,7 @@
 // - G-619: View in AR is inside the window and is the element under its own centre (at 390 px the tool row scrolls
 //   sideways).
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, WIDTHS, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, WIDTHS, makeChecker, finish } from '../lib/harness.mjs';
 import { goBuild, goCompose, showPieces, pickCatalogRow, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -288,7 +288,4 @@ for (const width of WIDTHS) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

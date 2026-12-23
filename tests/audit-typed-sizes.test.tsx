@@ -39,6 +39,24 @@ describe('MmField (ADR-253)', () => {
     await user.type(f, '{Escape}');
     expect(f.value).toBe('600');
   });
+
+  it('Escape with a draft restores the value and stops there; with none it reaches the dialog', async () => {
+    const user = userEvent.setup();
+    // A dialog closes on an Escape that nothing handled.
+    const reached = vi.fn();
+    document.addEventListener('keydown', reached);
+    render(<MmField label="Width" value={600} onChange={() => {}} />);
+    const f = screen.getByLabelText('Width') as HTMLInputElement;
+    await user.type(f, '5');
+    reached.mockClear();
+    await user.keyboard('{Escape}');
+    expect(f.value).toBe('600');
+    expect(reached).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(reached).toHaveBeenCalledTimes(1);
+    expect((reached.mock.calls[0][0] as KeyboardEvent).defaultPrevented).toBe(false);
+    document.removeEventListener('keydown', reached);
+  });
 });
 
 describe('PieceSize lock note (ADR-253)', () => {

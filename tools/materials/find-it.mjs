@@ -1,7 +1,14 @@
 // Find-it acceptance for pictures on materials (CLAUDE.md R3, backlog N43, ADR-048), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/materials/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, pickCatalogRow, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
@@ -98,8 +105,6 @@ for (const width of [1440, 375]) {
     )
       remote.push(r.url());
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page.screenshot({ path: `${out}/materials-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -177,7 +182,7 @@ for (const width of [1440, 375]) {
     '"Turn picture 90°" visible',
     await dlg.getByText('Turn picture 90°').first().isVisible(),
   );
-  check(width, 'no sideways scroll (Materials)', await noSideScroll());
+  check(width, 'no sideways scroll (Materials)', await noSideScroll(page));
   await shot('dialog');
 
   // 3. A file that is not a picture: message, board keeps its picture, no crash.
@@ -483,7 +488,4 @@ for (const width of [1440, 375]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -3,7 +3,7 @@
 // From the bare app at each width: New single piece → Sideboard → Cut list → Sheets. The sheet layout must come from
 // the Web Worker that @furniture-builder/nesting/client builds (a worker chunk under assets/), not the main-thread
 // fallback. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker, WIDTHS } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, WIDTHS, finish } from '../lib/harness.mjs';
 import { goBuild, openTab } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -53,7 +53,4 @@ for (const width of WIDTHS) {
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok).length;
-console.log(`${results.length - failed}/${results.length} passed`);
-process.exit(failed ? 1 : 0);
+await finish(browser, results);

@@ -8,7 +8,14 @@
 // tick too, and Build & Preview › 3D draws a seam line (counted in `data-seams` on the 3D view, ADR-230) that is gone while
 // exploded and after Disconnect. ADR-201 (G-346): in Build & Preview › 3D with Move on, dragging a connected piece moves
 // the connected set along, and on a desktop an Alt drag moves that piece alone (then one Undo). Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import {
   goBuild,
   goCompose,
@@ -35,11 +42,7 @@ for (const width of [1440, 390]) {
   });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   // Against the screen width, not innerWidth: on a mobile viewport (isMobile) content wider than the screen widens the
   // layout viewport itself, so innerWidth grows with it and a scrollWidth-vs-innerWidth test passes.
   const noSideScroll = () =>
@@ -507,7 +510,4 @@ for (const width of [1440, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

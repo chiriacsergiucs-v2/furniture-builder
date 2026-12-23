@@ -5,7 +5,15 @@
 // whole wall (ADR-146 replaced the repeat size); Wall 4 gets a Colour. The 3D view shows the picture
 // and the colour on the walls; "Solid walls" makes them opaque; the front view fills the back wall behind the piece.
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, addRoom } from '../lib/steps.mjs';
 
@@ -47,11 +55,7 @@ for (const width of [1280, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const btn = (name) => page.getByRole('button', { name, exact: true });
   const dlg = page.locator('dialog[open]');
   const click = async (loc) => {
@@ -66,8 +70,6 @@ for (const width of [1280, 390]) {
       if ((await peek.getAttribute('aria-expanded')) === String(!open)) await peek.click();
     await page.waitForTimeout(200);
   };
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   await page.goto(url);
   await click(btn('Create a new project'));
@@ -126,7 +128,7 @@ for (const width of [1280, 390]) {
   const col = page.getByLabel('Wall 4 colour');
   check(width, 'Wall 4 background › Colour shows "Wall 4 colour"', await col.isVisible());
   await col.fill('#4f9a3a');
-  check(width, 'no horizontal page scroll with the room editor open', await noSideScroll());
+  check(width, 'no horizontal page scroll with the room editor open', await noSideScroll(page));
   await page.screenshot({ path: `${out}/wall-background-editor-${width}.png` });
 
   // Front view: the back wall's picture fills behind the piece.
@@ -167,11 +169,8 @@ for (const width of [1280, 390]) {
     `${(blue0 * 100).toFixed(1)}% → ${(blue1 * 100).toFixed(1)}%`,
   );
   check(width, 'Wall 4 shows its colour in 3D', green > 0.02, `${(green * 100).toFixed(1)}%`);
-  check(width, 'no horizontal page scroll in 3D', await noSideScroll());
+  check(width, 'no horizontal page scroll in 3D', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

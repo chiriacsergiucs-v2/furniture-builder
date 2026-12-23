@@ -52,6 +52,8 @@ export const ru_account = {
   'Send a new link': 'Отправить новую ссылку',
   'Save new password': 'Сохранить новый пароль',
   'Sign out': 'Выйти',
+  '{n|# item|# items} with changes your account does not have yet stayed on this device.':
+    '{n|# элемент|# элемента|# элементов} с изменениями, которых ещё нет в аккаунте, {n|остался|остались|остались} на этом устройстве.',
   'Sign out of {email}? Your designs stay on this device.':
     'Выйти из {email}? Ваши проекты останутся на этом устройстве.',
   'Sign out and remove this account’s copies from this device':
@@ -167,7 +169,7 @@ export const ru_account = {
   // Run parts: worktops, trims, handles and sinks
   Crown: 'Карниз',
   Pelmet: 'Нижний карниз',
-  'Ceiling filler': 'Заполнение до потолка',
+  'Ceiling filler': 'Добор до потолка',
   'Overhang: {front} mm front, {side} mm sides': 'Свес: {front} мм спереди, {side} мм по бокам',
   'Front overhang': 'Свес спереди',
   'Side overhang': 'Свес по бокам',
@@ -198,7 +200,7 @@ export const ru_account = {
   'Whole number from 1 to 3000.': 'Целое число от 1 до 3000.',
   'Enter the height; there is no default.': 'Введите высоту; значения по умолчанию нет.',
   Bar: 'Скоба',
-  Knob: 'Кнопка',
+  Knob: 'Ручка-кнопка',
   'Push to open': 'Нажимное открывание',
   'Bar, {n} mm centres': 'Ручка-скоба, межосевое {n} мм',
   'Handles for this run': 'Ручки для этого ряда',

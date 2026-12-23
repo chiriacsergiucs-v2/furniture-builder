@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import type { PriceEntry } from '../core/prices';
-import { listPrices, savePrice } from '../persist/db';
+import { deletePrice, listPrices, savePrice } from '../persist/db';
 
 interface PriceStore {
   prices: PriceEntry[];
@@ -15,6 +15,8 @@ interface PriceStore {
   reload: () => Promise<void>;
   /** Keep one price here and on the device; the returned promise rejects when the device refused. */
   setPrice: (e: PriceEntry) => Promise<void>;
+  /** Forget one price here and on the device. */
+  removePrice: (id: string) => Promise<void>;
 }
 
 export const usePrices = create<PriceStore>((set, get) => ({
@@ -35,5 +37,9 @@ export const usePrices = create<PriceStore>((set, get) => ({
   setPrice: (e) => {
     set({ prices: [...get().prices.filter((p) => p.id !== e.id), e] });
     return savePrice(e).then(() => undefined);
+  },
+  removePrice: (id) => {
+    set({ prices: get().prices.filter((p) => p.id !== id) });
+    return deletePrice(id).then(() => undefined);
   },
 }));

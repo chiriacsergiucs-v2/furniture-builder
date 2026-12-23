@@ -143,7 +143,7 @@ async function open(width) {
   await shot('space');
 
   // A third tap on the same spot stays on the innermost space (ADR-314, N526; it went back to the whole piece before).
-  await space.click({ force: true });
+  await space.click();
   await page.waitForTimeout(300);
   check(
     width,

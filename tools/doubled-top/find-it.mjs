@@ -1,7 +1,14 @@
 // Find-it acceptance for the doubled top (ADR-105, backlog N103), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/doubled-top/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -32,8 +39,6 @@ for (const width of [1440, 390]) {
     )
       remote.push(r.url());
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page.screenshot({ path: `${out}/doubled-top-${name}-${width}.png`, fullPage: true });
   const mode = (name) => page.getByRole('radio', { name });
@@ -95,7 +100,7 @@ for (const width of [1440, 390]) {
     '"Doubled" is chosen',
     (await layers.getByRole('radio', { name: 'Doubled' }).getAttribute('aria-checked')) === 'true',
   );
-  check(width, 'no sideways scroll (Settings)', await noSideScroll());
+  check(width, 'no sideways scroll (Settings)', await noSideScroll(page));
   await shot('settings');
 
   // 3. "Two rails" hides the choice; back to a full panel shows it again.
@@ -119,7 +124,7 @@ for (const width of [1440, 390]) {
   // 4. Parts now list "Top" twice.
   const after = await topCount();
   check(width, 'Parts list "Top" × 2 after Doubled', after === 2, `${after}`);
-  check(width, 'no sideways scroll (Parts)', await noSideScroll());
+  check(width, 'no sideways scroll (Parts)', await noSideScroll(page));
   await shot('parts');
 
   // 5. A corner cabinet has the same choice and doubles its top(s).
@@ -150,7 +155,4 @@ for (const width of [1440, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

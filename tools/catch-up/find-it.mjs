@@ -8,7 +8,7 @@
 //   VITE_SUPABASE_URL=https://catchup-test.supabase.co VITE_SUPABASE_ANON_KEY=sb_publishable_test pnpm build
 //   pnpm exec vite preview --port 4173 &  node tools/catch-up/find-it.mjs http://localhost:4173/furniture-builder/ <out>
 // From the bare app, by role and visible text, at 390, 1280 and 1600 px. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { goBuild, goCompose, moreItem, moreItemLocator } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -441,7 +441,4 @@ for (const width of [1280, 390, 1600]) {
   await d.ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -3,7 +3,15 @@
 // run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/count-stepper/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -18,13 +26,7 @@ for (const width of [1280, 390]) {
   const phone = width < 500;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 } });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/count-stepper-${name}-${width}.png` });
   const mode = (name) => page.getByRole('radio', { name });
   const front = page.locator('.view.front');
@@ -67,14 +69,14 @@ for (const width of [1280, 390]) {
   // 2. First tap selects the whole piece (ADR-083): the card shows the piece's dividers. A second tap on the drawer
   //    bank selects it: the card lies inside the drawing, in a corner away from it (ADR-112).
   const bank = front.getByRole('button', { name: /^3 drawers space/ });
-  await bank.click({ force: true });
+  await bank.click();
   await page.waitForTimeout(250);
   check(
     width,
     'whole piece selected: card shows Vertical dividers 2',
     (await card(front).isVisible()) && (await valueOf(front, 'Vertical dividers')) === '2',
   );
-  await bank.click({ force: true });
+  await bank.click();
   await page.waitForTimeout(250);
   await foldSheet();
   const c = card(front);
@@ -174,13 +176,13 @@ for (const width of [1280, 390]) {
     'Fewer horizontal, fewer vertical → one section again',
     (await front.locator('.el-space').count()) === bays,
   );
-  check(width, 'no sideways scroll (drawing)', await noSideScroll());
+  check(width, 'no sideways scroll (drawing)', await noSideScroll(page));
 
-  // 4. Tap the left door space: Shelves and Doors rows; + Doors → 2.
+  // 4. Tap the left door space (near its corner: its shelf crosses the middle): Shelves and Doors rows; + Doors → 2.
   await front
     .getByRole('button', { name: /^1 shelf space/ })
     .first()
-    .click({ force: true });
+    .click({ position: { x: 12, y: 12 } });
   await page.waitForTimeout(200);
   await foldSheet();
   await card(front).getByRole('button', { name: 'More doors' }).click();
@@ -210,12 +212,9 @@ for (const width of [1280, 390]) {
   await c3.getByRole('button', { name: 'Fewer doors' }).click();
   await page.waitForTimeout(250);
   check(width, 'Fewer doors in 3D → 1', (await valueOf(dock3, 'Doors')) === '1');
-  check(width, 'no sideways scroll (3D)', await noSideScroll());
+  check(width, 'no sideways scroll (3D)', await noSideScroll(page));
 
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

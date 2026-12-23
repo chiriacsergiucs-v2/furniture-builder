@@ -88,12 +88,12 @@ const freshPage = async (vp) => {
 };
 // The first tap selects the piece, the second the space inside it (ADR-083).
 const selectPiece = async (page) => {
-  await page.locator('.el-space').first().click({ force: true });
+  await page.locator('.el-space').first().click();
   await page.waitForTimeout(300);
 };
 const selectSpace = async (page) => {
   await selectPiece(page);
-  await page.locator('.el-space').first().click({ force: true });
+  await page.locator('.el-space').first().click();
   await page.waitForTimeout(300);
 };
 const select = (page, state) => (state === 'space' ? selectSpace(page) : selectPiece(page));
@@ -622,7 +622,7 @@ const editorFlow = async (vp) => {
       await page
         .locator('.el-space')
         .nth(1)
-        .click({ force: true })
+        .click()
         .catch(() => {});
       await page.waitForTimeout(400);
     }

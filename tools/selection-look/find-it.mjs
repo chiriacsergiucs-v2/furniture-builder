@@ -3,7 +3,14 @@
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 // The user's steps: tap the piece, tap a part of it, tap again → the whole piece is selected again, outlined, nothing
 // faded, and the quick-count card names it and acts on it.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -18,11 +25,7 @@ for (const width of [1280, 390]) {
   const phone = width < 500;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 } });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/selection-look-${name}-${width}.png` });
   const front = page.locator('.view.front');
   const three = page.locator('.view.three');
@@ -184,7 +187,4 @@ for (const width of [1280, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

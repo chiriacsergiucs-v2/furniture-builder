@@ -5,7 +5,15 @@
 // the dashed snapped preview with its label while dragging, the flush drop, Snap off (and Alt on desktop) placing
 // freely, and the toggle kept after a reload. Desktop drags with the mouse; the phone with real touch (CDP).
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
@@ -25,13 +33,7 @@ for (const width of [1440, 375]) {
   });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/plan-snap-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -277,12 +279,9 @@ for (const width of [1440, 375]) {
     );
   }
 
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

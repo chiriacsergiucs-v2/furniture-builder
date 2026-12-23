@@ -4,7 +4,15 @@
 // Starts from the bare app at each width and finds everything by visible text: two base cabinets and a bed in a
 // project; a bed dragged next to a kitchen base → "Won’t snap to …" naming the family rule; two base units of
 // different depths → Checks shows the depth warning; Settings › Rules lists the rules. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, pickCatalogRow, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -24,13 +32,7 @@ for (const width of [1440, 390]) {
   });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/compat-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const click = (loc) => strictClick(loc);
@@ -168,7 +170,7 @@ for (const width of [1440, 390]) {
   );
   check(width, 'the depth warning is under Checks', await depthWarn.isVisible().catch(() => false));
   await shot('checks');
-  check(width, 'no sideways scroll (Checks)', await noSideScroll());
+  check(width, 'no sideways scroll (Checks)', await noSideScroll(page));
 
   // 4. Settings › Rules lists every rule with its text, what it applies to and its severity.
   if (phone) await goCompose(page);
@@ -195,12 +197,9 @@ for (const width of [1440, 390]) {
       /warning in Checks/.test(rulesText),
   );
   await shot('rules');
-  check(width, 'no sideways scroll (Settings › Rules)', await noSideScroll());
+  check(width, 'no sideways scroll (Settings › Rules)', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

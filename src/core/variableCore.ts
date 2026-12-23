@@ -382,6 +382,8 @@ interface Evaluated {
   /** The unrounded result, always; formulas over this variable take it so a chain is rounded once. */
   exact?: number;
   problem?: string;
+  /** The problem is a loop of variables that refer to each other. */
+  circular?: boolean;
 }
 
 /**
@@ -402,23 +404,28 @@ export function evaluateVariables(
     const done = out.get(v.id);
     if (done) return done;
     if (visiting.has(v.id))
-      return { problem: t('“{name}” refers to itself in a circle.', { name: v.name }) };
+      return {
+        problem: t('“{name}” refers to itself in a circle.', { name: v.name }),
+        circular: true,
+      };
     visiting.add(v.id);
     const scope = new Map<string, number>();
     let problem: string | undefined;
+    let circular = false;
     for (const n of namesIn(exprOf(v), names)) {
       const dep = byName.get(n.toLowerCase());
       if (!dep) continue;
       const r = resolve(dep);
       if (r.value === undefined) {
-        problem ??= r.problem?.includes('circle')
+        if (!problem) circular = !!r.circular;
+        problem ??= r.circular
           ? t('“{name}” refers to itself in a circle.', { name: v.name })
           : t('“{name}” depends on “{dep}”, which has a problem.', { name: v.name, dep: dep.name });
       } else scope.set(n, r.exact ?? r.value);
     }
     visiting.delete(v.id);
     let res: Evaluated;
-    if (problem) res = { problem };
+    if (problem) res = circular ? { problem, circular } : { problem };
     else {
       const e = evaluateExpr(exprOf(v), scope);
       if ('problem' in e) res = { problem: e.problem };

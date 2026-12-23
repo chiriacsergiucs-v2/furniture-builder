@@ -3,7 +3,7 @@
 // Starts from the bare app at 360 and 390 px in the one phone editor (the sheet, ADR-312), divides a space so one part
 // is empty, and fills it from the picks laid over it.
 import { mkdirSync } from 'node:fs';
-import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { launchBrowser, makeChecker, outDir, previewUrl, finish } from '../lib/harness.mjs';
 import { skipHints, tapTo } from '../lib/steps.mjs';
 
 const url = previewUrl();
@@ -43,8 +43,7 @@ for (const width of [360, 390]) {
   await page.waitForTimeout(300);
   // The new right part is empty: tap it until it is the selection.
   const empty = page.locator('.el-space').last();
-  for (let n = 0; n < 4 && !/Right/.test(await pill.innerText()); n++)
-    await empty.click({ force: true });
+  for (let n = 0; n < 4 && !/Right/.test(await pill.innerText()); n++) await empty.click();
 
   // 1. Picks over the empty space, each at least 44 px.
   check(
@@ -87,7 +86,4 @@ for (const width of [360, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} PASS`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

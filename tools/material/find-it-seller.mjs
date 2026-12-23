@@ -1,7 +1,14 @@
 // Browser find-it for picking a board from a seller (G-659, burst debt of 2026-12-05), from the bare app at 1280 and
 // 390 px: a piece's Material › "Board from a seller" opens the seller product picker and a pick names the board; a
 // project's Settings › "Choose a board for parts…" opens Material. Opens the production preview, or the URL given.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { moreItem, skipHints } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -17,8 +24,6 @@ for (const width of [1280, 390]) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   // 1. A piece: Material › Board from a seller → the picker → a pick.
   await page.goto(url);
@@ -44,7 +49,7 @@ for (const width of [1280, 390]) {
   await offers.first().waitFor({ timeout: 15000 });
   const n = await offers.count();
   check(width, 'picker lists products', n > 0, `${n} buttons`);
-  check(width, 'no sideways scroll (picker)', await noSideScroll());
+  check(width, 'no sideways scroll (picker)', await noSideScroll(page));
   await page.screenshot({ path: `${out}/seller-picker-${width}.png` });
   await offers.first().click();
   await page.waitForTimeout(800);
@@ -71,7 +76,4 @@ for (const width of [1280, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -7,7 +7,14 @@
 // edited .glb, reads the file back and finds the node's new offset. WebGL in a headless browser needs the software-GL
 // launch args below. Not part of `pnpm test`.
 // regress-timeout: 600 (software WebGL)
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -111,8 +118,6 @@ for (const width of [1280, 390]) {
     if (!r.url().startsWith(new URL(url).origin) && !/^(data|blob):/.test(r.url()))
       remote.push(r.url());
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const click = async (loc) => {
     await loc.scrollIntoViewIfNeeded().catch(() => {});
     // A real click must work: no fallback that fires the event by script.
@@ -140,7 +145,7 @@ for (const width of [1280, 390]) {
   await lib.getByText('Imported Cabinet.').waitFor({ timeout: 30000 });
   const edit = lib.getByRole('button', { name: 'Edit meshes', exact: true });
   check(width, '"Edit meshes" is found on the imported model', await edit.isVisible());
-  check(width, 'no horizontal page scroll (My 3D models)', await noSideScroll());
+  check(width, 'no horizontal page scroll (My 3D models)', await noSideScroll(page));
 
   // 2. The tool: the node list and the 3D canvas.
   await click(edit);
@@ -160,7 +165,8 @@ for (const width of [1280, 390]) {
   check(
     width,
     'no horizontal page scroll (Edit meshes)',
-    (await noSideScroll()) && (await dlg.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)),
+    (await noSideScroll(page)) &&
+      (await dlg.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)),
   );
 
   // 3. Pick a mesh by a tap on the canvas: tap a grid until a "Picked: …" heading appears.
@@ -365,7 +371,4 @@ for (const width of [1280, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

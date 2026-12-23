@@ -101,11 +101,15 @@ export function ShoppingList() {
   const { lines, prices, priceState, seller, est, currency } = useEstimate();
   const reloadPrices = usePrices((s) => s.reload);
   const storePrice = usePrices((s) => s.setPrice);
+  const dropPrice = usePrices((s) => s.removePrice);
   // A device that refused the price list says so until another message replaces it.
   const shown =
     msg ?? (priceState === 'failed' ? t('Prices could not be read from this browser.') : null);
   const map = useMemo(() => new Map(prices.map((p) => [p.id, p])), [prices]);
   const any = useCallback((c: SellerCatalog[], q: string) => anyOffers(c, q), []);
+  const removePrice = (id: string) => {
+    void dropPrice(id).catch(() => setMsg(t('The price could not be saved on this device.')));
+  };
   const setPrice = (e: PriceEntry) => {
     void storePrice(e).catch(() => setMsg(t('The price could not be saved on this device.')));
   };
@@ -368,6 +372,7 @@ export function ShoppingList() {
                     currency={currency}
                     editing={editing}
                     onPrice={setPrice}
+                    onRemove={removePrice}
                     seller={seller}
                     projectView={projectView}
                   />
@@ -387,6 +392,7 @@ function Line({
   currency,
   editing,
   onPrice,
+  onRemove,
   seller,
   projectView,
 }: {
@@ -395,6 +401,7 @@ function Line({
   currency: string;
   editing: boolean;
   onPrice: (e: PriceEntry) => void;
+  onRemove: (id: string) => void;
   seller?: SellerLookup;
   projectView: boolean;
 }) {
@@ -445,6 +452,8 @@ function Line({
                     const a = parseMoney(ev.target.value);
                     setBad(ev.target.value.trim() !== '' && a === null);
                     if (a !== null) onPrice({ id: l.priceKey!, unit, amount: a });
+                    // An emptied box removes the price it showed; a unit without a price of its own shows none.
+                    else if (!ev.target.value.trim() && e?.unit === unit) onRemove(l.priceKey!);
                   }}
                 />
                 {units.length > 1 ? (
@@ -524,6 +533,12 @@ function LineProduct({ l, projectView }: { l: ShopLine; projectView: boolean }) 
   const [open, setOpen] = useState(false);
   const [bad, setBad] = useState(false);
   const [badQty, setBadQty] = useState(false);
+  const [seen, setSeen] = useState({ quantity: l.quantity, per: l.per });
+  if (seen.quantity !== l.quantity || seen.per !== l.per) {
+    setSeen({ quantity: l.quantity, per: l.per });
+    setBad(false);
+    setBadQty(false);
+  }
   const { hardwareKind, sizeMm, runKey } = l;
   // A run part (ADR-206) is linked in the project; a hardware or fastener line in the design (ADR-161, ADR-206).
   const productKey = runKey ?? l.productKey;
@@ -564,6 +579,8 @@ function LineProduct({ l, projectView }: { l: ShopLine; projectView: boolean }) 
             max={9999}
             step={1}
             aria-label={t('Quantity of {item}', { item: tr(l.label) })}
+            // Remounts on a new stored quantity (undo), so a blur never saves the old one.
+            key={l.quantity}
             defaultValue={l.quantity}
             // A wrong quantity is said, not dropped in silence (ADR-008, ADR-260).
             aria-invalid={badQty || undefined}
@@ -611,6 +628,7 @@ function LineProduct({ l, projectView }: { l: ShopLine; projectView: boolean }) 
             <input
               inputMode="decimal"
               aria-label={t('Seller units per item for {item}', { item })}
+              key={l.per}
               defaultValue={String(l.per ?? 1)}
               className={bad ? 'bad' : undefined}
               aria-invalid={bad || undefined}

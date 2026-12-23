@@ -3,7 +3,7 @@
 //   pnpm build && pnpm preview --port 4176 --strictPort &
 //   node tools/catalog-flows/find-it.mjs http://127.0.0.1:4176/furniture-builder/ <out dir>
 // Not part of `pnpm test`. Every check prints PASS or FAIL; the script exits 1 when any check fails.
-import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, noSideScroll } from '../lib/harness.mjs';
 import { showAllRows } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -60,8 +60,6 @@ try {
       else failed.push(`${width}px ${name}`);
     };
     const shot = (name) => page.screenshot({ path: `${out}/catalog-flows-${name}-${width}.png` });
-    const noSideScroll = () =>
-      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     const openCatalog = async () => {
       await page
         .getByRole('link', { name: /^Catalog/ })
@@ -132,7 +130,7 @@ try {
         `${pageHeight} px`,
       );
     }
-    check('no horizontal page scroll (catalog)', await noSideScroll());
+    check('no horizontal page scroll (catalog)', await noSideScroll(page));
 
     // 2. Search "flap": chip and heading counts equal the cards shown (item 3).
     await search.fill('flap');
@@ -180,7 +178,7 @@ try {
           .getByRole('checkbox', { name: 'I check safety-regulated items myself' })
           .isChecked()),
     );
-    check('no horizontal page scroll (safety card)', await noSideScroll());
+    check('no horizontal page scroll (safety card)', await noSideScroll(page));
 
     // 5. Template validation in the user's words (item 6).
     await family('Bookcase (with back)').getByRole('button', { name: 'Edit template' }).click();
@@ -270,7 +268,7 @@ try {
     );
     await page.evaluate(() => window.__restorePut());
     await shot('write-refused');
-    check('no horizontal page scroll (storage alert)', await noSideScroll());
+    check('no horizontal page scroll (storage alert)', await noSideScroll(page));
     await context.close();
 
     // 8. A refused read: a fresh page whose templates store cannot be read.

@@ -112,7 +112,7 @@ export const outDir = (fallback = 'dist-acceptance') => process.argv[3] ?? fallb
 
 /**
  * The `check` every find-it script declares: records `{ width, name, ok }` in `results` and prints the PASS/FAIL line.
- * Pass the script's own `results` array; the script keeps its closing summary.
+ * Pass the script's own `results` array, and the same one to `finish` at the end.
  */
 export function makeChecker(results) {
   const check = (width, name, ok, detail = '') => {
@@ -120,6 +120,30 @@ export function makeChecker(results) {
     console.log(`${ok ? 'PASS' : 'FAIL'} ${width}px ${name}${detail ? ` — ${detail}` : ''}`);
   };
   return { check };
+}
+
+/**
+ * The page's errors (uncaught ones and `console.error` lines), collected in the returned array from now on (G-569).
+ */
+export function trackErrors(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  return errors;
+}
+
+/** Whether the page fits its width: nothing to scroll sideways (CLAUDE.md, 390 px) (G-569). */
+export const noSideScroll = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+
+/** Closes the browser, prints "n/m passed" for the script's `results` and ends it: exit 1 when a check failed (G-569). */
+export async function finish(browser, results) {
+  await browser.close();
+  const failed = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - failed}/${results.length} passed`);
+  process.exit(failed ? 1 : 0);
 }
 
 /**

@@ -7,7 +7,7 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SaveStatus } from '../src/ui/shell/SaveStatus';
-import { startAutosave } from '../src/store/autosave';
+import { flushAutosave, startAutosave } from '../src/store/autosave';
 import { useDesign } from '../src/store/designStore';
 import { previewPlan } from '../src/store/assistantRun';
 import { templates } from '../src/core/design';
@@ -104,6 +104,41 @@ describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
     expect(lib.saveDesign).not.toHaveBeenCalled();
     await waitFor(() => expect(lib.saveDesign).toHaveBeenCalledTimes(1));
     expect(lib.saveDesign.mock.calls[0][0].name).toBe('C');
+    await wait(500);
+    expect(lib.saveDesign).toHaveBeenCalledTimes(1);
+  });
+
+  it('an edit still waiting is written when another piece or project is opened, once', async () => {
+    lib.lastDesignId.mockReturnValue('d1');
+    lib.loadDesign.mockResolvedValue(piece('d1', 'Stored'));
+    start();
+    await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
+    edit('Last edit');
+    await wait(50);
+    act(() => useDesign.setState({ design: piece('d2', 'Other'), dirtyAt: 0, pristine: true }));
+    await wait(10);
+    expect(lib.saveDesign.mock.calls.map(([d]) => [d.id, d.name])).toEqual([['d1', 'Last edit']]);
+
+    const open = (id: string, projectDirtyAt = 0) =>
+      act(() =>
+        useDesign.setState({ project: { id, name: id, items: [] } as never, projectDirtyAt }),
+      );
+    open('p1', 1);
+    await wait(50);
+    open('p2');
+    await wait(600);
+    expect(lib.saveProject.mock.calls.map(([p]) => (p as { id: string }).id)).toEqual(['p1']);
+    expect(lib.saveDesign).toHaveBeenCalledTimes(1);
+  });
+
+  it('flushAutosave stores the waiting edit before it settles', async () => {
+    lib.lastDesignId.mockReturnValue('d1');
+    lib.loadDesign.mockResolvedValue(piece('d1', 'Stored'));
+    start();
+    await waitFor(() => expect(useDesign.getState().design.id).toBe('d1'));
+    edit('Now');
+    await act(() => flushAutosave());
+    expect(lib.saveDesign.mock.calls.map(([d]) => d.name)).toEqual(['Now']);
     await wait(500);
     expect(lib.saveDesign).toHaveBeenCalledTimes(1);
   });

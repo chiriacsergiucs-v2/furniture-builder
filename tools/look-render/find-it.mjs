@@ -3,7 +3,14 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/look-render/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 // regress-timeout: 3300 (a software GPU needs ~25 min for the 256 samples at 1280 × 720; `pnpm regress` reads this line)
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, partsRenderButton, pickCatalogRow, moreItem } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -37,8 +44,6 @@ for (const width of [1280, 390]) {
       remote.push(r.url());
     if (u.pathname.endsWith('.js')) chunks.push(u.pathname);
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const dlg = page.locator('dialog[open]');
   const closeDialog = async () => {
     await page.keyboard.press('Escape');
@@ -75,7 +80,7 @@ for (const width of [1280, 390]) {
     'Gloss chosen',
     (await finish.getByRole('radio', { name: 'Gloss' }).getAttribute('aria-checked')) === 'true',
   );
-  check(width, 'no sideways scroll (Settings › Boards)', await noSideScroll());
+  check(width, 'no sideways scroll (Settings › Boards)', await noSideScroll(page));
   await closeDialog();
 
   // 2. The 3D view. The Look switch (Simple · Realistic) is gone: the 3D view draws the simple look and only a render
@@ -93,7 +98,7 @@ for (const width of [1280, 390]) {
     'path tracer not loaded before Render',
     !chunks.slice(before3d).some((c) => c.includes('pathtrace')),
   );
-  check(width, 'no sideways scroll (3D)', await noSideScroll());
+  check(width, 'no sideways scroll (3D)', await noSideScroll(page));
 
   // 3. Parts › Render (moved from the view options beside "Client sheet", user 2026-12-07) → "Render a picture" with
   // both sizes.
@@ -104,7 +109,7 @@ for (const width of [1280, 390]) {
   check(width, '"Render a picture" opens', true);
   for (const s of ['1920 × 1080', '1280 × 720'])
     check(width, `size ${s} offered`, await dlg.getByRole('radio', { name: s }).isVisible());
-  check(width, 'no sideways scroll (Render)', await noSideScroll());
+  check(width, 'no sideways scroll (Render)', await noSideScroll(page));
 
   // On a software GPU (CI containers, cloud sessions) the path tracer blocks the page for long stretches, so every
   // wait during the render gets up to 3 minutes; the default comes back after it.
@@ -170,7 +175,4 @@ for (const width of [1280, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);
