@@ -55,7 +55,7 @@ type PickerWindow = Window & {
 
 /** The largest backup restored (.zip or folder), and the largest single file in one: far above a real library (S11). */
 export const MAX_BACKUP_BYTES = 1_000_000_000;
-export const MAX_BACKUP_FILE_BYTES = 100_000_000;
+const MAX_BACKUP_FILE_BYTES = 100_000_000;
 
 /** A restore refused unread, said like any other skipped file. */
 const tooLarge = (path: string): RestorePlan => ({

@@ -8,9 +8,9 @@ import { t } from '@furniture-builder/i18n';
 /** The most parts one split may have (the editor makes 8). */
 export const MAX_SPLIT_CHILDREN = 200;
 /** The most spaces, shelves and drawers one piece may hold together. */
-export const MAX_DESIGN_UNITS = 5_000;
+const MAX_DESIGN_UNITS = 5_000;
 /** The most spaces, shelves, drawers and loose panels all pieces of one file may hold together. */
-export const MAX_FILE_UNITS = 50_000;
+const MAX_FILE_UNITS = 50_000;
 
 const SPACES = new Set(['empty', 'shelves', 'drawers', 'hanging', 'split']);
 
