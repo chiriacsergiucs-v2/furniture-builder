@@ -348,7 +348,7 @@ for (const width of [1440, 375]) {
   // N36: pictures in Start from, and drawn in the browser for an edited family.
   await page.getByRole('link', { name: /Editor/ }).click();
   await openNew();
-  const thumbs = page.locator('dialog[open] .start-from img.thumb');
+  const thumbs = page.locator('dialog[open] .start-from img.snap');
   await page.waitForTimeout(500);
   const loaded = await thumbs.evaluateAll(
     (imgs) => imgs.slice(0, 6).filter((i) => i.complete && i.naturalWidth > 0).length,
