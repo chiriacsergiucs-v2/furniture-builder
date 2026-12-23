@@ -1610,3 +1610,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-727: Four browser find-it scripts fail on main
+
+- Status: Open
+- Origin: N563 design review checks
+- Missing: tools find-it scripts count-stepper, stage-card, divide-lens and piece-list-drag print FAIL lines on a build of e68416b, before the audit fixes (reported by the fix agent, not re-run by the orchestrator).
+- Request: run a security audit and a design review and fix all findings
+- Questions: Fix the scripts or the behaviour they test?
+- Suggested pick: Run pnpm regress on the four, fix whichever side is wrong
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
