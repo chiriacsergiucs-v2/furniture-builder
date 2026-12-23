@@ -1,5 +1,6 @@
 // The Catalog page (ADR-027, ADR-032), split from Catalog.tsx so it loads on first use (ADR-222).
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { repairTwoFaced } from '../core/twoFaced';
 import { buildModel } from '../core/build';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import {
@@ -269,7 +270,8 @@ export function CatalogPage({
       let ok = 0,
         bad = 0,
         kept = 0;
-      for (const raw of list) {
+      for (const entry of list) {
+        const raw = repairTwoFaced(entry);
         if (validateLocalTemplate(raw).length) {
           bad++;
           continue;

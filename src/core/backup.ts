@@ -2,6 +2,7 @@ import { newId, validateDesign } from './design';
 import { validateProject } from './projectValidate';
 import { type Project } from './projectDoc';
 import { templateProblemTexts, validateLocalTemplate, type LocalTemplate } from './catalog/local';
+import { repairTwoFaced } from './twoFaced';
 import type { Design } from './types';
 import { validateGapMark } from './gaps';
 import { validateBand, validateDecor } from './materials';
@@ -315,7 +316,7 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
     }
     let value: unknown;
     try {
-      value = decodeRow(f.text);
+      value = repairTwoFaced(decodeRow(f.text));
     } catch {
       plan.skipped.push({ path: f.path, reason: t('not readable as JSON') });
       continue;

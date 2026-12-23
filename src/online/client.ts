@@ -13,6 +13,7 @@ import { decodeRow, encodeRow } from '../core/backup';
 import { t } from '@furniture-builder/i18n';
 import { newId, validateDesign } from '../core/design';
 import { validateLocalTemplate, type LocalTemplate } from '../core/catalog/local';
+import { repairTwoFaced } from '../core/twoFaced';
 import type { Design } from '../core/types';
 import {
   contentHash,
@@ -128,7 +129,7 @@ async function localItems(): Promise<{ items: LocalItem[]; unreadable: Set<strin
   const unreadable = new Set<string>();
   const pics = new Set<string>();
   const held = new Set<string>();
-  for (const r of await designRows()) {
+  for (const r of (await designRows()).map(repairTwoFaced)) {
     if (validateDesign(r.design).length) {
       unreadable.add(`designs:${r.id}`);
       imageIdsIn(r.design, held);
@@ -144,7 +145,7 @@ async function localItems(): Promise<{ items: LocalItem[]; unreadable: Set<strin
     });
     imageIdsIn(r.design, pics);
   }
-  for (const r of await templateRows()) {
+  for (const r of (await templateRows()).map(repairTwoFaced)) {
     if (validateLocalTemplate(r.template).length) {
       unreadable.add(`templates:${r.id}`);
       imageIdsIn(r.template, held);
@@ -188,13 +189,13 @@ async function storeLocal(
   name?: string,
 ): Promise<unknown | null> {
   if (table === 'designs') {
-    const d = { ...(body as Design), id: localId, ...(name ? { name } : {}) };
+    const d = { ...repairTwoFaced(body as Design), id: localId, ...(name ? { name } : {}) };
     if (validateDesign(d).length) return null;
     await saveDesign(d);
     return d;
   }
   if (table === 'templates') {
-    const t = { ...(body as LocalTemplate), id: localId };
+    const t = { ...repairTwoFaced(body as LocalTemplate), id: localId };
     if (validateLocalTemplate(t).length) return null;
     await saveTemplate(t);
     return t;

@@ -15,6 +15,7 @@ import { validateDesign } from '../core/design';
 import { validateProject } from '../core/project';
 import { validateLocalTemplate } from '../core/catalog/local';
 import { unzipStore, zipStore } from '../core/zip';
+import { repairTwoFaced } from '../core/twoFaced';
 import type { Design } from '../core/types';
 import type { Project } from '../core/project';
 import type { LocalTemplate } from '../core/catalog/local';
@@ -448,10 +449,14 @@ async function existing() {
       projects: new Set(projects.map((r) => r.id)),
       templates: new Set(templates.map((r) => r.id)),
     },
-    designs: designs.map((r) => r.design).filter((d) => !validateDesign(d).length) as Design[],
-    projects: projects.map((r) => r.project).filter((p) => !validateProject(p).length) as Project[],
+    designs: designs
+      .map((r) => repairTwoFaced(r.design))
+      .filter((d) => !validateDesign(d).length) as Design[],
+    projects: projects
+      .map((r) => repairTwoFaced(r.project))
+      .filter((p) => !validateProject(p).length) as Project[],
     templates: templates
-      .map((r) => r.template)
+      .map((r) => repairTwoFaced(r.template))
       .filter((t) => !validateLocalTemplate(t).length) as LocalTemplate[],
     keys,
   };
