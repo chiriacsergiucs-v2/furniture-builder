@@ -6215,6 +6215,18 @@ highest id in either file.
 - Necessity: Medium
 - Closed 2026-12-16 (N559): template uploaded by the user (SABLON_DEBITARE_NOU_1.xlsx); Results → Regency order writes its columns; `tests/regency-order.test.ts` 5/5 and the v10 export opened with openpyxl.
 
+### G-726: Untouched wizard still counts one problem in the header
+
+- Status: Done (N574: nothing is counted before a type is chosen, `tests/find-it/wizard-rework.test.tsx`, 2026-12-23)
+- Origin: N563 design review V12
+- Missing: The new-piece wizard shows 'Checks: 1 problem' before the user touched it; the red alert is already a hint.
+- Request: run a security audit and a design review and fix all findings
+- Questions: Change ADR-310 so that not-yet-filled fields are not counted?
+- Suggested pick: Do not count unfilled required fields until Next is pressed (needs a change to ADR-310)
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
 ### G-727: Four browser find-it scripts fail on main
 
 - Status: Done (already fixed on main: count-stepper 44/44, stage-card 61/61, divide-lens 12/12, piece-list-drag 37/37, all exit 0 on the production build, 2026-12-23)

@@ -1590,18 +1590,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: High
 - Necessity: High
 
-### G-726: Untouched wizard still counts one problem in the header
-
-- Status: Open
-- Origin: N563 design review V12
-- Missing: The new-piece wizard shows 'Checks: 1 problem' before the user touched it; the red alert is already a hint.
-- Request: run a security audit and a design review and fix all findings
-- Questions: Change ADR-310 so that not-yet-filled fields are not counted?
-- Suggested pick: Do not count unfilled required fields until Next is pressed (needs a change to ADR-310)
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
 ### G-732: Cleanup sweep findings that need a decision, consent or another worker
 
 - Status: Open

@@ -190,7 +190,7 @@ export function WizardForm({
     );
   };
   const review = steps.find((s) => s.id === REVIEW);
-  // Before a type is chosen the type error stays quiet (ADR-191): counted and listed (ADR-310), not shown as red.
+  // Before a type is chosen the missing type is a hint (ADR-191): listed under Checks, neither red nor counted (G-726).
   const quietErrors = typeUntouched;
   const sizeLine = c.model
     ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
@@ -239,7 +239,7 @@ export function WizardForm({
             <p className="sr-only" role="status" aria-live="polite">
               {spokenSize}
             </p>
-            {/* Every problem of every section is counted here and listed under Checks (ADR-008). */}
+            {/* Every problem of every section is counted here once a type is chosen, and listed under Checks (ADR-008). */}
             <button
               type="button"
               className={`btn sm ${quietErrors ? '' : c.errors ? 'wz-count-error' : ''}`}
@@ -257,9 +257,11 @@ export function WizardForm({
                 }
                 className="sm"
               />
-              {c.problems.length
-                ? t('Checks: {n|# problem|# problems}', { n: c.problems.length })
-                : t('No problems found.')}
+              {typeUntouched
+                ? t('Checks')
+                : c.problems.length
+                  ? t('Checks: {n|# problem|# problems}', { n: c.problems.length })
+                  : t('No problems found.')}
             </button>
           </div>
         </aside>
