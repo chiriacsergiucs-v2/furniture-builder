@@ -120,6 +120,74 @@ describe('projectFromSet run parts (G-734)', () => {
     expect(saved.worktopEdges).toEqual([{ key: newKey, kind: 'square' }]);
     expect(saved.runSettings!.auto).toBe(false);
   });
+
+  /** Two base units side by side whose shared width is `from` in set 1 and `to` in set 2, with set 1's run parts. */
+  const widths = (from: number, to: number, x: number) => {
+    let p = run('base-door', 'base-door');
+    const ids = p.items.map((i) => i.id);
+    const v = addVariable(p, 'width', String(from));
+    p = setBinding(setBinding(v.project, ids[0], 'width', 'width'), ids[1], 'width', 'width');
+    p = applyBindings(p);
+    p = {
+      ...p,
+      runSettings: { scribe: 0, auto: false },
+      items: p.items.map((i, n) => ({ ...i, position: { x: 100 + n * x, y: 0, z: 0 } })),
+    };
+    const parts = planRuns(p).parts.map((r) => ({
+      ...r,
+      material: { ...r.material, id: `own-${r.kind}`, name: `Own ${r.kind}` },
+    }));
+    const added = addSet({ ...p, runParts: parts });
+    p = updateSet(added.project, added.id, { values: { [v.id]: String(to) } });
+    return { p: applyBindings(syncSets(p)), setId: added.id, parts };
+  };
+  const summary = (p: Project) =>
+    p
+      .runParts!.map(
+        (r) => `${r.kind} ${r.from!.map((id) => p.items.findIndex((i) => i.id === id)).join('+')}`,
+      )
+      .sort();
+
+  it('narrower pieces split the run: each new run keeps its worktop, on the same board (N573)', () => {
+    const { p, setId, parts } = widths(800, 500, 800);
+    expect(parts.map((r) => r.kind)).toContain('worktop');
+    const saved = projectFromSet(p, setId)!;
+    valid(saved);
+    expect(summary(saved)).toEqual([
+      'cover 0',
+      'cover 0',
+      'cover 1',
+      'cover 1',
+      'worktop 0',
+      'worktop 1',
+    ]);
+    for (const r of saved.runParts!) expect(r.material.name).toBe(`Own ${r.kind}`);
+  });
+
+  it('wider pieces join two runs: the one run keeps a worktop (N573)', () => {
+    const { p, setId, parts } = widths(500, 800, 800);
+    expect(parts.filter((r) => r.kind === 'worktop')).toHaveLength(2);
+    const saved = projectFromSet(p, setId)!;
+    valid(saved);
+    expect(summary(saved)).toEqual(['cover 0', 'cover 1', 'worktop 0+1']);
+  });
+
+  it('a kind the run did not have, or a part the user removed, is not added (N573)', () => {
+    const { p, setId, parts } = widths(800, 500, 800);
+    const only = (kind: string) => p.runParts!.filter((r) => r.kind === kind);
+    const covers = projectFromSet({ ...p, runParts: only('cover') }, setId)!;
+    expect(summary(covers)).toEqual(['cover 0', 'cover 0', 'cover 1', 'cover 1']);
+    const left = parts.find((r) => r.key!.startsWith('cover-left'))!;
+    const without = projectFromSet(
+      {
+        ...p,
+        runParts: p.runParts!.filter((r) => r.key !== left.key),
+        runPartsRemoved: [left.key!],
+      },
+      setId,
+    )!;
+    expect(summary(without)).toEqual(['cover 0', 'cover 1', 'cover 1', 'worktop 0', 'worktop 1']);
+  });
 });
 
 describe('removing pieces', () => {
