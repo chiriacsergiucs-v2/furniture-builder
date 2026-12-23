@@ -22,6 +22,7 @@ import {
 } from '../core/wizard/engine';
 import { generatorAt, type Suggestion } from '../core/wizard/suggest';
 import type { Answers, AnswerValue, StepDef } from '../core/wizard/types';
+import { BASICS } from '../core/wizard/steps';
 import { t, tr } from '@furniture-builder/i18n';
 import { useUi, type WizardDraft } from '../store/uiStore';
 import { ErrorAlert, InfoTip, Steps } from './controls';
@@ -31,6 +32,7 @@ import {
   FieldInput,
   PartsSummary,
   PreviewPicture,
+  finishedDepthHint,
   ProblemList,
   Suggestions,
   commitLabel,
@@ -64,6 +66,7 @@ export function WizardForm({
   const r = resolve(a);
   const steps = visibleSteps(a);
   const c = check(a);
+  const depthHint = finishedDepthHint(a, r, c, steps);
   // Before a type is chosen only the type radios and the Checks show: the other sections belong to a type.
   const sections = steps.filter((s) => s.id !== REVIEW && (s.id === TYPE || !!a.type));
   const hasError = (id: string) => c.problems.some((p) => p.step === id && p.severity === 'error');
@@ -339,6 +342,7 @@ export function WizardForm({
                     set={set}
                     problems={problems.filter((p) => p.field === f.id).map((p) => p.message)}
                     quiet={isType && typeUntouched}
+                    sizeHint={s.id === BASICS && f.id === 'depth' ? depthHint : undefined}
                   />
                 ))}
                 {others.length > 0 && <ProblemList problems={others} />}
@@ -393,7 +397,7 @@ export function WizardForm({
               )}
               {a.type && (
                 <>
-                  <AnswersList a={a} r={r} steps={steps} onEdit={jump} />
+                  <AnswersList a={a} r={r} steps={steps} onEdit={jump} depthHint={depthHint} />
                   <PartsSummary c={c} />
                 </>
               )}

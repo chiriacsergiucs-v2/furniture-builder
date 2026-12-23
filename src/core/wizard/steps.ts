@@ -326,7 +326,7 @@ export const STEPS: StepDef[] = [
   {
     id: BASICS,
     title: 'Size',
-    help: 'Overall size in whole millimetres (width, height from the floor, depth). Until you change them, sizes and name follow the type you picked.',
+    help: 'Enter dimensions in whole millimetres. Height is measured from the floor. Compare the finished depth with your available space. Until you change them, sizes and name follow the type you picked.',
     fields: [
       { id: 'name', label: 'Name', kind: 'text', default: 'New piece' },
       {
