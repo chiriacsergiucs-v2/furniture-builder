@@ -1336,7 +1336,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: G-011 remainder (N421), 2026-11-27
-- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); pieces at an angle and the diagonal corner door still use the stricter box. Two door swings use their arcs since N579.
+- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); pieces at an angle and the diagonal corner door still use the stricter box. Two door swings use their arcs since N590.
 - Request: Opening clearance for doors, drawers, flaps
 - Questions: Add a handle depth field to the handle schedule (ADR)?
 - Suggested pick: Add an optional user-entered handle depth (ADR)
@@ -1530,7 +1530,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: The build rows are fixed (N570). Left: the capture scripts that click moved buttons (they run on request only); templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); two nesting workers for one job; the two size inputs in `src/ui/Inspector.tsx` that keep a typed value on Esc; the repair filler reason in `src/core/projectProfiles.ts` that is not translated; the changed `supabase/functions/assistant` is not deployed.
+- Missing: The build rows are fixed (N581). Left: the capture scripts that click moved buttons (they run on request only); templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); two nesting workers for one job; the two size inputs in `src/ui/Inspector.tsx` that keep a typed value on Esc; the repair filler reason in `src/core/projectProfiles.ts` that is not translated; the changed `supabase/functions/assistant` is not deployed.
 - Request: cleanup-sweep: full project, apply safe rows
 - Questions: Owner questions 2-4 in the ledger
 - Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
@@ -1542,7 +1542,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Must fixes 2026-12-23 (N566)
-- Missing: At 390 px the 3D view in Cut list is 183 px tall, the Half sheet hides the project front view, Add a piece shows card text above the search box. (The force clicks are gone, N576.)
+- Missing: At 390 px the 3D view in Cut list is 183 px tall, the Half sheet hides the project front view, Add a piece shows card text above the search box. (The force clicks are gone, N587.)
 - Request: All Must rows
 - Questions: Are the layout items intended?
 - Suggested pick: Check the three layouts with the user

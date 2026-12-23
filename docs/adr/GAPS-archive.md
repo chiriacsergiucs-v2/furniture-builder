@@ -3760,7 +3760,7 @@ highest id in either file.
 
 ### G-446: Fill the room fills kitchen walls only
 
-- Status: Done (N580: Room type Kitchen, Bedroom or Home office, `tests/roomfill.test.ts`, `tests/find-it/roomfill.test.tsx`, 2026-12-23)
+- Status: Done (N591: Room type Kitchen, Bedroom or Home office, `tests/roomfill.test.ts`, `tests/find-it/roomfill.test.tsx`, 2026-12-23)
 - Origin: ADR-210, 2026-11-06; agent scoped it out (G-025's pick adds room presets, not new wizard room types)
 - Missing: Fill the room suggests kitchen cabinets only; bedroom (wardrobes) and office (desk, bookcases) walls come only from ADR-210's fixed room presets.
 - Request: The 14 features you selected at 21:28 (context, not a quote)
@@ -3838,7 +3838,7 @@ highest id in either file.
 
 ### G-467: Door near a corner is blocked by the neighbouring wall run
 
-- Status: Done (N571: the door width is the clear zone, `tests/roomfill.test.ts`, 2026-12-23)
+- Status: Done (N582: the door width is the clear zone, `tests/roomfill.test.ts`, 2026-12-23)
 - Origin: ADR-204 tests, 2026-11-06; agent found it
 - Missing: In Fill the room, a door placed 100 mm from a corner is blocked by the neighbouring wall's run: a Blind corner base or a tall cabinet stands in its opening. freeStretches in src/core/roomfill.ts (ADR-173) frees a door's range only on the door's own wall. A fix needs a door swing depth, which is not known (ADR-010).
 - Request: Not asked; found while testing ADR-204 (doors and windows in Fill the room, G-348).
@@ -4538,7 +4538,7 @@ highest id in either file.
 
 ### G-539: Russian key conflicts with different wording (reuse H1)
 
-- Status: Done (N575: one wording per key, guarded by `packages/i18n/tests/one-wording.test.ts`, 2026-12-23)
+- Status: Done (N586: one wording per key, guarded by `packages/i18n/tests/one-wording.test.ts`, 2026-12-23)
 - Origin: reuse health 2026-11-18 H1, .tmp/current/reuse-hunting-report.md
 - Missing: 10 keys defined twice with different Russian values: width (editors.ts:300 vs project.ts:325), More 3D actions (prints.ts:27 vs surfaces.ts:39), and 8 data keys in data-parts, data-catalog, data-wizard
 - Request: Pick one Russian wording per key or use @@context keys
@@ -4771,7 +4771,7 @@ highest id in either file.
 
 ### G-569: Share find-it helpers in tools/lib/harness.mjs
 
-- Status: Done (N578: `finish`, `trackErrors` and `noSideScroll` in `tools/lib/harness.mjs`, used by 92 scripts; `btn` and `shot` stay the one-line locals they are, 2026-12-23)
+- Status: Done (N589: `finish`, `trackErrors` and `noSideScroll` in `tools/lib/harness.mjs`, used by 92 scripts; `btn` and `shot` stay the one-line locals they are, 2026-12-23)
 - Origin: Reuse health check round 1, 2026-11-20 (H4); the user chose to stop the goal loop before it was built
 - Missing: 85 tools/_/find-it_.mjs scripts copy noSideScroll (52 files), btn (34), shot (about 61), the closing summary and process.exit (71), pageerror and console collection (76) and the context setup (78); tools/lib/harness.mjs holds only makeChecker, launchBrowser, previewUrl, outDir
 - Request: /health-reuse, loop prompt; user picked H4 among the high items, then said to stop the goal after the push
@@ -6281,7 +6281,7 @@ highest id in either file.
 
 ### G-726: Untouched wizard still counts one problem in the header
 
-- Status: Done (N574: nothing is counted before a type is chosen, `tests/find-it/wizard-rework.test.tsx`, 2026-12-23)
+- Status: Done (N585: nothing is counted before a type is chosen, `tests/find-it/wizard-rework.test.tsx`, 2026-12-23)
 - Origin: N563 design review V12
 - Missing: The new-piece wizard shows 'Checks: 1 problem' before the user touched it; the red alert is already a hint.
 - Request: run a security audit and a design review and fix all findings
