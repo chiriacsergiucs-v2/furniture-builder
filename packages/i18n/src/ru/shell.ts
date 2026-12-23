@@ -35,8 +35,6 @@ export const ru_shell = {
   'Size, construction, boards and drawers': 'Размер, конструкция, плиты и ящики',
   'Switch to the light theme': 'Включить светлую тему',
   'Switch to the dark theme': 'Включить тёмную тему',
-  'Light theme': 'Светлая тема',
-  'Dark theme': 'Тёмная тема',
   'Editor mode': 'Режим редактора',
   Compose: 'Компоновка',
   Dismiss: 'Скрыть',

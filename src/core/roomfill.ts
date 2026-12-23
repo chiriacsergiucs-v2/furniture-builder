@@ -24,7 +24,6 @@ import { makeItem, placedBounds } from './projectPlace';
 import { newProject, type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
 import {
   checkRoomSizes,
-  inside,
   wallBox,
   wallInward,
   wallLength,
@@ -1280,8 +1279,6 @@ function roomProject(
       });
     }
   p.items = items;
-  void height;
-  void inside;
   return p;
 }
 

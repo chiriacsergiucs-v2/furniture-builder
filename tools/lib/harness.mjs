@@ -6,8 +6,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
-export { chromium };
-
 /** The production preview (`pnpm preview`) the scripts open when no URL is given. */
 export const PREVIEW_URL = 'http://localhost:4173/furniture-builder/';
 /** The two widths most scripts check: desktop and phone (CLAUDE.md R3). */
@@ -16,7 +14,7 @@ export const WIDTHS = [1280, 390];
 // are not the priority); `CAPTURE_DARK=1` adds the dark run back.
 export const SCHEMES = process.env.CAPTURE_DARK === '1' ? ['light', 'dark'] : ['light'];
 /** Where a system Chromium usually lives on Linux. */
-export const SYSTEM_CHROMIUM = [
+const SYSTEM_CHROMIUM = [
   '/opt/pw-browsers/chromium',
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
@@ -25,7 +23,7 @@ export const SYSTEM_CHROMIUM = [
 ];
 
 /** The Chromium to launch: CHROMIUM_PATH, else a system Chromium, else undefined (Playwright's own install). */
-export function chromiumPath() {
+function chromiumPath() {
   if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
   return SYSTEM_CHROMIUM.find((p) => existsSync(p));
 }

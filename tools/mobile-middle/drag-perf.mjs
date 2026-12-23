@@ -10,7 +10,7 @@
 // only when its frames are measured slow, src/viewer/orbiting.ts; the wheel must keep the full ratio).
 // Headless Chromium draws WebGL with SwiftShader (software, on the CPU, in the GPU process, which CDP throttling does
 // not slow down), so absolute fps is pessimistic next to a real phone GPU. Asserts nothing; on demand only.
-//   pnpm build:ci && pnpm preview &  node tools/mobile-middle/drag-perf.mjs [url] [3D|Both] [--json] [--assert] [--profile <file>]
+//   pnpm build:ci && pnpm preview &  node tools/mobile-middle/drag-perf.mjs [url] [3D] [--json] [--assert] [--profile <file>]
 // `--assert` exits 1 unless the throttled (4×) drag averages at least 50 fps with no long task over 50 ms.
 // `--profile <file>` saves the CPU profile of the throttled drag (.cpuprofile, opens in Chrome DevTools) and prints the
 // top self-time functions.

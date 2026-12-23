@@ -1364,8 +1364,8 @@ function PlacementFields({ item }: { item: ProjectItem }) {
   };
   // A bound axis follows its variable (ADR-166): the field is off and says what it follows.
   const hint = (target: string) => bindingHint(project, item, target);
-  const xz = (
-    <div className="dims2">
+  const xzFields = (
+    <>
       <MmField
         label={t('From left')}
         value={pos.x}
@@ -1386,8 +1386,9 @@ function PlacementFields({ item }: { item: ProjectItem }) {
         hint={hint('z')}
         trailing={<BindButton itemId={item.id} target="z" />}
       />
-    </div>
+    </>
   );
+  const xz = <div className="dims2">{xzFields}</div>;
   return (
     <>
       <Segmented<PlacementKind>
@@ -1459,26 +1460,7 @@ function PlacementFields({ item }: { item: ProjectItem }) {
       )}
       {kind === 'free' && (
         <div className="dims3">
-          <MmField
-            label={t('From left')}
-            value={pos.x}
-            min={POSITION_MIN}
-            max={POSITION_MAX}
-            onChange={(v) => update(item.id, { position: { ...pos, x: v } })}
-            disabled={!!hint('x')}
-            hint={hint('x')}
-            trailing={<BindButton itemId={item.id} target="x" />}
-          />
-          <MmField
-            label={t('From back')}
-            value={pos.z}
-            min={POSITION_MIN}
-            max={POSITION_MAX}
-            onChange={(v) => update(item.id, { position: { ...pos, z: v } })}
-            disabled={!!hint('z')}
-            hint={hint('z')}
-            trailing={<BindButton itemId={item.id} target="z" />}
-          />
+          {xzFields}
           <MmField
             label={t('Above floor')}
             value={pos.y}

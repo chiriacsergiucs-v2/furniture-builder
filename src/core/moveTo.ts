@@ -219,6 +219,19 @@ function placed(ctx: Ctx, id: string): PlacedPiece | undefined {
   return it ? placeItem(it) : undefined;
 }
 
+/** The highest piece that can carry `id` and lies under the box `b`, or null. */
+function baseUnder(ctx: Ctx, id: string, b: Box): PlacedPiece | null {
+  const bases = new Set(placementBases(ctx.project, id).map((i) => i.id));
+  let under: PlacedPiece | null = null;
+  for (const pc of ctx.others) {
+    const o = pc.bounds;
+    if (!bases.has(pc.item.id) || !overlaps(o, b, 'x') || !overlaps(o, b, 'z')) continue;
+    if (hi(o, 'y') > b.y) continue;
+    if (!under || hi(o, 'y') > hi(under.bounds, 'y')) under = pc;
+  }
+  return under;
+}
+
 /** What the piece meets sliding `dir` (null: nothing), or why it cannot slide that way. */
 function reach(
   ctx: Ctx,
@@ -367,14 +380,7 @@ function plan(ctx: Ctx, action: MoveToAction): Plan {
         if (pl.gap === 0) return { reason: t('Already sits on the piece under it.') };
         return { item: { ...it, placement: { ...pl, gap: 0 } } };
       }
-      const bases = new Set(placementBases(ctx.project, it.id).map((i) => i.id));
-      let under: PlacedPiece | null = null;
-      for (const pc of ctx.others) {
-        const o = pc.bounds;
-        if (!bases.has(pc.item.id) || !overlaps(o, b, 'x') || !overlaps(o, b, 'z')) continue;
-        if (hi(o, 'y') > b.y) continue;
-        if (!under || hi(o, 'y') > hi(under.bounds, 'y')) under = pc;
-      }
+      const under = baseUnder(ctx, it.id, b);
       if (under)
         return {
           item: withPlacement(it, {
@@ -537,14 +543,7 @@ function moveBlockVertically(ctx: Ctx, action: Vertical): MoveResult {
       if (pl?.kind === 'floor') free = 0;
       else if (pl?.kind === 'above') free = pl.gap;
       else {
-        const bases = new Set(placementBases(project, pc.item.id).map((i) => i.id));
-        let base: PlacedPiece | null = null;
-        for (const o of ctx.others) {
-          const ob = o.bounds;
-          if (!bases.has(o.item.id) || !overlaps(ob, b, 'x') || !overlaps(ob, b, 'z')) continue;
-          if (hi(ob, 'y') > b.y) continue;
-          if (!base || hi(ob, 'y') > hi(base.bounds, 'y')) base = o;
-        }
+        const base = baseUnder(ctx, pc.item.id, b);
         if (base) {
           under.set(pc.item.id, base);
           free = b.y - hi(base.bounds, 'y');

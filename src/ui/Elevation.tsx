@@ -352,6 +352,20 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     null,
   );
   const pinOpen = openPin ? pins.find((p) => p.nodeId === openPin.nodeId) : undefined;
+  /** Opens the callout under the pin `el`, kept inside the figure. */
+  const openAt = (nodeId: string, el: Element) => {
+    const f = figRef.current?.getBoundingClientRect();
+    const g = el.getBoundingClientRect();
+    setOpenPin(
+      f
+        ? {
+            nodeId,
+            left: Math.max(4, Math.min(g.left - f.left, f.width - 284)),
+            top: g.bottom - f.top + 4,
+          }
+        : null,
+    );
+  };
   const setTab = useDesign((st) => st.setTab);
   const setMode = useUi((st) => st.setMode);
 
@@ -514,27 +528,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
         {showFronts &&
           fronts
             .filter((p) => p.handleHoles && shown(p.box))
-            .map((p) => {
-              const pts = p.handleHoles!.at.map(([u, v]) => [p.box.x + u, -(p.box.y + v)] as const);
-              return pts.length === 2 ? (
-                <line
-                  key={`h-${p.id}`}
-                  className="el-handle"
-                  x1={pts[0][0]}
-                  y1={pts[0][1]}
-                  x2={pts[1][0]}
-                  y2={pts[1][1]}
-                />
-              ) : (
-                <circle
-                  key={`h-${p.id}`}
-                  className="el-knob"
-                  cx={pts[0][0]}
-                  cy={pts[0][1]}
-                  r={Math.max(b.w, b.h) / 160}
-                />
-              );
-            })}
+            .map((p) => <HandleMark key={`h-${p.id}`} p={p} r={Math.max(b.w, b.h) / 160} />)}
         {leaves
           .filter((s) => shown(s.box))
           .map((s) => (
@@ -712,32 +706,12 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
                 .join(' ')}
               onClick={(e) => {
                 e.stopPropagation();
-                const f = figRef.current?.getBoundingClientRect();
-                const g = (e.currentTarget as Element).getBoundingClientRect();
-                setOpenPin(
-                  f
-                    ? {
-                        nodeId: p.nodeId,
-                        left: Math.max(4, Math.min(g.left - f.left, f.width - 284)),
-                        top: g.bottom - f.top + 4,
-                      }
-                    : null,
-                );
+                openAt(p.nodeId, e.currentTarget);
               }}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;
                 e.preventDefault();
-                const f = figRef.current?.getBoundingClientRect();
-                const g = (e.currentTarget as Element).getBoundingClientRect();
-                setOpenPin(
-                  f
-                    ? {
-                        nodeId: p.nodeId,
-                        left: Math.max(4, Math.min(g.left - f.left, f.width - 284)),
-                        top: g.bottom - f.top + 4,
-                      }
-                    : null,
-                );
+                openAt(p.nodeId, e.currentTarget);
               }}
             >
               <circle className="pin-hit" cx={cx} cy={cy} r={r} />
@@ -871,6 +845,16 @@ export function pickStyle(
   return { left, top: box.top + box.height / 2 - height / 2, width, height };
 }
 
+/** A front's handle from its drilled holes: a bar between two, a knob (radius `r`) on one. */
+function HandleMark({ p, r }: { p: Panel; r: number }) {
+  const pts = p.handleHoles!.at.map(([u, v]) => [p.box.x + u, -(p.box.y + v)] as const);
+  return pts.length === 2 ? (
+    <line className="el-handle" x1={pts[0][0]} y1={pts[0][1]} x2={pts[1][0]} y2={pts[1][1]} />
+  ) : (
+    <circle className="el-knob" cx={pts[0][0]} cy={pts[0][1]} r={r} />
+  );
+}
+
 /**
  * One piece's front view from its own model (ADR-185): the printed assembly sheet draws it in each piece's section,
  * for a design and for every piece of a project. Drawn like the editor's (structure solid in its board colours, the
@@ -917,27 +901,9 @@ export function PieceElevation({
         ))}
         {fronts
           .filter((p) => p.handleHoles)
-          .map((p) => {
-            const pts = p.handleHoles!.at.map(([u, v]) => [p.box.x + u, -(p.box.y + v)] as const);
-            return pts.length === 2 ? (
-              <line
-                key={`h-${p.id}`}
-                className="el-handle"
-                x1={pts[0][0]}
-                y1={pts[0][1]}
-                x2={pts[1][0]}
-                y2={pts[1][1]}
-              />
-            ) : (
-              <circle
-                key={`h-${p.id}`}
-                className="el-knob"
-                cx={pts[0][0]}
-                cy={pts[0][1]}
-                r={Math.max(b.w, b.h) / 160}
-              />
-            );
-          })}
+          .map((p) => (
+            <HandleMark key={`h-${p.id}`} p={p} r={Math.max(b.w, b.h) / 160} />
+          ))}
         <Dim x1={b.x} x2={b.x + b.w} y={pad * 0.75} fontSize={fontSize} label={`${b.w}`} />
         <DimV y1={0} y2={-(b.y + b.h)} x={b.x - pad * 0.55} fontSize={fontSize} label={`${b.h}`} />
       </svg>

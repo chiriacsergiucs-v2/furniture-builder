@@ -8,7 +8,7 @@
  * refs) and (ADR-205) each piece's clearance zones (ADR-073); a template without them stays version 1 or 2. Also at
  * version 3 (ADR-209), the run requests over template refs, with new ids when the template is used.
  */
-import { newId, validateDesign } from './design';
+import { DEFAULT_KERF, newId, validateDesign } from './design';
 import { applyBindings, type Binding, type ProjectVariable } from './variables';
 import { planRuns } from './projectWorktops';
 import {
@@ -351,7 +351,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     createdAt: now,
     updatedAt: now,
     items,
-    cutting: { kerf: 4 },
+    cutting: { kerf: DEFAULT_KERF },
     ...(t.room ? { room: structuredClone(t.room) } : {}),
     ...(t.variables?.length ? { variables: structuredClone(t.variables) } : {}),
     ...(definitionLists.length ? { definitionLists } : {}),

@@ -115,6 +115,7 @@ import {
   useARSupported,
   useARUi,
 } from './AR';
+import { GAP_MAX } from './arPlace';
 import { useHeightDrag, useHeightPreview } from './heightDrag';
 import {
   edgesMounted,
@@ -256,7 +257,7 @@ export function ThreeMore() {
                   type="button"
                   className="btn"
                   aria-label={t('More wall gap')}
-                  disabled={arUi.gap >= 200}
+                  disabled={arUi.gap >= GAP_MAX}
                   onClick={() => stepARWallGap(true)}
                 >
                   +
@@ -332,18 +333,14 @@ function useDrillItem() {
 function SelectionOutline({ box }: { box: Box }) {
   const points = useMemo(() => {
     const o = 3;
-    const [x0, x1] = [(box.x - o) * S, (box.x + box.w + o) * S];
-    const [y0, y1] = [(box.y - o) * S, (box.y + box.h + o) * S];
-    const [z0, z1] = [(box.z - o) * S, (box.z + box.d + o) * S];
-    const c = (x: number, y: number, z: number) => [x, y, z] as [number, number, number];
-    const corners = [x0, x1].flatMap((x) =>
-      [y0, y1].flatMap((y) => [z0, z1].map((z) => c(x, y, z))),
-    );
-    // Index = 4·x + 2·y + z; an edge joins corners that differ in one bit.
-    const segs: [number, number, number][] = [];
-    for (let i = 0; i < 8; i++)
-      for (const bit of [1, 2, 4]) if (!(i & bit)) segs.push(corners[i], corners[i | bit]);
-    return segs;
+    return boxSegments({
+      x: box.x - o,
+      y: box.y - o,
+      z: box.z - o,
+      w: box.w + 2 * o,
+      h: box.h + 2 * o,
+      d: box.d + 2 * o,
+    });
   }, [box]);
   return (
     <Line
@@ -1701,33 +1698,22 @@ export function ZoneBoxes() {
       {zones.map((z, i) => {
         const b = z.box;
         if (b.w <= 0 || b.h <= 0 || b.d <= 0) return null;
-        const mesh = (
-          <mesh
-            key={i}
-            position={[boxCentre(b).x * S, boxCentre(b).y * S, boxCentre(b).z * S]}
-            raycast={() => null}
-            renderOrder={4}
-          >
-            <boxGeometry args={[b.w * S, b.h * S, b.d * S]} />
-            <meshBasicMaterial
-              color={ZONE_COLOR[z.severity]}
-              transparent
-              opacity={z.kind === 'body' ? 0.12 : 0.22}
-              depthWrite={false}
-            />
-          </mesh>
-        );
-        const y = b.yaw;
-        return y ? (
-          <group
-            key={i}
-            position={[y.cx * S, 0, y.cz * S]}
-            rotation={[0, (y.deg * Math.PI) / 180, 0]}
-          >
-            <group position={[-y.cx * S, 0, -y.cz * S]}>{mesh}</group>
-          </group>
-        ) : (
-          mesh
+        return (
+          <YawGroup key={i} yaw={b.yaw}>
+            <mesh
+              position={[boxCentre(b).x * S, boxCentre(b).y * S, boxCentre(b).z * S]}
+              raycast={() => null}
+              renderOrder={4}
+            >
+              <boxGeometry args={[b.w * S, b.h * S, b.d * S]} />
+              <meshBasicMaterial
+                color={ZONE_COLOR[z.severity]}
+                transparent
+                opacity={z.kind === 'body' ? 0.12 : 0.22}
+                depthWrite={false}
+              />
+            </mesh>
+          </YawGroup>
         );
       })}
     </>

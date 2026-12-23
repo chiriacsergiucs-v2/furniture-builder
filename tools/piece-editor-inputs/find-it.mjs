@@ -2,7 +2,7 @@
 import { launchBrowser, previewUrl, outDir, projectSchema } from '../lib/harness.mjs';
 import { goCompose, openPieceEditor, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
-const url = previewUrl('http://127.0.0.1:4173/furniture-builder/');
+const url = previewUrl();
 const out = outDir('/tmp/furniture-piece-editor-acceptance');
 mkdirSync(out, { recursive: true });
 const schema = projectSchema();

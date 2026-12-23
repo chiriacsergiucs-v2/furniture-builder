@@ -57,6 +57,19 @@ export function Dialog({
   );
 }
 
+function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      className="btn icon ghost sm close"
+      onClick={onClose}
+      aria-label={t('Close')}
+    >
+      <Icon name="x" />
+    </button>
+  );
+}
+
 /** The sheet form of a dialog (ADR-247): a non-modal `<dialog open>` in the Compose sheet; Esc and × close it. */
 function SheetDialog({
   title,
@@ -106,14 +119,7 @@ function SheetDialog({
         ) : (
           <h2>{title}</h2>
         )}
-        <button
-          type="button"
-          className="btn icon ghost sm close"
-          onClick={onClose}
-          aria-label={t('Close')}
-        >
-          <Icon name="x" />
-        </button>
+        <CloseButton onClose={onClose} />
       </header>
       <div className="dialog-body">{children}</div>
       {footer && <div className="dialog-footer">{footer}</div>}
@@ -219,14 +225,7 @@ function ModalDialog({
         ) : (
           <h2>{title}</h2>
         )}
-        <button
-          type="button"
-          className="btn icon ghost sm close"
-          onClick={onClose}
-          aria-label={t('Close')}
-        >
-          <Icon name="x" />
-        </button>
+        <CloseButton onClose={onClose} />
       </header>
       <div className="dialog-body">{children}</div>
       {footer && <div className="dialog-footer">{footer}</div>}

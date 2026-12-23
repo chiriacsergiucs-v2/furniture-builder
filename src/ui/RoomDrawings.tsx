@@ -69,7 +69,7 @@ import { FrontModels, PlanModels } from './Models3D';
 import { FrontCutoutMarks, PlanKitchenMarks } from './RunRequests';
 import { ZoneOverlay, ZoneToolbar } from './Clearances';
 import { useClearances } from '../store/clearances';
-import { useMediaQuery } from '../store/useMediaQuery';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { ViewOptions } from './ViewOptions';
 import { inOptions } from './viewChoice';
 import { ProblemOutline } from './ProblemBanner';
@@ -114,7 +114,7 @@ export function RoomPlan({
   /** "Doors and fronts" sits in this row instead of the stage toolbar (ADR-109). */
   fronts?: boolean;
 }) {
-  const phone = useMediaQuery('(max-width: 760px)');
+  const phone = useMediaQuery(PHONE);
   const showFronts = useDesign((s) => s.showFronts);
   const setShowFronts = useDesign((s) => s.setShowFronts);
   const space = useSpaceInRoom();

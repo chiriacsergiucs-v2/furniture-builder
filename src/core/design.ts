@@ -654,7 +654,7 @@ export function bayLayoutOf(s: Space): BayLayout | null {
  */
 export function makeBays(l: BayLayout, prev: Space): Space {
   const bays = Math.max(1, Math.min(MAX_BAYS, Math.round(l.bays)));
-  const shelves = Math.max(0, Math.min(MAX_SHELVES, Math.round(l.shelves)));
+  const shelves = Math.max(0, Math.min(VALID_MAX_SHELVES, Math.round(l.shelves)));
   const front = l.doors ? { kind: 'doors' as const, count: l.doors } : null;
   const old = prev.kind === 'split' && prev.axis === 'x' ? prev.children : [prev];
   const handle = old[0]?.handle;
@@ -774,9 +774,9 @@ export function setProductParams<P extends Product>(prod: P, patch: Partial<P['p
 // Validation of an untrusted design (JSON import / storage)
 // ---------------------------------------------------------------------------
 
-const MAX_SHELVES = 50;
+const VALID_MAX_SHELVES = 50;
 const MAX_MM = 100_000;
-const MAX_DRAWERS = 20;
+const VALID_MAX_DRAWERS = 20;
 export const MAX_LOOSE = 100;
 
 /** A safe integer of `min` or more, no upper bound (callers check their own maximum). */
@@ -1144,12 +1144,13 @@ function validateSpace(s: unknown, errs: string[], seen: Set<string>, depth = 0)
         errs.push(t('Invalid appliance niche'));
       return;
     case 'shelves':
-      if (!isInt(s.count) || (s.count as number) > MAX_SHELVES) errs.push(t('Invalid shelf count'));
+      if (!isInt(s.count) || (s.count as number) > VALID_MAX_SHELVES)
+        errs.push(t('Invalid shelf count'));
       if (s.adjustable !== undefined && typeof s.adjustable !== 'boolean')
         errs.push(t('Invalid adjustable flag'));
       return;
     case 'drawers':
-      if (!isInt(s.count, 1) || (s.count as number) > MAX_DRAWERS)
+      if (!isInt(s.count, 1) || (s.count as number) > VALID_MAX_DRAWERS)
         errs.push(t('Invalid drawer count'));
       if (
         s.uCut != null &&
@@ -1501,7 +1502,7 @@ export function validateDesign(d: unknown): string[] {
       !isObj(params.pedestal) ||
       !isInt(params.pedestal.width, 1) ||
       !isInt(params.pedestal.drawerCount, 1) ||
-      (params.pedestal.drawerCount as number) > MAX_DRAWERS
+      (params.pedestal.drawerCount as number) > VALID_MAX_DRAWERS
     )
       errs.push(t('Invalid pedestal'));
     else {

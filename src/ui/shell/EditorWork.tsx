@@ -4,7 +4,7 @@ import type { Tab } from '../../store/designState';
 import { useDesign } from '../../store/designStore';
 import { usePieceList } from '../../store/pieceListStore';
 import { useProblem } from '../../store/problemStore';
-import { useMediaQuery } from '../../store/useMediaQuery';
+import { PHONE, useMediaQuery } from '../../store/useMediaQuery';
 import { takeKeepSheetClosed, useUi } from '../../store/uiStore';
 import { setRoomMode, useRoomMode } from '../../store/useRoomMode';
 import { useClearances } from '../../store/clearances';
@@ -254,7 +254,7 @@ export function EditorWork({
   // Editor modes (ADR-079, ADR-080). Build & Preview shows 3D; Compose shows the drawing; Settings is a dialog.
   const mode = useUi((s) => s.mode);
   const setMode = useUi((s) => s.setMode);
-  const phone = useMediaQuery('(max-width: 760px)');
+  const phone = useMediaQuery(PHONE);
   // A short screen wider than a phone (844 × 390 landscape, a short desktop window, ADR-295): the view tools go behind
   // Options as on a phone, so the tool row stays one row and the 3D view keeps its height, with no sideways scroll.
   const short = useMediaQuery('(min-width: 761px) and (max-height: 500px)');

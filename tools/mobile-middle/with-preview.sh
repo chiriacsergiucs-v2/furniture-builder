@@ -14,5 +14,6 @@ pnpm exec vite build --outDir "$OUT" --emptyOutDir >/dev/null 2>&1 || { echo "bu
 PID=$!
 trap 'kill $PID 2>/dev/null; wait $PID 2>/dev/null; rm -rf "$OUT"' EXIT
 for _ in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$PORT/furniture-builder/" && break; sleep 0.25; done
+kill -0 $PID 2>/dev/null || { echo "preview failed"; exit 1; }
 export URL="http://localhost:$PORT/furniture-builder/"
 bash -c "$1"

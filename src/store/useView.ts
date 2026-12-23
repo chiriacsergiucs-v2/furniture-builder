@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import { cutlist, hardwareSummary, type CutRow } from '../core/cutlist';
-import { kerfOf } from '../core/design';
+import { DEFAULT_KERF, kerfOf } from '../core/design';
 import { nestingJobs } from '../core/nesting/fromDesign';
 import type { NestJob } from '@furniture-builder/nesting';
 import {
@@ -168,7 +168,7 @@ function makeView({
       owned: split,
       hardware: projectHardware(project, projectModel),
       diagnostics: projectModel.diagnostics,
-      kerf: project.cutting?.kerf ?? 4,
+      kerf: project.cutting?.kerf ?? DEFAULT_KERF,
       jobs: () => projectNestingJobs(project, cutRows, projectModel.materials),
       ...projectSellerChoices(project),
       fixings,
