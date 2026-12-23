@@ -36,14 +36,12 @@ function dropRear(s: Space): Space {
 }
 
 /**
- * The product with nothing that needs an open rear (rear infill, Open both sides of ADR-292) once it has a back, so
+ * The product with no rear infill panel once it has a back, so
  * giving an open piece a back never leaves a design the app refuses to load. The screens that change the back say so.
  */
 export function fitToBack(prod: Product): Product {
   if ((prod.kind !== 'cabinet' && prod.kind !== 'corner') || prod.params.back === 'none')
     return prod;
-  if (prod.kind === 'cabinet' && prod.params.twoFaced)
-    return fitToBack({ ...prod, params: { ...prod.params, twoFaced: undefined } });
   if (!hasRearInfill(prod.params)) return prod;
   return prod.kind === 'cabinet'
     ? { ...prod, params: { ...prod.params, interior: dropRear(prod.params.interior) } }
