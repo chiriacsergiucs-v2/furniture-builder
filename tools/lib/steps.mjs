@@ -202,6 +202,13 @@ export async function pickCatalogRow(scope, text) {
 export async function roomMode(page, on = true, scope = page) {
   // The panel's switch, or the 3D view's Room button when the panel is hidden (a phone's closed sheet).
   const sw = scope.locator('button.room-mode:visible, button.room-toggle:visible').first();
+  // On a phone the 3D view's Room switch sits behind the view row's Options (layout review 2026-12-23, V21).
+  if (!(await sw.isVisible()))
+    await page
+      .locator('.stage-tools details.view-options > summary')
+      .first()
+      .click({ timeout: 1000 })
+      .catch(() => {});
   await sw.waitFor({ state: 'visible', timeout: 5000 });
   if (((await sw.getAttribute('aria-pressed')) === 'true') !== on) await sw.click();
   await page.waitForTimeout(150);

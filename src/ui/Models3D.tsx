@@ -554,10 +554,13 @@ function planAt(e: ReactPointerEvent<SVGGElement>): PointerAt {
 export function PlanModels({
   pm,
   fs,
+  min,
   tapping,
 }: {
   pm: ProjectModel;
   fs: number;
+  /** The smallest readable label size in drawing units (labelFloor). */
+  min: number;
   tapping: boolean;
 }) {
   const selectedId = useDesign((s) => s.selectedItemId);
@@ -641,7 +644,7 @@ export function PlanModels({
             <text
               x={boxCentre(b).x}
               y={boxCentre(b).z}
-              fontSize={Math.min(fs, b.w / 7)}
+              fontSize={Math.max(Math.min(fs, b.w / 7), min)}
               textAnchor="middle"
               dominantBaseline="middle"
             >
@@ -653,7 +656,11 @@ export function PlanModels({
       {target && (
         <g className={`drag-ghost ${target.snap ? 'snapped' : ''}`} aria-hidden="true">
           <rect x={target.box.x} y={target.box.z} width={target.box.w} height={target.box.d} />
-          <text x={target.box.x} y={target.box.z - fs * 0.5} fontSize={fs}>
+          <text
+            x={target.box.x}
+            y={target.box.z - Math.max(fs, min) * 0.5}
+            fontSize={Math.max(fs, min)}
+          >
             {t('From left {x} · From back {z} mm', {
               x: target.position.x,
               z: target.position.z,
@@ -663,8 +670,8 @@ export function PlanModels({
             <text
               className="snap-label"
               x={target.box.x}
-              y={target.box.z + target.box.d + fs * 1.2}
-              fontSize={fs}
+              y={target.box.z + target.box.d + Math.max(fs, min) * 1.2}
+              fontSize={Math.max(fs, min)}
             >
               {target.snap ?? target.hint}
             </text>
@@ -676,7 +683,7 @@ export function PlanModels({
 }
 
 /** The project's models in the front view: labelled dashed boxes (y up is drawn as −y). */
-export function FrontModels({ pm, fs }: { pm: ProjectModel; fs: number }) {
+export function FrontModels({ pm, fs, min }: { pm: ProjectModel; fs: number; min: number }) {
   const selectedId = useDesign((s) => s.selectedItemId);
   const select = useDesign((s) => s.selectItem);
   return (
@@ -702,7 +709,7 @@ export function FrontModels({ pm, fs }: { pm: ProjectModel; fs: number }) {
             <text
               x={boxCentre(b).x}
               y={-boxCentre(b).y}
-              fontSize={Math.min(fs, b.w / 7)}
+              fontSize={Math.max(Math.min(fs, b.w / 7), min)}
               textAnchor="middle"
               dominantBaseline="middle"
             >

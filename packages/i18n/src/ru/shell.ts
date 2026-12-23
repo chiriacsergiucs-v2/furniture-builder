@@ -14,7 +14,7 @@ export const ru_shell = {
   '{n} pieces selected': 'Выбрано изделий: {n}',
   'Selected: {name}': 'Выбрано: {name}',
   '{name}: {n|# piece|# pieces}': '{name}: {n|# изделие|# изделия|# изделий}',
-  'Tap a space to edit it': 'Нажмите на секцию, чтобы изменить её',
+  'Tap a space to edit it': 'Выберите секцию',
   'Name of this project': 'Название проекта',
   'Name of this piece': 'Название изделия',
   Places: 'Разделы',
@@ -91,6 +91,15 @@ export const ru_shell = {
   // Import
   'That file is too large to import (over 20 MB).':
     'Этот файл слишком велик для импорта (больше 20 МБ).',
+  'A space is split into more than {max} parts.':
+    'Пространство разделено более чем на {max} частей.',
+  'A piece holds more than {max} spaces, shelves and drawers.':
+    'Изделие содержит более {max} пространств, полок и ящиков.',
+  'It holds more than {max} spaces and panels in all.':
+    'Всего содержит более {max} пространств и панелей.',
+  'too large to be a backup of this app': 'слишком большой для резервной копии этого приложения',
+  'Furniture Builder does not run inside another page. Open it in its own tab.':
+    'Furniture Builder не работает внутри другой страницы. Откройте его в отдельной вкладке.',
   'That file could not be read as JSON.': 'Этот файл не удалось прочитать как JSON.',
   'The project template could not be saved on this device.':
     'Шаблон проекта не удалось сохранить на этом устройстве.',

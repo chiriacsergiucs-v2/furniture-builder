@@ -64,8 +64,7 @@ const SECTION_TITLE: Record<ShopSection, string> = {
   run: t('Run parts'),
   choose: t('To choose before buying'),
 };
-const UNIT_SHOWN: Record<ShopUnit, string> = {
-  sheet: t('sheets'),
+const UNIT_SHOWN: Record<Exclude<ShopUnit, 'sheet'>, string> = {
   m2: t('m²'),
   m: t('m'),
   piece: t('pcs'),
@@ -420,7 +419,7 @@ function Line({
       <tr className={sellerRow ? 'has-seller' : undefined}>
         <td className="num">
           {l.unit === 'sheet' || l.unit === 'piece' ? l.quantity : l.quantity.toFixed(2)}{' '}
-          {UNIT_SHOWN[l.unit]}
+          {l.unit === 'sheet' ? t('{n|sheet|sheets}', { n: l.quantity }) : UNIT_SHOWN[l.unit]}
         </td>
         <td>{tr(l.label)}</td>
         <td className="note">{tr(l.detail)}</td>

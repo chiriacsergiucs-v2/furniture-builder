@@ -151,18 +151,18 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   wider screens and a fixed one-row bottom nav at ≤ 760 px. Feature Research moved into ⋯.
 - _App bar, one row._ It shows the path to what is open: the name; `‹ Project › piece` for a piece in a project;
   or the variant plus **Save to template** / **Cancel** for a template variant. The template's family name is
-  hidden on phones. It also holds the status dot, Undo, Redo, **Settings** (ADR-080), the theme toggle and ⋯ **More**.
+  hidden on phones. It also holds the status dot, Undo, Redo and ⋯ **More**; Settings, Material, the theme and the
+  account items are in More (N490).
   On a phone the bar wraps to a second row only while a project piece or a template variant is open: the path takes
   the full width under the tools (`src/styles.css:4943-4954`, `App.tsx:618`).
 - _⋯ More._ New…, **Files** (Design or Project file, Front view drawing, Fusion 360 script, Import a file) and
   Feature Research. Catalog template import/export sits in its own _Template files_ menu. The banners are gone.
-- _Modes._ A segmented control under the bar: **Compose · Build & Preview** (ADR-080; remembered per device in
-  `fb:mode`, an old `configure` opens Compose). Build & Preview carries the Checks count. On a phone the row is
-  not shown (`.modes { display: none }`, `src/styles.css:5063-5065`); the bottom nav's Editor and Cut list places
-  switch the mode instead (`App.tsx:637-680`, ADR-241).
+- _Modes._ A segmented control in the bar: **Compose · Cut List** (ADR-080, ADR-297; remembered per device in
+  `fb:mode`, an old `configure` opens Compose). Cut List carries the Checks count. On a phone the control is not
+  shown; the bottom nav's Editor and Cut List places switch the mode instead (ADR-241).
   - Compose: the space or piece editor.
-  - Build & Preview: 3D plus the outputs.
-- _Settings (ADR-080)._ The sliders button in the app bar, and _Settings for <name>_ on each Projects and Single
+  - Cut List: 3D plus the outputs.
+- _Settings (ADR-080)._ ⋯ More › **Settings**, and _Settings for <name>_ on each Projects and Single
   pieces row, open the **Settings** dialog (full screen on phones): what was Configure — the whole-piece editor
   with the steps rail, _Boards, sheets and saw cut_ and Fasteners; for a project: run parts, saw cut and save as a
   template. Changes apply at once. From the list, the row becomes the one open now.
@@ -175,12 +175,14 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   dashed outline follows the pointer, snapped as a dragged piece, with "From left … · From back …". Release on
   the plan adds it (one undo step); release elsewhere or Esc adds nothing. A tap on an item keeps "Tap the plan to
   place" and closes the list. × or Esc closes it.
-- _View switch (ADR-081, ADR-144)._ One view container in Compose and Build & Preview, piece and project alike:
-  `.segmented.small` _View_ in the stage tools reads **2D · 3D · Both** at every width, phones included. Both
-  splits the stage: side by side, stacked when the stage is taller than wide. 3D and Both are disabled without
-  WebGL (title: _3D preview is not available in this browser_). The chosen view stays when the mode changes; the
-  default is 2D below 1500 px and Both from 1500 px. On a phone, in both modes, **Fronts**, **Select**, **Move**
-  and **Turn 90°** stay in the row and every other view tool sits behind **Options** (`inOptions`).
+- _View switch (ADR-081, ADR-144, N501)._ One view container in Compose and Cut List: `.segmented.small` _View_ in
+  the stage tools reads **Front · 3D** (**Plan · 3D** in a project) at every width. The editor opens on 3D, on the
+  drawing without WebGL, where 3D is disabled (_3D preview is not available in this browser_). There is no Both view.
+  On a phone **Fronts**, **Select**, **Move** and **Turn 90°** stay in sight and every other view tool sits behind
+  **Options** (`inOptions`), **Room** and **Clearances** of the 3D view included. The plan's Fronts and Select are
+  checkboxes drawn as pressed buttons, like Fronts in the other views.
+- _Turn the view._ A ⟳ button in the 3D view's lower right corner unfolds turn, tilt and zoom buttons, the tap and
+  keyboard way to what a drag does. The viewer still only selects.
 - _Desktop._ The left panel shows Compose. Build is always the right column. The centre shows the chosen view.
 - _Phone._
   - Compose: the drawing fills the screen, with a bottom sheet over the nav. Its peek row reads _Selected: …_ or
@@ -194,24 +196,24 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
     the 52 dvh one (`src/styles.css:5123, 5822`), and the quick-counts card hides (the editor has the same
     counters).
   - Both modes (ADR-144): the View switch, **Doors and fronts** and an **Options** menu in one row (Exploded 3D,
-    Reset view, Look, Render; on the plan, Snap and Clearances), Fronts and Select on the plan. 3D mounts only
-    while 3D or Both is shown; Both stacks the drawing over 3D.
+    Reset view, Room, Clearances; on the plan, Snap, Move alone and Clearances), Fronts and Select on the plan.
 - _Touch and type (N82)._ Under `pointer: coarse` every control is at least 44 × 44 px (buttons, segmented,
-  tabs, counters, fields, menu rows, summaries, breadcrumbs); a mouse keeps `--control-h` 38. No text is set
+  tabs, counters, fields, menu rows, summaries, breadcrumbs); the low view row keeps its look and takes the tap
+  height outside it, and the quick-count − + are 24 px high (user 2026-12-23). A mouse keeps `--control-h` 38.
+  Control boundaries use `--line-control` (at least 3:1). Drawing labels are at least 11 px. No HTML text is set
   below `--fs-xs` (13 px): badges, chips, tags, step meta and the quick-counts card use it. The result tabs
   wrap to a second row rather than scroll, so Checks is always in sight.
 - _Follow-up (N87, user 2026-10-26)._
   - _Yellow:_ one yellow action per screen: Create a new project (Projects), New piece (Catalog), Next / Done in
-    dialogs, Download CSV (editor). Catalog variant cards use an outline **Open**; the current place tab is green.
+    dialogs, Download CSV (editor). Catalog variant cards have a green **Open**; the current place tab is green.
   - _Quick counts on a phone_ (G-058): the card docked under the 3D view (G-070) has a **Quick counts** button
     that folds it to one row; open by default, the choice kept on this device (`fb:counts3d`). Wide screens
     show no fold button.
-  - _Brand:_ the mark is a link to Projects; on a phone outside the editor the bar also reads **Furniture
-    Builder**.
+  - _Brand:_ the bar has no mark and no app name; **Projects** is the way home (N404).
   - _Projects:_ **Clean up unused pictures** moved to ⋯ More › Files. Row buttons stay on the row's line; a
     small phone drops the row glyph.
   - _Catalog:_ the sticky filter row takes the page colour; on a phone the safety choice, **Save this piece as
-    a template** and **Template files** fold under **More catalog actions**; variant kinds read **Interior
+    a template** and **Template files** fold under **Catalog actions**, with **New piece**, at every width; variant kinds read **Interior
     only** / **New construction**; a room lists its own families first; Start from says **N ready items**.
   - _Wizard:_ **Type** comes before **Size**; Skip's title says what it does.
   - _Settings:_ on a phone the steps rail runs in rows of three.
@@ -235,7 +237,7 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   title and small chips **Work: L**, **Impact: L**, **Necessity: L**; a conflict shows as a warning chip
   **Conflicts: ADR-NNN: why**.
 - _Material sheet (ADR-163)._ A **Material** icon button sits in the header bar tools next to Settings on the
-  editor page (a piece, a project, Build & Preview). It opens the **Material** dialog (phone: full-width sheet):
+  editor page (a piece, a project, Cut List). It opens the **Material** dialog (phone: full-width sheet):
   **Apply to** as a radio row **Part · Item · Group · Whole project** (Group and Whole project only in a project;
   Group disabled with its reason when the piece is in no run and fewer than two are selected), then **Parts** as
   checkable chips (**Fronts, Carcass, Top, Bottom, Sides, Shelves, Dividers, Back, Drawer boxes, Drawer bottoms,
@@ -281,7 +283,7 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
 
 - _Phone editor (ADR-241)._ With a piece or project open, a phone's bottom nav reads **Projects · Catalog · Editor ·
   Cut list**; Cut list shows the results (Checks first when there are errors, else Parts) with a red or amber count,
-  headed by the running estimate; the Compose · Build & Preview row is not shown on phones. In a project, **Edit this
+  headed by the running estimate; the Compose · Cut List control is not shown on phones. In a project, **Edit this
   piece** (card button, peek pencil) keeps the project open, opens the sheet full and shows **Inside this piece**; the
   piece editor screen is **More actions › Open in the piece editor**.
 

@@ -486,12 +486,17 @@ export function MaterialFields() {
             </span>
           </p>
         ))}
-      {scope !== 'part' && (
+      {/* No chip group when there is no part to tick (no item selected). */}
+      {scope !== 'part' && available.length > 0 && (
         <div className="field">
           <span className="field-label" id="material-parts">
             {t('Parts@@material')}
           </span>
-          <div className="segmented multi" role="group" aria-labelledby="material-parts">
+          <div
+            className="segmented multi material-chips"
+            role="group"
+            aria-labelledby="material-parts"
+          >
             {available.map((r) => (
               <button
                 key={r}

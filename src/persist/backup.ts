@@ -53,6 +53,17 @@ type PickerWindow = Window & {
   showDirectoryPicker?: (o?: { mode?: 'readwrite'; id?: string }) => Promise<DirHandle>;
 };
 
+/** The largest backup restored (.zip or folder), and the largest single file in one: far above a real library (S11). */
+export const MAX_BACKUP_BYTES = 1_000_000_000;
+const MAX_BACKUP_FILE_BYTES = 100_000_000;
+
+/** A restore refused unread, said like any other skipped file. */
+const tooLarge = (path: string): RestorePlan => ({
+  actions: [],
+  identical: 0,
+  skipped: [{ path, reason: t('too large to be a backup of this app') }],
+});
+
 const FOLDER_KEY = 'backup-folder';
 const STATUS_KEY = 'backup-status';
 const PERSIST_ASKED_KEY = 'persist-asked';
@@ -473,17 +484,25 @@ export async function restoreFromFolder(): Promise<RestorePlan | 'cancelled'> {
     return 'cancelled';
   }
   const files: BackupFile[] = [];
+  let total = 0;
   for await (const d of root.values()) {
     if (d.kind !== 'directory') continue;
     for await (const f of d.values())
-      if (f.kind === 'file')
-        files.push({ path: `${d.name}/${f.name}`, text: await (await f.getFile()).text() });
+      if (f.kind === 'file') {
+        const path = `${d.name}/${f.name}`;
+        const file = await f.getFile();
+        total += file.size;
+        // Refused whole: a restore of part of a backup would look complete.
+        if (file.size > MAX_BACKUP_FILE_BYTES || total > MAX_BACKUP_BYTES) return tooLarge(path);
+        files.push({ path, text: await file.text() });
+      }
   }
   return restoreFiles(files);
 }
 
 /** Restore a backup .zip (or a set of files picked with their folder names). */
 export async function restoreFromZip(file: File): Promise<RestorePlan> {
+  if (file.size > MAX_BACKUP_BYTES) return tooLarge(file.name);
   const { files, skipped } = unzipStore(new Uint8Array(await file.arrayBuffer()));
   const dec = new TextDecoder();
   const plan = await restoreFiles(files.map((f) => ({ path: f.name, text: dec.decode(f.data) })));

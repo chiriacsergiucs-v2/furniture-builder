@@ -24,7 +24,7 @@ import { AppBar } from './shell/AppBar';
 import { EditorWork } from './shell/EditorWork';
 import { PrintHost } from './shell/PrintHost';
 import { useEditorShortcuts } from './shell/useEditorShortcuts';
-import { usePage } from './shell/usePage';
+import { usePage, type Page } from './shell/usePage';
 
 // Pages opened on demand load on first use (ADR-222).
 const CatalogPage = lazy(() => import('./CatalogPage').then((m) => ({ default: m.CatalogPage })));
@@ -90,8 +90,25 @@ function Notice() {
  * print sheet. Each part reads the store itself, so a change re-renders only the parts that show it; the shell itself
  * holds the page, the open dialog and the start-up work.
  */
+/** The browser title names the place shown (WCAG 2.4.2). */
+function usePageTitle(page: Page) {
+  const name = useDesign((s) => (s.project && !s.editingItemId ? s.project.name : s.design.name));
+  useEffect(() => {
+    const place = {
+      projects: t('Projects'),
+      editor: name,
+      catalog: t('Catalog'),
+      optimizer: t('Cut list optimizer'),
+      info: t('Information and guides'),
+      gaps: 'Gaps',
+    }[page];
+    document.title = `${place} · Furniture Builder`;
+  }, [page, name]);
+}
+
 export function App() {
   const [page, setPage] = usePage();
+  usePageTitle(page);
   const renderOpen = useUi((s) => s.renderOpen);
   const [dialog, setDialog] = useState<null | 'new' | 'wizard' | 'wallfill' | 'roomfill'>(null);
   const openCatalog = () => {

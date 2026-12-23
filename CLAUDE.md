@@ -61,13 +61,14 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   (`pnpm catalog:docs`); `docs/retros/` — retrospectives
 - `.claude/skills/` — `build` (the one flow, ff and auto are its modes), `new-adr`, `next-adr`, `ship-adr`, `verify`, `review`, `debug`, `add-tests`,
   `implement-design`, `design-review`, `add-storage-version`, `add-model-feature` (reserv's `add-endpoint`
-  counterpart), `security-review`, `architect-review`, `ff`, `auto`, `babysit`, `skip-review`, `catch-up`, `maker` (picks the best subagent for each task in a goal file and records it there; user 2026-12-18: "Also update in furniture builder repo"), `goal-builder` (builds the goal file for a request when no goal matches: description, asks, flows, tiered checks, tasks, agents; same request), `ui-rework` (a whole-flow redesign from findings to fixes on one branch and one pull request), `goal-runner` (picks an unfinished goal, runs its disjoint tasks in up to 3 workers, checks once before one final review, one draft pull request per task; it replaced the looping check-and-fix runner on 2026-12-18, `run-checks.mjs` stays; user 2026-11-26: "Create a reusable goal runner that drives this task, and later tasks, to verified completion"), `prompt-to-goal` (turns a simple prompt into a goal file for `goal-runner`; user 2026-11-29: "define a abstract reusable script to apply to any prompt"), `frontend-design`, `caveman`,
+  counterpart), `security-review`, `architect-review`, `ff`, `auto`, `babysit`, `skip-review`, `catch-up`, `maker` (pick and brief subagents), `goal-builder`, `goal-improver`, `cleanup-sweep`, `apf`, `apl`, `pick` (personal skills copied from `ai-config`, user 2026-12-23: "get latest AI config skills, the personal ones, merge them"), `ui-rework` (a whole-flow redesign from findings to fixes on one branch and one pull request), `goal-runner` (drives a `goals/<name>.md` file to verified completion by looping checks and fix agents; user 2026-11-26: "Create a reusable goal runner that drives this task, and later tasks, to verified completion"), `prompt-to-goal` (turns a simple prompt into a goal file for `goal-runner`; user 2026-11-29: "define a abstract reusable script to apply to any prompt"), `frontend-design`, `caveman`,
   the `ecc-*` guidance skills imported from `affaan-m/everything-claude-code` (TypeScript, React, Vite, testing, a11y, errors, security checklist),
   and the health loops `health-bugs`, `health-security`, `health-deps`, `health-cleanup`, `health-reuse` (shared loop in
   `health-bugs/loop.md`; see _Orchestration_)
 - `.claude/agents/` — subagents from the MIT-licensed `maslennikov-ig/claude-code-orchestrator-kit`, by area (health,
   testing, development, database, documentation, infrastructure, meta, research), and `ecc/` — 14 `ecc-*` agents adapted from
-  the MIT-licensed `affaan-m/everything-claude-code` (user 2026-11-26, N383); see _Orchestration_
+  the MIT-licensed `affaan-m/everything-claude-code` (user 2026-11-26, N383), and `reps/` — 15 agents copied from
+  `chiriacsergiucs-v2/REPS` with their licences (user 2026-12-23: "get all the agents from reps"); see _Orchestration_
 - `.github/workflows/ci.yml` — CI; the source of truth for what "passing" means.
   `deploy.yml` publishes `main` to GitHub Pages.
 

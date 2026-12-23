@@ -1,3 +1,5 @@
+import { useLayoutEffect, useState, type RefObject } from 'react';
+
 /** The smallest on-screen size of a plan label, in CSS pixels (G-700, mobile review F4: labels read 3 px on a phone). */
 export const LABEL_FLOOR_PX = 11;
 
@@ -29,4 +31,22 @@ const GLYPH = 0.55;
 export function showsLabel(text: string, sizeMm: number, ownMm: number, widthMm: number): boolean {
   if (sizeMm <= ownMm) return true;
   return text.length * sizeMm * GLYPH <= widthMm;
+}
+
+/** The drawn size of an SVG in CSS pixels, followed through resizes; zero while it is not measured. */
+export function useSvgPx(ref: RefObject<SVGSVGElement | null>): { w: number; h: number } {
+  const [px, setPx] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    if (!svg || typeof ResizeObserver === 'undefined') return;
+    const put = () => {
+      const r = svg.getBoundingClientRect();
+      setPx((o) => (o.w === r.width && o.h === r.height ? o : { w: r.width, h: r.height }));
+    };
+    put();
+    const ro = new ResizeObserver(put);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, [ref]);
+  return px;
 }

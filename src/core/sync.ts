@@ -4,7 +4,8 @@ import { t } from '@furniture-builder/i18n';
 /**
  * What a sync does, decided from three lists: the items saved on this device, the account's records and the links
  * between them (ADR-129). Pure; `src/online/client.ts` carries the actions out. Rules:
- * - an item with no link is uploaded (G-224: everything, silently; G-255: automatic), unless kept on this device only;
+ * - an item with no link is uploaded (G-224: everything, silently; G-255: automatic), unless kept on this device only,
+ *   by this account or by any other account on this device;
  * - an item changed here since the last sync is uploaded when the account still has the revision it started from,
  *   else both are kept (G-226);
  * - an item unchanged here takes the account's newer revision;
@@ -65,6 +66,13 @@ export function contentHash(body: unknown): string {
 
 const linkKey = (table: string, id: string) => `${table}:${id}`;
 
+/**
+ * The items some account on this device keeps "on this device only" (G-255). Another account that has no link of its
+ * own for one does not upload it; "Save to account" gives it that link.
+ */
+export const keptOnDevice = (links: AccountLink[]): Set<string> =>
+  new Set(links.filter((l) => l.deviceOnly).map((l) => linkKey(l.table, l.localId)));
+
 export function planSync(
   locals: LocalItem[],
   remotes: RemoteRecord[],
@@ -72,13 +80,14 @@ export function planSync(
   accountId: string,
 ): SyncAction[] {
   const actions: SyncAction[] = [];
+  const kept = keptOnDevice(links);
   const mine = links.filter((l) => l.accountId === accountId);
   const byLocal = new Map(mine.map((l) => [linkKey(l.table, l.localId), l]));
   const byRemote = new Map(remotes.map((r) => [r.id, r]));
   const present = new Set(locals.map((i) => linkKey(i.table, i.id)));
   for (const item of locals) {
     const link = byLocal.get(linkKey(item.table, item.id));
-    if (link?.deviceOnly) continue;
+    if (link?.deviceOnly || (!link && kept.has(linkKey(item.table, item.id)))) continue;
     if (!link?.remoteId) {
       actions.push({ type: 'create', item });
       continue;

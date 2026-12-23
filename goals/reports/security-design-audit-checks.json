@@ -1,0 +1,82 @@
+[
+  {
+    "id": "C1",
+    "statement": "A security audit report exists and every finding has a severity, a file:line and a status.",
+    "command": null,
+    "exitCode": null,
+    "pass": null,
+    "tail": "docs/research/2026-12-23-security-audit.md"
+  },
+  {
+    "id": "C2",
+    "statement": "A design review report exists for both widths and every finding has a place and a status.",
+    "command": null,
+    "exitCode": null,
+    "pass": null,
+    "tail": "docs/research/2026-12-23-design-review.md"
+  },
+  {
+    "id": "C3",
+    "statement": "Every finding is fixed, or carries a G id with its blocker and cost.",
+    "command": null,
+    "exitCode": null,
+    "pass": null,
+    "tail": "the status column of both reports."
+  },
+  {
+    "id": "C4",
+    "statement": "Types pass.",
+    "command": "pnpm typecheck",
+    "exitCode": 0,
+    "pass": true,
+    "tail": "$ tsc -b --noEmit"
+  },
+  {
+    "id": "C5",
+    "statement": "Lint passes.",
+    "command": "pnpm lint",
+    "exitCode": 0,
+    "pass": true,
+    "tail": "$ eslint . --cache --cache-strategy content"
+  },
+  {
+    "id": "C6",
+    "statement": "Format passes.",
+    "command": "pnpm format:check",
+    "exitCode": 0,
+    "pass": true,
+    "tail": "Checking formatting...\nAll matched files use Prettier code style!\n$ prettier --check --cache --cache-strategy content ."
+  },
+  {
+    "id": "C7",
+    "statement": "Related tests pass.",
+    "command": "git diff --name-only origin/main -- '*.ts' '*.tsx' '*.css' | xargs -r pnpm exec vitest related --run",
+    "exitCode": 0,
+    "pass": true,
+    "tail": "   Duration  247.29s (transform 26.85s, setup 4.11s, import 58.14s, tests 621.53s, environment 86.17s)\n\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package\nNot implemented: navigation to another Document\n(node:15010) [THREE_CJS_DEPRECATED] DeprecationWarning: `require(\"three\")` is deprecated and will be removed.\nReplace `const THREE = require(\"three\")` with `import * as THREE from \"three\"`.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:15738) [THREE_CJS_DEPRECATED] DeprecationWarning: `require(\"three\")` is deprecated and will be removed.\nReplace `const THREE = require(\"three\")` with `import * as THREE from \"three\"`.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:16182) [THREE_CJS_DEPRECATED] DeprecationWarning: `require(\"three\")` is deprecated and will be removed.\nReplace `const THREE = require(\"three\")` with `import * as THREE from \"three\"`.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:16285) [THREE_CJS_DEPRECATED] DeprecationWarning: `require(\"three\")` is deprecated and will be removed.\nReplace `const THREE = require(\"three\")` with `import * as THREE from \"three\"`.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:16312) [THREE_CJS_DEPRECATED] DeprecationWarning: `require(\"three\")` is deprecated and will be removed.\nReplace `const THREE = require(\"three\")` with `import * as THREE from \"three\"`.\n(Use `node --trace-deprecation ...` to show where the warning was created)"
+  },
+  {
+    "id": "C8",
+    "statement": "The build passes.",
+    "command": "pnpm build",
+    "exitCode": 0,
+    "pass": true,
+    "tail": "dist/assets/i18n-ru-DPDNYhtT.js                                           481.13 kB │ gzip: 135.54 kB\ndist/assets/autosave-eOoqsozp.js                                          549.07 kB │ gzip: 176.46 kB\ndist/assets/App-DPTTjx5s.js                                               748.44 kB │ gzip: 238.50 kB\ndist/assets/three-DOj519OM.js                                           1,635.81 kB │ gzip: 436.50 kB\ndist/assets/regency-B1NqXXgM.js                                         2,705.57 kB │ gzip: 647.87 kB\n✓ built in 12.00s\n\nPWA v2.0.0\nmode      generateSW\nprecache  209 entries (8612.84 KiB)\nfiles generated\n  dist/sw.js\n  dist/workbox-2fbc6a65.js\n$ tsc -b && vite build\nGenerated an empty chunk: \"supabase\".\n\n(!) Some chunks are larger than 1100 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit."
+  },
+  {
+    "id": "C9",
+    "statement": "Docs check passes.",
+    "command": "pnpm docs:check",
+    "exitCode": 0,
+    "pass": true,
+    "tail": "321 ADRs (314 implemented), 580 backlog ids, 637 gaps\nOK\nid check: no id this branch added is already on origin/main\n$ python3 -I scripts/check-docs.py && python3 -I -m unittest discover -s scripts -p 'test_*.py' -q && python3 -I -m unittest discover -s tools/catalog -p 'test_*.py' -q\nid check failed: this branch added ids that origin/main already holds: N2. Merge origin/main, give each of your rows, gaps or ADRs the next free id (N3), update every reference to it, then push. `pnpm next-id` lists the next free ids.\nid check: git could not compare this branch with origin/main (fetch main with history first)\n----------------------------------------------------------------------\nRan 66 tests in 13.037s\n\nOK\n----------------------------------------------------------------------\nRan 11 tests in 0.016s\n\nOK"
+  },
+  {
+    "id": "C10",
+    "statement": "An independent review of the fixes has no open finding.",
+    "command": null,
+    "exitCode": null,
+    "pass": null,
+    "tail": "the reviewer's findings list."
+  }
+]

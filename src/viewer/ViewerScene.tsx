@@ -34,6 +34,7 @@ import {
   ShapeGeometry,
   Vector2,
   Vector3,
+  Spherical,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -1200,6 +1201,9 @@ function RoomFloor({ room }: { room: Room }) {
   );
 }
 
+/** One press of a turn button. */
+const TURN_STEP = Math.PI / 12;
+
 export function Fit({ bounds }: { bounds: Box }) {
   const { camera, size: view } = useThree();
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -1243,6 +1247,24 @@ export function Fit({ bounds }: { bounds: Box }) {
     controls.current?.update();
     invalidate();
   }, [fitRequest, camera]);
+  // Turn and zoom by button (accessibility review A7): the camera only, round the same target as a drag.
+  const viewStep = useViewStore((s) => s.viewStep);
+  const seenStep = useRef(viewStep);
+  useEffect(() => {
+    const c = controls.current;
+    if (!viewStep || viewStep === seenStep.current || !c) return;
+    seenStep.current = viewStep;
+    const at = new Spherical().setFromVector3(camera.position.clone().sub(c.target));
+    const s = viewStep.step;
+    at.theta += s === 'left' ? -TURN_STEP : s === 'right' ? TURN_STEP : 0;
+    at.phi += s === 'up' ? -TURN_STEP : s === 'down' ? TURN_STEP : 0;
+    at.phi = Math.min(Math.PI - 0.01, Math.max(0.01, at.phi));
+    const r = at.radius * (s === 'in' ? 0.8 : s === 'out' ? 1.25 : 1);
+    at.radius = Math.min(c.maxDistance, Math.max(c.minDistance, r));
+    camera.position.setFromSpherical(at).add(c.target);
+    c.update();
+    invalidate();
+  }, [viewStep, camera]);
   return (
     <OrbitControls
       ref={controls}

@@ -6,6 +6,8 @@ import { usePieceList } from '../../store/pieceListStore';
 import { useProblem } from '../../store/problemStore';
 import { useMediaQuery } from '../../store/useMediaQuery';
 import { takeKeepSheetClosed, useUi } from '../../store/uiStore';
+import { setRoomMode, useRoomMode } from '../../store/useRoomMode';
+import { useClearances } from '../../store/clearances';
 import { useViewStore } from '../../store/viewStore';
 import {
   scrollToBlock,
@@ -141,9 +143,48 @@ function StageTools({
             {t('Reset view')}
           </button>
         )}
+        {/* The 3D view's own Room and Clearances, off the model on a small screen (layout review V21). */}
+        {compact && inProject && shows3d(shown) && !showsDrawing(shown) && <Tools3d />}
       </ViewOptions>
     </div>
   );
+}
+
+/** Room mode and the clearance zones of the 3D view, as Options rows. */
+function Tools3d() {
+  const roomMode = useRoomMode();
+  const [zonesOn, setZonesOn] = useClearances();
+  const hasPieces = useDesign((s) => !!s.project?.items.length);
+  return (
+    <>
+      <button
+        type="button"
+        className="btn sm outline room-toggle"
+        aria-pressed={roomMode}
+        title={t('Edit the room and its walls; the piece tools come back when it is off')}
+        onClick={() => setRoomMode(!roomMode)}
+      >
+        {t('Room')}
+      </button>
+      {hasPieces && (
+        <button
+          type="button"
+          className="btn sm outline zones-toggle"
+          aria-pressed={zonesOn}
+          title={t('Show clearance zones in 3D')}
+          onClick={() => setZonesOn(!zonesOn)}
+        >
+          {t('Clearances')}
+        </button>
+      )}
+    </>
+  );
+}
+
+/** The screen's one heading, for a screen reader: the open project's or piece's name (accessibility review A11). */
+function EditorTitle() {
+  const name = useDesign((s) => (s.project && !s.editingItemId ? s.project.name : s.design.name));
+  return <h1 className="sr-only">{name}</h1>;
 }
 
 /**
@@ -470,6 +511,7 @@ export function EditorWork({
       className={`work mode-${mode} ${sheetOpen ? 'sheet-open' : ''} ${sheetStop === 'full' ? 'sheet-full' : ''}${outLensOn ? ' out-lens' : ''}`}
       hidden={!active}
     >
+      <EditorTitle />
       <aside className="side" aria-label={t('Compose')} ref={sideRef}>
         <div className="sheet-peek-row">
           {phone && <SheetHandle stop={sheetStop} onStop={setSheetStop} />}
@@ -576,7 +618,12 @@ export function EditorWork({
             data-seams={seams ?? undefined}
             data-lit={lit ?? undefined}
           >
-            <ViewerSlot mount={mount3d} has3d={has3d} countDock={countDock} />
+            <ViewerSlot
+              mount={mount3d}
+              has3d={has3d}
+              countDock={countDock}
+              slimTools={phone || short}
+            />
           </div>
         </div>
       </section>

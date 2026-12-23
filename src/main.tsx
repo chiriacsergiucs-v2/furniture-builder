@@ -20,6 +20,7 @@ import { applyTheme } from './store/useTheme';
 import { applyThemeVars } from './store/themeVars';
 import { applyThemeColours } from './store/themeColours';
 import { installCutTitles } from './ui/cutTitle';
+import { isFramed } from './ui/framed';
 import { registerSW } from 'virtual:pwa-register';
 
 applyTheme();
@@ -33,6 +34,16 @@ installCutTitles();
  */
 async function start(): Promise<void> {
   await langReady;
+  if (isFramed(window)) {
+    const open = Object.assign(document.createElement('a'), {
+      href: window.location.href,
+      target: '_blank',
+      rel: 'noopener',
+      textContent: t('Furniture Builder does not run inside another page. Open it in its own tab.'),
+    });
+    document.getElementById('root')!.append(open);
+    return;
+  }
   const { App } = await import('./ui/App');
   const { startAutosave } = await import('./store/autosave');
   createRoot(document.getElementById('root')!).render(

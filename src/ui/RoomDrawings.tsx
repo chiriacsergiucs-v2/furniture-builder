@@ -1,6 +1,6 @@
 // The project's plan and room front view (ADR-022, ADR-056, ADR-059, ADR-065): moved out of Project.tsx unchanged (cleanup audit 2026-11-09, item 13).
 import { svgId } from './svgId';
-import { labelFloorMm, showsLabel } from './labelFloor';
+import { labelFloorMm, showsLabel, useSvgPx } from './labelFloor';
 import { lockedAxes } from '../core/sizeLock';
 import { t, tr } from '@furniture-builder/i18n';
 import {
@@ -151,20 +151,8 @@ export function RoomPlan({
   const tapItem = useDesign((s) => s.tapItem);
   const [hover, setHover] = useState<{ x: number; z: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  // The plan's rendered size, so its piece labels never shrink below a readable floor on a phone (G-700, F4).
-  const [svgPx, setSvgPx] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
-  useLayoutEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || typeof ResizeObserver === 'undefined') return;
-    const put = () => {
-      const r = svg.getBoundingClientRect();
-      setSvgPx((o) => (o.w === r.width && o.h === r.height ? o : { w: r.width, h: r.height }));
-    };
-    put();
-    const ro = new ResizeObserver(put);
-    ro.observe(svg);
-    return () => ro.disconnect();
-  }, []);
+  // The plan's rendered size, so its labels never shrink below a readable floor on a phone (G-700, F4).
+  const svgPx = useSvgPx(svgRef);
   const room = useDesign((s) => s.project?.room);
   const drawing = useDesign((s) => s.drawingRoom);
   const wallPick = useDesign((s) => s.roomWall);
@@ -331,7 +319,7 @@ export function RoomPlan({
   const pad = span * 0.1,
     fs = span / 40,
     dfs = span / 32;
-  // Piece labels render at least 11 CSS px tall, whatever the room's span (G-700, F4).
+  // Every label renders at least 11 CSS px tall, whatever the room's span (G-700, F4; accessibility review A8).
   const labelMin = labelFloorMm(svgPx.w, svgPx.h, x1 - x0 + pad * 2.4, z1 - z0 + pad * 2.8);
   const sel =
     pm.pieces.find((p) => p.item.id === selectedId)?.bounds ??
@@ -487,10 +475,11 @@ export function RoomPlan({
         {planPicture && (
           <PlanPictureLayer pp={planPicture} rect={pictureRect} taps={scaling} fs={fs} />
         )}
-        {project && <SetTags project={project} pm={pm} fs={fs} />}
+        {project && <SetTags project={project} pm={pm} fs={fs} min={labelMin} />}
         {room ? (
           <>
             <RoomOutline
+              min={labelMin}
               room={room}
               fs={fs}
               traced={!!pictureRect && !planPicture?.hidden}
@@ -500,14 +489,14 @@ export function RoomPlan({
             {project &&
               setRooms(project).map((sr) => (
                 <g key={sr.set.id} className="set-room" aria-label={sr.set.name}>
-                  <RoomOutline room={sr.room} fs={fs} />
+                  <RoomOutline room={sr.room} fs={fs} min={labelMin} />
                 </g>
               ))}
           </>
         ) : (
           <>
             <line className="wall" x1={x0 - pad} y1={0} x2={x1 + pad} y2={0} />
-            <text className="wall-label" x={x0} y={-pad * 0.5} fontSize={fs}>
+            <text className="wall-label" x={x0} y={-pad * 0.5} fontSize={Math.max(fs, labelMin)}>
               {t('Back wall')}
             </text>
           </>
@@ -758,7 +747,7 @@ export function RoomPlan({
         {/* Sink and hob cut-outs and worktop corner joints (ADR-205), from the core. */}
         {project && <PlanKitchenMarks project={project} pieces={pm.pieces} fs={fs} />}
         {project && <ConnectionTicks project={project} pieces={pm.pieces} fs={fs} />}
-        <PlanModels pm={pm} fs={fs} tapping={tapping} />
+        <PlanModels pm={pm} fs={fs} min={labelMin} tapping={tapping} />
         {pm.blocked
           .filter((c) => c.itemId === selectedId)
           .map((c, i) => (
@@ -780,7 +769,7 @@ export function RoomPlan({
         {target && (
           <g className={`drag-ghost ${target.snap ? 'snapped' : ''}`} aria-hidden="true">
             <rect x={target.box.x} y={target.box.z} width={target.box.w} height={target.box.d} />
-            <text x={target.box.x} y={target.box.z - fs * 0.5} fontSize={fs}>
+            <text x={target.box.x} y={target.box.z - fs * 0.5} fontSize={Math.max(fs, labelMin)}>
               {t('From left {x} · From back {z} mm', {
                 x: target.position.x,
                 z: target.position.z,
@@ -790,23 +779,35 @@ export function RoomPlan({
               <text
                 className="snap-label"
                 x={target.box.x}
-                y={target.box.z + target.box.d + fs * 1.2}
-                fontSize={fs}
+                y={target.box.z + target.box.d + Math.max(fs, labelMin) * 1.2}
+                fontSize={Math.max(fs, labelMin)}
               >
                 {[target.snap.label, ...target.snap.notes].join(' · ')}
               </text>
             )}
           </g>
         )}
-        <Dim x1={x0} x2={x1} y={z1 + pad * 0.7} fontSize={dfs} label={`${x1 - x0}`} />
-        <DimV y1={z0} y2={z1} x={x0 - pad * 0.6} fontSize={dfs} label={`${z1 - z0}`} />
+        <Dim
+          x1={x0}
+          x2={x1}
+          y={z1 + pad * 0.7}
+          fontSize={Math.max(dfs, labelMin)}
+          label={`${x1 - x0}`}
+        />
+        <DimV
+          y1={z0}
+          y2={z1}
+          x={x0 - pad * 0.6}
+          fontSize={Math.max(dfs, labelMin)}
+          label={`${z1 - z0}`}
+        />
         {sel && (
           <>
             <Dim
               x1={sel.x}
               x2={sel.x + sel.w}
               y={sel.z + sel.d + pad * 0.3}
-              fontSize={dfs * 0.85}
+              fontSize={Math.max(dfs * 0.85, labelMin)}
               label={`${sel.w}`}
               subtle
             />
@@ -814,7 +815,7 @@ export function RoomPlan({
               y1={sel.z}
               y2={sel.z + sel.d}
               x={sel.x + sel.w + pad * 0.3}
-              fontSize={dfs * 0.85}
+              fontSize={Math.max(dfs * 0.85, labelMin)}
               label={`${sel.d}`}
               subtle
             />
@@ -832,13 +833,14 @@ export function RoomPlan({
         )}
         {/* The handle of the selected room wall (ADR-308). */}
         {room && wallPick !== null && wallPick < room.outline.length && !tapping && (
-          <WallHandle room={room} wall={wallPick} fs={fs} toRoom={toRoom} />
+          <WallHandle room={room} wall={wallPick} fs={fs} min={labelMin} toRoom={toRoom} />
         )}
         {/* The turn handle of the one selected piece (ADR-169); last in the drawing, so nothing covers its knob. */}
         {turnPc && (
           <TurnHandle
             pc={turnPc}
             fs={fs}
+            min={labelMin}
             turn={turn?.id === turnPc.item.id ? turn : null}
             onPress={(e) => {
               if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -891,7 +893,17 @@ function LockBadge({ x, y, size }: { x: number; y: number; size: number }) {
 }
 
 /** A value set's name over its pieces on the plan (ADR-167). */
-function SetTags({ project, pm, fs }: { project: Project; pm: ProjectModel; fs: number }) {
+function SetTags({
+  project,
+  pm,
+  fs,
+  min,
+}: {
+  project: Project;
+  pm: ProjectModel;
+  fs: number;
+  min: number;
+}) {
   const sets = project.variableSets ?? [];
   if (!sets.length) return null;
   const rooms = new Map(setRooms(project).map((sr) => [sr.set.id, sr.room]));
@@ -908,7 +920,13 @@ function SetTags({ project, pm, fs }: { project: Project; pm: ProjectModel; fs: 
           ? Math.min(...room.outline.map((p) => p[1]))
           : Math.min(...pcs.map((pc) => pc.bounds.z));
         return (
-          <text key={set.id} className="set-tag" x={x} y={z - fs * 0.6} fontSize={fs * 1.1}>
+          <text
+            key={set.id}
+            className="set-tag"
+            x={x}
+            y={z - fs * 0.6}
+            fontSize={Math.max(fs * 1.1, min)}
+          >
             {set.name}
           </text>
         );
@@ -921,11 +939,14 @@ function SetTags({ project, pm, fs }: { project: Project; pm: ProjectModel; fs: 
 function RoomOutline({
   room,
   fs,
+  min,
   traced,
   pick,
 }: {
   room: Room;
   fs: number;
+  /** The smallest label size, in drawing units. */
+  min: number;
   traced?: boolean;
   /** Tap a wall to choose it for editing (ADR-308); absent while a tap mode is on. */
   pick?: (i: number) => void;
@@ -965,7 +986,13 @@ function RoomOutline({
               className="wall-label"
               x={(a[0] + b[0]) / 2}
               y={(a[1] + b[1]) / 2}
-              fontSize={fs * 0.8}
+              fontSize={Math.max(fs * 0.8, min)}
+              // A side wall's label runs along the wall, so it stays inside the drawing at the floor size.
+              transform={
+                Math.abs(a[0] - b[0]) < Math.abs(a[1] - b[1])
+                  ? `rotate(-90 ${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2})`
+                  : undefined
+              }
               textAnchor="middle"
               dominantBaseline="middle"
             >{`${t('Wall {n}', { n: i + 1 })} · ${wallLength(room, i)}`}</text>
@@ -998,7 +1025,7 @@ function RoomOutline({
               <text
                 x={boxCentre(b).x}
                 y={b.z + b.d}
-                fontSize={fs * 0.6}
+                fontSize={Math.max(fs * 0.6, min)}
                 textAnchor="middle"
                 dominantBaseline="hanging"
               >
@@ -1054,6 +1081,7 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
     setBoxState(v);
   };
   const svgRef = useRef<SVGSVGElement>(null);
+  const svgPx = useSvgPx(svgRef);
   const toFront = (e: { clientX: number; clientY: number }) => {
     const m = svgRef.current?.getScreenCTM();
     if (!m) return null;
@@ -1175,6 +1203,7 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
   const span = Math.max(x1 - x0, top, 1000);
   const pad = span * 0.1,
     dfs = span / 32;
+  const labelMin = labelFloorMm(svgPx.w, svgPx.h, x1 - x0 + pad * 2.4, top + pad * 2.8);
   const Y = (y: number, h: number) => -(y + h);
   // Painted back to front so nearer panels cover the ones behind them.
   const parts = pm.pieces.flatMap((pc) =>
@@ -1424,16 +1453,28 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
         )}
         {project && <FrontConnectionTicks project={project} pieces={pm.pieces} fs={span / 40} />}
         {project && <FrontCutoutMarks project={project} pieces={pm.pieces} />}
-        <FrontModels pm={pm} fs={span / 40} />
-        <Dim x1={x0} x2={x1} y={pad * 0.6} fontSize={dfs} label={`${x1 - x0}`} />
-        <DimV y1={0} y2={-top} x={x0 - pad * 0.6} fontSize={dfs} label={`${top}`} />
+        <FrontModels pm={pm} fs={span / 40} min={labelMin} />
+        <Dim
+          x1={x0}
+          x2={x1}
+          y={pad * 0.6}
+          fontSize={Math.max(dfs, labelMin)}
+          label={`${x1 - x0}`}
+        />
+        <DimV
+          y1={0}
+          y2={-top}
+          x={x0 - pad * 0.6}
+          fontSize={Math.max(dfs, labelMin)}
+          label={`${top}`}
+        />
         {sel && (
           <g ref={selDimsRef}>
             <Dim
               x1={sel.x}
               x2={sel.x + sel.w}
               y={Y(sel.y, sel.h) - pad * 0.3}
-              fontSize={dfs * 0.85}
+              fontSize={Math.max(dfs * 0.85, labelMin)}
               label={`${sel.w}`}
               subtle
             />
@@ -1441,7 +1482,7 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
               y1={-sel.y}
               y2={Y(sel.y, sel.h)}
               x={sel.x + sel.w + pad * 0.3}
-              fontSize={dfs * 0.85}
+              fontSize={Math.max(dfs * 0.85, labelMin)}
               label={`${sel.h}`}
               subtle
             />
