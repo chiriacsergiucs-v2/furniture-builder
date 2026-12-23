@@ -246,6 +246,12 @@ function rowProblems(table: RowTable, row: Record<string, unknown>): string[] {
 /** The tables an account link can name (`LocalTable`, ADR-128). */
 const LINK_TABLES: readonly string[] = ['designs', 'templates', 'images'];
 
+/** The copy number of a file "Keep files" set aside (`X.kept.json` = 1, `X.kept-2.json` = 2 …); 0 for every other file. */
+const keptCopy = (path: string): number => {
+  const m = /\.kept(?:-(\d+))?\.json$/.exec(path);
+  return m ? Number(m[1] ?? 1) : 0;
+};
+
 /** What a restore stores: whole documents for designs, projects and templates, stored rows for the rest. */
 type RestoreAction =
   | { table: 'designs'; design: Design }
@@ -285,7 +291,8 @@ const print = (doc: unknown): string => {
  * designs still find their pictures, and only when they have their table's shape (G-542). Invalid files are listed
  * by name, never thrown. An account link (ADR-311) is restored only when the item it names was restored by this same
  * restore under its own id: a link to an item that is not here, or to another item under the same id, would make the
- * next sync move the account's record to its Trash or overwrite it.
+ * next sync move the account's record to its Trash or overwrite it. A copy set aside by "Keep files" (`X.kept.json`)
+ * loses to the current file, whatever the order the files are read in (N573).
  */
 export function planRestore(files: BackupFile[], existing: Existing): RestorePlan {
   const plan: RestorePlan = { actions: [], skipped: [], identical: 0 };
@@ -308,7 +315,13 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
   /** Items this restore brings back under their own id, by table (`designs:<id>`): what an account link may name. */
   const restoredHere = new Set<string>();
   const links: { row: Record<string, unknown>; path: string; key: string }[] = [];
-  for (const f of files) {
+  // A folder is read in any order: the files a backup writes come first, so one set aside by "Keep files" never takes
+  // the key or the id of the current one (N573); of those set aside, the latest copy comes first.
+  const rank = (f: BackupFile) => {
+    const n = keptCopy(f.path);
+    return n ? 1 / n : 0;
+  };
+  for (const f of [...files].sort((a, b) => rank(a) - rank(b))) {
     const table = BACKUP_TABLES.find(([t]) => f.path.startsWith(`${t}/`))?.[0];
     if (!table || !f.path.endsWith('.json')) {
       plan.skipped.push({ path: f.path, reason: t('not part of a backup') });

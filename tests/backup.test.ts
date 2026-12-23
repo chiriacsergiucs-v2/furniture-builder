@@ -108,6 +108,33 @@ describe('restore plan (ADR-133, G-244)', () => {
     expect(second.identical).toBe(1);
   });
 
+  it('a copy set aside by "Keep files" loses to the current file, whatever the read order (N573)', () => {
+    const none = { designs: [], projects: [], templates: [], keys: {} };
+    const price = (amount: number) =>
+      encodeRow({ id: 'board:oak', unit: 'm2', amount, updatedAt: '2026-12-23T00:00:00.000Z' });
+    const a = design(0);
+    const files = [
+      { path: 'prices/board_oak.kept.json', text: price(100) },
+      { path: 'prices/board_oak.kept-2.json', text: price(200) },
+      { path: 'prices/board_oak.json', text: price(300) },
+      { path: `designs/${a.id}.kept.json`, text: encodeRow({ ...a, name: 'Old' }) },
+      { path: `designs/${a.id}.json`, text: encodeRow(a) },
+    ];
+    for (const order of [files, [...files].reverse()]) {
+      const p = planRestore(order, none);
+      expect(p.skipped).toEqual([]);
+      const rows = p.actions.flatMap((x) => (x.table === 'prices' ? [x.row.amount] : []));
+      expect(rows).toEqual([300]);
+      // A design set aside comes back as a copy; the current one keeps the id.
+      const designs = p.actions.flatMap((x) => (x.table === 'designs' ? [x.design] : []));
+      expect(designs.map((d) => d.name)).toEqual([a.name, 'Old']);
+      expect(designs.map((d) => d.id === a.id)).toEqual([true, false]);
+    }
+    // With no current file, the latest copy is the one restored.
+    const kept = planRestore(files.slice(0, 2), none).actions;
+    expect(kept.flatMap((x) => (x.table === 'prices' ? [x.row.amount] : []))).toEqual([200]);
+  });
+
   it('a restored item keeps its id when nothing on the device uses it, else gets a new one (G-282)', () => {
     const a = design(0);
     const b = design(1);
