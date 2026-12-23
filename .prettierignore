@@ -31,4 +31,5 @@ goals/reports/
 .claude/skills/cleanup-sweep/
 .claude/skills/goal-builder/
 .claude/skills/goal-improver/
+.claude/skills/goal-runner/CHECKPOINTS.md
 .claude/skills/pick/
