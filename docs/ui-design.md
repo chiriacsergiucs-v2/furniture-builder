@@ -148,15 +148,15 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
 
 - _Places._ **Projects** (the bare address and `#projects`: Home and the Library dialog merged, with Import a
   file and Clean up unused pictures), **Catalog** and **Editor**. They are tabs in the top bar (`nav.places`) on
-  wider screens and a fixed one-row bottom nav at ≤ 760 px. Feature Research moved into ⋯.
+  wider screens and a fixed one-row bottom nav at ≤ 760 px.
 - _App bar, one row._ It shows the path to what is open: the name; `‹ Project › piece` for a piece in a project;
   or the variant plus **Save to template** / **Cancel** for a template variant. The template's family name is
   hidden on phones. It also holds the status dot, Undo, Redo and ⋯ **More**; Settings, Material, the theme and the
   account items are in More (N490).
   On a phone the bar wraps to a second row only while a project piece or a template variant is open: the path takes
   the full width under the tools (`src/styles.css:4943-4954`, `App.tsx:618`).
-- _⋯ More._ New…, **Files** (Design or Project file, Front view drawing, Fusion 360 script, Import a file) and
-  Feature Research. Catalog template import/export sits in its own _Template files_ menu. The banners are gone.
+- _⋯ More._ New…, **Files** (Design or Project file, Front view drawing, Fusion 360 script, Import a file).
+  Catalog template import/export sits in its own _Template files_ menu. The banners are gone.
 - _Modes._ A segmented control in the bar: **Compose · Cut List** (ADR-080, ADR-297; remembered per device in
   `fb:mode`, an old `configure` opens Compose). Cut List carries the Checks count. On a phone the control is not
   shown; the bottom nav's Editor and Cut List places switch the mode instead (ADR-241).
@@ -224,7 +224,7 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   - _3D:_ the viewer mounts only while the editor is the page shown (ADR-014).
 - _Output actions._ **Download CSV** (the one primary button) and **Print** sit on top of the Parts tab, and
   are still disabled while there are errors (ADR-008).
-- _Gaps page (ADR-101)._ ⋯ More › **Gaps** opens `#gaps`, built like Feature Research: heading **Gaps**, a hint
+- _Gaps page (ADR-101)._ ⋯ More › **Gaps** opens `#gaps`: heading **Gaps**, a hint
   saying the ledger is the one built into this version of the app, **Back to the editor**, status tiles (Open,
   Acknowledged, Moved to an ADR, Done, Marked by you), a search box, status filter chips (Open on by default) and
   **Copy decisions (N)**, the page's one yellow button. Each gap is a card that expands to every ledger field, with

@@ -380,7 +380,7 @@ ADR-265) and rejected ones (ADR-063).
 - **Versions of deleted projects** — Under History: restore one as a new project, or delete it with a tap. (ADR-211)
 - **Resize the phone sheet** — Drag the handle to collapsed, half or full screen; arrow keys step. (ADR-211)
 - **Own glyphs for Fill a wall and Fill the room** (ADR-211)
-- **Back to the editor only with a design open** — On the Gaps and Research pages, as in the Catalog. (ADR-211)
+- **Back to the editor only with a design open** — On the Gaps page, as in the Catalog. (ADR-211)
 - **Add a piece from a list with pictures** (ADR-094)
 - **Tap the plan to place** (ADR-056)
 - **Drag a catalog item onto the plan** (ADR-094)
@@ -460,20 +460,19 @@ ADR-265) and rejected ones (ADR-063).
 
 - **English or Russian** (ADR-153)
 - **Every screen translated** (ADR-154)
-- **Catalog, wizard and research translated** (ADR-155)
+- **Catalog and wizard translated** (ADR-155)
 - **Problem messages translated** (ADR-156)
 - **Print language: Romanian, Russian or English** (ADR-157)
 
 ### Information
 
 - **Information and guides page** (ADR-158)
-- **Feature Research** — Research features still left to build, and competitors. (ADR-043, ADR-092, ADR-110, ADR-149, ADR-152, ADR-184)
 - **Gaps page** — Gaps with rough work, impact and necessity ratings, filters, and an issue and a fix line each. (ADR-101, ADR-187)
 - **Gap marks in a file** — Export marks and Import marks move your gap marks between devices; the newer mark wins. (ADR-212)
 - **Info buttons** (ADR-080, ADR-113)
 - **Arrow keys in segmented controls** — Tab reaches the chosen option; the arrow keys, Home and End move and choose, in every segmented control. (ADR-202)
 - **Light and dark themes** (ADR-030)
-- **Honest information pages** — Back to the editor shows only with a design open; Import marks says how many marks were kept because yours are newer; Research and Gaps keep unsaved ids until they are saved (ADR-266)
+- **Honest information pages** — Back to the editor shows only with a design open; Import marks says how many marks were kept because yours are newer; Gaps keeps unsaved ids until they are saved (ADR-266)
 - **One control height and heading scale** — Controls share one height and button labels never wrap; headings and spacing follow shared tokens (ADR-114, ADR-115, ADR-116, ADR-120)
 
 ### Under the hood
@@ -487,7 +486,7 @@ No screen of their own; each line states its ADR's title.
 - **Catalog feed** — A scheduled search-and-extract job with a local PDF extractor, gated by a pull request (ADR-029, ADR-052)
 - **Backend choice** — Backend, sign-in provider and database (ADR-127); secure sessions, content security policy and online requests (ADR-131, ADR-233)
 - **Architecture** — Lint-enforced layer boundaries (ADR-219); persistence behind the store (ADR-223); a viewer free of UI imports (ADR-230); room and seating sizing rules in core (ADR-232); a simpler design store (ADR-231); stable diagnostic codes (ADR-225); nesting as an internal module with golden layouts (ADR-228); saved rows validated before duplicating (ADR-227); one commit path for project changes (ADR-226)
-- **Performance** — Memoised placed pieces (ADR-221); split bundle with lazy pages and research data (ADR-222); shared viewer materials and merged panel edges (ADR-238); language dictionary loaded before the app, Russian lazy for English (ADR-229)
+- **Performance** — Memoised placed pieces (ADR-221); split bundle with lazy pages (ADR-222); shared viewer materials and merged panel edges (ADR-238); language dictionary loaded before the app, Russian lazy for English (ADR-229)
 - **Housekeeping** — Agent contracts stay runtime-neutral (ADR-017); research tests and dead code removed (ADR-150, ADR-236); browser test dependency declared (ADR-237); feature-tree details completed (ADR-183); layout bug fixes from the 2026-10-27 critique (ADR-115, ADR-120)
 
 ## Develop
