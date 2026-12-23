@@ -1647,18 +1647,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-734: Project made from a set drops run parts
-
-- Status: Open
-- Origin: Must fixes 2026-12-23 (N566)
-- Missing: projectFromSet discards runParts; with automatic run parts off, remapped worktop joints and edges would likely be pruned (inferred, untested).
-- Request: All Must rows
-- Questions: none
-- Suggested pick: Test it, then keep and remap run parts
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
 ### G-735: find-it scripts keep force clicks, and phone layout issues seen in screenshots
 
 - Status: Open

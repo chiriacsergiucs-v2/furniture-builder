@@ -18,8 +18,12 @@ import {
   type RunHandle,
   type RunRequest,
   type RunSink,
+  TRIM_KINDS,
+  type RunPart,
+  type TrimKind,
 } from './projectDoc';
 import { pruneRunExtras } from './projectRuns';
+import { planRuns } from './projectWorktops';
 import { evaluateVariables, readTarget, writeTarget } from './variables';
 import type { Design } from './types';
 import type { VariableSet } from './setRoom';
@@ -474,6 +478,25 @@ function syncRunExtras(before: Project, next: Project, members: Set<string>): Pr
 }
 
 /**
+ * The project with run parts carried over from another size of its pieces (G-734): each is planned again, so it fits
+ * the pieces, and keeps its own board (a trim's board is its request's, ADR-075). One that can no longer be made is
+ * left out.
+ */
+function withRunParts(project: Project, stored: RunPart[]): Project {
+  if (!stored.length) return project;
+  const planned = new Map(
+    planRuns({ ...project, runParts: stored }, { sides: true }).parts.map((r) => [r.key, r]),
+  );
+  const runParts = stored.flatMap((was) => {
+    const r = planned.get(was.key);
+    if (!r) return [];
+    const trim = TRIM_KINDS.includes(r.kind as TrimKind);
+    return [trim ? r : { ...r, material: was.material }];
+  });
+  return { ...project, runParts };
+}
+
+/**
  * The whole project at a set's values as its own project (ADR-167): every piece not in a set plus the set's
  * duplicates at their originals' positions, the set's values as set 1, no sets, the room, settings, groups and run
  * requests pruned to the surviving pieces. New ids (ADR-011). Null for an unknown or incomplete set.
@@ -536,15 +559,17 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
     expr: set.values[v.id] ?? v.expr,
   }));
   const stamp = now.toISOString();
-  const {
-    variableSets: _vs,
-    runParts: _rp,
-    runPartsRemoved: _rr,
-    ...rest
-  } = structuredClone(project);
+  const { variableSets: _vs, runParts, runPartsRemoved, ...rest } = structuredClone(project);
   void _vs;
-  void _rp;
-  void _rr;
+  /** Stored run parts over the new ids; those of a piece that is not in the copy are left out. */
+  const moved = (runParts ?? []).flatMap((rp) => {
+    const key = mapKey(rp.key ?? rp.id);
+    if (!key) return [];
+    const { changed: _c, ...part } = rp;
+    void _c;
+    return [{ ...part, id: key, key, ...(rp.from ? { from: keep(rp.from) } : {}) }];
+  });
+  const removed = (runPartsRemoved ?? []).flatMap((k) => mapKey(k) ?? []);
   const next: Project = {
     ...rest,
     id: newId(),
@@ -623,5 +648,9 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
         }
       : {}),
   };
-  return pruneModelBases(pruneRunExtras(pruneGroups(next)));
+  const pruned = pruneModelBases(pruneRunExtras(pruneGroups(next)));
+  return withRunParts(
+    { ...pruned, ...(removed.length ? { runPartsRemoved: removed } : {}) },
+    moved,
+  );
 }

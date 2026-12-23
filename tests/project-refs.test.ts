@@ -4,6 +4,7 @@ import { templates, validateDesign } from '../src/core/design';
 import { mergeItems } from '../src/core/merge';
 import type { ModelItem } from '../src/core/model3d';
 import { carryEdits } from '../src/core/ownEdits';
+import { planRuns } from '../src/core/projectWorktops';
 import {
   makeItem,
   newProject,
@@ -91,6 +92,33 @@ describe('projectFromSet', () => {
     expect(saved.runRequests).toEqual([]);
     expect(saved.worktopJoints ?? []).toEqual([]);
     expect(saved.worktopEdges ?? []).toEqual([]);
+  });
+});
+
+describe('projectFromSet run parts (G-734)', () => {
+  it('keeps them over the new ids, sized to the set, with automatic run parts off', () => {
+    const { p, setId, ids } = withSet();
+    const planned = planRuns(p).parts.filter((r) => r.from!.every((id) => ids.includes(id)));
+    const worktop = planned.find((r) => r.kind === 'worktop')!;
+    const key = worktop.key!;
+    const source: Project = {
+      ...p,
+      runSettings: { scribe: 0, auto: false },
+      runParts: planned,
+      worktopEdges: [{ key, kind: 'square' }],
+    };
+    valid(source);
+    const saved = projectFromSet(source, setId)!;
+    valid(saved);
+    const newKey = `worktop|${saved.items.map((i) => i.id).join(',')}`;
+    expect(saved.runParts!.map((r) => r.kind).sort()).toEqual(planned.map((r) => r.kind).sort());
+    const kept = saved.runParts!.find((r) => r.kind === 'worktop')!;
+    expect(kept.key).toBe(newKey);
+    expect(kept.from).toEqual(saved.items.map((i) => i.id));
+    // The set's height is 800 mm, set 1's 720 mm: the worktop sits on the taller pieces.
+    expect(kept.box.y).toBe(worktop.box.y + 80);
+    expect(saved.worktopEdges).toEqual([{ key: newKey, kind: 'square' }]);
+    expect(saved.runSettings!.auto).toBe(false);
   });
 });
 

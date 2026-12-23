@@ -6254,6 +6254,19 @@ highest id in either file.
 - Impact: High
 - Necessity: High
 
+### G-734: Project made from a set drops run parts
+
+- Status: Done (N569)
+- Evidence: tests/project-refs.test.ts "keeps them over the new ids, sized to the set" failed before the fix, passes after (N569)
+- Origin: Must fixes 2026-12-23 (N566)
+- Missing: projectFromSet discards runParts; with automatic run parts off, remapped worktop joints and edges would likely be pruned (inferred, untested).
+- Request: All Must rows
+- Questions: none
+- Suggested pick: Test it, then keep and remap run parts
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-736: ADR-295 flat groups replaced by ADR-312
 
 - Status: Done (obsolete: replaced by ADR-312, the user's later decision D5)
