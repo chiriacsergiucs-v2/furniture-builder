@@ -12,6 +12,7 @@ import {
   type DesignListing,
   type ProjectListing,
 } from '../../store/libraryStore';
+import { flushAutosave } from '../../store/autosave';
 import { useDesign } from '../../store/designStore';
 import { askConfirm, askText } from '../Confirm';
 import { ProjectTemplateList } from '../ProjectTemplates';
@@ -170,6 +171,8 @@ export function ProjectsPage({
         return;
       }
       openProject(fresh);
+      // Its last edit is stored before it moves to Recently deleted, so it is neither lost nor written back after.
+      await flushAutosave();
     }
     if (kind === 'project') {
       // Its kept versions (ADR-123) are asked about apart; Keep (also Esc) deletes none (ADR-203, G-190, ADR-012).

@@ -135,7 +135,10 @@ function Parts() {
     if (answer === null) return;
     const n = /^\d+$/.test(answer.trim()) ? Number(answer.trim()) : -1;
     if (n < 0 || n > total) {
-      useDesign.setState({ notice: t('Enter a whole number from 0 to {n}.', { n: total }) });
+      useUi.getState().setNotice({
+        ok: false,
+        text: t('Enter a whole number from 0 to {n}.', { n: total }),
+      });
       return;
     }
     setOwned(key, n);
@@ -504,7 +507,9 @@ function Lengths() {
               <tr key={i}>
                 <td className="num">{b.stock}</td>
                 <td className="labels">
-                  {b.parts.map((p) => `${p.length} (${tr(p.label)})`).join(' + ')}
+                  {b.parts
+                    .map((p) => `${p.length} (${p.labels.map((l) => tr(l)).join(' / ')})`)
+                    .join(' + ')}
                 </td>
                 <td className="num">{b.waste}</td>
               </tr>
@@ -515,7 +520,7 @@ function Lengths() {
                 <td className="labels">
                   {t('{length} ({part}) is longer than any length you buy', {
                     length: p.length,
-                    part: tr(p.label),
+                    part: p.labels.map((l) => tr(l)).join(' / '),
                   })}
                 </td>
                 <td />

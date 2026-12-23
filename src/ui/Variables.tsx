@@ -19,7 +19,7 @@ import {
 } from '../core/variables';
 import { saveProject } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';
-import { askConfirm } from './Confirm';
+import { askChoice, askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { Group, InfoTip, MmField } from './controls';
 import { Icon } from './icons';
@@ -508,11 +508,12 @@ function ValueSets({ project }: { project: Project }) {
     setSaved({ name: p.name, project: p });
     // Still one tap until the question is answered: a second tap of a double tap saves nothing more.
     try {
-      const keep = await askConfirm(
+      // Escape or Cancel changes nothing: the set stays.
+      const answer = await askChoice(
         t('Saved as “{name}”. Keep {set} in this project?', { name: p.name, set: set.name }),
-        { confirmLabel: t('Keep'), cancelLabel: t('Remove') },
+        { confirmLabel: t('Keep'), altLabel: t('Remove') },
       );
-      if (!keep) removeSet(set.id);
+      if (answer === 'alt') removeSet(set.id);
     } finally {
       saving.current = false;
       setBusy(false);

@@ -24,8 +24,10 @@ export interface OptimizerInput {
   parts: OptimizerPart[];
 }
 
-/** `required`: empty; `whole`: not a whole number; `min`: below the smallest allowed value. */
-export type OptimizerProblem = 'required' | 'whole' | 'min';
+/** `required`: empty; `whole`: not a whole number; `min`, `max`: below or above the allowed values. */
+export type OptimizerProblem = 'required' | 'whole' | 'min' | 'max';
+/** The most equal parts one row takes, so a typing slip never asks the placer for millions of parts. */
+export const MAX_PART_QUANTITY = 9999;
 
 interface OptimizerCheck {
   /** Null while any field has a problem or no part row is filled in. */
@@ -59,12 +61,12 @@ export function defaultOptimizerInput(): OptimizerInput {
   };
 }
 
-function whole(text: string, min: number): number | OptimizerProblem {
+function whole(text: string, min: number, max: number): number | OptimizerProblem {
   const v = text.trim();
   if (!v) return 'required';
   if (!/^\d+$/.test(v)) return 'whole';
   const n = Number(v);
-  return n < min ? 'min' : n;
+  return n < min ? 'min' : n > max ? 'max' : n;
 }
 
 const blank = (p: OptimizerPart) =>
@@ -76,8 +78,8 @@ const blank = (p: OptimizerPart) =>
 /** Checks every field and builds the nesting job. A part row left fully blank is ignored. */
 export function optimizerJob(input: OptimizerInput): OptimizerCheck {
   const problems: Record<string, OptimizerProblem> = {};
-  const read = (key: string, text: string, min: number) => {
-    const r = whole(text, min);
+  const read = (key: string, text: string, min: number, max = Infinity) => {
+    const r = whole(text, min, max);
     if (typeof r === 'number') return r;
     problems[key] = r;
     return 0;
@@ -94,7 +96,7 @@ export function optimizerJob(input: OptimizerInput): OptimizerCheck {
       label: p.label.trim(),
       length: read(`${p.id}.length`, p.length, 1),
       width: read(`${p.id}.width`, p.width, 1),
-      quantity: read(`${p.id}.quantity`, p.quantity, 1),
+      quantity: read(`${p.id}.quantity`, p.quantity, 1, MAX_PART_QUANTITY),
     });
   }
   const ok = Object.keys(problems).length === 0 && parts.length > 0;

@@ -52,6 +52,8 @@ export const ru_account = {
   'Send a new link': 'Отправить новую ссылку',
   'Save new password': 'Сохранить новый пароль',
   'Sign out': 'Выйти',
+  '{n|# item|# items} with changes your account does not have yet stayed on this device.':
+    '{n|# элемент|# элемента|# элементов} с изменениями, которых ещё нет в аккаунте, {n|остался|остались|остались} на этом устройстве.',
   'Sign out of {email}? Your designs stay on this device.':
     'Выйти из {email}? Ваши проекты останутся на этом устройстве.',
   'Sign out and remove this account’s copies from this device':

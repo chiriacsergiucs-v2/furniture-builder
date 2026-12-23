@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import type { OutletDistances, Room } from '../core/room';
+import { escapeRestores } from './controls';
 
 function DistanceField({
   label,
@@ -47,7 +48,7 @@ function DistanceField({
           onBlur={commit}
           onKeyDown={(e) => {
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-            if (e.key === 'Escape') setText(shown);
+            escapeRestores(e, text !== shown, () => setText(shown));
           }}
         />
         <span className="unit">{t('mm')}</span>

@@ -9,10 +9,12 @@ export function download(name: string, text: string | Uint8Array, type: string) 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** A file name from a piece's or project's name: letters of any alphabet, digits, `_` and `-`. */
 export const fileName = (s: string) =>
   s
+    .normalize('NFC')
     .trim()
-    .replace(/[^\w\- ]+/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}_\- ]+/gu, '')
     .replace(/\s+/g, '-')
     .toLowerCase() || 'design';
 

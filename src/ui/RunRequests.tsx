@@ -9,7 +9,7 @@ import { useId, useMemo, useState, type PointerEvent as ReactPointerEvent } from
 import { newId } from '../core/design';
 import { projectBoards, roleBoard } from '../core/finish';
 import { boxCentre } from '../core/geometry';
-import { t } from '@furniture-builder/i18n';
+import { t, tr } from '@furniture-builder/i18n';
 import {
   BAR_SPACINGS,
   cutoutFrontLines,
@@ -361,7 +361,7 @@ export function AskRunParts() {
   const [height, setHeight] = useState('');
   const [profile, setProfile] = useState<[Mm, Mm][] | undefined>(undefined);
   const [boardKey, setBoardKey] = useState('');
-  const name = (id: string) => project.items.find((i) => i.id === id)?.design.name ?? id;
+  const name = (id: string) => tr(project.items.find((i) => i.id === id)?.design.name ?? id);
   const failed = (project.runRequests ?? []).flatMap((r) => {
     const d = diagnostics?.find((x) => x.nodeId === `request:${requestKey(r)}`);
     return d ? [{ key: requestKey(r), message: d.message }] : [];
@@ -709,7 +709,7 @@ export function RunHandlesAndSinks() {
   const [baseId, setBaseId] = useState('');
   const [w, setW] = useState('');
   const [d, setD] = useState('');
-  const name = (id: string) => project.items.find((i) => i.id === id)?.design.name ?? id;
+  const name = (id: string) => tr(project.items.find((i) => i.id === id)?.design.name ?? id);
   const run = runs[Number(runIdx)] ?? runs[0];
   // Push to open has no handle to line up.
   const byHeight = kind !== 'push' && line === 'height';

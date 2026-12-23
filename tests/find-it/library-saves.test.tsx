@@ -3,7 +3,7 @@
 // through the library store. From the bare app: Create a new project (the Projects page), Fill a wall and Fill the
 // room (Use this mix), Settings › Variables › Save as separate project, and History › Versions of deleted projects ›
 // Restore as a new project. Each saved name is then listed when the saved projects are read again from the device.
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { projectWithTwoPieces, renderApp, startNewWith as startNew, WIDTHS } from './setup';
 
@@ -87,7 +87,10 @@ describe.each(WIDTHS)('saving goes through the library at %ipx (find-it, ADR-223
     const name = /Saved as “(.+)”\./.exec(ask.textContent ?? '')?.[1];
     expect(name).toBeTruthy();
     expect(await savedNames()).toContain(name);
-    await user.click(within(ask).getByRole('button', { name: 'Keep' }));
+    // Escape answers nothing: the set stays in the project.
+    fireEvent(ask, new Event('cancel', { cancelable: true }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Confirm' })).toBeNull());
+    expect(within(settings).getByLabelText(/: value of bottom height$/)).toBeTruthy();
   });
 
   it('History › Versions of deleted projects › Restore as a new project: the copy is saved', async () => {

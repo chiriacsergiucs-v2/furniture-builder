@@ -1623,17 +1623,17 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-732: Cleanup sweep Should and Nice findings not fixed
+### G-732: Cleanup sweep findings that need a decision, consent or another worker
 
 - Status: Open
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: Should and Nice build, owner and arch rows of the ledger.
+- Missing: The build rows are fixed (N570). Left: the capture scripts that click moved buttons (they run on request only); templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); two nesting workers for one job; the two size inputs in `src/ui/Inspector.tsx` that keep a typed value on Esc; the repair filler reason in `src/core/projectProfiles.ts` that is not translated; the changed `supabase/functions/assistant` is not deployed.
 - Request: cleanup-sweep: full project, apply safe rows
 - Questions: Owner questions 2-4 in the ledger
-- Suggested pick: Work the build rows by area
+- Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
 - Work: Low-medium
-- Impact: High
-- Necessity: High
+- Impact: Medium
+- Necessity: Medium
 
 ### G-735: find-it scripts keep force clicks, and phone layout issues seen in screenshots
 

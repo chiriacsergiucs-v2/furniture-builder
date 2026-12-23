@@ -8,7 +8,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.11.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { DEFAULT_MODEL, EFFORT, MAX_TOKENS, openingTurns, SYSTEM, TOOLS } from './prompt.ts';
-import { checkedRequest } from './validate.ts';
+import { checkedRequest, documentTooLarge } from './validate.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
   } catch {
     return json(400, { error: 'Not JSON.' });
   }
+  if (documentTooLarge(parsed)) return json(413, { error: 'Too large.' });
   const body = checkedRequest(parsed);
   if (!body) return json(400, { error: 'Not an assistant request.' });
 
@@ -103,6 +104,13 @@ Deno.serve(async (req) => {
     return json(200, {
       kind: 'question',
       text: 'I cannot help with that request. Try describing the change differently.',
+    });
+
+  // A plan cut off at the token limit is not the whole plan: it is never offered.
+  if (res.stop_reason === 'max_tokens')
+    return json(200, {
+      kind: 'question',
+      text: 'That is too much for one plan. Which part should I start with?',
     });
 
   for (const block of res.content) {

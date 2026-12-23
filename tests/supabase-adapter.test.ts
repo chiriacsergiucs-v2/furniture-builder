@@ -10,6 +10,21 @@ const rec =
     return result[name] ?? Promise.resolve({ data: {}, error: null });
   };
 const result: Record<string, Promise<unknown>> = {};
+/** 1200 records, answered as the API does: in id order, after the last id, at most 1000 at a time. */
+const stored = Array.from({ length: 1200 }, (_, i) => ({ id: String(i).padStart(5, '0') }));
+function recordsQuery() {
+  let after = '';
+  let limit = 1000;
+  const q = {
+    select: () => q,
+    order: () => q,
+    limit: (n: number) => ((limit = Math.min(n, 1000)), q),
+    gt: (_: string, id: string) => ((after = id), q),
+    then: (done: (v: unknown) => void) =>
+      done({ data: stored.filter((r) => r.id > after).slice(0, limit), error: null }),
+  };
+  return q;
+}
 vi.mock('@supabase/supabase-js', () => ({
   createClient: (...args: unknown[]) => {
     calls.createClient = args;
@@ -21,6 +36,7 @@ vi.mock('@supabase/supabase-js', () => ({
         signOut: rec('signOut'),
       },
       rpc: rec('rpc'),
+      from: () => recordsQuery(),
     };
   },
 }));
@@ -49,6 +65,10 @@ describe('Supabase adapter', () => {
       provider: 'google',
       options: { redirectTo: APP, scopes: 'openid email profile' },
     });
+  });
+  it('reads every record, past the 1000 rows one answer holds', async () => {
+    const got = await supabaseBackend('https://x.supabase.co', 'anon', APP).listRecords();
+    expect(new Set(got.map((r) => r.id)).size).toBe(1200);
   });
   it('reset link returns to the app; the answer is the same for an unknown email (ADR-136)', async () => {
     const b = supabaseBackend('https://x.supabase.co', 'anon', APP);

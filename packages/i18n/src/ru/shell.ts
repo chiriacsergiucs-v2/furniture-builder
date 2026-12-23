@@ -57,6 +57,8 @@ export const ru_shell = {
     'Удалить {n|# картинку|# картинки|# картинок}, которые не используются ни в одном сохранённом изделии, проекте или шаблоне? Это нельзя отменить.',
   'Delete pictures': 'Удалить картинки',
   '{n|# unused picture|# unused pictures} deleted.': 'Удалено неиспользуемых картинок: {n}.',
+  'The 3D models could not be read from this browser.':
+    'Не удалось прочитать 3D-модели в этом браузере.',
   'Pictures could not be read from this browser.':
     'Не удалось прочитать картинки из этого браузера.',
   'New and files': 'Создание и файлы',
@@ -168,6 +170,7 @@ export const ru_shell = {
   mm: 'мм',
   'Decrease {label}': 'Уменьшить: {label}',
   'Increase {label}': 'Увеличить: {label}',
+  'At most {max}.': 'Не больше {max}.',
   'Whole number from {min} to {max}.': 'Целое число от {min} до {max}.',
   'Fewer {label}': 'Меньше: {label}',
   'More {label}': 'Больше: {label}',

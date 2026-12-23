@@ -2,6 +2,7 @@ import type { AccountUser, AuthResult } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
 import { online, rememberAccount, useAccount } from './accountStore';
+import { useUi } from './uiStore';
 
 /**
  * What the account UI does (ADR-134 to ADR-138, ADR-142). Each action loads the online chunk on first use.
@@ -121,7 +122,15 @@ export async function signOut(removeCopies = false): Promise<void> {
   try {
     unsubscribe?.();
     unsubscribe = null;
-    if (user) await (await online()).signOut(user.id, removeCopies);
+    const stayed = user ? await (await online()).signOut(user.id, removeCopies) : 0;
+    if (stayed)
+      useUi.getState().setNotice({
+        ok: true,
+        text: t(
+          '{n|# item|# items} with changes your account does not have yet stayed on this device.',
+          { n: stayed },
+        ),
+      });
   } catch {
     /* offline: forget the session here anyway */
   } finally {
