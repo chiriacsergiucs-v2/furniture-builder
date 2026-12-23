@@ -4522,6 +4522,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-539: Russian key conflicts with different wording (reuse H1)
+
+- Status: Done (N575: one wording per key, guarded by `packages/i18n/tests/one-wording.test.ts`, 2026-12-23)
+- Origin: reuse health 2026-11-18 H1, .tmp/current/reuse-hunting-report.md
+- Missing: 10 keys defined twice with different Russian values: width (editors.ts:300 vs project.ts:325), More 3D actions (prints.ts:27 vs surfaces.ts:39), and 8 data keys in data-parts, data-catalog, data-wizard
+- Request: Pick one Russian wording per key or use @@context keys
+- Questions: Which Russian wording for each conflicting key?
+- Suggested pick: User picks wording (excluded from the fix)
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
 ### G-542: Picture and row validation on file import and restore (security M-1, M-4)
 
 - Status: Done (built in N407; N536 re-run 2026-12-09: tests/backup.test.ts 'restore checks each row against its table (G-542)' and tests/picture-import.test.ts pass)

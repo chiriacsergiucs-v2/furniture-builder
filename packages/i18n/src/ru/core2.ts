@@ -346,7 +346,7 @@ export const ru_core2 = {
   'Carcass joint': 'Соединение корпуса',
   'Joint fixings': 'Крепёж соединений',
   'each place two carcass boards meet: sides, top, bottom, dividers, fixed shelves, rails':
-    'каждое место стыка двух деталей корпуса: боковины, крышка, дно, перегородки, неподвижные полки, планки',
+    'каждое место встречи двух плит корпуса: боковины, крышка, дно, перегородки, неподвижные полки, царги',
   'Shelf pin': 'Полкодержатель',
   'Shelf pins': 'Полкодержатели',
   'the shelf pins and supports in the hardware schedule':
@@ -354,15 +354,15 @@ export const ru_core2 = {
   'Back fixing': 'Крепление задней стенки',
   'Back fixings': 'Крепёж задних стенок',
   'each back panel, fixed round its perimeter': 'каждая задняя стенка, крепится по периметру',
-  'Hanging point': 'Точка навеса',
-  'Hanging point fixings': 'Крепёж точек навеса',
-  'each hanging bracket of a wall-hung piece': 'каждый навес навесного изделия',
+  'Hanging point': 'Точка подвеса',
+  'Hanging point fixings': 'Крепёж точек подвеса',
+  'each hanging bracket of a wall-hung piece': 'каждый навес подвесного изделия',
   'Worktop fixing': 'Крепление столешницы',
   'Worktop fixings': 'Крепёж столешниц',
-  'each worktop, run or desk top': 'каждая столешница — линии или стола',
+  'each worktop, run or desk top': 'каждая столешница, общая или письменного стола',
   Foot: 'Опора',
   Feet: 'Опоры',
-  'each piece standing on a plinth': 'каждое изделие на цоколе',
+  'each piece standing on a plinth': 'каждое изделие, стоящее на цоколе',
   '{n|# joint|# joints}': '{n|# соединение|# соединения|# соединений}',
   '{n|# pin|# pins}': '{n|# полкодержатель|# полкодержателя|# полкодержателей}',
   '{n|# back|# backs}': '{n|# задняя стенка|# задние стенки|# задних стенок}',
@@ -680,26 +680,27 @@ export const ru_core2 = {
   '{part}: the profile must stay inside its {w} × {h} mm blank, in whole millimetres.':
     '«{part}»: профиль должен оставаться внутри заготовки {w} × {h} мм, в целых миллиметрах.',
   '{part}: the profile has no area.': '«{part}»: у профиля нет площади.',
-  'Sides join sides': 'Бок к боку',
+  'Sides join sides': 'Боковины к боковинам',
   'Same placement': 'Одинаковое размещение',
-  'Back to wall': 'Задом к стене',
+  'Back to wall': 'Спиной к стене',
   'Depth match': 'Одинаковая глубина',
   'Height match': 'Одинаковая высота',
   Family: 'Семейство',
   'only sides join: a back or a front never snaps to another piece':
-    'примыкают только боками: задняя сторона или фасад никогда не привязываются к другому изделию',
+    'соединяются только боковины: задняя стенка или фасад никогда не примыкают к другому изделию',
   'side to side only floor unit with floor unit and wall unit with wall unit':
-    'бок к боку только напольный с напольным и навесной с навесным',
+    'бок о бок только напольный с напольным и навесной с навесным',
   'only the back of a piece goes against a wall; a side goes against a wall only in a corner':
-    'к стене ставится только задняя сторона изделия; бок — только в углу',
+    'к стене ставится только задняя сторона изделия; боковиной к стене — только в углу',
   'depth match: floor units side by side should be equally deep':
-    'одинаковая глубина: напольные модули рядом должны быть одной глубины',
+    'одинаковая глубина: напольные модули бок о бок должны быть одной глубины',
   'height match: base units under one worktop should be equally high':
     'одинаковая высота: нижние модули под одной столешницей должны быть одной высоты',
   'family rule: pieces join side by side only when their catalog families share a room':
-    'правило семейств: изделия примыкают друг к другу, только если их семейства каталога относятся к общей комнате',
-  'touching side by side': 'стоят вплотную рядом',
-  'touching side by side under one run worktop': 'стоят вплотную рядом под одной столешницей линии',
+    'правило семейств: изделия соединяются бок о бок, только если их семейства каталога относятся к одной комнате',
+  'touching side by side': 'соприкасаются бок о бок',
+  'touching side by side under one run worktop':
+    'соприкасаются бок о бок под одной общей столешницей',
   'both pieces come from catalog families': 'оба изделия из семейств каталога',
   // ADR-207: document validation.
   'Assembly steps need schemaVersion 9': 'Шаги сборки требуют schemaVersion 9',

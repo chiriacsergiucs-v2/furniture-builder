@@ -170,7 +170,7 @@ export const ru_catalog = {
   Cabinet: 'Шкаф',
   'Front panel': 'Фасадная панель',
   Frame: 'Каркас',
-  'Loose panels': 'Отдельные панели',
+  'Loose panels': 'Отдельные детали',
   'Saved work could not be read from this browser.':
     'Не удалось прочитать сохранённые работы из этого браузера.',
   'New project': 'Новый проект',

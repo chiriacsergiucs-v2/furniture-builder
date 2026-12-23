@@ -1094,18 +1094,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 
-### G-539: Russian key conflicts with different wording (reuse H1)
-
-- Status: Open
-- Origin: reuse health 2026-11-18 H1, .tmp/current/reuse-hunting-report.md
-- Missing: 10 keys defined twice with different Russian values: width (editors.ts:300 vs project.ts:325), More 3D actions (prints.ts:27 vs surfaces.ts:39), and 8 data keys in data-parts, data-catalog, data-wizard
-- Request: Pick one Russian wording per key or use @@context keys
-- Questions: Which Russian wording for each conflicting key?
-- Suggested pick: User picks wording (excluded from the fix)
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
 ### G-540: Store and tool helper extractions skipped (reuse M2, M3)
 
 - Status: Open

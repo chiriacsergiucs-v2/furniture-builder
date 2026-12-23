@@ -296,7 +296,7 @@ const FIXED: Record<string, string> = {
   'Top box {w}': 'Антресоль {w}',
   'Wall {w} mm': 'Стена {w} мм',
   'Crown over {names}': 'Карниз над {names}',
-  'Pelmet over {names}': 'Нижний карниз над {names}',
+  'Pelmet over {names}': 'Нижний карниз под {names}',
   'Worktop over {names}': 'Столешница над {names}',
   'Ceiling filler over {names}': 'Добор до потолка над {names}',
 };

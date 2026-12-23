@@ -73,7 +73,7 @@ export const ru_core = {
   'Worktop over {names}': 'Столешница над {names}',
   'Crown over {names}': 'Карниз над {names}',
   'Pelmet over {names}': 'Нижний карниз под {names}',
-  'Ceiling filler over {names}': 'Вставка до потолка над {names}',
+  'Ceiling filler over {names}': 'Добор до потолка над {names}',
   '{name} is not a wall or tall unit facing the room':
     '{name} — не навесной и не высокий модуль, обращённый в комнату',
   'the pieces are not side by side': 'изделия не стоят рядом',
