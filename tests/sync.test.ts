@@ -4,7 +4,7 @@ import type { RemoteRecord } from '../src/core/account';
 import { newShareId, shareIdFrom, shareLink, trashDaysLeft, trashList } from '../src/core/account';
 import { templates } from '../src/core/design';
 import { contentHash, planSync, type AccountLink, type LocalItem } from '../src/core/sync';
-import { db, saveDesign, saveTemplate } from '../src/persist/db';
+import { db, saveDesign, saveImage, saveTemplate } from '../src/persist/db';
 import { templateFromDesign } from '../src/core/catalog/local';
 import { fakeBackend, fakeServer } from '../src/online/fake';
 import * as client from '../src/online/client';
@@ -260,6 +260,55 @@ describe('sync engine with a fake server (ADR-129, ADR-137)', () => {
     const bad = await client.openFromAccount(st!.elsewhere.find((r) => r.name === 'Broken')!);
     expect(bad.ok).toBe(false);
     expect(await db.designs.count()).toBe(1);
+  });
+
+  it('a linked piece or template this app cannot read is left alone: not trashed, not overwritten (ADR-012)', async () => {
+    const { b, server } = await signedIn();
+    const d = templates[0].create();
+    const pic = {
+      id: 'pic-held',
+      name: 'p',
+      type: 'image/png',
+      width: 1,
+      height: 1,
+      bytes: new Uint8Array([1]).buffer,
+      createdAt: '2026',
+    };
+    await saveImage(pic);
+    d.materials[0].image = { id: pic.id, name: 'p', tileLength: 100, tileWidth: 100 };
+    await saveDesign(d);
+    const x = templateFromDesign(templates[0].create(), {
+      name: 'My chest',
+      function: 'storage',
+      rooms: ['bedroom'],
+    } as never);
+    await saveTemplate(x);
+    await client.sync();
+    expect(server.records.size).toBe(3);
+    const links = await db.accountLinks.toArray();
+    // As a row written by a newer version of the app reads here.
+    const newer = { ...d, schemaVersion: 99 };
+    await db.designs.put({ id: d.id, name: d.name, updatedAt: 'x', design: newer as never });
+    await db.templates.put({
+      id: x.id,
+      updatedAt: 'x',
+      template: { newer: true } as never,
+    });
+    // The account copy changed too: it must not come down over the unreadable row.
+    const rec = [...server.records.values()].find((r) => r.kind === 'design')!;
+    await b.saveRecord({
+      id: rec.id,
+      kind: 'design',
+      name: 'Other device',
+      body: { ...d, name: 'Other device' },
+      bodySchema: 3,
+      baseRevision: rec.revision,
+    });
+    await client.sync();
+    expect([...server.records.values()].filter((r) => r.deletedAt)).toEqual([]);
+    expect((await db.designs.get(d.id))?.design).toEqual(newer);
+    expect(await db.designs.count()).toBe(1);
+    expect(await db.accountLinks.toArray()).toEqual(links);
   });
 
   it('share link: created for an account item, opened by anyone, stopped by the owner (ADR-138)', async () => {

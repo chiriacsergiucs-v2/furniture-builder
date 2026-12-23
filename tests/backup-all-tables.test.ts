@@ -151,6 +151,7 @@ describe('the backup carries settings, bands, Recently deleted and account links
     expect(excluded.sort()).toEqual(
       [
         'backup-folder',
+        'backup-kept',
         'backup-status',
         'persist-asked',
         'first-save-at',

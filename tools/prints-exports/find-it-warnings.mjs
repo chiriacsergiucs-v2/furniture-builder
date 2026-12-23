@@ -7,7 +7,7 @@
 //      downloads a non-empty CSV with the piece's board, and the picture does not break it.
 // window.print is replaced by a counter so the print sheet stays on screen for checks. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { addRoom, goBuild, moreItem, openTab, pickCatalogRow } from '../lib/steps.mjs';
+import { addRoom, goBuild, moreItem, openTab, pickCatalogRow, strictClick } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4306/furniture-builder/');
@@ -79,10 +79,7 @@ for (const [width, part] of [1280, 390].flatMap((w) => [
   });
   const dlg = page.locator('dialog[open]');
   const btn = (name) => page.getByRole('button', { name, exact: true });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
-    await loc.click({ timeout: 5000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const panelOf = async (name) => {
     const tab = page.getByRole('tab', { name }).first();
     const id = await tab.getAttribute('aria-controls');

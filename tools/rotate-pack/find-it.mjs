@@ -4,7 +4,7 @@
 // From the bare app, by visible text, at 1280 and 390 px. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow } from '../lib/steps.mjs';
+import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -42,10 +42,7 @@ for (const width of [1280, 390]) {
   });
   const shot = (name) => page.screenshot({ path: `${out}/rotate-pack-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const pieces = plan.locator('g.plan-piece');
@@ -164,7 +161,7 @@ for (const width of [1280, 390]) {
   if (phone) {
     const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
     await page.keyboard.press('Escape');
-    await click(sel);
+    await click(sel.locator('..')); // the visible label over the checkbox
     for (const i of [0, 1, 2]) await tap(i);
     await sheet(true);
   } else {

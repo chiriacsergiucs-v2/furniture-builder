@@ -5,7 +5,7 @@
 // phone long-presses and drags with real touch events (CDP). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { catalogRows } from '../lib/steps.mjs';
+import { catalogRows, strictClick } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -41,10 +41,7 @@ for (const width of [1440, 390]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/piece-list-${name}-${width}.png`, fullPage: false });
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const list = page.getByRole('dialog', { name: 'Add a piece' });
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const drawing = plan.locator(':scope > svg');
@@ -248,8 +245,8 @@ for (const width of [1440, 390]) {
     // 4. A tap on an item adds it right away, to the right; no banner (flow cost audit 2026-12-08, P4).
     await list.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
     await page.waitForTimeout(150);
-    const ib = await item.boundingBox();
-    await page.touchscreen.tap(ib.x + ib.width / 2, ib.y + ib.height / 2);
+    // The list is scrolled: Playwright's tap scrolls the item into the open and fails if it stays covered.
+    await item.tap();
     await page.waitForTimeout(300);
     check(
       width,

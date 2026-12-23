@@ -8,7 +8,7 @@
 // uses (mouse on a desktop, CDP touch on a phone). Not part of `pnpm test`.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
-import { skipHints } from '../lib/steps.mjs';
+import { skipHints, strictClick, sheetTo, sheetHandle } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -29,15 +29,7 @@ for (const width of [1280, 390]) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const shot = (name) => page.screenshot({ path: `${out}/move-alone-${name}-${width}.png` });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    // A click delivered while a software-rendered 3D frame keeps the page busy is taken; click again only when it
-    // never happened (as tools/connections/find-it.mjs).
-    await loc.click({ timeout: 3000 }).catch((e) => {
-      if (!/performing click action|click action done/.test(e.message))
-        return loc.dispatchEvent('click');
-    });
-  };
+  const click = (loc) => strictClick(loc);
   const side = page.getByRole('complementary', { name: 'Compose' });
   const peekRow = page.locator('.sheet-peek-row');
   /** A phone's piece list and card are in the sheet: open (or close) it from the peek row. */
@@ -100,6 +92,11 @@ for (const width of [1280, 390]) {
   };
   /** Press the 3D view's centre, drag dx px to the right in steps, release (mouse, or CDP touch on a phone). */
   const drag3d = async (dx, name) => {
+    // N509: the Half sheet covers the 3D view; fold it before touching the canvas (where the view has a sheet).
+    const fold = async () => {
+      if (await sheetHandle(page).isVisible()) await sheetTo(page, 'Collapsed');
+    };
+    if (phone) await fold();
     const r = await canvas.boundingBox();
     const a = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     const steps = 10;
@@ -107,6 +104,10 @@ for (const width of [1280, 390]) {
     if (phone) {
       const touch = (type, p) =>
         cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+      // ADR-314 (N526): a finger drag that starts on a piece other than the selected one moves nothing: tap it first.
+      await page.touchscreen.tap(a.x, a.y);
+      await page.waitForTimeout(400);
+      await fold(); // the selection raises the sheet again
       await touch('touchStart', a);
       for (let i = 1; i <= steps; i++) await touch('touchMove', at(i));
       await page.waitForTimeout(250);

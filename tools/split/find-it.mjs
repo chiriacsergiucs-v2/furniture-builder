@@ -2,7 +2,7 @@
 // → its card → More: clearance, merge → "Split at divider 2: 2 left, 1 right" → confirm → two pieces, the left one
 // with two bays. Opens the production preview, or the URL given as the first argument (the live site).
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { showPieces } from '../lib/steps.mjs';
+import { showPieces, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -74,7 +74,7 @@ for (const width of [1440, 375]) {
   check(width, 'no sideways scroll (before)', await noSideScroll());
   await shot('before');
 
-  await btn.dispatchEvent('click');
+  await strictClick(btn);
   await page.locator('dialog[open]').getByRole('button', { name: 'Split', exact: true }).click();
   await page.waitForTimeout(300);
   await openSheet();

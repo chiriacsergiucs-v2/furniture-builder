@@ -230,6 +230,14 @@ function errorCount(d: Design): number {
   }
 }
 
+/** Every text value in `v`: a board is in use when the params, a role or a part name its exact id. */
+function namedStrings(v: unknown, out = new Set<string>()): Set<string> {
+  if (typeof v === 'string') out.add(v);
+  else if (typeof v === 'object' && v !== null)
+    for (const x of Object.values(v)) namedStrings(x, out);
+  return out;
+}
+
 interface CarryResult {
   design: Design;
   /** Labels of the settings carried. */
@@ -272,9 +280,9 @@ export function carryEdits(
     errors = e;
     kept.push(editLabel(path));
   }
-  // Boards no part uses any more go (a carried board replaced the template's own).
-  const used = JSON.stringify(d.product);
-  const materials = d.materials.filter((m) => used.includes(m.id));
+  // Boards nothing names any more go (a carried board replaced the template's own).
+  const used = namedStrings({ ...d, materials: [] });
+  const materials = d.materials.filter((m) => used.has(m.id));
   if (materials.length !== d.materials.length) d = { ...d, materials };
   return { design: d, kept, notKept };
 }

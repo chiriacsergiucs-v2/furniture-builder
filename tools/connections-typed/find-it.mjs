@@ -8,7 +8,15 @@
 // hardware to the sides" lights the 3D view (`data-lit` on the 3D view, ADR-230), Move step up, Reset the steps; New single
 // piece → Lounger → Settings → Backrest end → Right. No page errors. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode, moreItem } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  pickCatalogRow,
+  addRoom,
+  roomMode,
+  moreItem,
+  strictClick,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4307/furniture-builder/');
@@ -35,10 +43,7 @@ for (const width of [1280, 390]) {
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) => page.screenshot({ path: `${out}/connections-typed-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const side = page.getByRole('complementary', { name: 'Compose' });
   /** The phone's bottom sheet holds the side panel: open or close it. */

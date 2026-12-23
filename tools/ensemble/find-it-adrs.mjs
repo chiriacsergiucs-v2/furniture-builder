@@ -12,6 +12,7 @@ import {
   addRoom,
   roomMode,
   moreItem,
+  strictClick,
 } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -63,10 +64,7 @@ for (const width of [1440, 375]) {
   const dlg = page.locator('dialog[open]');
   const pieces = page.locator('ul.pieces > li');
   // Sticky bars can cover a visible control on phones; then the click is sent to the control itself.
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const answer = async (text, label) => {
     const d = page.locator('dialog.confirm[open]');

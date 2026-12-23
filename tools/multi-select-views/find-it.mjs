@@ -104,7 +104,8 @@ for (const width of [1440, 390]) {
   const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
   // A phone taps: a mouse click leaves the pointer over the view, and once the drawing re-frames (ADR-312) it hovers
   // the Select tip open over the pieces.
-  await (phone ? sel.tap() : sel.click());
+  const toggle = sel.locator('..'); // the visible label over the checkbox
+  await (phone ? toggle.tap() : toggle.click());
   for (let i = 0; i < 2; i++) {
     await sheet(false);
     // A tap opens the sheet to Half and the drawing re-frames above it (ADR-312): measure once it has settled.

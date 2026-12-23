@@ -258,9 +258,21 @@ export function mergeItems(
     }
     return [i];
   });
+  // A 3D model on either moves to the merged one the same way.
+  const models = project.models?.map((m) => {
+    const pl = m.placement;
+    if (pl?.kind !== 'above' || (pl.baseId !== l.id && pl.baseId !== r.id)) return m;
+    const was = pl.baseId === l.id ? lb : rb;
+    const offsetX = pl.offsetX + was.x - position.x;
+    return { ...m, placement: { ...pl, baseId: merged.id, offsetX } };
+  });
   // The two pieces' other connections go to the merged piece; the one between them goes (ADR-207).
   return {
-    project: mergeConnections({ ...project, items }, [l.id, r.id], merged.id),
+    project: mergeConnections(
+      { ...project, items, ...(models ? { models } : {}) },
+      [l.id, r.id],
+      merged.id,
+    ),
     mergedId: merged.id,
     issues: [],
   };

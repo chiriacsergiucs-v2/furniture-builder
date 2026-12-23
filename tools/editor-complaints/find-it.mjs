@@ -16,7 +16,15 @@
 // Not part of `pnpm test`.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
-import { addRoom, pickCatalogRow, roomMode, sheetStop, skipHints, tapTo } from '../lib/steps.mjs';
+import {
+  addRoom,
+  pickCatalogRow,
+  roomMode,
+  sheetStop,
+  skipHints,
+  tapTo,
+  sheetTo,
+} from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -90,7 +98,9 @@ async function open(width) {
       .getByRole('radiogroup', { name: 'View' })
       .isVisible(),
   );
-  check(width, 'the sheet reads Collapsed before a tap', (await sheetStop(page)) === 'Collapsed');
+  // N509 (user pick): a design just opened starts at Half. Fold it, so the taps are read from Collapsed.
+  check(width, 'a new design starts with the sheet at Half', (await sheetStop(page)) === 'Half');
+  await sheetTo(page, 'Collapsed');
 
   // A tap on a space: first the whole piece (the sheet stays down), then the space (the sheet opens at Half).
   const space = page.locator('.el-space').first();
@@ -132,14 +142,13 @@ async function open(width) {
   check(width, 'no sideways scroll with the sheet at Half', await noSideScroll());
   await shot('space');
 
-  // A third tap on the same spot goes back to the whole piece.
+  // A third tap on the same spot stays on the innermost space (ADR-314, N526; it went back to the whole piece before).
   await space.click({ force: true });
   await page.waitForTimeout(300);
   check(
     width,
-    'a third tap on the same spot goes back to the whole piece',
-    (await peekText()) === whole &&
-      (await panel.getByRole('radiogroup', { name: 'What goes here' }).count()) === 0,
+    'a third tap on the same spot stays on the space',
+    (await peekText()) === level,
     await peekText(),
   );
   check(width, 'no sideways scroll at the end', await noSideScroll());

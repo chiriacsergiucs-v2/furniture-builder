@@ -4,7 +4,7 @@
 // room, "Add pipe" and "Add outlet" in the Room panel, both drawn on the plan, and the pipe behind the cabinet
 // reported as a warning. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, roomMode } from '../lib/steps.mjs';
+import { goBuild, goCompose, roomMode, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -33,10 +33,7 @@ for (const width of [1440, 1280, 390, 375]) {
     page.screenshot({ path: `${out}/room-services-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const openSheet = async () => {
     const peek = page.locator('.sheet-peek');
     if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')

@@ -3,6 +3,7 @@
 // the user asks; it asserts nothing. Each state that cannot be reached is logged and skipped, never fatal.
 //   pnpm build:ci && pnpm preview &  pnpm browser:capture-flows [url] [out dir]
 import { launchBrowser, previewUrl, outDir, WIDTHS, SCHEMES } from '../lib/harness.mjs';
+import { editorTool } from '../lib/steps.mjs';
 import { mapPage } from '../lib/pagemap.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -80,15 +81,15 @@ for (const scheme of SCHEMES) {
       await shot(page, width, scheme, 'project-editor');
     });
 
-    // Settings and Material from the header.
+    // Settings and Material from the More menu.
     await state(width, scheme, 'settings', async () => {
-      await page.getByRole('button', { name: 'Settings', exact: true }).click();
+      await editorTool(page, 'Settings');
       await wait();
       await shot(page, width, scheme, 'settings');
       await close();
     });
     await state(width, scheme, 'material', async () => {
-      await page.getByRole('button', { name: 'Material', exact: true }).click();
+      await editorTool(page, 'Material');
       await wait();
       await shot(page, width, scheme, 'material');
       await close();

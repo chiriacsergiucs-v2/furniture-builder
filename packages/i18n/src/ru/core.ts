@@ -344,6 +344,10 @@ export const ru_core = {
   // Saved data and backups (src/persist, src/core/backup.ts)
   'a saved project': 'сохранённый проект',
   'the open project': 'открытый проект',
+  'a saved version of {name}': 'сохранённая версия проекта {name}',
+  'a saved version': 'сохранённая версия',
+  '{name} in Recently deleted': '{name} в «Недавно удалённых»',
+  'a project in Recently deleted': 'проект в «Недавно удалённых»',
   'No backup folder chosen.': 'Папка для резервных копий не выбрана.',
   'Allow the backup folder again to back up.':
     'Снова разрешите доступ к папке резервных копий, чтобы сделать копию.',

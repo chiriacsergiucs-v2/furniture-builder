@@ -11,7 +11,7 @@
 //    project" opens it and Delete asks and removes one.
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
-import { openPieceEditor, pickCatalogRow, moreItem } from '../lib/steps.mjs';
+import { openPieceEditor, pickCatalogRow, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4311/furniture-builder/');
@@ -44,8 +44,7 @@ for (const width of [1280, 390]) {
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
+    await strictClick(loc);
     await page.waitForTimeout(200);
   };
   const visible = (loc) => loc.isVisible().catch(() => false);
@@ -242,7 +241,7 @@ for (const width of [1280, 390]) {
   if (phone) {
     // The plan's Select: the front view has none of its own (drawer audit 2026-12-08, D20).
     const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
-    if (!(await sel.isChecked())) await click(sel);
+    if (!(await sel.isChecked())) await click(sel.locator('..')); // the visible label over the checkbox
   }
   // The front view under the plan, back on screen for the drag.
   await front.scrollIntoViewIfNeeded().catch(() => {});
@@ -269,7 +268,7 @@ for (const width of [1280, 390]) {
     await sheet(false);
     // The plan's Select: the front view has none of its own (drawer audit 2026-12-08, D20).
     const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
-    if (await sel.isChecked()) await click(sel);
+    if (await sel.isChecked()) await click(sel.locator('..')); // the visible label over the checkbox
   }
 
   // Lock boards from More actions; the piece's Settings show Boards off with its hint.

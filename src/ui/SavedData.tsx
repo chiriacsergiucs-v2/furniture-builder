@@ -27,6 +27,7 @@ import {
 import { countDesigns, countProjects, getSetting, setSetting } from '../store/libraryStore';
 import { onSavedChange } from '../persist/events';
 import { getLang, t } from '@furniture-builder/i18n';
+import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
 import { useAccount } from '../store/accountStore';
@@ -192,7 +193,20 @@ export function SavedDataPanel() {
               disabled={busy}
               onClick={() =>
                 run(async () => {
-                  const s = await chooseFolder();
+                  const s = await chooseFolder((n) =>
+                    askConfirm(
+                      t(
+                        'This folder has {n|# backup file|# backup files} that this device does not have. Remove them? Keep them to restore them here.',
+                        { n },
+                      ),
+                      {
+                        confirmLabel: t('Remove files'),
+                        cancelLabel: t('Keep files'),
+                        danger: true,
+                        cancelFirst: true,
+                      },
+                    ),
+                  );
                   if (s === 'cancelled') return;
                   setDir(s);
                   setStatus(await backupNow());

@@ -14,6 +14,7 @@ import {
   pruneGroups,
 } from './projectDoc';
 import { placedBounds } from './projectPlace';
+import { pruneRunExtras } from './projectRuns';
 
 // ---------------------------------------------------------------------------
 // Placement: floor, wall, on or above another piece (ADR-031)
@@ -376,15 +377,28 @@ export function removeProjectItem(project: Project, id: string): Project {
       void _gone;
       return rest;
     });
-  // Run parts asked for over this piece (ADR-075) follow the pieces that are left.
+  // Run parts asked for over this piece (ADR-075) follow the pieces that are left; a repair filler needs both.
   const runRequests = project.runRequests
     ?.map((r) => ({ ...r, from: r.from.filter((x) => x !== id) }))
-    .filter((r) => r.from.length);
-  return pruneShared(
-    pruneConnections(
-      pruneCommon(pruneGroups({ ...project, items, ...(runRequests ? { runRequests } : {}) })),
-    ),
+    .filter((r) => r.from.length >= (r.kind === 'filler' ? 2 : 1));
+  const left = { ...project, items, ...(runRequests ? { runRequests } : {}) };
+  return pruneModelBases(
+    pruneRunExtras(pruneShared(pruneConnections(pruneCommon(pruneGroups(left))))),
   );
+}
+
+/** A model on a piece that is gone loses its placement and stays where it is (a project cannot name a lost base). */
+export function pruneModelBases(project: Project): Project {
+  const ids = new Set(project.items.map((i) => i.id));
+  let changed = false;
+  const models = project.models?.map((m) => {
+    if (m.placement?.kind !== 'above' || ids.has(m.placement.baseId)) return m;
+    const { placement: _gone, ...rest } = m;
+    void _gone;
+    changed = true;
+    return rest;
+  });
+  return changed ? { ...project, models } : project;
 }
 
 /** Placement problems: a missing base, a piece resting on itself, a piece in the air that is not built to hang. */

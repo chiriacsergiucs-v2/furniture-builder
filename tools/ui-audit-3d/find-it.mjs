@@ -13,7 +13,7 @@
 //   sideways).
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, WIDTHS, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, showPieces, pickCatalogRow } from '../lib/steps.mjs';
+import { goBuild, goCompose, showPieces, pickCatalogRow, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -57,13 +57,7 @@ for (const width of WIDTHS) {
     page.screenshot({ path: `${out}/ui-audit-3d-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch((e) => {
-      if (!/performing click action|click action done/.test(e.message))
-        return loc.dispatchEvent('click');
-    });
-  };
+  const click = (loc) => strictClick(loc);
   const sheet = async (open) => {
     const peek = page.locator('.sheet-peek');
     if (!(await peek.isVisible().catch(() => false))) return;

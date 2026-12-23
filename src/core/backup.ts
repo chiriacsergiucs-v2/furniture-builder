@@ -65,6 +65,7 @@ export function rowKey(table: BackupTable, row: unknown): string | undefined {
 export const DEVICE_SETTINGS: Readonly<Record<string, string>> = {
   'backup-folder':
     "the chosen backup folder's handle: this device's folder, and not JSON (ADR-133)",
+  'backup-kept': "files in this device's chosen folder that the user chose to keep",
   'backup-status': "this device's last backup time or failure (ADR-133)",
   'persist-asked': 'whether this browser was asked to keep saved data (G-239)',
   'first-save-at': "the backup reminder's clock on this device: first save (ADR-141)",
