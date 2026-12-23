@@ -5,11 +5,16 @@ import { create } from 'zustand';
  * seams drawn (ADR-179) and of parts an assembly step lights (ADR-174), both null while nothing draws them, and a
  * counter the Reset view button bumps to frame the model again. Screen state only, never saved.
  */
+export type ViewStep = 'left' | 'right' | 'up' | 'down' | 'in' | 'out';
+
 interface ViewState {
   seams: number | null;
   lit: number | null;
   /** Bumped by `requestFit`; the 3D view frames the model again when it changes. */
   fitRequest: number;
+  /** Bumped by `turnView`; the 3D view turns or zooms its camera by the step (a tap or key instead of a drag). */
+  viewStep: { n: number; step: ViewStep } | null;
+  turnView: (step: ViewStep) => void;
   setSeams: (n: number | null) => void;
   setLit: (n: number | null) => void;
   requestFit: () => void;
@@ -19,6 +24,8 @@ export const useViewStore = create<ViewState>((set) => ({
   seams: null,
   lit: null,
   fitRequest: 0,
+  viewStep: null,
+  turnView: (step) => set((s) => ({ viewStep: { n: (s.viewStep?.n ?? 0) + 1, step } })),
   setSeams: (seams) => set({ seams }),
   setLit: (lit) => set({ lit }),
   requestFit: () => set((s) => ({ fitRequest: s.fitRequest + 1 })),

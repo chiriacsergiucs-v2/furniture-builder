@@ -66,7 +66,8 @@ for (const width of WIDTHS) {
   check(
     width,
     'the tool row has tools',
-    boxes.length >= 3,
+    // On a phone Room and Clearances sit behind the view row's Options (layout review V21).
+    boxes.length >= (phone ? 2 : 3),
     `${boxes.length}: ${names.join(' | ')}`,
   );
   if (phone) check(width, 'the tool row is one row', tops.size === 1, JSON.stringify(boxes));

@@ -356,7 +356,10 @@ export const ru_editors = {
   'Edge banding': 'Кромка',
   'Run parts': 'Детали ряда',
   'To choose before buying': 'Выбрать перед покупкой',
-  sheets: 'листов',
+  '{n|sheet|sheets}': '{n|лист|листа|листов}',
+  'Pick a part on sheet {n}': 'Выбрать деталь на листе {n}',
+  'Add pieces under Compose to see their parts.':
+    'Добавьте изделия в режиме «Компоновка», чтобы увидеть их детали.',
   'm²': 'м²',
   m: 'м',
   pcs: 'шт.',

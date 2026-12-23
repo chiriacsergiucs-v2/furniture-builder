@@ -388,6 +388,9 @@ for (const width of [390, 1280]) {
   await canvas.waitFor({ timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1500);
   const zonesBtn = page.getByRole('button', { name: 'Clearances', exact: true });
+  // On a phone Clearances sits behind the view row's Options (V21).
+  if (!(await zonesBtn.isVisible().catch(() => false)))
+    await page.locator('.stage-tools details.view-options > summary').first().click();
   check(width, '"Clearances" is on the 3D toolbar', await zonesBtn.isVisible().catch(() => false));
   const before = await zoneShare(page, await canvas.screenshot());
   await click(zonesBtn);

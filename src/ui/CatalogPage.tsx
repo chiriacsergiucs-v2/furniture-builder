@@ -1626,7 +1626,6 @@ function FinderPage({
         {actions}
       </div>
       <div className="catalog-toolbar finder-bar">
-        {source === 'templates' && search}
         <FinderFilters
           rooms={rooms}
           types={types}
@@ -1637,6 +1636,8 @@ function FinderPage({
         >
           {sources}
         </FinderFilters>
+        {/* Below the source switch, so the switch stays put from one source to the next (layout review V19). */}
+        {source === 'templates' && search}
       </div>
       {children}
       {source === 'templates' && !editing && (

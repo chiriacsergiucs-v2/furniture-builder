@@ -3,18 +3,12 @@
 // secret, and returns either a question or a plan of catalog calls. It stores no chat and no design.
 //
 // Deploy: `supabase functions deploy assistant` and `supabase secrets set ANTHROPIC_API_KEY=...`; optional secrets
-// ASSISTANT_MODEL (default claude-opus-5-5), ASSISTANT_DAILY_CAP (default 50) and ASSISTANT_ALLOWED_ORIGIN.
+// ASSISTANT_MODEL (default claude-opus-5-5), ASSISTANT_DAILY_CAP (default 50) and ASSISTANT_ALLOWED_ORIGIN. The project-wide daily budget is
+// `assistant_budget.daily_cap` in the database (migration 20261223000000).
 import Anthropic from 'npm:@anthropic-ai/sdk@1.11.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
-import {
-  type ActionSpec,
-  DEFAULT_MODEL,
-  EFFORT,
-  MAX_TOKENS,
-  openingTurns,
-  SYSTEM,
-  TOOLS,
-} from './prompt.ts';
+import { DEFAULT_MODEL, EFFORT, MAX_TOKENS, openingTurns, SYSTEM, TOOLS } from './prompt.ts';
+import { checkedRequest } from './validate.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -26,12 +20,6 @@ const CAP = Math.max(1, Number(Deno.env.get('ASSISTANT_DAILY_CAP') ?? '50') || 5
 const ORIGIN = Deno.env.get('ASSISTANT_ALLOWED_ORIGIN') ?? 'https://chiriacsergiucs-v2.github.io';
 /** The largest request body accepted, in characters (a big project is well under this). */
 const MAX_BODY = 600_000;
-/** The longest user message accepted, in characters. */
-const MAX_MESSAGE_CHARS = 8_000;
-/** The longest text of one history turn accepted, in characters. */
-const MAX_HISTORY_TEXT_CHARS = 8_000;
-/** The most history turns accepted in one request (the newest HISTORY_SENT are sent to the model). */
-const MAX_HISTORY_TURNS = 100;
 const HISTORY_SENT = 20;
 
 const cors = {
@@ -45,36 +33,6 @@ const json = (status: number, body: unknown) =>
     status,
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
-
-interface AssistantRequest {
-  message: string;
-  history: { role: 'user' | 'assistant'; text: string }[];
-  document: { kind: 'design' | 'project'; value: unknown };
-  selection: { itemIds: string[]; spaceId: string | null | undefined };
-  actions: ActionSpec[];
-}
-
-function valid(body: unknown): body is AssistantRequest {
-  const b = body as AssistantRequest;
-  return (
-    !!b &&
-    typeof b.message === 'string' &&
-    b.message.trim().length > 0 &&
-    b.message.length <= MAX_MESSAGE_CHARS &&
-    Array.isArray(b.history) &&
-    b.history.length <= MAX_HISTORY_TURNS &&
-    b.history.every(
-      (h) =>
-        !!h &&
-        (h.role === 'user' || h.role === 'assistant') &&
-        typeof h.text === 'string' &&
-        h.text.length <= MAX_HISTORY_TEXT_CHARS,
-    ) &&
-    !!b.document &&
-    (b.document.kind === 'design' || b.document.kind === 'project') &&
-    Array.isArray(b.actions)
-  );
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -94,13 +52,14 @@ Deno.serve(async (req) => {
   if (Number.isFinite(declared) && declared > MAX_BODY) return json(413, { error: 'Too large.' });
   const text = await req.text();
   if (text.length > MAX_BODY) return json(413, { error: 'Too large.' });
-  let body: unknown;
+  let parsed: unknown;
   try {
-    body = JSON.parse(text);
+    parsed = JSON.parse(text);
   } catch {
     return json(400, { error: 'Not JSON.' });
   }
-  if (!valid(body)) return json(400, { error: 'Not an assistant request.' });
+  const body = checkedRequest(parsed);
+  if (!body) return json(400, { error: 'Not an assistant request.' });
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: left, error: capError } = await admin.rpc('assistant_take', {

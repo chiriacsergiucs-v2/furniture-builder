@@ -161,7 +161,21 @@ function Parts() {
   const lastRenderOf = useUi((s) => s.lastRenderOf);
   const shownId = useDesign((s) => (s.project && !s.editingItemId ? s.project.id : s.design.id));
   const render = lastRenderOf === shownId ? lastRender : null;
+  // A project with nothing in it has nothing to save, print or render (layout review V16).
+  const empty = useDesign(
+    (s) => !!s.project && !s.editingItemId && !s.project.items.length && !s.project.models?.length,
+  );
   const why = blocked ? t('Fix the problems listed under Checks first') : undefined;
+
+  if (empty)
+    return (
+      <div className="parts">
+        <div className="empty center">
+          <Icon name="project" />
+          <p>{t('Add pieces under Compose to see their parts.')}</p>
+        </div>
+      </div>
+    );
 
   return (
     <div className="parts">

@@ -370,4 +370,11 @@ export const ru_viewer = {
     '{n|# набор|# набора|# наборов} дороже бюджета скрыто',
   'No mix fits the budget; the cheapest is {total}.':
     'Ни один набор не укладывается в бюджет; самый дешёвый — {total}.',
+  'Turn the view': 'Повернуть вид',
+  'Turn the view left': 'Повернуть вид влево',
+  'Turn the view right': 'Повернуть вид вправо',
+  'Tilt the view up': 'Наклонить вид вверх',
+  'Tilt the view down': 'Наклонить вид вниз',
+  'Zoom in': 'Приблизить',
+  'Zoom out': 'Отдалить',
 } satisfies Record<string, string>;

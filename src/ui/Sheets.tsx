@@ -13,7 +13,7 @@ import type { NestJob, NestResult, SheetLayout } from '@furniture-builder/nestin
 import { useDesign } from '../store/designStore';
 import { useNesting } from './useNesting';
 import { useView } from '../store/useView';
-import { InfoTip, MmField } from './controls';
+import { InfoTip, MmField, Select } from './controls';
 import { Icon } from './icons';
 
 const REASON: Record<string, string> = {
@@ -267,7 +267,14 @@ export function MaterialSheets({
         </ul>
       )}
       {result.sheets.map((s) => (
-        <SheetSvg key={s.index} sheet={s} color={color} labelOf={labelOf} onHover={onHover} />
+        <SheetSvg
+          key={s.index}
+          sheet={s}
+          color={color}
+          labelOf={labelOf}
+          onHover={onHover}
+          picker
+        />
       ))}
     </section>
   );
@@ -414,11 +421,14 @@ export function SheetSvg({
   color,
   labelOf,
   onHover,
+  picker,
 }: {
   sheet: SheetLayout;
   color: string;
   labelOf: (key: string) => { labels: string[]; panelIds: string[] } | undefined;
   onHover: (ids: string[]) => void;
+  /** On screen only: a list that picks a part too, for sheets with parts too thin to tap. */
+  picker?: boolean;
 }) {
   const fs = Math.max(sheet.length, sheet.width) / 26;
   const textStyle =
@@ -454,6 +464,8 @@ export function SheetSvg({
       ? { top: `${(sel.y / sheet.width) * 100}%`, transform: 'translate(-50%, -100%)' }
       : { top: `${((sel.y + sel.width) / sheet.width) * 100}%`, transform: 'translate(-50%, 0)' }),
   };
+  // A part under about 24 px on a phone's drawing is hard to tap (WCAG 2.5.8): the list is the other way to it.
+  const thin = placements.some((p) => Math.min(p.length, p.width) < sheet.length / 14);
   return (
     <figure className="sheet">
       <figcaption>
@@ -471,7 +483,7 @@ export function SheetSvg({
       <div className="sh-draw">
         <svg
           viewBox={`0 0 ${sheet.length} ${sheet.width}`}
-          role="img"
+          role="group"
           aria-label={t('Sheet {n}: {count} parts', {
             n: sheet.index + 1,
             count: sheet.placements.length,
@@ -560,6 +572,26 @@ export function SheetSvg({
           </div>
         )}
       </div>
+      {picker && thin && (
+        <div className="sh-pick">
+          <Select
+            label={t('Pick a part on sheet {n}', { n: sheet.index + 1 })}
+            value={sel?.id ?? ''}
+            options={[
+              { value: '', label: '—' },
+              ...placements.map((p) => ({
+                value: p.id,
+                label: `${p.label || t('Part')} · ${p.dims}`,
+              })),
+            ]}
+            onChange={(id) => {
+              const next = placements.find((p) => p.id === id);
+              setPicked(next?.id ?? null);
+              onHover(next?.info?.panelIds ?? []);
+            }}
+          />
+        </div>
+      )}
     </figure>
   );
 }

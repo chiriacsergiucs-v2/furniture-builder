@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@furniture-builder/i18n';
 import { useUi } from '../store/uiStore';
@@ -150,14 +150,34 @@ function ModalDialog({
     const b = d.getBoundingClientRect();
     return e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom;
   };
+  const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     backdropPointer.current = null;
     backdropClick.current = false;
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      opener.current = document.activeElement as HTMLElement | null;
+      d.showModal();
+      // The title's info button is not the dialog's content: focus starts on × instead, so no tip opens over the
+      // first choice and one Esc closes (accessibility review A9).
+      if (document.activeElement?.closest('.info-tip')?.closest('header'))
+        d.querySelector<HTMLButtonElement>(':scope > header > .close')?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
+  // An owner that unmounts an open dialog skips close(), which is what returns focus: return it here (A6).
+  useLayoutEffect(() => {
+    const d = ref.current;
+    return () => {
+      const back = opener.current;
+      if (!d?.open || !back) return;
+      queueMicrotask(() => {
+        if (!d.isConnected && back.isConnected && document.activeElement === document.body)
+          back.focus();
+      });
+    };
+  }, []);
   return (
     <dialog
       ref={ref}

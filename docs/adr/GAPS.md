@@ -1574,3 +1574,51 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low-medium
 - Necessity: Medium
+
+### G-724: Assistant sign-up is not protected against invented accounts
+
+- Status: Open
+- Origin: Security audit 2026-12-23, S1; N562
+- Missing: Email confirmation or CAPTCHA on sign-up is off; the project-wide daily budget only limits the bill
+- Request: Fix every finding of the 2026-12-23 security audit
+- Questions: Turn on email confirmation, a CAPTCHA, or both?
+- Suggested pick: none yet: product decision
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-725: Audit server limits are not applied to the live Supabase project
+
+- Status: Open
+- Origin: N562 security audit 2026-12-23
+- Missing: supabase/migrations/20261223000000_limits.sql (row cap, share-open cap, anon revoke, 500/day assistant budget) is in the repo but not applied to the live project.
+- Request: run a security audit and a design review and fix all findings
+- Questions: Apply the migration now? Is 500 assistant requests a day the right project cap?
+- Suggested pick: Apply the migration after merge and keep the 500 cap (assistant_budget.daily_cap)
+- Work: Low
+- Impact: High
+- Necessity: High
+
+### G-726: Untouched wizard still counts one problem in the header
+
+- Status: Open
+- Origin: N563 design review V12
+- Missing: The new-piece wizard shows 'Checks: 1 problem' before the user touched it; the red alert is already a hint.
+- Request: run a security audit and a design review and fix all findings
+- Questions: Change ADR-310 so that not-yet-filled fields are not counted?
+- Suggested pick: Do not count unfilled required fields until Next is pressed (needs a change to ADR-310)
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-727: Four browser find-it scripts fail on main
+
+- Status: Open
+- Origin: N563 design review checks
+- Missing: tools find-it scripts count-stepper, stage-card, divide-lens and piece-list-drag print FAIL lines on a build of e68416b, before the audit fixes (reported by the fix agent, not re-run by the orchestrator).
+- Request: run a security audit and a design review and fix all findings
+- Questions: Fix the scripts or the behaviour they test?
+- Suggested pick: Run pnpm regress on the four, fix whichever side is wrong
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium

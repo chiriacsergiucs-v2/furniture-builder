@@ -366,7 +366,7 @@ for (const width of WIDTHS) {
     const count = main.getByText('2 sheets', { exact: true });
     await count.waitFor({ timeout: 5000 }).catch(() => {});
     ok('"2 sheets" shows', await visible(count));
-    ok('sheet 2 is drawn', await visible(main.getByRole('img', { name: 'Sheet 2: 1 parts' })));
+    ok('sheet 2 is drawn', await visible(main.getByRole('group', { name: 'Sheet 2: 1 parts' })));
   });
 
   // N350: Settings › Boards, sheets and saw cut › Common thickness (mm) › 22 sets Thickness to 22.
