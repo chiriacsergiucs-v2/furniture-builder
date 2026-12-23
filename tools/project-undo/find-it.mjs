@@ -2,7 +2,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/project-undo/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { showPieces } from '../lib/steps.mjs';
+import { showPieces, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -87,9 +87,9 @@ for (const width of [1440, 375]) {
   await showPieces(page);
   await pieces.nth(0).getByRole('button').click();
   await openGroup('More: clearance, merge');
-  await page
-    .getByRole('button', { name: /^Merge with right piece Base cabinet, drawer over door$/ })
-    .dispatchEvent('click');
+  await strictClick(
+    page.getByRole('button', { name: /^Merge with right piece Base cabinet, drawer over door$/ }),
+  );
   const dlg = page.locator('dialog[open]');
   check(
     width,
@@ -124,7 +124,7 @@ for (const width of [1440, 375]) {
   await pieces.nth(1).getByRole('button').click();
   // ADR-160: Remove from project lives in the piece's ⋯ menu.
   await page.getByRole('button', { name: 'More actions' }).first().click();
-  await page.getByRole('button', { name: 'Remove from project' }).dispatchEvent('click');
+  await strictClick(page.getByRole('button', { name: 'Remove from project' }));
   await page.locator('dialog[open]').getByRole('button', { name: 'Remove', exact: true }).click();
   await page.waitForTimeout(300);
   check(width, 'one piece after removing', (await count()) === 1);

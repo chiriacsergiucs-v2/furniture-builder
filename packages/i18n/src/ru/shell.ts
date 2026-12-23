@@ -288,6 +288,10 @@ export const ru_shell = {
   'Backups run after each change while the app is open, one file per item.':
     'Резервные копии создаются после каждого изменения, пока приложение открыто, по одному файлу на элемент.',
   'Choose backup folder': 'Выбрать папку резервных копий',
+  'This folder has {n|# backup file|# backup files} that this device does not have. Remove them? Keep them to restore them here.':
+    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве. Удалить их? Оставьте их, чтобы восстановить здесь.',
+  'Remove files': 'Удалить файлы',
+  'Keep files': 'Оставить файлы',
   'Allow backup folder': 'Разрешить папку резервных копий',
   'Back up now': 'Создать копию сейчас',
   'This browser cannot write to a folder. Download a backup instead: one .zip with a file per item.':

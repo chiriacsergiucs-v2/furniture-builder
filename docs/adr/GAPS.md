@@ -1623,54 +1623,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-728: Saved work can be lost by sync, backup folder choice or model delete
-
-- Status: Open
-- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: Rows M1, M2, M3.
-- Request: cleanup-sweep: full project, apply safe rows
-- Questions: May the first backup into a chosen folder remove files?
-- Suggested pick: Fix M1 and M3; ask before removing in M2
-- Work: Low-medium
-- Impact: High
-- Necessity: High
-
-### G-729: Making a project from a set or removing a piece leaves invalid references
-
-- Status: Open
-- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: Rows M4, M5, M6.
-- Request: cleanup-sweep: full project, apply safe rows
-- Questions: none
-- Suggested pick: Remap or clear the ids and keep referenced boards, with tests
-- Work: Low-medium
-- Impact: High
-- Necessity: High
-
-### G-730: Shopping price and quantity boxes can save stale or empty values
-
-- Status: Open
-- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: Rows M7, M8.
-- Request: cleanup-sweep: full project, apply safe rows
-- Questions: none
-- Suggested pick: Key the inputs and treat empty as invalid, with tests
-- Work: Low-medium
-- Impact: High
-- Necessity: High
-
-### G-731: Browser find-it scripts can pass on a control the user cannot click
-
-- Status: Open
-- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: Rows M9 and the Should rows for tools.
-- Request: cleanup-sweep: full project, apply safe rows
-- Questions: none
-- Suggested pick: One strict click helper in tools/lib, then fix what fails
-- Work: Low-medium
-- Impact: High
-- Necessity: High
-
 ### G-732: Cleanup sweep Should and Nice findings not fixed
 
 - Status: Open
@@ -1682,3 +1634,39 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: High
 - Necessity: High
+
+### G-733: Choosing a backup folder overwrites same-named files without asking
+
+- Status: Open
+- Origin: Must fixes 2026-12-23 (N566)
+- Missing: On a fresh device, old settings, prices or bands backup files with the same name are replaced.
+- Request: All Must rows
+- Questions: none
+- Suggested pick: Include them in the ask-first question
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-734: Project made from a set drops run parts
+
+- Status: Open
+- Origin: Must fixes 2026-12-23 (N566)
+- Missing: projectFromSet discards runParts; with automatic run parts off, remapped worktop joints and edges would likely be pruned (inferred, untested).
+- Request: All Must rows
+- Questions: none
+- Suggested pick: Test it, then keep and remap run parts
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-735: find-it scripts keep force clicks, and phone layout issues seen in screenshots
+
+- Status: Open
+- Origin: Must fixes 2026-12-23 (N566)
+- Missing: force: true clicks in several scripts; at 390 px the 3D view in Cut list is 183 px tall, the Half sheet hides the project front view, Add a piece shows card text above the search box.
+- Request: All Must rows
+- Questions: Are the layout items intended?
+- Suggested pick: Remove force clicks; check the three layouts
+- Work: Low
+- Impact: Medium
+- Necessity: Medium

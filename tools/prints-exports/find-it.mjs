@@ -12,7 +12,7 @@
 // window.print is replaced by a counter so the print sheet stays on screen for checks; Chromium's own PDF printer
 // counts the client sheet's pages. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, moreItem } from '../lib/steps.mjs';
+import { goBuild, goCompose, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4306/furniture-builder/');
@@ -67,10 +67,7 @@ for (const width of [1280, 390]) {
   });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 5000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const noSideScroll = () =>
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const endPrint = async () => {

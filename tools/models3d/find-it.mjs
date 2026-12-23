@@ -4,7 +4,7 @@
 // files into <out dir> (a red cube as .glb, a .gltf that points outside itself); no binary model is committed.
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, strictClick } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -62,10 +62,7 @@ for (const width of widths) {
     if (!(await add.isVisible().catch(() => false))) await page.locator('.sheet-peek').click();
     await click(add);
   };
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const front = page.getByRole('figure', { name: /Room seen from the front/ });
   const onPlan = plan.getByRole('button', { name: /^Cube \(3D model\), 600 by 600 mm$/ });

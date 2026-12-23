@@ -2,7 +2,14 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/merge/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, openPieceEditor, openTab, showPieces } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  openPieceEditor,
+  openTab,
+  showPieces,
+  strictClick,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -92,7 +99,7 @@ for (const width of [1440, 375]) {
   await shot('before');
 
   // 3. Merge after the confirmation: one piece, 1200 wide, with both names; no problems.
-  await btn.dispatchEvent('click');
+  await strictClick(btn);
   await page.locator('dialog[open]').getByRole('button', { name: 'Merge', exact: true }).click();
   await page.waitForTimeout(300);
   check(
@@ -127,7 +134,7 @@ for (const width of [1440, 375]) {
     'editor parts list the divider of the merged cabinet',
     /Divider/.test(parts) && /\t1200\t720\t/.test(parts.replace(/\n/g, '\t')),
   );
-  await page.getByRole('button', { name: 'Back to project' }).dispatchEvent('click');
+  await strictClick(page.getByRole('button', { name: 'Back to project' }));
   await page.waitForTimeout(300);
 
   // 5. A taller piece next to it cannot be merged; the reason is shown and the button is disabled.

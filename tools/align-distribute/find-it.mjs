@@ -4,7 +4,7 @@
 // drag a wall unit over a base unit → the "centre" label. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow } from '../lib/steps.mjs';
+import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -30,10 +30,7 @@ for (const width of [1440, 390]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/align-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const drawing = plan.locator(':scope > svg');
@@ -102,7 +99,7 @@ for (const width of [1440, 390]) {
   // 2. Select the three: Select + taps on a phone, Shift-click on a desktop.
   await page.keyboard.press('Escape');
   if (phone) {
-    await click(plan.getByRole('checkbox', { name: 'Select', exact: true }));
+    await click(plan.getByRole('checkbox', { name: 'Select', exact: true }).locator('..'));
     for (const i of [0, 1, 2]) await tap(i);
   } else {
     await tap(0);
@@ -148,7 +145,7 @@ for (const width of [1440, 390]) {
     JSON.stringify(g),
   );
   check(width, 'the drawn gaps are the ones said', text.includes(`${g[0]} · ${g[1]}`), text);
-  if (phone) await click(plan.getByRole('checkbox', { name: 'Select', exact: true }));
+  if (phone) await click(plan.getByRole('checkbox', { name: 'Select', exact: true }).locator('..'));
   await page.keyboard.press('Escape');
 
   // 4. A wall unit dragged over a base unit: the "centre" label.

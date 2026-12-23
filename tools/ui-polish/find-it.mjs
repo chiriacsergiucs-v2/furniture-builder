@@ -174,13 +174,12 @@ for (const width of [390, 1280]) {
     await card.isVisible(),
   );
   if (phone) {
+    // ADR-314: on a phone the card is folded until opened.
     check(
       width,
-      'card has a "Quick counts" fold button, open',
-      (await fold.isVisible()) && (await fold.getAttribute('aria-expanded')) === 'true',
+      'card has a "Quick counts" fold button, folded until opened',
+      (await fold.isVisible()) && (await fold.getAttribute('aria-expanded')) === 'false',
     );
-    await fold.click();
-    await page.waitForTimeout(300);
     const h = (await card.boundingBox()).height;
     check(
       width,
@@ -189,6 +188,8 @@ for (const width of [390, 1280]) {
       `${Math.round(h)} px`,
     );
     await shot('3d-folded');
+    // Folded is the default, so the remembered choice is proven with the card opened.
+    await fold.click();
     await page.reload();
     // A reload starts on Projects (ADR-078); the Editor place reopens the piece.
     await places.getByRole('link', { name: /Editor/ }).click();
@@ -203,14 +204,9 @@ for (const width of [390, 1280]) {
     await page.waitForTimeout(1500);
     check(
       width,
-      'fold is remembered after a reload',
-      (await fold.getAttribute('aria-expanded')) === 'false',
-    );
-    await fold.click();
-    check(
-      width,
-      'unfold shows the counts again',
-      await card.getByText('Shelves', { exact: true }).isVisible(),
+      'the opened card is remembered after a reload',
+      (await fold.getAttribute('aria-expanded')) === 'true' &&
+        (await card.getByText('Shelves', { exact: true }).isVisible()),
     );
   } else {
     check(width, 'no fold button on a wide screen', !(await fold.isVisible()));

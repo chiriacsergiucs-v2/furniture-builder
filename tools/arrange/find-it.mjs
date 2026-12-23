@@ -3,6 +3,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/arrange/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -40,10 +41,7 @@ for (const width of [1280, 390]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/arrange-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const textBtn = (re) => page.locator('button', { hasText: re }).first();
   const pieces = page.locator('ul.pieces > li');

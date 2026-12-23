@@ -66,6 +66,8 @@ const tooLarge = (path: string): RestorePlan => ({
 
 const FOLDER_KEY = 'backup-folder';
 const STATUS_KEY = 'backup-status';
+/** Paths in the chosen folder that backups leave alone: the user chose to keep them when choosing the folder. */
+const KEPT_KEY = 'backup-kept';
 const PERSIST_ASKED_KEY = 'persist-asked';
 
 export interface StorageState {
@@ -141,18 +143,42 @@ export async function folderState(): Promise<FolderState> {
   }
 }
 
-/** Choose the backup folder (a user gesture). Returns the state after. */
-export async function chooseFolder(): Promise<FolderState | 'cancelled'> {
+/** The folder's backup files that a backup of this device would remove: it has no row for them. */
+async function unknownFiles(root: DirHandle): Promise<string[]> {
+  const tables = new Set<string>(BACKUP_TABLES.map(([name]) => name));
+  const found: string[] = [];
+  for await (const d of root.values()) {
+    if (d.kind !== 'directory' || !tables.has(d.name)) continue;
+    for await (const f of d.values())
+      if (f.kind === 'file' && f.name.endsWith('.json')) found.push(`${d.name}/${f.name}`);
+  }
+  if (!found.length) return found;
+  const here = new Set(planBackup(await readTables()).map((f) => f.path));
+  return found.filter((path) => !here.has(path));
+}
+
+/**
+ * Choose the backup folder (a user gesture). Returns the state after. When the folder holds backup files this device
+ * does not have, `mayRemove` is asked first; unless it answers yes, those files are kept, by later backups too.
+ */
+export async function chooseFolder(
+  mayRemove: (count: number) => Promise<boolean> = async () => false,
+): Promise<FolderState | 'cancelled'> {
   const pick = (window as PickerWindow).showDirectoryPicker;
   if (!pick) return { permission: 'none' };
+  let h: DirHandle;
   try {
-    const h = await pick({ mode: 'readwrite', id: 'furniture-builder-backup' });
-    chosen = Promise.resolve(h);
-    await setSetting(FOLDER_KEY, h);
-    return { name: h.name, permission: 'granted' };
+    h = await pick({ mode: 'readwrite', id: 'furniture-builder-backup' });
   } catch {
     return 'cancelled';
   }
+  // Answered before the folder is switched to, so no automatic backup reaches it while the question is open.
+  const unknown = await unknownFiles(h);
+  const keep = unknown.length && !(await mayRemove(unknown.length)) ? unknown : [];
+  await setSetting(KEPT_KEY, keep);
+  chosen = Promise.resolve(h);
+  await setSetting(FOLDER_KEY, h);
+  return { name: h.name, permission: 'granted' };
 }
 
 /** After a restart the browser asks again: "Allow backup folder" (a user gesture). */
@@ -192,7 +218,7 @@ export function onBackupStatus(l: (s: BackupStatus) => void): () => void {
 const written = new Map<string, string>();
 
 /**
- * Write the files, remove the backup's files of rows deleted since, and say whether a file this session wrote was
+ * Write the files, remove the backup's files of rows deleted since (never one the user chose to keep), and say whether a file this session wrote was
  * missing from the folder (someone removed it, or another folder was chosen): it is written again.
  */
 async function writeFolder(root: DirHandle, files: BackupFile[]): Promise<boolean> {
@@ -202,6 +228,12 @@ async function writeFolder(root: DirHandle, files: BackupFile[]): Promise<boolea
     byDir.set(dir, [...(byDir.get(dir) ?? []), f]);
   }
   let missing = false;
+  // Read straight from the table: a failed read must stop the backup, not count as "nothing to keep".
+  const stored = ((await db.settings.get(KEPT_KEY))?.value ?? []) as string[];
+  const kept = new Set(stored);
+  // A kept file this device now has a row for is its own again, and goes when that row is deleted.
+  for (const f of files) kept.delete(f.path);
+  if (kept.size !== stored.length) await setSetting(KEPT_KEY, [...kept]);
   for (const [name] of BACKUP_TABLES) {
     const list = byDir.get(name) ?? [];
     const dir = await root.getDirectoryHandle(name, { create: true });
@@ -221,7 +253,7 @@ async function writeFolder(root: DirHandle, files: BackupFile[]): Promise<boolea
     // A file for an item deleted since the last backup goes too, so a restore never brings it back. Only the
     // backup's own .json files in its own table folders are touched; saved data never is.
     for (const file of present)
-      if (!keep.has(file)) {
+      if (!keep.has(file) && !kept.has(`${name}/${file}`)) {
         await dir.removeEntry(file);
         written.delete(`${name}/${file}`);
       }

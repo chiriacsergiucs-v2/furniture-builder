@@ -5,7 +5,7 @@
 // events (CDP). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow } from '../lib/steps.mjs';
+import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -41,10 +41,7 @@ for (const width of [1440, 390]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/lock-piece-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const piece = plan.getByRole('button', { name: /^Base cabinet.*, \d+ by \d+ mm/ }).first();

@@ -2,7 +2,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/materials/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow, moreItem } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 
@@ -353,7 +353,7 @@ for (const width of [1440, 375]) {
     const t = page.getByRole('tab', { name: /Checks/ });
     // A phone's results tabs are in the Cut list place (ADR-241).
     if (!(await t.isVisible().catch(() => false))) await goBuild(page);
-    if ((await t.getAttribute('aria-selected')) !== 'true') await t.dispatchEvent('click');
+    if ((await t.getAttribute('aria-selected')) !== 'true') await strictClick(t);
   }
   check(
     width,

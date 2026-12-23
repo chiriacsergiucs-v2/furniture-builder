@@ -18,6 +18,7 @@ import {
   pickCatalogRow,
   selectionDepth,
   moreItem,
+  strictClick,
 } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -69,10 +70,7 @@ for (const width of widths) {
       .catch(() => {});
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   /** On a phone the side panel is a sheet opened from its peek bar. */
   const sheet = async (open) => {
     const peek = page.locator('.sheet-peek');

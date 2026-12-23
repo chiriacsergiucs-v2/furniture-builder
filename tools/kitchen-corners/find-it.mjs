@@ -10,7 +10,7 @@
 // snapping to the worktop line (**Snapped to the worktop line**) and placing freely with Alt, and the **Clearances**
 // button in the 3D view drawing the zones. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker, projectSchema } from '../lib/harness.mjs';
-import { goBuild, moreItem } from '../lib/steps.mjs';
+import { goBuild, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4305/furniture-builder/');
@@ -62,10 +62,7 @@ for (const width of [390, 1280]) {
     page.screenshot({ path: `${out}/kitchen-corners-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const sheet = async (open = true) => {
     const peek = page.locator('.sheet-peek');
     if (!phone || !(await peek.isVisible().catch(() => false))) return;

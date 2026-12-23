@@ -299,9 +299,18 @@ export function splitItem(
     }
     return [i];
   });
+  // A 3D model on the original: the same rule as a piece, by the model's own left end.
+  const models = project.models?.map((m) => {
+    const pl = m.placement;
+    if (pl?.kind !== 'above' || pl.baseId !== id) return m;
+    if (!vertical) return { ...m, placement: { ...pl, baseId: firstId } };
+    const onFirst = m.position.x >= fb.x && m.position.x < fb.x + fb.w;
+    const offsetX = pl.offsetX + mb.x - (onFirst ? fb : sb).x;
+    return { ...m, placement: { ...pl, baseId: onFirst ? firstId : secondId, offsetX } };
+  });
   // The original's connections go with it (ADR-207); the user connects the new pieces again where wanted.
   return {
-    project: pruneConnections({ ...project, items }),
+    project: pruneConnections({ ...project, items, ...(models ? { models } : {}) }),
     ids: [firstId, secondId],
     issues: [],
   };

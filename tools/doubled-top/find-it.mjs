@@ -2,7 +2,7 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/doubled-top/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, moreItem } from '../lib/steps.mjs';
+import { goBuild, goCompose, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -55,7 +55,7 @@ for (const width of [1440, 390]) {
   const topCount = async () => {
     await goBuild(page);
     const t = page.getByRole('tab', { name: /Parts/ });
-    if ((await t.getAttribute('aria-selected')) !== 'true') await t.dispatchEvent('click');
+    if ((await t.getAttribute('aria-selected')) !== 'true') await strictClick(t);
     await page.locator('td.labels').first().waitFor();
     return page.locator('tr').evaluateAll((rows) =>
       rows

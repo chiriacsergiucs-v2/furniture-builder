@@ -4,7 +4,7 @@
 // Since ADR-079/080 the editor has two modes: Compose (drawing + editor, the editor in a bottom sheet on a phone) and
 // Build & Preview (3D and the parts with Download CSV and Print). "No errors" is read as Download CSV enabled there.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, moreItem } from '../lib/steps.mjs';
+import { goBuild, goCompose, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -251,13 +251,19 @@ for (const width of [1440, 375]) {
   check(width, 'Dormitor project has no errors (Download CSV enabled)', await noErrors(true));
   {
     const t = page.getByRole('tab', { name: /Hardware/ });
-    if ((await t.getAttribute('aria-selected')) !== 'true') await t.dispatchEvent('click');
+    if ((await t.getAttribute('aria-selected')) !== 'true') await strictClick(t);
   }
   check(
     width,
     'Pat Noi: the two screwed joints are in the hardware list',
-    (await page.getByText(/Screws: Laterală pat stânga to Cap pe picioare/).isVisible()) &&
-      (await page.getByText(/Screws: Laterală pat dreapta to Cap pe picioare/).isVisible()),
+    (await page
+      .getByText(/Screws: Laterală pat stânga to Cap pe picioare/)
+      .filter({ visible: true })
+      .isVisible()) &&
+      (await page
+        .getByText(/Screws: Laterală pat dreapta to Cap pe picioare/)
+        .filter({ visible: true })
+        .isVisible()),
   );
   await page.screenshot({ path: `${out}/shapes-dormitor-${width}.png` });
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));

@@ -119,12 +119,21 @@ const imageIdsIn = (v: unknown, out: Set<string>): Set<string> => {
 
 const imageBody = (img: StoredImage): unknown => JSON.parse(encodeRow(img));
 
-/** Library pieces, local templates and the pictures they use (G-221); unreadable rows are left alone. */
-async function localItems(): Promise<LocalItem[]> {
+/**
+ * Library pieces, local templates and the pictures they use (G-221). Unreadable rows, and the pictures only they use,
+ * are left out of `items` and named in `unreadable` (`<table>:<id>`), so sync does not take them as deleted (ADR-012).
+ */
+async function localItems(): Promise<{ items: LocalItem[]; unreadable: Set<string> }> {
   const items: LocalItem[] = [];
+  const unreadable = new Set<string>();
   const pics = new Set<string>();
+  const held = new Set<string>();
   for (const r of await designRows()) {
-    if (validateDesign(r.design).length) continue;
+    if (validateDesign(r.design).length) {
+      unreadable.add(`designs:${r.id}`);
+      imageIdsIn(r.design, held);
+      continue;
+    }
     items.push({
       table: 'designs',
       id: r.id,
@@ -136,7 +145,11 @@ async function localItems(): Promise<LocalItem[]> {
     imageIdsIn(r.design, pics);
   }
   for (const r of await templateRows()) {
-    if (validateLocalTemplate(r.template).length) continue;
+    if (validateLocalTemplate(r.template).length) {
+      unreadable.add(`templates:${r.id}`);
+      imageIdsIn(r.template, held);
+      continue;
+    }
     items.push({
       table: 'templates',
       id: r.id,
@@ -159,7 +172,8 @@ async function localItems(): Promise<LocalItem[]> {
       hash: contentHash(body),
     });
   }
-  return items;
+  for (const id of held) unreadable.add(`images:${id}`);
+  return { items, unreadable };
 }
 
 const links = (accountId: string) => accountLinksOf(accountId);
@@ -222,7 +236,7 @@ async function syncOnce(): Promise<void> {
   try {
     await b.purgeTrash().catch(() => 0);
     // Items that belong to another account on this device are not this account's to upload (ADR-142).
-    const [all, remotes, ls, others] = await Promise.all([
+    const [{ items: all, unreadable }, remotes, ls, others] = await Promise.all([
       localItems(),
       b.listRecords(),
       // Every account's links: another account's "device only" mark holds too.
@@ -232,7 +246,7 @@ async function syncOnce(): Promise<void> {
     const locals = all.filter((i) => !others.has(`${i.table}:${i.id}`));
     // Items kept twice stay listed until the user has seen them in Account (G-226).
     const conflicts = [...status.conflicts];
-    for (const a of planSync(locals, remotes, ls, user.id)) {
+    for (const a of planSync(locals, remotes, ls, user.id, unreadable)) {
       if (a.type === 'create') {
         const r = await b.saveRecord({
           kind: kindOf(a.item.table),
@@ -333,7 +347,7 @@ const kindOf = (t: LocalTable) =>
   t === 'designs' ? 'design' : t === 'templates' ? 'template' : 'image';
 
 async function refreshStatus(user: AccountUser, conflicts: string[], online = true): Promise<void> {
-  const [all, every, others] = await Promise.all([
+  const [{ items: all }, every, others] = await Promise.all([
     localItems(),
     allAccountLinks(),
     otherAccountsItems(user.id),

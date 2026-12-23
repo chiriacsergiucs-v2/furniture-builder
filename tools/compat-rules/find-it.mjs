@@ -5,7 +5,7 @@
 // project; a bed dragged next to a kitchen base → "Won’t snap to …" naming the family rule; two base units of
 // different depths → Checks shows the depth warning; Settings › Rules lists the rules. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow, moreItem } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -33,10 +33,7 @@ for (const width of [1440, 390]) {
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) => page.screenshot({ path: `${out}/compat-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const sheet = async (open) => {
     const peek = page.locator('.sheet-peek');

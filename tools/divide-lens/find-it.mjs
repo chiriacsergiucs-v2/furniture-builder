@@ -46,15 +46,16 @@ for (const width of [360, 412]) {
   await page.getByRole('button', { name: 'Edit Bookcase' }).tap();
   await wait(800);
 
-  // "Edit Bookcase" opens the sheet full, over the drawing; lower it to Half to pick the interior on the front view,
-  // where the first tap on the piece selects it.
+  // "Edit Bookcase" opens the sheet full, over the drawing; collapse it (the front view lies under the Half sheet,
+  // ADR-314) to pick the interior on the front view: the piece is already selected, so one tap goes one space down.
   check(width, '"Edit Bookcase" opens the sheet full', (await sheetStop(page)) === 'Full screen');
-  await sheetTo(page, 'Half');
+  await sheetTo(page, 'Collapsed');
   await wait();
-  const hit = await page
-    .getByRole('button', { name: /^Bookcase, \d+ wide/ })
-    .last()
-    .boundingBox();
+  const front = page
+    .getByRole('figure', { name: /Room seen from the front/ })
+    .getByRole('button', { name: /^Bookcase, \d+ wide/ });
+  await front.scrollIntoViewIfNeeded();
+  const hit = await front.boundingBox();
   const at = hit && { x: hit.x + hit.width / 2, y: hit.y + hit.height / 4 };
   if (at) await page.touchscreen.tap(at.x, at.y);
   await wait();

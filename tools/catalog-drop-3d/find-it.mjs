@@ -4,6 +4,7 @@
 // Starts from the bare app at desktop width (the phone brings the plan forward when the list opens, ADR-094) and finds
 // everything by visible text. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -23,13 +24,7 @@ for (const width of [1440]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/catalog-drop-3d-${name}-${width}.png`, fullPage: false });
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch((e) => {
-      if (!/performing click action|click action done/.test(e.message))
-        return loc.dispatchEvent('click');
-    });
-  };
+  const click = (loc) => strictClick(loc);
   const list = page.getByRole('dialog', { name: 'Add a piece' });
   const item = list.getByRole('button', { name: /^Base cabinet/ }).first();
   // The plan's pieces are named "Base cabinet …, W by D mm"; counted with hidden ones in case the plan is covered.

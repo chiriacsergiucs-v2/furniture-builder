@@ -9,6 +9,7 @@
 import { t } from '@furniture-builder/i18n';
 import { newId } from './design';
 import { placedBounds } from './projectPlace';
+import { pruneModelBases, removeProjectItem } from './projectMove';
 import {
   pruneGroups,
   requestKey,
@@ -98,24 +99,13 @@ export function updateSet(
   return next;
 }
 
-/** Remove a set and its pieces; its run requests, run handles and sinks go with them (ADR-175). */
+/** Remove a set and its pieces, each as any piece is removed: what names them goes with them (ADR-175). */
 export function removeSet(project: Project, id: string): Project {
   const sets = (project.variableSets ?? []).filter((s) => s.id !== id);
-  const items = project.items.filter((i) => i.set?.id !== id);
-  const ids = new Set(items.map((i) => i.id));
-  const runRequests = project.runRequests
-    ?.map((r) =>
-      r.from.every((x) => ids.has(x)) ? r : { ...r, from: r.from.filter((x) => ids.has(x)) },
-    )
-    .filter((r) => r.from.length);
-  return pruneRunExtras(
-    pruneGroups({
-      ...project,
-      items,
-      ...(runRequests ? { runRequests } : {}),
-      ...(sets.length ? { variableSets: sets } : { variableSets: undefined }),
-    }),
-  );
+  const next = project.items
+    .filter((i) => i.set?.id === id)
+    .reduce((p, i) => removeProjectItem(p, i.id), project);
+  return { ...next, variableSets: sets.length ? sets : undefined };
 }
 
 /** A duplicate of `src` for `set`: new ids, the original's design, placed at the set's origin. */
@@ -304,12 +294,12 @@ export function syncSets(project: Project): Project {
     : project.connections;
   return syncRunExtras(
     project,
-    {
+    pruneModelBases({
       ...project,
       items: placed,
       ...(groups ? { groups } : {}),
       ...(connections ? { connections } : {}),
-    },
+    }),
     members,
   );
 }
@@ -525,6 +515,22 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
   });
   const ids = new Set(items.map((i) => i.id));
   const keep = (list: string[]) => list.map(mapId).filter((x) => ids.has(x));
+  /** A run part key (`kind|id,id`) over the new ids; null when one of its pieces is not in the copy. */
+  const mapKey = (key: string): string | null => {
+    const bar = key.indexOf('|');
+    if (bar < 0) return key;
+    const from = key.slice(bar + 1).split(',');
+    const to = keep(from);
+    return to.length === from.length ? `${key.slice(0, bar)}|${to.join(',')}` : null;
+  };
+  const onBase = <T extends { id: string; baseId: string }>(list: T[]) =>
+    list
+      .map((s) => ({ ...s, id: newId(), baseId: mapId(s.baseId) }))
+      .filter((s) => ids.has(s.baseId));
+  const shared = <T extends { id: string; itemIds: string[] }>(list: T[]) =>
+    list
+      .map((c) => ({ ...c, id: newId(), itemIds: keep(c.itemIds) }))
+      .filter((c) => c.itemIds.length >= 2);
   const variables = (project.variables ?? []).map((v) => ({
     ...v,
     expr: set.values[v.id] ?? v.expr,
@@ -561,23 +567,61 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
       ? {
           runRequests: project.runRequests
             .map((r) => ({ ...r, from: keep(r.from) }))
-            .filter((r) => r.from.length),
+            .filter((r) => r.from.length >= (r.kind === 'filler' ? 2 : 1)),
         }
       : {}),
     ...(project.runHandles
       ? {
           runHandles: project.runHandles
-            .map((h) => ({ ...h, id: newId(), from: keep(h.from) }))
+            .map((h) => ({
+              ...h,
+              id: newId(),
+              from: keep(h.from),
+              ...(h.own ? { own: keep(h.own) } : {}),
+            }))
             .filter((h) => h.from.length),
         }
       : {}),
-    ...(project.sinks
+    ...(project.sinks ? { sinks: onBase(project.sinks) } : {}),
+    ...(project.hobs ? { hobs: onBase(project.hobs) } : {}),
+    ...(project.common ? { common: shared(project.common) } : {}),
+    ...(project.sharedSides ? { sharedSides: shared(project.sharedSides) } : {}),
+    ...(project.worktopJoints
       ? {
-          sinks: project.sinks
-            .map((s) => ({ ...s, id: newId(), baseId: mapId(s.baseId) }))
-            .filter((s) => ids.has(s.baseId)),
+          worktopJoints: project.worktopJoints.flatMap((j) => {
+            const a = mapKey(j.a),
+              b = mapKey(j.b);
+            return a && b ? [{ ...j, id: newId(), a, b }] : [];
+          }),
+        }
+      : {}),
+    ...(project.worktopEdges
+      ? {
+          worktopEdges: project.worktopEdges.flatMap((e) => {
+            const key = mapKey(e.key);
+            return key ? [{ ...e, key }] : [];
+          }),
+        }
+      : {}),
+    ...(project.runProducts
+      ? {
+          runProducts: Object.fromEntries(
+            Object.entries(rest.runProducts!).flatMap(([k, v]) => {
+              const key = mapKey(k);
+              return key ? [[key, v]] : [];
+            }),
+          ),
+        }
+      : {}),
+    ...(project.models
+      ? {
+          models: rest.models!.map((m) =>
+            m.placement?.kind === 'above'
+              ? { ...m, placement: { ...m.placement, baseId: mapId(m.placement.baseId) } }
+              : m,
+          ),
         }
       : {}),
   };
-  return pruneRunExtras(pruneGroups(next));
+  return pruneModelBases(pruneRunExtras(pruneGroups(next)));
 }

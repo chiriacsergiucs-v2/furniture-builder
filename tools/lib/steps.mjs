@@ -220,3 +220,50 @@ export async function addRoom(page, scope = page) {
   await scope.getByRole('button', { name: 'Add the room', exact: true }).click();
   await page.waitForTimeout(200);
 }
+
+// ---- Clicking (cleanup sweep M9) ----------------------------------------------------------------------------------
+
+/**
+ * Click `loc` as a user would, or fail: the control must be visible, enabled, stable and not covered. No fallback to
+ * `dispatchEvent` or `force`, which let a hidden or covered control pass. A script opens the sheet or menu that holds
+ * the control first.
+ *
+ * ADR-201 (G-181): a click Playwright already delivered, whose page was then too busy to answer in time
+ * (software-rendered 3D), was taken: only that timeout is not an error, and nothing is clicked again.
+ */
+export async function strictClick(loc, { timeout = 10_000 } = {}) {
+  try {
+    await loc.click({ timeout });
+  } catch (e) {
+    const steps = String(e.message)
+      .split('\n')
+      .filter((l) =>
+        /performing click action|click action done|intercepts pointer|retrying/.test(l),
+      );
+    if (!/performing click action|click action done/.test(steps.at(-1) ?? '')) throw e;
+  }
+}
+
+/**
+ * Open Settings or Material in the editor: from the ⋯ More menu, or, where the drawer's "What to change" row holds them
+ * (drawer groups, ADR-313; More then leaves them out, open sheet or not), from that row, whose Settings group is named
+ * Construction. A phone's row is in the sheet, so a collapsed sheet is opened first.
+ */
+export async function editorTool(page, name) {
+  const inMore = page
+    .locator('details.menu.more .menu-items')
+    .first()
+    .getByRole('button', { name, exact: true, includeHidden: true });
+  if (await inMore.count()) return moreItem(page, name);
+  const peek = page.locator('.sheet-peek');
+  if (
+    (await peek.isVisible().catch(() => false)) &&
+    (await peek.getAttribute('aria-expanded')) === 'false'
+  )
+    await strictClick(peek);
+  await strictClick(
+    page
+      .getByRole('toolbar', { name: 'What to change' })
+      .getByRole('button', { name: name === 'Settings' ? 'Construction' : name, exact: true }),
+  );
+}

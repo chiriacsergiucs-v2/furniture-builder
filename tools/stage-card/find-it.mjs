@@ -109,6 +109,8 @@ for (const width of [1280, 390]) {
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await goCompose(page);
+  // N509: a design just opened starts with the phone sheet at Half, which hides the card over the drawing.
+  await sheet(false);
   await page.waitForTimeout(300);
   const elev = front.getByRole('figure', { name: /^Front view/ });
   const m0 = await measure(elev);

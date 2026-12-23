@@ -6,7 +6,7 @@
 // `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow } from '../lib/steps.mjs';
+import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -31,10 +31,7 @@ for (const width of [1440, 390]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/multi-select-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const drawing = plan.locator(':scope > svg');
@@ -183,7 +180,7 @@ for (const width of [1440, 390]) {
     check(width, 'a "Select" checkbox is on the plan', await sel.isVisible());
     // The piece added last is selected: start from nothing selected (Esc).
     await page.keyboard.press('Escape');
-    await click(sel);
+    await click(sel.locator('..')); // the visible label over the checkbox
     check(width, 'Select turns on', await sel.isChecked());
     await tap(0);
     await tap(2);
@@ -203,7 +200,7 @@ for (const width of [1440, 390]) {
     await click(btn('Undo'));
     await page.waitForTimeout(300);
     check(width, 'Undo brings them back', (await pieces.count()) === 3, `${await pieces.count()}`);
-    await click(sel);
+    await click(sel.locator('..')); // the visible label over the checkbox
   }
 
   check(

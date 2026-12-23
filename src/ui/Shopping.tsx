@@ -300,6 +300,8 @@ export function ShoppingList() {
           <label className="field">
             <span>{t('Currency')}</span>
             <input
+              // Remounts on a new stored value (an import), so a blur never saves the old one.
+              key={currency}
               defaultValue={currency}
               onBlur={(e) => {
                 const v = e.target.value.trim();
@@ -398,8 +400,15 @@ function Line({
 }) {
   const e = l.priceKey ? map.get(l.priceKey) : undefined;
   const units = unitsFor(l);
-  const [unit, setUnit] = useState<ShopUnit>(e?.unit && units.includes(e.unit) ? e.unit : units[0]);
+  const storedUnit = e?.unit && units.includes(e.unit) ? e.unit : undefined;
+  const [unit, setUnit] = useState<ShopUnit>(storedUnit ?? units[0]);
   const [bad, setBad] = useState(false);
+  // The unit follows the stored price when it changes (first load, CSV import).
+  const [seenUnit, setSeenUnit] = useState(storedUnit);
+  if (seenUnit !== storedUnit) {
+    setSeenUnit(storedUnit);
+    if (storedUnit) setUnit(storedUnit);
+  }
   const badId = useId();
   const p = linePrice(l, map, seller);
   const u = unitPrice(l, map, seller);
@@ -422,6 +431,8 @@ function Line({
             {editing && l.priceKey ? (
               <span className="price-edit">
                 <input
+                  // Remounts on a new unit or stored price, so a blur never saves the old amount.
+                  key={`${l.priceKey}|${unit}|${e?.unit}|${e?.amount}`}
                   aria-label={t('Price of {item}', { item: tr(l.label) })}
                   inputMode="decimal"
                   defaultValue={e && e.unit === unit ? (e.amount / 100).toFixed(2) : ''}
@@ -440,7 +451,10 @@ function Line({
                   <select
                     aria-label={t('Price unit of {item}', { item: tr(l.label) })}
                     value={unit}
-                    onChange={(ev) => setUnit(ev.target.value as ShopUnit)}
+                    onChange={(ev) => {
+                      setUnit(ev.target.value as ShopUnit);
+                      setBad(false);
+                    }}
                   >
                     {units.map((u) => (
                       <option key={u} value={u}>
@@ -555,7 +569,8 @@ function LineProduct({ l, projectView }: { l: ShopLine; projectView: boolean }) 
             aria-invalid={badQty || undefined}
             aria-describedby={badQty ? `qty-${i}-err` : undefined}
             onBlur={(e) => {
-              const v = Number(e.target.value);
+              // An empty box is not 0: 0 removes the product.
+              const v = e.target.value.trim() === '' ? NaN : Number(e.target.value);
               const ok = Number.isInteger(v) && v >= 0 && v <= 9999;
               setBadQty(!ok);
               if (ok) change(v);

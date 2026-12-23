@@ -9,7 +9,7 @@
 // the turn is read from the plan piece's name, "<name>, W by D mm", whose W and D swap after a quarter turn; and a
 // phone opens Build & Preview in 2D (ADR-144), so `to3d()` taps "3D" there too.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
+import { goBuild, goCompose, pickCatalogRow, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -48,16 +48,7 @@ for (const width of [1440, 390]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/move-3d-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    // ADR-201 (G-181): a click Playwright delivered ("click action done") but whose page was too busy to answer in
-    // 3 s (software-rendered 3D) was taken; clicking again here undid it, the "lost first tap". Fall back only when
-    // the click never happened (covered or off screen).
-    await loc.click({ timeout: 3000 }).catch((e) => {
-      if (!/performing click action|click action done/.test(e.message))
-        return loc.dispatchEvent('click');
-    });
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   // On a phone the project's pieces sit in the Compose sheet: open it to add or read, close it to see the view.
   const sheet = async (open) => {

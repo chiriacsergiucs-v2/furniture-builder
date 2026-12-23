@@ -24,7 +24,15 @@ import {
 } from '../src/core/project';
 import { shoppingList } from '../src/core/shopping';
 import { shapeOutline } from '../src/core/room';
-import { db, deleteModelIfUnused, loadModel, saveModel, saveProject } from '../src/persist/db';
+import {
+  db,
+  deleteModelIfUnused,
+  loadModel,
+  moveToRecentlyDeleted,
+  saveModel,
+  saveProject,
+} from '../src/persist/db';
+import { makeVersion } from '../src/core/projectVersion';
 import { takeModels, withModels } from '../src/persist/models';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
@@ -371,6 +379,27 @@ describe('3D model storage (ADR-076)', () => {
     expect(await loadModel('mdl-free')).toBeUndefined();
     // The open project (not saved yet) protects its models too.
     expect((await deleteModelIfUnused('mdl-open', ['mdl-open'])).deleted).toBe(false);
+  });
+  it('a model used by a kept version or a project in Recently deleted cannot be deleted', async () => {
+    await saveModel(row('mdl-version'));
+    await saveModel(row('mdl-deleted'));
+    const version = makeVersion(
+      withModel(newProject('Versioned'), fridge({ modelId: 'mdl-version' })),
+      'manual',
+    );
+    await db.projectVersions.add(version);
+    const binned = withModel(newProject('Binned'), fridge({ modelId: 'mdl-deleted' }));
+    await saveProject(binned);
+    await moveToRecentlyDeleted('projects', binned.id);
+    expect(await deleteModelIfUnused('mdl-version')).toEqual({
+      deleted: false,
+      usedBy: ['a saved version of Versioned'],
+    });
+    expect(await deleteModelIfUnused('mdl-deleted')).toEqual({
+      deleted: false,
+      usedBy: ['Binned in Recently deleted'],
+    });
+    expect(await loadModel('mdl-deleted')).toBeDefined();
   });
   it('export embeds the models; import stores them under new ids and re-points the items', async () => {
     const sink = { ...row('mdl-x'), name: 'Sink', bytes: cubeGlb(0.5).slice().buffer };

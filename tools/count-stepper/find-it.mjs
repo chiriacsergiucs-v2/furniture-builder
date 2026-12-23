@@ -61,6 +61,8 @@ for (const width of [1280, 390]) {
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await goCompose(page);
+  // N509: a design just opened starts with the phone sheet at Half, which hides the card over the drawing.
+  await foldSheet();
 
   // 2. First tap selects the whole piece (ADR-083): the card shows the piece's dividers. A second tap on the drawer
   //    bank selects it: the card lies inside the drawing, in a corner away from it (ADR-112).
@@ -192,6 +194,8 @@ for (const width of [1280, 390]) {
   await three.locator('canvas').waitFor({ state: 'visible', timeout: 20000 });
   await page.waitForTimeout(1500);
   const c3 = card(dock3);
+  // ADR-314: on a phone the card over 3D is folded until opened.
+  if (phone) await c3.getByRole('button', { name: 'Quick counts' }).click();
   check(width, '"Quick counts" card with the 3D view', await c3.isVisible());
   if (phone) {
     const v = await box(three);

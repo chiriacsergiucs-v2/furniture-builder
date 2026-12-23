@@ -6,7 +6,7 @@
 // and segmented label against its line height (one line each), and each control's height: 38 px with a mouse, 30 in
 // toolbars and tables (`--control-h`, `--control-h-sm`), and at least 44 × 44 with touch. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, showPieces, moreItem } from '../lib/steps.mjs';
+import { goBuild, goCompose, showPieces, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -372,7 +372,7 @@ for (const width of [1280, 390]) {
   for (const t of ['Parts', 'Sheets', 'Hardware', 'Shopping list', 'Checks']) {
     const tab = page.getByRole('tab', { name: new RegExp(`^${t}`) });
     // The 3D view keeps the page busy in a headless browser: the tab gets the click event itself.
-    if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.dispatchEvent('click');
+    if ((await tab.getAttribute('aria-selected')) !== 'true') await strictClick(tab);
     await page.waitForTimeout(500);
     await state(`Project, Cut List › ${t}`);
   }
@@ -415,7 +415,7 @@ for (const width of [1280, 390]) {
   await oneRow('the six result tabs (piece)', page.getByRole('tab'), 2);
   for (const t of ['Parts', 'Sheets', 'Hardware', 'Shopping list', 'Checks']) {
     const tab = page.getByRole('tab', { name: new RegExp(`^${t}`) });
-    if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.dispatchEvent('click');
+    if ((await tab.getAttribute('aria-selected')) !== 'true') await strictClick(tab);
     await page.waitForTimeout(500);
     await state(`Piece, Cut List › ${t}`);
   }

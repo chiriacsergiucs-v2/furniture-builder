@@ -5,7 +5,7 @@
 // script, no binary committed), types sizes with Keep proportions off and on, resets, undoes, and drags the height
 // handle in 3D in Move mode. Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose } from '../lib/steps.mjs';
+import { goBuild, goCompose, strictClick } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -43,10 +43,7 @@ for (const width of widths) {
       .catch(() => {});
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const sel = page.getByRole('region', { name: 'Selected 3D model: Cube' });
   /** On a phone the side panel is a sheet opened from its peek bar. */
   const panel = async () => {

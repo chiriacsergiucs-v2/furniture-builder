@@ -4,6 +4,7 @@
 // controls are skipped (exempt, 1.4.3). A background image or gradient is not read, so those texts are listed as unread.
 //   pnpm build:ci && pnpm preview &  node tools/capture/contrast.mjs [url] [out dir]
 import { launchBrowser, previewUrl, outDir, WIDTHS } from '../lib/harness.mjs';
+import { editorTool } from '../lib/steps.mjs';
 import { measure } from '../lib/contrast-measure.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -84,7 +85,7 @@ for (const scheme of ['light', 'dark']) {
       await dlg.getByRole('textbox').fill('Audit project');
       await dlg.getByRole('button', { name: /^(OK|Create|Save)/ }).click();
       await wait(800);
-      await page.getByRole('button', { name: 'Settings', exact: true }).click();
+      await editorTool(page, 'Settings');
       await wait();
     });
     await page.keyboard.press('Escape').catch(() => {});
@@ -101,7 +102,7 @@ for (const scheme of ['light', 'dark']) {
       await wait(200);
     }
     await step('material', async () => {
-      await page.getByRole('button', { name: 'Material', exact: true }).click();
+      await editorTool(page, 'Material');
       await wait();
     });
     await ctx.close();

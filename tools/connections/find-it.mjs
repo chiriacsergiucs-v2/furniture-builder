@@ -9,7 +9,14 @@
 // exploded and after Disconnect. ADR-201 (G-346): in Build & Preview › 3D with Move on, dragging a connected piece moves
 // the connected set along, and on a desktop an Alt drag moves that piece alone (then one Undo). Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  pickCatalogRow,
+  strictClick,
+  sheetTo,
+  sheetHandle,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -39,16 +46,7 @@ for (const width of [1440, 390]) {
     page.evaluate((w) => document.documentElement.scrollWidth <= w + 1, width);
   const shot = (name) => page.screenshot({ path: `${out}/connections-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded();
-    // ADR-201 (G-181): a click Playwright delivered ("click action done") but whose page was too busy to answer in
-    // 3 s (software-rendered 3D) was taken; clicking again here undid it, the "lost first tap". Fall back only when
-    // the click never happened (covered or off screen).
-    await loc.click({ timeout: 3000 }).catch((e) => {
-      if (!/performing click action|click action done/.test(e.message))
-        return loc.dispatchEvent('click');
-    });
-  };
+  const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const sheet = async (open) => {
     const peek = page.locator('.sheet-peek');
@@ -339,6 +337,11 @@ for (const width of [1440, 390]) {
   );
   /** Press the 3D view's centre, drag dx px to the right in steps, release; `alt` holds Alt (desktop). */
   const drag3d = async (dx, name, alt = false) => {
+    // N509: the Half sheet covers the 3D view; fold it before touching the canvas (where the view has a sheet).
+    const fold = async () => {
+      if (await sheetHandle(page).isVisible()) await sheetTo(page, 'Collapsed');
+    };
+    if (phone) await fold();
     const r = await canvas.boundingBox();
     const a = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     const steps = 10;
@@ -346,6 +349,10 @@ for (const width of [1440, 390]) {
     if (phone) {
       const touch = (type, p) =>
         cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+      // ADR-314 (N526): a finger drag that starts on a piece other than the selected one moves nothing: tap it first.
+      await page.touchscreen.tap(a.x, a.y);
+      await page.waitForTimeout(400);
+      await fold(); // the selection raises the sheet again
       await touch('touchStart', a);
       for (let i = 1; i <= steps; i++) await touch('touchMove', at(i));
     } else {
@@ -456,10 +463,9 @@ for (const width of [1440, 390]) {
   if (!(await checksTab.isVisible().catch(() => false))) {
     if (fits) await goBuild(page);
     else
-      await page
-        .getByRole('navigation', { name: 'Places' })
-        .getByRole('link', { name: /Cut list/ })
-        .dispatchEvent('click');
+      await strictClick(
+        page.getByRole('navigation', { name: 'Places' }).getByRole('link', { name: /Cut list/ }),
+      );
   }
   if ((await checksTab.getAttribute('aria-selected')) !== 'true') await click(checksTab);
   await page.waitForTimeout(200);

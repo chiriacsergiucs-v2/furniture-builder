@@ -329,14 +329,15 @@ for (const width of [1280, 390]) {
   ]) {
     const h = page.getByRole('button', { name: `Stretch the picture: ${name}` });
     const b = await h.boundingBox().catch(() => null);
-    if (
-      !b ||
-      b.x < cb.x + 30 ||
-      b.y < cb.y + 140 ||
-      b.x > cb.x + cb.width - 60 ||
-      b.y > cb.y + cb.height - 90
-    )
-      continue;
+    // Only a handle a finger would reach: its middle is on top, inside the view (not under the tool row or the note).
+    const onTop =
+      !!b &&
+      (await h.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return !!top && el.contains(top);
+      }));
+    if (!onTop) continue;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
     await page.mouse.move(b.x - 40, b.y + 40, { steps: 8 });

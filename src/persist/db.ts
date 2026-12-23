@@ -796,7 +796,8 @@ export async function listModels(database = db): Promise<StoredModel[]> {
   return rows.filter((r) => r.bytes instanceof ArrayBuffer && typeof r.name === 'string');
 }
 /**
- * Delete a model from the library unless a project or a project template still uses it (ADR-076, ADR-208, ADR-012).
+ * Delete a model from the library unless a project, a project template, a kept version or a project in Recently deleted
+ * still uses it (ADR-076, ADR-208, ADR-012, ADR-305).
  * Saved rows are searched as text, so a row the app cannot read still keeps its models; `keep` holds ids the open
  * project uses.
  */
@@ -810,6 +811,8 @@ export async function deleteModelIfUnused(
     database.models,
     database.projects,
     database.projectTemplates,
+    database.projectVersions,
+    database.recentlyDeleted,
     async () => {
       const usedBy = [
         ...(await database.projects.toArray())
@@ -821,6 +824,20 @@ export async function deleteModelIfUnused(
             typeof r.name === 'string'
               ? t('the project template {name}', { name: r.name })
               : t('a project template'),
+          ),
+        ...(await database.projectVersions.toArray())
+          .filter((r) => JSON.stringify(r).includes(`"${id}"`))
+          .map((r) =>
+            typeof r.project?.name === 'string'
+              ? t('a saved version of {name}', { name: r.project.name })
+              : t('a saved version'),
+          ),
+        ...(await database.recentlyDeleted.toArray())
+          .filter((r) => JSON.stringify(r).includes(`"${id}"`))
+          .map((r) =>
+            typeof r.name === 'string'
+              ? t('{name} in Recently deleted', { name: r.name })
+              : t('a project in Recently deleted'),
           ),
       ];
       if (new Set(keep).has(id)) usedBy.unshift(t('the open project'));

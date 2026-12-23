@@ -8,7 +8,7 @@
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
+import { pickCatalogRow, addRoom, roomMode, strictClick } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -46,10 +46,7 @@ for (const width of [1280, 390]) {
   const shot = (name) => page.screenshot({ path: `${out}/move-to-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const click = async (loc) => {
-    await loc.scrollIntoViewIfNeeded().catch(() => {});
-    await loc.click({ timeout: 3000 }).catch(() => loc.dispatchEvent('click'));
-  };
+  const click = (loc) => strictClick(loc);
   const noSideScroll = () =>
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   // On a phone the project's pieces sit in the Compose sheet: open it to read or tap, close it to see the view.

@@ -146,6 +146,46 @@ describe('autosave path (ADR-235)', () => {
     expect(folderFiles(root)).toEqual(Object.fromEntries(full.map((f) => [f.path, f.text])));
   });
 
+  it('choosing a folder asks before removing files this device does not have; declining keeps them', async () => {
+    const { dbm, backup, templates } = await freshVisit();
+    const root = memDir();
+    const old = await root.getDirectoryHandle('designs');
+    old.files.set('gone.json', 'old backup');
+    vi.stubGlobal('window', { showDirectoryPicker: async () => root });
+    const ask = vi.fn(async () => false);
+    await backup.chooseFolder(ask);
+    expect(ask).toHaveBeenCalledWith(1);
+    await backup.backupNow();
+    // A later backup, after a delete the app made itself: that file goes, the kept one stays, in a new visit too.
+    const d = templates[0].create();
+    await dbm.saveDesign(d);
+    await backup.backupNow();
+    expect(old.files.size).toBe(2);
+    await dbm.deleteDesign(d.id);
+    await backup.backupNow();
+    expect([...old.files.keys()]).toEqual(['gone.json']);
+    // Kept on the device, so later visits leave the file alone too.
+    expect(await dbm.getSetting('backup-kept')).toEqual(['designs/gone.json']);
+  });
+
+  it('accepting the question removes the files; a folder with nothing to remove asks nothing', async () => {
+    const { dbm, backup, templates } = await freshVisit();
+    const root = memDir();
+    vi.stubGlobal('window', { showDirectoryPicker: async () => root });
+    await dbm.saveDesign(templates[0].create());
+    const ask = vi.fn(async () => true);
+    await backup.chooseFolder(ask);
+    await backup.backupNow();
+    await backup.chooseFolder(ask);
+    expect(ask).not.toHaveBeenCalled();
+    const designs = root.dirs.get('designs')!;
+    designs.files.set('gone.json', 'old backup');
+    await backup.chooseFolder(ask);
+    await backup.backupNow();
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(designs.files.has('gone.json')).toBe(false);
+  });
+
   it('a file of its own missing from the folder is written again', async () => {
     const { dbm, backup, templates, planBackup } = await freshVisit();
     const root = memDir();

@@ -11,6 +11,7 @@ import { t } from '@furniture-builder/i18n';
  * - an item unchanged here takes the account's newer revision;
  * - an item deleted here moves its record to the account Trash (G-228);
  * - a record trashed or gone from the account leaves the item here, now only on this device.
+ * A row saved here that this app cannot read gets no action at all (ADR-012): its key is in `unreadable`.
  * No action ever deletes a saved row on this device, and only an item unchanged since the last sync is replaced.
  */
 
@@ -78,13 +79,15 @@ export function planSync(
   remotes: RemoteRecord[],
   links: AccountLink[],
   accountId: string,
+  unreadable: Iterable<string> = [],
 ): SyncAction[] {
   const actions: SyncAction[] = [];
   const kept = keptOnDevice(links);
   const mine = links.filter((l) => l.accountId === accountId);
   const byLocal = new Map(mine.map((l) => [linkKey(l.table, l.localId), l]));
   const byRemote = new Map(remotes.map((r) => [r.id, r]));
-  const present = new Set(locals.map((i) => linkKey(i.table, i.id)));
+  // `unreadable` holds `<table>:<id>` keys: those rows are here, so they are never taken as deleted.
+  const present = new Set([...locals.map((i) => linkKey(i.table, i.id)), ...unreadable]);
   for (const item of locals) {
     const link = byLocal.get(linkKey(item.table, item.id));
     if (link?.deviceOnly || (!link && kept.has(linkKey(item.table, item.id)))) continue;

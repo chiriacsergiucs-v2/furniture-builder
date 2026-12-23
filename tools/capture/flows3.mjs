@@ -15,7 +15,14 @@
 import { launchBrowser, previewUrl, outDir, WIDTHS, SCHEMES } from '../lib/harness.mjs';
 import { mapPage } from '../lib/pagemap.mjs';
 import { measure } from '../lib/contrast-measure.mjs';
-import { goBuild, goCompose, openTab, showPieces, pickCatalogRow } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  openTab,
+  showPieces,
+  pickCatalogRow,
+  editorTool,
+} from '../lib/steps.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -202,7 +209,7 @@ for (const scheme of SCHEMES) {
       needPieces();
       await showPieces(page);
       await sheet(false);
-      await btn('Settings').click({ timeout: 3000 });
+      await editorTool(page, 'Settings');
       await wait();
       await shot(page, width, scheme, 'settings-populated');
       await escape();

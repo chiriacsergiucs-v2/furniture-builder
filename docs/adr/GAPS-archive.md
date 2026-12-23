@@ -6205,3 +6205,51 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 - Closed 2026-12-16 (N559): template uploaded by the user (SABLON_DEBITARE_NOU_1.xlsx); Results → Regency order writes its columns; `tests/regency-order.test.ts` 5/5 and the v10 export opened with openpyxl.
+
+### G-728: Saved work can be lost by sync, backup folder choice or model delete
+
+- Status: Done (N566, 2026-12-23: typecheck, lint, format:check, build, docs:check exit 0; related tests 3164 passed)
+- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
+- Missing: Rows M1, M2, M3.
+- Request: cleanup-sweep: full project, apply safe rows
+- Questions: May the first backup into a chosen folder remove files?
+- Suggested pick: Fix M1 and M3; ask before removing in M2
+- Work: Low-medium
+- Impact: High
+- Necessity: High
+
+### G-729: Making a project from a set or removing a piece leaves invalid references
+
+- Status: Done (N566, 2026-12-23: typecheck, lint, format:check, build, docs:check exit 0; related tests 3164 passed)
+- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
+- Missing: Rows M4, M5, M6.
+- Request: cleanup-sweep: full project, apply safe rows
+- Questions: none
+- Suggested pick: Remap or clear the ids and keep referenced boards, with tests
+- Work: Low-medium
+- Impact: High
+- Necessity: High
+
+### G-730: Shopping price and quantity boxes can save stale or empty values
+
+- Status: Done (N566, 2026-12-23: typecheck, lint, format:check, build, docs:check exit 0; related tests 3164 passed)
+- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
+- Missing: Rows M7, M8.
+- Request: cleanup-sweep: full project, apply safe rows
+- Questions: none
+- Suggested pick: Key the inputs and treat empty as invalid, with tests
+- Work: Low-medium
+- Impact: High
+- Necessity: High
+
+### G-731: Browser find-it scripts can pass on a control the user cannot click
+
+- Status: Done (N566, 2026-12-23: typecheck, lint, format:check, build, docs:check exit 0; related tests 3164 passed)
+- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
+- Missing: Rows M9 and the Should rows for tools.
+- Request: cleanup-sweep: full project, apply safe rows
+- Questions: none
+- Suggested pick: One strict click helper in tools/lib, then fix what fails
+- Work: Low-medium
+- Impact: High
+- Necessity: High
