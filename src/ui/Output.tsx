@@ -19,7 +19,7 @@ import { askText } from './Confirm';
 import { GuidanceTip, InfoTip, rovingKeys, rovingTab } from './controls';
 import { Icon } from './icons';
 import { cutlistCsvRo } from '../core/ro';
-import { regencyOrderXlsx } from '../core/regencyOrder';
+import { regencyOrderXlsx, regencyUnmapped } from '../core/regencyOrder';
 import { printPieceNames } from '../core/catalog/printName';
 import { download, fileName } from './shell/files';
 import { useUi } from '../store/uiStore';
@@ -153,6 +153,7 @@ function Parts() {
     return bs.some((b) => b.unnamed) && bs.every((b) => !b.bands.length && !b.fronts.length);
   }, [byMat]);
   const total = rows.reduce((n, r) => n + r.quantity, 0);
+  const noRegencyCode = regencyUnmapped(view.cutRows);
 
   const setPrinting = useUi((s) => s.setPrinting);
   const printWith = useUi((s) => s.printWith);
@@ -218,7 +219,7 @@ function Parts() {
                 view.mode === 'project' && project
                   ? printPieceNames(project.items.map((i) => i.design))
                   : undefined,
-              ).bytes,
+              ),
               'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             )
           }
@@ -281,6 +282,14 @@ function Parts() {
           {t('Sizes are finished sizes; edges marked for banding.')}
         </InfoTip>
       </p>
+      {!blocked && noRegencyCode > 0 && (
+        <p className="hint warn">
+          {t(
+            'Regency order: {n|# row has|# rows have} banded edges without a Regency code; those edge cells stay empty.',
+            { n: noRegencyCode },
+          )}
+        </p>
+      )}
       {!!view.fixings?.tooShort && (
         <p className="hint warn">
           {t(

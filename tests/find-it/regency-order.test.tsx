@@ -23,6 +23,12 @@ describe.each(WIDTHS)('Regency order at %ipx (find-it, N559)', (width) => {
       name: 'Regency order',
     }) as HTMLButtonElement;
     expect(button.disabled).toBe(false);
+    // A new piece names no edge band, so its banded rows have no Regency code: said beside the button (F4).
+    expect(
+      within(screen.getByRole('tabpanel')).getByText(
+        /^Regency order: \d+ rows? (has|have) banded edges without a Regency code/,
+      ),
+    ).toBeTruthy();
 
     const blobs: Blob[] = [];
     const names: string[] = [];

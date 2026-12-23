@@ -414,6 +414,8 @@ export const ru_editors = {
   'Download the parts as a Regency cutting order (xlsx, Regency template columns)':
     'Скачать детали как заказ на раскрой Regency (xlsx, столбцы шаблона Regency)',
   'Regency order': 'Заказ Regency',
+  'Regency order: {n|# row has|# rows have} banded edges without a Regency code; those edge cells stay empty.':
+    'Заказ Regency: {n|# строка|# строки|# строк} с кромкой без кода Regency; эти ячейки кромки остаются пустыми.',
   'Print the cutting sheet (in the print language, A4) or save it as PDF':
     'Распечатать лист раскроя (на языке печати, A4) или сохранить в PDF',
   Print: 'Печать',

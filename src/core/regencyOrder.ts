@@ -40,23 +40,21 @@ const BAND_CODES: Readonly<Record<number, string>> = {
 export const regencyBandCode = (band: EdgeBand | undefined): string | null =>
   band ? (BAND_CODES[band.thickness] ?? null) : null;
 
-interface RegencyOrder {
-  bytes: Uint8Array;
-  /** Rows whose banded edges have no Regency code (no band named, or a thickness Regency does not list). */
-  unmapped: number;
-}
+/** Banded, with no Regency code: no band named, or a thickness Regency does not list. */
+const lacksCode = (r: CutRow) => r.edgesL + r.edgesW > 0 && !regencyBandCode(r.band);
+
+/** How many rows of the order leave their edge cells empty for want of a code. */
+export const regencyUnmapped = (rows: readonly CutRow[]): number =>
+  rows.filter((r) => !r.solid && lacksCode(r)).length;
 
 export function regencyOrderXlsx(
   rows: CutRow[],
   pieceNames?: ReadonlyMap<string, string>,
-): RegencyOrder {
-  let unmapped = 0;
+): Uint8Array {
   const body = rows
     .filter((r) => !r.solid)
     .map((r): XlsxCell[] => {
-      const banded = r.edgesL + r.edgesW > 0;
       const code = regencyBandCode(r.band);
-      if (banded && !code) unmapped++;
       // An unmapped band leaves its cells empty and says so in the name column, never a guessed code.
       const edge = (n: number, k: number) => (n >= k ? (code ?? null) : null);
       const name = [...new Set(r.labels.map((l) => printedPartLabel(l, pieceNames)))].join(' / ');
@@ -73,9 +71,9 @@ export function regencyOrderXlsx(
         edge(r.edgesW, 2),
         null,
         null,
-        banded && !code ? `${name} (${pt('cant fără cod Regency')})` : name,
+        lacksCode(r) ? `${name} (${pt('cant fără cod Regency')})` : name,
       ];
     });
   const header = [...HEADER, null, null, pt('Denumire')];
-  return { bytes: xlsxWorkbook('Sheet1', [header, ...body]), unmapped };
+  return xlsxWorkbook('Sheet1', [header, ...body]);
 }
