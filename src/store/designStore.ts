@@ -52,7 +52,7 @@ import { replaceItem, replaceReport } from '../core/replace';
 import { catalogFamilies } from '../core/catalog';
 import { carryEdits, carryText, ownEdits, syncRef } from '../core/ownEdits';
 import { setProjectSetting, SETTING_LABEL, withSettings } from '../core/projectSettings';
-import { fitToBack, hasInfill } from '../core/infill';
+import { fitToBack, hasInfill, withoutStrayInfill } from '../core/infill';
 import { openBothSidesHangBlocked } from '../core/twoFaced';
 import { setWallHung } from '../core/wallHung';
 import { countRows, countSubject, stepCount } from '../core/counts';
@@ -1372,7 +1372,8 @@ export const useDesign = create<State>((rawSet, get) => {
     },
     updateSpace: (id, fn) => {
       const d = get().design;
-      const product = mapProductSpace(d.product, id, fn);
+      // A space given other contents is no longer a closed cell (N573).
+      const product = mapProductSpace(d.product, id, (s) => withoutStrayInfill(fn(s)));
       if (product === d.product) return;
       // A closed cell is a schemaVersion 19 field (ADR-293).
       commit({

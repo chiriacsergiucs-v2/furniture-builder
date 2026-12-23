@@ -200,6 +200,9 @@ function setPath(d: Design, path: string, value: unknown): Design | null {
     } else {
       // A setting the new design has, or an optional one beside settings it has (a handle on a space).
       const was = at[last];
+      // Only an empty space is a closed cell (ADR-293): its infill goes onto no other, nor stays on one that changes.
+      if (last === 'infill' && at.kind !== 'empty') return null;
+      if (last === 'kind' && value !== 'empty') delete at.infill;
       // A board goes in as the board itself, where the design holds its id.
       const board = isBoardKey(last) && isBoard(value);
       if (
@@ -260,7 +263,12 @@ export function carryEdits(
   let errors = checked ? errorCount(d) : 0;
   const kept: string[] = [],
     notKept: string[] = [];
-  for (const [path, value] of Object.entries(edits).sort(([a], [b]) => a.localeCompare(b))) {
+  // Infills last: whether a space takes one depends on its own `kind` edit.
+  const isInfill = (path: string) => Number(path.endsWith('.infill'));
+  const ordered = Object.entries(edits).sort(
+    ([a], [b]) => isInfill(a) - isInfill(b) || a.localeCompare(b),
+  );
+  for (const [path, value] of ordered) {
     if (skip[path]) {
       notKept.push(`${editLabel(path)} — ${skip[path]}`);
       continue;

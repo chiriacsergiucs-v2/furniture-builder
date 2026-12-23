@@ -4,6 +4,7 @@
  */
 import { t } from '@furniture-builder/i18n';
 import { isObj } from './guards';
+import { withoutStrayInfill } from './infill';
 import type { Design } from './types';
 
 /** Why `d` may not be hung on a wall rail, which sets a back in (ADR-318), or null: it is open on both sides. */
@@ -15,8 +16,15 @@ export function openBothSidesHangBlocked(d: Design): string | null {
     : null;
 }
 
-/** A design with Open both sides and a back keeps the back (the later choice); every other value is returned as it is. */
+/** A design without the infill Replace could leave on a space that is not empty (N573), and with `repairBack` done. */
 function repairDesign(d: unknown): unknown {
+  if (!isObj(d)) return d;
+  const product = withoutStrayInfill(d.product);
+  return repairBack(product === d.product ? d : { ...d, product });
+}
+
+/** A design with Open both sides and a back keeps the back (the later choice); every other value is returned as it is. */
+function repairBack(d: unknown): unknown {
   if (!isObj(d) || !isObj(d.product) || d.product.kind !== 'cabinet') return d;
   const p = d.product.params;
   if (!isObj(p) || p.twoFaced !== true || (p.back !== 'inset' && p.back !== 'applied')) return d;
@@ -40,7 +48,8 @@ const DOC_KEYS = ['design', 'project', 'template'] as const;
 
 /**
  * A design, project, project version, project template or piece template, or the stored row of one, read from storage or a file, with every piece
- * that is both Open both sides and has a back made valid again: it keeps its back and is no longer Open both sides.
+ * that is both Open both sides and has a back made valid again: it keeps its back and is no longer Open both sides. An
+ * infill on a space that is not empty is left out too (N573): the generator never built it.
  * Run before validation, in memory only: the saved row is never rewritten by reading it (ADR-012). Never throws; the
  * same object when there is nothing to repair.
  */

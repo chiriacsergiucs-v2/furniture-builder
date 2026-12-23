@@ -1,3 +1,4 @@
+import { isObj } from './guards';
 import type { InfillFace, Product, Space } from './types';
 
 /**
@@ -23,6 +24,32 @@ export function withInfill(s: Space, infill: InfillFace | undefined): Space {
   const { infill: _old, ...rest } = s;
   void _old;
   return infill ? { ...rest, infill } : rest;
+}
+
+/**
+ * A value (a space, a product or any JSON value holding spaces) without the infill of every space that is not empty:
+ * only an empty space has one, and a stray one makes a piece with a back unreadable (N573). The same object when there
+ * is none; never throws.
+ */
+export function withoutStrayInfill<T>(value: T, depth = 0): T {
+  const v: unknown = value;
+  if (depth > 64 || typeof v !== 'object' || v === null) return value;
+  if (Array.isArray(v)) {
+    const next = v.map((x: unknown) => withoutStrayInfill(x, depth + 1));
+    return next.some((x, i) => x !== v[i]) ? (next as T) : value;
+  }
+  if (!isObj(v)) return value;
+  let out: Record<string, unknown> = v;
+  if ('infill' in v && v.kind !== 'empty') {
+    const { infill: _stray, ...rest } = v;
+    void _stray;
+    out = rest;
+  }
+  for (const [k, x] of Object.entries(out)) {
+    const next = withoutStrayInfill(x, depth + 1);
+    if (next !== x) out = { ...out, [k]: next };
+  }
+  return out as T;
 }
 
 /** How the closed panels of a piece are spread over its two faces (ADR-294), asked for when it is added. */
@@ -53,10 +80,11 @@ function dropRear(s: Space): Space {
 }
 
 /**
- * The product with no rear infill panel once it has a back, so
+ * The product with no infill on a space that is not empty, and no rear infill panel once it has a back, so
  * giving an open piece a back never leaves a design the app refuses to load. The screens that change the back say so.
  */
-export function fitToBack(prod: Product): Product {
+export function fitToBack(given: Product): Product {
+  const prod = withoutStrayInfill(given);
   if ((prod.kind !== 'cabinet' && prod.kind !== 'corner') || prod.params.back === 'none')
     return prod;
   if (!hasRearInfill(prod.params)) return prod;
