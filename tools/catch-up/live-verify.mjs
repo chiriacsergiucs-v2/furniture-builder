@@ -193,9 +193,9 @@ for (const width of WIDTHS) {
       .getByRole('figure', { name: /^Front view/ })
       .getByRole('button', { name: / space, \d+ by \d+ mm$/ });
     // The first tap selects the whole piece, the next one the space (ADR-083).
-    await spaces.first().click({ force: true });
+    await spaces.first().click();
     if ((await spaces.first().getAttribute('aria-pressed')) !== 'true')
-      await spaces.first().click({ force: true });
+      await spaces.first().click();
     ok(
       'the tapped space is selected',
       (await spaces.first().getAttribute('aria-pressed')) === 'true',

@@ -43,8 +43,7 @@ for (const width of [360, 390]) {
   await page.waitForTimeout(300);
   // The new right part is empty: tap it until it is the selection.
   const empty = page.locator('.el-space').last();
-  for (let n = 0; n < 4 && !/Right/.test(await pill.innerText()); n++)
-    await empty.click({ force: true });
+  for (let n = 0; n < 4 && !/Right/.test(await pill.innerText()); n++) await empty.click();
 
   // 1. Picks over the empty space, each at least 44 px.
   check(

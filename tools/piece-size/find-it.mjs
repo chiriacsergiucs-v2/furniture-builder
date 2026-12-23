@@ -53,7 +53,7 @@ for (const width of [1280, 390]) {
   await goCompose(page);
   // N509: a design just opened starts with the phone sheet at Half, which hides the card over the drawing.
   await sheet(false);
-  await front.getByRole('button', { name: /^3 drawers space/ }).click({ force: true });
+  await front.getByRole('button', { name: /^3 drawers space/ }).click();
   await page.waitForTimeout(300);
 
   // 2. The card over the drawing has counts only (ADR-112); Width typed in the Compose panel changes the drawing.

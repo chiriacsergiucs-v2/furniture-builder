@@ -118,7 +118,7 @@ for (const width of [1280, 390]) {
 
   // 2. First tap: the whole piece. The card shows counts only, no Width or Depth; the drawing keeps its size.
   const bank = front.getByRole('button', { name: /^3 drawers space/ });
-  await bank.click({ force: true });
+  await bank.click();
   await page.waitForTimeout(400);
   const c1 = card(front);
   check(width, 'whole piece: "Quick counts" card over the drawing', await c1.isVisible());
@@ -176,7 +176,7 @@ for (const width of [1280, 390]) {
   );
 
   // 4. Second tap: the drawer bank. The card lies inside the stage and covers neither the bank nor its size label.
-  await bank.click({ force: true });
+  await bank.click();
   await page.waitForTimeout(400);
   // The card is hidden while the phone's bottom sheet is open (Elevation.tsx), and a tap on a space opens it.
   await sheet(false);

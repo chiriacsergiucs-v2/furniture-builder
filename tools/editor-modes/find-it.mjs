@@ -104,9 +104,9 @@ for (const [width, scheme] of [
       (await peek.innerText()).includes('Tap a space to edit it'),
     );
   // The first tap selects the whole piece, the next one at the same spot the space inside it (ADR-083).
-  await page.locator('.el-space').first().click({ force: true });
+  await page.locator('.el-space').first().click();
   await page.waitForTimeout(200);
-  await page.locator('.el-space').first().click({ force: true });
+  await page.locator('.el-space').first().click();
   await page.waitForTimeout(200);
   if (phone)
     check(

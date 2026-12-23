@@ -1564,14 +1564,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-735: find-it scripts keep force clicks, and phone layout issues seen in screenshots
+### G-735: Phone layout issues seen in the 2026-12-23 screenshots
 
 - Status: Open
 - Origin: Must fixes 2026-12-23 (N566)
-- Missing: force: true clicks in several scripts; at 390 px the 3D view in Cut list is 183 px tall, the Half sheet hides the project front view, Add a piece shows card text above the search box.
+- Missing: At 390 px the 3D view in Cut list is 183 px tall, the Half sheet hides the project front view, Add a piece shows card text above the search box. (The force clicks are gone, N576.)
 - Request: All Must rows
 - Questions: Are the layout items intended?
-- Suggested pick: Remove force clicks; check the three layouts
+- Suggested pick: Check the three layouts with the user
 - Work: Low
 - Impact: Medium
 - Necessity: Medium

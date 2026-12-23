@@ -283,10 +283,10 @@ for (const width of [1280, 390]) {
   await plan.screenshot({ path: `${out}/room-surfaces-plan-${width}.png` });
   await sheet(true);
   const show = section.getByRole('checkbox', { name: 'Show the plan picture' });
-  await show.uncheck({ force: true });
+  await show.uncheck();
   await page.waitForTimeout(200);
   check(width, '"Show the plan picture" off hides it', (await planImg.count()) === 0);
-  await show.check({ force: true });
+  await show.check();
   await page.waitForTimeout(200);
   await click(section.getByRole('button', { name: 'Remove the plan picture' }));
   await click(dlg.getByRole('button', { name: 'Remove', exact: true }));

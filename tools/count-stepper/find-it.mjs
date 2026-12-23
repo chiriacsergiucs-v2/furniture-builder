@@ -67,14 +67,14 @@ for (const width of [1280, 390]) {
   // 2. First tap selects the whole piece (ADR-083): the card shows the piece's dividers. A second tap on the drawer
   //    bank selects it: the card lies inside the drawing, in a corner away from it (ADR-112).
   const bank = front.getByRole('button', { name: /^3 drawers space/ });
-  await bank.click({ force: true });
+  await bank.click();
   await page.waitForTimeout(250);
   check(
     width,
     'whole piece selected: card shows Vertical dividers 2',
     (await card(front).isVisible()) && (await valueOf(front, 'Vertical dividers')) === '2',
   );
-  await bank.click({ force: true });
+  await bank.click();
   await page.waitForTimeout(250);
   await foldSheet();
   const c = card(front);
@@ -176,11 +176,11 @@ for (const width of [1280, 390]) {
   );
   check(width, 'no sideways scroll (drawing)', await noSideScroll());
 
-  // 4. Tap the left door space: Shelves and Doors rows; + Doors → 2.
+  // 4. Tap the left door space (near its corner: its shelf crosses the middle): Shelves and Doors rows; + Doors → 2.
   await front
     .getByRole('button', { name: /^1 shelf space/ })
     .first()
-    .click({ force: true });
+    .click({ position: { x: 12, y: 12 } });
   await page.waitForTimeout(200);
   await foldSheet();
   await card(front).getByRole('button', { name: 'More doors' }).click();
