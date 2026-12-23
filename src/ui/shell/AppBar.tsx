@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { catalogFamilies } from '../../core/catalog';
 import { useDesign } from '../../store/designStore';
-import { useMediaQuery } from '../../store/useMediaQuery';
+import { PHONE, useMediaQuery } from '../../store/useMediaQuery';
 import { MODE_LABEL, MODES, useUi } from '../../store/uiStore';
 import { cancelTemplateEdit, saveTemplateEdit } from '../../store/templatesStore';
 import { rovingKeys, rovingTab } from '../controls';
@@ -254,7 +254,7 @@ export function AppBar({
 }) {
   const mode = useUi((s) => s.mode);
   const setMode = useUi((s) => s.setMode);
-  const phone = useMediaQuery('(max-width: 760px)');
+  const phone = useMediaQuery(PHONE);
   const { errors, warnings } = useCheckCounts();
   const buildMeta = buildMetaOf(errors, warnings);
   const barRef = useRef<HTMLElement>(null);

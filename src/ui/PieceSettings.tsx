@@ -1,4 +1,4 @@
-import { useMediaQuery } from '../store/useMediaQuery';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { Dialog, MaterialsPanel } from './Dialogs';
@@ -12,7 +12,7 @@ import { useGroupsOn } from './DrawerGroups';
  * step.
  */
 export function PieceSettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const phone = useMediaQuery('(max-width: 760px)');
+  const phone = useMediaQuery(PHONE);
   const name = useDesign((s) => s.design.name);
   return (
     <Dialog

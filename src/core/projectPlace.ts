@@ -28,6 +28,7 @@ import type {
   PanelShape,
   PinRows,
   Yaw,
+  Material,
 } from './types';
 import { type QuarterTurn, type ProjectItem, isWallHung, type Project } from './projectDoc';
 
@@ -70,6 +71,13 @@ const FACING: Record<QuarterTurn, PlacedPiece['facing']> = {
 
 const swap = (a: Panel['thicknessAxis'], r: QuarterTurn) =>
   r % 180 === 0 ? a : a === 'x' ? 'z' : a === 'z' ? 'x' : 'y';
+
+/** The board of a piece's fronts (fillers are made of it, ADR-054, ADR-209). */
+export function frontBoardOf(pc: PlacedPiece): Material {
+  const p = pc.item.design.product;
+  const id = p.kind === 'cabinet' || p.kind === 'corner' ? p.params.frontMaterialId : '';
+  return pc.item.design.materials.find((m) => m.id === id) ?? pc.item.design.materials[0];
+}
 
 export interface PlacedPiece {
   item: ProjectItem;

@@ -26,7 +26,7 @@ import { escapeHtml } from '../core/escapeHtml';
 import { validPer } from '../core/design';
 import { notCountedPrint } from '../core/fasteners';
 import { ProductPicker } from './ProductPicker';
-import { fileName } from './shell/files';
+import { download, fileName } from './shell/files';
 import {
   NOT_COUNTED,
   shopSectionPrint,
@@ -83,12 +83,6 @@ const PER: Record<ShopUnit, string> = {
   m: t('per m'),
   piece: t('per piece'),
 };
-
-function save(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  Object.assign(document.createElement('a'), { href: url, download: name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /**
  * Shopping list (ADR-064) with the cost estimate from the user's own prices (ADR-062): boards in sheets from the
@@ -256,7 +250,7 @@ export function ShoppingList() {
           disabled={blocked}
           title={blockedTitle ?? t('Download the shopping list as CSV')}
           onClick={() =>
-            save(
+            download(
               `${fileName(view.title)}-shopping.csv`,
               shoppingCsvRo(
                 lines,
@@ -316,7 +310,7 @@ export function ShoppingList() {
           <button
             type="button"
             className="btn sm"
-            onClick={() => save('my-prices.csv', pricesCsv(prices), 'text/csv;charset=utf-8')}
+            onClick={() => download('my-prices.csv', pricesCsv(prices), 'text/csv;charset=utf-8')}
             disabled={!prices.length}
           >
             <Icon name="download" className="sm" />

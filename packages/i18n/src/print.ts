@@ -35,7 +35,7 @@ export const PRINT_DATE_LOCALE: Record<PrintLang, string> = {
 };
 
 /** The parts and shopping CSV separator per print language (G-306): `;` for Romanian and Russian Excel, `,` for English. */
-export const PRINT_CSV_SEP: Record<PrintLang, ';' | ','> = { ro: ';', ru: ';', en: ',' };
+const PRINT_CSV_SEP: Record<PrintLang, ';' | ','> = { ro: ';', ru: ';', en: ',' };
 
 let printLang: PrintLang = 'ro';
 

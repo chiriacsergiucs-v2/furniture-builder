@@ -209,7 +209,7 @@ for (const width of [1280, 390]) {
       phone
         ? `${label}: every control at least 44 × 44 with touch`
         : `${label}: every control 38 px tall (30 in toolbars and tables)`,
-      bad.length === 0,
+      a.sizes.length > 0 && bad.length === 0,
       `${a.sizes.length} measured${bad.length ? '; ' + bad.slice(0, 8).join(' | ') : ''}`,
     );
     const nIcons = a.sizes.filter((x) => x.what.startsWith('button.btn.icon')).length;
@@ -444,10 +444,8 @@ for (const width of [1280, 390]) {
   await page.getByRole('tab', { name: 'Brands' }).click();
   await state('Catalog (brands)');
 
-  check(
-    width,
-    `heights in use: ${[...heights].sort((a, b) => a - b).join(', ') || 'touch'}`,
-    !phone || true,
+  console.log(
+    `${width}px heights in use: ${[...heights].sort((a, b) => a - b).join(', ') || 'touch'}`,
   );
   check(width, 'no sideways scroll', await noSideScroll());
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));

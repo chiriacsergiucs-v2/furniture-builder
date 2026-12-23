@@ -71,10 +71,8 @@ function withRoleBoard(d: Design, role: FinishRole, id: string): Design {
  */
 export function putRoleBoard(d: Design, role: FinishRole, board: Material): Design {
   if (roleBoard(d, role) === null) return d;
-  const key = materialKey(board);
-  const have = d.materials.find((m) => materialKey(m) === key);
-  const mat = have ?? { ...board, id: newId() };
-  return withRoleBoard(have ? d : { ...d, materials: [...d.materials, mat] }, role, mat.id);
+  const { design, id } = withBoard(d, board);
+  return withRoleBoard(design, role, id);
 }
 
 /** The pieces a scope reaches from the selected piece; "run" falls back to the piece when it is not in a run. */
@@ -89,6 +87,18 @@ export function finishTargets(
     scope === 'run' ? (runOf(project, id) ?? [id]) : scope === 'selection' ? selection : [id];
   return project.items.filter((i) => ids.includes(i.id));
 }
+
+/** `board` on the fillers and covers made for any of the `targets`; other run parts are left as they are. */
+const reboardFillers = (
+  runParts: NonNullable<Project['runParts']>,
+  targets: ReadonlySet<string>,
+  board: Material,
+) =>
+  runParts.map((rp) =>
+    (rp.kind === 'filler' || rp.kind === 'cover') && rp.from?.some((x) => targets.has(x))
+      ? { ...rp, material: { ...board, id: rp.material.id } }
+      : rp,
+  );
 
 interface FinishResult {
   project: Project;
@@ -123,11 +133,7 @@ export function applyFinish(
   // Fillers and covers next to changed fronts take the new board; the worktop keeps its own.
   const runParts =
     role === 'front' && project.runParts
-      ? project.runParts.map((rp) =>
-          (rp.kind === 'filler' || rp.kind === 'cover') && rp.from?.some((x) => targets.has(x))
-            ? { ...rp, material: { ...board, id: rp.material.id } }
-            : rp,
-        )
+      ? reboardFillers(project.runParts, targets, board)
       : project.runParts;
   return { project: { ...project, items, ...(runParts ? { runParts } : {}) }, applied, skipped };
 }
@@ -446,11 +452,7 @@ export function applyMaterial(
   });
   const runParts =
     roles.includes('front') && project.runParts
-      ? project.runParts.map((rp) =>
-          (rp.kind === 'filler' || rp.kind === 'cover') && rp.from?.some((x) => targets.has(x))
-            ? { ...rp, material: { ...board, id: rp.material.id } }
-            : rp,
-        )
+      ? reboardFillers(project.runParts, targets, board)
       : project.runParts;
   const settings =
     scope === 'project'

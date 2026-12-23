@@ -1,4 +1,4 @@
-import { useMediaQuery } from '../store/useMediaQuery';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { boardChoices, projectBands } from '../core/boards';
 import { bandKey } from '../core/cutlist';
@@ -86,7 +86,7 @@ function partRows(d: Design) {
  * (the selected items, else the item's run) or the whole project, on any combination of part roles.
  */
 export function MaterialDialog() {
-  const phone = useMediaQuery('(max-width: 760px)');
+  const phone = useMediaQuery(PHONE);
   const open = useUi((s) => s.materialOpen);
   const setOpen = useUi((s) => s.setMaterialOpen);
   return (

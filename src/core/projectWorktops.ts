@@ -30,7 +30,7 @@ import {
   type WorktopJoint,
 } from './projectDoc';
 import { materialKey } from './projectModel';
-import { type PlacedPiece, placeItem } from './projectPlace';
+import { frontBoardOf, type PlacedPiece, placeItem } from './projectPlace';
 import { resolvePlacements } from './projectMove';
 
 // ---------------------------------------------------------------------------
@@ -323,11 +323,6 @@ export function planRuns(
   const pushRoom = (rp: RunPart) => {
     if (!removed.has(rp.key!)) out.push(rp);
   };
-  const frontOf = (pc: PlacedPiece) => {
-    const p = pc.item.design.product;
-    const id = p.kind === 'cabinet' || p.kind === 'corner' ? p.params.frontMaterialId : '';
-    return pc.item.design.materials.find((m) => m.id === id) ?? pc.item.design.materials[0];
-  };
   runs.forEach((roomRun) => {
     // A side-wall run is planned in its own frame and its parts turned back into the room (ADR-205).
     const fr = runFrame(roomRun[0].item.rotationY);
@@ -353,7 +348,7 @@ export function planRuns(
         b = run[i];
       const gap = b.bounds.x - (a.bounds.x + a.bounds.w);
       if (gap <= 0) continue;
-      const m = frontOf(a);
+      const m = frontBoardOf(a);
       const h = Math.min(a.bounds.h, b.bounds.h);
       const fz = Math.min(a.bounds.z + a.bounds.d, b.bounds.z + b.bounds.d) - m.thickness;
       const bx: Box = { x: a.bounds.x + a.bounds.w, y: 0, z: fz, w: gap, h, d: m.thickness };
@@ -378,7 +373,7 @@ export function planRuns(
       ['left', run[0]],
       ['right', run[n - 1]],
     ] as const) {
-      const m = frontOf(pc);
+      const m = frontBoardOf(pc);
       const b = pc.bounds;
       const bx: Box = {
         x: end === 'left' ? b.x - m.thickness : b.x + b.w,

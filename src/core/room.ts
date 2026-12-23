@@ -516,7 +516,7 @@ export function roomFrontView(r: Room): {
 
 export const NEAR_WALL = 50;
 
-const boxesOverlap = (a: Box, b: Box) =>
+export const boxesOverlap = (a: Box, b: Box) =>
   a.x < b.x + b.w &&
   b.x < a.x + a.w &&
   a.y < b.y + b.h &&

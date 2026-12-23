@@ -14,7 +14,7 @@ import {} from './planPicture';
 import type { SheetSettings } from './nesting';
 import { jobsFromCutlist } from './nesting';
 import type { NestJob } from '@furniture-builder/nesting';
-import type { Box, Diagnostic, Face, FurnitureModel, HardwareItem, Material, Mm } from './types';
+import type { Box, Diagnostic, Face, FurnitureModel, HardwareItem, Mm } from './types';
 import { t } from '@furniture-builder/i18n';
 
 import {
@@ -25,7 +25,7 @@ import {
   runPanel,
 } from './projectRuns';
 import { buildProjectModel, materialKey, type ProjectModel, runMaterial } from './projectModel';
-import { type PlacedPiece, placeItem } from './projectPlace';
+import { frontBoardOf, type PlacedPiece, placeItem } from './projectPlace';
 import {
   planRuns,
   requestName,
@@ -146,13 +146,6 @@ export function trimProfileChecks(project: Project): Diagnostic[] {
       }),
       nodeId: `request:${requestKey(r)}`,
     }));
-}
-
-/** The board of a piece's fronts: a repair filler is made of it (ADR-054 fillers, ADR-209). */
-function frontBoardOf(pc: PlacedPiece): Material | undefined {
-  const p = pc.item.design.product;
-  const id = p.kind === 'cabinet' || p.kind === 'corner' ? p.params.frontMaterialId : '';
-  return pc.item.design.materials.find((m) => m.id === id) ?? pc.item.design.materials[0];
 }
 
 /**

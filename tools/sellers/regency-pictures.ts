@@ -11,6 +11,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 interface Product {
   id: string;
@@ -127,7 +128,7 @@ export function mark(catalogPath: string, dir: string): string {
   return `${next.products.filter((p) => p.h).length} products have the app's own picture`;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [cmd, catalogPath = 'src/core/sellers/regency.json', a, b] = process.argv.slice(2);
   const done =
     cmd === 'download'

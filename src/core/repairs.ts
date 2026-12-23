@@ -25,10 +25,10 @@ import { pieceName, resolvePlacements } from './projectMove';
 import { planRuns } from './projectWorktops';
 import { refreshRunParts } from './projectProfiles';
 import { requestKey, type Project, type ProjectItem, type RunRequest } from './projectDoc';
-import { type PlacedPiece } from './projectPlace';
-import { boxInside, movesInside, ROOM_FIT_CODES } from './room';
+import { frontBoardOf, type PlacedPiece } from './projectPlace';
+import { boxesOverlap, boxInside, movesInside, ROOM_FIT_CODES } from './room';
 import { sizeOn, startOn } from './geometry';
-import type { Box, Diagnostic, Material, Mm } from './types';
+import type { Box, Diagnostic, Mm } from './types';
 
 export interface Repair {
   /** Stable within one list, for the UI. */
@@ -209,13 +209,6 @@ function clearShifts(m: Box, o: Box, axis: 'x' | 'z'): Mm[] {
   return [o[p] + o[w] - m[p], o[p] - (m[p] + m[w])];
 }
 
-/** The board of a piece's fronts (fillers are made of it, as in ADR-054). */
-function frontBoard(pc: PlacedPiece): Material {
-  const p = pc.item.design.product;
-  const id = p.kind === 'cabinet' || p.kind === 'corner' ? p.params.frontMaterialId : '';
-  return pc.item.design.materials.find((m) => m.id === id) ?? pc.item.design.materials[0];
-}
-
 /**
  * Move the door's piece sideways by `s` (along the wall it stands on) and close the gap it leaves with a filler of
  * `s` mm in its front plane, made of its front board (ADR-054 fillers).
@@ -226,7 +219,7 @@ function fillerCandidate(
   other: PlacedPiece,
   s: Mm,
 ): Candidate | null {
-  const m = frontBoard(pc);
+  const m = frontBoardOf(pc);
   if (!m || pc.item.locked) return null;
   const along = pc.facing.axis === 'z' ? 'x' : 'z';
   const w = Math.abs(s);
@@ -336,14 +329,6 @@ function hingeCandidate(project: Project, pc: PlacedPiece, panelId: string): Can
 }
 
 /** Whether two boxes share volume. */
-const boxesOverlap = (a: Box, b: Box) =>
-  a.x < b.x + b.w &&
-  b.x < a.x + a.w &&
-  a.z < b.z + b.d &&
-  b.z < a.z + a.d &&
-  a.y < b.y + b.h &&
-  b.y < a.y + a.h;
-
 /**
  * The family warning's repair (ADR-210): piece `pc` moves along its wall in direction `dir` to the nearest spot where
  * it touches no piece side by side, overlaps none and stays in the room. Null when there is none or it is locked.

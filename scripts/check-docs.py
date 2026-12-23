@@ -14,7 +14,7 @@
   Done-when item in an implemented ADR without a G id, and every burst-skipped marker names its blocker and cost
   (retro 2026-11-20, P4 and P10).
 
-Run: npm run docs:check  (python3 -I scripts/check-docs.py)"""
+Run: pnpm docs:check  (python3 -I scripts/check-docs.py)"""
 import importlib.util, pathlib, re, subprocess, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
@@ -127,8 +127,6 @@ files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-st
 for rel in files:
     p = REPO / rel
     if p.suffix not in (".md", ".ts", ".tsx", ".css", ".py", ".mjs", ".js", ".json", ".yml", ".html") or not p.is_file():
-        continue
-    if rel == "package-lock.json":
         continue
     text = p.read_text()
     for ref in sorted(set(re.findall(r"\bADR-(\d{3,4})\b", text))):

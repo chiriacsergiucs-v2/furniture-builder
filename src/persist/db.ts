@@ -530,6 +530,15 @@ export async function copyProject(id: string, name: string, database = db): Prom
   return { ok: true, id: copy.id };
 }
 
+/** Whether a stored value passes its validator; one that makes the validator throw does not. */
+function usable(validate: (v: unknown) => string[], v: unknown) {
+  try {
+    return !validate(v).length;
+  } catch {
+    return false;
+  }
+}
+
 /** Keep a version of a project (ADR-123); a version is never rewritten. */
 export async function saveProjectVersion(v: ProjectVersion, database = db): Promise<void> {
   await database.projectVersions.add(v);
@@ -541,14 +550,9 @@ export async function listProjectVersions(
   database = db,
 ): Promise<ProjectVersion[]> {
   const rows = await database.projectVersions.where('projectId').equals(projectId).toArray();
-  const usable = (v: unknown) => {
-    try {
-      return !validateVersion(v).length;
-    } catch {
-      return false;
-    }
-  };
-  return rows.filter(usable).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+  return rows
+    .filter((v) => usable(validateVersion, v))
+    .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
 /**
  * Kept versions whose project is gone (ADR-211, G-389): readable versions whose `projectId` has no project row, newest
@@ -560,15 +564,8 @@ export async function listOrphanVersions(database = db): Promise<ProjectVersion[
     database.projectVersions.toArray(),
   ]);
   const live = new Set<string>(ids.map(String));
-  const usable = (v: unknown) => {
-    try {
-      return !validateVersion(v).length;
-    } catch {
-      return false;
-    }
-  };
   return rows
-    .filter((v) => usable(v) && !live.has(v.projectId))
+    .filter((v) => usable(validateVersion, v) && !live.has(v.projectId))
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
 /** Only on the user's Delete (ADR-123, G-156: nothing removes versions automatically). */
@@ -696,14 +693,7 @@ export async function saveProjectTemplate(t: ProjectTemplate, database = db): Pr
 export async function listProjectTemplates(database = db): Promise<ProjectTemplate[]> {
   const rows = await database.projectTemplates.orderBy('updatedAt').reverse().toArray();
   // Each row on its own: one that cannot be read is skipped (and kept), never the whole list (ADR-012).
-  const usable = (t: unknown) => {
-    try {
-      return !validateProjectTemplate(t).length;
-    } catch {
-      return false;
-    }
-  };
-  return rows.filter((r) => usable(r.template)).map((r) => r.template);
+  return rows.filter((r) => usable(validateProjectTemplate, r.template)).map((r) => r.template);
 }
 export const deleteProjectTemplate = (id: string, database = db) =>
   database.projectTemplates.delete(id).then(saved('projectTemplates', [id], true));

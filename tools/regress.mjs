@@ -99,6 +99,22 @@ if (!flags.has('--no-build')) {
   process.exit(2);
 }
 
+/** Whether something already answers at `url`: it would be tested in place of the preview started here. */
+async function answers(url) {
+  try {
+    await fetch(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+for (const url of ONLINE_ENV ? [URL, ONLINE_URL] : [URL]) {
+  if (await answers(url)) {
+    console.error(`Something already answers at ${url}; stop it and run again.`);
+    process.exit(2);
+  }
+}
+
 const server = spawn('pnpm', ['exec', 'vite', 'preview', '--port', String(PORT), '--strictPort'], {
   stdio: 'ignore',
 });
@@ -125,8 +141,9 @@ const stopServer = () => {
 process.on('exit', stopServer);
 process.on('SIGINT', () => process.exit(130));
 
-async function waitForServer(url) {
+async function waitForServer(url, child) {
   for (let i = 0; i < 60; i++) {
+    if (child.exitCode !== null || child.signalCode !== null) return false;
     try {
       if ((await fetch(url)).ok) return true;
     } catch {
@@ -136,11 +153,11 @@ async function waitForServer(url) {
   }
   return false;
 }
-if (!(await waitForServer(URL))) {
+if (!(await waitForServer(URL, server))) {
   console.error(`The preview did not answer at ${URL}.`);
   process.exit(2);
 }
-if (onlineServer && !(await waitForServer(ONLINE_URL))) {
+if (onlineServer && !(await waitForServer(ONLINE_URL, onlineServer))) {
   console.error(`The test-backend preview did not answer at ${ONLINE_URL}.`);
   process.exit(2);
 }

@@ -1,5 +1,5 @@
 import { useGroupsOn } from './DrawerGroups';
-import { useMediaQuery } from '../store/useMediaQuery';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { InfoTip } from './controls';
@@ -17,7 +17,7 @@ import { SavedDataPanel } from './SavedData';
  * Changes apply at once, as before: one undo step each, autosaved and checked.
  */
 export function SettingsDialog({ onWizard }: { onWizard: () => void }) {
-  const phone = useMediaQuery('(max-width: 760px)');
+  const phone = useMediaQuery(PHONE);
   const open = useUi((s) => s.settingsOpen);
   const setOpen = useUi((s) => s.setSettingsOpen);
   const inProject = useDesign((s) => !!s.project && !s.editingItemId);
