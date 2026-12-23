@@ -6253,3 +6253,12 @@ highest id in either file.
 - Work: Low-medium
 - Impact: High
 - Necessity: High
+
+### G-736: ADR-295 flat groups replaced by ADR-312
+
+- Status: Done (obsolete: replaced by ADR-312, the user's later decision D5)
+- Origin: ADR-295, 2026-12-23, replaced by a later decision
+- Missing: ADR-295 Done-when box 'No details inside the phone panel or the Settings and Material sheets' no longer holds: ADR-312 brought back the sheet with folds.
+- Request: Not a quote: ADR-295 box 3, replaced by the user's decision D5 'Merge into one' (ADR-312).
+- Questions: none
+- Suggested pick: Close as obsolete.

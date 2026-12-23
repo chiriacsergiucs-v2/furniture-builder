@@ -1,7 +1,8 @@
 # ADR-295: Phone editor middle ground: one scrolling panel, no chip rail, no folded groups
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-11-26
+- Implemented: 2026-12-23 (built 2026-11-26 (N385); decisions 1, 3, 4, 6 later replaced by ADR-312)
 - Depends on: ADR-283, ADR-288, ADR-289, ADR-290
 - Design: this ADR (layout rules below); inventory in the pull request "UI: middle ground between original and rework + goal runner"
 - Backlog: N385
@@ -71,11 +72,11 @@ Dropped: the chip rail, per-block lens filtering and tabs, chip ordering by use.
 
 ## Done when
 
-- [ ] At 390×844 no element scrolls sideways at the bottom of the stage and no chip rail exists.
-- [ ] Every control in the inventory is reached in ≤ 2 taps (script lists each with its count).
-- [ ] No `<details>` inside the phone panel or the Settings and Material sheets; opened panels show controls at once.
-- [ ] Hardware and every other section are found by scrolling, without Find.
-- [ ] The quick-count card stays inside the 3D view at 390×844 and 844×390 (bounding boxes compared).
-- [ ] 3D drag: before and after numbers recorded; target ≥ 50 fps average and no long task over 50 ms.
-- [ ] Every new text has its Russian entry; `pnpm typecheck` passes.
-- [ ] `tools/mobile-middle/find-it.mjs` passes from the bare app at 390×844 and 844×390.
+- [x] At 390×844 no element scrolls sideways at the bottom of the stage and no chip rail exists.
+- [x] Every control in the inventory is reached in ≤ 2 taps (script lists each with its count).
+- [ ] No `<details>` inside the phone panel or the Settings and Material sheets; opened panels show controls at once. Replaced by ADR-312 (G-736).
+- [x] Hardware and every other section are found by scrolling, without Find.
+- [x] The quick-count card stays inside the 3D view at 390×844 and 844×390 (bounding boxes compared).
+- [x] 3D drag: before and after numbers recorded; target ≥ 50 fps average and no long task over 50 ms. First-frame long task accepted by the user (G-602).
+- [x] Every new text has its Russian entry; `pnpm typecheck` passes.
+- [x] `tools/mobile-middle/find-it.mjs` passes from the bare app at 390×844 and 844×390.

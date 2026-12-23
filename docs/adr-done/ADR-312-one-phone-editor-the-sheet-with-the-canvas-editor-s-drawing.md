@@ -11,7 +11,7 @@
 
 The phone had two editors: the sheet editor and the canvas editor ([ADR-283](ADR-283-edit-on-the-canvas-on-phones-selection-ladder-chip-rail-and.md),
 on by default since [ADR-290](ADR-290-turn-the-canvas-editor-on-by-default-on-phones.md), flag `fb:canvasEditor`,
-More › "Canvas editor (preview)"). [ADR-295](../adr/ADR-295-phone-editor-middle-ground-one-scroll-panel.md) (pending) tried a
+More › "Canvas editor (preview)"). [ADR-295](../adr-done/ADR-295-phone-editor-middle-ground-one-scroll-panel.md) (pending) tried a
 middle ground. The parity study (`02-parity.md`) found the same editor in both; only the frame differed. The canvas
 card did not open on a tap, had no slider and no folds, and was lower than the sheet. The ladder and the edit bar cost
 two rows of drawing height.
