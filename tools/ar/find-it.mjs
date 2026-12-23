@@ -6,7 +6,14 @@
 // "Room corner" with its two hints and "Cancel corner", two floor taps that place it, the fine-tune buttons and step
 // switch, "Place again" and "Exit AR". WebXR is a stand-in session: frames come from a timer, the hit-test result is
 // whatever the script sets, taps are `select` events. Not part of `pnpm test`. Not checked here: a real phone (G-482).
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow } from '../lib/steps.mjs';
 
@@ -143,8 +150,6 @@ for (const width of [1280, 390]) {
     if (!['localhost', '127.0.0.1'].includes(u.hostname) && /^https?:$/.test(u.protocol))
       remote.push(r.url());
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const dlg = page.locator('dialog[open]');
   const hint = page.locator('.ar-overlay .ar-hint');
   const btn = (name) => page.locator('.ar-overlay').getByRole('button', { name, exact: true });
@@ -299,7 +304,7 @@ for (const width of [1280, 390]) {
   await btn('Step: 1 cm / 1°').click();
   check(width, 'step switch → "Step: 10 cm / 15°"', await btn('Step: 10 cm / 15°').isVisible());
   await btn('← Left').click();
-  check(width, 'no horizontal page scroll in AR', await noSideScroll());
+  check(width, 'no horizontal page scroll in AR', await noSideScroll(page));
   await page.screenshot({ path: `${out}/ar-placed-${width}.png` });
 
   // 6. Place again, tap; the wall gap is not shown for a normal placement.
@@ -337,7 +342,4 @@ for (const width of [1280, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -2,7 +2,14 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/align-distribute/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // From the bare app at 1440 and 390 px, by visible text: select three pieces → Distribute evenly → equal gaps shown;
 // drag a wall unit over a base unit → the "centre" label. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
@@ -22,11 +29,7 @@ for (const width of [1440, 390]) {
   });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/align-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -200,7 +203,4 @@ for (const width of [1440, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -7,7 +7,7 @@
 // the set-1 piece; Save as separate project → Remove → one bound cabinet left; the new project opens from Projects
 // with the cabinet 450 high; no horizontal scroll at 390 px.
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, addRoom, roomMode, moreItem } from '../lib/steps.mjs';
 
@@ -221,7 +221,4 @@ for (const width of [1280, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

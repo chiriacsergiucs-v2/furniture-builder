@@ -4,7 +4,7 @@
 // From the bare app at 390 and 1280 px, by role and visible text: Sideboard → Compose → Structure → Interior → Flap puts
 // one flap across the whole space at once, with Undo and "Put one on each section" in the notice (ADR-314); Put one on
 // each section says each section has its own front; Door puts one door across and shows its handles. The View switch (Front · 3D, opens on 3D) is checked by tools/ui-trim. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { goCompose, skipHints } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -86,7 +86,4 @@ for (const width of [390, 1280]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -5,7 +5,15 @@
 // Updated for the app shell (ADR-078: Projects place, ⋯ More → Files, breadcrumb in place of banners), the editor
 // modes (ADR-079/080: Parts CSV and Print on the Parts list in Build & Preview, Materials in the Settings dialog)
 // and the phone layout (N82: the project panel is a bottom sheet; Compose shows the drawing only).
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import {
   goBuild,
   goCompose,
@@ -41,13 +49,7 @@ for (const width of [1440, 375]) {
     if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
       await s.click({ timeout: 5000 });
   };
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/ensemble-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -232,7 +234,7 @@ for (const width of [1440, 375]) {
         () => false,
       ),
   );
-  check(width, 'no sideways scroll (project)', await noSideScroll());
+  check(width, 'no sideways scroll (project)', await noSideScroll(page));
 
   // Finishes + professional bridge on a single piece: boards in Settings (was the Materials dialog, ADR-080);
   // SVG, Fusion script, design file in ⋯ More → Files (ADR-078).
@@ -260,11 +262,8 @@ for (const width of [1440, 375]) {
       /Design file/.test(items),
     items,
   );
-  check(width, 'no sideways scroll (piece)', await noSideScroll());
+  check(width, 'no sideways scroll (piece)', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

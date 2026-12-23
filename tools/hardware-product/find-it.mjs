@@ -4,7 +4,7 @@
 // From the bare app at 390 and 1280 px, by role and visible text: a single Chest of drawers → Hardware → tap the runner
 // line → the seller product picker → Use this, no question, the product under the line; then a project with two chests
 // → select one → the same pick asks "All pieces" or "Only this piece". Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { goBuild, goCompose, openTab, pickCatalogRow, skipHints } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -148,7 +148,4 @@ for (const width of [390, 1280]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

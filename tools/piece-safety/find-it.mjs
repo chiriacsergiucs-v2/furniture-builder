@@ -10,7 +10,14 @@
 //      gone, N490).
 //   6. Deleting a project with a kept version asks "Also delete its 1 kept version?"; Esc keeps it.
 // The script writes its own model file into <out dir>; no binary is committed. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import {
   goBuild,
   goCompose,
@@ -62,8 +69,6 @@ for (const width of widths) {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(`${section}: ${m.text()}`);
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page
       .screenshot({ path: `${out}/piece-safety-${name}-${width}.png`, timeout: 90000 })
@@ -850,12 +855,9 @@ for (const width of widths) {
     await shot('error-6');
   }
 
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

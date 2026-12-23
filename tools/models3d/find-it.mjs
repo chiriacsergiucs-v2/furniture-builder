@@ -3,7 +3,14 @@
 // Starts from the bare app at each width and finds everything by visible text. The script writes its own small model
 // files into <out dir> (a red cube as .glb, a .gltf that points outside itself); no binary model is committed.
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, strictClick } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -44,8 +51,6 @@ for (const width of widths) {
     if (!r.url().startsWith(new URL(url).origin) && !/^(data|blob):/.test(r.url()))
       requests.push(r.url());
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page
       .screenshot({
@@ -142,7 +147,7 @@ for (const width of widths) {
   const thumb = row.locator('img');
   check(width, 'the listed model has a rendered thumbnail', (await thumb.count()) === 1);
   await shot('library');
-  check(width, 'no sideways scroll (Add a piece)', await noSideScroll());
+  check(width, 'no sideways scroll (Add a piece)', await noSideScroll(page));
 
   // 3. Add it: it is on the plan and in the front view as a labelled box, and selected.
   await row.click();
@@ -174,7 +179,7 @@ for (const width of widths) {
   await shot('plan');
 
   // 4. The parts list stays empty: a display-only item is never cut.
-  check(width, 'no sideways scroll (plan)', await noSideScroll());
+  check(width, 'no sideways scroll (plan)', await noSideScroll(page));
 
   // 5. It shows in 3D (its own red faces are drawn).
   await show3d().catch(() => {});
@@ -222,7 +227,4 @@ for (const width of widths) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -3,7 +3,14 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/catalog-drop-3d/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at desktop width (the phone brings the plan forward when the list opens, ADR-094) and finds
 // everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import { strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -16,11 +23,7 @@ const { check } = makeChecker(results);
 
 for (const width of [1440]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/catalog-drop-3d-${name}-${width}.png`, fullPage: false });
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
@@ -154,7 +157,4 @@ for (const width of [1440]) {
   await page.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

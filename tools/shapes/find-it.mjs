@@ -3,7 +3,15 @@
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
 // Since ADR-079/080 the editor has two modes: Compose (drawing + editor, the editor in a bottom sheet on a phone) and
 // Build & Preview (3D and the parts with Download CSV and Print). "No errors" is read as Download CSV enabled there.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -50,13 +58,7 @@ for (const width of [1440, 375]) {
   // This script drives the grouped catalog page; the finder is the default since G-582 and has its own script.
   await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const csv = page.getByRole('button', { name: 'Download CSV' });
   /** Switch editor mode (Compose / Build & Preview); a phone has no mode row, its bottom nav does it (ADR-241). */
   const toMode = async (name) => {
@@ -220,7 +222,7 @@ for (const width of [1440, 375]) {
       );
       await closeSettings();
     }
-    check(width, `${it.item}: no sideways scroll`, await noSideScroll());
+    check(width, `${it.item}: no sideways scroll`, await noSideScroll(page));
   }
 
   // Pat Noi: Mobila — Dormitor. The in-app "Built in the app" list was removed (D02, 2026-10-24); the project ships as
@@ -269,7 +271,4 @@ for (const width of [1440, 375]) {
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

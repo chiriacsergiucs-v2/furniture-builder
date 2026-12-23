@@ -8,7 +8,7 @@
 // room is a closed fold naming shape and sizes; a single piece's space shows Divide before Contents and a closed
 // Layouts. Phone: the peek row's Duplicate adds a piece with the sheet closed; no horizontal scroll.
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, addRoom } from '../lib/steps.mjs';
 
@@ -255,7 +255,4 @@ for (const width of [1280, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

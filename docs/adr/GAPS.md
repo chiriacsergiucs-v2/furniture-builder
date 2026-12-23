@@ -1167,18 +1167,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Low
 - Note: Suggested pick accepted (revisit when a new capability lands); auto-accepted 2026-11-27.
 
-### G-569: Share find-it helpers in tools/lib/harness.mjs
-
-- Status: Open
-- Origin: Reuse health check round 1, 2026-11-20 (H4); the user chose to stop the goal loop before it was built
-- Missing: 85 tools/_/find-it_.mjs scripts copy noSideScroll (52 files), btn (34), shot (about 61), the closing summary and process.exit (71), pageerror and console collection (76) and the context setup (78); tools/lib/harness.mjs holds only makeChecker, launchBrowser, previewUrl, outDir
-- Request: /health-reuse, loop prompt; user picked H4 among the high items, then said to stop the goal after the push
-- Questions: Run pnpm regress after each batch (on request only per CLAUDE.md)? How many scripts per batch?
-- Suggested pick: Add noSideScroll, btn, shotter, finish and trackErrors to harness.mjs and convert a few scripts at a time (Work High, Value Medium)
-- Work: High
-- Impact: Medium
-- Necessity: Low
-
 ### G-573: Legacy rows and ADRs that fail the 2026-11-20 evidence gates
 
 - Status: Open

@@ -5,7 +5,15 @@
 // Cut List, a single piece and a project) and Settings. In every state it measures each visible button, tab
 // and segmented label against its line height (one line each), and each control's height: 38 px with a mouse, 30 in
 // toolbars and tables (`--control-h`, `--control-h-sm`), and at least 44 × 44 with touch. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, showPieces, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -153,14 +161,8 @@ for (const width of [1280, 390]) {
   // The catalog finder (ADR-291) is the default Catalog now; this script measures the list Catalog, as ui-polish does.
   await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/control-rule-${name}-${width}.png` });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const dlg = page.locator('dialog[open]');
   const peek = page.locator('.sheet-peek');
   const sheet = async (open) => {
@@ -447,12 +449,9 @@ for (const width of [1280, 390]) {
   console.log(
     `${width}px heights in use: ${[...heights].sort((a, b) => a - b).join(', ') || 'touch'}`,
   );
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

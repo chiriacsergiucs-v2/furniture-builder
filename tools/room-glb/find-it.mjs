@@ -11,7 +11,7 @@
 // for the box room alone (size, the window and its numbers); the preview, every wall picture, no errors and no remote
 // request are still checked.
 // regress-timeout: 900 (software WebGL draws each wall slowly)
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { roomMode } from '../lib/steps.mjs';
 
@@ -341,7 +341,4 @@ for (const width of [1280, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

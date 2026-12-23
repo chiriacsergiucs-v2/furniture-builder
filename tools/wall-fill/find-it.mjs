@@ -5,7 +5,15 @@
 // piece width of 550 and with 6 equal fronts, Wall cabinets Any (with and without a wall row) and Always (every card has
 // one beside the tall cabinet), a 2600 mm wall with a top box over the tall cabinet, then Use this mix opens a saved project with both rows.
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -24,13 +32,7 @@ for (const width of widths) {
     hasTouch: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page
       .screenshot({ path: `${out}/wall-fill-${name}-${width}.png`, fullPage: true, timeout: 90000 })
@@ -77,7 +79,7 @@ for (const width of widths) {
   await field('Width').fill('3000');
   await field('Height').fill('2000');
   await shot('wall');
-  check(width, 'no sideways scroll (Wall)', await noSideScroll());
+  check(width, 'no sideways scroll (Wall)', await noSideScroll(page));
 
   // 3. Show suggestions: 2 mixes with pictures, 5 × 600 first, the tall cabinet above 2000 mm warned.
   await dlg.getByRole('button', { name: 'Show suggestions' }).click();
@@ -109,7 +111,7 @@ for (const width of widths) {
     (await cardWidths()).every((ws) => ws.reduce((a, b) => a + b, 0) === 3000),
   );
   await shot('mixes');
-  check(width, 'no sideways scroll (Suggestions)', await noSideScroll());
+  check(width, 'no sideways scroll (Suggestions)', await noSideScroll(page));
 
   // 4. Refine → Max piece width 550 → Suggest again: the cards change and no piece is wider than 550.
   const before = await cards.locator('strong').allInnerTexts();
@@ -125,7 +127,7 @@ for (const width of widths) {
       .catch(() => false),
   );
   await shot('refine');
-  check(width, 'no sideways scroll (Refine)', await noSideScroll());
+  check(width, 'no sideways scroll (Refine)', await noSideScroll(page));
   await field('Max piece width').fill('550');
   await dlg.getByRole('button', { name: 'Suggest again' }).click();
   await cards.first().waitFor();
@@ -203,7 +205,7 @@ for (const width of widths) {
     lines.join(' / '),
   );
   await shot('wall-row');
-  check(width, 'no sideways scroll (wall row)', await noSideScroll());
+  check(width, 'no sideways scroll (wall row)', await noSideScroll(page));
   // A 2600 mm wall: a 400 mm top box stands on the 2200 mm tall cabinet.
   await dlg.getByRole('button', { name: 'Wall', exact: false }).first().click();
   await field('Height').fill('2600');
@@ -245,7 +247,4 @@ for (const width of widths) {
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

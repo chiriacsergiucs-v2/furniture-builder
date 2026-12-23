@@ -11,7 +11,7 @@
 // first 8 samples; and the wall behind the sideboard opened with "Edit this piece". Not part of `pnpm test`.
 // Not checked here: AR on a real phone (Android View in AR, iPhone AR Quick Look); that needs the devices.
 // regress-timeout: 900 (both widths, with the picture steps, run longer than the default 300 s; `pnpm regress` reads this line)
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, noSideScroll } from '../lib/harness.mjs';
 import {
   openPieceEditor,
   pickCatalogRow,
@@ -86,8 +86,6 @@ for (const width of [1280, 390]) {
       if ((await peek.getAttribute('aria-expanded')) === String(!open)) await peek.click();
     await page.waitForTimeout(200);
   };
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const pngOf = (w, h, paint) =>
     page
       .evaluate(
@@ -198,7 +196,7 @@ for (const width of [1280, 390]) {
     'the plan fills the floor with its picture',
     (await plan.locator('.room-floor-finish image').count()) === 1,
   );
-  check(width, 'no horizontal page scroll with the room editor open', await noSideScroll());
+  check(width, 'no horizontal page scroll with the room editor open', await noSideScroll(page));
 
   // 3. Room › Plan picture › Add a plan picture › Set the scale › Known length.
   const section = page.getByRole('region', { name: 'Plan picture' });
@@ -498,7 +496,7 @@ for (const width of [1280, 390]) {
     fill,
   );
   await page.screenshot({ path: `${out}/room-surfaces-wall-behind-${width}.png` });
-  check(width, 'no horizontal page scroll', await noSideScroll());
+  check(width, 'no horizontal page scroll', await noSideScroll(page));
   check(width, 'no request leaves the device', remote.length === 0, remote.slice(0, 3).join(' '));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();

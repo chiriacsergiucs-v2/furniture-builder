@@ -4755,6 +4755,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-569: Share find-it helpers in tools/lib/harness.mjs
+
+- Status: Done (N578: `finish`, `trackErrors` and `noSideScroll` in `tools/lib/harness.mjs`, used by 92 scripts; `btn` and `shot` stay the one-line locals they are, 2026-12-23)
+- Origin: Reuse health check round 1, 2026-11-20 (H4); the user chose to stop the goal loop before it was built
+- Missing: 85 tools/_/find-it_.mjs scripts copy noSideScroll (52 files), btn (34), shot (about 61), the closing summary and process.exit (71), pageerror and console collection (76) and the context setup (78); tools/lib/harness.mjs holds only makeChecker, launchBrowser, previewUrl, outDir
+- Request: /health-reuse, loop prompt; user picked H4 among the high items, then said to stop the goal after the push
+- Questions: Run pnpm regress after each batch (on request only per CLAUDE.md)? How many scripts per batch?
+- Suggested pick: Add noSideScroll, btn, shotter, finish and trackErrors to harness.mjs and convert a few scripts at a time (Work High, Value Medium)
+- Work: High
+- Impact: Medium
+- Necessity: Low
+
 ### G-570: Reuse findings M1 to M10
 
 - Status: Done (N441)

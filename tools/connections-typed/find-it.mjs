@@ -7,7 +7,15 @@
 // copies"; a blind corner and a base cabinet → Shared sides; Build & Preview › 3D › Assembly → Show step on "Fit
 // hardware to the sides" lights the 3D view (`data-lit` on the 3D view, ADR-230), Move step up, Reset the steps; New single
 // piece → Lounger → Settings → Backrest end → Right. No page errors. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import {
   goBuild,
   goCompose,
@@ -34,13 +42,7 @@ for (const width of [1280, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/connections-typed-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const click = (loc) => strictClick(loc);
@@ -341,7 +343,7 @@ for (const width of [1280, 390]) {
     'Reset the steps restores the generated order',
     JSON.stringify(await titles()) === JSON.stringify(before),
   );
-  check(width, 'no sideways scroll (Assembly)', await noSideScroll());
+  check(width, 'no sideways scroll (Assembly)', await noSideScroll(page));
 
   // 8. New single piece → Lounger with backrest → Settings → Backrest end → Right.
   await sheet(false);
@@ -376,12 +378,9 @@ for (const width of [1280, 390]) {
     (await end.getByRole('radio', { name: 'Right' }).getAttribute('aria-checked')) === 'true',
   );
   await shot('backrest-end');
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

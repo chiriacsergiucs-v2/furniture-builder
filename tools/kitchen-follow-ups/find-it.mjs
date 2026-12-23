@@ -5,7 +5,15 @@
 // sink's From left / From front; the 3D view with the ceiling filler and a picked problem's box ("After repair");
 // Fasteners in project Settings; Parts with "Guidance: drilling positions from your values". Screenshots go to the out
 // dir. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -25,19 +33,13 @@ for (const width of [1280, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const dlg = page.locator('dialog[open]');
   const click = async (l) => {
     await l.scrollIntoViewIfNeeded();
     await l.click({ timeout: 10000 });
   };
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page.screenshot({ path: `${out}/kitchen-follow-ups-${name}-${width}.png`, fullPage: false });
   const openSheet = async () => {
@@ -187,7 +189,7 @@ for (const width of [1280, 390]) {
   await front.press('Enter');
   await page.waitForTimeout(150);
   await shot('run-parts');
-  check(width, 'no sideways scroll (Run parts)', await noSideScroll());
+  check(width, 'no sideways scroll (Run parts)', await noSideScroll(page));
 
   // 7. Fasteners in project Settings: "From each end (mm)", labelled guidance.
   const fastSummary = dlg.locator('summary', { hasText: /^Fasteners$/ });
@@ -298,11 +300,8 @@ for (const width of [1280, 390]) {
   ])
     check(width, `Parts has ${what}`, re.test(body));
   await shot('parts');
-  check(width, 'no sideways scroll (Parts)', await noSideScroll());
+  check(width, 'no sideways scroll (Parts)', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok).length;
-console.log(`${results.length - failed}/${results.length} passed`);
-process.exit(failed ? 1 : 0);
+await finish(browser, results);

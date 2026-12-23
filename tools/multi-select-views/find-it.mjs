@@ -5,7 +5,7 @@
 // the front view → tap both → both pressed; the plan's and 3D's Select show checked; Group groups them. 3D: Esc →
 // tap both → both selected. Desktop: Shift-click in 3D adds a piece. Piece list: Select on → tap two rows → both
 // selected. No horizontal scroll at 390 px. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { catalogRows } from '../lib/steps.mjs';
 
@@ -193,7 +193,4 @@ for (const width of [1440, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -3,7 +3,14 @@
 // group chips in its sticky toolbar as one row that scrolls itself, the editor's name field on its own row on a phone,
 // the results tabs on one row with "Checks" in it, the estimate chip with its chevron. Opens the production preview, or
 // the URL given as the first argument.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -20,8 +27,6 @@ for (const width of [390, 1280]) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   // Projects (the bare app): page names in the bar; the empty state framed, its heading hidden while empty.
   await page.goto(url);
@@ -42,7 +47,7 @@ for (const width of [390, 1280]) {
         (await page.getByRole('heading', { name: 'Choose a project' }).getAttribute('class')) ?? '',
       ),
   );
-  check(width, 'no sideways scroll (Projects)', await noSideScroll());
+  check(width, 'no sideways scroll (Projects)', await noSideScroll(page));
 
   // Catalog tile density (G-637): the finder's family tiles fill the row, 2 across on a phone, 5 or more on a desktop.
   await places.getByRole('link', { name: /^Catalog/ }).click();
@@ -61,7 +66,7 @@ for (const width of [390, 1280]) {
     phone ? across === 2 : across >= 5,
     `${across} across`,
   );
-  check(width, 'no sideways scroll (Catalog finder)', await noSideScroll());
+  check(width, 'no sideways scroll (Catalog finder)', await noSideScroll(page));
 
   // Catalog: the group chips sit in the sticky toolbar, one row that scrolls itself. They belong to the classic list,
   // which the Catalog finder (on by default, More switch) replaces, so the finder is turned off as the switch would.
@@ -90,7 +95,7 @@ for (const width of [390, 1280]) {
   check(width, 'group chips in a sticky toolbar', chipInfo.sticky);
   check(width, 'group chips on one row', chipInfo.rows === 1, `${chipInfo.rows} rows`);
   check(width, 'group chips fit or scroll themselves', chipInfo.scrolls);
-  check(width, 'no sideways scroll (Catalog)', await noSideScroll());
+  check(width, 'no sideways scroll (Catalog)', await noSideScroll(page));
 
   // Editor: a single piece; the name field on its own row on a phone; the estimate chip's chevron.
   await page.goto(url);
@@ -184,12 +189,9 @@ for (const width of [390, 1280]) {
       t.names.join(', '),
     );
   } else if (!phone) check(width, 'results tabs shown', false);
-  check(width, 'no sideways scroll (Editor)', await noSideScroll());
+  check(width, 'no sideways scroll (Editor)', await noSideScroll(page));
   await page.screenshot({ path: `${out}/critique-fixes-${width}.png` });
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

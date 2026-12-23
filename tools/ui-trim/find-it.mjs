@@ -6,7 +6,7 @@
 // "Client sheet" in the Parts output; the "What to change" buttons are rectangular like the View row. The account
 // item needs a backend build and is checked by tools/catch-up; "View in AR" needs WebXR and is checked by tools/ar.
 // Drawer groups are on here (the app default, ADR-313). Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import {
   goCompose,
   moreItemLocator,
@@ -232,7 +232,4 @@ for (const width of [390, 1280]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok).length;
-console.log(`${results.length - failed}/${results.length} passed`);
-process.exit(failed ? 1 : 0);
+await finish(browser, results);

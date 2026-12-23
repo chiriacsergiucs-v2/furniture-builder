@@ -6,7 +6,7 @@
 // group. A project of two base units: Material offers Part / Item / Group / Whole project; Group + Fronts applies to
 // 2 items; the selected piece card has no Finish group; Project settings has no Carcass board select; no horizontal
 // scroll. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, moreItem, moreItemLocator } from '../lib/steps.mjs';
 
@@ -184,7 +184,4 @@ for (const width of [1280, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

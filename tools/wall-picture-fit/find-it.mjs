@@ -6,7 +6,15 @@
 // "Apply" changes the picture in the front view and in 3D, "Reset" restores it; 3D › "Adjust wall picture" › tap
 // Wall 1 › dragging the wall changes "From left", a handle changes "W … × H …", Undo restores it, "Fill wall" fills the
 // wall again; the front view follows; with Adjust off the 3D view behaves as before. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -55,11 +63,7 @@ for (const width of [1280, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const btn = (name) => page.getByRole('button', { name, exact: true });
   const dlg = page.locator('dialog[open]');
   const click = async (loc) => {
@@ -74,8 +78,6 @@ for (const width of [1280, 390]) {
       if ((await peek.getAttribute('aria-expanded')) === String(!open)) await peek.click();
     await page.waitForTimeout(200);
   };
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const view = async (name) => {
     // ADR-241: Build & Preview and Compose are places; the shared steps reach them at every width.
     if (name === '3D') await goBuild(page);
@@ -149,7 +151,7 @@ for (const width of [1280, 390]) {
     /From left 0 · From floor 0 · W 3000 × H 2500 mm/.test((await covers.textContent()) ?? ''),
     await covers.textContent(),
   );
-  check(width, 'no horizontal page scroll with the room editor open', await noSideScroll());
+  check(width, 'no horizontal page scroll with the room editor open', await noSideScroll(page));
 
   // Front view before straightening.
   await sheet(false);
@@ -404,11 +406,8 @@ for (const width of [1280, 390]) {
     'Adjust off: Move still turns on as before',
     (await btn('Move').getAttribute('aria-pressed')) === 'true',
   );
-  check(width, 'no horizontal page scroll in 3D', await noSideScroll());
+  check(width, 'no horizontal page scroll in 3D', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

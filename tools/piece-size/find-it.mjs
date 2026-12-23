@@ -4,7 +4,15 @@
 // Starts from the bare app at each width and finds everything by visible text: a single Sideboard (Compose panel;
 // since ADR-112 never the card over the drawing or over 3D), then a Sideboard from the catalog in a project (its Selected piece card, gone once a space inside is selected).
 // Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, pickCatalogRow } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -19,14 +27,8 @@ for (const width of [1280, 390]) {
   const phone = width < 500;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 } });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/piece-size-${name}-${width}.png` });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const dlg = page.locator('dialog[open]');
   const peek = page.locator('.sheet-peek');
   const sheet = async (open) => {
@@ -93,7 +95,7 @@ for (const width of [1280, 390]) {
     'Compose panel: Depth 420 kept',
     (await inPanel.getByLabel('Depth', { exact: true }).inputValue()) === '420',
   );
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   await shot('compose');
   await sheet(false);
 
@@ -203,12 +205,9 @@ for (const width of [1280, 390]) {
   );
   await shot('project-inside');
   await sheet(false);
-  check(width, 'no sideways scroll (project)', await noSideScroll());
+  check(width, 'no sideways scroll (project)', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

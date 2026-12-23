@@ -2,7 +2,14 @@
 // with More › Drawer groups turned on: the "What to change" row stays at the top of the drawer while it scrolls
 // (sticky), scrolls sideways itself when its buttons do not fit while the page never does, its buttons are 44 px
 // tall, and More does not repeat Construction while the row offers it (drawer audit 2026-12-08, D16).
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { moreItem, moreItemLocator, closeMore, sheetTo, skipHints } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -23,8 +30,6 @@ for (const width of [360, 390]) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
   await page.goto(url);
   await page.getByRole('button', { name: 'New single piece' }).click();
@@ -79,7 +84,7 @@ for (const width of [360, 390]) {
     return el.scrollWidth <= el.clientWidth + 1 || ox === 'auto' || ox === 'scroll';
   });
   check(width, 'row fits or scrolls sideways itself', sideways);
-  check(width, 'no sideways page scroll', await noSideScroll());
+  check(width, 'no sideways page scroll', await noSideScroll(page));
 
   // Sticky in use: open the biggest group and scroll the drawer; the row keeps its place.
   await bar.getByRole('button', { name: 'Construction' }).click();
@@ -136,7 +141,4 @@ for (const width of [360, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -6,7 +6,15 @@
 // › "Move in" shortens Wall 2 on the plan ("Wall 2 · 2900") and Undo puts it back; "Split the wall" adds a wall and
 // "Join with the next wall" removes it again; a split across a window says why it refused; dragging the plan handle
 // "Move wall 1" moves the wall and one Undo reverts the whole drag; no sideways scroll at 390 px. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, roomMode, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -25,13 +33,7 @@ for (const width of [1280, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/room-edit-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -271,11 +273,8 @@ for (const width of [1280, 390]) {
     );
   }
   await shot('edit');
-  if (phone) check(width, 'no sideways scroll at 390 px', await noSideScroll());
+  if (phone) check(width, 'no sideways scroll at 390 px', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

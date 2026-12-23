@@ -5,7 +5,7 @@
 // Suggest run parts) → Material → Run worktop chip → PAL 18 oak → Apply → the Parts list has the worktop on PAL 18
 // oak; Material → Fronts → Edge band › Your own band… → 2 mm → Apply → the Parts list names the 2 mm band; no
 // horizontal scroll, no page errors. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { goBuild, openTab, pickCatalogRow, moreItem, moreItemLocator } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -125,7 +125,4 @@ for (const width of [1280, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);
