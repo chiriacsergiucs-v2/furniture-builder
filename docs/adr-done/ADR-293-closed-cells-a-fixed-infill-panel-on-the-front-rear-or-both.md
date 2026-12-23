@@ -1,7 +1,8 @@
 # ADR-293: Closed cells: a fixed infill panel on the front, rear or both faces
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-11-24
+- Implemented: 2026-12-23
 - Depends on: ADR-011, ADR-282, ADR-292
 - Design: n/a
 - Backlog: N381
@@ -28,6 +29,16 @@ cell, so a closed block is impossible. On a two-faced piece (ADR-292) the block 
 - UI: Space › Contents › Empty gains **Closed panel**: Front / Rear / Both (Rear and Both only on open pieces).
   Both 2D and 3D draw the panel (ADR-004).
 
+As built (2026-12-23):
+
+- `infill` came with design schemaVersion 19, not 11: versions 11 to 18 were taken by later ADRs. Versions 1 to 18
+  still load.
+- A rear panel on a piece with a back is refused by `validateDesign` and is also the error `infill-back` in the model.
+  Giving an open piece a back removes its rear panels (Both keeps its front one), with a notice.
+- "Both" schedules two fixing items, one per panel. The fixing is its own item, so an infill adds no carcass joint to
+  the fastener count.
+- A desk's drawer units always have a back, so they take a front panel only.
+
 ## Alternatives considered
 
 - **A door with no hinges** — misuses the front model; the hinge, handle and clearance checks would fire.
@@ -49,11 +60,11 @@ cell, so a closed block is impossible. On a two-faced piece (ADR-292) the block 
 
 ## Done when
 
-- [ ] `front`, `rear` and `both` give 1, 1 and 2 `infill` panels of the opening size (`tests/infill.test.ts`)
-- [ ] `rear` or `both` on a piece with a back is refused; an infill with a front is the error `infill-front` (same)
-- [ ] Each infill schedules one "Infill fixing — choose" item (same)
-- [ ] After Randomize, a span that keeps its id keeps its infill (same)
-- [ ] The cut list and the printed parts list show each infill with its size (same)
-- [ ] Find-it at 390 and 1280 px: Bookcase › tap a space › Contents › Closed panel › Both
+- [x] `front`, `rear` and `both` give 1, 1 and 2 `infill` panels of the opening size (`tests/infill.test.ts`)
+- [x] `rear` or `both` on a piece with a back is refused; an infill with a front is the error `infill-front` (same)
+- [x] Each infill schedules one "Infill fixing — choose" item (same)
+- [x] After Randomize, a span that keeps its id keeps its infill (same)
+- [x] The cut list and the printed parts list show each infill with its size (same)
+- [x] Find-it at 390 and 1280 px: Bookcase › tap a space › Contents › Closed panel › Both
       (`tests/find-it/infill.test.tsx`)
-- [ ] Every new text has its Russian entry, and parts names their Romanian entry (`pnpm typecheck`)
+- [x] Every new text has its Russian entry, and parts names their Romanian entry (`pnpm typecheck`)

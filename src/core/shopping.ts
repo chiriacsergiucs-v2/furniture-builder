@@ -66,6 +66,7 @@ const TO_CHOOSE = new Set([
   'appliance',
   'flap-stay',
   'front-fixing',
+  'infill-fixing',
   'sliding-track',
   'wall-hanging',
 ]);

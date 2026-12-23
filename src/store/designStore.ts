@@ -52,6 +52,7 @@ import { replaceItem, replaceReport } from '../core/replace';
 import { catalogFamilies } from '../core/catalog';
 import { carryEdits, carryText, ownEdits, syncRef } from '../core/ownEdits';
 import { setProjectSetting, SETTING_LABEL, withSettings } from '../core/projectSettings';
+import { fitToBack, hasInfill } from '../core/infill';
 import { setWallHung } from '../core/wallHung';
 import { countRows, countSubject, stepCount } from '../core/counts';
 import { deepestAt, drill, drillIn, insidePiece, type Selection } from '../core/selectPath';
@@ -1230,7 +1231,8 @@ export const useDesign = create<State>((rawSet, get) => {
       commit({
         ...d,
         schemaVersion: mounted ? SCHEMA_VERSION : d.schemaVersion,
-        product: { ...d.product, params: { ...d.product.params, ...patch } } as Product,
+        // A piece given a back keeps no rear infill panel (ADR-293); the Inspector says so.
+        product: fitToBack({ ...d.product, params: { ...d.product.params, ...patch } } as Product),
       });
     },
     updateCabinet: (patch) => get().updateParams('cabinet', patch),
@@ -1361,7 +1363,13 @@ export const useDesign = create<State>((rawSet, get) => {
     updateSpace: (id, fn) => {
       const d = get().design;
       const product = mapProductSpace(d.product, id, fn);
-      if (product !== d.product) commit({ ...d, product });
+      if (product === d.product) return;
+      // A closed cell is a schemaVersion 19 field (ADR-293).
+      commit({
+        ...d,
+        schemaVersion: hasInfill(product) ? SCHEMA_VERSION : d.schemaVersion,
+        product,
+      });
     },
     stepCount: (key, delta) => {
       const { design, selectedId } = get();

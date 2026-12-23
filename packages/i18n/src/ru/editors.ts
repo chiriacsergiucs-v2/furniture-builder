@@ -30,6 +30,15 @@ export const ru_editors = {
   Fridge: 'Холодильник',
   Dishwasher: 'Посудомоечная машина',
   Hob: 'Варочная панель',
+  'Closed panel': 'Глухая панель',
+  'closed panels': 'глухие панели',
+  'Rear@@side': 'Сзади',
+  'A fixed panel closes this space, flush with the edges round it. Choose how it is fixed: dowels, screws or glue.':
+    'Неподвижная панель закрывает ячейку вровень с кромками вокруг. Крепление выберите сами: шканты, шурупы или клей.',
+  'Rear and Both need a piece with no back.':
+    '«Сзади» и «С обеих сторон» — только для изделия без задней стенки.',
+  'The closed panels on the rear were removed: the piece now has a back.':
+    'Глухие панели сзади убраны: у изделия теперь есть задняя стенка.',
   'Niche for a built-in appliance': 'Ниша для встраиваемой техники',
   Appliance: 'Техника',
   'appliance sizes': 'размеры техники',

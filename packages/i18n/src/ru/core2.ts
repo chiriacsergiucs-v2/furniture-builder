@@ -20,6 +20,10 @@ export const ru_core2 = {
     'Верхние планки глубиной {rd} мм не помещаются в корпус глубиной {d} мм.',
   'A floor cabinet without a bottom has nothing to stand its contents on; this is meant for units over a cooker hood.':
     'У напольного шкафа без дна содержимому не на что опираться; так делают только шкафы над вытяжкой.',
+  'A closed cell cannot also have a front or an appliance niche: remove the front, the niche or the closed panel.':
+    'У закрытой ячейки не может быть фасада или ниши для техники: уберите фасад, нишу или глухую панель.',
+  'A closed panel on the rear needs a piece with no back.':
+    'Глухая панель сзади возможна только у изделия без задней стенки.',
   'A cabinet needs a top or a bottom: with neither, nothing ties its sides together.':
     'Шкафу нужна крышка или дно: без них боковины ничем не связаны.',
   'A cabinet without a top needs a worktop or a cover fixed over it to tie the sides together.':
@@ -716,6 +720,10 @@ export const ru_core2 = {
   'Invalid staggered rows': 'Неверные смещённые ряды',
   'A mirrored sink drawer needs schemaVersion 17':
     'Зеркальный ящик под мойку требует schemaVersion 17',
+  'Closed panels need schemaVersion 19': 'Глухим панелям нужна schemaVersion 19',
+  'Invalid closed panel': 'Неверная глухая панель',
+  '{name}: its closed panels on the rear were removed, the piece now has a back.':
+    '{name}: глухие панели сзади убраны, у изделия теперь есть задняя стенка.',
   'A cabinet with no top needs schemaVersion 18': 'Шкафу без крышки нужна schemaVersion 18',
   'Mirrored sliding doors need schemaVersion 16':
     'Зеркальные раздвижные двери требуют schemaVersion 16',

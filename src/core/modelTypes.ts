@@ -11,6 +11,8 @@ export type PanelRole =
   | 'back'
   | 'plinth'
   | 'divider'
+  /** A fixed panel closing a cell (ADR-293). */
+  | 'infill'
   | 'shelf'
   | 'door'
   | 'drawer-front'
@@ -133,6 +135,8 @@ export type HardwareKind =
   | 'wall-fixing'
   /** ADR-292: a tall piece open on both sides is fixed to the floor or ceiling; the fixing is the user's choice. */
   | 'floor-fixing'
+  /** ADR-293: what holds a closed cell's infill panel (dowels, screws or glue) is the user's choice. */
+  | 'infill-fixing'
   | 'appliance'
   | 'front-fixing'
   | 'sliding-track'

@@ -54,7 +54,9 @@ export const outlinePoints = (p: Panel) =>
 /** The smallest a drawing label is drawn on screen, in CSS pixels (audit F-26). */
 const MIN_LABEL_PX = 11;
 
-function describe(s: SpaceOpening, count?: number, print = false): string {
+function describe(s: SpaceOpening, count?: number, print = false, closed = false): string {
+  // A closed cell (ADR-293) says so instead of Empty.
+  if (closed) return print ? pt('Panou închis') : t('Closed panel');
   // On a printed sheet the labels follow the print language (ADR-157, ADR-265).
   if (print)
     switch (s.kind) {
@@ -123,14 +125,16 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const vb = `${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${b.h + 2 * pad * 1.4}`;
   const Y = (y: number, h: number) => -(y + h);
 
-  const counts = useMemo(() => {
+  const { counts, closedIds } = useMemo(() => {
     const m = new Map<string, number>();
+    const closed = new Set<string>();
     const walk = (s: import('../core/types').Space) => {
       if (s.kind === 'shelves' || s.kind === 'drawers') m.set(s.id, s.count);
+      if (s.kind === 'empty' && s.infill) closed.add(s.id);
       if (s.kind === 'split') s.children.forEach(walk);
     };
     productRoots(design.product).forEach((r) => walk(r.root));
-    return m;
+    return { counts: m, closedIds: closed };
   }, [design.product]);
 
   const BEHIND = new Set<Panel['role']>(['back', 'modesty']);
@@ -298,7 +302,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     width: number;
     height: number;
   } | null>(null);
-  const picksOn = onDrawing && selNode !== undefined && selNode.kind === 'empty';
+  const picksOn = onDrawing && selNode !== undefined && selNode.kind === 'empty' && !selNode.infill;
   useLayoutEffect(() => {
     const fig = figRef.current,
       sel = selRef.current;
@@ -456,7 +460,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
             tabIndex={0}
             aria-pressed={s.nodeId === selectedId}
             aria-label={t('{what} space, {w} by {h} mm', {
-              what: describe(s, counts.get(s.nodeId)),
+              what: describe(s, counts.get(s.nodeId), false, closedIds.has(s.nodeId)),
               w: s.box.w,
               h: s.box.h,
             })}
@@ -541,7 +545,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
               dominantBaseline="middle"
               textAnchor="middle"
             >
-              {describe(s, counts.get(s.nodeId), print)}
+              {describe(s, counts.get(s.nodeId), print, closedIds.has(s.nodeId))}
             </text>
           ))}
         {hoverBox && (

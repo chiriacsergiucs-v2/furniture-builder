@@ -28,6 +28,7 @@ const PART = {
   Back: 'Spate',
   Plinth: 'Plintă',
   Divider: 'Despărțitor',
+  'Infill panel': 'Panou de închidere',
   'Fixed shelf': 'Raft fix',
   Shelf: 'Raft',
   'Adjustable shelf': 'Raft mobil',
@@ -108,6 +109,7 @@ const PART_RU: Record<PartName, string> = {
   Back: 'Задняя стенка',
   Plinth: 'Цоколь',
   Divider: 'Перегородка',
+  'Infill panel': 'Панель глухая вкладная',
   'Fixed shelf': 'Полка неподвижная',
   Shelf: 'Полка',
   'Adjustable shelf': 'Полка съёмная',
@@ -317,6 +319,11 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
       return {
         item: pt('Prindere de sine stătătoare: în podea sau tavan'),
         note: pt('alegeți prinderea după tipul podelei sau al tavanului (orientativ)'),
+      };
+    case 'infill-fixing':
+      return {
+        item: pt('Prindere panou de închidere: la alegere'),
+        note: pt('alegeți dibluri de lemn, șuruburi sau adeziv'),
       };
     case 'appliance':
       return {

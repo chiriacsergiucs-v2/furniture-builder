@@ -89,6 +89,8 @@ export const DIAGNOSTIC_CODES = [
   'hob-cutout-deep',
   'hob-cutout-wide',
   'hob-no-worktop',
+  'infill-back',
+  'infill-front',
   'inner-front-internal',
   'inset-doors-depth',
   'installation-blocked',

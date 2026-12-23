@@ -1,0 +1,58 @@
+import type { InfillFace, Product, Space } from './types';
+
+/**
+ * Closed cells (ADR-293): an empty space closed by a fixed infill panel on its front face, its rear face or both. A
+ * rear panel needs a piece with no back; the pure rules for that live here, the panels are built in `cabinet.ts`.
+ */
+
+/** Whether a space of this piece can take a closed panel on its rear face: only a piece with no back. */
+export const rearInfillAllowed = (prod: Product): boolean =>
+  (prod.kind === 'cabinet' || prod.kind === 'corner') && prod.params.back === 'none';
+
+/** Whether a stored space tree holds a rear infill panel; takes any JSON value and never throws. */
+export const hasRearInfill = (tree: unknown): boolean =>
+  /"infill":"(rear|both)"/.test(JSON.stringify(tree ?? null));
+
+/** Whether a stored product holds any infill (it needs schemaVersion 19); takes any JSON value. */
+export const hasInfill = (prod: unknown): boolean =>
+  JSON.stringify(prod ?? null).includes('"infill":');
+
+/** A space with its infill set, or cleared with `undefined`; only an empty space takes one. */
+export function withInfill(s: Space, infill: InfillFace | undefined): Space {
+  if (s.kind !== 'empty' || s.infill === infill) return s;
+  const { infill: _old, ...rest } = s;
+  void _old;
+  return infill ? { ...rest, infill } : rest;
+}
+
+/** The space tree without rear panels: Rear is cleared, Both keeps its front panel. Same object when none. */
+function dropRear(s: Space): Space {
+  if (s.kind === 'split') {
+    const children = s.children.map(dropRear);
+    return children.every((c, i) => c === s.children[i]) ? s : { ...s, children };
+  }
+  if (s.kind !== 'empty' || !s.infill || s.infill === 'front') return s;
+  return withInfill(s, s.infill === 'both' ? 'front' : undefined);
+}
+
+/**
+ * The product with nothing that needs an open rear (rear infill, Open both sides of ADR-292) once it has a back, so
+ * giving an open piece a back never leaves a design the app refuses to load. The screens that change the back say so.
+ */
+export function fitToBack(prod: Product): Product {
+  if ((prod.kind !== 'cabinet' && prod.kind !== 'corner') || prod.params.back === 'none')
+    return prod;
+  if (prod.kind === 'cabinet' && prod.params.twoFaced)
+    return fitToBack({ ...prod, params: { ...prod.params, twoFaced: undefined } });
+  if (!hasRearInfill(prod.params)) return prod;
+  return prod.kind === 'cabinet'
+    ? { ...prod, params: { ...prod.params, interior: dropRear(prod.params.interior) } }
+    : {
+        ...prod,
+        params: {
+          ...prod.params,
+          interior: dropRear(prod.params.interior),
+          wingInterior: dropRear(prod.params.wingInterior),
+        },
+      };
+}

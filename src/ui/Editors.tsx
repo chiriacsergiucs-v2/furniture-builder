@@ -7,6 +7,7 @@ import { DEFAULT_SLIDING_OVERLAP, DEFAULT_SLIDING_TRACK } from '../core/cabinet'
 import { RULE_DEFAULTS } from '../core/rules';
 import { seatingDefaults } from '../core/frame';
 import { t, tr } from '@furniture-builder/i18n';
+import { rearInfillAllowed, withInfill } from '../core/infill';
 import { holdsSomething } from '../core/design';
 import { askConfirm } from './Confirm';
 import { frontOnEachSection, frontOverWhole, sectionsForFronts } from '../core/sectionFronts';
@@ -15,6 +16,7 @@ import type {
   ApplianceNiche,
   FrameParams,
   Front,
+  InfillFace,
   Material,
   PanelParams,
   RuleSettings,
@@ -290,6 +292,42 @@ export function ApplianceEditor({
         </>
       )}
     </>
+  );
+}
+
+/** A closed cell (ADR-293): a fixed panel on the front, the rear or both faces; the rear only on a piece with no back. */
+export function InfillEditor({
+  space,
+  onChange,
+}: {
+  space: Extract<Space, { kind: 'empty' }>;
+  onChange: (fn: (s: Space) => Space) => void;
+}) {
+  const rear = useDesign((s) => rearInfillAllowed(s.design.product));
+  return (
+    <Segmented<InfillFace | 'none'>
+      label={t('Closed panel')}
+      value={space.infill ?? 'none'}
+      options={[
+        { value: 'none', label: t('None') },
+        { value: 'front', label: t('Front@@side') },
+        ...(rear
+          ? [
+              { value: 'rear' as const, label: t('Rear@@side') },
+              { value: 'both' as const, label: t('Both') },
+            ]
+          : []),
+      ]}
+      onChange={(v) => onChange((s) => withInfill(s, v === 'none' ? undefined : v))}
+      info={
+        <GuidanceTip topic={t('closed panels')}>
+          {t(
+            'A fixed panel closes this space, flush with the edges round it. Choose how it is fixed: dowels, screws or glue.',
+          )}{' '}
+          {!rear && t('Rear and Both need a piece with no back.')}
+        </GuidanceTip>
+      }
+    />
   );
 }
 

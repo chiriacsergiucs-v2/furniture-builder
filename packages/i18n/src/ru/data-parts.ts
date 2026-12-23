@@ -28,6 +28,7 @@ const FIXED: Record<string, string> = {
   'Drawer bottom': 'Дно ящика',
   'Drawer trap front': 'Передняя стенка выреза под сифон',
   'Drawer trap side': 'Боковая стенка выреза под сифон',
+  'Infill panel': 'Глухая панель ячейки',
   Worktop: 'Столешница',
   'Left gable': 'Левая опора',
   'Right gable': 'Правая опора',
@@ -198,6 +199,9 @@ const FIXED: Record<string, string> = {
   'Filler fixing kit': 'Комплект крепления доборной планки',
   'usually supplied with the appliance — check the front size and the fixing points against its installation drawing':
     'обычно поставляется с техникой — сверьте размер фасада и точки крепления с её монтажным чертежом',
+  'Infill fixing — choose': 'Крепление глухой панели — выберите',
+  'user-specified: choose dowels, screws or glue for the closed panel':
+    'на ваш выбор: шканты, шурупы или клей для глухой панели',
   'Anti-tip wall fixing': 'Крепление к стене от опрокидывания',
   'Free-standing fixing: floor or ceiling':
     'Крепление отдельностоящего изделия: к полу или потолку',

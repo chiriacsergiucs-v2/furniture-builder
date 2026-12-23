@@ -40,6 +40,7 @@ export const ROLE_PANELS: Record<MaterialRole, PanelRole[]> = {
     'side',
     'top',
     'bottom',
+    'infill',
     'leg',
     'apron',
     'stretcher',

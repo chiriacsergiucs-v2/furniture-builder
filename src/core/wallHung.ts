@@ -3,10 +3,11 @@
  * the project's rail gap, so the rail and its brackets fit behind it. Pure; never changes its input.
  */
 import { t } from '@furniture-builder/i18n';
+import { fitToBack, hasRearInfill } from './infill';
 import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION } from './design';
 import type { Placement, Project } from './projectDoc';
 import { pieceRailGap } from './railGap';
-import type { Design, Mm } from './types';
+import type { Design, Mm, Product } from './types';
 
 /** Whether the piece can hang on a rail: cabinets and corner units (ADR-025, ADR-177). */
 const canHang = (d: Design): boolean => d.product.kind === 'cabinet' || d.product.kind === 'corner';
@@ -32,7 +33,8 @@ export function withWallHung(d: Design, gap: Mm): Design {
   };
   // A corner's mount is a design schemaVersion 7 field (ADR-177): saved at the current version, as the store does.
   const version = p.kind === 'corner' ? { schemaVersion: SCHEMA_VERSION } : {};
-  return { ...d, ...version, product: { ...p, params } } as Design;
+  // The back it now has leaves no rear panel (ADR-293) and no Open both sides (ADR-292).
+  return { ...d, ...version, product: fitToBack({ ...p, params } as Product) } as Design;
 }
 
 /** The piece standing on the floor again; its back is left as it is. Unchanged when it cannot hang or already stands. */
@@ -83,6 +85,12 @@ export function setWallHung(project: Project, ids: readonly string[], on: boolea
     const placement = placedFor(it.placement, design);
     if (design === it.design && placement === it.placement) return it;
     applied.push(it.design.name);
+    if (hasRearInfill(it.design.product.params) && !hasRearInfill(design.product.params))
+      skipped.push(
+        t('{name}: its closed panels on the rear were removed, the piece now has a back.', {
+          name: it.design.name,
+        }),
+      );
     return { ...it, design, placement };
   });
   return { project: applied.length ? { ...project, items } : project, applied, skipped };

@@ -50,7 +50,7 @@ describe('a cabinet with no top (ADR-321)', () => {
 
   it('validates at schemaVersion 18 and is refused at 17 with the reason', () => {
     const d = cab({ topKind: 'none' });
-    expect(SCHEMA_VERSION).toBe(18);
+    expect(SCHEMA_VERSION).toBe(19);
     expect(validateDesign(d)).toEqual([]);
     expect(validateDesign({ ...d, schemaVersion: 17 })).toContain(
       'A cabinet with no top needs schemaVersion 18',
