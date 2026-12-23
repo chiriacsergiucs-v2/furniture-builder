@@ -1346,14 +1346,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-612: Door swing check: handle depth and the cases still using the box
+### G-612: Door swing check: handle depth, angled pieces and the diagonal corner door
 
 - Status: Open
 - Origin: G-011 remainder (N421), 2026-11-27
-- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); swing-against-swing, walls, angled pieces and the diagonal corner door still use the stricter box
+- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); pieces at an angle and the diagonal corner door still use the stricter box. Two door swings use their arcs since N579.
 - Request: Opening clearance for doors, drawers, flaps
-- Questions: Add a handle depth field to the handle schedule (ADR), and move the remaining cases to the arc?
-- Suggested pick: Add an optional user-entered handle depth (ADR) and use the arc in the other cases one by one
+- Questions: Add a handle depth field to the handle schedule (ADR)?
+- Suggested pick: Add an optional user-entered handle depth (ADR)
 - Work: Medium
 - Impact: Low
 - Necessity: Low

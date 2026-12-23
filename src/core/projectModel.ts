@@ -2,7 +2,7 @@
 import { planRuns, requestName, worktopJointChecks, worktopJointCuts } from './projectWorktops';
 import { trimProfileChecks, worktopEdgeChecks } from './projectProfiles';
 import { compatChecks } from './compat';
-import { reachesArc, type Clearance } from './clearance';
+import { openingsMeet, reachesArc, type Clearance } from './clearance';
 import { BODY_CODES, envelopeChecks, worse, type ClearanceZone } from './envelopes';
 import { boxInside, outlineIssues, outletDistanceChecks, roomChecks, serviceChecks } from './room';
 import { setRooms } from './setRoom';
@@ -713,10 +713,12 @@ function openingChecks(
   for (let a = 0; a < pieces.length; a++)
     for (let b = a + 1; b < pieces.length; b++) {
       const clash = pieces[a].clearances.find((x) =>
-        pieces[b].clearances.some((y) => overlaps(x.box, y.box)),
+        pieces[b].clearances.some((y) => overlaps(x.box, y.box) && openingsMeet(x, y)),
       );
       if (!clash) continue;
-      const other = pieces[b].clearances.find((y) => overlaps(clash.box, y.box))!;
+      const other = pieces[b].clearances.find(
+        (y) => overlaps(clash.box, y.box) && openingsMeet(clash, y),
+      )!;
       diagnostics.push({
         severity: 'warning',
         code: 'openings-clash',
