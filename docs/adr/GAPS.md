@@ -1482,14 +1482,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-632: Room from 3D model: opening detection constants tuned on one file, extra undo steps
+### G-632: Room from 3D model: opening detection constants tuned on one file
 
 - Status: Open
 - Origin: N459, room GLB wall images and openings, review 2026-11-29
-- Missing: FLOOR_BAND 20 mm and WALL_BAND 4 mm in src/core/roomOpenings.ts were tuned on one CAD file (a door on a 25-60 mm threshold reads as a window; a scan rougher than 4 mm gives no openings); a panel or niche set back more than 4 mm inside a wall can read as an opening; Use this room adds one undo step and one stored write per wall picture.
+- Missing: FLOOR_BAND 20 mm and WALL_BAND 4 mm in src/core/roomOpenings.ts were tuned on one CAD file (a door on a 25-60 mm threshold reads as a window; a scan rougher than 4 mm gives no openings); a panel or niche set back more than 4 mm inside a wall can read as an opening.
 - Request: prompt to goal to fix and address any shapes
-- Questions: Are scans or CAD files with thresholds, rough walls or niches expected? Should all wall pictures be one undo step?
-- Suggested pick: Test on a second real model before changing the values; group the wall pictures into one undo step.
+- Questions: Are scans or CAD files with thresholds, rough walls or niches expected?
+- Suggested pick: Test on a second real model before changing the values.
 - Work: Medium
 - Impact: Low-medium
 - Necessity: Low-medium

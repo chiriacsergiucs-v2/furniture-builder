@@ -181,6 +181,12 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
       expect(
         useDesign.getState().project!.room!.walls?.find((x) => x.wall === w)?.image,
       ).toBeTruthy();
+    // The four pictures are one step (G-632): one undo takes them all off, the room stays.
+    act(() => useDesign.getState().undoProject());
+    expect(useDesign.getState().project!.room?.walls ?? []).toEqual([]);
+    expect(useDesign.getState().project!.room?.height).toBe(2500);
+    act(() => useDesign.getState().redoProject());
+    expect(useDesign.getState().project!.room!.walls).toHaveLength(4);
 
     // The per-wall button still redraws one wall.
     gate.calls.length = 0;
