@@ -3822,6 +3822,15 @@ highest id in either file.
 - Questions: None; it is a test-helper bug. Other find-it tests may depend on the leaked data.
 - Suggested pick: Set Dexie.dependencies.indexedDB to a fresh factory in renderApp, then fix any find-it test that relied on leftover data. (estimate: effort +4 %, value +3 %)
 
+### G-467: Door near a corner is blocked by the neighbouring wall run
+
+- Status: Done (N571: the door width is the clear zone, `tests/roomfill.test.ts`, 2026-12-23)
+- Origin: ADR-204 tests, 2026-11-06; agent found it
+- Missing: In Fill the room, a door placed 100 mm from a corner is blocked by the neighbouring wall's run: a Blind corner base or a tall cabinet stands in its opening. freeStretches in src/core/roomfill.ts (ADR-173) frees a door's range only on the door's own wall. A fix needs a door swing depth, which is not known (ADR-010).
+- Request: Not asked; found while testing ADR-204 (doors and windows in Fill the room, G-348).
+- Questions: How deep a clear zone should a door keep on the neighbouring wall, in mm?
+- Suggested pick: You give a swing depth (or say to use the door width); Claude frees that range on the neighbouring wall. (estimate: effort +6 %, value +6 %)
+
 ### G-468: removeChild error with a selected model in 3D Move mode
 
 - Status: Done (N495, 2026-12-07: no longer reproduces: tools/piece-safety/find-it.mjs 48/48 in Chromium on the production preview, including no page errors at 390 and 1280 px)

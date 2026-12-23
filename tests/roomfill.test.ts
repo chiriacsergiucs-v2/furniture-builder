@@ -159,6 +159,28 @@ describe('suggestRoomMixes (ADR-173)', () => {
       expect(under.length).toBeGreaterThan(0);
     }
   });
+  it('a door near a corner: nothing on either wall, nor a corner cabinet, stands in its swing (G-467)', () => {
+    // 100 mm from the corner that walls 1 and 2 share, on wall 2: its swing reaches 900 mm into the room.
+    const room = rect([{ ...door, from: 100 }]);
+    const swing = wallBox(room, 1, 100, door.width, door.width, 0, 1);
+    for (const corner of ['blind', 'l-shape', 'none'] as const) {
+      const r = suggestRoomMixes(input(room, { walls: [0, 1], corner }));
+      expect(r.mixes.length).toBeGreaterThan(0);
+      for (const m of r.mixes) {
+        expect(m.corners).toBe(0);
+        for (const it of m.project.items) {
+          const b = placedBounds(it);
+          const meets =
+            b.x < swing.x + swing.w &&
+            swing.x < b.x + b.w &&
+            b.z < swing.z + swing.d &&
+            swing.z < b.z + b.d;
+          expect(meets, `${corner}: ${it.design.name}`).toBe(false);
+        }
+        expect(m.project.items.some((it) => it.rotationY === 0)).toBe(true);
+      }
+    }
+  });
   it('an L room gets a corner cabinet at each inside corner, both runs start after it; the same input gives the same mixes', () => {
     const l: Room = {
       ...rect(),

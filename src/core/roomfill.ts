@@ -24,6 +24,7 @@ import { makeItem, placedBounds } from './projectPlace';
 import { newProject, type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
 import {
   checkRoomSizes,
+  featureBox,
   wallBox,
   wallInward,
   wallLength,
@@ -588,6 +589,13 @@ const MAX_PLANS = 4;
 const clash = (a: Box, b: Box) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.z < b.z + b.d && b.z < a.z + a.d;
 
+/** The floor each door on a wall keeps free: its opening, as deep as the door is wide (G-467, as `featureBox`). */
+const doorZones = (room: Room): Box[] =>
+  room.features.flatMap((f) => {
+    const b = f.kind === 'door' && f.wall !== null ? featureBox(room, f) : null;
+    return b ? [b] : [];
+  });
+
 /** The floor a corner cabinet at the end of wall `i` takes, placed as `roomProject` places it. */
 function cornerBox(room: Room, i: number, take: { along: Mm; across: Mm }): Box {
   const len = wallLength(room, i);
@@ -599,7 +607,8 @@ function cornerBox(room: Room, i: number, take: { along: Mm; across: Mm }): Box 
  * walls (its length on the wall holding it, its depth on the next one). Two whose footprints share floor (a wall too
  * short for a corner cabinet at both ends) never stand together: each plan keeps one of them and leaves the other
  * corner empty. The plans are the largest such sets, first the one keeping the earlier corners, at most `MAX_PLANS`;
- * every plan is filled and the mixes are ranked together (fewest warnings first).
+ * every plan is filled and the mixes are ranked together (fewest warnings first). A corner cabinet that would stand in
+ * a door's opening or swing is left out too (G-467).
  */
 export function cornerPlans(
   room: Room,
@@ -607,8 +616,12 @@ export function cornerPlans(
   take: { along: Mm; across: Mm },
 ): number[][] {
   const n = room.outline.length;
+  const doors = doorZones(room);
   const fit = corners.filter(
-    (i) => take.along <= wallLength(room, i) && take.across <= wallLength(room, (i + 1) % n),
+    (i) =>
+      take.along <= wallLength(room, i) &&
+      take.across <= wallLength(room, (i + 1) % n) &&
+      !doors.some((z) => clash(z, cornerBox(room, i, take))),
   );
   const boxes = new Map(fit.map((i) => [i, cornerBox(room, i, take)]));
   const hits = (a: number, b: number) => a !== b && clash(boxes.get(a)!, boxes.get(b)!);
@@ -869,7 +882,8 @@ function fillPlan(
   stretches = trimStretches(
     room,
     stretches,
-    kept.map((i) => cornerBox(room, i, take)),
+    // A door's zone also cuts the neighbouring wall's run (G-467); on its own wall the opening is already free.
+    [...kept.map((i) => cornerBox(room, i, take)), ...doorZones(room)],
     depth,
     min,
   );

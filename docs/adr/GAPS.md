@@ -983,15 +983,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Can you run Render on a laptop or phone with WebGPU and report Engine: WebGPU and the sample count?
 - Suggested pick: You run it once on a WebGPU device. (estimate: effort +0 % for Claude, value +4 %)
 
-### G-467: Door near a corner is blocked by the neighbouring wall run
-
-- Status: Open
-- Origin: ADR-204 tests, 2026-11-06; agent found it
-- Missing: In Fill the room, a door placed 100 mm from a corner is blocked by the neighbouring wall's run: a Blind corner base or a tall cabinet stands in its opening. freeStretches in src/core/roomfill.ts (ADR-173) frees a door's range only on the door's own wall. A fix needs a door swing depth, which is not known (ADR-010).
-- Request: Not asked; found while testing ADR-204 (doors and windows in Fill the room, G-348).
-- Questions: How deep a clear zone should a door keep on the neighbouring wall, in mm?
-- Suggested pick: You give a swing depth (or say to use the door width); Claude frees that range on the neighbouring wall. (estimate: effort +6 %, value +6 %)
-
 ### G-486: The CI build job does not cache Vite build output
 
 - Status: Acknowledged (2026-11-23)
