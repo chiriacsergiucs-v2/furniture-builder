@@ -1094,19 +1094,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 
-### G-537: Print path does not translate built-in material name 'Worktop 38' (bug-hunt M-1 follow-up)
-
-- Status: Open
-- Origin: bug-hunt 2026-11-17 M-1
-- Missing: Russian entry added for the UI (data-parts.ts). Print paths still show the English name: src/core/ro.ts:408, src/ui/PrintSheet.tsx:103,301,323, src/core/shopping.ts:162; print.ts:49-53 says print never looks up names
-- Request: Translate built-in material names on print
-- Questions: Translate built-in names in print and CSV, or keep them as stored?
-- Suggested pick: Call-site change across PrintSheet, ro.ts, shopping.ts (user decides)
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-- Note: User 2026-11-27: "Translate on print".
-
 ### G-539: Russian key conflicts with different wording (reuse H1)
 
 - Status: Open
@@ -1167,19 +1154,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: High
 - Impact: Medium
 - Necessity: Medium
-
-### G-547: H1 leftovers: Seating, Sleeping and lying, stored Wardrobe name (context-key pass)
-
-- Status: Open
-- Origin: reuse health 2026-11-18 H1, context-key pass
-- Missing: FUNCTION_LABEL (src/core/catalog/types.ts:23-24) is stored in designs as catalog.category (src/core/wizard/steps.ts:358-362); stored Wardrobe names (storage.ts:56, registry.ts:136). Plain keys Seating and Sleeping and lying keep two Russian wordings in data-catalog and data-wizard
-- Request: Separate stored labels from display labels, then tag
-- Questions: Change stored category labels, or keep them as they are?
-- Suggested pick: User decides (stored data)
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-- Note: User 2026-11-27: "Display-only mapping" (stored values unchanged).
 
 ### G-549: The other workspace packages are not extracted
 
