@@ -196,7 +196,7 @@ export function SavedDataPanel() {
                   const s = await chooseFolder((n) =>
                     askConfirm(
                       t(
-                        'This folder has {n|# backup file|# backup files} that this device does not have. Remove them? Keep them to restore them here.',
+                        'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace them? Keep files leaves them in the folder.',
                         { n },
                       ),
                       {

@@ -6254,6 +6254,19 @@ highest id in either file.
 - Impact: High
 - Necessity: High
 
+### G-733: Choosing a backup folder overwrites same-named files without asking
+
+- Status: Done (N569)
+- Evidence: tests/backup-session.test.ts "a same-named file with other text is asked about first" (keep and remove) passes; kept files are copied to .kept.json names
+- Origin: Must fixes 2026-12-23 (N566)
+- Missing: On a fresh device, old settings, prices or bands backup files with the same name are replaced.
+- Request: All Must rows
+- Questions: none
+- Suggested pick: Include them in the ask-first question
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
 ### G-734: Project made from a set drops run parts
 
 - Status: Done (N569)

@@ -288,8 +288,8 @@ export const ru_shell = {
   'Backups run after each change while the app is open, one file per item.':
     'Резервные копии создаются после каждого изменения, пока приложение открыто, по одному файлу на элемент.',
   'Choose backup folder': 'Выбрать папку резервных копий',
-  'This folder has {n|# backup file|# backup files} that this device does not have. Remove them? Keep them to restore them here.':
-    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве. Удалить их? Оставьте их, чтобы восстановить здесь.',
+  'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace them? Keep files leaves them in the folder.':
+    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве или которые на нём в другой версии. Удалить или заменить их? «Оставить файлы» сохранит их в папке.',
   'Remove files': 'Удалить файлы',
   'Keep files': 'Оставить файлы',
   'Allow backup folder': 'Разрешить папку резервных копий',

@@ -19,6 +19,9 @@ class MemDir {
     return {
       kind: 'file',
       name: n,
+      async getFile() {
+        return { text: async () => files.get(n) ?? '' };
+      },
       async createWritable() {
         let text = '';
         return {
@@ -37,7 +40,7 @@ class MemDir {
   }
   async *values() {
     for (const d of this.dirs.values()) yield d;
-    for (const n of [...this.files.keys()]) yield { kind: 'file', name: n };
+    for (const n of [...this.files.keys()]) yield await this.getFileHandle(n);
   }
   async queryPermission() {
     return 'granted' as const;

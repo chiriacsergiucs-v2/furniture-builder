@@ -20,6 +20,9 @@ class MemDir {
     return {
       kind: 'file',
       name: n,
+      async getFile() {
+        return { text: async () => files.get(n) ?? '' };
+      },
       async createWritable() {
         let text = '';
         return {
@@ -36,9 +39,9 @@ class MemDir {
   async removeEntry(n: string) {
     this.files.delete(n);
   }
-  async *values(): AsyncGenerator<MemDir | { kind: 'file'; name: string }> {
+  async *values(): AsyncGenerator<MemDir | Awaited<ReturnType<MemDir['getFileHandle']>>> {
     yield* this.dirs.values();
-    for (const n of [...this.files.keys()]) yield { kind: 'file', name: n };
+    for (const n of [...this.files.keys()]) yield await this.getFileHandle(n);
   }
   async queryPermission() {
     return 'granted' as const;

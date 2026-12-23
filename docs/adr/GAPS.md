@@ -1635,18 +1635,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: High
 - Necessity: High
 
-### G-733: Choosing a backup folder overwrites same-named files without asking
-
-- Status: Open
-- Origin: Must fixes 2026-12-23 (N566)
-- Missing: On a fresh device, old settings, prices or bands backup files with the same name are replaced.
-- Request: All Must rows
-- Questions: none
-- Suggested pick: Include them in the ask-first question
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
 ### G-735: find-it scripts keep force clicks, and phone layout issues seen in screenshots
 
 - Status: Open

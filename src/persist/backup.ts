@@ -143,23 +143,50 @@ export async function folderState(): Promise<FolderState> {
   }
 }
 
-/** The folder's backup files that a backup of this device would remove: it has no row for them. */
-async function unknownFiles(root: DirHandle): Promise<string[]> {
+/**
+ * The folder's backup files that a backup of this device would remove (`gone`: it has no row for them) or replace
+ * (`differs`: its row's file has other text, G-733).
+ */
+async function filesAtRisk(root: DirHandle): Promise<{ gone: string[]; differs: string[] }> {
   const tables = new Set<string>(BACKUP_TABLES.map(([name]) => name));
-  const found: string[] = [];
+  const found: [string, FileHandleLike][] = [];
   for await (const d of root.values()) {
     if (d.kind !== 'directory' || !tables.has(d.name)) continue;
     for await (const f of d.values())
-      if (f.kind === 'file' && f.name.endsWith('.json')) found.push(`${d.name}/${f.name}`);
+      if (f.kind === 'file' && f.name.endsWith('.json')) found.push([`${d.name}/${f.name}`, f]);
   }
-  if (!found.length) return found;
-  const here = new Set(planBackup(await readTables()).map((f) => f.path));
-  return found.filter((path) => !here.has(path));
+  const gone: string[] = [];
+  const differs: string[] = [];
+  if (!found.length) return { gone, differs };
+  const here = new Map(planBackup(await readTables()).map((f) => [f.path, f.text]));
+  for (const [path, f] of found) {
+    const text = here.get(path);
+    if (text === undefined) gone.push(path);
+    else if ((await (await f.getFile()).text()) !== text) differs.push(path);
+  }
+  return { gone, differs };
+}
+
+/** Copy a file beside itself under a free `.kept.json` name, which no backup writes; returns the copy's path. */
+async function copyAside(root: DirHandle, path: string): Promise<string> {
+  const [table, file] = path.split('/');
+  const dir = await root.getDirectoryHandle(table);
+  const taken = new Set<string>();
+  for await (const e of dir.values()) taken.add(e.name);
+  const base = file.slice(0, -'.json'.length);
+  let name = `${base}.kept.json`;
+  for (let n = 2; taken.has(name); n++) name = `${base}.kept-${n}.json`;
+  const text = await (await (await dir.getFileHandle(file)).getFile()).text();
+  const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+  await w.write(text);
+  await w.close();
+  return `${table}/${name}`;
 }
 
 /**
  * Choose the backup folder (a user gesture). Returns the state after. When the folder holds backup files this device
- * does not have, `mayRemove` is asked first; unless it answers yes, those files are kept, by later backups too.
+ * does not have, or has in another version, `mayRemove` is asked first; unless it answers yes, those files are kept,
+ * by later backups too: one that the next backup would write over is first copied to a name of its own.
  */
 export async function chooseFolder(
   mayRemove: (count: number) => Promise<boolean> = async () => false,
@@ -173,9 +200,16 @@ export async function chooseFolder(
     return 'cancelled';
   }
   // Answered before the folder is switched to, so no automatic backup reaches it while the question is open.
-  const unknown = await unknownFiles(h);
-  const keep = unknown.length && !(await mayRemove(unknown.length)) ? unknown : [];
+  const { gone, differs } = await filesAtRisk(h);
+  const count = gone.length + differs.length;
+  const keep: string[] = [];
+  if (count && !(await mayRemove(count))) {
+    keep.push(...gone);
+    for (const path of differs) keep.push(await copyAside(h, path));
+  }
   await setSetting(KEPT_KEY, keep);
+  // Nothing is known to be written in this folder yet: every file is written to it again.
+  written.clear();
   chosen = Promise.resolve(h);
   await setSetting(FOLDER_KEY, h);
   return { name: h.name, permission: 'granted' };
