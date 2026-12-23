@@ -87,6 +87,8 @@ export interface Slot {
   width: Mm;
   /** Equal-fronts mode: how many fronts this carcass carries. */
   fronts?: number;
+  /** Fill the room for a bedroom or an office (G-446): the catalog family of this piece; absent = a kitchen cabinet. */
+  family?: 'wardrobe' | 'bookcase' | 'desk';
 }
 
 export interface Mix {

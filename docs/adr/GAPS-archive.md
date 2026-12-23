@@ -3758,6 +3758,20 @@ highest id in either file.
 - Issue: Only carcass joints show drilling positions.
 - Fix: Add user-value drilling positions to the other joint types, one at a time.
 
+### G-446: Fill the room fills kitchen walls only
+
+- Status: Done (N580: Room type Kitchen, Bedroom or Home office, `tests/roomfill.test.ts`, `tests/find-it/roomfill.test.tsx`, 2026-12-23)
+- Origin: ADR-210, 2026-11-06; agent scoped it out (G-025's pick adds room presets, not new wizard room types)
+- Missing: Fill the room suggests kitchen cabinets only; bedroom (wardrobes) and office (desk, bookcases) walls come only from ADR-210's fixed room presets.
+- Request: The 14 features you selected at 21:28 (context, not a quote)
+- Questions: Should Fill the room offer a room type (Kitchen, Bedroom, Home office) that fills walls with that room's families?
+- Suggested pick: A Room type choice on the Room step, filling walls from the families of that room (estimate: effort +40%, value +15%).
+- Work: Medium-high
+- Impact: Medium
+- Necessity: Low
+- Issue: Fill the room cannot fill a bedroom or office.
+- Fix: Add a room type to Fill the room that picks the families it fills with.
+
 ### G-452: Desktop mode switch in the top bar
 
 - Status: Done (N397)

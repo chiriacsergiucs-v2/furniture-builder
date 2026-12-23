@@ -12,7 +12,8 @@ type Held = NonNullable<ReturnType<typeof heldScanFor>>;
 type Applied = { ok: true; note?: string } | { ok: false; problem: string };
 type WallFromModel = Applied | { stale: true };
 /** A wall drawn and stored, not applied yet: `apply` puts it on the wall, or removes it when the wall changed. */
-type Prepared = { ok: true; apply: () => Applied } | { ok: false; problem: string } | { stale: true };
+type Prepared =
+  { ok: true; apply: () => Applied } | { ok: false; problem: string } | { stale: true };
 
 /** One wall drawn from the model and applied: the per-wall button. Never throws. */
 export async function wallFromModel(

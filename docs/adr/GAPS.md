@@ -909,20 +909,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Add a peninsula option and island placement for L and U rooms.
 - Conflicts: none
 
-### G-446: Fill the room fills kitchen walls only
-
-- Status: Open
-- Origin: ADR-210, 2026-11-06; agent scoped it out (G-025's pick adds room presets, not new wizard room types)
-- Missing: Fill the room suggests kitchen cabinets only; bedroom (wardrobes) and office (desk, bookcases) walls come only from ADR-210's fixed room presets.
-- Request: The 14 features you selected at 21:28 (context, not a quote)
-- Questions: Should Fill the room offer a room type (Kitchen, Bedroom, Home office) that fills walls with that room's families?
-- Suggested pick: A Room type choice on the Room step, filling walls from the families of that room (estimate: effort +40%, value +15%).
-- Work: Medium-high
-- Impact: Medium
-- Necessity: Low
-- Issue: Fill the room cannot fill a bedroom or office.
-- Fix: Add a room type to Fill the room that picks the families it fills with.
-
 ### G-453: Lock a piece's insides
 
 - Status: Acknowledged (2026-11-27)

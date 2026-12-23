@@ -40,6 +40,7 @@ import {
   compareCandidates,
   MIXES_FIRST,
   piece,
+  WALL_DEFAULTS,
   WALL_HEIGHT,
   WALL_VARIANTS,
   wallPiece,
@@ -51,13 +52,36 @@ import {
   type WallField,
   type WallSlot,
 } from './wallfill';
+import { familyCandidates, familyPiece, type Family, type RoomUse } from './roomFamilies';
 import type { Box, CornerParams, Design, Diagnostic, Mm } from './types';
+
+/** A slot's piece: a kitchen cabinet, or its family's catalog piece (G-446). */
+const pieceFor = (slot: Slot, input: WallInput): Design =>
+  slot.family ? familyPiece({ ...slot, family: slot.family }, input) : piece(slot, input);
+
+/**
+ * A bedroom or an office has no corner cabinets, wall row or island, and a window blocks its tall pieces whatever its
+ * sill (G-446): the kitchen's answers are left out.
+ */
+const forUse = (input: RoomInput): RoomInput =>
+  !input.use || input.use === 'kitchen'
+    ? input
+    : {
+        ...input,
+        corner: 'none',
+        wallRow: 'never',
+        island: undefined,
+        equalFronts: undefined,
+        baseHeight: input.height ?? input.room.height,
+      };
 
 export type CornerKind = CornerParams['variant'] | 'none';
 
 /** What to fill: the room, which walls, and Fill a wall's answers applied to every wall. */
 export interface RoomInput extends Omit<WallInput, 'width' | 'height'> {
   room: Room;
+  /** What the room is (G-446): the families its walls are filled with; absent = kitchen cabinets. */
+  use?: RoomUse;
   /** Wall indices to fill; absent = every wall. */
   walls?: number[];
   /** The corner cabinet at an inside corner between two filled walls (ADR-025); 'none' leaves the corner empty. */
@@ -246,6 +270,17 @@ function cornerTake(
 /** The deepest footprint a base or tall piece of this input has (fronts included). */
 function runDepth(input: RoomInput, perWall: WallInput): Mm {
   const probe = newProject('d');
+  if (input.use && input.use !== 'kitchen')
+    return Math.max(
+      ...(input.use === 'bedroom' ? (['wardrobe'] as const) : (['bookcase', 'desk'] as const)).map(
+        (family) =>
+          placedBounds({
+            ...makeItem(probe, familyPiece({ kind: 'tall', width: 600, family }, perWall)),
+            position: { x: 0, y: 0, z: 0 },
+          }).d,
+      ),
+      input.depth,
+    );
   return Math.max(
     ...(['tall', 'drawers'] as const).map(
       (kind) =>
@@ -742,7 +777,8 @@ interface RoomFillWork {
   builds: number;
 }
 
-function suggestRoomMixesWith(input: RoomInput, limit: number, memo: RoomMemo): RoomFill {
+function suggestRoomMixesWith(typed: RoomInput, limit: number, memo: RoomMemo): RoomFill {
+  const input = forUse(typed);
   const bad = checkRoom(input);
   if (bad.length) return { mixes: [], problems: bad };
   const room = input.room;
@@ -900,8 +936,23 @@ function fillPlan(
     return none;
   }
   // The best candidates per stretch.
-  let lists: Candidate[][] = stretches.map((s) =>
-    candidates({ ...perWall, width: s.to - s.from })
+  const use = input.use ?? 'kitchen';
+  // An office's one desk goes on its longest stretch (G-446).
+  const longest = stretches.reduce(
+    (a, s, k) => (s.to - s.from > stretches[a].to - stretches[a].from ? k : a),
+    0,
+  );
+  let lists: Candidate[][] = stretches.map((s, k) =>
+    (use === 'kitchen'
+      ? candidates({ ...perWall, width: s.to - s.from })
+      : familyCandidates(
+          use,
+          { ...perWall, width: s.to - s.from },
+          min,
+          input.maxWidth ?? WALL_DEFAULTS.maxWidth,
+          use === 'office' && k === longest,
+        )
+    )
       .sort(compareCandidates)
       .slice(0, PER_STRETCH),
   );
@@ -1086,7 +1137,18 @@ function warningsOf(model: ProjectModel, height: Mm): Diagnostic[] {
 
 const summaryOf = (slots: Slot[]): string => {
   const count = { tall: 0, shelves: 0, drawers: 0, door: 0 };
-  for (const s of slots) count[s.kind]++;
+  const family: Record<Family, number> = { desk: 0, wardrobe: 0, bookcase: 0 };
+  for (const s of slots)
+    if (s.family) family[s.family]++;
+    else count[s.kind]++;
+  if (slots.some((s) => s.family))
+    return [
+      family.desk ? t('{n|# desk|# desks}', { n: family.desk }) : '',
+      family.wardrobe ? t('{n|# wardrobe|# wardrobes}', { n: family.wardrobe }) : '',
+      family.bookcase ? t('{n|# bookcase|# bookcases}', { n: family.bookcase }) : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
   return (Object.entries(count) as [Slot['kind'], number][])
     .filter(([, c]) => c > 0)
     .map(
@@ -1189,8 +1251,8 @@ function roomProject(
     let at = s.from;
     const baseIds: string[] = [];
     for (const slot of c.slots) {
-      const key = `piece|${slot.kind}|${slot.width}|${slot.fronts ?? 0}`;
-      const d = design(key, () => piece(slot, widthInput));
+      const key = `piece|${slot.family ?? slot.kind}|${slot.width}|${slot.fronts ?? 0}`;
+      const d = design(key, () => pieceFor(slot, widthInput));
       const id = newId();
       baseIds.push(id);
       placed.push({
