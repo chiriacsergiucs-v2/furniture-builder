@@ -44,6 +44,7 @@ import {
   type TrimKind,
 } from './projectDoc';
 import { resolvePlacements } from './projectMove';
+import { joinRunRails, railRuns } from './wallRails';
 
 // ---------------------------------------------------------------------------
 // Moulding profiles and repair fillers (ADR-209)
@@ -493,20 +494,33 @@ function piecesOf(project: Project, pm: ProjectModel): PlacedPiece[] | undefined
 /**
  * The hardware of every piece × its quantity. Each piece counts the hardware of its own design, also inside a common
  * top or shared sides; with the project model, its items are used, so the pieces already placed are not built again
- * (ADR-221).
+ * (ADR-221). Hung cabinets side by side share one wall rail, as in the project model (G-716, N571).
  */
 export function projectHardware(input: Project, projectModel?: ProjectModel): HardwareItem[] {
   const project = applyRunHandles(input);
-  const items =
-    (projectModel && piecesOf(project, projectModel))?.map((pc) => pc.item) ?? project.items;
+  const placed = projectModel && piecesOf(project, projectModel);
+  const items = placed?.map((pc) => pc.item) ?? project.items;
+  const hardware = items.flatMap((i) =>
+    placeItem(i).model.hardware.map((h) => ({
+      ...h,
+      nodeId: `${i.id}:${h.nodeId}`,
+      quantity: h.quantity * i.quantity,
+    })),
+  );
+  // Where the pieces stand decides which share a rail; the project is built for it only when a rail is there.
+  const runs = hardware.some((h) => h.kind === 'wall-rail')
+    ? railRuns(placed ?? buildProjectModel(input).pieces)
+    : [];
   return hardwareSummary({
     panels: [],
     spaces: [],
     diagnostics: [],
     bounds: { x: 0, y: 0, z: 0, w: 0, h: 0, d: 0 },
-    hardware: items.flatMap((i) =>
-      placeItem(i).model.hardware.map((h) => ({ ...h, quantity: h.quantity * i.quantity })),
-    ),
+    // The rails are joined by item; the lines keep the node of their own piece.
+    hardware: joinRunRails(hardware, runs).map((h) => ({
+      ...h,
+      nodeId: h.nodeId.slice(h.nodeId.indexOf(':') + 1),
+    })),
   });
 }
 

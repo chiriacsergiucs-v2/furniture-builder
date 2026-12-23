@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/core/build';
 import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION, templates } from '../src/core/design';
 import { buildProjectModel, makeItem, newProject, type Project } from '../src/core/project';
+import { projectEstimate } from '../src/core/projectEstimate';
+import { projectHardware } from '../src/core/projectProfiles';
 import { hardwareRo } from '../src/core/ro';
 import { setWallHung } from '../src/core/wallHung';
 import type { Design } from '../src/core/types';
@@ -87,6 +89,29 @@ describe('wall rails (G-716)', () => {
       ),
     };
     expect(rails(up)).toHaveLength(3);
+  });
+});
+
+describe('the shared rail is what is bought (N571)', () => {
+  it('the hardware schedule, the shopping list and the estimate have the rails of the project model', () => {
+    const p = hungRow();
+    const pm = buildProjectModel(p);
+    const sizes = (hw: { kind: string; sizeMm?: number; quantity: number }[]) =>
+      hw
+        .filter((h) => h.kind === 'wall-rail')
+        .map((h) => [h.sizeMm, h.quantity])
+        .sort((a, b) => a[0]! - b[0]!);
+    const want = sizes(pm.model.hardware);
+    expect(want).toHaveLength(2);
+    expect(sizes(projectHardware(p, pm))).toEqual(want);
+    expect(sizes(projectHardware(p))).toEqual(want);
+    const lines = projectEstimate(p, pm, [], undefined, null).lines;
+    expect(
+      lines
+        .filter((l) => l.hardwareKind === 'wall-rail')
+        .map((l) => [l.sizeMm, l.quantity])
+        .sort((a, b) => a[0]! - b[0]!),
+    ).toEqual(want);
   });
 });
 

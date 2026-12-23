@@ -40,7 +40,7 @@ export function projectEstimate(
   const lines = shoppingList({
     rows,
     materials: pm.materials,
-    hardware: projectHardware(project),
+    hardware: projectHardware(project, pm),
     sheets: counts,
     runParts: project.runParts,
     sinks: sinkList(project),
