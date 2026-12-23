@@ -358,6 +358,8 @@ function useThumbs(rows: StoredModel[]): Map<string, string> {
 /** Add a piece → My 3D models: import files from the device, add one to the project, delete unused ones. */
 export function MyModels({ onDone }: { onDone: () => void }) {
   const [rows, setRows] = useState<StoredModel[]>([]);
+  // The device refused the list: said so, never shown as "no models".
+  const [unread, setUnread] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState<{ ok: boolean; text: string }[]>([]);
   const [editing, setEditing] = useState<StoredModel | null>(null);
@@ -367,8 +369,11 @@ export function MyModels({ onDone }: { onDone: () => void }) {
   const thumbs = useThumbs(rows);
   const refresh = () =>
     listModels()
-      .then(setRows)
-      .catch(() => setRows([]));
+      .then((r) => {
+        setRows(r);
+        setUnread(false);
+      })
+      .catch(() => setUnread(true));
   useEffect(() => {
     void refresh();
   }, []);
@@ -474,6 +479,11 @@ export function MyModels({ onDone }: { onDone: () => void }) {
           {n.text}
         </p>
       ))}
+      {unread && (
+        <p className="alert error" role="alert">
+          {t('The 3D models could not be read from this browser.')}
+        </p>
+      )}
       {rows.length > 0 && (
         <ul className="template-list">
           {rows.map((r) => (

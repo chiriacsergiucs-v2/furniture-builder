@@ -1,3 +1,4 @@
+import { repairTwoFaced } from '../../core/twoFaced';
 import { newId, validateDesign } from '../../core/design';
 import { sizeProblem } from '../../core/sizeBudget';
 import { t } from '@furniture-builder/i18n';
@@ -47,8 +48,10 @@ export async function importFile(f: File): Promise<ImportResult> {
  * Import a parsed document — a file's contents or a design code's (ADR-124): validated before anything is stored,
  * saved under a new id and opened.
  */
-export async function importDocument(parsed: unknown): Promise<ImportResult> {
+export async function importDocument(input: unknown): Promise<ImportResult> {
   try {
+    // A file saved while a piece could be both Open both sides and hung still opens (N570).
+    const parsed = repairTwoFaced(input);
     const tooLarge = sizeProblem(parsed);
     if (tooLarge) return { opened: false, message: { ok: false, text: tooLarge } };
     if (

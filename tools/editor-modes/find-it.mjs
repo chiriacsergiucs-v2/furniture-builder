@@ -2,7 +2,14 @@
 // what was the Configure mode is now the Settings dialog from the app bar), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/editor-modes/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, moreItem, moreItemLocator, closeMore } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -35,15 +42,9 @@ for (const [width, scheme] of [
   // same for shapes, critique-bugs and ui-polish).
   await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const tag = scheme === 'dark' ? `${width}px dark` : `${width}px`;
   const ck = (w, name, ok, detail) => check(tag, name, ok, detail);
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page.screenshot({
       path: `${out}/modes-${name}-${width}${scheme === 'dark' ? '-dark' : ''}.png`,
@@ -104,9 +105,9 @@ for (const [width, scheme] of [
       (await peek.innerText()).includes('Tap a space to edit it'),
     );
   // The first tap selects the whole piece, the next one at the same spot the space inside it (ADR-083).
-  await page.locator('.el-space').first().click({ force: true });
+  await page.locator('.el-space').first().click();
   await page.waitForTimeout(200);
-  await page.locator('.el-space').first().click({ force: true });
+  await page.locator('.el-space').first().click();
   await page.waitForTimeout(200);
   if (phone)
     check(
@@ -128,7 +129,7 @@ for (const [width, scheme] of [
     (await group('Construction').count()) === 0 && (await group(/^Materials$/).count()) === 0,
   );
   if (phone) ck(width, 'no 3D canvas in Compose', (await canvases()) === 0);
-  ck(width, 'no sideways scroll (Compose)', await noSideScroll());
+  ck(width, 'no sideways scroll (Compose)', await noSideScroll(page));
   await shot('compose');
 
   // 3. Settings: size, construction, boards (with Add a material) and drawers; no Materials button or dialog.
@@ -157,7 +158,7 @@ for (const [width, scheme] of [
   ck(
     width,
     'no sideways scroll (Settings)',
-    await noSideScroll(),
+    await noSideScroll(page),
     await page.evaluate(() =>
       [...document.querySelectorAll('main *, dialog[open] *')]
         .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
@@ -199,7 +200,7 @@ for (const [width, scheme] of [
     'Parts tab has Download CSV and Print, enabled',
     (await csv.isVisible()) && (await csv.isEnabled()) && (await print.isEnabled()),
   );
-  ck(width, 'no sideways scroll (Build & Preview)', await noSideScroll());
+  ck(width, 'no sideways scroll (Build & Preview)', await noSideScroll(page));
   await shot('build');
   await openSettings();
   const w = dlg.getByLabel('Width', { exact: true }).first();
@@ -315,7 +316,7 @@ for (const [width, scheme] of [
       : (await mode('Compose').getAttribute('aria-checked')) === 'true') &&
       !(await page.getByText('Tap the plan to place').isVisible()),
   );
-  ck(width, 'no sideways scroll (project)', await noSideScroll());
+  ck(width, 'no sideways scroll (project)', await noSideScroll(page));
   await shot('placing');
   if (scheme === 'dark') {
     // Every new surface follows the dark tokens: dark ground, light text (ADR-030).
@@ -357,7 +358,4 @@ for (const [width, scheme] of [
   ck(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

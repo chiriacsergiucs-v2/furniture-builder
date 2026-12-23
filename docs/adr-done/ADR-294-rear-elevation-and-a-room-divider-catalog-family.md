@@ -1,7 +1,8 @@
 # ADR-294: Rear elevation and a Room divider catalog family
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-11-24
+- Implemented: 2026-12-23
 - Depends on: ADR-292, ADR-293
 - Design: n/a
 - Backlog: N382
@@ -25,6 +26,19 @@ The 2D elevation draws the front only (`src/ui/Elevation.tsx:137-141`), so a rea
   be changed on its own through Space › Contents › Closed panel (ADR-293).
 - The variant is built only from ADR-282/292/293 data: no new model field.
 
+As built (2026-12-23):
+
+- The family **Room divider** already existed (ADR-298, three kits), so the variant "Open both sides, staggered" joined
+  it, and the family gained the room kids. The variant is not a kit, so its cells stay editable.
+- The closed cell moves one bay along per row. Rows alternate from the top, front first.
+- Front / Rear shows on a cabinet with no back that is Open both sides or has a rear infill. It is kept in memory only.
+  A printed sheet always shows the front.
+- Front follows the same rule the other way round: a rear infill is dashed there. A dashed infill also has dashed
+  diagonals, because its outline lies on the solid edges of the parts round the cell. A cell closed on both faces is
+  solid from either side.
+- Dragging the variant onto a plan, Replace, and an edited copy of the family do not ask: they add the design as drawn
+  (Alternate, unless edited).
+
 ## Alternatives considered
 
 - **Use the 3D view only** — no measurements; the 2D sheet is what gets printed.
@@ -42,12 +56,12 @@ The 2D elevation draws the front only (`src/ui/Elevation.tsx:137-141`), so a rea
 
 ## Done when
 
-- [ ] Catalog search "room divider" shows the family, and Add gives 6 staggered rows, Open both sides and
+- [x] Catalog search "room divider" shows the family, and Add gives 6 staggered rows, Open both sides and
       one infill per row (`tests/catalog.test.ts`)
-- [ ] Each Closed panels pattern (Alternate, All front, All rear, Both) gives those faces, and a single
+- [x] Each Closed panels pattern (Alternate, All front, All rear, Both) gives those faces, and a single
       cell can then be switched on its own (same)
-- [ ] The variant has no error diagnostic, and its cut list lists every infill (same)
-- [ ] Rear view: a rear infill is solid and a front one dashed, mirrored left to right (`tests/elevation.test.tsx`)
-- [ ] Browser find-it at 360 and 1280 px from the bare app: Catalog › "room divider" › Add › Elevation › Rear
+- [x] The variant has no error diagnostic, and its cut list lists every infill (same)
+- [x] Rear view: a rear infill is solid and a front one dashed, mirrored left to right (`tests/elevation.test.tsx`)
+- [x] Browser find-it at 360 and 1280 px from the bare app: Catalog › "room divider" › Add › Elevation › Rear
       (`tools/room-divider/find-it.mjs`)
-- [ ] Every new text has its Russian entry (`pnpm typecheck`)
+- [x] Every new text has its Russian entry (`pnpm typecheck`)

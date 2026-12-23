@@ -90,10 +90,11 @@ describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)',
     expect(within(section(wiz, 'Type')).getByText('Choose a construction type.').className).toBe(
       'hint',
     );
-    // Before a type is chosen the strip counts the problem but does not show it as an error (ADR-191).
-    expect(
-      within(strip).getByRole('button', { name: 'Checks: 1 problem' }).className,
-    ).not.toContain('wz-count-error');
+    // Before a type is chosen nothing is counted or red (ADR-191, G-726); Checks still lists what is missing (ADR-008).
+    expect(within(strip).getByRole('button', { name: 'Checks' }).className).not.toContain(
+      'wz-count-error',
+    );
+    expect(within(section(wiz, 'Checks')).getByText('Choose a construction type.')).toBeTruthy();
     await user.click(within(wiz).getByRole('button', { name: 'Use Cabinet (closed box)' }));
     expect(document.activeElement).toBe(within(wiz).getByRole('heading', { name: 'Size' }));
     // The visible size line, plus a polite twin for screen readers once typing pauses.

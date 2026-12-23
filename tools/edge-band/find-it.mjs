@@ -1,7 +1,14 @@
 // Find-it acceptance for edge band specs on boards (ADR-077, backlog N72), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/edge-band/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, openTab, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -33,8 +40,6 @@ for (const width of [1440, 1280, 390, 375]) {
     )
       remote.push(r.url());
   });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page.screenshot({ path: `${out}/edge-band-${name}-${width}.png`, fullPage: true });
   const mode = (name) => page.getByRole('radio', { name });
@@ -139,7 +144,7 @@ for (const width of [1440, 1280, 390, 375]) {
     'front band named "ABS 2 × 22 mm"',
     await front.getByText('ABS 2 × 22 mm', { exact: true }).isVisible(),
   );
-  check(width, 'no sideways scroll (Settings, band fields)', await noSideScroll());
+  check(width, 'no sideways scroll (Settings, band fields)', await noSideScroll(page));
   await pal.scrollIntoViewIfNeeded();
   await shot('settings');
   await closeSettings();
@@ -169,7 +174,7 @@ for (const width of [1440, 1280, 390, 375]) {
     'Parts: a board without a band says "not named yet"',
     await parts.getByText('Edge band: not named yet').first().isVisible(),
   );
-  check(width, 'no sideways scroll (Parts)', await noSideScroll());
+  check(width, 'no sideways scroll (Parts)', await noSideScroll(page));
   await shot('parts');
 
   // 6. Shopping list: one banding line per band, unnamed boards under To choose before buying.
@@ -200,7 +205,7 @@ for (const width of [1440, 1280, 390, 375]) {
     'Shopping list: a band with no banded parts has no line',
     (await banding.getByRole('cell', { name: 'ABS 1 × 22 mm', exact: true }).count()) === 0,
   );
-  check(width, 'no sideways scroll (Shopping list)', await noSideScroll());
+  check(width, 'no sideways scroll (Shopping list)', await noSideScroll(page));
   await shot('shopping');
 
   // 7. A band narrower than the board: an error in Checks, exports blocked; fixed again.
@@ -241,7 +246,4 @@ for (const width of [1440, 1280, 390, 375]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

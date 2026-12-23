@@ -172,7 +172,7 @@ export async function selectionDepth(page) {
 /** Tap the drawing at `loc` until the selection is `depth` levels deep (each tap goes one space smaller, ADR-083). */
 export async function tapTo(page, loc, depth) {
   for (let n = 0; n < 6 && (await selectionDepth(page)) < depth; n++) {
-    await loc.click({ force: true });
+    await loc.click();
     await page.waitForTimeout(150);
   }
 }

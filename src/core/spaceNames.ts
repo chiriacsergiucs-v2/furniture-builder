@@ -41,6 +41,10 @@ export const KIND_LABEL: Record<SpaceKind, string> = {
   split: t('Divided'),
 };
 
+/** What one space is, in words: its kind, or a closed cell (ADR-293). */
+export const spaceKindLabel = (s: Space): string =>
+  s.kind === 'empty' && s.infill ? t('Closed panel') : KIND_LABEL[s.kind];
+
 /** The whole piece, by product kind. */
 export const WHOLE_LABEL: Record<Product['kind'], string> = {
   cabinet: t('Whole cabinet'),
@@ -53,7 +57,7 @@ export const WHOLE_LABEL: Record<Product['kind'], string> = {
 
 /** The name of a space on the path and in the tree: its place and kind ("Left: Drawers"). */
 export const spaceName = (root: Space, s: Space) =>
-  placed(spacePlace(root, s.id), KIND_LABEL[s.kind]);
+  placed(spacePlace(root, s.id), spaceKindLabel(s));
 
 /** The name of a space of a piece by id (ADR-267 names), or null when it is not in the piece. */
 export function nameOfSpace(prod: Product, id: string): string | null {

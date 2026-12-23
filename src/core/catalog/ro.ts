@@ -66,6 +66,7 @@ export const VARIANT_RO: Record<string, string> = {
   'room-divider-low': 'Joasă',
   'room-divider-tall': 'Înaltă',
   'room-divider-wide': 'Lată',
+  'room-divider-open': 'Deschisă pe ambele fețe, decalată',
   'staggered-narrow-tower': 'Turn îngust',
   'staggered-wall': 'De perete',
   'staggered-low-bench': 'Bancă joasă',

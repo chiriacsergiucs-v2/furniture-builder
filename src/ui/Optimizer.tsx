@@ -4,6 +4,7 @@ import { nest } from '../core/nesting';
 import {
   defaultOptimizerInput,
   emptyOptimizerPart,
+  MAX_PART_QUANTITY,
   optimizerJob,
   parseOptimizerInput,
   type OptimizerInput,
@@ -28,6 +29,7 @@ const PROBLEM: Record<OptimizerProblem, () => string> = {
   required: () => t('Enter a value.'),
   whole: () => t('Enter whole millimetres.'),
   min: () => t('Too small.'),
+  max: () => t('At most {max}.', { max: MAX_PART_QUANTITY }),
 };
 
 type Run =
@@ -59,8 +61,12 @@ function useOptimize(job: NestJob | null): Run {
       try {
         worker.current ??= createNestWorker();
         worker.current.onmessage = (e: MessageEvent<NestResponse>) => finish(e.data);
-        worker.current.onerror = () =>
+        worker.current.onerror = () => {
+          // A worker that failed answers nothing more: the next layout starts a new one.
+          worker.current?.terminate();
+          worker.current = null;
           finish({ id, error: t('The sheet layout could not run in this browser.') });
+        };
         worker.current.postMessage({ id, jobs: [job] });
       } catch {
         try {

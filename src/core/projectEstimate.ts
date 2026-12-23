@@ -3,7 +3,7 @@
  * list, hardware, run parts, sinks and seller items, with the boards' sheet counts from a quick layout, priced by the
  * user's prices and the seller prices. Fill the room shows it on each mix and checks the budget ceiling with it.
  */
-import { nest } from '@furniture-builder/nesting';
+import { nest, sheetsToBuy } from './nesting';
 import { estimate, type Estimate, type PriceEntry, type SellerLookup } from './prices';
 import { projectCutlist, projectHardware, projectNestingJobs } from './projectProfiles';
 import { sinkList } from './projectRuns';
@@ -31,16 +31,16 @@ export function projectEstimate(
   const rows = projectCutlist(project);
   let counts = sheets;
   if (counts === undefined) {
-    counts = new Map<string, number>();
-    for (const job of projectNestingJobs(project, rows, pm.materials)) {
-      const r = nest(job, { seed: 1, maxAttempts: 1 });
-      if (!r.unplaced.length) counts.set(r.materialId, r.stats.sheetsUsed - r.stats.leftoversUsed);
-    }
+    counts = sheetsToBuy(
+      projectNestingJobs(project, rows, pm.materials).map((job) =>
+        nest(job, { seed: 1, maxAttempts: 1 }),
+      ),
+    );
   }
   const lines = shoppingList({
     rows,
     materials: pm.materials,
-    hardware: projectHardware(project),
+    hardware: projectHardware(project, pm),
     sheets: counts,
     runParts: project.runParts,
     sinks: sinkList(project),

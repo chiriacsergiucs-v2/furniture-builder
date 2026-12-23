@@ -20,6 +20,10 @@ export const ru_core2 = {
     'Верхние планки глубиной {rd} мм не помещаются в корпус глубиной {d} мм.',
   'A floor cabinet without a bottom has nothing to stand its contents on; this is meant for units over a cooker hood.':
     'У напольного шкафа без дна содержимому не на что опираться; так делают только шкафы над вытяжкой.',
+  'A closed cell cannot also have a front or an appliance niche: remove the front, the niche or the closed panel.':
+    'У закрытой ячейки не может быть фасада или ниши для техники: уберите фасад, нишу или глухую панель.',
+  'A closed panel on the rear needs a piece with no back.':
+    'Глухая панель сзади возможна только у изделия без задней стенки.',
   'A cabinet needs a top or a bottom: with neither, nothing ties its sides together.':
     'Шкафу нужна крышка или дно: без них боковины ничем не связаны.',
   'A cabinet without a top needs a worktop or a cover fixed over it to tie the sides together.':
@@ -98,11 +102,15 @@ export const ru_core2 = {
     'Полки глубиной {d} мм слишком мелкие для двух рядов полкодержателей в {s} мм от краёв.',
   'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom on one side. Make the shelves fixed or the space taller.':
     'Высота отсека {h} мм: с одной стороны нет места для отверстий под полкодержатели с отступом {c} мм от верха и низа. Сделайте полки неподвижными или отсек выше.',
+  '{n|# desk|# desks}': '{n|# письменный стол|# письменных стола|# письменных столов}',
+  '{n|# wardrobe|# wardrobes}': '{n|# шкаф|# шкафа|# шкафов}',
+  '{n|# bookcase|# bookcases}': '{n|# книжный шкаф|# книжных шкафа|# книжных шкафов}',
   '{n} tall': '{n|# пенал|# пенала|# пеналов}',
   '{n} open shelves': '{n|# с открытыми полками|# с открытыми полками|# с открытыми полками}',
   '{n} drawers': '{n|# с ящиками|# с ящиками|# с ящиками}',
   '{n} door + shelves': '{n|# с дверцей и полками|# с дверцей и полками|# с дверцей и полками}',
   '{label} must be a whole number of mm above 0.': '{label}: нужно целое число мм больше 0.',
+  'Room type': 'Тип комнаты',
   Width: 'Ширина',
   Depth: 'Глубина',
   Height: 'Высота',
@@ -342,7 +350,7 @@ export const ru_core2 = {
   'Carcass joint': 'Соединение корпуса',
   'Joint fixings': 'Крепёж соединений',
   'each place two carcass boards meet: sides, top, bottom, dividers, fixed shelves, rails':
-    'каждое место стыка двух деталей корпуса: боковины, крышка, дно, перегородки, неподвижные полки, планки',
+    'каждое место встречи двух плит корпуса: боковины, крышка, дно, перегородки, неподвижные полки, царги',
   'Shelf pin': 'Полкодержатель',
   'Shelf pins': 'Полкодержатели',
   'the shelf pins and supports in the hardware schedule':
@@ -350,15 +358,15 @@ export const ru_core2 = {
   'Back fixing': 'Крепление задней стенки',
   'Back fixings': 'Крепёж задних стенок',
   'each back panel, fixed round its perimeter': 'каждая задняя стенка, крепится по периметру',
-  'Hanging point': 'Точка навеса',
-  'Hanging point fixings': 'Крепёж точек навеса',
-  'each hanging bracket of a wall-hung piece': 'каждый навес навесного изделия',
+  'Hanging point': 'Точка подвеса',
+  'Hanging point fixings': 'Крепёж точек подвеса',
+  'each hanging bracket of a wall-hung piece': 'каждый навес подвесного изделия',
   'Worktop fixing': 'Крепление столешницы',
   'Worktop fixings': 'Крепёж столешниц',
-  'each worktop, run or desk top': 'каждая столешница — линии или стола',
+  'each worktop, run or desk top': 'каждая столешница, общая или письменного стола',
   Foot: 'Опора',
   Feet: 'Опоры',
-  'each piece standing on a plinth': 'каждое изделие на цоколе',
+  'each piece standing on a plinth': 'каждое изделие, стоящее на цоколе',
   '{n|# joint|# joints}': '{n|# соединение|# соединения|# соединений}',
   '{n|# pin|# pins}': '{n|# полкодержатель|# полкодержателя|# полкодержателей}',
   '{n|# back|# backs}': '{n|# задняя стенка|# задние стенки|# задних стенок}',
@@ -586,6 +594,8 @@ export const ru_core2 = {
     'Детали со своей плитой ({n} шт.) больше не существуют (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
   '{part} has a non-integer dimension.': '«{part}»: размер не целый.',
   '{part} has no size ({l}×{w} mm).': '«{part}»: нет размера ({l}×{w} мм).',
+  '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.':
+    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте деталь из двух.',
   '{part} is only {w} mm wide.': '«{part}» шириной всего {w} мм.',
   '{part} thickness {t} mm does not match {board}.':
     '«{part}»: толщина {t} мм не совпадает с «{board}».',
@@ -676,26 +686,27 @@ export const ru_core2 = {
   '{part}: the profile must stay inside its {w} × {h} mm blank, in whole millimetres.':
     '«{part}»: профиль должен оставаться внутри заготовки {w} × {h} мм, в целых миллиметрах.',
   '{part}: the profile has no area.': '«{part}»: у профиля нет площади.',
-  'Sides join sides': 'Бок к боку',
+  'Sides join sides': 'Боковины к боковинам',
   'Same placement': 'Одинаковое размещение',
-  'Back to wall': 'Задом к стене',
+  'Back to wall': 'Спиной к стене',
   'Depth match': 'Одинаковая глубина',
   'Height match': 'Одинаковая высота',
   Family: 'Семейство',
   'only sides join: a back or a front never snaps to another piece':
-    'примыкают только боками: задняя сторона или фасад никогда не привязываются к другому изделию',
+    'соединяются только боковины: задняя стенка или фасад никогда не примыкают к другому изделию',
   'side to side only floor unit with floor unit and wall unit with wall unit':
-    'бок к боку только напольный с напольным и навесной с навесным',
+    'бок о бок только напольный с напольным и навесной с навесным',
   'only the back of a piece goes against a wall; a side goes against a wall only in a corner':
-    'к стене ставится только задняя сторона изделия; бок — только в углу',
+    'к стене ставится только задняя сторона изделия; боковиной к стене — только в углу',
   'depth match: floor units side by side should be equally deep':
-    'одинаковая глубина: напольные модули рядом должны быть одной глубины',
+    'одинаковая глубина: напольные модули бок о бок должны быть одной глубины',
   'height match: base units under one worktop should be equally high':
     'одинаковая высота: нижние модули под одной столешницей должны быть одной высоты',
   'family rule: pieces join side by side only when their catalog families share a room':
-    'правило семейств: изделия примыкают друг к другу, только если их семейства каталога относятся к общей комнате',
-  'touching side by side': 'стоят вплотную рядом',
-  'touching side by side under one run worktop': 'стоят вплотную рядом под одной столешницей линии',
+    'правило семейств: изделия соединяются бок о бок, только если их семейства каталога относятся к одной комнате',
+  'touching side by side': 'соприкасаются бок о бок',
+  'touching side by side under one run worktop':
+    'соприкасаются бок о бок под одной общей столешницей',
   'both pieces come from catalog families': 'оба изделия из семейств каталога',
   // ADR-207: document validation.
   'Assembly steps need schemaVersion 9': 'Шаги сборки требуют schemaVersion 9',
@@ -716,6 +727,10 @@ export const ru_core2 = {
   'Invalid staggered rows': 'Неверные смещённые ряды',
   'A mirrored sink drawer needs schemaVersion 17':
     'Зеркальный ящик под мойку требует schemaVersion 17',
+  'Closed panels need schemaVersion 19': 'Глухим панелям нужна schemaVersion 19',
+  'Invalid closed panel': 'Неверная глухая панель',
+  '{name}: its closed panels on the rear were removed, the piece now has a back.':
+    '{name}: глухие панели сзади убраны, у изделия теперь есть задняя стенка.',
   'A cabinet with no top needs schemaVersion 18': 'Шкафу без крышки нужна schemaVersion 18',
   'Mirrored sliding doors need schemaVersion 16':
     'Зеркальные раздвижные двери требуют schemaVersion 16',

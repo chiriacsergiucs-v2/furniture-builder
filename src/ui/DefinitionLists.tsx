@@ -4,22 +4,15 @@ import { boardChoices } from '../core/boards';
 import { listNameProblem, listUsers, listValues, valueSource } from '../core/defLists';
 import { materialKey, type DefinitionList, type ProjectItem } from '../core/project';
 import { SETTING_LABEL, type SettingKey } from '../core/projectSettings';
-import type { FrontStyle, Handle, Material } from '../core/types';
+import type { FrontStyle, Material } from '../core/types';
 import { evaluatedText, evaluateVariables } from '../core/variables';
 import { useDesign } from '../store/designStore';
 import { askConfirm } from './Confirm';
+import { HANDLES, handleValue } from './handleChoices';
 import { InfoTip, MmField, Select, Toggle } from './controls';
 import { Icon } from './icons';
 
 const PROJECT = '';
-const HANDLES: Record<string, Handle | null> = {
-  bar: { kind: 'bar' },
-  knob: { kind: 'knob' },
-  push: { kind: 'push' },
-  none: null,
-};
-const handleValue = (h: Handle | null | undefined) =>
-  h === undefined ? PROJECT : h === null ? 'none' : h.kind;
 
 /**
  * Definition lists in Configure (ADR-307): each list gives the project's variables and settings other values for the

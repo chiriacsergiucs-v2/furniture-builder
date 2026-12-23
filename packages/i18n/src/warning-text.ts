@@ -18,6 +18,8 @@ export const WARNING_RO = {
     'O piesă cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.',
   '{n} parts with their own board no longer exist (the piece changed); the board choice is not used. Clear it under Material → Part.':
     '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.',
+  '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.':
+    '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.',
   '{part} is only {w} mm wide.': '{part} are doar {w} mm lățime.',
   '{board} is labelled kitchen worktop but is used for {part} (guidance).':
     '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).',
@@ -29,6 +31,10 @@ export const WARNING_RO = {
     'Un blat dublat se aplică unui panou de blat întreg; cele două traverse de sus rămân simple.',
   'A floor cabinet without a bottom has nothing to stand its contents on; this is meant for units over a cooker hood.':
     'Un corp de podea fără fund nu are pe ce să sprijine conținutul; este gândit pentru corpurile de deasupra unei hote.',
+  'A closed cell cannot also have a front or an appliance niche: remove the front, the niche or the closed panel.':
+    'O celulă închisă nu poate avea și front sau nișă pentru electrocasnic: scoateți frontul, nișa sau panoul închis.',
+  'A closed panel on the rear needs a piece with no back.':
+    'Un panou închis pe spate cere o piesă fără spate.',
   'A cabinet needs a top or a bottom: with neither, nothing ties its sides together.':
     'Un corp are nevoie de capac sau de fund: fără niciunul, nimic nu leagă lateralele.',
   'A cabinet without a top needs a worktop or a cover fixed over it to tie the sides together.':

@@ -7,7 +7,14 @@
 // - Wizard Doors: a five-option segmented control, every label whole; two rows at 390 px, one at 1280 px (G-357);
 //   Review reads "Compartment widths: 0 mm" (G-360).
 // - Arrow keys on Editor mode (G-361).
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { moreItem } from '../lib/steps.mjs';
 
@@ -68,8 +75,6 @@ for (const width of [375, 390, 1280]) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page.screenshot({ path: `${out}/texts-and-controls-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
@@ -152,7 +157,7 @@ for (const width of [375, 390, 1280]) {
     layout.rows > 0 && layout.problems.length === 0,
     layout.problems.slice(0, 6).join(' / '),
   );
-  check(width, 'Materials: no sideways page scroll', await noSideScroll());
+  check(width, 'Materials: no sideways page scroll', await noSideScroll(page));
   check(
     width,
     'Materials: every row fits inside the dialog',
@@ -206,7 +211,7 @@ for (const width of [375, 390, 1280]) {
     'Catalog › Brands: the empty text, no feed promise',
     (await empty.isVisible()) && !(await page.getByText(/weekly catalog feed/i).count()),
   );
-  check(width, 'Catalog: no sideways page scroll', await noSideScroll());
+  check(width, 'Catalog: no sideways page scroll', await noSideScroll(page));
   await shot('brands');
 
   // 4. Catalog → New piece → Cabinet; one divider with custom widths; Doors as a wrapping segmented control.
@@ -273,7 +278,7 @@ for (const width of [375, 390, 1280]) {
     phone ? d.rows >= 2 : d.rows === 1,
     `${d.rows} rows`,
   );
-  check(width, 'wizard: no sideways page scroll', await noSideScroll());
+  check(width, 'wizard: no sideways page scroll', await noSideScroll(page));
   await doors.screenshot({ path: `${out}/texts-and-controls-doors-${width}.png` });
 
   // 5. Review: the short label.
@@ -291,7 +296,4 @@ for (const width of [375, 390, 1280]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

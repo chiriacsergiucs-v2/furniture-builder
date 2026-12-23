@@ -21,6 +21,7 @@ import { validOwned } from './owned';
 import { ROOMS } from './catalog/types';
 import { KIT_EDITS } from './types';
 import { isDesignTarget, MAX_EXPR, MAX_VARIABLE_NAME, MAX_VARIABLES, NAME_RE } from './varLimits';
+import { hasInfill, hasRearInfill } from './infill';
 import { isInt as isIntIn, isObj } from './guards';
 
 type PedestalSide = 'left' | 'right';
@@ -28,7 +29,8 @@ type PedestalSide = 'left' | 'right';
 export const newId = (): string =>
   (
     globalThis.crypto?.randomUUID?.() ??
-    `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
+    // Only the first 8 characters are kept, so the random part comes first (the time alone repeats).
+    `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`
   ).slice(0, 8);
 
 /** A copy of this space tree with fresh ids throughout. */
@@ -53,19 +55,19 @@ export const sheetOf = (m: Material) => m.sheet ?? defaultSheetFor(m);
 export const kerfOf = (d: Design) => d.cutting?.kerf ?? DEFAULT_KERF;
 
 /**
- * The document shape this app writes: 18 adds a cabinet with no top (ADR-321); 17 added a mirrored sink-drawer notch
+ * The document shape this app writes: 19 adds closed cells (`infill`, ADR-293); 18 added a cabinet with no top (ADR-321); 17 added a mirrored sink-drawer notch
  * (ADR-316); 16 added a mirrored sliding set
  * (ADR-315); 15 added a board's leftover pieces (ADR-302); 14 added a band's tolerances and
  * edgebander settings (ADR-301); 13 added merged
  * assembly steps (ADR-300); 12 added a kit lock and the room Custom (ADR-298); 11 added a cabinet's Open
  * both sides (ADR-292); 10 added a split's staggered rows (ADR-282); 9 added the user's assembly steps and the lounger and daybed ends (ADR-207)
  * and a split's `remainderFirst` on mirrored copies (ADR-205); 8 added role and part bands (ADR-188); 7 added corner
- * mount (ADR-177); 6 added role boards (ADR-163); 1 to 17 still load.
+ * mount (ADR-177); 6 added role boards (ADR-163); 1 to 18 still load.
  */
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 /**
- * Older versions → 18 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 13 add only optional fields
+ * Older versions → 19 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 13 add only optional fields
  * (band specs, part boards, seller products, role boards, corner mount, role and part bands, assembly steps and
  * frame ends, a split's remainder order, staggered rows, Open both sides, a kit lock), so nothing else changes.
  * Returns the same object when already current.
@@ -617,7 +619,7 @@ export const unsplit = (s: Space): Space =>
 export const holdsSomething = (s: Space): boolean =>
   s.kind === 'split'
     ? s.children.some(holdsSomething) || !!s.front || !!s.handle
-    : s.kind !== 'empty' || !!s.appliance || !!s.front || !!s.handle;
+    : s.kind !== 'empty' || !!s.appliance || !!s.infill || !!s.front || !!s.handle;
 
 /**
  * A row of bays: vertical dividers, the same number of fixed shelves in every bay and the same doors on each.
@@ -1142,6 +1144,9 @@ function validateSpace(s: unknown, errs: string[], seen: Set<string>, depth = 0)
         )
       )
         errs.push(t('Invalid appliance niche'));
+      // ADR-293: its schemaVersion and the piece's back are checked in `validateDesign`.
+      if (s.infill !== undefined && !['front', 'rear', 'both'].includes(s.infill as string))
+        errs.push(t('Invalid closed panel'));
       return;
     case 'shelves':
       if (!isInt(s.count) || (s.count as number) > VALID_MAX_SHELVES)
@@ -1207,7 +1212,7 @@ export function validateDesign(d: unknown): string[] {
   const errs: string[] = [];
   if (!isObj(d)) return [t('Design must be an object')];
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(
       d.schemaVersion as number,
     )
   )
@@ -1215,6 +1220,9 @@ export function validateDesign(d: unknown): string[] {
   // A band's tolerances and edgebander settings (ADR-301) came with schemaVersion 14.
   if ((d.schemaVersion as number) < 14 && hasBandGuide(d))
     errs.push(t('Band tolerances and edgebander settings need schemaVersion 14'));
+  // Closed cells (ADR-293) came with schemaVersion 19.
+  if ((d.schemaVersion as number) < 19 && hasInfill(d.product))
+    errs.push(t('Closed panels need schemaVersion 19'));
   // A cabinet with no top (ADR-321) came with schemaVersion 18.
   if (
     (d.schemaVersion as number) < 18 &&
@@ -1488,8 +1496,14 @@ export function validateDesign(d: unknown): string[] {
         errs.push(t('Open both sides needs a piece with no back'));
       if ((d.schemaVersion as number) < 11) errs.push(t('Open both sides needs schemaVersion 11'));
     }
+    // ADR-293: a rear panel needs a piece with no back.
+    if (params.back !== 'none' && hasRearInfill(params.interior))
+      errs.push(t('A closed panel on the rear needs a piece with no back.'));
     validateSpace(params.interior, errs, new Set());
   } else if (p.kind === 'desk') {
+    // A desk's drawer units have a back (ADR-293).
+    if (hasRearInfill(params.pedestal))
+      errs.push(t('A closed panel on the rear needs a piece with no back.'));
     ints(['width', 'depth', 'height', 'frontOverhang', 'frontGap'], params);
     ['topMaterialId', 'bodyMaterialId', 'frontMaterialId'].forEach((k) => matRef(k, params));
     if (
@@ -1552,6 +1566,8 @@ export function validateDesign(d: unknown): string[] {
       errs.push(t('Corner mount needs schemaVersion 7'));
     if (!['none', 'applied', 'inset'].includes(params.back as string)) errs.push(t('Invalid back'));
     const seen = new Set<string>();
+    if (params.back !== 'none' && hasRearInfill([params.interior, params.wingInterior]))
+      errs.push(t('A closed panel on the rear needs a piece with no back.'));
     validateSpace(params.interior, errs, seen);
     validateSpace(params.wingInterior, errs, seen);
   } else errs.push(t('Unknown product kind'));

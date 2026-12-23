@@ -81,4 +81,19 @@ describe.each(WIDTHS)('Shopping list inputs at %ipx', (width) => {
     expect(box.getAttribute('aria-invalid')).toBe('true');
     expect(within(list).getByText('Whole number from 0 to 9999.')).toBeTruthy();
   });
+
+  it('an emptied price box forgets the price', async () => {
+    const { user, list } = await shoppingTab(width);
+    await user.click(within(list).getByRole('button', { name: 'Prices' }));
+    const price = () => within(list).getAllByLabelText(/^Price of /)[0] as HTMLInputElement;
+    const { listPrices } = await import('../../src/persist/db');
+    await user.type(price(), '45');
+    await user.tab();
+    expect(await listPrices()).toHaveLength(1);
+    await user.clear(price());
+    await user.tab();
+    await act(async () => {});
+    expect(price().value).toBe('');
+    expect(await listPrices()).toHaveLength(0);
+  });
 });

@@ -4,7 +4,15 @@
 // Starts from the bare app at each width and finds everything by visible text: imports a 0.6 m cube (written by the
 // script, no binary committed), types sizes with Keep proportions off and on, resets, undoes, and drags the height
 // handle in 3D in Move mode. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, strictClick } from '../lib/steps.mjs';
 import { cubeGlb } from '../lib/glb.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -30,13 +38,7 @@ for (const width of widths) {
   });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page
       .screenshot({ path: `${out}/model-size-${name}-${width}.png`, timeout: 90000 })
@@ -116,7 +118,7 @@ for (const width of widths) {
     !(await sel.getByRole('button', { name: 'Reset size' }).isVisible()),
   );
   await shot('fields');
-  check(width, 'no sideways scroll (fields)', await noSideScroll());
+  check(width, 'no sideways scroll (fields)', await noSideScroll(page));
 
   // 3. Keep proportions off: typing a height changes only the height, on the plan and in the front view too.
   await keep.uncheck();
@@ -246,12 +248,9 @@ for (const width of widths) {
     (await size()) === '600×600×600',
     await size(),
   );
-  check(width, 'no sideways scroll (3D)', await noSideScroll());
+  check(width, 'no sideways scroll (3D)', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

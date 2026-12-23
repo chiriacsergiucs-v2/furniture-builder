@@ -52,7 +52,8 @@ function toLocal(f: CatalogFamily): LocalFamily {
   const { variants, ...rest } = f;
   return {
     ...structuredClone(rest),
-    variants: variants.map(({ create, ...v }) => ({
+    // An edited copy is added as it was drawn: it no longer asks which side its closed panels face (ADR-294).
+    variants: variants.map(({ create, closedPanels: _asks, ...v }) => ({
       ...structuredClone(v),
       ...(create ? { design: create() } : {}),
     })),
@@ -69,8 +70,11 @@ export const localRevision = (t: Pick<LocalTemplate, 'basedOn' | 'revision'>): n
 
 export function fromLocal(t: LocalTemplate, shipped?: CatalogFamily): ViewFamily {
   const { variants, ...rest } = t.family;
+  // `nameRo` is not checked when a template is read (older files may lack it): without a text, its own name shows.
+  const nameRo: unknown = rest.nameRo;
   return {
     ...rest,
+    nameRo: typeof nameRo === 'string' && nameRo ? nameRo : rest.name,
     localId: t.id,
     own: !t.shadows,
     shippedUpdated:

@@ -169,8 +169,15 @@ export const ru_catalog = {
   'Corner unit': 'Угловой шкаф',
   Cabinet: 'Шкаф',
   'Front panel': 'Фасадная панель',
+  'Which side do the closed panels of “{name}” face? Each cell can be changed later.':
+    'На какую сторону выходят глухие панели «{name}»? Каждую ячейку можно изменить позже.',
+  'Closed panels': 'Глухие панели',
+  'Alternate front and rear': 'Поочерёдно спереди и сзади',
+  'All front': 'Все спереди',
+  'All rear': 'Все сзади',
+  'Both faces': 'С двух сторон',
   Frame: 'Каркас',
-  'Loose panels': 'Отдельные панели',
+  'Loose panels': 'Отдельные детали',
   'Saved work could not be read from this browser.':
     'Не удалось прочитать сохранённые работы из этого браузера.',
   'New project': 'Новый проект',

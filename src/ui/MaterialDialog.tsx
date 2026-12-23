@@ -334,7 +334,7 @@ export function MaterialFields() {
       if (location.hash !== '#editor') location.hash = 'editor';
       useUi.getState().setMode('build');
       useDesign.getState().setTab('sheets');
-      useDesign.setState({ notice: said });
+      useUi.getState().setNotice({ ok: true, text: said });
       useUi.getState().setMaterialOpen(false);
       return;
     }

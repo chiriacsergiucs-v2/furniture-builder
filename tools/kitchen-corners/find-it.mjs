@@ -9,7 +9,15 @@
 // size, the plan's dashed hob outline, **Cut the back around it** under Checks, the front view's wall-unit drag
 // snapping to the worktop line (**Snapped to the worktop line**) and placing freely with Alt, and the **Clearances**
 // button in the 3D view drawing the zones. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker, projectSchema } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  projectSchema,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import { goBuild, moreItem, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -53,11 +61,7 @@ for (const width of [390, 1280]) {
     acceptDownloads: true,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/kitchen-corners-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -410,7 +414,4 @@ for (const width of [390, 1280]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

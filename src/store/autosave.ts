@@ -20,7 +20,19 @@ export type SaveState = 'idle' | 'saving' | 'saved' | 'failed';
 export const useSaveState = create<{ save: SaveState }>(() => ({ save: 'idle' }));
 const setSave = (save: SaveState) => useSaveState.setState({ save });
 
-type Timer = ReturnType<typeof setTimeout> | undefined;
+/** A save that waits for the next edit: the document it will write, and the write itself. */
+interface Pending {
+  id: string;
+  /** The user changed it: opening something else writes it at once instead of dropping it. */
+  edited: boolean;
+  timer: ReturnType<typeof setTimeout>;
+  write: () => Promise<void>;
+}
+type Slot = Pending | undefined;
+
+let flush: () => Promise<void> = async () => {};
+/** Write the waiting edits now; settles when they are stored (or the write failed, which the badge says). */
+export const flushAutosave = (): Promise<void> => flush();
 
 /** Whether any of the values differs from the last run's (`Object.is`, as React compares effect dependencies). */
 const changed = (prev: readonly unknown[] | null, next: readonly unknown[]) =>
@@ -42,8 +54,8 @@ export function startAutosave(): () => void {
   // Until the reopen has settled nothing is autosaved, so the placeholder piece shown during start-up never lands in
   // the library or replaces the remembered piece.
   let started = false;
-  let pieceTimer: Timer;
-  let projectTimer: Timer;
+  let pieceSlot: Slot;
+  let projectSlot: Slot;
   let pieceDeps: readonly unknown[] | null = null;
   let projectDeps: readonly unknown[] | null = null;
   let queued = false;
@@ -54,8 +66,15 @@ export function startAutosave(): () => void {
   let held: Design | null = null;
   setSave('idle');
 
+  /** Write a waiting save now; it is no longer waiting. */
+  function writeNow(slot: Slot): Promise<void> {
+    if (!slot) return Promise.resolve();
+    clearTimeout(slot.timer);
+    return slot.write();
+  }
+
   /** Autosave the open piece shortly after each change; also save a freshly opened template. */
-  function piece(s: State): Timer {
+  function piece(s: State): Slot {
     if (!started) return undefined;
     // Pieces inside a project are saved with the project, never into the library; template edits go to the template.
     if (s.project || s.templateEdit) return undefined;
@@ -63,31 +82,33 @@ export function startAutosave(): () => void {
     // Opened from storage and untouched: nothing to write (an old file is upgraded only when edited).
     if (s.pristine) return undefined;
     const design = s.design;
-    return setTimeout(
-      () => {
-        setSave('saving');
-        saveDesign(design)
-          .then(() => setSave('saved'))
-          .catch(() => setSave('failed'));
-      },
-      s.dirtyAt ? 400 : 0,
-    );
+    const write = () => {
+      pieceSlot = undefined;
+      setSave('saving');
+      return saveDesign(design)
+        .then(() => setSave('saved'))
+        .catch(() => setSave('failed'));
+    };
+    const edited = !!s.dirtyAt;
+    return { id: design.id, edited, timer: setTimeout(write, edited ? 400 : 0), write };
   }
 
   /** Projects autosave too, and are reopened next time. */
-  function project(s: State): Timer {
+  function project(s: State): Slot {
     if (!started) return undefined;
     rememberLastProject(s.project?.id ?? null);
     const p = s.project;
     if (!p || !s.projectDirtyAt) return undefined;
-    return setTimeout(() => {
+    const write = () => {
+      projectSlot = undefined;
       setSave('saving');
       // The project as it was opened is kept as a version at its first change (ADR-123, G-155).
-      void keepSessionVersion().catch(() => {});
-      saveProject(p)
+      if (useDesign.getState().project?.id === p.id) void keepSessionVersion().catch(() => {});
+      return saveProject(p)
         .then(() => setSave('saved'))
         .catch(() => setSave('failed'));
-    }, 400);
+    };
+    return { id: p.id, edited: true, timer: setTimeout(write, 400), write };
   }
 
   function run() {
@@ -109,13 +130,20 @@ export function startAutosave(): () => void {
     }
     if (changed(pieceDeps, pd)) {
       pieceDeps = pd;
-      clearTimeout(pieceTimer);
-      pieceTimer = piece(s);
+      // Another piece or a project was opened before the last edit was written: write it now, never drop it.
+      const waiting = pieceSlot;
+      pieceSlot = undefined;
+      if (waiting?.edited && (s.project || s.design.id !== waiting.id)) void writeNow(waiting);
+      clearTimeout(waiting?.timer);
+      pieceSlot = piece(s);
     }
     if (changed(projectDeps, jd)) {
       projectDeps = jd;
-      clearTimeout(projectTimer);
-      projectTimer = project(s);
+      const waiting = projectSlot;
+      projectSlot = undefined;
+      if (waiting && s.project?.id !== waiting.id) void writeNow(waiting);
+      clearTimeout(waiting?.timer);
+      projectSlot = project(s);
     }
   }
   const schedule = () => {
@@ -124,6 +152,11 @@ export function startAutosave(): () => void {
     queueMicrotask(run);
   };
   const off = useDesign.subscribe(schedule);
+  flush = async () => {
+    if (stopped) return;
+    if (queued) run();
+    await Promise.all([writeNow(pieceSlot), writeNow(projectSlot)]);
+  };
   schedule();
 
   // Reopen the last piece or project on this device.
@@ -168,7 +201,7 @@ export function startAutosave(): () => void {
   return () => {
     stopped = true;
     off();
-    clearTimeout(pieceTimer);
-    clearTimeout(projectTimer);
+    clearTimeout(pieceSlot?.timer);
+    clearTimeout(projectSlot?.timer);
   };
 }

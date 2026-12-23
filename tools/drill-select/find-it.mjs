@@ -1,7 +1,7 @@
 // Find-it acceptance for outside-in selection (ADR-083, backlog N78), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/drill-select/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
 import { goBuild, goCompose, pickCatalogRow, selectionDepth } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -203,7 +203,4 @@ for (const width of [390, 1280]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -1,7 +1,15 @@
 // Find-it acceptance for the app shell (ADR-078, backlog N73), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/shell/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { openPieceEditor, showPieces } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -22,13 +30,7 @@ for (const width of [1280, 390, 360]) {
   // since ADR-291 and has its own script, so this one chooses the grouped catalog, as tools/editor-nav does (N463).
   await ctx.addInitScript(() => localStorage.setItem('fb:catalogFinder', 'off'));
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/shell-${name}-${width}.png` });
   const bar = page.locator('header.bar');
   const nav = page.getByRole('navigation', { name: 'Places' });
@@ -55,7 +57,7 @@ for (const width of [1280, 390, 360]) {
     check(width, 'bottom nav is one row', navBox.height <= 72, `${navBox.height}px`);
   } else check(width, 'places are tabs in the top bar', navBox.y < barBox.y + barBox.height);
   check(width, 'top bar is one row', barBox.height <= 56, `${barBox.height}px`);
-  check(width, 'no sideways scroll (Projects)', await noSideScroll());
+  check(width, 'no sideways scroll (Projects)', await noSideScroll(page));
   // D02: the "Built in the app" list is gone (user request 2026-10-24).
   check(
     width,
@@ -210,7 +212,7 @@ for (const width of [1280, 390, 360]) {
   await page.locator('dialog[open]').getByRole('button', { name: 'Delete', exact: true }).click();
   await page.waitForTimeout(400);
   check(width, 'Delete removes it after asking', (await rows.count()) === before);
-  check(width, 'no sideways scroll (Projects with items)', await noSideScroll());
+  check(width, 'no sideways scroll (Projects with items)', await noSideScroll(page));
 
   // 7. A piece inside a project: the path in the app bar, and back to the project.
   await page.getByRole('button', { name: 'Create a new project' }).click();
@@ -265,7 +267,7 @@ for (const width of [1280, 390, 360]) {
     (await bar.getByRole('button', { name: 'Save to template' }).isVisible()) &&
       (await bar.getByRole('button', { name: 'Cancel' }).isVisible()),
   );
-  check(width, 'no sideways scroll (template path)', await noSideScroll());
+  check(width, 'no sideways scroll (template path)', await noSideScroll(page));
   await bar.getByRole('button', { name: 'Cancel' }).click();
   check(
     width,
@@ -309,7 +311,4 @@ for (const width of [1280, 390, 360]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

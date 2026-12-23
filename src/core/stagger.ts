@@ -124,7 +124,7 @@ function writeRow(row: Space, spans: Mm[]): Space {
     j < old.length && old[j].id !== row.id ? old[j] : { id: `${row.id}-s${j + 1}`, kind: 'empty' },
   );
   // An undivided row's own contents go to its first span.
-  if (row.kind !== 'split' && row.kind !== 'empty') {
+  if (row.kind !== 'split' && (row.kind !== 'empty' || row.infill)) {
     const { front: _f, handle: _h, ...inside } = row;
     void _f;
     void _h;

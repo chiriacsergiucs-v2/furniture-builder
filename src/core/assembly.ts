@@ -190,6 +190,7 @@ const HANGING = new Set<HardwareKind>(['wall-bracket', 'wall-rail', 'wall-hangin
 
 /** Hardware kinds by the step that fits them; the rest goes to "Hanging and fixing". */
 const HW_STEP: Partial<Record<HardwareKind, StepId>> = {
+  'infill-fixing': 'fixed',
   'shelf-pin': 'adjustable',
   'drawer-runner-pair': 'drawers',
   hinge: 'fronts',
@@ -216,6 +217,7 @@ function stepOf(p: Panel, pinned: Set<string>, loose: boolean): StepId {
     case 'gable':
       return 'sides';
     case 'divider':
+    case 'infill':
     case 'modesty':
       return 'fixed';
     case 'shelf':

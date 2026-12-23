@@ -67,9 +67,17 @@ export interface ApplianceNiche {
   d: Mm;
 }
 
+/** The faces of a closed cell that carry a fixed infill panel (ADR-293). */
+export type InfillFace = 'front' | 'rear' | 'both';
+
 interface EmptySpace extends SpaceBase {
   kind: 'empty';
   appliance?: ApplianceNiche;
+  /**
+   * A closed cell (ADR-293, schemaVersion 19): a fixed panel between the surrounding panels, flush with their front
+   * edge, rear edge or both. `rear` and `both` only on a piece with `back: 'none'`; no front or appliance beside it.
+   */
+  infill?: InfillFace;
 }
 interface ShelvesSpace extends SpaceBase {
   kind: 'shelves';

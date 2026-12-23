@@ -3,7 +3,15 @@
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/plan-drag/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Desktop drags with the mouse; the
 // phone drags with real touch events (CDP), so `touch-action: none` is exercised too. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
@@ -33,13 +41,7 @@ for (const width of [1440, 375]) {
       await s.click({ timeout: 5000 });
   };
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/plan-drag-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -246,12 +248,9 @@ for (const width of [1440, 375]) {
     );
   }
 
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

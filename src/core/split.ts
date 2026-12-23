@@ -10,8 +10,8 @@ import { buildModel } from './build';
 import { newId, SCHEMA_VERSION } from './design';
 import { pruneConnections } from './connections';
 import { sizeOn, startOn } from './geometry';
-import { placeItem } from './projectPlace';
-import { type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
+import { placeItem, widthAxis } from './projectPlace';
+import { type Project, type ProjectItem } from './projectDoc';
 import type { CabinetParams, Design, Mm, Space, SplitSize } from './types';
 
 /** One divider of the piece's top-level split that it can be cut at. */
@@ -24,16 +24,6 @@ interface SplitPoint {
   first: number;
   second: number;
 }
-
-/** Width axis in the room for a quarter turn, and whether the piece's own left→right runs towards + on it. */
-const widthAxis = (r: QuarterTurn): { axis: 'x' | 'z'; forward: boolean } =>
-  r === 0
-    ? { axis: 'x', forward: true }
-    : r === 90
-      ? { axis: 'z', forward: false }
-      : r === 180
-        ? { axis: 'x', forward: false }
-        : { axis: 'z', forward: true };
 
 const cabinetOf = (item: ProjectItem): CabinetParams | null =>
   item.design.product.kind === 'cabinet' ? item.design.product.params : null;

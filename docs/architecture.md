@@ -23,6 +23,8 @@ Boundaries: `src/core` imports nothing from React, three or Dexie (ADR-013). `sr
 (ADR-004). The viewer never edits a design (ADR-014); it only places project pieces with Move and Turn (ADR-093, `src/viewer/pieceDrag.ts` → `src/core/drag3d.ts`). Checks in `build.ts` do not trust generators (ADR-008).
 Network (ADR-126, replacing ADR-002's rule): the offline core makes no request; online features live in `src/online`,
 are imported only dynamically after the user opts in, and contact only `onlineOrigins()` (`tests/network-boundary.test.ts`).
+The one other list is the seller pictures' `SELLER_IMAGE_ORIGINS` (`src/online/sellerOrigins.ts`, regencycompany.ro; opt-in,
+ADR-161/320), pinned in the CSP by `tests/security.test.ts`.
 The opt-in assistant (ADR-239, ADR-240) is the one place an AI model is used: `src/store/assistantStore.ts` sends the
 open document, the selection and the action catalog (`src/store/assistantActions.ts`) through `src/online` to the
 backend's `assistant` Edge Function (`supabase/functions/assistant`), which holds the provider key and the daily cap.

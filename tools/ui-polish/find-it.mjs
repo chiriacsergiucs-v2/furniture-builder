@@ -2,7 +2,14 @@
 // production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/ui-polish/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, openTab, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -56,8 +63,6 @@ for (const width of [390, 1280]) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) => page.screenshot({ path: `${out}/ui-polish-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const places = page.getByRole('navigation', { name: 'Places' });
@@ -272,7 +277,7 @@ for (const width of [390, 1280]) {
   } else {
     check(width, 'wide: catalog actions shown directly', await safety.isVisible());
   }
-  check(width, 'no sideways scroll (Catalog)', await noSideScroll());
+  check(width, 'no sideways scroll (Catalog)', await noSideScroll(page));
   await shot('catalog');
 
   // 7. Wizard: Type first; Skip (now "Use …", ADR-191) says what it does.
@@ -351,7 +356,4 @@ for (const width of [390, 1280]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

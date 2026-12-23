@@ -1,7 +1,15 @@
 // Find-it acceptance for merging two pieces of a project (CLAUDE.md R3, backlog N42), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/merge/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import {
   goBuild,
   goCompose,
@@ -33,13 +41,7 @@ for (const width of [1440, 375]) {
     if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
       await s.click({ timeout: 5000 });
   };
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/merge-${name}-${width}.png`, fullPage: true });
   const pieces = page.locator('ul.pieces > li');
@@ -95,7 +97,7 @@ for (const width of [1440, 375]) {
     '"Merge with right piece" (Base cabinet, drawer over door) button enabled',
     (await btn.isVisible()) && (await btn.isEnabled()),
   );
-  check(width, 'no sideways scroll (before)', await noSideScroll());
+  check(width, 'no sideways scroll (before)', await noSideScroll(page));
   await shot('before');
 
   // 3. Merge after the confirmation: one piece, 1200 wide, with both names; no problems.
@@ -160,12 +162,9 @@ for (const width of [1440, 375]) {
       .first()
       .isVisible(),
   );
-  check(width, 'no sideways scroll (refused)', await noSideScroll());
+  check(width, 'no sideways scroll (refused)', await noSideScroll(page));
   await shot('refused');
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

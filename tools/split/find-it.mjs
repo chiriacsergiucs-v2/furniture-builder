@@ -1,7 +1,15 @@
 // Find-it for splitting a piece (N494, G-687, G-688): bare app → new project → a sideboard (three bays, two dividers)
 // → its card → More: clearance, merge → "Split at divider 2: 2 left, 1 right" → confirm → two pieces, the left one
 // with two bays. Opens the production preview, or the URL given as the first argument (the live site).
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { showPieces, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -16,13 +24,7 @@ for (const width of [1440, 375]) {
   const phone = width < 500;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 812 : 900 } });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/split-${name}-${width}.png`, fullPage: true });
   const pieces = page.locator('ul.pieces > li');
@@ -71,7 +73,7 @@ for (const width of [1440, 375]) {
     '"Split at divider 1: 1 left, 2 right" shown',
     await page.getByRole('button', { name: 'Split at divider 1: 1 left, 2 right' }).isVisible(),
   );
-  check(width, 'no sideways scroll (before)', await noSideScroll());
+  check(width, 'no sideways scroll (before)', await noSideScroll(page));
   await shot('before');
 
   await strictClick(btn);
@@ -87,12 +89,9 @@ for (const width of [1440, 375]) {
     /Sideboard A/.test(rowText) && /Sideboard B/.test(rowText),
     rowText,
   );
-  check(width, 'no sideways scroll (after)', await noSideScroll());
+  check(width, 'no sideways scroll (after)', await noSideScroll(page));
   await shot('after');
   check(width, 'no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

@@ -25,7 +25,7 @@ describe.each(WIDTHS)('cabinet with no top at %ipx (find-it, ADR-321)', (width) 
       useDesign.getState().design.product as unknown as { params: Record<string, unknown> }
     ).params;
     expect(params.topKind).toBe('none');
-    expect(useDesign.getState().design.schemaVersion).toBe(18);
+    expect(useDesign.getState().design.schemaVersion).toBe(19);
     const roles = useDesign.getState().model.panels.map((x) => x.role);
     expect(roles).not.toContain('top');
     expect(roles).not.toContain('rail');

@@ -107,6 +107,8 @@ export const PRINT_RU = {
   'verificați setul și balamalele înlocuite în fișa tehnică':
     'сверьте комплект и заменяемые петли с техпаспортом',
   'Prindere anti-răsturnare în perete': 'Крепление к стене от опрокидывания',
+  'Prindere panou de închidere: la alegere': 'Крепление глухой панели: на выбор',
+  'alegeți dibluri de lemn, șuruburi sau adeziv': 'выберите шканты, шурупы или клей',
   'Prindere de sine stătătoare: în podea sau tavan':
     'Крепление отдельностоящего изделия: к полу или потолку',
   'alegeți prinderea după tipul podelei sau al tavanului (orientativ)':
@@ -336,6 +338,7 @@ export const PRINT_RU = {
   // The printed Shopping list's estimate (ADR-260)
   'Estimare: {total} {currency}': 'Оценка: {total} {currency}',
   // The printed front view's space labels (ADR-265)
+  'Panou închis': 'Глухая панель',
   Gol: 'Пусто',
   '{n|# raft|# rafturi}': '{n|# полка|# полки|# полок}',
   '{n|# sertar|# sertare}': '{n|# ящик|# ящика|# ящиков}',
@@ -354,6 +357,8 @@ export const PRINT_RU = {
     'Деталь со своей плитой больше не существует (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
   '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.':
     'Детали со своей плитой ({n} шт.) больше не существуют (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
+  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.':
+    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте деталь из двух.',
   '{part} are doar {w} mm lățime.': '«{part}» шириной всего {w} мм.',
   '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).':
     '«{board}» отмечена как кухонная столешница, но используется для детали «{part}» (ориентир).',
@@ -365,6 +370,10 @@ export const PRINT_RU = {
     'Двойная крышка применяется только к сплошной крышке; две верхние планки остаются одинарными.',
   'Un corp de podea fără fund nu are pe ce să sprijine conținutul; este gândit pentru corpurile de deasupra unei hote.':
     'У напольного шкафа без дна содержимому не на что опираться; так делают только шкафы над вытяжкой.',
+  'O celulă închisă nu poate avea și front sau nișă pentru electrocasnic: scoateți frontul, nișa sau panoul închis.':
+    'У закрытой ячейки не может быть фасада или ниши для техники: уберите фасад, нишу или глухую панель.',
+  'Un panou închis pe spate cere o piesă fără spate.':
+    'Глухая панель сзади возможна только у изделия без задней стенки.',
   'Un corp are nevoie de capac sau de fund: fără niciunul, nimic nu leagă lateralele.':
     'Шкафу нужна крышка или дно: без них боковины ничем не связаны.',
   'Un corp fără capac are nevoie de un blat sau de un panou fixat deasupra care să lege lateralele.':
@@ -726,6 +735,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'verificați setul și balamalele înlocuite în fișa tehnică':
     'check the set and the hinges it replaces in the data sheet',
   'Prindere anti-răsturnare în perete': 'Anti-tip wall fixing',
+  'Prindere panou de închidere: la alegere': 'Infill fixing: choose',
+  'alegeți dibluri de lemn, șuruburi sau adeziv': 'choose dowels, screws or glue',
   'Prindere de sine stătătoare: în podea sau tavan': 'Free-standing fixing: floor or ceiling',
   'alegeți prinderea după tipul podelei sau al tavanului (orientativ)':
     'choose the fixing for the floor or ceiling type (guidance)',
@@ -934,6 +945,7 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'Preț estimat': 'Estimated price',
   '{n|# linie fără preț|# linii fără preț}': '{n|# line without a price|# lines without a price}',
   'Estimare: {total} {currency}': 'Estimate: {total} {currency}',
+  'Panou închis': 'Closed panel',
   Gol: 'Empty',
   '{n|# raft|# rafturi}': '{n|# shelf|# shelves}',
   '{n|# sertar|# sertare}': '{n|# drawer|# drawers}',
@@ -952,6 +964,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     'A part with its own board no longer exists (the piece changed); the board choice is not used. Clear it under Material → Part.',
   '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.':
     '{n} parts with their own board no longer exist (the piece changed); the board choice is not used. Clear it under Material → Part.',
+  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.':
+    '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.',
   '{part} are doar {w} mm lățime.': '{part} is only {w} mm wide.',
   '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).':
     '{board} is labelled kitchen worktop but is used for {part} (guidance).',
@@ -963,6 +977,10 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     'A doubled top applies to a full top panel; the two top rails stay single.',
   'Un corp de podea fără fund nu are pe ce să sprijine conținutul; este gândit pentru corpurile de deasupra unei hote.':
     'A floor cabinet without a bottom has nothing to stand its contents on; this is meant for units over a cooker hood.',
+  'O celulă închisă nu poate avea și front sau nișă pentru electrocasnic: scoateți frontul, nișa sau panoul închis.':
+    'A closed cell cannot also have a front or an appliance niche: remove the front, the niche or the closed panel.',
+  'Un panou închis pe spate cere o piesă fără spate.':
+    'A closed panel on the rear needs a piece with no back.',
   'Un corp are nevoie de capac sau de fund: fără niciunul, nimic nu leagă lateralele.':
     'A cabinet needs a top or a bottom: with neither, nothing ties its sides together.',
   'Un corp fără capac are nevoie de un blat sau de un panou fixat deasupra care să lege lateralele.':

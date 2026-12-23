@@ -1,7 +1,15 @@
 // Find-it acceptance for fastener counts (ADR-074, backlog N69), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/fasteners/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, moreItem } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -18,14 +26,8 @@ for (const width of [1440, 1280, 390, 375]) {
   const page = await ctx.newPage();
   // The 3D view keeps a software-rendered page busy; give clicks time.
   page.setDefaultTimeout(60000);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const ck = (name, ok, detail) => check(width, name, ok, detail);
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const shot = (name) =>
     page.screenshot({ path: `${out}/fasteners-${name}-${width}.png`, fullPage: true });
   // Settings (ADR-080) holds what was Configure › Materials, including Fasteners.
@@ -82,7 +84,7 @@ for (const width of [1440, 1280, 390, 375]) {
     'Fasteners shows "18 joints here · guidance"',
     await fbody.getByText(/18 joints here · guidance/).isVisible(),
   );
-  ck('no sideways scroll (Fasteners)', await noSideScroll());
+  ck('no sideways scroll (Fasteners)', await noSideScroll(page));
   await fbody.scrollIntoViewIfNeeded();
   await shot('settings');
   await closeSettings();
@@ -122,7 +124,7 @@ for (const width of [1440, 1280, 390, 375]) {
       .first()
       .isVisible(),
   );
-  ck('no sideways scroll (Shopping list)', await noSideScroll());
+  ck('no sideways scroll (Shopping list)', await noSideScroll(page));
   await shot('shopping-before');
 
   // 4. Name a fastener: 2 per joint.
@@ -169,7 +171,7 @@ for (const width of [1440, 1280, 390, 375]) {
       .getByText(/^Joint fixings: /)
       .count()) === 0,
   );
-  ck('no sideways scroll (after choosing)', await noSideScroll());
+  ck('no sideways scroll (after choosing)', await noSideScroll(page));
   await shot('shopping-after');
 
   // 6. Saved on this device: still there after a reload.
@@ -200,7 +202,4 @@ for (const width of [1440, 1280, 390, 375]) {
   ck('no page errors', errors.length === 0, errors.join(' / '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

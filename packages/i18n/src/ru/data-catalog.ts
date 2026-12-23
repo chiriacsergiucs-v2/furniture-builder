@@ -160,6 +160,7 @@ export const data_catalog: Record<string, string> = {
   'Blind right + shelf': 'Глухая секция справа + полка',
   'Blind width': 'Ширина глухой секции',
   Bookcase: 'Книжный шкаф',
+  'Bookcase {w}': 'Книжный шкаф {w}',
   'Bookcase (with back)': 'Книжный шкаф (с задней стенкой)',
   'Bottom drawer': 'Нижний ящик',
   'Bought assembly: gas lift, mechanism, five-star base, adjustable seat, back and arms.':
@@ -600,6 +601,7 @@ export const data_catalog: Record<string, string> = {
   'Wall clearance': 'Зазор до стены',
   'Wall-hung': 'Подвесной',
   Wardrobe: 'Шкаф для одежды',
+  'Wardrobe {w}': 'Шкаф для одежды {w}',
   'Wardrobe, 3 sections': 'Шкаф для одежды, 3 секции',
   'Wardrobe, 4 doors': 'Шкаф для одежды, 4 дверцы',
   'Wardrobe, double hanging': 'Шкаф для одежды, две штанги',
@@ -1079,6 +1081,14 @@ export const data_catalog: Record<string, string> = {
     'Задняя стенка прибита; ряды открытых ячеек, перегородки которых не совпадают по вертикали.',
   'Width and height (kit)': 'Ширина и высота (комплект)',
   'Boards (kit)': 'Плиты (комплект)',
+  // ADR-294: the divider open on both sides, with closed cells.
+  'Closed panels: alternating, front, rear or both':
+    'Глухие панели: поочерёдно, спереди, сзади или с двух сторон',
+  'Open both sides, staggered': 'Открытый с двух сторон, со смещением',
+  'Room divider — Open both sides, staggered':
+    'Перегородка-стеллаж — Открытый с двух сторон, со смещением',
+  '1000 × 1980 × 300, six rows with one closed cell each':
+    '1000 × 1980 × 300, шесть рядов, в каждом одна закрытая ячейка',
   Low: 'Низкий',
   Tall: 'Высокий',
   Wide: 'Широкий',

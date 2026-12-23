@@ -16,7 +16,7 @@ import { boxCentre } from '../core/geometry';
 import { t, tr } from '@furniture-builder/i18n';
 import { isWallHung, type ProjectItem } from '../core/project';
 import { useDesign } from '../store/designStore';
-import { GuidanceTip, Segmented, Toggle } from './controls';
+import { escapeRestores, GuidanceTip, Segmented, Toggle } from './controls';
 
 /** A millimetre field that may be left empty (= not set). Bad input is shown, never clamped or saved (ADR-008). */
 function OptionalMm({
@@ -62,7 +62,7 @@ function OptionalMm({
           onKeyDown={(e) => {
             // Enter leaves the field; the blur commits, once (committing here too made two undo steps).
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-            if (e.key === 'Escape') setText(shown);
+            escapeRestores(e, text !== shown, () => setText(shown));
           }}
         />
         <span className="unit">{t('mm')}</span>

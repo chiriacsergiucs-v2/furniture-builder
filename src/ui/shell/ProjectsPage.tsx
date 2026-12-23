@@ -7,11 +7,14 @@ import {
   listDesigns,
   listProjectVersions,
   listProjects,
+  loadDesign,
+  loadProject,
   moveToRecentlyDeleted,
   saveProject,
   type DesignListing,
   type ProjectListing,
 } from '../../store/libraryStore';
+import { flushAutosave } from '../../store/autosave';
 import { useDesign } from '../../store/designStore';
 import { askConfirm, askText } from '../Confirm';
 import { ProjectTemplateList } from '../ProjectTemplates';
@@ -106,9 +109,9 @@ export function ProjectsPage({
   const settingsOpen = useUi((s) => s.settingsOpen);
   const setSettingsOpen = useUi((s) => s.setSettingsOpen);
   const narrow = useMediaQuery(NARROW);
-  // Read again when Settings close, and after a sync that may bring or change items (ADR-137).
+  // Read again when Settings close (once their last edit is stored), and after a sync that may bring or change items (ADR-137).
   useEffect(() => {
-    if (!settingsOpen) refresh();
+    if (!settingsOpen) void flushAutosave().then(refresh);
   }, [settingsOpen, lastSync]);
 
   const create = async () => {
@@ -170,6 +173,8 @@ export function ProjectsPage({
         return;
       }
       openProject(fresh);
+      // Its last edit is stored before it moves to Recently deleted, so it is neither lost nor written back after.
+      await flushAutosave();
     }
     if (kind === 'project') {
       // Its kept versions (ADR-123) are asked about apart; Keep (also Esc) deletes none (ADR-203, G-190, ADR-012).
@@ -214,6 +219,20 @@ export function ProjectsPage({
     setDeletedRead((n) => n + 1);
   };
   const when = (iso: string) => new Date(iso).toLocaleDateString();
+  // The open item may be newer on screen (an edit not yet stored) or in storage (a sync pulled it): store the edit,
+  // then take the stored copy if it differs. The list's own copy may be older than both, so it is not used.
+  const reopenStored = async (id: string, kind: 'piece' | 'project') => {
+    await flushAutosave();
+    const stored =
+      kind === 'project'
+        ? await loadProject(id).catch(() => undefined)
+        : await loadDesign(id).catch(() => undefined);
+    const { project, design } = useDesign.getState();
+    const shown = project ?? design;
+    if (!stored || shown.id !== id || JSON.stringify(stored) === JSON.stringify(shown)) return;
+    if ('items' in stored) openProject(stored);
+    else load(stored, { fromStorage: true });
+  };
   const row = (
     r: DesignListing | ProjectListing,
     kind: 'piece' | 'project',
@@ -235,7 +254,8 @@ export function ProjectsPage({
           className="row-btn"
           aria-current={r.id === currentId ? 'true' : undefined}
           onClick={() => {
-            open();
+            if (r.id === currentId) void reopenStored(r.id, kind);
+            else open();
             onOpened();
           }}
         >

@@ -2002,6 +2002,165 @@ function RoomSection({ open }: { open: boolean }) {
   const flat = open;
   const Fold = flat ? 'div' : 'details';
   const Sum = flat ? 'div' : 'summary';
+  const importButton = (
+    <>
+      <input
+        ref={scanInput}
+        type="file"
+        accept=".glb,model/gltf-binary"
+        hidden
+        aria-label={t('3D model file for the room')}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) void readScan(f);
+        }}
+      />
+      <button
+        type="button"
+        className="btn ghost"
+        disabled={scanning}
+        onClick={() => scanInput.current?.click()}
+      >
+        <Icon name="upload" className="sm" />
+        {scanning ? t('Reading the 3D model…') : t('Import room from 3D model')}
+      </button>
+    </>
+  );
+  const importResult = (
+    <>
+      {scanProblems.map((p, k) => (
+        <ErrorAlert key={`${k}-${p}`} message={p} />
+      ))}
+      {scanned && (
+        <div className="room-scan" role="group" aria-label={t('Room from the 3D model')}>
+          <p>
+            {t('{file}: {w} × {d} × {h} mm', {
+              file: scanned.file,
+              w: Math.max(...scanned.room.outline.map((p) => p[0])),
+              d: Math.max(...scanned.room.outline.map((p) => p[1])),
+              h: scanned.room.height,
+            })}
+          </p>
+          <p className="hint">
+            {scanned.source === 'floor'
+              ? t(
+                  "Taken from the model's floor. Walls are straight lines; wall thickness is ignored.",
+                )
+              : t(
+                  "Measured from the model's walls {n} mm above the floor. Walls are straight lines; wall thickness is ignored.",
+                  { n: scanned.sliceMm ?? 0 },
+                )}
+          </p>
+          {scanned.source === 'floor' && (
+            <p className="hint warn">
+              {t(
+                'The walls of the model do not close, so the outline was taken from its floor. Check the sizes before you use it.',
+              )}
+            </p>
+          )}
+          {scanned.warnings.map((w, k) => (
+            <p key={`${k}-${w}`} className="hint warn">
+              {w}
+            </p>
+          ))}
+          {scanned.openings.failed ? (
+            <p className="hint warn" role="status">
+              {t('The search for doors and windows failed.')}
+            </p>
+          ) : (
+            <p>
+              {scanned.wallPictures
+                ? t('{d|# door|# doors} and {w|# window|# windows} found in the model.', {
+                    d: scanned.openings.doors,
+                    w: scanned.openings.windows,
+                  })
+                : t(
+                    'No doors or windows were looked for: the model could not be matched to this room.',
+                  )}
+            </p>
+          )}
+          {scanned.openings.rejected > 0 && (
+            <p className="hint warn">
+              {t(
+                '{n|# shape looked like an opening but was not a clear rectangle.|# shapes looked like openings but were not clear rectangles.}',
+                { n: scanned.openings.rejected },
+              )}
+            </p>
+          )}
+          {scanned.openings.unread > 0 && (
+            <p className="hint warn">
+              {t(
+                '{n|# wall could not be searched for openings.|# walls could not be searched for openings.}',
+                {
+                  n: scanned.openings.unread,
+                },
+              )}
+            </p>
+          )}
+          {scanned.openings.dropped.map((d, k) => (
+            <p key={`${k}-${d}`} className="hint warn">
+              {d}
+            </p>
+          ))}
+          {scanned.wallPictures && (
+            <p className="hint">
+              {t(
+                'Wall pictures are drawn from the shapes and colours of the model, because a 3D file carries no images.',
+              )}
+            </p>
+          )}
+          {scanned.straightened.map((w) => (
+            <p key={w.wall} className="hint warn">
+              {t('Wall {n} turned {a}° onto its axis.', { n: w.wall, a: w.deg })}
+            </p>
+          ))}
+          {!scanned.wallPictures && (
+            <p className="hint">
+              {t(
+                "The model's walls cannot be matched to this room, so wall pictures from it are not offered.",
+              )}
+            </p>
+          )}
+          <div className="split-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={async () => {
+                // An existing room is replaced only on the user's word (G-630).
+                if (
+                  room &&
+                  !(await askConfirm(
+                    t(
+                      'Replace the room with the one from the 3D model? Its doors, windows, outlets and backgrounds go too. The pieces stay.',
+                    ),
+                    { confirmLabel: t('Replace'), danger: true },
+                  ))
+                )
+                  return;
+                setRoom(scanned.room);
+                if (scanned.wallPictures)
+                  holdScan(project.id, scanned.room, scanned.scene, scanned.rotationDeg);
+                setScan(null);
+                setWallProblems({ id: project.id, list: [] });
+                if (scanned.wallPictures) void drawAllWalls();
+                else
+                  useUi.getState().setNotice({
+                    ok: true,
+                    text: t('Room made from the 3D model.'),
+                  });
+              }}
+            >
+              {t('Use this room')}
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setScan(null)}>
+              {t('Cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
   // Closed: the warnings stay in sight (ADR-008), the fields do not.
   if (!open) {
     if (!wallRun && wallProblems.length === 0 && scanProblems.length === 0 && issues.length === 0)
@@ -2051,147 +2210,9 @@ function RoomSection({ open }: { open: boolean }) {
               <Icon name="sliders" className="sm" />
               {t('Type the walls')}
             </button>
-            <input
-              ref={scanInput}
-              type="file"
-              accept=".glb,model/gltf-binary"
-              hidden
-              aria-label={t('3D model file for the room')}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (f) void readScan(f);
-              }}
-            />
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={scanning}
-              onClick={() => scanInput.current?.click()}
-            >
-              <Icon name="upload" className="sm" />
-              {scanning ? t('Reading the 3D model…') : t('Import room from 3D model')}
-            </button>
+            {importButton}
           </div>
-          {scanProblems.map((p, k) => (
-            <ErrorAlert key={`${k}-${p}`} message={p} />
-          ))}
-          {scanned && (
-            <div className="room-scan" role="group" aria-label={t('Room from the 3D model')}>
-              <p>
-                {t('{file}: {w} × {d} × {h} mm', {
-                  file: scanned.file,
-                  w: Math.max(...scanned.room.outline.map((p) => p[0])),
-                  d: Math.max(...scanned.room.outline.map((p) => p[1])),
-                  h: scanned.room.height,
-                })}
-              </p>
-              <p className="hint">
-                {scanned.source === 'floor'
-                  ? t(
-                      "Taken from the model's floor. Walls are straight lines; wall thickness is ignored.",
-                    )
-                  : t(
-                      "Measured from the model's walls {n} mm above the floor. Walls are straight lines; wall thickness is ignored.",
-                      { n: scanned.sliceMm ?? 0 },
-                    )}
-              </p>
-              {scanned.source === 'floor' && (
-                <p className="hint warn">
-                  {t(
-                    'The walls of the model do not close, so the outline was taken from its floor. Check the sizes before you use it.',
-                  )}
-                </p>
-              )}
-              {scanned.warnings.map((w, k) => (
-                <p key={`${k}-${w}`} className="hint warn">
-                  {w}
-                </p>
-              ))}
-              {scanned.openings.failed ? (
-                <p className="hint warn" role="status">
-                  {t('The search for doors and windows failed.')}
-                </p>
-              ) : (
-                <p>
-                  {scanned.wallPictures
-                    ? t('{d|# door|# doors} and {w|# window|# windows} found in the model.', {
-                        d: scanned.openings.doors,
-                        w: scanned.openings.windows,
-                      })
-                    : t(
-                        'No doors or windows were looked for: the model could not be matched to this room.',
-                      )}
-                </p>
-              )}
-              {scanned.openings.rejected > 0 && (
-                <p className="hint warn">
-                  {t(
-                    '{n|# shape looked like an opening but was not a clear rectangle.|# shapes looked like openings but were not clear rectangles.}',
-                    { n: scanned.openings.rejected },
-                  )}
-                </p>
-              )}
-              {scanned.openings.unread > 0 && (
-                <p className="hint warn">
-                  {t(
-                    '{n|# wall could not be searched for openings.|# walls could not be searched for openings.}',
-                    {
-                      n: scanned.openings.unread,
-                    },
-                  )}
-                </p>
-              )}
-              {scanned.openings.dropped.map((d, k) => (
-                <p key={`${k}-${d}`} className="hint warn">
-                  {d}
-                </p>
-              ))}
-              {scanned.wallPictures && (
-                <p className="hint">
-                  {t(
-                    'Wall pictures are drawn from the shapes and colours of the model, because a 3D file carries no images.',
-                  )}
-                </p>
-              )}
-              {scanned.straightened.map((w) => (
-                <p key={w.wall} className="hint warn">
-                  {t('Wall {n} turned {a}° onto its axis.', { n: w.wall, a: w.deg })}
-                </p>
-              ))}
-              {!scanned.wallPictures && (
-                <p className="hint">
-                  {t(
-                    "The model's walls cannot be matched to this room, so wall pictures from it are not offered.",
-                  )}
-                </p>
-              )}
-              <div className="split-actions">
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    setRoom(scanned.room);
-                    if (scanned.wallPictures)
-                      holdScan(project.id, scanned.room, scanned.scene, scanned.rotationDeg);
-                    setScan(null);
-                    setWallProblems({ id: project.id, list: [] });
-                    if (scanned.wallPictures) void drawAllWalls();
-                    else
-                      useUi.getState().setNotice({
-                        ok: true,
-                        text: t('Room made from the 3D model.'),
-                      });
-                  }}
-                >
-                  {t('Use this room')}
-                </button>
-                <button type="button" className="btn ghost" onClick={() => setScan(null)}>
-                  {t('Cancel')}
-                </button>
-              </div>
-            </div>
-          )}
+          {importResult}
         </>
       ) : (
         <>
@@ -2358,6 +2379,8 @@ function RoomSection({ open }: { open: boolean }) {
                 <Icon name="sliders" className="sm" />
                 {t('Type the walls')}
               </button>
+              {importButton}
+              {importResult}
               <RoomFeatures room={room} onChange={setRoom} />
               {room.features.some((f) => f.kind === 'outlet') && (
                 <OutletDistanceFields room={room} onChange={setRoom} />

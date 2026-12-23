@@ -13,6 +13,7 @@ import { validateVersion, type ProjectVersion } from '../core/projectVersion';
 import { isDeviceSetting, type BackupTable } from '../core/backup';
 import { emitSavedChange, markDirty } from './events';
 import type { AccountLink } from '../core/sync';
+import { repairTwoFaced } from '../core/twoFaced';
 import { t } from '@furniture-builder/i18n';
 import { readLocal, writeLocal } from './localPrefs';
 
@@ -318,7 +319,7 @@ export interface ProjectListing {
 
 export async function listDesigns(database = db): Promise<DesignListing[]> {
   const rows = await database.designs.orderBy('updatedAt').reverse().toArray();
-  return rows.map((r) => ({
+  return rows.map(repairTwoFaced).map((r) => ({
     id: r.id,
     name: r.name,
     updatedAt: r.updatedAt,
@@ -328,7 +329,7 @@ export async function listDesigns(database = db): Promise<DesignListing[]> {
 
 /** Returns the design only if it still validates; corrupt rows are skipped, never deleted. */
 export async function loadDesign(id: string, database = db): Promise<Design | undefined> {
-  const row = await database.designs.get(id);
+  const row = repairTwoFaced(await database.designs.get(id));
   if (!row || validateDesign(row.design).length) return undefined;
   return row.design;
 }
@@ -350,7 +351,7 @@ export async function saveProject(p: Project, database = db): Promise<void> {
 }
 export async function listProjects(database = db): Promise<ProjectListing[]> {
   const rows = await database.projects.orderBy('updatedAt').reverse().toArray();
-  return rows.map((r) => ({
+  return rows.map(repairTwoFaced).map((r) => ({
     id: r.id,
     name: r.name,
     updatedAt: r.updatedAt,
@@ -359,7 +360,7 @@ export async function listProjects(database = db): Promise<ProjectListing[]> {
 }
 /** Returns the project only if it still validates; corrupt rows are skipped, never deleted. */
 export async function loadProject(id: string, database = db): Promise<Project | undefined> {
-  const row = await database.projects.get(id);
+  const row = repairTwoFaced(await database.projects.get(id));
   if (!row || validateProject(row.project).length) return undefined;
   return row.project;
 }
@@ -495,7 +496,7 @@ const refused = (errs: string[]): CopyResult => ({
  * refused and left as it is (ADR-011, ADR-012).
  */
 export async function copyDesign(id: string, name: string, database = db): Promise<CopyResult> {
-  const row = await database.designs.get(id);
+  const row = repairTwoFaced(await database.designs.get(id));
   if (!row) return refused([]);
   const errs = problems(validateDesign, row.design);
   if (errs.length) return refused(errs);
@@ -513,7 +514,7 @@ export async function copyDesign(id: string, name: string, database = db): Promi
 
 /** Duplicate a saved project (ADR-227), as `copyDesign`: validated first, written at `PROJECT_SCHEMA`. */
 export async function copyProject(id: string, name: string, database = db): Promise<CopyResult> {
-  const row = await database.projects.get(id);
+  const row = repairTwoFaced(await database.projects.get(id));
   if (!row) return refused([]);
   const errs = problems(validateProject, row.project);
   if (errs.length) return refused(errs);
@@ -551,6 +552,7 @@ export async function listProjectVersions(
 ): Promise<ProjectVersion[]> {
   const rows = await database.projectVersions.where('projectId').equals(projectId).toArray();
   return rows
+    .map(repairTwoFaced)
     .filter((v) => usable(validateVersion, v))
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
@@ -565,6 +567,7 @@ export async function listOrphanVersions(database = db): Promise<ProjectVersion[
   ]);
   const live = new Set<string>(ids.map(String));
   return rows
+    .map(repairTwoFaced)
     .filter((v) => usable(validateVersion, v) && !live.has(v.projectId))
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
@@ -585,7 +588,10 @@ export async function saveTemplate(t: LocalTemplate, database = db): Promise<voi
 /** Local templates that still validate; unreadable rows are skipped and kept (ADR-012). */
 export async function listTemplates(database = db): Promise<LocalTemplate[]> {
   const rows = await database.templates.orderBy('updatedAt').reverse().toArray();
-  return rows.filter((r) => !validateLocalTemplate(r.template).length).map((r) => r.template);
+  return rows
+    .map(repairTwoFaced)
+    .filter((r) => !validateLocalTemplate(r.template).length)
+    .map((r) => r.template);
 }
 export const deleteTemplate = (id: string, database = db) =>
   database.templates.delete(id).then(saved('templates', [id], true));
@@ -693,7 +699,10 @@ export async function saveProjectTemplate(t: ProjectTemplate, database = db): Pr
 export async function listProjectTemplates(database = db): Promise<ProjectTemplate[]> {
   const rows = await database.projectTemplates.orderBy('updatedAt').reverse().toArray();
   // Each row on its own: one that cannot be read is skipped (and kept), never the whole list (ADR-012).
-  return rows.filter((r) => usable(validateProjectTemplate, r.template)).map((r) => r.template);
+  return rows
+    .map(repairTwoFaced)
+    .filter((r) => usable(validateProjectTemplate, r.template))
+    .map((r) => r.template);
 }
 export const deleteProjectTemplate = (id: string, database = db) =>
   database.projectTemplates.delete(id).then(saved('projectTemplates', [id], true));

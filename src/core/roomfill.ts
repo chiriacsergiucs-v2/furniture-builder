@@ -24,6 +24,7 @@ import { makeItem, placedBounds } from './projectPlace';
 import { newProject, type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
 import {
   checkRoomSizes,
+  featureBox,
   wallBox,
   wallInward,
   wallLength,
@@ -39,6 +40,7 @@ import {
   compareCandidates,
   MIXES_FIRST,
   piece,
+  WALL_DEFAULTS,
   WALL_HEIGHT,
   WALL_VARIANTS,
   wallPiece,
@@ -50,13 +52,36 @@ import {
   type WallField,
   type WallSlot,
 } from './wallfill';
+import { familyCandidates, familyPiece, type Family, type RoomUse } from './roomFamilies';
 import type { Box, CornerParams, Design, Diagnostic, Mm } from './types';
+
+/** A slot's piece: a kitchen cabinet, or its family's catalog piece (G-446). */
+const pieceFor = (slot: Slot, input: WallInput): Design =>
+  slot.family ? familyPiece({ ...slot, family: slot.family }, input) : piece(slot, input);
+
+/**
+ * A bedroom or an office has no corner cabinets, wall row or island, and a window blocks its tall pieces whatever its
+ * sill (G-446): the kitchen's answers are left out.
+ */
+const forUse = (input: RoomInput): RoomInput =>
+  !input.use || input.use === 'kitchen'
+    ? input
+    : {
+        ...input,
+        corner: 'none',
+        wallRow: 'never',
+        island: undefined,
+        equalFronts: undefined,
+        baseHeight: input.height ?? input.room.height,
+      };
 
 export type CornerKind = CornerParams['variant'] | 'none';
 
 /** What to fill: the room, which walls, and Fill a wall's answers applied to every wall. */
 export interface RoomInput extends Omit<WallInput, 'width' | 'height'> {
   room: Room;
+  /** What the room is (G-446): the families its walls are filled with; absent = kitchen cabinets. */
+  use?: RoomUse;
   /** Wall indices to fill; absent = every wall. */
   walls?: number[];
   /** The corner cabinet at an inside corner between two filled walls (ADR-025); 'none' leaves the corner empty. */
@@ -245,6 +270,17 @@ function cornerTake(
 /** The deepest footprint a base or tall piece of this input has (fronts included). */
 function runDepth(input: RoomInput, perWall: WallInput): Mm {
   const probe = newProject('d');
+  if (input.use && input.use !== 'kitchen')
+    return Math.max(
+      ...(input.use === 'bedroom' ? (['wardrobe'] as const) : (['bookcase', 'desk'] as const)).map(
+        (family) =>
+          placedBounds({
+            ...makeItem(probe, familyPiece({ kind: 'tall', width: 600, family }, perWall)),
+            position: { x: 0, y: 0, z: 0 },
+          }).d,
+      ),
+      input.depth,
+    );
   return Math.max(
     ...(['tall', 'drawers'] as const).map(
       (kind) =>
@@ -588,6 +624,13 @@ const MAX_PLANS = 4;
 const clash = (a: Box, b: Box) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.z < b.z + b.d && b.z < a.z + a.d;
 
+/** The floor each door on a wall keeps free: its opening, as deep as the door is wide (G-467, as `featureBox`). */
+const doorZones = (room: Room): Box[] =>
+  room.features.flatMap((f) => {
+    const b = f.kind === 'door' && f.wall !== null ? featureBox(room, f) : null;
+    return b ? [b] : [];
+  });
+
 /** The floor a corner cabinet at the end of wall `i` takes, placed as `roomProject` places it. */
 function cornerBox(room: Room, i: number, take: { along: Mm; across: Mm }): Box {
   const len = wallLength(room, i);
@@ -599,7 +642,8 @@ function cornerBox(room: Room, i: number, take: { along: Mm; across: Mm }): Box 
  * walls (its length on the wall holding it, its depth on the next one). Two whose footprints share floor (a wall too
  * short for a corner cabinet at both ends) never stand together: each plan keeps one of them and leaves the other
  * corner empty. The plans are the largest such sets, first the one keeping the earlier corners, at most `MAX_PLANS`;
- * every plan is filled and the mixes are ranked together (fewest warnings first).
+ * every plan is filled and the mixes are ranked together (fewest warnings first). A corner cabinet that would stand in
+ * a door's opening or swing is left out too (G-467).
  */
 export function cornerPlans(
   room: Room,
@@ -607,8 +651,12 @@ export function cornerPlans(
   take: { along: Mm; across: Mm },
 ): number[][] {
   const n = room.outline.length;
+  const doors = doorZones(room);
   const fit = corners.filter(
-    (i) => take.along <= wallLength(room, i) && take.across <= wallLength(room, (i + 1) % n),
+    (i) =>
+      take.along <= wallLength(room, i) &&
+      take.across <= wallLength(room, (i + 1) % n) &&
+      !doors.some((z) => clash(z, cornerBox(room, i, take))),
   );
   const boxes = new Map(fit.map((i) => [i, cornerBox(room, i, take)]));
   const hits = (a: number, b: number) => a !== b && clash(boxes.get(a)!, boxes.get(b)!);
@@ -729,7 +777,8 @@ interface RoomFillWork {
   builds: number;
 }
 
-function suggestRoomMixesWith(input: RoomInput, limit: number, memo: RoomMemo): RoomFill {
+function suggestRoomMixesWith(typed: RoomInput, limit: number, memo: RoomMemo): RoomFill {
+  const input = forUse(typed);
   const bad = checkRoom(input);
   if (bad.length) return { mixes: [], problems: bad };
   const room = input.room;
@@ -869,7 +918,8 @@ function fillPlan(
   stretches = trimStretches(
     room,
     stretches,
-    kept.map((i) => cornerBox(room, i, take)),
+    // A door's zone also cuts the neighbouring wall's run (G-467); on its own wall the opening is already free.
+    [...kept.map((i) => cornerBox(room, i, take)), ...doorZones(room)],
     depth,
     min,
   );
@@ -886,8 +936,23 @@ function fillPlan(
     return none;
   }
   // The best candidates per stretch.
-  let lists: Candidate[][] = stretches.map((s) =>
-    candidates({ ...perWall, width: s.to - s.from })
+  const use = input.use ?? 'kitchen';
+  // An office's one desk goes on its longest stretch (G-446).
+  const longest = stretches.reduce(
+    (a, s, k) => (s.to - s.from > stretches[a].to - stretches[a].from ? k : a),
+    0,
+  );
+  let lists: Candidate[][] = stretches.map((s, k) =>
+    (use === 'kitchen'
+      ? candidates({ ...perWall, width: s.to - s.from })
+      : familyCandidates(
+          use,
+          { ...perWall, width: s.to - s.from },
+          min,
+          input.maxWidth ?? WALL_DEFAULTS.maxWidth,
+          use === 'office' && k === longest,
+        )
+    )
       .sort(compareCandidates)
       .slice(0, PER_STRETCH),
   );
@@ -1072,7 +1137,18 @@ function warningsOf(model: ProjectModel, height: Mm): Diagnostic[] {
 
 const summaryOf = (slots: Slot[]): string => {
   const count = { tall: 0, shelves: 0, drawers: 0, door: 0 };
-  for (const s of slots) count[s.kind]++;
+  const family: Record<Family, number> = { desk: 0, wardrobe: 0, bookcase: 0 };
+  for (const s of slots)
+    if (s.family) family[s.family]++;
+    else count[s.kind]++;
+  if (slots.some((s) => s.family))
+    return [
+      family.desk ? t('{n|# desk|# desks}', { n: family.desk }) : '',
+      family.wardrobe ? t('{n|# wardrobe|# wardrobes}', { n: family.wardrobe }) : '',
+      family.bookcase ? t('{n|# bookcase|# bookcases}', { n: family.bookcase }) : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
   return (Object.entries(count) as [Slot['kind'], number][])
     .filter(([, c]) => c > 0)
     .map(
@@ -1175,8 +1251,8 @@ function roomProject(
     let at = s.from;
     const baseIds: string[] = [];
     for (const slot of c.slots) {
-      const key = `piece|${slot.kind}|${slot.width}|${slot.fronts ?? 0}`;
-      const d = design(key, () => piece(slot, widthInput));
+      const key = `piece|${slot.family ?? slot.kind}|${slot.width}|${slot.fronts ?? 0}`;
+      const d = design(key, () => pieceFor(slot, widthInput));
       const id = newId();
       baseIds.push(id);
       placed.push({

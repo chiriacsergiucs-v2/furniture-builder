@@ -21,6 +21,9 @@ class MemDir {
     return {
       kind: 'file',
       name: n,
+      async getFile() {
+        return { text: async () => files.get(n) ?? '' };
+      },
       async createWritable() {
         let text = '';
         return {
@@ -39,7 +42,7 @@ class MemDir {
   }
   async *values() {
     for (const d of this.dirs.values()) yield d;
-    for (const n of [...this.files.keys()]) yield { kind: 'file', name: n };
+    for (const n of [...this.files.keys()]) yield await this.getFileHandle(n);
   }
   async queryPermission() {
     return 'granted' as const;
@@ -185,6 +188,32 @@ describe('autosave path (ADR-235)', () => {
     expect(ask).toHaveBeenCalledTimes(1);
     expect(designs.files.has('gone.json')).toBe(false);
   });
+
+  // G-733: a fresh device's prices or settings file has the same name as the folder's older one.
+  it.each([
+    [false, ['designs', 'designs.kept']],
+    [true, ['designs']],
+  ])(
+    'a same-named file with other text is asked about first (remove: %s)',
+    async (remove, left) => {
+      const { dbm, backup, templates } = await freshVisit();
+      const root = memDir();
+      vi.stubGlobal('window', { showDirectoryPicker: async () => root });
+      const d = templates[0].create();
+      await dbm.saveDesign(d);
+      const dir = await root.getDirectoryHandle('designs');
+      dir.files.set(`${d.id}.json`, 'from another device');
+      const ask = vi.fn(async () => remove);
+      await backup.chooseFolder(ask);
+      expect(ask).toHaveBeenCalledWith(1);
+      await backup.backupNow();
+      await backup.backupNow();
+      expect(dir.files.get(`${d.id}.json`)).toContain(d.id);
+      const names = left.map((x) => `${x.replace('designs', d.id)}.json`);
+      expect([...dir.files.keys()].sort()).toEqual(names.sort());
+      if (!remove) expect(dir.files.get(`${d.id}.kept.json`)).toBe('from another device');
+    },
+  );
 
   it('a file of its own missing from the folder is written again', async () => {
     const { dbm, backup, templates, planBackup } = await freshVisit();

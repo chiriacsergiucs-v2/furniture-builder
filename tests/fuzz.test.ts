@@ -17,6 +17,7 @@ import {
   upgradeDesign,
   templates,
 } from '../src/core/design';
+import { fitToBack, hasInfill } from '../src/core/infill';
 import { explode } from '../src/core/explode';
 import { contains, cutDimensions, enclosing, footprintOf, overlaps } from '../src/core/geometry';
 import { cutlist } from '../src/core/cutlist';
@@ -156,6 +157,10 @@ function genSpace(depth: number, doorsAbove: boolean): Space {
         kind: 'empty',
         front: doors,
         handle,
+        // ADR-293: some cells are closed; `closed` below drops a rear panel where the piece has a back.
+        ...(rnd() < (doors ? 0.03 : 0.3)
+          ? { infill: pick(['front', 'rear', 'both'] as const) }
+          : {}),
         ...(rnd() < 0.15
           ? {
               appliance: {
@@ -220,6 +225,12 @@ function genSpace(depth: number, doorsAbove: boolean): Space {
       };
     }
   }
+}
+
+/** ADR-293: a generated design with closed cells needs schemaVersion 19, and no rear panel where it has a back. */
+function closed(d: Design): Design {
+  const product = fitToBack(d.product);
+  return { ...d, product, schemaVersion: hasInfill(product) ? 19 : d.schemaVersion };
 }
 
 function mats(): Material[] {
@@ -324,7 +335,7 @@ function genCabinet(): Design {
     drawers: drawers(),
     interior: genSpace(0, false),
   };
-  return {
+  return closed({
     // ADR-321: a cabinet with no top needs schemaVersion 18.
     schemaVersion: params.topKind === 'none' ? 18 : 1,
     id: 'd',
@@ -333,7 +344,7 @@ function genCabinet(): Design {
     updatedAt: '',
     materials: mats(),
     product: { kind: 'cabinet', id: 'P', params },
-  };
+  });
 }
 function genDesk(): Design {
   const params: DeskParams = {
@@ -475,6 +486,18 @@ function check(d: Design): string[] {
     )
       probs.push(`front-protrudes-past-worktop ${f.id} by ${f.box.z + f.box.d - envD}`);
   }
+  // ADR-293: a closed cell has one panel per face, the size of its opening, flush with the front or the rear edge, and
+  // one fixing line each.
+  const infills = P.filter((p) => p.role === 'infill');
+  for (const p of infills) {
+    const o = m.spaces.find((x) => x.nodeId === p.nodeId)?.box;
+    const flush = !!o && (p.box.z === o.z || p.box.z + p.box.d === o.z + o.d);
+    if (!o || p.box.w !== o.w || p.box.h !== o.h || p.box.x !== o.x || p.box.y !== o.y || !flush)
+      probs.push(`infill ${p.id}`);
+    if (p.banded.length) probs.push(`infill-banded ${p.id}`);
+  }
+  if (m.hardware.filter((h) => h.kind === 'infill-fixing').length !== infills.length)
+    probs.push('infill-fixing');
   // floating: every non-front panel must touch another panel (drawer parts each other; shelves the carcass)
   // Adjustable shelves rest on pins (ADR-023): they are supported only if both neighbouring panels carry pin rows.
   const onPins = (p: (typeof P)[number]) =>

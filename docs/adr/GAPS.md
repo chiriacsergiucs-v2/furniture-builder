@@ -909,20 +909,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Add a peninsula option and island placement for L and U rooms.
 - Conflicts: none
 
-### G-446: Fill the room fills kitchen walls only
-
-- Status: Open
-- Origin: ADR-210, 2026-11-06; agent scoped it out (G-025's pick adds room presets, not new wizard room types)
-- Missing: Fill the room suggests kitchen cabinets only; bedroom (wardrobes) and office (desk, bookcases) walls come only from ADR-210's fixed room presets.
-- Request: The 14 features you selected at 21:28 (context, not a quote)
-- Questions: Should Fill the room offer a room type (Kitchen, Bedroom, Home office) that fills walls with that room's families?
-- Suggested pick: A Room type choice on the Room step, filling walls from the families of that room (estimate: effort +40%, value +15%).
-- Work: Medium-high
-- Impact: Medium
-- Necessity: Low
-- Issue: Fill the room cannot fill a bedroom or office.
-- Fix: Add a room type to Fill the room that picks the families it fills with.
-
 ### G-453: Lock a piece's insides
 
 - Status: Acknowledged (2026-11-27)
@@ -982,15 +968,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not asked in words; ADR-208 Done when asks for 8 samples on both render engines.
 - Questions: Can you run Render on a laptop or phone with WebGPU and report Engine: WebGPU and the sample count?
 - Suggested pick: You run it once on a WebGPU device. (estimate: effort +0 % for Claude, value +4 %)
-
-### G-467: Door near a corner is blocked by the neighbouring wall run
-
-- Status: Open
-- Origin: ADR-204 tests, 2026-11-06; agent found it
-- Missing: In Fill the room, a door placed 100 mm from a corner is blocked by the neighbouring wall's run: a Blind corner base or a tall cabinet stands in its opening. freeStretches in src/core/roomfill.ts (ADR-173) frees a door's range only on the door's own wall. A fix needs a door swing depth, which is not known (ADR-010).
-- Request: Not asked; found while testing ADR-204 (doors and windows in Fill the room, G-348).
-- Questions: How deep a clear zone should a door keep on the neighbouring wall, in mm?
-- Suggested pick: You give a swing depth (or say to use the door width); Claude frees that range on the neighbouring wall. (estimate: effort +6 %, value +6 %)
 
 ### G-486: The CI build job does not cache Vite build output
 
@@ -1103,31 +1080,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 
-### G-537: Print path does not translate built-in material name 'Worktop 38' (bug-hunt M-1 follow-up)
-
-- Status: Open
-- Origin: bug-hunt 2026-11-17 M-1
-- Missing: Russian entry added for the UI (data-parts.ts). Print paths still show the English name: src/core/ro.ts:408, src/ui/PrintSheet.tsx:103,301,323, src/core/shopping.ts:162; print.ts:49-53 says print never looks up names
-- Request: Translate built-in material names on print
-- Questions: Translate built-in names in print and CSV, or keep them as stored?
-- Suggested pick: Call-site change across PrintSheet, ro.ts, shopping.ts (user decides)
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-- Note: User 2026-11-27: "Translate on print".
-
-### G-539: Russian key conflicts with different wording (reuse H1)
-
-- Status: Open
-- Origin: reuse health 2026-11-18 H1, .tmp/current/reuse-hunting-report.md
-- Missing: 10 keys defined twice with different Russian values: width (editors.ts:300 vs project.ts:325), More 3D actions (prints.ts:27 vs surfaces.ts:39), and 8 data keys in data-parts, data-catalog, data-wizard
-- Request: Pick one Russian wording per key or use @@context keys
-- Questions: Which Russian wording for each conflicting key?
-- Suggested pick: User picks wording (excluded from the fix)
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
 ### G-540: Store and tool helper extractions skipped (reuse M2, M3)
 
 - Status: Open
@@ -1177,19 +1129,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-547: H1 leftovers: Seating, Sleeping and lying, stored Wardrobe name (context-key pass)
-
-- Status: Open
-- Origin: reuse health 2026-11-18 H1, context-key pass
-- Missing: FUNCTION_LABEL (src/core/catalog/types.ts:23-24) is stored in designs as catalog.category (src/core/wizard/steps.ts:358-362); stored Wardrobe names (storage.ts:56, registry.ts:136). Plain keys Seating and Sleeping and lying keep two Russian wordings in data-catalog and data-wizard
-- Request: Separate stored labels from display labels, then tag
-- Questions: Change stored category labels, or keep them as they are?
-- Suggested pick: User decides (stored data)
-- Work: Medium
-- Impact: Low
-- Necessity: Low
-- Note: User 2026-11-27: "Display-only mapping" (stored values unchanged).
-
 ### G-549: The other workspace packages are not extracted
 
 - Status: Open
@@ -1214,18 +1153,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Low
 - Note: Suggested pick accepted (revisit when a new capability lands); auto-accepted 2026-11-27.
 
-### G-569: Share find-it helpers in tools/lib/harness.mjs
-
-- Status: Open
-- Origin: Reuse health check round 1, 2026-11-20 (H4); the user chose to stop the goal loop before it was built
-- Missing: 85 tools/_/find-it_.mjs scripts copy noSideScroll (52 files), btn (34), shot (about 61), the closing summary and process.exit (71), pageerror and console collection (76) and the context setup (78); tools/lib/harness.mjs holds only makeChecker, launchBrowser, previewUrl, outDir
-- Request: /health-reuse, loop prompt; user picked H4 among the high items, then said to stop the goal after the push
-- Questions: Run pnpm regress after each batch (on request only per CLAUDE.md)? How many scripts per batch?
-- Suggested pick: Add noSideScroll, btn, shotter, finish and trackErrors to harness.mjs and convert a few scripts at a time (Work High, Value Medium)
-- Work: High
-- Impact: Medium
-- Necessity: Low
-
 ### G-573: Legacy rows and ADRs that fail the 2026-11-20 evidence gates
 
 - Status: Open
@@ -1233,12 +1160,12 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Note: 2026-11-20 (N362): the backlog part is done. All 86 old Done rows had merge evidence on main (a merged PR or the ADR's ship commit), so they stay Done with that evidence appended, the old wording reads "at build time", every old burst marker names its blocker and cost, and the backlog exemption is gone. Left: the ADR part.
 - Note: 2026-11-20 (N363, user pick "Re-check each box"): 22 of the 35 boxes are met by runs today; the per-box record is `docs/research/2026-11-20-g573-adr-box-recheck.md`. The 13 left: ADR-080 popovers close on outside tap or Esc, plan and front view both visible at 390 px in a project, a Width change redraws, a Settings-for change shows after reopening, "not clamped"; ADR-081 the switch in a project, Front removes the canvas; ADR-129 the first-sign-in question; ADR-137 "Save to account"; ADR-142 switch account and back (each needs a new check, cost S); ADR-201 needs the first core-only pull request; ADR-208 needs a browser with a WebGPU adapter, and the user's phones for AR.
 - Note: 2026-11-27 (N440, user 2026-11-27 "Also do the medium work", suggested pick): the backlog rows of the 22 listed ADRs were checked against main (GitHub commits API, the local clone is shallow): N75 (PR #55, ae82326), N110 (PR #112, 6c9097a) and N113, N115, N118, N119 (PR #110, b219c93) already cited a merge commit on main; N76 (98eca7bc), N130 to N145 (e4caf62d) and the Partially done N206 and N213 (827a9688) now cite their ship commit on main. No row lost Done. The 41 commits the 2026-11-20 check (N362) cited are all ancestors of main. The legacy cut-off stays: dropping `LEGACY_ADR_BELOW` in scripts/ledger_gates.py would fail docs:check on 35 unchecked boxes in those 22 implemented ADRs (ADR-080 7, ADR-081 5, ADR-116 2, ADR-120 2, ADR-208 2, one each in ADR-111, 129 to 131, 133 to 144 and 201), and implemented ADRs are not edited. Still open: the 13 boxes N363 lists.
-- Missing: 22 implemented ADRs with unchecked Done-when items and no G id (ADR-080 7, ADR-081 5, ADR-111, 116, 120, 129-144, 201, 208); implemented ADRs are not edited, so they stay exempt (ADRs numbered below 281)
+- Missing: 4 boxes of the 13: ADR-080 the plan and the front view both fully visible at 390 px (the phone sheet covers the front view now, G-735); ADR-129 the first-sign-in question (the user chose upload without asking, G-224, so there is no question to find); ADR-201 needs the first core-only pull request; ADR-208 needs a browser with a WebGPU adapter and the user's phones for AR. Implemented ADRs are not edited, so the legacy cut-off stays.
 - Request: User picked 'P4/P10 docs:check gates' from the retro 2026-11-20
-- Questions: Statuses change only with evidence: re-verify each row (merged PR, CI run) or turn it Partially done? Which ADR boxes get a G id versus a re-check?
-- Suggested pick: Check each row against git log for its merge commit; Done stays only with a merge sha, else Partially done; then drop the legacy cut-off
-- Work: Medium
-- Impact: Medium
+- Questions: Accept the ADR-080 and ADR-129 boxes as replaced by later decisions?
+- Suggested pick: Yes; check the ADR-201 and ADR-208 boxes when their conditions come
+- Work: Low
+- Impact: Low
 - Necessity: Low-medium
 
 ### G-574: CLAUDE.md rules without an incident citation
@@ -1405,14 +1332,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-612: Door swing check: handle depth and the cases still using the box
+### G-612: Door swing check: handle depth, angled pieces and the diagonal corner door
 
 - Status: Open
 - Origin: G-011 remainder (N421), 2026-11-27
-- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); swing-against-swing, walls, angled pieces and the diagonal corner door still use the stricter box
+- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); pieces at an angle and the diagonal corner door still use the stricter box. Two door swings use their arcs since N590.
 - Request: Opening clearance for doors, drawers, flaps
-- Questions: Add a handle depth field to the handle schedule (ADR), and move the remaining cases to the arc?
-- Suggested pick: Add an optional user-entered handle depth (ADR) and use the arc in the other cases one by one
+- Questions: Add a handle depth field to the handle schedule (ADR)?
+- Suggested pick: Add an optional user-entered handle depth (ADR)
 - Work: Medium
 - Impact: Low
 - Necessity: Low
@@ -1483,22 +1410,22 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N457, room GLB import, 2026-11-29
-- Missing: footprintFromSegments refuses a mid-height slice with a door gap or a branch (src/core/roomScan.ts); wall thickness is ignored (G-626); InstancedMesh, skinned and morph meshes are skipped in the vertex walk; the room can be imported only when the project has no room yet.
+- Missing: footprintFromSegments refuses a mid-height slice with a door gap or a branch (src/core/roomScan.ts); wall thickness is ignored (G-626); InstancedMesh, skinned and morph meshes are skipped in the vertex walk.
 - Request: Add glb importer for the room
-- Questions: Slice at which height for rooms with doors: above the door head? Should import replace an existing room?
-- Suggested pick: Slice above door height only after the user gives it; allow replace after a confirm dialog.
+- Questions: Slice at which height for rooms with doors: above the door head?
+- Suggested pick: Slice above door height only after the user gives it.
 - Work: Medium-high
 - Impact: Medium
 - Necessity: Medium
 
-### G-632: Room from 3D model: opening detection constants tuned on one file, extra undo steps
+### G-632: Room from 3D model: opening detection constants tuned on one file
 
 - Status: Open
 - Origin: N459, room GLB wall images and openings, review 2026-11-29
-- Missing: FLOOR_BAND 20 mm and WALL_BAND 4 mm in src/core/roomOpenings.ts were tuned on one CAD file (a door on a 25-60 mm threshold reads as a window; a scan rougher than 4 mm gives no openings); a panel or niche set back more than 4 mm inside a wall can read as an opening; Use this room adds one undo step and one stored write per wall picture.
+- Missing: FLOOR_BAND 20 mm and WALL_BAND 4 mm in src/core/roomOpenings.ts were tuned on one CAD file (a door on a 25-60 mm threshold reads as a window; a scan rougher than 4 mm gives no openings); a panel or niche set back more than 4 mm inside a wall can read as an opening.
 - Request: prompt to goal to fix and address any shapes
-- Questions: Are scans or CAD files with thresholds, rough walls or niches expected? Should all wall pictures be one undo step?
-- Suggested pick: Test on a second real model before changing the values; group the wall pictures into one undo step.
+- Questions: Are scans or CAD files with thresholds, rough walls or niches expected?
+- Suggested pick: Test on a second real model before changing the values.
 - Work: Medium
 - Impact: Low-medium
 - Necessity: Low-medium
@@ -1599,74 +1526,38 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: High
 - Necessity: High
 
-### G-726: Untouched wizard still counts one problem in the header
-
-- Status: Open
-- Origin: N563 design review V12
-- Missing: The new-piece wizard shows 'Checks: 1 problem' before the user touched it; the red alert is already a hint.
-- Request: run a security audit and a design review and fix all findings
-- Questions: Change ADR-310 so that not-yet-filled fields are not counted?
-- Suggested pick: Do not count unfilled required fields until Next is pressed (needs a change to ADR-310)
-- Work: Low
-- Impact: Low
-- Necessity: Low
-
-### G-727: Four browser find-it scripts fail on main
-
-- Status: Open
-- Origin: N563 design review checks
-- Missing: tools find-it scripts count-stepper, stage-card, divide-lens and piece-list-drag print FAIL lines on a build of e68416b, before the audit fixes (reported by the fix agent, not re-run by the orchestrator).
-- Request: run a security audit and a design review and fix all findings
-- Questions: Fix the scripts or the behaviour they test?
-- Suggested pick: Run pnpm regress on the four, fix whichever side is wrong
-- Work: Low-medium
-- Impact: Medium
-- Necessity: Medium
-
-### G-732: Cleanup sweep Should and Nice findings not fixed
+### G-732: Cleanup sweep findings that need a decision, consent or another worker
 
 - Status: Open
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: Should and Nice build, owner and arch rows of the ledger.
+- Missing: The build rows are fixed (N581). Left: the capture scripts that click moved buttons (they run on request only); templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); two nesting workers for one job; the two size inputs in `src/ui/Inspector.tsx` that keep a typed value on Esc; the repair filler reason in `src/core/projectProfiles.ts` that is not translated; the changed `supabase/functions/assistant` is not deployed.
 - Request: cleanup-sweep: full project, apply safe rows
 - Questions: Owner questions 2-4 in the ledger
-- Suggested pick: Work the build rows by area
+- Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
 - Work: Low-medium
-- Impact: High
-- Necessity: High
-
-### G-733: Choosing a backup folder overwrites same-named files without asking
-
-- Status: Open
-- Origin: Must fixes 2026-12-23 (N566)
-- Missing: On a fresh device, old settings, prices or bands backup files with the same name are replaced.
-- Request: All Must rows
-- Questions: none
-- Suggested pick: Include them in the ask-first question
-- Work: Low
 - Impact: Medium
 - Necessity: Medium
 
-### G-734: Project made from a set drops run parts
+### G-735: Phone layout issues seen in the 2026-12-23 screenshots
 
 - Status: Open
 - Origin: Must fixes 2026-12-23 (N566)
-- Missing: projectFromSet discards runParts; with automatic run parts off, remapped worktop joints and edges would likely be pruned (inferred, untested).
-- Request: All Must rows
-- Questions: none
-- Suggested pick: Test it, then keep and remap run parts
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
-### G-735: find-it scripts keep force clicks, and phone layout issues seen in screenshots
-
-- Status: Open
-- Origin: Must fixes 2026-12-23 (N566)
-- Missing: force: true clicks in several scripts; at 390 px the 3D view in Cut list is 183 px tall, the Half sheet hides the project front view, Add a piece shows card text above the search box.
+- Missing: At 390 px the 3D view in Cut list is 183 px tall, the Half sheet hides the project front view, Add a piece shows card text above the search box. (The force clicks are gone, N587.)
 - Request: All Must rows
 - Questions: Are the layout items intended?
-- Suggested pick: Remove force clicks; check the three layouts
+- Suggested pick: Check the three layouts with the user
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+
+### G-737: Dependency updates held back: Anthropic SDK 1.25.0, three 0.188, pathtracer 0.0.31
+
+- Status: Open
+- Origin: Dependency update 2026-12-23 (N568)
+- Missing: @anthropic-ai/sdk stays 1.11.0 (pinned with the assistant function, whose index.ts no test runs); function still pins supabase-js 2.118.0 (app 2.121.0); three 0.188 and three-gpu-pathtracer 0.0.31 with three-mesh-bvh 0.10.1 need a browser check of the 3D view
+- Request: Apply safe patch and minor updates
+- Questions: Bump the SDKs in both places after a test that runs the function?
+- Suggested pick: Add a function test, then align the pins
+- Work: Medium
+- Impact: Low
+- Necessity: Low

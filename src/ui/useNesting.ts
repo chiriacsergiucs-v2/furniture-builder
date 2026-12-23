@@ -41,8 +41,12 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
       try {
         worker.current ??= createNestWorker();
         worker.current.onmessage = (e: MessageEvent<NestResponse>) => finish(e.data);
-        worker.current.onerror = () =>
+        worker.current.onerror = () => {
+          // A worker that failed answers nothing more: the next layout starts a new one.
+          worker.current?.terminate();
+          worker.current = null;
           finish({ id, error: t('The sheet layout could not run in this browser.') });
+        };
         worker.current.postMessage({ id, jobs });
       } catch {
         try {

@@ -5,7 +5,8 @@
  */
 import { buildModel } from '../build';
 import { newId } from '../design';
-import { refreshStagger } from '../stagger';
+import { withClosedPattern, withInfill } from '../infill';
+import { DEFAULT_STAGGER_WIDTHS, refreshStagger } from '../stagger';
 import type { CabinetParams, Design, Mm, Space } from '../types';
 import { cab, empty, even, splitY } from './helpers';
 import type { CatalogFamily, CatalogVariant } from './types';
@@ -24,6 +25,27 @@ function staggered(
   ) as Extract<Space, { kind: 'split' }>;
   const d = cab(name, over, { ...split, id: newId(), stagger: { widths, seed } });
   return refreshStagger(d, buildModel(d));
+}
+
+/** One closed panel per row (ADR-294), one cell further along each row so they step across; faces alternate. */
+function closeOnePerRow(d: Design): Design {
+  if (d.product.kind !== 'cabinet' || d.product.params.interior.kind !== 'split') return d;
+  const rows = d.product.params.interior;
+  const interior: Space = {
+    ...rows,
+    children: rows.children.map((row, i) =>
+      row.kind === 'split'
+        ? {
+            ...row,
+            children: row.children.map((c, j) =>
+              j === i % row.children.length ? withInfill(c, 'front') : c,
+            ),
+          }
+        : withInfill(row, 'front'),
+    ),
+  };
+  const product = { ...d.product, params: { ...d.product.params, interior } };
+  return { ...d, product: withClosedPattern(product, 'alternate') };
 }
 
 /** A highlighted kit version (ADR-298). */
@@ -55,12 +77,16 @@ export const custom: CatalogFamily[] = [
     nameRo: 'Paravan bibliotecă',
     aliases: ['room divider', 'space divider', 'partition shelf', 'paravan', 'despărțitor'],
     function: 'storage',
-    rooms: ['custom', 'living', 'office'],
+    rooms: ['custom', 'living', 'office', 'kids'],
     root: 'cabinet',
     support: 'ready',
     structure:
       'Open on both sides, no back; staggered rows of open cells, rear edges banded. Stands free: fix it to the floor or ceiling.',
-    configurations: ['Width and height (kit)', 'Boards (kit)'],
+    configurations: [
+      'Width and height (kit)',
+      'Boards (kit)',
+      'Closed panels: alternating, front, rear or both',
+    ],
     dims: { min: [600, 500, 250], max: [3000, 2700, 600] },
     catalogVersion: 1,
     variants: [
@@ -91,6 +117,25 @@ export const custom: CatalogFamily[] = [
           3,
         ),
       ),
+      // Not a kit: any cell can be opened, closed or turned to the other face after Add (ADR-294).
+      {
+        id: 'room-divider-open',
+        name: 'Open both sides, staggered',
+        summary: '1000 × 1980 × 300, six rows with one closed cell each',
+        kind: 'interior',
+        requires: [],
+        closedPanels: true,
+        create: () =>
+          closeOnePerRow(
+            staggered(
+              'Room divider',
+              { ...OPEN, width: 1000, height: 1980, depth: 300 },
+              6,
+              DEFAULT_STAGGER_WIDTHS,
+              1,
+            ),
+          ),
+      },
     ],
   },
   {

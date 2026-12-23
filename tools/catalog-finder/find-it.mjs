@@ -4,7 +4,7 @@
 //   node tools/catalog-finder/find-it.mjs http://127.0.0.1:4176/furniture-builder/ <out dir>
 // Not part of `pnpm test`. Every check prints PASS or FAIL; the script exits 1 when any check fails.
 import { mkdirSync } from 'node:fs';
-import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { launchBrowser, makeChecker, outDir, previewUrl, noSideScroll } from '../lib/harness.mjs';
 import { goBuild, openTab } from '../lib/steps.mjs';
 
 const url = previewUrl('http://127.0.0.1:4176/furniture-builder/');
@@ -25,8 +25,6 @@ try {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    const noSideScroll = () =>
-      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     const openCatalog = async () => {
       await page
         .getByRole('link', { name: /^Catalog/ })
@@ -89,7 +87,7 @@ try {
     );
     const ids = await grid.locator('.finder-tile strong').allInnerTexts();
     check(width, 'each family once', new Set(ids).size === ids.length);
-    check(width, 'no sideways scroll', await noSideScroll());
+    check(width, 'no sideways scroll', await noSideScroll(page));
     await page.screenshot({ path: `${out}/finder-${width}.png` });
 
     // G-585: Source tabs on their own row; Room, Type and Ready to open all inside the viewport.

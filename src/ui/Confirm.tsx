@@ -66,6 +66,23 @@ export const askText = (
     }),
   );
 
+/** One of several named answers and Cancel (ADR-294): resolves the picked value, or null for Cancel or Escape. */
+export const askOption = <T extends string>(
+  message: string,
+  opts: { name: string; initial: T; items: { value: T; label: string }[]; confirmLabel: string },
+): Promise<T | null> =>
+  new Promise((resolve) =>
+    useAsk.setState({
+      ask: {
+        message,
+        confirmLabel: opts.confirmLabel,
+        danger: false,
+        options: { name: opts.name, initial: opts.initial, items: opts.items },
+        resolve: (v) => resolve(opts.items.find((o) => o.value === v)?.value ?? null),
+      },
+    }),
+  );
+
 export function ConfirmHost() {
   const ask = useAsk((s) => s.ask);
   const ref = useRef<HTMLDialogElement>(null);
@@ -78,7 +95,7 @@ export function ConfirmHost() {
     if (!d) return;
     if (ask && !d.open) {
       opener.current = document.activeElement;
-      setText(ask.input ?? '');
+      setText(ask.input ?? ask.options?.initial ?? '');
       d.showModal();
       // The default answer takes the focus, so Enter gives it: Keep when the safe answer is the default (G-469).
       if (ask.input === undefined) (ask.cancelFirst ? cancelBtn : okBtn).current?.focus();
@@ -105,7 +122,7 @@ export function ConfirmHost() {
           method="dialog"
           onSubmit={(e) => {
             e.preventDefault();
-            done(ask.input !== undefined ? text.trim() || null : true);
+            done(ask.options ? text : ask.input !== undefined ? text.trim() || null : true);
           }}
         >
           <div className="dialog-body">
@@ -113,6 +130,21 @@ export function ConfirmHost() {
               {ask.danger && <Icon name="alert-triangle" className="sm" />}
               {ask.message}
             </p>
+            {ask.options && (
+              <div className="ask-options" role="radiogroup" aria-label={ask.options.name}>
+                {ask.options.items.map((o) => (
+                  <label key={o.value} className="toggle">
+                    <input
+                      type="radio"
+                      name="ask-option"
+                      checked={text === o.value}
+                      onChange={() => setText(o.value)}
+                    />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
             {ask.input !== undefined && (
               <input
                 id="ask-text"

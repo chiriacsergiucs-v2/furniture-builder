@@ -15,6 +15,8 @@ export interface Ask {
   input?: string;
   /** A third answer between Cancel and the confirm button; choosing it resolves 'alt' (N501, a front on a divided space). */
   altLabel?: string;
+  /** One of several answers, picked in a radio group named `name`; the confirm button resolves the picked value. */
+  options?: { name: string; initial: string; items: { value: string; label: string }[] };
   resolve: (v: string | boolean | null | 'alt') => void;
 }
 /** The question on screen, if any (ADR-030). */

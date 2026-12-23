@@ -18,6 +18,7 @@ import {
 import { snapIsOn } from '../store/useSnap';
 import { boxCentre } from '../core/geometry';
 import { DRAWER_BOX_ROLES, FRONT_ROLES } from '../core/panelRoles';
+import { farInfills, hasRearView, rearView, rearX } from '../core/rearView';
 import { pt } from '@furniture-builder/i18n/print';
 import { t } from '@furniture-builder/i18n';
 import {
@@ -54,7 +55,9 @@ export const outlinePoints = (p: Panel) =>
 /** The smallest a drawing label is drawn on screen, in CSS pixels (audit F-26). */
 const MIN_LABEL_PX = 11;
 
-function describe(s: SpaceOpening, count?: number, print = false): string {
+function describe(s: SpaceOpening, count?: number, print = false, closed = false): string {
+  // A closed cell (ADR-293) says so instead of Empty.
+  if (closed) return print ? pt('Panou închis') : t('Closed panel');
   // On a printed sheet the labels follow the print language (ADR-157, ADR-265).
   if (print)
     switch (s.kind) {
@@ -89,10 +92,16 @@ function describe(s: SpaceOpening, count?: number, print = false): string {
  */
 /** `print`: drawn on a printed sheet, labels in the print language (ADR-265). */
 export function Elevation({ print = false }: { print?: boolean } = {}) {
-  const model = useDesign((s) => s.model);
+  const built = useDesign((s) => s.model);
   const design = useDesign((s) => s.design);
+  // Seen from behind (ADR-294): the whole drawing works on the mirrored model, so what is drawn, hovered and sized
+  // agrees; only a tap handed to the store goes back to the front view's x. A printed sheet always shows the front.
+  const rear = useUi((s) => s.rearOf) === design.id && !print && hasRearView(design.product);
+  const model = useMemo(() => (rear ? rearView(built) : built), [rear, built]);
   const selectedId = useDesign((s) => s.selectedId);
-  const tapPiece = useDesign((s) => s.tapPiece);
+  const tapBuilt = useDesign((s) => s.tapPiece);
+  const tapPiece: typeof tapBuilt = (x, y, deep, inId) =>
+    tapBuilt(rear ? rearX(built, x) : x, y, deep, inId);
   const select = useDesign((s) => s.select);
   // Hover (ADR-269): only a pointer that can hover; touch is unchanged. It never changes the selection.
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)') && !print;
@@ -123,19 +132,27 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const vb = `${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${b.h + 2 * pad * 1.4}`;
   const Y = (y: number, h: number) => -(y + h);
 
-  const counts = useMemo(() => {
+  const { counts, closedIds } = useMemo(() => {
     const m = new Map<string, number>();
+    const closed = new Set<string>();
     const walk = (s: import('../core/types').Space) => {
       if (s.kind === 'shelves' || s.kind === 'drawers') m.set(s.id, s.count);
+      if (s.kind === 'empty' && s.infill) closed.add(s.id);
       if (s.kind === 'split') s.children.forEach(walk);
     };
     productRoots(design.product).forEach((r) => walk(r.root));
-    return m;
+    return { counts: m, closedIds: closed };
   }, [design.product]);
 
   const BEHIND = new Set<Panel['role']>(['back', 'modesty']);
+  const far = farInfills(model, rear);
   const structure = model.panels.filter(
-    (p) => !FRONT_ROLES.has(p.role) && !DRAWER_BOX_ROLES.has(p.role) && !BEHIND.has(p.role),
+    (p) =>
+      !FRONT_ROLES.has(p.role) &&
+      !DRAWER_BOX_ROLES.has(p.role) &&
+      !BEHIND.has(p.role) &&
+      !far.dashed.includes(p) &&
+      !far.hidden.includes(p),
   );
   const backs = model.panels.filter((p) => BEHIND.has(p.role));
   const fronts = model.panels.filter((p) => FRONT_ROLES.has(p.role));
@@ -298,7 +315,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     width: number;
     height: number;
   } | null>(null);
-  const picksOn = onDrawing && selNode !== undefined && selNode.kind === 'empty';
+  const picksOn = onDrawing && selNode !== undefined && selNode.kind === 'empty' && !selNode.infill;
   useLayoutEffect(() => {
     const fig = figRef.current,
       sel = selRef.current;
@@ -407,7 +424,11 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     <figure
       ref={figRef}
       className="elevation"
-      aria-label={t('Front view. Select a space to edit it.')}
+      aria-label={
+        rear
+          ? t('Rear view. Select a space to edit it.')
+          : t('Front view. Select a space to edit it.')
+      }
     >
       <svg
         ref={svgRef}
@@ -441,7 +462,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
           })}
         </defs>
         {/* A piece opened from a project with a room shows the wall behind it (ADR-208). */}
-        <WallBehind b={b} />
+        {!rear && <WallBehind b={b} />}
         <rect className="floor" x={b.x - pad} y={0} width={b.w + 2 * pad} height={pad * 0.15} />
         {backs
           .filter((p) => shown(p.box))
@@ -456,7 +477,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
             tabIndex={0}
             aria-pressed={s.nodeId === selectedId}
             aria-label={t('{what} space, {w} by {h} mm', {
-              what: describe(s, counts.get(s.nodeId)),
+              what: describe(s, counts.get(s.nodeId), false, closedIds.has(s.nodeId)),
               w: s.box.w,
               h: s.box.h,
             })}
@@ -489,6 +510,11 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
               style={{ fill: fillOf(p) }}
               data-plain={mats.get(p.materialId)?.color}
             />
+          ))}
+        {far.dashed
+          .filter((p) => shown(p.box))
+          .map((p) => (
+            <FarInfill key={p.id} p={p} faded={fade(p.box)} />
           ))}
         {/* Fronts fill with their board's picture as carcass panels do, dashed outline kept (ADR-206). */}
         {showFronts &&
@@ -541,7 +567,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
               dominantBaseline="middle"
               textAnchor="middle"
             >
-              {describe(s, counts.get(s.nodeId), print)}
+              {describe(s, counts.get(s.nodeId), print, closedIds.has(s.nodeId))}
             </text>
           ))}
         {hoverBox && (
@@ -845,6 +871,22 @@ export function pickStyle(
   return { left, top: box.top + box.height / 2 - height / 2, width, height };
 }
 
+/**
+ * A closed panel on the far side of the piece (ADR-294): its outline dashed, and its diagonals too, since the outline
+ * lies on the solid edges of the parts round the cell.
+ */
+function FarInfill({ p, faded = '' }: { p: Panel; faded?: string }) {
+  const at = outlinePoints(p).split(' ');
+  return (
+    <>
+      <polygon className={`el-infill-far${faded}`} points={at.join(' ')} />
+      {[0, 1].map((i) => (
+        <polyline key={i} className={`el-infill-far${faded}`} points={`${at[i]} ${at[i + 2]}`} />
+      ))}
+    </>
+  );
+}
+
 /** A front's handle from its drilled holes: a bar between two, a knob (radius `r`) on one. */
 function HandleMark({ p, r }: { p: Panel; r: number }) {
   const pts = p.handleHoles!.at.map(([u, v]) => [p.box.x + u, -(p.box.y + v)] as const);
@@ -876,8 +918,14 @@ export function PieceElevation({
   const vb = `${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${b.h + 2 * pad * 1.4}`;
   const fontSize = Math.max(b.w, b.h) / 26;
   const BEHIND = new Set<Panel['role']>(['back', 'modesty']);
+  const far = farInfills(model, false);
   const structure = model.panels.filter(
-    (p) => !FRONT_ROLES.has(p.role) && !DRAWER_BOX_ROLES.has(p.role) && !BEHIND.has(p.role),
+    (p) =>
+      !FRONT_ROLES.has(p.role) &&
+      !DRAWER_BOX_ROLES.has(p.role) &&
+      !BEHIND.has(p.role) &&
+      !far.dashed.includes(p) &&
+      !far.hidden.includes(p),
   );
   const backs = model.panels.filter((p) => BEHIND.has(p.role));
   const fronts = model.panels.filter((p) => FRONT_ROLES.has(p.role));
@@ -895,6 +943,9 @@ export function PieceElevation({
             points={outlinePoints(p)}
             style={{ fill: mats.get(p.materialId)?.color }}
           />
+        ))}
+        {far.dashed.map((p) => (
+          <FarInfill key={p.id} p={p} />
         ))}
         {fronts.map((p) => (
           <polygon key={p.id} className="el-front" points={outlinePoints(p)} />

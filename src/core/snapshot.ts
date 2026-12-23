@@ -3,6 +3,7 @@
  * panel drawn as its three visible faces in the board's colour. Pure and deterministic, so the catalog pictures are
  * made once before the app runs (`npm run catalog:snapshots`) and shipped as files; nothing renders in the browser.
  */
+import { FRONT_ROLES } from './panelRoles';
 import { boxCentre, inPlaneAxes } from './geometry';
 import { aabbOf, area2, profileWorld, rotateAbout, type V3 } from './shape';
 import { isHexColour } from './guards';
@@ -268,8 +269,6 @@ function tint(c: string, f: number): string {
   return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
 }
 
-/** Panel roles drawn see-through when `clearFronts` is on: what hides the inside of a cabinet. */
-const FRONT_ROLES: ReadonlySet<string> = new Set(['door', 'drawer-front']);
 /** Panel roles left out when `hideDoors` is on: the doors, so the inside of the cabinet shows (catalog pictures). */
 const DOOR_ROLES: ReadonlySet<string> = new Set(['door']);
 /** Fill opacity of a see-through front in a suggestion picture. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CutRow } from '../src/core/cutlist';
-import { regencyBandCode, regencyOrderXlsx } from '../src/core/regencyOrder';
+import { regencyBandCode, regencyOrderXlsx, regencyUnmapped } from '../src/core/regencyOrder';
 import { columnName } from '../src/core/xlsx';
 import { unzipStore } from '../src/core/zip';
 
@@ -47,7 +47,7 @@ describe('Regency cutting order', () => {
   });
 
   it('writes the template header and one row per cut row with the banded edges in G–J', () => {
-    const { bytes, unmapped } = regencyOrderXlsx([
+    const rows = [
       row({}),
       row({
         length: 535,
@@ -57,8 +57,9 @@ describe('Regency cutting order', () => {
         edgesW: 2,
         band: { kind: 'abs', thickness: 20, width: 23 },
       }),
-    ]);
-    expect(unmapped).toBe(0);
+    ];
+    const bytes = regencyOrderXlsx(rows);
+    expect(regencyUnmapped(rows)).toBe(0);
     const xml = sheet(bytes);
     expect(cells(xml, 1)).toMatchObject({
       B: 'CODUL DE PAL',
@@ -92,23 +93,26 @@ describe('Regency cutting order', () => {
   });
 
   it('never guesses a code: an unknown band leaves the edge cells empty and is counted', () => {
-    const { bytes, unmapped } = regencyOrderXlsx([
+    const rows = [
       row({ band: { kind: 'abs', thickness: 5, width: 23 } }),
       row({ band: undefined }),
-    ]);
-    expect(unmapped).toBe(2);
+      row({ band: undefined, edgesL: 0, edgesW: 0 }),
+      row({ band: undefined, solid: true }),
+    ];
+    const bytes = regencyOrderXlsx(rows);
+    expect(regencyUnmapped(rows)).toBe(2);
     const r = cells(sheet(bytes), 2);
     expect(r.G).toBeUndefined();
     expect(r.M).toMatch(/Regency/);
   });
 
   it('skips solid timber, which is not cut from sheets', () => {
-    const xml = sheet(regencyOrderXlsx([row({ solid: true })]).bytes);
+    const xml = sheet(regencyOrderXlsx([row({ solid: true })]));
     expect(xml).not.toContain('<row r="2">');
   });
 
   it('escapes XML in names and numbers columns past Z', () => {
-    const xml = sheet(regencyOrderXlsx([row({ materialName: 'A & <B>' })]).bytes);
+    const xml = sheet(regencyOrderXlsx([row({ materialName: 'A & <B>' })]));
     expect(xml).toContain('A &amp; &lt;B&gt; 18 mm');
     expect([columnName(0), columnName(25), columnName(26), columnName(27)]).toEqual([
       'A',

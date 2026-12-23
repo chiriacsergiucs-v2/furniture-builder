@@ -205,10 +205,15 @@ export function boardBandText(rows: CutRow[], w: BandWords = BAND_WORDS_EN): str
   return `${w.prefix}${parts.join(' · ')}`;
 }
 
+/** A part cut from a length: its names (several when the row does not say which of its equal parts has which name). */
+interface LengthPart {
+  length: Mm;
+  labels: string[];
+}
 /** One bought length and the parts cut from it. */
 interface StockBar {
   stock: Mm;
-  parts: { length: Mm; label: string }[];
+  parts: LengthPart[];
   waste: Mm;
 }
 interface LengthsGroup {
@@ -216,7 +221,7 @@ interface LengthsGroup {
   materialName: string;
   section: string;
   bars: StockBar[];
-  tooLong: { length: Mm; label: string }[];
+  tooLong: LengthPart[];
 }
 
 /**
@@ -229,7 +234,7 @@ export function lengthsList(
   stockLengths: (materialId: string) => Mm[],
   kerf: Mm,
 ): LengthsGroup[] {
-  const groups = new Map<string, LengthsGroup & { items: { length: Mm; label: string }[] }>();
+  const groups = new Map<string, LengthsGroup & { items: LengthPart[] }>();
   for (const r of rows) {
     if (!r.solid) continue;
     const section = `${r.thickness} × ${r.width}`;
@@ -246,16 +251,20 @@ export function lengthsList(
       };
       groups.set(key, g);
     }
-    // One label per part: a row of identical parts may carry several names ("Side rail left, Side rail right").
+    // One name per part when the row has as many names as parts ("Side rail left, Side rail right"); otherwise all of
+    // them, never a guess at which part is which.
     for (let i = 0; i < r.quantity; i++)
-      g.items.push({ length: r.length, label: r.labels[Math.min(i, r.labels.length - 1)] });
+      g.items.push({
+        length: r.length,
+        labels: r.labels.length === r.quantity ? [r.labels[i]] : r.labels,
+      });
   }
   const out: LengthsGroup[] = [];
   for (const g of groups.values()) {
     const stock = [...stockLengths(g.materialId)].sort((a, b) => a - b);
     const longest = stock[stock.length - 1] ?? 0;
     const items = [...g.items].sort((a, b) => b.length - a.length);
-    const open: { stock: Mm; parts: { length: Mm; label: string }[]; used: Mm }[] = [];
+    const open: { stock: Mm; parts: LengthPart[]; used: Mm }[] = [];
     for (const it of items) {
       if (it.length > longest) {
         g.tooLong.push(it);

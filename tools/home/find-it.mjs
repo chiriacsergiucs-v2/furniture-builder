@@ -3,7 +3,15 @@
 // "Built in the app" list was removed at the user's request (backlog D02), so the script checks it is gone.
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/home/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow } from '../lib/steps.mjs';
 
@@ -18,13 +26,7 @@ for (const width of [1440, 375, 360]) {
   const phone = width < 500;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 812 : 900 } });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/home-${name}-${width}.png`, fullPage: true });
   // ADR-078: Home became the Projects place; its page heading is "Projects".
@@ -85,7 +87,7 @@ for (const width of [1440, 375, 360]) {
     'editor actions hidden on Home',
     !(await page.getByRole('button', { name: 'Parts CSV' }).isVisible()),
   );
-  check(width, 'no sideways scroll (empty)', await noSideScroll());
+  check(width, 'no sideways scroll (empty)', await noSideScroll(page));
   await shot('empty');
 
   // 2. Create a new project by visible text; it opens in the editor.
@@ -150,7 +152,7 @@ for (const width of [1440, 375, 360]) {
     (await savedRows.count()) === 2,
     `${await savedRows.count()} rows`,
   );
-  check(width, 'no sideways scroll (with projects)', await noSideScroll());
+  check(width, 'no sideways scroll (with projects)', await noSideScroll(page));
   await shot('saved');
   await page.getByRole('button', { name: /^Bucătărie test/ }).click();
   await page.locator('main.work').waitFor({ state: 'visible' });
@@ -175,7 +177,4 @@ for (const width of [1440, 375, 360]) {
   check(width, 'no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok).length;
-console.log(`${results.length - failed}/${results.length} passed`);
-process.exit(failed ? 1 : 0);
+await finish(browser, results);

@@ -47,6 +47,9 @@ export const ru_project = {
     'Измерено по стенам модели на высоте {n} мм над полом. Стены — прямые линии; толщина стен не учитывается.',
   "Taken from the model's floor. Walls are straight lines; wall thickness is ignored.":
     'Взято по полу модели. Стены — прямые линии; толщина стен не учитывается.',
+  'Replace the room with the one from the 3D model? Its doors, windows, outlets and backgrounds go too. The pieces stay.':
+    'Заменить комнату комнатой из 3D-модели? Её двери, окна, розетки и фоны тоже исчезнут. Изделия останутся.',
+  'Wall pictures from the 3D model': 'Картинки стен из 3D-модели',
   'Room made from the 3D model.': 'Комната создана из 3D-модели.',
   'Use this room': 'Использовать эту комнату',
   Retry: 'Повторить',

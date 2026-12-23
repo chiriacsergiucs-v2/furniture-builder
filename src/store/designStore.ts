@@ -52,6 +52,8 @@ import { replaceItem, replaceReport } from '../core/replace';
 import { catalogFamilies } from '../core/catalog';
 import { carryEdits, carryText, ownEdits, syncRef } from '../core/ownEdits';
 import { setProjectSetting, SETTING_LABEL, withSettings } from '../core/projectSettings';
+import { fitToBack, hasInfill, withoutStrayInfill } from '../core/infill';
+import { openBothSidesHangBlocked } from '../core/twoFaced';
 import { setWallHung } from '../core/wallHung';
 import { countRows, countSubject, stepCount } from '../core/counts';
 import { deepestAt, drill, drillIn, insidePiece, type Selection } from '../core/selectPath';
@@ -1227,11 +1229,21 @@ export const useDesign = create<State>((rawSet, get) => {
       const mounted =
         (kind === 'corner' && ('mount' in patch || 'mountHeight' in patch)) ||
         (kind === 'cabinet' && 'twoFaced' in patch);
-      commit({
+      const next: Design = {
         ...d,
         schemaVersion: mounted ? SCHEMA_VERSION : d.schemaVersion,
-        product: { ...d.product, params: { ...d.product.params, ...patch } } as Product,
-      });
+        // A piece given a back keeps no rear infill panel (ADR-293); the Inspector says so.
+        product: fitToBack({ ...d.product, params: { ...d.product.params, ...patch } } as Product),
+      };
+      // Open both sides has no back (ADR-292): an edit that gives it one, as Wall brackets does (ADR-318), is refused,
+      // since a design with both cannot be read back (N570).
+      const np = next.product;
+      if (np.kind === 'cabinet' && np.params.twoFaced && np.params.back !== 'none') {
+        const hung = np.params.mount === 'wall' ? openBothSidesHangBlocked(next) : null;
+        set({ notice: hung ?? t('Open both sides needs a piece with no back') });
+        return;
+      }
+      commit(next);
     },
     updateCabinet: (patch) => get().updateParams('cabinet', patch),
     updateDesk: (patch) => get().updateParams('desk', patch),
@@ -1360,8 +1372,15 @@ export const useDesign = create<State>((rawSet, get) => {
     },
     updateSpace: (id, fn) => {
       const d = get().design;
-      const product = mapProductSpace(d.product, id, fn);
-      if (product !== d.product) commit({ ...d, product });
+      // A space given other contents is no longer a closed cell (N573).
+      const product = mapProductSpace(d.product, id, (s) => withoutStrayInfill(fn(s)));
+      if (product === d.product) return;
+      // A closed cell is a schemaVersion 19 field (ADR-293).
+      commit({
+        ...d,
+        schemaVersion: hasInfill(product) ? SCHEMA_VERSION : d.schemaVersion,
+        product,
+      });
     },
     stepCount: (key, delta) => {
       const { design, selectedId } = get();

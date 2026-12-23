@@ -2,12 +2,10 @@
  * A minimal .xlsx writer: one worksheet of numbers and inline strings, stored in a .zip with `zipStore` (ADR-121), so no
  * dependency is needed. No styles, formulas or shared strings. Pure; the same rows give the same bytes.
  */
+import { escapeHtml } from './escapeHtml';
 import { zipStore } from './zip';
 
 export type XlsxCell = string | number | null;
-
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** The column letters of a 0-based column index (0 → A, 25 → Z, 26 → AA). */
 export function columnName(i: number): string {
@@ -26,7 +24,7 @@ function sheetXml(rows: readonly (readonly XlsxCell[])[]): string {
           const ref = `${columnName(c)}${r + 1}`;
           return typeof v === 'number'
             ? `<c r="${ref}"><v>${v}</v></c>`
-            : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+            : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeHtml(v)}</t></is></c>`;
         })
         .join('');
       return `<row r="${r + 1}">${cells}</row>`;
@@ -67,7 +65,7 @@ export function xlsxWorkbook(
       'xl/workbook.xml',
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-        `<sheets><sheet name="${esc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+        `<sheets><sheet name="${escapeHtml(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     ],
     [
       'xl/_rels/workbook.xml.rels',

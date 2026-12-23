@@ -8,6 +8,39 @@ import { describe, expect, it } from 'vitest';
 import { openSheet, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('fill the room at %ipx (find-it, ADR-173)', (width) => {
+  it('Room type → Bedroom fills the walls with wardrobes; the kitchen choices are not asked (G-446)', async () => {
+    const { user } = await renderApp(width);
+    await user.click(screen.getByLabelText('More'));
+    await user.click(await screen.findByRole('button', { name: /New…/ }));
+    const start = await screen.findByRole('dialog', { name: 'Start something new' });
+    await user.click(within(start).getByRole('button', { name: /^Fill the room/ }));
+    const dlg = await screen.findByRole('dialog', { name: 'Fill the room' });
+    const type = within(dlg).getByRole('radiogroup', { name: 'Room type' });
+    expect(within(type).getByRole('radio', { name: 'Kitchen' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    await user.click(within(type).getByRole('radio', { name: 'Bedroom' }));
+    await user.click(within(dlg).getByRole('button', { name: 'Next' }));
+    expect((within(dlg).getByLabelText('Depth') as HTMLInputElement).value).toBe('600');
+    expect(within(dlg).queryByLabelText('Tall cabinet depth')).toBeNull();
+    const walls = within(dlg).getByRole('group', { name: 'Walls to fill' });
+    for (const name of [/^Wall 2,/, /^Wall 3,/, /^Wall 4,/])
+      await user.click(within(walls).getByRole('checkbox', { name }));
+    await user.click(within(dlg).getByRole('button', { name: 'Show suggestions' }));
+    expect((await within(dlg).findAllByText(/^Wall 1: \d wardrobes$/)).length).toBeGreaterThan(0);
+    await user.click(within(dlg).getAllByRole('button', { name: 'Refine' })[0]);
+    expect(within(dlg).getByLabelText('Tall cabinet height')).toBeTruthy();
+    expect(within(dlg).queryByRole('radiogroup', { name: 'Corner cabinet' })).toBeNull();
+    expect(within(dlg).queryByRole('checkbox', { name: 'Add an island' })).toBeNull();
+    await user.click(within(dlg).getByRole('button', { name: 'Suggest again' }));
+    await user.click((await within(dlg).findAllByRole('button', { name: 'Use this mix' }))[0]);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Fill the room' })).toBeNull());
+    const { useDesign } = await import('../../src/store/designStore');
+    const items = useDesign.getState().project!.items;
+    expect(items.length).toBeGreaterThan(1);
+    expect(items.every((i) => /^Wardrobe \d+$/.test(i.design.name))).toBe(true);
+  });
+
   it('New… → Fill the room → suggestions → Use this mix → a project with a room; ⋯ → Fill the room… adds a mix', async () => {
     const { user } = await renderApp(width);
     await user.click(screen.getByLabelText('More'));

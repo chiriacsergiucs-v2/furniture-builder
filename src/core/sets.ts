@@ -18,8 +18,12 @@ import {
   type RunHandle,
   type RunRequest,
   type RunSink,
+  TRIM_KINDS,
+  type RunPart,
+  type TrimKind,
 } from './projectDoc';
 import { pruneRunExtras } from './projectRuns';
+import { planRuns, requestCandidates } from './projectWorktops';
 import { evaluateVariables, readTarget, writeTarget } from './variables';
 import type { Design } from './types';
 import type { VariableSet } from './setRoom';
@@ -474,6 +478,40 @@ function syncRunExtras(before: Project, next: Project, members: Set<string>): Pr
 }
 
 /**
+ * The project with run parts carried over from another size of its pieces (G-734): each is planned again, so it fits
+ * the pieces, and keeps its own board (a trim's board is its request's, ADR-075). `before` is the project at the old
+ * sizes: where the new ones split or join its runs, the parts of the new runs are kept for each kind their old run had
+ * (N573), except one the old runs could already have and did not. One that can no longer be made is left out.
+ */
+function withRunParts(project: Project, stored: RunPart[], before: Project): Project {
+  if (!stored.length) return project;
+  const plan = (p: Project) => planRuns({ ...p, runParts: stored }, { sides: true }).parts;
+  const planned = plan(project);
+  const byKey = new Map(planned.map((r) => [r.key, r]));
+  const isTrim = (r: RunPart) => TRIM_KINDS.includes(r.kind as TrimKind);
+  const runParts = stored.flatMap((was) => {
+    const r = byKey.get(was.key);
+    return r ? [isTrim(r) ? r : { ...r, material: was.material }] : [];
+  });
+  const storedKeys = new Set(stored.map((r) => r.key));
+  const fresh = planned.filter((r) => !isTrim(r) && !storedKeys.has(r.key));
+  if (fresh.length) {
+    const possible = new Set(plan(before).map((r) => r.key));
+    const runs = requestCandidates(before).runs;
+    const meets = (a: string[], b: string[] = []) => a.some((id) => b.includes(id));
+    for (const r of fresh) {
+      const from = r.from ?? [];
+      const near = [from, ...runs.filter((run) => meets(run, from))].flat();
+      const same = stored.filter((o) => o.kind === r.kind && meets(near, o.from));
+      if (!same.length || (possible.has(r.key) && same.every((o) => byKey.has(o.key)))) continue;
+      const was = same.find((o) => meets(from, o.from)) ?? same[0];
+      runParts.push({ ...r, material: was.material });
+    }
+  }
+  return { ...project, runParts };
+}
+
+/**
  * The whole project at a set's values as its own project (ADR-167): every piece not in a set plus the set's
  * duplicates at their originals' positions, the set's values as set 1, no sets, the room, settings, groups and run
  * requests pruned to the surviving pieces. New ids (ADR-011). Null for an unknown or incomplete set.
@@ -495,7 +533,8 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
   for (const c of chosen) idMap.set(c.from.id, newId());
   const mapId = (id: string) => idMap.get(id) ?? id;
   const dupToFrom = new Map(chosen.map((c) => [c.item.id, c.from.id]));
-  const items: ProjectItem[] = chosen.map(({ from, item }) => {
+  /** `item` in the copy, in the place of its set-1 piece `from`. */
+  const copyOf = ({ from, item }: { from: ProjectItem; item: ProjectItem }): ProjectItem => {
     const { set: _s, ...rest } = structuredClone(item);
     void _s;
     const placement =
@@ -512,7 +551,8 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
       position: { ...from.position },
       ...(placement ? { placement } : {}),
     };
-  });
+  };
+  const items = chosen.map(copyOf);
   const ids = new Set(items.map((i) => i.id));
   const keep = (list: string[]) => list.map(mapId).filter((x) => ids.has(x));
   /** A run part key (`kind|id,id`) over the new ids; null when one of its pieces is not in the copy. */
@@ -536,15 +576,17 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
     expr: set.values[v.id] ?? v.expr,
   }));
   const stamp = now.toISOString();
-  const {
-    variableSets: _vs,
-    runParts: _rp,
-    runPartsRemoved: _rr,
-    ...rest
-  } = structuredClone(project);
+  const { variableSets: _vs, runParts, runPartsRemoved, ...rest } = structuredClone(project);
   void _vs;
-  void _rp;
-  void _rr;
+  /** Stored run parts over the new ids; those of a piece that is not in the copy are left out. */
+  const moved = (runParts ?? []).flatMap((rp) => {
+    const key = mapKey(rp.key ?? rp.id);
+    if (!key) return [];
+    const { changed: _c, ...part } = rp;
+    void _c;
+    return [{ ...part, id: key, key, ...(rp.from ? { from: keep(rp.from) } : {}) }];
+  });
+  const removed = (runPartsRemoved ?? []).flatMap((k) => mapKey(k) ?? []);
   const next: Project = {
     ...rest,
     id: newId(),
@@ -623,5 +665,9 @@ export function projectFromSet(project: Project, setId: string, now = new Date()
         }
       : {}),
   };
-  return pruneModelBases(pruneRunExtras(pruneGroups(next)));
+  const pruned = pruneModelBases(pruneRunExtras(pruneGroups(next)));
+  const copy = { ...pruned, ...(removed.length ? { runPartsRemoved: removed } : {}) };
+  // The same copy at set 1's sizes: the runs the stored run parts were made for.
+  const before = { ...copy, items: chosen.map(({ from }) => copyOf({ from, item: from })) };
+  return withRunParts(copy, moved, before);
 }

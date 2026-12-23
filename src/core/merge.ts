@@ -7,7 +7,7 @@
 import { t as tx } from '@furniture-builder/i18n';
 import { fr, mm, newId, SCHEMA_VERSION } from './design';
 import { mergeConnections } from './connections';
-import { placeItem } from './projectPlace';
+import { placeItem, widthAxis } from './projectPlace';
 import { type Placement } from './placement';
 import { type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
 import { sizeOn, startOn } from './geometry';
@@ -22,15 +22,6 @@ interface MergeCandidate {
   issues: string[];
 }
 
-/** Width axis in the room for a quarter turn, and whether the piece's own left→right runs towards + on it. */
-const widthAxis = (r: QuarterTurn): { axis: 'x' | 'z'; forward: boolean } =>
-  r === 0
-    ? { axis: 'x', forward: true }
-    : r === 90
-      ? { axis: 'z', forward: false }
-      : r === 180
-        ? { axis: 'x', forward: false }
-        : { axis: 'z', forward: true };
 const other = (a: 'x' | 'z'): 'x' | 'z' => (a === 'x' ? 'z' : 'x');
 /** The plane of the back in the room: backs face −z at 0°, −x at 90°, +z at 180°, +x at 270°. */
 const backPlane = (b: Box, r: QuarterTurn): Mm =>

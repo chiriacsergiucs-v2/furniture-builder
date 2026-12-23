@@ -5,7 +5,7 @@
 // was the canvas editor's card). Now the sheet follows to Division (Stacked chosen) and drops to Half, so the drawing
 // shows the split.
 import { mkdirSync } from 'node:fs';
-import { launchBrowser, makeChecker, outDir, previewUrl } from '../lib/harness.mjs';
+import { launchBrowser, makeChecker, outDir, previewUrl, finish } from '../lib/harness.mjs';
 import { sheetStop, sheetTo } from '../lib/steps.mjs';
 
 const url = previewUrl();
@@ -104,7 +104,4 @@ for (const width of [360, 412]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} PASS`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

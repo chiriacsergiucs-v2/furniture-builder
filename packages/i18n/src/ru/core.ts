@@ -73,7 +73,7 @@ export const ru_core = {
   'Worktop over {names}': 'Столешница над {names}',
   'Crown over {names}': 'Карниз над {names}',
   'Pelmet over {names}': 'Нижний карниз под {names}',
-  'Ceiling filler over {names}': 'Вставка до потолка над {names}',
+  'Ceiling filler over {names}': 'Добор до потолка над {names}',
   '{name} is not a wall or tall unit facing the room':
     '{name} — не навесной и не высокий модуль, обращённый в комнату',
   'the pieces are not side by side': 'изделия не стоят рядом',
@@ -91,6 +91,8 @@ export const ru_core = {
   'Project plinth height must be 0 to 500 mm': 'Высота цоколя проекта должна быть от 0 до 500 мм',
   'The rail gap needs project schemaVersion {v}': 'Зазору под шину нужна версия схемы проекта {v}',
   'Project rail gap must be 0 to {max} mm': 'Зазор под шину в проекте должен быть от 0 до {max} мм',
+  '{name} is open on both sides; choose another back before hanging it on a wall rail':
+    'Изделие «{name}» открыто с двух сторон; выберите другую заднюю стенку, прежде чем вешать его на шину',
   '{name} cannot hang on a wall rail': '«{name}» нельзя повесить на настенную шину',
   'Rail gap behind the back': 'Зазор под шину за задней стенкой',
   '{name}: its back is set in {inset} mm, less than the {gap} mm rail gap; the wall rail may not fit behind it.':

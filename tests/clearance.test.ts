@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/core/build';
-import { localClearances } from '../src/core/clearance';
+import { localClearances, openingsMeet, type Clearance } from '../src/core/clearance';
 import { templates } from '../src/core/design';
 import {
   buildProjectModel,
@@ -217,5 +217,70 @@ describe('door swing arc (G-011)', () => {
     // Facing +x, the door's left edge (seen from the front) is at the far z end of its box.
     expect(c.arc?.pivot).toEqual([c.box.x, c.box.z + c.box.d]);
     expect(c.arc?.r2).toBe(c.box.d * c.box.d);
+  });
+});
+
+describe('two door swings (G-612)', () => {
+  /** A door swing of width `w` with its hinge at `pivot`, opening towards `sx`, `sz`. */
+  const swing = (pivot: [number, number], w: number, sx: 1 | -1, sz: 1 | -1): Clearance => ({
+    panelId: 'p',
+    label: 'Door',
+    need: w,
+    box: {
+      x: sx > 0 ? pivot[0] : pivot[0] - w,
+      y: 0,
+      z: sz > 0 ? pivot[1] : pivot[1] - w,
+      w,
+      h: 700,
+      d: w,
+    },
+    arc: { pivot, r2: w * w },
+  });
+
+  it('boxes that share only the corners outside both quarter circles do not meet', () => {
+    // Two 500 doors facing each other, hinged at opposite ends, their boxes 60 mm into each other.
+    const a = swing([0, 0], 500, 1, 1);
+    expect(openingsMeet(a, swing([1000 - 60, 1000 - 60], 500, -1, -1))).toBe(false);
+    expect(openingsMeet(a, swing([700, 700], 500, -1, -1))).toBe(true);
+    // Touching at one point is not meeting; one millimetre more is.
+    expect(openingsMeet(a, swing([600, 800], 500, -1, -1))).toBe(false);
+    expect(openingsMeet(a, swing([599, 800], 500, -1, -1))).toBe(true);
+  });
+
+  it('agrees with a point by point search', () => {
+    const inside = (c: Clearance, x: number, z: number) =>
+      x > c.box.x &&
+      x < c.box.x + c.box.w &&
+      z > c.box.z &&
+      z < c.box.z + c.box.d &&
+      (x - c.arc!.pivot[0]) ** 2 + (z - c.arc!.pivot[1]) ** 2 < c.arc!.r2;
+    let seed = 7;
+    const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const sign = () => (rnd(2) ? 1 : -1);
+    let met = 0;
+    for (let i = 0; i < 400; i++) {
+      const a = swing([0, 0], 20 + rnd(30), sign(), sign());
+      const b = swing([rnd(80) - 40, rnd(80) - 40], 20 + rnd(30), sign(), sign());
+      let found = false;
+      for (let x = -50; x <= 50 && !found; x += 0.5)
+        for (let z = -50; z <= 50 && !found; z += 0.5)
+          found = inside(a, x + 0.25, z + 0.25) && inside(b, x + 0.25, z + 0.25);
+      if (found) met++;
+      // The search can miss a sliver thinner than its step, never the other way round.
+      if (found) expect(openingsMeet(a, b)).toBe(true);
+      const smaller = { ...b, arc: { ...b.arc!, r2: (b.box.w - 1.5) ** 2 } };
+      const boxes =
+        a.box.x < b.box.x + b.box.w &&
+        b.box.x < a.box.x + a.box.w &&
+        a.box.z < b.box.z + b.box.d &&
+        b.box.z < a.box.z + a.box.d;
+      if (boxes && !found && b.box.w > 2) {
+        const deep =
+          Math.min(a.box.x + a.box.w, b.box.x + b.box.w) - Math.max(a.box.x, b.box.x) > 2 &&
+          Math.min(a.box.z + a.box.d, b.box.z + b.box.d) - Math.max(a.box.z, b.box.z) > 2;
+        if (deep) expect(openingsMeet(a, smaller)).toBe(false);
+      }
+    }
+    expect(met).toBeGreaterThan(50);
   });
 });

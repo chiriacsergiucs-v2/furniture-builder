@@ -194,7 +194,8 @@ function trLoose(text: string): string | undefined {
  */
 export function tr(text: string, params?: Params): string {
   if (lang === 'ru') {
-    const v = RU_ALL[text] ?? (params ? undefined : trLoose(text));
+    // `hasRu`: a user's piece named "constructor" is not a key of the table.
+    const v = hasRu(text) ? RU_ALL[text] : params ? undefined : trLoose(text);
     if (v !== undefined) {
       const out = format(v, params);
       if (!params && out !== text) {

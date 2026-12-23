@@ -3,18 +3,24 @@
  * the project's rail gap, so the rail and its brackets fit behind it. Pure; never changes its input.
  */
 import { t } from '@furniture-builder/i18n';
+import { fitToBack, hasRearInfill } from './infill';
 import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION } from './design';
+import { kitBlocked } from './kit';
 import type { Placement, Project } from './projectDoc';
 import { pieceRailGap } from './railGap';
-import type { Design, Mm } from './types';
+import { openBothSidesHangBlocked } from './twoFaced';
+import type { Design, Mm, Product } from './types';
 
 /** Whether the piece can hang on a rail: cabinets and corner units (ADR-025, ADR-177). */
 const canHang = (d: Design): boolean => d.product.kind === 'cabinet' || d.product.kind === 'corner';
 
-/** The piece hung on the wall rail: mount wall, back set in by `gap`. Unchanged when it cannot hang or already is. */
+/**
+ * The piece hung on the wall rail: mount wall, back set in by `gap`. Unchanged when it cannot hang (Open both sides
+ * has no back to set in, ADR-292) or already is.
+ */
 export function withWallHung(d: Design, gap: Mm): Design {
   const p = d.product;
-  if (p.kind !== 'cabinet' && p.kind !== 'corner') return d;
+  if ((p.kind !== 'cabinet' && p.kind !== 'corner') || openBothSidesHangBlocked(d)) return d;
   const q = p.params;
   if (
     q.mount === 'wall' &&
@@ -32,7 +38,8 @@ export function withWallHung(d: Design, gap: Mm): Design {
   };
   // A corner's mount is a design schemaVersion 7 field (ADR-177): saved at the current version, as the store does.
   const version = p.kind === 'corner' ? { schemaVersion: SCHEMA_VERSION } : {};
-  return { ...d, ...version, product: { ...p, params } } as Design;
+  // The back it now has leaves no rear panel (ADR-293) and no Open both sides (ADR-292).
+  return { ...d, ...version, product: fitToBack({ ...p, params } as Product) } as Design;
 }
 
 /** The piece standing on the floor again; its back is left as it is. Unchanged when it cannot hang or already stands. */
@@ -65,9 +72,10 @@ interface HangResult {
 
 /**
  * Hang (or stand) the listed pieces (ADR-318): each cabinet or corner unit is marked with the project's rail gap (its
- * definition list's, when the list sets one, ADR-307); the other kinds are skipped with a reason. A piece on the floor
- * goes up to its mount height and a hung one comes down to the floor; a piece placed on another keeps its place. Pieces
- * already so are neither applied nor skipped. Never changes `project`.
+ * definition list's, when the list sets one, ADR-307); the other kinds, a piece Open both sides
+ * and a piece locked in a kit are skipped with a reason. A piece on the floor goes up to its mount height and a hung
+ * one comes down to the floor; a piece placed on another keeps its place. Pieces already so are neither applied nor
+ * skipped. Never changes `project`.
  */
 export function setWallHung(project: Project, ids: readonly string[], on: boolean): HangResult {
   const applied: string[] = [];
@@ -78,11 +86,27 @@ export function setWallHung(project: Project, ids: readonly string[], on: boolea
       skipped.push(t('{name} cannot hang on a wall rail', { name: it.design.name }));
       return it;
     }
+    const open = on ? openBothSidesHangBlocked(it.design) : null;
+    if (open) {
+      skipped.push(open);
+      return it;
+    }
     const gap = pieceRailGap(project, it.id);
     const design = on ? withWallHung(it.design, gap) : withFloorStanding(it.design);
+    const kit = kitBlocked(it.design, design);
+    if (kit) {
+      skipped.push(t('{name}: {message}', { name: it.design.name, message: kit }));
+      return it;
+    }
     const placement = placedFor(it.placement, design);
     if (design === it.design && placement === it.placement) return it;
     applied.push(it.design.name);
+    if (hasRearInfill(it.design.product.params) && !hasRearInfill(design.product.params))
+      skipped.push(
+        t('{name}: its closed panels on the rear were removed, the piece now has a back.', {
+          name: it.design.name,
+        }),
+      );
     return { ...it, design, placement };
   });
   return { project: applied.length ? { ...project, items } : project, applied, skipped };

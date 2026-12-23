@@ -45,6 +45,7 @@ export type {
   Front,
   FrontStyle,
   Handle,
+  InfillFace,
   LoosePanel,
   PanelLie,
   PanelParams,

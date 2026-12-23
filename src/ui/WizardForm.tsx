@@ -22,6 +22,7 @@ import {
 } from '../core/wizard/engine';
 import { generatorAt, type Suggestion } from '../core/wizard/suggest';
 import type { Answers, AnswerValue, StepDef } from '../core/wizard/types';
+import { BASICS } from '../core/wizard/steps';
 import { t, tr } from '@furniture-builder/i18n';
 import { useUi, type WizardDraft } from '../store/uiStore';
 import { ErrorAlert, InfoTip, Steps } from './controls';
@@ -31,6 +32,7 @@ import {
   FieldInput,
   PartsSummary,
   PreviewPicture,
+  finishedDepthHint,
   ProblemList,
   Suggestions,
   commitLabel,
@@ -64,6 +66,7 @@ export function WizardForm({
   const r = resolve(a);
   const steps = visibleSteps(a);
   const c = check(a);
+  const depthHint = finishedDepthHint(a, r, c, steps);
   // Before a type is chosen only the type radios and the Checks show: the other sections belong to a type.
   const sections = steps.filter((s) => s.id !== REVIEW && (s.id === TYPE || !!a.type));
   const hasError = (id: string) => c.problems.some((p) => p.step === id && p.severity === 'error');
@@ -187,7 +190,7 @@ export function WizardForm({
     );
   };
   const review = steps.find((s) => s.id === REVIEW);
-  // Before a type is chosen the type error stays quiet (ADR-191): counted and listed (ADR-310), not shown as red.
+  // Before a type is chosen the missing type is a hint (ADR-191): listed under Checks, neither red nor counted (G-726).
   const quietErrors = typeUntouched;
   const sizeLine = c.model
     ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
@@ -236,7 +239,7 @@ export function WizardForm({
             <p className="sr-only" role="status" aria-live="polite">
               {spokenSize}
             </p>
-            {/* Every problem of every section is counted here and listed under Checks (ADR-008). */}
+            {/* Every problem of every section is counted here once a type is chosen, and listed under Checks (ADR-008). */}
             <button
               type="button"
               className={`btn sm ${quietErrors ? '' : c.errors ? 'wz-count-error' : ''}`}
@@ -254,9 +257,11 @@ export function WizardForm({
                 }
                 className="sm"
               />
-              {c.problems.length
-                ? t('Checks: {n|# problem|# problems}', { n: c.problems.length })
-                : t('No problems found.')}
+              {typeUntouched
+                ? t('Checks')
+                : c.problems.length
+                  ? t('Checks: {n|# problem|# problems}', { n: c.problems.length })
+                  : t('No problems found.')}
             </button>
           </div>
         </aside>
@@ -339,6 +344,7 @@ export function WizardForm({
                     set={set}
                     problems={problems.filter((p) => p.field === f.id).map((p) => p.message)}
                     quiet={isType && typeUntouched}
+                    sizeHint={s.id === BASICS && f.id === 'depth' ? depthHint : undefined}
                   />
                 ))}
                 {others.length > 0 && <ProblemList problems={others} />}
@@ -393,7 +399,7 @@ export function WizardForm({
               )}
               {a.type && (
                 <>
-                  <AnswersList a={a} r={r} steps={steps} onEdit={jump} />
+                  <AnswersList a={a} r={r} steps={steps} onEdit={jump} depthHint={depthHint} />
                   <PartsSummary c={c} />
                 </>
               )}

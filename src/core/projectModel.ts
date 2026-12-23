@@ -2,13 +2,13 @@
 import { planRuns, requestName, worktopJointChecks, worktopJointCuts } from './projectWorktops';
 import { trimProfileChecks, worktopEdgeChecks } from './projectProfiles';
 import { compatChecks } from './compat';
-import { reachesArc, type Clearance } from './clearance';
+import { openingsMeet, reachesArc, type Clearance } from './clearance';
 import { BODY_CODES, envelopeChecks, worse, type ClearanceZone } from './envelopes';
 import { boxInside, outlineIssues, outletDistanceChecks, roomChecks, serviceChecks } from './room';
 import { setRooms } from './setRoom';
 import { variableDiagnostics } from './variables';
 import { bandFor, bandText } from './materials';
-import { sheetOf } from './design';
+import { DEFAULT_KERF, sheetOf } from './design';
 import {
   cutDimensions,
   enclosing,
@@ -27,7 +27,8 @@ import { modelBox, modelChecks, type ModelItem } from './model3d';
 import type { Box, Diagnostic, FurnitureModel, HardwareItem, Material, Mm, Panel } from './types';
 import { t, tr } from '@furniture-builder/i18n';
 import { type PlacedPiece, placeItem } from './projectPlace';
-import { type Project, requestKey } from './projectDoc';
+import { type Project, projectLeftoversOf, requestKey } from './projectDoc';
+import { sheetFitWarnings } from './sheetFit';
 import { hungBackInset, pieceRailGap } from './railGap';
 import { joinRunRails, railRuns } from './wallRails';
 import {
@@ -150,9 +151,10 @@ export function buildProjectModel(input: Project): ProjectModel {
         quantity: h.quantity * pc.item.quantity,
       });
     // A piece's own warnings reach the project's checks and prints (ADR-258), named by the piece; its errors are
-    // summarised below. Panel ids follow the project's `item:panel` form.
+    // summarised below. Panel ids follow the project's `item:panel` form. Parts too large for a sheet are checked again
+    // below, against the project's own sheets and leftovers (N572).
     for (const d of pc.model.diagnostics)
-      if (d.severity === 'warning') {
+      if (d.severity === 'warning' && d.code !== 'part-over-sheet') {
         const carried: Diagnostic = {
           ...d,
           message: t('{name}: {message}', { name: tr(pc.item.design.name), message: d.message }),
@@ -296,6 +298,24 @@ export function buildProjectModel(input: Project): ProjectModel {
         nodeId: `run:${rp.id}`,
       });
   }
+  // Parts no sheet of the merged board can hold (N572): each piece's, then the common panels and run parts.
+  const fit = (list: Panel[]) =>
+    sheetFitWarnings(list, materials, project.cutting?.kerf ?? DEFAULT_KERF, (m) =>
+      projectLeftoversOf(project, m.id),
+    );
+  pieces.forEach((pc, n) => {
+    for (const d of fit(piecePanels[n])) {
+      const named: Diagnostic = {
+        ...d,
+        message: t('{name}: {message}', { name: tr(pc.item.design.name), message: d.message }),
+        nodeId: pc.item.id,
+        itemIds: [pc.item.id],
+      };
+      PIECE_WARNINGS.add(named);
+      diagnostics.push(named);
+    }
+  });
+  diagnostics.push(...fit(piecePanels.slice(pieces.length).flat()));
   diagnostics.push(
     ...cutoutChecks(project, placedById, 'sink'),
     ...cutoutChecks(project, placedById, 'hob'),
@@ -713,10 +733,12 @@ function openingChecks(
   for (let a = 0; a < pieces.length; a++)
     for (let b = a + 1; b < pieces.length; b++) {
       const clash = pieces[a].clearances.find((x) =>
-        pieces[b].clearances.some((y) => overlaps(x.box, y.box)),
+        pieces[b].clearances.some((y) => overlaps(x.box, y.box) && openingsMeet(x, y)),
       );
       if (!clash) continue;
-      const other = pieces[b].clearances.find((y) => overlaps(clash.box, y.box))!;
+      const other = pieces[b].clearances.find(
+        (y) => overlaps(clash.box, y.box) && openingsMeet(clash, y),
+      )!;
       diagnostics.push({
         severity: 'warning',
         code: 'openings-clash',

@@ -19,7 +19,7 @@ import { askText } from './Confirm';
 import { GuidanceTip, InfoTip, rovingKeys, rovingTab } from './controls';
 import { Icon } from './icons';
 import { cutlistCsvRo } from '../core/ro';
-import { regencyOrderXlsx } from '../core/regencyOrder';
+import { regencyOrderXlsx, regencyUnmapped } from '../core/regencyOrder';
 import { printPieceNames } from '../core/catalog/printName';
 import { download, fileName } from './shell/files';
 import { useUi } from '../store/uiStore';
@@ -135,7 +135,10 @@ function Parts() {
     if (answer === null) return;
     const n = /^\d+$/.test(answer.trim()) ? Number(answer.trim()) : -1;
     if (n < 0 || n > total) {
-      useDesign.setState({ notice: t('Enter a whole number from 0 to {n}.', { n: total }) });
+      useUi.getState().setNotice({
+        ok: false,
+        text: t('Enter a whole number from 0 to {n}.', { n: total }),
+      });
       return;
     }
     setOwned(key, n);
@@ -153,6 +156,7 @@ function Parts() {
     return bs.some((b) => b.unnamed) && bs.every((b) => !b.bands.length && !b.fronts.length);
   }, [byMat]);
   const total = rows.reduce((n, r) => n + r.quantity, 0);
+  const noRegencyCode = regencyUnmapped(view.cutRows);
 
   const setPrinting = useUi((s) => s.setPrinting);
   const printWith = useUi((s) => s.printWith);
@@ -218,7 +222,7 @@ function Parts() {
                 view.mode === 'project' && project
                   ? printPieceNames(project.items.map((i) => i.design))
                   : undefined,
-              ).bytes,
+              ),
               'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             )
           }
@@ -281,6 +285,14 @@ function Parts() {
           {t('Sizes are finished sizes; edges marked for banding.')}
         </InfoTip>
       </p>
+      {!blocked && noRegencyCode > 0 && (
+        <p className="hint warn">
+          {t(
+            'Regency order: {n|# row has|# rows have} banded edges without a Regency code; those edge cells stay empty.',
+            { n: noRegencyCode },
+          )}
+        </p>
+      )}
       {!!view.fixings?.tooShort && (
         <p className="hint warn">
           {t(
@@ -495,7 +507,9 @@ function Lengths() {
               <tr key={i}>
                 <td className="num">{b.stock}</td>
                 <td className="labels">
-                  {b.parts.map((p) => `${p.length} (${tr(p.label)})`).join(' + ')}
+                  {b.parts
+                    .map((p) => `${p.length} (${p.labels.map((l) => tr(l)).join(' / ')})`)
+                    .join(' + ')}
                 </td>
                 <td className="num">{b.waste}</td>
               </tr>
@@ -506,7 +520,7 @@ function Lengths() {
                 <td className="labels">
                   {t('{length} ({part}) is longer than any length you buy', {
                     length: p.length,
-                    part: tr(p.label),
+                    part: p.labels.map((l) => tr(l)).join(' / '),
                   })}
                 </td>
                 <td />

@@ -109,6 +109,8 @@ export interface CatalogVariant {
   highlight?: true;
   /** Inserted as a kit: only the outer size and the boards stay editable (ADR-298). */
   kit?: true;
+  /** Adding it asks how its closed panels face (ADR-294): alternating, all front, all rear or both. */
+  closedPanels?: true;
 }
 
 /** `safety`: built, but every variant waits for safety values the user confirms (ADR-035). */

@@ -335,9 +335,21 @@ describe('sync engine with a fake server (ADR-129, ADR-137)', () => {
     const d2 = templates[1].create();
     await saveDesign(d2);
     await client.sync();
-    await client.signOut(u2.id, true);
+    expect(await client.signOut(u2.id, true)).toBe(0);
     expect(await db.designs.get(d2.id)).toBeUndefined();
     expect(await db.designs.get(d.id)).toBeDefined(); // the other account's copy is not touched
+  });
+
+  it('sign out with removal keeps a copy whose last changes are not in the account yet', async () => {
+    const { user } = await signedIn();
+    const [synced, edited] = [templates[0].create(), templates[1].create()];
+    await saveDesign(synced);
+    await saveDesign(edited);
+    await client.sync();
+    await saveDesign({ ...edited, name: 'Edited offline' });
+    expect(await client.signOut(user.id, true)).toBe(1);
+    expect(await db.designs.get(synced.id)).toBeUndefined();
+    expect((await db.designs.get(edited.id))?.name).toBe('Edited offline');
   });
 
   it('export my data gives the account’s items; delete my account removes them all (ADR-130)', async () => {

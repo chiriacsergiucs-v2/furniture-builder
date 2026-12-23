@@ -838,6 +838,44 @@ export function buildCabinet(
     switch (s.kind) {
       case 'empty': {
         const a = s.appliance;
+        if (s.infill) {
+          // A closed cell (ADR-293): one fixed panel per closed face, the size of the opening, in the carcass board,
+          // flush with the edges round it. Its edges meet the cell's own panels, so none is banded.
+          if (s.front || a)
+            err(
+              'infill-front',
+              tx(
+                'A closed cell cannot also have a front or an appliance niche: remove the front, the niche or the closed panel.',
+              ),
+              s.id,
+            );
+          const faces = s.infill === 'both' ? (['front', 'rear'] as const) : [s.infill];
+          if (p.back !== 'none' && faces.some((f) => f === 'rear'))
+            err('infill-back', tx('A closed panel on the rear needs a piece with no back.'), s.id);
+          else if (ip.d < faces.length * t)
+            err('space-too-small', tx('This space has no room left inside it.'), s.id);
+          else
+            for (const f of faces) {
+              add(
+                s.id,
+                'infill',
+                'Infill panel',
+                body.id,
+                box(ip.x, ip.y, f === 'front' ? ip.z + ip.d - t : ip.z, ip.w, ip.h, t),
+                'z',
+                'y',
+                [],
+                f === 'front' ? 0 : 1,
+              );
+              hw({
+                nodeId: s.id,
+                kind: 'infill-fixing',
+                label: 'Infill fixing — choose',
+                quantity: 1,
+                note: 'user-specified: choose dowels, screws or glue for the closed panel',
+              });
+            }
+        }
         if (!a) return;
         if (a.w > ip.w || a.h > ip.h || a.d > ip.d)
           err(

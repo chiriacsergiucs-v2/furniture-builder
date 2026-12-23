@@ -188,17 +188,9 @@
         "nodeId": "mobila-sus-1-p",
         "kind": "wall-rail",
         "label": "Wall rail for hanging brackets",
-        "quantity": 2,
-        "sizeMm": 805,
-        "note": "cut to cabinet width"
-      },
-      {
-        "nodeId": "mobila-sus-2-p",
-        "kind": "wall-rail",
-        "label": "Wall rail for hanging brackets",
         "quantity": 1,
-        "sizeMm": 1610,
-        "note": "cut to cabinet width"
+        "sizeMm": 3220,
+        "note": "one rail for side-by-side wall-hung units; cut to the run length"
       }
     ]
   },

@@ -3758,6 +3758,20 @@ highest id in either file.
 - Issue: Only carcass joints show drilling positions.
 - Fix: Add user-value drilling positions to the other joint types, one at a time.
 
+### G-446: Fill the room fills kitchen walls only
+
+- Status: Done (N591: Room type Kitchen, Bedroom or Home office, `tests/roomfill.test.ts`, `tests/find-it/roomfill.test.tsx`, 2026-12-23)
+- Origin: ADR-210, 2026-11-06; agent scoped it out (G-025's pick adds room presets, not new wizard room types)
+- Missing: Fill the room suggests kitchen cabinets only; bedroom (wardrobes) and office (desk, bookcases) walls come only from ADR-210's fixed room presets.
+- Request: The 14 features you selected at 21:28 (context, not a quote)
+- Questions: Should Fill the room offer a room type (Kitchen, Bedroom, Home office) that fills walls with that room's families?
+- Suggested pick: A Room type choice on the Room step, filling walls from the families of that room (estimate: effort +40%, value +15%).
+- Work: Medium-high
+- Impact: Medium
+- Necessity: Low
+- Issue: Fill the room cannot fill a bedroom or office.
+- Fix: Add a room type to Fill the room that picks the families it fills with.
+
 ### G-452: Desktop mode switch in the top bar
 
 - Status: Done (N397)
@@ -3821,6 +3835,15 @@ highest id in either file.
 - Request: Not asked; ADR-108 rule: each find-it run starts from the bare app.
 - Questions: None; it is a test-helper bug. Other find-it tests may depend on the leaked data.
 - Suggested pick: Set Dexie.dependencies.indexedDB to a fresh factory in renderApp, then fix any find-it test that relied on leftover data. (estimate: effort +4 %, value +3 %)
+
+### G-467: Door near a corner is blocked by the neighbouring wall run
+
+- Status: Done (N582: the door width is the clear zone, `tests/roomfill.test.ts`, 2026-12-23)
+- Origin: ADR-204 tests, 2026-11-06; agent found it
+- Missing: In Fill the room, a door placed 100 mm from a corner is blocked by the neighbouring wall's run: a Blind corner base or a tall cabinet stands in its opening. freeStretches in src/core/roomfill.ts (ADR-173) frees a door's range only on the door's own wall. A fix needs a door swing depth, which is not known (ADR-010).
+- Request: Not asked; found while testing ADR-204 (doors and windows in Fill the room, G-348).
+- Questions: How deep a clear zone should a door keep on the neighbouring wall, in mm?
+- Suggested pick: You give a swing depth (or say to use the door width); Claude frees that range on the neighbouring wall. (estimate: effort +6 %, value +6 %)
 
 ### G-468: removeChild error with a selected model in 3D Move mode
 
@@ -4488,6 +4511,19 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-537: Print path does not translate built-in material name 'Worktop 38' (bug-hunt M-1 follow-up)
+
+- Status: Done (already built in N408: `printBoardName` in the printed sheet, parts CSV and shopping list, `tests/print-board-names.test.tsx`)
+- Origin: bug-hunt 2026-11-17 M-1
+- Missing: Russian entry added for the UI (data-parts.ts). Print paths still show the English name: src/core/ro.ts:408, src/ui/PrintSheet.tsx:103,301,323, src/core/shopping.ts:162; print.ts:49-53 says print never looks up names
+- Request: Translate built-in material names on print
+- Questions: Translate built-in names in print and CSV, or keep them as stored?
+- Suggested pick: Call-site change across PrintSheet, ro.ts, shopping.ts (user decides)
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+- Note: User 2026-11-27: "Translate on print".
+
 ### G-538: Box-centre arithmetic left in UI and viewer sites with a different formula (bug-hunt L-2 skipped sites)
 
 - Status: Done (PR #329, N388)
@@ -4496,6 +4532,18 @@ highest id in either file.
 - Request: Move remaining centre arithmetic to boxCentre
 - Questions: Include core call sites in a follow-up?
 - Suggested pick: Follow-up change, each site checked for its formula
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-539: Russian key conflicts with different wording (reuse H1)
+
+- Status: Done (N586: one wording per key, guarded by `packages/i18n/tests/one-wording.test.ts`, 2026-12-23)
+- Origin: reuse health 2026-11-18 H1, .tmp/current/reuse-hunting-report.md
+- Missing: 10 keys defined twice with different Russian values: width (editors.ts:300 vs project.ts:325), More 3D actions (prints.ts:27 vs surfaces.ts:39), and 8 data keys in data-parts, data-catalog, data-wizard
+- Request: Pick one Russian wording per key or use @@context keys
+- Questions: Which Russian wording for each conflicting key?
+- Suggested pick: User picks wording (excluded from the fix)
 - Work: Low
 - Impact: Low
 - Necessity: Low
@@ -4537,6 +4585,19 @@ highest id in either file.
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-547: H1 leftovers: Seating, Sleeping and lying, stored Wardrobe name (context-key pass)
+
+- Status: Done (already built in N409: `categoryLabel` and `functionLabel`, `tests/category-labels.test.ts`)
+- Origin: reuse health 2026-11-18 H1, context-key pass
+- Missing: FUNCTION_LABEL (src/core/catalog/types.ts:23-24) is stored in designs as catalog.category (src/core/wizard/steps.ts:358-362); stored Wardrobe names (storage.ts:56, registry.ts:136). Plain keys Seating and Sleeping and lying keep two Russian wordings in data-catalog and data-wizard
+- Request: Separate stored labels from display labels, then tag
+- Questions: Change stored category labels, or keep them as they are?
+- Suggested pick: User decides (stored data)
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+- Note: User 2026-11-27: "Display-only mapping" (stored values unchanged).
 
 ### G-548: The types.ts and project.ts hubs are not split
 
@@ -4706,6 +4767,18 @@ highest id in either file.
 - Suggested pick: Bump after the release passes the age policy, no exclusion (Work Low, Value Low)
 - Work: Low
 - Impact: Low
+- Necessity: Low
+
+### G-569: Share find-it helpers in tools/lib/harness.mjs
+
+- Status: Done (N589: `finish`, `trackErrors` and `noSideScroll` in `tools/lib/harness.mjs`, used by 92 scripts; `btn` and `shot` stay the one-line locals they are, 2026-12-23)
+- Origin: Reuse health check round 1, 2026-11-20 (H4); the user chose to stop the goal loop before it was built
+- Missing: 85 tools/_/find-it_.mjs scripts copy noSideScroll (52 files), btn (34), shot (about 61), the closing summary and process.exit (71), pageerror and console collection (76) and the context setup (78); tools/lib/harness.mjs holds only makeChecker, launchBrowser, previewUrl, outDir
+- Request: /health-reuse, loop prompt; user picked H4 among the high items, then said to stop the goal after the push
+- Questions: Run pnpm regress after each batch (on request only per CLAUDE.md)? How many scripts per batch?
+- Suggested pick: Add noSideScroll, btn, shotter, finish and trackErrors to harness.mjs and convert a few scripts at a time (Work High, Value Medium)
+- Work: High
+- Impact: Medium
 - Necessity: Low
 
 ### G-570: Reuse findings M1 to M10
@@ -6206,6 +6279,30 @@ highest id in either file.
 - Necessity: Medium
 - Closed 2026-12-16 (N559): template uploaded by the user (SABLON_DEBITARE_NOU_1.xlsx); Results → Regency order writes its columns; `tests/regency-order.test.ts` 5/5 and the v10 export opened with openpyxl.
 
+### G-726: Untouched wizard still counts one problem in the header
+
+- Status: Done (N585: nothing is counted before a type is chosen, `tests/find-it/wizard-rework.test.tsx`, 2026-12-23)
+- Origin: N563 design review V12
+- Missing: The new-piece wizard shows 'Checks: 1 problem' before the user touched it; the red alert is already a hint.
+- Request: run a security audit and a design review and fix all findings
+- Questions: Change ADR-310 so that not-yet-filled fields are not counted?
+- Suggested pick: Do not count unfilled required fields until Next is pressed (needs a change to ADR-310)
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-727: Four browser find-it scripts fail on main
+
+- Status: Done (already fixed on main: count-stepper 44/44, stage-card 61/61, divide-lens 12/12, piece-list-drag 37/37, all exit 0 on the production build, 2026-12-23)
+- Origin: N563 design review checks
+- Missing: tools find-it scripts count-stepper, stage-card, divide-lens and piece-list-drag print FAIL lines on a build of e68416b, before the audit fixes (reported by the fix agent, not re-run by the orchestrator).
+- Request: run a security audit and a design review and fix all findings
+- Questions: Fix the scripts or the behaviour they test?
+- Suggested pick: Run pnpm regress on the four, fix whichever side is wrong
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
 ### G-728: Saved work can be lost by sync, backup folder choice or model delete
 
 - Status: Done (N566, 2026-12-23: typecheck, lint, format:check, build, docs:check exit 0; related tests 3164 passed)
@@ -6253,3 +6350,38 @@ highest id in either file.
 - Work: Low-medium
 - Impact: High
 - Necessity: High
+
+### G-733: Choosing a backup folder overwrites same-named files without asking
+
+- Status: Done (N569)
+- Evidence: tests/backup-session.test.ts "a same-named file with other text is asked about first" (keep and remove) passes; kept files are copied to .kept.json names
+- Origin: Must fixes 2026-12-23 (N566)
+- Missing: On a fresh device, old settings, prices or bands backup files with the same name are replaced.
+- Request: All Must rows
+- Questions: none
+- Suggested pick: Include them in the ask-first question
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-734: Project made from a set drops run parts
+
+- Status: Done (N569)
+- Evidence: tests/project-refs.test.ts "keeps them over the new ids, sized to the set" failed before the fix, passes after (N569)
+- Origin: Must fixes 2026-12-23 (N566)
+- Missing: projectFromSet discards runParts; with automatic run parts off, remapped worktop joints and edges would likely be pruned (inferred, untested).
+- Request: All Must rows
+- Questions: none
+- Suggested pick: Test it, then keep and remap run parts
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-736: ADR-295 flat groups replaced by ADR-312
+
+- Status: Done (obsolete: replaced by ADR-312, the user's later decision D5)
+- Origin: ADR-295, 2026-12-23, replaced by a later decision
+- Missing: ADR-295 Done-when box 'No details inside the phone panel or the Settings and Material sheets' no longer holds: ADR-312 brought back the sheet with folds.
+- Request: Not a quote: ADR-295 box 3, replaced by the user's decision D5 'Merge into one' (ADR-312).
+- Questions: none
+- Suggested pick: Close as obsolete.

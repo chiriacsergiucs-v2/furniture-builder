@@ -57,6 +57,8 @@ export const ru_shell = {
     'Удалить {n|# картинку|# картинки|# картинок}, которые не используются ни в одном сохранённом изделии, проекте или шаблоне? Это нельзя отменить.',
   'Delete pictures': 'Удалить картинки',
   '{n|# unused picture|# unused pictures} deleted.': 'Удалено неиспользуемых картинок: {n}.',
+  'The 3D models could not be read from this browser.':
+    'Не удалось прочитать 3D-модели в этом браузере.',
   'Pictures could not be read from this browser.':
     'Не удалось прочитать картинки из этого браузера.',
   'New and files': 'Создание и файлы',
@@ -168,6 +170,7 @@ export const ru_shell = {
   mm: 'мм',
   'Decrease {label}': 'Уменьшить: {label}',
   'Increase {label}': 'Увеличить: {label}',
+  'At most {max}.': 'Не больше {max}.',
   'Whole number from {min} to {max}.': 'Целое число от {min} до {max}.',
   'Fewer {label}': 'Меньше: {label}',
   'More {label}': 'Больше: {label}',
@@ -288,8 +291,8 @@ export const ru_shell = {
   'Backups run after each change while the app is open, one file per item.':
     'Резервные копии создаются после каждого изменения, пока приложение открыто, по одному файлу на элемент.',
   'Choose backup folder': 'Выбрать папку резервных копий',
-  'This folder has {n|# backup file|# backup files} that this device does not have. Remove them? Keep them to restore them here.':
-    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве. Удалить их? Оставьте их, чтобы восстановить здесь.',
+  'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace them? Keep files leaves them in the folder.':
+    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве или которые на нём в другой версии. Удалить или заменить их? «Оставить файлы» сохранит их в папке.',
   'Remove files': 'Удалить файлы',
   'Keep files': 'Оставить файлы',
   'Allow backup folder': 'Разрешить папку резервных копий',
@@ -348,6 +351,11 @@ export const ru_shell = {
     ' С тех пор оно менялось в редакторе; эти изменения будут заменены.',
   'About this step': 'Об этом шаге',
   Parts: 'Детали',
+  'Finished depth: {depth} mm ({difference} mm more than entered).':
+    'Итоговая глубина: {depth} мм (на {difference} мм больше введённой).',
+  'Finished depth: {depth} mm ({difference} mm less than entered).':
+    'Итоговая глубина: {depth} мм (на {difference} мм меньше введённой).',
+  'Finished depth: {depth} mm.': 'Итоговая глубина: {depth} мм.',
   'from the built model': 'из построенной модели',
   '{parts} parts · {sizes} different cut sizes · {pieces} pieces to cut':
     '{parts|# деталь|# детали|# деталей} · {sizes|# размер|# размера|# размеров} раскроя · {pieces|# заготовка|# заготовки|# заготовок}',

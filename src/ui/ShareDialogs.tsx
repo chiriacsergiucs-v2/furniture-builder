@@ -1,5 +1,6 @@
 // The share link and shared item dialogs (ADR-138, ADR-143), split from Share.tsx so they load on first use (ADR-222).
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { repairTwoFaced } from '../core/twoFaced';
 import { shareLink, type SharedItem, type ShareLink } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
@@ -13,13 +14,13 @@ import type { Design } from '../core/types';
 import { saveDesign, saveTemplate } from '../store/libraryStore';
 import { online, useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
+import { appBase } from './appBase';
 import { Dialog } from './Dialogs';
 import { ErrorAlert } from './controls';
 import { Icon } from './icons';
 import { ViewOverride, type ViewData } from '../store/useView';
 
 const Viewer3D = lazy(() => import('../viewer/Viewer3D'));
-const appBase = () => `${location.origin}${location.pathname}`;
 
 export function ShareLinkFor({ item }: { item: { table: LocalTable; id: string; name: string } }) {
   const set = useAccount((s) => s.set);
@@ -141,7 +142,8 @@ export function ShareLinkFor({ item }: { item: { table: LocalTable; id: string; 
 const DESIGN_KIND: Record<string, string> = { design: t('Piece'), template: t('Template') };
 
 /** The design a shared piece or template shows: the piece, or the template's first variant. */
-function previewDesign(item: SharedItem): Design | null {
+function previewDesign(shared: SharedItem): Design | null {
+  const item = { ...shared, body: repairTwoFaced(shared.body) };
   if (item.kind === 'design')
     return validateDesign(item.body).length ? null : (item.body as Design);
   if (item.kind === 'template') {

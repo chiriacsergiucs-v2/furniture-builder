@@ -8,6 +8,8 @@ import { t } from '@furniture-builder/i18n';
  * The session is kept in this device's storage (G-234), so a reload or an offline start stays signed in.
  */
 
+/** Rows asked for at a time, below the API's own limit (`max_rows`), so a short page means the end. */
+const RECORDS_PAGE = 500;
 const toUser = (u: User): AccountUser => ({
   id: u.id,
   email: u.email ?? '',
@@ -113,11 +115,21 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       await sb.auth.signOut({ scope: 'local' });
     },
     async listRecords() {
-      const { data, error } = await sb
-        .from('records')
-        .select('id, kind, name, body, body_schema, revision, updated_at, deleted_at');
-      if (error) throw new Error(said(error));
-      return (data as Row[]).map(toRecord);
+      // The API gives at most 1000 rows an answer (`max_rows`): read on after the last id until a page is short, so sync
+      // never takes a record it did not see for one that is gone.
+      const rows: Row[] = [];
+      for (;;) {
+        const page = sb
+          .from('records')
+          .select('id, kind, name, body, body_schema, revision, updated_at, deleted_at')
+          .order('id')
+          .limit(RECORDS_PAGE);
+        const last = rows.at(-1)?.id;
+        const { data, error } = await (last === undefined ? page : page.gt('id', last));
+        if (error) throw new Error(said(error));
+        rows.push(...(data as Row[]));
+        if (data.length < RECORDS_PAGE) return rows.map(toRecord);
+      }
     },
     async saveRecord(r): Promise<SaveResult> {
       const { data, error } = await sb.rpc('save_record', {

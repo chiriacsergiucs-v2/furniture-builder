@@ -3,7 +3,14 @@
 // Starts from the bare app at 1440 and 390 px and finds everything by visible text: select a piece → Lock → dragging
 // it does not move it and "Locked" shows → Unlock → it moves. Desktop drags with the mouse; the phone with real touch
 // events (CDP). Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+} from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
 import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
 
@@ -33,11 +40,7 @@ for (const width of [1440, 390]) {
       await s.click({ timeout: 5000 });
   };
   const cdp = await ctx.newCDPSession(page);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/lock-piece-${name}-${width}.png`, fullPage: true });
   const dlg = page.locator('dialog[open]');
@@ -249,7 +252,4 @@ for (const width of [1440, 390]) {
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

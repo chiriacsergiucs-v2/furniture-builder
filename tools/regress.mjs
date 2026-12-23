@@ -222,7 +222,8 @@ function run(script) {
     child.on('close', (code) => {
       clearTimeout(timer);
       out.end();
-      const status = timedOut ? 'timeout' : code === 0 ? 'pass' : 'fail';
+      // A script that printed a FAIL line failed, whatever its exit code.
+      const status = timedOut ? 'timeout' : code === 0 && named === 0 ? 'pass' : 'fail';
       if (status !== 'pass' && (named === 0 || firstError)) {
         found(
           script,

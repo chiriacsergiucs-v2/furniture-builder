@@ -181,6 +181,12 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
       expect(
         useDesign.getState().project!.room!.walls?.find((x) => x.wall === w)?.image,
       ).toBeTruthy();
+    // The four pictures are one step (G-632): one undo takes them all off, the room stays.
+    act(() => useDesign.getState().undoProject());
+    expect(useDesign.getState().project!.room?.walls ?? []).toEqual([]);
+    expect(useDesign.getState().project!.room?.height).toBe(2500);
+    act(() => useDesign.getState().redoProject());
+    expect(useDesign.getState().project!.room!.walls).toHaveLength(4);
 
     // The per-wall button still redraws one wall.
     gate.calls.length = 0;
@@ -219,6 +225,24 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: 'Room from the 3D model' })).toBeNull(),
     );
+  });
+
+  it('a project with a room can import another one, replaced only after a confirmation (G-630)', async () => {
+    const { user, panel } = await start(width);
+    await user.click(within(panel).getByRole('button', { name: 'Add the room' }));
+    const { useDesign } = await import('../../src/store/designStore');
+    const before = useDesign.getState().project!.room!;
+    await user.upload(await screen.findByLabelText('3D model file for the room'), roomGlb());
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    const ask = (await screen.findByText(/Replace the room with the one/)).closest('dialog')!;
+    await user.click(within(ask).getByRole('button', { name: 'Cancel' }));
+    expect(useDesign.getState().project!.room).toBe(before);
+    expect(gate.calls).toEqual([]);
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    await user.click(await screen.findByRole('button', { name: 'Replace' }));
+    await waitFor(() => expect(useDesign.getState().project!.room?.height).toBe(2500));
+    expect(await screen.findByText(/4 of 4 wall pictures drawn/)).toBeTruthy();
   });
 
   it('a wall that cannot be drawn keeps its background and says why; the others still get pictures', async () => {

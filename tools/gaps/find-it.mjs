@@ -1,7 +1,7 @@
 // Find-it acceptance for the Gaps page (ADR-101, CLAUDE.md R3), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/gaps/find-it.mjs http://localhost:4173/furniture-builder/
 // Starts from the bare app at each width and finds everything by visible text. Not part of `pnpm test`.
-import { launchBrowser, previewUrl } from '../lib/harness.mjs';
+import { launchBrowser, previewUrl, finish, trackErrors } from '../lib/harness.mjs';
 
 const url = previewUrl();
 const browser = await launchBrowser();
@@ -19,11 +19,7 @@ for (const width of [1280, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
+  const errors = trackErrors(page);
   const noSideScroll = async () =>
     page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
@@ -161,7 +157,4 @@ for (const width of [1280, 390]) {
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

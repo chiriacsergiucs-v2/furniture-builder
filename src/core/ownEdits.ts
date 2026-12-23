@@ -14,14 +14,13 @@ import { newId, upgradeDesign, validateDesign } from './design';
 import { materialKey } from './projectModel';
 import { type ProjectItem } from './projectDoc';
 import type { Design, Material } from './types';
-import { isObj } from './guards';
+import { isBoardKey, isObj } from './guards';
 
 /** Path ("interior.children.1.handle") → the piece's value; `UNSET` where it removed a setting. */
 type Overrides = Record<string, unknown>;
 const UNSET = { $unset: true } as const;
 
 const isUnset = (v: unknown) => isObj(v) && v.$unset === true;
-const isBoardKey = (k: string) => /materialId$/i.test(k);
 /** Keys that are references, not settings: dropped when comparing (boards are compared as boards). */
 const isRefKey = (k: string) => k === 'id' || (/Id$/.test(k) && !isBoardKey(k));
 const isBoard = (v: unknown): v is Omit<Material, 'id'> =>
@@ -201,6 +200,9 @@ function setPath(d: Design, path: string, value: unknown): Design | null {
     } else {
       // A setting the new design has, or an optional one beside settings it has (a handle on a space).
       const was = at[last];
+      // Only an empty space is a closed cell (ADR-293): its infill goes onto no other, nor stays on one that changes.
+      if (last === 'infill' && at.kind !== 'empty') return null;
+      if (last === 'kind' && value !== 'empty') delete at.infill;
       // A board goes in as the board itself, where the design holds its id.
       const board = isBoardKey(last) && isBoard(value);
       if (
@@ -261,7 +263,12 @@ export function carryEdits(
   let errors = checked ? errorCount(d) : 0;
   const kept: string[] = [],
     notKept: string[] = [];
-  for (const [path, value] of Object.entries(edits).sort(([a], [b]) => a.localeCompare(b))) {
+  // Infills last: whether a space takes one depends on its own `kind` edit.
+  const isInfill = (path: string) => Number(path.endsWith('.infill'));
+  const ordered = Object.entries(edits).sort(
+    ([a], [b]) => isInfill(a) - isInfill(b) || a.localeCompare(b),
+  );
+  for (const [path, value] of ordered) {
     if (skip[path]) {
       notKept.push(`${editLabel(path)} — ${skip[path]}`);
       continue;

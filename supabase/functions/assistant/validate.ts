@@ -169,6 +169,13 @@ function validArg(a: unknown): boolean {
   );
 }
 
+/** Whether the request's document alone is over the limit: the caller then says "too large", not "not a request". */
+export const documentTooLarge = (body: unknown): boolean =>
+  isObj(body) &&
+  isObj(body.document) &&
+  isObj(body.document.value) &&
+  JSON.stringify(body.document.value).length > MAX_DOCUMENT_CHARS;
+
 /**
  * The request to send on, or null when it is not acceptable. Actions the server does not know are left out (a stale
  * app keeps working); only the checked fields of an action and its arguments are kept.

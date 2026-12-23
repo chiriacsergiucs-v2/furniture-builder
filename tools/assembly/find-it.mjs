@@ -4,7 +4,15 @@
 // Build & Preview › Assembly lists the steps with the guidance line; Show step lights the step's parts in the 3D view
 // (the viewer reports how many parts are lit on the 3D view's data-lit, ADR-230); ← → move between steps; a second piece gets its
 // own section. Not part of `pnpm test`.
-import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
+import {
+  launchBrowser,
+  previewUrl,
+  outDir,
+  makeChecker,
+  finish,
+  trackErrors,
+  noSideScroll,
+} from '../lib/harness.mjs';
 import { goBuild, goCompose, pickCatalogRow, strictClick } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -23,13 +31,7 @@ for (const width of [1440, 390]) {
     isMobile: phone,
   });
   const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const noSideScroll = () =>
-    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  const errors = trackErrors(page);
   const shot = (name) => page.screenshot({ path: `${out}/assembly-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const click = (loc) => strictClick(loc);
@@ -157,12 +159,9 @@ for (const width of [1440, 390]) {
     (await sections.count()) === 2,
     `${await sections.count()}`,
   );
-  check(width, 'no sideways scroll', await noSideScroll());
+  check(width, 'no sideways scroll', await noSideScroll(page));
   check(width, 'no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
-process.exit(failed.length ? 1 : 0);
+await finish(browser, results);

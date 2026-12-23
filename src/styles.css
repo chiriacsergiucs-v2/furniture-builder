@@ -1356,12 +1356,19 @@ td.note {
   flex: none;
   margin-top: var(--s-1);
 }
+.ask-options {
+  display: grid;
+  margin-top: var(--s-3);
+}
+.ask-options .toggle {
+  min-height: 44px;
+}
 .btn.danger.solid {
   background: var(--error-fill);
   border-color: var(--error-fill);
   color: var(--on-error);
 }
-.dialog.confirm input {
+.dialog.confirm input:not([type='radio']) {
   width: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1555,6 +1562,15 @@ td.note {
   stroke: var(--ink-2);
   stroke-width: 1;
   stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* A closed panel on the far side of the piece (ADR-294): its outline and diagonals, dashed. */
+.el-infill-far {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 8 5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
@@ -6091,7 +6107,7 @@ p > .info-tip {
   .start-from .search,
   .bar input.name,
   .modes .segmented button,
-  .dialog.confirm input,
+  .dialog.confirm input:not([type='radio']),
   .steps button,
   .wizard .field > input,
   .template-editor .field > input,

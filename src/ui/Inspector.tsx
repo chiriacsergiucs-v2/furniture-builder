@@ -29,8 +29,10 @@ import {
 import { defaultHandlePosition } from '../core/cabinet';
 import { MAX_DRAWERS, MAX_SHELVES } from '../core/counts';
 import { t, tr } from '@furniture-builder/i18n';
+import { hasRearInfill } from '../core/infill';
 import {
   KIND_LABEL,
+  spaceKindLabel,
   WHOLE_LABEL as WHOLE,
   nameOfSpace,
   placed,
@@ -99,6 +101,7 @@ import { useEntered } from '../store/useEntered';
 import { tNode } from './i18n';
 import {
   ApplianceEditor,
+  InfillEditor,
   ChecksGroup,
   FrameEditor,
   FrontEditor,
@@ -621,13 +624,14 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
             onChange={(v) => set((s) => ({ ...s, railDrop: v }) as Space)}
           />
         )}
+        {space.kind === 'empty' && <InfillEditor space={space} onChange={set} />}
         {space.kind === 'empty' && <ApplianceEditor space={space} onChange={set} />}
       </Section>
     );
   // The same order rule as the project panel (ADR-160): no card frames, Divide right under the title, Layouts folded.
   const title = placed(
     spacePlace(root, space.id),
-    space.kind === 'split' ? t('Divided space') : KIND_LABEL[space.kind],
+    space.kind === 'split' ? t('Divided space') : spaceKindLabel(space),
   );
   return (
     <div className="inspector space-editor">
@@ -1318,8 +1322,27 @@ function PieceDims({ children }: { children: ReactNode }) {
   return useGroupsOn() ? null : <div className="dims3">{children}</div>;
 }
 
+/** A piece given a back loses its rear infill panels (ADR-293): the edit runs, then a notice says so, with Undo. */
+const sayRearRemoved =
+  <T,>(update: (patch: T) => void) =>
+  (patch: T) => {
+    const rear = () => hasRearInfill(useDesign.getState().design.product.params);
+    const had = rear();
+    update(patch);
+    if (!had || rear()) return;
+    useUi.getState().setNotice({
+      ok: true,
+      text: t('The closed panels on the rear were removed: the piece now has a back.'),
+      undo: () => {
+        const st = useDesign.getState();
+        if (st.project && !st.editingItemId) st.undoProject();
+        else st.undo();
+      },
+    });
+  };
+
 function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material[] }) {
-  const set = useDesign((s) => s.updateCabinet);
+  const set = sayRearRemoved(useDesign((s) => s.updateCabinet));
   // The gap a wall-hung back is set in by (ADR-318): the piece's list's, the project's, else 18 mm.
   const railGap = useDesign((s) => pieceRailGap(s.project, s.editingItemId ?? s.selectedItemId));
   const constructionLock = usePieceLockHint('construction');
@@ -1743,7 +1766,7 @@ function LoosePanelName({
 }
 
 function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[] }) {
-  const set = useDesign((s) => s.updateCorner);
+  const set = sayRearRemoved(useDesign((s) => s.updateCorner));
   // The gap a wall-hung back is set in by (ADR-318): the piece's list's, the project's, else 18 mm.
   const railGap = useDesign((s) => pieceRailGap(s.project, s.editingItemId ?? s.selectedItemId));
   const constructionLock = usePieceLockHint('construction');

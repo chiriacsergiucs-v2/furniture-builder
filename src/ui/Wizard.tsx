@@ -20,6 +20,7 @@ import {
 } from '../core/wizard/engine';
 import { generatorAt, type Suggestion } from '../core/wizard/suggest';
 import type { Answers, AnswerValue } from '../core/wizard/types';
+import { BASICS } from '../core/wizard/steps';
 import { t, tr } from '@furniture-builder/i18n';
 import { askConfirm } from './Confirm';
 import { ErrorAlert, InfoTip, Steps } from './controls';
@@ -35,6 +36,7 @@ import {
   ProblemList,
   Suggestions,
   commitLabel,
+  finishedDepthHint,
   useCommit,
   useWizardBoards,
 } from './wizardParts';
@@ -148,6 +150,7 @@ function Wizard({
   const step = steps[i];
   const fields = visibleFields(step, a);
   const c = check(a);
+  const depthHint = finishedDepthHint(a, r, c, steps);
   const stepProblems = c.problems.filter((p) => p.step === step.id);
   // Problems not shown under a field of this step (never hidden, ADR-008).
   const otherProblems = stepProblems.filter(
@@ -293,6 +296,7 @@ function Wizard({
               set={set}
               problems={stepProblems.filter((p) => p.field === f.id).map((p) => p.message)}
               quiet={typeUntouched}
+              sizeHint={step.id === BASICS && f.id === 'depth' ? depthHint : undefined}
             />
           ))}
           {otherProblems.length > 0 && <ProblemList problems={otherProblems} />}
@@ -307,7 +311,7 @@ function Wizard({
           )}
           {isReview && (
             <>
-              <AnswersList a={a} r={r} steps={steps} onEdit={go} />
+              <AnswersList a={a} r={r} steps={steps} onEdit={go} depthHint={depthHint} />
               <PartsSummary c={c} />
               <section aria-label={t('Problems')}>
                 <div className="card-title">
