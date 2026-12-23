@@ -7,6 +7,8 @@ import {
   listDesigns,
   listProjectVersions,
   listProjects,
+  loadDesign,
+  loadProject,
   moveToRecentlyDeleted,
   saveProject,
   type DesignListing,
@@ -217,6 +219,20 @@ export function ProjectsPage({
     setDeletedRead((n) => n + 1);
   };
   const when = (iso: string) => new Date(iso).toLocaleDateString();
+  // The open item may be newer on screen (an edit not yet stored) or in storage (a sync pulled it): store the edit,
+  // then take the stored copy if it differs. The list's own copy may be older than both, so it is not used.
+  const reopenStored = async (id: string, kind: 'piece' | 'project') => {
+    await flushAutosave();
+    const stored =
+      kind === 'project'
+        ? await loadProject(id).catch(() => undefined)
+        : await loadDesign(id).catch(() => undefined);
+    const { project, design } = useDesign.getState();
+    const shown = project ?? design;
+    if (!stored || shown.id !== id || JSON.stringify(stored) === JSON.stringify(shown)) return;
+    if ('items' in stored) openProject(stored);
+    else load(stored, { fromStorage: true });
+  };
   const row = (
     r: DesignListing | ProjectListing,
     kind: 'piece' | 'project',
@@ -238,8 +254,8 @@ export function ProjectsPage({
           className="row-btn"
           aria-current={r.id === currentId ? 'true' : undefined}
           onClick={() => {
-            // The item open now is not read again: this list may be older than its last edit.
-            if (r.id !== currentId) open();
+            if (r.id === currentId) void reopenStored(r.id, kind);
+            else open();
             onOpened();
           }}
         >

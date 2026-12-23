@@ -65,6 +65,22 @@ describe.each(WIDTHS)('settings, info buttons and the View switch at %ipx (G-573
     await waitFor(() => expect(useDesign.getState().model!.bounds.w).toBe(1300));
   });
 
+  it('the Open now row takes a newer stored copy, as a sync leaves it', async () => {
+    const { user } = await renderApp(width);
+    await sideboard(user);
+    const { useDesign } = await import('../../src/store/designStore');
+    const { db } = await import('../../src/persist/db');
+    const open = useDesign.getState().design;
+    await toProjects(user);
+    await waitFor(async () => expect(await db.designs.get(open.id)).toBeTruthy());
+    const row = (await db.designs.get(open.id))!;
+    const design = structuredClone(row.design);
+    (design.product.params as { width: number }).width = 1300;
+    await db.designs.put({ ...row, design });
+    await user.click(await screen.findByText(open.name, { selector: 'strong' }));
+    await waitFor(() => expect(useDesign.getState().model!.bounds.w).toBe(1300));
+  });
+
   it('ADR-081: a project switches between Plan and 3D; the 3D view leaves the page with Plan', async () => {
     // A WebGL stand-in, so 3D can be chosen (the viewer itself is mocked in setup.tsx).
     const { user } = await renderApp(width, {
