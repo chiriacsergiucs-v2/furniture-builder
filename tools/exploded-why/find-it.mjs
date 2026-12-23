@@ -108,8 +108,13 @@ for (const { width, height, phone } of SIZES) {
   const why = tools.getByText('Turn off Exploded 3D to move pieces', { exact: true });
   check(width, 'Move is disabled', await move.isDisabled());
   // Adjust wall picture is a room tool: the toolbar's Room switch shows it in place of the piece tools.
-  const room3d = tools.getByRole('button', { name: 'Room', exact: true });
-  await room3d.click();
+  // On a phone Room sits behind the view row's Options (V21), elsewhere in the 3D toolbar.
+  const switchRoom = async () => {
+    if (phone) await page.locator('.stage-tools details.view-options > summary').first().click();
+    await (phone ? page : tools).getByRole('button', { name: 'Room', exact: true }).click();
+    if (phone) await page.keyboard.press('Escape');
+  };
+  await switchRoom();
   const adjust = tools.getByRole('button', { name: 'Adjust wall picture', exact: true });
   const why2 = tools.getByText('Turn off Exploded 3D to adjust a wall picture', { exact: true });
   check(width, 'Adjust wall picture is disabled', await adjust.isDisabled());
@@ -121,7 +126,7 @@ for (const { width, height, phone } of SIZES) {
     `INFO ${width}px adjust ${JSON.stringify(await adjust.boundingBox())} why2 ${JSON.stringify(await why2.boundingBox())} (before scroll ${JSON.stringify(ab)})`,
   );
   await page.screenshot({ path: `${out}/exploded-why-adjust-${width}.png` });
-  await room3d.click();
+  await switchRoom();
   await tools.evaluate((el) => (el.scrollLeft = 0));
   check(width, 'the reason text is visible', await why.isVisible());
   const mb = await move.boundingBox();

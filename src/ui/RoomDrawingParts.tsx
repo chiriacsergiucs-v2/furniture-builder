@@ -25,6 +25,7 @@ export const NO_WALLS: WallFinish[] = [];
 export function TurnHandle({
   pc,
   fs,
+  min,
   turn,
   onPress,
   onMove,
@@ -33,6 +34,8 @@ export function TurnHandle({
 }: {
   pc: PlacedPiece;
   fs: number;
+  /** The smallest label size, in drawing units. */
+  min: number;
   turn: TurnGesture | null;
   onPress: (e: React.PointerEvent<SVGGElement>) => void;
   onMove: (e: React.PointerEvent<SVGGElement>) => void;
@@ -80,7 +83,12 @@ export function TurnHandle({
         <circle className="turn-knob" cx={hx} cy={hz} r={fs * 1.1} />
       </g>
       {turn && !turn.cancelled && (
-        <text className="turn-label" x={hx + fs * 1.6} y={hz - fs * 1.6} fontSize={fs * 1.2}>
+        <text
+          className="turn-label"
+          x={hx + fs * 1.6}
+          y={hz - fs * 1.6}
+          fontSize={Math.max(fs * 1.2, min)}
+        >
           {t('{deg}°', { deg: turn.angle })}
         </text>
       )}
@@ -205,11 +213,14 @@ export function WallHandle({
   room,
   wall,
   fs,
+  min,
   toRoom,
 }: {
   room: Room;
   wall: number;
   fs: number;
+  /** The smallest label size, in drawing units. */
+  min: number;
   toRoom: (e: { clientX: number; clientY: number }) => { x: number; z: number } | null;
 }) {
   const edit = useDesign((s) => s.editRoomWall);
@@ -283,7 +294,12 @@ export function WallHandle({
         <circle className="wall-knob" cx={hx} cy={hz} r={fs * 1.1} />
       </g>
       {by !== null && (
-        <text className="wall-drag-label" x={hx + fs * 1.6} y={hz - fs * 1.6} fontSize={fs * 1.2}>
+        <text
+          className="wall-drag-label"
+          x={hx + fs * 1.6}
+          y={hz - fs * 1.6}
+          fontSize={Math.max(fs * 1.2, min)}
+        >
           {t('Wall {n} · {len} mm · moved {by} mm', {
             n: wall + 1,
             len: wallLength(room, wall),
@@ -292,7 +308,13 @@ export function WallHandle({
         </text>
       )}
       {why && (
-        <text className="wall-drag-label" x={mx} y={mz} fontSize={fs} textAnchor="middle">
+        <text
+          className="wall-drag-label"
+          x={mx}
+          y={mz}
+          fontSize={Math.max(fs, min)}
+          textAnchor="middle"
+        >
           {why}
         </text>
       )}

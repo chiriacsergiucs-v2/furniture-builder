@@ -40,6 +40,7 @@ import {
 import { createPortal } from 'react-dom';
 import { explode } from '../core/explode';
 import { t } from '@furniture-builder/i18n';
+import { useViewStore, type ViewStep } from '../store/viewStore';
 import { setPictureFit, useAdjustMode, useAdjustWall } from './wallPictureDrag';
 import { useMoveWalls } from './wallDrag';
 import { union } from '../core/geometry';
@@ -70,6 +71,8 @@ import { ARBridge, useARState } from './AR';
  * come in as render props. Without them (a shared item's preview) nothing is drawn there.
  */
 interface Viewer3DProps {
+  /** A phone or short screen: Room and Clearances sit in the view row's Options instead (ADR-144). */
+  slimTools?: boolean;
   /** The quick-count card (ADR-085) with this class. */
   countCard?: (className: string) => ReactNode;
   /** The one-tap Move to buttons (ADR-147) for a piece or a block of pieces, with this class. */
@@ -81,7 +84,12 @@ interface Viewer3DProps {
 /** The canvas's pointer events, without the hover raycast while a pointer is down or the view turns (dragGlue.ts). */
 const orbitEvents: typeof events = (store) => skipDragMoves(events(store));
 
-export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer3DProps = {}) {
+export default function Viewer3D({
+  countCard,
+  moveTo,
+  countDock = null,
+  slimTools,
+}: Viewer3DProps = {}) {
   const view = useView();
   // A shared item's preview (ADR-143): shown only, nothing selected, no tools or cards.
   const preview = !!useContext(ViewOverride);
@@ -338,7 +346,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
       {!(hasPieces || hasPicture || hasWalls) && !rendering && !preview && (
         <div className="three-tools" role="toolbar" aria-label={t('3D view tools')}>
           <ThreeMore />
-          {inProject && (
+          {inProject && !slimTools && (
             <button
               type="button"
               className="btn sm outline room-toggle"
@@ -354,7 +362,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
       {(hasPieces || hasPicture || hasWalls) && !rendering && (
         <div className="three-tools" role="toolbar" aria-label={t('Place pieces in 3D')}>
           {!preview && <ThreeMore />}
-          {inProject && !preview && (
+          {inProject && !preview && !slimTools && (
             <button
               type="button"
               className="btn sm outline room-toggle"
@@ -512,7 +520,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
               {t('Solid walls')}
             </button>
           )}
-          {view.mode === 'project' && hasPieces && (
+          {view.mode === 'project' && hasPieces && !slimTools && (
             <button
               type="button"
               className="btn sm outline zones-toggle"
@@ -525,6 +533,7 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
           )}
         </div>
       )}
+      {!rendering && !preview && !emptyProject && <TurnView />}
       {adjusting && <PictureNote />}
       {movingWalls && <WallNote />}
       {moving && <DragNote snapOn={snapOn} />}
@@ -547,3 +556,45 @@ export default function Viewer3D({ countCard, moveTo, countDock = null }: Viewer
 }
 
 export * from './ViewerScene';
+
+const STEPS: { step: ViewStep; label: () => string; face: string }[] = [
+  { step: 'left', label: () => t('Turn the view left'), face: '←' },
+  { step: 'right', label: () => t('Turn the view right'), face: '→' },
+  { step: 'up', label: () => t('Tilt the view up'), face: '↑' },
+  { step: 'down', label: () => t('Tilt the view down'), face: '↓' },
+  { step: 'in', label: () => t('Zoom in'), face: '+' },
+  { step: 'out', label: () => t('Zoom out'), face: '−' },
+];
+
+/** Turn and zoom by tap or keyboard, for those who cannot drag (accessibility review A7). Folded by default. */
+function TurnView() {
+  const [open, setOpen] = useState(false);
+  const turnView = useViewStore((s) => s.turnView);
+  return (
+    <div className="view-turn" role="group" aria-label={t('Turn the view')}>
+      {open &&
+        STEPS.map((x) => (
+          <button
+            key={x.step}
+            type="button"
+            className="btn icon outline sm"
+            aria-label={x.label()}
+            title={x.label()}
+            onClick={() => turnView(x.step)}
+          >
+            {x.face}
+          </button>
+        ))}
+      <button
+        type="button"
+        className="btn icon outline sm"
+        aria-label={t('Turn the view')}
+        title={t('Turn the view')}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        ⟳
+      </button>
+    </div>
+  );
+}

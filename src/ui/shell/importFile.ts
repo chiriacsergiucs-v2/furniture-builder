@@ -1,4 +1,5 @@
 import { newId, validateDesign } from '../../core/design';
+import { sizeProblem } from '../../core/sizeBudget';
 import { t } from '@furniture-builder/i18n';
 import type { Design } from '../../core/types';
 import { validateProject, type Project } from '../../core/project';
@@ -48,6 +49,8 @@ export async function importFile(f: File): Promise<ImportResult> {
  */
 export async function importDocument(parsed: unknown): Promise<ImportResult> {
   try {
+    const tooLarge = sizeProblem(parsed);
+    if (tooLarge) return { opened: false, message: { ok: false, text: tooLarge } };
     if (
       parsed &&
       typeof parsed === 'object' &&

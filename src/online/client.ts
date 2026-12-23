@@ -17,6 +17,7 @@ import type { Design } from '../core/types';
 import {
   contentHash,
   itemState,
+  keptOnDevice,
   planSync,
   TABLE_OF,
   type AccountLink,
@@ -24,6 +25,7 @@ import {
   type LocalItem,
   type LocalTable,
 } from '../core/sync';
+import { sizeProblem } from '../core/sizeBudget';
 import { zipStore } from '../core/zip';
 import {
   accountLinksOf,
@@ -223,7 +225,8 @@ async function syncOnce(): Promise<void> {
     const [all, remotes, ls, others] = await Promise.all([
       localItems(),
       b.listRecords(),
-      links(user.id),
+      // Every account's links: another account's "device only" mark holds too.
+      allAccountLinks(),
       otherAccountsItems(user.id),
     ]);
     const locals = all.filter((i) => !others.has(`${i.table}:${i.id}`));
@@ -330,17 +333,21 @@ const kindOf = (t: LocalTable) =>
   t === 'designs' ? 'design' : t === 'templates' ? 'template' : 'image';
 
 async function refreshStatus(user: AccountUser, conflicts: string[], online = true): Promise<void> {
-  const [all, ls, others] = await Promise.all([
+  const [all, every, others] = await Promise.all([
     localItems(),
-    links(user.id),
+    allAccountLinks(),
     otherAccountsItems(user.id),
   ]);
+  const ls = every.filter((l) => l.accountId === user.id);
+  const kept = keptOnDevice(every);
   const locals = all.filter((i) => !others.has(`${i.table}:${i.id}`));
   const byKey = new Map(ls.map((l) => [`${l.table}:${l.localId}`, l]));
   const items: Record<string, ItemSyncState> = {};
   let waiting = 0;
   for (const i of locals) {
-    const s = itemState(i, byKey.get(`${i.table}:${i.id}`));
+    const key = `${i.table}:${i.id}`;
+    const own = byKey.get(key);
+    const s = !own && kept.has(key) ? 'device-only' : itemState(i, own);
     items[`${i.table}:${i.id}`] = s;
     if (s === 'waiting') waiting++;
   }
@@ -395,7 +402,10 @@ export async function setDeviceOnly(
   if (on) {
     if (cur?.remoteId) await (await getBackend()).trashRecord(cur.remoteId, true);
     await putLink({ accountId, table, localId, deviceOnly: true });
-  } else if (cur) await dropLink(cur);
+  } else if (keptOnDevice(await allAccountLinks()).has(`${table}:${localId}`))
+    // Saved to this account on purpose, although an account on this device keeps it local.
+    await putLink({ accountId, table, localId });
+  else if (cur) await dropLink(cur);
   void sync();
 }
 
@@ -571,6 +581,9 @@ export async function openShare(
 ): Promise<{ ok: true; item: SharedItem } | { ok: false; error: string }> {
   try {
     const item = await (await getBackend()).openShare(id);
+    // A link's content comes from someone else: too large a document is refused before it is shown (S5).
+    const tooLarge = item && sizeProblem(item.body);
+    if (tooLarge) return { ok: false, error: tooLarge };
     return item
       ? { ok: true, item }
       : { ok: false, error: t('This link no longer works. Ask the owner for a new one.') };

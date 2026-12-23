@@ -19,7 +19,7 @@ describe.each(WIDTHS)('cut list optimizer at %ipx (find-it)', (width) => {
     await user.clear(within(part).getByLabelText('Qty'));
     await user.type(within(part).getByLabelText('Qty'), '2');
     expect(await within(page).findByText('2 sheets')).toBeTruthy();
-    expect(within(page).getByRole('img', { name: 'Sheet 2: 1 parts' })).toBeTruthy();
+    expect(within(page).getByRole('group', { name: 'Sheet 2: 1 parts' })).toBeTruthy();
 
     await user.clear(within(part).getByLabelText('Width (mm)'));
     await user.type(within(part).getByLabelText('Width (mm)'), '1.5');

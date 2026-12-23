@@ -43,10 +43,12 @@ export function ViewerSlot({
   mount,
   has3d,
   countDock,
+  slimTools,
 }: {
   mount: boolean;
   has3d: boolean;
   countDock: HTMLDivElement | null;
+  slimTools?: boolean;
 }) {
   return mount ? (
     <ViewerBoundary>
@@ -57,7 +59,12 @@ export function ViewerSlot({
           </div>
         }
       >
-        <Viewer3D countCard={countCard} moveTo={moveTo} countDock={countDock} />
+        <Viewer3D
+          countCard={countCard}
+          moveTo={moveTo}
+          countDock={countDock}
+          slimTools={slimTools}
+        />
       </Suspense>
     </ViewerBoundary>
   ) : has3d ? null : (

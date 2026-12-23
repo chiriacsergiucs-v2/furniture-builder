@@ -13,7 +13,8 @@
   --ink: #22272a; /* body text */
   --ink-2: #5a625e; /* secondary text (≥ 5.4:1 on every surface) */
   --ink-3: #8a938e; /* placeholders and decorative strokes only, never text */
-  --line: #cdd3cf; /* control borders */
+  --line: #cdd3cf; /* hairlines and buttons with their own text */
+  --line-control: #7f8883; /* fields, steppers, switches: at least 3:1 (WCAG 1.4.11) */
   --line-2: #e1e5e2; /* hairlines */
   /* Brand roles */
   --primary: #2d5b4c; /* cutting-mat green: primary buttons, selection */
@@ -120,6 +121,7 @@
     --ink-2: #a8b1ac;
     --ink-3: #6f7873;
     --line: #343c3f;
+    --line-control: #6f7873;
     --line-2: #2a3134;
     --primary: #3a7260;
     --primary-hover: #44826e;
@@ -157,6 +159,7 @@
     --ink-2: #a8b1ac;
     --ink-3: #6f7873;
     --line: #343c3f;
+    --line-control: #6f7873;
     --line-2: #2a3134;
     --primary: #3a7260;
     --primary-hover: #44826e;
@@ -504,11 +507,14 @@ output,
 :is(.btn-row:not(.end), .split-actions, .arrange-actions, .out-actions, .run-ask-actions) > .btn {
   padding-inline: var(--s-3);
 }
-/* "Add worktop over…" and the backup folder buttons do not fit half a Settings card on a phone: each fills its row
-   there. */
+/* "Add worktop over…" and "Handles for this run…" do not fit half a Settings card at any width; the backup folder
+   buttons do not on a phone: each fills its row. */
+.run-ask-actions {
+  grid-template-columns: minmax(0, 1fr);
+}
 @media (max-width: 480px) {
-  .run-ask-actions,
-  .btn-row.backup-actions {
+  .btn-row.backup-actions,
+  .shopping .split-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1590,8 +1596,12 @@ td.note {
 }
 .el-space:focus-visible rect {
   stroke: var(--link);
-  stroke-width: 2;
+  stroke-width: 4;
   vector-effect: non-scaling-stroke;
+}
+/* A light halo sets the focus ring off the dark panel edges it lies on (accessibility review A14). */
+.el-space:focus-visible {
+  filter: drop-shadow(0 0 3px var(--surface)) drop-shadow(0 0 2px var(--surface));
 }
 .el-label {
   fill: var(--ink-2);
@@ -3727,7 +3737,7 @@ ul.items {
   .home-hero {
     padding: var(--s-4);
   }
-  .home-start .btn {
+  .home-start > .btn {
     flex: 1 1 100%;
     justify-content: center;
   }
@@ -6200,9 +6210,9 @@ p > .info-tip {
   .count-stepper .cs-counter {
     grid-template-columns: 29px 21px 29px;
   }
-  /* Buttons and value just taller than one line of their text (15 px line, 18 px box; user 2026-10-27, N121). */
+  /* Buttons 24 px high, the smallest WCAG 2.5.8 target (user 2026-12-23, accessibility review A1; was 18 px, N121). */
   .count-stepper .cs-counter button {
-    height: 18px;
+    height: 24px;
     font-size: 0.75rem;
     line-height: 1.25;
   }
@@ -7964,6 +7974,12 @@ fieldset.group-locked {
     border-radius: var(--r-lg);
     background: var(--surface);
     box-shadow: var(--shadow-3);
+    /* A header strip that stays while the card scrolls: the close button sits in it, over nothing (layout V8). */
+    border-top: 44px solid var(--surface);
+  }
+  /* The card scrolls as a whole: nothing in it is squeezed, so both rows of tabs stay. */
+  .work.mode-compose.out-lens .output > * {
+    flex-shrink: 0;
   }
   .work.mode-compose.out-lens .stage {
     height: calc(
@@ -7976,14 +7992,18 @@ fieldset.group-locked {
   .lens-out-close {
     position: fixed;
     right: var(--s-3);
-    bottom: calc(max(var(--actions-h, 64px), var(--kb, 0px)) + var(--lens-h, 55dvh) - 40px);
+    bottom: calc(
+      max(var(--actions-h, 64px), var(--kb, 0px)) + var(--lens-h, 55dvh) + var(--s-2) - 44px
+    );
     z-index: 6;
     border-radius: var(--r-pill);
     background: var(--surface);
     box-shadow: var(--shadow-1);
   }
-  .work.out-lens .output .tabs {
-    padding-right: calc(var(--s-8) + var(--s-5));
+  /* The card over the drawing already covers the view: the quick counts step aside, clear of the "+" (V9). */
+  .work.out-lens .elevation .count-stepper,
+  .work.out-lens .view.front .count-stepper.floating {
+    display: none;
   }
 }
 .part-size rect {
@@ -8323,42 +8343,28 @@ fieldset.group-locked {
   margin-bottom: var(--s-2);
 }
 
-/* Drawer groups (ADR-313): one row of group buttons heads the drawer; the drawer shows only the group picked. */
+/* Drawer groups (ADR-313): the group buttons head the drawer; the drawer shows only the group picked. */
 .drawer-groups {
   position: sticky;
   top: 0;
   z-index: 2;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
-/* Rectangular options like the Plan / 3D / Both switch (user 2026-12-07), not pills. */
+/* Rectangular options like the Plan / 3D / Both switch (user 2026-12-07), not pills. Every group stays in sight: the
+   row wraps at every width, phones included, instead of scrolling sideways (user 2026-12-23, layout review V6,
+   replaces the phone scroll of G-676). */
 .drawer-groups button {
-  flex: none;
+  flex: 1 0 auto;
 }
-/* The row starts at its first group: a centred row that overflows cut off its start (flow cost audit 2026-12-08,
-   H-f). On a desktop it wraps instead of scrolling (P14); a phone keeps the sideways scroll (G-676). */
-.drawer-groups {
-  justify-content: flex-start;
-}
-/* A phone row that scrolls shows a shade at the edge with more groups behind it; the shade covers it once scrolled
-   to that end (mobile review 2026-12-09, F19). */
-@media (max-width: 760px) {
-  .drawer-groups {
-    background:
-      linear-gradient(to right, var(--surface) 30%, transparent) left / 24px 100% no-repeat local,
-      linear-gradient(to left, var(--surface) 30%, transparent) right / 24px 100% no-repeat local,
-      linear-gradient(to right, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left /
-        14px 100% no-repeat scroll,
-      linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right /
-        14px 100% no-repeat scroll,
-      var(--surface);
+/* Wrapped rows stack their targets, so with a mouse each is 24 px high (accessibility review A2); a finger keeps
+   44. */
+@media (pointer: fine) {
+  .drawer-groups.segmented.small button {
+    min-height: 24px;
   }
 }
 @media (min-width: 761px) {
-  .drawer-groups {
-    flex-wrap: wrap;
-    overflow-x: visible;
+  .drawer-groups button {
+    flex: none;
   }
 }
 .group-body-host .results-block {
@@ -8452,4 +8458,172 @@ fieldset.group-locked {
   .count-dock-slot .count-stepper .cs-counter button {
     height: 44px;
   }
+}
+
+/* Design reviews 2026-12-23 (layout V1-V23, accessibility A1-A14) ---------- */
+/* A4: control boundaries at 3:1. */
+.mm,
+.segmented,
+.counter,
+.cs-counter,
+.cs-counter output,
+.input,
+select,
+.mat-name,
+.catalog-toolbar .search,
+.gaps-toolbar .search,
+.finder-filters select,
+.chip-toggle,
+.view-options > summary {
+  border-color: var(--line-control);
+}
+/* V1: between 1181 and 1500 px the piece list and both side columns leave the plan about 180 px, so the results
+   column steps aside while the list is open. */
+@media (min-width: 1181px) and (max-width: 1499px) {
+  .work:has(.stage.with-pieces) {
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    grid-template-areas: 'side stage';
+  }
+  .work:has(.stage.with-pieces) > .output {
+    display: none;
+  }
+}
+/* V2: the − and + keep their own square, so every slider starts at the same place. */
+.appearance-row {
+  grid-template-columns: var(--control-h) minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'label label out reset'
+    'dec slider slider inc';
+}
+.appearance-row .appearance-dec,
+.appearance-row .appearance-inc {
+  width: var(--control-h);
+  justify-self: end;
+}
+@media (max-width: 760px) {
+  /* V5: the two filter selects take a row of their own in Russian, whose labels do not fit beside the chip. */
+  :lang(ru) .finder-filters > select {
+    flex: 1 1 calc(50% - var(--s-2));
+    max-width: none;
+  }
+  /* V11: the sheet's peek row already has the one yellow Add. */
+  .side .btn.primary.add-piece {
+    border: 1px solid var(--primary);
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+/* V7: the sticky Apply material is opaque while disabled, so nothing shows through it. */
+.side-body .material-apply:disabled {
+  opacity: 1;
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+/* V15: a notice is one row, as wide as the page's content column. */
+.alert.notice {
+  display: flex;
+  width: calc(100% - 2 * var(--s-4));
+  max-width: calc(960px - 2 * var(--s-4));
+  margin-inline: auto;
+}
+.alert.notice > span {
+  flex: 1;
+}
+/* V17: unchecked part chips read as chips. */
+.segmented.multi.material-chips {
+  gap: var(--s-1);
+}
+.segmented.multi.material-chips button {
+  border: 1px solid var(--line-control);
+}
+/* V18: a size stays on one line. */
+.hardware table.cut td.num {
+  white-space: nowrap;
+}
+/* V21: the plan's Fronts and Select look like the Fronts button of the other views (still checkboxes). */
+.plan-tools > .toggle {
+  position: relative;
+  min-height: var(--control-h-sm);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-control);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.plan-tools > .toggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.plan-tools > .toggle:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.plan-tools > .toggle:has(input:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+/* A3: the part picker under a sheet drawing. */
+.sh-pick {
+  max-width: 24rem;
+}
+/* A5: a focused control scrolls clear of the bottom nav. */
+@media (max-width: 760px) {
+  html {
+    scroll-padding-bottom: calc(var(--actions-h, 64px) + var(--s-2));
+  }
+}
+/* A7: turn and zoom the 3D view by tap or keyboard, folded behind one button in its lower right corner. */
+.view-turn {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-1);
+  max-width: calc(100% - var(--s-4));
+}
+.view-turn .btn {
+  min-width: var(--control-h);
+  background: var(--surface);
+}
+/* A13: under a finger the low view row keeps its look (user 2026-12-07) and takes a 44 px tap height; the other
+   small controls grow to 44 px. */
+@media (pointer: coarse) {
+  .stage-tools .segmented.small button,
+  .plan-tools > .toggle {
+    position: relative;
+    overflow: visible;
+  }
+  .stage-tools .segmented.small button::after,
+  .plan-tools > .toggle::after {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+  }
+  .catalog-toolbar .search input,
+  .start-from .search input,
+  .gaps-toolbar .search input {
+    min-height: var(--control-h);
+  }
+  .gaps-page .chip.filter,
+  .appearance-row .appearance-step {
+    min-height: var(--control-h);
+  }
+}
+/* A8: wall labels lie on their wall, so a halo keeps them legible at the floor size. */
+.plan .wall-label {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }

@@ -187,7 +187,7 @@ export function WizardForm({
     );
   };
   const review = steps.find((s) => s.id === REVIEW);
-  // Before a type is chosen the type error stays quiet (ADR-191): counted and listed, not shown as red.
+  // Before a type is chosen the type error stays quiet (ADR-191): counted and listed (ADR-310), not shown as red.
   const quietErrors = typeUntouched;
   const sizeLine = c.model
     ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
@@ -381,7 +381,16 @@ export function WizardForm({
           {review && (
             <section id={`wzs-${REVIEW}`} className="wz-section" aria-labelledby={`wzf-${REVIEW}`}>
               {heading({ ...review, help: undefined }, t('Checks'))}
-              <ProblemList problems={c.problems} />
+              {/* The untouched type reads as a hint here too, as on its own step (layout review V12). */}
+              {quietErrors ? (
+                c.problems.map((p) => (
+                  <p key={p.message} className="hint">
+                    {p.message}
+                  </p>
+                ))
+              ) : (
+                <ProblemList problems={c.problems} />
+              )}
               {a.type && (
                 <>
                   <AnswersList a={a} r={r} steps={steps} onEdit={jump} />

@@ -16,7 +16,7 @@ export const ru_catalog = {
   Source: 'Источник',
   'Saved on this device': 'Сохранено на этом устройстве',
   Templates: 'Шаблоны',
-  Saved: 'Сохранённые',
+  Saved: 'Мои',
   Brands: 'Бренды',
   'Search the catalog': 'Поиск по каталогу',
   '{n|# template|# templates} imported':
@@ -331,7 +331,7 @@ export const ru_catalog = {
   Families: 'Семейства',
   '{n|# opens right away|# open right away}':
     '{n|# открывается сразу|# открываются сразу|# открываются сразу}', // ADR-298: Highlights and kits.
-  Highlights: 'Избранное',
+  Highlights: 'Лучшее',
   Highlight: 'Избранное',
   Kit: 'Комплект',
   'Add kit': 'Добавить комплект',

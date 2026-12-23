@@ -351,7 +351,7 @@ export function Assembly() {
                   <div className="step-edit" role="group" aria-label={t('Edit this step')}>
                     <button
                       type="button"
-                      className="btn sm ghost"
+                      className="btn sm outline"
                       disabled={i === 0}
                       aria-label={t('Move step up')}
                       title={t('Move step up')}
@@ -361,7 +361,7 @@ export function Assembly() {
                     </button>
                     <button
                       type="button"
-                      className="btn sm ghost"
+                      className="btn sm outline"
                       disabled={i === p.steps.length - 1}
                       aria-label={t('Move step down')}
                       title={t('Move step down')}
@@ -371,7 +371,7 @@ export function Assembly() {
                     </button>
                     <button
                       type="button"
-                      className="btn sm ghost"
+                      className="btn sm outline"
                       onClick={async () => {
                         const name = await askText(
                           t('Name of the step (empty: the generated title “{title}”)', {
@@ -392,7 +392,7 @@ export function Assembly() {
                     {/* ADR-300: merged into one step, saved with the order; Reset the steps undoes it. */}
                     <button
                       type="button"
-                      className="btn sm ghost"
+                      className="btn sm outline"
                       disabled={i === p.steps.length - 1}
                       onClick={() => {
                         const edit = mergeStep(p.steps, s.id, p.edit);

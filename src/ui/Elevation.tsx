@@ -52,7 +52,7 @@ export const outlinePoints = (p: Panel) =>
     .join(' ');
 
 /** The smallest a drawing label is drawn on screen, in CSS pixels (audit F-26). */
-const MIN_LABEL_PX = 8;
+const MIN_LABEL_PX = 11;
 
 function describe(s: SpaceOpening, count?: number, print = false): string {
   // On a printed sheet the labels follow the print language (ADR-157, ADR-265).

@@ -98,7 +98,42 @@ do $$ begin
   if public.purge_trash() <> 1 then raise exception 'old trash not purged'; end if;
 end $$;
 
--- 7. Delete my account removes the sign-in, every record and share at once (ADR-130, G-232).
+-- 7. Audit 2026-12-23: anon cannot call the signed-in functions (S7).
+reset role;
+set role anon;
+select pg_temp.expect_error($q$select public.create_share(gen_random_uuid(), 'EEEEEEEEEEEEEEEEEEEEEE')$q$, '42501');
+select pg_temp.expect_error($q$select public.stop_share('AAAAAAAAAAAAAAAAAAAAAA')$q$, '42501');
+select pg_temp.expect_error('select public.delete_my_account()', '42501');
+-- Row cap (S4): 5000 rows per account; a save that does not grow an existing row still works.
+reset role;
+insert into public.records (owner, kind, body, body_schema)
+  select '00000000-0000-0000-0000-00000000000b', 'design', '{}', 3 from generate_series(1, 5000);
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($q$select public.save_record(null, 'design', 'x', '{}', 3, null)$q$, '53100');
+do $$ begin
+  perform public.save_record((select id from public.records limit 1), 'design', '', '{}', 3, 1);
+end $$;
+-- Opens per owner (S4): 600 an hour over all links.
+reset role;
+insert into public.records (id, owner, kind, body, body_schema)
+  values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a', 'design', '{}', 3);
+insert into public.shares (id, record_id, owner)
+  select 'owner-limit-link-000000' || n, '00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a'
+  from generate_series(1, 6) n;
+insert into public.share_opens (share_id)
+  select 'owner-limit-link-000000' || n from generate_series(1, 5) n, generate_series(1, 120);
+select pg_temp.expect_error($q$select * from public.open_share('owner-limit-link-0000006')$q$, '53400');
+-- Project-wide assistant budget (S1).
+update public.assistant_budget set daily_cap = 1;
+do $$ begin
+  if public.assistant_take('00000000-0000-0000-0000-00000000000a', 50) <> 49 then raise exception 'first refused'; end if;
+  if public.assistant_take('00000000-0000-0000-0000-00000000000b', 50) <> -1 then raise exception 'budget passed'; end if;
+end $$;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+
+-- 8. Delete my account removes the sign-in, every record and share at once (ADR-130, G-232).
 select public.delete_my_account();
 reset role;
 do $$ begin
