@@ -17,8 +17,8 @@ import { offerKinds, offersOfKind } from './catalogFinder';
 import type { ProductKind } from '../core/sellers/types';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
-// Seller pictures come from the seller's site: shown by default, the user's exception to ADR-126 (ADR-161); off when
-// switched off on this device.
+// Seller pictures come from the seller's site, the user's exception to ADR-126 (ADR-161): off until switched on for this
+// device (ADR-320).
 const SellerPicture = lazy(() => import('../online/SellerPicture'));
 const PICTURES_KEY = 'fb.sellerPictures';
 

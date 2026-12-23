@@ -13,13 +13,13 @@ import type { Design } from '../core/types';
 import { saveDesign, saveTemplate } from '../store/libraryStore';
 import { online, useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
+import { appBase } from './appBase';
 import { Dialog } from './Dialogs';
 import { ErrorAlert } from './controls';
 import { Icon } from './icons';
 import { ViewOverride, type ViewData } from '../store/useView';
 
 const Viewer3D = lazy(() => import('../viewer/Viewer3D'));
-const appBase = () => `${location.origin}${location.pathname}`;
 
 export function ShareLinkFor({ item }: { item: { table: LocalTable; id: string; name: string } }) {
   const set = useAccount((s) => s.set);

@@ -8,22 +8,15 @@ import {
   settingText,
   type SettingKey,
 } from '../core/projectSettings';
-import type { FrontStyle, Handle } from '../core/types';
+import type { FrontStyle } from '../core/types';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
+import { HANDLES, handleValue } from './handleChoices';
 import { InfoTip, MmField, Select, Toggle } from './controls';
 import { Icon } from './icons';
 import { RAIL_GAP_MAX, railGapOf } from '../core/railGap';
 
 const NOT_SET = '';
-const HANDLES: Record<string, Handle | null> = {
-  bar: { kind: 'bar' },
-  knob: { kind: 'knob' },
-  push: { kind: 'push' },
-  none: null,
-};
-const handleValue = (h: Handle | null | undefined) =>
-  h === undefined ? NOT_SET : h === null ? 'none' : h.kind;
 
 /**
  * Project settings in Configure (ADR-124): boards, handle, front overlay, plinth height and rail gap (ADR-318) every

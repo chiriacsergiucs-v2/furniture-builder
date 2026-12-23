@@ -14,14 +14,13 @@ import { newId, upgradeDesign, validateDesign } from './design';
 import { materialKey } from './projectModel';
 import { type ProjectItem } from './projectDoc';
 import type { Design, Material } from './types';
-import { isObj } from './guards';
+import { isBoardKey, isObj } from './guards';
 
 /** Path ("interior.children.1.handle") → the piece's value; `UNSET` where it removed a setting. */
 type Overrides = Record<string, unknown>;
 const UNSET = { $unset: true } as const;
 
 const isUnset = (v: unknown) => isObj(v) && v.$unset === true;
-const isBoardKey = (k: string) => /materialId$/i.test(k);
 /** Keys that are references, not settings: dropped when comparing (boards are compared as boards). */
 const isRefKey = (k: string) => k === 'id' || (/Id$/.test(k) && !isBoardKey(k));
 const isBoard = (v: unknown): v is Omit<Material, 'id'> =>

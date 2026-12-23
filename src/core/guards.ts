@@ -11,3 +11,6 @@ export const isInt = (v: unknown, min = -1e7, max = 1e7) =>
 /** A `#rrggbb` colour, either letter case. */
 export const isHexColour = (v: unknown): v is string =>
   typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+
+/** Whether a settings key names a board choice (`materialId`, `bodyMaterialId`…): a board, not structure. */
+export const isBoardKey = (k: string) => /materialId$/i.test(k);

@@ -4,13 +4,12 @@
  */
 import { t } from '@furniture-builder/i18n';
 import type { Design, KitEdit } from './types';
+import { isBoardKey } from './guards';
 
 /** The edits a design's kit keeps open, or null when the design is not a kit. */
 const kitAllows = (d: Design): readonly KitEdit[] | null => d.catalog?.kit?.allow ?? null;
 
 const SIZE = new Set(['width', 'height', 'depth']);
-/** A product's board choices (body, front, back board…) are boards, not structure. */
-const isBoardKey = (k: string) => k.endsWith('MaterialId');
 
 /** The product as text with the chosen keys of its params left out. */
 function productWithout(d: Design, drop: (k: string) => boolean): string {

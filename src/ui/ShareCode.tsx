@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { codeLink, decodeCode, encodeCode, LINK_KEY } from '../core/shareCode';
 import { useDesign } from '../store/designStore';
+import { appBase } from './appBase';
 import { askConfirm } from './Confirm';
 import { ErrorAlert, InfoTip } from './controls';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
 import { importDocument, type ImportResult } from './shell/importFile';
-
-/** The app's address without its #part, for links. */
-const appBase = () => (typeof location === 'undefined' ? '' : location.href.split('#')[0]);
 
 /** Whether the browser took the text (ADR-263): a refusal is said, never reported as copied. */
 const copy = async (text: string): Promise<boolean> => {

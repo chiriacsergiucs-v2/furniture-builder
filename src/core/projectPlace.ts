@@ -44,6 +44,16 @@ const ROT_FACE: Record<QuarterTurn, Record<Face, Face>> = {
 };
 
 /** Rotate a box about the origin (no translation): exact in integers. */
+/** Width axis in the room for a quarter turn, and whether the piece's own left→right runs towards + on it. */
+export const widthAxis = (r: QuarterTurn): { axis: 'x' | 'z'; forward: boolean } =>
+  r === 0
+    ? { axis: 'x', forward: true }
+    : r === 90
+      ? { axis: 'z', forward: false }
+      : r === 180
+        ? { axis: 'x', forward: false }
+        : { axis: 'z', forward: true };
+
 export function rotateBox(b: Box, r: QuarterTurn): Box {
   switch (r) {
     case 0:
