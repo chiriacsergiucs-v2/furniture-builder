@@ -1474,10 +1474,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N457, room GLB import, 2026-11-29
-- Missing: footprintFromSegments refuses a mid-height slice with a door gap or a branch (src/core/roomScan.ts); wall thickness is ignored (G-626); InstancedMesh, skinned and morph meshes are skipped in the vertex walk; the room can be imported only when the project has no room yet.
+- Missing: footprintFromSegments refuses a mid-height slice with a door gap or a branch (src/core/roomScan.ts); wall thickness is ignored (G-626); InstancedMesh, skinned and morph meshes are skipped in the vertex walk.
 - Request: Add glb importer for the room
-- Questions: Slice at which height for rooms with doors: above the door head? Should import replace an existing room?
-- Suggested pick: Slice above door height only after the user gives it; allow replace after a confirm dialog.
+- Questions: Slice at which height for rooms with doors: above the door head?
+- Suggested pick: Slice above door height only after the user gives it.
 - Work: Medium-high
 - Impact: Medium
 - Necessity: Medium

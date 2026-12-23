@@ -227,6 +227,24 @@ describe.each(WIDTHS)('room from a 3D model at %ipx (find-it)', (width) => {
     );
   });
 
+  it('a project with a room can import another one, replaced only after a confirmation (G-630)', async () => {
+    const { user, panel } = await start(width);
+    await user.click(within(panel).getByRole('button', { name: 'Add the room' }));
+    const { useDesign } = await import('../../src/store/designStore');
+    const before = useDesign.getState().project!.room!;
+    await user.upload(await screen.findByLabelText('3D model file for the room'), roomGlb());
+    const group = await screen.findByRole('group', { name: 'Room from the 3D model' });
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    const ask = (await screen.findByText(/Replace the room with the one/)).closest('dialog')!;
+    await user.click(within(ask).getByRole('button', { name: 'Cancel' }));
+    expect(useDesign.getState().project!.room).toBe(before);
+    expect(gate.calls).toEqual([]);
+    await user.click(within(group).getByRole('button', { name: 'Use this room' }));
+    await user.click(await screen.findByRole('button', { name: 'Replace' }));
+    await waitFor(() => expect(useDesign.getState().project!.room?.height).toBe(2500));
+    expect(await screen.findByText(/4 of 4 wall pictures drawn/)).toBeTruthy();
+  });
+
   it('a wall that cannot be drawn keeps its background and says why; the others still get pictures', async () => {
     const { user, panel } = await start(width);
     gate.fail = 1;
