@@ -405,15 +405,15 @@ function buildDiagonal(
     leaf: true,
     hasDoors: !!doors,
   });
-  merge(out, p.side === 'left' ? local : mirrorDiagonal(local, W));
+  merge(out, p.side === 'left' ? local : mirrorParts(local, W));
   return out;
 }
 
 /**
- * Mirror for a corner on the right: x → W − x (the blanks move with `mirror`). A turn about the vertical turns the
+ * Mirror for a corner on the right, and for the rear view (ADR-294): x → W − x (the blanks move with `mirror`). A turn about the vertical turns the
  * other way, about the mirrored pivot (w − x from the new min corner); profiles whose first axis is x flip across it.
  */
-function mirrorDiagonal(m: PartialModel, W: number): PartialModel {
+export function mirrorParts(m: PartialModel, W: number): PartialModel {
   const mm = mirror(m, W);
   mm.panels = mm.panels.map((p) => {
     const s = p.shape;

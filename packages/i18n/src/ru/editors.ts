@@ -159,6 +159,11 @@ export const ru_editors = {
   'Slat gap': 'Зазор между ламелями',
   Empty: 'Пусто',
   Hanging: 'Штанга',
+  'Rear view. Select a space to edit it.': 'Вид сзади. Выберите секцию, чтобы изменить её.',
+  'Side drawn': 'Показанная сторона',
+  'The piece seen from the front': 'Изделие, вид спереди',
+  'The piece seen from behind: left and right are swapped':
+    'Изделие, вид сзади: левая и правая стороны меняются местами',
   'Front view. Select a space to edit it.':
     'Вид спереди. Выберите пространство, чтобы изменить его.',
   '{what} space, {w} by {h} mm': 'Пространство: {what}, {w} на {h} мм',

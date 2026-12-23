@@ -116,6 +116,9 @@ interface Ui {
   enteredDesignId: string | null;
   enter: (id: string, designId: string) => void;
   exitEntered: () => void;
+  /** The piece whose 2D drawing shows its rear (ADR-294), by design id; memory only, so any other piece opens on Front. */
+  rearOf: string | null;
+  setRearOf: (designId: string | null) => void;
   /** How strongly everything outside the selection fades (ADR-270); memory only, never stored. */
   focusLook: FocusLook;
   cycleFocus: () => void;
@@ -199,6 +202,8 @@ export const useUi = create<Ui>((set) => ({
   enter: (id, designId) => set({ enteredId: id, enteredDesignId: designId }),
   exitEntered: () =>
     set((s) => (s.enteredId === null ? s : { enteredId: null, enteredDesignId: null })),
+  rearOf: null,
+  setRearOf: (rearOf) => set({ rearOf }),
   focusLook: 'fade',
   cycleFocus: () => set((s) => ({ focusLook: nextFocusLook(s.focusLook) })),
   drawerGroup: null,

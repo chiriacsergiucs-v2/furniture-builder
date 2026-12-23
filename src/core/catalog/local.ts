@@ -52,7 +52,8 @@ function toLocal(f: CatalogFamily): LocalFamily {
   const { variants, ...rest } = f;
   return {
     ...structuredClone(rest),
-    variants: variants.map(({ create, ...v }) => ({
+    // An edited copy is added as it was drawn: it no longer asks which side its closed panels face (ADR-294).
+    variants: variants.map(({ create, closedPanels: _asks, ...v }) => ({
       ...structuredClone(v),
       ...(create ? { design: create() } : {}),
     })),

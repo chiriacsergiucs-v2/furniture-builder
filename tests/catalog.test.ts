@@ -14,8 +14,11 @@ import {
 import { VARIANT_RO } from '../src/core/catalog/ro';
 import { CATALOG_BEGIN, CATALOG_END, catalogMarkdown } from '../src/core/catalog/markdown';
 import { variantSize } from '../src/core/catalog/size';
+import { cutlist } from '../src/core/cutlist';
 import { templates, validateDesign } from '../src/core/design';
-import type { Design } from '../src/core/types';
+import { withClosedPattern, withInfill, type ClosedPattern } from '../src/core/infill';
+import type { Design, Space } from '../src/core/types';
+import { finderFamilies, NO_FILTER } from '../src/ui/catalogFinder';
 
 /** Warnings a shipped variant may carry at its default size, each by design (ADR-035 compliance). */
 // 'not-assembled': every loose panel set says its assembly is not modelled (ADR-041).
@@ -201,5 +204,83 @@ describe('variantSize (G-484)', () => {
     expect(size('corner-l')).toBe('900 × 820 × 900');
     expect(size('desk-pedestal')).toBe('1400 × 750 × 700');
     expect(size('desk-gables')).toBe('1200 × 750 × 600');
+  });
+});
+
+// ADR-294: the divider open on both sides, six staggered rows with one closed cell each, its faces on the user's choice.
+describe('Room divider, open both sides (ADR-294)', () => {
+  const family = catalogFamilies.find((f) => f.id === 'room-divider')!;
+  const variant = family.variants.find((v) => v.id === 'room-divider-open')!;
+  const divider = (pattern?: ClosedPattern): Design => {
+    const d = insertVariant(family, variant)!;
+    return pattern ? { ...d, product: withClosedPattern(d.product, pattern) } : d;
+  };
+  const params = (d: Design) => {
+    if (d.product.kind !== 'cabinet') throw Error('not a cabinet');
+    return d.product.params;
+  };
+  const rows = (d: Design): Space[] => {
+    const i = params(d).interior;
+    if (i.kind !== 'split') throw Error('not divided');
+    return i.children;
+  };
+  const cells = (row: Space): Space[] => (row.kind === 'split' ? row.children : [row]);
+  const faces = (d: Design) =>
+    rows(d).map((r) => cells(r).flatMap((c) => (c.kind === 'empty' && c.infill) || []));
+  const infills = (d: Design) => buildModel(d).panels.filter((p) => p.role === 'infill');
+
+  it('is found by "room divider" and gives 6 staggered rows, open both sides, one closed cell per row', () => {
+    const found = finderFamilies(catalogFamilies, { ...NO_FILTER, q: 'room divider', ready: true });
+    expect(found.map((f) => f.id)).toContain('room-divider');
+    const d = divider();
+    expect(params(d)).toMatchObject({
+      width: 1000,
+      height: 1980,
+      depth: 300,
+      back: 'none',
+      twoFaced: true,
+      interior: { axis: 'y', stagger: { widths: [200, 280, 360] } },
+    });
+    expect(rows(d)).toHaveLength(6);
+    expect(faces(d).map((f) => f.length)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(d.catalog?.kit).toBeUndefined();
+  });
+
+  it.each<[ClosedPattern, string[], number]>([
+    ['alternate', ['front', 'rear', 'front', 'rear', 'front', 'rear'], 6],
+    ['front', Array(6).fill('front'), 6],
+    ['rear', Array(6).fill('rear'), 6],
+    ['both', Array(6).fill('both'), 12],
+  ])('the pattern %s gives its faces and panels', (pattern, want, panels) => {
+    const d = divider(pattern);
+    expect(faces(d).flat()).toEqual(want);
+    expect(infills(d)).toHaveLength(panels);
+    expect(validateDesign(d)).toEqual([]);
+    expect(buildModel(d).diagnostics.filter((x) => x.severity === 'error')).toEqual([]);
+  });
+
+  it('the shipped design alternates, and a single cell is switched on its own', () => {
+    expect(faces(divider())).toEqual(faces(divider('alternate')));
+    const d = divider('front');
+    const third = cells(rows(d)[2]).find((c) => c.kind === 'empty' && c.infill)!;
+    const swap = (s: Space): Space =>
+      s.id === third.id
+        ? withInfill(s, 'rear')
+        : s.kind === 'split'
+          ? { ...s, children: s.children.map(swap) }
+          : s;
+    if (d.product.kind !== 'cabinet') throw Error('not a cabinet');
+    d.product.params.interior = swap(d.product.params.interior);
+    expect(faces(d).flat()).toEqual(['front', 'front', 'rear', 'front', 'front', 'front']);
+  });
+
+  it('its cut list lists every closed panel', () => {
+    for (const pattern of ['alternate', 'both'] as const) {
+      const d = divider(pattern);
+      const m = buildModel(d);
+      const listed = new Set(cutlist(m, d.materials).flatMap((r) => r.panelIds));
+      const want = infills(d).map((p) => p.id);
+      expect(want.every((id) => listed.has(id))).toBe(true);
+    }
   });
 });

@@ -21,6 +21,7 @@ import { mergeCatalog, type LocalTemplate, type ViewFamily } from '../core/catal
 import { VARIANT_RO } from '../core/catalog/ro';
 import { variantSize } from '../core/catalog/size';
 import { templates } from '../core/design';
+import { withClosedPattern, type ClosedPattern } from '../core/infill';
 import type { Design } from '../core/types';
 import { useTemplates } from '../store/templatesStore';
 import {
@@ -33,6 +34,7 @@ import {
 } from './catalogFinder';
 import { rovingKeys, rovingTab } from './controls';
 import { t, tr } from '@furniture-builder/i18n';
+import { askOption } from './Confirm';
 import { Icon } from './icons';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
@@ -275,6 +277,37 @@ export function StartFrom(props: StartProps) {
   return <StartFinder {...props} />;
 }
 
+/**
+ * Adds a copy of a variant through `onPick`. One with closed panels asks first which side they face (ADR-294); Cancel
+ * adds nothing.
+ */
+export function pickVariant(
+  f: ViewFamily,
+  v: CatalogVariant,
+  onPick: (d: Design) => void,
+  at?: string,
+) {
+  const d = insertVariant(f, v, at);
+  if (!d) return;
+  if (!v.closedPanels) return onPick(d);
+  void askOption<ClosedPattern>(
+    t('Which side do the closed panels of “{name}” face? Each cell can be changed later.', {
+      name: tr(f.name),
+    }),
+    {
+      name: t('Closed panels'),
+      initial: 'alternate',
+      items: [
+        { value: 'alternate', label: t('Alternate front and rear') },
+        { value: 'front', label: t('All front') },
+        { value: 'rear', label: t('All rear') },
+        { value: 'both', label: t('Both faces') },
+      ],
+      confirmLabel: t('Add'),
+    },
+  ).then((p) => p && onPick({ ...d, product: withClosedPattern(d.product, p) }));
+}
+
 /** The text of one Start from item: its name, summary, built-in description and Romanian name. */
 function StartItemText({ f, v }: { f: ViewFamily; v: CatalogVariant }) {
   const text = templateText(f, v);
@@ -382,10 +415,7 @@ function StartFinder({ onPick, onBrowse, dragFor }: StartProps) {
                 type="button"
                 className="finder-tile"
                 {...dragFor?.(() => insertVariant(f, v, now()))}
-                onClick={() => {
-                  const d = insertVariant(f, v, now());
-                  if (d) onPick(d);
-                }}
+                onClick={() => pickVariant(f, v, onPick, now())}
               >
                 <ItemPicture f={f} v={v} className="snap" width={160} height={120} alt="" />
                 <StartItemText f={f} v={v} />

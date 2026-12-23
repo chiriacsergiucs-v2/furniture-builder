@@ -43,6 +43,7 @@ import { DrawerGroupsFrame, useGroupOpen } from '../DrawerGroups';
 import { SettingsBody } from '../Settings';
 import { PieceSettingsBody } from '../PieceSettings';
 import { productRoots } from '../../core/design';
+import { hasRearView } from '../../core/rearView';
 import { MaterialsPanel } from '../Dialogs';
 import { MaterialFields } from '../MaterialDialog';
 
@@ -126,6 +127,7 @@ function StageTools({
           </button>
         </div>
       )}
+      {!inProject && showsDrawing(shown) && <SideDrawn />}
       <ViewOptions menu={inOptions('exploded', compact)}>
         {shows3d(shown) && (
           <label className="toggle small">
@@ -146,6 +148,46 @@ function StageTools({
         {/* The 3D view's own Room and Clearances, off the model on a small screen (layout review V21). */}
         {compact && inProject && shows3d(shown) && !showsDrawing(shown) && <Tools3d />}
       </ViewOptions>
+    </div>
+  );
+}
+
+/** Front / Rear (ADR-294): the side the 2D drawing shows, on a piece open on both sides. */
+function SideDrawn() {
+  const designId = useDesign((s) => s.design.id);
+  const twoFaced = useDesign((s) => hasRearView(s.design.product));
+  const rear = useUi((s) => s.rearOf) === designId;
+  const setRearOf = useUi((s) => s.setRearOf);
+  if (!twoFaced) return null;
+  const sides = [
+    { rear: false, label: t('Front@@side'), about: t('The piece seen from the front') },
+    {
+      rear: true,
+      label: t('Rear@@side'),
+      about: t('The piece seen from behind: left and right are swapped'),
+    },
+  ];
+  return (
+    <div
+      className="segmented small"
+      role="radiogroup"
+      aria-label={t('Side drawn')}
+      onKeyDown={rovingKeys}
+    >
+      {sides.map((o, i) => (
+        <button
+          key={o.label}
+          type="button"
+          role="radio"
+          aria-checked={rear === o.rear}
+          tabIndex={rovingTab(rear === o.rear, i, true)}
+          className={rear === o.rear ? 'on' : ''}
+          title={o.about}
+          onClick={() => setRearOf(o.rear ? designId : null)}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }

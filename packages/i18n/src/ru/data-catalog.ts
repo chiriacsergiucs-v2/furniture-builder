@@ -1079,6 +1079,14 @@ export const data_catalog: Record<string, string> = {
     'Задняя стенка прибита; ряды открытых ячеек, перегородки которых не совпадают по вертикали.',
   'Width and height (kit)': 'Ширина и высота (комплект)',
   'Boards (kit)': 'Плиты (комплект)',
+  // ADR-294: the divider open on both sides, with closed cells.
+  'Closed panels: alternating, front, rear or both':
+    'Глухие панели: поочерёдно, спереди, сзади или с двух сторон',
+  'Open both sides, staggered': 'Открытый с двух сторон, со смещением',
+  'Room divider — Open both sides, staggered':
+    'Перегородка-стеллаж — Открытый с двух сторон, со смещением',
+  '1000 × 1980 × 300, six rows with one closed cell each':
+    '1000 × 1980 × 300, шесть рядов, в каждом одна закрытая ячейка',
   Low: 'Низкий',
   Tall: 'Высокий',
   Wide: 'Широкий',

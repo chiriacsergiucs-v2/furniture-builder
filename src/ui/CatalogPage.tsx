@@ -58,6 +58,7 @@ import {
   matches,
   now,
   SAFETY_KEY,
+  pickVariant,
   safetyOnly,
   useCatalog,
   useGrouping,
@@ -756,10 +757,7 @@ function ItemCard({
                 ? t('Add {name}', { name: `${tr(v.name)} ${size}`.trim() })
                 : t('Open {name}', { name: `${tr(v.name)} ${size}`.trim() })
           }
-          onClick={() => {
-            const d = insertVariant(f, v);
-            if (d) onTake(d);
-          }}
+          onClick={() => pickVariant(f, v, onTake)}
         >
           <ItemPicture
             f={f}

@@ -25,6 +25,23 @@ export function withInfill(s: Space, infill: InfillFace | undefined): Space {
   return infill ? { ...rest, infill } : rest;
 }
 
+/** How the closed panels of a piece are spread over its two faces (ADR-294), asked for when it is added. */
+export type ClosedPattern = 'alternate' | InfillFace;
+
+/** The product with every cell that is already closed set to the pattern, top to bottom: Alternate starts at the front. */
+export function withClosedPattern(prod: Product, pattern: ClosedPattern): Product {
+  if (prod.kind !== 'cabinet' || !rearInfillAllowed(prod)) return prod;
+  let n = 0;
+  const walk = (s: Space): Space => {
+    if (s.kind === 'split') return { ...s, children: s.children.map(walk) };
+    if (s.kind !== 'empty' || !s.infill) return s;
+    const face = pattern === 'alternate' ? (n % 2 === 0 ? 'front' : 'rear') : pattern;
+    n++;
+    return withInfill(s, face);
+  };
+  return { ...prod, params: { ...prod.params, interior: walk(prod.params.interior) } };
+}
+
 /** The space tree without rear panels: Rear is cleared, Both keeps its front panel. Same object when none. */
 function dropRear(s: Space): Space {
   if (s.kind === 'split') {
