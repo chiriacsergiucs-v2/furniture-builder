@@ -50,9 +50,9 @@ export const PRINT_RU = {
   // Drilling
   'fața stângă:': 'левая пласть:',
   'fața dreaptă:': 'правая пласть:',
-  '{rows} rânduri × {holes} găuri ø{d}, la {edge} mm de margini':
+  '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini':
     'ряды: {rows} × {holes} отв. ø{d}, {edge} мм от краёв',
-  '{rows} rânduri × {holes} găuri ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
+  '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
     'ряды: {rows} × {holes} отв. ø{d}, {rear} мм от заднего края и {front} мм от переднего края',
   ', la {at} mm de marginea de jos': ', на высоте {at} мм от нижнего края',
   ', la {at} mm de marginea de jos, din {pitch} în {pitch} mm':
@@ -684,10 +684,10 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'cant, după fișa dvs. (orientativ): {list}': 'edge band, from your datasheet (guidance): {list}',
   'fața stângă:': 'left face:',
   'fața dreaptă:': 'right face:',
-  '{rows} rânduri × {holes} găuri ø{d}, la {edge} mm de margini':
-    '{rows} rows × {holes} holes ø{d}, {edge} mm from edges',
-  '{rows} rânduri × {holes} găuri ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
-    '{rows} rows × {holes} holes ø{d}, {rear} mm from rear edge and {front} mm from front edge',
+  '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini':
+    '{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges',
+  '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
+    '{rows} rows × {holes|# hole|# holes} ø{d}, {rear} mm from rear edge and {front} mm from front edge',
   ', la {at} mm de marginea de jos': ', at {at} mm from bottom edge',
   ', la {at} mm de marginea de jos, din {pitch} în {pitch} mm':
     ', at {at} mm from bottom edge, every {pitch} mm',

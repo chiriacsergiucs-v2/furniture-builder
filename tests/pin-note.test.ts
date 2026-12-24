@@ -117,7 +117,7 @@ describe('shelf-pin drilling note (N599)', () => {
       'right face: 2 rows × 7 holes ø5, 37 mm from rear edge and 57 mm from front edge, at 64–128, 176–272 mm from bottom edge, every 32 mm',
     );
     expect(drillingText(board({}, [80]))).toBe(
-      'right face: 2 rows × 1 holes ø5, 37 mm from edges, at 80 mm from bottom edge',
+      'right face: 2 rows × 1 hole ø5, 37 mm from edges, at 80 mm from bottom edge',
     );
   });
 

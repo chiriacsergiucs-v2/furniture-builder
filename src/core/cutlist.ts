@@ -66,7 +66,7 @@ function pinText(p: Panel): string {
     const { at, pitch } = holeRanges(g.holes);
     return (
       (inner ? '' : `${g.side} face: `) +
-      `${g.rows.length} rows × ${g.holes.length} holes ø${g.diameter}, ${edges}, at ${at} mm from bottom edge` +
+      `${g.rows.length} rows × ${g.holes.length} ${g.holes.length === 1 ? 'hole' : 'holes'} ø${g.diameter}, ${edges}, at ${at} mm from bottom edge` +
       (pitch ? `, every ${pitch} mm` : '')
     );
   });
@@ -89,10 +89,10 @@ export function pinNoteWith(text: string, w: PinWords): string {
   return text
     .replace(/\b(left|right) face:/g, (_, s: Side) => w[s])
     .replace(
-      /(\d+) rows × (\d+) holes ø(\d+), (\d+) mm from rear edge and (\d+) mm from front edge/g,
+      /(\d+) rows × (\d+) holes? ø(\d+), (\d+) mm from rear edge and (\d+) mm from front edge/g,
       (_, n, h, d, rear, front) => w.rowsUneven(n, h, d, rear, front),
     )
-    .replace(/(\d+) rows × (\d+) holes ø(\d+), (\d+) mm from edges/g, (_, n, h, d, e) =>
+    .replace(/(\d+) rows × (\d+) holes? ø(\d+), (\d+) mm from edges/g, (_, n, h, d, e) =>
       w.rows(n, h, d, e),
     )
     .replace(/, at ([\d–, ]+) mm from bottom edge, every (\d+) mm/g, (_, at, pitch) =>
@@ -110,10 +110,15 @@ export function drillingOnScreen(text: string): string {
       right: t('right face:'),
       oneFace: t(', one face'),
       rows: (rows, holes, d, edge) =>
-        t('{rows} rows × {holes} holes ø{d}, {edge} mm from edges', { rows, holes, d, edge }),
+        t('{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges', {
+          rows,
+          holes,
+          d,
+          edge,
+        }),
       rowsUneven: (rows, holes, d, rear, front) =>
         t(
-          '{rows} rows × {holes} holes ø{d}, {rear} mm from rear edge and {front} mm from front edge',
+          '{rows} rows × {holes|# hole|# holes} ø{d}, {rear} mm from rear edge and {front} mm from front edge',
           { rows, holes, d, rear, front },
         ),
       at: (at) => t(', at {at} mm from bottom edge', { at }),

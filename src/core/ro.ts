@@ -203,7 +203,7 @@ export function drillingRo(text: string): string {
       right: pt('fața dreaptă:'),
       oneFace: pt(', o față'),
       rows: (rows, holes, d, edge) =>
-        pt('{rows} rânduri × {holes} găuri ø{d}, la {edge} mm de margini', {
+        pt('{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini', {
           rows,
           holes,
           d,
@@ -211,7 +211,7 @@ export function drillingRo(text: string): string {
         }),
       rowsUneven: (rows, holes, d, rear, front) =>
         pt(
-          '{rows} rânduri × {holes} găuri ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față',
+          '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față',
           { rows, holes, d, rear, front },
         ),
       at: (at) => pt(', la {at} mm de marginea de jos', { at }),

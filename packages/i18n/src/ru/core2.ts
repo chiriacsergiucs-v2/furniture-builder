@@ -837,9 +837,9 @@ export const ru_core2 = {
   'left face:': 'левая пласть:',
   'right face:': 'правая пласть:',
   ', one face': ', одна пласть',
-  '{rows} rows × {holes} holes ø{d}, {edge} mm from edges':
+  '{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges':
     'ряды: {rows} × {holes} отв. ø{d}, {edge} мм от краёв',
-  '{rows} rows × {holes} holes ø{d}, {rear} mm from rear edge and {front} mm from front edge':
+  '{rows} rows × {holes|# hole|# holes} ø{d}, {rear} mm from rear edge and {front} mm from front edge':
     'ряды: {rows} × {holes} отв. ø{d}, {rear} мм от заднего края и {front} мм от переднего края',
   ', at {at} mm from bottom edge': ', на высоте {at} мм от нижнего края',
   ', at {at} mm from bottom edge, every {pitch} mm':
