@@ -18,6 +18,7 @@ export interface FakeServer {
   assistantCalls?: unknown[];
   /** Requests left today; 0 = the daily limit is reached. Absent = no limit. */
   assistantLeft?: number;
+  assistantUsage?: { day: string; count: number }[];
 }
 
 export const fakeServer = (): FakeServer => ({
@@ -171,6 +172,10 @@ export function fakeBackend(server: FakeServer = fakeServer()): Backend & { serv
       const o = own();
       const s = server.shares.get(shareId);
       if (s && s.owner === o && !s.stoppedAt) s.stoppedAt = now();
+    },
+    async assistantUsage() {
+      own();
+      return server.assistantUsage ?? [];
     },
     async openShare(shareId): Promise<SharedItem | null> {
       net();

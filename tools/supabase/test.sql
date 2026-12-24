@@ -128,10 +128,41 @@ select pg_temp.expect_error($q$select * from public.open_share('owner-limit-link
 update public.assistant_budget set daily_cap = 1;
 do $$ begin
   if public.assistant_take('00000000-0000-0000-0000-00000000000a', 50) <> 49 then raise exception 'first refused'; end if;
-  if public.assistant_take('00000000-0000-0000-0000-00000000000b', 50) <> -1 then raise exception 'budget passed'; end if;
+  if public.assistant_take('00000000-0000-0000-0000-00000000000b', 50) <> -2 then raise exception 'budget passed'; end if;
+end $$;
+-- Audit 2026-12-24. Own cap still -1 (A24-020); usage is readable only for oneself (A24-037).
+update public.assistant_budget set daily_cap = 500;
+do $$ begin
+  if public.assistant_take('00000000-0000-0000-0000-00000000000a', 1) <> -1 then raise exception 'own cap passed'; end if;
 end $$;
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  if jsonb_array_length(public.my_assistant_usage()) <> 1 then raise exception 'own usage missing'; end if;
+  if public.my_assistant_usage()->0->>'count' <> '1' then raise exception 'wrong usage'; end if;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  if public.my_assistant_usage() <> '[]'::jsonb then raise exception 'B sees usage of A'; end if;
+end $$;
+select pg_temp.expect_error('select public.purge_all_trash()', '42501');
+-- Server purge (A24-074): old Trash of every account goes, fresh Trash stays.
+reset role;
+insert into public.records (owner, kind, body, body_schema, deleted_at) values
+  ('00000000-0000-0000-0000-00000000000a', 'design', '{}', 3, now() - interval '8 days'),
+  ('00000000-0000-0000-0000-00000000000a', 'design', '{}', 3, now() - interval '1 day');
+do $$ begin
+  if public.purge_all_trash() <> 1 then raise exception 'server purge wrong'; end if;
+  if not exists (select 1 from pg_indexes where indexname = 'shares_record') then raise exception 'no index'; end if;
+end $$;
+-- At most 500 active links (A24-057).
+insert into public.shares (id, record_id, owner, created_at)
+  select 'cap-limit-link-00000000' || n, '00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a',
+    now() - interval '2 hours'
+  from generate_series(1, 500) n;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($q$select public.create_share('00000000-0000-0000-0000-0000000000f1', 'FFFFFFFFFFFFFFFFFFFFFF')$q$, '54000');
 
 -- 8. Delete my account removes the sign-in, every record and share at once (ADR-130, G-232).
 select public.delete_my_account();

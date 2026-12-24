@@ -17,10 +17,16 @@ const ASSISTANT_HISTORY_TURNS = 20;
 export const ASSISTANT_MAX_TEXT = 8000;
 
 const ON_KEY = 'fb:assistant';
-const CONSENT_KEY = 'fb:assistant-consent';
+/** The consent is per account (A24-069): who is shown what is sent, and to whom, is the person signed in. */
+const consentKey = (userId: string) => `fb:assistant-consent:${userId}`;
 const readFlag = (k: string) => readLocal(k, (v) => v === '1', false);
 // A browser that keeps nothing: the switch lasts for this visit only.
 const writeFlag = (k: string, on: boolean) => void writeLocal(k, on ? '1' : null);
+
+const consentOf = (userId: string | undefined) => !!userId && readFlag(consentKey(userId));
+
+/** Raised when the chat is reset, so a reply still on its way is dropped. */
+let chat = 0;
 
 interface ChatLine {
   role: 'user' | 'assistant' | 'error';
@@ -30,7 +36,7 @@ interface ChatLine {
 interface AssistantState {
   /** The switch (More › Assistant); off by default. */
   enabled: boolean;
-  /** The consent text was accepted on this device. */
+  /** The signed-in account accepted the consent text on this device. */
   consented: boolean;
   open: boolean;
   lines: ChatLine[];
@@ -62,7 +68,7 @@ function assistantRequest(message: string, history: ChatTurn[]): AssistantReques
 
 export const useAssistant = create<AssistantState>((set, get) => ({
   enabled: readFlag(ON_KEY),
-  consented: readFlag(CONSENT_KEY),
+  consented: consentOf(useAccount.getState().user?.id),
   open: false,
   lines: [],
   busy: false,
@@ -73,7 +79,9 @@ export const useAssistant = create<AssistantState>((set, get) => ({
     set({ enabled: on, open: on ? get().open : false });
   },
   accept: () => {
-    writeFlag(CONSENT_KEY, true);
+    const user = useAccount.getState().user;
+    if (!user) return;
+    writeFlag(consentKey(user.id), true);
     set({ consented: true });
   },
   setOpen: (open) => set({ open }),
@@ -81,13 +89,14 @@ export const useAssistant = create<AssistantState>((set, get) => ({
     const text = raw.trim();
     const st = get();
     if (!text || st.busy) return;
-    // Nothing is sent before the consent, while switched off, without a backend or signed out (ADR-239).
-    if (!st.enabled || !st.consented || !backendConfigured()) return;
+    // Nothing is sent while switched off, without a backend, signed out or before the consent (ADR-239).
+    if (!st.enabled || !backendConfigured()) return;
     const say = (line: ChatLine) => set((s) => ({ lines: [...s.lines, line] }));
     if (!useAccount.getState().user) {
       say({ role: 'error', text: t('Sign in to use the assistant.') });
       return;
     }
+    if (!st.consented) return;
     const history: ChatTurn[] = st.lines
       .filter((l) => l.role !== 'error')
       .slice(-ASSISTANT_HISTORY_TURNS)
@@ -97,9 +106,11 @@ export const useAssistant = create<AssistantState>((set, get) => ({
       }));
     say({ role: 'user', text });
     set({ busy: true, preview: null, summary: '' });
+    const mine = chat;
     try {
       const { askAssistant } = await online();
       const res = await askAssistant(assistantRequest(text, history));
+      if (mine !== chat) return;
       if (!res.ok) {
         say({ role: 'error', text: res.error });
         return;
@@ -129,9 +140,9 @@ export const useAssistant = create<AssistantState>((set, get) => ({
       say({ role: 'assistant', text: reply.summary });
       set({ preview: run.preview, summary: reply.summary });
     } catch {
-      say({ role: 'error', text: t('Check your connection and try again.') });
+      if (mine === chat) say({ role: 'error', text: t('Check your connection and try again.') });
     } finally {
-      set({ busy: false });
+      if (mine === chat) set({ busy: false });
     }
   },
   apply: () => {
@@ -161,3 +172,18 @@ export const useAssistant = create<AssistantState>((set, get) => ({
       lines: [...s.lines, { role: 'assistant', text: t('Discarded. Nothing changed.') }],
     })),
 }));
+
+/** The conversation belongs to one account and one open document (A24-011): a change of either starts it afresh. */
+const resetChat = () => {
+  chat++;
+  useAssistant.setState({ lines: [], preview: null, summary: '', busy: false });
+};
+useAccount.subscribe((s, before) => {
+  if (s.user?.id === before.user?.id) return;
+  resetChat();
+  useAssistant.setState({ consented: consentOf(s.user?.id) });
+});
+const documentId = (s: ReturnType<typeof useDesign.getState>) => s.project?.id ?? s.design.id;
+useDesign.subscribe((s, before) => {
+  if (documentId(s) !== documentId(before)) resetChat();
+});

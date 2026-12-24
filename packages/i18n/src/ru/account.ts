@@ -83,8 +83,8 @@ export const ru_account = {
   'Stop sharing': 'Закрыть доступ',
 
   // Privacy notice
-  'Furniture Builder works on this device without an account and then sends nothing anywhere. This notice is about the optional account.':
-    'Furniture Builder работает на этом устройстве без аккаунта и в этом случае ничего никуда не отправляет. Это уведомление касается необязательного аккаунта.',
+  'Furniture Builder works on this device without an account and then sends nothing anywhere, unless you turn on seller pictures: your browser then loads them from regencycompany.ro, which sees your IP address. This notice is about the optional account.':
+    'Furniture Builder работает на этом устройстве без аккаунта и в этом случае ничего никуда не отправляет, если только вы не включите картинки продавца: тогда ваш браузер загружает их с regencycompany.ro, и этот сайт видит ваш IP-адрес. Это уведомление касается необязательного аккаунта.',
   'Who is responsible': 'Кто отвечает',
   'The app’s owner, a private person. Contact: {email}.':
     'Владелец приложения, частное лицо. Контакт: {email}.',
@@ -98,14 +98,14 @@ export const ru_account = {
   'No tracking, analytics or advertising. Nothing is sold or shared for marketing.':
     'Никакого отслеживания, аналитики или рекламы. Ничего не продаётся и не передаётся для маркетинга.',
   Where: 'Где',
-  'With Supabase, the app’s database and sign-in service, in a data centre in the European Union. Google signs you in when you choose Continue with Google.':
-    'В Supabase — базе данных и службе входа приложения — в центре обработки данных в Европейском союзе. Google выполняет вход, когда вы выбираете «Продолжить с Google».',
+  'With Supabase, the app’s database and sign-in service, in a data centre in the European Union. Google signs you in when you choose Continue with Google. Assistant requests go through the app’s server to Anthropic, the AI model provider.':
+    'В Supabase — базе данных и службе входа приложения — в центре обработки данных в Европейском союзе. Google выполняет вход, когда вы выбираете «Продолжить с Google». Запросы к ассистенту идут через сервер приложения в Anthropic — поставщику модели ИИ.',
   'On this device': 'На этом устройстве',
   'Your sign-in is kept in this browser’s storage so the app opens signed in, offline too. It is strictly needed for the account you asked for; nothing else is stored for the account.':
     'Вход хранится в хранилище этого браузера, поэтому приложение открывается уже с выполненным входом, даже без сети. Это строго необходимо для запрошенного вами аккаунта; больше ничего для аккаунта не хранится.',
   'How long': 'Как долго',
-  'Until you delete it. An item you delete stays in your account’s Trash for 7 days. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.':
-    'Пока вы их не удалите. Удалённый элемент 7 дней остаётся в Корзине вашего аккаунта. «Удалить мой аккаунт» сразу удаляет аккаунт, все элементы в нём и все ссылки для доступа; собственные резервные копии службы устаревают по её графику.',
+  'Until you delete it. An item you delete stays in your account’s Trash for 7 days and is then removed by a daily job on the server. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.':
+    'Пока вы их не удалите. Удалённый элемент 7 дней остаётся в Корзине вашего аккаунта, а затем удаляется ежедневной задачей на сервере. «Удалить мой аккаунт» сразу удаляет аккаунт, все элементы в нём и все ссылки для доступа; собственные резервные копии службы устаревают по её графику.',
   'Your rights': 'Ваши права',
   'You can see and download your data (Export my data), correct it, and delete it (Delete my account), or write to the contact above. You can also complain to the Romanian data protection authority (ANSPDCP).':
     'Вы можете просмотреть и скачать свои данные («Экспорт моих данных»), исправить и удалить их («Удалить мой аккаунт») или написать по указанному выше контакту. Вы также можете подать жалобу в румынский орган по защите данных (ANSPDCP).',
@@ -278,4 +278,15 @@ export const ru_account = {
   '{n|# day left|# days left}': '{n|остался # день|осталось # дня|осталось # дней}',
   '“{name}” is back in your account. Open it from In your account.':
     '«{name}» снова в вашем аккаунте. Откройте его в разделе «В вашем аккаунте».',
+  'If you use the assistant: your message, the earlier messages of the chat, the open piece or project and what is selected, to answer you. The app stores no chat or design from these requests; it counts your requests per day, to apply the daily limit.':
+    'Если вы пользуетесь ассистентом: ваше сообщение, предыдущие сообщения разговора, открытое изделие или проект и выделение — чтобы ответить вам. Приложение не хранит ни разговор, ни проект из этих запросов; оно считает ваши запросы за день, чтобы применять дневной лимит.',
+  '“{name}” did not upload: {why}': '«{name}» не загрузился: {why}',
+  'This item is too large for your account (over 2 MB).':
+    'Этот элемент слишком большой для аккаунта (больше 2 МБ).',
+  'This item’s name is too long for your account (over 200 characters).':
+    'Название этого элемента слишком длинное для аккаунта (больше 200 символов).',
+  'You have too many shared links. Stop sharing some, then try again.':
+    'У вас слишком много ссылок для доступа. Закройте часть из них и повторите.',
+  'This link was opened too many times in the last hour. Try again later.':
+    'Эту ссылку открывали слишком много раз за последний час. Повторите позже.',
 } satisfies Record<string, string>;

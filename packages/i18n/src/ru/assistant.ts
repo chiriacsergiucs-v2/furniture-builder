@@ -38,4 +38,16 @@ export const ru_assistant = {
     'Применено. «Отменить действие» вернёт всё за один шаг.',
   'Discarded. Nothing changed.': 'Отклонено. Ничего не изменилось.',
   '{n} / {max}': '{n} / {max}',
+  'The assistant reached its daily limit for all users. Try again tomorrow.':
+    'Ассистент исчерпал дневной лимит для всех пользователей. Попробуйте завтра.',
+  'The model is busy. Try again.': 'Модель занята. Повторите.',
+  'The assistant got no answer from the model. Try again in a while.':
+    'Ассистент не получил ответа от модели. Повторите чуть позже.',
+  'The assistant could not run. Try again in a while.':
+    'Ассистент не смог выполнить запрос. Повторите чуть позже.',
+  'I cannot help with that request. Try describing the change differently.':
+    'С этим запросом я не могу помочь. Попробуйте описать изменение иначе.',
+  'That is too much for one plan. Which part should I start with?':
+    'Это слишком много для одного плана. С какой части начать?',
+  'Could you say that differently?': 'Можете сказать это иначе?',
 };

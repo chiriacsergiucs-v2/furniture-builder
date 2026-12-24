@@ -68,7 +68,12 @@ Deno.serve(async (req) => {
     cap: CAP,
   });
   if (capError) return json(500, { error: 'Usage could not be counted.' });
-  if (typeof left === 'number' && left < 0) return json(429, { error: 'Daily limit reached.' });
+  // -2 = the budget of the whole project (A24-020), -1 = this account's own cap.
+  if (typeof left === 'number' && left < 0)
+    return json(429, {
+      error: 'Daily limit reached.',
+      ...(left === -2 ? { code: 'budget' } : {}),
+    });
 
   const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
   const messages = [

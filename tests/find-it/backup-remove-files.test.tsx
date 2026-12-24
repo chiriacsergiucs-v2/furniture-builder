@@ -55,7 +55,7 @@ afterEach(() => {
 describe.each(WIDTHS)('choosing a backup folder at %ipx (find-it, N566)', (width) => {
   it.each([
     ['Keep files', true],
-    ['Remove files', false],
+    ['Remove or replace', false],
   ] as const)('"%s" answers what happens to a file unknown here', async (answer, stays) => {
     const { user } = await renderApp(width);
     const root = new MemDir();
@@ -71,7 +71,7 @@ describe.each(WIDTHS)('choosing a backup folder at %ipx (find-it, N566)', (width
     const ask = await screen.findByRole('dialog', { name: 'Confirm' });
     expect(within(ask).getByText(/This folder has 1 backup file that this device/)).toBeTruthy();
     expect(within(ask).getByRole('button', { name: 'Keep files' })).toBeTruthy();
-    expect(within(ask).getByRole('button', { name: 'Remove files' })).toBeTruthy();
+    expect(within(ask).getByRole('button', { name: 'Remove or replace' })).toBeTruthy();
     expect(designs.files.has('gone.json')).toBe(true);
     await user.click(within(ask).getByRole('button', { name: answer }));
 

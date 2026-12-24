@@ -412,6 +412,11 @@ function AccountPanel() {
             })}
         </p>
       )}
+      {sync?.state === 'error' && sync.error && (
+        <p className="alert error" role="alert">
+          {sync.error}
+        </p>
+      )}
       <button type="button" className="btn" disabled={busy} onClick={() => void syncNow()}>
         <Icon name="refresh" className="sm" />
         {t('Sync now')}
@@ -656,7 +661,7 @@ function PrivacyNotice() {
     <div className="privacy">
       <p>
         {t(
-          'Furniture Builder works on this device without an account and then sends nothing anywhere. This notice is about the optional account.',
+          'Furniture Builder works on this device without an account and then sends nothing anywhere, unless you turn on seller pictures: your browser then loads them from regencycompany.ro, which sees your IP address. This notice is about the optional account.',
         )}
       </p>
       <h3>{t('Who is responsible')}</h3>
@@ -678,12 +683,17 @@ function PrivacyNotice() {
         <li>
           {t('The share links you make: so people with a link can open a copy of that item.')}
         </li>
+        <li>
+          {t(
+            'If you use the assistant: your message, the earlier messages of the chat, the open piece or project and what is selected, to answer you. The app stores no chat or design from these requests; it counts your requests per day, to apply the daily limit.',
+          )}
+        </li>
       </ul>
       <p>{t('No tracking, analytics or advertising. Nothing is sold or shared for marketing.')}</p>
       <h3>{t('Where')}</h3>
       <p>
         {t(
-          'With Supabase, the app’s database and sign-in service, in a data centre in the European Union. Google signs you in when you choose Continue with Google.',
+          'With Supabase, the app’s database and sign-in service, in a data centre in the European Union. Google signs you in when you choose Continue with Google. Assistant requests go through the app’s server to Anthropic, the AI model provider.',
         )}
       </p>
       <h3>{t('On this device')}</h3>
@@ -695,7 +705,7 @@ function PrivacyNotice() {
       <h3>{t('How long')}</h3>
       <p>
         {t(
-          'Until you delete it. An item you delete stays in your account’s Trash for 7 days. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.',
+          'Until you delete it. An item you delete stays in your account’s Trash for 7 days and is then removed by a daily job on the server. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.',
         )}
       </p>
       <h3>{t('Your rights')}</h3>

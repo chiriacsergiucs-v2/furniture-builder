@@ -34,9 +34,11 @@ vi.mock('@supabase/supabase-js', () => ({
         resetPasswordForEmail: rec('resetPasswordForEmail'),
         signInWithPassword: rec('signInWithPassword'),
         signOut: rec('signOut'),
+        getSession: async () => ({ data: { session: {} }, error: null }),
       },
       rpc: rec('rpc'),
       from: () => recordsQuery(),
+      functions: { invoke: rec('invoke') },
     };
   },
 }));
@@ -69,6 +71,58 @@ describe('Supabase adapter', () => {
   it('reads every record, past the 1000 rows one answer holds', async () => {
     const got = await supabaseBackend('https://x.supabase.co', 'anon', APP).listRecords();
     expect(new Set(got.map((r) => r.id)).size).toBe(1200);
+  });
+  it('reads every share link too, past one answer (A24-070)', async () => {
+    const got = await supabaseBackend('https://x.supabase.co', 'anon', APP).listShares();
+    expect(new Set(got.map((s) => s.id)).size).toBe(1200);
+  });
+  it('says a link was opened too often, not the server’s words (A24-018)', async () => {
+    result.rpc = Promise.resolve({
+      data: null,
+      error: { code: '53400', message: 'too many opens' },
+    });
+    await expect(
+      supabaseBackend('https://x.supabase.co', 'anon', APP).openShare('id'),
+    ).rejects.toThrow('This link was opened too many times in the last hour. Try again later.');
+  });
+  it.each([
+    [429, {}, 'You reached today’s limit of assistant requests. Try again tomorrow.'],
+    [
+      429,
+      { code: 'budget' },
+      'The assistant reached its daily limit for all users. Try again tomorrow.',
+    ],
+    [500, {}, 'The assistant could not run. Try again in a while.'],
+    [502, {}, 'The assistant got no answer from the model. Try again in a while.'],
+    [503, {}, 'The model is busy. Try again.'],
+  ])('assistant status %i %o is said in plain words (A24-019, 020)', async (status, body, text) => {
+    result.invoke = Promise.resolve({
+      data: null,
+      error: {
+        message: 'Edge Function returned a non-2xx status code',
+        context: { status, json: async () => body },
+      },
+    });
+    const b = supabaseBackend('https://x.supabase.co', 'anon', APP);
+    expect(await b.askAssistant({})).toEqual({ ok: false, error: text });
+  });
+  it.each([
+    [{ code: '53100', message: 'account full' }, 'Your account is full.'],
+    [
+      { code: '54000', message: 'item too large' },
+      'This item is too large for your account (over 2 MB).',
+    ],
+    [
+      { code: '23514', message: 'violates check constraint "records_name_check"' },
+      'This item’s name is too long for your account (over 200 characters).',
+    ],
+  ])('a refused save %o is said in plain words (A24-010)', async (error, text) => {
+    result.rpc = Promise.resolve({ data: null, error });
+    const b = supabaseBackend('https://x.supabase.co', 'anon', APP);
+    expect(await b.saveRecord({ kind: 'design', name: 'x', body: {}, bodySchema: 3 })).toEqual({
+      ok: false,
+      error: text,
+    });
   });
   it('reset link returns to the app; the answer is the same for an unknown email (ADR-136)', async () => {
     const b = supabaseBackend('https://x.supabase.co', 'anon', APP);

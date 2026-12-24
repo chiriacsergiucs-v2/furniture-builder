@@ -77,6 +77,8 @@ export interface Backend {
   createShare(recordId: string, shareId: string): Promise<ShareLink>;
   listShares(): Promise<ShareLink[]>;
   stopShare(shareId: string): Promise<void>;
+  /** The account's assistant request counts per day, for "Export my data"; null when the server cannot say. */
+  assistantUsage(): Promise<{ day: string; count: number }[] | null>;
   openShare(shareId: string): Promise<SharedItem | null>;
   deleteAccount(): Promise<{ ok: true } | { ok: false; error: string }>;
   /**
