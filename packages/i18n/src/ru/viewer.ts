@@ -304,8 +304,14 @@ export const ru_viewer = {
   'Alt held: placing freely.': 'Alt зажат: свободное размещение.',
   'Snap is off.': 'Привязка выключена.',
   // Fill the room (ADR-173).
-  'Pick a room shape; get suggested mixes for every wall at once, with a corner cabinet at each inside corner, then refine them.':
-    'Выберите форму комнаты; получите наборы сразу для всех стен с угловым шкафом в каждом внутреннем углу, затем уточните их.',
+  'Pick a room shape and type; get suggested mixes for every wall at once, then refine them.':
+    'Выберите форму и тип комнаты; получите наборы сразу для всех стен, затем уточните их.',
+  'Kitchen cabinets on every filled wall, with a corner cabinet at each inside corner.':
+    'Кухонные шкафы вдоль каждой выбранной стены, с угловым шкафом в каждом внутреннем углу.',
+  'Wardrobes on every filled wall; no corner cabinets, and corners stay clear so the doors open.':
+    'Шкафы вдоль каждой выбранной стены; без угловых шкафов, углы остаются свободными, чтобы двери открывались.',
+  'Bookcases on every filled wall and one desk; no corner cabinets.':
+    'Книжные шкафы вдоль каждой выбранной стены и один письменный стол; без угловых шкафов.',
   Walls: 'Стены',
   'Fill the room steps': 'Шаги заполнения комнаты',
   'A ready shape and its sizes, in mm, with its doors, windows and other features.':

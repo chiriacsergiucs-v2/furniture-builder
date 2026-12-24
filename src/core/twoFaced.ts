@@ -4,8 +4,8 @@
  */
 import { t } from '@furniture-builder/i18n';
 import { isObj } from './guards';
-import { withoutStrayInfill } from './infill';
-import type { Design } from './types';
+import { fitToBack, withoutStrayInfill } from './infill';
+import type { Design, Product } from './types';
 
 /** Why `d` may not be hung on a wall rail, which sets a back in (ADR-318), or null: it is open on both sides. */
 export function openBothSidesHangBlocked(d: Design): string | null {
@@ -20,7 +20,21 @@ export function openBothSidesHangBlocked(d: Design): string | null {
 function repairDesign(d: unknown): unknown {
   if (!isObj(d)) return d;
   const product = withoutStrayInfill(d.product);
-  return repairBack(product === d.product ? d : { ...d, product });
+  return repairRear(repairBack(product === d.product ? d : { ...d, product }));
+}
+
+/**
+ * A piece with a back and rear closed panels, as a layout preset could save it (A24-003), keeps the back and loses the
+ * rear panels.
+ */
+function repairRear(d: unknown): unknown {
+  if (!isObj(d) || !isObj(d.product) || !isObj(d.product.params)) return d;
+  const { kind, params } = d.product;
+  if ((kind !== 'cabinet' && kind !== 'corner') || !isObj(params.interior)) return d;
+  if (params.back !== 'inset' && params.back !== 'applied') return d;
+  if (kind === 'corner' && !isObj(params.wingInterior)) return d;
+  const product = fitToBack(d.product as unknown as Product);
+  return product === (d.product as unknown) ? d : { ...d, product };
 }
 
 /** A design with Open both sides and a back keeps the back (the later choice); every other value is returned as it is. */
@@ -49,7 +63,8 @@ const DOC_KEYS = ['design', 'project', 'template'] as const;
 /**
  * A design, project, project version, project template or piece template, or the stored row of one, read from storage or a file, with every piece
  * that is both Open both sides and has a back made valid again: it keeps its back and is no longer Open both sides. An
- * infill on a space that is not empty is left out too (N573): the generator never built it.
+ * infill on a space that is not empty is left out too (N573): the generator never built it. So is a rear infill on a
+ * piece with a back (A24-003).
  * Run before validation, in memory only: the saved row is never rewritten by reading it (ADR-012). Never throws; the
  * same object when there is nothing to repair.
  */

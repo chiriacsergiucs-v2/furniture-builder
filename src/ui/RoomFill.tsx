@@ -440,16 +440,31 @@ function RoomFill({
   ];
   const kitchen = form.use === 'kitchen';
   const roomType = (
-    <Segmented<RoomUse>
-      label={t('Room type')}
-      value={form.use}
-      onChange={(v) => setForm((f) => withUse(f, v))}
-      options={[
-        { value: 'kitchen', label: tr('Kitchen') },
-        { value: 'bedroom', label: tr('Bedroom') },
-        { value: 'office', label: tr('Home office') },
-      ]}
-    />
+    <>
+      <Segmented<RoomUse>
+        label={t('Room type')}
+        value={form.use}
+        onChange={(v) => setForm((f) => withUse(f, v))}
+        options={[
+          { value: 'kitchen', label: tr('Kitchen') },
+          { value: 'bedroom', label: tr('Bedroom') },
+          { value: 'office', label: tr('Home office') },
+        ]}
+      />
+      <p className="hint">
+        {
+          {
+            kitchen: t(
+              'Kitchen cabinets on every filled wall, with a corner cabinet at each inside corner.',
+            ),
+            bedroom: t(
+              'Wardrobes on every filled wall; no corner cabinets, and corners stay clear so the doors open.',
+            ),
+            office: t('Bookcases on every filled wall and one desk; no corner cabinets.'),
+          }[form.use]
+        }
+      </p>
+    </>
   );
   return (
     <form className="wizard wall-fill room-fill" onSubmit={submit} noValidate>

@@ -4,7 +4,7 @@ import { boxCentre } from './geometry';
  */
 import {} from './build';
 import {} from './compat';
-import { bandKey, cutlist, hardwareSummary, type CutRow } from './cutlist';
+import { addOld, bandKey, cutlist, hardwareSummary, type CutRow } from './cutlist';
 import { DEFAULT_KERF, sheetOf } from './design';
 import { commonBuilds } from './common';
 import {} from './outline';
@@ -441,7 +441,14 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
         sharedPins: shared.pins.get(item.id),
         room: project.room,
       }).model;
-    for (const r of cutlist(model, item.design.materials)) {
+    // A shared side with a common bottom or top had its holes moved again (N598): no "owned" mark from before N599 is
+    // carried onto this piece's boards (A24-059).
+    const uncertain = shared.pins.has(item.id) && common.plans.size > 0;
+    for (const row of cutlist(model, item.design.materials)) {
+      const r =
+        uncertain && row.old
+          ? { ...row, old: row.old.map((o) => ({ ...o, kept: 0, moved: o.kept + o.moved })) }
+          : row;
       const mat = item.design.materials.find((m) => m.id === r.materialId)!;
       const id = materialKey(mat);
       const key = [
@@ -458,6 +465,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
       const panelIds = r.panelIds.map((p) => `${item.id}:${p}`);
       const cur = rows.get(key);
       if (cur) {
+        for (const o of r.old ?? []) cur.old = addOld(cur.old, o, item.quantity);
         cur.quantity += r.quantity * item.quantity;
         cur.panelIds.push(...panelIds);
         for (const l of labels) if (!cur.labels.includes(l)) cur.labels.push(l);
@@ -468,6 +476,9 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
           quantity: r.quantity * item.quantity,
           labels,
           panelIds,
+          ...(r.old
+            ? { old: r.old.reduce((a, o) => addOld(a, o, item.quantity), [] as typeof r.old) }
+            : {}),
         });
     }
   });

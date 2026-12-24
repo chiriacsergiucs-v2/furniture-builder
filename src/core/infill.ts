@@ -71,7 +71,10 @@ export function withClosedPattern(prod: Product, pattern: ClosedPattern): Produc
 
 /** The space tree without rear panels: Rear is cleared, Both keeps its front panel. Same object when none. */
 function dropRear(s: Space): Space {
+  if (!isObj(s)) return s;
   if (s.kind === 'split') {
+    // Stored documents are repaired before they are validated: a malformed tree is left as it is.
+    if (!Array.isArray(s.children)) return s;
     const children = s.children.map(dropRear);
     return children.every((c, i) => c === s.children[i]) ? s : { ...s, children };
   }

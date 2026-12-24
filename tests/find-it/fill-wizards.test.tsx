@@ -70,6 +70,23 @@ describe.each(WIDTHS)('Fill a wall and Fill the room at %ipx (find-it, ADR-204)'
     expect(dlg.textContent).not.toMatch(/Wall cabinets shortened from/);
   });
 
+  it('Fill the room says what each room type gets (A24-016)', async () => {
+    const { user } = await renderApp(width);
+    const dlg = await startNew(user, /^Fill the room/, 'Fill the room');
+    expect(
+      within(dlg).getByText(/^Kitchen cabinets on every filled wall, with a corner/),
+    ).toBeTruthy();
+    await user.click(within(dlg).getByRole('radio', { name: 'Bedroom' }));
+    expect(
+      within(dlg).getByText(/^Wardrobes on every filled wall; no corner cabinets/),
+    ).toBeTruthy();
+    await user.click(within(dlg).getByRole('radio', { name: 'Home office' }));
+    expect(
+      within(dlg).getByText(/^Bookcases on every filled wall and one desk; no corner/),
+    ).toBeTruthy();
+    expect(dlg.textContent).not.toMatch(/a corner cabinet at each inside corner/);
+  });
+
   it('Fill the room → Room: the doors-and-windows list; Add door; Refine fields; the mix keeps the door free', async () => {
     const { user } = await renderApp(width);
     const dlg = await startNew(user, /^Fill the room/, 'Fill the room');

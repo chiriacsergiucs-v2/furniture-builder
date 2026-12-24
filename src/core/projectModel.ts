@@ -697,12 +697,13 @@ function openingChecks(
               ? undefined
               : pieces.find((o) => q.id.startsWith(`${o.item.id}:`))?.item.id,
             name: q.id.startsWith('run:')
-              ? q.label
-              : (pieces.find((o) => q.id.startsWith(`${o.item.id}:`))?.item.design.name ?? q.label),
+              ? tr(q.label)
+              : (pieces.find((o) => q.id.startsWith(`${o.item.id}:`))?.item.design.name ??
+                tr(q.label)),
           })),
         ...obstacles
           .filter((o) => overlaps(o.box, c.box) && reachesArc(c, o.box))
-          .map((o) => ({ box: o.box, exact: o.box, itemId: undefined, name: o.label })),
+          .map((o) => ({ box: o.box, exact: o.box, itemId: undefined, name: tr(o.label) })),
       ];
       if (!hits.length) continue;
       const near = hits.reduce((a, b) =>
@@ -719,7 +720,7 @@ function openingChecks(
         code: 'opening-blocked',
         message: t(
           '{front} of {name} cannot open fully: it hits {other} (needs {need} mm, {free} mm free).',
-          { front: c.label, name: pc.item.design.name, other: near.name, need: c.need, free },
+          { front: tr(c.label), name: pc.item.design.name, other: near.name, need: c.need, free },
         ),
         nodeId: pc.item.id,
         // ADR-071: the front, the piece in the way (when it is one), the blocked zone and the space missing.
@@ -743,9 +744,9 @@ function openingChecks(
         severity: 'warning',
         code: 'openings-clash',
         message: t('{front} of {a} and {other} of {b} open into the same space.', {
-          front: clash.label,
+          front: tr(clash.label),
           a: pieces[a].item.design.name,
-          other: other.label,
+          other: tr(other.label),
           b: pieces[b].item.design.name,
         }),
         nodeId: pieces[b].item.id,

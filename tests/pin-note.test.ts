@@ -154,10 +154,12 @@ describe('shelf-pin drilling note (N599)', () => {
     for (const text of [note, uneven, ...rows.map((r) => r.drilling)]) {
       expect(drillingRo(text)).not.toMatch(/face:|holes|edge|every/);
       setPrintLang('en');
-      expect(drillingRo(text)).toBe(text);
+      // A24-017: a named face says from where it is seen.
+      const shown = text.replace(/\b(left|right) face:/g, '$1 face (seen from the front):');
+      expect(drillingRo(text)).toBe(shown);
       setPrintLang('ru');
       expect(drillingRo(text)).not.toMatch(/[a-z]/);
-      expect(drillingOnScreen(text)).toBe(text);
+      expect(drillingOnScreen(text)).toBe(shown);
       setLang('ru');
       expect(drillingOnScreen(text)).toBe(drillingRo(text));
       setLang('en');
@@ -165,7 +167,7 @@ describe('shelf-pin drilling note (N599)', () => {
     }
     expect(cutlistCsvRo(rows)).toContain(drillingRo(note));
     expect(drillingRo(uneven)).toBe(
-      'fața dreaptă: 2 rânduri × 3 găuri ø5, la 37 mm de marginea din spate și 57 mm de marginea din față, la 80–144 mm de marginea de jos, din 32 în 32 mm',
+      'fața dreaptă (văzută din față): 2 rânduri × 3 găuri ø5, la 37 mm de marginea din spate și 57 mm de marginea din față, la 80–144 mm de marginea de jos, din 32 în 32 mm',
     );
   });
 

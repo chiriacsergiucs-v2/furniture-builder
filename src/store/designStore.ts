@@ -1373,8 +1373,12 @@ export const useDesign = create<State>((rawSet, get) => {
     updateSpace: (id, fn) => {
       const d = get().design;
       // A space given other contents is no longer a closed cell (N573).
-      const product = mapProductSpace(d.product, id, (s) => withoutStrayInfill(fn(s)));
-      if (product === d.product) return;
+      const mapped = mapProductSpace(d.product, id, (s) => withoutStrayInfill(fn(s)));
+      if (mapped === d.product) return;
+      // A layout with rear closed panels put into a piece with a back keeps the back (ADR-293); it says so (ADR-008).
+      const product = fitToBack(mapped);
+      if (product !== mapped)
+        set({ notice: t('The closed panels on the rear were left out: this piece has a back.') });
       // A closed cell is a schemaVersion 19 field (ADR-293).
       commit({
         ...d,

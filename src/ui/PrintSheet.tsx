@@ -312,7 +312,11 @@ export function PrintSheet() {
               return (
                 <tr key={r.materialId}>
                   <td className="n">
-                    {r.valid ? r.stats.sheetsUsed - r.stats.leftoversUsed : '—'}
+                    {!r.valid
+                      ? '—'
+                      : r.unplaced.length
+                        ? pt('{n} (incomplet)', { n: r.stats.sheetsUsed - r.stats.leftoversUsed })
+                        : r.stats.sheetsUsed - r.stats.leftoversUsed}
                   </td>
                   <td>{printBoardName(layouts.jobs[i].materialName)}</td>
                   <td className="n">

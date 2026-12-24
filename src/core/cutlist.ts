@@ -9,6 +9,9 @@ export const baseLabel = (label: string) => label.replace(/\s\d+\b/g, '').trim()
 
 type Side = 'left' | 'right';
 
+/** The shelf-pin pitch before N599, as `cabinet.ts` drills. */
+const PIN_PITCH = 32;
+
 /** Which side of a standing board a drilled face is, seen from the piece's front; the front is its banded upright edge. */
 function faceSide(p: Panel, face: Face): Side {
   const edges = (p.thicknessAxis === 'x' ? ['+z', '-z'] : ['+x', '-x']) as [Face, Face];
@@ -85,7 +88,7 @@ interface PinWords {
 }
 
 /** The pin notes inside a drilling text (`drillingText`) with the words `w`; the rest of the text is kept. */
-export function pinNoteWith(text: string, w: PinWords): string {
+function pinNoteWith(text: string, w: PinWords): string {
   return text
     .replace(/\b(left|right) face:/g, (_, s: Side) => w[s])
     .replace(
@@ -102,6 +105,54 @@ export function pinNoteWith(text: string, w: PinWords): string {
     .replace(/, one face/g, w.oneFace);
 }
 
+/** The words of every note in a drilling text (pin rows, handle holes, cut-outs, profiles, joints, fixings). */
+interface NoteWords extends PinWords {
+  cutOut: (w: string, h: string, u: string, v: string) => string;
+  placedCutOut: (what: 'sink' | 'hob', w: string, d: string, x: string, z: string) => string;
+  profile: (w: string, h: string) => string;
+  rounded: (s: string) => string;
+  bevelled: (s: string) => string;
+  fixings: (list: string) => string;
+  sinkCutOut: (w: string, d: string) => string;
+  hobCutOut: (w: string, d: string) => string;
+  mitre: string;
+  butt: (other: string) => string;
+  handleHoles: (d: string) => string;
+  handleHole: (d: string) => string;
+  fromLeftBottom: string;
+  template: (n: string) => string;
+}
+
+/** A drilling text (`drillingText` and the run parts' notes) with the words `w`; what has no words is kept. */
+export function noteWith(text: string, w: NoteWords): string {
+  return (
+    pinNoteWith(text, w)
+      // Cut-outs, sink and hob cut-outs and worktop joints (ADR-205), before the shorter patterns below.
+      .replace(/cut-out (\d+) × (\d+) mm at (\d+)\/(\d+) mm from left\/bottom/g, (_, a, h, u, v) =>
+        w.cutOut(a, h, u, v),
+      )
+      // Placed cut-outs, moulding profiles, worktop edges and fixing positions (ADR-209).
+      .replace(
+        /(sink|hob) cut-out (\d+) × (\d+) mm at (\d+) mm from left and (\d+) mm from front/g,
+        (_, what: 'sink' | 'hob', a, d, x, z) => w.placedCutOut(what, a, d, x, z),
+      )
+      .replace(/profile (\d+) × (\d+) mm, drawn by you/g, (_, a, h) => w.profile(a, h))
+      .replace(/rounded edge R(\d+) mm/g, (_, s) => w.rounded(s))
+      .replace(/bevelled edge (\d+) mm/g, (_, s) => w.bevelled(s))
+      .replace(/fixing holes at ([\d, /]+) mm, guidance from your values/g, (_, list) =>
+        w.fixings(list),
+      )
+      .replace(/sink cut-out (\d+) × (\d+) mm/g, (_, a, d) => w.sinkCutOut(a, d))
+      .replace(/hob cut-out (\d+) × (\d+) mm/g, (_, a, d) => w.hobCutOut(a, d))
+      .replace(/mitre joint/g, () => w.mitre)
+      .replace(/butt joint against ([^;]+)/g, (_, other) => w.butt(other))
+      .replace(/handle holes ø(\d+) at/g, (_, d) => w.handleHoles(d))
+      .replace(/handle hole ø(\d+) at/g, (_, d) => w.handleHole(d))
+      .replace(/mm from left\/bottom/g, () => w.fromLeftBottom)
+      .replace(/cut to template \((\d+) points\)/g, (_, n) => w.template(n))
+  );
+}
+
 /** True when a drilling text holds a shelf-pin note (handle holes are not one). */
 export const hasPinNote = (text: string): boolean => /\d+ rows × \d+ holes? ø/.test(text);
 
@@ -111,12 +162,12 @@ export const pinWarning = (): string =>
     'Shelf-pin hole positions have changed: boards drilled from an older cut list will not match the new holes.',
   );
 
-/** A drilling text on screen, its pin notes in the app's language. */
+/** A drilling text on screen, in the app's language. */
 export function drillingOnScreen(text: string): string {
   return tr(
-    pinNoteWith(text, {
-      left: t('left face:'),
-      right: t('right face:'),
+    noteWith(text, {
+      left: t('left face (seen from the front):'),
+      right: t('right face (seen from the front):'),
       oneFace: t(', one face'),
       rows: (rows, holes, d, edge) =>
         t('{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges', {
@@ -132,6 +183,24 @@ export function drillingOnScreen(text: string): string {
         ),
       at: (at) => t(', at {at} mm from bottom edge', { at }),
       atEvery: (at, pitch) => t(', at {at} mm from bottom edge, every {pitch} mm', { at, pitch }),
+      cutOut: (w, h, u, v) =>
+        t('cut-out {w} × {h} mm at {u}/{v} mm from left/bottom', { w, h, u, v }),
+      placedCutOut: (what, w, d, x, z) =>
+        what === 'sink'
+          ? t('sink cut-out {w} × {d} mm at {x} mm from left and {z} mm from front', { w, d, x, z })
+          : t('hob cut-out {w} × {d} mm at {x} mm from left and {z} mm from front', { w, d, x, z }),
+      profile: (w, h) => t('profile {w} × {h} mm, drawn by you', { w, h }),
+      rounded: (s) => t('rounded edge R{s} mm', { s }),
+      bevelled: (s) => t('bevelled edge {s} mm', { s }),
+      fixings: (list) => t('fixing holes at {list} mm, guidance from your values', { list }),
+      sinkCutOut: (w, d) => t('sink cut-out {w} × {d} mm', { w, d }),
+      hobCutOut: (w, d) => t('hob cut-out {w} × {d} mm', { w, d }),
+      mitre: t('mitre joint'),
+      butt: (other) => t('butt joint against {other}', { other }),
+      handleHoles: (d) => t('handle holes ø{d} at', { d }),
+      handleHole: (d) => t('handle hole ø{d} at', { d }),
+      fromLeftBottom: t('mm from left/bottom'),
+      template: (n) => t('cut to template ({n} points)', { n }),
     }),
   );
 }
@@ -141,8 +210,34 @@ export function drillingOnScreen(text: string): string {
  * face", with each face named when both are drilled.
  */
 export function drillingText(p: Panel): string {
-  const parts: string[] = [];
-  if (p.pinRows?.length) parts.push(pinText(p));
+  return drillingWith(p, p.pinRows?.length ? pinText(p) : '');
+}
+
+/**
+ * The drilling text a board had before N599, and whether its holes are still where they were then (N597 moved some):
+ * then a +x face had its holes on multiples of 32 mm from the board's bottom edge and a −x face 16 mm higher. Rows on
+ * any other face (an L-corner's turned wing) are not taken as kept: their old grid cannot be known.
+ */
+function oldDrillingText(p: Panel): { drilling: string; kept: boolean } | null {
+  const rows = p.pinRows;
+  if (!rows?.length) return null;
+  const kept = rows.every(
+    (r) =>
+      (r.face === '+x' || r.face === '-x') &&
+      r.holes.every((h) => h % PIN_PITCH === (r.face === '+x' ? 0 : PIN_PITCH / 2)),
+  );
+  const notes = rows.map(
+    (r) =>
+      `${r.rows.length} rows × ${r.holes.length} holes ø${r.diameter}, ${r.rows[0]} mm from edges`,
+  );
+  const faces =
+    new Set(rows.map((r) => r.face)).size > 1 ? ' (both faces, offset 16 mm)' : ', one face';
+  return { drilling: drillingWith(p, notes.join('; ') + faces), kept };
+}
+
+/** `pins` with the board's handle-hole and shape notes. */
+function drillingWith(p: Panel, pins: string): string {
+  const parts: string[] = pins ? [pins] : [];
   if (p.handleHoles) {
     parts.push(
       `handle ${p.handleHoles.at.length === 1 ? 'hole' : 'holes'} ø${p.handleHoles.diameter} at ${p.handleHoles.at.map(([u, v]) => `${u}/${v}`).join(', ')} mm from left/bottom`,
@@ -151,6 +246,23 @@ export function drillingText(p: Panel): string {
   const shaped = shapeNote(p);
   if (shaped) parts.push(shaped);
   return parts.join('; ');
+}
+
+interface OldDrilled {
+  drilling: string;
+  kept: number;
+  moved: number;
+}
+
+/** `list` with `add` counted in, `times` over. */
+export function addOld(list: OldDrilled[] | undefined, add: OldDrilled, times = 1): OldDrilled[] {
+  const out = [...(list ?? [])];
+  const i = out.findIndex((o) => o.drilling === add.drilling);
+  const o = i < 0 ? { drilling: add.drilling, kept: 0, moved: 0 } : out[i];
+  const next = { ...o, kept: o.kept + add.kept * times, moved: o.moved + add.moved * times };
+  if (i < 0) out.push(next);
+  else out[i] = next;
+  return out;
 }
 
 export interface CutRow {
@@ -167,6 +279,11 @@ export interface CutRow {
   grain: boolean;
   /** Shelf-pin drilling summary, empty when none (ADR-023). */
   drilling: string;
+  /**
+   * The row's boards by the drilling text they had before N599, with how many kept their holes and how many did not:
+   * "I own this" marks saved then are carried over to boards that did not move (A24-059).
+   */
+  old?: OldDrilled[];
   /** Solid timber: cut from lengths, never nested on sheets (ADR-038). */
   solid?: boolean;
   /** The edge band named for these parts (ADR-077); absent = not named yet. Sizes never change with it. */
@@ -189,6 +306,8 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
     if (!m) continue;
     const c = cutDimensions(p, m.grain);
     const drilling = drillingText(p);
+    const was = oldDrillingText(p);
+    const old = was && { drilling: was.drilling, kept: +was.kept, moved: +!was.kept };
     // A band chosen for the part or its role wins over the board's (ADR-188).
     const band = p.band ?? bandFor(m, p.role);
     const bandFront = !p.band && !!m.frontBand && FRONT_BAND_ROLES.has(p.role);
@@ -207,6 +326,7 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
     if (row) {
       row.quantity++;
       row.panelIds.push(p.id);
+      if (old) row.old = addOld(row.old, old);
       const base = baseLabel(p.label);
       if (!row.labels.includes(base)) row.labels.push(base);
     } else {
@@ -221,6 +341,7 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
         edgesW: c.edgesW,
         grain: m.grain,
         drilling,
+        ...(old ? { old: [old] } : {}),
         labels: [baseLabel(p.label)],
         panelIds: [p.id],
         ...(m.stock === 'solid' ? { solid: true } : {}),

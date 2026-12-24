@@ -3,14 +3,7 @@
  * (ADR-157): Romanian by default, Russian or English when chosen. Romanian text is the key of `pt()`. Pure
  * functions, no UI imports.
  */
-import {
-  baseLabel,
-  boardBands,
-  boardBandText,
-  hasPinNote,
-  pinNoteWith,
-  type CutRow,
-} from './cutlist';
+import { baseLabel, boardBands, boardBandText, hasPinNote, noteWith, type CutRow } from './cutlist';
 import { dataSource, recordedMessage } from '@furniture-builder/i18n';
 import {
   getPrintLang,
@@ -210,66 +203,48 @@ export const pinWarningRo = (): string =>
 /** Drilling summary in the print language (pin rows and handle holes). */
 export function drillingRo(text: string): string {
   if (!text) return '';
-  return (
-    pinNoteWith(text, {
-      left: pt('fața stângă:'),
-      right: pt('fața dreaptă:'),
-      oneFace: pt(', o față'),
-      rows: (rows, holes, d, edge) =>
-        pt('{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini', {
-          rows,
-          holes,
-          d,
-          edge,
-        }),
-      rowsUneven: (rows, holes, d, rear, front) =>
-        pt(
-          '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față',
-          { rows, holes, d, rear, front },
-        ),
-      at: (at) => pt(', la {at} mm de marginea de jos', { at }),
-      atEvery: (at, pitch) =>
-        pt(', la {at} mm de marginea de jos, din {pitch} în {pitch} mm', { at, pitch }),
-    })
-      // Cut-outs, sink and hob cut-outs and worktop joints (ADR-205), before the shorter patterns below.
-      .replace(/cut-out (\d+) × (\d+) mm at (\d+)\/(\d+) mm from left\/bottom/g, (_, w, h, u, v) =>
-        pt('decupaj {w} × {h} mm la {u}/{v} mm de la stânga/jos', { w, h, u, v }),
-      )
-      // Placed cut-outs, moulding profiles, worktop edges and fixing positions (ADR-209).
-      .replace(
-        /(sink|hob) cut-out (\d+) × (\d+) mm at (\d+) mm from left and (\d+) mm from front/g,
-        (_, what, w, d, x, z) =>
-          pt('decupaj {what} {w} × {d} mm, la {x} mm de stânga și {z} mm de față', {
-            what: what === 'sink' ? pt('chiuvetă') : pt('plită'),
-            w,
-            d,
-            x,
-            z,
-          }),
-      )
-      .replace(/profile (\d+) × (\d+) mm, drawn by you/g, (_, w, h) =>
-        pt('profil {w} × {h} mm, desenat de tine', { w, h }),
-      )
-      .replace(/rounded edge R(\d+) mm/g, (_, s) => pt('cant rotunjit R{s} mm', { s }))
-      .replace(/bevelled edge (\d+) mm/g, (_, s) => pt('cant teșit {s} mm', { s }))
-      .replace(/fixing holes at ([\d, /]+) mm, guidance from your values/g, (_, list) =>
-        pt('găuri de fixare la {list} mm, orientativ, din valorile tale', { list }),
-      )
-      .replace(/sink cut-out (\d+) × (\d+) mm/g, (_, w, d) =>
-        pt('decupaj chiuvetă {w} × {d} mm', { w, d }),
-      )
-      .replace(/hob cut-out (\d+) × (\d+) mm/g, (_, w, d) =>
-        pt('decupaj plită {w} × {d} mm', { w, d }),
-      )
-      .replace(/mitre joint/g, pt('îmbinare la 45°'))
-      .replace(/butt joint against ([^;]+)/g, (_, other) =>
-        pt('îmbinare cap la cap cu {other}', { other }),
-      )
-      .replace(/handle holes ø(\d+) at/g, pt('găuri mâner ø$1 la'))
-      .replace(/handle hole ø(\d+) at/g, pt('gaură mâner ø$1 la'))
-      .replace(/mm from left\/bottom/g, pt('mm de la stânga/jos'))
-      .replace(/cut to template \((\d+) points\)/g, pt('tăiere după șablon ($1 puncte)'))
-  );
+  return noteWith(text, {
+    left: pt('fața stângă (văzută din față):'),
+    right: pt('fața dreaptă (văzută din față):'),
+    oneFace: pt(', o față'),
+    rows: (rows, holes, d, edge) =>
+      pt('{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini', {
+        rows,
+        holes,
+        d,
+        edge,
+      }),
+    rowsUneven: (rows, holes, d, rear, front) =>
+      pt(
+        '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față',
+        { rows, holes, d, rear, front },
+      ),
+    at: (at) => pt(', la {at} mm de marginea de jos', { at }),
+    atEvery: (at, pitch) =>
+      pt(', la {at} mm de marginea de jos, din {pitch} în {pitch} mm', { at, pitch }),
+    cutOut: (w, h, u, v) =>
+      pt('decupaj {w} × {h} mm la {u}/{v} mm de la stânga/jos', { w, h, u, v }),
+    placedCutOut: (what, w, d, x, z) =>
+      pt('decupaj {what} {w} × {d} mm, la {x} mm de stânga și {z} mm de față', {
+        what: what === 'sink' ? pt('chiuvetă') : pt('plită'),
+        w,
+        d,
+        x,
+        z,
+      }),
+    profile: (w, h) => pt('profil {w} × {h} mm, desenat de tine', { w, h }),
+    rounded: (s) => pt('cant rotunjit R{s} mm', { s }),
+    bevelled: (s) => pt('cant teșit {s} mm', { s }),
+    fixings: (list) => pt('găuri de fixare la {list} mm, orientativ, din valorile tale', { list }),
+    sinkCutOut: (w, d) => pt('decupaj chiuvetă {w} × {d} mm', { w, d }),
+    hobCutOut: (w, d) => pt('decupaj plită {w} × {d} mm', { w, d }),
+    mitre: pt('îmbinare la 45°'),
+    butt: (other) => pt('îmbinare cap la cap cu {other}', { other }),
+    handleHoles: (d) => pt('găuri mâner ø{d} la', { d }),
+    handleHole: (d) => pt('gaură mâner ø{d} la', { d }),
+    fromLeftBottom: pt('mm de la stânga/jos'),
+    template: (n) => pt('tăiere după șablon ({n} puncte)', { n }),
+  });
 }
 
 export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {

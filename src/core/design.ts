@@ -67,9 +67,11 @@ export const kerfOf = (d: Design) => d.cutting?.kerf ?? DEFAULT_KERF;
 export const SCHEMA_VERSION = 19;
 
 /**
- * Older versions → 19 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 13 add only optional fields
+ * Older versions → 19 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 19 add only optional fields
  * (band specs, part boards, seller products, role boards, corner mount, role and part bands, assembly steps and
- * frame ends, a split's remainder order, staggered rows, Open both sides, a kit lock), so nothing else changes.
+ * frame ends, a split's remainder order, staggered rows, Open both sides, a kit lock, merged assembly steps, band
+ * tolerances and edgebander settings, leftover pieces, mirrored sliding sets and sink-drawer notches, a cabinet with no
+ * top, closed cells), so nothing else changes.
  * Returns the same object when already current.
  */
 export function upgradeDesign(d: Design): Design {
