@@ -1,6 +1,6 @@
 import { printPieceName, printPieceNames } from '../core/catalog/printName';
 import { useMemo } from 'react';
-import { areaM2, bandMetersFromRows } from '../core/cutlist';
+import { areaM2, bandMetersFromRows, hasPinNote } from '../core/cutlist';
 import { sheetOf } from '../core/design';
 import { nest } from '../core/nesting';
 import { t } from '@furniture-builder/i18n';
@@ -10,6 +10,7 @@ import {
   boardBandGuideRo,
   boardBandRo,
   drillingRo,
+  pinWarningRo,
   hardwareRo,
   partRo,
   printedPartLabel,
@@ -106,6 +107,7 @@ export function PrintSheet() {
 
       <section className="pr-block">
         <h2>{pt('Listă de piese')}</h2>
+        {rows.some((r) => hasPinNote(r.drilling)) && <p className="pr-note">{pinWarningRo()}</p>}
         {byMat.map((mid) => {
           const list = rows.filter((r) => r.materialId === mid);
           return (

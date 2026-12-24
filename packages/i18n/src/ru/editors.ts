@@ -440,6 +440,8 @@ export const ru_editors = {
   Edges: 'Кромки',
   Part: 'Деталь',
   'Drill: {what}': 'Сверление: {what}',
+  'Shelf-pin hole positions have changed: boards drilled from an older cut list will not match the new holes.':
+    'Положение отверстий под полкодержатели изменилось: детали, просверленные по старой карте раскроя, не совпадут с новыми отверстиями.',
   'Solid timber lengths': 'Длины массива',
   'Solid timber to buy': 'Массив к покупке',
   'solid timber lengths': 'длины массива',

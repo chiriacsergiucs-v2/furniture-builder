@@ -3,7 +3,14 @@
  * (ADR-157): Romanian by default, Russian or English when chosen. Romanian text is the key of `pt()`. Pure
  * functions, no UI imports.
  */
-import { baseLabel, boardBands, boardBandText, pinNoteWith, type CutRow } from './cutlist';
+import {
+  baseLabel,
+  boardBands,
+  boardBandText,
+  hasPinNote,
+  pinNoteWith,
+  type CutRow,
+} from './cutlist';
 import { dataSource, recordedMessage } from '@furniture-builder/i18n';
 import {
   getPrintLang,
@@ -193,6 +200,12 @@ export function partRo(label: string): string {
   const lang = getPrintLang();
   return lang === 'ru' ? PART_RU[base] : lang === 'en' ? base : PART[base];
 }
+
+/** `pinWarning` in the print language. */
+export const pinWarningRo = (): string =>
+  pt(
+    'Pozițiile găurilor pentru suporți de raft s-au schimbat: plăcile găurite după o listă de piese mai veche nu se vor potrivi cu găurile noi.',
+  );
 
 /** Drilling summary in the print language (pin rows and handle holes). */
 export function drillingRo(text: string): string {
@@ -482,7 +495,9 @@ export function cutlistCsvRo(rows: CutRow[], pieceNames?: ReadonlyMap<string, st
       r.edgesW,
       r.edgesL || r.edgesW ? (r.band ? bandRo(r.band) : pt('nespecificat')) : '',
       r.grain ? pt('pe lungime') : pt('nu'),
-      drillingRo(r.drilling),
+      [drillingRo(r.drilling), hasPinNote(r.drilling) ? pinWarningRo() : '']
+        .filter(Boolean)
+        .join('; '),
     ]),
   ];
   const sep = printCsvSep();

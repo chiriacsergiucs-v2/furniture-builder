@@ -185,3 +185,13 @@ describe('shelf-pin drilling note (N599)', () => {
     ).toEqual([]);
   });
 });
+
+describe('the warning about boards drilled from an older cut list (owner 2026-12-24)', () => {
+  it('is a cell note in the parts CSV for pin rows only', () => {
+    const d = bookcase(loose('a'));
+    const csv = cutlistCsvRo(cutlist(buildModel(d), d.materials));
+    const warned = csv.split('\r\n').filter((l) => l.includes('s-au schimbat'));
+    expect(warned.length).toBeGreaterThan(0);
+    expect(warned.every((l) => l.includes('găuri ø'))).toBe(true);
+  });
+});

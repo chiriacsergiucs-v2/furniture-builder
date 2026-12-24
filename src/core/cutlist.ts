@@ -102,6 +102,15 @@ export function pinNoteWith(text: string, w: PinWords): string {
     .replace(/, one face/g, w.oneFace);
 }
 
+/** True when a drilling text holds a shelf-pin note (handle holes are not one). */
+export const hasPinNote = (text: string): boolean => /\d+ rows × \d+ holes? ø/.test(text);
+
+/** Said wherever shelf-pin drilling shows (owner 2026-12-24): N597 moved hole positions. */
+export const pinWarning = (): string =>
+  t(
+    'Shelf-pin hole positions have changed: boards drilled from an older cut list will not match the new holes.',
+  );
+
 /** A drilling text on screen, its pin notes in the app's language. */
 export function drillingOnScreen(text: string): string {
   return tr(

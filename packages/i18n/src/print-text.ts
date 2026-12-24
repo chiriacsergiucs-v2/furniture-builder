@@ -48,6 +48,8 @@ export const PRINT_RU = {
   'cant, după fișa dvs. (orientativ): {list}':
     'кромка, по вашему техническому листу (ориентир): {list}',
   // Drilling
+  'Pozițiile găurilor pentru suporți de raft s-au schimbat: plăcile găurite după o listă de piese mai veche nu se vor potrivi cu găurile noi.':
+    'Положение отверстий под полкодержатели изменилось: детали, просверленные по старой карте раскроя, не совпадут с новыми отверстиями.',
   'fața stângă:': 'левая пласть:',
   'fața dreaptă:': 'правая пласть:',
   '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini':
@@ -684,6 +686,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'cant, după fișa dvs. (orientativ): {list}': 'edge band, from your datasheet (guidance): {list}',
   'fața stângă:': 'left face:',
   'fața dreaptă:': 'right face:',
+  'Pozițiile găurilor pentru suporți de raft s-au schimbat: plăcile găurite după o listă de piese mai veche nu se vor potrivi cu găurile noi.':
+    'Shelf-pin hole positions have changed: boards drilled from an older cut list will not match the new holes.',
   '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini':
     '{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges',
   '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
