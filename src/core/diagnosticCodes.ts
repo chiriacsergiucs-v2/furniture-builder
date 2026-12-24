@@ -131,6 +131,7 @@ export const DIAGNOSTIC_CODES = [
   'pin-rows-no-panel',
   'pin-rows-shallow',
   'pin-rows-short',
+  'pin-rows-few',
   'placement-base-missing',
   'placement-cycle',
   'placement-not-hung',

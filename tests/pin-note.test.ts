@@ -195,3 +195,14 @@ describe('the warning about boards drilled from an older cut list (owner 2026-12
     expect(warned.every((l) => l.includes('găuri ø'))).toBe(true);
   });
 });
+
+describe('fewer hole heights than adjustable shelves (G-741)', () => {
+  const few = (height: number, count: number) => {
+    const d = bookcase({ id: 'a', kind: 'shelves', count, adjustable: true });
+    return buildModel(withCab(d, { height })).diagnostics.filter((x) => x.code === 'pin-rows-few');
+  };
+  it('is an error when the shelves cannot each have their own', () => {
+    expect(few(300, 4).map((x) => x.severity)).toEqual(['error']);
+    expect(few(1800, 4)).toEqual([]);
+  });
+});

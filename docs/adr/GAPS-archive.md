@@ -6437,3 +6437,18 @@ highest id in either file.
 - Request: Not a quote: found while building G-421.
 - Questions: none
 - Suggested pick: Prove with a test, then offset by the common bottom.
+
+### G-741: No diagnostic when adjustable shelves outnumber hole heights
+
+- Status: Done (N601: tests/pin-note.test.ts "fewer hole heights than adjustable shelves" passes; full pnpm test exit 0)
+- Origin: N599 review of shelf-pin rows, 2026-12-24
+- Missing: A space where only one shelf-pin hole height fits (src/core/cabinet.ts, addPinRows) raises no diagnostic when it holds several adjustable shelves: only no height at all is an error (pin-rows-short). The shelves cannot all rest on pins at different heights.
+- Request: "record with pnpm gaps add (do not fix)" (coordinator's task for N599, 2026-12-24)
+- Questions: Should fewer hole heights than adjustable shelves be an error, or a warning?
+- Suggested pick: An error naming the space, its hole count and its shelf count, like pin-rows-short.
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+- Issue: Several adjustable shelves share one hole height with no warning.
+- Fix: Compare the number of hole heights with the number of adjustable shelves of the space in addPinRows.
+- Conflicts: none

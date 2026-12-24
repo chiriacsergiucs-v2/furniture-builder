@@ -102,6 +102,8 @@ export const ru_core2 = {
     'Полки глубиной {d} мм слишком мелкие для двух рядов полкодержателей в {s} мм от краёв.',
   'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom. Make the shelves fixed or the space taller.':
     'Высота отсека {h} мм: нет места для отверстий под полкодержатели с отступом {c} мм от верха и низа. Сделайте полки неподвижными или отсек выше.',
+  'This space has {holes|# shelf-pin hole height|# shelf-pin hole heights} for {n} adjustable shelves: each needs its own. Use fewer shelves, make them fixed or make the space taller.':
+    'В отсеке {holes|# уровень отверстий|# уровня отверстий|# уровней отверстий} под полкодержатели, а съёмных полок {n}: каждой нужен свой. Уменьшите число полок, сделайте их неподвижными или отсек выше.',
   '{n|# desk|# desks}': '{n|# письменный стол|# письменных стола|# письменных столов}',
   '{n|# wardrobe|# wardrobes}': '{n|# шкаф|# шкафа|# шкафов}',
   '{n|# bookcase|# bookcases}': '{n|# книжный шкаф|# книжных шкафа|# книжных шкафов}',
