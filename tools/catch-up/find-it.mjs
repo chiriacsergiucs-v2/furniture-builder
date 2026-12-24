@@ -132,7 +132,8 @@ const sizes = (page) =>
   page.evaluate(() =>
     ['h1', 'h2', 'h3'].map((t) => [
       t,
-      [...document.querySelectorAll(t)]
+      // A section label (`.list-head`, `.card-title`) is 13 px by design, whatever its element (ADR-116).
+      [...document.querySelectorAll(`${t}:not(.list-head, .card-title)`)]
         .filter((e) => e.getClientRects().length)
         .map((e) => parseFloat(getComputedStyle(e).fontSize)),
     ]),

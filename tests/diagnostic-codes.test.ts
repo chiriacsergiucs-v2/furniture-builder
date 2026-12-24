@@ -101,6 +101,7 @@ const SAME_PROBLEM: Record<string, [number, string]> = {
     2,
     'the island walkway is missing or not valid (the walkway field, ADR-210, ADR-296)',
   ],
+  'room-peninsula': [2, 'the peninsula walkway is missing or not valid (the walkway field, G-445)'],
   'safety-not-checked': [2, 'a safety standard is not checked, for a bunk bed and for a cot'],
   'split-fit': [2, 'the parts of a split do not fit'],
   'variable-problem': [2, 'a variable is not valid, in a set or on the piece'],

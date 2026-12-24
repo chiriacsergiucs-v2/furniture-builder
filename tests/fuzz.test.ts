@@ -1410,6 +1410,16 @@ it(
         if (corner === 'none' || wallRow === 'never')
           expect(wallCorners(m.project.items)).toEqual([]);
       }
+      // G-445: the same room with a peninsula: a mix without an error, or a named problem.
+      if (n % 4 === 0) {
+        const p = suggestRoomMixes({ ...inp, peninsula: { walkway: 600 + (n % 5) * 100 } });
+        if (!p.mixes.length) expect(p.problems.some((d) => d.severity === 'error')).toBe(true);
+        for (const m of p.mixes) {
+          expect(m.peninsula).toBeTruthy();
+          expect(validateProject(m.project)).toEqual([]);
+          expect(m.model.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+        }
+      }
       // Same input, same mixes.
       if (n % 10 === 0)
         expect(suggestRoomMixes(inp).mixes.map((m) => m.key)).toEqual(r.mixes.map((m) => m.key));

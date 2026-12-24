@@ -5,21 +5,31 @@
  *
  * ADR-207 extends it: a blind corner unit shares a side at its straight end (the end away from its blind section) as
  * a cabinet does, and a desk shares a gable end with a cabinet: a gable stops under the worktop, so the cabinet's side
- * is always the one kept and the desk leaves its gable out. L-shape and diagonal corners, pedestal ends and two desks
- * are refused with the reason.
+ * is always the one kept and the desk leaves its gable out. Two desks are refused with the reason.
+ *
+ * G-421 adds a desk's drawer unit, whose outer side is left out in the same way, and both wing ends of an L-shape, so a
+ * row may run round the corner. Diagonal corners are refused.
  */
 import { t, tr } from '@furniture-builder/i18n';
-import { placeItem } from './projectPlace';
-import { type Project, type ProjectItem, type SharedSides } from './projectDoc';
-import type { Design, Diagnostic, Panel, PinRows } from './types';
+import { placeItem, widthAxis } from './projectPlace';
+import { type Project, type ProjectItem, type QuarterTurn, type SharedSides } from './projectDoc';
+import type { Design, Diagnostic, Mm, Panel, PinRows } from './types';
 
 /** How a member is built while it shares a side. */
 export interface SharedBuild {
+  /** Its left side is the shared one. */
   left?: boolean;
+  /** Its right side is left out, the right neighbour's left side serving. */
   right?: boolean;
-  /** A desk (ADR-207): the gables it leaves out, the cabinet's side serving. */
+  /** Its right side is the shared one: a desk's drawer unit stands there (G-421). */
+  keepRight?: boolean;
+  /** A desk (ADR-207): the ends whose gable or drawer-unit side it leaves out, the cabinet's side serving. */
   gable?: { left?: boolean; right?: boolean };
 }
+
+/** Does the piece leave a side out? Its own outline is then the one built without sharing. */
+export const leavesSide = (s: SharedBuild | undefined): boolean =>
+  !!(s?.right || s?.gable?.left || s?.gable?.right);
 
 /** The design a member is built from while it shares a side (in memory only, never saved). */
 export function sharedDesign(d: Design, s: SharedBuild | undefined): Design {
@@ -31,7 +41,7 @@ export function sharedDesign(d: Design, s: SharedBuild | undefined): Design {
   const sides = { ...(s.left ? { left: true } : {}), ...(s.right ? { right: true } : {}) };
   if (p.kind === 'cabinet')
     return { ...d, product: { ...p, params: { ...p.params, shared: sides } } };
-  if (p.kind === 'corner' && p.params.variant === 'blind')
+  if (p.kind === 'corner' && p.params.variant !== 'diagonal')
     return { ...d, product: { ...p, params: { ...p.params, shared: sides } } };
   return d;
 }
@@ -70,10 +80,8 @@ function memberOf(it: ProjectItem): Member | string {
   }
   if (p.kind === 'corner') {
     const q = p.params;
-    if (q.variant !== 'blind')
-      return t('{name} is an L-shape or diagonal corner unit; only a blind corner shares a side.', {
-        name,
-      });
+    if (q.variant === 'diagonal')
+      return t('{name} is a diagonal corner unit; it keeps both its sides.', { name });
     return {
       kind: 'corner',
       height: q.height,
@@ -81,7 +89,7 @@ function memberOf(it: ProjectItem): Member | string {
       plinth: q.mount === 'wall' ? 0 : q.plinthHeight,
       back: q.back,
       bodyMaterialId: q.bodyMaterialId,
-      blindAt: q.side,
+      ...(q.variant === 'blind' ? { blindAt: q.side } : {}),
     };
   }
   if (p.kind === 'desk') {
@@ -98,22 +106,35 @@ function memberOf(it: ProjectItem): Member | string {
       },
     };
   }
-  return t('{name} is not a cabinet, a blind corner unit or a desk.', { name });
+  return t('{name} is not a cabinet, corner unit or desk.', { name });
 }
 
 interface SharedPlan {
   reason: string | null;
   /** Members, left to right in their own frame. */
   ids: string[];
+  joints: Joint[];
+}
+
+/** Two members that meet, and whose side stays. */
+interface Joint {
+  left: string;
+  right: string;
+  kept: 'left' | 'right';
+  /** At a desk's gable: the cabinet's fronts still cover its whole side (ADR-207). */
+  gable: boolean;
+  /** How far the rear edge of the side left out stands in front of the kept one's. */
+  rear: Mm;
 }
 
 /**
- * Can these cabinets share their sides? Cabinets, counted once, turned the same way with no extra angle, the same
- * height, depth, plinth, back and side board thickness, standing in line and touching with no gap. Never throws.
+ * Can these cabinets share their sides? Cabinets, counted once, turned the same way (each wing of an L-shape its own
+ * way) with no extra angle, the same height, depth, plinth, back and side board thickness, standing in line and
+ * touching with no gap. Never throws.
  */
 export function sharedSideCheck(project: Project, itemIds: readonly string[]): SharedPlan {
   const items = itemIds.map((id) => project.items.find((i) => i.id === id));
-  const fail = (reason: string): SharedPlan => ({ reason, ids: [...itemIds] });
+  const fail = (reason: string): SharedPlan => ({ reason, ids: [...itemIds], joints: [] });
   if (items.length < 2) return fail(t('Select two or more items standing side by side.'));
   if (items.some((i) => !i)) return fail(t('An item of these shared sides was removed.'));
   const members = new Map<string, Member>();
@@ -125,7 +146,11 @@ export function sharedSideCheck(project: Project, itemIds: readonly string[]): S
     if (it!.quantity !== 1) return fail(t('{name} is counted more than once.', { name }));
   }
   const r = items[0]!.rotationY;
-  if (items.some((i) => i!.rotationY !== r || (i!.angle ?? 0) !== 0))
+  const round = items.some((i) => {
+    const p = i!.design.product;
+    return p.kind === 'corner' && p.params.variant === 'l-shape';
+  });
+  if (items.some((i) => (!round && i!.rotationY !== r) || (i!.angle ?? 0) !== 0))
     return fail(t('The items are not turned the same way.'));
   const m0 = members.get(items[0]!.id)!;
   const backOf = items.map((i) => members.get(i!.id)!).find((m) => m.back !== undefined)?.back;
@@ -144,72 +169,125 @@ export function sharedSideCheck(project: Project, itemIds: readonly string[]): S
     if (thick(it!) !== thick(items[0]!))
       return fail(t('{name} has sides of another thickness.', { name }));
   }
-  const placed = items.map((i) => placeItem(i!));
-  const alongX = r === 0 || r === 180;
-  const at = (b: { x: number; z: number; w: number; d: number }) =>
-    r === 0 ? b.x : r === 180 ? -(b.x + b.w) : r === 90 ? b.z : -(b.z + b.d);
-  // The outline without the fronts: the carcass's own box, from its sides (a desk's gables and pedestal sides).
-  const carcass = placed.map((pc) => {
-    const sides = pc.panels.filter((q) => q.role === 'side' || q.role === 'gable');
-    const xs = sides.flatMap((q) => [q.box.x, q.box.x + q.box.w]),
-      zs = sides.flatMap((q) => [q.box.z, q.box.z + q.box.d]);
-    return {
-      pc,
-      b: {
-        x: Math.min(...xs),
-        z: Math.min(...zs),
-        w: Math.max(...xs) - Math.min(...xs),
-        d: Math.max(...zs) - Math.min(...zs),
-      },
-    };
-  });
-  const row = [...carcass].sort((a, b) => at(a.b) - at(b.b));
+  const ended = items.map((i): Ended => ({ item: i!, m: members.get(i!.id)!, ends: endsOf(i!) }));
+  const row = inOrder(ended);
+  const joints: Joint[] = [];
   for (let i = 1; i < row.length; i++) {
-    const a = row[i - 1].b,
-      b = row[i].b;
-    const inLine = alongX ? a.z === b.z && a.d === b.d : a.x === b.x && a.w === b.w;
-    const touching = alongX
-      ? a.x + a.w === b.x || b.x + b.w === a.x
-      : a.z + a.d === b.z || b.z + b.d === a.z;
-    if (!inLine || !touching)
+    const a = row[i - 1],
+      b = row[i];
+    // Beside a desk the cabinet's side is the one kept; otherwise the right member's (ADR-190).
+    const [kept, out] =
+      b.m.kind === 'desk' ? [a.ends.right, b.ends.left] : [b.ends.left, a.ends.right];
+    const desk = a.m.kind === 'desk' || b.m.kind === 'desk';
+    // A drawer unit's side may start further from the wall than the cabinet's, which then covers it (G-421).
+    const covers = desk ? kept.rear <= out.rear : kept.rear === out.rear;
+    if (!meet(a.ends.right, b.ends.left) || !covers)
       return fail(
-        t('{a} and {b} do not touch.', {
-          a: tr(row[i - 1].pc.item.design.name),
-          b: tr(row[i].pc.item.design.name),
-        }),
+        t('{a} and {b} do not touch.', { a: tr(a.item.design.name), b: tr(b.item.design.name) }),
       );
-    // ADR-207: the ends that meet. A blind corner only at its straight end; a desk only at a gable end; two desks
-    // never (a gable cannot carry the other desk's worktop).
-    const left = row[i - 1].pc.item,
-      right = row[i].pc.item;
-    const ml = members.get(left.id)!,
-      mr = members.get(right.id)!;
-    if (ml.kind === 'desk' && mr.kind === 'desk')
+    if (kept.bottom !== out.bottom)
+      return fail(
+        t('{name} is not the same height or floor level.', { name: tr(b.item.design.name) }),
+      );
+    // ADR-207: the ends that meet. A blind corner only at its straight end; two desks never (a gable cannot carry the
+    // other desk's worktop).
+    if (a.m.kind === 'desk' && b.m.kind === 'desk')
       return fail(
         t('{a} and {b} are both desks; a desk shares a side only with a cabinet.', {
-          a: tr(left.design.name),
-          b: tr(right.design.name),
+          a: tr(a.item.design.name),
+          b: tr(b.item.design.name),
         }),
       );
-    const ends: [ProjectItem, Member, 'left' | 'right'][] = [
-      [left, ml, 'right'],
-      [right, mr, 'left'],
-    ];
-    for (const [it, m, end] of ends) {
-      const name = tr(it.design.name);
-      if (m.kind === 'corner' && m.blindAt === end)
+    for (const [x, end] of [
+      [a, 'right'],
+      [b, 'left'],
+    ] as const)
+      if (x.m.blindAt === end)
         return fail(
           t('{name} meets its neighbour at its blind end; only its straight end shares a side.', {
-            name,
+            name: tr(x.item.design.name),
           }),
         );
-      if (m.kind === 'desk' && m.pedestal?.[end])
-        return fail(
-          t('{name} has a pedestal at that end; only a gable end shares a side.', { name }),
-        );
-    }
+    joints.push({
+      left: a.item.id,
+      right: b.item.id,
+      kept: b.m.kind === 'desk' ? 'left' : 'right',
+      gable:
+        (a.m.kind === 'desk' && !a.m.pedestal?.right) ||
+        (b.m.kind === 'desk' && !b.m.pedestal?.left),
+      rear: out.rear - kept.rear,
+    });
   }
-  return { reason: null, ids: row.map((x) => x.pc.item.id) };
+  return { reason: null, ids: row.map((x) => x.item.id), joints };
+}
+
+/** An outer side of a piece in the room, seen from the piece's front: where it ends along the row and its depth. */
+interface End {
+  /** The quarter turn of the front it belongs to: an L-shape's side-wall wing faces another way than the unit. */
+  rot: QuarterTurn;
+  /** Its outer face, growing to the right. */
+  at: Mm;
+  /** Its rear and front edges, growing to the front. */
+  rear: Mm;
+  front: Mm;
+  /** Its bottom edge above the floor. */
+  bottom: Mm;
+}
+interface Ended {
+  item: ProjectItem;
+  m: Member;
+  ends: { left: End; right: End };
+}
+
+/** A piece's two outer sides, built on its own. */
+function endsOf(it: ProjectItem): { left: End; right: End } {
+  const q = it.design.product;
+  const wing = q.kind === 'corner' && q.params.variant === 'l-shape' ? q.params.side : null;
+  const sides = placeItem(it).panels.filter((p) => p.role === 'side' || p.role === 'gable');
+  const end = (side: 'left' | 'right'): End => {
+    // The side-wall wing faces away from its wall: a quarter turn from the unit.
+    const rot = ((it.rotationY + (wing !== side ? 0 : side === 'left' ? 90 : 270)) %
+      360) as QuarterTurn;
+    const along = widthAxis(rot);
+    const forward = rot === 0 || rot === 90;
+    const own = sides
+      .filter((p) => p.thicknessAxis === along.axis)
+      .map(({ box: b }) => {
+        const [x0, x1, z0, z1] = [b.x, b.x + b.w, b.z, b.z + b.d];
+        const [w0, w1, d0, d1] = along.axis === 'x' ? [x0, x1, z0, z1] : [z0, z1, x0, x1];
+        const [lo, hi] = along.forward ? [w0, w1] : [-w1, -w0];
+        const [rear, front] = forward ? [d0, d1] : [-d1, -d0];
+        return { at: side === 'left' ? lo : hi, rear, front, bottom: b.y };
+      });
+    const at = own.map((o) => o.at);
+    const outer = side === 'left' ? Math.min(...at) : Math.max(...at);
+    return {
+      rot,
+      ...(own.find((o) => o.at === outer) ?? { at: NaN, rear: NaN, front: NaN, bottom: NaN }),
+    };
+  };
+  return { left: end('left'), right: end('right') };
+}
+
+const meet = (a: End, b: End) => a.rot === b.rot && a.at === b.at && a.front === b.front;
+
+/**
+ * The members left to right: along the wall, or, with an L-shape, end to end round the corner (G-421). Members that
+ * meet no other follow, so the joint check names them.
+ */
+function inOrder(all: Ended[]): Ended[] {
+  if (all.every((x) => x.ends.left.rot === x.ends.right.rot))
+    return [...all].sort((a, b) => a.ends.left.at - b.ends.left.at);
+  const left = [...all];
+  const row: Ended[] = [];
+  while (left.length) {
+    const last = row.at(-1);
+    let i = last ? left.findIndex((x) => meet(last.ends.right, x.ends.left)) : -1;
+    if (i < 0)
+      i = left.findIndex((x) => !left.some((y) => y !== x && meet(y.ends.right, x.ends.left)));
+    row.push(...left.splice(Math.max(0, i), 1));
+  }
+  return row;
 }
 
 /** Keep only items still in the project; a list left with fewer than two goes. Same object when unchanged. */
@@ -229,8 +307,8 @@ export function pruneShared(project: Project): Project {
 }
 
 /**
- * How each item is built (by id), the pin rows each right-hand member's left side gets from its left neighbour
- * (local to that side, face `-x`), and the warnings for links that are not built.
+ * How each item is built (by id), the pin rows each kept side gets from the neighbour without one (face `-x` on the
+ * member's left side, `+x` on its right), and the warnings for links that are not built.
  */
 export function sharedBuilds(project: Project): {
   builds: Map<string, SharedBuild>;
@@ -240,6 +318,7 @@ export function sharedBuilds(project: Project): {
   const builds = new Map<string, SharedBuild>();
   const pins = new Map<string, PinRows[]>();
   const diagnostics: Diagnostic[] = [];
+  const joints: Joint[] = [];
   for (const s of project.sharedSides ?? []) {
     const plan = sharedSideCheck(project, s.itemIds);
     if (plan.reason) {
@@ -254,52 +333,62 @@ export function sharedBuilds(project: Project): {
       });
       continue;
     }
-    const kindOf = (id: string) => project.items.find((x) => x.id === id)?.design.product.kind;
-    plan.ids.forEach((id, i) => {
-      const b = builds.get(id) ?? {};
-      const leftDesk = i > 0 && kindOf(plan.ids[i - 1]) === 'desk';
-      const rightDesk = i < plan.ids.length - 1 && kindOf(plan.ids[i + 1]) === 'desk';
-      // Beside a desk the cabinet keeps its side and the desk leaves its gable out (ADR-207).
-      if (kindOf(id) === 'desk') {
-        builds.set(id, {
-          ...b,
-          gable: {
-            ...b.gable,
-            ...(i > 0 ? { left: true } : {}),
-            ...(i < plan.ids.length - 1 ? { right: true } : {}),
-          },
-        });
-        return;
+    joints.push(...plan.joints);
+    for (const j of plan.joints) {
+      const add = (id: string, x: SharedBuild) => {
+        const was = builds.get(id);
+        const gable = was?.gable || x.gable ? { gable: { ...was?.gable, ...x.gable } } : {};
+        builds.set(id, { ...was, ...x, ...gable });
+      };
+      // A desk leaves its own upright out (ADR-207); over a gable the cabinet's fronts stay as they are.
+      if (j.kept === 'left') {
+        add(j.right, { gable: { left: true } });
+        if (!j.gable) add(j.left, { keepRight: true });
+      } else {
+        const desk = project.items.find((x) => x.id === j.left)!.design.product.kind === 'desk';
+        add(j.left, desk ? { gable: { right: true } } : { right: true });
+        if (!j.gable) add(j.right, { left: true });
       }
-      builds.set(id, {
-        ...b,
-        ...(i > 0 && !leftDesk ? { left: true } : {}),
-        ...(i < plan.ids.length - 1 && !rightDesk ? { right: true } : {}),
-      });
-    });
-  }
-  // The rows each left member needs on its right neighbour's left side.
-  for (const s of project.sharedSides ?? []) {
-    const plan = sharedSideCheck(project, s.itemIds);
-    if (plan.reason) continue;
-    for (let i = 0; i + 1 < plan.ids.length; i++) {
-      const left = project.items.find((x) => x.id === plan.ids[i])!;
-      const rows = placeItem(left, { shared: builds.get(left.id) }).model.sharedPins;
-      if (rows?.length) pins.set(plan.ids[i + 1], [...(pins.get(plan.ids[i + 1]) ?? []), ...rows]);
     }
+  }
+  // The rows each member that leaves a side out needs on the neighbour's, measured from that side's rear edge.
+  for (const j of joints) {
+    const [from, to, face] =
+      j.kept === 'left' ? ([j.right, j.left, '+x'] as const) : ([j.left, j.right, '-x'] as const);
+    const it = project.items.find((x) => x.id === from)!;
+    const rows = (placeItem(it, { shared: builds.get(from) }).model.sharedPins ?? [])
+      .filter((r) => r.face === face)
+      .map((r) => (j.rear ? { ...r, rows: r.rows.map((z) => z + j.rear) } : r));
+    if (rows.length) pins.set(to, [...(pins.get(to) ?? []), ...rows]);
   }
   return { builds, pins, diagnostics };
 }
 
 /**
- * A member's left side with the pin rows its left neighbour needs on it (local panels, before placing): its leftmost
- * side (a cabinet's left side, a mirrored blind corner's straight-end side, ADR-207).
+ * A member's shared sides with the pin rows its neighbours need on them (local panels, before placing): face `-x` on its
+ * left end, `+x` on its right (G-421). The end is its outermost side; an L-shape's side-wall end is its one side
+ * across the side wall, whose outer face is `+z`.
  */
-export function withSharedPins(panels: Panel[], rows: PinRows[] | undefined): Panel[] {
+export function withSharedPins(
+  panels: Panel[],
+  rows: PinRows[] | undefined,
+  design: Design,
+): Panel[] {
   if (!rows?.length) return panels;
-  const sides = panels.filter((p) => p.role === 'side');
-  if (!sides.length) return panels;
-  const x0 = Math.min(...sides.map((p) => p.box.x));
-  const target = sides.find((p) => p.box.x === x0)!;
-  return panels.map((p) => (p === target ? { ...p, pinRows: [...(p.pinRows ?? []), ...rows] } : p));
+  const q = design.product;
+  const wing = q.kind === 'corner' && q.params.variant === 'l-shape' ? q.params.side : null;
+  let out = panels;
+  for (const end of ['left', 'right'] as const) {
+    const own = rows.filter((r) => r.face === (end === 'left' ? '-x' : '+x'));
+    if (!own.length) continue;
+    const side = wing === end;
+    const sides = out.filter((p) => p.role === 'side' && p.thicknessAxis === (side ? 'z' : 'x'));
+    const xs = sides.map((p) => p.box.x);
+    const target = sides.find(
+      (p) => p.box.x === (end === 'left' ? Math.min(...xs) : Math.max(...xs)),
+    );
+    const add = side ? own.map((r): PinRows => ({ ...r, face: '+z' })) : own;
+    out = out.map((p) => (p === target ? { ...p, pinRows: [...(p.pinRows ?? []), ...add] } : p));
+  }
+  return out;
 }

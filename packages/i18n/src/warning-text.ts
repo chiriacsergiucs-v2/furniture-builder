@@ -182,10 +182,8 @@ export const WARNING_RO = {
     '{name} nu are aceeași adâncime sau nu este aliniat.',
   '{name} does not touch the others and is not in line with them.':
     '{name} nu atinge celelalte și nu este aliniat cu ele.',
-  '{name} is an L-shape or diagonal corner unit; only a blind corner shares a side.':
-    '{name} este un corp de colț în L sau diagonal; doar un colț orb împarte o latură.',
-  '{name} is not a cabinet, a blind corner unit or a desk.':
-    '{name} nu este corp, colț orb sau birou.',
+  '{name} is a diagonal corner unit; it keeps both its sides.':
+    '{name} este un corp de colț diagonal; își păstrează ambele laturi.',
   'An item of these shared sides was removed.': 'Un element al acestor laturi comune a fost șters.',
   '{name} has sides of another thickness.': '{name} are laturi de altă grosime.',
   '{a} and {b} do not touch.': '{a} și {b} nu se ating.',
@@ -193,8 +191,6 @@ export const WARNING_RO = {
     '{a} și {b} sunt ambele birouri; un birou împarte o latură doar cu un corp.',
   '{name} meets its neighbour at its blind end; only its straight end shares a side.':
     '{name} se întâlnește cu vecinul la capătul orb; doar capătul drept împarte o latură.',
-  '{name} has a pedestal at that end; only a gable end shares a side.':
-    '{name} are un bloc de sertare la acel capăt; doar un capăt cu perete lateral împarte o latură.',
   'in the corner': 'în colț',
   stacked: 'suprapuse',
   'against wall {n}': 'lângă peretele {n}',

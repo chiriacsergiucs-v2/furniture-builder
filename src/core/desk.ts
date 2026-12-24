@@ -95,13 +95,15 @@ export function buildDesk(
   const leftPed = p.support === 'pedestal-left' || p.support === 'two-pedestals';
   const rightPed = p.support === 'pedestal-right' || p.support === 'two-pedestals';
   const pw = p.pedestal.width;
-  // Sharing a side with a cabinet (ADR-207): the gable at that end is left out, the cabinet's side serves.
+  // Sharing a side with a cabinet (ADR-207, G-421): the gable or the drawer unit's outer side at that end is left out,
+  // the cabinet's side serves.
   const omit = p.omitGable ?? {};
   const merge = (m: PartialModel) => {
     out.panels.push(...m.panels);
     out.spaces.push(...m.spaces);
     out.hardware.push(...m.hardware);
     out.diagnostics.push(...m.diagnostics);
+    if (m.sharedPins) out.sharedPins = [...(out.sharedPins ?? []), ...m.sharedPins];
   };
 
   if (leftPed)
@@ -109,6 +111,7 @@ export function buildDesk(
       buildCabinet(pedestalParams(p, 'left', deskId, Hu, Ds), materials, {
         idPrefix: `${deskId}/ped-left:`,
         productNodeId: deskId,
+        ...(omit.left ? { sharedEnds: { left: 'omit' as const } } : {}),
       }),
     );
   else if (!omit.left)
@@ -120,6 +123,7 @@ export function buildDesk(
         idPrefix: `${deskId}/ped-right:`,
         productNodeId: deskId,
         origin: { x: W - pw, y: 0, z: 0 },
+        ...(omit.right ? { sharedEnds: { right: 'omit' as const } } : {}),
       }),
     );
   else if (!omit.right)

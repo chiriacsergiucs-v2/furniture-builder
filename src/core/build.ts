@@ -19,15 +19,19 @@ import type { Design, Diagnostic, EdgeBand, FurnitureModel, Material, Panel } fr
 /**
  * Build the single normalised model for a design. Every consumer (3D, cutlist, hardware, checks)
  * reads this; nothing re-derives geometry elsewhere.
+ * `keepRight`: the piece keeps its right side for a desk's drawer unit beside it (G-421); its fronts stop at the middle.
  */
-export function buildModel(design: Design): FurnitureModel {
+export function buildModel(design: Design, opts?: { keepRight?: boolean }): FurnitureModel {
   const materials = new Map<string, Material>(design.materials.map((m) => [m.id, m]));
   const prod = design.product;
   const partial =
     prod.kind === 'cabinet'
-      ? buildCabinet(prod.params, materials, { productNodeId: prod.id })
+      ? buildCabinet(prod.params, materials, {
+          productNodeId: prod.id,
+          ...(opts?.keepRight ? { sharedEnds: { right: 'keep' as const } } : {}),
+        })
       : prod.kind === 'corner'
-        ? buildCorner(prod.params, prod.id, materials)
+        ? buildCorner(prod.params, prod.id, materials, opts?.keepRight)
         : prod.kind === 'panel'
           ? buildPanel(prod.params, prod.id, materials)
           : prod.kind === 'frame'

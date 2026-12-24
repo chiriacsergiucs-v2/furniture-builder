@@ -227,8 +227,8 @@ export interface DeskParams {
   frontMaterialId: string;
   frontGap: Mm;
   /**
-   * Set only while the desk shares a side with a cabinet (ADR-207), never saved: the gable at that end is left out and
-   * the cabinet's side serves (a gable stops under the worktop, so the cabinet's side is always the shared one).
+   * Set only while the desk shares a side with a cabinet (ADR-207), never saved: the gable, or the drawer unit's outer
+   * side (G-421), at that end is left out and the cabinet's side serves (a gable stops under the worktop, so the cabinet's side is always the shared one).
    */
   omitGable?: { left?: boolean; right?: boolean };
 }
@@ -240,8 +240,8 @@ export interface CornerParams {
   /** Which end the corner is at. */
   side: 'left' | 'right';
   /**
-   * Set only while a blind corner shares a side at its straight end (ADR-207, as ADR-190), never saved: `right` its
-   * right side is left out (the neighbour's serves), `left` its left side is shared. Fronts meet over its middle.
+   * Set only while a blind corner shares a side at its straight end (ADR-207, as ADR-190) or an L-shape at a wing end
+   * (G-421), never saved: `right` its right side is left out (the neighbour's serves), `left` its left side is shared. Fronts meet over its middle.
    */
   shared?: { left?: boolean; right?: boolean };
   /** Blind: overall width. L-shape: length of the wing along the back wall. */

@@ -97,10 +97,11 @@ interface Form {
   wallDepth: string;
   /** The room's doors, windows and other features (ADR-204). */
   features: RoomFeature[];
-  /** Budget ceiling as typed (empty = none), the style's id ('' = Any), an island and its walkway (ADR-210). */
+  /** Budget ceiling as typed (empty = none), the style's id ('' = Any), an island or a peninsula and its walkway. */
   ceiling: string;
   style: string;
   island: boolean;
+  peninsula: boolean;
   walkway: string;
 }
 
@@ -132,6 +133,7 @@ const START: Form = {
   ceiling: '',
   style: '',
   island: false,
+  peninsula: false,
   // No prefilled walkway: the user's own size (ADR-010, ADR-073).
   walkway: '',
 };
@@ -188,8 +190,8 @@ const WALL_FIELD: Partial<Record<WallField, keyof Form>> = {
 /** The step that asks about the field a problem names; ticked walls and the cabinet depths are on Walls. */
 function stepOf(d: RoomIssue): StepId {
   if (d.code === 'room-size') return 'room';
-  // The island's walkway is asked on Refine (ADR-210).
-  if (d.code.startsWith('room-island')) return 'refine';
+  // The island's and the peninsula's walkway is asked on Refine (ADR-210, G-445).
+  if (d.code.startsWith('room-island') || d.code.startsWith('room-peninsula')) return 'refine';
   const f = fieldOf(d);
   return !f || f === 'pieceDepth' || f === 'tallDepth' ? 'walls' : 'refine';
 }
@@ -239,6 +241,7 @@ function toInput(f: Form, room: Room, walls: number[], extras?: Extras): RoomInp
   return {
     ...shared,
     ...(f.island ? { island: { walkway: opt(f.walkway) } } : {}),
+    ...(f.peninsula ? { peninsula: { walkway: opt(f.walkway) } } : {}),
     tallDepth: opt(f.tallDepth),
     baseHeight: opt(f.baseHeight),
     tallCount: opt(f.tallCount),
@@ -286,6 +289,9 @@ function MixCard({
       </span>
       {m.island && (
         <span className="wz-card-label">{t('Island: {summary}', { summary: m.island })}</span>
+      )}
+      {m.peninsula && (
+        <span className="wz-card-label">{t('Peninsula: {summary}', { summary: m.peninsula })}</span>
       )}
       <span className="wz-card-label num">
         {t('Estimate {total} {currency}', { total: formatMoney(m.estimate.total), currency })}
@@ -660,18 +666,52 @@ function RoomFill({
                   type="checkbox"
                   checked={form.island}
                   disabled={!rectangle}
-                  onChange={(e) => setForm((f) => ({ ...f, island: e.target.checked }))}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      island: e.target.checked,
+                      peninsula: f.peninsula && !e.target.checked,
+                    }))
+                  }
                 />
                 <span>{t('Add an island')}</span>
               </label>
               {!rectangle && <p className="hint">{t('An island needs a rectangle room.')}</p>}
-              {form.island && (
+              {/* One or the other: ticking one unticks the other (G-445). */}
+              <label className="toggle small">
+                <input
+                  type="checkbox"
+                  checked={form.peninsula}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      peninsula: e.target.checked,
+                      island: f.island && !e.target.checked,
+                    }))
+                  }
+                />
+                <span>{t('Add a peninsula')}</span>
+              </label>
+              {form.peninsula && (
+                <p className="hint">
+                  {t(
+                    'Base cabinets square to the end of a wall’s run. The wall beside that end is not filled.',
+                  )}
+                </p>
+              )}
+              {(form.island || form.peninsula) && (
                 <Field
                   label={t('Walkway width')}
                   value={form.walkway}
                   onChange={set('walkway')}
                   problem={problem('walkway')}
-                  hint={t('Your walkway around the island, in front of it and behind it.')}
+                  hint={
+                    form.peninsula
+                      ? t(
+                          'Your walkway around the peninsula: in front of it, behind it and past its end.',
+                        )
+                      : t('Your walkway around the island, in front of it and behind it.')
+                  }
                 />
               )}
             </>

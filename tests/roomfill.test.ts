@@ -6,8 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import { placedBounds, validateProject, type ProjectItem } from '../src/core/project';
 import {
+  compareMixes,
   cornerPlans,
   cornerWalls,
+  cornerWarnings,
+  fillerGaps,
   freeStretches,
   insideCorner,
   checkRoom,
@@ -17,6 +20,7 @@ import {
   turnFor,
   wallRowParts,
   type RoomInput,
+  type RoomMix,
 } from '../src/core/roomfill';
 import { shapeOutline, wallBox, wallLength, type Room, type RoomFeature } from '../src/core/room';
 import { buildModel } from '../src/core/build';
@@ -697,6 +701,66 @@ describe('room types beyond the kitchen (G-446)', () => {
         const codes = buildModel(d).diagnostics.map((x) => x.code);
         expect(codes, `${family} ${width}`).not.toContain('shelf-span');
         expect(codes, `${family} ${width}`).not.toContain('door-wide');
+      }
+  });
+});
+
+describe('the whole-room ranking (G-444)', () => {
+  const mix = (fillers: number, corner: number, warnings: number, pieces: number) =>
+    ({
+      fillers,
+      cornerWarnings: corner,
+      warnings: Array(warnings).fill({ severity: 'warning', code: 'opening-blocked', message: '' }),
+      project: { items: Array(pieces).fill({}) },
+    }) as unknown as RoomMix;
+  it('gaps to fill and corner warnings together, then warnings, then pieces', () => {
+    const best = mix(0, 1, 9, 30),
+      gaps = mix(2, 0, 0, 10),
+      corners = mix(1, 1, 5, 10),
+      pieces = mix(1, 1, 5, 11);
+    expect([pieces, corners, gaps, best].sort(compareMixes)).toEqual([best, gaps, corners, pieces]);
+  });
+
+  it('counts the gap between a top box and the wall corner cabinet; none where the runs meet', () => {
+    // Blind corners: the wall corner cabinet is 100 mm shorter than the base one, a top box beside it stays that far off.
+    const m = suggestRoomMixes(input(rect())).mixes[0];
+    expect(m.fillers).toBe(4);
+    expect(fillerGaps(rect(), [0], m.model)).toBe(1);
+    // A feature of the wall in that gap: not a filler's place.
+    const blocked = rect([{ ...window_, from: 2600, width: 100 }]);
+    expect(fillerGaps(blocked, [0], m.model)).toBe(0);
+    expect(suggestRoomMixes(input(rect(), { corner: 'l-shape' })).mixes[0].fillers).toBe(0);
+  });
+
+  it('a corner warning is about a corner cabinet or two pieces square to each other', () => {
+    const { model } = suggestRoomMixes(input(rect())).mixes[0];
+    const at = (turn: number, kind: string) =>
+      model.pieces.find((p) => p.item.rotationY === turn && p.item.design.product.kind === kind)!
+        .item.id;
+    const about = (...itemIds: string[]) =>
+      cornerWarnings(model, [
+        { severity: 'warning', code: 'opening-blocked', message: '', itemIds },
+      ]);
+    expect(about(at(0, 'corner'))).toBe(1);
+    expect(about(at(0, 'cabinet'), at(90, 'cabinet'))).toBe(1);
+    expect(about(at(0, 'cabinet'), at(180, 'cabinet'))).toBe(0);
+    expect(about(at(0, 'cabinet'))).toBe(0);
+    expect(about()).toBe(0);
+  });
+
+  it('the mixes of every corner plan come out in that order', () => {
+    for (const shape of ['rectangle', 'l-shape', 'alcove'] as const)
+      for (const corner of ['blind', 'l-shape', 'none'] as const) {
+        const outline = shapeOutline(shape, {
+          width: 3600,
+          depth: 3000,
+          cutWidth: 1500,
+          cutDepth: 1500,
+          offset: 300,
+        });
+        const { mixes } = suggestRoomMixes(input({ ...rect(), outline }, { corner }), 8);
+        expect(mixes.length).toBeGreaterThan(0);
+        expect([...mixes].sort(compareMixes).map((m) => m.key)).toEqual(mixes.map((m) => m.key));
       }
   });
 });
