@@ -583,7 +583,7 @@ export function buildCabinet(
       );
   }
 
-  const adjustable: { spaceId: string; op: Box; shelfDepth: Mm }[] = [];
+  const adjustable: { spaceId: string; op: Box; shelfDepth: Mm; shelves: number }[] = [];
   const style = p.frontStyle ?? 'overlay';
   const inset = style === 'inset';
   const r = lo(g);
@@ -971,7 +971,7 @@ export function buildCabinet(
           y += t;
         }
         if (s.adjustable) {
-          adjustable.push({ spaceId: s.id, op: ip, shelfDepth: sd });
+          adjustable.push({ spaceId: s.id, op: ip, shelfDepth: sd, shelves: n });
           hw({
             nodeId: s.id,
             kind: 'shelf-pin',
@@ -1628,7 +1628,7 @@ const SUPPORTS = new Set<PanelRole>(['side', 'divider', 'gable']);
  */
 function addPinRows(
   panels: Panel[],
-  spaces: { spaceId: string; op: Box; shelfDepth: Mm }[],
+  spaces: { spaceId: string; op: Box; shelfDepth: Mm; shelves: number }[],
   setback: Mm,
   diags: Diagnostic[],
   openSide?: { face: Face; message: string },
@@ -1642,7 +1642,7 @@ function addPinRows(
   const inOrder = [...spaces].sort((a, b) =>
     fromRight ? b.op.x + b.op.w - (a.op.x + a.op.w) : a.op.x - b.op.x,
   );
-  for (const { spaceId, op, shelfDepth } of inOrder) {
+  for (const { spaceId, op, shelfDepth, shelves } of inOrder) {
     const sides: [Face, (p: Panel) => boolean][] = [
       ['+x', (p) => p.box.x + p.box.w === op.x],
       ['-x', (p) => p.box.x === op.x + op.w],
@@ -1714,6 +1714,17 @@ function addPinRows(
       });
       continue;
     }
+    // Each shelf needs its own hole height (G-741).
+    if (heights.length < shelves)
+      diags.push({
+        severity: 'error',
+        code: 'pin-rows-few',
+        message: tx(
+          'This space has {holes|# shelf-pin hole height|# shelf-pin hole heights} for {n} adjustable shelves: each needs its own. Use fewer shelves, make them fixed or make the space taller.',
+          { holes: heights.length, n: shelves },
+        ),
+        nodeId: spaceId,
+      });
     for (const { face, panel } of found) {
       if (!panel) continue; // never: every side has a panel here
       const holes = heights.map((h) => h + base - panel.box.y);
