@@ -189,7 +189,9 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
         const { data, error } = await (last === undefined ? page : page.gt('id', last));
         if (error) throw new Error(said(error));
         rows.push(...(data as ShareRow[]));
-        if (data.length < RECORDS_PAGE) return rows.map(toShare);
+        // Read in id order for the paging, shown in the order they were made.
+        if (data.length < RECORDS_PAGE)
+          return rows.map(toShare).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
       }
     },
     async assistantUsage() {
@@ -257,7 +259,8 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
           ok: false,
           error: t('The assistant got no answer from the model. Try again in a while.'),
         };
-      if (status === 500)
+      // 500, and the gateway's own failures (504 timeout, 546 resource limit).
+      if (status !== undefined && status >= 500)
         return { ok: false, error: t('The assistant could not run. Try again in a while.') };
       if (status === 413)
         return { ok: false, error: t('This design is too large to send to the assistant.') };

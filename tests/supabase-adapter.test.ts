@@ -95,6 +95,8 @@ describe('Supabase adapter', () => {
     [500, {}, 'The assistant could not run. Try again in a while.'],
     [502, {}, 'The assistant got no answer from the model. Try again in a while.'],
     [503, {}, 'The model is busy. Try again.'],
+    [504, {}, 'The assistant could not run. Try again in a while.'],
+    [546, {}, 'The assistant could not run. Try again in a while.'],
   ])('assistant status %i %o is said in plain words (A24-019, 020)', async (status, body, text) => {
     result.invoke = Promise.resolve({
       data: null,

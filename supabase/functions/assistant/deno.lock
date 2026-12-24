@@ -1,5 +1,5 @@
 {
-  "version": "5",
+  "version": "4",
   "specifiers": {
     "npm:@anthropic-ai/sdk@1.11.0": "1.11.0",
     "npm:@supabase/supabase-js@2.121.0": "2.121.0"
@@ -11,8 +11,7 @@
         "@opentelemetry/api",
         "json-schema-to-ts",
         "standardwebhooks"
-      ],
-      "bin": true
+      ]
     },
     "@babel/runtime@7.29.20": {
       "integrity": "sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ=="
