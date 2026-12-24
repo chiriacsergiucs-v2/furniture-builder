@@ -10,6 +10,8 @@
  * ADR-210: a style put on every piece of each mix before its checks; each mix's estimate, with a budget ceiling that
  * hides costlier mixes; and an island of base cabinets in a rectangle room, its fronts facing the longest filled wall's
  * run across a walkway the user types (no prefilled clearance, ADR-010).
+ * G-445: or a peninsula, base cabinets square to the free end of a wall's run, joined to it by the chosen corner cabinet,
+ * with the user's walkway in front of it, behind it and past its tip.
  * ADR-216: a corner cabinet only where its footprint fits both walls; a wall too short for one at both ends keeps one
  * of them and leaves the other corner empty (each choice is filled, ranked together); runs stay off floor a corner
  * cabinet or an earlier wall's run already takes (the narrow arm of a U).
@@ -25,6 +27,7 @@ import { makeItem, placedBounds } from './projectPlace';
 import { newProject, type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
 import {
   boxesOverlap,
+  boxInside,
   checkRoomSizes,
   featureBox,
   NEAR_WALL,
@@ -74,6 +77,7 @@ const forUse = (input: RoomInput): RoomInput =>
         corner: 'none',
         wallRow: 'never',
         island: undefined,
+        peninsula: undefined,
         equalFronts: undefined,
         baseHeight: input.height ?? input.room.height,
       };
@@ -100,6 +104,8 @@ export interface RoomInput extends Omit<WallInput, 'width' | 'height'> {
   ceiling?: number;
   /** An island of base cabinets (ADR-210): `walkway` is the user's walkway width, required (no prefill, ADR-010). */
   island?: { walkway?: Mm };
+  /** A peninsula at the free end of a wall's run (G-445): `walkway` as the island's; never together with an island. */
+  peninsula?: { walkway?: Mm };
   /**
    * The open project the mix is added to (ADR-173 "Add this mix", ADR-248): each mix is also checked with this project's
    * pieces and kept only when it adds no error.
@@ -136,6 +142,8 @@ export interface RoomMix {
   estimate: Estimate;
   /** The island's pieces in words, when it has one (ADR-210). */
   island?: string;
+  /** The peninsula's pieces in words, when it has one (G-445). */
+  peninsula?: string;
 }
 
 export interface RoomFill {
@@ -514,6 +522,22 @@ export function checkRoom(input: RoomInput): RoomIssue[] {
     if (!isRectangle(input.room))
       out.push(err('room-island-not-rectangle', t('An island needs a rectangle room.')));
   }
+  // A peninsula (G-445): the user's walkway width; any room, as its place is checked against the outline.
+  if (input.peninsula) {
+    const w = input.peninsula.walkway;
+    if (w === undefined)
+      out.push({
+        ...err('room-peninsula', t('Type the walkway width to place a peninsula.')),
+        field: 'walkway',
+      });
+    else if (!Number.isInteger(w) || w < 1 || w > 10000)
+      out.push({
+        ...err('room-peninsula', t('The walkway width must be a whole number of mm above 0.')),
+        field: 'walkway',
+      });
+    if (input.island)
+      out.push(err('room-peninsula-island', t('Choose an island or a peninsula, not both.')));
+  }
   return out;
 }
 
@@ -608,6 +632,154 @@ function islandItems(p: Project, room: Room, plan: IslandPlan): ProjectItem[] {
     const z = nz > 0 ? b.z + plan.offset : b.z;
     return { ...made, rotationY, position: { x, y: made.position.y, z } };
   });
+}
+
+/** The peninsula: where its back stands, its slots and the run it ends (G-445). */
+interface PeninsulaPlan {
+  wall: number;
+  /** The end of the wall's run it stands at: the wall's own end or its start. */
+  end: 'end' | 'start';
+  /** Its back, along the wall from the wall's start corner; it reaches from there over the run's side. */
+  edge: Mm;
+  /** Its first cabinet's distance from the wall: past the corner cabinet (or the run, with no corner cabinet). */
+  out: Mm;
+  slots: Slot[];
+  input: WallInput;
+}
+
+/** A plan box `from`..`from + along` along wall `i`, `out`..`out + across` away from it. */
+function boxOff(room: Room, i: number, from: Mm, along: Mm, out: Mm, across: Mm): Box {
+  const [nx, nz] = wallInward(room, i);
+  const b = wallBox(room, i, from, along, across, 0, 1);
+  return { ...b, x: b.x + Math.sign(nx) * out, z: b.z + Math.sign(nz) * out };
+}
+
+/**
+ * The peninsula of one corner plan (G-445): base cabinets only, square to a filled wall at the end of its run, their
+ * fronts facing along the wall over the run's side. The end must be free (no filled wall meets it at an inside corner);
+ * the longest wall with such an end is taken, its far end first. The back stands at the run's end, or a walkway off the
+ * wall beside it. As long as it can be, in 50 mm steps, with the walkway kept inside the room and off every other run,
+ * corner cabinet and obstacle: in front of it, behind it and past its tip. The run gives up the corner cabinet's length;
+ * the stretches come back with it cut. An error when no end has the room.
+ */
+function planPeninsula(
+  ctx: Pick<PlanContext, 'input' | 'walls' | 'corners' | 'take' | 'depth' | 'perWall'>,
+  stretches: Stretch[],
+  kept: number[],
+): { plan: PeninsulaPlan; stretches: Stretch[] } | Diagnostic {
+  const { input, walls, corners, take, depth, perWall } = ctx;
+  const room = input.room;
+  const n = room.outline.length;
+  const min = input.minWidth ?? 400;
+  const walkway = input.peninsula!.walkway!;
+  const probe = newProject('peninsula');
+  const across = (kind: Slot['kind'], width: Mm, from: WallInput) =>
+    footOf(probe, piece({ kind, width }, from), 0).across;
+  const deep = Math.max(
+    ...(['shelves', 'drawers', 'door'] as const).map((k) =>
+      across(k, 600, { ...perWall, width: 600 }),
+    ),
+  );
+  const doors = doorZones(room);
+  const obstacles = room.features.flatMap((f) => {
+    const b = f.kind === 'obstacle' ? featureBox(room, f) : null;
+    return b ? [b] : [];
+  });
+  const cornerBoxes = kept.map((i) => cornerBox(room, i, take));
+  const reach = Math.max(roomSize(room).w, roomSize(room).d);
+  const longest = [...walls].sort((a, b) => wallLength(room, b) - wallLength(room, a));
+  for (const wall of longest)
+    for (const end of ['end', 'start'] as const) {
+      if (corners.includes(end === 'end' ? wall : (wall - 1 + n) % n)) continue;
+      const own = stretches.filter((s) => s.wall === wall).sort((a, b) => a.from - b.from);
+      const run = end === 'end' ? own[own.length - 1] : own[0];
+      if (!run) continue;
+      const len = wallLength(room, wall);
+      const taken = [
+        ...cornerBoxes,
+        ...obstacles,
+        ...stretches.filter((s) => s !== run).map((s) => stretchBox(room, s, depth)),
+      ];
+      const clear = (b: Box, off: Box[]) =>
+        boxInside(room.outline, b) && !off.some((o) => clash(o, b));
+      // The strip `a`..`b` along the wall counted from the back (`edge`) over the run's side; below 0 is behind it.
+      const strip = (edge: Mm, a: Mm, b: Mm, out: Mm, long: Mm) =>
+        boxOff(room, wall, end === 'end' ? edge - b : edge + a, b - a, out, long);
+      for (const off of [0, walkway]) {
+        const edge = end === 'end' ? Math.min(run.to, len - off) : Math.max(run.from, off);
+        // The corner cabinet's length goes from the run; what is left must still hold a cabinet.
+        const cut =
+          end === 'end'
+            ? { wall, from: edge - take.along, to: len }
+            : { wall, from: 0, to: edge + take.along };
+        const [left] = trimStretches(room, [run], [stretchBox(room, cut, depth)], depth, min);
+        if (!left) continue;
+        const out = take.across;
+        const joint = strip(edge, 0, Math.max(take.along, deep), 0, out);
+        if (!clear(joint, [...taken, ...doors])) continue;
+        const fits = (long: Mm) =>
+          clear(strip(edge, 0, deep, out, long), [...taken, ...doors]) &&
+          clear(strip(edge, 0, deep + walkway, out, long + walkway), taken) &&
+          clear(strip(edge, -walkway, 0, 0, out + long + walkway), taken);
+        let long = Math.floor(reach / 50) * 50;
+        while (long >= min && !fits(long)) long -= 50;
+        if (long < min) continue;
+        const widthInput: WallInput = { ...perWall, width: long, wallRow: 'never', tallCount: 0 };
+        const best = candidates(widthInput).sort(compareCandidates)[0];
+        if (!best) continue;
+        return {
+          plan: { wall, end, edge, out, slots: best.slots, input: widthInput },
+          stretches: stretches.map((s) => (s === run ? left : s)),
+        };
+      }
+    }
+  return err(
+    'room-peninsula-no-end',
+    t(
+      'No run has a free end with space for a peninsula and this walkway. Untick the wall beside a run or type a smaller walkway.',
+    ),
+  );
+}
+
+/** The peninsula's pieces in project `p`: its corner cabinet, then its cabinets from the wall out (G-445). */
+function peninsulaItems(
+  p: Project,
+  input: RoomInput,
+  corner: CornerKind,
+  plan: PeninsulaPlan,
+): ProjectItem[] {
+  const room = input.room;
+  const { wall, end, edge } = plan;
+  const put = (d: Design, rotationY: QuarterTurn, out: Mm, square: boolean): ProjectItem => {
+    const made = makeItem(p, d);
+    const foot = footOf(p, d, rotationY);
+    // Square to the wall, its width runs away from the wall and its depth along it.
+    const along = square ? foot.across : foot.along,
+      away = square ? foot.along : foot.across;
+    const b = boxOff(room, wall, end === 'end' ? edge - along : edge, along, out, away);
+    return { ...made, rotationY, position: { x: b.x, y: made.position.y, z: b.z } };
+  };
+  const items: ProjectItem[] = [];
+  if (corner !== 'none') {
+    const d = cornerPiece(corner, input);
+    if (d.product.kind === 'corner') {
+      const atEnd = cornerSide(room, wall);
+      const side = end === 'end' ? atEnd : atEnd === 'right' ? 'left' : 'right';
+      const turned = { ...d, product: { ...d.product, params: { ...d.product.params, side } } };
+      items.push(put(turned, turnFor(wallInward(room, wall)), 0, false));
+    }
+  }
+  const o = room.outline;
+  const a = o[wall],
+    b = o[(wall + 1) % o.length];
+  const to = end === 'end' ? -1 : 1;
+  const facing = turnFor([to * Math.sign(b[0] - a[0]), to * Math.sign(b[1] - a[1])]);
+  let out = plan.out;
+  for (const slot of plan.slots) {
+    items.push(put(piece(slot, plan.input), facing, out, true));
+    out += slot.width;
+  }
+  return items;
 }
 
 /**
@@ -927,6 +1099,17 @@ function fillPlan(
     depth,
     min,
   );
+  // The peninsula stands at the end of one of these runs and shortens it (G-445).
+  let peninsula: PeninsulaPlan | null = null;
+  if (input.peninsula) {
+    const found = planPeninsula(ctx, stretches, kept);
+    if ('severity' in found) {
+      problems.push(found);
+      return none;
+    }
+    peninsula = found.plan;
+    stretches = found.stretches;
+  }
   for (const i of walls)
     if (!stretches.some((s) => s.wall === i))
       problems.push(
@@ -987,6 +1170,11 @@ function fillPlan(
       let project = roomProject(input, stretches, picks, kept, corner, perWall, undefined, memo);
       if (island)
         project = { ...project, items: [...project.items, ...islandItems(project, room, island)] };
+      if (peninsula)
+        project = {
+          ...project,
+          items: [...project.items, ...peninsulaItems(project, input, corner, peninsula)],
+        };
       // A style goes on every piece before the checks (ADR-210).
       if (input.style && project.items.length)
         project = applyStyle(project, project.items[0].id, input.style, 'project').project;
@@ -1096,7 +1284,7 @@ function fillPlan(
       summary: byWall.length
         ? byWall.map((w) => t('Wall {n}: {s}', { n: w.wall + 1, s: w.summary })).join('; ')
         : t('Corner cabinets only'),
-      corners: kept.length,
+      corners: kept.length + (peninsula && corner !== 'none' ? 1 : 0),
       project: built.project,
       model: built.model,
       warnings: built.warnings,
@@ -1104,6 +1292,7 @@ function fillPlan(
       cornerWarnings: cornerWarnings(built.model, built.warnings),
       estimate,
       ...(island ? { island: summaryOf(island.slots) } : {}),
+      ...(peninsula ? { peninsula: summaryOf(peninsula.slots) } : {}),
     });
   }
   return {

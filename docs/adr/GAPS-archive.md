@@ -3774,6 +3774,22 @@ highest id in either file.
 - Fix: Add a whole-room ranking pass over the built mixes.
 - Conflicts: none
 
+### G-445: No peninsulas, and no islands outside rectangle rooms
+
+- Status: Done (N593)
+- Evidence: tests/room-presets.test.ts "peninsula (G-445)" passes (N593); islands in L and U rooms moved to G-738
+- Origin: ADR-210, 2026-11-06; split from G-342 (its pick names an island option only)
+- Missing: Fill the room offers an island in rectangle rooms only (ADR-210); no peninsula joined to a run, no island in L or U rooms.
+- Request: “Fill the room” (user 2026-11-04)
+- Questions: Offer a peninsula off the end of a run, and islands in L and U rooms?
+- Suggested pick: A peninsula option on Refine, a base run square to a wall's run end, with the same walkway width (estimate: effort +30%, value +10%).
+- Work: Medium-high
+- Impact: Low-medium
+- Necessity: Low
+- Issue: Peninsulas are never suggested and islands only fit rectangle rooms.
+- Fix: Add a peninsula option and island placement for L and U rooms.
+- Conflicts: none
+
 ### G-446: Fill the room fills kitchen walls only
 
 - Status: Done (N591: Room type Kitchen, Bedroom or Home office, `tests/roomfill.test.ts`, `tests/find-it/roomfill.test.tsx`, 2026-12-23)

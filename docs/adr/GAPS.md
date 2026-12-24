@@ -879,21 +879,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Conflicts: none
 - Note: User 2026-11-27: "No, imports only" (same answer as G-430).
 
-### G-445: No peninsulas, and no islands outside rectangle rooms
-
-- Status: Open
-- Origin: ADR-210, 2026-11-06; split from G-342 (its pick names an island option only)
-- Missing: Fill the room offers an island in rectangle rooms only (ADR-210); no peninsula joined to a run, no island in L or U rooms.
-- Request: “Fill the room” (user 2026-11-04)
-- Questions: Offer a peninsula off the end of a run, and islands in L and U rooms?
-- Suggested pick: A peninsula option on Refine, a base run square to a wall's run end, with the same walkway width (estimate: effort +30%, value +10%).
-- Work: Medium-high
-- Impact: Low-medium
-- Necessity: Low
-- Issue: Peninsulas are never suggested and islands only fit rectangle rooms.
-- Fix: Add a peninsula option and island placement for L and U rooms.
-- Conflicts: none
-
 ### G-453: Lock a piece's insides
 
 - Status: Acknowledged (2026-11-27)
@@ -1546,3 +1531,12 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
+
+### G-738: No islands outside rectangle rooms
+
+- Status: Open
+- Origin: ADR-210, 2026-12-24; split from G-445 (its pick names the peninsula only)
+- Missing: Fill the room offers an island in rectangle rooms only (ADR-210 item 5); none in L or U rooms.
+- Request: “Fill the room” (user 2026-11-04)
+- Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
+- Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).

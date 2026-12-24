@@ -12,7 +12,7 @@ import {
 } from '../src/core/project';
 import { projectEstimate } from '../src/core/projectEstimate';
 import { projectFromTemplate, validateProjectTemplate } from '../src/core/projectTemplate';
-import { shapeOutline, type Room } from '../src/core/room';
+import { boxesOverlap, boxInside, shapeOutline, type Room } from '../src/core/room';
 import { checkRoom, isRectangle, suggestRoomMixes, type RoomInput } from '../src/core/roomfill';
 import { builtInStyles } from '../src/core/styles';
 import type { Box } from '../src/core/types';
@@ -287,5 +287,132 @@ describe('Fill the room Refine: island (ADR-210, G-342)', () => {
       // It faces the wall: turned half a turn from the run.
       expect(island.every((i) => i.rotationY === 180)).toBe(true);
     }
+  });
+});
+
+describe('Fill the room Refine: peninsula (G-445)', () => {
+  const walkway = 1000;
+  const errorsOf = (m: { model: { diagnostics: { severity: string; message: string }[] } }) =>
+    m.model.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message);
+  /** The box around some pieces. */
+  const around = (bs: Box[]): Box => {
+    const x = Math.min(...bs.map((b) => b.x)),
+      z = Math.min(...bs.map((b) => b.z));
+    return {
+      x,
+      z,
+      y: 0,
+      w: Math.max(...bs.map((b) => b.x + b.w)) - x,
+      d: Math.max(...bs.map((b) => b.z + b.d)) - z,
+      h: 100,
+    };
+  };
+
+  it('an empty or bad walkway is an error; never with an island', () => {
+    const codes = (over: Partial<RoomInput>) =>
+      checkRoom(input(rect(), over)).map((d) => [d.code, d.severity, d.message]);
+    expect(codes({ peninsula: {} })).toEqual([
+      ['room-peninsula', 'error', 'Type the walkway width to place a peninsula.'],
+    ]);
+    for (const bad of [0, -5, 12.5])
+      expect(codes({ peninsula: { walkway: bad } }).map((d) => d[0])).toEqual(['room-peninsula']);
+    expect(codes({ peninsula: { walkway }, island: { walkway } })).toEqual([
+      ['room-peninsula-island', 'error', 'Choose an island or a peninsula, not both.'],
+    ]);
+    expect(codes({})).toEqual([]);
+  });
+
+  it('no free run end (every wall filled) or too wide a walkway is a named error with no mix', () => {
+    for (const over of [
+      { walls: [0, 1, 2, 3], peninsula: { walkway } },
+      { peninsula: { walkway: 2500 } },
+    ]) {
+      const r = suggestRoomMixes(input(rect(), over));
+      expect(r.mixes).toEqual([]);
+      expect(r.problems.map((p) => p.code)).toEqual(['room-peninsula-no-end']);
+    }
+  });
+
+  // Wall 1 alone: the peninsula at its far (right) end, facing left. Walls 1 and 2: their corner takes that end, so it
+  // stands at the start of wall 1, the longer one, facing right.
+  for (const corner of ['blind', 'l-shape', 'none'] as const)
+    for (const [walls, turn] of [
+      [[0], 270],
+      [[0, 1], 90],
+    ] as const)
+      it(`walls ${walls.join(', ')}, corner ${corner}: joined to the run, the walkway kept all round`, () => {
+        const room = rect(4800, 4200);
+        const r = suggestRoomMixes(
+          input(room, { walls: [...walls], corner, peninsula: { walkway } }),
+        );
+        expect(r.problems.filter((p) => p.severity === 'error')).toEqual([]);
+        expect(r.mixes.length).toBeGreaterThan(0);
+        for (const m of r.mixes) {
+          expect(errorsOf(m)).toEqual([]);
+          expect(validateProject(m.project)).toEqual([]);
+          expect(m.peninsula).toBeTruthy();
+          expect(m.corners).toBe(corner === 'none' ? 0 : walls.length);
+          const pen = m.project.items.filter((i) => i.rotationY === turn);
+          expect(pen.length).toBeGreaterThan(0);
+          const body = around(pen.map(boundsOf));
+          for (const i of pen) {
+            expect(boundsOf(i).y).toBe(0);
+            expect(boundsOf(i).h).toBeLessThan(1000);
+          }
+          // Its back a walkway off the empty side wall, its tip at least one off the opposite wall.
+          if (turn === 270) expect(body.x + body.w).toBe(4800 - walkway);
+          else expect(body.x).toBe(walkway);
+          const tip = 4200 - (body.z + body.d);
+          expect(tip).toBeGreaterThanOrEqual(walkway);
+          expect(tip).toBeLessThan(walkway + 50);
+          // In front of it nothing stands within the walkway.
+          const front: Box = {
+            ...body,
+            x: turn === 270 ? body.x - walkway : body.x + body.w,
+            w: walkway,
+          };
+          const rest = m.project.items.filter((i) => !pen.includes(i));
+          expect(rest.filter((i) => boxesOverlap(boundsOf(i), front))).toEqual([]);
+          // Joined: with a corner cabinet it touches it.
+          if (corner !== 'none')
+            expect(
+              rest.some((i) => i.design.product.kind === 'corner' && touch(boundsOf(i), body)),
+            ).toBe(true);
+        }
+      });
+
+  it('an L room: it stands inside the room; a floor obstacle in its place moves or shortens it', () => {
+    const room = lRoom();
+    const r = suggestRoomMixes(input(room, { peninsula: { walkway: 900 } }));
+    expect(r.mixes.length).toBeGreaterThan(0);
+    for (const m of r.mixes) {
+      expect(errorsOf(m)).toEqual([]);
+      for (const i of m.project.items) expect(boxInside(room.outline, boundsOf(i))).toBe(true);
+    }
+    const wide = rect(4800, 4200);
+    const column: Room['features'][number] = {
+      id: 'c',
+      kind: 'obstacle',
+      label: 'Column',
+      wall: null,
+      from: 0,
+      x: 3300,
+      z: 2600,
+      width: 300,
+      depth: 300,
+      sill: 0,
+      height: 2500,
+    };
+    const m = suggestRoomMixes(input({ ...wide, features: [column] }, { peninsula: { walkway } }))
+      .mixes[0];
+    expect(errorsOf(m)).toEqual([]);
+    const pen = around(m.project.items.filter((i) => i.rotationY === 270).map(boundsOf));
+    expect(pen.z + pen.d).toBeLessThanOrEqual(2600 - walkway);
+  });
+
+  it('a bedroom has none: the kitchen answer is left out', () => {
+    const r = suggestRoomMixes(input(rect(), { use: 'bedroom', peninsula: { walkway } }));
+    expect(r.mixes.length).toBeGreaterThan(0);
+    for (const m of r.mixes) expect(m.peninsula).toBeUndefined();
   });
 });

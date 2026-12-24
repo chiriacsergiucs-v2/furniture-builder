@@ -114,5 +114,27 @@ describe.each(WIDTHS)('room presets and room-mix filters at %ipx (find-it, ADR-2
     );
     expect(cards.length).toBeGreaterThan(0);
     expect(within(dlg).getAllByText(/^Island: /).length).toBeGreaterThan(0);
+
+    // G-445: a peninsula instead unticks the island; with every wall filled no run has a free end, named on Refine.
+    const step = (name: string) =>
+      within(within(dlg).getByRole('list', { name: 'Fill the room steps' })).getByRole('button', {
+        name,
+      });
+    await user.click(step('Refine'));
+    await user.click(within(dlg).getByRole('checkbox', { name: 'Add a peninsula' }));
+    const island = within(dlg).getByRole('checkbox', { name: 'Add an island' }) as HTMLInputElement;
+    expect(island.checked).toBe(false);
+    expect((within(dlg).getByLabelText(/^Walkway width/) as HTMLInputElement).value).toBe('1000');
+    await user.click(within(dlg).getByRole('button', { name: 'Suggest again' }));
+    expect(
+      (await within(dlg).findAllByText(/^No run has a free end with space for a peninsula/)).length,
+    ).toBeGreaterThan(0);
+    // Wall 2 unticked: cards with the peninsula's summary line.
+    await user.click(step('Walls'));
+    await user.click(within(dlg).getByRole('checkbox', { name: /^Wall 2,/ }));
+    await user.click(within(dlg).getByRole('button', { name: 'Show suggestions' }));
+    expect(
+      (await within(dlg).findAllByText(/^Peninsula: /, {}, { timeout: 15000 })).length,
+    ).toBeGreaterThan(0);
   });
 });

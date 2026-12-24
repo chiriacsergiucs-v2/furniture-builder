@@ -355,6 +355,17 @@ export const ru_viewer = {
   'The room is too small for an island with this walkway.':
     'Комната слишком мала для острова с таким проходом.',
   'Island: {summary}': 'Остров: {summary}',
+  'Type the walkway width to place a peninsula.':
+    'Введите ширину прохода, чтобы поставить полуостров.',
+  'Choose an island or a peninsula, not both.': 'Выберите остров или полуостров, но не оба сразу.',
+  'No run has a free end with space for a peninsula and this walkway. Untick the wall beside a run or type a smaller walkway.':
+    'Ни у одного ряда нет свободного конца с местом для полуострова и такого прохода. Снимите отметку со стены рядом с рядом или введите меньшую ширину прохода.',
+  'Peninsula: {summary}': 'Полуостров: {summary}',
+  'Add a peninsula': 'Добавить полуостров',
+  'Base cabinets square to the end of a wall’s run. The wall beside that end is not filled.':
+    'Напольные шкафы под прямым углом к концу ряда у стены. Стена рядом с этим концом не заполняется.',
+  'Your walkway around the peninsula: in front of it, behind it and past its end.':
+    'Ваш проход вокруг полуострова — перед ним, за ним и у его конца.',
   'Estimate {total} {currency}': 'Оценка {total} {currency}',
   '{n|# line|# lines} without a price': '{n|# строка|# строки|# строк} без цены',
   'Budget ceiling': 'Предел бюджета',
