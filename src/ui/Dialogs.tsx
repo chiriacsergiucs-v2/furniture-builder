@@ -271,7 +271,7 @@ function RoomPresets({ open, onOpened }: { open: boolean; onOpened: () => void }
 }
 
 /**
- * Every board in this piece, the saw cut and the user's decor list (ADR-049), shown inline under Configure
+ * Every board in this piece, the saw cut and the user's decor list (ADR-049), shown inline under Settings
  * (ADR-079; it was the Materials dialog).
  */
 export function MaterialsPanel() {

@@ -453,8 +453,10 @@ export async function purgeRecentlyDeleted(now = new Date(), database = db): Pro
   const limit = now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
   const readable = (r: RecentlyDeleted): boolean => {
     try {
-      if (r.table === 'designs') return !validateDesign((r.row as StoredDesign).design).length;
-      if (r.table === 'projects') return !validateProject((r.row as StoredProject).project).length;
+      if (r.table === 'designs')
+        return !validateDesign(repairTwoFaced((r.row as StoredDesign).design)).length;
+      if (r.table === 'projects')
+        return !validateProject(repairTwoFaced((r.row as StoredProject).project)).length;
       return false;
     } catch {
       return false;
@@ -906,5 +908,3 @@ export const setSetting = (key: string, value: unknown, database = db) =>
     settingChanged(key);
     return r;
   });
-export const deleteSetting = (key: string, database = db) =>
-  database.settings.delete(key).then(() => settingChanged(key));

@@ -112,6 +112,7 @@ export function ConfirmHost() {
       ref={ref}
       className="dialog confirm"
       aria-label={t('Confirm')}
+      aria-describedby={ask ? 'confirm-msg' : undefined}
       onCancel={(e) => {
         e.preventDefault();
         done(ask?.input !== undefined ? null : false);
@@ -126,7 +127,7 @@ export function ConfirmHost() {
           }}
         >
           <div className="dialog-body">
-            <p className="confirm-msg">
+            <p className="confirm-msg" id="confirm-msg">
               {ask.danger && <Icon name="alert-triangle" className="sm" />}
               {ask.message}
             </p>

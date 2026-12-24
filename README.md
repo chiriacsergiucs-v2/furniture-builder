@@ -295,10 +295,10 @@ rejected ones (ADR-063).
 
 #### Drawings
 
-- **Compose and Build & Preview modes** (ADR-079, ADR-080)
+- **Compose and Cut List modes** (ADR-079, ADR-080)
 - **Front drawing with sizes** (ADR-014)
 - **Project plan and room front view with sizes** (ADR-022)
-- **2D, 3D or both side by side** — One View switch in Compose and Build & Preview; the chosen view stays when the mode changes. (ADR-081, ADR-144)
+- **2D, 3D or both side by side** — One View switch in Compose and Cut List; the chosen view stays when the mode changes. (ADR-081, ADR-144)
 
 #### 3D view
 

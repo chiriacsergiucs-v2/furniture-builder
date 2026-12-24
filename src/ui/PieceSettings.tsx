@@ -1,3 +1,4 @@
+import { Notice } from './Notice';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
@@ -27,7 +28,12 @@ export function PieceSettingsDialog({ open, onClose }: { open: boolean; onClose:
         </button>
       }
     >
-      {open && <PieceSettingsBody />}
+      {open && (
+        <>
+          <Notice />
+          <PieceSettingsBody />
+        </>
+      )}
     </Dialog>
   );
 }

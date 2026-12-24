@@ -348,7 +348,6 @@ describe('every write reports its change (ADR-235)', () => {
     ['deleteForever', () => dbm.deleteForever('designs:x'), () => []],
     // Settings are not saved work: no change reported (marked for the next backup unless a device setting, ADR-311).
     ['setSetting', () => dbm.setSetting('k', 1), () => []],
-    ['deleteSetting', () => dbm.deleteSetting('k'), () => []],
   ];
 
   const seen: Seen[] = [];

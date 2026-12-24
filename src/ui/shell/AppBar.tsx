@@ -20,12 +20,12 @@ const PLACES: { page: Page; label: string; icon: 'folder' | 'catalog' | 'front' 
   { page: 'editor', label: t('Editor'), icon: 'front' },
 ];
 
-/** "3 problems", "to check" or nothing: what the Build & Preview badge says. */
+/** "3 problems", "to check" or nothing: what the Cut List badge says. */
 const buildMetaOf = (errors: number, warnings: number) =>
   errors ? t('{n|problem|problems}', { n: errors }) : warnings ? t('to check') : '';
 
 /**
- * The Compose · Build & Preview switch: its own row under the bar on a phone (hidden there, ADR-241); inside the top
+ * The Compose · Cut List switch: its own row under the bar on a phone (hidden there, ADR-241); inside the top
  * bar on desktop (ADR-297).
  */
 function ModeSwitch({ phone }: { phone: boolean }) {
@@ -303,7 +303,7 @@ export function AppBar({
             </a>
           ))}
           {/* Phones (ADR-241): the parts list, sheets, hardware, assembly, shopping and checks are one place, in
-              place of the Compose · Build & Preview row. It needs an open piece or project. */}
+              place of the Compose · Cut List row. It needs an open piece or project. */}
           {phone && designOpen && (
             <a
               href="#editor"

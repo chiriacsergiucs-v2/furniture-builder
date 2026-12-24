@@ -8,7 +8,7 @@ import {
   leftNeighbour,
   makeItem,
   newProject,
-  setGapLeft,
+  trySetGap,
   type Project,
 } from '../src/core/project';
 import type { Panel } from '../src/core/types';
@@ -24,6 +24,8 @@ function run(ids: string[]): Project {
   for (const id of ids) p = { ...p, items: [...p.items, makeItem(p, t(id))] };
   return p;
 }
+
+const setGapLeft = (...a: Parameters<typeof trySetGap>) => trySetGap(...a).project;
 
 describe('exploded view', () => {
   it('moves panels apart without resizing them, keeps whole mm, stays on the floor, never overlaps', () => {

@@ -3,13 +3,13 @@ import { useDesign } from '../store/designStore';
 import type { Design } from '../core/types';
 import { t } from '@furniture-builder/i18n';
 import { NewDialog } from './Dialogs';
+import { Notice } from './Notice';
 import { SettingsDialog } from './Settings';
 import { MaterialDialog } from './MaterialDialog';
 import { WizardDialog } from './Wizard';
 import { WallFillDialog } from './WallFill';
 import { RoomFillDialog } from './RoomFill';
 import { ConfirmHost } from './Confirm';
-import { Icon } from './icons';
 import { RenderDialog } from './RenderDialog';
 import { ProjectsPage } from './shell/ProjectsPage';
 import { useUi } from '../store/uiStore';
@@ -36,54 +36,6 @@ const PageLoading = () => (
     {t('Loading…')}
   </p>
 );
-
-/** The app-wide notice under the bar, with its Dismiss button. */
-function Notice() {
-  const notice = useUi((s) => s.notice);
-  const setNotice = useUi((s) => s.setNotice);
-  if (!notice) return null;
-  return (
-    <p
-      className={`alert notice ${notice.ok ? 'info' : 'error'}`}
-      role={notice.ok ? 'status' : 'alert'}
-    >
-      <Icon name={notice.ok ? 'info' : 'alert-circle'} className="sm" />
-      <span>{notice.text}</span>
-      {notice.undo && (
-        <button
-          type="button"
-          className="btn ghost sm"
-          onClick={() => {
-            notice.undo!();
-            setNotice(null);
-          }}
-        >
-          {t('Undo')}
-        </button>
-      )}
-      {notice.alt && (
-        <button
-          type="button"
-          className="btn ghost sm"
-          onClick={() => {
-            notice.alt!.run();
-            setNotice(null);
-          }}
-        >
-          {notice.alt.label}
-        </button>
-      )}
-      <button
-        type="button"
-        className="btn icon ghost sm"
-        aria-label={t('Dismiss')}
-        onClick={() => setNotice(null)}
-      >
-        <Icon name="x" className="sm" />
-      </button>
-    </p>
-  );
-}
 
 /**
  * The shell (G-500): the bar, the page shown, the editor (kept mounted, hidden on the other pages), the dialogs and the

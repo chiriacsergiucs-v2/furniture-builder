@@ -1,3 +1,4 @@
+import { hasErrors } from '../../core/build';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { exportFusionPython } from '../../core/fusion';
@@ -70,7 +71,7 @@ export function MoreMenu({
   const project = useDesign((s) => s.project);
   const editingItemId = useDesign((s) => s.editingItemId);
   const inProject = !!project && !editingItemId;
-  const blocked = model.diagnostics.some((d) => d.severity === 'error');
+  const blocked = hasErrors(model);
   const blockedWhy = blocked ? t('Fix the problems listed under Checks first') : undefined;
   const setNotice = useUi((s) => s.setNotice);
   const signedIn = useAccount((s) => !!s.user);

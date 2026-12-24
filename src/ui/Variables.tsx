@@ -257,7 +257,7 @@ function BindControl({
 }
 
 /**
- * Variables and value sets in Configure (ADR-166, ADR-167); with `scope="design"` the open piece's own variables in
+ * Variables and value sets in Settings (ADR-166, ADR-167); with `scope="design"` the open piece's own variables in
  * the Inspector (ADR-210).
  */
 export function VariablesPanel({ scope = 'project' }: { scope?: 'project' | 'design' }) {

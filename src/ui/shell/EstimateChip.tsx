@@ -7,7 +7,7 @@ import { useEstimate } from '../useEstimate';
 
 /**
  * The running cost estimate (ADR-172): what the Shopping list shows, in the header (a phone: the mode row, amount
- * only). Tapping it opens Build & Preview › Shopping list.
+ * only). Tapping it opens Cut List › Shopping list.
  */
 export function EstimateChip({ compact = false }: { compact?: boolean }) {
   const { est, currency, priceState } = useEstimate();

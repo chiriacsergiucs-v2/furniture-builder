@@ -153,7 +153,7 @@ function loopsOf(segments: Segment[]): { loops: Loop[]; skipped: number } {
 }
 
 /** Every hole loop among the slices of every mesh, largest first, and how many pieces were not closed loops. */
-function holeLoops(perMesh: Segment[][]): { loops: Loop[]; skipped: number } {
+export function holeLoops(perMesh: Segment[][]): { loops: Loop[]; skipped: number } {
   const loops: Loop[] = [];
   let skipped = 0;
   for (const m of perMesh) {
@@ -165,23 +165,6 @@ function holeLoops(perMesh: Segment[][]): { loops: Loop[]; skipped: number } {
   // Stable: equal areas keep the mesh order.
   loops.sort((a, b) => b.area - a.area);
   return { loops, skipped };
-}
-
-/**
- * The hole loop with the largest area among the slices of every mesh (one `Segment[]` per mesh, oriented as
- * `sliceTriangles` makes them): its segments, its area in square metres, and how many pieces were not closed loops.
- * Undefined when there is no hole loop.
- */
-export function roomLoopFromSlices(
-  perMesh: Segment[][],
-): { segments: Segment[]; area: number; skipped: number } | undefined {
-  try {
-    if (!Array.isArray(perMesh)) return undefined;
-    const { loops, skipped } = holeLoops(perMesh);
-    return loops.length ? { segments: loops[0].segments, area: loops[0].area, skipped } : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 /**

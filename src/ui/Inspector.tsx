@@ -1,3 +1,5 @@
+import { StandsOn } from './StandsOn';
+import { sayWithUndo } from './undoNotice';
 import { pieceRailGap } from '../core/railGap';
 import { POSITION_MAX } from '../core/limits';
 import { sectionsForFronts } from '../core/sectionFronts';
@@ -24,7 +26,6 @@ import {
   unsplit,
   holdsSomething,
   usesPedestal,
-  DEFAULT_MOUNT_HEIGHT,
 } from '../core/design';
 import { defaultHandlePosition } from '../core/cabinet';
 import { MAX_DRAWERS, MAX_SHELVES } from '../core/counts';
@@ -526,16 +527,11 @@ function SpaceEditor({ space, root }: { space: Space; root: Space }) {
             const lost = space.kind !== 'empty' && k !== space.kind ? space.kind : null;
             set((s) => changeKind(s, k));
             if (lost)
-              useUi.getState().setNotice({
+              sayWithUndo({
                 ok: true,
                 text: t('The {what} settings of this space were reset.', {
                   what: KIND_LABEL[lost].toLowerCase(),
                 }),
-                undo: () => {
-                  const st = useDesign.getState();
-                  if (st.project && !st.editingItemId) st.undoProject();
-                  else st.undo();
-                },
               });
           }}
         />
@@ -1330,14 +1326,9 @@ const sayRearRemoved =
     const had = rear();
     update(patch);
     if (!had || rear()) return;
-    useUi.getState().setNotice({
+    sayWithUndo({
       ok: true,
       text: t('The closed panels on the rear were removed: the piece now has a back.'),
-      undo: () => {
-        const st = useDesign.getState();
-        if (st.project && !st.editingItemId) st.undoProject();
-        else st.undo();
-      },
     });
   };
 
@@ -1411,44 +1402,20 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
       <SizeOutsideGroups>
         <BaysGroup interior={p.interior} onChange={(interior) => set({ interior })} />
       </SizeOutsideGroups>
-      <Segmented<'floor' | 'wall'>
-        label={t('Stands on')}
-        value={p.mount ?? 'floor'}
-        options={[
-          { value: 'floor', label: t('The floor') },
-          { value: 'wall', label: t('Wall brackets') },
-        ]}
-        onChange={(v) =>
-          // Wall brackets hang the piece on the rail with its back set in by the rail gap (ADR-318).
-          set(
-            v === 'wall'
-              ? {
-                  mount: v,
-                  mountHeight: p.mountHeight ?? DEFAULT_MOUNT_HEIGHT,
-                  back: 'inset',
-                  backInset: railGap,
-                }
-              : { mount: v },
+      <StandsOn
+        mount={p.mount}
+        mountHeight={p.mountHeight}
+        railGap={railGap}
+        onChange={set}
+        disabled={!!mountBound}
+        hint={
+          mountBound ??
+          t(
+            'Position only; the back is set in by the rail gap, and brackets and a rail are added to the hardware list.',
           )
         }
+        trailing={<DesignBindButton target="mountHeight" />}
       />
-      {p.mount === 'wall' && (
-        <MmField
-          label={t('Underside above the floor')}
-          value={p.mountHeight ?? DEFAULT_MOUNT_HEIGHT}
-          min={0}
-          max={2500}
-          onChange={(v) => set({ mountHeight: v })}
-          disabled={!!mountBound}
-          hint={
-            mountBound ??
-            t(
-              'Position only; the back is set in by the rail gap, and brackets and a rail are added to the hardware list.',
-            )
-          }
-          trailing={<DesignBindButton target="mountHeight" />}
-        />
-      )}
       <Group title={buildTitle} id="g-build" locked={constructionLock}>
         {p.topKind !== 'none' && (
           <Segmented
@@ -1927,39 +1894,15 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           </div>
         </div>
       </SizeOutsideGroups>
-      <Segmented<'floor' | 'wall'>
-        label={t('Stands on')}
-        value={p.mount ?? 'floor'}
-        options={[
-          { value: 'floor', label: t('The floor') },
-          { value: 'wall', label: t('Wall brackets') },
-        ]}
-        onChange={(v) =>
-          // Wall brackets hang the piece on the rail with its back set in by the rail gap (ADR-318).
-          set(
-            v === 'wall'
-              ? {
-                  mount: v,
-                  mountHeight: p.mountHeight ?? DEFAULT_MOUNT_HEIGHT,
-                  back: 'inset',
-                  backInset: railGap,
-                }
-              : { mount: v },
-          )
-        }
+      <StandsOn
+        mount={p.mount}
+        mountHeight={p.mountHeight}
+        railGap={railGap}
+        onChange={set}
+        hint={t(
+          'Position only; the back is set in by the rail gap and the hardware list asks you to choose the hanging brackets.',
+        )}
       />
-      {p.mount === 'wall' && (
-        <MmField
-          label={t('Underside above the floor')}
-          value={p.mountHeight ?? DEFAULT_MOUNT_HEIGHT}
-          min={0}
-          max={2500}
-          onChange={(v) => set({ mountHeight: v })}
-          hint={t(
-            'Position only; the back is set in by the rail gap and the hardware list asks you to choose the hanging brackets.',
-          )}
-        />
-      )}
       <Group title={buildTitle} id="g-build" locked={constructionLock}>
         <Segmented
           label={t('Top@@panel')}

@@ -239,15 +239,16 @@ export const ru_info = {
   'Previewed repairs': 'Исправления с предпросмотром',
   'A repair moves the whole group and connected pieces together; one they cannot follow is shown refused, with the reason. A depth or height mismatch between neighbours is repaired by matching one to the other; pieces whose families share no room, by moving one along its wall.':
     'Исправление перемещает всю группу и соединённые изделия вместе; исправление, за которым они не могут последовать, показано отклонённым, с причиной. Разницу глубины или высоты соседей исправляют, выравнивая одно изделие по другому; изделия, чьи семейства не делят комнату, — сдвигая одно вдоль его стены.',
+  'Third-party licences': 'Лицензии сторонних компонентов',
   Views: 'Виды',
   Drawings: 'Чертежи',
-  'Compose and Build & Preview modes': 'Режимы «Компоновка» и «Сборка и просмотр»',
+  'Compose and Cut List modes': 'Режимы «Компоновка» и «Список деталей»',
   'Front drawing with sizes': 'Фронтальный чертёж с размерами',
   'Project plan and room front view with sizes':
     'План проекта и фронтальный вид комнаты с размерами',
   '2D, 3D or both side by side': '2D, 3D или оба рядом',
-  'One View switch in Compose and Build & Preview; the chosen view stays when the mode changes.':
-    'Один переключатель «Вид» в режимах «Компоновка» и «Сборка и просмотр»; выбранный вид сохраняется при смене режима.',
+  'One View switch in Compose and Cut List; the chosen view stays when the mode changes.':
+    'Один переключатель «Вид» в режимах «Компоновка» и «Список деталей»; выбранный вид сохраняется при смене режима.',
   '3D view': '3D-вид',
   '3D preview, select by click': '3D-просмотр, выбор щелчком',
   'Exploded 3D view': '3D-вид в разнесённом виде',

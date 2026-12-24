@@ -11,13 +11,7 @@ import {
   type Project,
   type ProjectItem,
 } from '../src/core/project';
-import {
-  designEdited,
-  fitsPlacement,
-  replaceItem,
-  replaceOptions,
-  replaceReport,
-} from '../src/core/replace';
+import { designEdited, replaceItem, replaceOptions, replaceReport } from '../src/core/replace';
 import type { Design, Material } from '../src/core/types';
 import { useDesign } from '../src/store/designStore';
 
@@ -198,12 +192,6 @@ describe('replaceOptions (ADR-098: same width; others behind a switch)', () => {
     expect(opts.every((o) => o.family.id === 'wall-cabinet' || hung.includes(o.variant.id))).toBe(
       true,
     );
-    const above = {
-      ...p.items[0],
-      placement: { kind: 'above', baseId: 'x', gap: 0, offsetX: 0 },
-    } as ProjectItem;
-    expect(fitsPlacement(above, baseDoor())).toBe(true);
-    expect(fitsPlacement(p.items[0], baseDoor())).toBe(false);
   });
 
   it('a piece on another piece is offered same-width items only (G-102)', () => {

@@ -4,7 +4,7 @@ import { repairTwoFaced } from '../core/twoFaced';
 import { shareLink, type SharedItem, type ShareLink } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
-import { buildModel } from '../core/build';
+import { buildModel, hasErrors } from '../core/build';
 import { cutlist, hardwareSummary } from '../core/cutlist';
 import { applyOwned } from '../core/owned';
 import { kerfOf, newId, validateDesign } from '../core/design';
@@ -281,7 +281,7 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
                 },
               )}
             </p>
-            {view.diagnostics.some((d) => d.severity === 'error') && (
+            {hasErrors(view) && (
               <p className="alert warning" role="status">
                 {t('It has problems to fix: {n|# error|# errors}.', {
                   n: view.diagnostics.filter((d) => d.severity === 'error').length,

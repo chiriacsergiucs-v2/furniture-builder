@@ -3,7 +3,7 @@ import { t } from '@furniture-builder/i18n';
 import { Icon } from './icons';
 
 /**
- * The view tools behind one "Options" button on a phone, in Compose and Build & Preview alike (ADR-144), so the
+ * The view tools behind one "Options" button on a phone, in Compose and Cut List alike (ADR-144), so the
  * drawing and the 3D view keep their height; Escape and a tap outside close it. Elsewhere they are shown as they are.
  * Fronts, Select, Move and Turn 90° stay outside it (`PHONE_INLINE`, G-269).
  */

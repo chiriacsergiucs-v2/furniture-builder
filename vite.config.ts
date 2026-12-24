@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { loadEnv, type Plugin } from 'vite';
 import { contentSecurityPolicy } from './csp';
+import { licences } from './licences';
 
 /** Libraries in a chunk of their own (ADR-222): the 3D engine, its React renderer, IndexedDB and the account backend. */
 const VENDOR_CHUNKS: [RegExp, string][] = [
@@ -32,6 +33,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     csp(mode),
+    licences(),
     VitePWA({
       registerType: 'prompt',
       manifest: {
@@ -44,7 +46,8 @@ export default defineConfig(({ mode }) => ({
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        // The licence notices too (A24-022), so their link works offline.
+        globPatterns: ['**/*.{js,css,html,svg,woff2,txt}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

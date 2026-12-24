@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { footprintFromSegments, sliceTriangles } from '../src/core/roomScan';
-import { cameraRight, scanOrigin, wallView, worldToPlan } from '../src/core/roomScanFrame';
+import { scanOrigin, wallView, worldToPlan } from '../src/core/roomScanFrame';
 import { wallAxes } from '../src/core/wallPicture';
 import type { Room } from '../src/core/room';
 
@@ -83,7 +83,9 @@ describe('scan frame (GLB room walls)', () => {
     };
     for (let i = 0; i < room.outline.length; i++) {
       const v = wallView(room, i);
-      expect(cameraRight(v.inward)).toEqual(v.right);
+      // A camera looking along minus `inward` with y up has forward × up = (nz, -nx) as its right: the picture's
+      // left-to-right direction must be the same, or a wall picture is mirrored.
+      expect([v.inward[1] + 0, -v.inward[0] + 0]).toEqual(v.right);
       expect(v.right).toEqual(wallAxes(room, i).right);
       // The wall centre moved a little inward is inside the room: the camera is on the room side.
       expect(v.widthM * 1000).toBe(

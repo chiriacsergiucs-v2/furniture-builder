@@ -33,6 +33,27 @@ export function showsLabel(text: string, sizeMm: number, ownMm: number, widthMm:
   return text.length * sizeMm * GLYPH <= widthMm;
 }
 
+/**
+ * How far the front view's depth tag moves below the overall width tag, in drawing units (A24-014): zero while the two
+ * fit side by side. The depth tag ends at the piece's right edge and the width tag sits at its middle; each is at
+ * least one touch target (`hit`) wide.
+ */
+export function depthDrop(
+  widthMm: number,
+  widthLabel: string,
+  fontSize: number,
+  depthLabel: string,
+  depthSize: number,
+  hit: number,
+): number {
+  const pill = (text: string, size: number) => text.length * size * 0.62 + size;
+  const w = pill(widthLabel, fontSize);
+  const d = pill(depthLabel, depthSize);
+  const widthEnd = widthMm / 2 + Math.max(w, hit) / 2;
+  const depthStart = widthMm - d / 2 - Math.max(d, hit) / 2;
+  return widthEnd <= depthStart ? 0 : Math.max(fontSize * 1.4, hit);
+}
+
 /** The drawn size of an SVG in CSS pixels, followed through resizes; zero while it is not measured. */
 export function useSvgPx(ref: RefObject<SVGSVGElement | null>): { w: number; h: number } {
   const [px, setPx] = useState({ w: 0, h: 0 });

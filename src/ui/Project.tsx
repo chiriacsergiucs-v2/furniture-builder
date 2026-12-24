@@ -126,7 +126,7 @@ const FRONT_SIDE: Record<QuarterTurn, string> = {
 
 /** Left panel in the project view: the pieces, and the one selected (ADR-022). */
 /**
- * The project editor for one editor mode (ADR-079). Compose: the pieces, where they stand and the room. Configure:
+ * The project editor for one editor mode (ADR-079). Compose: the pieces, where they stand and the room. Settings:
  * what applies to the whole project (run parts, saw cut, saving it as a template).
  */
 export function ProjectPanel({

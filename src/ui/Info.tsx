@@ -68,6 +68,14 @@ export function InfoPage({
             )}
           </p>
         </div>
+        <a
+          className="btn outline"
+          href={`${import.meta.env.BASE_URL}third-party-licences.txt`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t('Third-party licences')}
+        </a>
         {onGaps && (
           <button type="button" className="btn outline" onClick={onGaps}>
             <Icon name="alert-triangle" className="sm" />

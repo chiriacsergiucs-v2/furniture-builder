@@ -266,9 +266,20 @@ async function writeFolder(root: DirHandle, files: BackupFile[]): Promise<boolea
   // Read straight from the table: a failed read must stop the backup, not count as "nothing to keep".
   const stored = ((await db.settings.get(KEPT_KEY))?.value ?? []) as string[];
   const kept = new Set(stored);
-  // A kept file this device now has a row for is its own again, and goes when that row is deleted.
-  for (const f of files) kept.delete(f.path);
-  if (kept.size !== stored.length) await setSetting(KEPT_KEY, [...kept]);
+  // A kept file this device now has a row for is its own again, and goes when that row is deleted. One with other
+  // text is copied aside before it is written over (A24-075).
+  for (const f of files)
+    if (kept.has(f.path)) {
+      const [name, file] = f.path.split('/');
+      const dir = await root.getDirectoryHandle(name, { create: true });
+      let there = false;
+      for await (const e of dir.values()) if (e.name === file) there = true;
+      if (there && (await (await (await dir.getFileHandle(file)).getFile()).text()) !== f.text)
+        kept.add(await copyAside(root, f.path));
+      kept.delete(f.path);
+    }
+  if (kept.size !== stored.length || stored.some((p) => !kept.has(p)))
+    await setSetting(KEPT_KEY, [...kept]);
   for (const [name] of BACKUP_TABLES) {
     const list = byDir.get(name) ?? [];
     const dir = await root.getDirectoryHandle(name, { create: true });

@@ -286,4 +286,5 @@ export function buildModel(
   return model;
 }
 
-export const hasErrors = (m: FurnitureModel) => m.diagnostics.some((d) => d.severity === 'error');
+export const hasErrors = (m: Pick<FurnitureModel, 'diagnostics'>) =>
+  m.diagnostics.some((d) => d.severity === 'error');
