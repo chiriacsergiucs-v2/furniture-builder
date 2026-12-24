@@ -16,7 +16,7 @@ import {
   yawPoint,
 } from './geometry';
 import { commonDesign, commonTopRole, type CommonBuild } from './common';
-import { sharedDesign, withSharedPins, type SharedBuild } from './shared';
+import { leavesSide, sharedDesign, withSharedPins, type SharedBuild } from './shared';
 import { aabbOf, area2, turnShape } from './shape';
 import type {
   Box,
@@ -229,16 +229,18 @@ function placeItemOnce(item: ProjectItem, opts: PlaceOptions | undefined): Place
   // side (ADR-190) it leaves its right side out and its left side carries the neighbour's pin rows.
   const raw = buildModel(
     sharedDesign(c ? commonDesign(item.design, c) : item.design, opts?.shared),
+    opts?.shared,
   );
+  const leftOut = leavesSide(opts?.shared);
   const pinned = opts?.sharedPins?.length
-    ? { ...raw, panels: withSharedPins(raw.panels, opts.sharedPins) }
+    ? { ...raw, panels: withSharedPins(raw.panels, opts.sharedPins, item.design) }
     : raw;
   // A back cut around a pipe or outlet (ADR-205) is a profiled part, turned with the piece below.
   const cuts = item.backCuts?.length
     ? backCutsOf(
         item,
         pinned.panels,
-        opts?.shared?.right ? buildModel(item.design).panels : pinned.panels,
+        leftOut ? buildModel(item.design).panels : pinned.panels,
         opts?.room,
       )
     : { shapes: new Map<string, PanelShape>(), features: [] };
@@ -263,7 +265,7 @@ function placeItemOnce(item: ProjectItem, opts: PlaceOptions | undefined): Place
   const rotated = [...model.panels, ...left].map((p) => rotateBox(p.box, r));
   // The piece is placed by its full outline, so leaving the plinth out does not move it.
   // Sharing a side (ADR-190) a front reaches over half the neighbour's side; the piece keeps its own outline.
-  const own = opts?.shared?.right ? buildModel(item.design).panels : built.panels;
+  const own = leftOut ? buildModel(item.design).panels : built.panels;
   const rb = union(own.map((p) => rotateBox(aabbOf(p), r)));
   const dx = item.position.x - rb.x,
     dy = item.position.y - rb.y,
@@ -325,8 +327,7 @@ function placeItemOnce(item: ProjectItem, opts: PlaceOptions | undefined): Place
     item,
     model,
     panels,
-    bounds:
-      model === built && !opts?.shared?.right ? union(panels.map(aabbOf)) : enclosing(outline),
+    bounds: model === built && !leftOut ? union(panels.map(aabbOf)) : enclosing(outline),
     clearances,
     facing,
     envelopes,

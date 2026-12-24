@@ -521,10 +521,8 @@ export const PRINT_RU = {
     '{name} другой глубины или не на одной линии.',
   '{name} nu atinge celelalte și nu este aliniat cu ele.':
     '{name} не касается остальных и не стоит с ними в линию.',
-  '{name} este un corp de colț în L sau diagonal; doar un colț orb împarte o latură.':
-    '{name} — Г-образный или диагональный угловой модуль; общую боковину может иметь только глухой угол.',
-  '{name} nu este corp, colț orb sau birou.':
-    '{name} — не шкаф, не глухой угловой модуль и не стол.',
+  '{name} este un corp de colț diagonal; își păstrează ambele laturi.':
+    '{name} — диагональный угловой модуль; он сохраняет обе свои боковины.',
   'Un element al acestor laturi comune a fost șters.': 'Изделие с общими боковинами удалено.',
   '{name} are laturi de altă grosime.': 'У {name} боковины другой толщины.',
   '{a} și {b} nu se ating.': '{a} и {b} не касаются друг друга.',
@@ -532,8 +530,6 @@ export const PRINT_RU = {
     '{a} и {b} — оба столы; стол делит боковину только со шкафом.',
   '{name} se întâlnește cu vecinul la capătul orb; doar capătul drept împarte o latură.':
     '{name} примыкает к соседу глухим концом; общую боковину может иметь только прямой конец.',
-  '{name} are un bloc de sertare la acel capăt; doar un capăt cu perete lateral împarte o latură.':
-    'У {name} с этой стороны тумба; общую боковину может иметь только конец с опорной стенкой.',
   'în colț': 'в углу',
   suprapuse: 'друг над другом',
   'lângă peretele {n}': 'у стены {n}',
@@ -1128,10 +1124,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     '{name} is not the same depth or not in line.',
   '{name} nu atinge celelalte și nu este aliniat cu ele.':
     '{name} does not touch the others and is not in line with them.',
-  '{name} este un corp de colț în L sau diagonal; doar un colț orb împarte o latură.':
-    '{name} is an L-shape or diagonal corner unit; only a blind corner shares a side.',
-  '{name} nu este corp, colț orb sau birou.':
-    '{name} is not a cabinet, a blind corner unit or a desk.',
+  '{name} este un corp de colț diagonal; își păstrează ambele laturi.':
+    '{name} is a diagonal corner unit; it keeps both its sides.',
   'Un element al acestor laturi comune a fost șters.': 'An item of these shared sides was removed.',
   '{name} are laturi de altă grosime.': '{name} has sides of another thickness.',
   '{a} și {b} nu se ating.': '{a} and {b} do not touch.',
@@ -1139,8 +1133,6 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     '{a} and {b} are both desks; a desk shares a side only with a cabinet.',
   '{name} se întâlnește cu vecinul la capătul orb; doar capătul drept împarte o latură.':
     '{name} meets its neighbour at its blind end; only its straight end shares a side.',
-  '{name} are un bloc de sertare la acel capăt; doar un capăt cu perete lateral împarte o latură.':
-    '{name} has a pedestal at that end; only a gable end shares a side.',
   'în colț': 'in the corner',
   suprapuse: 'stacked',
   'lângă peretele {n}': 'against wall {n}',

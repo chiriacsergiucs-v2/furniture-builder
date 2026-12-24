@@ -449,8 +449,10 @@ export function buildCorner(
   p: CornerParams,
   id: string,
   materials: Map<string, Material>,
+  /** Its right end keeps the side a desk's drawer unit shares (G-421). */
+  keepRight = false,
 ): PartialModel {
-  const out = buildCornerUnit(p, id, materials);
+  const out = buildCornerUnit(p, id, materials, keepRight);
   if (p.mount === 'wall')
     out.hardware.push({
       nodeId: id,
@@ -488,6 +490,7 @@ function buildCornerUnit(
   p: CornerParams,
   id: string,
   materials: Map<string, Material>,
+  keepRight: boolean,
 ): PartialModel {
   const out: PartialModel = { panels: [], spaces: [], hardware: [], diagnostics: [] };
   const err = (code: DiagnosticCode, message: string) =>
@@ -509,6 +512,13 @@ function buildCornerUnit(
     g = p.frontGap,
     D = p.depth;
   const r = lo(g);
+  // Shared ends (ADR-207, G-421) as drawn, the corner on the left: the back-wall end is on the right here, the L-shape's
+  // side-wall end on wing B's left. Mirrored, the two swap.
+  const endL = p.shared?.left ? ('keep' as const) : undefined;
+  const endR = p.shared?.right ? ('omit' as const) : keepRight ? ('keep' as const) : undefined;
+  const backEnd = p.side === 'left' ? endR : endL,
+    sideEnd = p.side === 'left' ? endL : endR;
+  const mirrored = p.side === 'right' && !!(endL || endR);
 
   if (p.variant === 'blind') {
     const usable = p.width - p.blindWidth;
@@ -538,23 +548,18 @@ function buildCornerUnit(
     );
     // Sharing a side at its straight end (ADR-207, as ADR-190): drawn on the right here. A left corner leaves its
     // right side out (the neighbour's serves); a right corner keeps it and its front stops over its middle.
-    const leaves = p.side === 'left' && !!p.shared?.right;
-    const keeps = p.side === 'right' && !!p.shared?.left;
-    const main = buildCabinet(
-      { ...carcass(p, usable, p.interior), ...(leaves ? { shared: { right: true } } : {}) },
-      materials,
-      {
-        idPrefix: `${id}/main:`,
-        productNodeId: id,
-        origin: { x: p.blindWidth, y: 0, z: 0 },
-        ...(keeps ? { frontTrim: { right: lo(t) + Math.ceil(g / 2) - lo(g) } } : {}),
-      },
-    );
+    const main = buildCabinet(carcass(p, usable, p.interior), materials, {
+      idPrefix: `${id}/main:`,
+      productNodeId: id,
+      origin: { x: p.blindWidth, y: 0, z: 0 },
+      sharedEnds: { right: backEnd },
+      mirrored,
+    });
     const local: PartialModel = { panels: [], spaces: [], hardware: [], diagnostics: [] };
     merge(local, blind);
     merge(local, main);
     // The pin rows the neighbour's side needs for this corner's shelves (only unmirrored: a left corner).
-    if (leaves && main.sharedPins) out.sharedPins = main.sharedPins;
+    if (main.sharedPins) out.sharedPins = main.sharedPins;
     // Fixed blind panel in front of the blind section, one gap from the usable section's door.
     const ph = plinthOf(p);
     const bw = p.blindWidth - r - (g - r),
@@ -597,11 +602,15 @@ function buildCornerUnit(
     idPrefix: `${id}/a:`,
     productNodeId: id,
     frontTrim: { left: doorStart - r },
+    sharedEnds: { right: backEnd },
+    mirrored,
   });
   const bLocal = buildCabinet(carcass(p, wb, p.wingInterior), materials, {
     idPrefix: `${id}/b:`,
     productNodeId: id,
     omitSide: 'right',
+    sharedEnds: { left: sideEnd },
+    mirrored,
     noPinSide: tx(
       'The side-wall wing has no side at the corner, so its shelves cannot rest on pins; make them fixed.',
     ),
@@ -620,6 +629,9 @@ function buildCornerUnit(
     hardware: bLocal.hardware,
     diagnostics: bLocal.diagnostics,
   };
+  // Pin rows for the neighbour's side: a corner leaves a side out only at its right end, so they face `-x` there.
+  const pins = [...(a.sharedPins ?? []), ...(bLocal.sharedPins ?? [])];
+  if (pins.length) out.sharedPins = pins.map((x) => ({ ...x, face: '-x' }));
   const local: PartialModel = { panels: [], spaces: [], hardware: [], diagnostics: [] };
   merge(local, a);
   merge(local, b);

@@ -66,8 +66,21 @@ interface BuildOptions {
   omitSide?: 'left' | 'right';
   /** Shorten the front zone at either end (corner doors that must clear each other). */
   frontTrim?: { left?: Mm; right?: Mm };
+  /**
+   * An end that shares its side with a neighbour, where the saved shape has no field for it (G-421): `omit` leaves the
+   * side out (the neighbour's serves), `keep` keeps it; the fronts stop at its middle. Unlike `omitSide`, pins have a panel.
+   */
+  sharedEnds?: SharedEnds;
+  /** Built to be mirrored: the pin grid of the two faces is swapped, so after mirroring it is the usual one (G-421). */
+  mirrored?: boolean;
   /** The error for adjustable shelves with no panel on one side, naming where (ADR-196: an L-corner's open wing). */
   noPinSide?: string;
+}
+
+type SharedEnd = 'omit' | 'keep' | undefined;
+interface SharedEnds {
+  left?: SharedEnd;
+  right?: SharedEnd;
 }
 
 export interface PartialModel {
@@ -75,7 +88,7 @@ export interface PartialModel {
   spaces: SpaceOpening[];
   hardware: HardwareItem[];
   diagnostics: Diagnostic[];
-  /** Shelf-pin rows for a neighbour's shared side (ADR-190). */
+  /** Shelf-pin rows for a neighbour's shared side (ADR-190): face `-x` for the right neighbour's, `+x` for the left's. */
   sharedPins?: PinRows[];
 }
 
@@ -403,13 +416,18 @@ export function buildCabinet(
   const sideH = (p.top === 'over' ? H - tt : H) - sideY;
   // Inner span between the sides; an omitted side lets everything run to that edge.
   // A shared side (ADR-190): the right side is left out like an L-corner's, the neighbour's left side serves.
-  const omitSide = opts.omitSide ?? (p.shared?.right ? 'right' : undefined);
-  const L = omitSide === 'left' ? 0 : t,
-    R = omitSide === 'right' ? 0 : t;
+  const ends: SharedEnds = {
+    left: opts.sharedEnds?.left ?? (p.shared?.left ? 'keep' : undefined),
+    right: opts.sharedEnds?.right ?? (p.shared?.right ? 'omit' : undefined),
+  };
+  const noLeft = opts.omitSide === 'left' || ends.left === 'omit',
+    noRight = opts.omitSide === 'right' || ends.right === 'omit';
+  const L = noLeft ? 0 : t,
+    R = noRight ? 0 : t;
   const span = W - L - R;
-  if (omitSide !== 'left')
+  if (!noLeft)
     add(pid, 'side', 'Left side', body.id, box(0, sideY, z0, t, sideH, Dc), 'x', 'y', ['+z'], 0);
-  if (omitSide !== 'right')
+  if (!noRight)
     add(
       pid,
       'side',
@@ -575,8 +593,8 @@ export function buildCabinet(
   // Over a shared side (ADR-190) both fronts meet over its middle, half a gap short each, as at a divider.
   const baseFront: FrontZone = {
     ...ownFront,
-    ...(p.shared?.left ? { x0: lo(t) + hi(g) } : {}),
-    ...(p.shared?.right ? { x1: W + lo(t) - lo(g) } : {}),
+    ...(ends.left ? { x0: ends.left === 'omit' ? lo(g) - lo(t) : lo(t) + hi(g) } : {}),
+    ...(ends.right ? { x1: ends.right === 'omit' ? W + lo(t) - lo(g) : W - lo(t) - hi(g) } : {}),
   };
   const rootFront: FrontZone = {
     ...baseFront,
@@ -1519,22 +1537,22 @@ export function buildCabinet(
     }
   };
   visit(p.interior, root);
-  // The neighbour's shared side, for the shelf-pin rows this cabinet needs on it (ADR-190); not a part of this one.
-  const virtual: Panel | null = p.shared?.right
-    ? {
-        id: `${prefix}${pid}/shared-side`,
-        nodeId: pid,
-        role: 'side',
-        label: 'Shared side',
-        materialId: body.id,
-        // At the carcass's origin like its own panels (a blind corner's usable section, ADR-207).
-        box: box(W + o.x, sideY + o.y, z0 + o.z, t, sideH, Dc),
-        thicknessAxis: 'x',
-        grainAxis: 'y',
-        banded: [],
-      }
-    : null;
-  if (virtual) out.panels.push(virtual);
+  // The neighbours' shared sides, for the shelf-pin rows this cabinet needs on them (ADR-190); not parts of this one.
+  const virtual = (['left', 'right'] as const)
+    .filter((end) => ends[end] === 'omit')
+    .map((end): Panel => ({
+      id: `${prefix}${pid}/shared-side-${end}`,
+      nodeId: pid,
+      role: 'side',
+      label: 'Shared side',
+      materialId: body.id,
+      // At the carcass's origin like its own panels (a blind corner's usable section, ADR-207).
+      box: box((end === 'left' ? -t : W) + o.x, sideY + o.y, z0 + o.z, t, sideH, Dc),
+      thicknessAxis: 'x',
+      grainAxis: 'y',
+      banded: [],
+    }));
+  out.panels.push(...virtual);
   const noPins = addPinRows(
     out.panels,
     adjustable.map((a) => ({
@@ -1545,16 +1563,18 @@ export function buildCabinet(
     p.pinRowSetback ?? DEFAULT_PIN_ROW_SETBACK,
     out.diagnostics,
     // The side left out (an L-corner's open wing) faces the shelves from the right (−x) or the left (+x).
-    opts.noPinSide && omitSide
-      ? { face: omitSide === 'right' ? '-x' : '+x', message: opts.noPinSide }
+    opts.noPinSide && opts.omitSide
+      ? { face: opts.omitSide === 'right' ? '-x' : '+x', message: opts.noPinSide }
       : undefined,
+    opts.mirrored,
   );
   // A shelf with no panel to rest on at one side gets no pins (ADR-196).
   if (noPins.size)
     out.hardware = out.hardware.filter((x) => !(x.kind === 'shelf-pin' && noPins.has(x.nodeId)));
-  if (virtual) {
-    out.panels = out.panels.filter((x) => x !== virtual);
-    if (virtual.pinRows?.length) out.sharedPins = virtual.pinRows;
+  if (virtual.length) {
+    out.panels = out.panels.filter((x) => !virtual.includes(x));
+    const rows = virtual.flatMap((v) => v.pinRows ?? []);
+    if (rows.length) out.sharedPins = rows;
   }
   return out;
 }
@@ -1573,6 +1593,7 @@ function addPinRows(
   setback: Mm,
   diags: Diagnostic[],
   openSide?: { face: Face; message: string },
+  mirrored?: boolean,
 ): Set<string> {
   const noPanel = new Set<string>();
   for (const { spaceId, op, shelfDepth } of spaces) {
@@ -1624,7 +1645,7 @@ function addPinRows(
         });
         continue;
       }
-      const offset = face === '+x' ? 0 : PIN_PITCH / 2;
+      const offset = (face === '+x') === !mirrored ? 0 : PIN_PITCH / 2;
       const lowest = op.y - panel.box.y + 2 * PIN_PITCH,
         highest = op.y + op.h - panel.box.y - 2 * PIN_PITCH;
       const holes: Mm[] = [];

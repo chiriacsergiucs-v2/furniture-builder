@@ -755,19 +755,19 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Fix: Keep while ff pushes straight to main; revisit if ff stops.
 - Conflicts: ADR-197 deploy waits on the main CI run
 
-### G-421: L-shape and diagonal corners and desk pedestal ends share no side
+### G-421: Diagonal corners share no side
 
 - Status: Open
 - Origin: ADR-207, 2026-11-06; remainder of G-354
-- Missing: Only a blind corner's straight end and a desk gable end can share a side; L-shape and diagonal corner units and a desk's pedestal end keep both sides.
+- Missing: A diagonal corner unit keeps both its side returns beside a cabinet. L-shape wing ends and a desk's drawer unit share a side since N595 (2026-12-24).
 - Request: Add the possibility to have a common bottom or top between multiple items.
-- Questions: Should the wing ends of L-shape and diagonal corners and a desk's pedestal side be shared with a neighbouring cabinet?
-- Suggested pick: Share the wing ends of L-shape corners and a pedestal's outer side, as ADR-190 does for cabinets. (estimate: effort +25%, value +10%)
-- Work: Medium-high
+- Questions: Should a diagonal corner's side returns be shared with a neighbouring cabinet too?
+- Suggested pick: Keep both returns; the five-sided boards and the 45° doors end on them. (estimate: effort +15%, value +3%)
+- Work: Medium
 - Impact: Low
 - Necessity: Low
-- Issue: L-shape and diagonal corners and desk pedestal ends cannot share a side.
-- Fix: Extend sharedSideCheck and the corner and desk builds to those ends.
+- Issue: A diagonal corner unit cannot share a side.
+- Fix: Let the neighbour or the unit leave its return out and extend the five-sided boards to the shared side.
 - Conflicts: none
 
 ### G-423: Long-press to select several pieces
@@ -1540,3 +1540,21 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: “Fill the room” (user 2026-11-04)
 - Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
 - Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).
+
+### G-739: Shelf pin holes differ between left and right side
+
+- Status: Open
+- Origin: G-421 work, 2026-12-24, found and not fixed
+- Missing: Adjustable-shelf pin holes sit 16 mm higher on a cabinet's right side than on its left (from the code and its tests), so a shelf may not sit level.
+- Request: Not a quote: found while building G-421.
+- Questions: none
+- Suggested pick: Prove with a test on the pin positions of both sides, then make both sides use the same floor reference.
+
+### G-740: Shared-side pin rows with a common bottom
+
+- Status: Open
+- Origin: G-421 work, 2026-12-24, found and not fixed
+- Missing: Pin rows of a shared side ignore a common bottom, so their heights would be off when both are on (from reading only).
+- Request: Not a quote: found while building G-421.
+- Questions: none
+- Suggested pick: Prove with a test, then offset by the common bottom.
