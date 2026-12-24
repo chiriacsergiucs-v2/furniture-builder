@@ -15,6 +15,20 @@ def matcher():
     return textwrap.dedent(m.group(1) + "# BEGIN\n" + m.group(2))
 
 
+def ship_only(paths):
+    text = CI.read_text()
+    m = re.search(r"\n( *)# BEGIN ship-only matcher\n(.*?)\n *# END ship-only matcher", text, re.S)
+    assert m, "ship-only matcher markers not found in ci.yml"
+    out = subprocess.run(
+        ["bash", "-ec", matcher() + "\n" + textwrap.dedent(m.group(1) + "# BEGIN\n" + m.group(2)) + "\nship_only_list"],
+        input="".join(p + "\n" for p in paths),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return out.stdout.strip()
+
+
 def docs_only(paths):
     out = subprocess.run(
         ["bash", "-ec", matcher() + "\ndocs_only_list"],
@@ -60,6 +74,14 @@ class DocsOnlyTest(unittest.TestCase):
         ):
             with self.subTest(paths=paths[:3], n=len(paths)):
                 self.assertEqual(docs_only(paths), "false")
+
+    def test_a_ship_commit_skips_only_a_docs_change(self):
+        ship = ["deleted:docs/adr/ADR-1-x.md", "docs/adr-done/ADR-1-x.md", "docs/adr/README.md", "docs/backlog.md"]
+        self.assertEqual(ship_only(ship), "true")
+        for extra in ("src/x.ts", "tests/a.test.ts", ".github/workflows/ci.yml", "docs/adr/GAPS.md", "deleted:src/x.ts"):
+            with self.subTest(extra=extra):
+                self.assertEqual(ship_only(ship + [extra]), "false")
+        self.assertEqual(ship_only([]), "false")
 
     def test_no_code_reads_a_docs_only_file(self):
         # A file the app, a test or a script reads cannot be docs-only: changing it must run the tests. Only

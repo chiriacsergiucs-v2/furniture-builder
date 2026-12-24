@@ -42,6 +42,10 @@ function entryName(): string {
 }
 
 describe('index chunk Cyrillic budget (ADR-229)', () => {
+  it.skipIf(built || !process.env.REQUIRE_DIST)('dist is required here', () => {
+    throw new Error('dist is missing: run pnpm build first');
+  });
+
   it.skipIf(!built)(
     `the entry chunk has under ${INDEX_CYRILLIC_BUDGET} bytes of Cyrillic and no Russian UI dictionary`,
     () => {

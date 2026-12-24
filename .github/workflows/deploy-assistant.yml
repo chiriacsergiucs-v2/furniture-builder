@@ -2,6 +2,7 @@ name: Deploy assistant function
 # Deploys supabase/functions/assistant (ADR-239) when a push to main changes it. Needs two repository secrets:
 # SUPABASE_ACCESS_TOKEN (a Supabase personal access token) and SUPABASE_PROJECT_REF (the project's reference id).
 # Without either, the run prints a notice and passes; nothing is deployed. ANTHROPIC_API_KEY stays a Supabase secret.
+# It deploys only after the CI run of the same commit on main passed (audit A24-013), a manual run included.
 on:
   push:
     branches: [main]
@@ -14,7 +15,29 @@ concurrency:
   group: deploy-assistant
   cancel-in-progress: false
 jobs:
+  # Waits for CI's run of this commit on main; anything but success stops here. A commit with no such run (a manual
+  # run of another branch) times out and fails.
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push" \
+              --jq '.workflow_runs[0] | "\(.status // "missing") \(.conclusion // "")"')
+            echo "CI: $state"
+            case "$state" in
+              "completed success") exit 0 ;;
+              completed*) echo "::error::CI did not pass for $GITHUB_SHA; the assistant function is not deployed."; exit 1 ;;
+            esac
+            sleep 30
+          done
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
     # The token is set only on the two steps that need it, not for the whole job (S9).
     env:
