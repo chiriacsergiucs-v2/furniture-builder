@@ -16,7 +16,7 @@ vi.mock('npm:@anthropic-ai/sdk@1.11.0', () => {
     },
   };
 });
-vi.mock('npm:@supabase/supabase-js@2.118.0', () => ({
+vi.mock('npm:@supabase/supabase-js@2.121.0', () => ({
   createClient: () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
     rpc: async () => ({ data: model.left, error: null }),

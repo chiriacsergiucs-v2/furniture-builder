@@ -6,7 +6,7 @@
 // ASSISTANT_MODEL (default claude-opus-5-5), ASSISTANT_DAILY_CAP (default 50) and ASSISTANT_ALLOWED_ORIGIN. The project-wide daily budget is
 // `assistant_budget.daily_cap` in the database (migration 20261223000000).
 import Anthropic from 'npm:@anthropic-ai/sdk@1.11.0';
-import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { DEFAULT_MODEL, EFFORT, MAX_TOKENS, openingTurns, SYSTEM, TOOLS } from './prompt.ts';
 import { checkedRequest, documentTooLarge } from './validate.ts';
 

@@ -1524,10 +1524,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Dependency update 2026-12-23 (N568)
-- Missing: @anthropic-ai/sdk stays 1.11.0 (pinned with the assistant function, whose index.ts no test runs); function still pins supabase-js 2.118.0 (app 2.121.0); three 0.188 and three-gpu-pathtracer 0.0.31 with three-mesh-bvh 0.10.1 need a browser check of the 3D view
+- Missing: @anthropic-ai/sdk stays 1.11.0 (app and function agree; 1.25.0 not tried). three 0.188 removes `examples/jsm/postprocessing/GTAOPass.js`, which `src/viewer/ViewerScene.tsx` imports for ambient occlusion (ADR-067): `pnpm build` fails on it (run 2026-12-23), so the upgrade needs a new AO pass. three-gpu-pathtracer 0.0.31 (peer three-mesh-bvh >=0.10.1) not tried. The supabase-js pin in the function now matches the app (2.121.0, N594)
 - Request: Apply safe patch and minor updates
-- Questions: Bump the SDKs in both places after a test that runs the function?
-- Suggested pick: Add a function test, then align the pins
+- Questions: Replace GTAOPass with its TSL successor or keep a copy of the WebGL pass?
+- Suggested pick: Stay on three 0.187 until a change to the viewer is wanted
 - Work: Medium
 - Impact: Low
 - Necessity: Low
