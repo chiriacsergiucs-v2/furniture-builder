@@ -109,9 +109,11 @@ while IFS=$'\t' read -r name cmd; do
     esac
   fi
 
-  # `<changed files>` stands for the source and test files changed against origin/main; none changed, nothing to run.
+  # `<changed files>` stands for the source and test files changed against origin/main, in the app and in `packages/`,
+  # untracked new files included; none changed, nothing to run.
   if [[ "$cmd" == *"<changed files>"* ]]; then
-    changed="$(git diff --name-only origin/main 2>/dev/null | grep -E '^(src|tests)/.*\.(ts|tsx)$' | tr '\n' ' ')"
+    changed="$({ git diff --name-only --diff-filter=d origin/main; git ls-files --others --exclude-standard; } 2>/dev/null |
+      grep -E '^(packages/[^/]+/)?(src|tests)/.*\.(ts|tsx)$' | sort -u | tr '\n' ' ')"
     if [ -z "$changed" ]; then
       echo "⏭  $name (skipped: no source or test file changed against origin/main)"
       continue

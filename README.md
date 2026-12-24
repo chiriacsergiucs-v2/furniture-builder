@@ -36,8 +36,8 @@ MDF 2440 × 1220 (Materials). Hinge, pin and bracket counts are common guidance 
 
 Built features by area, with the ADRs that built them. Sources: the Information and guides page
 (`src/ui/info/features.ts`, ADR-158), which has no lines for the assistant or for the behaviour rules of ADR-241 to
-ADR-266, so those are added from the implemented ADRs. Lines for ADR-241 to ADR-266 are written from the decision text of the implemented ADRs; they were not re-checked in the code or the app. Not listed: pending or deferred ADRs (ADR-217, ADR-242,
-ADR-265) and rejected ones (ADR-063).
+ADR-266, so those are added from the implemented ADRs. Lines for ADR-241 to ADR-266 are written from the decision text of the implemented ADRs; they were not re-checked in the code or the app. Not listed: pending or deferred ADRs and
+rejected ones (ADR-063).
 
 ### Creating
 
@@ -240,7 +240,7 @@ ADR-265) and rejected ones (ADR-063).
 - **Solid timber stock** (ADR-038)
 - **Manufacturer and type labels** (ADR-049)
 - **Import your own decor list (CSV)** (ADR-049)
-- **Boards and edge bands from a seller** — Bundled seller products (Regency first): same thickness and decor first, you pick; pictures not shipped with the app load online from the seller’s site. (ADR-161)
+- **Boards and edge bands from a seller** — Bundled seller products (Regency first): same thickness and decor first, you pick; pictures not shipped with the app load from the seller’s site only after you turn seller pictures on. (ADR-161, ADR-320)
 - **Seller board pictures shipped with the app** — A seller board shows its decor in 3D and the front view, without asking the seller’s site. (ADR-162)
 - **A picture from your device on a board** (ADR-048)
 - **Matte, satin or gloss finish** (ADR-067)
@@ -508,13 +508,15 @@ request and is not part of CI.
 ## Layout
 
 ```
-src/core      pure TypeScript model: geometry, generators, checks, cut list, nesting, projects, rooms, wizard,
-              i18n, print output, Fusion export, design document
+packages      workspace packages: i18n (t, tr, pt and the text tables) and nesting (sheet placer and worker)
+src/core      pure TypeScript model: geometry, generators, checks, cut list, the bridge to nesting, projects, rooms,
+              wizard, print output, Fusion export, design document
 src/store     Zustand store: design, derived model, selection, undo/redo
 src/persist   IndexedDB (Dexie) storage
 src/online    opt-in accounts, account storage, share links, assistant client (dynamic imports only)
 src/ui        React UI: front elevation, inspector, parts/hardware/checks, dialogs
 src/viewer    lazy three.js preview, render and AR
+src/shared    code the UI and the viewer both import
 supabase      backend functions (assistant) and setup
 tools         catalog extractor and find-it acceptance scripts
 tests         core, fuzz and storage tests

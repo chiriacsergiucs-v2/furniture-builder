@@ -302,7 +302,7 @@ describe.each(WIDTHS)('Edit meshes at %ipx (find-it)', (width) => {
     ).toBeTruthy();
     await user.click(within(dlg).getByRole('button', { name: 'Download edited .glb' }));
     await waitFor(() => expect(names).toEqual(['Cabinet-edited.glb']));
-    expect(within(dlg).getByText('Download started: Cabinet-edited.glb.')).toBeTruthy();
+    expect(await within(dlg).findByText('Download started: Cabinet-edited.glb.')).toBeTruthy();
 
     const out = await readBlob(blobs[0]);
     expect(blobs[0].type).toBe('model/gltf-binary');
