@@ -3,7 +3,7 @@
  * (ADR-103, ADR-104). Each wall is filled over its free stretches — a door keeps its opening free, a window keeps the
  * wall row off — with a corner cabinet (ADR-025) at every inside corner where two filled walls meet. Every mix is a
  * project with the room, built through `buildProjectModel()` and kept only without errors; ranked by the walls'
- * own ranking, then fewest warnings, then fewest pieces. Deterministic and bounded. Pure.
+ * own ranking, then as a whole room (`compareMixes`, G-444). Deterministic and bounded. Pure.
  * ADR-177: a wall corner cabinet above each base corner cabinet when the wall row is on (blind → the catalog's wall
  * blind corner, L and diagonal → its wall L corner), the wall rows meeting it; a window splits a wall row into the
  * parts beside it, each filled as its own row up to the window edge.
@@ -19,12 +19,15 @@ import { kitchen } from './catalog/kitchen';
 import { cornerDefaults, newId, templates } from './design';
 import { t } from '@furniture-builder/i18n';
 import { buildProjectModel, type ProjectModel } from './projectModel';
+import { FILLER_MAX_GAP } from './projectRuns';
 import { isPieceWarning } from './projectMove';
 import { makeItem, placedBounds } from './projectPlace';
 import { newProject, type Project, type ProjectItem, type QuarterTurn } from './projectDoc';
 import {
+  boxesOverlap,
   checkRoomSizes,
   featureBox,
+  NEAR_WALL,
   wallBox,
   wallInward,
   wallLength,
@@ -125,6 +128,10 @@ export interface RoomMix {
   project: Project;
   model: ProjectModel;
   warnings: Diagnostic[];
+  /** Gaps along the filled walls a filler would close (`fillerGaps`, G-444). */
+  fillers: number;
+  /** Its warnings at a corner of the room (`cornerWarnings`, G-444). */
+  cornerWarnings: number;
   /** Its cost estimate (ADR-210): total and the lines without a price. */
   estimate: Estimate;
   /** The island's pieces in words, when it has one (ADR-210). */
@@ -818,10 +825,7 @@ function suggestRoomMixesWith(typed: RoomInput, limit: number, memo: RoomMemo): 
   );
   const mixes = results
     .flatMap((r) => r.mixes)
-    .sort(
-      (a, b) =>
-        a.warnings.length - b.warnings.length || a.project.items.length - b.project.items.length,
-    )
+    .sort(compareMixes)
     .slice(0, limit);
   const overBudget = results.reduce((a, r) => a + r.overBudget, 0);
   const clashed = results.reduce((a, r) => a + r.clashed, 0);
@@ -1096,6 +1100,8 @@ function fillPlan(
       project: built.project,
       model: built.model,
       warnings: built.warnings,
+      fillers: fillerGaps(room, walls, built.model),
+      cornerWarnings: cornerWarnings(built.model, built.warnings),
       estimate,
       ...(island ? { island: summaryOf(island.slots) } : {}),
     });
@@ -1108,6 +1114,68 @@ function fillPlan(
     clashed,
     ...(cheapest !== undefined ? { cheapest } : {}),
   };
+}
+
+/**
+ * The whole-room ranking of the built mixes (G-444): the fewest gaps to fill and corner warnings together, then the
+ * fewest warnings, then the fewest pieces; equal mixes keep the walls' own ranking.
+ */
+export function compareMixes(
+  a: Pick<RoomMix, 'fillers' | 'cornerWarnings' | 'warnings' | 'project'>,
+  b: Pick<RoomMix, 'fillers' | 'cornerWarnings' | 'warnings' | 'project'>,
+): number {
+  return (
+    a.fillers + a.cornerWarnings - (b.fillers + b.cornerWarnings) ||
+    a.warnings.length - b.warnings.length ||
+    a.project.items.length - b.project.items.length
+  );
+}
+
+/**
+ * The gaps a filler would close (G-444): along each filled wall, the free stretches of up to `FILLER_MAX_GAP` between
+ * two pieces or between a piece and the end of the wall, on the floor and in the hung row. A gap at a door, window or
+ * other feature of the wall is not one.
+ */
+export function fillerGaps(room: Room, walls: number[], model: Pick<ProjectModel, 'pieces'>) {
+  let count = 0;
+  for (const i of walls) {
+    const len = wallLength(room, i);
+    const strip = wallBox(room, i, 0, len, NEAR_WALL, 0, room.height);
+    const stops = room.features
+      .filter((f) => f.wall === i)
+      .map((f): [Mm, Mm] => [f.from, f.from + f.width]);
+    const near = model.pieces.filter((pc) => boxesOverlap(pc.bounds, strip));
+    for (const row of [
+      near.filter((pc) => pc.bounds.y === 0),
+      near.filter((pc) => pc.bounds.y > 0),
+    ]) {
+      if (!row.length) continue;
+      let at = 0;
+      const ranges = row
+        .map((pc) => alongRange(room, i, pc.bounds))
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      for (const [from, to] of [...ranges, [len, len] as [Mm, Mm]]) {
+        if (from > at && from - at <= FILLER_MAX_GAP && !overlaps(stops, at, from)) count++;
+        at = Math.max(at, to);
+      }
+    }
+  }
+  return count;
+}
+
+/** The warnings at a corner of the room (G-444): about a corner cabinet, or two pieces standing square to each other. */
+export function cornerWarnings(
+  model: Pick<ProjectModel, 'pieces'>,
+  warnings: readonly Diagnostic[],
+): number {
+  const items = new Map(model.pieces.map((pc) => [pc.item.id, pc.item]));
+  return warnings.filter((d) => {
+    const about = (d.itemIds ?? []).flatMap((id) => items.get(id) ?? []);
+    return (
+      about.some((it) => it.design.product.kind === 'corner') ||
+      about.some((it) => (it.rotationY - about[0].rotationY) % 180 !== 0)
+    );
+  }).length;
 }
 
 /** A built mix's warnings: every piece above the height, then the project's own warnings. */

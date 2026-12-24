@@ -3758,6 +3758,22 @@ highest id in either file.
 - Issue: Only carcass joints show drilling positions.
 - Fix: Add user-value drilling positions to the other joint types, one at a time.
 
+### G-444: No layout optimisation of room mixes
+
+- Status: Done (N592)
+- Evidence: tests/roomfill.test.ts "the whole-room ranking (G-444)" passes (N592)
+- Origin: ADR-210, 2026-11-06; split from G-341 (its pick covers the budget and style filters only)
+- Missing: Fill the room ranks mixes by ADR-103 and ADR-173's rules; no search moves pieces between walls or trades widths to improve a whole-room layout.
+- Request: “Fill the room” (user 2026-11-04)
+- Questions: Should Fill the room optimise the whole layout (work triangle, fewest fillers) rather than rank per wall?
+- Suggested pick: Rank whole-room mixes by fewest fillers and corner warnings first, after ADR-210 ships (estimate: effort +30%, value +10%).
+- Work: Medium-high
+- Impact: Low-medium
+- Necessity: Low
+- Issue: Room mixes are ranked per wall; the whole layout is never optimised.
+- Fix: Add a whole-room ranking pass over the built mixes.
+- Conflicts: none
+
 ### G-446: Fill the room fills kitchen walls only
 
 - Status: Done (N591: Room type Kitchen, Bedroom or Home office, `tests/roomfill.test.ts`, `tests/find-it/roomfill.test.tsx`, 2026-12-23)
