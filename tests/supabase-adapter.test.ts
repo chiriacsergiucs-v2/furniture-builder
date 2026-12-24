@@ -11,7 +11,11 @@ const rec =
   };
 const result: Record<string, Promise<unknown>> = {};
 /** 1200 records, answered as the API does: in id order, after the last id, at most 1000 at a time. */
-const stored = Array.from({ length: 1200 }, (_, i) => ({ id: String(i).padStart(5, '0') }));
+const stored = Array.from({ length: 1200 }, (_, i) => ({
+  id: String(i).padStart(5, '0'),
+  // Made in the reverse of id order.
+  created_at: String(1200 - i).padStart(5, '0'),
+}));
 function recordsQuery() {
   let after = '';
   let limit = 1000;
@@ -75,6 +79,7 @@ describe('Supabase adapter', () => {
   it('reads every share link too, past one answer (A24-070)', async () => {
     const got = await supabaseBackend('https://x.supabase.co', 'anon', APP).listShares();
     expect(new Set(got.map((s) => s.id)).size).toBe(1200);
+    expect(got[0].id).toBe('01199');
   });
   it('says a link was opened too often, not the server’s words (A24-018)', async () => {
     result.rpc = Promise.resolve({
