@@ -129,7 +129,7 @@ function Parts() {
   const askOwned = async (key: string) => {
     const total = view.owned.totals[key] ?? 0;
     const have = Math.min(view.owned.marks[key] ?? 0, total);
-    if (total <= 1) return void setOwned(key, have ? 0 : 1);
+    if (total <= 1) return void setOwned(key, have ? 0 : 1, view.owned.marks);
     const answer = await askText(
       t('How many of these {n} parts do you own? 0 clears it.', { n: total }),
       String(have || total),
@@ -144,7 +144,7 @@ function Parts() {
       });
       return;
     }
-    setOwned(key, n);
+    setOwned(key, n, view.owned.marks);
   };
   const bands = useMemo(() => bandMetersFromRows(rows), [rows]);
   const blocked = view.diagnostics.some((d) => d.severity === 'error');
@@ -431,7 +431,7 @@ function Parts() {
                     <button
                       type="button"
                       className="btn sm ghost"
-                      onClick={() => setOwned(e.key, 0)}
+                      onClick={() => setOwned(e.key, 0, view.owned.marks)}
                     >
                       {t('Not owned')}
                     </button>
@@ -451,7 +451,11 @@ function Parts() {
                   )}
                 </span>
                 {!readOnly && (
-                  <button type="button" className="btn sm ghost" onClick={() => setOwned(u.key, 0)}>
+                  <button
+                    type="button"
+                    className="btn sm ghost"
+                    onClick={() => setOwned(u.key, 0, view.owned.marks)}
+                  >
                     {t('Clear')}
                   </button>
                 )}

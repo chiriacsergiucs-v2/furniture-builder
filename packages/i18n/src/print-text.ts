@@ -49,9 +49,9 @@ export const PRINT_RU = {
     'кромка, по вашему техническому листу (ориентир): {list}',
   // Drilling
   'Pozițiile găurilor pentru suporți de raft s-au schimbat: plăcile găurite după o listă de piese mai veche nu se vor potrivi cu găurile noi.':
-    'Положение отверстий под полкодержатели изменилось: детали, просверленные по старой карте раскроя, не совпадут с новыми отверстиями.',
-  'fața stângă:': 'левая пласть:',
-  'fața dreaptă:': 'правая пласть:',
+    'Положение отверстий под полкодержатели изменилось: детали, просверленные по старому списку деталей, не совпадут с новыми отверстиями.',
+  'fața stângă (văzută din față):': 'левая пласть (вид спереди):',
+  'fața dreaptă (văzută din față):': 'правая пласть (вид спереди):',
   '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini':
     'ряды: {rows} × {holes} отв. ø{d}, {edge} мм от краёв',
   '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
@@ -60,10 +60,10 @@ export const PRINT_RU = {
   ', la {at} mm de marginea de jos, din {pitch} în {pitch} mm':
     ', на высоте {at} мм от нижнего края, шаг {pitch} мм',
   ', o față': ', одна пласть',
-  'găuri mâner ø$1 la': 'отверстия под ручку ø$1:',
-  'gaură mâner ø$1 la': 'отверстие под ручку ø$1:',
+  'găuri mâner ø{d} la': 'отверстия под ручку ø{d}:',
+  'gaură mâner ø{d} la': 'отверстие под ручку ø{d}:',
   'mm de la stânga/jos': 'мм от левого/нижнего края',
-  'tăiere după șablon ($1 puncte)': 'раскрой по шаблону (точек: $1)',
+  'tăiere după șablon ({n} puncte)': 'раскрой по шаблону (точек: {n})',
   // Cut-outs and worktop joints (ADR-205)
   'decupaj {w} × {h} mm la {u}/{v} mm de la stânga/jos':
     'вырез {w} × {h} мм в {u}/{v} мм от левого/нижнего края',
@@ -92,7 +92,7 @@ export const PRINT_RU = {
   'tăiată la lățimea golului': 'отрезать по ширине проёма',
   'Suport bară haine': 'Держатель штанги',
   'Suport raft (pin) ø5': 'Полкодержатель (штифт) ø5',
-  '4 pe raft mobil': '4 на съёмную полку',
+  '4 pe raft mobil': '4 на регулируемую полку',
   'Mâner, {s} mm între găuri': 'Ручка, {s} мм между отверстиями',
   Buton: 'Ручка-кнопка',
   'Sistem push-to-open': 'Система push-to-open',
@@ -175,6 +175,7 @@ export const PRINT_RU = {
   Format: 'Формат',
   Margine: 'Отступ от края',
   Utilizare: 'Использование',
+  '{n} (incomplet)': '{n} (неполно)',
   invalid: 'ошибка',
   'placa {i} din {n}': 'лист {i} из {n}',
   // Review pack (src/core/reviewPack.ts)
@@ -366,8 +367,8 @@ export const PRINT_RU = {
     'Деталь со своей плитой больше не существует (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
   '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.':
     'Детали со своей плитой ({n} шт.) больше не существуют (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
-  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.':
-    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте деталь из двух.',
+  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți {many|piesa|fiecare piesă} din două.':
+    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте {many|деталь|каждую такую деталь|каждую такую деталь} из двух.',
   '{part} are doar {w} mm lățime.': '«{part}» шириной всего {w} мм.',
   '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).':
     '«{board}» отмечена как кухонная столешница, но используется для детали «{part}» (ориентир).',
@@ -684,8 +685,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'surplus de tăiat {v} pe parte': 'overhang to trim {v} per side',
   'mașina de cantuit: {s}': 'edgebander: {s}',
   'cant, după fișa dvs. (orientativ): {list}': 'edge band, from your datasheet (guidance): {list}',
-  'fața stângă:': 'left face:',
-  'fața dreaptă:': 'right face:',
+  'fața stângă (văzută din față):': 'left face (seen from the front):',
+  'fața dreaptă (văzută din față):': 'right face (seen from the front):',
   'Pozițiile găurilor pentru suporți de raft s-au schimbat: plăcile găurite după o listă de piese mai veche nu se vor potrivi cu găurile noi.':
     'Shelf-pin hole positions have changed: boards drilled from an older cut list will not match the new holes.',
   '{rows} rânduri × {holes|# gaură|# găuri} ø{d}, la {edge} mm de margini':
@@ -696,10 +697,10 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   ', la {at} mm de marginea de jos, din {pitch} în {pitch} mm':
     ', at {at} mm from bottom edge, every {pitch} mm',
   ', o față': ', one face',
-  'găuri mâner ø$1 la': 'handle holes ø$1 at',
-  'gaură mâner ø$1 la': 'handle hole ø$1 at',
+  'găuri mâner ø{d} la': 'handle holes ø{d} at',
+  'gaură mâner ø{d} la': 'handle hole ø{d} at',
   'mm de la stânga/jos': 'mm from left/bottom',
-  'tăiere după șablon ($1 puncte)': 'cut to template ($1 points)',
+  'tăiere după șablon ({n} puncte)': 'cut to template ({n} points)',
   'decupaj {w} × {h} mm la {u}/{v} mm de la stânga/jos':
     'cut-out {w} × {h} mm at {u}/{v} mm from left/bottom',
   'decupaj chiuvetă {w} × {d} mm': 'sink cut-out {w} × {d} mm',
@@ -806,6 +807,7 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   Format: 'Size',
   Margine: 'Trim',
   Utilizare: 'Yield',
+  '{n} (incomplet)': '{n} (incomplete)',
   invalid: 'invalid',
   'placa {i} din {n}': 'board {i} of {n}',
   '{w} × {d} mm, văzut de sus; linia portocalie = fața':
@@ -978,8 +980,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     'A part with its own board no longer exists (the piece changed); the board choice is not used. Clear it under Material → Part.',
   '{n} piese cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.':
     '{n} parts with their own board no longer exist (the piece changed); the board choice is not used. Clear it under Material → Part.',
-  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți piesa din două.':
-    '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.',
+  '{n|# piesă nu încape|# piese nu încap} pe o placă {l} × {w} mm din {board}, cu {trim} mm tăiați pe margini (cea mai mare: {part}, {pl} × {pw} mm). Alegeți o placă mai mare sau faceți {many|piesa|fiecare piesă} din două.':
+    '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make {many|the part|each part} from two.',
   '{part} are doar {w} mm lățime.': '{part} is only {w} mm wide.',
   '{board} este marcată ca blat de bucătărie, dar este folosită pentru {part} (orientativ).':
     '{board} is labelled kitchen worktop but is used for {part} (guidance).',

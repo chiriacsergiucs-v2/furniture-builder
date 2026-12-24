@@ -79,6 +79,53 @@ export interface OwnedSplit {
 }
 
 /**
+ * `owned` with the marks saved before N599 moved to the current key of their row, for boards whose holes did not move
+ * (A24-059). Which boards of an old row were marked is not known, so only the marks that cannot all have been boards
+ * with moved holes are carried: a mark of `n` with `moved` moved boards carries `n − moved`. Read only: the result is
+ * saved when the user next changes a mark.
+ */
+function carryOld(
+  rows: CutRow[],
+  owned: Record<string, number>,
+  mats: ReadonlyMap<string, Material>,
+): Record<string, number> {
+  // Per old key: the boards whose holes moved, and those that kept them by their current key.
+  const olds = new Map<string, { moved: number; kept: Map<string, number> }>();
+  for (const r of rows) {
+    const m = mats.get(r.materialId);
+    if (!m) continue;
+    const key = ownedKey(r, m);
+    for (const o of r.old ?? []) {
+      const old = ownedKey({ ...r, drilling: o.drilling }, m);
+      if (old === key) continue;
+      const g = olds.get(old) ?? { moved: 0, kept: new Map<string, number>() };
+      g.moved += o.moved;
+      if (o.kept) g.kept.set(key, (g.kept.get(key) ?? 0) + o.kept);
+      olds.set(old, g);
+    }
+  }
+  const marks = new Map(Object.entries(owned));
+  let carried = false;
+  for (const [old, g] of olds) {
+    const saved = marks.get(old) ?? 0;
+    let free = saved - g.moved;
+    let took = 0;
+    for (const [key, kept] of g.kept) {
+      const n = Math.min(free, kept);
+      if (n <= 0) continue;
+      marks.set(key, (marks.get(key) ?? 0) + n);
+      free -= n;
+      took += n;
+    }
+    if (!took) continue;
+    if (saved > took) marks.set(old, saved - took);
+    else marks.delete(old);
+    carried = true;
+  }
+  return carried ? Object.fromEntries(marks) : owned;
+}
+
+/**
  * `rows` without the parts in `owned`. A key takes its count from the rows with that key in order; a part id of an
  * owned part leaves the row (so the highlight and the sheets follow what is cut).
  */
@@ -87,8 +134,8 @@ export function applyOwned(
   owned: Record<string, number> | undefined,
   materials: readonly Material[],
 ): OwnedSplit {
-  const marks = owned ?? {};
   const mats = new Map(materials.map((m) => [m.id, m]));
+  const marks = carryOld(rows, owned ?? {}, mats);
   const left = new Map(Object.entries(marks));
   const cut: CutRow[] = [];
   const cutKeys: string[] = [];

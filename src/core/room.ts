@@ -666,7 +666,7 @@ export function roomChecks(
           severity: 'warning',
           code: 'opening-blocked',
           message: t('{front} of {name} cannot open fully: it hits a wall (needs {need} mm).', {
-            front: c.label,
+            front: tr(c.label),
             name: pc.name,
             need: c.need,
           }),

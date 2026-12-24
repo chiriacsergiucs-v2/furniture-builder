@@ -308,6 +308,17 @@ function runDepth(input: RoomInput, perWall: WallInput): Mm {
   );
 }
 
+/**
+ * A bedroom's wardrobes have doors (A24-038): at an empty corner the next wall's run starts a door swing further on, so
+ * the doors of both walls open. The swing is the widest door a wardrobe of the width range gets (`familyPiece`: two or
+ * four doors, one below 600 mm).
+ */
+function cornerClearance(input: RoomInput): Mm {
+  if (input.use !== 'bedroom') return 0;
+  const max = input.maxWidth ?? WALL_DEFAULTS.maxWidth;
+  return Math.max(Math.ceil(max / 2), Math.min(max, 599));
+}
+
 /** The catalog's wall corner variant for a base corner kind (ADR-177): blind → wall blind, L and diagonal → wall L. */
 const WALL_CORNER = {
   blind: 'corner-blind-wall',
@@ -1086,7 +1097,11 @@ function fillPlan(
   for (const i of walls) {
     const prev = (i - 1 + n) % n;
     const reserve = {
-      start: corners.includes(prev) ? (has.has(prev) ? take.across : depth) : 0,
+      start: corners.includes(prev)
+        ? has.has(prev)
+          ? take.across
+          : depth + cornerClearance(input)
+        : 0,
       end: has.has(i) ? take.along : 0,
     };
     stretches.push(...freeStretches(input, i, reserve, min));

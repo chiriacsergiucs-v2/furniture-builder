@@ -103,7 +103,7 @@ export const ru_core2 = {
   'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom. Make the shelves fixed or the space taller.':
     'Высота отсека {h} мм: нет места для отверстий под полкодержатели с отступом {c} мм от верха и низа. Сделайте полки неподвижными или отсек выше.',
   'This space has {holes|# shelf-pin hole height|# shelf-pin hole heights} for {n} adjustable shelves: each needs its own. Use fewer shelves, make them fixed or make the space taller.':
-    'В отсеке {holes|# уровень отверстий|# уровня отверстий|# уровней отверстий} под полкодержатели, а съёмных полок {n}: каждой нужен свой. Уменьшите число полок, сделайте их неподвижными или отсек выше.',
+    'В отсеке {holes|# уровень отверстий|# уровня отверстий|# уровней отверстий} под полкодержатели, а регулируемых полок {n}: каждой нужен свой. Уменьшите число полок, сделайте их неподвижными или отсек выше.',
   '{n|# desk|# desks}': '{n|# письменный стол|# письменных стола|# письменных столов}',
   '{n|# wardrobe|# wardrobes}': '{n|# шкаф|# шкафа|# шкафов}',
   '{n|# bookcase|# bookcases}': '{n|# книжный шкаф|# книжных шкафа|# книжных шкафов}',
@@ -596,8 +596,8 @@ export const ru_core2 = {
     'Детали со своей плитой ({n} шт.) больше не существуют (изделие изменилось); выбор плиты не используется. Сбросьте его в окне «Материал» → «Деталь».',
   '{part} has a non-integer dimension.': '«{part}»: размер не целый.',
   '{part} has no size ({l}×{w} mm).': '«{part}»: нет размера ({l}×{w} мм).',
-  '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.':
-    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте деталь из двух.',
+  '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make {many|the part|each part} from two.':
+    '{n|# деталь не помещается|# детали не помещаются|# деталей не помещаются} на лист {l} × {w} мм «{board}» с обрезкой {trim} мм (самая большая: {part}, {pl} × {pw} мм). Выберите лист больше или сделайте {many|деталь|каждую такую деталь|каждую такую деталь} из двух.',
   '{part} is only {w} mm wide.': '«{part}» шириной всего {w} мм.',
   '{part} thickness {t} mm does not match {board}.':
     '«{part}»: толщина {t} мм не совпадает с «{board}».',
@@ -737,6 +737,8 @@ export const ru_core2 = {
   'Mirrored sliding doors need schemaVersion 16':
     'Зеркальные раздвижные двери требуют schemaVersion 16',
   'Staggered rows need schemaVersion 10': 'Смещённые ряды требуют schemaVersion 10',
+  'The closed panels on the rear were left out: this piece has a back.':
+    'Закрытые панели сзади не добавлены: у этого изделия есть задняя стенка.',
   'Open both sides needs a piece with no back':
     'Открыто с двух сторон — только для изделия без задней стенки',
   'Open both sides needs schemaVersion 11': 'Открыто с двух сторон требует schemaVersion 11',
@@ -836,8 +838,27 @@ export const ru_core2 = {
   'Invalid leftovers': 'Неверные остатки',
   'not a board key': 'не ключ плиты',
   // Shelf-pin holes on a cut-list row
-  'left face:': 'левая пласть:',
-  'right face:': 'правая пласть:',
+  'left face (seen from the front):': 'левая пласть (вид спереди):',
+  'right face (seen from the front):': 'правая пласть (вид спереди):',
+  'cut-out {w} × {h} mm at {u}/{v} mm from left/bottom':
+    'вырез {w} × {h} мм в {u}/{v} мм от левого/нижнего края',
+  'sink cut-out {w} × {d} mm at {x} mm from left and {z} mm from front':
+    'вырез под мойку {w} × {d} мм, в {x} мм от левого края и {z} мм от переднего',
+  'hob cut-out {w} × {d} mm at {x} mm from left and {z} mm from front':
+    'вырез под варочную панель {w} × {d} мм, в {x} мм от левого края и {z} мм от переднего',
+  'profile {w} × {h} mm, drawn by you': 'профиль {w} × {h} мм, нарисован вами',
+  'rounded edge R{s} mm': 'скруглённая кромка R{s} мм',
+  'bevelled edge {s} mm': 'скошенная кромка {s} мм',
+  'fixing holes at {list} mm, guidance from your values':
+    'отверстия под крепёж в {list} мм, ориентировочно, по вашим значениям',
+  'sink cut-out {w} × {d} mm': 'вырез под мойку {w} × {d} мм',
+  'hob cut-out {w} × {d} mm': 'вырез под варочную панель {w} × {d} мм',
+  'mitre joint': 'соединение под 45°',
+  'butt joint against {other}': 'соединение встык с {other}',
+  'handle holes ø{d} at': 'отверстия под ручку ø{d}:',
+  'handle hole ø{d} at': 'отверстие под ручку ø{d}:',
+  'mm from left/bottom': 'мм от левого/нижнего края',
+  'cut to template ({n} points)': 'раскрой по шаблону (точек: {n})',
   ', one face': ', одна пласть',
   '{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges':
     'ряды: {rows} × {holes} отв. ø{d}, {edge} мм от краёв',

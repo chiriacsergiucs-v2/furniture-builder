@@ -357,6 +357,8 @@ export const ru_editors = {
   Qty: 'Кол.',
   Sheet: 'Лист',
   Used: 'Использовано',
+  '{n} (incomplete)': '{n} (неполно)',
+  ', incomplete': ', неполно',
   invalid: 'неверно',
   'This layout failed its own check and is not shown:':
     'Эта раскладка не прошла собственную проверку и не показана:',
@@ -441,7 +443,7 @@ export const ru_editors = {
   Part: 'Деталь',
   'Drill: {what}': 'Сверление: {what}',
   'Shelf-pin hole positions have changed: boards drilled from an older cut list will not match the new holes.':
-    'Положение отверстий под полкодержатели изменилось: детали, просверленные по старой карте раскроя, не совпадут с новыми отверстиями.',
+    'Положение отверстий под полкодержатели изменилось: детали, просверленные по старому списку деталей, не совпадут с новыми отверстиями.',
   'Solid timber lengths': 'Длины массива',
   'Solid timber to buy': 'Массив к покупке',
   'solid timber lengths': 'длины массива',

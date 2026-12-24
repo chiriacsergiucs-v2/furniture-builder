@@ -40,9 +40,10 @@ export function sheetFitWarnings(
     severity: 'warning',
     code: 'part-over-sheet',
     message: t(
-      '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make the part from two.',
+      '{n|# part does|# parts do} not fit a {l} × {w} mm sheet of {board} with {trim} mm trim (largest: {part}, {pl} × {pw} mm). Choose a larger sheet, or make {many|the part|each part} from two.',
       {
         n: list.length,
+        many: list.length > 1 ? 2 : 1,
         l: sheetOf(m).length,
         w: sheetOf(m).width,
         trim: sheetOf(m).trim,

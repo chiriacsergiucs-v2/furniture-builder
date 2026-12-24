@@ -4,7 +4,7 @@ import { boxCentre } from './geometry';
  */
 import {} from './build';
 import {} from './compat';
-import { bandKey, cutlist, hardwareSummary, type CutRow } from './cutlist';
+import { addOld, bandKey, cutlist, hardwareSummary, type CutRow } from './cutlist';
 import { DEFAULT_KERF, sheetOf } from './design';
 import { commonBuilds } from './common';
 import {} from './outline';
@@ -458,6 +458,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
       const panelIds = r.panelIds.map((p) => `${item.id}:${p}`);
       const cur = rows.get(key);
       if (cur) {
+        for (const o of r.old ?? []) cur.old = addOld(cur.old, o, item.quantity);
         cur.quantity += r.quantity * item.quantity;
         cur.panelIds.push(...panelIds);
         for (const l of labels) if (!cur.labels.includes(l)) cur.labels.push(l);
@@ -468,6 +469,9 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
           quantity: r.quantity * item.quantity,
           labels,
           panelIds,
+          ...(r.old
+            ? { old: r.old.reduce((a, o) => addOld(a, o, item.quantity), [] as typeof r.old) }
+            : {}),
         });
     }
   });

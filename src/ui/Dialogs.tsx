@@ -168,7 +168,7 @@ export function NewDialog({
           icon="room-plan"
           heading={t('Fill the room')}
           sub={t(
-            'Pick a room shape; get suggested mixes for every wall at once, with a corner cabinet at each inside corner, then refine them.',
+            'Pick a room shape and type; get suggested mixes for every wall at once, then refine them.',
           )}
         />
       )}

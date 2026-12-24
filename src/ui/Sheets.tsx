@@ -177,7 +177,13 @@ function BuyList({ results, jobs }: { results: NestResult[]; jobs: NestJob[] }) 
       <tbody>
         {results.map((r, i) => (
           <tr key={r.materialId}>
-            <td className="num">{r.valid ? r.stats.sheetsUsed - r.stats.leftoversUsed : '—'}</td>
+            <td className="num">
+              {!r.valid
+                ? '—'
+                : r.unplaced.length
+                  ? t('{n} (incomplete)', { n: r.stats.sheetsUsed - r.stats.leftoversUsed })
+                  : r.stats.sheetsUsed - r.stats.leftoversUsed}
+            </td>
             <td>{tr(jobs[i].materialName)}</td>
             <td className="num">
               {jobs[i].sheet.length} × {jobs[i].sheet.width}
@@ -235,6 +241,7 @@ export function MaterialSheets({
             used: Math.round(result.stats.utilisation * 100),
             trim,
           })}
+          {result.unplaced.length ? t(', incomplete') : ''}
           {job.grain ? t(', grain along the length') : ''}
         </span>
       </h3>

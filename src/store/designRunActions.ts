@@ -296,17 +296,17 @@ export function runActions(h: StoreHelpers): RunActions {
       commitProject(connectWall(p, id, wall), t('Against the wall'));
       return '';
     },
-    setOwnedParts: (key, count) => {
+    setOwnedParts: (key, count, marks) => {
       const p = get().project;
       // The project's marks in the project view; a piece open for editing, and a single piece, keep their own.
       if (p && !get().editingItemId) {
-        const owned = withOwned(p.ownedParts, key, count);
+        const owned = withOwned(marks ?? p.ownedParts, key, count);
         const { ownedParts: _was, ...rest } = p;
         void _was;
         return commitProject(owned ? { ...rest, ownedParts: owned } : rest, t('Owned parts'));
       }
       const d = get().design;
-      const owned = withOwned(d.ownedParts, key, count);
+      const owned = withOwned(marks ?? d.ownedParts, key, count);
       const { ownedParts: _was, ...rest } = d;
       void _was;
       return commit({
