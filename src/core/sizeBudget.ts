@@ -40,19 +40,27 @@ function measure(product: unknown): Size & { loose: number } {
   return { units, split, loose };
 }
 
-/** The designs a design, project, project-template or catalog-template document holds. */
+/**
+ * The designs a design, project, project-template, catalog-template or templates document holds. The document itself
+ * always counts too: a design with extra `items` or `family` keys is still a design and still gets built (A24-007).
+ */
 function designsIn(doc: unknown): unknown[] {
   const o = (doc ?? {}) as {
-    items?: { design?: unknown }[];
-    family?: { variants?: { design?: unknown }[] };
+    items?: unknown;
+    family?: { variants?: unknown };
+    templates?: unknown;
   };
-  if (Array.isArray(o.items)) return o.items.map((i) => i?.design);
-  if (Array.isArray(o.family?.variants)) return o.family.variants.map((v) => v?.design);
-  return [doc];
+  const list = (v: unknown) => (Array.isArray(v) ? (v as { design?: unknown }[]) : []);
+  return [
+    doc,
+    ...list(o.items).map((i) => i?.design),
+    ...list(o.family?.variants).map((v) => v?.design),
+    ...list(o.templates).flatMap(designsIn),
+  ];
 }
 
-/** Why the document is too large to open, or null. */
-export function sizeProblem(doc: unknown): string | null {
+/** Why the document is too large, or null. */
+function tooLargeBecause(doc: unknown): string | null {
   let total = 0;
   for (const d of designsIn(doc)) {
     const s = measure((d as { product?: unknown } | undefined)?.product);
@@ -67,4 +75,19 @@ export function sizeProblem(doc: unknown): string | null {
   return total > MAX_FILE_UNITS
     ? t('It holds more than {max} spaces and panels in all.', { max: MAX_FILE_UNITS })
     : null;
+}
+
+/** The refusal of a document too large to open: what was refused, why and what to do next (A24-049), or null. */
+export function sizeProblem(doc: unknown, name?: string): string | null {
+  const why = tooLargeBecause(doc);
+  if (!why) return null;
+  return name
+    ? t(
+        '“{name}” was not opened. {why} Split it into smaller parts, or ask who made it for a smaller one.',
+        { name, why },
+      )
+    : t(
+        'This was not opened. {why} Split it into smaller parts, or ask who made it for a smaller one.',
+        { why },
+      );
 }

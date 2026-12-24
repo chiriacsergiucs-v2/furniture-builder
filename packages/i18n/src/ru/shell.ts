@@ -291,9 +291,9 @@ export const ru_shell = {
   'Backups run after each change while the app is open, one file per item.':
     'Резервные копии создаются после каждого изменения, пока приложение открыто, по одному файлу на элемент.',
   'Choose backup folder': 'Выбрать папку резервных копий',
-  'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace them? Keep files leaves them in the folder.':
-    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве или которые на нём в другой версии. Удалить или заменить их? «Оставить файлы» сохранит их в папке.',
-  'Remove files': 'Удалить файлы',
+  'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace them? Keep files leaves them in the folder. A file in another version is then first copied to a name ending in .kept.json.':
+    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве или которые на нём в другой версии. Удалить или заменить их? «Оставить файлы» сохранит их в папке. Файл в другой версии перед этим копируется под именем, оканчивающимся на .kept.json.',
+  'Remove or replace': 'Удалить или заменить',
   'Keep files': 'Оставить файлы',
   'Allow backup folder': 'Разрешить папку резервных копий',
   'Back up now': 'Создать копию сейчас',
@@ -498,4 +498,8 @@ export const ru_shell = {
   'Drawer groups': 'Группы в панели',
   'on: one kind of change at a time': 'вкл.: один вид изменений за раз',
   'off: every control in the drawer': 'выкл.: все настройки в панели',
+  '“{name}” was not opened. {why} Split it into smaller parts, or ask who made it for a smaller one.':
+    '«{name}» не открыт. {why} Разделите его на части поменьше или попросите у автора файл поменьше.',
+  'This was not opened. {why} Split it into smaller parts, or ask who made it for a smaller one.':
+    'Это не открыто. {why} Разделите на части поменьше или попросите у автора вариант поменьше.',
 } satisfies Record<string, string>;

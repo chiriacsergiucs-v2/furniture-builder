@@ -168,6 +168,7 @@ export function AssistantDialog() {
   const enabled = useAssistant((s) => s.enabled);
   const consented = useAssistant((s) => s.consented);
   const setEnabled = useAssistant((s) => s.setEnabled);
+  const signedIn = useAccount((s) => !!s.user);
   return (
     <Dialog open={open} onClose={() => setOpen(false)} title={t('Assistant')} wide>
       <label className="toggle">
@@ -183,7 +184,7 @@ export function AssistantDialog() {
       </label>
       {!enabled ? (
         <p className="hint">{t('The assistant is off. Nothing is sent anywhere.')}</p>
-      ) : !consented ? (
+      ) : signedIn && !consented ? (
         <Consent />
       ) : (
         <Chat />
