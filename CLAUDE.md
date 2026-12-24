@@ -314,7 +314,7 @@ the user's memory preferences, since they apply across projects.
    its slices as commits (user 2026-11-22: "delivered throught 1 single pr, 1 branch"; incident: the canvas editor
    shipped as eight stacked pull requests #307–#314, each merge needed a retarget).
 
-7. **Wrap-up check** (user 2026-12-24, insights archive action a16, seen in 3 reports: the next session had to
+6. **Wrap-up check** (user 2026-12-24, insights archive action a16, seen in 3 reports: the next session had to
    rediscover state). Before ending a long session (several pull requests, subsessions or a goal run), list in the last
    reply: what was verified live and what was not, each open decision, and each pull request still in review with its
    next step. An item with nothing to report says "none".
