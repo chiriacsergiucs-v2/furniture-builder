@@ -154,7 +154,7 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   hidden on phones. It also holds the status dot, Undo, Redo and ⋯ **More**; Settings, Material, the theme and the
   account items are in More (N490).
   On a phone the bar wraps to a second row only while a project piece or a template variant is open: the path takes
-  the full width under the tools (`src/styles.css:4943-4954`, `App.tsx:618`).
+  the full width under the tools (`src/styles.css`, `src/ui/shell/AppBar.tsx`).
 - _⋯ More._ New…, **Files** (Design or Project file, Front view drawing, Fusion 360 script, Import a file).
   Catalog template import/export sits in its own _Template files_ menu. The banners are gone.
 - _Modes._ A segmented control in the bar: **Compose · Cut List** (ADR-080, ADR-297; remembered per device in
@@ -178,6 +178,9 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
 - _View switch (ADR-081, ADR-144, N501)._ One view container in Compose and Cut List: `.segmented.small` _View_ in
   the stage tools reads **Front · 3D** (**Plan · 3D** in a project) at every width. The editor opens on 3D, on the
   drawing without WebGL, where 3D is disabled (_3D preview is not available in this browser_). There is no Both view.
+- _Side drawn (ADR-294)._ On a single piece open on both sides, while the drawing shows, the stage tools add a
+  **Front · Rear** switch (radio group _Side drawn_). **Rear** draws the piece as seen from behind: left and right are
+  swapped, rear panels solid and front panels dashed.
   On a phone **Fronts**, **Select**, **Move** and **Turn 90°** stay in sight and every other view tool sits behind
   **Options** (`inOptions`), **Room** and **Clearances** of the 3D view included. The plan's Fronts and Select are
   checkboxes drawn as pressed buttons, like Fronts in the other views.
@@ -188,12 +191,12 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   - Compose: the drawing fills the screen, with a bottom sheet over the nav. Its peek row reads _Selected: …_ or
     _Tap a space to edit it_; the sheet steps aside while placing or drawing. A piece chosen in a project opens
     the sheet, and so does a space of a single piece: choosing either opens the sheet from peek to half (user
-    2026-11-14; `App.tsx:314-332`, replaces the 2026-10-26 rule that a space did not). A peek-row action such as
-    Duplicate asks to keep it closed once (`App.tsx:329-330`). The sheet has three stops: the 56 px peek row, half
-    (40 % of the window height) and full (down from the bar to the bottom nav), set by the handle on the peek row
+    2026-11-14; `src/ui/shell/EditorWork.tsx`, replaces the 2026-10-26 rule that a space did not). A peek-row action such
+    as Duplicate asks to keep it closed once (`takeKeepSheetClosed`). The sheet has three stops: the 56 px peek row, half
+    (60 % of the window height, ADR-314) and full (down from the bar to the bottom nav), set by the handle on the peek row
     (drag to the nearest stop, tap toggles peek and half, arrow keys, Home and End step through them;
-    `SheetHandle.tsx:6-20, 86, 93-104`). At half the sheet takes at most 40 dvh, because the later rule wins over
-    the 52 dvh one (`src/styles.css:5123, 5822`), and the quick-counts card hides (the editor has the same
+    `src/ui/SheetHandle.tsx`). At half the sheet takes at most 60 dvh (`.work.mode-compose.sheet-open .side` in
+    `src/styles.css`), and the quick-counts card hides (the editor has the same
     counters).
   - Both modes (ADR-144): the View switch, **Doors and fronts** and an **Options** menu in one row (Exploded 3D,
     Reset view, Room, Clearances; on the plan, Snap, Move alone and Clearances), Fronts and Select on the plan.
@@ -276,7 +279,7 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   **Proposed change** card: the summary, one line per change (`path before → after`), new problems as error or warning
   alerts, **Apply** and **Discard**. Signed out it says _Sign in to use the assistant._
 - _Phone sheet and size fields (user 2026-11-09, sheet part replaced 2026-11-14)._ Choosing a piece or a space opens
-  the Compose sheet to half, not only the peek row (`App.tsx:314-332`); the 2026-11-09 peek-only rule is gone. A further
+  the Compose sheet to half, not only the peek row (`src/ui/shell/EditorWork.tsx`); the 2026-11-09 peek-only rule is gone. A further
   tap drills one level deeper; in a project the peek row names the level reached, _Selected: Wardrobe › Hanging_.
   Three size fields with a binding button (ƒ) give the number the
   whole first column (1200 was cut to "120").
@@ -299,7 +302,7 @@ phase below is still separable by file if a revert is needed:
 1. Tokens + base (`styles.css` §1–2, `useTheme.ts`, `main.tsx`) — no markup changes required; old class names were
    kept where cheap (`.link`, `.danger-link`, `.hint`, `.group`, `.mm`, `.segmented`, `.counter`, `.tabs`, `.dialog`).
 2. Components (§3–6, `controls.tsx`, `icons.tsx`, `Templates.tsx`).
-3. Screens (`App.tsx`, `Inspector.tsx`, `Dialogs.tsx`, `Output.tsx`, `Project.tsx`, `Sheets.tsx`, `Viewer3D.tsx`).
+3. Screens (`App.tsx`, `shell/*`, `Inspector.tsx`, `Dialogs.tsx`, `Output.tsx`, `Project.tsx`, `Sheets.tsx`, `Viewer3D.tsx`).
 
 Verification run: `npm run lint && npm run typecheck && npm test && npm run build` (94 tests). Scripted Chromium at
 360 / 390 / 1280 / 1600 px in light and dark: 47 screens each, no page errors, no horizontal page scroll; print emulation

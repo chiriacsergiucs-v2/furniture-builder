@@ -76,6 +76,19 @@ type Fetch = (url: string) => Promise<{
   arrayBuffer(): Promise<ArrayBuffer>;
 }>;
 
+/**
+ * Whether the bytes start as a JPEG, PNG or WebP file. The header the server sends is not proof, and the workflow hands
+ * these files to ImageMagick, which would otherwise pick a decoder from whatever the file really is.
+ */
+export function isPicture(b: Uint8Array): boolean {
+  const at = (i: number, sig: number[]) => sig.every((v, n) => b[i + n] === v);
+  return (
+    at(0, [0xff, 0xd8, 0xff]) ||
+    at(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) ||
+    (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50]))
+  );
+}
+
 /** Downloads the plan, `parallel` at a time. A failed or non-picture answer is skipped and counted. */
 export async function download(
   plan: { url: string; file: string }[],
@@ -94,7 +107,9 @@ export async function download(
         const r = await fetchFn(job.url);
         const type = r.headers.get('content-type') ?? '';
         if (!r.ok || !type.startsWith('image/')) throw new Error(type);
-        writeFileSync(join(dir, job.file), new Uint8Array(await r.arrayBuffer()));
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        if (!isPicture(bytes)) throw new Error('not a picture');
+        writeFileSync(join(dir, job.file), bytes);
         saved++;
       } catch {
         failed.push(job.url);
