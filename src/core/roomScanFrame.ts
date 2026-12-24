@@ -132,12 +132,3 @@ export function wallView(room: Room, wall: number): WallView {
     heightM: room.height / 1000,
   };
 }
-
-/**
- * The right-hand direction (x, z) of a camera that looks along minus `inward` with y up: forward × up. A wall picture
- * runs left to right along `right` (src/core/wallPicture.ts), so the two must be equal or the picture is mirrored.
- */
-export function cameraRight(inward: Pt): Pt {
-  // (−nx, 0, −nz) × (0, 1, 0) = (nz, 0, −nx)
-  return [inward[1] + 0, -inward[0] + 0];
-}

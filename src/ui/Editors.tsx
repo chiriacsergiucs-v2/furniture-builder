@@ -1,3 +1,4 @@
+import { sayWithUndo } from './undoNotice';
 import { SizeOutsideGroups, useGroupsOn } from './DrawerGroups';
 import { useMemo } from 'react';
 import { DiffersFromOriginal } from './DiffersFromOriginal';
@@ -23,7 +24,6 @@ import type {
   Space,
 } from '../core/types';
 import { useDesign } from '../store/designStore';
-import { useUi } from '../store/uiStore';
 import {
   Counter,
   Group,
@@ -90,17 +90,11 @@ export function FrontEditor({
           // (ADR-314, user 2026-12-09; it asked before, N501).
           if (!front || sections.length === 0) return set(front);
           onChange((s) => frontOverWhole(s, front));
-          const back = () => {
-            const st = useDesign.getState();
-            if (st.project && !st.editingItemId) st.undoProject();
-            else st.undo();
-          };
-          useUi.getState().setNotice({
+          const back = sayWithUndo({
             ok: true,
             text: t('One front across the whole space ({n} sections).', {
               n: space.kind === 'split' ? space.children.length : sections.length,
             }),
-            undo: back,
             alt: {
               label: t('Put one on each section'),
               run: () => {

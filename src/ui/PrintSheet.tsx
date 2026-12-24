@@ -334,13 +334,14 @@ export function PrintSheet() {
           </tbody>
         </table>
         {layouts.results
-          .filter((r) => r.valid)
-          .map((r, i) => (
+          .map((r, i) => ({ r, job: layouts.jobs[i] }))
+          .filter(({ r }) => r.valid)
+          .map(({ r, job }) => (
             <div key={r.materialId} className="pr-mat">
               {r.sheets.map((s) => (
                 <div key={s.index} className="pr-sheet">
                   <h3>
-                    {printBoardName(layouts.jobs[i].materialName)} —{' '}
+                    {printBoardName(job.materialName)} —{' '}
                     {pt('placa {i} din {n}', { i: s.index + 1, n: r.sheets.length })}
                   </h3>
                   <SheetSvg

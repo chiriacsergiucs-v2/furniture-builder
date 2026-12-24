@@ -1,7 +1,7 @@
 // The wall ring as the room (src/core/roomWalls.ts): per-mesh slices, hole loops from the triangle winding.
 import { describe, expect, it } from 'vitest';
 import { sliceTriangles, type Segment } from '../src/core/roomScan';
-import { roomLoopFromSlices, roomWallLoop } from '../src/core/roomWalls';
+import { holeLoops, roomWallLoop } from '../src/core/roomWalls';
 
 type P = [number, number];
 const rect = (x0: number, z0: number, x1: number, z1: number): P[] => [
@@ -40,6 +40,17 @@ const bounds = (s: Segment[]) => {
   return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
 };
 
+/** The largest hole loop of the slices, as `roomWallLoop` takes it at one height. */
+const roomLoopFromSlices = (perMesh: Parameters<typeof holeLoops>[0]) => {
+  try {
+    if (!Array.isArray(perMesh)) return undefined;
+    const { loops, skipped } = holeLoops(perMesh);
+    return loops.length ? { segments: loops[0].segments, area: loops[0].area, skipped } : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 describe('sliceTriangles orientation', () => {
   it('walks every segment with the solid on its left', () => {
     // A box 0..2 by 0..1: a counter-clockwise walk in the (x, z) plane has the solid inside it.
@@ -49,7 +60,7 @@ describe('sliceTriangles orientation', () => {
   });
 });
 
-describe('roomLoopFromSlices', () => {
+describe('holeLoops', () => {
   const ring = [
     ...sides(rect(0, 0, 6, 5), 0, 2.6, 'out'),
     ...sides(rect(0.2, 0.2, 5.8, 4.8), 0, 2.6, 'in'),

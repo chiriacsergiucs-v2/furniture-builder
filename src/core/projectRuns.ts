@@ -88,10 +88,6 @@ export function trySetGap(project: Project, id: string, gap: Mm, moveRight = tru
   };
 }
 
-/** `trySetGap` without the reason: the same project when nothing moves. */
-export const setGapLeft = (project: Project, id: string, gap: Mm, moveRight = true): Project =>
-  trySetGap(project, id, gap, moveRight).project;
-
 /** Pieces whose own plinth is replaced by a run plinth (ADR-054). */
 export function plinthCovered(project: Project): Set<string> {
   return new Set(

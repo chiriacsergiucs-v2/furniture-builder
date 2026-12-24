@@ -15,7 +15,7 @@ import { Icon } from './icons';
 const PROJECT = '';
 
 /**
- * Definition lists in Configure (ADR-307): each list gives the project's variables and settings other values for the
+ * Definition lists in Settings (ADR-307): each list gives the project's variables and settings other values for the
  * pieces linked to it. An empty field keeps the project's value.
  */
 export function DefinitionListsPanel() {

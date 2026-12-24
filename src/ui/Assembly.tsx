@@ -4,6 +4,7 @@
  * The printed sheet is `PrintAssembly`, in the print language (ADR-157). A project opens with its Project order
  * (ADR-178, `projectAssemblyOrder()`): which pieces go in first, before the per-piece steps.
  */
+import { hasErrors } from '../core/build';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ASSEMBLY_GUIDANCE,
@@ -185,7 +186,7 @@ function ProjectOrder({ stages }: { stages: ProjectStage[] }) {
 export function Assembly() {
   // Printing is blocked while there is an error, as the parts and sheets are (ADR-008, ADR-260).
   const mainView = useView();
-  const blocked = mainView.diagnostics.some((d) => d.severity === 'error');
+  const blocked = hasErrors(mainView);
   const pieces = usePieceSteps();
   const order = useProjectOrder();
   const setLit = useDesign((s) => s.setLit);

@@ -1,3 +1,4 @@
+import { Notice } from './Notice';
 import { useGroupsOn } from './DrawerGroups';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { t } from '@furniture-builder/i18n';
@@ -44,12 +45,15 @@ export function SettingsDialog({ onWizard }: { onWizard: () => void }) {
       }
     >
       {open && (
-        <SettingsBody
-          onWizard={() => {
-            close();
-            onWizard();
-          }}
-        />
+        <>
+          <Notice />
+          <SettingsBody
+            onWizard={() => {
+              close();
+              onWizard();
+            }}
+          />
+        </>
       )}
     </Dialog>
   );

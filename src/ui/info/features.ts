@@ -893,7 +893,7 @@ export const FEATURES: FeatureDomain[] = [
         name: 'Drawings',
         features: [
           {
-            name: 'Compose and Build & Preview modes',
+            name: 'Compose and Cut List modes',
             adrs: ['ADR-079', 'ADR-080'],
             checked: '2026-11-05',
           },
@@ -906,7 +906,7 @@ export const FEATURES: FeatureDomain[] = [
           {
             name: '2D, 3D or both side by side',
             detail:
-              'One View switch in Compose and Build & Preview; the chosen view stays when the mode changes.',
+              'One View switch in Compose and Cut List; the chosen view stays when the mode changes.',
             adrs: ['ADR-081', 'ADR-144'],
             checked: '2026-11-05',
           },

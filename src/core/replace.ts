@@ -28,13 +28,10 @@ export const placeKind = (item: ProjectItem): PlaceKind =>
   item.placement?.kind ?? mountOf(item.design);
 
 /**
- * A design may take the item's place when it stands the same way: a floor piece by a standing piece, a wall piece by a
+ * A design may take a piece's place when it stands the same way: a floor piece by a standing one, a wall piece by a
  * wall-hung one. A piece on another piece keeps that placement, so any piece may take its place.
  */
-export const fitsPlacement = (item: ProjectItem, d: Design): boolean => {
-  const k = placeKind(item);
-  return k === 'above' || k === mountOf(d);
-};
+const fitsKind = (kind: PlaceKind, mount: 'floor' | 'wall') => kind === 'above' || kind === mount;
 
 export interface ReplaceOption<F extends CatalogFamily = CatalogFamily> {
   family: F;
@@ -80,7 +77,7 @@ export function replaceOptions<F extends CatalogFamily>(
       if (!insertable(variant)) continue;
       if (origin && origin.catalogId === family.id && origin.variantId === variant.id) continue;
       const b = sizeOf(family, variant);
-      if (!b || (kind !== 'above' && kind !== b.mount)) continue;
+      if (!b || !fitsKind(kind, b.mount)) continue;
       // A piece on another piece is offered same-width items only (user, 2026-10-26, G-102).
       if (kind === 'above' && b.w !== width) continue;
       out.push({ family, variant, w: b.w, h: b.h, d: b.d, sameWidth: b.w === width });

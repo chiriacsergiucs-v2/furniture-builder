@@ -1,3 +1,4 @@
+import { depthDrop, showsLabel } from './labelFloor';
 import { svgId } from './svgId';
 import {
   useId,
@@ -129,7 +130,6 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
 
   const b = model.bounds;
   const pad = Math.max(b.w, b.h) * 0.09;
-  const vb = `${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${b.h + 2 * pad * 1.4}`;
   const Y = (y: number, h: number) => -(y + h);
 
   const { counts, closedIds } = useMemo(() => {
@@ -176,6 +176,12 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   // (ADR-312); the handles, picks and pins below are phone tools too.
   const onDrawing = usePhoneEditor() && !print;
   const hit = pxScale > 0 ? 44 / pxScale : fontSize * 3;
+  // A narrow drawing has no room for the depth tag beside the width: it goes one row lower (A24-014).
+  const depthSize = Math.max(fontSize * 0.85, floorUnits);
+  const depthLabel = t('D {n}', { n: b.d });
+  const drop = onDrawing ? depthDrop(b.w, `${b.w}`, fontSize, depthLabel, depthSize, hit) : 0;
+  const viewH = b.h + 2 * pad * 1.4 + Math.max(0, drop - pad * 0.3);
+  const vb = `${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${viewH}`;
   const wholeTag = (field: 'Width' | 'Height' | 'Depth', n: number): DimTag | undefined =>
     onDrawing
       ? {
@@ -290,9 +296,9 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   useLayoutEffect(() => {
     const r = svgRef.current?.getBoundingClientRect();
     if (!r || !r.width || !r.height) return;
-    const next = Math.min(r.width / (b.w + 2 * pad), r.height / (b.h + 2 * pad * 1.4));
+    const next = Math.min(r.width / (b.w + 2 * pad), r.height / viewH);
     setPxScale((p) => (Math.abs(p - next) < 0.001 ? p : next));
-  }, [b.w, b.h, pad, tick]);
+  }, [b.w, b.h, pad, viewH, tick]);
   useLayoutEffect(() => {
     const fig = figRef.current,
       sel = selRef.current,
@@ -557,19 +563,28 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
             .map((p) => <HandleMark key={`h-${p.id}`} p={p} r={Math.max(b.w, b.h) / 160} />)}
         {leaves
           .filter((s) => shown(s.box))
-          .map((s) => (
-            <text
-              key={`l-${s.nodeId}`}
-              className={`el-label ${s.nodeId === selectedId ? 'selected' : ''}${fade(s.box)}`}
-              x={boxCentre(s.box).x}
-              y={Y(s.box.y, s.box.h) + s.box.h / 2}
-              fontSize={Math.max(Math.min(fontSize, s.box.w / 6), floorUnits)}
-              dominantBaseline="middle"
-              textAnchor="middle"
-            >
-              {describe(s, counts.get(s.nodeId), print, closedIds.has(s.nodeId))}
-            </text>
-          ))}
+          .map((s) => {
+            const text = describe(s, counts.get(s.nodeId), print, closedIds.has(s.nodeId));
+            const own = Math.min(fontSize, s.box.w / 6);
+            const size = Math.max(own, floorUnits);
+            // A label raised to the floor that would spill out of its space is not drawn: it would run into its
+            // neighbours (A24-014). The space keeps its name for a screen reader.
+            if (!showsLabel(text, size, own, s.box.w) || (size > own && size > s.box.h))
+              return null;
+            return (
+              <text
+                key={`l-${s.nodeId}`}
+                className={`el-label ${s.nodeId === selectedId ? 'selected' : ''}${fade(s.box)}`}
+                x={boxCentre(s.box).x}
+                y={Y(s.box.y, s.box.h) + s.box.h / 2}
+                fontSize={size}
+                dominantBaseline="middle"
+                textAnchor="middle"
+              >
+                {text}
+              </text>
+            );
+          })}
         {hoverBox && (
           <rect
             className="el-hover"
@@ -618,9 +633,9 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
           // At the right end of the overall width line, clear of the selected space's size above the piece.
           <TagPill
             x={b.x + b.w}
-            y={pad * 0.75}
-            fontSize={Math.max(fontSize * 0.85, floorUnits)}
-            label={t('D {n}', { n: b.d })}
+            y={pad * 0.75 + drop}
+            fontSize={depthSize}
+            label={depthLabel}
             tag={wholeTag('Depth', b.d)!}
           />
         )}

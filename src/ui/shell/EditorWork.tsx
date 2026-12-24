@@ -293,7 +293,7 @@ export function EditorWork({
   const selectedCount = useDesign((s) => s.selectedItemIds.length);
   const inProject = !!project && !editingItemId;
 
-  // Editor modes (ADR-079, ADR-080). Build & Preview shows 3D; Compose shows the drawing; Settings is a dialog.
+  // Editor modes (ADR-079, ADR-080). Cut List shows 3D; Compose shows the drawing; Settings is a dialog.
   const mode = useUi((s) => s.mode);
   const setMode = useUi((s) => s.setMode);
   const phone = useMediaQuery(PHONE);

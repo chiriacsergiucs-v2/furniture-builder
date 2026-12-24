@@ -512,6 +512,11 @@ output,
 .run-ask-actions {
   grid-template-columns: minmax(0, 1fr);
 }
+/* A long label wraps inside its half column instead of being cut at both edges (A24-042: Russian at 390 px). */
+.split-actions > .btn {
+  white-space: normal;
+  padding-block: var(--s-1);
+}
 @media (max-width: 480px) {
   .btn-row.backup-actions,
   .shopping .split-actions {
@@ -4998,7 +5003,7 @@ button.tile:hover {
   }
 }
 
-/* Editor modes: Compose · Configure · Build & Preview (ADR-079) */
+/* Editor modes: Compose · Cut List (ADR-079) */
 .modes {
   padding: var(--s-1) var(--s-4);
   background: var(--surface);
@@ -5174,7 +5179,7 @@ button.tile:hover {
     box-shadow: none;
     padding: 0;
   }
-  /* ADR-241: on a phone the Editor and Cut list places replace the Compose · Build & Preview row. */
+  /* ADR-241: on a phone the Editor and Cut list places replace the Compose · Cut List row. */
   .modes {
     display: none;
   }
@@ -5295,7 +5300,7 @@ button.tile:hover {
   .work.mode-compose:not(.sheet-open) .side-body {
     display: none;
   }
-  /* Build & Preview: 3D on top, then the results. */
+  /* Cut List: 3D on top, then the results. */
   .work.mode-build .side {
     display: none;
   }
@@ -5305,7 +5310,7 @@ button.tile:hover {
     border-bottom: 1px solid var(--line);
   }
 }
-/* The boards list follows the whole-piece editor under Configure (ADR-079): no second top gap. */
+/* The boards list follows the whole-piece editor under Settings (ADR-079): no second top gap. */
 .inspector.boards {
   padding-top: 0;
 }
@@ -5778,7 +5783,7 @@ p > .info-tip {
   font-weight: 600;
 }
 
-/* Settings (ADR-080): Configure's content in a dialog; full screen on phones. */
+/* Settings (ADR-080): the Settings content in a dialog; full screen on phones. */
 .dialog.wide:has(.settings-body) {
   width: min(720px, calc(100vw - 32px));
 }
@@ -5989,7 +5994,7 @@ p > .info-tip {
     border-bottom-right-radius: var(--r);
   }
 }
-/* The stage's view controls behind "Options" on a phone in Build & Preview (one toolbar row). */
+/* The stage's view controls behind "Options" on a phone in Cut List (one toolbar row). */
 .view-options > summary {
   display: inline-flex;
   align-items: center;

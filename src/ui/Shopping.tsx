@@ -1,3 +1,4 @@
+import { hasErrors } from '../core/build';
 import { useCallback, useId, useMemo, useState } from 'react';
 import {
   CURRENCY_ID,
@@ -191,7 +192,7 @@ export function ShoppingList() {
     w.focus();
     w.print();
   };
-  const blocked = view.diagnostics.some((d) => d.severity === 'error');
+  const blocked = hasErrors(view);
   // ADR-008: errors block every export, like Parts CSV and Print cutting sheet.
   const blockedTitle = blocked ? t('Fix the problems listed under Checks first') : undefined;
   return (

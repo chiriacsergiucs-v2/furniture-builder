@@ -13,7 +13,7 @@ import {
   projectNestingJobs,
   removeProjectItem,
   resolvePlacements,
-  setGapLeft,
+  trySetGap,
   validateProject,
   type Project,
 } from '../src/core/project';
@@ -26,6 +26,8 @@ const withParams = (d: Design, patch: Partial<CabinetParams>): Design => ({
   ...d,
   product: { ...d.product, params: { ...cab(d), ...patch } } as Design['product'],
 });
+
+const setGapLeft = (...a: Parameters<typeof trySetGap>) => trySetGap(...a).project;
 
 describe('cabinet bottom under the sides', () => {
   it('runs the full width and the sides stand on it', () => {

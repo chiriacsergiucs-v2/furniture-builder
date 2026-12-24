@@ -19,7 +19,7 @@ import { RAIL_GAP_MAX, railGapOf } from '../core/railGap';
 const NOT_SET = '';
 
 /**
- * Project settings in Configure (ADR-124): boards, handle, front overlay, plinth height and rail gap (ADR-318) every
+ * Project settings in Settings (ADR-124): boards, handle, front overlay, plinth height and rail gap (ADR-318) every
  * piece follows while
  * its own value is the project's. A change reaches every following piece in one undo step; pieces with their own
  * value keep it.

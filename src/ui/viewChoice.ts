@@ -16,7 +16,7 @@ interface ViewOption {
 }
 
 /**
- * The View switch, the same in Compose and Build & Preview (ADR-144): the drawing · 3D. 3D needs WebGL.
+ * The View switch, the same in Compose and Cut List (ADR-144): the drawing · 3D. 3D needs WebGL.
  * The drawing is named for what it shows (ADR-312, was "2D"): Front for a piece, Plan for a project.
  */
 export function viewOptions(has3d: boolean, inProject = false): ViewOption[] {

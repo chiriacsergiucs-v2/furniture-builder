@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { hasErrors } from '../core/build';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CutRow } from '../core/cutlist';
 import { t } from '@furniture-builder/i18n';
 import { nest } from '../core/nesting';
@@ -21,7 +22,7 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
   const [state, setState] = useState<NestState>({ status: 'idle' });
   const worker = useRef<Worker | null>(null);
   const req = useRef(0);
-  const blocked = view.diagnostics.some((d) => d.severity === 'error');
+  const blocked = hasErrors(view);
 
   useEffect(() => {
     if (!active || blocked) return;
@@ -66,5 +67,6 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
     },
     [],
   );
-  return { ...state, blocked };
+  // The same object until the layout changes, so what is derived from it is not recomputed on every render.
+  return useMemo(() => ({ ...state, blocked }), [state, blocked]);
 }
