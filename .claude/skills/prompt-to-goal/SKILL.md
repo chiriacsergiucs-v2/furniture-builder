@@ -9,8 +9,8 @@ This skill carries no project knowledge. Everything about how a project builds, 
 work is read from the project at the start of every run (step 2) and never reused from an earlier run or from
 memory, because those definitions change. The project's own instructions win over this skill.
 
-Two rules exist because of past lapses: the goal file is written to disk, committed, pushed and opened as a ready pull
-request when the run ends (user 2026-11-29: "Update the skill to actually write the prompt and open a pr set to ready
+Two rules exist because of past lapses: the goal file is written to disk, committed and pushed when the run ends, without its own pull request (user 2026-12-24;
+it goes out with the first item's pull request). The earlier rule was (user 2026-11-29: "Update the skill to actually write the prompt and open a pr set to ready
 when done"; before that the goal was only text and nothing was saved); the goal runner is never run without the user's
 word; and a function or file is cited only after it has been read. A run never edits this file.
 
@@ -191,10 +191,11 @@ otherwise this one:
     change only the goal: this file is never edited by a run. Report "Dry run: <kind> → <skill>; N findings; M applied
     to the goal", naming each change.
 18. **Deliver.** Write the goal file to its path and run the project's formatter on it. Commit it alone on the
-    session branch (the project's attribution and commit rules apply), push, and open a pull request marked **ready**,
-    not draft (the project's PR template and body rules apply; where a PR for the branch is already open, mark it ready
-    instead). Do not run the goal runner, merge, or enable auto-merge without the user's word. Reply with the goal as
-    text, the file path and the PR link. If push or PR creation is refused, say so and stop; never work around it.
+    session branch (the project's attribution and commit rules apply). Open no pull request for the goal file alone:
+    it goes out with the first item's pull request. If the user runs the goal in this session, do not push before that
+    item is done; otherwise push the branch so the file is not lost. Do not run the goal runner, merge, or enable
+    auto-merge without the user's word. Reply with the goal as text and the file path. If a push is refused, say so and
+    stop; never work around it.
 
 ## Done when
 
@@ -206,4 +207,4 @@ otherwise this one:
 - [ ] Every check has its statement, `- Command:` or `- Evidence:`, and `- Fix agent:` on separate lines.
 - [ ] Skill-step overrides and unknown facts were asked, not assumed.
 - [ ] The dry run ran and every finding that applies is in the goal and named in the reply.
-- [ ] The goal file is on disk, committed and pushed, and a ready (not draft) pull request is open; the goal runner was not run without the user's word, and this file was not edited by the run.
+- [ ] The goal file is on disk and committed (pushed unless the goal is run now), with no pull request of its own; the goal runner was not run without the user's word, and this file was not edited by the run.

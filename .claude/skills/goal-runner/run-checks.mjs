@@ -39,6 +39,10 @@ function parseChecks(markdown) {
   return checks;
 }
 
+// End-to-end commands are never run (user 2026-12-24). The whole check is skipped, combined commands included.
+const E2E =
+  /\b(playwright|cypress|detox)\s+test\b|\bmaestro\s+test\b|\btest:(web-)?e2e\b|find-it[\w-]*\.mjs|\bpnpm\s+(run\s+)?(regress|browser:capture)\b/;
+
 const name = basename(goalPath, '.md');
 const checks = parseChecks(readFileSync(goalPath, 'utf8'));
 if (checks.length === 0) {
@@ -56,6 +60,17 @@ const results = checks.map((check) => {
       pass: null,
       status: 'manual',
       tail: check.evidence ?? '',
+    };
+  }
+  if (E2E.test(check.command)) {
+    return {
+      id: check.id,
+      statement: check.statement,
+      command: check.command,
+      exitCode: null,
+      pass: null,
+      status: 'SKIP',
+      tail: 'not run (e2e)',
     };
   }
   console.error(`[${check.id}] ${check.command}`);
