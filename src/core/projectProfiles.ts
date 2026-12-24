@@ -441,7 +441,14 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
         sharedPins: shared.pins.get(item.id),
         room: project.room,
       }).model;
-    for (const r of cutlist(model, item.design.materials)) {
+    // A shared side with a common bottom or top had its holes moved again (N598): no "owned" mark from before N599 is
+    // carried onto this piece's boards (A24-059).
+    const uncertain = shared.pins.has(item.id) && common.plans.size > 0;
+    for (const row of cutlist(model, item.design.materials)) {
+      const r =
+        uncertain && row.old
+          ? { ...row, old: row.old.map((o) => ({ ...o, kept: 0, moved: o.kept + o.moved })) }
+          : row;
       const mat = item.design.materials.find((m) => m.id === r.materialId)!;
       const id = materialKey(mat);
       const key = [
