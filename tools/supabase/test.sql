@@ -1,5 +1,5 @@
 -- Server rules of ADR-128, ADR-130 and ADR-132, checked on a plain PostgreSQL with tools/supabase/stub-auth.sql.
--- Run: bash tools/supabase/test-sql.sh  (needs PostgreSQL 15+; not part of CI). Any failed check raises.
+-- Run: bash tools/supabase/test-sql.sh  (needs PostgreSQL 15+; CI job `sql`). Any failed check raises.
 \set ON_ERROR_STOP on
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
                               ('00000000-0000-0000-0000-00000000000b', 'b@example.com');

@@ -16,12 +16,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # A pull request whose latest commit ships an ADR ("Ship ADR-NNN: … — mark implemented") only moves docs and is
-  # merged straight away (user rule 2026-10-29); `verify` is skipped for it. Pushes to main always run.
+  # A pull request whose latest commit ships an ADR ("Ship ADR-NNN: … — mark implemented") and whose changed files are
+  # all docs only moves docs and is merged straight away (user rule 2026-10-29); `verify` is skipped for it. The same
+  # commit on a pull request that changes anything else gets the full run (audit A24-012). Pushes to main always run.
   ship-check:
     runs-on: ubuntu-latest
     outputs:
-      skip: ${{ steps.msg.outputs.skip }}
+      skip: ${{ steps.docs.outputs.skip }}
       docs_only: ${{ steps.docs.outputs.docs_only }}
       core_only: ${{ steps.docs.outputs.core_only }}
     steps:
@@ -31,12 +32,12 @@ jobs:
           EVENT: ${{ github.event_name }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          skip=false
+          ship=false
           if [ "$EVENT" = pull_request ]; then
             subject=$(gh api "repos/${{ github.repository }}/commits/$SHA" --jq '.commit.message' | head -n 1)
-            case "$subject" in "Ship ADR-"*) skip=true ;; esac
+            case "$subject" in "Ship ADR-"*) ship=true ;; esac
           fi
-          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "ship=$ship" >> "$GITHUB_OUTPUT"
 
       # ADR-197: a pull request that touches only these docs runs format:check and docs:check, not lint, typecheck,
       # tests or the build. The app bundles docs/adr/GAPS.md, and tests read docs/catalog.md,
@@ -51,6 +52,7 @@ jobs:
           REPO: ${{ github.repository }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          SHIP: ${{ steps.msg.outputs.ship }}
         run: |
           # BEGIN docs-only matcher
           docs_only_path() {
@@ -91,17 +93,37 @@ jobs:
             if [ "$core" -gt 0 ] && [ "$n" -lt 300 ]; then echo true; else echo false; fi
           }
           # END core-only matcher
+          # A24-012: a "Ship ADR-" head skips the checks only when every changed path is a doc the ship step moves or
+          # edits: the docs-only ones and docs/adr-done/ADR-*.md, deleted and renamed ones included.
+          # BEGIN ship-only matcher
+          ship_only_list() {
+            local n=0 f
+            while IFS= read -r f; do
+              [ -n "$f" ] || continue
+              n=$((n + 1))
+              f=${f#deleted:}
+              case "$f" in
+                docs/adr-done/ADR-*.md) ;;
+                *) docs_only_path "$f" || { echo false; return; } ;;
+              esac
+            done
+            if [ "$n" -gt 0 ] && [ "$n" -lt 300 ]; then echo true; else echo false; fi
+          }
+          # END ship-only matcher
           docs_only=false
           core_only=false
+          skip=false
           if [ "$EVENT" = pull_request ] &&
             files=$(gh api "repos/$REPO/compare/$BASE...$HEAD" --paginate --jq '.files[] |
               if .status == "removed" then "deleted:" + .filename
               else .filename, (.previous_filename // empty | "deleted:" + .) end'); then
             docs_only=$(printf '%s\n' "$files" | docs_only_list)
             core_only=$(printf '%s\n' "$files" | core_only_list)
+            if [ "$SHIP" = true ]; then skip=$(printf '%s\n' "$files" | ship_only_list); fi
           fi
           echo "docs_only=$docs_only" | tee -a "$GITHUB_OUTPUT"
           echo "core_only=$core_only" | tee -a "$GITHUB_OUTPUT"
+          echo "skip=$skip" | tee -a "$GITHUB_OUTPUT"
 
   # User decision 2026-11-10: a ship pull request skips `checks`, so it still runs the docs check here; that check
   # also blocks the retired third-party agent tool's name from returning.
@@ -203,6 +225,18 @@ jobs:
         if: env.CORE_ONLY == 'true'
         run: pnpm test --changed "$(git rev-parse HEAD^1)" --passWithNoTests --shard=${{ matrix.shard }}/3
 
+      # A24-015: the tests that read source files instead of importing them (layer, network and dead-code scans) are not
+      # found by `--changed`, so a core-only pull request also runs every test that reads files.
+      - name: test (source scans, core-only change)
+        if: env.CORE_ONLY == 'true'
+        run: |
+          # BEGIN source-scan selection
+          scans=$(grep -rlE 'readFileSync|readdirSync|helpers/sourceFiles|import\.meta\.glob|\?raw' \
+            tests packages/*/tests --include='*.test.ts' --include='*.test.tsx' --exclude-dir=find-it)
+          # END source-scan selection
+          test -n "$scans"
+          pnpm test $scans --shard=${{ matrix.shard }}/3
+
       - name: test
         if: env.CORE_ONLY != 'true'
         run: pnpm test --shard=${{ matrix.shard }}/3
@@ -245,10 +279,21 @@ jobs:
         env:
           REQUIRE_DIST: '1'
 
+  # A24-027: the server rules of the migrations (row-level security, revokes, share and size caps) on a throwaway
+  # PostgreSQL; the runner image ships PostgreSQL under /usr/lib/postgresql.
+  sql:
+    needs: ship-check
+    if: needs.ship-check.outputs.skip != 'true' && needs.ship-check.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: bash tools/supabase/test-sql.sh
+
   # The one check that merge rules and the babysit skill wait on (ADR-197): green only when every job above passed,
   # or, for a docs-only change, when `checks` passed and the tests and build were skipped.
   verify:
-    needs: [ship-check, checks, test, build, id-check]
+    needs: [ship-check, checks, test, build, sql, id-check]
     if: always() && needs.ship-check.outputs.skip != 'true'
     runs-on: ubuntu-latest
 
@@ -258,10 +303,11 @@ jobs:
           CHECKS: ${{ needs.checks.result }}
           TEST: ${{ needs.test.result }}
           BUILD: ${{ needs.build.result }}
+          SQL: ${{ needs.sql.result }}
           IDS: ${{ needs.id-check.result }}
           DOCS_ONLY: ${{ needs.ship-check.outputs.docs_only }}
         run: |
-          echo "ship-check=$SHIP_CHECK checks=$CHECKS test=$TEST build=$BUILD ids=$IDS docs_only=$DOCS_ONLY"
+          echo "ship-check=$SHIP_CHECK checks=$CHECKS test=$TEST build=$BUILD sql=$SQL ids=$IDS docs_only=$DOCS_ONLY"
           ok() { [ "$1" = success ] || { [ "$DOCS_ONLY" = true ] && [ "$1" = skipped ]; }; }
-          [ "$SHIP_CHECK" = success ] && [ "$CHECKS" = success ] && ok "$TEST" && ok "$BUILD" &&
+          [ "$SHIP_CHECK" = success ] && [ "$CHECKS" = success ] && ok "$TEST" && ok "$BUILD" && ok "$SQL" &&
             { [ "$IDS" = success ] || { [ "$GITHUB_EVENT_NAME" = push ] && [ "$IDS" = skipped ]; }; }

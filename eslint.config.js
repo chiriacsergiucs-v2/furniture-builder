@@ -44,6 +44,19 @@ const VIEWER = {
   regex: '^(\\.\\./)+ui(/|$)',
   message: 'The 3D viewer imports nothing from src/ui (ADR-014, ADR-219, ADR-230).',
 };
+// src/shared imports nothing from the app; persist sits below the store, the store below the screens (ADR-219).
+const SHARED = {
+  regex: '^\\.\\./',
+  message: 'src/shared imports nothing from the app (ADR-219).',
+};
+const PERSIST = {
+  regex: '^(\\.\\./)+(store|ui|viewer)(/|$)',
+  message: 'src/persist imports nothing from the store, src/ui or the viewer (ADR-219, ADR-223).',
+};
+const STORE = {
+  regex: '^(\\.\\./)+(ui|viewer)(/|$)',
+  message: 'src/store imports nothing from src/ui or the viewer (ADR-219).',
+};
 const restrict = (patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
 
 export default tseslint.config(
@@ -73,6 +86,9 @@ export default tseslint.config(
     rules: restrict(APP),
   },
   { files: ['src/viewer/**/*.{ts,tsx}'], rules: restrict([...APP, VIEWER]) },
+  { files: ['src/shared/**/*.{ts,tsx}'], rules: restrict([...APP, SHARED]) },
+  { files: ['src/persist/**/*.{ts,tsx}'], rules: restrict([...APP, PERSIST]) },
+  { files: ['src/store/**/*.{ts,tsx}'], rules: restrict([...APP, STORE]) },
   // Vite-only module syntax stays in the data loaders (ADR-219). Allowance: src/ui/Gaps.tsx reads the gaps ledger
   // as text (G-503).
   {
