@@ -150,6 +150,10 @@ describe('A24-059: owned marks saved before N599', () => {
     const split = applyOwned(rows, { [oldKey]: was.kept + was.moved }, d.materials);
     expect(split.marks).toEqual({ [key(d, r)]: was.kept, [oldKey]: was.moved });
     expect(split.unmatched).toEqual([{ key: oldKey, count: was.moved }]);
+    // More marks than boards: the excess is dropped, so a cleared mark does not come back at the next read.
+    const over = applyOwned(rows, { [oldKey]: was.kept + was.moved + 3 }, d.materials);
+    const cleared = withOwned(over.marks, key(d, r), 0);
+    expect(applyOwned(rows, cleared, d.materials).owned).toEqual([]);
     // Clearing through the carried marks leaves only the moved board's mark.
     expect(withOwned(split.marks, key(d, r), 0)).toEqual({ [oldKey]: was.moved });
   });
