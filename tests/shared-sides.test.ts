@@ -260,6 +260,20 @@ const bothFaces = (x: Panel) => {
   return faces.length === 2 && !on(faces[0]).some((h) => on(faces[1]).includes(h));
 };
 
+/** Every row of pin holes in the room has one facing it at the same heights, so the shelves lie level (G-739). */
+const level = (p: Project) => {
+  const rows = modelOf(p).flatMap((x) =>
+    (x.pinRows ?? []).map((r) => ({ face: r.face, at: r.holes.map((h) => h + x.box.y).join() })),
+  );
+  const facing = (sign: string, axis: string) =>
+    rows
+      .filter((r) => r.face === sign + axis)
+      .map((r) => r.at)
+      .sort();
+  expect(rows.length).toBeGreaterThan(0);
+  for (const axis of ['x', 'z']) expect(facing('+', axis)).toEqual(facing('-', axis));
+};
+
 describe('shared sides on every wall', () => {
   it('a pair turned 90, 180 or 270 degrees keeps its two outer sides and one at the joint', () => {
     for (const r of [0, 90, 180, 270] as const) {
@@ -391,6 +405,7 @@ describe('shared sides with L-shape corners and desk drawer units (G-421)', () =
     for (const side of ['left', 'right'] as const) {
       const q = linked(round(side, true));
       const [A, L, B] = q.items;
+      level(q);
       expect(codes(q)).not.toContain('pin-rows-no-panel');
       const both = [A, L, B].map((i) => of(q, i.id, 'side').filter(bothFaces).length);
       // Wing A holds the loose shelves; the side-wall wing's are fixed.
@@ -500,6 +515,7 @@ describe('shared sides with L-shape corners and desk drawer units (G-421)', () =
     const right = of(q, A.id, 'side').find((s) => s.box.x === 582)!;
     const left = of(q, B.id, 'side').find((s) => s.box.x === 2200)!;
     expect([bothFaces(right), bothFaces(left)]).toEqual([true, true]);
+    level(q);
     // The unit's side starts in front of its back, the cabinet's at the wall: the rows line up in the room.
     expect(rear(right, '+x')).toBe(rear(inL, '-x'));
     expect(rear(left, '-x')).toBe(rear(inR, '+x'));
@@ -557,6 +573,7 @@ describe('shared sides with L-shape corners and desk drawer units (G-421)', () =
       const q = linked(p);
       expect(sideRows(p) - sideRows(q)).toBe(1);
       expect(of(q, q.items[0].id, 'side')).toHaveLength(3);
+      level(q);
       expect(errors(q)).toEqual(errors(p));
       expect(of(q, q.items[0].id, 'side').filter((s) => s.pinRows?.length)).toHaveLength(1);
     }

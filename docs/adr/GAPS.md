@@ -1541,15 +1541,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
 - Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).
 
-### G-739: Shelf pin holes differ between left and right side
-
-- Status: Open
-- Origin: G-421 work, 2026-12-24, found and not fixed
-- Missing: Adjustable-shelf pin holes sit 16 mm higher on a cabinet's right side than on its left (from the code and its tests), so a shelf may not sit level.
-- Request: Not a quote: found while building G-421.
-- Questions: none
-- Suggested pick: Prove with a test on the pin positions of both sides, then make both sides use the same floor reference.
-
 ### G-740: Shared-side pin rows with a common bottom
 
 - Status: Open

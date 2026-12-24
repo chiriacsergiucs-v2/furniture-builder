@@ -182,8 +182,8 @@ export interface FurnitureModel {
   /** Overall bounding box including fronts. */
   bounds: Box;
   /**
-   * Shelf-pin rows this cabinet needs on the neighbour's side it shares (ADR-190), measured as on that side: face
-   * `-x`, rows from its rear edge, holes from its bottom edge. Absent = none.
+   * Shelf-pin rows this cabinet needs on the neighbour's side it shares (ADR-190): face `-x`, rows from that side's
+   * rear edge, holes above this piece's base, as the neighbour's side may stand on another edge. Absent = none.
    */
   sharedPins?: PinRows[];
 }

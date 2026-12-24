@@ -25,6 +25,8 @@ export interface SharedBuild {
   keepRight?: boolean;
   /** A desk (ADR-207): the ends whose gable or drawer-unit side it leaves out, the cabinet's side serving. */
   gable?: { left?: boolean; right?: boolean };
+  /** The left neighbour's shelf-pin holes on the side they share, above this piece's base (G-739). */
+  taken?: Mm[];
 }
 
 /** Does the piece leave a side out? Its own outline is then the one built without sharing. */
@@ -351,23 +353,66 @@ export function sharedBuilds(project: Project): {
       }
     }
   }
-  // The rows each member that leaves a side out needs on the neighbour's, measured from that side's rear edge.
+  const itemOf = (id: string) => project.items.find((x) => x.id === id)!;
+  const built = (id: string) => placeItem(itemOf(id), { shared: builds.get(id) }).model;
+  // How far the first piece's base stands above the second's.
+  const above = (a: string, b: string) => itemOf(a).position.y - itemOf(b).position.y;
+  // Left to right, each member's pins keep clear of its left neighbour's on the other face of their side (G-739).
+  for (const j of leftToRight(joints)) {
+    const holes =
+      j.kept === 'left'
+        ? endSide(built(j.left).panels, itemOf(j.left).design, 'right')
+        : { box: { y: 0 }, pinRows: built(j.left).sharedPins?.filter((r) => r.face === '-x') };
+    const up = (holes?.box.y ?? 0) + above(j.left, j.right);
+    const taken = (holes?.pinRows ?? []).flatMap((r) => r.holes.map((h) => h + up));
+    if (taken.length) builds.set(j.right, { ...builds.get(j.right), taken });
+  }
+  // The rows each member that leaves a side out needs on the neighbour's, measured from that side's rear edge and the
+  // neighbour's base.
   for (const j of joints) {
     const [from, to, face] =
       j.kept === 'left' ? ([j.right, j.left, '+x'] as const) : ([j.left, j.right, '-x'] as const);
-    const it = project.items.find((x) => x.id === from)!;
-    const rows = (placeItem(it, { shared: builds.get(from) }).model.sharedPins ?? [])
+    const rows = (built(from).sharedPins ?? [])
       .filter((r) => r.face === face)
-      .map((r) => (j.rear ? { ...r, rows: r.rows.map((z) => z + j.rear) } : r));
+      .map((r) => ({
+        ...r,
+        rows: r.rows.map((z) => z + j.rear),
+        holes: r.holes.map((h) => h + above(from, to)),
+      }));
     if (rows.length) pins.set(to, [...(pins.get(to) ?? []), ...rows]);
   }
   return { builds, pins, diagnostics };
 }
 
+/** Joints so that each member's left one comes before its right one, over all the lists. */
+function leftToRight(joints: readonly Joint[]): Joint[] {
+  const left = [...joints];
+  const out: Joint[] = [];
+  while (left.length) {
+    const i = left.findIndex((j) => !left.some((k) => k !== j && k.right === j.left));
+    out.push(...left.splice(Math.max(0, i), 1));
+  }
+  return out;
+}
+
+/** The side-wall wing's end of an L-shape, whose side stands across the side wall. */
+const wingEnd = (d: Design) => {
+  const q = d.product;
+  return q.kind === 'corner' && q.params.variant === 'l-shape' ? q.params.side : null;
+};
+
+/** A piece's outermost side at an end (local panels); an L-shape's side-wall end is its one side across that wall. */
+function endSide(panels: Panel[], design: Design, end: 'left' | 'right'): Panel | undefined {
+  const axis = wingEnd(design) === end ? 'z' : 'x';
+  const sides = panels.filter((p) => p.role === 'side' && p.thicknessAxis === axis);
+  const xs = sides.map((p) => p.box.x);
+  return sides.find((p) => p.box.x === (end === 'left' ? Math.min(...xs) : Math.max(...xs)));
+}
+
 /**
  * A member's shared sides with the pin rows its neighbours need on them (local panels, before placing): face `-x` on its
- * left end, `+x` on its right (G-421). The end is its outermost side; an L-shape's side-wall end is its one side
- * across the side wall, whose outer face is `+z`.
+ * left end, `+x` on its right (G-421), an L-shape's side-wall end `+z`. The rows' holes are above the piece's base; on
+ * the side they are measured from its bottom edge (G-739).
  */
 export function withSharedPins(
   panels: Panel[],
@@ -375,19 +420,17 @@ export function withSharedPins(
   design: Design,
 ): Panel[] {
   if (!rows?.length) return panels;
-  const q = design.product;
-  const wing = q.kind === 'corner' && q.params.variant === 'l-shape' ? q.params.side : null;
   let out = panels;
   for (const end of ['left', 'right'] as const) {
     const own = rows.filter((r) => r.face === (end === 'left' ? '-x' : '+x'));
     if (!own.length) continue;
-    const side = wing === end;
-    const sides = out.filter((p) => p.role === 'side' && p.thicknessAxis === (side ? 'z' : 'x'));
-    const xs = sides.map((p) => p.box.x);
-    const target = sides.find(
-      (p) => p.box.x === (end === 'left' ? Math.min(...xs) : Math.max(...xs)),
-    );
-    const add = side ? own.map((r): PinRows => ({ ...r, face: '+z' })) : own;
+    const target = endSide(out, design, end);
+    if (!target) continue;
+    const add = own.map((r): PinRows => ({
+      ...r,
+      face: wingEnd(design) === end ? '+z' : r.face,
+      holes: r.holes.map((h) => h - target.box.y),
+    }));
     out = out.map((p) => (p === target ? { ...p, pinRows: [...(p.pinRows ?? []), ...add] } : p));
   }
   return out;

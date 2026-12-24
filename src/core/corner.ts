@@ -451,8 +451,10 @@ export function buildCorner(
   materials: Map<string, Material>,
   /** Its right end keeps the side a desk's drawer unit shares (G-421). */
   keepRight = false,
+  /** The left neighbour's pin holes on the side it shares (G-739). */
+  taken?: readonly Mm[],
 ): PartialModel {
-  const out = buildCornerUnit(p, id, materials, keepRight);
+  const out = buildCornerUnit(p, id, materials, keepRight, taken);
   if (p.mount === 'wall')
     out.hardware.push({
       nodeId: id,
@@ -491,6 +493,7 @@ function buildCornerUnit(
   id: string,
   materials: Map<string, Material>,
   keepRight: boolean,
+  taken?: readonly Mm[],
 ): PartialModel {
   const out: PartialModel = { panels: [], spaces: [], hardware: [], diagnostics: [] };
   const err = (code: DiagnosticCode, message: string) =>
@@ -518,7 +521,11 @@ function buildCornerUnit(
   const endR = p.shared?.right ? ('omit' as const) : keepRight ? ('keep' as const) : undefined;
   const backEnd = p.side === 'left' ? endR : endL,
     sideEnd = p.side === 'left' ? endL : endR;
-  const mirrored = p.side === 'right' && !!(endL || endR);
+  // The left end is the side-wall wing's here, or, mirrored, the back-wall end on the right.
+  const backTaken =
+      taken && p.side === 'right' ? { pinsTaken: { end: 'right' as const, at: taken } } : {},
+    sideTaken =
+      taken && p.side === 'left' ? { pinsTaken: { end: 'left' as const, at: taken } } : {};
 
   if (p.variant === 'blind') {
     const usable = p.width - p.blindWidth;
@@ -553,7 +560,7 @@ function buildCornerUnit(
       productNodeId: id,
       origin: { x: p.blindWidth, y: 0, z: 0 },
       sharedEnds: { right: backEnd },
-      mirrored,
+      ...backTaken,
     });
     const local: PartialModel = { panels: [], spaces: [], hardware: [], diagnostics: [] };
     merge(local, blind);
@@ -603,14 +610,14 @@ function buildCornerUnit(
     productNodeId: id,
     frontTrim: { left: doorStart - r },
     sharedEnds: { right: backEnd },
-    mirrored,
+    ...backTaken,
   });
   const bLocal = buildCabinet(carcass(p, wb, p.wingInterior), materials, {
     idPrefix: `${id}/b:`,
     productNodeId: id,
     omitSide: 'right',
     sharedEnds: { left: sideEnd },
-    mirrored,
+    ...sideTaken,
     noPinSide: tx(
       'The side-wall wing has no side at the corner, so its shelves cannot rest on pins; make them fixed.',
     ),

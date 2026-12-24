@@ -100,8 +100,8 @@ export const ru_core2 = {
     'С одной стороны этого отсека нет панели, поэтому полки не могут лежать на полкодержателях; сделайте их неподвижными.',
   'Shelves {d} mm deep are too shallow for two pin rows {s} mm from their edges.':
     'Полки глубиной {d} мм слишком мелкие для двух рядов полкодержателей в {s} мм от краёв.',
-  'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom on one side. Make the shelves fixed or the space taller.':
-    'Высота отсека {h} мм: с одной стороны нет места для отверстий под полкодержатели с отступом {c} мм от верха и низа. Сделайте полки неподвижными или отсек выше.',
+  'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom. Make the shelves fixed or the space taller.':
+    'Высота отсека {h} мм: нет места для отверстий под полкодержатели с отступом {c} мм от верха и низа. Сделайте полки неподвижными или отсек выше.',
   '{n|# desk|# desks}': '{n|# письменный стол|# письменных стола|# письменных столов}',
   '{n|# wardrobe|# wardrobes}': '{n|# шкаф|# шкафа|# шкафов}',
   '{n|# bookcase|# bookcases}': '{n|# книжный шкаф|# книжных шкафа|# книжных шкафов}',

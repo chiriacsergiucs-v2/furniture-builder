@@ -508,6 +508,25 @@ function check(d: Design): string[] {
   for (const p of P)
     if (!FRONT.has(p.role) && !onPins(p) && !P.some((q) => q !== p && touches(p.box, q.box)))
       probs.push(`floating ${p.id}`);
+  // Shelf pins (G-739): every row of holes has one facing it at the same heights above the floor, so shelves lie
+  // level, and holes from the two faces of a panel never meet.
+  const pins = P.flatMap((p) =>
+    (p.pinRows ?? []).map((r) => ({ p, face: r.face, at: r.holes.map((h) => h + p.box.y) })),
+  );
+  for (const a of ['x', 'z'] as const) {
+    const facing = (f: string) =>
+      pins
+        .filter((r) => r.face === f + a)
+        .map((r) => r.at.join())
+        .sort()
+        .join('|');
+    if (facing('+') !== facing('-')) probs.push(`pins-level ${a}`);
+  }
+  for (const r of pins)
+    for (const q of pins)
+      if (q.p === r.p && q.face !== r.face)
+        if (r.at.some((h) => q.at.some((k) => Math.abs(h - k) < 5)))
+          probs.push(`pins-meet ${r.p.id}`);
   // front gaps (cabinet only for outer reveal)
   const t = d.materials.find((m) => m.id === 'body')!.thickness;
   const lo = (n: number) => Math.floor(n / 2),

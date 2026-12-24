@@ -3,7 +3,7 @@ import { t as tx } from '@furniture-builder/i18n';
 import { buildCabinet, type PartialModel } from './cabinet';
 import { pedestalRoot } from './design';
 import { box } from './geometry';
-import type { CabinetParams, DeskParams, Material, Panel } from './types';
+import type { CabinetParams, DeskParams, Material, Mm, Panel } from './types';
 
 /**
  * Desk = worktop + supports. Supports are panel gables or drawer pedestals; a pedestal is a real
@@ -39,6 +39,8 @@ export function buildDesk(
   p: DeskParams,
   deskId: string,
   materials: Map<string, Material>,
+  /** The left neighbour's pin holes on the side it shares (G-739). */
+  taken?: readonly Mm[],
 ): PartialModel {
   const out: PartialModel = { panels: [], spaces: [], hardware: [], diagnostics: [] };
   const err = (code: DiagnosticCode, message: string) =>
@@ -112,6 +114,7 @@ export function buildDesk(
         idPrefix: `${deskId}/ped-left:`,
         productNodeId: deskId,
         ...(omit.left ? { sharedEnds: { left: 'omit' as const } } : {}),
+        ...(taken ? { pinsTaken: { end: 'left' as const, at: taken } } : {}),
       }),
     );
   else if (!omit.left)

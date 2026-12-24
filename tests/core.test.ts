@@ -876,9 +876,9 @@ describe('review fixes (2026-10-22)', () => {
       const [a, b] = div.pinRows!;
       expect(a.face).not.toBe(b.face);
       expect(a.holes.filter((h) => b.holes.includes(h))).toEqual([]);
+      // One 32 mm grid above the floor, the divider's second face 16 mm higher (G-739).
       for (const r of div.pinRows!)
-        for (const h of r.holes)
-          expect((((h - (r.face === '+x' ? 0 : 16)) % 32) + 32) % 32).toBe(0);
+        for (const h of r.holes) expect((h + div.box.y - (r.face === '-x' ? 0 : 16)) % 32).toBe(0);
     }
   });
   it('pin rows sit 37 mm inside the shelves themselves, not the panel edges', () => {
@@ -970,17 +970,16 @@ describe('review fixes (2026-10-22)', () => {
 });
 
 describe('adjustable shelves in a short space (fuzz finding 2026-10-23)', () => {
-  it('when pin holes fit on only one side, it is an error instead of a shelf resting on one edge', () => {
+  const short = (h: number) => {
     const d = templates.find((t) => t.id === 'bookcase')!.create();
     if (d.product.kind !== 'cabinet') throw new Error('cabinet');
-    // A 141 mm space between dividers: room for a +x hole at 64 mm but none on the −x grid (16 + 32k).
     d.product.params.interior = {
       id: 'r',
       kind: 'split',
       axis: 'y',
       sizes: [
         { mode: 'fr', value: 1 },
-        { mode: 'mm', value: 141 },
+        { mode: 'mm', value: h },
       ],
       children: [
         { id: 'top', kind: 'empty' },
@@ -1002,6 +1001,21 @@ describe('adjustable shelves in a short space (fuzz finding 2026-10-23)', () => 
       ],
     };
     const m = buildModel(d);
-    expect(m.diagnostics.find((x) => x.code === 'pin-rows-short')?.severity).toBe('error');
+    const rows = m.panels.filter((p) => p.role === 'divider' && p.pinRows);
+    return {
+      severity: m.diagnostics.find((x) => x.code === 'pin-rows-short')?.severity,
+      holes: rows.map((p) => p.pinRows!.map((r) => r.holes.map((h) => h + p.box.y))),
+    };
+  };
+  it('one hole that fits is drilled at the same height on both sides (G-739)', () => {
+    // 141 mm: before, room for a hole on the +x grid and none on the −x one, an error.
+    const { severity, holes } = short(141);
+    expect(severity).toBeUndefined();
+    expect(holes).toHaveLength(2);
+    expect(holes[0][0]).toHaveLength(1);
+    expect(holes[1]).toEqual(holes[0]);
+  });
+  it('when no pin hole fits, it is an error and neither side is drilled', () => {
+    expect(short(127)).toEqual({ severity: 'error', holes: [] });
   });
 });
