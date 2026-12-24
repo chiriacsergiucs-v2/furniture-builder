@@ -9,6 +9,7 @@ import { cutlist, drillingOnScreen, type CutRow } from '../src/core/cutlist';
 import { SCHEMA_VERSION, templates, validateDesign } from '../src/core/design';
 import { applyOwned, ownedKey, withOwned } from '../src/core/owned';
 import { drillingRo } from '../src/core/ro';
+import { makeItem, newProject, projectCutlist, type Project } from '../src/core/project';
 import { familySize } from '../src/core/roomFamilies';
 import { suggestRoomMixes } from '../src/core/roomfill';
 import { shapeOutline, type Room } from '../src/core/room';
@@ -155,5 +156,22 @@ describe('A24-059: owned marks saved before N599', () => {
     expect(applyOwned(rows, cleared, d.materials).owned).toEqual([]);
     // Clearing through the carried marks leaves only the moved board's mark.
     expect(withOwned(split.marks, key(d, r), 0)).toEqual({ [oldKey]: was.moved });
+  });
+
+  it('carries nothing onto a shared side under a common bottom (N598 moved its holes again)', () => {
+    const p = newProject('Shared');
+    const items = [0, 600].map((x) => ({
+      ...makeItem(p, shelved().d),
+      position: { x, y: 0, z: 0 },
+    }));
+    const ids = items.map((i) => i.id);
+    const linked: Project = { ...p, items, sharedSides: [{ id: 's', itemIds: ids }] };
+    const kept = (q: Project) =>
+      projectCutlist(q)
+        .flatMap((r) => r.old ?? [])
+        .reduce((n, o) => n + o.kept, 0);
+    expect(kept(linked)).toBeGreaterThan(0);
+    const under: Project = { ...linked, common: [{ id: 'b', kind: 'bottom', itemIds: ids }] };
+    expect(kept(under)).toBeLessThan(kept(linked));
   });
 });
