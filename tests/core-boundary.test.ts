@@ -65,6 +65,12 @@ function violation(file: string, spec: string): string | null {
     return 'deep import into a workspace package';
   // ADR-230: the viewer imports nothing from src/ui (no allowance).
   if (file.startsWith('src/viewer/') && /^src\/ui(\/|$)/.test(target)) return 'viewer imports ui';
+  if (file.startsWith('src/shared/') && !bare && !target.startsWith('src/shared/'))
+    return 'shared imports the app';
+  if (file.startsWith('src/persist/') && /^src\/(store|ui|viewer)(\/|$)/.test(target))
+    return 'persist imports a layer above it';
+  if (file.startsWith('src/store/') && /^src\/(ui|viewer)(\/|$)/.test(target))
+    return 'store imports the screens';
   return null;
 }
 
@@ -112,6 +118,14 @@ describe('layer boundaries (ADR-219)', () => {
     expect(violation('src/ui/a.tsx', '@furniture-builder/nesting/src/place')).not.toBeNull();
     expect(violation('src/ui/a.tsx', '../../packages/nesting/src/place')).not.toBeNull();
     expect(violation('src/viewer/a.tsx', '../ui/x')).not.toBeNull();
+    expect(violation('src/shared/a.ts', '../core/types')).not.toBeNull();
+    expect(violation('src/shared/a.ts', './planDrag')).toBeNull();
+    expect(violation('src/persist/a.ts', '../store/useView')).not.toBeNull();
+    expect(violation('src/persist/a.ts', '../ui/x')).not.toBeNull();
+    expect(violation('src/persist/a.ts', '../core/types')).toBeNull();
+    expect(violation('src/store/a.ts', '../ui/x')).not.toBeNull();
+    expect(violation('src/store/a.ts', '../viewer/x')).not.toBeNull();
+    expect(violation('src/store/a.ts', '../persist/db')).toBeNull();
     expect(violation('src/viewer/a.tsx', '../ui/planDrag')).not.toBeNull();
     expect(violation('src/viewer/a.tsx', '../ui/CountStepper')).not.toBeNull();
     expect(violation('src/viewer/a.tsx', '../store/useView')).toBeNull();

@@ -87,9 +87,10 @@ describe('template catalog (ADR-032, ADR-033, ADR-039)', () => {
   it('a ready family starts with an insertable default; reference families stay out of Start from', () => {
     for (const f of catalogFamilies.filter((x) => x.support === 'ready'))
       expect(insertable(f.variants[0]), f.id).toBe(true);
-    const start = startFamilies().map((f) => f.id);
-    for (const f of catalogFamilies.filter((x) => x.support === 'reference'))
-      expect(start).not.toContain(f.id);
+    // No shipped family is `reference`, so one is made from a ready one: only its support differs.
+    const ready = catalogFamilies.find((x) => x.support === 'ready')!;
+    expect(startFamilies([ready])).toEqual([ready]);
+    expect(startFamilies([{ ...ready, support: 'reference' }])).toEqual([]);
   });
   it('a variant with unmet requirements cannot be inserted, and says what it waits for', () => {
     const waiting = catalogFamilies.flatMap((f) =>

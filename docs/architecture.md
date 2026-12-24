@@ -10,13 +10,14 @@
                           │
  src/core (pure TS)       ▼
   design.ts  Design doc, templates, tree ops, validateDesign
-  build.ts   buildModel: cabinet|desk ─► panels/spaces/hardware ─► independent checks
+  build.ts   buildModel: cabinet|desk|corner|panel|frame|panels ─► panels/spaces/hardware ─► independent checks
   cabinet.ts carcass + recursive spaces (split/shelves/drawers/hanging/doors), front zones
   desk.ts    worktop/gables/modesty + pedestals via buildCabinet
+  corner.ts, panel.ts, frame.ts, panelset.ts  the other product kinds
   cutlist.ts grouping, edges L/W, grain, m², band metres, CSV, hardware summary
   geometry.ts boxes, overlap, distribute, cutDimensions
                           │
- src/persist  Dexie `furniture-builder` v12 (db.ts:96-208): designs, projects, templates, ... (autosave, library, import/export)
+ src/persist  Dexie `furniture-builder` v13 (db.ts `version(…)` calls): designs, projects, templates, ... (autosave, library, import/export)
 ```
 
 Boundaries: `src/core` imports nothing from React, three or Dexie (ADR-013). `src/shared` (`planDrag.ts`, `renderSupport.ts`) holds code that `src/ui` and `src/viewer` both import and imports nothing from the app (ADR-219). Views never generate geometry
@@ -43,24 +44,27 @@ session with that access (retro 2026-10-26).
 
 ## Shell: places, modes and the phone sheet
 
-Checked in `src/ui/App.tsx`, `src/ui/SheetHandle.tsx`, `src/ui/shell/*`, `src/styles.css`.
+Checked in `src/ui/App.tsx`, `src/ui/shell/*`, `src/ui/SheetHandle.tsx`, `src/styles.css` (2026-12-24). Names, not line
+numbers, locate the code.
 
-- **Places.** `type Page = 'projects' | 'editor' | 'catalog' | 'gaps' | 'info'` (`App.tsx:159`). The location hash picks
-  the page (`pageFromHash`, `usePage`, `App.tsx:161-185`); the bare address is Projects. Catalog, Gaps and Info are
-  lazy chunks (`App.tsx:72-74`). Nav: `nav.places` inside `header.bar` (`App.tsx:619-664`), a bottom nav at ≤ 760 px
-  (`styles.css:4843`). Gaps and Info are reached from ⋯ More or by their hash.
-- **Modes.** `MODES = ['compose', 'build']` (`src/store/uiStore.ts:18`), the `.modes` radio group under the bar
-  (`App.tsx:831-858`). Hidden on phones (`styles.css:4915-4917`); there the bottom nav adds a Cut list place that sets
-  `build` and Editor sets `compose` (`App.tsx:633-654`, ADR-241).
-- **Editor layout.** `main.work.mode-<mode>` holds `aside.side` (the Compose panel) and the stage (`App.tsx:898-901`).
-  On a phone `.side` is the bottom sheet: a peek row (`SheetHandle` + `.sheet-peek` button), a `#sheet-slot` where
-  Settings and Material open (ADR-247), and `.side-body` (`App.tsx:902-926`).
-- **Sheet stops.** `peek` (56 px), `half` (40 % of the window height), `full` (to the bar and bottom nav): state in
-  `App.tsx:274-284`, heights in `SheetHandle.tsx:6-20`. Selecting a piece or space opens it to half
-  (`App.tsx:314-332`); `askSheet` in `uiStore` lets a project's Edit this piece ask for `full` (`src/ui/Project.tsx:510`).
-- **⋯ More.** `src/ui/shell/MoreMenu.tsx` (New, Files, language, Gaps, Info, with arrow-key navigation);
-  `ProjectsPage.tsx`, `LanguageMenu.tsx`, `files.ts` and `importFile.ts` sit beside it. What each of the last four does
-  beyond its imports: not checked.
+- **App.** `App` (`src/ui/App.tsx`) holds the page, the open dialog and the start-up work. It renders `AppBar`,
+  `ProjectsPage`, the lazy pages, `EditorWork` (kept mounted, hidden on other pages), the dialogs and `PrintHost`.
+- **Places.** `Page = 'projects' | 'editor' | 'catalog' | 'gaps' | 'info' | 'optimizer'` (`src/ui/shell/usePage.ts`). The
+  location hash picks the page; the bare address is Projects. Catalog, Gaps, Info and Optimizer are lazy chunks
+  (`App.tsx`). Nav: `nav.places` in `header.bar` (`src/ui/shell/AppBar.tsx`), a bottom nav on phones. Gaps, Info and the
+  optimizer are reached from ⋯ More or by their hash.
+- **Modes.** `MODES = ['compose', 'build']` (`src/store/uiStore.ts`); the control reads **Compose · Cut List**
+  (`ModeSwitch`, `AppBar.tsx`). On phones the bottom nav's **Editor** place sets `compose` and **Cut List** sets `build`
+  (ADR-241).
+- **Editor layout** (`src/ui/shell/EditorWork.tsx`). `main.work.mode-<mode>` holds `aside.side` (the Compose panel), the
+  stage (`StageTools`, the drawing and the 3D view) and `Output`. On a phone `.side` is the bottom sheet: a peek row
+  (`SheetHandle`, `.sheet-peek`, Checks chip, Results), `#sheet-slot` where Settings and Material open (ADR-247), and
+  `.side-body`.
+- **Sheet stops.** `peek` (56 px), `half` (60 % of the window height, ADR-314; `.side` max `60dvh` in `styles.css`) and
+  `full` (to the bar and bottom nav): state in `EditorWork.tsx`, heights in `stopHeights` (`SheetHandle.tsx`). Choosing a
+  piece or space opens it to half; `askSheet` (`uiStore`) lets a project's Edit this piece ask for `full`
+  (`src/ui/Project.tsx`).
+- **⋯ More.** `src/ui/shell/MoreMenu.tsx`; `LanguageMenu.tsx`, `files.ts` and `importFile.ts` sit beside it.
 - Layout detail and tokens: `docs/ui-design.md`.
 
 ## Packages (ADR-279)

@@ -14,7 +14,10 @@ jobs:
   pictures:
     runs-on: ubuntu-latest
     steps:
+      # No token on disk while downloaded files are processed (audit A24-071): only the push step gets it.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
           runtime: node@24
@@ -55,7 +58,7 @@ jobs:
           git checkout -b "$branch"
           git add public/sellers src/core/sellers/regency.json
           git commit -m "ADR-162: Regency board pictures ($(ls public/sellers/regency | wc -l) files, $(du -sh public/sellers/regency | cut -f1))"
-          git push -u origin "$branch"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
           gh pr create --base main --head "$branch" \
             --title "ADR-162: Regency board pictures" \
             --body "Board and worktop thumbnails downloaded, cropped and resized by the Seller pictures workflow (run ${{ github.run_id }}), and \`h: 1\` marked in \`src/core/sellers/regency.json\` for each picture saved." \

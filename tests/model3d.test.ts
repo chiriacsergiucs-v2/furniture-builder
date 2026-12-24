@@ -194,9 +194,17 @@ describe('3D model file check (ADR-076)', () => {
       }),
     );
     expect(sparse).toMatchObject({ ok: false });
+    // Seeded (mulberry32), so a failing case is the same on every run; the message names it.
+    let seed = 45;
+    const random = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
     for (let i = 0; i < 200; i++) {
-      const junk = cubeGlb().map((b) => (Math.random() < 0.05 ? (Math.random() * 256) | 0 : b));
-      expect(() => checkGltf('junk.glb', junk)).not.toThrow();
+      const junk = cubeGlb().map((b) => (random() < 0.05 ? (random() * 256) | 0 : b));
+      expect(() => checkGltf('junk.glb', junk), `corrupted copy ${i}`).not.toThrow();
     }
   });
   it('counts strips and instanced meshes', () => {

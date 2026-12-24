@@ -14,9 +14,47 @@ const built = existsSync(ASSETS);
  */
 const INDEX_BUDGET = Math.round(1_884_648 * 1.02);
 
+/**
+ * Raw bytes of everything loaded before first paint: `index`, the `App` and `autosave` chunks `main.tsx` imports at
+ * once, and all they import statically. Measured 2026-12-24 (`pnpm build`), + 2 % (audit A24-026).
+ */
+const STARTUP_BUDGET = Math.round(1_776_696 * 1.02);
+
+/** `roots` and every chunk they reach through static imports and re-exports. */
+function closure(files: string[], roots: RegExp[]): string[] {
+  const seen = new Set<string>();
+  const todo = roots.map((re) => {
+    const hits = files.filter((f) => re.test(f));
+    expect(hits, String(re)).toHaveLength(1);
+    return hits[0];
+  });
+  while (todo.length) {
+    const name = todo.pop()!;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const code = readFileSync(join(ASSETS, name), 'utf8');
+    for (const m of code.matchAll(/(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g))
+      todo.push(m[1]);
+  }
+  return [...seen];
+}
+
 describe('ADR-222 bundle boundary', () => {
   it.skipIf(built || !process.env.REQUIRE_DIST)('dist is required here', () => {
     throw new Error('dist/assets is missing: run pnpm build first');
+  });
+  it.skipIf(!built)('the startup graph (index, App, autosave) has no 3D engine or backend', () => {
+    const files = readdirSync(ASSETS);
+    const startup = closure(files, [/^index-.*\.js$/, /^App-.*\.js$/, /^autosave-.*\.js$/]);
+    expect(startup.filter((f) => /^(three|react-three|supabase)-/.test(f))).toEqual([]);
+    for (const name of startup) {
+      const code = readFileSync(join(ASSETS, name), 'utf8');
+      expect(code.includes('WebGLRenderer'), `three.js in ${name}`).toBe(false);
+      expect(code.includes('createClient'), `the Supabase client in ${name}`).toBe(false);
+    }
+    const bytes = startup.reduce((n, f) => n + statSync(join(ASSETS, f)).size, 0);
+    console.log(`startup graph: ${bytes} bytes (budget ${STARTUP_BUDGET}): ${startup.join(', ')}`);
+    expect(bytes).toBeLessThanOrEqual(STARTUP_BUDGET);
   });
   it.skipIf(!built)(built ? 'reads dist/assets' : 'skipped: run pnpm build first', () => {
     const files = readdirSync(ASSETS);
