@@ -1547,5 +1547,5 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Origin: Audit 2026-12-24 goal run
 - Missing: Live steps of batch 2: migrations 20261127 (if missing), 20261223 (G-725) and then 20261224 are not applied to the live project, so the privacy notice's daily Trash purge does not run; the assistant function deploy was skipped (no Supabase secrets in the repository). The seller-pictures and deploy-assistant workflow changes have not run for real
 - Request: run goal-runner on the audit ledger
-- Questions: Apply the three migrations in order and deploy the function? Keep the 500 active share links cap (A24-057)? Approve the new privacy, backup and size-refusal wording?
-- Suggested pick: Apply the migrations in order, then deploy the function; keep the cap and wording
+- Questions: Apply the three migrations in order and deploy the function? Owner 2026-12-24: the 500 active share links cap is kept and the new wording is approved.
+- Suggested pick: Apply the migrations in order, then deploy the function
