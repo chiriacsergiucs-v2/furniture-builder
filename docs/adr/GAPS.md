@@ -1540,3 +1540,12 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: “Fill the room” (user 2026-11-04)
 - Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
 - Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).
+
+### G-742: Audit 2026-12-24: live Supabase steps and owner approvals
+
+- Status: Open
+- Origin: Audit 2026-12-24 goal run
+- Missing: Live steps of batch 2: migrations 20261127 (if missing), 20261223 (G-725) and then 20261224 are not applied to the live project, so the privacy notice's daily Trash purge does not run; the assistant function deploy was skipped (no Supabase secrets in the repository). The seller-pictures and deploy-assistant workflow changes have not run for real
+- Request: run goal-runner on the audit ledger
+- Questions: Apply the three migrations in order and deploy the function? Keep the 500 active share links cap (A24-057)? Approve the new privacy, backup and size-refusal wording?
+- Suggested pick: Apply the migrations in order, then deploy the function; keep the cap and wording
