@@ -118,7 +118,10 @@ function carryOld(
       took += n;
     }
     if (!took) continue;
-    if (saved > took) marks.set(old, saved - took);
+    // Only as many stay under the old key as boards moved: a larger rest would be carried again at the next read, and
+    // could mark a board the user never owned or bring back a cleared mark.
+    const rest = Math.min(saved - took, g.moved);
+    if (rest > 0) marks.set(old, rest);
     else marks.delete(old);
     carried = true;
   }
