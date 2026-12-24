@@ -6427,3 +6427,13 @@ highest id in either file.
 - Request: Not a quote: found while building G-421.
 - Questions: none
 - Suggested pick: Prove with a test on the pin positions of both sides, then make both sides use the same floor reference.
+
+### G-740: Shared-side pin rows with a common bottom
+
+- Status: Done (N598)
+- Evidence: 2026-12-24, before the fixes a shared side's holes for its left neighbour stood 128 mm higher than on that cabinet's other side with a common bottom; the common bottom and common top cases of `tests/pin-rows.test.ts` pass now
+- Origin: G-421 work, 2026-12-24, found and not fixed
+- Missing: Pin rows of a shared side ignore a common bottom, so their heights would be off when both are on (from reading only).
+- Request: Not a quote: found while building G-421.
+- Questions: none
+- Suggested pick: Prove with a test, then offset by the common bottom.

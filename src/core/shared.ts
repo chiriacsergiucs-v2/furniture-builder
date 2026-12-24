@@ -11,6 +11,7 @@
  * row may run round the corner. Diagonal corners are refused.
  */
 import { t, tr } from '@furniture-builder/i18n';
+import type { CommonBuild } from './common';
 import { placeItem, widthAxis } from './projectPlace';
 import { type Project, type ProjectItem, type QuarterTurn, type SharedSides } from './projectDoc';
 import type { Design, Diagnostic, Mm, Panel, PinRows } from './types';
@@ -311,8 +312,12 @@ export function pruneShared(project: Project): Project {
 /**
  * How each item is built (by id), the pin rows each kept side gets from the neighbour without one (face `-x` on the
  * member's left side, `+x` on its right), and the warnings for links that are not built.
+ * `common`: how the members of a common top or bottom are built (ADR-165), which moves their insides and sides (G-740).
  */
-export function sharedBuilds(project: Project): {
+export function sharedBuilds(
+  project: Project,
+  common: ReadonlyMap<string, CommonBuild>,
+): {
   builds: Map<string, SharedBuild>;
   pins: Map<string, PinRows[]>;
   diagnostics: Diagnostic[];
@@ -354,7 +359,8 @@ export function sharedBuilds(project: Project): {
     }
   }
   const itemOf = (id: string) => project.items.find((x) => x.id === id)!;
-  const built = (id: string) => placeItem(itemOf(id), { shared: builds.get(id) }).model;
+  const built = (id: string) =>
+    placeItem(itemOf(id), { shared: builds.get(id), common: common.get(id) }).model;
   // How far the first piece's base stands above the second's.
   const above = (a: string, b: string) => itemOf(a).position.y - itemOf(b).position.y;
   // Left to right, each member's pins keep clear of its left neighbour's on the other face of their side (G-739).

@@ -414,7 +414,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
   const covered = plinthCovered(project);
   // Common tops and bottoms (ADR-165): members leave their own out, and each common panel is one row of its own.
   const common = commonBuilds(project);
-  const shared = sharedBuilds(project);
+  const shared = sharedBuilds(project, common.builds);
   if (common.plans.size) {
     const pm = pieces && projectModel ? projectModel : buildProjectModel(input);
     const model: FurnitureModel = {

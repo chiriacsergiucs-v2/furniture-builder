@@ -1,4 +1,4 @@
-// Adjustable shelves lie level (G-739): the pin holes on both sides of a space stand at the same heights above
+// Adjustable shelves lie level (G-739, G-740): the pin holes on both sides of a space stand at the same heights above
 // the floor, and the holes drilled from the two faces of one panel never meet (ADR-023).
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/core/build';
@@ -102,7 +102,7 @@ describe('pin holes of one cabinet (G-739)', () => {
   });
 });
 
-describe('pin holes on shared sides (G-739)', () => {
+describe('pin holes on shared sides (G-739, G-740)', () => {
   const place = (...pieces: [Design, Partial<Project['items'][number]>][]): Project => {
     const p = newProject('Pins');
     return {
@@ -117,9 +117,16 @@ describe('pin holes on shared sides (G-739)', () => {
         { position: { x: 600 * i, y: 0, z: 0 } },
       ]),
     );
-  const linked = (p: Project): Project => ({
+  const linked = (p: Project, common?: { kind: 'top' | 'bottom'; members: number[] }): Project => ({
     ...p,
     sharedSides: [{ id: 's', itemIds: p.items.map((i) => i.id) }],
+    ...(common
+      ? {
+          common: [
+            { id: 'c', kind: common.kind, itemIds: common.members.map((n) => p.items[n].id) },
+          ],
+        }
+      : {}),
   });
   const level = (p: Project, shelves: number) => {
     expect(
@@ -130,6 +137,7 @@ describe('pin holes on shared sides (G-739)', () => {
     ).toBeNull();
     const pm = buildProjectModel(p);
     expect(errorsOf(pm)).toEqual([]);
+    expect(pm.diagnostics.map((d) => d.code)).not.toContain('common-panel-broken');
     const holes = shelfHoles(pm.model.panels);
     expect(holes).toHaveLength(shelves);
     for (const [l, r] of holes) {
@@ -143,6 +151,24 @@ describe('pin holes on shared sides (G-739)', () => {
 
   it('two bays beside two bays are level too', () =>
     level(linked(row(2, split('r', 'x', loose('a'), loose('b')))), 4));
+
+  it('stays level with a common bottom under all, or under only some, and with a common top', () => {
+    level(linked(row(2), { kind: 'bottom', members: [0, 1] }), 4);
+    level(linked(row(3), { kind: 'bottom', members: [0, 1] }), 6);
+    level(linked(row(3), { kind: 'bottom', members: [1, 2] }), 6);
+    level(linked(row(2), { kind: 'top', members: [0, 1] }), 4);
+  });
+
+  it('counts the holes from the insides as built under a common top (G-740)', () => {
+    // One member's doubled top gives way to a single common top, so its inside is one board higher.
+    const p = row(2);
+    const q = p.items[0].design.product;
+    if (q.kind === 'cabinet')
+      Object.assign(q.params, { topLayers: 2, topKind: 'panel', height: 734 });
+    const r = p.items[1].design.product;
+    if (r.kind === 'cabinet') r.params.height = 734;
+    level(linked(p, { kind: 'top', members: [0, 1] }), 4);
+  });
 
   it('stays level when the links are listed out of order', () => {
     const p = row(3);
