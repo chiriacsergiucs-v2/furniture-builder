@@ -6311,6 +6311,18 @@ highest id in either file.
 - Necessity: Medium
 - Closed 2026-12-16 (N559): template uploaded by the user (SABLON_DEBITARE_NOU_1.xlsx); Results → Regency order writes its columns; `tests/regency-order.test.ts` 5/5 and the v10 export opened with openpyxl.
 
+### G-725: Audit server limits are not applied to the live Supabase project
+
+- Status: Done (2026-12-24: applied to project nllwhcxvcbtjfkdhsyse; checked by SQL: cron purge-trash active, no direct insert for authenticated, no anon execute on create_share or purge_all_trash, daily_cap 500)
+- Origin: N562 security audit 2026-12-23
+- Missing: supabase/migrations/20261223000000_limits.sql (row cap, share-open cap, anon revoke, 500/day assistant budget) is in the repo but not applied to the live project.
+- Request: run a security audit and a design review and fix all findings
+- Questions: Apply the migration now? Is 500 assistant requests a day the right project cap?
+- Suggested pick: Apply the migration after merge and keep the 500 cap (assistant_budget.daily_cap)
+- Work: Low
+- Impact: High
+- Necessity: High
+
 ### G-726: Untouched wizard still counts one problem in the header
 
 - Status: Done (N585: nothing is counted before a type is chosen, `tests/find-it/wizard-rework.test.tsx`, 2026-12-23)
