@@ -87,7 +87,7 @@ export function buildProjectModel(input: Project): ProjectModel {
   // Common tops and bottoms (ADR-165) and shared sides (ADR-190): how each member is built, and the links that no
   // longer fit.
   const common = commonBuilds(project);
-  const shared = sharedBuilds(project);
+  const shared = sharedBuilds(project, common.builds);
   const pieces = project.items.map((i) =>
     placeItem(i, {
       noPlinth: covered.has(i.id),

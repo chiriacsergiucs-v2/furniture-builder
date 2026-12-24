@@ -24,7 +24,8 @@ import {
 import { cutDimensions } from './geometry';
 import { t, tr } from '@furniture-builder/i18n';
 import { pt, type PrintKey } from '@furniture-builder/i18n/print';
-import { hardwareRo, partRo } from './ro';
+import { hardwareRo, partRo, pinWarningRo } from './ro';
+import { pinWarning } from './cutlist';
 import { isWallHung, type Project, type RunPart } from './projectDoc';
 import { type PlacedPiece } from './projectPlace';
 import { type ProjectModel } from './projectModel';
@@ -649,7 +650,7 @@ export function fastenerLines(s: AssemblyStep, choices: FastenerChoice[], w: Wor
 export function prepLines(s: AssemblyStep, w: Words): string[] {
   const p = w === 'print';
   const mm = p ? pt('mm') : t('mm');
-  return s.prep.map((x) => {
+  return s.prep.flatMap((x) => {
     if (x.kind === 'band') {
       const edges = [
         x.long
@@ -676,9 +677,12 @@ export function prepLines(s: AssemblyStep, w: Words): string[] {
             hinge: hardwareName(x.hinge, w),
           })
         : t('Hinge cups to drill: {n} — {hinge}', { n: x.count, hinge: hardwareName(x.hinge, w) });
-    return p
-      ? pt('Rânduri pentru suporți de raft de găurit: {n|# piesă|# piese}', { n: x.count })
-      : t('Shelf-pin rows to drill: {n|# panel|# panels}', { n: x.count });
+    return [
+      p
+        ? pt('Rânduri pentru suporți de raft de găurit: {n|# piesă|# piese}', { n: x.count })
+        : t('Shelf-pin rows to drill: {n|# panel|# panels}', { n: x.count }),
+      p ? pinWarningRo() : pinWarning(),
+    ];
   });
 }
 

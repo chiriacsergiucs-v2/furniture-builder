@@ -1,27 +1,148 @@
+import { t, tr } from '@furniture-builder/i18n';
 import { cutDimensions } from './geometry';
 import { bandFor, bandText, FRONT_BAND_ROLES } from './materials';
 import { shapeNote } from './shape';
-import type { EdgeBand, FurnitureModel, HardwareItem, Material, Mm, Panel } from './types';
+import type { EdgeBand, Face, FurnitureModel, HardwareItem, Material, Mm, Panel } from './types';
 
 /** "Drawer 2 side L" → "Drawer side L" so identical parts share one label. */
 export const baseLabel = (label: string) => label.replace(/\s\d+\b/g, '').trim() || label;
 
-/** "2 rows × 14 holes ø5, 37 mm from edges, one face" — what the panel shop drills. */
+type Side = 'left' | 'right';
+
+/** Which side of a standing board a drilled face is, seen from the piece's front; the front is its banded upright edge. */
+function faceSide(p: Panel, face: Face): Side {
+  const edges = (p.thicknessAxis === 'x' ? ['+z', '-z'] : ['+x', '-x']) as [Face, Face];
+  const front = !p.banded.includes(edges[0]) && p.banded.includes(edges[1]) ? edges[1] : edges[0];
+  const right = ({ '+z': '+x', '-z': '-x', '+x': '-z', '-x': '+z' } as Record<string, Face>)[front];
+  return face === right ? 'right' : 'left';
+}
+
+/** Hole heights in short: 3 or more in step as "80–496", others one by one; `pitch` is the step of the ranges. */
+function holeRanges(holes: Mm[]): { at: string; pitch?: Mm } {
+  const pitch = Math.min(...holes.slice(1).map((h, i) => h - holes[i]));
+  const out: string[] = [];
+  let ranged = false;
+  for (let i = 0; i < holes.length;) {
+    let j = i;
+    while (j + 1 < holes.length && holes[j + 1] - holes[j] === pitch) j++;
+    if (j - i >= 2) {
+      out.push(`${holes[i]}–${holes[j]}`);
+      ranged = true;
+    } else out.push(...holes.slice(i, j + 1).map(String));
+    i = j + 1;
+  }
+  return { at: out.join(', '), ...(ranged ? { pitch } : {}) };
+}
+
+/**
+ * The shelf-pin holes of one board, per face, heights from the board's own bottom edge. A face is named by its side seen
+ * from the front, so mirrored dividers never share a row; a left or right side drilled only on its inner face says "one
+ * face", so the two sides of a piece stay one row.
+ */
+function pinText(p: Panel): string {
+  const depth = p.thicknessAxis === 'x' ? p.box.d : p.box.w;
+  // Stacked spaces drill the same rows again: one entry per face and pair of rows.
+  const groups = new Map<string, { side: Side; rows: Mm[]; diameter: Mm; holes: Mm[] }>();
+  for (const r of p.pinRows ?? []) {
+    const side = faceSide(p, r.face);
+    const key = `${side}|${r.rows.join('/')}|${r.diameter}`;
+    const g = groups.get(key) ?? { side, rows: r.rows, diameter: r.diameter, holes: [] };
+    g.holes = [...new Set([...g.holes, ...r.holes])].sort((a, b) => a - b);
+    groups.set(key, g);
+  }
+  // In one order whatever the build order, so equal boards read the same.
+  const list = [...groups.values()].sort(
+    (a, b) => a.side.localeCompare(b.side) || a.holes[0] - b.holes[0] || a.rows[0] - b.rows[0],
+  );
+  const own = /\b(left|right)\b/i.exec(p.label)?.[1].toLowerCase();
+  const inner = p.role !== 'divider' && !!own && list.every((g) => g.side !== own);
+  const notes = list.map((g) => {
+    const rear = g.rows[0],
+      front = depth - g.rows[g.rows.length - 1];
+    const edges =
+      rear === front
+        ? `${rear} mm from edges`
+        : `${rear} mm from rear edge and ${front} mm from front edge`;
+    const { at, pitch } = holeRanges(g.holes);
+    return (
+      (inner ? '' : `${g.side} face: `) +
+      `${g.rows.length} rows × ${g.holes.length} ${g.holes.length === 1 ? 'hole' : 'holes'} ø${g.diameter}, ${edges}, at ${at} mm from bottom edge` +
+      (pitch ? `, every ${pitch} mm` : '')
+    );
+  });
+  return notes.join('; ') + (inner ? ', one face' : '');
+}
+
+/** The words of a pin note in another language: each takes the numbers of the English phrase it stands for. */
+interface PinWords {
+  left: string;
+  right: string;
+  oneFace: string;
+  rows: (rows: string, holes: string, d: string, edge: string) => string;
+  rowsUneven: (rows: string, holes: string, d: string, rear: string, front: string) => string;
+  at: (at: string) => string;
+  atEvery: (at: string, pitch: string) => string;
+}
+
+/** The pin notes inside a drilling text (`drillingText`) with the words `w`; the rest of the text is kept. */
+export function pinNoteWith(text: string, w: PinWords): string {
+  return text
+    .replace(/\b(left|right) face:/g, (_, s: Side) => w[s])
+    .replace(
+      /(\d+) rows × (\d+) holes? ø(\d+), (\d+) mm from rear edge and (\d+) mm from front edge/g,
+      (_, n, h, d, rear, front) => w.rowsUneven(n, h, d, rear, front),
+    )
+    .replace(/(\d+) rows × (\d+) holes? ø(\d+), (\d+) mm from edges/g, (_, n, h, d, e) =>
+      w.rows(n, h, d, e),
+    )
+    .replace(/, at ([\d–, ]+) mm from bottom edge, every (\d+) mm/g, (_, at, pitch) =>
+      w.atEvery(at, pitch),
+    )
+    .replace(/, at ([\d–, ]+) mm from bottom edge/g, (_, at) => w.at(at))
+    .replace(/, one face/g, w.oneFace);
+}
+
+/** True when a drilling text holds a shelf-pin note (handle holes are not one). */
+export const hasPinNote = (text: string): boolean => /\d+ rows × \d+ holes? ø/.test(text);
+
+/** Said wherever shelf-pin drilling shows (owner 2026-12-24): N597 moved hole positions. */
+export const pinWarning = (): string =>
+  t(
+    'Shelf-pin hole positions have changed: boards drilled from an older cut list will not match the new holes.',
+  );
+
+/** A drilling text on screen, its pin notes in the app's language. */
+export function drillingOnScreen(text: string): string {
+  return tr(
+    pinNoteWith(text, {
+      left: t('left face:'),
+      right: t('right face:'),
+      oneFace: t(', one face'),
+      rows: (rows, holes, d, edge) =>
+        t('{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges', {
+          rows,
+          holes,
+          d,
+          edge,
+        }),
+      rowsUneven: (rows, holes, d, rear, front) =>
+        t(
+          '{rows} rows × {holes|# hole|# holes} ø{d}, {rear} mm from rear edge and {front} mm from front edge',
+          { rows, holes, d, rear, front },
+        ),
+      at: (at) => t(', at {at} mm from bottom edge', { at }),
+      atEvery: (at, pitch) => t(', at {at} mm from bottom edge, every {pitch} mm', { at, pitch }),
+    }),
+  );
+}
+
+/**
+ * What the panel shop drills: "2 rows × 14 holes ø5, 37 mm from edges, at 80–496 mm from bottom edge, every 32 mm, one
+ * face", with each face named when both are drilled.
+ */
 export function drillingText(p: Panel): string {
   const parts: string[] = [];
-  if (p.pinRows?.length) {
-    parts.push(
-      p.pinRows
-        .map(
-          (r) =>
-            `${r.rows.length} rows × ${r.holes.length} holes ø${r.diameter}, ${r.rows[0]} mm from edges`,
-        )
-        .join('; ') +
-        (new Set(p.pinRows.map((r) => r.face)).size > 1
-          ? ' (both faces, offset 16 mm)'
-          : ', one face'),
-    );
-  }
+  if (p.pinRows?.length) parts.push(pinText(p));
   if (p.handleHoles) {
     parts.push(
       `handle ${p.handleHoles.at.length === 1 ? 'hole' : 'holes'} ø${p.handleHoles.diameter} at ${p.handleHoles.at.map(([u, v]) => `${u}/${v}`).join(', ')} mm from left/bottom`,

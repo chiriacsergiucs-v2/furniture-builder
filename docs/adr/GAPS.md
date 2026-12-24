@@ -1541,20 +1541,17 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
 - Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).
 
-### G-739: Shelf pin holes differ between left and right side
+### G-741: No diagnostic when adjustable shelves outnumber hole heights
 
 - Status: Open
-- Origin: G-421 work, 2026-12-24, found and not fixed
-- Missing: Adjustable-shelf pin holes sit 16 mm higher on a cabinet's right side than on its left (from the code and its tests), so a shelf may not sit level.
-- Request: Not a quote: found while building G-421.
-- Questions: none
-- Suggested pick: Prove with a test on the pin positions of both sides, then make both sides use the same floor reference.
-
-### G-740: Shared-side pin rows with a common bottom
-
-- Status: Open
-- Origin: G-421 work, 2026-12-24, found and not fixed
-- Missing: Pin rows of a shared side ignore a common bottom, so their heights would be off when both are on (from reading only).
-- Request: Not a quote: found while building G-421.
-- Questions: none
-- Suggested pick: Prove with a test, then offset by the common bottom.
+- Origin: N599 review of shelf-pin rows, 2026-12-24
+- Missing: A space where only one shelf-pin hole height fits (src/core/cabinet.ts, addPinRows) raises no diagnostic when it holds several adjustable shelves: only no height at all is an error (pin-rows-short). The shelves cannot all rest on pins at different heights.
+- Request: "record with pnpm gaps add (do not fix)" (coordinator's task for N599, 2026-12-24)
+- Questions: Should fewer hole heights than adjustable shelves be an error, or a warning?
+- Suggested pick: An error naming the space, its hole count and its shelf count, like pin-rows-short.
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+- Issue: Several adjustable shelves share one hole height with no warning.
+- Fix: Compare the number of hole heights with the number of adjustable shelves of the space in addPinRows.
+- Conflicts: none

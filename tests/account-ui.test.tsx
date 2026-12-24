@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { templates } from '../src/core/design';
@@ -11,8 +11,14 @@ import { useAccount } from '../src/store/accountStore';
 import { AccountButton, AccountDialog, AccountBadge } from '../src/ui/Account';
 import { ShareLinkDialog, SharedItemDialog } from '../src/ui/Share';
 
+// The machine may be busy with other test files: the default 1 s is too short (as in tests/find-it/setup.tsx).
+configure({ asyncUtilTimeout: 10000 });
+
 // ADR-134 to ADR-139, ADR-142, ADR-143: the account UI against the in-memory backend (no network).
-beforeAll(() => {
+beforeAll(async () => {
+  // The dialogs are lazy (ADR-222). Loading them here keeps the module transform, over 1 s on a busy machine, out of
+  // the first `findBy…` wait.
+  await Promise.all([import('../src/ui/AccountDialog'), import('../src/ui/ShareDialogs')]);
   const d = HTMLDialogElement.prototype;
   d.showModal ??= function (this: HTMLDialogElement) {
     this.open = true;
@@ -62,6 +68,12 @@ const ui = () =>
   );
 const dlg = () => within(screen.getByRole('dialog'));
 const dlgA = async () => within(await screen.findByRole('dialog'));
+/** Signed in to the end: the user is set first, and the dialog closes only once the sync has started. */
+const signedIn = () =>
+  waitFor(() => {
+    expect(useAccount.getState().user).not.toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 
 describe('sign-in screens (ADR-136)', () => {
   it('hidden in a build with no backend', () => {
@@ -83,7 +95,8 @@ describe('sign-in screens (ADR-136)', () => {
     await u.type(dlg().getByLabelText('Email'), 'me@example.com');
     await u.type(dlg().getByLabelText('Password'), 'pw-123456');
     await u.click(dlg().getByRole('button', { name: 'Create account' }));
-    await waitFor(() => expect(useAccount.getState().user?.email).toBe('me@example.com'));
+    await signedIn();
+    expect(useAccount.getState().user?.email).toBe('me@example.com');
     expect(JSON.parse(localStorage.getItem('fb:account')!).email).toBe('me@example.com');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('button', { name: /^Account/ }).textContent).toBe('M');
@@ -123,7 +136,7 @@ describe('sign-in screens (ADR-136)', () => {
     const u = userEvent.setup();
     useAccount.setState({ dialog: 'reset' });
     ui();
-    await u.type(dlg().getByLabelText('New password'), 'new-pass-1');
+    await u.type((await dlgA()).getByLabelText('New password'), 'new-pass-1');
     await u.type(dlg().getByLabelText('Confirm'), 'new-pass-1');
     await u.click(dlg().getByRole('button', { name: 'Save new password' }));
     expect(await dlg().findByText('This link has expired. Ask for a new one.')).toBeTruthy();
@@ -135,7 +148,7 @@ describe('sign-in screens (ADR-136)', () => {
     useAccount.setState({ dialog: 'sign-in' });
     ui();
     expect(
-      dlg().getByText('You are offline. Your designs still work on this device.'),
+      (await dlgA()).getByText('You are offline. Your designs still work on this device.'),
     ).toBeTruthy();
     expect(
       (dlg().getByRole('button', { name: 'Continue with Google' }) as HTMLButtonElement).disabled,
@@ -146,7 +159,7 @@ describe('sign-in screens (ADR-136)', () => {
     const u = userEvent.setup();
     useAccount.setState({ dialog: 'sign-in' });
     ui();
-    await u.click(dlg().getByRole('button', { name: 'Continue with Google' }));
+    await u.click((await dlgA()).getByRole('button', { name: 'Continue with Google' }));
     await waitFor(() => expect(useAccount.getState().user?.provider).toBe('google'));
   });
 
@@ -154,7 +167,7 @@ describe('sign-in screens (ADR-136)', () => {
     const u = userEvent.setup();
     useAccount.setState({ dialog: 'sign-in' });
     ui();
-    await u.click(dlg().getByRole('button', { name: 'Privacy notice' }));
+    await u.click((await dlgA()).getByRole('button', { name: 'Privacy notice' }));
     expect(dlg().getByText('Beliserii@gmail.com')).toBeTruthy();
     expect(dlg().getByText(/Supabase.*European Union/)).toBeTruthy();
     expect(dlg().getByText(/Your sign-in is kept in this browser’s storage/)).toBeTruthy();
@@ -170,7 +183,7 @@ describe('signed in (ADR-130, ADR-137, ADR-139, ADR-142)', () => {
     await u.type(await (await dlgA()).findByLabelText('Email'), 'me@example.com');
     await u.type(dlg().getByLabelText('Password'), 'pw-123456');
     await u.click(dlg().getByRole('button', { name: 'Create account' }));
-    await waitFor(() => expect(useAccount.getState().user).not.toBeNull());
+    await signedIn();
     return u;
   };
 

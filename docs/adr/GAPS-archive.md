@@ -6417,3 +6417,23 @@ highest id in either file.
 - Request: Not a quote: ADR-295 box 3, replaced by the user's decision D5 'Merge into one' (ADR-312).
 - Questions: none
 - Suggested pick: Close as obsolete.
+
+### G-739: Shelf pin holes differ between left and right side
+
+- Status: Done (N597)
+- Evidence: 2026-12-24, `tests/pin-rows.test.ts` failed before the fix (right side 16 mm higher, a divider 6 mm off as well) and passes with it; `FUZZ_N=30000` fuzz checks every row
+- Origin: G-421 work, 2026-12-24, found and not fixed
+- Missing: Adjustable-shelf pin holes sit 16 mm higher on a cabinet's right side than on its left (from the code and its tests), so a shelf may not sit level.
+- Request: Not a quote: found while building G-421.
+- Questions: none
+- Suggested pick: Prove with a test on the pin positions of both sides, then make both sides use the same floor reference.
+
+### G-740: Shared-side pin rows with a common bottom
+
+- Status: Done (N598)
+- Evidence: 2026-12-24, before the fixes a shared side's holes for its left neighbour stood 128 mm higher than on that cabinet's other side with a common bottom; the common bottom and common top cases of `tests/pin-rows.test.ts` pass now
+- Origin: G-421 work, 2026-12-24, found and not fixed
+- Missing: Pin rows of a shared side ignore a common bottom, so their heights would be off when both are on (from reading only).
+- Request: Not a quote: found while building G-421.
+- Questions: none
+- Suggested pick: Prove with a test, then offset by the common bottom.

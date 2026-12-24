@@ -100,8 +100,8 @@ export const ru_core2 = {
     'С одной стороны этого отсека нет панели, поэтому полки не могут лежать на полкодержателях; сделайте их неподвижными.',
   'Shelves {d} mm deep are too shallow for two pin rows {s} mm from their edges.':
     'Полки глубиной {d} мм слишком мелкие для двух рядов полкодержателей в {s} мм от краёв.',
-  'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom on one side. Make the shelves fixed or the space taller.':
-    'Высота отсека {h} мм: с одной стороны нет места для отверстий под полкодержатели с отступом {c} мм от верха и низа. Сделайте полки неподвижными или отсек выше.',
+  'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom. Make the shelves fixed or the space taller.':
+    'Высота отсека {h} мм: нет места для отверстий под полкодержатели с отступом {c} мм от верха и низа. Сделайте полки неподвижными или отсек выше.',
   '{n|# desk|# desks}': '{n|# письменный стол|# письменных стола|# письменных столов}',
   '{n|# wardrobe|# wardrobes}': '{n|# шкаф|# шкафа|# шкафов}',
   '{n|# bookcase|# bookcases}': '{n|# книжный шкаф|# книжных шкафа|# книжных шкафов}',
@@ -833,4 +833,15 @@ export const ru_core2 = {
   'Leftovers need project schemaVersion {v}': 'Остатки требуют schemaVersion проекта {v}',
   'Invalid leftovers': 'Неверные остатки',
   'not a board key': 'не ключ плиты',
+  // Shelf-pin holes on a cut-list row
+  'left face:': 'левая пласть:',
+  'right face:': 'правая пласть:',
+  ', one face': ', одна пласть',
+  '{rows} rows × {holes|# hole|# holes} ø{d}, {edge} mm from edges':
+    'ряды: {rows} × {holes} отв. ø{d}, {edge} мм от краёв',
+  '{rows} rows × {holes|# hole|# holes} ø{d}, {rear} mm from rear edge and {front} mm from front edge':
+    'ряды: {rows} × {holes} отв. ø{d}, {rear} мм от заднего края и {front} мм от переднего края',
+  ', at {at} mm from bottom edge': ', на высоте {at} мм от нижнего края',
+  ', at {at} mm from bottom edge, every {pitch} mm':
+    ', на высоте {at} мм от нижнего края, шаг {pitch} мм',
 } satisfies Record<string, string>;

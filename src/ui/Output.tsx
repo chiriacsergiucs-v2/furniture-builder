@@ -5,6 +5,9 @@ import {
   boardBands,
   boardBandText,
   lengthsList,
+  drillingOnScreen,
+  hasPinNote,
+  pinWarning,
 } from '../core/cutlist';
 import { t, tr } from '@furniture-builder/i18n';
 import type { FixingPart } from '../core/fasteners';
@@ -293,6 +296,7 @@ function Parts() {
           )}
         </p>
       )}
+      {rows.some((r) => hasPinNote(r.drilling)) && <p className="hint warn">{pinWarning()}</p>}
       {!!view.fixings?.tooShort && (
         <p className="hint warn">
           {t(
@@ -372,7 +376,7 @@ function Parts() {
                       {r.labels.map((l) => tr(l)).join(', ')}
                       {r.drilling && (
                         <span className="drill">
-                          {t('Drill: {what}', { what: tr(r.drilling) })}
+                          {t('Drill: {what}', { what: drillingOnScreen(r.drilling) })}
                         </span>
                       )}
                       <FixingSketch

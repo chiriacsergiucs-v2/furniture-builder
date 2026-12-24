@@ -71,10 +71,16 @@ interface BuildOptions {
    * side out (the neighbour's serves), `keep` keeps it; the fronts stop at its middle. Unlike `omitSide`, pins have a panel.
    */
   sharedEnds?: SharedEnds;
-  /** Built to be mirrored: the pin grid of the two faces is swapped, so after mirroring it is the usual one (G-421). */
-  mirrored?: boolean;
+  /** The neighbour's holes on the other face of the side at an end, above the piece's base: pins keep clear of them. */
+  pinsTaken?: PinsTaken;
   /** The error for adjustable shelves with no panel on one side, naming where (ADR-196: an L-corner's open wing). */
   noPinSide?: string;
+}
+
+/** Shelf-pin holes a neighbour has on the shared side at `end` (G-739), in mm above the piece's base. */
+interface PinsTaken {
+  end: 'left' | 'right';
+  at: readonly Mm[];
 }
 
 type SharedEnd = 'omit' | 'keep' | undefined;
@@ -88,7 +94,10 @@ export interface PartialModel {
   spaces: SpaceOpening[];
   hardware: HardwareItem[];
   diagnostics: Diagnostic[];
-  /** Shelf-pin rows for a neighbour's shared side (ADR-190): face `-x` for the right neighbour's, `+x` for the left's. */
+  /**
+   * Shelf-pin rows for a neighbour's shared side (ADR-190): face `-x` for the right neighbour's, `+x` for the left's;
+   * holes above the piece's base.
+   */
   sharedPins?: PinRows[];
 }
 
@@ -1566,25 +1575,55 @@ export function buildCabinet(
     opts.noPinSide && opts.omitSide
       ? { face: opts.omitSide === 'right' ? '-x' : '+x', message: opts.noPinSide }
       : undefined,
-    opts.mirrored,
+    opts.pinsTaken && {
+      ...opts.pinsTaken,
+      x: opts.pinsTaken.end === 'left' ? o.x + L : o.x + W - R,
+    },
+    o.y,
   );
   // A shelf with no panel to rest on at one side gets no pins (ADR-196).
   if (noPins.size)
     out.hardware = out.hardware.filter((x) => !(x.kind === 'shelf-pin' && noPins.has(x.nodeId)));
   if (virtual.length) {
     out.panels = out.panels.filter((x) => !virtual.includes(x));
-    const rows = virtual.flatMap((v) => v.pinRows ?? []);
+    const rows = virtual.flatMap((v) =>
+      (v.pinRows ?? []).map((r) => ({ ...r, holes: r.holes.map((h) => h + v.box.y - o.y) })),
+    );
     if (rows.length) out.sharedPins = rows;
   }
   return out;
+}
+
+/**
+ * Hole heights 32 mm apart from `lowest` to `highest` that meet none of `behind` (G-739): on multiples of 32, else 16
+ * higher, else changing over from one to the other where the holes behind do.
+ */
+function pinHeights(lowest: Mm, highest: Mm, behind: readonly Mm[]): Mm[] {
+  const half = PIN_PITCH / 2;
+  const free = (h: Mm) => !behind.some((b) => Math.abs(b - h) < PIN_DIAMETER);
+  for (const offset of [0, half]) {
+    const holes: Mm[] = [];
+    for (
+      let h = Math.ceil((lowest - offset) / PIN_PITCH) * PIN_PITCH + offset;
+      h <= highest;
+      h += PIN_PITCH
+    )
+      holes.push(h);
+    if (holes.length && holes.every(free)) return holes;
+  }
+  const holes: Mm[] = [];
+  for (let h = Math.ceil(lowest / half) * half; h <= highest; h += free(h) ? PIN_PITCH : half)
+    if (free(h)) holes.push(h);
+  return holes;
 }
 
 const SUPPORTS = new Set<PanelRole>(['side', 'divider', 'gable']);
 
 /**
  * Give the vertical panels either side of each adjustable-shelf space a pair of 32 mm hole rows (ADR-023).
- * Holes sit on one grid per panel measured from its bottom edge: the +x face on multiples of 32, the −x face offset
- * by 16, so holes from the two faces of a divider never meet. Rows are set back from the front and rear of the
+ * Both panels of a space get their holes at the same heights above the piece's base, whatever each stands on, so the
+ * shelf lies level (G-739). The space's grid starts on a multiple of 32, or 16 higher where a hole would meet one
+ * drilled from the panel's other face (`pinHeights`). Rows are set back from the front and rear of the
  * shelves themselves (not the panel), so both rows always carry the shelf.
  */
 function addPinRows(
@@ -1593,10 +1632,17 @@ function addPinRows(
   setback: Mm,
   diags: Diagnostic[],
   openSide?: { face: Face; message: string },
-  mirrored?: boolean,
+  /** The neighbour's holes on the end panel whose inner face stands at `x`. */
+  taken?: PinsTaken & { x: Mm },
+  base: Mm = 0,
 ): Set<string> {
   const noPanel = new Set<string>();
-  for (const { spaceId, op, shelfDepth } of spaces) {
+  // Side by side from one end, that of the neighbour's holes, so each space meets only holes already placed.
+  const fromRight = taken?.end === 'right';
+  const inOrder = [...spaces].sort((a, b) =>
+    fromRight ? b.op.x + b.op.w - (a.op.x + a.op.w) : a.op.x - b.op.x,
+  );
+  for (const { spaceId, op, shelfDepth } of inOrder) {
     const sides: [Face, (p: Panel) => boolean][] = [
       ['+x', (p) => p.box.x + p.box.w === op.x],
       ['-x', (p) => p.box.x === op.x + op.w],
@@ -1631,43 +1677,46 @@ function addPinRows(
       noPanel.add(spaceId);
       continue;
     }
+    if (shelfDepth < 2 * setback + PIN_PITCH) {
+      diags.push({
+        severity: 'warning',
+        code: 'pin-rows-shallow',
+        message: tx(
+          'Shelves {d} mm deep are too shallow for two pin rows {s} mm from their edges.',
+          { d: shelfDepth, s: setback },
+        ),
+        nodeId: spaceId,
+      });
+      continue;
+    }
+    // Holes drilled from the other face of either panel, above the base.
+    const behind = found.flatMap(({ face, panel }) => [
+      ...(panel?.pinRows ?? [])
+        .filter((r) => r.face !== face)
+        .flatMap((r) => r.holes.map((h) => h + panel!.box.y - base)),
+      ...(taken && (face === '+x' ? op.x : op.x + op.w) === taken.x ? taken.at : []),
+    ]);
+    const heights = pinHeights(
+      op.y - base + 2 * PIN_PITCH,
+      op.y + op.h - base - 2 * PIN_PITCH,
+      behind,
+    );
+    if (!heights.length) {
+      // A shelf on pins needs holes; without them it would rest on nothing.
+      diags.push({
+        severity: 'error',
+        code: 'pin-rows-short',
+        message: tx(
+          'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom. Make the shelves fixed or the space taller.',
+          { h: op.h, c: 2 * PIN_PITCH },
+        ),
+        nodeId: spaceId,
+      });
+      continue;
+    }
     for (const { face, panel } of found) {
       if (!panel) continue; // never: every side has a panel here
-      if (shelfDepth < 2 * setback + PIN_PITCH) {
-        diags.push({
-          severity: 'warning',
-          code: 'pin-rows-shallow',
-          message: tx(
-            'Shelves {d} mm deep are too shallow for two pin rows {s} mm from their edges.',
-            { d: shelfDepth, s: setback },
-          ),
-          nodeId: spaceId,
-        });
-        continue;
-      }
-      const offset = (face === '+x') === !mirrored ? 0 : PIN_PITCH / 2;
-      const lowest = op.y - panel.box.y + 2 * PIN_PITCH,
-        highest = op.y + op.h - panel.box.y - 2 * PIN_PITCH;
-      const holes: Mm[] = [];
-      for (
-        let h = Math.ceil((lowest - offset) / PIN_PITCH) * PIN_PITCH + offset;
-        h <= highest;
-        h += PIN_PITCH
-      )
-        holes.push(h);
-      if (!holes.length) {
-        // A shelf on pins needs holes on both sides; skipping one side would leave it resting on one edge.
-        diags.push({
-          severity: 'error',
-          code: 'pin-rows-short',
-          message: tx(
-            'This space is {h} mm high: no room for shelf-pin holes {c} mm clear of its top and bottom on one side. Make the shelves fixed or the space taller.',
-            { h: op.h, c: 2 * PIN_PITCH },
-          ),
-          nodeId: spaceId,
-        });
-        continue;
-      }
+      const holes = heights.map((h) => h + base - panel.box.y);
       const rear = op.z - panel.box.z + setback,
         front = op.z + shelfDepth - panel.box.z - setback;
       const rows: PinRows = { face, rows: [rear, front], holes, diameter: PIN_DIAMETER };
