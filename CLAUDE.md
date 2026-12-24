@@ -70,7 +70,10 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   the MIT-licensed `affaan-m/everything-claude-code` (user 2026-11-26, N383), and `reps/` — 15 agents copied from
   `chiriacsergiucs-v2/REPS` with their licences (user 2026-12-23: "get all the agents from reps"); see _Orchestration_
 - `.github/workflows/ci.yml` — CI; the source of truth for what "passing" means.
-  `deploy.yml` publishes `main` to GitHub Pages.
+  `deploy.yml` publishes `main` to GitHub Pages. `deploy-assistant.yml` changes the live backend: a push to `main` that
+  touches `supabase/functions/assistant/` deploys the function once CI passed, when its two repository secrets are set.
+  `seller-pictures.yml` and `seller-prices.yml` run by hand and push a branch with a pull request (audit 2026-12-24,
+  A24-060: the three were not listed).
 
 ## Commands
 
@@ -103,7 +106,10 @@ reuses `dist/`, `--list` lists them; each failing check prints as it is found; l
 
 Run these before saying work is done: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`,
 `pnpm exec vitest related --run <changed files>`, `pnpm build`, `pnpm docs:check` in the sandbox; the full suite runs in
-CI. `pnpm lint` and `pnpm format` run before every push in every mode, burst included (retro 2026-11-20, P2: 10 lint and
+CI on every push to `main` and on most pull requests. Not on three kinds (audit 2026-12-24, A24-035), so do not report
+the full suite as passed for them: a docs-only pull request runs no tests; a core-only one (`src/core` and docs) runs
+`vitest --changed` and the tests that read files; a "Ship ADR-" pull request that changes only docs runs `docs:check`
+alone. `pnpm lint` and `pnpm format` run before every push in every mode, burst included (retro 2026-11-20, P2: 10 lint and
 10 format fix-up commits came from skipping them). Healthy output: every command exits 0. For anything visible, after merge open
 https://chiriacsergiucs-v2.github.io/furniture-builder/ and find each change by its visible text (R3), then report
 where to click and whether it is live (R4).
@@ -183,7 +189,7 @@ Default flow for every request (`build` skill):
    and list them under **Decided** in the reply so the user can override. Never invent physical facts (ADR-010).
 2. **Build** on the session branch (or `<short-title>`), smallest slice that does what was asked.
 3. **Check locally:** the sandbox checks in _Verify before done_ (`pnpm format` fixes formatting); fuzz after
-   geometry changes. CI runs the full suite.
+   geometry changes. CI runs the tests (_Verify before done_ says when it runs less than the full suite).
 4. **Bookkeeping:** one row in `docs/backlog.md`, in the same change. Nothing else is mandatory: no ADR, no feature-tree line, no research-record update, no requirement ledger.
 5. **Push** the branch; opening the pull request and merging follow _Git_.
 6. **Reply:** one shape for every implementation reply: it opens with where to click and whether it is live (R4), then
@@ -242,7 +248,8 @@ while `burst` is off. Every `auto` stop condition and hard rule still applies.
 - Do not read, write or migrate the previous app or its data (`mobila-cutlist-build-kit`) (ADR-001).
 - Offline core (ADR-002, ADR-126): every feature works signed out and offline with no request. Online features
   (accounts, account storage, share links) are opt-in, live only in `src/online`, are imported only dynamically,
-  and contact only the origins in `src/online/origins.ts`. Never telemetry, analytics, remote AI, CDN or remote fonts;
+  and contact only the origins in `src/online/origins.ts` and, for opt-in seller pictures, the second list in
+  `src/online/sellerOrigins.ts` (ADR-161, ADR-320; audit 2026-12-24, A24-034). Never telemetry, analytics, remote AI, CDN or remote fonts;
   the one exception is the opt-in, signed-in assistant, which reaches an AI model only through the backend's
   `assistant` function (ADR-239).
 - Integer millimetres; x width, y height from floor, z depth from back; exact integer splits (ADR-003).
@@ -259,8 +266,8 @@ while `burst` is off. Every `auto` stop condition and hard rule still applies.
   `add-storage-version` skill. Nothing may delete or rewrite saved designs without the user's explicit decision.
 - The 3D viewer only selects, never edits, stays lazy and mounts only when visible (ADR-014). Exceptions: the
   quick-count card over the 3D view (ADR-085), moving and turning project pieces in Move mode (ADR-093), resizing an
-  imported 3D model (ADR-102), the height drag (ADR-122), fitting a wall picture (ADR-146) and the turn handle
-  (ADR-169). The mesh editor for an imported model (ADR-309) is not one of them: it is its own lazy dialog and scene, never the
+  imported 3D model (ADR-102), the height drag (ADR-122), fitting a wall picture (ADR-146), the turn handle
+  (ADR-169) and Move walls, which edits the room (ADR-308; audit 2026-12-24, A24-006). The mesh editor for an imported model (ADR-309) is not one of them: it is its own lazy dialog and scene, never the
   project's 3D view, and writes only a downloaded file.
 - Zustand selectors return stable references (no `.filter()`/`.map()` inside a selector).
 - Keyboard focus visible; no horizontal page scroll at 390 px.

@@ -37,7 +37,7 @@ const okFetch = (seen: string[]) => async (url: string) => {
   return {
     ok: true,
     headers: { get: () => 'image/jpeg' },
-    arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+    arrayBuffer: async () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0]).buffer,
   };
 };
 
@@ -70,13 +70,28 @@ describe('Regency board pictures (ADR-162)', () => {
       async () => ({
         ok: true,
         headers: { get: () => (n++ === 0 ? 'image/jpeg' : 'text/html') },
-        arrayBuffer: async () => new Uint8Array([1]).buffer,
+        arrayBuffer: async () => new Uint8Array([0xff, 0xd8, 0xff]).buffer,
       }),
       1,
     );
     expect(r.saved).toBe(1);
     expect(r.failed).toEqual(['https://shop.example/b.jpg']);
     expect(readdirSync(dir)).toEqual(['a.jpg']);
+  });
+  it('refuses bytes that are no JPEG, PNG or WebP, whatever the header says', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pics-'));
+    const r = await download(
+      [{ url: 'https://shop.example/a.jpg', file: 'a.jpg' }],
+      dir,
+      async () => ({
+        ok: true,
+        headers: { get: () => 'image/jpeg' },
+        arrayBuffer: async () => new TextEncoder().encode('<svg/>').buffer as ArrayBuffer,
+      }),
+      1,
+    );
+    expect(r.failed).toEqual(['https://shop.example/a.jpg']);
+    expect(readdirSync(dir)).toEqual([]);
   });
   it('downloads full pictures even when the catalog has thumbnails; lists use the thumbnails', () => {
     const c = {
