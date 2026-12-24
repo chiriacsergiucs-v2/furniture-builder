@@ -160,7 +160,7 @@ describe('A24-059: owned marks saved before N599', () => {
 
   it('carries nothing onto a shared side under a common bottom (N598 moved its holes again)', () => {
     const p = newProject('Shared');
-    const items = [0, 600].map((x) => ({
+    const items = [0, 800].map((x) => ({
       ...makeItem(p, shelved().d),
       position: { x, y: 0, z: 0 },
     }));
