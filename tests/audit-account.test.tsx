@@ -70,7 +70,11 @@ const signIn = async () => {
   );
   await u.type(dlg().getByLabelText('Password'), 'pw-123456');
   await u.click(dlg().getByRole('button', { name: 'Create account' }));
-  await waitFor(() => expect(useAccount.getState().user).not.toBeNull());
+  // The user is set first; the dialog closes only once the sync has started, and would close the next one too.
+  await waitFor(() => {
+    expect(useAccount.getState().user).not.toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
   return u;
 };
 
