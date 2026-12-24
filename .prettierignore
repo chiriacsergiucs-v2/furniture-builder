@@ -33,3 +33,8 @@ goals/reports/
 .claude/skills/goal-improver/
 .claude/skills/goal-runner/CHECKPOINTS.md
 .claude/skills/pick/
+
+# Copied verbatim from the personal ai-config hub.
+.claude/skills/archive-insights/
+.claude/skills/feedback-optimizer/
+.claude/skills/skill-improver/
