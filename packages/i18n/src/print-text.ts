@@ -48,8 +48,15 @@ export const PRINT_RU = {
   'cant, după fișa dvs. (orientativ): {list}':
     'кромка, по вашему техническому листу (ориентир): {list}',
   // Drilling
-  '$1 rânduri × $2 găuri ø$3, la $4 mm de margini': 'ряды: $1 × $2 отв. ø$3, $4 мм от краёв',
-  '(ambele fețe, decalat 16 mm)': '(обе пласти, со смещением 16 мм)',
+  'fața stângă:': 'левая пласть:',
+  'fața dreaptă:': 'правая пласть:',
+  '{rows} rânduri × {holes} găuri ø{d}, la {edge} mm de margini':
+    'ряды: {rows} × {holes} отв. ø{d}, {edge} мм от краёв',
+  '{rows} rânduri × {holes} găuri ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
+    'ряды: {rows} × {holes} отв. ø{d}, {rear} мм от заднего края и {front} мм от переднего края',
+  ', la {at} mm de marginea de jos': ', на высоте {at} мм от нижнего края',
+  ', la {at} mm de marginea de jos, din {pitch} în {pitch} mm':
+    ', на высоте {at} мм от нижнего края, шаг {pitch} мм',
   ', o față': ', одна пласть',
   'găuri mâner ø$1 la': 'отверстия под ручку ø$1:',
   'gaură mâner ø$1 la': 'отверстие под ручку ø$1:',
@@ -675,8 +682,15 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'surplus de tăiat {v} pe parte': 'overhang to trim {v} per side',
   'mașina de cantuit: {s}': 'edgebander: {s}',
   'cant, după fișa dvs. (orientativ): {list}': 'edge band, from your datasheet (guidance): {list}',
-  '$1 rânduri × $2 găuri ø$3, la $4 mm de margini': '$1 rows × $2 holes ø$3, $4 mm from edges',
-  '(ambele fețe, decalat 16 mm)': '(both faces, offset 16 mm)',
+  'fața stângă:': 'left face:',
+  'fața dreaptă:': 'right face:',
+  '{rows} rânduri × {holes} găuri ø{d}, la {edge} mm de margini':
+    '{rows} rows × {holes} holes ø{d}, {edge} mm from edges',
+  '{rows} rânduri × {holes} găuri ø{d}, la {rear} mm de marginea din spate și {front} mm de marginea din față':
+    '{rows} rows × {holes} holes ø{d}, {rear} mm from rear edge and {front} mm from front edge',
+  ', la {at} mm de marginea de jos': ', at {at} mm from bottom edge',
+  ', la {at} mm de marginea de jos, din {pitch} în {pitch} mm':
+    ', at {at} mm from bottom edge, every {pitch} mm',
   ', o față': ', one face',
   'găuri mâner ø$1 la': 'handle holes ø$1 at',
   'gaură mâner ø$1 la': 'handle hole ø$1 at',

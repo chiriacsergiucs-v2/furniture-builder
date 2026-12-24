@@ -833,4 +833,15 @@ export const ru_core2 = {
   'Leftovers need project schemaVersion {v}': 'Остатки требуют schemaVersion проекта {v}',
   'Invalid leftovers': 'Неверные остатки',
   'not a board key': 'не ключ плиты',
+  // Shelf-pin holes on a cut-list row
+  'left face:': 'левая пласть:',
+  'right face:': 'правая пласть:',
+  ', one face': ', одна пласть',
+  '{rows} rows × {holes} holes ø{d}, {edge} mm from edges':
+    'ряды: {rows} × {holes} отв. ø{d}, {edge} мм от краёв',
+  '{rows} rows × {holes} holes ø{d}, {rear} mm from rear edge and {front} mm from front edge':
+    'ряды: {rows} × {holes} отв. ø{d}, {rear} мм от заднего края и {front} мм от переднего края',
+  ', at {at} mm from bottom edge': ', на высоте {at} мм от нижнего края',
+  ', at {at} mm from bottom edge, every {pitch} mm':
+    ', на высоте {at} мм от нижнего края, шаг {pitch} мм',
 } satisfies Record<string, string>;

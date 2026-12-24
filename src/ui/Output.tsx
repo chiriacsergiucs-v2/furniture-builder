@@ -5,6 +5,7 @@ import {
   boardBands,
   boardBandText,
   lengthsList,
+  drillingOnScreen,
 } from '../core/cutlist';
 import { t, tr } from '@furniture-builder/i18n';
 import type { FixingPart } from '../core/fasteners';
@@ -372,7 +373,7 @@ function Parts() {
                       {r.labels.map((l) => tr(l)).join(', ')}
                       {r.drilling && (
                         <span className="drill">
-                          {t('Drill: {what}', { what: tr(r.drilling) })}
+                          {t('Drill: {what}', { what: drillingOnScreen(r.drilling) })}
                         </span>
                       )}
                       <FixingSketch

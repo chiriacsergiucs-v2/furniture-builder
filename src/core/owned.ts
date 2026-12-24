@@ -8,14 +8,34 @@ import type { Material } from './types';
 /** The most parts one key can own. */
 const OWNED_MAX = 9999;
 
+/** The longest key a saved mark may have (`validOwned`). */
+const KEY_MAX = 300;
+
+/** A 53-bit number from a text (cyrb53), as hex: stands for a drilling note too long for a key. */
+function digest(text: string): string {
+  let a = 0xdeadbeef,
+    b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(16);
+}
+
 /**
  * The identity of a cut-list row for ownership: size, banded edges, thickness, drilling and board (the board as
  * `materialKey` in project.ts reads it, which core/owned.ts must not import: a cycle). The edge band's name is not part
- * of it, so naming a band later keeps the mark. The board comes last: its name may hold any text.
+ * of it, so naming a band later keeps the mark. A drilling note that would make the key too long to save is digested. The board comes last: its name may hold any text.
  */
 export function ownedKey(r: CutRow, m: Pick<Material, 'name' | 'thickness' | 'grain' | 'image'>) {
   const board = `${m.name}|${m.thickness}|${m.grain ? 'grain' : 'plain'}${m.image ? `|img:${m.image.id}` : ''}`;
-  return `${r.length}x${r.width}|${r.edgesL}${r.edgesW}|${r.thickness}|${r.drilling}|${board}`;
+  const key = (drilling: string) =>
+    `${r.length}x${r.width}|${r.edgesL}${r.edgesW}|${r.thickness}|${drilling}|${board}`;
+  const full = key(r.drilling);
+  return full.length > KEY_MAX && r.drilling ? key(`#${digest(r.drilling)}`) : full;
 }
 
 /** "720 × 560 mm" for a key: its size, readable without the rows it came from. */
@@ -34,7 +54,7 @@ export function validOwned(v: unknown): v is Record<string, number> {
     Object.entries(v).every(
       ([k, n]) =>
         k.length > 0 &&
-        k.length <= 300 &&
+        k.length <= KEY_MAX &&
         typeof n === 'number' &&
         Number.isInteger(n) &&
         n >= 1 &&
