@@ -69,7 +69,7 @@ describe.each(WIDTHS)('the assistant at %ipx (find-it, ADR-239, ADR-240)', (widt
 });
 
 describe.each(WIDTHS)('the assistant signed out at %ipx (find-it, F-27)', (width) => {
-  it('More › Assistant → switch → consent → a Sign in button; the request box is off until then', async () => {
+  it('More › Assistant → switch → a Sign in button; consent is asked of the account, so not before (A24-069)', async () => {
     const { user } = await renderApp(width);
     localStorage.clear();
     const { useAssistant } = await import('../../src/store/assistantStore');
@@ -83,7 +83,7 @@ describe.each(WIDTHS)('the assistant signed out at %ipx (find-it, F-27)', (width
     await user.click(screen.getByRole('button', { name: /^Assistant/ }));
     const dlg = within(await screen.findByRole('dialog', { name: 'Assistant' }));
     await user.click(dlg.getByRole('checkbox', { name: 'Use the assistant on this device' }));
-    await user.click(dlg.getByRole('button', { name: 'Accept and start' }));
+    expect(dlg.queryByRole('button', { name: 'Accept and start' })).toBeNull();
     expect(dlg.getByText('Sign in to use the assistant.')).toBeTruthy();
     expect((dlg.getByLabelText('Your request') as HTMLTextAreaElement).disabled).toBe(true);
     await user.click(dlg.getByRole('button', { name: 'Sign in' }));

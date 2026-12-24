@@ -41,18 +41,18 @@ export async function importFile(f: File): Promise<ImportResult> {
       message: { ok: false, text: t('That file could not be read as JSON.') },
     };
   }
-  return importDocument(parsed);
+  return importDocument(parsed, f.name);
 }
 
 /**
  * Import a parsed document — a file's contents or a design code's (ADR-124): validated before anything is stored,
  * saved under a new id and opened.
  */
-export async function importDocument(input: unknown): Promise<ImportResult> {
+export async function importDocument(input: unknown, name?: string): Promise<ImportResult> {
   try {
     // A file saved while a piece could be both Open both sides and hung still opens (N570).
     const parsed = repairTwoFaced(input);
-    const tooLarge = sizeProblem(parsed);
+    const tooLarge = sizeProblem(parsed, name);
     if (tooLarge) return { opened: false, message: { ok: false, text: tooLarge } };
     if (
       parsed &&

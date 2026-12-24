@@ -144,7 +144,14 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       if (error)
         return {
           ok: false,
-          error: error.code === '53100' ? t('Your account is full.') : said(error),
+          error:
+            error.code === '53100'
+              ? t('Your account is full.')
+              : error.code === '54000'
+                ? t('This item is too large for your account (over 2 MB).')
+                : /records_name_check/.test(error.message)
+                  ? t('This item’s name is too long for your account (over 200 characters).')
+                  : said(error),
         };
       return { ok: true, record: toRecord(data as Row) };
     },
@@ -161,16 +168,38 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       const { data, error } = await sb.rpc('create_share', { p_record: recordId, p_id: shareId });
       if (error)
         throw new Error(
-          error.code === '53400' ? t('Too many links in the last hour.') : said(error),
+          error.code === '53400'
+            ? t('Too many links in the last hour.')
+            : error.code === '54000'
+              ? t('You have too many shared links. Stop sharing some, then try again.')
+              : said(error),
         );
       return toShare(data as ShareRow);
     },
     async listShares() {
-      const { data, error } = await sb
-        .from('shares')
-        .select('id, record_id, created_at, stopped_at');
+      // Paged like `listRecords`, past the 1000 rows one answer holds (A24-070).
+      const rows: ShareRow[] = [];
+      for (;;) {
+        const page = sb
+          .from('shares')
+          .select('id, record_id, created_at, stopped_at')
+          .order('id')
+          .limit(RECORDS_PAGE);
+        const last = rows.at(-1)?.id;
+        const { data, error } = await (last === undefined ? page : page.gt('id', last));
+        if (error) throw new Error(said(error));
+        rows.push(...(data as ShareRow[]));
+        // Read in id order for the paging, shown in the order they were made.
+        if (data.length < RECORDS_PAGE)
+          return rows.map(toShare).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      }
+    },
+    async assistantUsage() {
+      const { data, error } = await sb.rpc('my_assistant_usage');
+      // A server without the 20261224 migration has no such function: the export says so with `null`.
+      if (error?.code === 'PGRST202') return null;
       if (error) throw new Error(said(error));
-      return (data as ShareRow[]).map(toShare);
+      return data as { day: string; count: number }[];
     },
     async stopShare(shareId) {
       const { error } = await sb.rpc('stop_share', { p_id: shareId });
@@ -178,7 +207,12 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
     },
     async openShare(shareId) {
       const { data, error } = await sb.rpc('open_share', { p_id: shareId });
-      if (error) throw new Error(said(error));
+      if (error)
+        throw new Error(
+          error.code === '53400'
+            ? t('This link was opened too many times in the last hour. Try again later.')
+            : said(error),
+        );
       const row = (
         data as (Omit<Row, 'id' | 'revision' | 'deleted_at'> & { updated_at: string })[]
       )[0];
@@ -205,13 +239,29 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
         body: body as Record<string, unknown>,
       });
       if (!error) return { ok: true, reply: data };
-      // The function's own status: 429 = the daily limit, 413 = too large, 401 = no session (ADR-239).
-      const status = (error as { context?: { status?: number } }).context?.status;
-      if (status === 429)
+      // The function's own status: 429 = a daily limit, 413 = too large, 401 = no session (ADR-239).
+      const context = (error as { context?: { status?: number; json?: () => Promise<unknown> } })
+        .context;
+      const status = context?.status;
+      if (status === 429) {
+        const body = (await context?.json?.().catch(() => null)) as { code?: string } | null;
         return {
           ok: false,
-          error: t('You reached today’s limit of assistant requests. Try again tomorrow.'),
+          error:
+            body?.code === 'budget'
+              ? t('The assistant reached its daily limit for all users. Try again tomorrow.')
+              : t('You reached today’s limit of assistant requests. Try again tomorrow.'),
         };
+      }
+      if (status === 503) return { ok: false, error: t('The model is busy. Try again.') };
+      if (status === 502)
+        return {
+          ok: false,
+          error: t('The assistant got no answer from the model. Try again in a while.'),
+        };
+      // 500, and the gateway's own failures (504 timeout, 546 resource limit).
+      if (status !== undefined && status >= 500)
+        return { ok: false, error: t('The assistant could not run. Try again in a while.') };
       if (status === 413)
         return { ok: false, error: t('This design is too large to send to the assistant.') };
       if (status === 401) return { ok: false, error: t('Sign in to use the assistant.') };

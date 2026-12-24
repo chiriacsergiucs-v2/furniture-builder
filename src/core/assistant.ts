@@ -1,3 +1,4 @@
+import { t } from '@furniture-builder/i18n';
 /**
  * The assistant's pure side (ADR-239, ADR-240): the shapes of a request and a reply, the argument specs of the action
  * catalog, plan checking and the change list shown before Apply. No store, no network: the catalog itself lives in
@@ -108,12 +109,28 @@ export function planProblems(calls: readonly PlanCall[], specs: readonly ActionS
 export const positional = (spec: ActionSpec, args: Record<string, unknown>): unknown[] =>
   spec.args.map((a) => args[a.name]);
 
+/**
+ * The replies the assistant function words itself (supabase/functions/assistant/index.ts), shown in the app's
+ * language (A24-021). Matched by their English text, so a deployed function needs no change.
+ */
+const FIXED_REPLIES = new Map<string, string>([
+  [
+    'I cannot help with that request. Try describing the change differently.',
+    t('I cannot help with that request. Try describing the change differently.'),
+  ],
+  [
+    'That is too much for one plan. Which part should I start with?',
+    t('That is too much for one plan. Which part should I start with?'),
+  ],
+  ['Could you say that differently?', t('Could you say that differently?')],
+]);
+
 /** Read the reply the backend returns; anything else is null (shown as an error, nothing changes). */
 export function parseReply(v: unknown): AssistantReply | null {
   if (!v || typeof v !== 'object') return null;
   const r = v as Record<string, unknown>;
   if (r.kind === 'question' && typeof r.text === 'string' && r.text.trim())
-    return { kind: 'question', text: r.text };
+    return { kind: 'question', text: FIXED_REPLIES.get(r.text) ?? r.text };
   if (r.kind === 'plan' && typeof r.summary === 'string' && Array.isArray(r.calls)) {
     const calls: PlanCall[] = [];
     for (const c of r.calls) {

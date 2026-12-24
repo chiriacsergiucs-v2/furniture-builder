@@ -78,4 +78,11 @@ describe('assistant function', () => {
     expect((await ask(request())).status).toBe(429);
     expect(model.create).not.toHaveBeenCalled();
   });
+  it('says when it is the whole project’s budget that is used up (A24-020)', async () => {
+    model.left = -2;
+    expect(await ask(request())).toEqual({
+      status: 429,
+      body: { error: 'Daily limit reached.', code: 'budget' },
+    });
+  });
 });

@@ -1,6 +1,7 @@
 // The Catalog page (ADR-027, ADR-032), split from Catalog.tsx so it loads on first use (ADR-222).
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { repairTwoFaced } from '../core/twoFaced';
+import { sizeProblem } from '../core/sizeBudget';
 import { buildModel } from '../core/build';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import {
@@ -265,6 +266,12 @@ export function CatalogPage({
       // A JSON file that is not a templates file is said as such, not as "0 templates imported" (ADR-262).
       if (!data || !Array.isArray(data.templates)) {
         setMsg(t('That file could not be read as a templates file.'));
+        return;
+      }
+      // Too large a file is refused whole, before anything is stored (A24-008).
+      const tooLarge = sizeProblem(data, file.name);
+      if (tooLarge) {
+        setMsg(tooLarge);
         return;
       }
       const list = data.templates;

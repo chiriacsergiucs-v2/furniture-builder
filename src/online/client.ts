@@ -27,6 +27,8 @@ import {
   type LocalTable,
 } from '../core/sync';
 import { sizeProblem } from '../core/sizeBudget';
+import { imageRowProblems } from '../core/surface';
+import { encodePicture } from '../persist/images';
 import { zipStore } from '../core/zip';
 import {
   accountLinksOf,
@@ -200,11 +202,25 @@ async function storeLocal(
     await saveTemplate(t);
     return t;
   }
+  // A picture from the account passes the checks of one from a file: type, size, and drawn again (A24-040).
   const img = decodeRow(JSON.stringify(body)) as StoredImage;
-  if (!img || typeof img !== 'object' || !(img.bytes instanceof ArrayBuffer)) return null;
+  if (imageRowProblems(img).length) return null;
   // Pictures keep their id: designs refer to them by it. One already here is never overwritten.
-  if (!(await imageRows([img.id]))[0]) await saveImage(img);
-  return JSON.parse(encodeRow(img));
+  const here = (await imageRows([img.id]))[0];
+  if (here) return JSON.parse(encodeRow(here));
+  const pic = await encodePicture(img.bytes, img.type, img.name);
+  if (!pic.ok) return null;
+  const clean: StoredImage = {
+    id: img.id,
+    name: img.name,
+    type: pic.type,
+    width: pic.width,
+    height: pic.height,
+    bytes: pic.bytes,
+    createdAt: img.createdAt,
+  };
+  await saveImage(clean);
+  return JSON.parse(encodeRow(clean));
 }
 
 // ---- Sync (ADR-129) --------------------------------------------------------------------------------------------------
@@ -247,6 +263,11 @@ async function syncOnce(): Promise<void> {
     const locals = all.filter((i) => !others.has(`${i.table}:${i.id}`));
     // Items kept twice stay listed until the user has seen them in Account (G-226).
     const conflicts = [...status.conflicts];
+    // The first upload the server refused (A24-010): the sync then ends failed, not idle.
+    let refused: string | undefined;
+    const refuse = (name: string, error?: string) => {
+      if (error) refused ??= t('“{name}” did not upload: {why}', { name, why: error });
+    };
     for (const a of planSync(locals, remotes, ls, user.id, unreadable)) {
       if (a.type === 'create') {
         const r = await b.saveRecord({
@@ -264,6 +285,7 @@ async function syncOnce(): Promise<void> {
             revision: r.record.revision,
             syncedHash: a.item.hash,
           });
+        else refuse(a.item.name, r.conflict ? undefined : r.error);
       } else if (a.type === 'update') {
         const r = await b.saveRecord({
           id: a.link.remoteId,
@@ -275,7 +297,9 @@ async function syncOnce(): Promise<void> {
         });
         if (r.ok)
           await putLink({ ...a.link, revision: r.record.revision, syncedHash: a.item.hash });
-        else if (r.conflict) again = true; // the next round sees the newer revision and keeps both
+        else if (r.conflict)
+          again = true; // the next round sees the newer revision and keeps both
+        else refuse(a.item.name, r.error);
       } else if (a.type === 'pull') {
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
         if (stored)
@@ -328,7 +352,11 @@ async function syncOnce(): Promise<void> {
       }
     }
     await refreshStatus(user, conflicts);
-    setStatus({ state: 'idle', lastSyncAt: new Date().toISOString() });
+    if (refused) {
+      // A lost connection is said as offline, like a thrown one.
+      const offline = refused.includes(t('Check your connection and try again.'));
+      setStatus({ state: offline ? 'offline' : 'error', error: refused });
+    } else setStatus({ state: 'idle', lastSyncAt: new Date().toISOString() });
   } catch (e) {
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     await refreshStatus(user, status.conflicts, false).catch(() => {});
@@ -615,7 +643,7 @@ export async function openShare(
   try {
     const item = await (await getBackend()).openShare(id);
     // A link's content comes from someone else: too large a document is refused before it is shown (S5).
-    const tooLarge = item && sizeProblem(item.body);
+    const tooLarge = item && sizeProblem(item.body, item.name);
     if (tooLarge) return { ok: false, error: tooLarge };
     return item
       ? { ok: true, item }
@@ -641,8 +669,12 @@ export async function exportMyData(): Promise<{ blob: Blob; name: string }> {
   const enc = new TextEncoder();
   const records = await b.listRecords();
   const shares = await b.listShares();
+  const assistantUsage = await b.assistantUsage();
   const files = [
-    { name: 'account.json', data: enc.encode(JSON.stringify({ user, shares }, null, 2)) },
+    {
+      name: 'account.json',
+      data: enc.encode(JSON.stringify({ user, shares, assistantUsage }, null, 2)),
+    },
     ...records.map((r) => ({
       name: `${TABLE_OF[r.kind]}/${r.id}.json`,
       data: enc.encode(JSON.stringify(r.body, null, 2)),
@@ -663,7 +695,8 @@ export async function deleteMyAccount(
   const r = await (await getBackend()).deleteAccount();
   if (r.ok) {
     stopAutoSync();
-    for (const l of await links(accountId)) await dropLink(l);
+    // "Keep on this device only" outlives the account, so the next account does not upload the item (A24-009).
+    for (const l of await links(accountId)) if (!l.deviceOnly) await dropLink(l);
     setStatus({ state: 'idle', waiting: 0, conflicts: [], items: {}, elsewhere: [] });
   }
   return r;
