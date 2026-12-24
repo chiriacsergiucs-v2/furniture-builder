@@ -1484,23 +1484,11 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-725: Audit server limits are not applied to the live Supabase project
-
-- Status: Open
-- Origin: N562 security audit 2026-12-23
-- Missing: supabase/migrations/20261223000000_limits.sql (row cap, share-open cap, anon revoke, 500/day assistant budget) is in the repo but not applied to the live project.
-- Request: run a security audit and a design review and fix all findings
-- Questions: Apply the migration now? Is 500 assistant requests a day the right project cap?
-- Suggested pick: Apply the migration after merge and keep the 500 cap (assistant_budget.daily_cap)
-- Work: Low
-- Impact: High
-- Necessity: High
-
 ### G-732: Cleanup sweep findings that need a decision, consent or another worker
 
 - Status: Open
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: The build rows are fixed (N581). Left: the capture scripts that click moved buttons (they run on request only); templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); two nesting workers for one job; the two size inputs in `src/ui/Inspector.tsx` that keep a typed value on Esc; the repair filler reason in `src/core/projectProfiles.ts` that is not translated; the changed `supabase/functions/assistant` is not deployed.
+- Missing: The build rows are fixed (N581). Left: the capture scripts that click moved buttons (they run on request only); templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); two nesting workers for one job; the two size inputs in `src/ui/Inspector.tsx` that keep a typed value on Esc; the repair filler reason in `src/core/projectProfiles.ts` that is not translated. (The `assistant` function was deployed 2026-12-24.)
 - Request: cleanup-sweep: full project, apply safe rows
 - Questions: Owner questions 2-4 in the ledger
 - Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
@@ -1541,11 +1529,11 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
 - Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).
 
-### G-742: Audit 2026-12-24: live Supabase steps and owner approvals
+### G-742: Audit 2026-12-24: assistant key and workflow runs
 
 - Status: Open
 - Origin: Audit 2026-12-24 goal run
-- Missing: Live steps of batch 2: migrations 20261127 (if missing), 20261223 (G-725) and then 20261224 are not applied to the live project, so the privacy notice's daily Trash purge does not run; the assistant function deploy was skipped (no Supabase secrets in the repository). The seller-pictures and deploy-assistant workflow changes have not run for real
+- Missing: The live steps are done (four migrations applied, `assistant` function deployed 2026-12-24). Left: the function has no ANTHROPIC_API_KEY secret, so the assistant cannot answer; the repository has no Supabase secrets, so deploy-assistant skips; the seller-pictures and deploy-assistant workflow changes have not run for real; the live migration history has other version numbers than `supabase/migrations` (applied through the API, the first one not recorded), so `supabase db push` needs a repair first; a free project pauses when idle and then the nightly purge does not run
 - Request: run goal-runner on the audit ledger
-- Questions: Apply the three migrations in order and deploy the function? Owner 2026-12-24: the 500 active share links cap is kept and the new wording is approved.
-- Suggested pick: Apply the migrations in order, then deploy the function
+- Questions: Set the Anthropic key (it costs money per request)? Add the two repository secrets? Owner 2026-12-24: the 500 active share links cap is kept and the new wording is approved.
+- Suggested pick: Set the key in the Supabase dashboard if the assistant is wanted; repair the migration history before the first `db push`
