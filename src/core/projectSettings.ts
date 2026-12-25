@@ -137,7 +137,7 @@ export function withSettings(d: Design, s: ProjectSettings | undefined): Design 
   return SETTING_KEYS.reduce((x, k) => withSetting(x, k, s), d);
 }
 
-export type Follows = 'follows' | 'own' | 'n/a';
+type Follows = 'follows' | 'own' | 'n/a';
 
 /** The settings a piece follows (ADR-307): its definition list's, then the project's for keys the list does not set. */
 export function effectiveSettings(

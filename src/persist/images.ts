@@ -20,7 +20,7 @@ import { db, loadImage, saveImage } from './db';
  * files. The views share one object URL per stored picture through `src/store/useImageUrls.ts` (ADR-223). Nothing is
  * uploaded; problems come back as messages, never as exceptions.
  */
-export type ImportResult =
+type ImportResult =
   { ok: true; image: MaterialImage; color: string } | { ok: false; problem: string };
 
 const hex = (n: number) => Math.round(n).toString(16).padStart(2, '0');

@@ -290,6 +290,8 @@ export interface CutRow {
   band?: EdgeBand;
   /** The band is the board's separate front band (doors and drawer fronts, ADR-077). */
   bandFront?: boolean;
+  /** The outline and holes of a shaped blank: blanks of one size with different outlines stay apart. */
+  outline?: string;
   labels: string[];
   panelIds: string[];
 }
@@ -311,6 +313,8 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
     // A band chosen for the part or its role wins over the board's (ADR-188).
     const band = p.band ?? bandFor(m, p.role);
     const bandFront = !p.band && !!m.frontBand && FRONT_BAND_ROLES.has(p.role);
+    const outline =
+      p.shape?.kind === 'profile' ? JSON.stringify([p.shape.points, p.shape.holes ?? []]) : '';
     const key = [
       m.id,
       c.thickness,
@@ -321,6 +325,7 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
       drilling,
       bandKey(band),
       bandFront,
+      outline,
     ].join('|');
     const row = rows.get(key);
     if (row) {
@@ -342,6 +347,7 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
         grain: m.grain,
         drilling,
         ...(old ? { old: [old] } : {}),
+        ...(outline ? { outline } : {}),
         labels: [baseLabel(p.label)],
         panelIds: [p.id],
         ...(m.stock === 'solid' ? { solid: true } : {}),

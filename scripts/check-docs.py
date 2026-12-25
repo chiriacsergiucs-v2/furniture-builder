@@ -151,17 +151,17 @@ for num, (path, _) in adrs.items():
         continue
     text, rel = path.read_text(), path.relative_to(REPO)
     out = re.search(r"^- Out of scope: (.+(?:\n  .+)*)", text, re.M)
-    if out and not re.search(r"\bG-\d{3}\b", out.group(1)):
+    if out and not re.search(r"\bG-\d{3,}\b", out.group(1)):
         errors.append(f"{rel}: the Out of scope line cites no gap (G-NNN in docs/adr/GAPS.md)")
     oq = re.search(r"^## Open questions\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     for q in re.findall(r"^- (.+(?:\n  .+)*)", oq.group(1) if oq else "", re.M):
-        if not re.search(r"\bG-\d{3}\b", q):
+        if not re.search(r"\bG-\d{3,}\b", q):
             errors.append(f"{rel}: open question cites no gap: {q.splitlines()[0][:60]}")
 for rel in files:
     p = REPO / rel
     if p.suffix != ".md" or not p.is_file():
         continue
-    for ref in sorted(set(re.findall(r"\bG-(\d{3})\b", p.read_text())) - {i[2:] for i in gap_ids}):
+    for ref in sorted(set(re.findall(r"\bG-(\d{3,})\b", p.read_text())) - {i[2:] for i in gap_ids}):
         errors.append(f"{rel}: unknown gap G-{ref}")
 
 # Retired third-party agent tool (user decision 2026-11-10): its name must not come back.

@@ -476,7 +476,7 @@ export function cutlistCsvRo(rows: CutRow[], pieceNames?: ReadonlyMap<string, st
     ]),
   ];
   const sep = printCsvSep();
-  return '﻿' + lines.map((l) => l.map((c) => csvCell(c, sep)).join(sep)).join('\r\n') + '\r\n';
+  return '﻿' + lines.map((l) => l.map((c) => csvCell(c)).join(sep)).join('\r\n') + '\r\n';
 }
 
 /**

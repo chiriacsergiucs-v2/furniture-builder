@@ -285,8 +285,8 @@ export interface WorktopJoint {
 }
 
 /** A worktop's front edge (ADR-209): square, rounded or bevelled by the size the user typed (no default, ADR-010). */
-export type WorktopEdgeKind = 'square' | 'rounded' | 'bevel';
-export interface WorktopEdge {
+type WorktopEdgeKind = 'square' | 'rounded' | 'bevel';
+interface WorktopEdge {
   /** The worktop's run-part key (`runPartKey`), as worktop joints are keyed. */
   key: string;
   kind: WorktopEdgeKind;

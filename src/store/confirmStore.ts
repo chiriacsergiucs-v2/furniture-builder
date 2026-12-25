@@ -4,7 +4,7 @@ import { create } from 'zustand';
  * The app's own confirmation and text prompts (ADR-030, user decision 2026-10-23), replacing the browser's
  * confirm() and prompt(): same look as the app, Escape cancels, Enter confirms, focus returns afterwards.
  */
-export interface Ask {
+interface Ask {
   message: string;
   confirmLabel: string;
   /** The other answer's label when it is a choice, not a cancel ("Keep" / "Remove", ADR-167). */

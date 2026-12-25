@@ -10,7 +10,7 @@ import { roomConnectors, SNAP_RANGE } from './snap';
 import { wallAxes } from './wallPicture';
 import type { Material, Mm } from './types';
 
-export interface WallBehind {
+interface WallBehind {
   wall: number;
   finish: WallFinish;
   /** Where the piece's left side (seen from its front) is along the wall, mm from the wall's left end. */
