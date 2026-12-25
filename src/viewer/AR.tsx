@@ -263,6 +263,8 @@ const WALL_FRAMES = 30;
 let autoCorner: { corner: Spot; along: Spot } | null = null;
 /** The corner of the content the wall gap applies to, when placed by a room corner. */
 let placedCorner: ARPoint | null = null;
+/** The yaw the corner placement had: the walls' own axes, whatever turns follow. */
+let cornerYaw = 0;
 /** One-finger drag (ADR-218): the transient-input hit source, and the drag under way. */
 let touchSource: XRHitSource | null = null;
 let drag: { start: Placement; from: Vector3 | null } | null = null;
@@ -415,6 +417,7 @@ function onTap(cam: Vector3) {
     const c = cornerPlacement(l.bounds, autoCorner.corner, autoCorner.along, cam);
     if (c) {
       placedCorner = c.point;
+      cornerYaw = c.placement.yaw;
       place(withWallGap(c.placement, c.point, ui.gap), makeAnchor(hitNow, pose));
       return;
     }
@@ -432,6 +435,7 @@ function onTap(cam: Vector3) {
     const a = cornerAnchor;
     cornerAnchor = null;
     placedCorner = c.point;
+    cornerYaw = c.placement.yaw;
     place(withWallGap(c.placement, c.point, ui.gap), a);
     return;
   }
@@ -652,7 +656,7 @@ export function stepARWallGap(more: boolean) {
   const gap = ui.gap + (more ? GAP_STEP : -GAP_STEP);
   if (gap < 0 || gap > GAP_MAX) return;
   if (placement && ui.state === 'placed' && placedCorner) {
-    placement = withWallGap(placement, placedCorner, gap - ui.gap);
+    placement = withWallGap(placement, placedCorner, gap - ui.gap, cornerYaw);
     apply();
   }
   setUi({ gap });

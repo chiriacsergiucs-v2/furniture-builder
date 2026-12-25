@@ -256,11 +256,18 @@ export const GAP_MAX = 200;
 
 /**
  * A corner placement moved off the walls by `gapMm` (ADR-218): forward from the back wall, and from the side wall
- * toward the content's middle (right for a back-left corner, left for a back-right one).
+ * toward the content's middle (right for a back-left corner, left for a back-right one). `wallYaw` is the yaw it was
+ * placed with: the walls stay where they are when the content is turned.
  */
-export function withWallGap(pl: Placement, corner: ARPoint, gapMm: number): Placement {
+export function withWallGap(
+  pl: Placement,
+  corner: ARPoint,
+  gapMm: number,
+  wallYaw = pl.yaw,
+): Placement {
   const g = gapMm * S;
-  return nudge(pl, corner === 'back-right' ? -g : g, g);
+  const moved = nudge({ ...pl, yaw: wallYaw }, corner === 'back-right' ? -g : g, g);
+  return { ...moved, yaw: pl.yaw };
 }
 
 /** One-finger drag (ADR-218): the placement moved by the finger's floor movement, its turn kept. */
