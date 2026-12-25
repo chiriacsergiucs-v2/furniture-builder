@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { catalogFamilies } from '../../core/catalog';
 import { useDesign } from '../../store/designStore';
@@ -19,6 +19,9 @@ const PLACES: { page: Page; label: string; icon: 'folder' | 'catalog' | 'front' 
   { page: 'catalog', label: t('Catalog'), icon: 'catalog' },
   { page: 'editor', label: t('Editor'), icon: 'front' },
 ];
+
+/** A click that asks the browser for a new tab or window: the link is left to it (audit P5-54). */
+const opensElsewhere = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey;
 
 /** "3 problems", "to check" or nothing: what the Cut List badge says. */
 const buildMetaOf = (errors: number, warnings: number) =>
@@ -291,6 +294,7 @@ export function AppBar({
                   : undefined
               }
               onClick={(e) => {
+                if (opensElsewhere(e)) return;
                 e.preventDefault();
                 setPage(p.page);
                 // A phone's Editor place is the drawing; the results are their own place (ADR-241).
@@ -309,6 +313,7 @@ export function AppBar({
               href="#editor"
               aria-current={page === 'editor' && mode === 'build' ? 'page' : undefined}
               onClick={(e) => {
+                if (opensElsewhere(e)) return;
                 e.preventDefault();
                 setPage('editor');
                 setMode('build');
