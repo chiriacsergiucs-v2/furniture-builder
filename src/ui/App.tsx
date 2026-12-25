@@ -14,7 +14,7 @@ import { RenderDialog } from './RenderDialog';
 import { ProjectsPage } from './shell/ProjectsPage';
 import { useUi } from '../store/uiStore';
 import { BackupReminder, SavedDataDialog, startChangeClock } from './SavedData';
-import { startAutoBackup } from '../persist/backup';
+import { allowFolder, backupNow, startAutoBackup } from '../persist/backup';
 import { purgeRecentlyDeleted } from '../store/libraryStore';
 import { AccountDialog } from './Account';
 import { AssistantDialog } from './Assistant';
@@ -86,7 +86,18 @@ export function App() {
   // After any save: ask the browser to keep data once, back up to the chosen folder, and keep the save times for the
   // backup reminder (ADR-133, ADR-141).
   useEffect(() => {
-    const offs = [startAutoBackup(), startChangeClock()];
+    const allow = async () => {
+      await allowFolder();
+      const { error } = await backupNow();
+      if (error) useUi.getState().setNotice({ ok: false, text: error });
+    };
+    const blocked = () =>
+      useUi.getState().setNotice({
+        ok: false,
+        text: t('Allow the backup folder again to back up.'),
+        alt: { label: t('Allow backup folder'), run: () => void allow() },
+      });
+    const offs = [startAutoBackup(undefined, blocked), startChangeClock()];
     return () => offs.forEach((off) => off());
   }, []);
   // The 30-day purge of Recently deleted runs once at start, and says how many it removed (ADR-305).

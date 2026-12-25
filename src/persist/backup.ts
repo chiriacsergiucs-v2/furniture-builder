@@ -448,16 +448,23 @@ export async function backupZip(): Promise<{ blob: Blob; name: string; status: B
 let timer: ReturnType<typeof setTimeout> | undefined;
 /**
  * Back up automatically a few seconds after saved data changes, while a folder is chosen and allowed (G-242).
+ * When the browser asks for the folder again, the failure is recorded and `blocked` is called, once.
  * Returns the unsubscribe function.
  */
-export function startAutoBackup(delayMs = 4000): () => void {
+export function startAutoBackup(delayMs = 4000, blocked: () => void = () => {}): () => void {
+  let told = false;
   return onSavedChange((c) => {
     if (c.table === 'settings') return;
     void askPersistOnce();
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const s = await folderState();
-      if (s.permission === 'granted') await backupNow();
+      if (s.permission !== 'granted' && s.permission !== 'prompt') return;
+      await backupNow();
+      if (s.permission === 'prompt' && !told) {
+        told = true;
+        blocked();
+      }
     }, delayMs);
   });
 }
