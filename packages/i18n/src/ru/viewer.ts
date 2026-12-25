@@ -132,6 +132,9 @@ export const ru_viewer = {
     'Сторона модели, которая является её лицевой, если модель повёрнута не туда.',
   'From left': 'От левого края',
   'From back': 'От задней стены',
+  'From floor': 'От пола',
+  'The 3D view stopped: the graphics context was lost. It comes back by itself; if it does not, reload the page.':
+    '3D-вид остановился: графический контекст потерян. Он восстановится сам; если нет, перезагрузите страницу.',
   'Height above floor': 'Высота над полом',
   'Remove “{name}” from this project?': 'Убрать «{name}» из этого проекта?',
   'Remove from project': 'Убрать из проекта',

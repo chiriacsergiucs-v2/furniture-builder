@@ -32,7 +32,7 @@ Inputs that were not provided and the assumptions made:
 | A14 | Disclosure sections use "+ / −", which reads as increment next to counters                                                                | Construction, Materials groups | Low                                                                              | S      | Chevron                                                                                                        |
 | A15 | Diagnostics inline in the inspector are coloured bars without an icon                                                                     | space editor                   | Low                                                                              | S      | `.alert` with icon; same component in Output, Sheets, Library                                                  |
 | A16 | Hint text 12.3 px                                                                                                                         | everywhere                     | Low (passes contrast)                                                            | S      | 13 px `--fs-xs`                                                                                                |
-| A17 | Native `confirm()` for delete / remove / replace                                                                                          | Library, Project               | Low: inconsistent look, but accessible and modal                                 | —      | Kept; flagged for a later styled confirm (needs your decision)                                                 |
+| A17 | Native `confirm()` for delete / remove / replace                                                                                          | Library, Project               | Low: inconsistent look, but accessible and modal                                 | —      | Done: the styled dialog replaced it (`src/store/confirmStore.ts`)                                              |
 
 Quick wins: A1, A3, A6, A7, A8, A10, A13–A16. Structural: A2, A4, A5, A11/A12.
 
@@ -49,7 +49,7 @@ Barlow Semi Condensed, tabular, so columns of millimetres line up.
 | -------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
 | Surfaces | `--bg` `--surface` `--surface-2`                                                                                        | #eef0ee / #fff / #f6f7f6                        | #15181a / #1e2326 / #252b2e                                  |
 | Ink      | `--ink` `--ink-2` (`--ink-3` decorative only)                                                                           | #22272a / #5a625e                               | #e8ebe9 / #a8b1ac                                            |
-| Lines    | `--line` `--line-2`                                                                                                     | #cdd3cf / #e1e5e2                               | #343c3f / #2a3134                                            |
+| Lines    | `--line` `--line-control` `--line-2`                                                                                    | #cdd3cf / #7f8883 / #e1e5e2                     | #343c3f / #6f7873 / #2a3134                                  |
 | Primary  | `--primary` `--primary-hover` `--primary-soft` `--on-primary` `--link`                                                  | #2d5b4c … #dbe7e1, link #2d5b4c                 | #3a7260 … #24403a, link #8fc7b2                              |
 | Accent   | `--accent` `--accent-hover` `--accent-soft` `--on-accent`                                                               | #f2c230 / #ebb81c / #fdf3cf / #3a2e00           | same, soft #3d3415                                           |
 | Feedback | `--error` `--error-fill` `--error-soft`; `--warn` …; `--ok` …                                                           | #b3261e / #b3261e / #f8e1df; #9a5b00 …; #2d5b4c | text #ff9a90, fill unchanged, soft #3a1f1d; #f0b55a; #8fc7b2 |
@@ -72,7 +72,7 @@ device only — ADR-002). `@media print` always uses the light set (dark overrid
 checked: body #fff / #000, panel stroke #22272a while the page is in dark mode. The 3D canvas reads `--stage-3d`.
 Material swatches keep their real colours in both themes; text drawn on them is always dark.
 
-Iconography: inline SVG, 24-unit grid, 1.75 stroke, round caps — the same construction as the brand mark. 32 icons in
+Iconography: inline SVG, 24-unit grid, 1.75 stroke, round caps — the same construction as the brand mark. 59 icons in
 `src/ui/icons.tsx` (actions, feedback, template glyphs). No icon font, no dependency.
 
 ## 3. Components and states (`src/styles.css` sections 3–6, `src/ui/controls.tsx`)
@@ -91,7 +91,7 @@ Iconography: inline SVG, 24-unit grid, 1.75 stroke, round caps — the same cons
 | Row button (template, library, piece) | `.row-btn` with `.glyph` `.sub` `.chev`                                                                                                  | hover, `on` / `aria-pressed` / `aria-current` (primary border + soft fill)                                                                                   |
 | Alert                                 | `.alert.error` / `.warning` / `.info` / `.ok`                                                                                            | icon + text; used inline, in tabs, in lists                                                                                                                  |
 | Badge                                 | `.badge.error` / `.warning` / `.neutral`                                                                                                 | —                                                                                                                                                            |
-| Tabs                                  | `.tabs`                                                                                                                                  | on (primary underline), hover, focus-visible; `--control-h` tall; the five result tabs fit one row at 390 px ("Shopping")                                    |
+| Tabs                                  | `.tabs`                                                                                                                                  | on (primary underline), hover, focus-visible; `--control-h` tall; the six result tabs fit one row at 390 px ("Shopping")                                    |
 | Status                                | `.status.saving` / `.saved` / `.failed`                                                                                                  | dot (pulse while saving), text, failed always visible                                                                                                        |
 | Empty / loading                       | `.empty` (+ `.ok`, `.center`), `.loading`                                                                                                | icon or spinner                                                                                                                                              |
 | Table                                 | `table.cut`                                                                                                                              | sticky head (desktop), row hover / `on` (accent-soft), focus ring                                                                                            |
@@ -136,12 +136,11 @@ the solid action.
 **Drawings.** Unchanged geometry (ADR-004 / 0014); colours via tokens so they follow the theme (A12). Print sheet
 unchanged.
 
-**3D look and Render (ADR-067, ADR-068, 2026-10-24).** The 3D toolbar adds **Look** (`.segmented.small`:
-_Simple · Realistic_, kept in `localStorage` `fb:look`; Realistic by default at ≥ 1024 px) and a **Render** button
-(camera icon) that opens _Render a picture_: size segmented, hint, a `.status.saving` progress line, the picture in
-`.render-frame`, Start / Cancel / Render again / **Save PNG** in the footer, and an error alert when WebGL 2 is
-missing. In Realistic the selection is the green tint only (no outline). Materials gains **Finish** (_Matte · Satin ·
-Gloss_) under _Has grain_.
+**Render (ADR-067, ADR-068, 2026-10-24).** The 3D toolbar has a **Render** button (camera icon) that opens _Render a
+picture_: size segmented, hint, a `.status.saving` progress line, the picture in `.render-frame`, Start / Cancel /
+Render again / **Save PNG** in the footer, and an error alert when WebGL 2 is missing. The realistic look is used for
+renders only: the selection there is the green tint (no outline). The 3D view has no Look switch. Materials has
+**Finish** (_Matte · Satin · Gloss_) under _Has grain_.
 
 **Shell and editor modes (ADR-078, ADR-079, 2026-10-24).** These replace the top bar and the phone action bar
 described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesign-audit.md`.
@@ -299,18 +298,19 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
 Shipped as one slice on `ccr-38ebfeec-gnv63w` because the tokens, components and screens share one stylesheet; each
 phase below is still separable by file if a revert is needed:
 
-1. Tokens + base (`styles.css` §1–2, `useTheme.ts`, `main.tsx`) — no markup changes required; old class names were
+1. Tokens + base (`styles.css` §1–2, `src/store/useTheme.ts`, `src/main.tsx`) — no markup changes required; old class names were
    kept where cheap (`.link`, `.danger-link`, `.hint`, `.group`, `.mm`, `.segmented`, `.counter`, `.tabs`, `.dialog`).
 2. Components (§3–6, `controls.tsx`, `icons.tsx`, `Templates.tsx`).
-3. Screens (`App.tsx`, `shell/*`, `Inspector.tsx`, `Dialogs.tsx`, `Output.tsx`, `Project.tsx`, `Sheets.tsx`, `Viewer3D.tsx`).
+3. Screens (`App.tsx`, `shell/*`, `Inspector.tsx`, `Dialogs.tsx`, `Output.tsx`, `Project.tsx`, `Sheets.tsx` in `src/ui`;
+   `Viewer3D.tsx` in `src/viewer`).
 
-Verification run: `npm run lint && npm run typecheck && npm test && npm run build` (94 tests). Scripted Chromium at
+Verification run: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` (94 tests). Scripted Chromium at
 360 / 390 / 1280 / 1600 px in light and dark: 47 screens each, no page errors, no horizontal page scroll; print emulation
 in dark mode renders the light print sheet. Not run: a real phone, a screen reader, the deployed site.
 
 ### Open questions (your decision)
 
-- A17: replace native `confirm()` dialogs with the styled dialog (adds ~40 lines; keeps keyboard behaviour).
+- A17 (done): the styled dialog replaced native `confirm()` (`src/store/confirmStore.ts`).
 - Keep the theme toggle in the title row, or move it to a settings menu once one exists (catalog N14 may add one).
 - The steps rail is a section map today. Should the New dialog become a guided flow (size → inside → boards) for
   first-time users? It would add steps to the frequent path, so it is not done without approval.
