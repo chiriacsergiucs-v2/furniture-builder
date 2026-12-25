@@ -6,6 +6,7 @@
  */
 import { t as tx } from '@furniture-builder/i18n';
 import { fr, mm, newId, SCHEMA_VERSION } from './design';
+import { rightInterior, rightSpaceIds } from './mergeCarry';
 import { mergeConnections } from './connections';
 import { placeItem, widthAxis } from './projectPlace';
 import { type Placement } from './placement';
@@ -188,6 +189,7 @@ export function mergeItems(
     ...r.design.materials.filter((m) => !known.has(m.id)),
   ].map((m) => structuredClone(m));
   const now = new Date().toISOString();
+  const ids = rightSpaceIds(l.design, r.design);
   const params: CabinetParams = {
     ...structuredClone(lp),
     width,
@@ -197,7 +199,7 @@ export function mergeItems(
       axis: 'x',
       sizes: [mm(leftPart), fr()],
       front: null,
-      children: [structuredClone(lp.interior), structuredClone(rp.interior)],
+      children: [structuredClone(lp.interior), rightInterior(r.design, ids)],
     },
   };
   const design: Design = {
