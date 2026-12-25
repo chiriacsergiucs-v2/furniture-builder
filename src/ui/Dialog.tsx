@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, useLayoutEffect } from 'react';
+import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@furniture-builder/i18n';
 import { useUi } from '../store/uiStore';
@@ -88,6 +88,20 @@ function SheetDialog({
 }) {
   const ask = useUi((s) => s.askSheet);
   const ref = useRef<HTMLDialogElement>(null);
+  // What had the focus before the sheet took it, read before the sheet is on the page.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+  // Closing gives the focus back, as `ModalDialog` does; focus that has moved elsewhere stays there.
+  useLayoutEffect(() => {
+    const d = ref.current;
+    return () => {
+      const at = document.activeElement;
+      if (!d || !opener || !(at === document.body || d.contains(at))) return;
+      queueMicrotask(() => {
+        if (!d.isConnected && opener.isConnected && document.activeElement === document.body)
+          opener.focus({ preventScroll: true });
+      });
+    };
+  }, [opener]);
   useEffect(() => {
     ask('full');
     return () => ask('half');
