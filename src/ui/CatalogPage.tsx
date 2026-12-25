@@ -1316,6 +1316,7 @@ function TemplateEditor({
   const [busy, setBusy] = useState(false);
   // The list fields keep the typed text (a comma or a new line stays while typing); the template gets the parsed list.
   const [aliases, setAliases] = useState(() => initial.family.aliases.join(', '));
+  const [configs, setConfigs] = useState(() => initial.family.configurations.join('\n'));
   const f = tpl.family;
   const setF = (patch: Partial<typeof f>) => setT({ ...tpl, family: { ...f, ...patch } });
   const setV = (i: number, patch: Partial<(typeof f.variants)[number]>) =>
@@ -1430,15 +1431,16 @@ function TemplateEditor({
         <textarea
           id="te-config"
           rows={3}
-          value={f.configurations.join('\n')}
-          onChange={(e) =>
+          value={configs}
+          onChange={(e) => {
+            setConfigs(e.target.value);
             setF({
               configurations: e.target.value
                 .split('\n')
                 .map((s) => s.trim())
                 .filter(Boolean),
-            })
-          }
+            });
+          }}
         />
       </div>
       <div className="field">

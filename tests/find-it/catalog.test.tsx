@@ -270,4 +270,23 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
     await waitFor(async () => expect(await listTemplates()).toHaveLength(1));
     expect((await listTemplates())[0].family.aliases).toEqual(['tv stand', 'low unit']);
   });
+
+  it('Edit template: "What can be changed (one per line)" keeps what is typed and saves the list (audit P1-14)', async () => {
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
+    const { listTemplates } = await import('../../src/persist/db');
+    await openCatalog(user);
+    await user.click(
+      within(firstFamily('Bookcase (with back)')).getByRole('button', { name: 'Edit template' }),
+    );
+    const editor = await screen.findByRole('region', { name: /^Edit template / });
+    const box = within(editor).getByLabelText(
+      'What can be changed (one per line)',
+    ) as HTMLInputElement;
+    await user.clear(box);
+    await user.type(box, 'door count{Enter}shelf count');
+    expect(box.value).toBe('door count\nshelf count');
+    await user.click(within(editor).getByRole('button', { name: 'Save template' }));
+    await waitFor(async () => expect(await listTemplates()).toHaveLength(1));
+    expect((await listTemplates())[0].family.configurations).toEqual(['door count', 'shelf count']);
+  });
 });
