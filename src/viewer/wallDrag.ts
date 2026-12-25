@@ -5,6 +5,7 @@ import { wallInward, wallLength, type Room } from '../core/room';
 import { snapStep } from '../core/roomEdit';
 import { useDesign } from '../store/designStore';
 import { onRoomModeOff } from '../store/useRoomMode';
+import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { S } from './pieceDrag';
 import { store } from './wallPictureDrag';
 
@@ -95,7 +96,10 @@ export function useWallDrag() {
       const [ix, iz] = wallInward(base, wall);
       const len = wallLength(base, wall);
       const { pointerId } = e;
-      let by = 0,
+      const sx = e.clientX,
+        sy = e.clientY;
+      let dragging = false,
+        by = 0,
         made = false,
         alt = e.altKey,
         last = from;
@@ -118,6 +122,9 @@ export function useWallDrag() {
       live.set({ wall, by: 0, len, why: null });
       const onMove = (ev: PointerEvent) => {
         if (ev.pointerId !== pointerId) return;
+        // A shaky tap only chooses the wall.
+        dragging ||= Math.hypot(ev.clientX - sx, ev.clientY - sy) > DRAG_THRESHOLD_PX;
+        if (!dragging) return;
         // Along a floor seen edge-on, keep the last readable point.
         apply(onFloor(ev.clientX, ev.clientY) ?? last);
       };
