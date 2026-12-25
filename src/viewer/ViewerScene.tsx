@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type ComponentRef,
   type ReactElement,
@@ -1201,9 +1202,23 @@ function RoomFloor({ room }: { room: Room }) {
 /** One press of a turn button. */
 const TURN_STEP = Math.PI / 12;
 
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)');
+/** Whether the system asks for less motion, live: the view then does not glide after a turn. */
+const useReducedMotion = () =>
+  useSyncExternalStore(
+    (l) => {
+      const q = reducedMotion();
+      q?.addEventListener('change', l);
+      return () => q?.removeEventListener('change', l);
+    },
+    () => !!reducedMotion()?.matches,
+    () => false,
+  );
+
 export function Fit({ bounds }: { bounds: Box }) {
   const { camera, size: view } = useThree();
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const still = useReducedMotion();
   // The presses on the view, for turning and for whether a click ends a drag (dragGlue.ts).
   const [presses] = useState(trackPresses);
   const canvasEl = useThree((s) => s.gl.domElement);
@@ -1266,7 +1281,7 @@ export function Fit({ bounds }: { bounds: Box }) {
     <OrbitControls
       ref={controls}
       makeDefault
-      enableDamping
+      enableDamping={!still}
       dampingFactor={0.12}
       minDistance={0.2}
       maxDistance={20}
