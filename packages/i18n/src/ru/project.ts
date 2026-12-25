@@ -1,5 +1,7 @@
 /** Russian text for project (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_project = {
+  'Plan: arrow keys move the cross, Enter sets a point': 'План: стрелки двигают перекрестие, Enter ставит точку',
+  'Cross at {x}, {z} mm': 'Перекрестие: {x}, {z} мм',
   'The 3D model could not be turned into a room. Try another .glb or .gltf file, or draw the room.': 'Не удалось построить комнату из 3D-модели. Выберите другой файл .glb или .gltf или нарисуйте комнату.',
   'The saved piece could not be read from this device. Try again.': 'Не удалось прочитать сохранённое изделие с этого устройства. Попробуйте ещё раз.',
   '{d|# door|# doors} and {w|# window|# windows} found in the model.':
