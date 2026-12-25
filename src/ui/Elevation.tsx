@@ -376,8 +376,19 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     null,
   );
   const pinOpen = openPin ? pins.find((p) => p.nodeId === openPin.nodeId) : undefined;
+  // The callout takes focus when it opens and hands it back to its pin when it closes (audit P5-22).
+  const calloutRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<SVGElement | null>(null);
+  useLayoutEffect(() => {
+    if (openPin) calloutRef.current?.focus({ preventScroll: true });
+  }, [openPin]);
+  const closePin = () => {
+    setOpenPin(null);
+    pinRef.current?.focus({ preventScroll: true });
+  };
   /** Opens the callout under the pin `el`, kept inside the figure. */
-  const openAt = (nodeId: string, el: Element) => {
+  const openAt = (nodeId: string, el: SVGElement) => {
+    pinRef.current = el;
     const f = figRef.current?.getBoundingClientRect();
     const g = el.getBoundingClientRect();
     setOpenPin(
@@ -436,6 +447,13 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
           ? t('Rear view. Select a space to edit it.')
           : t('Front view. Select a space to edit it.')
       }
+      onKeyDown={(e) => {
+        // Esc on the pin or in its callout closes the callout only, not a level of the selection.
+        if (e.key !== 'Escape' || !pinOpen) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closePin();
+      }}
     >
       <svg
         ref={svgRef}
@@ -767,18 +785,14 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
       </svg>
       {pinOpen && openPin && (
         <div
+          ref={calloutRef}
           className="pin-callout"
           role="dialog"
+          tabIndex={-1}
           aria-label={t('Problem and repairs')}
           style={{
             left: openPin.left,
             top: openPin.top,
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.stopPropagation();
-              setOpenPin(null);
-            }
           }}
         >
           {pinOpen.ds.map((d, i) => (
@@ -791,7 +805,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
               type="button"
               className="btn primary"
               onClick={() => {
-                setOpenPin(null);
+                closePin();
                 setMode('build');
                 setTab('checks');
               }}
@@ -803,12 +817,12 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
               className="btn"
               onClick={() => {
                 select(pinOpen.nodeId);
-                setOpenPin(null);
+                closePin();
               }}
             >
               {t('Select it')}
             </button>
-            <button type="button" className="btn ghost" onClick={() => setOpenPin(null)}>
+            <button type="button" className="btn ghost" onClick={closePin}>
               {t('Close')}
             </button>
           </div>
