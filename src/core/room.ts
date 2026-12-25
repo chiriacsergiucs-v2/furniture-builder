@@ -371,10 +371,17 @@ function strictlyInConvex(poly: [number, number][], x: number, z: number): boole
   return true;
 }
 
+/** Far above any real room; the crossing check is O(n²), so a crafted file would hang the tab. */
+const MAX_ROOM_CORNERS = 200;
+const MAX_ROOM_FEATURES = 500;
+const tooManyCorners = () =>
+  t('A room has at most {max} corners.', { max: MAX_ROOM_CORNERS });
+
 /** Problems with the outline itself; room checks are skipped while there are any (ADR-008). */
 export function outlineIssues(outline: Pt[]): string[] {
   const n = outline.length;
   if (n < 4) return [t('A room needs at least four walls.')];
+  if (n > MAX_ROOM_CORNERS) return [tooManyCorners()];
   const out: string[] = [];
   for (let i = 0; i < n; i++) {
     const [a, b] = [outline[i], outline[(i + 1) % n]];
@@ -945,6 +952,9 @@ export function validateRoom(r: unknown): string[] {
     !r.outline.every((p) => Array.isArray(p) && p.length === 2 && isInt(p[0]) && isInt(p[1]))
   )
     errs.push(t('Room outline must be at least four whole-mm corners'));
+  else if (r.outline.length > MAX_ROOM_CORNERS) return [...errs, tooManyCorners()];
+  if (Array.isArray(r.features) && r.features.length > MAX_ROOM_FEATURES)
+    return [...errs, t('A room has at most {max} features.', { max: MAX_ROOM_FEATURES })];
   if (!Array.isArray(r.features)) errs.push(t('Room features missing'));
   else
     for (const f of r.features) {

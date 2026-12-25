@@ -201,6 +201,10 @@ export const ru_core = {
   'Room height must be whole mm': 'Высота комнаты должна быть в целых мм',
   'Room outline must be at least four whole-mm corners':
     'Контур комнаты должен иметь не меньше четырёх углов в целых мм',
+  'A room has at most {max} corners.':
+    'Углов в комнате может быть не больше {max}.',
+  'A room has at most {max} features.':
+    'Элементов в комнате может быть не больше {max}.',
   'Room features missing': 'Нет элементов комнаты',
   'Invalid room feature': 'Неверный элемент комнаты',
   'Invalid room shape': 'Неверная форма комнаты',

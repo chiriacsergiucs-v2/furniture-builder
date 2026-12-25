@@ -238,6 +238,17 @@ async function storeLocal(
   return JSON.parse(encodeRow(clean));
 }
 
+/**
+ * A conflict copy of the user's own template is a family of its own, or the two share one id. A copy that shadows a
+ * shipped family keeps it: what to do with two shadows is the owner's decision (audit 2026-12-24, P1-41).
+ */
+function withNewFamily(body: unknown): unknown {
+  const tpl = body as LocalTemplate | null;
+  return tpl?.family && !tpl.shadows
+    ? { ...tpl, family: { ...tpl.family, id: `own-${newId()}` } }
+    : body;
+}
+
 /** Store these pictures from the account's records, and link them. One already here is never overwritten. */
 async function fetchPictures(
   want: Set<string>,
@@ -281,9 +292,18 @@ export function setEditorHooks(h: EditorHooks | null): void {
 
 let running: Promise<void> | null = null;
 let again = false;
+/** Set while signing out: no new sync starts and the running one does not repeat. */
+let stopping = false;
+
+/** One tab at a time syncs or removes copies; without Web Locks the guard is per tab only. */
+const withSyncLock = <T>(f: () => Promise<T>): Promise<T> =>
+  typeof navigator !== 'undefined' && navigator.locks
+    ? (navigator.locks.request('furniture-builder-sync', f) as Promise<T>)
+    : f();
 
 /** One sync now; a call during a sync runs one more after it. Offline or failing, the items wait here (G-225). */
 export function sync(): Promise<void> {
+  if (stopping) return running ?? Promise.resolve();
   if (running) {
     again = true;
     return running;
@@ -291,8 +311,8 @@ export function sync(): Promise<void> {
   running = (async () => {
     do {
       again = false;
-      await syncOnce();
-    } while (again);
+      await withSyncLock(syncOnce);
+    } while (again && !stopping);
   })().finally(() => {
     running = null;
   });
@@ -300,11 +320,20 @@ export function sync(): Promise<void> {
 }
 
 async function syncOnce(): Promise<void> {
-  const b = await getBackend();
-  const user = await b.currentUser();
-  if (!user) return;
-  setStatus({ state: 'syncing', error: undefined });
+  let user: AccountUser | null = null;
   try {
+    const b = await getBackend();
+    user = await b.currentUser();
+    if (!user) {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      setStatus(
+        offline
+          ? { state: 'offline', error: undefined }
+          : { state: 'error', error: t('Your session has ended. Sign in again.') },
+      );
+      return;
+    }
+    setStatus({ state: 'syncing', error: undefined });
     await editor?.flush();
     await b.purgeTrash().catch(() => 0);
     // Items that belong to another account on this device are not this account's to upload (ADR-142).
@@ -356,6 +385,15 @@ async function syncOnce(): Promise<void> {
             syncedHash: a.item.hash,
           });
         else refuse(a.item.name, r.conflict ? undefined : r.error);
+      } else if (a.type === 'relink') {
+        await putLink({
+          accountId: user.id,
+          table: a.item.table,
+          localId: a.item.id,
+          remoteId: a.remote.id,
+          revision: a.remote.revision,
+          syncedHash: a.item.hash,
+        });
       } else if (a.type === 'update') {
         const r = await b.saveRecord({
           id: a.link.remoteId,
@@ -381,7 +419,10 @@ async function syncOnce(): Promise<void> {
         // Before the piece is shown, so it shows with its pictures.
         await fetchMissingPictures([a.remote.body], remotes, user.id);
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
-        if (!stored) continue;
+        if (!stored) {
+          refused ??= cannotStore(a.item.name);
+          continue;
+        }
         if (editor && !editor.pulled(a.item.table, a.item.id, stored, a.item.hash)) {
           // The link stays behind, so the edit that arrived meanwhile is a conflict, not a clean upload.
           again = true;
@@ -403,13 +444,18 @@ async function syncOnce(): Promise<void> {
             : await storeLocal(
                 a.item.table,
                 copyId,
-                a.remote.body,
+                a.item.table === 'templates' ? withNewFamily(a.remote.body) : a.remote.body,
                 a.item.table === 'designs'
                   ? t('{name} (from your account)', { name: a.remote.name })
                   : undefined,
               );
+        // The link stays while the account's version cannot be stored: nothing is kept twice yet.
+        if (!stored) {
+          refused ??= cannotStore(a.item.name);
+          continue;
+        }
         await dropLink(a.link);
-        if (stored && a.item.table !== 'images')
+        if (a.item.table !== 'images')
           await putLink({
             accountId: user.id,
             table: a.item.table,
@@ -454,7 +500,7 @@ async function syncOnce(): Promise<void> {
     } else setStatus({ state: 'idle', lastSyncAt: new Date().toISOString() });
   } catch (e) {
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    await refreshStatus(user, status.conflicts, false).catch(() => {});
+    if (user) await refreshStatus(user, status.conflicts, false).catch(() => {});
     setStatus({
       state:
         offline ||
@@ -466,6 +512,9 @@ async function syncOnce(): Promise<void> {
     });
   }
 }
+
+const cannotStore = (name: string) =>
+  t('“{name}” could not be updated from your account. Update the app.', { name });
 
 const kindOf = (t: LocalTable) =>
   t === 'designs' ? 'design' : t === 'templates' ? 'template' : 'image';
@@ -638,6 +687,17 @@ export const updatePassword = async (password: string) =>
  */
 export async function signOut(accountId: string, removeCopies = false): Promise<number> {
   stopAutoSync();
+  stopping = true;
+  try {
+    again = false;
+    await running?.catch(() => {});
+    return await withSyncLock(() => removeAndSignOut(accountId, removeCopies));
+  } finally {
+    stopping = false;
+  }
+}
+
+async function removeAndSignOut(accountId: string, removeCopies: boolean): Promise<number> {
   let stayed = 0;
   if (removeCopies) {
     const ls = await links(accountId);

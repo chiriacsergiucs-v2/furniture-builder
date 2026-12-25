@@ -280,6 +280,10 @@ export const ru_account = {
     '«{name}» снова в вашем аккаунте. Откройте его в разделе «В вашем аккаунте».',
   'If you use the assistant: your message, the earlier messages of the chat, the open piece or project and what is selected, to answer you. The app stores no chat or design from these requests; it counts your requests per day, to apply the daily limit.':
     'Если вы пользуетесь ассистентом: ваше сообщение, предыдущие сообщения разговора, открытое изделие или проект и выделение — чтобы ответить вам. Приложение не хранит ни разговор, ни проект из этих запросов; оно считает ваши запросы за день, чтобы применять дневной лимит.',
+  '“{name}” could not be updated from your account. Update the app.':
+    '«{name}» не удалось обновить из вашего аккаунта. Обновите приложение.',
+  'Your session has ended. Sign in again.':
+    'Сеанс завершён. Войдите снова.',
   '“{name}” did not upload: {why}': '«{name}» не загрузился: {why}',
   'This item is too large for your account (over 2 MB).':
     'Этот элемент слишком большой для аккаунта (больше 2 МБ).',
