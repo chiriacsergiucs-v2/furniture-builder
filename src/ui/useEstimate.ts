@@ -9,7 +9,7 @@ import {
   estimate,
   type Estimate,
   type PriceEntry,
-  runUnitFits,
+  runPricedKeys,
   type SellerLookup,
 } from '../core/prices';
 import { sheetsToBuy } from '../core/nesting';
@@ -69,16 +69,10 @@ export function useEstimate(): EstimateView {
   );
   const index = useMemo(() => (cats && cats !== 'error' ? productIndex(cats) : null), [cats]);
   // Run parts whose product's unit fits are priced by it and leave their board's line (ADR-206).
-  const runPriced = useMemo(() => {
-    const out = new Set<string>();
-    if (!index || !runProducts) return out;
-    const price = sellerPriceLookup(index);
-    for (const [k, v] of Object.entries(runProducts)) {
-      const sp = price(v);
-      if (sp && runUnitFits(sp.unit)) out.add(k);
-    }
-    return out;
-  }, [index, runProducts]);
+  const runPriced = useMemo(
+    () => runPricedKeys(runProducts, index ? sellerPriceLookup(index) : undefined),
+    [index, runProducts],
+  );
   const lines = useMemo(
     () =>
       shoppingList({

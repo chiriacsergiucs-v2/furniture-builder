@@ -38,6 +38,20 @@ export const runUnitFits = (unit: SellerPrice['unit']) => unit === 'piece' || un
 /** A linked product's price from the bundled seller catalogs (ADR-161); null when it is not in them. */
 export type SellerLookup = (r: ProductRef) => SellerPrice | null;
 
+/** The run parts priced by their own product: the linked seller product is found and its unit fits (ADR-206). */
+export function runPricedKeys(
+  runProducts: Record<string, ProductRef> | undefined,
+  seller: SellerLookup | undefined,
+): Set<string> {
+  const out = new Set<string>();
+  if (!seller) return out;
+  for (const [k, v] of Object.entries(runProducts ?? {})) {
+    const sp = seller(v);
+    if (sp && runUnitFits(sp.unit)) out.add(k);
+  }
+  return out;
+}
+
 /**
  * The seller's price of a line (ADR-161), when its unit fits: a board per piece is per sheet (or per worktop board),
  * per m² by area; bands and solid stock per metre; hardware per piece × seller units per item. Packs, sets and other
