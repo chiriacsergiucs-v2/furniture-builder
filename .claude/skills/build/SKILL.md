@@ -6,8 +6,9 @@ description: Default implementation flow, one flow for all three modes (normal, 
 # Build — one flow, three modes (user rules 2026-11-07, 2026-11-15)
 
 The steps below are the same in every mode. A mode only changes the **gates** in the table (_Flow modes_ in `CLAUDE.md`).
-The mode word (`ff`, `auto`) applies to one request; the next request is `normal` again. The `ff` and `auto` skills
-only set the mode and point here.
+The mode word (`ff`, `auto`) applies to one request. A request with no mode word runs as `auto` with the burst skips
+and automerge while the `burst` toggle in `CLAUDE.md` is on (its default), and as `normal` only while it is off. The
+`ff` and `auto` skills only set the mode and point here.
 
 | Gate             | normal              | ff                                      | auto               |
 | ---------------- | ------------------- | --------------------------------------- | ------------------ |
@@ -46,8 +47,9 @@ only set the mode and point here.
      allowed (cloud), push the branch, open the pull request, mark it ready, enable auto-merge. Never force-push main. If
      landing is refused or auto-merge is unavailable, stop; the pull request stays open.
 9. **Reply:** where to click and whether it is live (pushed ≠ merged ≠ deployed ≠ live-verified); after landing, the commit
-   sha and the `CI` and `Deploy GitHub Pages` run ids; **Decided**; **Skipped this iteration**. `auto` watches `CI` on
-   main once after landing and fixes forward or says it is red.
+   sha and the `CI` and `Deploy GitHub Pages` run ids; **Decided**; **Skipped this iteration**. With `burst` off, `auto`
+   watches `CI` on main once after landing and fixes forward or says it is red; with `burst` on, main runs are not
+   checked and the reply says so.
    When **Skipped this iteration** is not empty, run the `skip-review` skill's stage 03 on it first: each skip
    states its blocker, what unblocks it and its cost, and a premature or avoidance skip is built instead.
    Then build every remaining item sized S or lower without asking (CLAUDE.md, _Process_, "Cover small leftovers"); only
@@ -60,6 +62,8 @@ and its cause is not yours to fix; the push is refused; low confidence on what t
 
 ## Burst mode
 
-While the `burst` toggle in `CLAUDE.md` is **on**, follow `CLAUDE.md` › Process › Burst mode in every mode: skip the find-it
+While the `burst` toggle in `CLAUDE.md` is **on** (the default for a request with no mode word), follow
+`CLAUDE.md` › Process › Burst mode in every mode: merge once every CI check on the pull request head is green and it
+has no conflict, do not check the runs on main, skip the find-it
 test, local `pnpm format:check` and the full suite (still run `pnpm format` and `pnpm lint`), and log each skip as `burst-skipped: <item> (burst, YYYY-MM-DD; blocker: <what blocks it>; cost: S|M|L)`
 on the backlog row. `ff` and `auto` have their own short notes.

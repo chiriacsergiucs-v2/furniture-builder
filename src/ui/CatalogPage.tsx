@@ -30,14 +30,19 @@ import {
 import { brandEntries, copyBrandEntry } from '../core/catalog/brands';
 import { newId } from '../core/design';
 import type { Design } from '../core/types';
-import { listDecors, listDesigns, readableDesign, type DesignListing } from '../store/libraryStore';
+import {
+  listDecors,
+  listDesigns,
+  readableDesign,
+  type DesignListing,
+  templateRows,
+} from '../store/libraryStore';
 import { decorBrands, usesBrand } from '../core/catalog/decorBrands';
 import { kindName, type Decor } from '../core/materials';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { useCatalogFinder } from '../store/useCatalogFinder';
 import { saveRevision, useTemplates } from '../store/templatesStore';
-import { templateRows } from '../persist/db';
 import { saveDesignToCatalog } from '../store/saveToCatalog';
 import { ProjectTemplateList } from './ProjectTemplates';
 import { TvWalls, useTvWalls } from './TvWalls';
