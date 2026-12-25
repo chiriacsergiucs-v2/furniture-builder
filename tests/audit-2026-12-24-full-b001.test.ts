@@ -176,3 +176,25 @@ describe('P1-22 backups run one at a time', () => {
     expect(folderFiles(v.root)).toEqual(await full(v));
   });
 });
+
+describe('P6-12 folder backup failures', () => {
+  it('a folder that asks again says so and writes nothing', async () => {
+    const v = await withFolder();
+    await v.dbm.saveDesign(v.templates[0].create());
+    v.root.ctl.permission = 'prompt';
+    const status = await v.backup.backupNow();
+    expect(status.error).toBe('Allow the backup folder again to back up.');
+    expect(folderFiles(v.root)).toEqual({});
+  });
+
+  it('a failed write is reported, and the next backup is complete', async () => {
+    const v = await withFolder();
+    await v.dbm.saveDesign(v.templates[0].create());
+    await v.dbm.saveDesign(v.templates[1].create());
+    v.root.ctl.failWrites = 1;
+    const status = await v.backup.backupNow();
+    expect(status.error).toBe('Backup failed: disk full');
+    expect((await v.backup.backupNow()).error).toBeUndefined();
+    expect(folderFiles(v.root)).toEqual(await full(v));
+  });
+});
