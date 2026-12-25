@@ -49,7 +49,7 @@ Barlow Semi Condensed, tabular, so columns of millimetres line up.
 | -------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
 | Surfaces | `--bg` `--surface` `--surface-2`                                                                                        | #eef0ee / #fff / #f6f7f6                        | #15181a / #1e2326 / #252b2e                                  |
 | Ink      | `--ink` `--ink-2` (`--ink-3` decorative only)                                                                           | #22272a / #5a625e                               | #e8ebe9 / #a8b1ac                                            |
-| Lines    | `--line` `--line-2`                                                                                                     | #cdd3cf / #e1e5e2                               | #343c3f / #2a3134                                            |
+| Lines    | `--line` `--line-control` `--line-2`                                                                                    | #cdd3cf / #7f8883 / #e1e5e2                     | #343c3f / #6f7873 / #2a3134                                  |
 | Primary  | `--primary` `--primary-hover` `--primary-soft` `--on-primary` `--link`                                                  | #2d5b4c … #dbe7e1, link #2d5b4c                 | #3a7260 … #24403a, link #8fc7b2                              |
 | Accent   | `--accent` `--accent-hover` `--accent-soft` `--on-accent`                                                               | #f2c230 / #ebb81c / #fdf3cf / #3a2e00           | same, soft #3d3415                                           |
 | Feedback | `--error` `--error-fill` `--error-soft`; `--warn` …; `--ok` …                                                           | #b3261e / #b3261e / #f8e1df; #9a5b00 …; #2d5b4c | text #ff9a90, fill unchanged, soft #3a1f1d; #f0b55a; #8fc7b2 |
@@ -72,7 +72,7 @@ device only — ADR-002). `@media print` always uses the light set (dark overrid
 checked: body #fff / #000, panel stroke #22272a while the page is in dark mode. The 3D canvas reads `--stage-3d`.
 Material swatches keep their real colours in both themes; text drawn on them is always dark.
 
-Iconography: inline SVG, 24-unit grid, 1.75 stroke, round caps — the same construction as the brand mark. 32 icons in
+Iconography: inline SVG, 24-unit grid, 1.75 stroke, round caps — the same construction as the brand mark. 59 icons in
 `src/ui/icons.tsx` (actions, feedback, template glyphs). No icon font, no dependency.
 
 ## 3. Components and states (`src/styles.css` sections 3–6, `src/ui/controls.tsx`)
