@@ -14,7 +14,7 @@ import {
   type Light,
 } from 'three';
 import { GradientEquirectTexture, WebGLPathTracer } from 'three-gpu-pathtracer';
-import { getStage, setRendering, SHADOW_CATCHER } from './renderBridge';
+import { getStage, holdRendering, SHADOW_CATCHER } from './renderBridge';
 import { t } from '@furniture-builder/i18n';
 import { nextFrame, type RenderEngineName } from '../shared/renderSupport';
 
@@ -52,14 +52,14 @@ export async function startRender(
   const stage = getStage();
   if (!stage) throw new Error(t('Open the 3D view first.'));
   // Realistic look with no selection tint; two frames so React and the viewer have redrawn.
-  setRendering(true);
+  const release = holdRendering();
   let prepared: { scene: Scene; camera: Camera };
   try {
     await nextFrame();
     await nextFrame();
     prepared = prepareScene(stage, o.width, o.height);
   } catch (e) {
-    setRendering(false);
+    release();
     throw e;
   }
   try {
@@ -68,7 +68,7 @@ export async function startRender(
     return await engine(prepared.scene, prepared.camera, o);
   } finally {
     // The tracer has copied the materials; the live view may show the selection again.
-    setRendering(false);
+    release();
   }
 }
 
