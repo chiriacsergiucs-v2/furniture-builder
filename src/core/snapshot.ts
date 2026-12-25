@@ -1,7 +1,7 @@
 /**
  * A still 3D picture of a built model as SVG (ADR-042): an orthographic view from the front right and above, every
  * panel drawn as its three visible faces in the board's colour. Pure and deterministic, so the catalog pictures are
- * made once before the app runs (`npm run catalog:snapshots`) and shipped as files; nothing renders in the browser.
+ * made once before the app runs (`pnpm catalog:snapshots`) and shipped as files; nothing renders in the browser.
  */
 import { FRONT_ROLES } from './panelRoles';
 import { boxCentre, inPlaneAxes } from './geometry';

@@ -1,6 +1,6 @@
 // Find-it check for the 11 research features already in the app (backlog N48; IKEA + Roomle ensemble features),
 // run against a production build:
-//   npm run build && npx vite preview --port 4173 &  node tools/ensemble/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
+//   pnpm build && pnpm exec vite preview --port 4173 &  node tools/ensemble/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at each width and finds everything by visible text. Not part of `npm test`.
 // Updated for the app shell (ADR-078: Projects place, ⋯ More → Files, breadcrumb in place of banners), the editor
 // modes (ADR-079/080: Parts CSV and Print on the Parts list in Build & Preview, Materials in the Settings dialog)
