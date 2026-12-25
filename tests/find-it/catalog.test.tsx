@@ -253,4 +253,21 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
     await screen.findByText(/1 kept as they were/);
     expect((await db.templates.get(own.id))!.template.family.name).toBe('Mine now');
   });
+
+  it('Edit template: "Other names (comma-separated)" keeps what is typed and saves the list (audit P1-13)', async () => {
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
+    const { listTemplates } = await import('../../src/persist/db');
+    await openCatalog(user);
+    await user.click(
+      within(firstFamily('Bookcase (with back)')).getByRole('button', { name: 'Edit template' }),
+    );
+    const editor = await screen.findByRole('region', { name: /^Edit template / });
+    const box = within(editor).getByLabelText('Other names (comma-separated)') as HTMLInputElement;
+    await user.clear(box);
+    await user.type(box, 'tv stand, low unit');
+    expect(box.value).toBe('tv stand, low unit');
+    await user.click(within(editor).getByRole('button', { name: 'Save template' }));
+    await waitFor(async () => expect(await listTemplates()).toHaveLength(1));
+    expect((await listTemplates())[0].family.aliases).toEqual(['tv stand', 'low unit']);
+  });
 });

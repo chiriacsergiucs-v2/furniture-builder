@@ -1314,6 +1314,8 @@ function TemplateEditor({
 }) {
   const [tpl, setT] = useState(initial);
   const [busy, setBusy] = useState(false);
+  // The list fields keep the typed text (a comma or a new line stays while typing); the template gets the parsed list.
+  const [aliases, setAliases] = useState(() => initial.family.aliases.join(', '));
   const f = tpl.family;
   const setF = (patch: Partial<typeof f>) => setT({ ...tpl, family: { ...f, ...patch } });
   const setV = (i: number, patch: Partial<(typeof f.variants)[number]>) =>
@@ -1363,15 +1365,16 @@ function TemplateEditor({
           <label htmlFor="te-aliases">{t('Other names (comma-separated)')}</label>
           <input
             id="te-aliases"
-            value={f.aliases.join(', ')}
-            onChange={(e) =>
+            value={aliases}
+            onChange={(e) => {
+              setAliases(e.target.value);
               setF({
                 aliases: e.target.value
                   .split(',')
                   .map((s) => s.trim())
                   .filter(Boolean),
-              })
-            }
+              });
+            }}
           />
         </div>
       </div>
