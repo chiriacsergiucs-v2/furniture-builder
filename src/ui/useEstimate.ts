@@ -56,7 +56,11 @@ export function useEstimate(): EstimateView {
   const priceState = usePrices((s) => s.state);
   const load = usePrices((s) => s.load);
   useEffect(() => load(), [load]);
-  const sheets = useMemo(() => (n.status === 'done' ? sheetsToBuy(n.results) : null), [n]);
+  // A design with errors is not laid out (ADR-018): the last layout's counts are not its own.
+  const sheets = useMemo(
+    () => (!n.blocked && n.status === 'done' ? sheetsToBuy(n.results) : null),
+    [n],
+  );
   // Seller prices (ADR-161): the bundled catalogs load only when a line links a seller product (a run part's too).
   const cats = useSellerCatalogs(
     !!runProducts ||
