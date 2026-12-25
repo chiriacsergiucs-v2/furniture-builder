@@ -58,6 +58,7 @@ import {
   ResultProblems,
   num,
   opt,
+  useFillSteps,
 } from './fillParts';
 
 type StepId = 'room' | 'walls' | 'mixes' | 'refine';
@@ -340,9 +341,6 @@ function RoomFill({
   const [form, setForm] = useState<Form>(START);
   // The answers the cards were made from; none until they are first applied (ADR-193).
   const [applied, setApplied] = useState<{ form: Form; walls: number[] } | null>(null);
-  const [step, setStep] = useState<StepId>(projectRoom ? 'walls' : 'room');
-  const [problems, setProblems] = useState<RoomIssue[]>([]);
-  const [saveError, setSaveError] = useState<string | null>(null);
   const room = useMemo(() => projectRoom ?? roomOf(form), [projectRoom, form]);
   const [walls, setWalls] = useState<number[] | null>(null);
   const ticked = walls ?? room.outline.map((_, i) => i);
@@ -384,55 +382,35 @@ function RoomFill({
   );
   const badCeiling = form.ceiling.trim() !== '' && parseMoney(form.ceiling) === null;
   const rectangle = isRectangle(room);
-  const problemId = (i: number) => `${uid}-problem-${i}`;
-  const problem = (k: keyof Form) =>
-    problems
-      .map((d, i) => (fieldOf(d) === k ? problemId(i) : ''))
-      .filter(Boolean)
-      .join(' ') || undefined;
-  // Leaving the Room step checks its sizes first; a wrong one keeps the user there, named (ADR-008, ADR-193).
-  const go = (s: StepId) => {
-    if (step === 'room' && s !== 'room' && !projectRoom) {
-      const bad = checkRoomSizes(form.shape, sizesOf(form), num(form.roomHeight));
-      if (bad.length) {
-        setProblems(bad);
-        return;
-      }
-    }
-    setProblems([]);
-    setStep(s);
-    document.querySelector('.dialog[open] .dialog-body')?.scrollTo({ top: 0 });
-  };
-  const suggest = () => {
-    const bad = checkRoom(toInput(form, room, ticked));
-    if (bad.length) {
-      setProblems(bad);
-      // Suggestions has no fields: the user goes to the step that holds the first problem.
-      if (step === 'mixes') setStep(stepOf(bad[0]));
-      return;
-    }
-    setApplied({ form, walls: ticked });
-    go('mixes');
-  };
-  const submit = (e: FormEvent) => {
+  const { step, problems, saveError, problemId, problem, go, suggest, submit, footer, openMix } =
+    useFillSteps<'room' | 'walls', RoomIssue>({
+      start: projectRoom ? 'walls' : 'room',
+      fieldOf,
+      stepOf,
+      check: () => checkRoom(toInput(form, room, ticked)),
+      apply: () => setApplied({ form, walls: ticked }),
+      applied: applied !== null,
+      // Leaving the Room step checks its sizes first; a wrong one keeps the user there, named (ADR-008, ADR-193).
+      leave: (from, to) =>
+        from === 'room' && to !== 'room' && !projectRoom
+          ? checkRoomSizes(form.shape, sizesOf(form), num(form.roomHeight))
+          : [],
+      onClose,
+      onOpened,
+    });
+  const submitStep = (e: FormEvent) => {
+    if (step !== 'room') return submit(e);
     e.preventDefault();
-    if (step === 'room') go('walls');
-    else if (step === 'mixes') go('refine');
-    else suggest();
+    go('walls');
   };
-  const use = async (m: RoomMix) => {
-    try {
+  const pickMix = (m: RoomMix) =>
+    openMix(async () => {
       if (addTo) fillRoom(m.project);
       else {
         await saveProject(m.project);
         openProject(m.project);
       }
-      onClose();
-      onOpened();
-    } catch {
-      setSaveError(t('The project could not be saved in this browser’s storage.'));
-    }
-  };
+    });
   const shapes: { value: RoomShape; label: string }[] = [
     { value: 'rectangle', label: t('Rectangle') },
     { value: 'l-shape', label: t('L') },
@@ -468,7 +446,7 @@ function RoomFill({
     </>
   );
   return (
-    <form className="wizard wall-fill room-fill" onSubmit={submit} noValidate>
+    <form className="wizard wall-fill room-fill" onSubmit={submitStep} noValidate>
       <Steps
         label={t('Fill the room steps')}
         current={step}
@@ -771,7 +749,7 @@ function RoomFill({
                   m={m}
                   label={addTo ? t('Add this mix') : t('Use this mix')}
                   currency={currency}
-                  onUse={() => void use(m)}
+                  onUse={() => void pickMix(m)}
                 />
               ))}
             </ul>
@@ -781,22 +759,11 @@ function RoomFill({
       )}
       <FillFooter
         backDisabled={step === 'room' || (step === 'walls' && !!projectRoom)}
-        // Back to Suggestions with nothing applied yet makes them from the typed answers (ADR-193).
-        onBack={() =>
-          step === 'refine' && !applied
-            ? suggest()
-            : go(step === 'refine' ? 'mixes' : step === 'mixes' ? 'walls' : 'room')
-        }
         onClose={onClose}
-        submit={
-          step === 'room'
-            ? t('Next')
-            : step === 'walls'
-              ? t('Show suggestions')
-              : step === 'mixes'
-                ? t('Refine')
-                : t('Suggest again')
-        }
+        {...footer(
+          step === 'mixes' ? 'walls' : 'room',
+          step === 'room' ? t('Next') : t('Show suggestions'),
+        )}
       />
     </form>
   );

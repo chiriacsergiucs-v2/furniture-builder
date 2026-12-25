@@ -2231,18 +2231,8 @@ function JointsEditor({ p }: { p: PanelSetParams }) {
         <p className="hint">{t('No joints yet.')}</p>
       )}
       <div className="dims2">
-        <Select
-          label={t('Panel')}
-          value={from}
-          options={opts}
-          onChange={setA}
-        />
-        <Select
-          label={t('Screwed to')}
-          value={to}
-          options={opts}
-          onChange={setB}
-        />
+        <Select label={t('Panel')} value={from} options={opts} onChange={setA} />
+        <Select label={t('Screwed to')} value={to} options={opts} onChange={setB} />
       </div>
       <button
         type="button"
