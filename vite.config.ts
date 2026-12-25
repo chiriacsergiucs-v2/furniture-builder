@@ -64,7 +64,10 @@ export default defineConfig(({ mode }) => ({
         chunkFileNames: (chunk) =>
           chunk.facadeModuleId?.endsWith('/packages/i18n/src/ru/index.ts')
             ? 'assets/i18n-ru-[hash].js'
-            : 'assets/[name]-[hash].js',
+            : // A library's own `index` module (the account backend's, in a build with its variables) gets another name.
+              chunk.name === 'index'
+              ? 'assets/vendor-[hash].js'
+              : 'assets/[name]-[hash].js',
         // Only the modules named above go in those chunks: their shared dependencies (React, the i18n tables) stay
         // where Rollup would put them, or `index` would import the 3D chunks statically.
         onlyExplicitManualChunks: true,
