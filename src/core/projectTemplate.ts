@@ -12,6 +12,7 @@ import { t as tx } from '@furniture-builder/i18n';
 import { DEFAULT_KERF, newId, validateDesign } from './design';
 import { applyBindings, type Binding, type ProjectVariable } from './variables';
 import { planRuns } from './projectWorktops';
+import { removeProjectItem } from './projectMove';
 import {
   PROJECT_SCHEMA,
   type DefinitionList,
@@ -198,10 +199,15 @@ const remapKeys = (keys: readonly string[], ids: ReadonlyMap<string, string>) =>
   keys.map((k) => remapRunKey(k, ids)).filter((k): k is string => k !== null);
 
 export function templateFromProject(
-  p: Project,
+  source: Project,
   name: string,
   opts: { description?: string; includeRoom?: boolean } = {},
 ): ProjectTemplate {
+  // Value-set duplicates (ADR-167) are copies of set-1 pieces and a template keeps no sets: they are removed as any
+  // piece is, so what names them goes with them.
+  const p = source.items
+    .filter((i) => i.set)
+    .reduce((acc, i) => removeProjectItem(acc, i.id), source);
   const withRoom = !!opts.includeRoom && !!p.room;
   const ox = withRoom || !p.items.length ? 0 : Math.min(...p.items.map((i) => i.position.x));
   const oz = withRoom || !p.items.length ? 0 : Math.min(...p.items.map((i) => i.position.z));
@@ -276,7 +282,7 @@ export function templateFromProject(
       ...(i.angle ? { angle: i.angle } : {}),
       ...(i.bindings?.length ? { bindings: structuredClone(i.bindings) } : {}),
       ...(i.zones ? { zones: structuredClone(i.zones) } : {}),
-      ...(lists && i.list && !i.set ? { list: structuredClone(i.list) } : {}),
+      ...(lists && i.list ? { list: structuredClone(i.list) } : {}),
     })),
     ...(variables ? { variables } : {}),
     ...(lists ? { definitionLists: lists } : {}),
