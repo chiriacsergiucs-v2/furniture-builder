@@ -32,7 +32,7 @@ Inputs that were not provided and the assumptions made:
 | A14 | Disclosure sections use "+ / −", which reads as increment next to counters                                                                | Construction, Materials groups | Low                                                                              | S      | Chevron                                                                                                        |
 | A15 | Diagnostics inline in the inspector are coloured bars without an icon                                                                     | space editor                   | Low                                                                              | S      | `.alert` with icon; same component in Output, Sheets, Library                                                  |
 | A16 | Hint text 12.3 px                                                                                                                         | everywhere                     | Low (passes contrast)                                                            | S      | 13 px `--fs-xs`                                                                                                |
-| A17 | Native `confirm()` for delete / remove / replace                                                                                          | Library, Project               | Low: inconsistent look, but accessible and modal                                 | —      | Kept; flagged for a later styled confirm (needs your decision)                                                 |
+| A17 | Native `confirm()` for delete / remove / replace                                                                                          | Library, Project               | Low: inconsistent look, but accessible and modal                                 | —      | Done: the styled dialog replaced it (`src/store/confirmStore.ts`)                                              |
 
 Quick wins: A1, A3, A6, A7, A8, A10, A13–A16. Structural: A2, A4, A5, A11/A12.
 
@@ -309,7 +309,7 @@ in dark mode renders the light print sheet. Not run: a real phone, a screen read
 
 ### Open questions (your decision)
 
-- A17: replace native `confirm()` dialogs with the styled dialog (adds ~40 lines; keeps keyboard behaviour).
+- A17 (done): the styled dialog replaced native `confirm()` (`src/store/confirmStore.ts`).
 - Keep the theme toggle in the title row, or move it to a settings menu once one exists (catalog N14 may add one).
 - The steps rail is a section map today. Should the New dialog become a guided flow (size → inside → boards) for
   first-time users? It would add steps to the frequent path, so it is not done without approval.
