@@ -139,11 +139,11 @@ Use Builder's preloaded agent filenames and model hints to locate candidates. Th
 Reuse the inventory only within the same run and checkout. Cover all declared agent sources, starting with `.claude/agents/`. Check for added, removed or edited agents, including uncommitted changes. Drop removed entries. Extract frontmatter for missing, changed or uncertain entries in one local pass. With no inventory, scan all declared sources once. For Markdown agents:
 
 ```sh
-awk '
+find .claude/agents -name '*.md' -exec awk '
   FNR == 1 { header = ($0 ~ /^---[[:space:]]*$/); print FILENAME; next }
   header && /^---[[:space:]]*$/ { header = 0 }
   header { print }
-' .claude/agents/*.md
+' {} +
 ```
 
 Keep name, description, tools, model and source in session for the caller and all tasks. Inspect missing or ambiguous metadata directly. Read full instructions only for shortlisted agents. Recheck availability, pins and scope before reusing a pick. Use shell tools to expand paths and detect overlap, including new files. Do not start scouts per task, source or flow.
