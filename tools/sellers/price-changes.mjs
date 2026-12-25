@@ -20,8 +20,16 @@ const UNIT = { piece: 'piece', m: 'm', m2: 'm²', pack: 'pack', set: 'set' };
 /** "1234" minor units → "12.34". */
 const money = (minor) => (minor / 100).toFixed(2);
 
-/** Markdown table cells: no pipes or line breaks from product names. */
-const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+/**
+ * Markdown table cells from product names: no line breaks, table pipes, links, HTML or formatting, and no `@`
+ * mention, `#` reference or bare URL in the pull request body (audit P2-17).
+ */
+const cell = (s) =>
+  String(s)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[\\`*_[\]<>|~]/g, '\\$&')
+    .replace(/([@#])(?=\w)|:(?=\/\/)|\bwww(?=\.)/g, '$&\u200b');
 
 /**
  * The summary of what changed from `previous` to `next`: a price or its unit changed, products new in `next`, and
