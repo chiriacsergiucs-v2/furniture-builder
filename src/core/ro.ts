@@ -262,7 +262,10 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
       };
     case 'hinge':
       return {
-        item: pt('Balama aplicată, cupă 35 mm, soft-close, clip-on'),
+        // The diagonal corner's door needs another hinge than an overlay one (audit P1-11).
+        item: h.label.includes('45° diagonal')
+          ? pt('Balama pentru ușă de colț diagonală la 45° (de colț sau cu placă în unghi)')
+          : pt('Balama aplicată, cupă 35 mm, soft-close, clip-on'),
         note: perDoor
           ? pt('{n} pe ușă (orientativ — verificați fișa tehnică)', { n: perDoor })
           : '',
