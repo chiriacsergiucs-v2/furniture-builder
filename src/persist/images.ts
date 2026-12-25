@@ -8,7 +8,9 @@ import {
   imageFileProblem,
   imageIdsOf,
   MAX_FILE_PICTURES,
+  MAX_IMAGE_PIXELS,
   pictureFileProblems,
+  pictureHeaderSize,
   sniffPictureType,
   type PictureFile,
 } from '../core/surface';
@@ -42,6 +44,16 @@ export type PictureEncoder = (
 export const encodePicture: PictureEncoder = async (bytes, type, name) => {
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined')
     return { ok: false, problem: t('This browser cannot prepare pictures.') };
+  // Refused from the header: decoding a huge picture can use up the device's memory.
+  const size = pictureHeaderSize(bytes);
+  if (size && size.w * size.h > MAX_IMAGE_PIXELS)
+    return {
+      ok: false,
+      problem: t('{name} has too many pixels; the limit is {n} million.', {
+        name,
+        n: MAX_IMAGE_PIXELS / 1_000_000,
+      }),
+    };
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(new Blob([bytes], { type }));

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { readLocal, writeLocal } from '../persist/localPrefs';
+import { createListeners } from './deviceValue';
 
 /**
  * Brand colours the user can change in the Appearance dialog (G-588): the accent and the primary colour, separately for
@@ -111,7 +112,7 @@ export function themeColourCss(values: ColourValues): string {
   return out.join('\n');
 }
 
-const listeners = new Set<() => void>();
+const { subscribe, notify } = createListeners();
 function load() {
   return readLocal(KEY, parseThemeColours, { values: empty(), ignored: 0 });
 }
@@ -130,7 +131,7 @@ export function applyThemeColours(): void {
     }
     el.textContent = css;
   }
-  listeners.forEach((l) => l());
+  notify();
 }
 
 function save(values: ColourValues) {
@@ -163,13 +164,6 @@ export function resetThemeColour(set: ColourSet, name: string): void {
 
 export function resetAllThemeColours(): void {
   save(empty());
-}
-
-function subscribe(l: () => void) {
-  listeners.add(l);
-  return () => {
-    listeners.delete(l);
-  };
 }
 
 /** The saved colours and how many saved entries were ignored; the object changes only when a colour does. */

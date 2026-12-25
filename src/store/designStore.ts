@@ -1166,8 +1166,8 @@ export const useDesign = create<State>((rawSet, get) => {
     },
     restoreProjectTo: (next) => {
       const p = get().project;
-      if (!p) return;
-      commitProject({ ...next, id: p.id }, t('Restore a version'));
+      if (!p) return null;
+      return commitProject({ ...next, id: p.id }, t('Restore a version'));
     },
     takeSessionBase: () => {
       const { sessionBase, project } = get();

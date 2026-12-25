@@ -177,7 +177,7 @@ function HistoryForProject() {
                       const restored = await restoreVersion(v);
                       if (useDesign.getState().project?.id === id)
                         setMsg(
-                          restored
+                          restored === true
                             ? {
                                 ok: true,
                                 text: t('Restored the version of {when}.', {
@@ -186,9 +186,11 @@ function HistoryForProject() {
                               }
                             : {
                                 ok: false,
-                                text: t(
-                                  'The project changed while saving the version. Try restoring again.',
-                                ),
+                                text:
+                                  restored ||
+                                  t(
+                                    'The project changed while saving the version. Try restoring again.',
+                                  ),
                               },
                         );
                     }, t('The version could not be restored.'))

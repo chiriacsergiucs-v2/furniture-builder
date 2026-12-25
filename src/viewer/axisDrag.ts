@@ -2,6 +2,7 @@ import { useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Raycaster, Vector2 } from 'three';
 import { axisPoint } from '../core/drag3d';
+import { createListeners } from '../store/deviceValue';
 import type { Axis } from '../core/types';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { S } from './pieceDrag';
@@ -12,15 +13,11 @@ import { S } from './pieceDrag';
  */
 export function previewStore<T>() {
   let now: T | null = null;
-  const listeners = new Set<() => void>();
+  const { subscribe, notify } = createListeners();
   const set = (p: T | null) => {
     if (p === now) return;
     now = p;
-    listeners.forEach((f) => f());
-  };
-  const subscribe = (l: () => void) => {
-    listeners.add(l);
-    return () => listeners.delete(l);
+    notify();
   };
   return {
     set,

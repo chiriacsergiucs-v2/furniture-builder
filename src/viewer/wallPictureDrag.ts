@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'r
 import { Raycaster, Vector2 } from 'three';
 import { setWallFinish, wallFinish, wallLength, type WallRect } from '../core/room';
 import { dragPicture, pictureRect, wallPlanePoint, type PictureHandle } from '../core/wallPicture';
+import { createListeners } from '../store/deviceValue';
 import { useDesign } from '../store/designStore';
 import { onRoomModeOff } from '../store/useRoomMode';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
@@ -12,22 +13,15 @@ import { useDragSession } from './dragSession';
 /** A tiny store outside React state (as the Move ghost): a pointer move re-renders only what reads it. */
 export function store<T>(start: T) {
   let now = start;
-  const ls = new Set<() => void>();
+  const { subscribe, notify } = createListeners();
   return {
     get: () => now,
     set: (v: T) => {
       if (v === now) return;
       now = v;
-      ls.forEach((f) => f());
+      notify();
     },
-    use: () =>
-      useSyncExternalStore(
-        (l) => {
-          ls.add(l);
-          return () => ls.delete(l);
-        },
-        () => now,
-      ),
+    use: () => useSyncExternalStore(subscribe, () => now),
   };
 }
 

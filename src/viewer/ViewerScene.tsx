@@ -74,7 +74,7 @@ import { ERROR, SNAP } from './colors';
 import { pieceBoxToRoom, type PlacedPiece } from '../core/project';
 import { aabbOf } from '../core/shape';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
-import { loadModelScene, type ModelScene } from '../store/libraryStore';
+import { holdModelScene, loadModelScene, type ModelScene } from '../store/libraryStore';
 import { modelBox, modelYaw, type ModelItem } from '../core/model3d';
 import { useDesign } from '../store/designStore';
 import { setRooms } from '../core/setRoom';
@@ -624,11 +624,13 @@ function ModelItemMesh({
   const [loaded, setLoaded] = useState<{ id: string; scene: ModelScene | null } | null>(null);
   useEffect(() => {
     let live = true;
+    const release = holdModelScene(item.modelId);
     void loadModelScene(item.modelId).then((scene) => {
       if (live) setLoaded({ id: item.modelId, scene });
     });
     return () => {
       live = false;
+      release();
     };
   }, [item.modelId]);
   const ms = loaded?.id === item.modelId ? loaded.scene : null;

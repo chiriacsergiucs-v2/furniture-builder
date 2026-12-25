@@ -226,6 +226,40 @@ export function sniffPictureType(bytes: ArrayBuffer): ImageType | undefined {
   return undefined;
 }
 
+/** Most pixels a picture may have before it is decoded (four bytes each in memory). An app limit, not a spec. */
+export const MAX_IMAGE_PIXELS = 100_000_000;
+
+/** Pixel size written in a PNG, JPEG or WebP header, or undefined when it cannot be read. Never throws. */
+export function pictureHeaderSize(bytes: ArrayBuffer): { w: number; h: number } | undefined {
+  const type = sniffPictureType(bytes);
+  const u = new Uint8Array(bytes);
+  const be = (at: number, n: number) => u.slice(at, at + n).reduce((a, b) => a * 256 + b, 0);
+  const le = (at: number, n: number) => u.slice(at, at + n).reduceRight((a, b) => a * 256 + b, 0);
+  if (type === 'image/png') return u.length >= 24 ? { w: be(16, 4), h: be(20, 4) } : undefined;
+  if (type === 'image/webp') {
+    if (u.length < 30) return undefined;
+    const chunk = String.fromCharCode(...u.slice(12, 16));
+    if (chunk === 'VP8X') return { w: le(24, 3) + 1, h: le(27, 3) + 1 };
+    if (chunk === 'VP8 ') return { w: le(26, 2) & 0x3fff, h: le(28, 2) & 0x3fff };
+    if (chunk !== 'VP8L') return undefined;
+    const bits = le(21, 4);
+    return { w: (bits & 0x3fff) + 1, h: ((bits >>> 14) & 0x3fff) + 1 };
+  }
+  if (type !== 'image/jpeg') return undefined;
+  // JPEG: walk the segments to the first start-of-frame.
+  let at = 2;
+  while (at + 9 <= u.length) {
+    if (u[at] !== 0xff) return undefined;
+    const marker = u[at + 1];
+    if (marker === 0xff) at += 1;
+    else if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd9)) at += 2;
+    else if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+      return { w: be(at + 7, 2), h: be(at + 5, 2) };
+    else at += 2 + be(at + 2, 2);
+  }
+  return undefined;
+}
+
 /**
  * Problems of a stored picture row read from a backup (G-542): the shape the images table keeps, with bytes that are
  * the declared picture type. Empty = usable. Never throws.

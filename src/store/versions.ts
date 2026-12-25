@@ -35,13 +35,15 @@ export const sessionVersion = (base: Project): ProjectVersion | null =>
 export const storeVersion = (v: ProjectVersion): Promise<void> =>
   saveProjectVersion(v).then(() => {});
 
-/** Restore `v` over the open project: the current state is kept as a version first. */
-export async function restoreVersion(v: ProjectVersion, database?: Database): Promise<boolean> {
+/**
+ * Restore `v` over the open project: the current state is kept as a version first. False when the project is not (or
+ * no longer) the one to restore over; a text when the change was refused, saying why.
+ */
+export async function restoreVersion(v: ProjectVersion, database?: Database): Promise<boolean | string> {
   const p = useDesign.getState().project;
   if (!p || p.id !== v.projectId) return false;
   await saveProjectVersion(makeVersion(p, 'before-restore'), database);
   // An edit or project switch while the backup write was pending must never be overwritten (ADR-200).
   if (useDesign.getState().project !== p) return false;
-  useDesign.getState().restoreProjectTo(restoredProject(p, v));
-  return true;
+  return useDesign.getState().restoreProjectTo(restoredProject(p, v)) ?? true;
 }
