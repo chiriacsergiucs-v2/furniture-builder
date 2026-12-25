@@ -26,23 +26,16 @@ import {
 } from '../persist/backup';
 import { countDesigns, countProjects, getSetting, setSetting } from '../store/libraryStore';
 import { onSavedChange } from '../persist/events';
-import { getLang, t } from '@furniture-builder/i18n';
+import { t } from '@furniture-builder/i18n';
 import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
 import { useAccount } from '../store/accountStore';
 import { useUi } from '../store/uiStore';
+import { dateTimeText } from './when';
 
 const mb = (n?: number) =>
   n === undefined ? '?' : t('{n} MB', { n: Math.max(0.1, n / 1e6).toFixed(1) });
-const when = (iso: string) =>
-  new Date(iso).toLocaleString(getLang() === 'ru' ? 'ru-RU' : 'en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 
 const REMINDER_KEY = 'backup-reminder-days';
 const NOTICE_KEY = 'device-notice-dismissed-at';
@@ -278,7 +271,7 @@ export function SavedDataPanel() {
         ) : (
           <p className="hint" role="status">
             {t('Last backup: {when} — {n|# item|# items}', {
-              when: when(status.at),
+              when: dateTimeText(status.at),
               n: status.items,
             })}
           </p>

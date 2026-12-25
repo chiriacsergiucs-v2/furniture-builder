@@ -35,6 +35,7 @@ import { AccountBadge, AccountRowActions, InYourAccount } from '../Account';
 import { useAccount } from '../../store/accountStore';
 import { useMediaQuery } from '../../store/useMediaQuery';
 import { t, tr } from '@furniture-builder/i18n';
+import { dateText } from '../when';
 
 /** Where a saved row's three buttons fold into one menu (ADR-120). */
 const NARROW = '(max-width: 520px)';
@@ -230,7 +231,6 @@ export function ProjectsPage({
     refresh();
     setDeletedRead((n) => n + 1);
   };
-  const when = (iso: string) => new Date(iso).toLocaleDateString();
   // The open item may be newer on screen (an edit not yet stored) or in storage (a sync pulled it): store the edit,
   // then take the stored copy if it differs. The list's own copy may be older than both, so it is not used.
   const reopenStored = async (id: string, kind: 'piece' | 'project') => {
@@ -404,7 +404,7 @@ export function ProjectsPage({
                       'project',
                       'project',
                       r.project
-                        ? `${t('{n|# piece|# pieces} · edited {date}', { n: r.project.items.length, date: when(r.updatedAt) })}${notices.get(r.id) ?? ''}`
+                        ? `${t('{n|# piece|# pieces} · edited {date}', { n: r.project.items.length, date: dateText(r.updatedAt) })}${notices.get(r.id) ?? ''}`
                         : unreadable,
                       // A row the app cannot read is listed and kept (ADR-012), never opened (G-493).
                       () =>
@@ -428,7 +428,7 @@ export function ProjectsPage({
                         'piece',
                         templateGlyph(r.design?.product.kind ?? ''),
                         r.design
-                          ? `${t('{kind} · edited {date}', { kind: KIND_TEXT[r.design.product.kind], date: when(r.updatedAt) })}${notices.get(r.id) ?? ''}`
+                          ? `${t('{kind} · edited {date}', { kind: KIND_TEXT[r.design.product.kind], date: dateText(r.updatedAt) })}${notices.get(r.id) ?? ''}`
                           : unreadable,
                         () =>
                           r.design

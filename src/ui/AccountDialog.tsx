@@ -24,6 +24,7 @@ import { Dialog } from './Dialogs';
 import { tNode } from './i18n';
 import { Icon } from './icons';
 import { initial, useOnline } from './Account';
+import { dateText } from './when';
 
 function Field({
   label,
@@ -629,7 +630,7 @@ function AccountTrash() {
               <span>
                 {name}{' '}
                 <small className="sub">
-                  {t('deleted {date}', { date: new Date(r.deletedAt).toLocaleDateString() })} ·{' '}
+                  {t('deleted {date}', { date: dateText(r.deletedAt) })} ·{' '}
                   {t('{n|# day left|# days left}', { n: trashDaysLeft(r.deletedAt, now) })}
                 </small>
               </span>

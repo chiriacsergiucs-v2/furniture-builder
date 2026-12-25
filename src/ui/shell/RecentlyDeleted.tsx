@@ -9,10 +9,11 @@ import {
 import { askConfirm } from '../Confirm';
 import { Group, InfoTip } from '../controls';
 import { Icon } from '../icons';
+import { dateText } from '../when';
 
 const when = (iso: unknown) => {
   const d = typeof iso === 'string' ? new Date(iso) : null;
-  return d && Number.isFinite(d.getTime()) ? d.toLocaleDateString() : '—';
+  return d && Number.isFinite(d.getTime()) ? dateText(d.getTime()) : '—';
 };
 
 /**
