@@ -3840,14 +3840,6 @@ button.tile:hover {
   gap: var(--s-1);
   font-size: var(--fs-sm);
 }
-.checks li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--s-2);
-}
-.checks li.ok .icon {
-  color: var(--ok);
-}
 .checks li.bad .icon {
   color: var(--error);
 }
