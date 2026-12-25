@@ -22,6 +22,7 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
   const [state, setState] = useState<NestState>({ status: 'idle' });
   const worker = useRef<Worker | null>(null);
   const req = useRef(0);
+  const busy = useRef(false);
   const blocked = hasErrors(view);
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
       setState({ status: 'running' });
       const finish = (msg: NestResponse) => {
         if (msg.id !== id) return;
+        busy.current = false;
         setState(
           'results' in msg
             ? { status: 'done', results: msg.results, jobs, rows }
@@ -40,6 +42,11 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
         );
       };
       try {
+        // A worker still on an older layout would queue this one behind it: start a new one.
+        if (busy.current) {
+          worker.current?.terminate();
+          worker.current = null;
+        }
         worker.current ??= createNestWorker();
         worker.current.onmessage = (e: MessageEvent<NestResponse>) => finish(e.data);
         worker.current.onerror = () => {
@@ -48,6 +55,7 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
           worker.current = null;
           finish({ id, error: t('The sheet layout could not run in this browser.') });
         };
+        busy.current = true;
         worker.current.postMessage({ id, jobs });
       } catch {
         try {
@@ -64,6 +72,7 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
     () => () => {
       worker.current?.terminate();
       worker.current = null;
+      busy.current = false;
     },
     [],
   );
