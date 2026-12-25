@@ -1,5 +1,7 @@
 /** Russian text for viewer (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_viewer = {
+  'The picture could not be rendered. Try again, or pick a smaller size.': 'Не удалось выполнить рендер. Попробуйте ещё раз или выберите меньший размер.',
+  'Remove “{name}” from this project? Undo brings it back.': 'Убрать «{name}» из этого проекта? «Отменить» вернёт изделие.',
   'Drawing a wall from the 3D model needs WebGL, which is not available here.':
     'Для рисования стены по 3D-модели нужен WebGL, он здесь недоступен.',
   'Nothing of the 3D model was drawn on this wall.':
@@ -30,7 +32,6 @@ export const ru_viewer = {
     'Рендерит то, что показывает 3D-вид, с реалистичным светом. Лучше всего на ноутбуке; на телефоне может быть медленно. Картинка остаётся на этом устройстве.',
   'Rendering… {n} / {total} samples': 'Рендер… {n} / {total} проходов',
   'Done: {n} samples': 'Готово: {n} проходов',
-  'Could not render: {message}': 'Не удалось выполнить рендер: {message}',
   'Open the 3D view first.': 'Сначала откройте 3D-вид.',
   'The render failed.': 'Не удалось выполнить рендер.',
 

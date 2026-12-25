@@ -66,7 +66,7 @@ export function CopyCodeDialog({ onClose }: { onClose: () => void }) {
       ) : code === '' ? (
         <p className="alert error" role="alert">
           <Icon name="alert-circle" className="sm" />
-          <span>{t('This browser cannot make codes.')}</span>
+          <span>{t('This browser cannot make codes. Update the browser or try another one.')}</span>
         </p>
       ) : (
         <div className="share-code">

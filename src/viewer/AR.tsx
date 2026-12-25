@@ -498,7 +498,7 @@ function restore() {
 export async function enterAR(overlay: HTMLElement | null): Promise<string | null> {
   const l = live;
   const xr = xrSystem();
-  if (!l || !xr) return t('AR is not available on this device.');
+  if (!l || !xr) return t('AR is not available on this device. Use the 3D view here, or try another device.');
   try {
     const s = await xr.requestSession('immersive-ar', {
       requiredFeatures: ['hit-test'],

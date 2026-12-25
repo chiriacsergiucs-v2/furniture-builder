@@ -19,7 +19,7 @@ import { Icon } from './icons';
 const REASON: Record<string, string> = {
   'too-large': t('larger than the usable sheet'),
   'no-sheet-left': t('no sheets left in stock'),
-  'invalid-job': t('sheet settings are invalid'),
+  'invalid-job': t('sheet settings are invalid; check the sheet size, trim and saw cut'),
 };
 
 export function Sheets() {
@@ -224,10 +224,15 @@ export function MaterialSheets({
         <p className="alert error blocked">
           <Icon name="alert-circle" className="sm" />
           <span>
-            {t('This layout failed its own check and is not shown:')}{' '}
-            {result.errors.slice(0, 3).join('; ')}
+            {t(
+              'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.',
+            )}
           </span>
         </p>
+        <details>
+          <summary>{t('Technical details')}</summary>
+          <p className="hint">{result.errors.slice(0, 3).join('; ')}</p>
+        </details>
       </section>
     );
   }

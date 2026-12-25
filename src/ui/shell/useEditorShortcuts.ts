@@ -58,8 +58,8 @@ export function useEditorShortcuts(page: Page) {
         ) {
           e.preventDefault();
           const n = st.selectedItemIds.length;
-          void askConfirm(t('Delete these {n} pieces from this project?', { n }), {
-            confirmLabel: t('Delete'),
+          void askConfirm(t('Remove these {n} pieces from this project? Undo brings them back.', { n }), {
+            confirmLabel: t('Remove'),
             danger: true,
             cancelFirst: true,
           }).then((ok) => ok && useDesign.getState().deleteSelection());
