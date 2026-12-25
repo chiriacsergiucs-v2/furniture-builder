@@ -15,7 +15,12 @@ import {
 import { sheetsToBuy } from '../core/nesting';
 import { sinkList } from '../core/project';
 import { productIndex, sellerPriceLookup } from '../core/sellers';
-import { shoppingList, worktopJointList, type ShopLine } from '../core/shopping';
+import {
+  pricedRunPanels,
+  shoppingList,
+  worktopJointList,
+  type ShopLine,
+} from '../core/shopping';
 import { useDesign } from '../store/designStore';
 import { useFastenerCounts } from './Fasteners';
 import { useFastenerChoices } from '../store/fastenerStore';
@@ -49,14 +54,12 @@ export function useEstimate(): EstimateView {
     () => (shownProject ? worktopJointList(shownProject) : []),
     [shownProject],
   );
-  const n = useNesting(true);
   const fastenerCounts = useFastenerCounts();
   const fastenerChoices = useFastenerChoices();
   const prices = usePrices((s) => s.prices);
   const priceState = usePrices((s) => s.state);
   const load = usePrices((s) => s.load);
   useEffect(() => load(), [load]);
-  const sheets = useMemo(() => (n.status === 'done' ? sheetsToBuy(n.results) : null), [n]);
   // Seller prices (ADR-161): the bundled catalogs load only when a line links a seller product (a run part's too).
   const cats = useSellerCatalogs(
     !!runProducts ||
@@ -79,6 +82,13 @@ export function useEstimate(): EstimateView {
     }
     return out;
   }, [index, runProducts]);
+  // Those parts are bought as products, so they are not laid out on sheets as well (audit P1-10).
+  const onProducts = useMemo(
+    () => pricedRunPanels(runParts, runProducts, runPriced),
+    [runParts, runProducts, runPriced],
+  );
+  const n = useNesting(true, onProducts);
+  const sheets = useMemo(() => (n.status === 'done' ? sheetsToBuy(n.results) : null), [n]);
   const lines = useMemo(
     () =>
       shoppingList({

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CutRow } from '../core/cutlist';
 import { t } from '@furniture-builder/i18n';
 import { nest } from '../core/nesting';
+import { withoutRunParts } from '../core/shopping';
 import type { NestJob, NestResult } from '@furniture-builder/nesting';
 import { createNestWorker, type NestResponse } from '@furniture-builder/nesting/client';
 import { useView } from '../store/useView';
@@ -17,7 +18,11 @@ type NestState =
  * Lay out sheets in a Web Worker whenever the design changes while the Sheets tab is open (ADR-018).
  * Falls back to the main thread if workers are unavailable. Designs with errors are never laid out.
  */
-export function useNesting(active: boolean): NestState & { blocked: boolean } {
+export function useNesting(
+  active: boolean,
+  /** Panel ids that take no sheet: run parts bought as products (audit P1-10). */
+  without?: ReadonlySet<string>,
+): NestState & { blocked: boolean } {
   const view = useView();
   const [state, setState] = useState<NestState>({ status: 'idle' });
   const worker = useRef<Worker | null>(null);
@@ -27,8 +32,8 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
   useEffect(() => {
     if (!active || blocked) return;
     const timer = setTimeout(() => {
-      const jobs = view.jobs(),
-        rows = view.cutRows;
+      const rows = without?.size ? withoutRunParts(view.cutRows, without) : view.cutRows;
+      const jobs = view.jobs(rows);
       const id = ++req.current;
       setState({ status: 'running' });
       const finish = (msg: NestResponse) => {
@@ -58,7 +63,7 @@ export function useNesting(active: boolean): NestState & { blocked: boolean } {
       }
     }, 250);
     return () => clearTimeout(timer);
-  }, [active, blocked, view]);
+  }, [active, blocked, view, without]);
 
   useEffect(
     () => () => {

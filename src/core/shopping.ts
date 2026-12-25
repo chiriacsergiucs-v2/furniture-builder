@@ -42,7 +42,7 @@ export { runPartKey };
  * The rows without the parts of run parts priced by their own product (ADR-206), so they are not bought twice: a row
  * loses those parts and goes when none is left.
  */
-function withoutRunParts(rows: CutRow[], panelIds: Set<string>): CutRow[] {
+export function withoutRunParts(rows: CutRow[], panelIds: Set<string>): CutRow[] {
   if (!panelIds.size) return rows;
   return rows.flatMap((r) => {
     const gone = r.panelIds.filter((id) => panelIds.has(id)).length;
@@ -52,6 +52,19 @@ function withoutRunParts(rows: CutRow[], panelIds: Set<string>): CutRow[] {
       ? [{ ...r, quantity, panelIds: r.panelIds.filter((id) => !panelIds.has(id)) }]
       : [];
   });
+}
+
+/** The panel ids of the run parts that are bought as their product, so they take no sheet (ADR-206). */
+export function pricedRunPanels(
+  runParts: readonly RunPart[] | undefined,
+  runProducts: Record<string, HardwareProduct> | undefined,
+  runPriced: ReadonlySet<string> | undefined,
+): Set<string> {
+  return new Set(
+    (runParts ?? [])
+      .filter((rp) => runProducts?.[runPartKey(rp)] && runPriced?.has(runPartKey(rp)))
+      .map((rp) => `run:${rp.id}`),
+  );
 }
 
 export const NOT_COUNTED = t(
@@ -196,11 +209,7 @@ export function shoppingList(input: {
   runPriced?: ReadonlySet<string>;
 }): ShopLine[] {
   const { materials, sheets } = input;
-  const priced = new Set(
-    (input.runParts ?? [])
-      .filter((rp) => input.runProducts?.[runPartKey(rp)] && input.runPriced?.has(runPartKey(rp)))
-      .map((rp) => `run:${rp.id}`),
-  );
+  const priced = pricedRunPanels(input.runParts, input.runProducts, input.runPriced);
   const rows = withoutRunParts(input.rows, priced);
   const fast = input.fasteners
     ? fastenerShopLines(input.fasteners.counts, input.fasteners.choices)

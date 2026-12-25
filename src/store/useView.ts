@@ -52,7 +52,8 @@ export interface ViewData {
   hardware: HardwareItem[];
   diagnostics: Diagnostic[];
   kerf: number;
-  jobs: () => NestJob[];
+  /** The sheet layout's jobs; `rows` replaces `cutRows`, to lay out fewer parts (audit P1-10). */
+  jobs: (rows?: CutRow[]) => NestJob[];
   /** Seller products chosen for hardware lines and added items (ADR-161); a project gathers its pieces'. */
   hardwareProducts?: Record<string, HardwareProduct>;
   sellerItems?: SellerItem[];
@@ -169,7 +170,7 @@ function makeView({
       hardware: projectHardware(project, projectModel),
       diagnostics: projectModel.diagnostics,
       kerf: project.cutting?.kerf ?? DEFAULT_KERF,
-      jobs: () => projectNestingJobs(project, cutRows, projectModel.materials),
+      jobs: (r = cutRows) => projectNestingJobs(project, r, projectModel.materials),
       ...projectSellerChoices(project),
       fixings,
     };
@@ -190,7 +191,7 @@ function makeView({
     hardware: hardwareSummary(model),
     diagnostics: model.diagnostics,
     kerf: kerfOf(design),
-    jobs: () => nestingJobs(design, model, split.cut).jobs,
+    jobs: (r = split.cut) => nestingJobs(design, model, r).jobs,
     hardwareProducts: design.hardwareProducts,
     sellerItems: design.sellerItems,
   };
