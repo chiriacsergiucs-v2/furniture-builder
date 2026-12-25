@@ -37,6 +37,7 @@ import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { useCatalogFinder } from '../store/useCatalogFinder';
 import { saveRevision, useTemplates } from '../store/templatesStore';
+import { templateRows } from '../persist/db';
 import { saveDesignToCatalog } from '../store/saveToCatalog';
 import { ProjectTemplateList } from './ProjectTemplates';
 import { TvWalls, useTvWalls } from './TvWalls';
@@ -305,11 +306,33 @@ export function CatalogPage({
             continue;
           }
         }
+        // The file's id may already be a saved template here: the save would replace it, so different content is
+        // asked about too. A row the app cannot read is never replaced (ADR-012): the import gets a new id.
+        let id = tpl.id;
+        if (!edited.some((l) => l.id === id)) {
+          const same = store.locals.find((l) => l.id === id);
+          if (same && JSON.stringify(same) !== JSON.stringify(tpl)) {
+            const use = await askConfirm(
+              t('“{name}” is already saved on this device. Keep yours or use the imported one?', {
+                name: tr(same.family.name),
+              }),
+              {
+                confirmLabel: t('Use the imported one'),
+                cancelLabel: t('Keep mine'),
+                cancelFirst: true,
+              },
+            );
+            if (!use) {
+              kept++;
+              continue;
+            }
+          } else if (!same && (await templateRows()).some((r) => r.id === id)) id = newId();
+        }
         // A refused write is shown as the storage alert and not counted as imported (ADR-195). The device's other
         // edits of the family go only once the imported one is saved, so a failed save loses nothing (ADR-262).
-        if (await store.save(tpl)) {
+        if (await store.save({ ...tpl, id })) {
           ok++;
-          for (const l of edited) if (l.id !== tpl.id) await store.remove(l.id);
+          for (const l of edited) if (l.id !== id) await store.remove(l.id);
         }
       }
       setMsg(
@@ -986,10 +1009,16 @@ function FamilyBlock({
           className="danger-link"
           onClick={async () => {
             if (
-              await askConfirm(t('Delete your template “{name}”?', { name: f.name }), {
-                confirmLabel: t('Delete'),
-                danger: true,
-              })
+              await askConfirm(
+                t(
+                  'Delete your template “{name}”? It does not go to Recently deleted. A copy in your account stays in its Trash for 7 days.',
+                  { name: f.name },
+                ),
+                {
+                  confirmLabel: t('Delete'),
+                  danger: true,
+                },
+              )
             )
               void remove(f.localId!);
           }}
@@ -1035,10 +1064,13 @@ function ShippedUpdated({ f }: { f: ViewFamily }) {
         className="btn sm"
         onClick={async () => {
           if (
-            await askConfirm(t('Replace your edits with the shipped template?'), {
-              confirmLabel: t('Use shipped'),
-              danger: true,
-            })
+            await askConfirm(
+              t(
+                'Replace your edits to “{name}” with the shipped template? Your edits on this device are removed.',
+                { name: tr(f.name) },
+              ),
+              { confirmLabel: t('Use shipped'), danger: true },
+            )
           )
             void remove(f.localId!);
         }}
@@ -1291,6 +1323,9 @@ function TemplateEditor({
 }) {
   const [tpl, setT] = useState(initial);
   const [busy, setBusy] = useState(false);
+  // The list fields keep the typed text (a comma or a new line stays while typing); the template gets the parsed list.
+  const [aliases, setAliases] = useState(() => initial.family.aliases.join(', '));
+  const [configs, setConfigs] = useState(() => initial.family.configurations.join('\n'));
   const f = tpl.family;
   const setF = (patch: Partial<typeof f>) => setT({ ...tpl, family: { ...f, ...patch } });
   const setV = (i: number, patch: Partial<(typeof f.variants)[number]>) =>
@@ -1340,15 +1375,16 @@ function TemplateEditor({
           <label htmlFor="te-aliases">{t('Other names (comma-separated)')}</label>
           <input
             id="te-aliases"
-            value={f.aliases.join(', ')}
-            onChange={(e) =>
+            value={aliases}
+            onChange={(e) => {
+              setAliases(e.target.value);
               setF({
                 aliases: e.target.value
                   .split(',')
                   .map((s) => s.trim())
                   .filter(Boolean),
-              })
-            }
+              });
+            }}
           />
         </div>
       </div>
@@ -1404,15 +1440,16 @@ function TemplateEditor({
         <textarea
           id="te-config"
           rows={3}
-          value={f.configurations.join('\n')}
-          onChange={(e) =>
+          value={configs}
+          onChange={(e) => {
+            setConfigs(e.target.value);
             setF({
               configurations: e.target.value
                 .split('\n')
                 .map((s) => s.trim())
                 .filter(Boolean),
-            })
-          }
+            });
+          }}
         />
       </div>
       <div className="field">

@@ -178,6 +178,8 @@ export function FrontEditor({
               placeholder={t('Maker and type, from its datasheet')}
               onBlur={(e) => {
                 const v = e.target.value.trim();
+                // Leaving the field unchanged is not an edit: it keeps redo.
+                if (v.slice(0, 200) === (f.fitting ?? '')) return;
                 set(
                   v
                     ? { ...f, fitting: v.slice(0, 200) }
