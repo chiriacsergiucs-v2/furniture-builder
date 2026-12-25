@@ -8,14 +8,14 @@ Earlier ledgers are not inputs to the audit; only the merge step compares agains
 
 ## Packages (audit: read-only for product code, tests and config)
 
-| Id | Package | Skills and agents to use (when present in this repository) |
-| -- | ------- | ---------------------------------------------------------- |
-| P1 | Correctness bugs, silent failures, error handling | review, code-review, bug-hunter, silent-failure-hunter |
-| P2 | Security, authorization, privacy, secrets, dependency advisories | security-review, security-reviewer, `pnpm audit` |
-| P3 | Architecture: boundaries, contracts, accepted ADRs, migrations | architecture-validation, architect-reviewer |
-| P4 | Dead code, duplication, stale or wrong docs and skills | cleanup-sweep (map mode only), dead-code-hunter, reuse-hunter |
-| P5 | UI: accessibility (WCAG 2.2 AA), web/native guidelines, design, motion, UI copy | web-design-guidelines, fixing-accessibility, a11y-architect, ux-microcopy-reviewer |
-| P6 | Test and CI gaps, performance | ecc-pr-test-analyzer or pr-test-analyzer, performance-optimizer |
+| Id  | Package                                                                         | Skills and agents to use (when present in this repository)                         |
+| --- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| P1  | Correctness bugs, silent failures, error handling                               | review, code-review, bug-hunter, silent-failure-hunter                             |
+| P2  | Security, authorization, privacy, secrets, dependency advisories                | security-review, security-reviewer, `pnpm audit`                                   |
+| P3  | Architecture: boundaries, contracts, accepted ADRs, migrations                  | architecture-validation, architect-reviewer                                        |
+| P4  | Dead code, duplication, stale or wrong docs and skills                          | cleanup-sweep (map mode only), dead-code-hunter, reuse-hunter                      |
+| P5  | UI: accessibility (WCAG 2.2 AA), web/native guidelines, design, motion, UI copy | web-design-guidelines, fixing-accessibility, a11y-architect, ux-microcopy-reviewer |
+| P6  | Test and CI gaps, performance                                                   | ecc-pr-test-analyzer or pr-test-analyzer, performance-optimizer                    |
 
 ## Audit rules
 
@@ -44,7 +44,7 @@ Earlier ledgers are not inputs to the audit; only the merge step compares agains
 ## Every child session
 
 - Push to `claude/sleepy-maxwell-4gqqjp` only. If rejected: `git fetch origin claude/sleepy-maxwell-4gqqjp &&
-  git merge --no-edit FETCH_HEAD`, push again. Never force-push or rebase. Never open or merge a pull request.
+git merge --no-edit FETCH_HEAD`, push again. Never force-push or rebase. Never open or merge a pull request.
 - When done, report to the parent session with `send_message` (session id is in the start prompt), then stop. Report:
   repository, package or batch, counts or per-row result, commit pushed yes/no, checks run. The parent archives you.
 - Ask the user no questions; record open points in the report.
