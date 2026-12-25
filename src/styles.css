@@ -1079,7 +1079,7 @@ select {
 }
 .tabs button.on {
   color: var(--ink);
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--link);
 }
 .tabs button:focus-visible {
   outline-offset: -2px;
