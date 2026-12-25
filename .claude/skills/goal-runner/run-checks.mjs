@@ -18,15 +18,18 @@ if (!goalPath || !Number.isFinite(timeoutMin) || timeoutMin <= 0) {
   process.exit(2);
 }
 
-/** Parse the numbered list under `## Checks`. */
+/** Parse the checks under `## Checks`. */
 function parseChecks(markdown) {
   const section = markdown.split(/^## Checks\s*$/m)[1]?.split(/^## /m)[0] ?? '';
   const checks = [];
   let current;
   for (const line of section.split('\n')) {
-    const head = line.match(/^\s*\d+\.\s+(?:\*\*)?(C\d+)(?:\*\*)?\s*[:.\-–]?\s*(.*)$/);
+    // `1. C1: …`, or a bare `C1: …`, which needs the colon so that prose is not read as a check.
+    const head = line.match(
+      /^(?:\s*\d+\.\s+(?:\*\*)?(C\d+)(?:\*\*)?\s*[:.\-–]?|(?:\*\*)?(C\d+)(?:\*\*)?\s*:)\s*(.*)$/,
+    );
     if (head) {
-      current = { id: head[1], statement: head[2].trim() };
+      current = { id: head[1] ?? head[2], statement: head[3].trim() };
       checks.push(current);
       continue;
     }
