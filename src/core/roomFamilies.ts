@@ -6,7 +6,7 @@
 import { renew, templates } from './design';
 import { buildModel } from './build';
 import { door, even, hanging, splitX } from './catalog/helpers';
-import { exactSplit, MAX_PIECES, type Candidate, type Slot, type WallInput } from './wallfill';
+import { AVOID, exactSplit, MAX_PIECES, type Candidate, type Slot, type WallInput } from './wallfill';
 import type { Design, Mm, Space } from './types';
 
 /** What a room is filled for; absent = a kitchen, as before. */
@@ -40,7 +40,6 @@ const deskWidth = (): Mm => {
 };
 
 /** Warnings another inside avoids: a sagging shelf or rail, a door wider than the guidance (ADR-035). */
-const AVOID = new Set(['shelf-span', 'door-wide']);
 
 /** The piece for a slot that names a family: its template at the slot's width, with the first inside that fits it. */
 export function familyPiece(slot: Slot & { family: Family }, input: WallInput): Design {

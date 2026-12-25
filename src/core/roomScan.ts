@@ -176,7 +176,8 @@ export function heightFromVertices(
   };
 }
 
-const cell = (m: number) => Math.round(m / JOIN_M);
+/** A point's grid cell at the join distance. */
+export const cell = (m: number) => Math.round(m / JOIN_M);
 
 /** Chain unordered segments into one closed loop of points (metres), or a problem. */
 function chain(segments: Segment[]): { pts: [number, number][] } | { problem: string } {

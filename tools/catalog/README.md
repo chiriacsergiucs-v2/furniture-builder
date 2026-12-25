@@ -21,5 +21,6 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/catalog/requirements.txt
 - `pages[]`: text runs, vector path counts and drawing-region boxes, image boxes. Sizes are never inferred from
   drawings.
 - Pages without a text layer use local Tesseract when installed (`textSource: "ocr"`, with a warning); otherwise
-  they get an `ocr-unavailable` warning.
+  they get an `ocr-unavailable` warning (`ocr-failed` when
+  Tesseract exits with an error).
 - pdfplumber (MIT) is used rather than PyMuPDF (AGPL) to keep the repository's MIT licence simple.

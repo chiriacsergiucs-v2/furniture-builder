@@ -1,5 +1,6 @@
 import { t, tr } from '@furniture-builder/i18n';
 import { cutDimensions } from './geometry';
+import { PIN_PITCH } from './limits';
 import { bandFor, bandText, FRONT_BAND_ROLES } from './materials';
 import { shapeNote } from './shape';
 import type { EdgeBand, Face, FurnitureModel, HardwareItem, Material, Mm, Panel } from './types';
@@ -10,7 +11,6 @@ export const baseLabel = (label: string) => label.replace(/\s\d+\b/g, '').trim()
 type Side = 'left' | 'right';
 
 /** The shelf-pin pitch before N599, as `cabinet.ts` drills. */
-const PIN_PITCH = 32;
 
 /** Which side of a standing board a drilled face is, seen from the piece's front; the front is its banded upright edge. */
 function faceSide(p: Panel, face: Face): Side {

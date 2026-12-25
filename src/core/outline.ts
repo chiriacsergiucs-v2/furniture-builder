@@ -2,16 +2,12 @@
  * Plan outlines of panels lying flat (ADR-189): polygons in room x and z, whole millimetres. Used to join the tops
  * (or bottoms) of items that touch into one part. Exact integer arithmetic; never throws.
  */
+import { area2 } from './shape';
 import type { Box, Panel } from './types';
 
 export type Pt = [number, number];
 
 const key = (p: Pt) => `${p[0]},${p[1]}`;
-const area2 = (poly: Pt[]) =>
-  poly.reduce((s, p, i) => {
-    const q = poly[(i + 1) % poly.length];
-    return s + (p[0] * q[1] - q[0] * p[1]);
-  }, 0);
 /** The same polygon, counter-clockwise in (x, z). */
 const ccw = (poly: Pt[]): Pt[] => (area2(poly) < 0 ? [...poly].reverse() : poly);
 

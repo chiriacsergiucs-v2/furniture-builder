@@ -58,6 +58,7 @@ for (const width of WIDTHS) {
   const places = (await nav.getByRole('link').allInnerTexts())
     .map((t) => t.trim().replace(/\s+/g, ' '))
     .filter(Boolean);
+  if (!places.length) errors.push('no places found in the Places navigation');
   for (const place of [...new Set(places)]) {
     await nav.getByRole('link', { name: place }).first().click();
     await page.waitForTimeout(400);
@@ -83,7 +84,13 @@ for (const width of WIDTHS) {
     }
   }
   if (errors.length) console.log(`${width}px console/page errors:`, errors);
+  if (!places.length) process.exitCode = 1;
   await ctx.close();
 }
 writeFileSync(`${out}/summary.json`, JSON.stringify(summary, null, 2));
 await browser.close();
+// An empty capture is a failure (audit P1-92).
+if (!summary.length || summary.some((s) => !s.elements)) {
+  console.error('empty capture: a screen had no elements, or nothing was captured');
+  process.exitCode = 1;
+}

@@ -12,3 +12,6 @@ export const POSITION_MAX = 20000;
  */
 export const MAX_SHELVES = 12;
 export const MAX_DRAWERS = 10;
+
+/** The spacing of shelf pin holes in a row, mm. */
+export const PIN_PITCH = 32;
