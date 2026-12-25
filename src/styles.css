@@ -3980,11 +3980,11 @@ ul.items {
   background: var(--surface);
   color: var(--ink);
 }
-.tile strong {
+.tiles .tile strong {
   font-size: 1.6rem;
   line-height: 1.1;
 }
-.tile span {
+.tiles .tile span {
   font-size: var(--fs-sm);
   color: var(--ink-2);
 }
