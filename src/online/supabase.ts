@@ -102,6 +102,9 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       flowType: 'pkce',
     },
   });
+  // Record bodies by revision: a sync lists metadata first and downloads only the bodies that changed.
+  const known = new Map<string, Row>();
+  const stamp = (r: Row) => `${r.revision} ${r.updated_at}`;
   return {
     async currentUser() {
       const { data, error } = await sb.auth.getSession();
@@ -148,6 +151,7 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
         : { ok: true, user: toUser(data.user) };
     },
     async signOut() {
+      known.clear();
       await sb.auth.signOut({ scope: 'local' });
     },
     async listRecords() {
@@ -157,15 +161,42 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       for (;;) {
         const page = sb
           .from('records')
-          .select('id, kind, name, body, body_schema, revision, updated_at, deleted_at')
+          .select('id, kind, name, body_schema, revision, updated_at, deleted_at')
           .order('id')
           .limit(RECORDS_PAGE);
         const last = rows.at(-1)?.id;
         const { data, error } = await (last === undefined ? page : page.gt('id', last));
         if (error) throw new UserError(said(error));
         rows.push(...(data as Row[]));
-        if (data.length < RECORDS_PAGE) return rows.map(toRecord);
+        if (data.length < RECORDS_PAGE) break;
       }
+      const changed = rows.filter((r) => {
+        const k = known.get(r.id);
+        return !k || stamp(k) !== stamp(r);
+      });
+      const fresh = new Map<string, Row>();
+      // 100 ids at a time keep the request's address short.
+      for (let i = 0; i < changed.length; i += 100) {
+        const { data, error } = await sb
+          .from('records')
+          .select('id, kind, name, body, body_schema, revision, updated_at, deleted_at')
+          .in(
+            'id',
+            changed.slice(i, i + 100).map((r) => r.id),
+          );
+        if (error) throw new UserError(said(error));
+        for (const r of data as Row[]) fresh.set(r.id, r);
+      }
+      // A record removed between the two reads has no body and is left out: it is gone.
+      const full = rows.flatMap((r) => {
+        const got = fresh.get(r.id);
+        if (got) return [got];
+        const k = known.get(r.id);
+        return k && stamp(k) === stamp(r) ? [{ ...r, body: k.body }] : [];
+      });
+      known.clear();
+      for (const r of full) known.set(r.id, r);
+      return full.map(toRecord);
     },
     async saveRecord(r): Promise<SaveResult> {
       const { data, error } = await sb.rpc('save_record', {
@@ -265,6 +296,7 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
     async deleteAccount() {
       const { error } = await sb.rpc('delete_my_account');
       if (error) return { ok: false, error: said(error) };
+      known.clear();
       await sb.auth.signOut({ scope: 'local' });
       return { ok: true };
     },
