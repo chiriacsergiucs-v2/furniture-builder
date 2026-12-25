@@ -43,11 +43,21 @@ export default defineConfig(({ mode }) => ({
         display: 'standalone',
         theme_color: '#1d1f1c',
         background_color: '#f4f2ec',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+        icons: [
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
       },
       workbox: {
         // The licence notices too (A24-022), so their link works offline.
-        globPatterns: ['**/*.{js,css,html,svg,woff2,txt}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2,txt}', 'apple-touch-icon.png'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
@@ -64,7 +74,10 @@ export default defineConfig(({ mode }) => ({
         chunkFileNames: (chunk) =>
           chunk.facadeModuleId?.endsWith('/packages/i18n/src/ru/index.ts')
             ? 'assets/i18n-ru-[hash].js'
-            : 'assets/[name]-[hash].js',
+            : // A library's own `index` module (the account backend's, in a build with its variables) gets another name.
+              chunk.name === 'index'
+              ? 'assets/vendor-[hash].js'
+              : 'assets/[name]-[hash].js',
         // Only the modules named above go in those chunks: their shared dependencies (React, the i18n tables) stay
         // where Rollup would put them, or `index` would import the 3D chunks statically.
         onlyExplicitManualChunks: true,

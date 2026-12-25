@@ -566,10 +566,8 @@ When the project ships React Compiler, demote `rerender-*` manual memoization ru
 
 ## Related
 
-- Skills: [react-patterns](../react-patterns/SKILL.md), [react-testing](../react-testing/SKILL.md), [frontend-patterns](../frontend-patterns/SKILL.md), [accessibility](../accessibility/SKILL.md), [nextjs-turbopack](../nextjs-turbopack/SKILL.md)
-- Rules: [rules/react/](../../rules/react/)
-- Agents: `react-reviewer` enforces these rules in code review; `react-build-resolver` handles related build failures
-- Commands: `/react-review`, `/react-build`, `/react-test`
+- Skills: [ecc-react-patterns](../ecc-react-patterns/SKILL.md), [ecc-react-testing](../ecc-react-testing/SKILL.md), [ecc-frontend-a11y](../ecc-frontend-a11y/SKILL.md)
+- Agents: `ecc-react-reviewer` for code review, `ecc-react-build-resolver` for build errors
 
 ## Attribution
 
