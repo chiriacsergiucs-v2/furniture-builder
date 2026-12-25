@@ -161,7 +161,9 @@ export function ProjectPanel({
     id: null,
     text: null,
   });
-  const [libMsg, setLibMsg] = useState<string | null>(null);
+  // Kept with its piece, so it never shows on another one.
+  const [libState, setLibState] = useState<{ id: string; text: string } | null>(null);
+  const libMsg = libState && libState.id === selectedId ? libState.text : null;
   /** The piece just saved to the catalog (ADR-107): its card shows the confirmation. */
   const [savedId, setSavedId] = useState<string | null>(null);
   const [pieceSettings, setPieceSettings] = useState(false);
@@ -198,16 +200,17 @@ export function ProjectPanel({
 
   const updateFromLibrary = async () => {
     if (!item?.libraryId) return;
+    const say = (text: string) => setLibState({ id: item.id, text });
     let d: Awaited<ReturnType<typeof loadDesign>>;
     try {
       d = await loadDesign(item.libraryId);
     } catch (e) {
       console.error('saved piece read failed', e);
-      setLibMsg(t('The saved piece could not be read from this device. Try again.'));
+      say(t('The saved piece could not be read from this device. Try again.'));
       return;
     }
     if (!d) {
-      setLibMsg(t('The saved piece this came from no longer exists.'));
+      say(t('The saved piece this came from no longer exists.'));
       return;
     }
     if (
@@ -222,7 +225,7 @@ export function ProjectPanel({
       return;
     // Said as done only when the store took it (ADR-261); a refusal shows its reason.
     const why = update(item.id, { design: structuredClone(d) });
-    setLibMsg(why ? tr(why) : t('Updated from the saved piece.'));
+    say(why ? tr(why) : t('Updated from the saved piece.'));
   };
 
   if (mode === 'configure')

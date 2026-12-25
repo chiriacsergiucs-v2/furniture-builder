@@ -22,16 +22,16 @@ export function SelectionSize() {
   const ids = useDesign((s) => s.selectedItemIds);
   const project = useDesign((s) => s.project);
   const groupsOn = useGroupsOn();
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ for: string; text: string | null }>({ for: '', text: null });
   if (!groupsOn || !project || ids.length < 2) return null;
   const g = groupOf(project, ids[0]);
   if (!g || !sameIds(g.itemIds, ids)) return null;
   return (
     <section className="selection-card section" aria-label={g.name}>
-      <GroupSize project={project} group={g} say={setMsg} />
-      {msg && (
+      <GroupSize project={project} group={g} say={(text) => setMsg({ for: g.id, text })} />
+      {msg.for === g.id && msg.text && (
         <p className="hint" role="status">
-          {msg}
+          {msg.text}
         </p>
       )}
     </section>
