@@ -1273,6 +1273,9 @@ function DividerBar({
       role="slider"
       tabIndex={0}
       aria-label={t('Divider {i} of {n}', { i: index + 1, n: count })}
+      aria-valuemin={1}
+      // The two parts the divider sits between share their room; the neighbour keeps at least 1 mm.
+      aria-valuemax={Math.max(shown, size + (across ? b.w : b.h) - 1)}
       aria-valuenow={shown}
       aria-valuetext={t('{n} mm', { n: shown })}
       aria-orientation={across ? 'horizontal' : 'vertical'}
