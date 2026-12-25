@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { readLocal, writeLocal } from '../persist/localPrefs';
+import { createListeners } from './deviceValue';
 
 /**
  * Light / dark theme. Follows the system until the user picks one; the choice is kept on this device only
@@ -7,7 +8,7 @@ import { readLocal, writeLocal } from '../persist/localPrefs';
  */
 type Theme = 'light' | 'dark';
 const KEY = 'fb:theme';
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function stored(): Theme | null {
   return readLocal(KEY, (v) => (v === 'light' || v === 'dark' ? v : null), null);
@@ -31,7 +32,7 @@ export function applyTheme() {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', currentTheme() === 'dark' ? '#0f1213' : '#22272a');
-  listeners.forEach((l) => l());
+  listeners.notify();
 }
 
 export function setTheme(t: Theme | null) {
@@ -41,11 +42,11 @@ export function setTheme(t: Theme | null) {
 }
 
 function subscribe(l: () => void) {
-  listeners.add(l);
+  const off = listeners.subscribe(l);
   const m = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null;
   m?.addEventListener('change', applyTheme);
   return () => {
-    listeners.delete(l);
+    off();
     m?.removeEventListener('change', applyTheme);
   };
 }
