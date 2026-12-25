@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { useDesign } from '../store/designStore';
 import type { Design } from '../core/types';
 import { t } from '@furniture-builder/i18n';
 import { NewDialog } from './Dialogs';
 import { Notice } from './Notice';
+import { LazyPart } from './LoadBoundary';
 import { SettingsDialog } from './Settings';
 import { MaterialDialog } from './MaterialDialog';
 import { WizardDialog } from './Wizard';
@@ -126,7 +127,7 @@ export function App() {
         {page === 'projects' && (
           <ProjectsPage onOpened={() => setPage('editor')} onNewPiece={() => setDialog('new')} />
         )}
-        <Suspense fallback={<PageLoading />}>
+        <LazyPart key={page} fallback={<PageLoading />}>
           {page === 'catalog' && (
             <CatalogPage
               onDone={() => setPage('editor')}
@@ -145,7 +146,7 @@ export function App() {
               onGaps={() => setPage('gaps')}
             />
           )}
-        </Suspense>
+        </LazyPart>
         <EditorWork
           active={page === 'editor'}
           onCatalog={openCatalog}

@@ -54,7 +54,22 @@ async function start(): Promise<void> {
   // The start-up reopen and the autosave run once, beside the app, not inside a component (MU-12).
   startAutosave();
 }
-void start();
+// The app's own chunks can fail to load (a new version replaced them, a broken cache): say so, never a blank page.
+start().catch((e: unknown) => {
+  console.error(e);
+  const msg = Object.assign(document.createElement('p'), {
+    className: 'alert error',
+    textContent: t('This part of the app could not be loaded.'),
+  });
+  msg.setAttribute('role', 'alert');
+  const reload = Object.assign(document.createElement('button'), {
+    textContent: t('Reload'),
+    type: 'button',
+    className: 'btn sm',
+  });
+  reload.onclick = () => window.location.reload();
+  document.getElementById('root')!.replaceChildren(msg, reload);
+});
 
 // Offline support. New versions wait for the user instead of reloading mid-edit.
 const updateSW = registerSW({

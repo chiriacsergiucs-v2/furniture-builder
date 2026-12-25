@@ -1,5 +1,6 @@
 import { POSITION_MAX, POSITION_MIN } from '../core/limits';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { LazyPart } from './LoadBoundary';
 import {
   makeModelItem,
   modelYaw,
@@ -536,9 +537,9 @@ export function MyModels({ onDone }: { onDone: () => void }) {
         </ul>
       )}
       {editing && (
-        <Suspense fallback={null}>
+        <LazyPart>
           <MeshEditDialog model={editing} onClose={() => setEditing(null)} />
-        </Suspense>
+        </LazyPart>
       )}
     </section>
   );
