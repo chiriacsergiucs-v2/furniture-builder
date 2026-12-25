@@ -94,7 +94,20 @@ end $$;
 reset role;
 update public.records set deleted_at = now() - interval '8 days' where id = (select id from t_ids where k = 'r2');
 set role authenticated;
+-- Both functions run as the database owner, so only their owner filter keeps other accounts out (audit P6-05): B can
+-- neither purge A's old trash, nor restore it, nor trash A's live record.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 do $$ begin
+  if public.purge_trash() <> 0 then raise exception 'B purged A''s trash'; end if;
+end $$;
+select public.trash_record((select id from t_ids where k = 'r2'), false);
+select public.trash_record((select id from t_ids where k = 'r1'), true);
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  if not exists (select 1 from public.records where id = (select id from t_ids where k = 'r2') and deleted_at is not null)
+    then raise exception 'B purged or restored A''s trash'; end if;
+  if not exists (select 1 from public.records where id = (select id from t_ids where k = 'r1') and deleted_at is null)
+    then raise exception 'B trashed A''s record'; end if;
   if public.purge_trash() <> 1 then raise exception 'old trash not purged'; end if;
 end $$;
 
@@ -163,6 +176,37 @@ insert into public.shares (id, record_id, owner, created_at)
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.expect_error($q$select public.create_share('00000000-0000-0000-0000-0000000000f1', 'FFFFFFFFFFFFFFFFFFFFFF')$q$, '54000');
+
+-- Limits of a third account (audit P6-10).
+reset role;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+-- 25 MB per account: 13 items of almost 2 MB fit, the 14th does not; a small one still does.
+do $$ begin
+  for i in 1..13 loop
+    perform public.save_record(null, 'design', 'q', jsonb_build_object('x', repeat('a', 1990000)), 3, null);
+  end loop;
+end $$;
+select pg_temp.expect_error($q$select public.save_record(null, 'design', 'q', jsonb_build_object('x', repeat('a', 1990000)), 3, null)$q$, '53100');
+insert into t_ids select 'r3', (public.save_record(null, 'design', 'small', '{}', 3, null)).id;
+-- 120 opens of one link in an hour.
+select public.create_share((select id from t_ids where k = 'r3'), 'hour-limit-link-00000001');
+reset role;
+insert into public.share_opens (share_id) select 'hour-limit-link-00000001' from generate_series(1, 119);
+set role authenticated;
+do $$ begin
+  if (select count(*) from public.open_share('hour-limit-link-00000001')) <> 1 then raise exception '120th open refused'; end if;
+end $$;
+select pg_temp.expect_error($q$select * from public.open_share('hour-limit-link-00000001')$q$, '53400');
+-- 30 new links in an hour.
+do $$ begin
+  for i in 2..30 loop
+    perform public.create_share((select id from t_ids where k = 'r3'), 'hour-limit-link-' || lpad(i::text, 8, '0'));
+  end loop;
+end $$;
+select pg_temp.expect_error($q$select public.create_share((select id from t_ids where k = 'r3'), 'hour-limit-link-00000031')$q$, '53400');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 
 -- 8. Delete my account removes the sign-in, every record and share at once (ADR-130, G-232).
 select public.delete_my_account();

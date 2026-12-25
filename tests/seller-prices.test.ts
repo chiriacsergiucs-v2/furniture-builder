@@ -67,6 +67,16 @@ describe('the Regency converter for a refresh (ADR-172)', () => {
     expect(next.products.find((p) => p.id === 'c')!.h).toBeUndefined();
     expect(next.thumbBase).toBe(previous.thumbBase);
   });
+  it('fails on no readable product or a large drop instead of writing the catalog (audit A24 P1-63)', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e'];
+    const shipped = convert(exportOf(...ids.map((id) => product(id, '2026-10-29T10:00:00Z'))));
+    const changed = ids.map((id) => product(id, '2026-11-03T08:00:00Z', { currency: 'EUR' }));
+    expect(() => convert(exportOf(...changed))).toThrow(/only 0 products converted \(5 skipped/);
+    const three = ids.slice(0, 3).map((id) => product(id, '2026-11-03T08:00:00Z'));
+    expect(() => convert(exportOf(...three), null, shipped)).toThrow(/only 3 products/);
+    const four = ids.slice(0, 4).map((id) => product(id, '2026-11-03T08:00:00Z'));
+    expect(convert(exportOf(...four), null, shipped).products).toHaveLength(4);
+  });
   it('refuses another schema version', () => {
     expect(() => convert({ schema_version: '2.0', categories: [], products: [] })).toThrow(
       /schema_version/,
