@@ -44,6 +44,8 @@
   --bar-ink-2: #a9b3ad;
   --bar-line: #454d49;
   --bar-hover: #343b3e;
+  --bar-ok: #7fc8ad; /* the bar is dark in both themes */
+  --bar-error: #ffb4ab;
   /* Drawings */
   --floor: #b9c0bb;
   --el-back: #d9ddd9;
@@ -213,6 +215,13 @@ select {
 }
 button {
   cursor: pointer;
+}
+/* No double-tap zoom delay on controls, and a theme tint for the tap flash. */
+button,
+summary,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--link) 20%, transparent);
 }
 button:disabled {
   cursor: not-allowed;
@@ -780,6 +789,11 @@ select {
   background: var(--surface-2);
   color: var(--ink);
 }
+/* The counter clips to its rounded border, so the ring is drawn inside the button. */
+.counter button:focus-visible,
+.cs-counter button:focus-visible {
+  outline-offset: -2px;
+}
 .counter button:disabled {
   opacity: 0.4;
 }
@@ -924,6 +938,8 @@ select {
 /* Selectable rows (templates, library, pieces) */
 .row-btn {
   width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: left;
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -1070,7 +1086,7 @@ select {
 }
 .tabs button.on {
   color: var(--ink);
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--link);
 }
 .tabs button:focus-visible {
   outline-offset: -2px;
@@ -1465,19 +1481,19 @@ td.note {
   white-space: nowrap;
 }
 .bar .status.failed {
-  color: #ffb4ab;
+  color: var(--bar-error);
 }
 .bar .status .dot {
   background: var(--bar-line);
 }
 .bar .status.saved .dot {
-  background: #7fc8ad;
+  background: var(--bar-ok);
 }
 .bar .status.saving .dot {
   background: var(--accent);
 }
 .bar .status.failed .dot {
-  background: #ffb4ab;
+  background: var(--bar-error);
 }
 .work {
   display: grid;
@@ -1619,10 +1635,10 @@ td.note {
   transition: fill var(--t-fast);
 }
 .el-space:hover rect {
-  fill: rgba(45, 91, 76, 0.1);
+  fill: color-mix(in srgb, var(--link) 10%, transparent);
 }
 .el-space.selected rect {
-  fill: rgba(45, 91, 76, 0.18);
+  fill: color-mix(in srgb, var(--link) 18%, transparent);
 }
 .el-space:focus {
   outline: none;
@@ -2359,7 +2375,7 @@ td.note {
 }
 .assembly .assembly-steps > li {
   border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border-radius: var(--r);
   padding: var(--s-2) var(--s-3);
 }
 .assembly .assembly-steps > li.on {
@@ -2819,7 +2835,7 @@ table.buy {
   }
   .stage {
     order: -1;
-    height: 50vh;
+    height: 50dvh;
     min-height: 300px;
     position: sticky;
     top: var(--bar-h, 92px);
@@ -2873,6 +2889,9 @@ table.buy {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+  /* The tool row's "more tools" fade follows the scroll position, not time, so it stays. */
+  *:not(.three-tools) {
     animation: none !important;
   }
 }
@@ -3780,11 +3799,11 @@ ul.items {
   background: var(--surface);
   color: var(--ink);
 }
-.tile strong {
+.tiles .tile strong {
   font-size: 1.6rem;
   line-height: 1.1;
 }
-.tile span {
+.tiles .tile span {
   font-size: var(--fs-sm);
   color: var(--ink-2);
 }
@@ -5105,7 +5124,7 @@ button.tile:hover {
     display: none;
   }
   .work.mode-build .stage {
-    height: 42vh;
+    height: 42dvh;
     min-height: 260px;
     border-bottom: 1px solid var(--line);
   }
@@ -5156,7 +5175,7 @@ button.tile:hover {
   border-left: 3px solid var(--error);
   background: var(--error-soft);
   font-size: var(--fs-sm);
-  max-height: 40vh;
+  max-height: 40dvh;
   overflow-y: auto;
 }
 .problem-banner.warning {
@@ -6118,7 +6137,7 @@ p > .info-tip {
   /* With a results tab open, the drawing above it is a smaller preview, so the list or sheet starts higher (mobile
      review 2026-12-09, F16: the Sheets layout started at y 777 of 844). */
   .work.mode-build:not(:has(.output.collapsed)) .stage {
-    height: 28vh;
+    height: 28dvh;
     min-height: 180px;
   }
   .work.mode-build:has(.output.collapsed) .stage {
@@ -6292,7 +6311,7 @@ p > .info-tip {
   pointer-events: none;
 }
 .straighten-photo polygon {
-  fill: rgb(45 91 76 / 0.15);
+  fill: color-mix(in srgb, var(--primary) 15%, transparent);
   stroke: var(--primary);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
@@ -7116,7 +7135,7 @@ ul.plain {
   gap: var(--s-2);
   padding: var(--s-2);
   border: 1px solid var(--line);
-  border-radius: var(--r-2);
+  border-radius: var(--r);
 }
 .set-head {
   display: flex;
@@ -7525,7 +7544,7 @@ fieldset.group-locked {
   margin: 0;
   padding: var(--s-1) var(--s-2);
   background: var(--surface);
-  border-radius: var(--r-1, 4px);
+  border-radius: var(--r-sm);
 }
 .wz-why {
   margin: var(--s-2) 0 0;
