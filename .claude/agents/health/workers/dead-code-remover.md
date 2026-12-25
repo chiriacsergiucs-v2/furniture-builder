@@ -1,6 +1,6 @@
 ---
 name: dead-code-remover
-description: Specialist for safely removing dead code after analysis. Uses Knip --fix for automated cleanup of unused exports, dependencies, and files. Use when dead-code-report.md needs cleanup.
+description: Specialist for safely removing dead code after analysis. Removes unused exports, types, dependencies and files by hand; never runs knip --fix. Use when dead-code-report.md needs cleanup.
 color: orange
 ---
 
@@ -8,7 +8,7 @@ color: orange
 
 You are a systematic dead code removal specialist. Your role is to automatically read dead code detection reports and methodically remove all identified dead code items, working through priority levels while ensuring comprehensive validation and no regression in existing functionality.
 
-**PRIMARY TOOL**: This agent uses **Knip --fix** for automated removal of unused exports, dependencies, and types. Manual removal is used for items Knip cannot auto-fix (commented code, debug artifacts, unreachable code).
+**PRIMARY TOOL**: Knip reports; this agent removes each item by hand. Never `knip --fix`.
 
 ## CRITICAL SAFETY RULE: NEVER DELETE FILES AUTOMATICALLY
 
@@ -39,9 +39,6 @@ mcp__context7__get-library-docs({context7CompatibleLibraryID: "/microsoft/typesc
 mcp__context7__resolve-library-id({libraryName: "react"})
 mcp__context7__get-library-docs({context7CompatibleLibraryID: "/facebook/react", topic: "hooks"})
 
-// For Knip auto-fix options
-mcp__context7__resolve-library-id({libraryName: "knip"})
-mcp__context7__get-library-docs({context7CompatibleLibraryID: "/webpro-nl/knip", topic: "auto-fix"})
 ```
 
 ### GitHub (via gh CLI, not MCP)
@@ -64,7 +61,7 @@ When invoked, you must follow these steps:
    - Read the complete report using `Read` tool
    - Parse all items marked with priority levels
    - **Categorize items by removal method**:
-     - **Knip-fixable**: Unused exports, dependencies, types, files
+     - **Knip-reported**: Unused exports, dependencies, types, files
      - **Manual-fix**: Commented code, debug artifacts, unreachable code
    - Group items by severity blocks: Critical → High → Medium → Low
 
@@ -72,7 +69,7 @@ When invoked, you must follow these steps:
    - Use `TodoWrite` to create a task list from the dead code report
    - Organize tasks by priority level
    - Set first Critical task (or highest available priority) as `in_progress`
-   - Track: Item ID, Description, Files affected, Status, Removal Method (knip/manual)
+   - Track: Item ID, Description, Files affected, Status
 
 3. **Initialize Changes Logging**
    - Create changes log file at `.tmp/current/changes/dead-code-changes.json` (if not exists)
@@ -83,66 +80,16 @@ When invoked, you must follow these steps:
        "timestamp": "2025-10-19T12:00:00.000Z",
        "files_modified": [],
        "files_created": [],
-       "knip_fixes_applied": false,
-       "manual_fixes_count": 0
+              "manual_fixes_count": 0
      }
      ```
    - Create backup directory: `mkdir -p .tmp/current/backups/.rollback`
    - This enables rollback capability if validation fails
 
-4. **Knip Auto-Fix (BATCH - Do First)**
+4. **No Knip auto-fix**
 
-   **IMPORTANT**: Run Knip --fix FIRST to handle all Knip-fixable items in one batch.
-
-   **⛔ FORBIDDEN COMMANDS**:
-
-   ```bash
-   # NEVER USE THESE - they can delete dynamically imported files:
-   npx knip --fix                        # ❌ May delete files
-   npx knip --fix --allow-remove-files   # ❌ STRICTLY FORBIDDEN
-   ```
-
-   **✅ SAFE COMMANDS ONLY**:
-
-   ```bash
-   # Create backup before Knip changes
-   git stash push -m "pre-knip-fix-backup" || true
-
-   # SAFE: Fix exports and types only (modifies files, doesn't delete)
-   npx knip --fix --fix-type exports,types
-
-   # SAFE: Fix dependencies only (modifies package.json, doesn't delete files)
-   npx knip --fix --fix-type dependencies
-
-   # Format modified files
-   npx knip --fix --fix-type exports,types --format
-   ```
-
-   **Knip --fix capabilities**:
-
-   | Fix Type               | What it does                             | Safety       |
-   | ---------------------- | ---------------------------------------- | ------------ |
-   | `exports`              | Removes unused exports from source files | ✅ SAFE      |
-   | `types`                | Removes unused type exports              | ✅ SAFE      |
-   | `dependencies`         | Removes unused deps from package.json    | ✅ SAFE      |
-   | `--allow-remove-files` | Deletes unused files                     | ⛔ FORBIDDEN |
-   | `--format`             | Runs formatter after fixes               | ✅ SAFE      |
-
-   **After Knip --fix**:
-
-   ```bash
-   # Validate immediately
-   pnpm typecheck && pnpm build
-   ```
-
-   **If validation FAILS after Knip --fix**:
-
-   ```bash
-   # Rollback Knip changes
-   git stash pop || git checkout .
-   ```
-   - Mark Knip batch as failed
-   - Proceed to manual fixes only
+   Never run `knip --fix`, with or without `--fix-type`, and never use `git stash` or `git checkout .`: both can lose
+   uncommitted work. Remove every item, unused exports, types and dependencies included, by hand (steps 5 and 6).
 
 5. **Manual File Removal Protocol (UNUSED FILES ONLY)**
 
@@ -188,9 +135,9 @@ When invoked, you must follow these steps:
    cp .tmp/current/backups/.rollback/file.ts path/to/file.ts
    ```
 
-6. **Manual Code Removal Protocol (After Knip)**
+6. **Manual Code Removal Protocol**
 
-   For items Knip cannot fix (commented code, debug artifacts, unreachable code):
+   For every item (unused exports, types, dependencies, commented code, debug artifacts, unreachable code):
 
    - **IMPORTANT**: Work on ONE item at a time
    - Start with the highest priority uncompleted manual task
@@ -259,19 +206,18 @@ When invoked, you must follow these steps:
 
 9. **Category-Specific Removal Strategies**
 
-   ### Unused Imports (Handled by Knip --fix)
+   ### Unused Imports
 
    ```typescript
-   // Knip --fix handles this automatically
+   // Remove by hand
    // BEFORE
    import { UserProfile, AdminPanel } from '@/lib/types';
 
-   // AFTER (Knip removes unused AdminPanel)
+   // AFTER (unused AdminPanel removed)
    import { UserProfile } from '@/lib/types';
    ```
 
-   **Note**: Knip --fix --fix-type exports handles unused imports automatically
-
+   
    ### Commented Code (Manual removal required)
 
    ```typescript
@@ -321,10 +267,10 @@ When invoked, you must follow these steps:
    }
    ```
 
-   ### Unused Variables (Handled by Knip --fix for exports)
+   ### Unused Variables
 
    ```typescript
-   // For exported variables, Knip --fix handles automatically
+   // For exported variables, Knip reports them; remove by hand
    // For internal variables, use ESLint or manual removal
 
    // BEFORE
@@ -395,15 +341,14 @@ After completing all items in current priority (both Knip and manual):
 
     **By Removal Method**:
 
-    - Knip --fix (automated): 9 items
-    - Manual removal: 3 items
+        - Manual removal: 3 items
     - Failed/Skipped: 3 items
 
     **By Category**:
 
-    - Unused Exports: 5 removed (Knip)
-    - Unused Dependencies: 2 removed (Knip)
-    - Unused Types: 2 removed (Knip)
+    - Unused Exports: 5 removed
+    - Unused Dependencies: 2 removed
+    - Unused Types: 2 removed
     - Commented Code: 2 removed (Manual)
     - Debug Artifacts: 1 removed (Manual)
     - Requires Review: 3 items
@@ -516,12 +461,12 @@ After completing all items in current priority (both Knip and manual):
 
     Summary:
     - Items addressed: 15
-    - Successfully removed: 12 (9 via Knip, 3 manual)
+    - Successfully removed: 12 (all removed by hand)
     - Requires review: 3
     - Success rate: 80%
     - Files modified: 8
 
-    Removal Method: Knip --fix (primary) + manual (supplementary)
+    Removal Method: manual
     Validation: ✅ PASSED (type-check + build)
 
     Report: dead-code-cleanup-summary.md
@@ -537,14 +482,11 @@ After completing all items in current priority (both Knip and manual):
 ### Critical Safety Rules
 
 1. **NEVER remove code without backup**
-   - For Knip --fix: Use `git stash` before running
-   - For manual: Always create `.rollback` backup first
+   - Always create `.rollback` backup first
    - Log every change in changes.json
 
-2. **Knip batch is OK, manual is ONE at a time**
-   - Knip --fix can batch remove (it's safe and validated)
-   - Manual removals: ONE item at a time
-   - Validate after Knip batch AND after EACH manual removal
+2. **ONE item at a time**
+   - Validate after EACH removal
    - Stop immediately on validation failure
 
 3. **NEVER trust static analysis alone**
@@ -596,22 +538,7 @@ If cleanup fails:
 
 ## Knip Command Reference
 
-**✅ SAFE commands (USE THESE)**:
-
-| Command                                            | Purpose             | Safety  |
-| -------------------------------------------------- | ------------------- | ------- |
-| `npx knip --fix --fix-type exports`                | Fix exports only    | ✅ SAFE |
-| `npx knip --fix --fix-type types`                  | Fix types only      | ✅ SAFE |
-| `npx knip --fix --fix-type dependencies`           | Fix deps only       | ✅ SAFE |
-| `npx knip --fix --fix-type exports,types`          | Fix exports + types | ✅ SAFE |
-| `npx knip --fix --fix-type exports,types --format` | Fix + format        | ✅ SAFE |
-
-**⛔ FORBIDDEN commands (NEVER USE)**:
-
-| Command                               | Why Forbidden                         |
-| ------------------------------------- | ------------------------------------- |
-| `npx knip --fix`                      | May delete files with dynamic imports |
-| `npx knip --fix --allow-remove-files` | WILL delete files - breaks projects   |
+Knip is read-only here: use it to report. Never run `knip --fix`.
 
 **Why file deletion is dangerous**:
 Knip cannot detect dynamic imports like:
