@@ -552,6 +552,8 @@ export const ru_core2 = {
   'Replaced.': 'Заменено.',
   '{name} is not a PNG, JPEG or WebP picture.': '{name} — не картинка PNG, JPEG или WebP.',
   'This file': 'Этот файл',
+  '{name} has too many pixels; the limit is {n} million.':
+    '{name}: слишком много пикселей; предел — {n} млн.',
   '{name} is empty.': '{name}: файл пуст.',
   '{name} is larger than {mb} MB.': '{name} больше {mb} МБ.',
   'picture must be an object': 'картинка должна быть объектом',
