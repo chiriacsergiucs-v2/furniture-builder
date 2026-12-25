@@ -14,7 +14,7 @@ import {
   type DesignListing,
   type ProjectListing,
 } from '../../store/libraryStore';
-import { flushAutosave } from '../../store/autosave';
+import { flushAutosave, hasUnsaved } from '../../store/autosave';
 import { useDesign } from '../../store/designStore';
 import { askConfirm, askText } from '../Confirm';
 import { ProjectTemplateList } from '../ProjectTemplates';
@@ -162,6 +162,18 @@ export function ProjectsPage({
       ))
     )
       return;
+    // Edits that storage refused are written first; a row that lacks them is not deleted over them (P1-05).
+    if (hasUnsaved(r.id)) await flushAutosave();
+    if (hasUnsaved(r.id)) {
+      setMsg({
+        ok: false,
+        text:
+          kind === 'project'
+            ? t('The project could not be saved in this browser’s storage.')
+            : t('The piece could not be deleted from this browser’s storage.'),
+      });
+      return;
+    }
     // The open item is replaced first by a new empty project, so nothing keeps editing it and autosave cannot write
     // it back; opening resets the undo history (open-delete). The list stays in view.
     if (r.id === currentId) {
@@ -223,6 +235,8 @@ export function ProjectsPage({
   // then take the stored copy if it differs. The list's own copy may be older than both, so it is not used.
   const reopenStored = async (id: string, kind: 'piece' | 'project') => {
     await flushAutosave();
+    // The stored row is older than the screen: keep the screen.
+    if (hasUnsaved(id)) return;
     const stored =
       kind === 'project'
         ? await loadProject(id).catch(() => undefined)

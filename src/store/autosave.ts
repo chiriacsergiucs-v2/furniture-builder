@@ -30,6 +30,19 @@ interface Pending {
 }
 type Slot = Pending | undefined;
 
+type Kind = 'designs' | 'projects';
+/** A document whose write failed: it is kept here and written again until it is stored (audit 2026-12-24, P1-05). */
+interface Unsaved {
+  id: string;
+  kind: Kind;
+  doc: unknown;
+  write: () => Promise<void>;
+}
+const RETRY_MS = 5000;
+const unsaved = new Map<string, Unsaved>();
+/** The open piece or project of this id has edits storage refused: the stored row is older than the screen. */
+export const hasUnsaved = (id: string): boolean => [...unsaved.values()].some((u) => u.id === id);
+
 let flush: () => Promise<void> = async () => {};
 /** Write the waiting edits now; settles when they are stored (or the write failed, which the badge says). */
 export const flushAutosave = (): Promise<void> => flush();
@@ -64,7 +77,51 @@ export function startAutosave(): () => void {
    * unedited, neither last-open pointer is written, so the next start tries the same work again.
    */
   let held: Design | null = null;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  /** The newest write per document: an older one that fails late is not kept over it. */
+  const newest = new Map<string, number>();
+  let writes = 0;
+  /** Documents already put back on screen from `unsaved`. */
+  const restored = new WeakSet<object>();
+  unsaved.clear();
   setSave('idle');
+
+  const retryAll = () => Promise.all([...unsaved.values()].map((u) => u.write()));
+
+  function store(kind: Kind, id: string, doc: unknown, save: () => Promise<void>): Promise<void> {
+    const key = `${kind}:${id}`;
+    const seq = ++writes;
+    newest.set(key, seq);
+    unsaved.delete(key);
+    setSave('saving');
+    return save().then(
+      () => setSave(unsaved.size ? 'failed' : 'saved'),
+      () => {
+        if (newest.get(key) !== seq) return;
+        unsaved.set(key, { id, kind, doc, write: () => store(kind, id, doc, save) });
+        setSave('failed');
+        clearTimeout(retry);
+        if (!stopped) retry = setTimeout(() => void retryAll(), RETRY_MS);
+      },
+    );
+  }
+
+  /**
+   * Work with a failed write was opened again from storage, which holds the older row: put the kept edits back on
+   * screen. True when it did.
+   */
+  function restore(s: State): boolean {
+    const open = s.project ?? s.design;
+    if (restored.has(open) || s.templateEdit || (s.project ? s.projectDirtyAt : !s.pristine))
+      return false;
+    const u = unsaved.get(`${s.project ? 'projects' : 'designs'}:${open.id}`);
+    if (!u || u.doc === open) return false;
+    if (s.project) s.openProject(u.doc as NonNullable<State['project']>);
+    else s.load(u.doc as Design, { fromStorage: true });
+    const now = useDesign.getState();
+    restored.add(now.project ?? now.design);
+    return true;
+  }
 
   /** Write a waiting save now; it is no longer waiting. */
   function writeNow(slot: Slot): Promise<void> {
@@ -84,10 +141,7 @@ export function startAutosave(): () => void {
     const design = s.design;
     const write = () => {
       pieceSlot = undefined;
-      setSave('saving');
-      return saveDesign(design)
-        .then(() => setSave('saved'))
-        .catch(() => setSave('failed'));
+      return store('designs', design.id, design, () => saveDesign(design));
     };
     const edited = !!s.dirtyAt;
     return { id: design.id, edited, timer: setTimeout(write, edited ? 400 : 0), write };
@@ -101,12 +155,9 @@ export function startAutosave(): () => void {
     if (!p || !s.projectDirtyAt) return undefined;
     const write = () => {
       projectSlot = undefined;
-      setSave('saving');
       // The project as it was opened is kept as a version at its first change (ADR-123, G-155).
       if (useDesign.getState().project?.id === p.id) void keepSessionVersion().catch(() => {});
-      return saveProject(p)
-        .then(() => setSave('saved'))
-        .catch(() => setSave('failed'));
+      return store('projects', p.id, p, () => saveProject(p));
     };
     return { id: p.id, edited: true, timer: setTimeout(write, 400), write };
   }
@@ -115,6 +166,8 @@ export function startAutosave(): () => void {
     queued = false;
     if (stopped) return;
     const s = useDesign.getState();
+    // The store change schedules the next run, which sees the restored work.
+    if (restore(s)) return;
     const pd = [s.design, s.dirtyAt, started];
     const jd = [s.project, s.projectDirtyAt, started];
     if (held) {
@@ -156,6 +209,7 @@ export function startAutosave(): () => void {
     if (stopped) return;
     if (queued) run();
     await Promise.all([writeNow(pieceSlot), writeNow(projectSlot)]);
+    await retryAll();
   };
   schedule();
 
@@ -203,5 +257,6 @@ export function startAutosave(): () => void {
     off();
     clearTimeout(pieceSlot?.timer);
     clearTimeout(projectSlot?.timer);
+    clearTimeout(retry);
   };
 }
