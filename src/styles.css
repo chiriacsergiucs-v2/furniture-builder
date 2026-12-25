@@ -2826,7 +2826,7 @@ table.buy {
   }
   .stage {
     order: -1;
-    height: 50vh;
+    height: 50dvh;
     min-height: 300px;
     position: sticky;
     top: var(--bar-h, 92px);
@@ -5330,7 +5330,7 @@ button.tile:hover {
     display: none;
   }
   .work.mode-build .stage {
-    height: 42vh;
+    height: 42dvh;
     min-height: 260px;
     border-bottom: 1px solid var(--line);
   }
@@ -5381,7 +5381,7 @@ button.tile:hover {
   border-left: 3px solid var(--error);
   background: var(--error-soft);
   font-size: var(--fs-sm);
-  max-height: 40vh;
+  max-height: 40dvh;
   overflow-y: auto;
 }
 .problem-banner.warning {
@@ -6343,7 +6343,7 @@ p > .info-tip {
   /* With a results tab open, the drawing above it is a smaller preview, so the list or sheet starts higher (mobile
      review 2026-12-09, F16: the Sheets layout started at y 777 of 844). */
   .work.mode-build:not(:has(.output.collapsed)) .stage {
-    height: 28vh;
+    height: 28dvh;
     min-height: 180px;
   }
   .work.mode-build:has(.output.collapsed) .stage {
