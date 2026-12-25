@@ -272,6 +272,8 @@ export const ru_project = {
   'Earliest kept step': 'Самый ранний сохранённый шаг',
   'An amount, for example 12.50': 'Сумма, например 12.50',
   'A number above 0, for example 1 or 0.5.': 'Число больше 0, например 1 или 0.5.',
+  'The print window was blocked. Allow pop-ups for this site, then print again.':
+    'Окно печати заблокировано. Разрешите всплывающие окна для этого сайта и напечатайте снова.',
   'The prices could not be saved on this device.': 'Не удалось сохранить цены на этом устройстве.',
   'The pack could not be made: pictures or 3D models could not be read from this browser.':
     'Не удалось собрать пакет: картинки или 3D-модели не читаются в этом браузере.',
