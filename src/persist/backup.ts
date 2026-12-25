@@ -386,8 +386,23 @@ async function changedFiles(
   return files;
 }
 
-/** Back up now to the chosen folder. Without a folder, or without permission, says so. */
-export async function backupNow(): Promise<BackupStatus> {
+/** The last backup asked for in this tab, finished or not. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Back up now to the chosen folder. Without a folder, or without permission, says so. One backup at a time, across
+ * tabs where the browser has Web Locks: a later run would remove files an earlier one is still writing (A24 P1-22).
+ */
+export function backupNow(): Promise<BackupStatus> {
+  const run = queue.then(async () => {
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+    return locks ? await locks.request('furniture-builder-backup', backUp) : backUp();
+  });
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function backUp(): Promise<BackupStatus> {
   const at = new Date().toISOString();
   const h = await folder();
   if (!h) return record({ at, items: 0, error: t('No backup folder chosen.') });

@@ -157,3 +157,22 @@ describe('P1-04 two tabs share one folder', () => {
     expect(a.root.dirs.get('designs')!.files.get(`${first.id}.json`)).toContain('Renamed in B');
   });
 });
+
+describe('P1-22 backups run one at a time', () => {
+  it('the second starts only after the first finished, and the folder is complete', async () => {
+    const v = await withFolder();
+    await v.dbm.saveDesign(v.templates[0].create());
+    let release!: () => void;
+    hold = new Promise<void>((r) => (release = r));
+    const one = v.backup.backupNow();
+    await flush();
+    await v.dbm.saveDesign(v.templates[1].create());
+    const asked = v.root.ctl.asked;
+    const two = v.backup.backupNow();
+    await flush();
+    expect(v.root.ctl.asked).toBe(asked);
+    release();
+    await Promise.all([one, two]);
+    expect(folderFiles(v.root)).toEqual(await full(v));
+  });
+});
