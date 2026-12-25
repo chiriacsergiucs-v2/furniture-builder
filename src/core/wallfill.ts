@@ -571,7 +571,7 @@ function interiors(kind: PieceKind): Space[] {
 }
 
 /** Warnings an interior change can avoid: a sagging shelf or a door wider than the guidance (ADR-035). */
-const AVOID = new Set(['shelf-span', 'door-wide']);
+export const AVOID = new Set(['shelf-span', 'door-wide']);
 
 export function piece(slot: Slot, input: WallInput): Design {
   const isTall = slot.kind === 'tall';

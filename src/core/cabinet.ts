@@ -1,5 +1,5 @@
 import type { DiagnosticCode } from './diagnosticCodes';
-import { MAX_DRAWERS, MAX_SHELVES } from './limits';
+import { MAX_DRAWERS, MAX_SHELVES, PIN_PITCH } from './limits';
 import { t as tx, tr } from '@furniture-builder/i18n';
 import { box, distribute, equalParts, halfHi, halfLo } from './geometry';
 import type {
@@ -102,7 +102,6 @@ export interface PartialModel {
 }
 
 /** 32 mm system (ADR-023). */
-const PIN_PITCH = 32;
 const PIN_DIAMETER = 5;
 const DEFAULT_SHELF_CLEARANCE = 1;
 const DEFAULT_PIN_ROW_SETBACK = 37;
