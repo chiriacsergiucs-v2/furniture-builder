@@ -140,9 +140,9 @@ export function ShoppingList() {
     await savePrices(r.prices);
     await reloadPrices();
     setMsg(
-      `${t('{n} prices imported', { n: r.prices.length })}${
+      `${t('{n|# price|# prices} imported', { n: r.prices.length })}${
         r.problems.length
-          ? t(', {n} rows skipped: {list}', {
+          ? t(', {n|# row|# rows} skipped: {list}', {
               n: r.problems.length,
               list: r.problems
                 .slice(0, 3)

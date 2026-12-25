@@ -1427,8 +1427,8 @@ const summaryOf = (slots: Slot[]): string => {
       ([k, c]) =>
         ({
           tall: t('{n} tall', { n: c }),
-          shelves: t('{n} open shelves', { n: c }),
-          drawers: t('{n} drawers', { n: c }),
+          shelves: t('{n|# open shelf|# open shelves}', { n: c }),
+          drawers: t('{n|# drawer|# drawers}@@unit', { n: c }),
           door: t('{n} door + shelves', { n: c }),
         })[k],
     )

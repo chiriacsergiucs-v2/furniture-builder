@@ -271,7 +271,7 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
           <>
             <p className="hint">
               {t(
-                '{kind} · {w} × {h} × {d} mm · {n} parts. Open a copy to save it on this device; the original is not changed.',
+                '{kind} · {w} × {h} × {d} mm · {n|# part|# parts}. Open a copy to save it on this device; the original is not changed.',
                 {
                   kind: DESIGN_KIND[state.item!.kind] ?? t('Item'),
                   w: b!.w,

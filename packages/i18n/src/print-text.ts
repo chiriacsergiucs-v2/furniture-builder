@@ -14,7 +14,7 @@ export const PRINT_RU = {
   'Cant pentru {name}': 'Кромка для {name}',
   'denumiți cantul (tip, grosime, lățime) pe placă înainte de cumpărare':
     'укажите кромку (тип, толщину, ширину) на плите перед покупкой',
-  'lemn masiv, {n} piese': 'массив, деталей: {n}',
+  'lemn masiv, {n|# piesă|# piese}': 'массив, деталей: {n}',
   '{t} mm, placă {l} × {w}, {m2} m² de piese': '{t} мм, лист {l} × {w}, {m2} м² деталей',
   '{t} mm, {m2} m² de piese': '{t} мм, {m2} м² деталей',
   'alegeți produsul înainte de cumpărare': 'выберите товар перед покупкой',
@@ -655,7 +655,7 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'Cant pentru {name}': 'Edge band for {name}',
   'denumiți cantul (tip, grosime, lățime) pe placă înainte de cumpărare':
     'name the band (type, thickness, width) on the board before buying',
-  'lemn masiv, {n} piese': 'solid stock, {n} parts',
+  'lemn masiv, {n|# piesă|# piese}': 'solid stock, {n|# part|# parts}',
   '{t} mm, placă {l} × {w}, {m2} m² de piese': '{t} mm, sheet {l} × {w}, {m2} m² of parts',
   '{t} mm, {m2} m² de piese': '{t} mm, {m2} m² of parts',
   'alegeți produsul înainte de cumpărare': 'choose the product before buying',

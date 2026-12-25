@@ -491,7 +491,7 @@ export function SheetSvg({
         <svg
           viewBox={`0 0 ${sheet.length} ${sheet.width}`}
           role="group"
-          aria-label={t('Sheet {n}: {count} parts', {
+          aria-label={t('Sheet {n}: {count|# part|# parts}', {
             n: sheet.index + 1,
             count: sheet.placements.length,
           })}

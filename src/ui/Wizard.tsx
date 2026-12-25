@@ -334,7 +334,7 @@ function Wizard({
           {c.model && (
             <p className="num">
               {c.model.bounds.w} × {c.model.bounds.h} × {c.model.bounds.d} {t('mm')} ·{' '}
-              {t('{n} parts', { n: c.model.panels.length })}
+              {t('{n|# part|# parts}', { n: c.model.panels.length })}
             </p>
           )}
           {/* Problems of this step already sit under its fields; the panel shows the others (ADR-191). */}

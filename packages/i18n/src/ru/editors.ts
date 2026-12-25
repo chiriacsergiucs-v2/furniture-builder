@@ -367,7 +367,7 @@ export const ru_editors = {
   ', grain along the length': ', текстура вдоль длины',
   '{q} × {parts} not placed: {reason}.': '{q} × {parts} не размещено: {reason}.',
   'Sheet {n}': 'Лист {n}',
-  'Sheet {n}: {count} parts': 'Лист {n}: {count|# деталь|# детали|# деталей}',
+  'Sheet {n}: {count|# part|# parts}': 'Лист {n}: {count|# деталь|# детали|# деталей}',
   Boards: 'Плиты',
   'Edge banding': 'Кромка',
   'Run parts': 'Детали ряда',
@@ -386,8 +386,9 @@ export const ru_editors = {
   'Prices could not be read from this browser.': 'Не удалось прочитать цены в этом браузере.',
   'The price could not be saved on this device.': 'Не удалось сохранить цену на этом устройстве.',
   'No prices imported.': 'Цены не импортированы.',
-  '{n} prices imported': 'Импортировано цен: {n}',
-  ', {n} rows skipped: {list}': ', пропущено строк: {n}: {list}',
+  'Removed part {n}.': 'Деталь {n} удалена.',
+  '{n|# price|# prices} imported': 'Импортировано цен: {n}',
+  ', {n|# row|# rows} skipped: {list}': ', пропущено строк: {n}: {list}',
   'Fix the problems under Checks first; sheets are counted only for a valid design. Boards are shown in m² until then.':
     'Сначала исправьте проблемы в «Проверках»; листы считаются только для корректного проекта. До тех пор плиты показаны в м².',
   'Estimate: {amount} {currency}': 'Оценка: {amount} {currency}',
@@ -430,7 +431,7 @@ export const ru_editors = {
     'В этом проекте есть проблемы (см. «Проверки»). Исправьте их перед раскроем.',
   'This design has problems (see Checks). Fix them before cutting.':
     'В этом изделии есть проблемы (см. «Проверки»). Исправьте их перед раскроем.',
-  '{total} parts in {n|# material|# materials}.': 'Деталей: {total}, материалов: {n}.',
+  '{total|# part|# parts} in {n|# material|# materials}.': 'Деталей: {total}, материалов: {n}.',
   ' Edge bands are not named yet.': ' Кромки ещё не указаны.',
   'About the parts list': 'О списке деталей',
   'Sizes are finished sizes; edges marked for banding.':
@@ -494,7 +495,7 @@ export const ru_editors = {
   'About suggested styles': 'О предлагаемых стилях',
   "Suggestions only: board and handle combinations from the app's board list and from your own projects. They go on the pieces chosen under “Apply to”.":
     'Только предложения: сочетания плит и ручек из списка плит приложения и из ваших проектов. Применяются к изделиям, выбранным в «Применить к».',
-  'Yours, on {n} pieces · ': 'Ваш, на изделиях: {n} · ',
+  'Yours, on {n|# piece|# pieces} · ': 'Ваш, на изделиях: {n} · ',
   'Fronts {front}, carcass {body}': 'Фасады {front}, корпус {body}',
   'Apply {name}': 'Применить «{name}»',
   '{name} applied to {n|# piece|# pieces}.':

@@ -228,9 +228,9 @@ export function shoppingList(input: {
         },
         quantity: metres,
         unit: 'm',
-        detail: t('solid stock, {n} parts', { n: list.reduce((n, r) => n + r.quantity, 0) }),
+        detail: t('solid stock, {n|# part|# parts}', { n: list.reduce((n, r) => n + r.quantity, 0) }),
         get printDetail() {
-          return pt('lemn masiv, {n} piese', { n: list.reduce((n, r) => n + r.quantity, 0) });
+          return pt('lemn masiv, {n|# piesă|# piese}', { n: list.reduce((n, r) => n + r.quantity, 0) });
         },
         priceKey: key,
         ...(m?.product ? { product: m.product } : {}),
