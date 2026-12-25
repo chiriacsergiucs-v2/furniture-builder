@@ -835,6 +835,7 @@ function PieceMenu({
   };
   const [msg, setMsg] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   // The sizes this piece shows (a bed: its mattress; a panel: no depth), for Lock {axis} (ADR-253).
   const lockableAxes = useMemo(() => {
     const bed = bedSizeFields(item.design.product);
@@ -859,6 +860,7 @@ function PieceMenu({
       if (e.key === 'Escape') {
         e.stopPropagation();
         setOpen(false);
+        trigger.current?.focus();
       }
     };
     document.addEventListener('pointerdown', away);
@@ -871,11 +873,14 @@ function PieceMenu({
   const pick = (f: () => void) => () => {
     setOpen(false);
     setMsg(null);
+    // Back to ⋯ first, so a dialog the choice opens returns focus there.
+    trigger.current?.focus();
     f();
   };
   return (
     <div className="piece-menu-wrap" ref={ref}>
       <button
+        ref={trigger}
         type="button"
         className="btn icon outline sm"
         aria-label={t('More actions')}
