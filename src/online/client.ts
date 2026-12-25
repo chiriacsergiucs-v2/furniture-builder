@@ -80,7 +80,7 @@ export async function getBackend(): Promise<Backend> {
 
 // ---- Sync status, read by the account store (ADR-139) --------------------------------------------------------------
 
-interface SyncStatus {
+export interface SyncStatus {
   state: 'idle' | 'syncing' | 'offline' | 'error';
   /** Items saved here and not yet in the account. */
   waiting: number;

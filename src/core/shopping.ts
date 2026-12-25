@@ -42,7 +42,7 @@ export { runPartKey };
  * The rows without the parts of run parts priced by their own product (ADR-206), so they are not bought twice: a row
  * loses those parts and goes when none is left.
  */
-export function withoutRunParts(rows: CutRow[], panelIds: Set<string>): CutRow[] {
+export function withoutRunParts(rows: CutRow[], panelIds: ReadonlySet<string>): CutRow[] {
   if (!panelIds.size) return rows;
   return rows.flatMap((r) => {
     const gone = r.panelIds.filter((id) => panelIds.has(id)).length;

@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
   let res;
   try {
     res = await client.beta.messages.create(
-      params as unknown as Parameters<typeof client.beta.messages.create>[0],
+      params as unknown as Anthropic.Beta.Messages.MessageCreateParamsNonStreaming,
     );
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError)

@@ -21,7 +21,7 @@
  * enough for the floor reaching under walls or the ring holding columns, narrow enough to refuse a piece of furniture
  * or a skybox. With no usable floor the ring is accepted as it is.
  */
-import { cell, footprintFromSegments, JOIN_M, type Segment } from './roomScan';
+import { cell, footprintFromSegments, type Segment } from './roomScan';
 
 const SLICE_FRACTIONS = [0.5, 0.15, 0.25, 0.35, 0.65, 0.75, 0.85, 0.95, 0.05];
 

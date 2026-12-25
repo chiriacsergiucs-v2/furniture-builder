@@ -508,7 +508,7 @@ export async function enterAR(overlay: HTMLElement | null): Promise<string | nul
   if (!l || !xr) return t('AR is not available on this device. Use the 3D view here, or try another device.');
   if (entering || session) return null;
   entering = true;
-  let own: typeof session = null;
+  let own = null as XRSessionLike | null;
   try {
     const s = await xr.requestSession('immersive-ar', {
       requiredFeatures: ['hit-test'],
