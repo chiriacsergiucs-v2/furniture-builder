@@ -10,7 +10,12 @@ import {
   trackErrors,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { showPieces, strictClick } from '../lib/steps.mjs';
+import {
+  showPieces,
+  strictClick,
+  openSheet as openSheetOf,
+  openGroup as openGroupIn,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -28,19 +33,8 @@ for (const width of [1440, 375]) {
   const shot = (name) =>
     page.screenshot({ path: `${out}/split-${name}-${width}.png`, fullPage: true });
   const pieces = page.locator('ul.pieces > li');
-  const openSheet = async () => {
-    const peek = page.locator('.sheet-peek');
-    if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')
-      await peek.click();
-  };
-  const openGroup = async (title) => {
-    const s = page
-      .locator('details.group > summary')
-      .filter({ hasText: new RegExp(`^${title}$`) })
-      .first();
-    if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
-      await s.click({ timeout: 5000 });
-  };
+  const openSheet = () => openSheetOf(page);
+  const openGroup = (title) => openGroupIn(page, title);
 
   await page.goto(url);
   await page.getByRole('button', { name: 'Create a new project' }).click();

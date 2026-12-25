@@ -4,7 +4,7 @@
 // visible beside the disabled Move button, the tool row keeps its layout and nothing overflows the page sideways.
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
-import { goBuild, pickCatalogRow } from '../lib/steps.mjs';
+import { goBuild, pickCatalogRow, setSheet } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -30,12 +30,7 @@ for (const { width, height, phone } of SIZES) {
   const page = await ctx.newPage();
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(200);
-  };
+  const sheet = (open) => setSheet(page, open, 200);
   await page.goto(url);
   await btn('Create a new project').click();
   await page.locator('dialog[open] input').fill(`Exploded why ${width}`);

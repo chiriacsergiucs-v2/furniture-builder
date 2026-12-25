@@ -11,7 +11,7 @@ import {
   trackErrors,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { goBuild, pickCatalogRow, moreItem } from '../lib/steps.mjs';
+import { goBuild, pickCatalogRow, moreItem, openSheet as openSheetOf } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -35,11 +35,7 @@ for (const width of [375, 390, 1280, 1440]) {
   };
   const shot = (name) =>
     page.screenshot({ path: `${out}/trims-${name}-${width}.png`, fullPage: true });
-  const openSheet = async () => {
-    const peek = page.locator('.sheet-peek');
-    if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')
-      await peek.click();
-  };
+  const openSheet = () => openSheetOf(page);
   const addPiece = async (search) => {
     await openSheet();
     // The plan's "+" button is named "Add a piece to the project" (Project.tsx), so the name is matched exactly.

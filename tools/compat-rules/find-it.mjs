@@ -13,7 +13,14 @@ import {
   trackErrors,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow, moreItem, strictClick } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  pickCatalogRow,
+  moreItem,
+  strictClick,
+  setSheet,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -37,12 +44,7 @@ for (const width of [1440, 390]) {
   const dlg = page.locator('dialog[open]');
   const click = (loc) => strictClick(loc);
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(200);
-  };
+  const sheet = (open) => setSheet(page, open, 200);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
   const bases = plan.getByRole('button', { name: /^Base cabinet.*, \d+ by \d+ mm$/ });
   const bed = plan.getByRole('button', { name: /^Bed.*, \d+ by \d+ mm$/ }).first();
