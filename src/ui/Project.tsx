@@ -198,7 +198,14 @@ export function ProjectPanel({
 
   const updateFromLibrary = async () => {
     if (!item?.libraryId) return;
-    const d = await loadDesign(item.libraryId).catch(() => undefined);
+    let d: Awaited<ReturnType<typeof loadDesign>>;
+    try {
+      d = await loadDesign(item.libraryId);
+    } catch (e) {
+      console.error('saved piece read failed', e);
+      setLibMsg(t('The saved piece could not be read from this device. Try again.'));
+      return;
+    }
     if (!d) {
       setLibMsg(t('The saved piece this came from no longer exists.'));
       return;

@@ -1,5 +1,6 @@
 /** Russian text for project (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_project = {
+  'The saved piece could not be read from this device. Try again.': 'Не удалось прочитать сохранённое изделие с этого устройства. Попробуйте ещё раз.',
   '{d|# door|# doors} and {w|# window|# windows} found in the model.':
     'В модели найдено: {d|# дверь|# двери|# дверей} и {w|# окно|# окна|# окон}.',
   'No doors or windows were looked for: the model could not be matched to this room.':
