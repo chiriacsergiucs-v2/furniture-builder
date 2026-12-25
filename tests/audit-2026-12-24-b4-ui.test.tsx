@@ -4,6 +4,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { templates } from '../src/core/design';
+import { listBands, listDecors } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { useUi } from '../src/store/uiStore';
 import { askConfirm, ConfirmHost } from '../src/ui/Confirm';
@@ -100,13 +101,15 @@ describe('A24-025: the confirm dialog is described by its question', () => {
 });
 
 describe('A24-041: a notice is reachable while Settings is open', () => {
-  it('shows it, with its Undo, inside the dialog', () => {
+  it('shows it, with its Undo, inside the dialog', async () => {
     open();
     useUi.setState({ settingsOpen: true, notice: { ok: true, text: 'removed', undo: () => {} } });
     render(<SettingsDialog onWizard={() => {}} />);
     const dialog = screen.getByRole('dialog');
     expect(dialog.textContent).toContain('removed');
     expect(screen.getByRole('button', { name: 'Undo' }).closest('dialog')).toBe(dialog);
+    // The dialog reads decors and bands on mount; finish that before the environment goes away.
+    await act(async () => void (await Promise.all([listDecors(), listBands()])));
   });
 });
 

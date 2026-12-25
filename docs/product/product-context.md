@@ -1,12 +1,12 @@
 # Project memory (read first)
 
 Furniture Builder, rebuilt from zero 2026-10-21 on `rebuild/v1`; clean break from the old app and its data (ADR-001).
-Offline static PWA, no backend (ADR-002). Integer mm, x/y/z = width/height-from-floor/depth-from-back (ADR-003).
+Offline static PWA; the core needs no backend (ADR-002), `supabase/` is the opt-in one (ADR-126, ADR-239). Integer mm, x/y/z = width/height-from-floor/depth-from-back (ADR-003).
 Panels are boxes; one `buildModel()` feeds elevation, 3D, parts, hardware, checks (ADR-004). Cabinets are recursive
 space trees: split / shelves / drawers / hanging / empty + optional doors (ADR-005). Full-overlay fronts with exact
 gaps (ADR-006). Desk pedestals are cabinets (ADR-007). Problems are diagnostics; independent overlap/envelope
 checks; errors block CSV (ADR-008). Cut list = finished sizes, L/W edge counts, grain → length (ADR-009). Hardware
-is a labelled schedule (ADR-010). Design = self-contained validated JSON (ADR-011). Dexie `furniture-builder` v1,
+is a labelled schedule (ADR-010). Design = self-contained validated JSON (ADR-011). Dexie `furniture-builder` (versions in `src/persist/db.ts`),
 autosave, never delete unreadable rows (ADR-012). Front elevation edits; 3D previews (ADR-014). Tests: core +
 seeded fuzz + storage; no browser suite by default (ADR-015). Process: smallest slice, evidence-only ledger in
 `docs/backlog.md`, end replies with _Skipped this iteration_ (ADR-016).
@@ -22,8 +22,8 @@ Catalog (2026-10-23, ADR-032–039, Proposed with defaults, built on `feat/catal
 complete design snapshots copied on insert (origin kept, ADR-028), 1–5 variants each, Start from + Catalog tab grouped
 by Room (default) or Type; local template edits in Dexie v3; rules registry (`src/core/rules.ts`); kitchen flags
 (rails top, no bottom, appliance niches typed by the user), `panel` and `frame` roots, sliding doors and flaps, solid
-stock in a lengths list, project run parts. `docs/catalog.md` is generated (`npm run catalog:docs`). No formula engine,
-no template inheritance; shaped parts (raked backs, diagonal fronts) need a future ADR.
+stock in a lengths list, project run parts. `docs/catalog.md` is generated (`pnpm catalog:docs`). As decided 2026-10-23: no formula
+engine (formulas came later, ADR-166), no template inheritance; shaped parts (raked backs, diagonal fronts) need a future ADR.
 
 User answers 2026-10-23 (all ADR open questions): kitchen carcass 720 + plinth 100; shelf span 900 (18 mm), door 600,
 hanger depth 530, anti-tip > 1000; no scribe allowance; sliding 30 / 80; timber lengths 2400 + 3000, joinery not
