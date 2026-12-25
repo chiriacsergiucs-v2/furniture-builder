@@ -159,7 +159,8 @@ export function startAutosave(): () => void {
 
   /** Projects autosave too, and are reopened next time. */
   function project(s: State): Slot {
-    if (!started) return undefined;
+    // A template being edited has no project on screen; the last-open pointer stays (audit 2026-12-24, P1-68).
+    if (!started || s.templateEdit) return undefined;
     rememberLastProject(s.project?.id ?? null);
     const p = s.project;
     if (!p || !s.projectDirtyAt) return undefined;
