@@ -233,9 +233,15 @@ export function startAutosave(): () => void {
     started = true;
     schedule();
   };
+  // Work opened or edited while the reopen was pending stays on screen (audit 2026-12-24, P1-70).
+  const first = useDesign.getState();
+  const untouched = () => {
+    const s = useDesign.getState();
+    return s.design === first.design && s.project === first.project && !s.templateEdit;
+  };
   // The reopen failed (MU-13): keep both pointers, treat the placeholder as untouched, write nothing and say so.
   const failed = () => {
-    if (stopped) return;
+    if (stopped || !untouched()) return;
     useDesign.getState().markPristine();
     held = useDesign.getState().design;
     useUi.getState().setNotice({
@@ -247,7 +253,7 @@ export function startAutosave(): () => void {
   if (pid) {
     loadProject(pid)
       .then((p) => {
-        if (p && !stopped) useDesign.getState().openProject(p);
+        if (p && !stopped && untouched()) useDesign.getState().openProject(p);
       }, failed)
       .catch(() => {})
       .finally(done);
@@ -256,7 +262,7 @@ export function startAutosave(): () => void {
     if (id)
       loadDesign(id)
         .then((d) => {
-          if (d && !stopped) useDesign.getState().load(d, { fromStorage: true });
+          if (d && !stopped && untouched()) useDesign.getState().load(d, { fromStorage: true });
         }, failed)
         .catch(() => {})
         .finally(done);
