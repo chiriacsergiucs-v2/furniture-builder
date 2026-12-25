@@ -1,3 +1,4 @@
+import { MODEL_LIMITS } from '../core/model3d';
 import { POSITION_MAX, POSITION_MIN } from '../core/limits';
 import { DEFAULT_MOUNT_HEIGHT } from '../core/design';
 import { isSizeLocked, lockedAxes } from '../core/sizeLock';
@@ -1970,11 +1971,21 @@ function RoomSection({ open }: { open: boolean }) {
     let bytes: ArrayBuffer | undefined;
     let problems: string[] = [];
     let result: Awaited<ReturnType<typeof import('../persist/gltfRoom').scanToRoom>> | undefined;
-    try {
-      bytes = await file.arrayBuffer();
-    } catch {
-      problems = [t('{file} could not be read as a 3D model.', { file: file.name })];
-    }
+    // Refuse an oversize file before reading it into memory.
+    if (file.size > MODEL_LIMITS.bytes)
+      problems = [
+        t('{name} is {size} MB; the limit is {limit} MB.', {
+          name: file.name,
+          size: (file.size / 1024 / 1024).toFixed(1),
+          limit: MODEL_LIMITS.bytes / 1024 / 1024,
+        }),
+      ];
+    else
+      try {
+        bytes = await file.arrayBuffer();
+      } catch {
+        problems = [t('{file} could not be read as a 3D model.', { file: file.name })];
+      }
     if (bytes) {
       try {
         const { scanToRoom } = await import('../persist/gltfRoom');
