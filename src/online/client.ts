@@ -381,7 +381,10 @@ async function syncOnce(): Promise<void> {
         // Before the piece is shown, so it shows with its pictures.
         await fetchMissingPictures([a.remote.body], remotes, user.id);
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
-        if (!stored) continue;
+        if (!stored) {
+          refused ??= cannotStore(a.item.name);
+          continue;
+        }
         if (editor && !editor.pulled(a.item.table, a.item.id, stored, a.item.hash)) {
           // The link stays behind, so the edit that arrived meanwhile is a conflict, not a clean upload.
           again = true;
@@ -408,8 +411,13 @@ async function syncOnce(): Promise<void> {
                   ? t('{name} (from your account)', { name: a.remote.name })
                   : undefined,
               );
+        // The link stays while the account's version cannot be stored: nothing is kept twice yet.
+        if (!stored) {
+          refused ??= cannotStore(a.item.name);
+          continue;
+        }
         await dropLink(a.link);
-        if (stored && a.item.table !== 'images')
+        if (a.item.table !== 'images')
           await putLink({
             accountId: user.id,
             table: a.item.table,
@@ -466,6 +474,9 @@ async function syncOnce(): Promise<void> {
     });
   }
 }
+
+const cannotStore = (name: string) =>
+  t('“{name}” could not be updated from your account. Update the app.', { name });
 
 const kindOf = (t: LocalTable) =>
   t === 'designs' ? 'design' : t === 'templates' ? 'template' : 'image';
