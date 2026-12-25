@@ -870,6 +870,9 @@ export function RoomPlan({
               if (deg !== null) setRotation(turnPc.item.id, deg);
             }}
             onCancel={() => setTurn(null)}
+            onStep={(deg) =>
+              setRotation(turnPc.item.id, (((rotationOf(turnPc.item) + deg) % 360) + 360) % 360)
+            }
           />
         )}
       </svg>
