@@ -1,4 +1,4 @@
-import { Canvas, events } from '@react-three/fiber';
+import { Canvas, events, useThree } from '@react-three/fiber';
 import {
   CountsAnchor,
   DragNote,
@@ -84,6 +84,31 @@ interface Viewer3DProps {
 /** The canvas's pointer events, without the hover raycast while a pointer is down or the view turns (dragGlue.ts). */
 const orbitEvents: typeof events = (store) => skipDragMoves(events(store));
 
+/** Reports a lost WebGL context and draws again once it is back (frames are on demand, so nothing else would). */
+function ContextWatch({ onLost }: { onLost: (lost: boolean) => void }) {
+  const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const lost = (e: Event) => {
+      // Without this the browser does not restore the context.
+      e.preventDefault();
+      onLost(true);
+    };
+    const restored = () => {
+      onLost(false);
+      invalidate();
+    };
+    canvas.addEventListener('webglcontextlost', lost);
+    canvas.addEventListener('webglcontextrestored', restored);
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', restored);
+    };
+  }, [gl, invalidate, onLost]);
+  return null;
+}
+
 export default function Viewer3D({
   countCard,
   moveTo,
@@ -91,6 +116,7 @@ export default function Viewer3D({
   slimTools,
 }: Viewer3DProps = {}) {
   const view = useView();
+  const [contextLost, setContextLost] = useState(false);
   // A shared item's preview (ADR-143): shown only, nothing selected, no tools or cards.
   const preview = !!useContext(ViewOverride);
   const exploded = useDesign((s) => s.exploded);
@@ -271,6 +297,7 @@ export default function Viewer3D({
         }}
       >
         <color attach="background" args={[bg]} />
+        <ContextWatch onLost={setContextLost} />
         <Stage />
         <OrbitQuality />
         {realistic ? (
@@ -333,6 +360,13 @@ export default function Viewer3D({
         <Fit key={designId} bounds={bounds} />
         {!preview && <ARBridge bounds={bounds} pieces={arPieces} />}
       </Canvas>
+      {contextLost && (
+        <span className="plan-drag-note three-drag-note" role="status">
+          {t(
+            'The 3D view stopped: the graphics context was lost. It comes back by itself; if it does not, reload the page.',
+          )}
+        </span>
+      )}
       {showLocks && (
         <div className="lock-badges" aria-hidden="true">
           {locked.map((pc) => (
