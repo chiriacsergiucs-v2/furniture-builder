@@ -600,8 +600,8 @@ export function CatalogPage({
           </div>
           <p className="hint">
             {tNode('{items} in {families} · {ready} open right away.', {
-              items: <strong className="num">{t('{n} items', { n: all.length })}</strong>,
-              families: t('{n} families', { n: families.length }),
+              items: <strong className="num">{t('{n|# item|# items}', { n: all.length })}</strong>,
+              families: t('{n|# family|# families}', { n: families.length }),
               ready: String(ready),
             })}
           </p>
@@ -867,7 +867,7 @@ function ShowMore({
     <div className="group-more">
       <p className="hint" aria-live="polite" tabIndex={-1} ref={status}>
         {families
-          ? t('Showing {shown} of {total} families', { shown, total })
+          ? t('Showing {shown} of {total|# family|# families}', { shown, total })
           : t('Showing {shown} of {total}', { shown, total })}
       </p>
       {left > 0 && (
@@ -1649,8 +1649,8 @@ function FinderPage({
           <h1>{t('Catalog')}</h1>
           <p className="hint">
             {tNode('{items} in {families} · {ready} open right away.', {
-              items: <strong className="num">{t('{n} items', { n: total })}</strong>,
-              families: t('{n} families', { n: families.length }),
+              items: <strong className="num">{t('{n|# item|# items}', { n: total })}</strong>,
+              families: t('{n|# family|# families}', { n: families.length }),
               ready: String(ready),
             })}
           </p>
@@ -1692,7 +1692,7 @@ function FinderPage({
       {source === 'templates' && !editing && (
         <>
           <p className="hint finder-count" aria-live="polite">
-            {t('{n} families', { n: shown.length })} · {t('{n|# item|# items}', { n: items })}
+            {t('{n|# family|# families}', { n: shown.length })} · {t('{n|# item|# items}', { n: items })}
           </p>
           {shown.length === 0 ? (
             <div className="empty center">

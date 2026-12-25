@@ -281,7 +281,7 @@ function Parts() {
         </p>
       )}
       <p className="summary">
-        {t('{total} parts in {n|# material|# materials}.', { total, n: byMat.length })}
+        {t('{total|# part|# parts} in {n|# material|# materials}.', { total, n: byMat.length })}
         {ownedCount > 0 && ` ${t('{n} owned, not cut.', { n: ownedCount })}`}
         {allUnnamed && t(' Edge bands are not named yet.')}{' '}
         <InfoTip label={t('About the parts list')} align="start">

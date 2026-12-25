@@ -141,8 +141,8 @@ export const MAX_CANDIDATES = 12000;
 const kindText = (k: PieceKind, n: number): string =>
   ({
     tall: t('{n} tall', { n }),
-    shelves: t('{n} open shelves', { n }),
-    drawers: t('{n} drawers', { n }),
+    shelves: t('{n|# open shelf|# open shelves}', { n }),
+    drawers: t('{n|# drawer|# drawers}@@unit', { n }),
     door: t('{n} door + shelves', { n }),
   })[k];
 const PIECE_NAME: Record<PieceKind, string> = {
