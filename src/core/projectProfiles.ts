@@ -189,7 +189,7 @@ export function planRepairFiller(r: RunRequest, byId: Map<string, PlacedPiece>):
     from: [...r.from],
     kind: 'filler',
     label: 'Filler',
-    reason: `${w} mm gap so ${pc.item.design.name} opens clear of ${other.item.design.name} (repair)`,
+    reason: `repair gap ${w} mm so ${pc.item.design.name} opens clear of ${other.item.design.name}`,
     box,
     material: { ...m },
     thicknessAxis: along === 'x' ? 'z' : 'x',

@@ -307,6 +307,8 @@ const FIXED: Record<string, string> = {
  */
 /** Why a run part is there (`RunPart.reason`), with the pieces' names and the sizes as placeholders. */
 const RUN_REASONS: Record<string, string> = {
+  'repair gap {w} mm so {a} opens clear of {b}':
+    'ремонтный зазор {w} мм, чтобы «{a}» открывалось, не задевая «{b}»',
   'gap {gap} mm between {a} and {b}': 'зазор {gap} мм между «{a}» и «{b}»',
   'gap {gap} mm + {scribe} mm scribe between {a} and {b}':
     'зазор {gap} мм + {scribe} мм на подгонку между «{a}» и «{b}»',
