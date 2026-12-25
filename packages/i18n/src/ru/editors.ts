@@ -1,5 +1,9 @@
 /** Russian text for editors (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_editors = {
+  'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.': 'Этот раскрой не прошёл собственную проверку и не показан. Проверьте размер листа, обрезку, пропил и размеры деталей этой плиты.',
+  'Technical details': 'Технические подробности',
+  'The sheet layout could not run in this browser. Update the browser or try another one.': 'Раскрой не может работать в этом браузере. Обновите браузер или откройте приложение в другом.',
+  'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.': 'Не удалось выполнить раскрой. Проверьте размеры листа и деталей, затем измените любой, чтобы запустить снова.',
   'sheet settings are invalid; check the sheet size, trim and saw cut': 'неверные настройки листа; проверьте размер листа, обрезку и пропил',
   'Remove these {n} pieces from this project? Undo brings them back.': 'Убрать эти изделия ({n}) из проекта? «Отменить» вернёт их.',
   Front: 'Фасад',
@@ -360,8 +364,6 @@ export const ru_editors = {
   '{n} (incomplete)': '{n} (неполно)',
   ', incomplete': ', неполно',
   invalid: 'неверно',
-  'This layout failed its own check and is not shown:':
-    'Эта раскладка не прошла собственную проверку и не показана:',
   '{n|# sheet|# sheets}, {used}% used, trim {trim} mm':
     '{n|# лист|# листа|# листов}, использовано {used}%, обрезка {trim} мм',
   ', grain along the length': ', текстура вдоль длины',
@@ -502,8 +504,6 @@ export const ru_editors = {
   'Nothing changed: {why}.': 'Ничего не изменилось: {why}.',
   'no piece reached': 'ни одно изделие не затронуто',
   'Hide styles': 'Скрыть стили',
-  'The sheet layout could not run in this browser.':
-    'Раскладка листов не может работать в этом браузере.',
   // Assembly steps (ADR-174).
   Assembly: 'Сборка',
   'Print assembly steps': 'Печать шагов сборки',

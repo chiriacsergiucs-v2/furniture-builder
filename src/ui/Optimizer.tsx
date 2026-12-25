@@ -58,21 +58,27 @@ function useOptimize(job: NestJob | null): Run {
             : { status: 'error', error: msg.error },
         );
       };
+      // The raw exception is for the console; the page says what to do.
+      const fail = (of: number, err: unknown) => {
+        console.error('sheet layout failed', err);
+        finish({ id: of, error: t('The sheet layout failed. Check the sheet and part sizes, then change one to run it again.') });
+      };
       try {
         worker.current ??= createNestWorker();
-        worker.current.onmessage = (e: MessageEvent<NestResponse>) => finish(e.data);
+        worker.current.onmessage = (e: MessageEvent<NestResponse>) =>
+          'results' in e.data ? finish(e.data) : fail(e.data.id, e.data.error);
         worker.current.onerror = () => {
           // A worker that failed answers nothing more: the next layout starts a new one.
           worker.current?.terminate();
           worker.current = null;
-          finish({ id, error: t('The sheet layout could not run in this browser.') });
+          finish({ id, error: t('The sheet layout could not run in this browser. Update the browser or try another one.') });
         };
         worker.current.postMessage({ id, jobs: [job] });
       } catch {
         try {
           finish({ id, results: [nest(job)] });
         } catch (err) {
-          finish({ id, error: String(err) });
+          fail(id, err);
         }
       }
     }, 300);
