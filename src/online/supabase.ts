@@ -1,5 +1,12 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
-import type { AccountUser, Backend, RemoteRecord, SaveResult, ShareLink } from '../core/account';
+import {
+  UserError,
+  type AccountUser,
+  type Backend,
+  type RemoteRecord,
+  type SaveResult,
+  type ShareLink,
+} from '../core/account';
 import { t } from '@furniture-builder/i18n';
 
 /**
@@ -47,17 +54,24 @@ const toShare = (s: ShareRow): ShareLink => ({
   stoppedAt: s.stopped_at,
 });
 
-/** Plain words for the messages the user sees; the provider's text when there is no better one. */
+/** Plain words for the messages the user sees; never the provider's own text. */
 function said(e: { message?: string; code?: string } | null | undefined): string {
   const m = e?.message ?? '';
   if (/invalid login credentials/i.test(m)) return t('Email or password is wrong.');
   if (/already registered|already exists/i.test(m))
     return t('An account with this email already exists.');
-  if (/fetch|network|failed to/i.test(m)) return t('Check your connection and try again.');
+  if (/fetch|network|failed to|abort|timeout|timed out/i.test(m))
+    return t('Check your connection and try again.');
   if (/rate limit/i.test(m)) return t('Too many tries. Wait a while and try again.');
   if (/expired|invalid.*(token|link)/i.test(m))
     return t('This link has expired. Ask for a new one.');
-  return m || t('Something went wrong. Try again.');
+  if (/password.*different|different.*password/i.test(m))
+    return t('Choose a password different from the old one.');
+  if (/password.*(at least|weak|short|characters)|weak.password/i.test(m))
+    return t('This password is too short or too weak. Choose a longer one.');
+  if (/validate email|invalid email|email.*invalid/i.test(m))
+    return t('Enter a valid email address.');
+  return t('Something went wrong. Try again.');
 }
 
 export function supabaseBackend(url: string, anonKey: string, appUrl: string): Backend {
@@ -126,7 +140,7 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
           .limit(RECORDS_PAGE);
         const last = rows.at(-1)?.id;
         const { data, error } = await (last === undefined ? page : page.gt('id', last));
-        if (error) throw new Error(said(error));
+        if (error) throw new UserError(said(error));
         rows.push(...(data as Row[]));
         if (data.length < RECORDS_PAGE) return rows.map(toRecord);
       }
@@ -157,17 +171,17 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
     },
     async trashRecord(id, trash) {
       const { error } = await sb.rpc('trash_record', { p_id: id, p_trash: trash });
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
     },
     async purgeTrash() {
       const { data, error } = await sb.rpc('purge_trash');
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
       return (data as number) ?? 0;
     },
     async createShare(recordId, shareId) {
       const { data, error } = await sb.rpc('create_share', { p_record: recordId, p_id: shareId });
       if (error)
-        throw new Error(
+        throw new UserError(
           error.code === '53400'
             ? t('Too many links in the last hour.')
             : error.code === '54000'
@@ -187,7 +201,7 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
           .limit(RECORDS_PAGE);
         const last = rows.at(-1)?.id;
         const { data, error } = await (last === undefined ? page : page.gt('id', last));
-        if (error) throw new Error(said(error));
+        if (error) throw new UserError(said(error));
         rows.push(...(data as ShareRow[]));
         // Read in id order for the paging, shown in the order they were made.
         if (data.length < RECORDS_PAGE)
@@ -198,17 +212,17 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       const { data, error } = await sb.rpc('my_assistant_usage');
       // A server without the 20261224 migration has no such function: the export says so with `null`.
       if (error?.code === 'PGRST202') return null;
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
       return data as { day: string; count: number }[];
     },
     async stopShare(shareId) {
       const { error } = await sb.rpc('stop_share', { p_id: shareId });
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
     },
     async openShare(shareId) {
       const { data, error } = await sb.rpc('open_share', { p_id: shareId });
       if (error)
-        throw new Error(
+        throw new UserError(
           error.code === '53400'
             ? t('This link was opened too many times in the last hour. Try again later.')
             : said(error),

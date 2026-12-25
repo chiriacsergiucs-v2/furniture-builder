@@ -1,5 +1,7 @@
 import {
   newShareId,
+  plainError,
+  UserError,
   trashList,
   type AccountUser,
   type TrashedRecord,
@@ -70,7 +72,7 @@ export async function getBackend(): Promise<Backend> {
   if (backend) return backend;
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!onlineConfigured(url) || !key) throw new Error(t('Accounts are not set up in this build.'));
+  if (!onlineConfigured(url) || !key) throw new UserError(t('Accounts are not set up in this build.'));
   const { supabaseBackend } = await import('./supabase');
   backend = supabaseBackend(url!, key, appUrl());
   return backend;
@@ -462,7 +464,7 @@ async function syncOnce(): Promise<void> {
         String(e).includes(t('Check your connection and try again.'))
           ? 'offline'
           : 'error',
-      error: (e as Error).message,
+      error: plainError(e),
     });
   }
 }
@@ -698,7 +700,7 @@ export async function createShare(
   try {
     return { ok: true, share: await b.createShare(link.remoteId, newShareId()) };
   } catch (e) {
-    return { ok: false, error: (e as Error).message };
+    return { ok: false, error: plainError(e) };
   }
 }
 
@@ -733,7 +735,7 @@ export async function openShare(
       ok: false,
       error: offline
         ? t('You are offline. Open this link when you are back online.')
-        : (e as Error).message,
+        : plainError(e),
     };
   }
 }
@@ -744,7 +746,7 @@ export async function openShare(
 export async function exportMyData(): Promise<{ blob: Blob; name: string }> {
   const b = await getBackend();
   const user = await b.currentUser();
-  if (!user) throw new Error(t('Sign in first.'));
+  if (!user) throw new UserError(t('Sign in first.'));
   const enc = new TextEncoder();
   const records = await b.listRecords();
   const shares = await b.listShares();
@@ -793,7 +795,7 @@ export async function askAssistant(
   } catch (e) {
     return {
       ok: false,
-      error: e instanceof Error ? e.message : t('Something went wrong. Try again.'),
+      error: plainError(e),
     };
   }
 }

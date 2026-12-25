@@ -353,7 +353,8 @@ export const ru_core = {
   'No backup folder chosen.': 'Папка для резервных копий не выбрана.',
   'Allow the backup folder again to back up.':
     'Снова разрешите доступ к папке резервных копий, чтобы сделать копию.',
-  'Backup failed: {why}': 'Резервное копирование не удалось: {why}',
+  'Backup failed. Check the backup folder and free disk space, then try again.':
+    'Резервное копирование не удалось. Проверьте папку копий и свободное место на диске и повторите.',
   'unknown error': 'неизвестная ошибка',
   'compressed; not written by this app': 'сжат; записан не этим приложением',
   'the .zip is cut short or damaged; items after the damage were not restored':

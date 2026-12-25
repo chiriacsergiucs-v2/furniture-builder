@@ -1,4 +1,4 @@
-import type { AccountUser, AuthResult } from '../core/account';
+import { plainError, type AccountUser, type AuthResult } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
 import { online, rememberAccount, useAccount } from './accountStore';
@@ -63,7 +63,7 @@ async function run(f: () => Promise<AuthResult | { ok: true } | { ok: false; err
     if (!r.ok) st().set({ error: r.error });
     return r;
   } catch (e) {
-    const error = (e as Error).message || t('Check your connection and try again.');
+    const error = plainError(e);
     st().set({ error });
     return { ok: false as const, error };
   } finally {
@@ -165,7 +165,7 @@ export async function exportMyData(): Promise<void> {
     Object.assign(document.createElement('a'), { href: url, download: z.name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (e) {
-    st().set({ error: (e as Error).message });
+    st().set({ error: plainError(e) });
   } finally {
     st().set({ busy: false });
   }
