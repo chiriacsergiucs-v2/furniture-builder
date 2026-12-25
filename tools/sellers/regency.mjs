@@ -75,6 +75,9 @@ const IMG =
 const THUMB =
   'https://regencycompany.ro/media/catalog/product/cache/6cfb8bf111a554b9d0e1ad8c3a66618f/';
 const ORIGIN = 'https://regencycompany.ro';
+/** A refresh that keeps fewer than this share of the shipped products is taken for a changed export format. */
+const MIN_KEPT = 0.8;
+
 /** The app's catalog from a Regency export; see the header. Pure: never reads or writes files. */
 export function convert(data, thumbs = null, previous = null) {
   if (data.schema_version !== '3.0')
@@ -84,12 +87,16 @@ export function convert(data, thumbs = null, previous = null) {
   const seen = new Set();
   const products = [];
   let extracted = '';
+  let skipped = 0;
   for (const p of data.products) {
     if (seen.has(p.id)) continue;
     seen.add(p.id);
     const price = p.prices.find((x) => x.type === 'finalPrice') ?? p.prices[0];
     const unit = UNIT[p.price_basis];
-    if (!price || !unit || p.currency !== 'RON') continue;
+    if (!price || !unit || p.currency !== 'RON') {
+      skipped++;
+      continue;
+    }
     const spec = Object.fromEntries(p.specifications.map((s) => [s.name, s.value]));
     const kind = kindOf(cats, p.category_ids);
     const leaf = cats.get(p.category_ids.at(-1))?.name ?? '';
@@ -118,6 +125,15 @@ export function convert(data, thumbs = null, previous = null) {
     if (p.extracted_at_utc > extracted) extracted = p.extracted_at_utc;
     products.push(o);
   }
+  // Audit A24 P1-63: an unreadable export fails instead of writing an empty or gutted catalog.
+  const shipped = previous?.products.length ?? 0;
+  if (products.length === 0 || products.length < shipped * MIN_KEPT)
+    throw new Error(
+      `only ${products.length} products converted (${skipped} skipped for price, price basis or currency; ` +
+        `shipped catalog: ${shipped}): check the export format`,
+    );
+  if (skipped)
+    console.warn(`${skipped} products skipped: no price, unknown price basis or currency`);
   // A refresh keeps the shipped thumbnail paths and picture marks (ADR-162, ADR-172) of products still sold.
   for (const o of products) {
     const was = kept.get(o.id);
