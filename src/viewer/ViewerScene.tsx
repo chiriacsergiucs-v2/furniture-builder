@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type ComponentRef,
   type ReactElement,
@@ -69,6 +70,7 @@ import {
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
 import { useAdjustWall, usePictureDrag, usePicturePreview } from './wallPictureDrag';
 import { useWallDrag, useWallLive } from './wallDrag';
+import { ERROR, SNAP } from './colors';
 import { pieceBoxToRoom, type PlacedPiece } from '../core/project';
 import { aabbOf } from '../core/shape';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
@@ -1201,9 +1203,23 @@ function RoomFloor({ room }: { room: Room }) {
 /** One press of a turn button. */
 const TURN_STEP = Math.PI / 12;
 
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)');
+/** Whether the system asks for less motion, live: the view then does not glide after a turn. */
+const useReducedMotion = () =>
+  useSyncExternalStore(
+    (l) => {
+      const q = reducedMotion();
+      q?.addEventListener('change', l);
+      return () => q?.removeEventListener('change', l);
+    },
+    () => !!reducedMotion()?.matches,
+    () => false,
+  );
+
 export function Fit({ bounds }: { bounds: Box }) {
   const { camera, size: view } = useThree();
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const still = useReducedMotion();
   // The presses on the view, for turning and for whether a click ends a drag (dragGlue.ts).
   const [presses] = useState(trackPresses);
   const canvasEl = useThree((s) => s.gl.domElement);
@@ -1266,7 +1282,7 @@ export function Fit({ bounds }: { bounds: Box }) {
     <OrbitControls
       ref={controls}
       makeDefault
-      enableDamping
+      enableDamping={!still}
       dampingFactor={0.12}
       minDistance={0.2}
       maxDistance={20}
@@ -1683,7 +1699,7 @@ function YawGroup({ yaw, children }: { yaw?: Yaw; children: ReactNode }) {
 const ZONE_COLOR: Record<ClearanceZone['severity'], string> = {
   none: '#3f8f5a',
   warning: '#d99a00',
-  error: '#c0392b',
+  error: ERROR,
 };
 
 /**
@@ -1760,7 +1776,7 @@ export function ProblemBoxes() {
           renderOrder={5}
         >
           <boxGeometry args={[zone.w * S, zone.h * S, zone.d * S]} />
-          <meshBasicMaterial color="#c0392b" transparent opacity={0.3} depthWrite={false} />
+          <meshBasicMaterial color={ERROR} transparent opacity={0.3} depthWrite={false} />
         </mesh>
       )}
       {problem.chosen?.preview.map((p) => (
@@ -1771,7 +1787,7 @@ export function ProblemBoxes() {
             dashed
             dashSize={0.03}
             gapSize={0.02}
-            color="#c0392b"
+            color={ERROR}
             lineWidth={2}
             depthTest={false}
             transparent
@@ -1826,7 +1842,7 @@ function MoveGhost({ panels, showFronts }: { panels: Panel[]; showFronts: boolea
       >
         <boxGeometry args={[b.w * S, b.h * S, b.d * S]} />
         <meshBasicMaterial
-          color={ghost.target.snap ? '#2e7d4f' : SELECT}
+          color={ghost.target.snap ? SNAP : SELECT}
           transparent
           opacity={0.28}
           depthWrite={false}
@@ -1863,7 +1879,7 @@ function GhostBoxes({
   const dx = ghost.target.position.x - item.position.x,
     dy = landingY(item) - item.position.y,
     dz = ghost.target.position.z - item.position.z;
-  const color = ghost.target.snap ? '#2e7d4f' : SELECT;
+  const color = ghost.target.snap ? SNAP : SELECT;
   return (
     <group position={[dx * S, dy * S, dz * S]}>
       {own.map(({ box: b, yaw }, i) => (

@@ -1,6 +1,6 @@
 import { ACESFilmicToneMapping, SRGBColorSpace, WebGPURenderer } from 'three/webgpu';
 import { WebGPUPathTracer } from 'three-gpu-pathtracer/webgpu';
-import type { RenderEngine } from './pathtrace';
+import { renderResult, type RenderEngine } from './pathtrace';
 
 /**
  * The WebGPU path tracer (ADR-208, G-022): `WebGPUPathTracer` from three-gpu-pathtracer 0.0.27 (MIT) on
@@ -36,26 +36,47 @@ export const webgpuEngine: RenderEngine = async (
   const pt = tracer;
   let stopped = false;
   let frames = 0;
-  let finish: (b: Blob | null) => void = () => {};
-  const done = new Promise<Blob | null>((res) => (finish = res));
+  let unread = 0;
+  const { done, finish, fail, png } = renderResult();
+  const stopWith = (e?: unknown) => {
+    if (stopped) return;
+    stopped = true;
+    fail(e);
+  };
+  const onLost = renderer.onDeviceLost;
+  renderer.onDeviceLost = (info) => {
+    onLost.call(renderer, info);
+    stopWith();
+  };
   const tick = async () => {
     if (stopped) return;
-    pt.renderSample();
-    // The sample count is read back from the GPU; every few frames is enough for the progress line.
-    if (++frames % 4 === 0 || frames === 1) {
-      const counts = await pt.getSampleCountsAsync().catch(() => null);
-      if (stopped) return;
-      const n = Math.min(samples, Math.floor(counts?.min ?? 0));
-      onProgress(n);
-      if (n >= samples) {
-        stopped = true;
-        // Drawn and copied in the same task, so the canvas still holds the picture.
-        pt.renderSample();
-        renderer.domElement.toBlob((b) => finish(b), 'image/png');
-        return;
+    try {
+      pt.renderSample();
+      // The sample count is read back from the GPU; every few frames is enough for the progress line.
+      if (++frames % 4 === 0 || frames === 1) {
+        // One failed read-back is passed over; several in a row are a GPU error.
+        const counts = await pt.getSampleCountsAsync().catch((e: unknown) => {
+          if (++unread >= 5) throw e;
+          return null;
+        });
+        if (stopped) return;
+        if (counts) unread = 0;
+        const n = Math.min(samples, Math.floor(counts?.min ?? 0));
+        onProgress(n);
+        if (n >= samples) {
+          stopped = true;
+          // Drawn and copied in the same task, so the canvas still holds the picture.
+          pt.renderSample();
+          renderer.domElement.toBlob(png, 'image/png');
+          return;
+        }
       }
+      requestAnimationFrame(() => void tick());
+    } catch (e) {
+      // Also after `stopped` was set for the last picture: `done` must still settle.
+      stopped = true;
+      fail(e);
     }
-    requestAnimationFrame(() => void tick());
   };
   requestAnimationFrame(() => void tick());
   return {

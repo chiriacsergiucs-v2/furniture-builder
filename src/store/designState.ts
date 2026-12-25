@@ -528,6 +528,11 @@ export interface State {
     value: number,
     opts?: { base?: Room; amend?: boolean },
   ) => string | null;
+  /**
+   * Remember the project and its history before a room drag; the returned call puts them back, so a drag that is
+   * cancelled or ends where it began leaves no undo step and keeps redo.
+   */
+  markRoomDrag: () => () => void;
   /** Make a room from typed walls (ADR-308); false while the walls are not a closed room. */
   setRoomFromWalls: (steps: WalkStep[]) => boolean;
   /**

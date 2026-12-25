@@ -534,6 +534,7 @@ export const EXCLUDED: Record<string, string> = {
   cancelDrawRoom: 'a drawing gesture',
   selectRoomWall: 'a selection gesture',
   editRoomWall: 'a wall drag gesture; setRoom instead',
+  markRoomDrag: 'a wall drag gesture',
   setRoomFromWalls: 'a typed-walls form; setRoom instead',
   startScalePlan: 'a picture gesture',
   addScalePoint: 'a picture gesture',

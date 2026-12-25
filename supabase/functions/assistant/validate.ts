@@ -234,7 +234,8 @@ export function checkedRequest(body: unknown): AssistantRequest | null {
   }
   return {
     message,
-    history: history as AssistantRequest['history'],
+    // An empty turn (a plan with no summary) is left out: the model API does not take it.
+    history: (history as AssistantRequest['history']).filter((h) => h.text.trim()),
     document: { kind: document.kind, value: document.value },
     selection: {
       itemIds: ids as string[],

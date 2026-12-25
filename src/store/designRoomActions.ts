@@ -13,6 +13,7 @@ type RoomActions = Pick<
   | 'cancelDrawRoom'
   | 'selectRoomWall'
   | 'editRoomWall'
+  | 'markRoomDrag'
   | 'setRoomFromWalls'
   | 'dropModel'
   | 'startScalePlan'
@@ -80,6 +81,21 @@ export function roomActions(h: StoreHelpers): RoomActions {
         also: { roomWall: res.wall ?? i },
       });
       return null;
+    },
+    markRoomDrag: () => {
+      const s = get();
+      const before = {
+        project: s.project,
+        projectModel: s.projectModel,
+        projectPast: s.projectPast,
+        projectPastNames: s.projectPastNames,
+        projectFuture: s.projectFuture,
+        projectFutureNames: s.projectFutureNames,
+        projectHistoryTrimmed: s.projectHistoryTrimmed,
+        notice: s.notice,
+      };
+      // Dirty again: the dragged room may already have been saved.
+      return () => set({ ...before, projectDirtyAt: Date.now() });
     },
     setRoomFromWalls: (steps) => {
       const p = get().project;

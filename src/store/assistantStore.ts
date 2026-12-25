@@ -98,7 +98,7 @@ export const useAssistant = create<AssistantState>((set, get) => ({
     }
     if (!st.consented) return;
     const history: ChatTurn[] = st.lines
-      .filter((l) => l.role !== 'error')
+      .filter((l) => l.role !== 'error' && l.text.trim())
       .slice(-ASSISTANT_HISTORY_TURNS)
       .map((l) => ({
         role: l.role as ChatTurn['role'],
