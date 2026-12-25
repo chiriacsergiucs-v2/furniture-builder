@@ -335,6 +335,12 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
         note: pt('verificați nișa după desenul de montaj al aparatului'),
       };
     case 'front-fixing':
+      // A fixed (false) front comes with no appliance, so nothing supplies its fixing (audit P1-43).
+      if (h.label === 'Fixing for the fixed (false) front')
+        return {
+          item: pt('Prindere pentru front fix (fals)'),
+          note: pt('alegeți cleme sau colțare pentru frontul de la chiuvetă'),
+        };
       return {
         item: pt('Kit prindere front'),
         note: pt('de obicei livrat cu aparatul — verificați desenul de montaj'),
