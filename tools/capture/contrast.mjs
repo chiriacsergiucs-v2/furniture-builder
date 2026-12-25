@@ -13,6 +13,8 @@ const out = outDir('docs/research/ui-capture');
 mkdirSync(out, { recursive: true });
 
 const rows = [];
+// Steps that were skipped or read no text: the run fails (audit P1-92).
+const failed = [];
 // The app's real phone default (G-509): the one phone editor, the sheet, since ADR-312 removed the canvas editor.
 const browser = await launchBrowser({ appDefault: true });
 for (const scheme of ['light', 'dark']) {
@@ -51,7 +53,9 @@ for (const scheme of ['light', 'dark']) {
       try {
         await fn();
         await record(name);
+        if (!rows.at(-1).texts) failed.push(`${width}px ${scheme} ${name}: no text read`);
       } catch (e) {
+        failed.push(`${width}px ${scheme} ${name}: skipped`);
         console.log(`${width}px ${scheme} ${name}: SKIPPED — ${String(e.message).split('\n')[0]}`);
       }
     };
@@ -110,3 +114,7 @@ for (const scheme of ['light', 'dark']) {
 }
 writeFileSync(`${out}/contrast.json`, JSON.stringify(rows, null, 2));
 await browser.close();
+if (failed.length) {
+  console.error(`${failed.length} step(s) skipped or empty:\n${failed.join('\n')}`);
+  process.exitCode = 1;
+}
