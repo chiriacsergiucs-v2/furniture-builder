@@ -177,6 +177,37 @@ set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.expect_error($q$select public.create_share('00000000-0000-0000-0000-0000000000f1', 'FFFFFFFFFFFFFFFFFFFFFF')$q$, '54000');
 
+-- Limits of a third account (audit P6-10).
+reset role;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+-- 25 MB per account: 13 items of almost 2 MB fit, the 14th does not; a small one still does.
+do $$ begin
+  for i in 1..13 loop
+    perform public.save_record(null, 'design', 'q', jsonb_build_object('x', repeat('a', 1990000)), 3, null);
+  end loop;
+end $$;
+select pg_temp.expect_error($q$select public.save_record(null, 'design', 'q', jsonb_build_object('x', repeat('a', 1990000)), 3, null)$q$, '53100');
+insert into t_ids select 'r3', (public.save_record(null, 'design', 'small', '{}', 3, null)).id;
+-- 120 opens of one link in an hour.
+select public.create_share((select id from t_ids where k = 'r3'), 'hour-limit-link-00000001');
+reset role;
+insert into public.share_opens (share_id) select 'hour-limit-link-00000001' from generate_series(1, 119);
+set role authenticated;
+do $$ begin
+  if (select count(*) from public.open_share('hour-limit-link-00000001')) <> 1 then raise exception '120th open refused'; end if;
+end $$;
+select pg_temp.expect_error($q$select * from public.open_share('hour-limit-link-00000001')$q$, '53400');
+-- 30 new links in an hour.
+do $$ begin
+  for i in 2..30 loop
+    perform public.create_share((select id from t_ids where k = 'r3'), 'hour-limit-link-' || lpad(i::text, 8, '0'));
+  end loop;
+end $$;
+select pg_temp.expect_error($q$select public.create_share((select id from t_ids where k = 'r3'), 'hour-limit-link-00000031')$q$, '53400');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+
 -- 8. Delete my account removes the sign-in, every record and share at once (ADR-130, G-232).
 select public.delete_my_account();
 reset role;
