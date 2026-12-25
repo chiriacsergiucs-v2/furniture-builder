@@ -9,11 +9,10 @@ import { Icon } from './icons';
 export function Notice() {
   const notice = useUi((s) => s.notice);
   const setNotice = useUi((s) => s.setNotice);
-  if (!notice) return null;
-  return (
+  const body = notice && (
     <p
       className={`alert notice ${notice.ok ? 'info' : 'error'}`}
-      role={notice.ok ? 'status' : 'alert'}
+      role={notice.ok ? undefined : 'alert'}
     >
       <Icon name={notice.ok ? 'info' : 'alert-circle'} className="sm" />
       <span>{notice.text}</span>
@@ -50,5 +49,12 @@ export function Notice() {
         <Icon name="x" className="sm" />
       </button>
     </p>
+  );
+  // The status region stays mounted, so a success that arrives later is announced (WCAG 4.1.3).
+  return (
+    <>
+      <div role="status">{notice?.ok && body}</div>
+      {notice && !notice.ok && body}
+    </>
   );
 }

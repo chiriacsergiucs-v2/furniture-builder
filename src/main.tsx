@@ -63,7 +63,6 @@ const updateSW = registerSW({
     bar.className = 'toast';
     bar.setAttribute('role', 'status');
     const msg = document.createElement('span');
-    msg.textContent = t('A new version is ready.');
     bar.append(msg);
     const btn = Object.assign(document.createElement('button'), {
       textContent: t('Update now'),
@@ -73,5 +72,7 @@ const updateSW = registerSW({
     btn.onclick = () => updateSW(true);
     bar.append(btn);
     document.body.append(bar);
+    // Filled after the status region is in the page, so it is announced (WCAG 4.1.3).
+    setTimeout(() => (msg.textContent = t('A new version is ready.')), 100);
   },
 });
