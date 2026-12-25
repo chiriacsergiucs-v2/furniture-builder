@@ -10,7 +10,8 @@ ADRs live in `docs/adr/`; implemented ones move to `docs/adr-done/` (see the
 `ship-adr` skill).
 
 Project: **Furniture Builder** — offline PWA, React 19, TypeScript strict, Vite, Zustand,
-Dexie, three.js (lazy). No backend (ADR-002).
+Dexie, three.js (lazy). Offline core (ADR-002); the only backend is
+`supabase/`, for opt-in online features (ADR-126).
 
 ## Expected ADR shape
 
