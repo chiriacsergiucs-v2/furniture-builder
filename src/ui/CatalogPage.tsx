@@ -1009,10 +1009,16 @@ function FamilyBlock({
           className="danger-link"
           onClick={async () => {
             if (
-              await askConfirm(t('Delete your template “{name}”?', { name: f.name }), {
-                confirmLabel: t('Delete'),
-                danger: true,
-              })
+              await askConfirm(
+                t(
+                  'Delete your template “{name}”? It does not go to Recently deleted. A copy in your account stays in its Trash for 7 days.',
+                  { name: f.name },
+                ),
+                {
+                  confirmLabel: t('Delete'),
+                  danger: true,
+                },
+              )
             )
               void remove(f.localId!);
           }}

@@ -70,7 +70,8 @@ export const ru_catalog = {
     'Сбросить «{name}» до встроенного шаблона? Ваши изменения на этом устройстве будут удалены.',
   Reset: 'Сбросить',
   'Reset to shipped': 'Сбросить до встроенного',
-  'Delete your template “{name}”?': 'Удалить ваш шаблон «{name}»?',
+  'Delete your template “{name}”? It does not go to Recently deleted. A copy in your account stays in its Trash for 7 days.':
+    'Удалить ваш шаблон «{name}»? Он не попадёт в «Недавно удалённые». Копия в вашем аккаунте хранится в его корзине 7 дней.',
   Delete: 'Удалить',
   'Delete template': 'Удалить шаблон',
   'The shipped template was updated (revision {rev}). Shipped: {shipped} variants; yours: {yours}.':
@@ -129,8 +130,8 @@ export const ru_catalog = {
   'New name': 'Новое название',
   Rename: 'Переименовать',
   Export: 'Экспорт',
-  'Delete project template “{name}”? Projects made from it stay.':
-    'Удалить шаблон проекта «{name}»? Созданные по нему проекты останутся.',
+  'Delete project template “{name}”? Projects made from it stay. It does not go to Recently deleted and cannot be undone.':
+    'Удалить шаблон проекта «{name}»? Созданные по нему проекты останутся. Он не попадёт в «Недавно удалённые», отменить это нельзя.',
   'Template updated (revision {revision} → {latest})':
     'Шаблон обновлён (ревизия {revision} → {latest})',
   'Your own design': 'Ваш собственный проект',
