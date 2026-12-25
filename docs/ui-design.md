@@ -91,7 +91,7 @@ Iconography: inline SVG, 24-unit grid, 1.75 stroke, round caps — the same cons
 | Row button (template, library, piece) | `.row-btn` with `.glyph` `.sub` `.chev`                                                                                                  | hover, `on` / `aria-pressed` / `aria-current` (primary border + soft fill)                                                                                   |
 | Alert                                 | `.alert.error` / `.warning` / `.info` / `.ok`                                                                                            | icon + text; used inline, in tabs, in lists                                                                                                                  |
 | Badge                                 | `.badge.error` / `.warning` / `.neutral`                                                                                                 | —                                                                                                                                                            |
-| Tabs                                  | `.tabs`                                                                                                                                  | on (primary underline), hover, focus-visible; `--control-h` tall; the five result tabs fit one row at 390 px ("Shopping")                                    |
+| Tabs                                  | `.tabs`                                                                                                                                  | on (primary underline), hover, focus-visible; `--control-h` tall; the six result tabs fit one row at 390 px ("Shopping")                                    |
 | Status                                | `.status.saving` / `.saved` / `.failed`                                                                                                  | dot (pulse while saving), text, failed always visible                                                                                                        |
 | Empty / loading                       | `.empty` (+ `.ok`, `.center`), `.loading`                                                                                                | icon or spinner                                                                                                                                              |
 | Table                                 | `table.cut`                                                                                                                              | sticky head (desktop), row hover / `on` (accent-soft), focus ring                                                                                            |
@@ -298,12 +298,13 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
 Shipped as one slice on `ccr-38ebfeec-gnv63w` because the tokens, components and screens share one stylesheet; each
 phase below is still separable by file if a revert is needed:
 
-1. Tokens + base (`styles.css` §1–2, `useTheme.ts`, `main.tsx`) — no markup changes required; old class names were
+1. Tokens + base (`styles.css` §1–2, `src/store/useTheme.ts`, `src/main.tsx`) — no markup changes required; old class names were
    kept where cheap (`.link`, `.danger-link`, `.hint`, `.group`, `.mm`, `.segmented`, `.counter`, `.tabs`, `.dialog`).
 2. Components (§3–6, `controls.tsx`, `icons.tsx`, `Templates.tsx`).
-3. Screens (`App.tsx`, `shell/*`, `Inspector.tsx`, `Dialogs.tsx`, `Output.tsx`, `Project.tsx`, `Sheets.tsx`, `Viewer3D.tsx`).
+3. Screens (`App.tsx`, `shell/*`, `Inspector.tsx`, `Dialogs.tsx`, `Output.tsx`, `Project.tsx`, `Sheets.tsx` in `src/ui`;
+   `Viewer3D.tsx` in `src/viewer`).
 
-Verification run: `npm run lint && npm run typecheck && npm test && npm run build` (94 tests). Scripted Chromium at
+Verification run: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` (94 tests). Scripted Chromium at
 360 / 390 / 1280 / 1600 px in light and dark: 47 screens each, no page errors, no horizontal page scroll; print emulation
 in dark mode renders the light print sheet. Not run: a real phone, a screen reader, the deployed site.
 
