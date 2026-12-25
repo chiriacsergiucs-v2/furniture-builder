@@ -84,6 +84,14 @@ export function format(text: string, params: Params | undefined, l: Lang = lang)
   });
 }
 
+/** A number with a fixed count of decimals, in the UI language's notation. */
+export function formatNumber(n: number, digits = 0, l: Lang = lang): string {
+  return n.toLocaleString(l === 'ru' ? 'ru-RU' : 'en-GB', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
 /** The English text of a key: the key without its `@@context`. */
 function english(key: string): string {
   const at = key.indexOf('@@');
@@ -142,7 +150,8 @@ function shapeOf(text: string): { names: string[]; value: string } | undefined {
  * built once (ADR-256): the text before the first placeholder must be non-empty, so a pattern never matches everything.
  */
 let namePatterns: { re: RegExp; names: string[]; value: string }[] | undefined;
-const escapeRe = (x: string) => x.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+/** A text as a literal inside a regular expression. */
+export const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function nameFill(text: string): string | undefined {
   if (!namePatterns) {
     namePatterns = [];

@@ -290,6 +290,8 @@ export const ru_shell = {
   ' Space used: {size}.': ' Занято: {size}.',
   'The browser said no. Back up to a folder instead.':
     'Браузер отказал. Сделайте резервную копию в папку.',
+  'Saved settings could not be read from this browser. Defaults are shown here.':
+    'Не удалось прочитать сохранённые настройки из этого браузера. Здесь показаны значения по умолчанию.',
   'Keep saved data': 'Хранить сохранённые данные',
   'Backup folder: {name}': 'Папка резервных копий: {name}',
   'No backup folder chosen yet.': 'Папка резервных копий ещё не выбрана.',

@@ -232,6 +232,9 @@ function BindControl({
             <span className="field-label">{t('Formula')}</span>
             <input
               value={expr}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
               onChange={(e) => setExpr(e.target.value)}
               placeholder={t('e.g. bottom height + 18')}
               aria-invalid={(!!preview && preview.value === undefined) || undefined}

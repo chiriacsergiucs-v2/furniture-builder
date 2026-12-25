@@ -286,6 +286,8 @@ export const ru_project = {
   'Checks: {n} to check': 'Проверки: проверить {n}',
   'Tap a different point.': 'Коснитесь другой точки.',
   'Replace picture for the floor': 'Заменить картинку пола',
+  'The prepared picture was not applied because another project is open.':
+    'Подготовленная картинка не применена: открыт другой проект.',
   'The prepared picture was not applied because the floor background changed.':
     'Подготовленная картинка не применена: фон пола изменился.',
   'Turn ↺': 'Повернуть ↺',

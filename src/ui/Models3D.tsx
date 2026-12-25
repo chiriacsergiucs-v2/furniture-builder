@@ -12,7 +12,7 @@ import {
 } from '../core/model3d';
 import { DEFAULT_MOUNT_HEIGHT, newId } from '../core/design';
 import { boxCentre, frontEdge } from '../core/geometry';
-import { t, tr } from '@furniture-builder/i18n';
+import { t, tr, formatNumber } from '@furniture-builder/i18n';
 import { PROJECT_SCHEMA, type ProjectModel } from '../core/project';
 import type { Box } from '../core/types';
 import {
@@ -498,7 +498,7 @@ export function MyModels({ onDone }: { onDone: () => void }) {
                 sub={
                   <>
                     {r.size.w} × {r.size.h} × {r.size.d} {t('mm')} ·{' '}
-                    {t('{n} triangles', { n: r.triangles.toLocaleString('en') })}
+                    {t('{n} triangles', { n: formatNumber(r.triangles) })}
                   </>
                 }
                 subNum

@@ -29,7 +29,7 @@ import {
 } from '../core/design';
 import { defaultHandlePosition } from '../core/cabinet';
 import { MAX_DRAWERS, MAX_SHELVES } from '../core/counts';
-import { t, tr } from '@furniture-builder/i18n';
+import { t, tr, escapeRe } from '@furniture-builder/i18n';
 import { hasRearInfill } from '../core/infill';
 import {
   KIND_LABEL,
@@ -204,7 +204,6 @@ export function Inspector({ mode }: { mode: 'compose' | 'configure' }) {
 }
 
 const MARK = '\u0001';
-const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** True when the text is one of the size-lock refusals of `resizeBlocked` (ADR-122, ADR-203), in the shown language. */
 function isSizeLockRefusal(text: string): boolean {
   const forms = [

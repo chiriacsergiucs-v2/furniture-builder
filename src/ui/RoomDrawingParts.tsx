@@ -14,6 +14,14 @@ import { useDesign } from '../store/designStore';
 import { turnedFootprint, type TurnGesture } from '../shared/planDrag';
 import { InfoTip } from './controls';
 
+/** The arrow keys as directions on the plan (x right, z down). */
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
 /** No wall backgrounds: a stable empty list for the hooks that read them. */
 export const NO_WALLS: WallFinish[] = [];
 
@@ -31,6 +39,7 @@ export function TurnHandle({
   onMove,
   onRelease,
   onCancel,
+  onStep,
 }: {
   pc: PlacedPiece;
   fs: number;
@@ -41,6 +50,8 @@ export function TurnHandle({
   onMove: (e: React.PointerEvent<SVGGElement>) => void;
   onRelease: (e: React.PointerEvent<SVGGElement>) => void;
   onCancel: () => void;
+  /** Turn by this many degrees from the keyboard. */
+  onStep: (deg: number) => void;
 }) {
   const b = pc.bounds;
   const { x: cx, z: cz } = boxCentre(b);
@@ -62,7 +73,7 @@ export function TurnHandle({
       <line className="turn-stem" x1={mx} y1={mz} x2={hx} y2={hz} />
       <g
         role="slider"
-        tabIndex={-1}
+        tabIndex={0}
         aria-label={t('Turn {name}', { name: tr(pc.item.design.name) })}
         aria-valuenow={turn?.angle ?? current}
         aria-valuemin={0}
@@ -72,6 +83,14 @@ export function TurnHandle({
         onPointerMove={onMove}
         onPointerUp={onRelease}
         onPointerCancel={onCancel}
+        onKeyDown={(e) => {
+          const dir = ARROWS[e.key];
+          if (!dir || e.ctrlKey || e.metaKey || e.altKey) return;
+          e.preventDefault();
+          e.stopPropagation();
+          // Right and Up add, Left and Down subtract, as on any slider.
+          onStep((dir[0] - dir[1]) * (e.shiftKey ? 15 : 1));
+        }}
       >
         <title>
           {t(
@@ -247,7 +266,7 @@ export function WallHandle({
       <line className="wall-selected" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
       <g
         role="slider"
-        tabIndex={-1}
+        tabIndex={0}
         aria-label={t('Move wall {n}', { n: wall + 1 })}
         aria-valuenow={by ?? 0}
         aria-valuetext={t('{mm} mm', { mm: by ?? 0 })}
@@ -283,6 +302,15 @@ export function WallHandle({
         onPointerCancel={() => {
           g.current = null;
           setBy(null);
+        }}
+        onKeyDown={(e) => {
+          const dir = ARROWS[e.key];
+          if (!dir || e.ctrlKey || e.metaKey || e.altKey) return;
+          e.preventDefault();
+          e.stopPropagation();
+          // The arrow moves the wall as it points on the plan; an arrow along the wall does nothing.
+          const v = snapStep((dir[0] * nx + dir[1] * nz) * (e.shiftKey ? 100 : 10));
+          if (v) setWhy(edit('move', wall, v));
         }}
       >
         <title>

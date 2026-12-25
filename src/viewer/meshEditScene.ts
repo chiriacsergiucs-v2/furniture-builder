@@ -525,13 +525,19 @@ export function mountCanvas(
   controls.addEventListener('change', later);
   session.onChange = later;
 
-  let down: { x: number; y: number } | null = null;
+  let down: { id: number; x: number; y: number } | null = null;
   const ray = new Raycaster();
   const onDown = (e: PointerEvent) => {
-    down = { x: e.clientX, y: e.clientY };
+    // A second finger ends the tap: that is a zoom or a pan.
+    down =
+      e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  };
+  const onCancel = () => {
+    down = null;
   };
   const onUp = (e: PointerEvent) => {
     const d = down;
+    if (d && e.pointerId !== d.id) return;
     down = null;
     if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP_PX) return;
     const r = canvas.getBoundingClientRect();
@@ -554,6 +560,7 @@ export function mountCanvas(
   };
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onCancel);
   later();
 
   return {
@@ -575,6 +582,7 @@ export function mountCanvas(
       cancelAnimationFrame(frame);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onCancel);
       resize?.disconnect();
       controls.dispose();
       if (session.onChange === later) session.onChange = undefined;

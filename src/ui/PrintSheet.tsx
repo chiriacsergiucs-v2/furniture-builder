@@ -4,7 +4,7 @@ import { areaM2, bandMetersFromRows, hasPinNote } from '../core/cutlist';
 import { sheetOf } from '../core/design';
 import { nest } from '../core/nesting';
 import { t } from '@furniture-builder/i18n';
-import { getPrintLang, PRINT_DATE_LOCALE, printBoardName, pt } from '@furniture-builder/i18n/print';
+import { getPrintLang, PRINT_DATE_LOCALE, printBoardName, printNumber, pt } from '@furniture-builder/i18n/print';
 import { warningText } from '../core/ro';
 import {
   boardBandGuideRo,
@@ -113,8 +113,8 @@ export function PrintSheet() {
           return (
             <table key={mid} className="pr-table">
               <caption>
-                {printBoardName(list[0].materialName)} — {areaM2(rows, mid).toFixed(2)} m²
-                {bands.get(mid) ? `, ${pt('cant {m} m', { m: bands.get(mid)!.toFixed(1) })}` : ''}
+                {printBoardName(list[0].materialName)} — {printNumber(areaM2(rows, mid), 2)} m²
+                {bands.get(mid) ? `, ${pt('cant {m} m', { m: printNumber(bands.get(mid)!, 1) })}` : ''}
                 {list[0].grain ? `, ${pt('fibră pe lungime')}` : ''}
                 {boardBandRo(list) ? `; ${boardBandRo(list)}` : ''}
                 {boardBandGuideRo(list) ? `; ${boardBandGuideRo(list)}` : ''}

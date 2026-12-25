@@ -2332,6 +2332,15 @@ td.note {
   stroke-width: 4;
   pointer-events: none;
 }
+/* Keyboard focus on the turn and wall handles: a heavier knob. */
+.turn-handle [role='slider']:focus-visible .turn-knob,
+.wall-handle [role='slider']:focus-visible .wall-knob {
+  stroke-width: 6;
+}
+.turn-handle [role='slider']:focus-visible,
+.wall-handle [role='slider']:focus-visible {
+  outline: none;
+}
 /* The selected room wall's handle on the plan (ADR-308). */
 .wall-handle {
   touch-action: none;

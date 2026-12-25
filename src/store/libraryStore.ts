@@ -34,6 +34,7 @@ import {
   lastDesignId as stored_lastDesignId,
   lastProjectId as stored_lastProjectId,
   listBands as stored_listBands,
+  readSetting as stored_readSetting,
   listDecors as stored_listDecors,
   listDesigns as stored_listDesigns,
   listGapMarks as stored_listGapMarks,
@@ -158,6 +159,7 @@ export const deleteModelIfUnused = (id: string, keep?: Iterable<string>) =>
 
 // ---- Device settings (ADR-133) and counts ----------------------------------------------------------------------------
 export const getSetting = <T>(key: string) => stored_getSetting<T>(key);
+export const readSetting = <T>(key: string) => stored_readSetting<T>(key);
 export const setSetting = (key: string, value: unknown) => stored_setSetting(key, value);
 export const countDesigns = () => stored_countDesigns();
 export const countProjects = () => stored_countProjects();

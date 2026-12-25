@@ -55,6 +55,15 @@ export function parsePrintLang(v: string | null | undefined): PrintLang {
   return PRINT_LANGS.find((l) => l === v) ?? 'ro';
 }
 
+/** A number with a fixed count of decimals, in the print language's notation. */
+export function printNumber(n: number, digits: number): string {
+  const locale = { ro: 'ro-RO', ru: 'ru-RU', en: 'en-GB' }[printLang];
+  return n.toLocaleString(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
 export type PrintKey = keyof PrintTables['PRINT_RU'];
 
 /** The Romanian text `ro` in the print language. */
