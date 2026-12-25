@@ -38,6 +38,8 @@ interface EstimateView {
   currency: string;
   /** The sheets per board from the layout, or null until it is laid out; a board with a part not placed has none. */
   sheets: Map<string, number> | null;
+  /** The prices, seller catalogs and sheet layout are all in, or have failed: the total will not change by itself. */
+  ready: boolean;
 }
 
 export function useEstimate(
@@ -64,15 +66,15 @@ export function useEstimate(
   const load = usePrices((s) => s.load);
   useEffect(() => load(), [load]);
   // Seller prices (ADR-161): the bundled catalogs load only when a line links a seller product (a run part's too).
-  const cats = useSellerCatalogs(
+  const needsCats =
     !!runProducts ||
       Object.keys(view.hardwareProducts ?? {}).length > 0 ||
       !!view.sellerItems?.length ||
       view.rows.some((r) => r.band?.product) ||
       [...view.materials, ...(runParts ?? []).map((r) => r.material)].some(
         (m) => m.product || m.band?.product || m.frontBand?.product,
-      ),
-  );
+      );
+  const cats = useSellerCatalogs(needsCats);
   const index = useMemo(() => (cats && cats !== 'error' ? productIndex(cats) : null), [cats]);
   // Run parts whose product's unit fits are priced by it and leave their board's line (ADR-206).
   const runPriced = useMemo(() => {
@@ -130,5 +132,9 @@ export function useEstimate(
     [prices],
   );
   const est = useMemo(() => estimate(lines, prices, seller), [lines, prices, seller]);
-  return { lines, prices, priceState, seller, est, currency, sheets };
+  const ready =
+    (priceState === 'ready' || priceState === 'failed') &&
+    (!needsCats || cats !== null) &&
+    (n.blocked || n.status === 'error' || n.fresh);
+  return { lines, prices, priceState, seller, est, currency, sheets, ready };
 }

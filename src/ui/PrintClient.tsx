@@ -1,5 +1,5 @@
 import { printPieceName } from '../core/catalog/printName';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/print';
 import { formatMoney } from '../core/prices';
@@ -15,13 +15,17 @@ import { useView } from '../store/useView';
  * the seller and the export date, ADR-161/172). Lines without a price are counted, never hidden. The picture is the
  * last render of this session, else a still of the open 3D view, else the front view. Sizes come from the model only.
  */
-export function PrintClient() {
+export function PrintClient({ onReady }: { onReady?: () => void }) {
   const view = useView();
   const pieces = useDesign((s) =>
     s.project && !s.editingItemId ? s.projectModel?.pieces : undefined,
   );
   const picture = useUi((s) => s.clientPicture);
-  const { est, currency } = useEstimate();
+  const { est, currency, ready } = useEstimate();
+  // The page prints only once the total is complete (audit P1-12).
+  useEffect(() => {
+    if (ready) onReady?.();
+  }, [ready, onReady]);
   const locale = PRINT_DATE_LOCALE[getPrintLang()];
   const list = useMemo(() => {
     if (view.mode === 'design' || !pieces) {

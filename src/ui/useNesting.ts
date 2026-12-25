@@ -30,7 +30,7 @@ export function useNesting(
   without?: ReadonlySet<string>,
   /** How long the parts must rest before they are laid out, ms. */
   delay = 250,
-): NestState & { blocked: boolean } {
+): NestState & { blocked: boolean; fresh: boolean } {
   const view = useView();
   const [state, setState] = useState<Layout>({ status: 'idle' });
   const worker = useRef<Worker | null>(null);
@@ -93,7 +93,7 @@ export function useNesting(
   // The same object until the layout changes, so what is derived from it is not recomputed on every render. A layout
   // of the same jobs is shown with the rows of this view.
   return useMemo(() => {
-    const current = state.status === 'done' && input && state.key === input.key;
-    return { ...state, ...(current && { rows: input.rows }), blocked };
+    const fresh = state.status === 'done' && !!input && state.key === input.key;
+    return { ...state, ...(fresh && { rows: input.rows }), blocked, fresh };
   }, [state, input, blocked]);
 }
