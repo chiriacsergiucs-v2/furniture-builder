@@ -214,6 +214,13 @@ select {
 button {
   cursor: pointer;
 }
+/* No double-tap zoom delay on controls, and a theme tint for the tap flash. */
+button,
+summary,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--link) 20%, transparent);
+}
 button:disabled {
   cursor: not-allowed;
 }
