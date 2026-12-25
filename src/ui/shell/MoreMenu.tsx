@@ -1,5 +1,5 @@
 import { hasErrors } from '../../core/build';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { exportFusionPython } from '../../core/fusion';
 import { pictureHolders } from '../../core/project';
@@ -10,7 +10,7 @@ import { withModels } from '../../persist/models';
 import { useDesign } from '../../store/designStore';
 import { askConfirm } from '../Confirm';
 import { ReviewPackDialog } from '../ReviewPack';
-import { RoomFillDialog } from '../RoomFill';
+import { LazyPart } from '../LoadBoundary';
 import { Icon } from '../icons';
 import { CopyCodeDialog } from '../ShareCode';
 import { download, downloadFrontSvg, fileName } from './files';
@@ -27,6 +27,10 @@ import { openDrawerGroup, useDrawerGroupState } from '../DrawerGroups';
 import { LanguageMenu } from './LanguageMenu';
 import { AppearanceDialog } from '../Appearance';
 import { t } from '@furniture-builder/i18n';
+
+const RoomFillDialog = lazy(() =>
+  import('../RoomFill').then((m) => ({ default: m.RoomFillDialog })),
+);
 
 const FILE_FAILED = () =>
   t('The file could not be made: pictures or 3D models could not be read from this browser.');
@@ -456,7 +460,14 @@ export function MoreMenu({
         createPortal(<ReviewPackDialog open onClose={() => setPack(false)} />, document.body)}
       {roomFill &&
         createPortal(
-          <RoomFillDialog open addTo onClose={() => setRoomFill(false)} onOpened={onOpened} />,
+          <LazyPart toast>
+            <RoomFillDialog
+              open
+              addTo
+              onClose={() => setRoomFill(false)}
+              onOpened={onOpened}
+            />
+          </LazyPart>,
           document.body,
         )}
       {codeOpen &&

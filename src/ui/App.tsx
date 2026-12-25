@@ -7,18 +7,14 @@ import { Notice } from './Notice';
 import { LazyPart } from './LoadBoundary';
 import { SettingsDialog } from './Settings';
 import { MaterialDialog } from './MaterialDialog';
-import { WizardDialog } from './Wizard';
-import { WallFillDialog } from './WallFill';
-import { RoomFillDialog } from './RoomFill';
 import { ConfirmHost } from './Confirm';
-import { RenderDialog } from './RenderDialog';
 import { ProjectsPage } from './shell/ProjectsPage';
 import { useUi } from '../store/uiStore';
+import { useAssistant } from '../store/assistantStore';
 import { BackupReminder, SavedDataDialog, startChangeClock } from './SavedData';
 import { startAutoBackup } from '../persist/backup';
 import { purgeRecentlyDeleted } from '../store/libraryStore';
 import { AccountDialog } from './Account';
-import { AssistantDialog } from './Assistant';
 import { ShareLinkDialog, SharedItemDialog, useShareLink } from './Share';
 import { initAccount } from '../store/accountActions';
 import { AppBar } from './shell/AppBar';
@@ -32,6 +28,22 @@ const CatalogPage = lazy(() => import('./CatalogPage').then((m) => ({ default: m
 const GapsPage = lazy(() => import('./Gaps').then((m) => ({ default: m.GapsPage })));
 const InfoPage = lazy(() => import('./Info').then((m) => ({ default: m.InfoPage })));
 const OptimizerPage = lazy(() => import('./Optimizer').then((m) => ({ default: m.OptimizerPage })));
+// Rarely opened dialogs load on their first opening (audit P6-20).
+const WizardDialog = lazy(() => import('./Wizard').then((m) => ({ default: m.WizardDialog })));
+const WallFillDialog = lazy(() => import('./WallFill').then((m) => ({ default: m.WallFillDialog })));
+const RoomFillDialog = lazy(() => import('./RoomFill').then((m) => ({ default: m.RoomFillDialog })));
+const RenderDialog = lazy(() =>
+  import('./RenderDialog').then((m) => ({ default: m.RenderDialog })),
+);
+const AssistantDialog = lazy(() =>
+  import('./Assistant').then((m) => ({ default: m.AssistantDialog })),
+);
+/** True from the first opening on: a dialog then stays mounted, so closing it works as before (focus, its state). */
+function useOpened(open: boolean): boolean {
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
+  return opened || open;
+}
 const PageLoading = () => (
   <p className="loading" role="status">
     {t('Loading…')}
@@ -64,6 +76,11 @@ export function App() {
   usePageTitle(page);
   const renderOpen = useUi((s) => s.renderOpen);
   const [dialog, setDialog] = useState<null | 'new' | 'wizard' | 'wallfill' | 'roomfill'>(null);
+  const wallFillOpened = useOpened(dialog === 'wallfill');
+  const roomFillOpened = useOpened(dialog === 'roomfill');
+  const wizardOpened = useOpened(dialog === 'wizard');
+  const renderOpened = useOpened(renderOpen);
+  const assistantOpened = useOpened(useAssistant((s) => s.open));
   const openCatalog = () => {
     setDialog(null);
     setPage('catalog');
@@ -164,39 +181,59 @@ export function App() {
           onFillRoom={() => setDialog('roomfill')}
           onOpened={() => setPage('editor')}
         />
-        <WallFillDialog
-          open={dialog === 'wallfill'}
-          onClose={() => setDialog((d) => (d === 'wallfill' ? null : d))}
-          onOpened={() => setPage('editor')}
-        />
-        <RoomFillDialog
-          open={dialog === 'roomfill'}
-          onClose={() => setDialog((d) => (d === 'roomfill' ? null : d))}
-          onOpened={() => setPage('editor')}
-        />
-        <WizardDialog
-          open={dialog === 'wizard'}
-          from={wizardFrom}
-          toProject={wizardToProject}
-          onClose={() => setDialog((d) => (d === 'wizard' ? null : d))}
-          onCreated={() => {
-            setDialog(null);
-            setPage('editor');
-          }}
-        />
+        {wallFillOpened && (
+          <LazyPart toast>
+            <WallFillDialog
+              open={dialog === 'wallfill'}
+              onClose={() => setDialog((d) => (d === 'wallfill' ? null : d))}
+              onOpened={() => setPage('editor')}
+            />
+          </LazyPart>
+        )}
+        {roomFillOpened && (
+          <LazyPart toast>
+            <RoomFillDialog
+              open={dialog === 'roomfill'}
+              onClose={() => setDialog((d) => (d === 'roomfill' ? null : d))}
+              onOpened={() => setPage('editor')}
+            />
+          </LazyPart>
+        )}
+        {wizardOpened && (
+          <LazyPart toast>
+            <WizardDialog
+              open={dialog === 'wizard'}
+              from={wizardFrom}
+              toProject={wizardToProject}
+              onClose={() => setDialog((d) => (d === 'wizard' ? null : d))}
+              onCreated={() => {
+                setDialog(null);
+                setPage('editor');
+              }}
+            />
+          </LazyPart>
+        )}
         <SettingsDialog onWizard={() => openWizard(useDesign.getState().design)} />
         <MaterialDialog />
         <SavedDataDialog />
         <AccountDialog />
-        <AssistantDialog />
+        {assistantOpened && (
+          <LazyPart toast>
+            <AssistantDialog />
+          </LazyPart>
+        )}
         <ShareLinkDialog />
         <SharedItemDialog onOpened={() => setPage('editor')} />
         <BackupReminder />
-        <RenderDialog
-          open={renderOpen}
-          onClose={() => useUi.getState().setRenderOpen(false)}
-          name={renderName}
-        />
+        {renderOpened && (
+          <LazyPart toast>
+            <RenderDialog
+              open={renderOpen}
+              onClose={() => useUi.getState().setRenderOpen(false)}
+              name={renderName}
+            />
+          </LazyPart>
+        )}
       </div>
       <ConfirmHost />
       <PrintHost />
