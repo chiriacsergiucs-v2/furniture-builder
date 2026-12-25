@@ -84,6 +84,14 @@ export function format(text: string, params: Params | undefined, l: Lang = lang)
   });
 }
 
+/** A number with a fixed count of decimals, in the UI language's notation. */
+export function formatNumber(n: number, digits = 0, l: Lang = lang): string {
+  return n.toLocaleString(l === 'ru' ? 'ru-RU' : 'en-GB', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
 /** The English text of a key: the key without its `@@context`. */
 function english(key: string): string {
   const at = key.indexOf('@@');

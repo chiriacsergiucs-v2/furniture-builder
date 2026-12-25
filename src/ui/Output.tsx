@@ -9,7 +9,7 @@ import {
   hasPinNote,
   pinWarning,
 } from '../core/cutlist';
-import { t, tr } from '@furniture-builder/i18n';
+import { t, tr, formatNumber } from '@furniture-builder/i18n';
 import type { FixingPart } from '../core/fasteners';
 import { useDesign, type Tab } from '../store/designStore';
 import { Sheets } from './Sheets';
@@ -332,8 +332,8 @@ function Parts() {
             <caption>
               <strong>{name}</strong>
               <span>
-                {t('{n} m²', { n: areaM2(rows, mid).toFixed(2) })}
-                {bands.get(mid) ? t(', {n} m edge band', { n: bands.get(mid)!.toFixed(1) }) : ''}
+                {t('{n} m²', { n: formatNumber(areaM2(rows, mid), 2) })}
+                {bands.get(mid) ? t(', {n} m edge band', { n: formatNumber(bands.get(mid)!, 1) }) : ''}
                 {list[0].grain ? t(', grain along length') : ''}
               </span>
               {bandText && <span className="band">{bandText}</span>}
