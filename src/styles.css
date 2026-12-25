@@ -5053,7 +5053,7 @@ button.tile:hover {
     min-width: 44px;
   }
   .bar .lbl-long,
-  .bar .family {
+  .bar .tpl-family {
     display: none;
   }
   /* Template mode (ADR-195): the variant, Save and Cancel take their own row under the tools, so no tool button

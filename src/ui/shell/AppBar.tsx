@@ -110,10 +110,10 @@ function EditorPath({ setPage }: { setPage: (p: Page) => void }) {
     >
       {templateEdit ? (
         <>
-          <span className="crumb family" title={t('Template')}>
+          <span className="crumb tpl-family" title={t('Template')}>
             {tr(templateEdit.template.family.name)}
           </span>
-          <span className="sep family" aria-hidden="true">
+          <span className="sep tpl-family" aria-hidden="true">
             ›
           </span>
           <span className="crumb here">
