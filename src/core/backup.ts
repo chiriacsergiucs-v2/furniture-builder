@@ -335,6 +335,9 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
       continue;
     }
     if (table === 'designs' || table === 'projects' || table === 'templates') {
+      // A piece template is written as its stored row (`rowText`), so the template is inside it; every backup made so
+      // far has that shape.
+      if (table === 'templates' && isObj(value) && isObj(value.template)) value = value.template;
       const errs =
         table === 'designs'
           ? validateDesign(value)
