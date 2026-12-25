@@ -332,7 +332,9 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
   const extras = remapRunExtras(t.runHandles, t.sinks, ids);
   const runRequests = remapRunRequests(t.runRequests, ids);
   const models = templateModels(t.models, ids);
+  // A room can hold what only a later project version stores, such as a painted wall (audit P1-03).
   const extended =
+    !!t.room ||
     items.some((i) => i.linkId || i.angle || i.bindings || i.zones) ||
     definitionLists.length ||
     t.variables?.length ||
