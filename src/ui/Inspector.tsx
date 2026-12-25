@@ -2207,6 +2207,11 @@ function JointsEditor({ p }: { p: PanelSetParams }) {
   const joints = p.joints ?? [];
   if (placed.length < 2 && !joints.length) return null;
   const opts = placed.map((lp) => ({ value: lp.id, label: lp.name }));
+  // A chosen panel that has since been removed gives way to the default.
+  const choose = (id: string, i: number) =>
+    opts.some((o) => o.value === id) ? id : (opts[i]?.value ?? '');
+  const from = choose(a, 0),
+    to = choose(b, 1);
   return (
     <Section
       title={t('Screwed joints')}
@@ -2237,13 +2242,13 @@ function JointsEditor({ p }: { p: PanelSetParams }) {
       <div className="dims2">
         <Select
           label={t('Panel')}
-          value={a || opts[0]?.value || ''}
+          value={from}
           options={opts}
           onChange={setA}
         />
         <Select
           label={t('Screwed to')}
-          value={b || opts[1]?.value || ''}
+          value={to}
           options={opts}
           onChange={setB}
         />
@@ -2251,10 +2256,10 @@ function JointsEditor({ p }: { p: PanelSetParams }) {
       <button
         type="button"
         className="btn outline"
-        disabled={opts.length < 2 || (a || opts[0]?.value) === (b || opts[1]?.value)}
+        disabled={opts.length < 2 || from === to}
         onClick={() =>
           set({
-            joints: [...joints, { a: a || opts[0].value, b: b || opts[1].value, kind: 'screwed' }],
+            joints: [...joints, { a: from, b: to, kind: 'screwed' }],
           })
         }
       >
