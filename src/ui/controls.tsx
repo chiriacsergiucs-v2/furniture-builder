@@ -104,7 +104,8 @@ export function MmField({
         </button>
         <input
           id={id}
-          inputMode="numeric"
+          // The iOS numeric keypad has no minus key.
+          inputMode={min < 0 ? undefined : 'numeric'}
           value={text}
           disabled={disabled}
           aria-invalid={!!problem}
