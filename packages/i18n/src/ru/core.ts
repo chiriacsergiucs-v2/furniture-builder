@@ -356,10 +356,53 @@ export const ru_core = {
   'Backup failed: {why}': 'Резервное копирование не удалось: {why}',
   'unknown error': 'неизвестная ошибка',
   'compressed; not written by this app': 'сжат; записан не этим приложением',
+  'the .zip is cut short or damaged; items after the damage were not restored':
+    'файл .zip обрезан или повреждён; объекты после повреждения не восстановлены',
   'not part of a backup': 'не входит в резервную копию',
   'not readable as JSON': 'не читается как JSON',
   'no {key}': 'нет {key}',
+  'Template must be an object': 'Шаблон должен быть объектом',
+  'Not a project template': 'Это не шаблон проекта',
+  'Missing description': 'Нет описания',
+  'Invalid template item': 'Неверное изделие в шаблоне',
+  'Item {ref}': 'Изделие {ref}',
+  '{name}: duplicate ref': '{name}: указано дважды',
+  '{name}: quantity must be 1 to 99': '{name}: количество должно быть от 1 до 99',
+  '{name}: rotation must be a quarter turn': '{name}: поворот должен быть кратен 90°',
+  '{name}: angle must be whole degrees from 1 to 89':
+    '{name}: угол должен быть целым числом градусов от 1 до 89',
+  '{name}: offset must be whole mm (height ≥ 0)':
+    '{name}: положение задаётся в целых мм (высота ≥ 0)',
+  '{name}: invalid placement': '{name}: неверное размещение',
+  '{name}: invalid link': '{name}: неверная связь',
+  '{name}: bindings need template schemaVersion {v}':
+    '{name}: для привязок нужен шаблон schemaVersion {v}',
+  '{name}: clearance zones need template schemaVersion {v}':
+    '{name}: для зон свободного пространства нужен шаблон schemaVersion {v}',
+  '{name}: definition list links need template schemaVersion {v}':
+    '{name}: для связей со списками определений нужен шаблон schemaVersion {v}',
+  'Definition lists need template schemaVersion {v}':
+    'Для списков определений нужен шаблон schemaVersion {v}',
+  'Variables need template schemaVersion {v}': 'Для переменных нужен шаблон schemaVersion {v}',
+  'Connections need template schemaVersion {v}': 'Для соединений нужен шаблон schemaVersion {v}',
+  'Connection kinds need template schemaVersion {v}':
+    'Для видов соединений нужен шаблон schemaVersion {v}',
+  'Run handles need template schemaVersion {v}': 'Для ручек ряда нужен шаблон schemaVersion {v}',
+  'Sinks need template schemaVersion {v}': 'Для моек нужен шаблон schemaVersion {v}',
+  'Run requests need template schemaVersion {v}': 'Для деталей ряда нужен шаблон schemaVersion {v}',
+  '3D models need template schemaVersion {v}': 'Для 3D-моделей нужен шаблон schemaVersion {v}',
+  'Seller items need template schemaVersion {v}':
+    'Для товаров продавца нужен шаблон schemaVersion {v}',
+  'Invalid template connection': 'Неверное соединение в шаблоне',
+  'Invalid template run handle': 'Неверная ручка ряда в шаблоне',
+  'Invalid template sink': 'Неверная мойка в шаблоне',
+  'Invalid template run request': 'Неверная деталь ряда в шаблоне',
+  'Invalid template 3D model': 'Неверная 3D-модель в шаблоне',
+  'Invalid run-part recipe': 'Неверные настройки деталей ряда',
+  'The template cannot be used: {why}': 'Шаблон нельзя использовать: {why}',
+  'it holds something its template version cannot':
+    'в нём есть то, чего не может быть в шаблоне его версии',
   'it could not be checked': 'его не удалось проверить',
-  'That file is not a valid project template: {problems}.':
-    'Этот файл не является правильным шаблоном проекта: {problems}.',
+  'That file is not a valid project template: {problems}. Update the app, or export the template again.':
+    'Этот файл не является правильным шаблоном проекта: {problems}. Обновите приложение или экспортируйте шаблон заново.',
 } satisfies Record<string, string>;

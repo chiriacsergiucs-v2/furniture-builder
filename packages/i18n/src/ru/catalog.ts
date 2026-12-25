@@ -70,13 +70,15 @@ export const ru_catalog = {
     'Сбросить «{name}» до встроенного шаблона? Ваши изменения на этом устройстве будут удалены.',
   Reset: 'Сбросить',
   'Reset to shipped': 'Сбросить до встроенного',
-  'Delete your template “{name}”?': 'Удалить ваш шаблон «{name}»?',
+  'Delete your template “{name}”? It does not go to Recently deleted. A copy in your account stays in its Trash for 7 days.':
+    'Удалить ваш шаблон «{name}»? Он не попадёт в «Недавно удалённые». Копия в вашем аккаунте хранится в его корзине 7 дней.',
   Delete: 'Удалить',
   'Delete template': 'Удалить шаблон',
   'The shipped template was updated (revision {rev}). Shipped: {shipped} variants; yours: {yours}.':
     'Встроенный шаблон обновлён (ревизия {rev}). Встроенный: {shipped|# вариант|# варианта|# вариантов}; ваш: {yours|# вариант|# варианта|# вариантов}.',
   'Keep mine': 'Оставить мой',
-  'Replace your edits with the shipped template?': 'Заменить ваши изменения встроенным шаблоном?',
+  'Replace your edits to “{name}” with the shipped template? Your edits on this device are removed.':
+    'Заменить ваши изменения в «{name}» встроенным шаблоном? Ваши изменения на этом устройстве будут удалены.',
   'Use shipped': 'Взять встроенный',
   'Save this piece as a template': 'Сохранить это изделие как шаблон',
   'Loading…': 'Загрузка…',
@@ -128,8 +130,8 @@ export const ru_catalog = {
   'New name': 'Новое название',
   Rename: 'Переименовать',
   Export: 'Экспорт',
-  'Delete project template “{name}”? Projects made from it stay.':
-    'Удалить шаблон проекта «{name}»? Созданные по нему проекты останутся.',
+  'Delete project template “{name}”? Projects made from it stay. It does not go to Recently deleted and cannot be undone.':
+    'Удалить шаблон проекта «{name}»? Созданные по нему проекты останутся. Он не попадёт в «Недавно удалённые», отменить это нельзя.',
   'Template updated (revision {revision} → {latest})':
     'Шаблон обновлён (ревизия {revision} → {latest})',
   'Your own design': 'Ваш собственный проект',
@@ -241,6 +243,8 @@ export const ru_catalog = {
   'Keep them': 'Оставить их',
   '“{name}” is already edited on this device. Keep yours or use the imported one?':
     '«{name}» уже изменён на этом устройстве. Оставить ваш вариант или взять импортированный?',
+  '“{name}” is already saved on this device. Keep yours or use the imported one?':
+    '«{name}» уже сохранён на этом устройстве. Оставить ваш вариант или взять импортированный?',
   'Use the imported one': 'Взять импортированный',
   ', {n} kept as they were': ', {n} оставлено как было',
   'Bedroom: bed, two nightstands and a wardrobe': 'Спальня: кровать, две тумбочки и шкаф',

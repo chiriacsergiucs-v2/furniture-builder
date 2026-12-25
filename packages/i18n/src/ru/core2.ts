@@ -516,6 +516,21 @@ export const ru_core2 = {
   'Only two cabinets can be merged (not corners, desks, frames, panels or panel sets).':
     'Объединить можно только два шкафа (не угловые, не столы, не каркасы, не щиты и не наборы щитов).',
   'They are turned differently.': 'Они повёрнуты по-разному.',
+  'Their boards or edge bands per part type differ.':
+    'У них разные плиты или кромки по типам деталей.',
+  'A board or edge band chosen for one part of the outer box cannot be kept; reset it first.':
+    'Плиту или кромку, выбранную для отдельной детали внешнего корпуса, сохранить нельзя; сначала сбросьте её.',
+  'Different products are chosen for the same hardware.':
+    'Для одной и той же фурнитуры выбраны разные товары.',
+  'Their variables or bound sizes differ; remove the bindings first.':
+    'У них разные переменные или привязанные размеры; сначала удалите привязки.',
+  'Their clearance settings differ.': 'У них разные настройки свободного пространства.',
+  'They are in different groups; ungroup one first.':
+    'Они в разных группах; сначала разгруппируйте одну.',
+  'One keeps its own handles and the other follows the run handles.':
+    'У одного свои ручки, а другой использует ручки ряда.',
+  'A sink or hob cut-out cannot keep its place on the merged piece.':
+    'Вырез под мойку или варочную панель не может сохранить своё место на объединённом изделии.',
   'One of them is turned at an angle.': 'Один из них повёрнут под углом.',
   'The numbers of copies differ ({a} and {b}).': 'Число копий разное ({a} и {b}).',
   'They are placed differently (floor, wall or on another piece).':

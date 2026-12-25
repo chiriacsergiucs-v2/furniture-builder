@@ -355,9 +355,12 @@ export function ProjectTemplateList({
                       void run(async () => {
                         if (
                           !(await askConfirm(
-                            t('Delete project template “{name}”? Projects made from it stay.', {
-                              name: pt.name,
-                            }),
+                            t(
+                              'Delete project template “{name}”? Projects made from it stay. It does not go to Recently deleted and cannot be undone.',
+                              {
+                                name: pt.name,
+                              },
+                            ),
                             { confirmLabel: t('Delete'), danger: true },
                           ))
                         )

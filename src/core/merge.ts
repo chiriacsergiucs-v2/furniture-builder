@@ -6,6 +6,14 @@
  */
 import { t as tx } from '@furniture-builder/i18n';
 import { fr, mm, newId, SCHEMA_VERSION } from './design';
+import {
+  carryDesign,
+  carryItem,
+  carryRecords,
+  recordIssues,
+  rightInterior,
+  rightSpaceIds,
+} from './mergeCarry';
 import { mergeConnections } from './connections';
 import { placeItem, widthAxis } from './projectPlace';
 import { type Placement } from './placement';
@@ -77,7 +85,7 @@ function samePlacement(a?: Placement, b?: Placement): boolean {
 }
 
 /** Why `l` (on the left) and `r` (on its right, touching) cannot be merged. Empty = they can. */
-function issuesOf(l: ProjectItem, r: ProjectItem, lb: Box, rb: Box): string[] {
+function issuesOf(project: Project, l: ProjectItem, r: ProjectItem, lb: Box, rb: Box): string[] {
   const out: string[] = [];
   const pl = l.design.product,
     pr = r.design.product;
@@ -128,6 +136,14 @@ function issuesOf(l: ProjectItem, r: ProjectItem, lb: Box, rb: Box): string[] {
     JSON.stringify(l.design.settings) !== JSON.stringify(r.design.settings ?? l.design.settings)
   )
     out.push(tx('Their check settings differ.'));
+  const ids = rightSpaceIds(l.design, r.design);
+  out.push(
+    ...new Set([
+      ...carryDesign(l.design, r.design, ids, '').issues,
+      ...carryItem(l, r, ids).issues,
+      ...recordIssues(project, l, r),
+    ]),
+  );
   return out;
 }
 
@@ -154,7 +170,7 @@ export function mergeCandidates(project: Project, id: string): MergeCandidate[] 
     if (!after && !before) continue;
     const side: 'left' | 'right' = after === forward ? 'right' : 'left';
     const [l, r, lb, rb] = side === 'right' ? [me, it, mb, b] : [it, me, b, mb];
-    out.push({ item: it, side, issues: issuesOf(l, r, lb, rb) });
+    out.push({ item: it, side, issues: issuesOf(project, l, r, lb, rb) });
   }
   return out;
 }
@@ -188,6 +204,8 @@ export function mergeItems(
     ...r.design.materials.filter((m) => !known.has(m.id)),
   ].map((m) => structuredClone(m));
   const now = new Date().toISOString();
+  const productId = newId();
+  const ids = rightSpaceIds(l.design, r.design);
   const params: CabinetParams = {
     ...structuredClone(lp),
     width,
@@ -197,7 +215,7 @@ export function mergeItems(
       axis: 'x',
       sizes: [mm(leftPart), fr()],
       front: null,
-      children: [structuredClone(lp.interior), structuredClone(rp.interior)],
+      children: [structuredClone(lp.interior), rightInterior(r.design, ids)],
     },
   };
   const design: Design = {
@@ -207,7 +225,8 @@ export function mergeItems(
     createdAt: now,
     updatedAt: now,
     materials,
-    product: { kind: 'cabinet', id: newId(), params },
+    product: { kind: 'cabinet', id: productId, params },
+    ...carryDesign(l.design, r.design, ids, productId).fields,
     ...(l.design.cutting ? { cutting: { ...l.design.cutting } } : {}),
     ...(l.design.settings ? { settings: structuredClone(l.design.settings) } : {}),
   };
@@ -223,6 +242,7 @@ export function mergeItems(
     quantity: l.quantity,
     position,
     rotationY: l.rotationY,
+    ...carryItem(l, r, ids).fields,
     ...(placement ? { placement } : {}),
     // A lock on either piece stays on the merged one (ADR-095): merging never frees a locked piece.
     ...(l.locked || r.locked ? { locked: true as const } : {}),
@@ -260,7 +280,7 @@ export function mergeItems(
   // The two pieces' other connections go to the merged piece; the one between them goes (ADR-207).
   return {
     project: mergeConnections(
-      { ...project, items, ...(models ? { models } : {}) },
+      carryRecords({ ...project, items, ...(models ? { models } : {}) }, l, r, merged.id),
       [l.id, r.id],
       merged.id,
     ),

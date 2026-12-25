@@ -5,7 +5,7 @@ getting a cut list. Each ADR is a self-contained unit of work: a decision plus e
 it, sized to build without loading the rest of the plan.
 
 Stack: React 19, TypeScript strict, Vite 7, Zustand, react-three-fiber (lazy), Dexie; static site on GitHub
-Pages, no backend (ADR-002, ADR-013).
+Pages (ADR-002, ADR-013); the only backend is the opt-in `supabase/` one (ADR-126, ADR-239).
 
 ## Conventions
 

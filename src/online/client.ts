@@ -22,6 +22,7 @@ import {
   planSync,
   TABLE_OF,
   type AccountLink,
+  type EditorHooks,
   type ItemSyncState,
   type LocalItem,
   type LocalTable,
@@ -179,6 +180,20 @@ async function localItems(): Promise<{ items: LocalItem[]; unreadable: Set<strin
   return { items, unreadable };
 }
 
+/** The stored row's hash now, as `localItems` computes it; undefined when the row is gone. */
+async function rowHash(table: LocalTable, id: string): Promise<string | undefined> {
+  if (table === 'designs') {
+    const r = (await designRows()).find((x) => x.id === id);
+    return r && contentHash(repairTwoFaced(r).design);
+  }
+  if (table === 'templates') {
+    const r = (await templateRows()).find((x) => x.id === id);
+    return r && contentHash(repairTwoFaced(r).template);
+  }
+  const img = (await imageRows([id]))[0];
+  return img && contentHash(imageBody(img));
+}
+
 const links = (accountId: string) => accountLinksOf(accountId);
 const putLink = (l: AccountLink) => saveAccountLink(l);
 const dropLink = (l: AccountLink) => deleteAccountLink(l);
@@ -223,7 +238,46 @@ async function storeLocal(
   return JSON.parse(encodeRow(clean));
 }
 
+/** Store these pictures from the account's records, and link them. One already here is never overwritten. */
+async function fetchPictures(
+  want: Set<string>,
+  records: RemoteRecord[],
+  accountId: string,
+): Promise<void> {
+  for (const r of records) {
+    if (r.kind !== 'image' || r.deletedAt) continue;
+    const pid = (r.body as { id?: string })?.id;
+    if (!pid || !want.has(pid)) continue;
+    const s = await storeLocal('images', pid, r.body);
+    if (s)
+      await putLink({
+        accountId,
+        table: 'images',
+        localId: pid,
+        remoteId: r.id,
+        revision: r.revision,
+        syncedHash: contentHash(s),
+      });
+  }
+}
+
+/** The pictures these bodies use that are not on this device, fetched from the account (P1-09). */
+async function fetchMissingPictures(
+  bodies: unknown[],
+  records: RemoteRecord[],
+  accountId: string,
+): Promise<void> {
+  const want = imageIdsIn(bodies, new Set());
+  for (const img of await imageRows([...want])) if (img) want.delete(img.id);
+  if (want.size) await fetchPictures(want, records, accountId);
+}
+
 // ---- Sync (ADR-129) --------------------------------------------------------------------------------------------------
+
+let editor: EditorHooks | null = null;
+export function setEditorHooks(h: EditorHooks | null): void {
+  editor = h;
+}
 
 let running: Promise<void> | null = null;
 let again = false;
@@ -251,6 +305,7 @@ async function syncOnce(): Promise<void> {
   if (!user) return;
   setStatus({ state: 'syncing', error: undefined });
   try {
+    await editor?.flush();
     await b.purgeTrash().catch(() => 0);
     // Items that belong to another account on this device are not this account's to upload (ADR-142).
     const [{ items: all, unreadable }, remotes, ls, others] = await Promise.all([
@@ -268,7 +323,22 @@ async function syncOnce(): Promise<void> {
     const refuse = (name: string, error?: string) => {
       if (error) refused ??= t('“{name}” did not upload: {why}', { name, why: error });
     };
-    for (const a of planSync(locals, remotes, ls, user.id, unreadable)) {
+    // Records this round moves to the Trash: they no longer hold on to their pictures.
+    const trashed = new Set<string>();
+    /** A picture a live record still uses, perhaps one that is not on this device (P1-08). */
+    const usedByRecord = (pictureId: string) =>
+      remotes.some(
+        (r) =>
+          r.kind !== 'image' &&
+          !r.deletedAt &&
+          !trashed.has(r.id) &&
+          imageIdsIn(r.body, new Set()).has(pictureId),
+      );
+    const isPicture = (a: { type: string; link?: AccountLink }) =>
+      a.type === 'trash' && a.link?.table === 'images' ? 1 : 0;
+    const plan = planSync(locals, remotes, ls, user.id, unreadable);
+    // Pictures are trashed last, after the pieces that used them.
+    for (const a of plan.sort((x, y) => isPicture(x) - isPicture(y))) {
       if (a.type === 'create') {
         const r = await b.saveRecord({
           kind: kindOf(a.item.table),
@@ -301,17 +371,32 @@ async function syncOnce(): Promise<void> {
           again = true; // the next round sees the newer revision and keeps both
         else refuse(a.item.name, r.error);
       } else if (a.type === 'pull') {
+        // Edits not stored yet: left for the next save, which then differs on both sides and keeps both (G-226).
+        if (editor?.unsaved(a.item.table, a.item.id, a.item.hash)) continue;
+        // `locals` was read before the network calls: a row saved or deleted since is planned again (P1-07).
+        if ((await rowHash(a.item.table, a.item.id)) !== a.item.hash) {
+          again = true;
+          continue;
+        }
+        // Before the piece is shown, so it shows with its pictures.
+        await fetchMissingPictures([a.remote.body], remotes, user.id);
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
-        if (stored)
-          await putLink({
-            ...a.link,
-            revision: a.remote.revision,
-            syncedHash: contentHash(stored),
-          });
+        if (!stored) continue;
+        if (editor && !editor.pulled(a.item.table, a.item.id, stored, a.item.hash)) {
+          // The link stays behind, so the edit that arrived meanwhile is a conflict, not a clean upload.
+          again = true;
+          continue;
+        }
+        await putLink({
+          ...a.link,
+          revision: a.remote.revision,
+          syncedHash: contentHash(stored),
+        });
       } else if (a.type === 'conflict') {
         // Keep both (G-226): the account's version becomes a new copy here, linked to its record; this device's
         // version is uploaded as a new record on the next round.
         const copyId = a.item.table === 'images' ? a.item.id : newId();
+        await fetchMissingPictures([a.remote.body], remotes, user.id);
         const stored =
           a.item.table === 'images'
             ? a.item.body
@@ -336,7 +421,10 @@ async function syncOnce(): Promise<void> {
         conflicts.push(a.item.name);
         again = true;
       } else if (a.type === 'trash') {
+        // The link stays, so the picture is trashed once nothing uses it (pieces are planned first).
+        if (a.link.table === 'images' && usedByRecord(a.link.localId)) continue;
         await b.trashRecord(a.link.remoteId!, true);
+        trashed.add(a.link.remoteId!);
         await dropLink(a.link);
       } else {
         // Trashed or gone from the account: the item stays here, now only on this device.
@@ -351,6 +439,13 @@ async function syncOnce(): Promise<void> {
         else await dropLink(a.link);
       }
     }
+    // A picture uploaded after its piece was taken arrives on a later sync.
+    const kept = (await localItems()).items.filter((i) => i.table !== 'images');
+    await fetchMissingPictures(
+      kept.filter((i) => !others.has(`${i.table}:${i.id}`)).map((i) => i.body),
+      remotes,
+      user.id,
+    );
     await refreshStatus(user, conflicts);
     if (refused) {
       // A lost connection is said as offline, like a thrown one.
@@ -468,23 +563,7 @@ export async function openFromAccount(
   const table = TABLE_OF[remote.kind];
   // Pictures it uses come too, when they are in the account and missing here.
   const want = imageIdsIn(remote.body, new Set());
-  if (want.size)
-    for (const r of await b.listRecords())
-      if (r.kind === 'image' && !r.deletedAt) {
-        const pid = (r.body as { id?: string })?.id;
-        if (pid && want.has(pid)) {
-          const s = await storeLocal('images', pid, r.body);
-          if (s)
-            await putLink({
-              accountId: user.id,
-              table: 'images',
-              localId: pid,
-              remoteId: r.id,
-              revision: r.revision,
-              syncedHash: contentHash(s),
-            });
-        }
-      }
+  if (want.size) await fetchPictures(want, await b.listRecords(), user.id);
   const id = newId();
   const stored = await storeLocal(table, id, remote.body);
   if (!stored)

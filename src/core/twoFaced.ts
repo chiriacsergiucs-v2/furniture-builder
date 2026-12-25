@@ -20,7 +20,57 @@ export function openBothSidesHangBlocked(d: Design): string | null {
 function repairDesign(d: unknown): unknown {
   if (!isObj(d)) return d;
   const product = withoutStrayInfill(d.product);
-  return repairRear(repairBack(product === d.product ? d : { ...d, product }));
+  return repairSpaceIds(repairRear(repairBack(product === d.product ? d : { ...d, product })));
+}
+
+/**
+ * A space id used twice, as a merge of a duplicated piece could save it (audit P1-02): each later use gets a new id
+ * (the same one on every read), with a copy of the part boards and bands the old id named, so both spaces keep them.
+ */
+function repairSpaceIds(d: unknown): unknown {
+  if (!isObj(d) || !isObj(d.product) || !isObj(d.product.params)) return d;
+  const params = d.product.params;
+  const seen = new Set<string>();
+  const renamed: [string, string][] = [];
+  const walk = (s: unknown, depth: number): unknown => {
+    if (!isObj(s) || typeof s.id !== 'string' || depth > 12) return s;
+    let id = s.id;
+    for (let n = 2; seen.has(id); n++) id = `${s.id}-d${n}`;
+    seen.add(id);
+    if (id !== s.id) renamed.push([s.id, id]);
+    let children = s.children;
+    if (Array.isArray(s.children)) {
+      const next = s.children.map((c) => walk(c, depth + 1));
+      if (next.some((c, i) => c !== (s.children as unknown[])[i])) children = next;
+    }
+    return id === s.id && children === s.children
+      ? s
+      : { ...s, id, ...(children === undefined ? {} : { children }) };
+  };
+  const interior = walk(params.interior, 0);
+  const wing = walk(params.wingInterior, 0);
+  if (!renamed.length) return d;
+  const parts = (map: unknown) => {
+    if (!isObj(map)) return map;
+    const out = { ...map };
+    for (const [from, to] of renamed)
+      for (const [k, v] of Object.entries(map))
+        if (k.startsWith(`${from}/`)) out[`${to}${k.slice(from.length)}`] = v;
+    return out;
+  };
+  return {
+    ...d,
+    product: {
+      ...d.product,
+      params: {
+        ...params,
+        interior,
+        ...(wing === undefined ? {} : { wingInterior: wing }),
+      },
+    },
+    ...(d.partMaterials ? { partMaterials: parts(d.partMaterials) } : {}),
+    ...(d.partBands ? { partBands: parts(d.partBands) } : {}),
+  };
 }
 
 /**
@@ -64,7 +114,7 @@ const DOC_KEYS = ['design', 'project', 'template'] as const;
  * A design, project, project version, project template or piece template, or the stored row of one, read from storage or a file, with every piece
  * that is both Open both sides and has a back made valid again: it keeps its back and is no longer Open both sides. An
  * infill on a space that is not empty is left out too (N573): the generator never built it. So is a rear infill on a
- * piece with a back (A24-003).
+ * piece with a back (A24-003). A space id used twice is renewed (audit P1-02).
  * Run before validation, in memory only: the saved row is never rewritten by reading it (ADR-012). Never throws; the
  * same object when there is nothing to repair.
  */
