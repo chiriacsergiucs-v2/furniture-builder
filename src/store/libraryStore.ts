@@ -62,6 +62,7 @@ import {
   saveProject as stored_saveProject,
   saveProjectTemplate as stored_saveProjectTemplate,
   saveTemplate as stored_saveTemplate,
+  templateRows as stored_templateRows,
   setSetting as stored_setSetting,
   unusedImageIds as stored_unusedImageIds,
 } from '../persist/db';
@@ -120,6 +121,7 @@ export const deleteProjectTemplate = (id: string) => stored_deleteProjectTemplat
 
 // ---- Templates edited on this device (ADR-034) -----------------------------------------------------------------------
 export const saveTemplate = (t: LocalTemplate) => stored_saveTemplate(t);
+export const templateRows = () => stored_templateRows();
 
 // ---- What was open last (localStorage) -------------------------------------------------------------------------------
 export const lastDesignId = () => stored_lastDesignId();
