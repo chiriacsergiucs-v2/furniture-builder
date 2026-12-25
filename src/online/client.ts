@@ -368,6 +368,15 @@ async function syncOnce(): Promise<void> {
             syncedHash: a.item.hash,
           });
         else refuse(a.item.name, r.conflict ? undefined : r.error);
+      } else if (a.type === 'relink') {
+        await putLink({
+          accountId: user.id,
+          table: a.item.table,
+          localId: a.item.id,
+          remoteId: a.remote.id,
+          revision: a.remote.revision,
+          syncedHash: a.item.hash,
+        });
       } else if (a.type === 'update') {
         const r = await b.saveRecord({
           id: a.link.remoteId,

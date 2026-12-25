@@ -48,6 +48,7 @@ export interface AccountLink {
 
 type SyncAction =
   | { type: 'create'; item: LocalItem }
+  | { type: 'relink'; item: LocalItem; remote: RemoteRecord }
   | { type: 'update'; item: LocalItem; link: AccountLink; remote: RemoteRecord }
   | { type: 'pull'; item: LocalItem; link: AccountLink; remote: RemoteRecord }
   | { type: 'conflict'; item: LocalItem; link: AccountLink; remote: RemoteRecord }
@@ -64,6 +65,14 @@ export function contentHash(body: unknown): string {
   }
   return (h >>> 0).toString(16).padStart(8, '0') + s.length.toString(16);
 }
+
+/** JSON text with sorted keys: the server does not keep key order. */
+const canonical = (v: unknown): string =>
+  JSON.stringify(v, (_k, x: unknown) =>
+    x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : x,
+  ) ?? '';
 
 const linkKey = (table: string, id: string) => `${table}:${id}`;
 
@@ -88,11 +97,19 @@ export function planSync(
   const byRemote = new Map(remotes.map((r) => [r.id, r]));
   // `unreadable` holds `<table>:<id>` keys: those rows are here, so they are never taken as deleted.
   const present = new Set([...locals.map((i) => linkKey(i.table, i.id)), ...unreadable]);
+  // Records no link points at: one equal to an unlinked item is its upload whose reply was lost.
+  const linked = new Set(mine.map((l) => l.remoteId));
+  const loose = remotes.filter((r) => !r.deletedAt && !linked.has(r.id));
   for (const item of locals) {
     const link = byLocal.get(linkKey(item.table, item.id));
     if (link?.deviceOnly || (!link && kept.has(linkKey(item.table, item.id)))) continue;
     if (!link?.remoteId) {
-      actions.push({ type: 'create', item });
+      const at = loose.length ? canonical(item.body) : '';
+      const i = loose.findIndex(
+        (r) => TABLE_OF[r.kind] === item.table && canonical(r.body) === at,
+      );
+      if (i >= 0) actions.push({ type: 'relink', item, remote: loose.splice(i, 1)[0] });
+      else actions.push({ type: 'create', item });
       continue;
     }
     const remote = byRemote.get(link.remoteId);
@@ -103,6 +120,8 @@ export function planSync(
     const changedHere = item.hash !== link.syncedHash;
     const changedThere = remote.revision !== link.revision;
     if (changedHere && !changedThere) actions.push({ type: 'update', item, link, remote });
+    else if (changedHere && changedThere && canonical(remote.body) === canonical(item.body))
+      actions.push({ type: 'relink', item, remote });
     else if (changedHere && changedThere) actions.push({ type: 'conflict', item, link, remote });
     else if (changedThere) actions.push({ type: 'pull', item, link, remote });
   }
