@@ -88,6 +88,8 @@ function Chat() {
   const [text, setText] = useState('');
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    // Enter reaches here while the button is disabled: keep the text until the assistant can take it.
+    if (busy) return;
     const v = text;
     setText('');
     void send(v);
