@@ -22,6 +22,7 @@ import type { Project } from '../core/project';
 import type { LocalTemplate } from '../core/catalog/local';
 import { db, getSetting, savedRows, setSetting } from './db';
 import { encodePicture, type PictureEncoder } from './images';
+import { readLocal, writeLocal } from './localPrefs';
 import { onSavedChange, takeDirty } from './events';
 import { t } from '@furniture-builder/i18n';
 
@@ -71,6 +72,9 @@ const STATUS_KEY = 'backup-status';
 /** Paths in the chosen folder that backups leave alone: the user chose to keep them when choosing the folder. */
 const KEPT_KEY = 'backup-kept';
 const PERSIST_ASKED_KEY = 'persist-asked';
+/** In localStorage, written at once: a saved change no backup has taken yet. A new value per change. */
+const DUE_KEY = 'furniture-builder:backup-due';
+const due = () => readLocal(DUE_KEY, (v) => v, null);
 
 export interface StorageState {
   /** The browser offers persistent storage at all. */
@@ -415,6 +419,7 @@ async function backUp(): Promise<BackupStatus> {
   const h = await folder();
   if (!h) return record({ at, items: 0, error: t('No backup folder chosen.') });
   try {
+    const taken = due();
     if ((await h.queryPermission?.({ mode: 'readwrite' })) === 'prompt')
       return record({ at, items: 0, error: t('Allow the backup folder again to back up.') });
     // Only the rows saved since the last backup are read (ADR-235); the first backup of a visit reads everything,
@@ -425,6 +430,8 @@ async function backUp(): Promise<BackupStatus> {
       files = await fullFiles();
       await writeFolder(h, files);
     }
+    // A change saved while this backup ran stays due.
+    if (due() === taken) writeLocal(DUE_KEY, null);
     return record({ at, items: files.length });
   } catch (e) {
     cache = undefined; // the next backup reads everything again
@@ -461,9 +468,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
  */
 export function startAutoBackup(delayMs = 4000, blocked: () => void = () => {}): () => void {
   let told = false;
-  return onSavedChange((c) => {
-    if (c.table === 'settings') return;
-    void askPersistOnce();
+  const later = () => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const s = await folderState();
@@ -474,6 +479,14 @@ export function startAutoBackup(delayMs = 4000, blocked: () => void = () => {}):
         blocked();
       }
     }, delayMs);
+  };
+  // The app closed before the last change was backed up.
+  if (due()) later();
+  return onSavedChange((c) => {
+    if (c.table === 'settings') return;
+    void askPersistOnce();
+    writeLocal(DUE_KEY, `${Date.now()}-${Math.random()}`);
+    later();
   });
 }
 
