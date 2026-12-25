@@ -6516,6 +6516,10 @@ p > .info-tip {
   position: absolute;
   transform: translate(-50%, -50%);
 }
+.straighten-handle[aria-pressed='true'] {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
 
 /* Gaps page (ADR-101) ----------------------------------------------------- */
 .gaps-page {

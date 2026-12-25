@@ -47,8 +47,8 @@ export const ru_viewer = {
   'Top-left corner of the wall: drag, or use the arrow keys':
     'Верхний левый угол стены: перетащите или используйте клавиши со стрелками',
   'Straighten the photo on {wall}': 'Выровнять фото: {wall}',
-  'Drag the four handles onto the corners of the wall in the photo. The part inside is straightened to fill the wall picture.':
-    'Перетащите четыре маркера на углы стены на фото. Часть внутри выпрямляется и заполняет картинку стены.',
+  'Drag the four handles onto the corners of the wall in the photo, or tap a handle and then its new spot. The part inside is straightened to fill the wall picture.':
+    'Перетащите четыре маркера на углы стены на фото или нажмите на маркер, а затем на его новое место. Часть внутри выпрямляется и заполняет картинку стены.',
   'Photo on {wall}': 'Фото: {wall}',
   "The corners cross or lie in a line. Put them on the wall's four corners in order.":
     'Углы пересекаются или лежат на одной линии. Поставьте их на четыре угла стены по порядку.',
