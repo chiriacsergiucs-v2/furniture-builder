@@ -2,6 +2,7 @@
  * Accounts, account records and share links: the shapes the app and the backend agree on (ADR-128, ADR-132). Pure;
  * the network lives in `src/online` (ADR-126).
  */
+import { t } from '@furniture-builder/i18n';
 
 export interface AccountUser {
   id: string;
@@ -56,6 +57,18 @@ export interface SharedItem {
   body: unknown;
   bodySchema: number;
   updatedAt: string;
+}
+
+/** An error whose message is already translated and plain enough to show. */
+export class UserError extends Error {}
+
+/** What the screen says for a caught error: never the provider's or the browser's own text (audit 2026-12-24, P5-42). */
+export function plainError(e: unknown): string {
+  if (e instanceof UserError) return e.message;
+  const m = e instanceof Error ? `${e.name} ${e.message}` : '';
+  return /fetch|network|failed to|import|abort|timeout|timed out/i.test(m)
+    ? t('Check your connection and try again.')
+    : t('Something went wrong. Try again.');
 }
 
 export type AuthResult = { ok: true; user: AccountUser } | { ok: false; error: string };

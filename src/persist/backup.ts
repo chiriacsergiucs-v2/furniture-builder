@@ -419,11 +419,12 @@ async function backUp(): Promise<BackupStatus> {
     }
     return record({ at, items: files.length });
   } catch (e) {
+    console.error('backup failed', e);
     cache = undefined; // the next backup reads everything again
     return record({
       at,
       items: 0,
-      error: t('Backup failed: {why}', { why: (e as Error).message || t('unknown error') }),
+      error: t('Backup failed. Check the backup folder and free disk space, then try again.'),
     });
   }
 }

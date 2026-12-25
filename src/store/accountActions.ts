@@ -1,4 +1,4 @@
-import type { AccountUser, AuthResult } from '../core/account';
+import { plainError, type AccountUser, type AuthResult } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
 import { online, rememberAccount, useAccount } from './accountStore';
@@ -31,7 +31,26 @@ const authParams = () =>
   typeof location !== 'undefined' &&
   (/[?&]code=/.test(location.search) ||
     /access_token=|#reset-password/.test(location.hash) ||
-    /[?&]error_description=/.test(location.search));
+    /[?#&]error_description=/.test(location.search + location.hash));
+
+let waiting: (() => void) | null = null;
+/** The session could not be checked offline: check it once when the connection returns. */
+function retryWhenOnline(): void {
+  if (typeof window === 'undefined') return;
+  if (waiting) window.removeEventListener('online', waiting);
+  waiting = () => void initAccount();
+  window.addEventListener('online', waiting, { once: true });
+}
+
+/** Why the sign-in service sent the app back with an error, if it did. */
+function returnError(): 'expired' | 'other' | null {
+  if (typeof location === 'undefined') return null;
+  const all = location.search + location.hash;
+  if (!/[?#&]error_description=/.test(all)) return null;
+  return /[?#&]error_code=otp_expired|[?#&]error_description=[^&#]*expired/i.test(all)
+    ? 'expired'
+    : 'other';
+}
 
 /**
  * At start: a remembered account shows at once (no request); then, or when coming back from Google or a reset link,
@@ -45,14 +64,19 @@ export async function initAccount(): Promise<void> {
     const user = await c.currentUser();
     if (user) await started(user);
     else if (typeof navigator === 'undefined' || navigator.onLine !== false) rememberAccount(null);
-    if (typeof location !== 'undefined' && location.hash === '#reset-password')
-      st().setDialog('reset');
-    if (typeof location !== 'undefined' && /[?&]error_description=/.test(location.search))
+    else retryWhenOnline();
+    const failed = returnError();
+    if (failed === 'expired')
+      st().set({ dialog: 'forgot', error: t('This link has expired. Ask for a new one.') });
+    else if (failed && !user)
       st().set({ dialog: 'sign-in', error: t('Google sign-in did not finish. Try again.') });
+    else if (typeof location !== 'undefined' && location.hash === '#reset-password')
+      st().setDialog('reset');
     if (typeof history !== 'undefined' && authParams())
       history.replaceState(null, '', `${location.pathname}#projects`);
   } catch {
     /* offline or not set up: the remembered account stays */
+    retryWhenOnline();
   }
 }
 
@@ -63,7 +87,7 @@ async function run(f: () => Promise<AuthResult | { ok: true } | { ok: false; err
     if (!r.ok) st().set({ error: r.error });
     return r;
   } catch (e) {
-    const error = (e as Error).message || t('Check your connection and try again.');
+    const error = plainError(e);
     st().set({ error });
     return { ok: false as const, error };
   } finally {
@@ -94,7 +118,7 @@ export async function continueWithGoogle(): Promise<void> {
   const r = await run(async () => (await online()).signInWithGoogle());
   if (r.ok) {
     // A fake backend signs in at once; Supabase leaves the page.
-    const user = await (await online()).currentUser();
+    const user = await (await online()).currentUser().catch(() => null);
     if (user) {
       await started(user);
       st().setDialog(null);
@@ -132,8 +156,9 @@ export async function signOut(removeCopies = false): Promise<void> {
           { n: stayed },
         ),
       });
-  } catch {
-    /* offline: forget the session here anyway */
+  } catch (e) {
+    // The session is forgotten here anyway; what did not finish is said.
+    useUi.getState().setNotice({ ok: false, text: plainError(e) });
   } finally {
     rememberAccount(null);
     st().set({ busy: false, dialog: null });
@@ -165,7 +190,7 @@ export async function exportMyData(): Promise<void> {
     Object.assign(document.createElement('a'), { href: url, download: z.name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (e) {
-    st().set({ error: (e as Error).message });
+    st().set({ error: plainError(e) });
   } finally {
     st().set({ busy: false });
   }

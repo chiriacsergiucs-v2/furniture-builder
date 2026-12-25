@@ -295,4 +295,16 @@ export const ru_account = {
     'У вас слишком много ссылок для доступа. Закройте часть из них и повторите.',
   'This link was opened too many times in the last hour. Try again later.':
     'Эту ссылку открывали слишком много раз за последний час. Повторите позже.',
+  'Choose a password different from the old one.':
+    'Выберите пароль, отличный от прежнего.',
+  'This password is too short or too weak. Choose a longer one.':
+    'Пароль слишком короткий или слабый. Выберите подлиннее.',
+  'Enter a valid email address.':
+    'Введите правильный адрес электронной почты.',
+  'This item was already removed for good. It cannot be restored.':
+    'Этот элемент уже удалён окончательно. Восстановить его нельзя.',
+  'The sign-in could not be ended on the server. Check your connection and try again.':
+    'Не удалось завершить вход на сервере. Проверьте подключение и попробуйте снова.',
+  'Some copies of your account’s items could not be removed from this device.':
+    'Некоторые копии элементов аккаунта не удалось удалить с этого устройства.',
 } satisfies Record<string, string>;

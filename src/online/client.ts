@@ -1,5 +1,7 @@
 import {
   newShareId,
+  plainError,
+  UserError,
   trashList,
   type AccountUser,
   type TrashedRecord,
@@ -70,7 +72,7 @@ export async function getBackend(): Promise<Backend> {
   if (backend) return backend;
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!onlineConfigured(url) || !key) throw new Error(t('Accounts are not set up in this build.'));
+  if (!onlineConfigured(url) || !key) throw new UserError(t('Accounts are not set up in this build.'));
   const { supabaseBackend } = await import('./supabase');
   backend = supabaseBackend(url!, key, appUrl());
   return backend;
@@ -508,7 +510,7 @@ async function syncOnce(): Promise<void> {
         String(e).includes(t('Check your connection and try again.'))
           ? 'offline'
           : 'error',
-      error: (e as Error).message,
+      error: plainError(e),
     });
   }
 }
@@ -650,7 +652,8 @@ export async function restoreFromTrash(id: string): Promise<void> {
   const b = await getBackend();
   const records = await b.listRecords();
   const rec = records.find((r) => r.id === id);
-  if (!rec) return;
+  if (!rec)
+    throw new UserError(t('This item was already removed for good. It cannot be restored.'));
   await b.trashRecord(id, false);
   const pics = imageIdsIn(rec.body, new Set());
   if (pics.size)
@@ -664,12 +667,9 @@ export async function restoreFromTrash(id: string): Promise<void> {
 
 // ---- Sign-in (ADR-134, ADR-135, ADR-136) -----------------------------------------------------------------------------
 
+/** Throws when the session cannot be checked (a weak network): null means signed out. */
 export async function currentUser(): Promise<AccountUser | null> {
-  try {
-    return await (await getBackend()).currentUser();
-  } catch {
-    return null;
-  }
+  return (await getBackend()).currentUser();
 }
 export const signIn = async (email: string, password: string): Promise<AuthResult> =>
   (await getBackend()).signInWithPassword(email, password);
@@ -699,28 +699,38 @@ export async function signOut(accountId: string, removeCopies = false): Promise<
 
 async function removeAndSignOut(accountId: string, removeCopies: boolean): Promise<number> {
   let stayed = 0;
+  let removalFailed = false;
   if (removeCopies) {
-    const ls = await links(accountId);
-    const { items, unreadable } = await localItems();
-    const here = new Map(items.map((i) => [`${i.table}:${i.id}`, i]));
-    for (const l of ls) {
-      if (!l.remoteId) continue;
-      if (l.table !== 'images') {
-        const key = `${l.table}:${l.localId}`;
-        const item = here.get(key);
-        // A row this app cannot read is never deleted (ADR-012).
-        if (unreadable.has(key) || (item && item.hash !== l.syncedHash)) {
-          stayed++;
-          continue;
+    try {
+      const ls = await links(accountId);
+      const { items, unreadable } = await localItems();
+      const here = new Map(items.map((i) => [`${i.table}:${i.id}`, i]));
+      for (const l of ls) {
+        if (!l.remoteId) continue;
+        if (l.table !== 'images') {
+          const key = `${l.table}:${l.localId}`;
+          const item = here.get(key);
+          // A row this app cannot read is never deleted (ADR-012).
+          if (unreadable.has(key) || (item && item.hash !== l.syncedHash)) {
+            stayed++;
+            continue;
+          }
         }
+        if (l.table === 'designs') await deleteDesign(l.localId);
+        else if (l.table === 'templates') await deleteTemplate(l.localId);
+        await dropLink(l);
       }
-      if (l.table === 'designs') await deleteDesign(l.localId);
-      else if (l.table === 'templates') await deleteTemplate(l.localId);
-      await dropLink(l);
+    } catch (e) {
+      console.error('could not remove the account’s copies', e);
+      removalFailed = true;
     }
   }
   await (await getBackend()).signOut();
   setStatus({ state: 'idle', waiting: 0, conflicts: [], items: {}, elsewhere: [] });
+  if (removalFailed)
+    throw new UserError(
+      t('Some copies of your account’s items could not be removed from this device.'),
+    );
   return stayed;
 }
 
@@ -758,7 +768,7 @@ export async function createShare(
   try {
     return { ok: true, share: await b.createShare(link.remoteId, newShareId()) };
   } catch (e) {
-    return { ok: false, error: (e as Error).message };
+    return { ok: false, error: plainError(e) };
   }
 }
 
@@ -771,7 +781,7 @@ export async function listShares(): Promise<(ShareLink & { name: string })[]> {
 export const stopShare = async (id: string) => (await getBackend()).stopShare(id);
 /** The local item's record id in the current account, for "Shared links" per item. */
 export async function remoteIdOf(table: LocalTable, localId: string): Promise<string | undefined> {
-  const user = await currentUser();
+  const user = await currentUser().catch(() => null);
   return user ? (await loadAccountLink(user.id, table, localId))?.remoteId : undefined;
 }
 
@@ -793,7 +803,7 @@ export async function openShare(
       ok: false,
       error: offline
         ? t('You are offline. Open this link when you are back online.')
-        : (e as Error).message,
+        : plainError(e),
     };
   }
 }
@@ -804,7 +814,7 @@ export async function openShare(
 export async function exportMyData(): Promise<{ blob: Blob; name: string }> {
   const b = await getBackend();
   const user = await b.currentUser();
-  if (!user) throw new Error(t('Sign in first.'));
+  if (!user) throw new UserError(t('Sign in first.'));
   const enc = new TextEncoder();
   const records = await b.listRecords();
   const shares = await b.listShares();
@@ -853,7 +863,7 @@ export async function askAssistant(
   } catch (e) {
     return {
       ok: false,
-      error: e instanceof Error ? e.message : t('Something went wrong. Try again.'),
+      error: plainError(e),
     };
   }
 }

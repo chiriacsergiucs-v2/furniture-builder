@@ -1,7 +1,7 @@
 // The account dialog's states (ADR-136), split from Account.tsx so they load on first use (ADR-222).
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { t, type Key } from '@furniture-builder/i18n';
-import { trashDaysLeft, type TrashedRecord } from '../core/account';
+import { plainError, trashDaysLeft, type TrashedRecord } from '../core/account';
 import {
   continueWithGoogle,
   createAccount,
@@ -529,11 +529,7 @@ function SharedLinks() {
                 try {
                   await (await online()).stopShare(s.id);
                 } catch (e) {
-                  setError(
-                    e instanceof Error && e.message
-                      ? e.message
-                      : t('Check your connection and try again.'),
-                  );
+                  setError(plainError(e));
                 }
                 setRound((n) => n + 1);
               }}
@@ -600,9 +596,7 @@ function AccountTrash() {
       await (await online()).restoreFromTrash(r.id);
       setRestored(r.name);
     } catch (e) {
-      setError(
-        e instanceof Error && e.message ? e.message : t('Check your connection and try again.'),
-      );
+      setError(plainError(e));
     }
     setBusy(false);
     setRound((n) => n + 1);
