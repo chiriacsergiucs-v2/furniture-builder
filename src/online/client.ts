@@ -179,6 +179,20 @@ async function localItems(): Promise<{ items: LocalItem[]; unreadable: Set<strin
   return { items, unreadable };
 }
 
+/** The stored row's hash now, as `localItems` computes it; undefined when the row is gone. */
+async function rowHash(table: LocalTable, id: string): Promise<string | undefined> {
+  if (table === 'designs') {
+    const r = (await designRows()).find((x) => x.id === id);
+    return r && contentHash(repairTwoFaced(r).design);
+  }
+  if (table === 'templates') {
+    const r = (await templateRows()).find((x) => x.id === id);
+    return r && contentHash(repairTwoFaced(r).template);
+  }
+  const img = (await imageRows([id]))[0];
+  return img && contentHash(imageBody(img));
+}
+
 const links = (accountId: string) => accountLinksOf(accountId);
 const putLink = (l: AccountLink) => saveAccountLink(l);
 const dropLink = (l: AccountLink) => deleteAccountLink(l);
@@ -318,6 +332,11 @@ async function syncOnce(): Promise<void> {
       } else if (a.type === 'pull') {
         // Edits not stored yet: left for the next save, which then differs on both sides and keeps both (G-226).
         if (editor?.unsaved(a.item.table, a.item.id, a.item.hash)) continue;
+        // `locals` was read before the network calls: a row saved or deleted since is planned again (P1-07).
+        if ((await rowHash(a.item.table, a.item.id)) !== a.item.hash) {
+          again = true;
+          continue;
+        }
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
         if (!stored) continue;
         if (editor && !editor.pulled(a.item.table, a.item.id, stored, a.item.hash)) {

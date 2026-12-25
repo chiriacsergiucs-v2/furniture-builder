@@ -74,3 +74,22 @@ describe('a pull and the open editor (P1-06)', () => {
     expect(server.records.size).toBe(2);
   });
 });
+
+describe('an edit saved while a sync runs (P1-07)', () => {
+  it('is not overwritten by the pull', async () => {
+    const { d, b } = await changedElsewhere();
+    const list = b.listRecords.bind(b);
+    let saved = false;
+    b.listRecords = async () => {
+      // After the local rows were read, before the pull stores.
+      await new Promise((r) => setTimeout(r, 20));
+      if (!saved) {
+        saved = true;
+        await saveDesign({ ...d, name: 'Saved during the sync' });
+      }
+      return list();
+    };
+    await client.sync();
+    expect(await rowNames()).toEqual(['Other device (from your account)', 'Saved during the sync']);
+  });
+});
