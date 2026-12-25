@@ -304,7 +304,7 @@ rejected ones (ADR-063).
 
 - **3D preview, select by click** (ADR-014)
 - **Exploded 3D view** (ADR-014)
-- **Realistic look** — Board finishes, room light and soft shadows. (ADR-067)
+- **Realistic render** — A rendered picture shows board finishes, room light and soft shadows. (ADR-067, ADR-068)
 - **Render a photo-quality picture** — Saved as PNG; best on a laptop, a phone may be slow. (ADR-068)
 - **Export scene (.glb)** — The 3D scene with its boards and their pictures as one binary glTF file, for Blender or another renderer; made on this device. (ADR-206)
 - **WebGPU rendering** — Render uses the WebGPU path tracer when the device has WebGPU, WebGL 2 otherwise. (ADR-208)

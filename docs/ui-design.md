@@ -136,12 +136,11 @@ the solid action.
 **Drawings.** Unchanged geometry (ADR-004 / 0014); colours via tokens so they follow the theme (A12). Print sheet
 unchanged.
 
-**3D look and Render (ADR-067, ADR-068, 2026-10-24).** The 3D toolbar adds **Look** (`.segmented.small`:
-_Simple · Realistic_, kept in `localStorage` `fb:look`; Realistic by default at ≥ 1024 px) and a **Render** button
-(camera icon) that opens _Render a picture_: size segmented, hint, a `.status.saving` progress line, the picture in
-`.render-frame`, Start / Cancel / Render again / **Save PNG** in the footer, and an error alert when WebGL 2 is
-missing. In Realistic the selection is the green tint only (no outline). Materials gains **Finish** (_Matte · Satin ·
-Gloss_) under _Has grain_.
+**Render (ADR-067, ADR-068, 2026-10-24).** The 3D toolbar has a **Render** button (camera icon) that opens _Render a
+picture_: size segmented, hint, a `.status.saving` progress line, the picture in `.render-frame`, Start / Cancel /
+Render again / **Save PNG** in the footer, and an error alert when WebGL 2 is missing. The realistic look is used for
+renders only: the selection there is the green tint (no outline). The 3D view has no Look switch. Materials has
+**Finish** (_Matte · Satin · Gloss_) under _Has grain_.
 
 **Shell and editor modes (ADR-078, ADR-079, 2026-10-24).** These replace the top bar and the phone action bar
 described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesign-audit.md`.
