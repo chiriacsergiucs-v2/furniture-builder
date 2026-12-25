@@ -40,7 +40,7 @@ export const useWallLive = () => live.use();
  * Dragging a room wall across the floor in the 3D view (ADR-308). The pointer is turned into a point on the floor
  * plane (y = 0); the wall moves by its displacement along the wall's inward normal (as the plan's handle), in 10 mm
  * steps, whole mm with Alt. Each change is `editRoomWall('move', …)` from the room as it was at the press, amending
- * one undo step. Esc, a second finger or a cancelled pointer put the base room back. The camera does not orbit.
+ * one undo step. Esc, a second finger or a cancelled pointer put the project and its history back. The camera does not orbit.
  */
 export function useWallDrag() {
   const camera = useThree((s) => s.camera);
@@ -102,9 +102,10 @@ export function useWallDrag() {
         by = v;
         made ||= v !== 0;
       };
+      const undoDrag = useDesign.getState().markRoomDrag();
+      // The project and its history as before the press; nothing to put back when nothing was committed.
       const restore = () => {
-        // The base room back, in the same undo step; nothing to put back when nothing was committed.
-        if (made) useDesign.getState().editRoomWall('move', wall, 0, { base, amend: true });
+        if (made) undoDrag();
       };
       live.set({ wall, by: 0, len, why: null });
       const onMove = (ev: PointerEvent) => {
@@ -116,7 +117,10 @@ export function useWallDrag() {
         apply(onFloor(ev.clientX, ev.clientY) ?? last);
       };
       const onUp = (ev: PointerEvent) => {
-        if (ev.pointerId === pointerId) end();
+        if (ev.pointerId !== pointerId) return;
+        // Released where it began: no change, so no undo step.
+        if (by === 0) restore();
+        end();
       };
       const cancel = (ev: Event) => {
         if (ev instanceof PointerEvent) {
