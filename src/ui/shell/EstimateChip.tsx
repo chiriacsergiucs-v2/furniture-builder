@@ -5,12 +5,15 @@ import { useDesign } from '../../store/designStore';
 import { useUi } from '../../store/uiStore';
 import { useEstimate } from '../useEstimate';
 
+/** The chip is not watched while editing, so its sheet layout waits for a pause (audit P6-14). */
+const CHIP_DELAY = 1500;
+
 /**
  * The running cost estimate (ADR-172): what the Shopping list shows, in the header (a phone: the mode row, amount
  * only). Tapping it opens Cut List › Shopping list.
  */
 export function EstimateChip({ compact = false }: { compact?: boolean }) {
-  const { est, currency, priceState } = useEstimate();
+  const { est, currency, priceState } = useEstimate(CHIP_DELAY);
   const setMode = useUi((s) => s.setMode);
   const setTab = useDesign((s) => s.setTab);
   const none =

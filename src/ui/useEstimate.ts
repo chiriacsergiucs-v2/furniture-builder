@@ -40,7 +40,10 @@ interface EstimateView {
   sheets: Map<string, number> | null;
 }
 
-export function useEstimate(): EstimateView {
+export function useEstimate(
+  /** How long the parts must rest before the sheets are laid out again, ms (audit P6-14). */
+  delay?: number,
+): EstimateView {
   const view = useView();
   const runParts = useDesign((s) =>
     s.project && !s.editingItemId ? s.project.runParts : undefined,
@@ -87,7 +90,7 @@ export function useEstimate(): EstimateView {
     () => pricedRunPanels(runParts, runProducts, runPriced),
     [runParts, runProducts, runPriced],
   );
-  const n = useNesting(true, onProducts);
+  const n = useNesting(true, onProducts, delay);
   const sheets = useMemo(() => (n.status === 'done' ? sheetsToBuy(n.results) : null), [n]);
   const lines = useMemo(
     () =>
