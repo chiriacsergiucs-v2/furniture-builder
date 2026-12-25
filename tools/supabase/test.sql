@@ -94,7 +94,20 @@ end $$;
 reset role;
 update public.records set deleted_at = now() - interval '8 days' where id = (select id from t_ids where k = 'r2');
 set role authenticated;
+-- Both functions run as the database owner, so only their owner filter keeps other accounts out (audit P6-05): B can
+-- neither purge A's old trash, nor restore it, nor trash A's live record.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 do $$ begin
+  if public.purge_trash() <> 0 then raise exception 'B purged A''s trash'; end if;
+end $$;
+select public.trash_record((select id from t_ids where k = 'r2'), false);
+select public.trash_record((select id from t_ids where k = 'r1'), true);
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  if not exists (select 1 from public.records where id = (select id from t_ids where k = 'r2') and deleted_at is not null)
+    then raise exception 'B purged or restored A''s trash'; end if;
+  if not exists (select 1 from public.records where id = (select id from t_ids where k = 'r1') and deleted_at is null)
+    then raise exception 'B trashed A''s record'; end if;
   if public.purge_trash() <> 1 then raise exception 'old trash not purged'; end if;
 end $$;
 
