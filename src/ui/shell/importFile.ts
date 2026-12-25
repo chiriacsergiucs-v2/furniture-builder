@@ -88,12 +88,18 @@ export async function importDocument(input: unknown, name?: string): Promise<Imp
         message: {
           ok: false,
           text: isProject
-            ? t('That file is not a valid project: {errors}.', {
-                errors: errs.slice(0, 3).join('; '),
-              })
-            : t('That file is not a valid design: {errors}.', {
-                errors: errs.slice(0, 3).join('; '),
-              }),
+            ? t(
+                'That file is not a valid project: it is damaged or was made by a newer version of the app. Update the app or save the file again, then import it. Details: {errors}.',
+                {
+                  errors: errs.slice(0, 3).join('; '),
+                },
+              )
+            : t(
+                'That file is not a valid design: it is damaged or was made by a newer version of the app. Update the app or save the file again, then import it. Details: {errors}.',
+                {
+                  errors: errs.slice(0, 3).join('; '),
+                },
+              ),
         },
       };
     // Pictures carried in the file go to this device (ADR-048); a bad one is reported, the file still opens.
