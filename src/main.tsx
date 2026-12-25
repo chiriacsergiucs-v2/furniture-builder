@@ -56,8 +56,19 @@ async function start(): Promise<void> {
 }
 void start();
 
-// Offline support. New versions wait for the user instead of reloading mid-edit.
+// Offline support. New versions wait for the user instead of reloading mid-edit. Only the tab where `Update now` was
+// clicked reloads, after its edits are written; another tab keeps running and reloads on its own click.
+let updateClicked = false;
+let newWorkerActive = false;
+async function reloadAfterSaving() {
+  const { flushAutosave } = await import('./store/autosave');
+  await flushAutosave().finally(() => window.location.reload());
+}
 const updateSW = registerSW({
+  onNeedReload() {
+    newWorkerActive = true;
+    if (updateClicked) void reloadAfterSaving();
+  },
   onNeedRefresh() {
     const bar = document.createElement('div');
     bar.className = 'toast';
@@ -70,7 +81,12 @@ const updateSW = registerSW({
       type: 'button',
       className: 'btn primary sm',
     });
-    btn.onclick = () => updateSW(true);
+    btn.onclick = () => {
+      updateClicked = true;
+      // Already taken over from another tab: no worker is waiting, so reload directly.
+      if (newWorkerActive) void reloadAfterSaving();
+      else void updateSW();
+    };
     bar.append(btn);
     document.body.append(bar);
   },
