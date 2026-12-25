@@ -3,7 +3,8 @@
 Furniture Builder is a phone-first, offline PWA (`chiriacsergiucs-v2/furniture-builder`, live at
 https://chiriacsergiucs-v2.github.io/furniture-builder/). You design casework by dividing a front
 elevation into spaces, see it in 3D, and get a grouped cut list with edge-band notation, sheet layouts and a
-hardware schedule. There is no backend. Prefer the smallest slice that works.
+hardware schedule. The app needs no backend; `supabase/` is the opt-in online backend
+(ADR-126, ADR-239). Prefer the smallest slice that works.
 
 Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-context.md`.
 
