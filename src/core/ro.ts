@@ -494,7 +494,7 @@ const isMessageParam = (key: string, name: string): boolean =>
  * `WARNING_RO`; its key and params are looked up and the Romanian text for that key is printed with the params, a
  * param that is itself such a message (a reason) the same way, and a data word (a part label) is taken back to its
  * English text and printed in the print language (G-516). A message with no entry is printed as it is, in the
- * app language; `tests/warning-print.test.ts` keeps that from happening for the warnings the core makes.
+ * app language; `tests/warning-print.test.tsx` keeps that from happening for the warnings the core makes.
  */
 export function warningText(message: string, pieceNames?: ReadonlyMap<string, string>): string {
   const rec = recordedMessage(message);

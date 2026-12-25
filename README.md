@@ -7,7 +7,7 @@ Runs in the browser, works offline, keeps everything on your device.
 
 ## How it works
 
-1. **Projects · Catalog · Editor** (bottom bar on phones). **New** → **Start from** a catalog template (cabinets, chest,
+1. **Projects · Catalog · Editor · Cut List** (bottom bar on phones). **New** → **Start from** a catalog template (cabinets, chest,
    bookcase, sideboard, wardrobe, wall, blind, L-shaped and diagonal corners, kitchen modules, desks, tables, benches,
    beds), the **New piece** wizard, **Fill a wall**, **Fill the room**, a **Room preset**, or a **project** with several
    pieces.
@@ -188,7 +188,7 @@ rejected ones (ADR-063).
 - **Exact gaps between fronts** (ADR-006, ADR-196)
 - **Sliding doors** (ADR-037)
 - **Lift-up and drop-down flaps** (ADR-037, ADR-196)
-- **No doors or handles inside other doors** ()
+- **No doors or handles inside other doors**
 - **Front-only panels** — An integrated appliance door or a cover panel with no carcass. (ADR-036)
 
 #### Drawers
