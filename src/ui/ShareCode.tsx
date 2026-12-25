@@ -185,6 +185,9 @@ export function OpenFromCode({
             <textarea
               rows={5}
               value={text}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
               aria-invalid={!!error}
               onChange={(e) => {
                 setText(e.target.value);
