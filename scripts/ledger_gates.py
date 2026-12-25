@@ -43,5 +43,5 @@ def adr_problems(rel, num, status, text):
     return [
         f"{rel}:{i}: unchecked Done-when item in an implemented ADR names no G id"
         for i, line in enumerate(text.splitlines(), 1)
-        if re.match(r"\s*- \[ \]", line) and not re.search(r"\bG-\d{3}\b", line)
+        if re.match(r"\s*- \[ \]", line) and not re.search(r"\bG-\d{3,}\b", line)
     ]
