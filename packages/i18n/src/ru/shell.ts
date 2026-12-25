@@ -107,10 +107,10 @@ export const ru_shell = {
     'Шаблон проекта не удалось сохранить на этом устройстве.',
   'Project template “{name}” imported. Use it from Projects → Create from a project template.':
     'Шаблон проекта «{name}» импортирован. Используйте его в разделе Проекты → Создать из шаблона проекта.',
-  'That file is not a valid project: {errors}.':
-    'Этот файл не является корректным проектом: {errors}.',
-  'That file is not a valid design: {errors}.':
-    'Этот файл не является корректным изделием: {errors}.',
+  'That file is not a valid project: it is damaged or was made by a newer version of the app. Update the app or save the file again, then import it. Details: {errors}.':
+    'Этот файл не удалось открыть как проект: он повреждён или создан в более новой версии приложения. Обновите приложение или сохраните файл заново, затем импортируйте его. Подробности: {errors}.',
+  'That file is not a valid design: it is damaged or was made by a newer version of the app. Update the app or save the file again, then import it. Details: {errors}.':
+    'Этот файл не удалось открыть как изделие: он повреждён или создан в более новой версии приложения. Обновите приложение или сохраните файл заново, затем импортируйте его. Подробности: {errors}.',
   'Opened, but {problems}': 'Открыто, но {problems}',
   'That file could not be saved on this device.':
     'Этот файл не удалось сохранить на этом устройстве.',

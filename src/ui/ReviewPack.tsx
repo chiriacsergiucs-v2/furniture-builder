@@ -1,3 +1,4 @@
+import { downloadBlob } from '../shared/download';
 import { useEffect, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { pictureHolders } from '../core/project';
@@ -13,10 +14,7 @@ import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/pri
 
 /** Save bytes as a file on the device. */
 function save(name: string, bytes: Uint8Array) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(name, new Blob([bytes as BlobPart], { type: 'application/zip' }));
 }
 
 /**

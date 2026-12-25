@@ -1,3 +1,4 @@
+import { downloadBlob } from '../shared/download';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import type { RenderJob } from '../viewer/pathtrace';
@@ -108,14 +109,7 @@ export function RenderDialog({
     }
   };
 
-  const save = (png: Blob) => {
-    const url = URL.createObjectURL(png);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = renderFileName(name);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const save = (png: Blob) => downloadBlob(renderFileName(name), png);
 
   const busy = state.kind === 'rendering';
   const footer = !supported ? null : (

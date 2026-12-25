@@ -1,3 +1,4 @@
+import { downloadBlob } from '../shared/download';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { checkGltf } from '../core/model3d';
@@ -184,13 +185,10 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
         });
         return;
       }
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: file });
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      downloadBlob(file, new Blob([bytes], { type: 'model/gltf-binary' }), {
+        attach: true,
+        revokeMs: 30000,
+      });
       setNote({ ok: true, text: t('Download started: {name}.', { name: file }) });
       setLost(left);
     } catch (e) {

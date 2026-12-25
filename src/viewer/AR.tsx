@@ -263,6 +263,8 @@ const WALL_FRAMES = 30;
 let autoCorner: { corner: Spot; along: Spot } | null = null;
 /** The corner of the content the wall gap applies to, when placed by a room corner. */
 let placedCorner: ARPoint | null = null;
+/** The yaw the corner placement had: the walls' own axes, whatever turns follow. */
+let cornerYaw = 0;
 /** One-finger drag (ADR-218): the transient-input hit source, and the drag under way. */
 let touchSource: XRHitSource | null = null;
 let drag: { start: Placement; from: Vector3 | null } | null = null;
@@ -415,6 +417,7 @@ function onTap(cam: Vector3) {
     const c = cornerPlacement(l.bounds, autoCorner.corner, autoCorner.along, cam);
     if (c) {
       placedCorner = c.point;
+      cornerYaw = c.placement.yaw;
       place(withWallGap(c.placement, c.point, ui.gap), makeAnchor(hitNow, pose));
       return;
     }
@@ -432,6 +435,7 @@ function onTap(cam: Vector3) {
     const a = cornerAnchor;
     cornerAnchor = null;
     placedCorner = c.point;
+    cornerYaw = c.placement.yaw;
     place(withWallGap(c.placement, c.point, ui.gap), a);
     return;
   }
@@ -491,6 +495,9 @@ function restore() {
   invalidate();
 }
 
+/** A session is being set up: a second tap on `View in AR` does nothing. */
+let entering = false;
+
 /**
  * View in AR: an `immersive-ar` session with `hit-test` required and `dom-overlay` and `anchors` optional (`overlay`
  * holds the hints and buttons). Returns a message when it could not start; never throws.
@@ -498,7 +505,14 @@ function restore() {
 export async function enterAR(overlay: HTMLElement | null): Promise<string | null> {
   const l = live;
   const xr = xrSystem();
+<<<<<<< HEAD
   if (!l || !xr) return t('AR is not available on this device. Use the 3D view here, or try another device.');
+=======
+  if (!l || !xr) return t('AR is not available on this device.');
+  if (entering || session) return null;
+  entering = true;
+  let own: typeof session = null;
+>>>>>>> origin/claude/audit-fb-a14
   try {
     const s = await xr.requestSession('immersive-ar', {
       requiredFeatures: ['hit-test'],
@@ -510,7 +524,21 @@ export async function enterAR(overlay: HTMLElement | null): Promise<string | nul
       },
       ...(overlay ? { domOverlay: { root: overlay } } : {}),
     });
-    session = s;
+    session = own = s;
+    // Attached first: a session that ends while it is being set up is put back too.
+    s.addEventListener('end', function ended() {
+      s.removeEventListener('select', onSelect);
+      s.removeEventListener('selectstart', onSelectStart);
+      s.removeEventListener('selectend', onSelectEnd);
+      s.removeEventListener('end', ended);
+      if (session === s) restore();
+    });
+    // True once this session has ended: what was asked for since is cancelled.
+    const gone = () => {
+      if (session === s) return false;
+      if (!session) restore();
+      return true;
+    };
     // Sharper edges (ADR-213): the phone's native framebuffer size when it says what that is.
     const layer = (
       globalThis as { XRWebGLLayer?: { getNativeFramebufferScaleFactor?(s: unknown): number } }
@@ -520,6 +548,7 @@ export async function enterAR(overlay: HTMLElement | null): Promise<string | nul
     l.gl.xr.enabled = true;
     l.gl.xr.setReferenceSpaceType('local');
     await l.gl.xr.setSession(s as unknown as Parameters<typeof l.gl.xr.setSession>[0]);
+    if (gone()) return null;
     const viewer = await s.requestReferenceSpace('viewer');
     hitSource = (await s.requestHitTestSource?.({ space: viewer })) ?? null;
     // ADR-218: rays up-left and up-right of the centre find the two walls of a corner; a touch source for dragging.
@@ -543,6 +572,7 @@ export async function enterAR(overlay: HTMLElement | null): Promise<string | nul
       (await s
         .requestHitTestSourceForTransientInput?.({ profile: 'generic-touchscreen' })
         ?.catch(() => null)) ?? null;
+    if (gone()) return null;
     const features = s.enabledFeatures ?? [];
     depthOn = features.includes('depth-sensing') && s.depthUsage === 'cpu-optimized';
     if (features.includes('light-estimation') && s.requestLightProbe)
@@ -560,18 +590,14 @@ export async function enterAR(overlay: HTMLElement | null): Promise<string | nul
     s.addEventListener('select', onSelect);
     s.addEventListener('selectstart', onSelectStart);
     s.addEventListener('selectend', onSelectEnd);
-    s.addEventListener('end', function ended() {
-      s.removeEventListener('select', onSelect);
-      s.removeEventListener('selectstart', onSelectStart);
-      s.removeEventListener('selectend', onSelectEnd);
-      s.removeEventListener('end', ended);
-      restore();
-    });
     return null;
   } catch {
-    if (session) await session.end().catch(() => undefined);
-    restore();
+    // Only this call's own session is ended.
+    if (own && session === own) await own.end().catch(() => undefined);
+    if (!session || session === own) restore();
     return t('AR could not start on this device.');
+  } finally {
+    entering = false;
   }
 }
 
@@ -634,7 +660,7 @@ export function stepARWallGap(more: boolean) {
   const gap = ui.gap + (more ? GAP_STEP : -GAP_STEP);
   if (gap < 0 || gap > GAP_MAX) return;
   if (placement && ui.state === 'placed' && placedCorner) {
-    placement = withWallGap(placement, placedCorner, gap - ui.gap);
+    placement = withWallGap(placement, placedCorner, gap - ui.gap, cornerYaw);
     apply();
   }
   setUi({ gap });

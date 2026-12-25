@@ -87,7 +87,11 @@ export function useEstimate(
     [runParts, runProducts, runPriced],
   );
   const n = useNesting(true, onProducts, delay);
-  const sheets = useMemo(() => (n.status === 'done' ? sheetsToBuy(n.results) : null), [n]);
+  const sheets = useMemo(
+    // A design with errors is not laid out (ADR-018): the last layout's counts are not its own.
+    () => (!n.blocked && n.status === 'done' ? sheetsToBuy(n.results) : null),
+    [n],
+  );
   const lines = useMemo(
     () =>
       shoppingList({

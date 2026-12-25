@@ -1,3 +1,4 @@
+import { downloadBlob } from '../shared/download';
 import { plainError, type AccountUser, type AuthResult } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
@@ -186,9 +187,7 @@ export async function exportMyData(): Promise<void> {
   st().set({ busy: true, error: null });
   try {
     const z = await (await online()).exportMyData();
-    const url = URL.createObjectURL(z.blob);
-    Object.assign(document.createElement('a'), { href: url, download: z.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(z.name, z.blob);
   } catch (e) {
     st().set({ error: plainError(e) });
   } finally {
