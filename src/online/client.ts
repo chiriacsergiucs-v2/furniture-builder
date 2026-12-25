@@ -303,11 +303,20 @@ export function sync(): Promise<void> {
 }
 
 async function syncOnce(): Promise<void> {
-  const b = await getBackend();
-  const user = await b.currentUser();
-  if (!user) return;
-  setStatus({ state: 'syncing', error: undefined });
+  let user: AccountUser | null = null;
   try {
+    const b = await getBackend();
+    user = await b.currentUser();
+    if (!user) {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      setStatus(
+        offline
+          ? { state: 'offline', error: undefined }
+          : { state: 'error', error: t('Your session has ended. Sign in again.') },
+      );
+      return;
+    }
+    setStatus({ state: 'syncing', error: undefined });
     await editor?.flush();
     await b.purgeTrash().catch(() => 0);
     // Items that belong to another account on this device are not this account's to upload (ADR-142).
@@ -465,7 +474,7 @@ async function syncOnce(): Promise<void> {
     } else setStatus({ state: 'idle', lastSyncAt: new Date().toISOString() });
   } catch (e) {
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    await refreshStatus(user, status.conflicts, false).catch(() => {});
+    if (user) await refreshStatus(user, status.conflicts, false).catch(() => {});
     setStatus({
       state:
         offline ||
