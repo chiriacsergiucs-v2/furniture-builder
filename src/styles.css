@@ -221,6 +221,12 @@ button:disabled {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
+/* The bar and toasts are dark, where --link is about 1.95:1: ring in --accent (WCAG 1.4.11). Menus in the bar are
+   light and keep --link. */
+.bar :focus-visible:not(.menu-items *),
+.toast :focus-visible {
+  outline-color: var(--accent);
+}
 /* One heading scale (ADR-116): h1 24, h2 20, h3 17, all 600; below h3 a section label (`.list-head`, `.card-title`:
    13 px uppercase). One title per level on a screen: a dialog's title is its h2. */
 h1 {
