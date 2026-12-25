@@ -41,8 +41,16 @@ if (!device) throw new Error('No Android device: start an emulator or connect a 
 let page;
 /** The app's page; a new one after each start of the app. */
 async function attach() {
-  const view = await device.webView({ pkg: APP }, { timeout: 60_000 });
-  page = await view.page();
+  // By process: just after a restart, the page of the ended one is still listed.
+  page = await until(
+    'the page of the running app',
+    async () => {
+      const pid = Number(sh(`pidof ${APP}`));
+      const found = await device.webViews().find((v) => v.pid() === pid)?.page();
+      return found && (await found.evaluate(() => document.readyState === 'complete')) && found;
+    },
+    60_000,
+  );
   page.setDefaultTimeout(15_000);
   // Every start of the app counts, not only the last.
   logs.push(trackErrors(page));
