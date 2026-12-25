@@ -2358,7 +2358,7 @@ td.note {
 }
 .assembly .assembly-steps > li {
   border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  border-radius: var(--r);
   padding: var(--s-2) var(--s-3);
 }
 .assembly .assembly-steps > li.on {
@@ -7327,7 +7327,7 @@ ul.plain {
   gap: var(--s-2);
   padding: var(--s-2);
   border: 1px solid var(--line);
-  border-radius: var(--r-2);
+  border-radius: var(--r);
 }
 .set-head {
   display: flex;
@@ -7736,7 +7736,7 @@ fieldset.group-locked {
   margin: 0;
   padding: var(--s-1) var(--s-2);
   background: var(--surface);
-  border-radius: var(--r-1, 4px);
+  border-radius: var(--r-sm);
 }
 .wz-why {
   margin: var(--s-2) 0 0;
