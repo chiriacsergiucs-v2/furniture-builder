@@ -45,4 +45,24 @@ describe('merge keeps what names the two pieces (audit P1-02, P1-37, P1-38)', ()
       `${space}-d2/shelf/0`,
     ]);
   });
+
+  it('renames sinks and groups to the merged piece; a right sink keeps its place', () => {
+    const p = twins();
+    const [a, b] = p.items.map((i) => i.id);
+    const other = {
+      ...structuredClone(p.items[0]),
+      id: 'other',
+      position: { x: 5000, y: 0, z: 0 },
+    };
+    const res = merge({
+      ...p,
+      items: [...p.items, other],
+      sinks: [{ id: 's', baseId: b, w: 400, d: 400 }],
+      groups: [{ id: 'g', name: 'G', itemIds: [a, 'other'] }],
+    });
+    expect(res.issues).toEqual([]);
+    expect(res.project.sinks).toEqual([{ id: 's', baseId: res.mergedId, w: 400, d: 400, x: 700 }]);
+    expect(res.project.groups![0].itemIds).toEqual([res.mergedId, 'other']);
+    expect(validateProject(res.project)).toEqual([]);
+  });
 });

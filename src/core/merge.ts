@@ -6,7 +6,7 @@
  */
 import { t as tx } from '@furniture-builder/i18n';
 import { fr, mm, newId, SCHEMA_VERSION } from './design';
-import { rightInterior, rightSpaceIds } from './mergeCarry';
+import { carryRecords, recordIssues, rightInterior, rightSpaceIds } from './mergeCarry';
 import { mergeConnections } from './connections';
 import { placeItem, widthAxis } from './projectPlace';
 import { type Placement } from './placement';
@@ -78,7 +78,7 @@ function samePlacement(a?: Placement, b?: Placement): boolean {
 }
 
 /** Why `l` (on the left) and `r` (on its right, touching) cannot be merged. Empty = they can. */
-function issuesOf(l: ProjectItem, r: ProjectItem, lb: Box, rb: Box): string[] {
+function issuesOf(project: Project, l: ProjectItem, r: ProjectItem, lb: Box, rb: Box): string[] {
   const out: string[] = [];
   const pl = l.design.product,
     pr = r.design.product;
@@ -129,6 +129,7 @@ function issuesOf(l: ProjectItem, r: ProjectItem, lb: Box, rb: Box): string[] {
     JSON.stringify(l.design.settings) !== JSON.stringify(r.design.settings ?? l.design.settings)
   )
     out.push(tx('Their check settings differ.'));
+  out.push(...recordIssues(project, l, r));
   return out;
 }
 
@@ -155,7 +156,7 @@ export function mergeCandidates(project: Project, id: string): MergeCandidate[] 
     if (!after && !before) continue;
     const side: 'left' | 'right' = after === forward ? 'right' : 'left';
     const [l, r, lb, rb] = side === 'right' ? [me, it, mb, b] : [it, me, b, mb];
-    out.push({ item: it, side, issues: issuesOf(l, r, lb, rb) });
+    out.push({ item: it, side, issues: issuesOf(project, l, r, lb, rb) });
   }
   return out;
 }
@@ -262,7 +263,7 @@ export function mergeItems(
   // The two pieces' other connections go to the merged piece; the one between them goes (ADR-207).
   return {
     project: mergeConnections(
-      { ...project, items, ...(models ? { models } : {}) },
+      carryRecords({ ...project, items, ...(models ? { models } : {}) }, l, r, merged.id),
       [l.id, r.id],
       merged.id,
     ),

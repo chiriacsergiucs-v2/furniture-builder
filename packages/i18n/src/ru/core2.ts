@@ -516,6 +516,12 @@ export const ru_core2 = {
   'Only two cabinets can be merged (not corners, desks, frames, panels or panel sets).':
     'Объединить можно только два шкафа (не угловые, не столы, не каркасы, не щиты и не наборы щитов).',
   'They are turned differently.': 'Они повёрнуты по-разному.',
+  'They are in different groups; ungroup one first.':
+    'Они в разных группах; сначала разгруппируйте одну.',
+  'One keeps its own handles and the other follows the run handles.':
+    'У одного свои ручки, а другой использует ручки ряда.',
+  'A sink or hob cut-out cannot keep its place on the merged piece.':
+    'Вырез под мойку или варочную панель не может сохранить своё место на объединённом изделии.',
   'One of them is turned at an angle.': 'Один из них повёрнут под углом.',
   'The numbers of copies differ ({a} and {b}).': 'Число копий разное ({a} и {b}).',
   'They are placed differently (floor, wall or on another piece).':
