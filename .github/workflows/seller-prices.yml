@@ -13,6 +13,7 @@ on:
         type: string
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -66,6 +67,8 @@ jobs:
           git add src/core/sellers/regency.json
           git commit -m "ADR-172: Regency catalog refreshed from the export of $date ($count products)"
           git push -u origin "$branch"
+          # A pull request opened with the workflow token starts no CI run, a dispatch does (audit A24 P1-61).
+          gh workflow run ci.yml --ref "$branch"
           {
             echo "Catalog converted by the Seller prices workflow (run ${{ github.run_id }}) from the export at the given URL: $count products, extraction date $date. Shipped pictures and their marks kept."
             echo

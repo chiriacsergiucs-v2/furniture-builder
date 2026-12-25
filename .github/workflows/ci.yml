@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  # The seller workflows start CI on their branch: a pull request opened with the workflow token starts none (A24
+  # P1-61).
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -310,4 +313,4 @@ jobs:
           echo "ship-check=$SHIP_CHECK checks=$CHECKS test=$TEST build=$BUILD sql=$SQL ids=$IDS docs_only=$DOCS_ONLY"
           ok() { [ "$1" = success ] || { [ "$DOCS_ONLY" = true ] && [ "$1" = skipped ]; }; }
           [ "$SHIP_CHECK" = success ] && [ "$CHECKS" = success ] && ok "$TEST" && ok "$BUILD" && ok "$SQL" &&
-            { [ "$IDS" = success ] || { [ "$GITHUB_EVENT_NAME" = push ] && [ "$IDS" = skipped ]; }; }
+            { [ "$IDS" = success ] || { [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$IDS" = skipped ]; }; }
