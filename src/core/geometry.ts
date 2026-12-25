@@ -1,3 +1,4 @@
+import type { QuarterTurn } from './projectDoc';
 import type { Axis, Box, Face, Mm, Panel, SplitSize, Yaw } from './types';
 
 export const isMm = (n: unknown): n is Mm => typeof n === 'number' && Number.isSafeInteger(n);
@@ -298,3 +299,17 @@ export const AXES: readonly Axis[] = ['x', 'y', 'z'];
 /** The smaller and larger halves of a whole-mm length (`halfLo + halfHi = g`). */
 export const halfLo = (g: Mm) => Math.floor(g / 2);
 export const halfHi = (g: Mm) => g - Math.floor(g / 2);
+
+/** Rotate a box about the origin (no translation): exact in integers. */
+export function rotateBox(b: Box, r: QuarterTurn): Box {
+  switch (r) {
+    case 0:
+      return b;
+    case 90:
+      return { x: b.z, y: b.y, z: -(b.x + b.w), w: b.d, h: b.h, d: b.w };
+    case 180:
+      return { x: -(b.x + b.w), y: b.y, z: -(b.z + b.d), w: b.w, h: b.h, d: b.d };
+    case 270:
+      return { x: -(b.z + b.d), y: b.y, z: b.x, w: b.d, h: b.h, d: b.w };
+  }
+}

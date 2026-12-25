@@ -138,7 +138,7 @@ export const MAX_PIECES = 40;
  */
 export const MAX_CANDIDATES = 12000;
 
-const kindText = (k: PieceKind, n: number): string =>
+export const kindText = (k: PieceKind, n: number): string =>
   ({
     tall: t('{n} tall', { n }),
     shelves: t('{n} open shelves', { n }),

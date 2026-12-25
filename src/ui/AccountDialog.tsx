@@ -466,23 +466,24 @@ function AccountPanel() {
   );
 }
 
-/** Your share links with Stop sharing (ADR-138, G-259). */
-function SharedLinks() {
-  const [list, setList] = useState<
-    { id: string; name: string; stoppedAt?: string | null }[] | null
-  >(null);
+const listShares = (c: Awaited<ReturnType<typeof online>>) => c.listShares();
+const listTrash = (c: Awaited<ReturnType<typeof online>>) => c.listTrash();
+
+/** A list kept on the server, read on open and again on `reload`. `fetch` must be a stable function. */
+function useServerList<T>(fetch: (c: Awaited<ReturnType<typeof online>>) => Promise<T[]>) {
+  const [list, setList] = useState<T[] | null>(null);
   const [round, setRound] = useState(0);
-  // A failed list or Stop sharing is said here (ADR-263), never hidden as "no links".
-  const [error, setError] = useState<string | null>(null);
   const [listFailed, setListFailed] = useState(false);
+  const [loadedAt, setLoadedAt] = useState(() => Date.now());
   useEffect(() => {
     let live = true;
     online()
-      .then((c) => c.listShares())
+      .then(fetch)
       .then(
         (l) => {
           if (!live) return;
           setList(l);
+          setLoadedAt(Date.now());
           setListFailed(false);
         },
         () => {
@@ -494,14 +495,23 @@ function SharedLinks() {
     return () => {
       live = false;
     };
-  }, [round]);
+  }, [fetch, round]);
+  const reload = () => setRound((n) => n + 1);
+  return { list, listFailed, loadedAt, reload };
+}
+
+/** Your share links with Stop sharing (ADR-138, G-259). */
+function SharedLinks() {
+  const { list, listFailed, reload } = useServerList(listShares);
+  // A failed list or Stop sharing is said here (ADR-263), never hidden as "no links".
+  const [error, setError] = useState<string | null>(null);
   const live = (list ?? []).filter((s) => !s.stoppedAt);
   if (listFailed)
     return (
       <div className="shared-links">
         <p className="alert error" role="alert">
           {t('Shared links could not be loaded.')}{' '}
-          <button type="button" className="btn sm" onClick={() => setRound((n) => n + 1)}>
+          <button type="button" className="btn sm" onClick={reload}>
             {t('Retry')}
           </button>
         </p>
@@ -534,7 +544,7 @@ function SharedLinks() {
                       : t('Check your connection and try again.'),
                   );
                 }
-                setRound((n) => n + 1);
+                reload();
               }}
             >
               {t('Stop sharing')}
@@ -551,40 +561,16 @@ function SharedLinks() {
  * signed in and online only; a failed list or Restore is said here, never hidden as an empty Trash (ADR-263).
  */
 function AccountTrash() {
-  const [list, setList] = useState<TrashedRecord[] | null>(null);
-  const [round, setRound] = useState(0);
+  const { list, listFailed, loadedAt: now, reload } = useServerList(listTrash);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState<string | null>(null);
-  const [listFailed, setListFailed] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    let live = true;
-    online()
-      .then((c) => c.listTrash())
-      .then(
-        (l) => {
-          if (!live) return;
-          setList(l);
-          setNow(Date.now());
-          setListFailed(false);
-        },
-        () => {
-          if (!live) return;
-          setList([]);
-          setListFailed(true);
-        },
-      );
-    return () => {
-      live = false;
-    };
-  }, [round]);
   if (listFailed)
     return (
       <div className="shared-links">
         <p className="alert error" role="alert">
           {t('The Trash could not be loaded.')}{' '}
-          <button type="button" className="btn sm" onClick={() => setRound((n) => n + 1)}>
+          <button type="button" className="btn sm" onClick={reload}>
             {t('Retry')}
           </button>
         </p>
@@ -604,7 +590,7 @@ function AccountTrash() {
       );
     }
     setBusy(false);
-    setRound((n) => n + 1);
+    reload();
   };
   return (
     <div className="shared-links">

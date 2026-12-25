@@ -14,7 +14,9 @@ import {
   startOn,
   union,
   yawPoint,
+  rotateBox,
 } from './geometry';
+export { rotateBox };
 import { commonDesign, commonTopRole, type CommonBuild } from './common';
 import { leavesSide, sharedDesign, withSharedPins, type SharedBuild } from './shared';
 import { aabbOf, area2, turnShape } from './shape';
@@ -53,19 +55,6 @@ export const widthAxis = (r: QuarterTurn): { axis: 'x' | 'z'; forward: boolean }
       : r === 180
         ? { axis: 'x', forward: false }
         : { axis: 'z', forward: true };
-
-export function rotateBox(b: Box, r: QuarterTurn): Box {
-  switch (r) {
-    case 0:
-      return b;
-    case 90:
-      return { x: b.z, y: b.y, z: -(b.x + b.w), w: b.d, h: b.h, d: b.w };
-    case 180:
-      return { x: -(b.x + b.w), y: b.y, z: -(b.z + b.d), w: b.w, h: b.h, d: b.d };
-    case 270:
-      return { x: -(b.z + b.d), y: b.y, z: b.x, w: b.d, h: b.h, d: b.w };
-  }
-}
 
 /** A plan point (x, z) turned as `rotateBox` turns a box. */
 function rotatePoint([x, z]: [Mm, Mm], r: QuarterTurn): [Mm, Mm] {

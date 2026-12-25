@@ -52,6 +52,7 @@ import {
   wallPiece,
   wallRowFor,
   checkWall,
+  kindText,
   type Candidate,
   type Slot,
   type WallInput,
@@ -1423,15 +1424,7 @@ const summaryOf = (slots: Slot[]): string => {
       .join(', ');
   return (Object.entries(count) as [Slot['kind'], number][])
     .filter(([, c]) => c > 0)
-    .map(
-      ([k, c]) =>
-        ({
-          tall: t('{n} tall', { n: c }),
-          shelves: t('{n} open shelves', { n: c }),
-          drawers: t('{n} drawers', { n: c }),
-          door: t('{n} door + shelves', { n: c }),
-        })[k],
-    )
+    .map(([k, c]) => kindText(k, c))
     .join(', ');
 };
 

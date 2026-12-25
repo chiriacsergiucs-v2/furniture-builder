@@ -70,6 +70,31 @@ function CloseButton({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** The title row of both forms: the title, its info tip and ×. */
+function DialogHeader({
+  title,
+  info,
+  onClose,
+}: {
+  title: string;
+  info?: ReactNode;
+  onClose: () => void;
+}) {
+  return (
+    <header>
+      {info ? (
+        <div className="info-row">
+          <h2>{title}</h2>
+          {info}
+        </div>
+      ) : (
+        <h2>{title}</h2>
+      )}
+      <CloseButton onClose={onClose} />
+    </header>
+  );
+}
+
 /** The sheet form of a dialog (ADR-247): a non-modal `<dialog open>` in the Compose sheet; Esc and × close it. */
 function SheetDialog({
   title,
@@ -124,17 +149,7 @@ function SheetDialog({
         onClose();
       }}
     >
-      <header>
-        {info ? (
-          <div className="info-row">
-            <h2>{title}</h2>
-            {info}
-          </div>
-        ) : (
-          <h2>{title}</h2>
-        )}
-        <CloseButton onClose={onClose} />
-      </header>
+      <DialogHeader title={title} info={info} onClose={onClose} />
       <div className="dialog-body">{children}</div>
       {footer && <div className="dialog-footer">{footer}</div>}
     </dialog>,
@@ -230,17 +245,7 @@ function ModalDialog({
       }}
       aria-label={title}
     >
-      <header>
-        {info ? (
-          <div className="info-row">
-            <h2>{title}</h2>
-            {info}
-          </div>
-        ) : (
-          <h2>{title}</h2>
-        )}
-        <CloseButton onClose={onClose} />
-      </header>
+      <DialogHeader title={title} info={info} onClose={onClose} />
       <div className="dialog-body">{children}</div>
       {footer && <div className="dialog-footer">{footer}</div>}
     </dialog>
