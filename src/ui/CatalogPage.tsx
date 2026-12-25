@@ -50,6 +50,7 @@ import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { CatalogSaveForm } from './SaveToCatalog';
 import { InfoTip, RowButton, rovingKeys, rovingTab } from './controls';
+import { scrollBehavior } from '../shared/scroll';
 import { t, tr } from '@furniture-builder/i18n';
 import { MAX_IMPORT_BYTES } from './shell/importFile';
 import { tNode } from './i18n';
@@ -168,7 +169,7 @@ export function CatalogPage({
     if (!jump) return;
     document
       .querySelector<HTMLElement>(`[data-family="${jump.id.replace(/["\\]/g, '\\$&')}"]`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }, [jump]);
   const [safety, setSafety] = useState(isSafetyConfirmed());
   const project = useDesign((s) => s.project);
@@ -197,6 +198,17 @@ export function CatalogPage({
     setMoreState({ q, grouping, extra: { ...extra, [key]: (extra[key] ?? 0) + by } });
   const all = families.flatMap((f) => f.variants);
   const ready = all.filter(insertable).length;
+  // The panel the source tabs control. It adds no box, so the page's layout and sticky rows stay as they are.
+  const panel = (children: ReactNode) => (
+    <div
+      id="catalog-source-panel"
+      role="tabpanel"
+      aria-labelledby={`catalog-tab-${source}`}
+      style={{ display: 'contents' }}
+    >
+      {children}
+    </div>
+  );
   const sources = (
     <div className="segmented small" role="tablist" aria-label={t('Source')} onKeyDown={rovingKeys}>
       {(['templates', 'saved', 'brands', 'highlights'] as const).map((s, i) => (
@@ -204,6 +216,8 @@ export function CatalogPage({
           key={s}
           type="button"
           role="tab"
+          id={`catalog-tab-${s}`}
+          aria-controls="catalog-source-panel"
           aria-selected={source === s}
           tabIndex={rovingTab(source === s, i, true)}
           aria-label={phone && s === 'saved' ? t('Saved on this device') : undefined}
@@ -579,11 +593,15 @@ export function CatalogPage({
           </>
         }
       >
-        {alerts}
-        {source === 'templates' && editing && templateEditor}
-        {source === 'saved' && savedBlock}
-        {source === 'brands' && brandsBlock}
-        {source === 'highlights' && highlightsBlock}
+        {panel(
+          <>
+            {alerts}
+            {source === 'templates' && editing && templateEditor}
+            {source === 'saved' && savedBlock}
+            {source === 'brands' && brandsBlock}
+            {source === 'highlights' && highlightsBlock}
+          </>,
+        )}
       </FinderPage>
     );
   return (
@@ -630,85 +648,96 @@ export function CatalogPage({
           <GroupToggle value={grouping} onChange={setGrouping} short={phone} />
         )}
       </div>
-      {source === 'templates' && (
-        <div className="catalog-toolbar">
-          {search}
-          {/* The group chips live in the sticky toolbar so they stay in reach down the long list. */}
-          {!editing && groups.length > 0 && (
-            <nav className="group-index" aria-label={t('Jump to a group')}>
-              {groups.map((g) => (
-                <a
-                  key={g.key}
-                  href={`#cat-${g.key}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById(`cat-${g.key}`)?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                >
-                  {g.label} <span className="count">{itemCount(g, q)}</span>
-                </a>
-              ))}
-            </nav>
+      {panel(
+        <>
+          {source === 'templates' && (
+            <div className="catalog-toolbar">
+              {search}
+              {/* The group chips live in the sticky toolbar so they stay in reach down the long list. */}
+              {!editing && groups.length > 0 && (
+                <nav className="group-index" aria-label={t('Jump to a group')}>
+                  {groups.map((g) => (
+                    <a
+                      key={g.key}
+                      href={`#cat-${g.key}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document
+                          .getElementById(`cat-${g.key}`)
+                          ?.scrollIntoView({ behavior: scrollBehavior() });
+                      }}
+                    >
+                      {g.label} <span className="count">{itemCount(g, q)}</span>
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </div>
           )}
-        </div>
-      )}
-      {source === 'templates' && (
-        <CatalogActions phone={phone}>
-          {safetyToggle}
-          {/* Only when a design is open to save (ADR-195). */}
-          {designOpen && <SaveAsTemplate onSaved={setSavedFamily} />}
-          {filesMenu}
-        </CatalogActions>
-      )}
-      {alerts}
-      {source === 'templates' && editing && templateEditor}
-      {source === 'templates' && !editing && groups.length === 0 && (
-        <p className="empty center">
-          <Icon name="search" />
-          {t('Nothing matches “{query}”.', { query })}
-        </p>
-      )}
-      {source === 'templates' && !editing && grouping === 'room' && groups.length > 0 && (
-        <p className="hint">
-          {t(
-            'A family can sit in several rooms, so the room counts add up to more than the total.',
+          {source === 'templates' && (
+            <CatalogActions phone={phone}>
+              {safetyToggle}
+              {/* Only when a design is open to save (ADR-195). */}
+              {designOpen && <SaveAsTemplate onSaved={setSavedFamily} />}
+              {filesMenu}
+            </CatalogActions>
           )}
-        </p>
-      )}
-      {source === 'templates' &&
-        !editing &&
-        groups.map((g) => (
-          <section key={g.key} id={`cat-${g.key}`} className="catalog-group" aria-label={g.label}>
-            <h2 className="group-head">
-              {g.label}{' '}
-              <span className="count">{t('{n|# item|# items}', { n: itemCount(g, q) })}</span>
-            </h2>
-            {g.items.slice(0, GROUP_PAGE + (extra[g.key] ?? 0)).map(({ family, also }) => (
-              <FamilyBlock
-                key={`${g.key}:${family.id}`}
-                f={family}
-                also={also}
-                q={q}
-                toProject={toProject}
-                safety={safety}
-                onConfirmSafety={() => toggleSafety(true)}
-                onTake={take}
-                onEdit={() => startEdit(family)}
-              />
+          {alerts}
+          {source === 'templates' && editing && templateEditor}
+          {source === 'templates' && !editing && groups.length === 0 && (
+            <p className="empty center">
+              <Icon name="search" />
+              {t('Nothing matches “{query}”.', { query })}
+            </p>
+          )}
+          {source === 'templates' && !editing && grouping === 'room' && groups.length > 0 && (
+            <p className="hint">
+              {t(
+                'A family can sit in several rooms, so the room counts add up to more than the total.',
+              )}
+            </p>
+          )}
+          {source === 'templates' &&
+            !editing &&
+            groups.map((g) => (
+              <section
+                key={g.key}
+                id={`cat-${g.key}`}
+                className="catalog-group"
+                aria-label={g.label}
+              >
+                <h2 className="group-head">
+                  {g.label}{' '}
+                  <span className="count">{t('{n|# item|# items}', { n: itemCount(g, q) })}</span>
+                </h2>
+                {g.items.slice(0, GROUP_PAGE + (extra[g.key] ?? 0)).map(({ family, also }) => (
+                  <FamilyBlock
+                    key={`${g.key}:${family.id}`}
+                    f={family}
+                    also={also}
+                    q={q}
+                    toProject={toProject}
+                    safety={safety}
+                    onConfirmSafety={() => toggleSafety(true)}
+                    onTake={take}
+                    onEdit={() => startEdit(family)}
+                  />
+                ))}
+                <ShowMore
+                  families
+                  shown={Math.min(g.items.length, GROUP_PAGE + (extra[g.key] ?? 0))}
+                  total={g.items.length}
+                  first={GROUP_PAGE}
+                  step={GROUP_STEP}
+                  onMore={(n) => showMore(g.key, n)}
+                />
+              </section>
             ))}
-            <ShowMore
-              families
-              shown={Math.min(g.items.length, GROUP_PAGE + (extra[g.key] ?? 0))}
-              total={g.items.length}
-              first={GROUP_PAGE}
-              step={GROUP_STEP}
-              onMore={(n) => showMore(g.key, n)}
-            />
-          </section>
-        ))}
-      {source === 'saved' && savedBlock}
-      {source === 'brands' && brandsBlock}
-      {source === 'highlights' && highlightsBlock}
+          {source === 'saved' && savedBlock}
+          {source === 'brands' && brandsBlock}
+          {source === 'highlights' && highlightsBlock}
+        </>,
+      )}
     </main>
   );
 }

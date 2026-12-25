@@ -3387,6 +3387,7 @@ ul.items {
 }
 .catalog-group,
 .catalog-page > .alert,
+.catalog-page [role='tabpanel'] > .alert,
 .catalog-page .family {
   scroll-margin-top: 64px;
 }
@@ -3498,6 +3499,7 @@ ul.items {
   }
   /* Brought into view below the sticky bar and search row (ADR-195). */
   .catalog-page > .alert,
+  .catalog-page [role='tabpanel'] > .alert,
   .catalog-page .family {
     /* The sticky search row holds the room chips too since N466 (100 px at 390 px, G-684). */
     scroll-margin-top: calc(var(--bar-h, 0px) + 64px + var(--s-8) + var(--s-2));

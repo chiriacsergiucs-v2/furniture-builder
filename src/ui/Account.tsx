@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
+import { LazyPart } from './LoadBoundary';
 import type { RemoteRecord } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import { STATE_LABEL, type LocalTable } from '../core/sync';
@@ -250,8 +251,8 @@ export function AccountDialog() {
   const dialog = useAccount((s) => s.dialog);
   // The dialog's states load on first use (ADR-222).
   return dialog ? (
-    <Suspense fallback={null}>
+    <LazyPart toast>
       <AccountDialogState key={dialog} dialog={dialog} />
-    </Suspense>
+    </LazyPart>
   ) : null;
 }

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, useEffect } from 'react';
+import { LazyPart } from './LoadBoundary';
 import { shareIdFrom, SHARE_KEY } from '../core/account';
 import { useAccount } from '../store/accountStore';
 
@@ -14,9 +15,9 @@ const SharedItemFor = lazy(() =>
 export function ShareLinkDialog() {
   const item = useAccount((s) => s.shareFor);
   return item ? (
-    <Suspense fallback={null}>
+    <LazyPart toast>
       <ShareLinkFor key={`${item.table}:${item.id}`} item={item} />
-    </Suspense>
+    </LazyPart>
   ) : null;
 }
 
@@ -43,8 +44,8 @@ export function useShareLink(): void {
 export function SharedItemDialog({ onOpened }: { onOpened: () => void }) {
   const opening = useAccount((s) => s.opening);
   return opening ? (
-    <Suspense fallback={null}>
+    <LazyPart toast>
       <SharedItemFor key={opening} opening={opening} onOpened={onOpened} />
-    </Suspense>
+    </LazyPart>
   ) : null;
 }
