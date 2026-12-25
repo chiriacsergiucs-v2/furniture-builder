@@ -36,10 +36,23 @@ export const usePrices = create<PriceStore>((set, get) => ({
   },
   setPrice: (e) => {
     set({ prices: [...get().prices.filter((p) => p.id !== e.id), e] });
-    return savePrice(e).then(() => undefined);
+    return savePrice(e).then(
+      () => undefined,
+      async (err) => {
+        // Show what the device holds, not the value it refused.
+        await get().reload();
+        throw err;
+      },
+    );
   },
   removePrice: (id) => {
     set({ prices: get().prices.filter((p) => p.id !== id) });
-    return deletePrice(id).then(() => undefined);
+    return deletePrice(id).then(
+      () => undefined,
+      async (err) => {
+        await get().reload();
+        throw err;
+      },
+    );
   },
 }));
