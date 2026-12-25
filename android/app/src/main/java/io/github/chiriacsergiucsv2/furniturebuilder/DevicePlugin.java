@@ -7,6 +7,7 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -288,6 +289,8 @@ public class DevicePlugin extends Plugin {
             call.reject("This device cannot print.");
             return;
         }
+        // The view's own colour fills the margins of every printed page: paper stays white.
+        view.setBackgroundColor(Color.WHITE);
         PrintDocumentAdapter page = view.createPrintDocumentAdapter(name);
         PrintAttributes a4 = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build();
         try {
@@ -298,13 +301,20 @@ public class DevicePlugin extends Plugin {
                         printView.destroy();
                         printView = null;
                     }
+                    ownColour(view);
                     call.resolve();
                 }),
                 a4
             );
         } catch (RuntimeException e) {
+            ownColour(view);
             call.reject(e.getMessage(), e);
         }
+    }
+
+    /** After printing the app's own page gets its ground colour back. */
+    private void ownColour(WebView view) {
+        if (view == getBridge().getWebView()) view.setBackgroundColor(getContext().getColor(R.color.graphite));
     }
 
     /** Android's own adapter, plus word of when the print screen closed: the page may then drop its print sheet. */

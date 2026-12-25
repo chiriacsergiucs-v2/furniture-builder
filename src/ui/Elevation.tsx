@@ -104,7 +104,8 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   // agrees; only a tap handed to the store goes back to the front view's x. A printed sheet always shows the front.
   const rear = useUi((s) => s.rearOf) === design.id && !print && hasRearView(design.product);
   const model = useMemo(() => (rear ? rearView(built) : built), [rear, built]);
-  const selectedId = useDesign((s) => s.selectedId);
+  // A printed sheet shows the whole piece alike, whatever is selected or entered on screen.
+  const selectedId = useDesign((s) => (print ? undefined : s.selectedId));
   const tapBuilt = useDesign((s) => s.tapPiece);
   const tapPiece: typeof tapBuilt = (x, y, deep, inId) =>
     tapBuilt(rear ? rearX(built, x) : x, y, deep, inId);
@@ -114,7 +115,8 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const hoverId = useUi((s) => s.hoverId);
   const setHover = useUi((s) => s.setHover);
   const pinnedId = useUi((s) => s.pinnedId);
-  const enteredId = useEntered();
+  const entered = useEntered();
+  const enteredId = print ? null : entered;
   const enter = useUi((s) => s.enter);
   const focusLook = useUi((s) => s.focusLook);
   const showFronts = useDesign((s) => s.showFronts);

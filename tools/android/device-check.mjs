@@ -115,6 +115,13 @@ const button = (name) => page.getByRole('button', { name }).first();
 const divider = () => page.getByRole('slider', { name: /^Divider/ }).first();
 const mm = async () => Number(await divider().getAttribute('aria-valuenow'));
 
+/** The colour of one point of the screen: a raw picture is width, height, format and colour space, then RGBA. */
+const pixel = (x, y) => {
+  const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1e8, timeout: 90_000 });
+  const i = 16 + 4 * (Math.round(y) * raw.readUInt32LE(0) + Math.round(x));
+  return [...raw.subarray(i, i + 3)];
+};
+
 /** One part of the check. When it stops early, the app is started again, so the parts after it still run. */
 async function part(name, go) {
   try {
@@ -281,6 +288,13 @@ try {
     await sleep(5000);
     shot('10-print');
     check('the print preview has pages', pages, pages ?? 'none');
+    // The margin of the first page, a little inside its top left corner: paper, not the app's own colour.
+    const at = /Page 1 of[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/
+      .exec(sh('cat /sdcard/screen.xml'))
+      ?.slice(1)
+      .map(Number);
+    const margin = at && pixel(at[0] + (at[2] - at[0]) * 0.03, at[1] + (at[3] - at[1]) * 0.02);
+    check('the margins of the page are white', margin?.every((v) => v > 240), String(margin));
     if (!pages) writeFileSync(`${out}/print-screen.xml`, sh('cat /sdcard/screen.xml'));
     await back();
     await until('the app', () => top().startsWith(APP));
