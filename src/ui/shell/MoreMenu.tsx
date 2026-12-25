@@ -132,7 +132,23 @@ export function MoreMenu({
   // Pictures no saved piece, project or template uses (ADR-048), after the user confirms.
   const cleanUp = async () => {
     const st = useDesign.getState();
-    const keep = imageIdsOf([st.design, ...(st.project ? pictureHolders(st.project) : [])]);
+    // Also what Undo, Redo and a template edit can bring back.
+    const back = st.templateEdit?.returnProject;
+    const projects = [
+      st.project,
+      ...(st.projectPast ?? []),
+      ...(st.projectFuture ?? []),
+      back?.project,
+      ...(back?.projectPast ?? []),
+      ...(back?.projectFuture ?? []),
+    ];
+    const keep = imageIdsOf([
+      st.design,
+      ...st.past,
+      ...st.future,
+      ...(st.templateEdit ? [st.templateEdit.returnTo] : []),
+      ...projects.flatMap((p) => (p ? pictureHolders(p) : [])),
+    ]);
     try {
       const ids = await unusedImageIds(keep);
       if (!ids.length) {
