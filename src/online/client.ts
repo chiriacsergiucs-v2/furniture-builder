@@ -281,9 +281,12 @@ export function setEditorHooks(h: EditorHooks | null): void {
 
 let running: Promise<void> | null = null;
 let again = false;
+/** Set while signing out: no new sync starts and the running one does not repeat. */
+let stopping = false;
 
 /** One sync now; a call during a sync runs one more after it. Offline or failing, the items wait here (G-225). */
 export function sync(): Promise<void> {
+  if (stopping) return running ?? Promise.resolve();
   if (running) {
     again = true;
     return running;
@@ -292,7 +295,7 @@ export function sync(): Promise<void> {
     do {
       again = false;
       await syncOnce();
-    } while (again);
+    } while (again && !stopping);
   })().finally(() => {
     running = null;
   });
@@ -649,6 +652,17 @@ export const updatePassword = async (password: string) =>
  */
 export async function signOut(accountId: string, removeCopies = false): Promise<number> {
   stopAutoSync();
+  stopping = true;
+  try {
+    again = false;
+    await running?.catch(() => {});
+    return await removeAndSignOut(accountId, removeCopies);
+  } finally {
+    stopping = false;
+  }
+}
+
+async function removeAndSignOut(accountId: string, removeCopies: boolean): Promise<number> {
   let stayed = 0;
   if (removeCopies) {
     const ls = await links(accountId);
