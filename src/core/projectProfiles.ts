@@ -424,11 +424,9 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
       diagnostics: [],
       bounds: { x: 0, y: 0, z: 0, w: 0, h: 0, d: 0 },
     };
-    for (const r of cutlist(model, pm.materials))
-      rows.set(
-        ['common', r.materialId, r.length, r.width, r.edgesL, r.edgesW, bandKey(r.band)].join('|'),
-        r,
-      );
+    // `cutlist` has grouped the identical panels already: rows of one size differ (drilling, shape, band), so each
+    // keeps a row of its own.
+    for (const r of cutlist(model, pm.materials)) rows.set(`common|${rows.size}`, r);
   }
   project.items.forEach((item, n) => {
     // The piece as the project model built it (ADR-221), or built the same way here.
