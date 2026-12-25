@@ -138,3 +138,22 @@ describe('P6-07 a cut or damaged backup .zip is reported', () => {
     expect(plan.skipped[0].reason).toMatch(/cut short/);
   });
 });
+
+describe('P1-04 two tabs share one folder', () => {
+  it('tab A keeps the files of items tab B saved, and writes B\u2019s edits', async () => {
+    const a = await withFolder();
+    const first = a.templates[0].create();
+    await a.dbm.saveDesign(first);
+    await a.backup.backupNow();
+    const b = await tab();
+    const second = b.templates[1].create();
+    await b.dbm.saveDesign(second);
+    await b.dbm.saveDesign({ ...first, name: 'Renamed in B' });
+    await b.backup.chooseFolder(async () => true);
+    await b.backup.backupNow();
+    await flush();
+    await a.backup.backupNow();
+    expect(folderFiles(a.root)).toEqual(await full(a));
+    expect(a.root.dirs.get('designs')!.files.get(`${first.id}.json`)).toContain('Renamed in B');
+  });
+});

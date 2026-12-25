@@ -5,6 +5,7 @@ import {
   planRestore,
   rowKey,
   rowText,
+  safeName,
   tableFiles,
   type BackupFile,
   type BackupStatus,
@@ -353,7 +354,9 @@ async function changedFiles(
         files.push(...planBackup({ [name]: rows }));
         continue;
       }
-    } else if (changed?.size) {
+    } else {
+      // The keys are read every time: a row another tab added or deleted must never depend on its message arriving
+      // (A24 P1-04), or its backup file would be removed here.
       const keys = await table.toCollection().primaryKeys();
       if (keys.some((k) => typeof k !== 'string')) {
         known.delete(name);
@@ -361,7 +364,10 @@ async function changedFiles(
         continue;
       }
       const live = new Set(keys as string[]);
-      for (const k of [...c.text.keys()]) if (!live.has(k) || changed.has(k)) c.text.delete(k);
+      for (const k of [...c.text.keys()]) if (!live.has(k) || changed?.has(k)) c.text.delete(k);
+      // A changed row is written again even when its text is what this tab last wrote: another tab may have written
+      // the file since.
+      for (const k of changed ?? []) written.delete(`${name}/${safeName(k)}.json`);
       const need = (keys as string[]).filter((k) => !c!.text.has(k));
       const rows = need.length ? await table.bulkGet(need) : [];
       rows.forEach((r, i) => {

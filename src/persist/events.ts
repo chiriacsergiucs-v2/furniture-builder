@@ -27,15 +27,31 @@ export function takeDirty(): Map<string, Set<string>> {
   return out;
 }
 
+/** Other tabs of the app share the folder (A24 P1-04): each tells the others which rows it changed. */
+const tabs =
+  typeof BroadcastChannel === 'function'
+    ? new BroadcastChannel('furniture-builder-saved')
+    : undefined;
+// Node only (tests): an open channel would keep the process alive.
+(tabs as { unref?: () => void } | undefined)?.unref?.();
+
+function add(table: string, key: string): void {
+  let keys = dirty.get(table);
+  if (!keys) dirty.set(table, (keys = new Set()));
+  keys.add(key);
+}
+tabs?.addEventListener('message', (e: MessageEvent<{ table: string; key: string }>) =>
+  add(e.data.table, e.data.key),
+);
+
 /**
  * Mark a row changed for the next folder backup only, with no saved-data change reported (ADR-311): settings, bands,
  * Recently deleted and account links are backed up, but a change to them alone is not saved work and starts no backup
  * or upload.
  */
 export function markDirty(table: string, key: string): void {
-  let keys = dirty.get(table);
-  if (!keys) dirty.set(table, (keys = new Set()));
-  keys.add(key);
+  add(table, key);
+  tabs?.postMessage({ table, key });
 }
 
 export function emitSavedChange(c: SavedChange): void {
