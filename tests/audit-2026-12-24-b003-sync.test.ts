@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { encodeRow } from '../src/core/backup';
 import { templates } from '../src/core/design';
 import type { Design } from '../src/core/types';
 import * as client from '../src/online/client';
@@ -7,6 +8,19 @@ import { fakeBackend, fakeServer } from '../src/online/fake';
 import { db, saveDesign, saveImage } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { editorHooks } from '../src/store/syncEditor';
+
+// A canvas is needed to redraw a picture; the test keeps its bytes.
+vi.mock('../src/persist/images', async (real) => ({
+  ...(await real<typeof import('../src/persist/images')>()),
+  encodePicture: async (bytes: ArrayBuffer, type: string) => ({
+    ok: true,
+    bytes,
+    type,
+    width: 1,
+    height: 1,
+    color: '#000000',
+  }),
+}));
 
 // Audit 2026-12-24, batch B003: account sync.
 beforeEach(async () => {
@@ -100,7 +114,7 @@ const picture = (id: string) => ({
   type: 'image/png',
   width: 1,
   height: 1,
-  bytes: new Uint8Array([1]).buffer,
+  bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).buffer,
   createdAt: '2026',
 });
 const withPicture = (d: Design, id: string): Design => {
@@ -131,5 +145,37 @@ describe('a picture another account item uses (P1-08)', () => {
     await b.trashRecord(other.record.id, true);
     await client.sync();
     expect(image().deletedAt).not.toBeNull();
+  });
+});
+
+describe('pictures added on another device (P1-09)', () => {
+  it('come with a pull, and on a later sync when uploaded after it', async () => {
+    const { b, server } = await signedIn();
+    const d = templates[0].create();
+    await saveDesign(d);
+    await client.sync();
+    const rec = [...server.records.values()][0];
+    const upload = (id: string) => {
+      const { bytes, ...rest } = picture(id);
+      const body = JSON.parse(encodeRow({ ...rest, bytes }));
+      return b.saveRecord({ kind: 'image', name: id, body, bodySchema: 1 });
+    };
+    const two = withPicture(d, 'pic-first');
+    two.materials[1].image = { id: 'pic-late', name: 'l', tileLength: 100, tileWidth: 100 };
+    await upload('pic-first');
+    await b.saveRecord({
+      id: rec.id,
+      kind: 'design',
+      name: two.name,
+      body: two,
+      bodySchema: 3,
+      baseRevision: rec.revision,
+    });
+    await client.sync();
+    expect(await db.images.get('pic-first')).toBeDefined();
+    await upload('pic-late');
+    await client.sync();
+    expect(await db.images.get('pic-late')).toBeDefined();
+    expect([...server.records.values()].filter((r) => r.kind === 'image')).toHaveLength(2);
   });
 });

@@ -237,6 +237,40 @@ async function storeLocal(
   return JSON.parse(encodeRow(clean));
 }
 
+/** Store these pictures from the account's records, and link them. One already here is never overwritten. */
+async function fetchPictures(
+  want: Set<string>,
+  records: RemoteRecord[],
+  accountId: string,
+): Promise<void> {
+  for (const r of records) {
+    if (r.kind !== 'image' || r.deletedAt) continue;
+    const pid = (r.body as { id?: string })?.id;
+    if (!pid || !want.has(pid)) continue;
+    const s = await storeLocal('images', pid, r.body);
+    if (s)
+      await putLink({
+        accountId,
+        table: 'images',
+        localId: pid,
+        remoteId: r.id,
+        revision: r.revision,
+        syncedHash: contentHash(s),
+      });
+  }
+}
+
+/** The pictures these bodies use that are not on this device, fetched from the account (P1-09). */
+async function fetchMissingPictures(
+  bodies: unknown[],
+  records: RemoteRecord[],
+  accountId: string,
+): Promise<void> {
+  const want = imageIdsIn(bodies, new Set());
+  for (const img of await imageRows([...want])) if (img) want.delete(img.id);
+  if (want.size) await fetchPictures(want, records, accountId);
+}
+
 // ---- Sync (ADR-129) --------------------------------------------------------------------------------------------------
 
 /** What the open editor tells a pull (audit 2026-12-24, P1-06). `rowHash` is the stored row's hash before the pull. */
@@ -352,6 +386,8 @@ async function syncOnce(): Promise<void> {
           again = true;
           continue;
         }
+        // Before the piece is shown, so it shows with its pictures.
+        await fetchMissingPictures([a.remote.body], remotes, user.id);
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
         if (!stored) continue;
         if (editor && !editor.pulled(a.item.table, a.item.id, stored, a.item.hash)) {
@@ -368,6 +404,7 @@ async function syncOnce(): Promise<void> {
         // Keep both (G-226): the account's version becomes a new copy here, linked to its record; this device's
         // version is uploaded as a new record on the next round.
         const copyId = a.item.table === 'images' ? a.item.id : newId();
+        await fetchMissingPictures([a.remote.body], remotes, user.id);
         const stored =
           a.item.table === 'images'
             ? a.item.body
@@ -410,6 +447,13 @@ async function syncOnce(): Promise<void> {
         else await dropLink(a.link);
       }
     }
+    // A picture uploaded after its piece was taken arrives on a later sync.
+    const kept = (await localItems()).items.filter((i) => i.table !== 'images');
+    await fetchMissingPictures(
+      kept.filter((i) => !others.has(`${i.table}:${i.id}`)).map((i) => i.body),
+      remotes,
+      user.id,
+    );
     await refreshStatus(user, conflicts);
     if (refused) {
       // A lost connection is said as offline, like a thrown one.
@@ -527,23 +571,7 @@ export async function openFromAccount(
   const table = TABLE_OF[remote.kind];
   // Pictures it uses come too, when they are in the account and missing here.
   const want = imageIdsIn(remote.body, new Set());
-  if (want.size)
-    for (const r of await b.listRecords())
-      if (r.kind === 'image' && !r.deletedAt) {
-        const pid = (r.body as { id?: string })?.id;
-        if (pid && want.has(pid)) {
-          const s = await storeLocal('images', pid, r.body);
-          if (s)
-            await putLink({
-              accountId: user.id,
-              table: 'images',
-              localId: pid,
-              remoteId: r.id,
-              revision: r.revision,
-              syncedHash: contentHash(s),
-            });
-        }
-      }
+  if (want.size) await fetchPictures(want, await b.listRecords(), user.id);
   const id = newId();
   const stored = await storeLocal(table, id, remote.body);
   if (!stored)
