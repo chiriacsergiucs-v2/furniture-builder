@@ -6,7 +6,14 @@
  */
 import { t as tx } from '@furniture-builder/i18n';
 import { fr, mm, newId, SCHEMA_VERSION } from './design';
-import { carryRecords, recordIssues, rightInterior, rightSpaceIds } from './mergeCarry';
+import {
+  carryDesign,
+  carryItem,
+  carryRecords,
+  recordIssues,
+  rightInterior,
+  rightSpaceIds,
+} from './mergeCarry';
 import { mergeConnections } from './connections';
 import { placeItem, widthAxis } from './projectPlace';
 import { type Placement } from './placement';
@@ -129,7 +136,14 @@ function issuesOf(project: Project, l: ProjectItem, r: ProjectItem, lb: Box, rb:
     JSON.stringify(l.design.settings) !== JSON.stringify(r.design.settings ?? l.design.settings)
   )
     out.push(tx('Their check settings differ.'));
-  out.push(...recordIssues(project, l, r));
+  const ids = rightSpaceIds(l.design, r.design);
+  out.push(
+    ...new Set([
+      ...carryDesign(l.design, r.design, ids, '').issues,
+      ...carryItem(l, r, ids).issues,
+      ...recordIssues(project, l, r),
+    ]),
+  );
   return out;
 }
 
@@ -190,6 +204,7 @@ export function mergeItems(
     ...r.design.materials.filter((m) => !known.has(m.id)),
   ].map((m) => structuredClone(m));
   const now = new Date().toISOString();
+  const productId = newId();
   const ids = rightSpaceIds(l.design, r.design);
   const params: CabinetParams = {
     ...structuredClone(lp),
@@ -210,7 +225,8 @@ export function mergeItems(
     createdAt: now,
     updatedAt: now,
     materials,
-    product: { kind: 'cabinet', id: newId(), params },
+    product: { kind: 'cabinet', id: productId, params },
+    ...carryDesign(l.design, r.design, ids, productId).fields,
     ...(l.design.cutting ? { cutting: { ...l.design.cutting } } : {}),
     ...(l.design.settings ? { settings: structuredClone(l.design.settings) } : {}),
   };
@@ -226,6 +242,7 @@ export function mergeItems(
     quantity: l.quantity,
     position,
     rotationY: l.rotationY,
+    ...carryItem(l, r, ids).fields,
     ...(placement ? { placement } : {}),
     // A lock on either piece stays on the merged one (ADR-095): merging never frees a locked piece.
     ...(l.locked || r.locked ? { locked: true as const } : {}),

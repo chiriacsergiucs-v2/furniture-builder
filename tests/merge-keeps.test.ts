@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { duplicateItem } from '../src/core/arrange';
 import { templates } from '../src/core/design';
-import { mergeItems } from '../src/core/merge';
+import { mergeCandidates, mergeItems } from '../src/core/merge';
 import { makeItem, newProject, validateProject, type Project } from '../src/core/project';
 import { repairTwoFaced } from '../src/core/twoFaced';
 import type { CabinetParams, Space } from '../src/core/types';
@@ -64,5 +64,24 @@ describe('merge keeps what names the two pieces (audit P1-02, P1-37, P1-38)', ()
     expect(res.project.sinks).toEqual([{ id: 's', baseId: res.mergedId, w: 400, d: 400, x: 700 }]);
     expect(res.project.groups![0].itemIds).toEqual([res.mergedId, 'other']);
     expect(validateProject(res.project)).toEqual([]);
+  });
+
+  it('carries matching choices and refuses the ones it cannot keep', () => {
+    const p = twins();
+    const board = p.items[0].design.materials[0].id;
+    for (const i of p.items) i.design.roleMaterials = { shelf: board };
+    expect(merge(p).project.items[0].design.roleMaterials).toEqual({ shelf: board });
+
+    p.items[1].design.roleMaterials = undefined;
+    expect(mergeCandidates(p, p.items[0].id)[0].issues).not.toEqual([]);
+    p.items[1].design.roleMaterials = { shelf: board };
+
+    // The left piece's right side becomes the divider.
+    const prod = p.items[0].design.product.id;
+    p.items[0].design.partMaterials = { [`${prod}/side/1`]: board };
+    expect(merge(p).mergedId).toBeNull();
+    p.items[0].design.partMaterials = { [`${prod}/side/0`]: board };
+    const merged = merge(p).project.items[0].design;
+    expect(merged.partMaterials).toEqual({ [`${merged.product.id}/side/0`]: board });
   });
 });
