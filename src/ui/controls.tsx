@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { scrollBehavior } from '../shared/scroll';
 import { t } from '@furniture-builder/i18n';
 import { clamp } from '../core/clamp';
 import { Icon, type IconName } from './icons';
@@ -424,7 +425,7 @@ export function revealGroup(id: string) {
   if (el instanceof HTMLDetailsElement) el.open = true;
   el.scrollIntoView({
     block: 'start',
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    behavior: scrollBehavior(),
   });
 }
 

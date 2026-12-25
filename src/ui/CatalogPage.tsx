@@ -50,6 +50,7 @@ import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { CatalogSaveForm } from './SaveToCatalog';
 import { InfoTip, RowButton, rovingKeys, rovingTab } from './controls';
+import { scrollBehavior } from '../shared/scroll';
 import { t, tr } from '@furniture-builder/i18n';
 import { MAX_IMPORT_BYTES } from './shell/importFile';
 import { tNode } from './i18n';
@@ -168,7 +169,7 @@ export function CatalogPage({
     if (!jump) return;
     document
       .querySelector<HTMLElement>(`[data-family="${jump.id.replace(/["\\]/g, '\\$&')}"]`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }, [jump]);
   const [safety, setSafety] = useState(isSafetyConfirmed());
   const project = useDesign((s) => s.project);
@@ -663,7 +664,7 @@ export function CatalogPage({
                         e.preventDefault();
                         document
                           .getElementById(`cat-${g.key}`)
-                          ?.scrollIntoView({ behavior: 'smooth' });
+                          ?.scrollIntoView({ behavior: scrollBehavior() });
                       }}
                     >
                       {g.label} <span className="count">{itemCount(g, q)}</span>
