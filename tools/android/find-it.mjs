@@ -520,6 +520,17 @@ const SECTIONS = {
     const row = await p.page.getByRole('toolbar', { name: 'Adjust the selection' }).boundingBox();
     p.check('the row stands beside the drawing and fits', row.y + row.height <= 412 && row.width < 140, `${Math.round(row.width)} × ${Math.round(row.height)} px`);
     await p.shot('row');
+    await p.tap('button', 'Full screen');
+    await p.wait(300);
+    const full = await p.page.locator('.stage').first().boundingBox();
+    p.check(
+      'full screen leaves only the drawing and its row',
+      full.y === 0 && Math.round(full.height) === SIDEWAYS.height && !(await p.page.locator('.work > .side').isVisible()),
+      `${Math.round(full.width)} × ${Math.round(full.height)} px from ${Math.round(full.y)}`,
+    );
+    await p.shot('full');
+    await p.back();
+    p.check('Back leaves full screen', !(await p.page.locator('html.fb-full').count()));
     await p.page.locator('svg[data-drawing]').first().getByRole('button', { name: /^Width 1200 mm$/ }).first().tap().catch(() => {});
     await p.wait(400);
     p.check('a size tag opens the panel', await p.page.locator('.side-body').isVisible());

@@ -272,12 +272,12 @@
   }
 }
 
-/* The drawing alone. */
-.android.fb-full .bar,
-.android.fb-full .work > .side,
-.android.fb-full .work > .output,
-.android.fb-full .work > .count-dock-slot,
-.android.fb-full .notice:not(.error, :has(.btn:not(.icon))) {
+/* The drawing alone; `html` outweighs the sideways phone's own panel rules below. */
+html.android.fb-full .bar,
+html.android.fb-full .work > .side,
+html.android.fb-full .work > .output,
+html.android.fb-full .work > .count-dock-slot,
+html.android.fb-full .notice:not(.error, :has(.btn:not(.icon))) {
   display: none;
 }
 .android.fb-full .work.mode-compose,

@@ -13,7 +13,7 @@ on a real phone.** What only a phone can show is listed at the end (G-748).
 | `pnpm android:web`, `:app:assembleDebug`, `:app:assembleRelease` | Pass. The release APK is unsigned (G-743) |
 | `:app:testDebugUnitTest`: the native part on simulated Android 8 and 15 | 29 of 29 |
 | `:app:lintDebug` | No errors. Remaining warnings: a repeated label, and links that Android does not verify by itself (on purpose: the app is not tied to the website) |
-| `pnpm android:find-it`: the Android build in Chromium with touch and a stand-in for the phone, at 412, 360 and 860 px | 92 of 92 |
+| `pnpm android:find-it`: the Android build in Chromium with touch and a stand-in for the phone, at 412, 360 and 860 px | 94 of 94 |
 | Browser scripts on the web build: size-tags 20/20, one-phone-editor 40/40, count-stepper 44/44, move-alone 30/30 | Pass |
 | Browser scripts drill-select (22/26) and divide-handles (stops) | Fail, and fail the same way on the commit before this work (G-751) |
 | `tools/android/device-check.mjs` on an emulator | Written, runs in `.github/workflows/android.yml`; see the pull request for its result |

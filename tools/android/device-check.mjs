@@ -16,7 +16,7 @@ const results = [];
 const { check: line } = makeChecker(results);
 let width = 0;
 const check = (name, ok, detail) => line(width, name, !!ok, detail);
-const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1e8 });
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1e8, timeout: 90_000 });
 const sh = (cmd) => adb('shell', cmd).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (name) =>
@@ -34,6 +34,14 @@ async function until(what, test, ms = 15_000) {
     await sleep(200);
   }
 }
+/** Never waits for ever: a page under one of Android's own screens hears no touch. */
+const within = (what, work, ms) => {
+  let timer;
+  const late = new Promise((_, no) => {
+    timer = setTimeout(() => no(new Error(`${what} took over ${ms / 1000} s`)), ms);
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+};
 const notes = {};
 
 const [device] = await android.devices();
@@ -81,7 +89,7 @@ async function measure() {
   );
   await sleep(300);
   sh(`input tap ${x} ${y}`);
-  const [cx, cy, dpr] = await seen;
+  const [cx, cy, dpr] = await within('the touch reaching the page', seen, 10_000);
   corner = { left: x - cx * dpr, top: y - cy * dpr, dpr };
 }
 const glass = (x, y) => [
@@ -110,7 +118,7 @@ const mm = async () => Number(await divider().getAttribute('aria-valuenow'));
 /** One part of the check. When it stops early, the app is started again, so the parts after it still run. */
 async function part(name, go) {
   try {
-    await go();
+    await within('it', go(), 150_000);
   } catch (e) {
     check(`${name}: ran to its end`, false, `${e.message.split('\n')[0]}; on top: ${top()}`);
     shot(`failed-${name.replace(/\W+/g, '-')}`);
@@ -128,6 +136,8 @@ async function part(name, go) {
 try {
   adb('install', '-r', '-t', apk);
   sh(`pm clear ${APP}`);
+  // Android explains full screen once, in a window that covers the app and takes every touch.
+  sh('settings put secure immersive_mode_confirmations confirmed');
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 0');
   const start = sh(`am start -W -n ${SCREEN}`);
   notes.coldStartMs = Number(/TotalTime: (\d+)/.exec(start)?.[1]);
