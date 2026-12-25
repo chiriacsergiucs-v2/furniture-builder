@@ -4,7 +4,8 @@ import { wallFinish, type Room, type WallFinish } from '../core/room';
 import { pictureRect, rectLabel } from '../core/wallPicture';
 import { importImage } from '../persist/images';
 import { useImageUrls } from '../store/useImageUrls';
-import { ErrorAlert, Select } from './controls';
+import { ErrorAlert, MmField, Select } from './controls';
+import { MAX_TILE } from '../core/surface';
 import { Icon } from './icons';
 import { StraightenPhoto } from './StraightenPhoto';
 import { applyWallFinish } from './wallFinishTarget';
@@ -184,6 +185,31 @@ export function WallBackground({
             {t('Covers: {rect}', { rect: rectLabel(pictureRect(room, wall, img)) })}
             {img.straighten ? t(' · straightened') : ''}
           </p>
+          {/* The same rectangle Adjust wall picture drags in 3D, typed (WCAG 2.1.1, 2.5.7). */}
+          <div className="wall-picture-fields" role="group" aria-label={t('Picture on {name}', { name })}>
+            {(
+              [
+                ['x', t('From left'), -MAX_TILE],
+                ['y', t('From floor'), -MAX_TILE],
+                ['w', t('Width'), 1],
+                ['h', t('Height'), 1],
+              ] as const
+            ).map(([key, label, min]) => (
+              <MmField
+                key={key}
+                label={label}
+                min={min}
+                max={MAX_TILE}
+                value={pictureRect(room, wall, img)[key]}
+                onChange={(v) =>
+                  set({
+                    colour: f!.colour,
+                    image: { ...img, fit: { ...pictureRect(room, wall, img), [key]: v } },
+                  })
+                }
+              />
+            ))}
+          </div>
           <div className="row-actions">
             <button
               type="button"

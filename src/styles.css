@@ -6477,6 +6477,11 @@ p > .info-tip {
 .wall-picture-fit .hint {
   margin: 0;
 }
+.wall-picture-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--s-2);
+}
 .wall-picture-fit .row-actions {
   display: flex;
   flex-wrap: wrap;
