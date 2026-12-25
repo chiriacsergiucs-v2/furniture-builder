@@ -485,14 +485,15 @@ function ValueSets({ project }: { project: Project }) {
   // One tap saves one project (ADR-261): a second tap while it saves does nothing; a retry saves the same project.
   const saving = useRef(false);
   const [busy, setBusy] = useState(false);
-  const made = useRef<{ setId: string; project: Project } | null>(null);
+  const made = useRef<{ setId: string; source: Project; project: Project } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const save = async (set: VariableSet) => {
     if (saving.current) return;
-    const p =
-      made.current?.setId === set.id ? made.current.project : projectFromSet(project, set.id);
+    // A retry reuses the copy only while the project it came from is unchanged.
+    const cached = made.current?.setId === set.id && made.current.source === project;
+    const p = cached ? made.current!.project : projectFromSet(project, set.id);
     if (!p) return;
-    made.current = { setId: set.id, project: p };
+    made.current = { setId: set.id, source: project, project: p };
     saving.current = true;
     setBusy(true);
     try {
