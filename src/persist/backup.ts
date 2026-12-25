@@ -585,11 +585,17 @@ export async function restoreFromFolder(): Promise<RestorePlan | 'cancelled'> {
 /** Restore a backup .zip (or a set of files picked with their folder names). */
 export async function restoreFromZip(file: File): Promise<RestorePlan> {
   if (file.size > MAX_BACKUP_BYTES) return tooLarge(file.name);
-  const { files, skipped } = unzipStore(new Uint8Array(await file.arrayBuffer()));
+  const { files, skipped, damaged } = unzipStore(new Uint8Array(await file.arrayBuffer()));
   const dec = new TextDecoder();
   const plan = await restoreFiles(files.map((f) => ({ path: f.name, text: dec.decode(f.data) })));
   plan.skipped.push(
     ...skipped.map((path) => ({ path, reason: t('compressed; not written by this app') })),
   );
+  // A cut download restores what is there, and never looks complete.
+  if (damaged)
+    plan.skipped.push({
+      path: file.name,
+      reason: t('the .zip is cut short or damaged; items after the damage were not restored'),
+    });
   return plan;
 }

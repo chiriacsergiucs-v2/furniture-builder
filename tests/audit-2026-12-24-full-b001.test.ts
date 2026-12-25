@@ -120,3 +120,21 @@ describe('P1-01 piece templates restore from a backup', () => {
     expect(await v.dbm.listTemplates()).toEqual([t]);
   });
 });
+
+describe('P6-07 a cut or damaged backup .zip is reported', () => {
+  it.each([
+    ['mid-entry', 0.6],
+    ['in the central directory', 0.98],
+  ])('cut %s', async (_name, part) => {
+    const v = await freshVisit();
+    await v.dbm.saveDesign(v.templates[0].create());
+    await v.dbm.saveDesign(v.templates[1].create());
+    const bytes = new Uint8Array(await (await v.backup.backupZip()).blob.arrayBuffer());
+    const whole = await v.backup.restoreFromZip(new File([bytes], 'b.zip'));
+    expect(whole.skipped).toEqual([]);
+    const cut = bytes.slice(0, Math.floor(bytes.length * part));
+    const plan = await v.backup.restoreFromZip(new File([cut], 'b.zip'));
+    expect(plan.skipped.map((s) => s.path)).toEqual(['b.zip']);
+    expect(plan.skipped[0].reason).toMatch(/cut short/);
+  });
+});
