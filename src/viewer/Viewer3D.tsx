@@ -234,6 +234,8 @@ export default function Viewer3D({
       if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented)
         return;
       const t = e.target as HTMLElement | null;
+      // A single-character shortcut works only while the 3D view or its tools have focus (WCAG 2.1.4).
+      if (!t?.closest?.('.three-canvas, .three-tools')) return;
       if (t?.closest?.('input, textarea, select, [contenteditable], dialog, .plan-piece')) return;
       if (document.querySelector('dialog[open]')) return;
       e.preventDefault();
@@ -250,6 +252,11 @@ export default function Viewer3D({
   return (
     <>
       <Canvas
+        className="three-canvas"
+        tabIndex={0}
+        role="group"
+        aria-label={t('3D view')}
+        onPointerDown={(e) => e.currentTarget.focus({ preventScroll: true })}
         camera={{ fov: 32, near: 0.01, far: 100 }}
         // Draw only when something changes (ADR-121): orbiting, a change in the scene, a drag. Idle = no frames.
         frameloop="demand"
