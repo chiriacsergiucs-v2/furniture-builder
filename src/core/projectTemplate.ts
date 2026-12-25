@@ -8,6 +8,7 @@
  * refs) and (ADR-205) each piece's clearance zones (ADR-073); a template without them stays version 1 or 2. Also at
  * version 3 (ADR-209), the run requests over template refs, with new ids when the template is used.
  */
+import { t as tx } from '@furniture-builder/i18n';
 import { DEFAULT_KERF, newId, validateDesign } from './design';
 import { applyBindings, type Binding, type ProjectVariable } from './variables';
 import { planRuns } from './projectWorktops';
@@ -434,13 +435,13 @@ export function templateModels(
 
 /** Problems of a template read from storage or a file; never throws (ADR-008). Empty = usable. */
 export function validateProjectTemplate(t: unknown): string[] {
-  if (!isObj(t)) return ['Template must be an object'];
+  if (!isObj(t)) return [tx('Template must be an object')];
   const errs: string[] = [];
   if (
     t.kind !== 'project-template' ||
     ![1, VARS_SINCE, RUN_EXTRAS_SINCE, TEMPLATE_SCHEMA].includes(t.schemaVersion as number)
   )
-    errs.push('Not a project template');
+    errs.push(tx('Not a project template'));
   const v2 = typeof t.schemaVersion === 'number' && t.schemaVersion >= VARS_SINCE;
   const v3 = typeof t.schemaVersion === 'number' && t.schemaVersion >= RUN_EXTRAS_SINCE;
   const v4 = typeof t.schemaVersion === 'number' && t.schemaVersion >= LISTS_SINCE_T;
@@ -452,34 +453,34 @@ export function validateProjectTemplate(t: unknown): string[] {
       : [],
   );
   if (typeof t.id !== 'string' || !t.id || typeof t.name !== 'string' || !t.name)
-    errs.push('Missing template id or name');
-  if (typeof t.description !== 'string') errs.push('Missing description');
-  if (!Array.isArray(t.items)) return [...errs, 'Items missing'];
+    errs.push(tx('Missing template id or name'));
+  if (typeof t.description !== 'string') errs.push(tx('Missing description'));
+  if (!Array.isArray(t.items)) return [...errs, tx('Items missing')];
   const refs = new Set(
     t.items.flatMap((it) => (isObj(it) && typeof it.ref === 'string' ? [it.ref] : [])),
   );
   const seen = new Set<string>();
   for (const it of t.items) {
     if (!isObj(it) || typeof it.ref !== 'string' || !it.ref) {
-      errs.push('Invalid template item');
+      errs.push(tx('Invalid template item'));
       continue;
     }
-    const name = `Item ${it.ref}`;
-    if (seen.has(it.ref)) errs.push(`${name}: duplicate ref`);
+    const name = tx('Item {ref}', { ref: it.ref });
+    if (seen.has(it.ref)) errs.push(tx('{name}: duplicate ref', { name }));
     seen.add(it.ref);
     const de = validateDesign(it.design);
     if (de.length) errs.push(`${name}: ${de[0]}`);
-    if (!isInt(it.quantity, 1, 99)) errs.push(`${name}: quantity must be 1 to 99`);
+    if (!isInt(it.quantity, 1, 99)) errs.push(tx('{name}: quantity must be 1 to 99', { name }));
     if (![0, 90, 180, 270].includes(it.rotationY as number))
-      errs.push(`${name}: rotation must be a quarter turn`);
+      errs.push(tx('{name}: rotation must be a quarter turn', { name }));
     if (
       it.angle !== undefined &&
       !(Number.isInteger(it.angle) && (it.angle as number) >= 1 && (it.angle as number) <= 89)
     )
-      errs.push(`${name}: angle must be whole degrees from 1 to 89`);
+      errs.push(tx('{name}: angle must be whole degrees from 1 to 89', { name }));
     const o = it.offset;
     if (!isObj(o) || !isInt(o.x) || !isInt(o.y, 0) || !isInt(o.z))
-      errs.push(`${name}: offset must be whole mm (height ≥ 0)`);
+      errs.push(tx('{name}: offset must be whole mm (height ≥ 0)', { name }));
     const pl = it.placement;
     if (
       pl !== undefined &&
@@ -495,36 +496,48 @@ export function validateProjectTemplate(t: unknown): string[] {
             isInt(pl.offsetX)))
       )
     )
-      errs.push(`${name}: invalid placement`);
+      errs.push(tx('{name}: invalid placement', { name }));
     if (
       it.linkId !== undefined &&
       (typeof it.linkId !== 'string' || !it.linkId || it.linkId.length > 100)
     )
-      errs.push(`${name}: invalid link`);
+      errs.push(tx('{name}: invalid link', { name }));
     // Bindings need version 2; their shape and targets are checked on the project the template makes.
     if (it.bindings !== undefined && (!v2 || !Array.isArray(it.bindings)))
-      errs.push(`${name}: bindings need template schemaVersion ${VARS_SINCE}`);
+      errs.push(tx('{name}: bindings need template schemaVersion {v}', { name, v: VARS_SINCE }));
     // Zones need version 3 (ADR-205); their values are checked on the project the template makes.
     if (it.zones !== undefined && (!v3 || !isObj(it.zones)))
-      errs.push(`${name}: clearance zones need template schemaVersion ${RUN_EXTRAS_SINCE}`);
+      errs.push(
+        tx('{name}: clearance zones need template schemaVersion {v}', {
+          name,
+          v: RUN_EXTRAS_SINCE,
+        }),
+      );
     // A definition list link (ADR-307): version 4, to a list of the template; values are checked on the project.
     if (it.list !== undefined && (!v4 || !isObj(it.list) || !listIds.has(it.list.id as string)))
-      errs.push(`${name}: definition list links need template schemaVersion ${LISTS_SINCE_T}`);
+      errs.push(
+        tx('{name}: definition list links need template schemaVersion {v}', {
+          name,
+          v: LISTS_SINCE_T,
+        }),
+      );
   }
   if (t.definitionLists !== undefined && (!v4 || !Array.isArray(t.definitionLists)))
-    errs.push(`Definition lists need template schemaVersion ${LISTS_SINCE_T}`);
+    errs.push(tx('Definition lists need template schemaVersion {v}', { v: LISTS_SINCE_T }));
   if (t.variables !== undefined && (!v2 || !Array.isArray(t.variables)))
-    errs.push(`Variables need template schemaVersion ${VARS_SINCE}`);
+    errs.push(tx('Variables need template schemaVersion {v}', { v: VARS_SINCE }));
   if (t.connections !== undefined) {
     const pairs = new Set<string>();
     if (!v2 || !Array.isArray(t.connections))
-      errs.push(`Connections need template schemaVersion ${VARS_SINCE}`);
+      errs.push(tx('Connections need template schemaVersion {v}', { v: VARS_SINCE }));
     else
       for (const c of t.connections) {
         const kind = isObj(c) ? c.kind : undefined;
         // Kinds and wall connections need version 3 (ADR-207).
         if ((kind !== undefined || (isObj(c) && c.wall !== undefined)) && !v3) {
-          errs.push(`Connection kinds need template schemaVersion ${RUN_EXTRAS_SINCE}`);
+          errs.push(
+            tx('Connection kinds need template schemaVersion {v}', { v: RUN_EXTRAS_SINCE }),
+          );
           continue;
         }
         const wall = kind === 'wall';
@@ -545,7 +558,7 @@ export function validateProjectTemplate(t: unknown): string[] {
           (!wall && ids![0] === ids![1]) ||
           pairs.has(key)
         ) {
-          errs.push('Invalid template connection');
+          errs.push(tx('Invalid template connection'));
           continue;
         }
         pairs.add(key);
@@ -556,7 +569,7 @@ export function validateProjectTemplate(t: unknown): string[] {
     Array.isArray(v) && v.every((x) => typeof x === 'string' && refs.has(x));
   if (t.runHandles !== undefined) {
     if (!v3 || !Array.isArray(t.runHandles))
-      errs.push(`Run handles need template schemaVersion ${RUN_EXTRAS_SINCE}`);
+      errs.push(tx('Run handles need template schemaVersion {v}', { v: RUN_EXTRAS_SINCE }));
     else
       for (const rh of t.runHandles)
         if (
@@ -566,28 +579,28 @@ export function validateProjectTemplate(t: unknown): string[] {
           (rh.own !== undefined && !allRefs(rh.own)) ||
           !isObj(rh.handle)
         )
-          errs.push('Invalid template run handle');
+          errs.push(tx('Invalid template run handle'));
   }
   if (t.sinks !== undefined) {
     if (!v3 || !Array.isArray(t.sinks))
-      errs.push(`Sinks need template schemaVersion ${RUN_EXTRAS_SINCE}`);
+      errs.push(tx('Sinks need template schemaVersion {v}', { v: RUN_EXTRAS_SINCE }));
     else
       for (const sk of t.sinks)
         if (!isObj(sk) || typeof sk.baseId !== 'string' || !refs.has(sk.baseId))
-          errs.push('Invalid template sink');
+          errs.push(tx('Invalid template sink'));
   }
   // Run requests (ADR-209): version 3, every piece a template item; their shape is checked on the project.
   if (t.runRequests !== undefined) {
     if (!v3 || !Array.isArray(t.runRequests))
-      errs.push(`Run requests need template schemaVersion ${RUN_EXTRAS_SINCE}`);
+      errs.push(tx('Run requests need template schemaVersion {v}', { v: RUN_EXTRAS_SINCE }));
     else
       for (const r of t.runRequests)
         if (!isObj(r) || !allRefs(r.from) || !(r.from as string[]).length)
-          errs.push('Invalid template run request');
+          errs.push(tx('Invalid template run request'));
   }
   if (t.models !== undefined) {
     if (!v3 || !Array.isArray(t.models))
-      errs.push(`3D models need template schemaVersion ${RUN_EXTRAS_SINCE}`);
+      errs.push(tx('3D models need template schemaVersion {v}', { v: RUN_EXTRAS_SINCE }));
     else {
       const seen = new Set<string>();
       for (const m of t.models) {
@@ -616,7 +629,7 @@ export function validateProjectTemplate(t: unknown): string[] {
             (!validModelPlacement(pl) ||
               (isObj(pl) && pl.kind === 'above' && !refs.has(pl.baseId as string))))
         ) {
-          errs.push('Invalid template 3D model');
+          errs.push(tx('Invalid template 3D model'));
           continue;
         }
         seen.add(m.ref);
@@ -625,7 +638,7 @@ export function validateProjectTemplate(t: unknown): string[] {
   }
   // The project's own seller items (ADR-210): version 3; each item is checked on the project the template makes.
   if (t.sellerItems !== undefined && (!v3 || !Array.isArray(t.sellerItems)))
-    errs.push(`Seller items need template schemaVersion ${RUN_EXTRAS_SINCE}`);
+    errs.push(tx('Seller items need template schemaVersion {v}', { v: RUN_EXTRAS_SINCE }));
   const rr = t.runRecipe;
   if (rr !== undefined) {
     const s = isObj(rr) ? rr.settings : null;
@@ -637,7 +650,7 @@ export function validateProjectTemplate(t: unknown): string[] {
       (rr.removed !== undefined &&
         !(Array.isArray(rr.removed) && rr.removed.every((k) => typeof k === 'string')))
     )
-      errs.push('Invalid run-part recipe');
+      errs.push(tx('Invalid run-part recipe'));
   }
   if (t.room !== undefined) errs.push(...validateRoom(t.room));
   if (!errs.length) {
@@ -645,7 +658,11 @@ export function validateProjectTemplate(t: unknown): string[] {
     try {
       errs.push(...validateProject(projectFromTemplate(t as unknown as ProjectTemplate)));
     } catch (e) {
-      errs.push(`The template cannot be used: ${e instanceof Error ? e.message : String(e)}`);
+      errs.push(
+        tx('The template cannot be used: {why}', {
+          why: e instanceof Error ? e.message : String(e),
+        }),
+      );
     }
   }
   return errs;

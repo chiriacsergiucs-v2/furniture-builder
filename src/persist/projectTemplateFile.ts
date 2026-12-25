@@ -23,6 +23,15 @@ export const projectTemplateFile = async (t: ProjectTemplate) =>
 type ProjectTemplateImport =
   { ok: true; template: ProjectTemplate; problems: string[] } | { ok: false; error: string };
 
+/** The problems without the file format's own words: a version mismatch is said once, plainly. */
+const plainProblems = (errs: string[]) => [
+  ...new Set(
+    errs.map((e) =>
+      /schema ?version/i.test(e) ? t('it holds something its template version cannot') : e,
+    ),
+  ),
+];
+
 /** A parsed file as a new template (new id) ready to save, or why it cannot be one. */
 export async function readProjectTemplateFile(
   parsed: unknown,
@@ -38,9 +47,10 @@ export async function readProjectTemplateFile(
   if (errs.length)
     return {
       ok: false,
-      error: t('That file is not a valid project template: {problems}.', {
-        problems: errs.slice(0, 3).join('; '),
-      }),
+      error: t(
+        'That file is not a valid project template: {problems}. Update the app, or export the template again.',
+        { problems: plainProblems(errs).slice(0, 3).join('; ') },
+      ),
     };
   const pics = await takePictures(parsed, database, encode);
   // Model files go to this device under new ids; the template's models point at them (ADR-208).
