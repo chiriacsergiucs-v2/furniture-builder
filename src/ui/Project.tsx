@@ -1855,7 +1855,9 @@ function RoomSection({ open }: { open: boolean }) {
   const room = project.room;
   const [shapeChoice, setShape] = useState<RoomShape>('rectangle');
   const shape = room?.shape?.kind ?? shapeChoice;
-  const [sizes, setSizes] = useState<ShapeSizes>(() => suggestRoomSize(pm?.pieces ?? []));
+  // Sizes typed for this project; until then they follow the pieces.
+  const [typed, setTyped] = useState<{ id: string; sizes: ShapeSizes } | null>(null);
+  const sizes = typed?.id === project.id ? typed.sizes : suggestRoomSize(pm?.pieces ?? []);
   const [walking, setWalking] = useState(false);
   const [scanning, setScanning] = useState(false);
   type Scanned = {
@@ -1993,7 +1995,7 @@ function RoomSection({ open }: { open: boolean }) {
   const shown = room?.shape?.sizes ?? sizes;
   const setSize = (k: keyof ShapeSizes, v: number) => {
     const next = { ...shown, [k]: v };
-    setSizes(next);
+    setTyped({ id: project.id, sizes: next });
     if (room) make(shape, next);
   };
   const issues = room ? outlineIssues(room.outline) : [];
