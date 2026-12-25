@@ -892,6 +892,9 @@ export const lastProjectId = (): string | null => readLocal(LAST_PROJECT_KEY, (v
 export const rememberLast = (id: string) => void writeLocal(LAST_KEY, id);
 export const lastDesignId = (): string | null => readLocal(LAST_KEY, (v) => v, null);
 
+/** As `getSetting`, but a failed read is thrown, so the caller can say so. */
+export const readSetting = async <T>(key: string, database = db): Promise<T | undefined> =>
+  (await database.settings.get(key))?.value as T | undefined;
 export async function getSetting<T>(key: string, database = db): Promise<T | undefined> {
   try {
     return (await database.settings.get(key))?.value as T | undefined;
