@@ -70,6 +70,11 @@ def ids_at(root, rev):
 
 def find(root, fetch=True):
     """(collisions, next free ids) of the branch in `root` against origin/main; None when git cannot tell."""
+    # A hook may run from a subdirectory; every path here is relative to the repository root.
+    top = git(root, "rev-parse", "--show-toplevel")
+    if top.returncode != 0:
+        return None
+    root = top.stdout.strip()
     if fetch:  # offline, a failed fetch leaves the last fetched origin/main; merge-base fails when there is none
         git(root, "fetch", "-q", "origin", "main")
     base = git(root, "merge-base", "HEAD", "origin/main")
