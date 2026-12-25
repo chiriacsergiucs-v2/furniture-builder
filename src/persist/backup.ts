@@ -5,6 +5,7 @@ import {
   planRestore,
   rowKey,
   rowText,
+  safeName,
   tableFiles,
   type BackupFile,
   type BackupStatus,
@@ -353,7 +354,9 @@ async function changedFiles(
         files.push(...planBackup({ [name]: rows }));
         continue;
       }
-    } else if (changed?.size) {
+    } else {
+      // The keys are read every time: a row another tab added or deleted must never depend on its message arriving
+      // (A24 P1-04), or its backup file would be removed here.
       const keys = await table.toCollection().primaryKeys();
       if (keys.some((k) => typeof k !== 'string')) {
         known.delete(name);
@@ -361,7 +364,10 @@ async function changedFiles(
         continue;
       }
       const live = new Set(keys as string[]);
-      for (const k of [...c.text.keys()]) if (!live.has(k) || changed.has(k)) c.text.delete(k);
+      for (const k of [...c.text.keys()]) if (!live.has(k) || changed?.has(k)) c.text.delete(k);
+      // A changed row is written again even when its text is what this tab last wrote: another tab may have written
+      // the file since.
+      for (const k of changed ?? []) written.delete(`${name}/${safeName(k)}.json`);
       const need = (keys as string[]).filter((k) => !c!.text.has(k));
       const rows = need.length ? await table.bulkGet(need) : [];
       rows.forEach((r, i) => {
@@ -380,8 +386,23 @@ async function changedFiles(
   return files;
 }
 
-/** Back up now to the chosen folder. Without a folder, or without permission, says so. */
-export async function backupNow(): Promise<BackupStatus> {
+/** The last backup asked for in this tab, finished or not. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Back up now to the chosen folder. Without a folder, or without permission, says so. One backup at a time, across
+ * tabs where the browser has Web Locks: a later run would remove files an earlier one is still writing (A24 P1-22).
+ */
+export function backupNow(): Promise<BackupStatus> {
+  const run = queue.then(async () => {
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+    return locks ? await locks.request('furniture-builder-backup', backUp) : backUp();
+  });
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function backUp(): Promise<BackupStatus> {
   const at = new Date().toISOString();
   const h = await folder();
   if (!h) return record({ at, items: 0, error: t('No backup folder chosen.') });
@@ -585,11 +606,17 @@ export async function restoreFromFolder(): Promise<RestorePlan | 'cancelled'> {
 /** Restore a backup .zip (or a set of files picked with their folder names). */
 export async function restoreFromZip(file: File): Promise<RestorePlan> {
   if (file.size > MAX_BACKUP_BYTES) return tooLarge(file.name);
-  const { files, skipped } = unzipStore(new Uint8Array(await file.arrayBuffer()));
+  const { files, skipped, damaged } = unzipStore(new Uint8Array(await file.arrayBuffer()));
   const dec = new TextDecoder();
   const plan = await restoreFiles(files.map((f) => ({ path: f.name, text: dec.decode(f.data) })));
   plan.skipped.push(
     ...skipped.map((path) => ({ path, reason: t('compressed; not written by this app') })),
   );
+  // A cut download restores what is there, and never looks complete.
+  if (damaged)
+    plan.skipped.push({
+      path: file.name,
+      reason: t('the .zip is cut short or damaged; items after the damage were not restored'),
+    });
   return plan;
 }

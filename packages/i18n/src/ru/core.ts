@@ -356,6 +356,8 @@ export const ru_core = {
   'Backup failed: {why}': 'Резервное копирование не удалось: {why}',
   'unknown error': 'неизвестная ошибка',
   'compressed; not written by this app': 'сжат; записан не этим приложением',
+  'the .zip is cut short or damaged; items after the damage were not restored':
+    'файл .zip обрезан или повреждён; объекты после повреждения не восстановлены',
   'not part of a backup': 'не входит в резервную копию',
   'not readable as JSON': 'не читается как JSON',
   'no {key}': 'нет {key}',

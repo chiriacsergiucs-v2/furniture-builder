@@ -131,3 +131,13 @@ export const STATE_LABEL: Record<ItemSyncState, string> = {
   'device-only': t('Only on this device'),
   conflict: t('Conflict'),
 };
+
+/** What the open editor tells a pull (audit 2026-12-24, P1-06). `rowHash` is the stored row's hash before the pull. */
+export interface EditorHooks {
+  /** Write the waiting edits, so the sync sees them. */
+  flush(): Promise<void>;
+  /** The item is open with edits its stored row lacks: it is not pulled over them. */
+  unsaved(table: LocalTable, id: string, rowHash: string): boolean;
+  /** The pulled version is stored: show it. False when an edit arrived meanwhile. */
+  pulled(table: LocalTable, id: string, body: unknown, rowHash: string): boolean;
+}

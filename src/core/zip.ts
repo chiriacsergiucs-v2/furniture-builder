@@ -95,9 +95,14 @@ export function zipStore(files: ZipEntry[], when = new Date(1980, 0, 1)): Uint8A
 
 /**
  * Read a .zip written with stored entries, as `zipStore` writes (ADR-133 restores a backup .zip). Compressed entries
- * are skipped and named in `skipped`; a damaged file gives the entries read so far. Never throws.
+ * are skipped and named in `skipped`; a cut or damaged file gives the entries read so far and says `damaged`. Never
+ * throws.
  */
-export function unzipStore(bytes: Uint8Array): { files: ZipEntry[]; skipped: string[] } {
+export function unzipStore(bytes: Uint8Array): {
+  files: ZipEntry[];
+  skipped: string[];
+  damaged?: true;
+} {
   const files: ZipEntry[] = [];
   const skipped: string[] = [];
   const dec = new TextDecoder();
@@ -119,5 +124,16 @@ export function unzipStore(bytes: Uint8Array): { files: ZipEntry[]; skipped: str
   } catch {
     /* damaged: keep what was read */
   }
-  return { files, skipped };
+  // A file that starts as a .zip is whole when the entries lead to the central directory and its end record follows.
+  const zip = bytes.length >= 4 && v.getUint32(0, true) === 0x04034b50;
+  const whole = p + 4 <= bytes.length && v.getUint32(p, true) === 0x02014b50 && hasEnd(v, p);
+  return zip && !whole ? { files, skipped, damaged: true } : { files, skipped };
+}
+
+/** An end-of-central-directory record at or after `from`, its comment reaching exactly the end of the file. */
+function hasEnd(v: DataView, from: number): boolean {
+  for (let p = v.byteLength - 22; p >= from && p >= v.byteLength - 22 - 0xffff; p--)
+    if (v.getUint32(p, true) === 0x06054b50 && p + 22 + v.getUint16(p + 20, true) === v.byteLength)
+      return true;
+  return false;
 }
