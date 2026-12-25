@@ -730,6 +730,11 @@ select {
 }
 .segmented button:focus-visible {
   outline-offset: -2px;
+  outline-color: var(--link);
+}
+/* --accent only on the pressed (green) button: on a light surface it is about 1.7:1 (WCAG 1.4.11). */
+.segmented button.on:focus-visible,
+.segmented button[aria-pressed='true']:focus-visible {
   outline-color: var(--accent);
 }
 /* Checkable chips (ADR-163): a pressed chip looks like a chosen segment. */
@@ -1202,7 +1207,7 @@ table.cut tbody tr.on {
   background: var(--accent-soft);
 }
 table.cut tbody tr:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: -2px;
 }
 td.labels {
@@ -1316,6 +1321,7 @@ td.note {
   overflow-wrap: anywhere;
 }
 .dialog-body {
+  overscroll-behavior: contain;
   padding: var(--s-4) var(--s-5) var(--s-5);
   display: grid;
   /* Rows keep their content height in this height-limited, scrolling grid (ADR-115). */
@@ -1396,7 +1402,7 @@ td.note {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: calc(var(--actions-h, 0px) + var(--s-4));
   transform: translateX(-50%);
   background: var(--bar-bg);
   color: var(--bar-ink);
@@ -2551,9 +2557,12 @@ td.note {
 .sh-part {
   cursor: pointer;
 }
-.sh-part.on rect,
-.sh-part:focus-visible rect {
+.sh-part.on rect {
   stroke: var(--on-accent);
+  stroke-width: 3;
+}
+.sh-part:focus-visible rect {
+  stroke: var(--link);
   stroke-width: 3;
 }
 .sh-part:focus-visible {
@@ -2952,58 +2961,6 @@ table.buy {
 .group-head {
   margin: var(--s-2) 0;
 }
-.fam-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--s-3);
-}
-.fam-card {
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  padding: var(--s-3);
-  display: grid;
-  gap: var(--s-2);
-  align-content: start;
-}
-
-.fam-card.support-reference {
-  background: var(--surface-2);
-}
-.fam-card header {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--s-2);
-  align-items: start;
-}
-.fam-card header .glyph {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--r);
-  display: grid;
-  place-items: center;
-  background: var(--surface-2);
-  color: var(--ink-2);
-}
-.fam-card h4 {
-  margin: 0;
-  font-size: var(--fs-md);
-}
-.fam-card .sub {
-  color: var(--ink-2);
-  font-size: var(--fs-xs);
-  margin: 0;
-}
-.fam-card .facts {
-  margin: 0;
-  font-size: var(--fs-sm);
-  color: var(--ink);
-}
-.fam-card .structure {
-  margin: 0;
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -3038,31 +2995,6 @@ table.buy {
 .chip.edited {
   background: var(--accent-soft);
   color: var(--on-accent);
-}
-.fam-card .variants {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--s-1);
-  border-top: 1px solid var(--line-2);
-  padding-top: var(--s-2);
-}
-.fam-card .variants li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--s-2);
-  align-items: center;
-}
-.fam-card .variants li.waits strong {
-  color: var(--ink-2);
-}
-.fam-card .variants strong {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-.fam-card .variants .sub {
-  display: block;
 }
 .kind {
   display: inline-grid;
@@ -3203,9 +3135,6 @@ table.buy {
 }
 
 @media (max-width: 760px) {
-  .fam-grid {
-    grid-template-columns: 1fr;
-  }
   .variant-edit li {
     grid-template-columns: 1fr;
   }
@@ -3293,20 +3222,6 @@ table.buy {
     top: var(--bar-h, 50px);
   }
 }
-.catalog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  align-items: center;
-}
-.catalog-actions .toggle {
-  margin-right: auto;
-}
-.group-index {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1);
-}
 /* Inside the sticky toolbar the room chips stay in view and scroll sideways in one row. */
 .catalog-toolbar .group-index {
   flex: 1 1 100%;
@@ -3323,121 +3238,6 @@ table.buy {
   min-height: 32px;
   display: inline-flex;
   align-items: center;
-}
-.group-index a {
-  padding: var(--s-1) var(--s-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-pill);
-  color: var(--link);
-  text-decoration: none;
-  font-size: var(--fs-sm);
-}
-.catalog-group,
-.catalog-page > .alert,
-.catalog-page .family {
-  scroll-margin-top: 64px;
-}
-.group-more {
-  display: grid;
-  justify-items: start;
-  gap: var(--s-2);
-  margin: var(--s-3) 0 var(--s-4);
-}
-.group-more .hint {
-  margin: 0;
-}
-.catalog-group {
-  display: grid;
-  gap: var(--s-3);
-}
-.catalog-group .group-head {
-  border-bottom: 2px solid var(--line-2);
-  padding-bottom: var(--s-1);
-}
-.family {
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  padding: var(--s-3) var(--s-4);
-  display: grid;
-  gap: var(--s-2);
-}
-.family-head {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--s-3);
-  align-items: start;
-}
-.family-head .glyph {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r);
-  display: grid;
-  place-items: center;
-  background: var(--surface-2);
-  color: var(--ink-2);
-}
-.family-head h3 {
-  margin: 0 0 var(--s-1);
-  font-size: var(--fs-lg);
-}
-.ro {
-  color: var(--ink-2);
-  font-weight: 400;
-  font-size: var(--fs-sm);
-  margin-left: var(--s-1);
-}
-.start-from .search {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 0 var(--s-2);
-  min-height: var(--control-h);
-}
-.start-from .search input {
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ink);
-  width: 100%;
-  font: inherit;
-}
-@media (max-width: 760px) {
-  .family-head {
-    grid-template-columns: auto 1fr;
-  }
-  .family-head > .btn {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-  .pages a {
-    padding: var(--s-1) var(--s-2);
-  }
-}
-/* The catalog (ADR-118 on a phone, ADR-119 at every width): source and grouping in one row that scrolls away, only
-   the search row stays; items as a picture grid (2 columns on a phone, 4 from 900 px). */
-.catalog-switches {
-  display: flex;
-  /* Wraps when the words are longer (Russian, ADR-154): no horizontal scroll at 390 px. */
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  align-items: center;
-  justify-content: space-between;
-}
-.catalog-switches .segmented {
-  flex-wrap: nowrap;
-}
-.catalog-switches .segmented.small button {
-  padding: 0 var(--s-2);
-}
-.family-tools {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--s-2);
-  align-items: center;
-  justify-content: flex-end;
 }
 /* Item tiles (catalog grid): two columns on a phone, four from 900 px. The whole tile is one button: picture of the
    inside (doors off), name, size. A tile that cannot open yet is a plain box with its reason. */
@@ -4039,14 +3839,6 @@ button.tile:hover {
   display: grid;
   gap: var(--s-1);
   font-size: var(--fs-sm);
-}
-.checks li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--s-2);
-}
-.checks li.ok .icon {
-  color: var(--ok);
 }
 .checks li.bad .icon {
   color: var(--error);
@@ -5094,6 +4886,7 @@ button.tile:hover {
     bottom: auto;
     max-height: calc(100dvh - var(--bar-h, 50px) - var(--actions-h, 64px) - 16px);
     overflow: auto;
+    overscroll-behavior: contain;
     /* Scroll cue (audit F-01): a shadow at each edge that still has entries beyond it. The `local` layers cover
        the `scroll` shadows once the content is scrolled to that edge. */
     background:
@@ -5163,11 +4956,12 @@ button.tile:hover {
     font-size: var(--fs-xs);
     line-height: 18px;
     text-align: center;
-    color: #fff;
+    color: var(--on-warn);
     background: var(--warn-fill);
   }
   .pages.places a .badge.error {
-    background: var(--error);
+    background: var(--error-fill);
+    color: var(--on-error);
   }
   /* ADR-247: Settings and Material open inside the Compose sheet (full height), in place of the sheet's body. */
   .side:has(.sheet-slot > dialog[open]) .side-body {
