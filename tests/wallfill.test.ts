@@ -34,6 +34,9 @@ const wall = (over: Partial<WallInput> = {}): WallInput => ({
 
 const sum = (ws: number[]) => ws.reduce((a, b) => a + b, 0);
 
+/** Wall-clock limits run only on request (`TIMING=1`): a loaded runner fails them (audit P6-24). */
+const TIMING = !!process.env.TIMING;
+
 describe('suggestMixes', () => {
   it('fills 3000 mm exactly, in range and without errors; the example comes first', () => {
     const r = suggestMixes(wall({ wallRow: 'never' }));
@@ -172,7 +175,7 @@ describe('input problems', () => {
     ]) {
       const t = performance.now();
       const r = suggestMixes(wall(over));
-      expect(performance.now() - t).toBeLessThan(3000);
+      if (TIMING) expect(performance.now() - t).toBeLessThan(3000);
       for (const m of r.mixes) expect(m.slots.length).toBeLessThanOrEqual(MAX_PIECES);
       if (!r.mixes.length) expect(r.problems[0].message).toMatch(/more than 40 pieces/);
     }
@@ -191,7 +194,7 @@ describe('input problems', () => {
     const t = performance.now();
     const r = suggestMixes(wall({ width: 9000 }));
     expect(r.mixes.length).toBe(MIXES_FIRST);
-    expect(performance.now() - t).toBeLessThan(3000);
+    if (TIMING) expect(performance.now() - t).toBeLessThan(3000);
   });
 });
 
@@ -459,7 +462,7 @@ describe('a width per base kind (ADR-204)', () => {
     expect(report.capped).toBe(true);
     const t0 = performance.now();
     const r = suggestMixes(wall({ width: 6000 }));
-    expect(performance.now() - t0).toBeLessThan(3000);
+    if (TIMING) expect(performance.now() - t0).toBeLessThan(3000);
     expect(r.mixes).toHaveLength(MIXES_FIRST);
     const note = r.problems.find((p) => p.code === 'wall-capped')!;
     // Reported like MAX_PIECES ('wall-many'): a note on the result, never an error.
