@@ -32,7 +32,7 @@ no visual, copy or flow changes without the user's approval.
    (layout/CSS, 3D view, Move mode) write `tools/<feature>/find-it.mjs` instead (copy an existing
    one), with screenshots, and run it on `pnpm build` + `vite preview`. Skip it when the ADR
    says `- Acceptance: light`, and record `find-it pending (light, ADR-066)` in the backlog row (ADR-066).
-7. **Verify** with the `verify` skill, add logic tests with `add-tests`, and report what
+7. **Verify** with the sandbox checks in _Verify before done_ (`CLAUDE.md`; CI runs the full suite), add logic tests with `add-tests`, and report what
    was built, which states are covered, screenshots, and any deviation with the reason.
 
 ## Rules

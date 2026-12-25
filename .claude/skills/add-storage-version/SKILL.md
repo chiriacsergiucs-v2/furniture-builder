@@ -26,6 +26,6 @@ files (ADR-011, ADR-012). There is no server copy: a storage mistake loses the u
    ids, exported files carry everything they need (pictures are embedded, ADR-048).
 5. **Tests** in `tests/persist.test.ts`: open a database written by each older version and
    upgrade it; unreadable rows survive; round-trip export → import.
-6. **Verify** with the `verify` skill.
+6. **Verify** with the sandbox checks in _Verify before done_ (`CLAUDE.md`; CI runs the full suite).
 7. **Report:** the version added, what an existing user's data looks like after the upgrade,
    and whether it is reversible (a Dexie upgrade is not: say so).
