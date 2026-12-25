@@ -1,7 +1,7 @@
 # Project memory (read first)
 
 Furniture Builder, rebuilt from zero 2026-10-21 on `rebuild/v1`; clean break from the old app and its data (ADR-001).
-Offline static PWA, no backend (ADR-002). Integer mm, x/y/z = width/height-from-floor/depth-from-back (ADR-003).
+Offline static PWA; the core needs no backend (ADR-002), `supabase/` is the opt-in one (ADR-126, ADR-239). Integer mm, x/y/z = width/height-from-floor/depth-from-back (ADR-003).
 Panels are boxes; one `buildModel()` feeds elevation, 3D, parts, hardware, checks (ADR-004). Cabinets are recursive
 space trees: split / shelves / drawers / hanging / empty + optional doors (ADR-005). Full-overlay fronts with exact
 gaps (ADR-006). Desk pedestals are cabinets (ADR-007). Problems are diagnostics; independent overlap/envelope
