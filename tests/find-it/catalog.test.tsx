@@ -243,12 +243,13 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
     await saveTemplate(own);
     act(() => useTemplates.setState({ loaded: false }));
     await openCatalog(user);
-    await screen.findByRole('article', { name: 'Mine now' });
+    await waitFor(() => expect(useTemplates.getState().locals).toHaveLength(1));
+    await catalogActions(user, width);
     const older = { ...own, family: { ...own.family, name: 'Old export' } };
     const file = new File([JSON.stringify({ templates: [older] })], 'mobila-templates.json', {
       type: 'application/json',
     });
-    await user.upload(document.querySelector<HTMLInputElement>('input[accept*="json"]')!, file);
+    await user.upload(screen.getByLabelText('Import templates'), file);
     await user.click(await screen.findByRole('button', { name: 'Keep mine' }));
     await screen.findByText(/1 kept as they were/);
     expect((await db.templates.get(own.id))!.template.family.name).toBe('Mine now');
