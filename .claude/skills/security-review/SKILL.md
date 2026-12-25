@@ -34,10 +34,11 @@ app loads or sends over the network**. This review is engineering guidance, not 
      Fusion 360 Python script must quote every user string so a piece name cannot end the
      string and run code inside Fusion; exported JSON is `JSON.stringify`, never hand-built.
    - **Network boundary (ADR-002, ADR-126, ADR-239):** outside `src/online` (imported only dynamically, after opt-in, and
-     contacting only `onlineOrigins()`), no `fetch`, XHR, WebSocket, beacon, remote font, CDN,
+     contacting only `onlineOrigins()` and, for opt-in seller pictures, `SELLER_IMAGE_ORIGINS` in
+     `src/online/sellerOrigins.ts`, ADR-161, ADR-320), no `fetch`, XHR, WebSocket, beacon, remote font, CDN,
      analytics or error reporter; `dist/` has no third-party origin
-     (`grep -rEo "https?://[^\"' )]+" dist | sort -u` lists only the app's own origin and
-     standard namespaces); links to manufacturers' sites open only on the user's click.
+     (`grep -rEo "https?://[^\"' )]+" dist | sort -u` lists only the app's own origin, the
+     listed backend and seller origins and standard namespaces); links to manufacturers' sites open only on the user's click.
    - **Assistant (ADR-239, ADR-240):** nothing is sent while it is off, before its consent or signed out; the request
      holds only the message, the open document, the selection and the action list (no geometry, pictures or other
      saved data); the model's plan runs only catalog actions (`src/store/assistantActions.ts`, nothing that opens,
@@ -51,7 +52,8 @@ app loads or sends over the network**. This review is engineering guidance, not 
    - **Dependencies:** `pnpm audit --omit=dev`; new packages justified, maintained, licence
      known, no telemetry, not typosquats; lockfile committed.
    - **Secrets:** none needed at runtime. `git ls-files | grep -iE "\.env|key|secret|token"`
-     shows nothing sensitive; the workflow files use no secrets beyond GitHub's own token.
+     shows nothing sensitive; in the workflow files only `deploy-assistant.yml` uses secrets beyond GitHub's own token
+     (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`), set only on the steps or job that need them.
    - **Supply chain of the catalog feed (ADR-029, ADR-052):** entries arrive only through a
      reviewed PR; `tools/` is not imported by `src/`; no PDFs or page images are committed.
 4. **Verify findings with evidence** where safe: a failing Vitest test with a crafted file or
@@ -73,9 +75,9 @@ app loads or sends over the network**. This review is engineering guidance, not 
 
 ## Repo-specific notes
 
-- `src/main.tsx` builds the update bar with `innerHTML` from a constant string; flag it only if
-  anything variable is ever added to it.
+- `src/` uses no `innerHTML` (the update bar in `src/main.tsx` is built from DOM nodes and
+  `textContent`); flag any new use.
 - Imports: design/project files in `src/ui/Dialogs.tsx` (Library) and `src/ui/Catalog.tsx`;
   pictures in `src/persist/images.ts`; decor CSV in `src/ui/Dialogs.tsx`.
-- Exports: `cutlistCsvRo` (`src/core/ro.ts`), `exportFusionPython` (`src/core/fusion.ts`), SVG in
-  `src/ui/App.tsx`, project and design files with pictures (`withPictures`).
+- Exports: `cutlistCsvRo` (`src/core/ro.ts`), `exportFusionPython` (`src/core/fusion.ts`), SVG from
+  `src/core/snapshot.ts` (saved through `src/ui/shell/files.ts`), project and design files with pictures (`withPictures`).
