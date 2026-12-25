@@ -32,6 +32,7 @@ export const ru_viewer = {
   'Done: {n} samples': 'Готово: {n} проходов',
   'Could not render: {message}': 'Не удалось выполнить рендер: {message}',
   'Open the 3D view first.': 'Сначала откройте 3D-вид.',
+  'The render failed.': 'Не удалось выполнить рендер.',
 
   // Straighten a wall photo (StraightenPhoto.tsx)
   'Bottom-left corner of the wall': 'Нижний левый угол стены',

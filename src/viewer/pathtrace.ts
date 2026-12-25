@@ -25,7 +25,7 @@ import { nextFrame, type RenderEngineName } from '../shared/renderSupport';
 export interface RenderJob {
   /** The picture as it sharpens; show it while rendering. */
   canvas: HTMLCanvasElement;
-  /** Resolves with the finished PNG, or null when cancelled. */
+  /** Resolves with the finished PNG, or null when cancelled; rejects when the GPU or the PNG fails. */
   done: Promise<Blob | null>;
   cancel: () => void;
   /** Frees the GPU; call when the picture is no longer shown. */
@@ -121,6 +121,20 @@ function prepareScene(
   return { scene, camera };
 }
 
+/** A job's `done` promise and the ways to settle it. */
+export function renderResult() {
+  let finish: (b: Blob | null) => void = () => {};
+  let reject: (e: unknown) => void = () => {};
+  const done = new Promise<Blob | null>((res, rej) => {
+    finish = res;
+    reject = rej;
+  });
+  const fail = (e?: unknown) => reject(e ?? new Error(t('The render failed.')));
+  /** The `toBlob` callback: no picture is a failure, not a cancel. */
+  const png = (b: Blob | null) => (b ? finish(b) : fail());
+  return { done, finish, fail, png };
+}
+
 /** The WebGL 2 path tracer (ADR-068). */
 const webglEngine: RenderEngine = async (scene, camera, { width, height, samples, onProgress }) => {
   let renderer: WebGLRenderer | null = null;
@@ -148,17 +162,27 @@ const webglEngine: RenderEngine = async (scene, camera, { width, height, samples
   const r = renderer,
     pt = tracer;
   let stopped = false;
-  let finish: (b: Blob | null) => void = () => {};
-  const done = new Promise<Blob | null>((res) => (finish = res));
+  const { done, finish, fail, png } = renderResult();
+  const lost = () => {
+    if (stopped) return;
+    stopped = true;
+    fail();
+  };
+  r.domElement.addEventListener('webglcontextlost', lost);
   const tick = () => {
     if (stopped) return;
-    pt.renderSample();
-    const n = Math.min(samples, Math.floor(pt.samples));
-    onProgress(n);
-    if (n >= samples) {
+    try {
+      pt.renderSample();
+      const n = Math.min(samples, Math.floor(pt.samples));
+      onProgress(n);
+      if (n >= samples) {
+        stopped = true;
+        r.domElement.toBlob(png, 'image/png');
+      } else requestAnimationFrame(tick);
+    } catch (e) {
       stopped = true;
-      r.domElement.toBlob((b) => finish(b), 'image/png');
-    } else requestAnimationFrame(tick);
+      fail(e);
+    }
   };
   requestAnimationFrame(tick);
   return {
