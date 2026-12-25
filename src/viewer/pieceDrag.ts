@@ -200,8 +200,10 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
         e.stopPropagation();
         return;
       }
-      // Pressing a piece selects it; the click that follows must not also open it (ADR-083).
-      if (!several && st.selectedItemId !== id) {
+      // Pressing a piece selects it; the click that follows must not also open it (ADR-083). With Select on, or
+      // Shift/Ctrl/Cmd, the click adds or removes the piece instead (ADR-159), so the press leaves the selection alone.
+      const adding = st.multiSelect || ne.shiftKey || ne.ctrlKey || ne.metaKey;
+      if (!several && !adding && st.selectedItemId !== id) {
         st.selectItem(id);
         swallow.current = true;
       }
