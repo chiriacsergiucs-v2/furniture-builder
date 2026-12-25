@@ -266,6 +266,25 @@ export function countTriangles(json: Record<string, unknown>): number {
   return total;
 }
 
+/**
+ * Elements drawn: what every primitive (triangles, lines or points) walks, its indices or else its vertices, times
+ * its uses. An accessor shared by many primitives or copies is counted each time.
+ */
+function drawnElements(json: Record<string, unknown>): number {
+  const accessors = arr(json.accessors);
+  const uses = meshUses(json);
+  return arr(json.meshes).reduce<number>((total, mesh, i) => {
+    if (!isObj(mesh)) return total;
+    const own = arr(mesh.primitives).reduce<number>((n, p) => {
+      if (!isObj(p)) return n;
+      const attrs = isObj(p.attributes) ? p.attributes : {};
+      const ref = typeof p.indices === 'number' ? p.indices : attrs.POSITION;
+      return n + (typeof ref === 'number' ? count(accessors[ref]) : 0);
+    }, 0);
+    return total + own * Math.max(1, uses.get(i) ?? 0);
+  }, 0);
+}
+
 /** URIs that point outside the file: anything but an embedded `data:` URI. */
 function externalUris(json: Record<string, unknown>): string[] {
   return [...arr(json.buffers), ...arr(json.images)].flatMap((b) =>
@@ -342,11 +361,9 @@ export function checkGltf(
     );
   // A declared count the file cannot back (a sparse accessor, say) would make the parser allocate it all: refuse
   // anything far past what the triangle limit needs, so a crafted file cannot exhaust the tab's memory.
-  const elements = arr(json.accessors).reduce<number>(
-    (n, a) => n + (isObj(a) && typeof a.count === 'number' && a.count > 0 ? a.count : 0),
-    0,
-  );
-  if (elements > limits.triangles * 40)
+  const declared = arr(json.accessors).reduce<number>((n, a) => n + count(a), 0);
+  const elementLimit = limits.triangles * 40;
+  if (declared > elementLimit)
     return no(
       t('{file} declares more data than a model within the limits needs.', { file: fileName }),
     );
@@ -358,6 +375,11 @@ export function checkGltf(
         n: triangles.toLocaleString('en'),
         limit: limits.triangles.toLocaleString('en'),
       }),
+    );
+  // Points and lines add no triangles: budget what every primitive draws as well.
+  if (drawnElements(json) > elementLimit)
+    return no(
+      t('{file} declares more data than a model within the limits needs.', { file: fileName }),
     );
   if (!arr(json.meshes).length) return no(t('{file} has no shapes to show.', { file: fileName }));
   return { ok: true, format: glb ? 'glb' : 'gltf', triangles, name };
