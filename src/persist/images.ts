@@ -17,7 +17,7 @@ import { db, loadImage, saveImage } from './db';
 
 /**
  * Pictures for materials (ADR-048), browser side: import a file the user picked, and carry pictures in and out of
- * files. The views share one object URL per stored picture through `src/ui/useImageUrls.ts` (ADR-223). Nothing is
+ * files. The views share one object URL per stored picture through `src/store/useImageUrls.ts` (ADR-223). Nothing is
  * uploaded; problems come back as messages, never as exceptions.
  */
 export type ImportResult =

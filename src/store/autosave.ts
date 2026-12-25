@@ -10,8 +10,8 @@ import {
   saveDesign,
   saveProject,
 } from './libraryStore';
-import { useDesign, type State } from './designStore';
-import { keepSessionVersion } from './versions';
+import { projectToSave, useDesign, type State } from './designStore';
+import { sessionVersion, storeVersion } from './versions';
 import { useUi } from './uiStore';
 import type { Design } from '../core/types';
 
@@ -30,7 +30,7 @@ interface Pending {
 }
 type Slot = Pending | undefined;
 
-type Kind = 'designs' | 'projects';
+type Kind = 'designs' | 'projects' | 'versions';
 /** A document whose write failed: it is kept here and written again until it is stored (audit 2026-12-24, P1-05). */
 interface Unsaved {
   id: string;
@@ -147,17 +147,34 @@ export function startAutosave(): () => void {
     return { id: design.id, edited, timer: setTimeout(write, edited ? 400 : 0), write };
   }
 
+  /** Session bases already handed to storage; a failed write stays in `unsaved` and is written again. */
+  const keptBases = new WeakSet<object>();
+  function keepBase(base: NonNullable<State['sessionBase']>): Promise<void> {
+    if (keptBases.has(base)) return Promise.resolve();
+    keptBases.add(base);
+    if (useDesign.getState().sessionBase === base) useDesign.setState({ sessionBase: null });
+    const v = sessionVersion(base);
+    return v ? store('versions', v.id, v, () => storeVersion(v)) : Promise.resolve();
+  }
+
   /** Projects autosave too, and are reopened next time. */
   function project(s: State): Slot {
-    if (!started) return undefined;
+    // A template being edited has no project on screen; the last-open pointer stays (audit 2026-12-24, P1-68).
+    if (!started || s.templateEdit) return undefined;
     rememberLastProject(s.project?.id ?? null);
     const p = s.project;
     if (!p || !s.projectDirtyAt) return undefined;
-    const write = () => {
+    // The project as it was opened is kept as a version at its first change (ADR-123, G-155). Taken now, so a quick
+    // switch to another project cannot lose it.
+    const base = s.sessionBase && s.sessionBase !== p && s.sessionBase.id === p.id ? s.sessionBase : null;
+    const toSave = projectToSave(s);
+    const write = async () => {
       projectSlot = undefined;
-      // The project as it was opened is kept as a version at its first change (ADR-123, G-155).
-      if (useDesign.getState().project?.id === p.id) void keepSessionVersion().catch(() => {});
-      return store('projects', p.id, p, () => saveProject(p));
+      const doc = toSave();
+      await Promise.all([
+        base ? keepBase(base) : undefined,
+        store('projects', p.id, doc, () => saveProject(doc)),
+      ]);
     };
     return { id: p.id, edited: true, timer: setTimeout(write, 400), write };
   }
@@ -211,6 +228,14 @@ export function startAutosave(): () => void {
     await Promise.all([writeNow(pieceSlot), writeNow(projectSlot)]);
     await retryAll();
   };
+  // A hidden or closing page may never run the timer: write the waiting edits at once (audit 2026-12-24, P1-17).
+  const onPageHide = () => void flush();
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') void flush();
+  };
+  if (typeof window !== 'undefined') window.addEventListener?.('pagehide', onPageHide);
+  if (typeof document !== 'undefined')
+    document.addEventListener?.('visibilitychange', onVisibility);
   schedule();
 
   // Reopen the last piece or project on this device.
@@ -218,9 +243,15 @@ export function startAutosave(): () => void {
     started = true;
     schedule();
   };
+  // Work opened or edited while the reopen was pending stays on screen (audit 2026-12-24, P1-70).
+  const first = useDesign.getState();
+  const untouched = () => {
+    const s = useDesign.getState();
+    return s.design === first.design && s.project === first.project && !s.templateEdit;
+  };
   // The reopen failed (MU-13): keep both pointers, treat the placeholder as untouched, write nothing and say so.
   const failed = () => {
-    if (stopped) return;
+    if (stopped || !untouched()) return;
     useDesign.getState().markPristine();
     held = useDesign.getState().design;
     useUi.getState().setNotice({
@@ -232,7 +263,9 @@ export function startAutosave(): () => void {
   if (pid) {
     loadProject(pid)
       .then((p) => {
-        if (p && !stopped) useDesign.getState().openProject(p);
+        // Missing or unreadable is a failed reopen too (audit 2026-12-24, P1-20).
+        if (!p) failed();
+        else if (!stopped && untouched()) useDesign.getState().openProject(p);
       }, failed)
       .catch(() => {})
       .finally(done);
@@ -241,7 +274,8 @@ export function startAutosave(): () => void {
     if (id)
       loadDesign(id)
         .then((d) => {
-          if (d && !stopped) useDesign.getState().load(d, { fromStorage: true });
+          if (!d) failed();
+          else if (!stopped && untouched()) useDesign.getState().load(d, { fromStorage: true });
         }, failed)
         .catch(() => {})
         .finally(done);
@@ -255,6 +289,9 @@ export function startAutosave(): () => void {
   return () => {
     stopped = true;
     off();
+    if (typeof window !== 'undefined') window.removeEventListener?.('pagehide', onPageHide);
+    if (typeof document !== 'undefined')
+      document.removeEventListener?.('visibilitychange', onVisibility);
     clearTimeout(pieceSlot?.timer);
     clearTimeout(projectSlot?.timer);
     clearTimeout(retry);
