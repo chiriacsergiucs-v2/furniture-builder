@@ -410,10 +410,16 @@ export function MyModels({ onDone }: { onDone: () => void }) {
 
   const remove = async (row: StoredModel) => {
     if (
-      !(await askConfirm(t("Delete “{name}” from this device's 3D models?", { name: row.name }), {
-        confirmLabel: t('Delete'),
-        danger: true,
-      }))
+      !(await askConfirm(
+        t(
+          "Delete “{name}” from this device's 3D models? It does not go to Recently deleted and cannot be undone.",
+          { name: row.name },
+        ),
+        {
+          confirmLabel: t('Delete'),
+          danger: true,
+        },
+      ))
     )
       return;
     // In use: the open project, and its undo and redo steps (an undo must not bring back a deleted file).

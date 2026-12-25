@@ -7,6 +7,9 @@ description: "APF: shorthand for AP + FLOW. Compile a request into one reusable 
 
 `APF` is the short token for `AP + FLOW`. It behaves exactly like the AP skill's `AP + FLOW` route. **APF writes the prompt; it never performs the prompt's task or runs any stage.**
 
+**Dependency:** the AP skill is not in this repository. It comes from the `ap` plugin (`ap:ap`). Without that plugin,
+follow the Procedure below as written.
+
 ## Trigger
 
 - Only an explicit, unquoted `APF`, `APF to:` or `APF.`. Tokens inside quotes, code, filenames, examples or questions ("What is APF?") are text, not commands.

@@ -10,7 +10,8 @@ ADRs live in `docs/adr/`; implemented ones move to `docs/adr-done/` (see the
 `ship-adr` skill).
 
 Project: **Furniture Builder** — offline PWA, React 19, TypeScript strict, Vite, Zustand,
-Dexie, three.js (lazy). No backend (ADR-002).
+Dexie, three.js (lazy). Offline core (ADR-002); the only backend is
+`supabase/`, for opt-in online features (ADR-126).
 
 ## Expected ADR shape
 
@@ -66,7 +67,8 @@ ADRs are all in `docs/adr-done/`.
    - saved data or a new Dexie table → `add-storage-version`
    - a screen or component → `implement-design`
    - tests → `add-tests`
-7. **Check:** `pnpm typecheck`, `pnpm format`, `pnpm exec vitest related --run <changed files>`, `pnpm docs:check`;
+7. **Check:** `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm exec vitest related --run <changed files>`,
+   `pnpm build`, `pnpm docs:check`;
    fuzz after geometry changes. Visible changes get or extend a jsdom find-it test (R3); `Acceptance: browser` runs
    `tools/<feature>/find-it.mjs` on the production build. Full `verify` only when the user asks; CI runs it.
 8. **Backlog:** update the row in `docs/backlog.md` with the evidence you ran.

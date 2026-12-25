@@ -47,11 +47,11 @@ Only when all three hold: no source in step 2 levels 1-3 decides it; the options
 
 ## 5. Finish
 
-End the reply with a compact Picks list: number, decision, picked option, source (your answer, rule, goal, recommended). The user overrides with "PICK 2 = B"; redo only the work that pick changed.
+List the picks under **Decided** in the reply, one line each: number, decision, picked option, source (your answer, rule, goal, recommended). The user overrides with "PICK 2 = B"; redo only the work that pick changed.
 
 ## 6. Examples
 
-- `PICK + AF: add the assistant eval set` -> AF does the work; each choice shows as a pick card, auto-resolved; Picks list at the end.
+- `PICK + AF: add the assistant eval set` -> AF does the work; each choice shows as a pick card, auto-resolved; picks under **Decided** at the end.
 - `PICK: choose the deploy approach for the assistant` -> one card, resolved from earlier answers, then the deploy work.
 - `PICK 3 = C` -> redo only what pick 3 affected.
 - `What does PICK do?` -> explain; no task.

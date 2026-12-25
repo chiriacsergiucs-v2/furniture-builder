@@ -137,8 +137,8 @@ export const ru_viewer = {
   'Remove from project': 'Убрать из проекта',
   '3D models (display only)': '3D-модели (только показ)',
   'Imported {name}.': 'Импортировано: {name}.',
-  "Delete “{name}” from this device's 3D models?":
-    'Удалить «{name}» из 3D-моделей этого устройства?',
+  "Delete “{name}” from this device's 3D models? It does not go to Recently deleted and cannot be undone.":
+    'Удалить «{name}» из 3D-моделей этого устройства? Она не попадёт в «Недавно удалённые», отменить это нельзя.',
   'Deleted {name}.': 'Удалено: {name}.',
   '{name} is used by {list}; remove it there first.':
     '{name} используется в: {list}; сначала уберите её оттуда.',

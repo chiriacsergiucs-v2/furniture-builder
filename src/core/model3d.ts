@@ -222,12 +222,33 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const modelName = (fileName: string) =>
   (fileName.replace(/\.(glb|gltf)$/i, '').trim() || '3D model').slice(0, 80);
 
-/** Triangles drawn: every primitive of every mesh, times the nodes that show it (at least once). */
-export function countTriangles(json: Record<string, unknown>): number {
+const count = (acc: unknown): number =>
+  isObj(acc) && typeof acc.count === 'number' && acc.count > 0 ? acc.count : 0;
+
+/** Copies a node draws of its mesh: 1, or the instance count of `EXT_mesh_gpu_instancing`. */
+function instances(node: Record<string, unknown>, accessors: unknown[]): number {
+  const ext = isObj(node.extensions) ? node.extensions.EXT_mesh_gpu_instancing : undefined;
+  const attrs = isObj(ext) && isObj(ext.attributes) ? Object.values(ext.attributes) : [];
+  return attrs.reduce<number>(
+    (n, ref) => Math.max(n, typeof ref === 'number' ? count(accessors[ref]) : 0),
+    1,
+  );
+}
+
+/** How often each mesh is drawn, by mesh index: once per node that shows it, times that node's instances. */
+function meshUses(json: Record<string, unknown>): Map<number, number> {
   const accessors = arr(json.accessors);
   const uses = new Map<number, number>();
   for (const n of arr(json.nodes))
-    if (isObj(n) && typeof n.mesh === 'number') uses.set(n.mesh, (uses.get(n.mesh) ?? 0) + 1);
+    if (isObj(n) && typeof n.mesh === 'number')
+      uses.set(n.mesh, (uses.get(n.mesh) ?? 0) + instances(n, accessors));
+  return uses;
+}
+
+/** Triangles drawn: every primitive of every mesh, times its uses (at least once). */
+export function countTriangles(json: Record<string, unknown>): number {
+  const accessors = arr(json.accessors);
+  const uses = meshUses(json);
   let total = 0;
   arr(json.meshes).forEach((mesh, i) => {
     if (!isObj(mesh)) return;
@@ -236,14 +257,32 @@ export function countTriangles(json: Record<string, unknown>): number {
       if (!isObj(p)) continue;
       const attrs = isObj(p.attributes) ? p.attributes : {};
       const ref = typeof p.indices === 'number' ? p.indices : attrs.POSITION;
-      const acc = typeof ref === 'number' ? accessors[ref] : undefined;
-      const n = isObj(acc) && typeof acc.count === 'number' && acc.count > 0 ? acc.count : 0;
+      const n = typeof ref === 'number' ? count(accessors[ref]) : 0;
       const mode = typeof p.mode === 'number' ? p.mode : 4;
       own += mode === 4 ? Math.floor(n / 3) : mode === 5 || mode === 6 ? Math.max(0, n - 2) : 0;
     }
     total += own * Math.max(1, uses.get(i) ?? 0);
   });
   return total;
+}
+
+/**
+ * Elements drawn: what every primitive (triangles, lines or points) walks, its indices or else its vertices, times
+ * its uses. An accessor shared by many primitives or copies is counted each time.
+ */
+function drawnElements(json: Record<string, unknown>): number {
+  const accessors = arr(json.accessors);
+  const uses = meshUses(json);
+  return arr(json.meshes).reduce<number>((total, mesh, i) => {
+    if (!isObj(mesh)) return total;
+    const own = arr(mesh.primitives).reduce<number>((n, p) => {
+      if (!isObj(p)) return n;
+      const attrs = isObj(p.attributes) ? p.attributes : {};
+      const ref = typeof p.indices === 'number' ? p.indices : attrs.POSITION;
+      return n + (typeof ref === 'number' ? count(accessors[ref]) : 0);
+    }, 0);
+    return total + own * Math.max(1, uses.get(i) ?? 0);
+  }, 0);
 }
 
 /** URIs that point outside the file: anything but an embedded `data:` URI. */
@@ -322,11 +361,9 @@ export function checkGltf(
     );
   // A declared count the file cannot back (a sparse accessor, say) would make the parser allocate it all: refuse
   // anything far past what the triangle limit needs, so a crafted file cannot exhaust the tab's memory.
-  const elements = arr(json.accessors).reduce<number>(
-    (n, a) => n + (isObj(a) && typeof a.count === 'number' && a.count > 0 ? a.count : 0),
-    0,
-  );
-  if (elements > limits.triangles * 40)
+  const declared = arr(json.accessors).reduce<number>((n, a) => n + count(a), 0);
+  const elementLimit = limits.triangles * 40;
+  if (declared > elementLimit)
     return no(
       t('{file} declares more data than a model within the limits needs.', { file: fileName }),
     );
@@ -338,6 +375,11 @@ export function checkGltf(
         n: triangles.toLocaleString('en'),
         limit: limits.triangles.toLocaleString('en'),
       }),
+    );
+  // Points and lines add no triangles: budget what every primitive draws as well.
+  if (drawnElements(json) > elementLimit)
+    return no(
+      t('{file} declares more data than a model within the limits needs.', { file: fileName }),
     );
   if (!arr(json.meshes).length) return no(t('{file} has no shapes to show.', { file: fileName }));
   return { ok: true, format: glb ? 'glb' : 'gltf', triangles, name };

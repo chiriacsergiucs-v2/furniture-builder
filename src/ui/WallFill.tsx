@@ -3,7 +3,7 @@
  * it exactly, each drawn like a catalog card. Refine narrows the mixes; "Use this mix" saves and opens a project.
  * The mixes are worked out in `src/core/wallfill.ts`; this file only collects the answers and shows the result.
  */
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import {
   BASE_HEIGHT,
@@ -35,6 +35,7 @@ import {
   ResultProblems,
   num,
   opt,
+  useFillSteps,
 } from './fillParts';
 
 type StepId = 'wall' | 'mixes' | 'refine';
@@ -157,53 +158,27 @@ export function WallFillDialog({
 
 function WallFill({ onClose, onOpened }: { onClose: () => void; onOpened: () => void }) {
   const openProject = useDesign((s) => s.openProject);
-  const uid = useId();
   const [form, setForm] = useState<Form>(START);
   // The answers the cards were made from: set by "Show suggestions" and "Suggest again"; none until then (ADR-193).
   const [applied, setApplied] = useState<Form | null>(null);
-  const [step, setStep] = useState<StepId>('wall');
-  const [problems, setProblems] = useState<WallIssue[]>([]);
-  const [saveError, setSaveError] = useState<string | null>(null);
   const set = (k: keyof Form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   const result = useMemo(() => (applied ? suggestMixes(toInput(applied)) : null), [applied]);
-  const problemId = (i: number) => `${uid}-problem-${i}`;
-  const problem = (k: keyof Form) =>
-    problems
-      .map((d, i) => (d.field === k ? problemId(i) : ''))
-      .filter(Boolean)
-      .join(' ') || undefined;
-  const go = (s: StepId) => {
-    setProblems([]);
-    setStep(s);
-    document.querySelector('.dialog[open] .dialog-body')?.scrollTo({ top: 0 });
-  };
-  // A wrong answer keeps the user on the step, named under the fields (ADR-008, ADR-193).
-  const suggest = () => {
-    const bad = checkWall(toInput(form));
-    if (bad.length) {
-      setProblems(bad);
-      // Suggestions has no fields: the user goes to the step that holds the first problem.
-      if (step === 'mixes') setStep(WALL_STEP.includes(bad[0].field) ? 'wall' : 'refine');
-      return;
-    }
-    setApplied(form);
-    go('mixes');
-  };
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (step === 'mixes') go('refine');
-    else suggest();
-  };
-  const use = async (m: Mix) => {
-    try {
+  const { step, problems, saveError, problemId, problem, go, suggest, submit, footer, openMix } =
+    useFillSteps<'wall', WallIssue>({
+      start: 'wall',
+      fieldOf: (d) => d.field,
+      stepOf: (d) => (WALL_STEP.includes(d.field) ? 'wall' : 'refine'),
+      check: () => checkWall(toInput(form)),
+      apply: () => setApplied(form),
+      applied: applied !== null,
+      onClose,
+      onOpened,
+    });
+  const pickMix = (m: Mix) =>
+    openMix(async () => {
       await saveProject(m.project);
       openProject(m.project);
-      onClose();
-      onOpened();
-    } catch {
-      setSaveError(t('The project could not be saved in this browser’s storage.'));
-    }
-  };
+    });
   return (
     <form className="wizard wall-fill" onSubmit={submit} noValidate>
       <Steps
@@ -303,7 +278,7 @@ function WallFill({ onClose, onOpened }: { onClose: () => void; onOpened: () => 
           {result.mixes.length > 0 && (
             <ul className="wz-cards wf-cards">
               {result.mixes.map((m) => (
-                <MixCard key={m.key} m={m} onUse={() => void use(m)} />
+                <MixCard key={m.key} m={m} onUse={() => void pickMix(m)} />
               ))}
             </ul>
           )}
@@ -312,18 +287,8 @@ function WallFill({ onClose, onOpened }: { onClose: () => void; onOpened: () => 
       )}
       <FillFooter
         backDisabled={step === 'wall'}
-        // Back to Suggestions with nothing applied yet makes them from the typed answers (ADR-193).
-        onBack={() =>
-          step === 'refine' && !applied ? suggest() : go(step === 'refine' ? 'mixes' : 'wall')
-        }
         onClose={onClose}
-        submit={
-          step === 'wall'
-            ? t('Show suggestions')
-            : step === 'mixes'
-              ? t('Refine')
-              : t('Suggest again')
-        }
+        {...footer('wall', t('Show suggestions'))}
       />
     </form>
   );

@@ -45,7 +45,7 @@ truth; `deploy.yml` publishes `main` to GitHub Pages once CI on main passes (ADR
 
 ## Before every push
 
-Run the `verify` skill and, where it applies, the fuzz run and the find-it test (jsdom, or the
+Run the sandbox checks in _Verify before done_ (`CLAUDE.md`; CI runs the full suite) and, where it applies, the fuzz run and the find-it test (jsdom, or the
 browser script for `Acceptance: browser`). Re-read the diff for what CI would reject. Push only
 when everything is clean.
 
