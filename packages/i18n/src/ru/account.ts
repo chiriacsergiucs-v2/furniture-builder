@@ -18,6 +18,8 @@ export const ru_account = {
   'removes it from your account': 'удаляет из вашего аккаунта',
   '“{name}” is now in Catalog › Templates on this device.':
     '«{name}» теперь в разделе Каталог › Шаблоны на этом устройстве.',
+  '“{name}” could not be opened. Check your connection and try again.':
+    'Не удалось открыть «{name}». Проверьте соединение и попробуйте ещё раз.',
   Piece: 'Изделие',
   'not on this device': 'нет на этом устройстве',
 
