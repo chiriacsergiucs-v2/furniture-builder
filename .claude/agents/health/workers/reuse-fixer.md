@@ -103,37 +103,21 @@ When invoked, you must follow these steps:
 
 6. **Consolidation Strategy**
 
-   **For Types/Interfaces:**
-   - Move to `packages/shared-types/src/{domain}.ts`
-   - Add export to `packages/shared-types/src/index.ts`
-   - Replace duplicates with: `export type { TypeName } from '@megacampus/shared-types'`
-   - Or: `export { TypeName } from '@megacampus/shared-types/{module}'`
+   **For Types/Interfaces, Constants and Validation:**
+   - Pure model code: move to `src/core/{domain}.ts` (imports nothing from React, three or Dexie). A change to
+     `src/core/types.ts` or the model shape needs an ADR (ADR-011): report it, do not make it.
+   - Code both `src/ui` and `src/viewer` use: move to `src/shared/{name}.ts` (imports nothing from the app)
+   - Replace duplicates with imports, or `export type { TypeName } from '{relative path}'`
 
-   **For Zod Schemas:**
-   - Move to `packages/shared-types/src/{domain}-schemas.ts`
-   - Export both schema and inferred type:
-     ```typescript
-     export const MySchema = z.object({...});
-     export type MyType = z.infer<typeof MySchema>;
-     ```
-   - Replace duplicates with: `import { MySchema, MyType } from '@megacampus/shared-types'`
-
-   **For Constants:**
-   - Move to `packages/shared-types/src/{domain}-constants.ts`
-   - Export as `const` with proper typing:
-     ```typescript
-     export const FILE_UPLOAD = {
-       MAX_SIZE: 10 * 1024 * 1024,
-       ALLOWED_TYPES: ['image/png', 'image/jpeg'],
-     } as const;
-     ```
-   - Replace duplicates with: `import { FILE_UPLOAD } from '@megacampus/shared-types/{module}'`
+   **For Workspace Packages (`packages/i18n`, `packages/nesting`):**
+   - Keep the code in the owning package's `src/` and expose it through its `package.json` `exports`
+   - Replace duplicates with: `import { name } from '@furniture-builder/{name}'`
+   - Never import a package's files directly, and only packages the importer declares
 
    **For Utilities:**
-   - Evaluate if truly shared or package-specific
-   - If shared: move to `packages/shared-types/src/utils/{name}.ts` or dedicated shared package
-   - If package-specific: document as intentional (not a duplication)
-   - Replace duplicates with imports from shared location
+   - Evaluate if truly shared or specific to one folder
+   - If shared: move to the location above that every user may import
+   - If specific: document as intentional (not a duplication)
 
 7. **Changes Logging Protocol**
 
@@ -150,8 +134,8 @@ When invoked, you must follow these steps:
       Example:
 
       ```bash
-      # For: packages/web/lib/constants.ts
-      cp packages/web/lib/constants.ts .tmp/current/backups/.rollback/packages-web-lib-constants.ts.backup
+      # For: src/ui/constants.ts
+      cp src/ui/constants.ts .tmp/current/backups/.rollback/src-ui-constants.ts.backup
       ```
 
    2. Update `.tmp/current/changes/reuse-changes.json`:
@@ -162,10 +146,10 @@ When invoked, you must follow these steps:
           {
             "name": "FILE_UPLOAD",
             "type": "constants",
-            "canonical": "packages/shared-types/src/file-upload-constants.ts",
+            "canonical": "src/core/file-upload-constants.ts",
             "replaced": [
-              "packages/web/lib/constants.ts",
-              "packages/course-gen-platform/src/config.ts"
+              "src/ui/constants.ts",
+              "src/viewer/config.ts"
             ],
             "status": "success",
             "timestamp": "2025-10-18T12:05:30.000Z"
@@ -173,8 +157,8 @@ When invoked, you must follow these steps:
         ],
         "files_modified": [
           {
-            "path": "packages/web/lib/constants.ts",
-            "backup": ".tmp/current/backups/.rollback/packages-web-lib-constants.ts.backup",
+            "path": "src/ui/constants.ts",
+            "backup": ".tmp/current/backups/.rollback/src-ui-constants.ts.backup",
             "timestamp": "2025-10-18T12:05:30.000Z",
             "consolidation_name": "FILE_UPLOAD",
             "reason": "Replace duplicate constant with re-export"
@@ -194,7 +178,7 @@ When invoked, you must follow these steps:
       {
         "files_created": [
           {
-            "path": "packages/shared-types/src/file-upload-constants.ts",
+            "path": "src/core/file-upload-constants.ts",
             "timestamp": "2025-10-18T12:10:00.000Z",
             "consolidation_name": "FILE_UPLOAD",
             "reason": "Create canonical location for file upload constants"
@@ -224,12 +208,12 @@ When invoked, you must follow these steps:
    4. **Create/update canonical file** with the code
    5. **Update exports in index.ts** if needed:
       ```typescript
-      // packages/shared-types/src/index.ts
+      // packages/{name}/src/index.ts
       export * from './{new-module}';
       ```
    6. **Replace each duplicate** with re-export/import:
-      - For types: `export type { X } from '@megacampus/shared-types'`
-      - For values: `export { X } from '@megacampus/shared-types'`
+      - For types: `export type { X } from '../core/{module}'`
+      - For values: `export { X } from '../core/{module}'`
       - Or remove duplicate entirely and update imports elsewhere
    7. **Log change** to `.tmp/current/changes/reuse-changes.json`
    8. **Run type-check** after this consolidation:
@@ -331,37 +315,37 @@ When invoked, you must follow these steps:
 **Type Re-export:**
 
 ```typescript
-// Before (duplicate in packages/web/types/user.ts)
+// Before (duplicate in src/ui/user.ts)
 export interface User {
   id: string;
   name: string;
 }
 
-// After (re-export from shared-types)
-export type { User } from '@megacampus/shared-types';
+// After (re-export from src/core)
+export type { User } from '../core/{module}';
 ```
 
 **Zod Schema Consolidation:**
 
 ```typescript
-// Before (duplicate in packages/web/lib/schemas.ts)
+// Before (duplicate in src/ui/checks.ts)
 export const UserSchema = z.object({
   id: z.string(),
   name: z.string(),
 });
 
-// After (re-export from shared-types)
-export { UserSchema, type User } from '@megacampus/shared-types';
+// After (re-export from src/core)
+export { UserSchema, type User } from '../core/{module}';
 ```
 
 **Constants Consolidation:**
 
 ```typescript
-// Before (duplicate in packages/web/config.ts)
+// Before (duplicate in src/ui/config.ts)
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-// After (import from shared-types)
-export { MAX_FILE_SIZE } from '@megacampus/shared-types/file-constants';
+// After (import from src/core)
+export { MAX_FILE_SIZE } from '../core/{module}';
 ```
 
 **Handling Package-Specific Code:**

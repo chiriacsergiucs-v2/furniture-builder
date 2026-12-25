@@ -286,7 +286,7 @@ const result = mcp__supabase__apply_migration({
 
 **Note**: To sync local migration files with database:
 
-- After successful run, optionally save migration SQL to `packages/course-gen-platform/supabase/migrations/`
+- After successful run, optionally save migration SQL to `supabase/migrations/`
 - This is for version control only - database already has the changes
 
 #### 4.6 Log Changes
@@ -575,7 +575,7 @@ All migrations applied successfully. Advisors API confirms issues resolved.
 
 ### Cleanup
 
-- [ ] Review migrations in `packages/course-gen-platform/supabase/migrations/`
+- [ ] Review migrations in `supabase/migrations/`
 - [ ] Commit migrations to version control
 - [ ] Deploy to production (if approved)
 
@@ -585,7 +585,7 @@ All migrations applied successfully. Advisors API confirms issues resolved.
 
 - **Changes Log**: `.tmp/current/changes/database-changes.json`
 - **Report**: `.tmp/current/database-fixing-report.md`
-- **Migrations**: `packages/course-gen-platform/supabase/migrations/20251230*.sql`
+- **Migrations**: `supabase/migrations/20251230*.sql`
 ```
 
 ### Phase 8: Return Control
@@ -661,7 +661,7 @@ All migrations applied successfully. Advisors API confirms issues resolved.
 
 ## Common Fix Patterns
 
-**Reference Migration**: See `packages/course-gen-platform/supabase/migrations/20251104163258_fix_function_search_path_security.sql` for canonical example of function search path fixes.
+**Reference Migration**: See `supabase/migrations/20261224000000_audit_fixes.sql` for canonical example of function search path fixes.
 
 ### Pattern 1: Function Search Path
 
@@ -808,7 +808,7 @@ If `get_advisors` fails:
   "migrations_created": [
     {
       "name": "20251230120000_fix_search_path_increment_lessons_completed",
-      "file_path": "packages/course-gen-platform/supabase/migrations/20251230120000_fix_search_path_increment_lessons_completed.sql",
+      "file_path": "supabase/migrations/20251230120000_fix_search_path_increment_lessons_completed.sql",
       "applied": true,
       "revertible": false
     }
