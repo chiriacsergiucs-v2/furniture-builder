@@ -1316,6 +1316,7 @@ td.note {
   overflow-wrap: anywhere;
 }
 .dialog-body {
+  overscroll-behavior: contain;
   padding: var(--s-4) var(--s-5) var(--s-5);
   display: grid;
   /* Rows keep their content height in this height-limited, scrolling grid (ADR-115). */
@@ -4885,6 +4886,7 @@ button.tile:hover {
     bottom: auto;
     max-height: calc(100dvh - var(--bar-h, 50px) - var(--actions-h, 64px) - 16px);
     overflow: auto;
+    overscroll-behavior: contain;
     /* Scroll cue (audit F-01): a shadow at each edge that still has entries beyond it. The `local` layers cover
        the `scroll` shadows once the content is scrolled to that edge. */
     background:
