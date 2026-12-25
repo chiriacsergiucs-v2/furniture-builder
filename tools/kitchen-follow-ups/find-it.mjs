@@ -14,7 +14,15 @@ import {
   trackErrors,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { goBuild, goCompose, pickCatalogRow, addRoom, roomMode, moreItem } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  pickCatalogRow,
+  addRoom,
+  roomMode,
+  moreItem,
+  openSheet as openSheetOf,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4309/furniture-builder/');
@@ -42,11 +50,7 @@ for (const width of [1280, 390]) {
   };
   const shot = (name) =>
     page.screenshot({ path: `${out}/kitchen-follow-ups-${name}-${width}.png`, fullPage: false });
-  const openSheet = async () => {
-    const peek = page.locator('.sheet-peek');
-    if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')
-      await peek.click();
-  };
+  const openSheet = () => openSheetOf(page);
   const addPiece = async (search) => {
     await openSheet();
     await click(btn('Add a piece'));

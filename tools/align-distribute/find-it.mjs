@@ -11,7 +11,7 @@ import {
   trackErrors,
 } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
+import { pickCatalogRow, strictClick, setSheet } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -53,12 +53,7 @@ for (const width of [1440, 390]) {
       },
       [x, z],
     );
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(250);
-  };
+  const sheet = (open) => setSheet(page, open);
   const addPiece = async (query) => {
     await sheet(true);
     await click(btn('Add a piece'));

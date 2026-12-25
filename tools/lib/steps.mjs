@@ -267,3 +267,48 @@ export async function editorTool(page, name) {
       .getByRole('button', { name: name === 'Settings' ? 'Construction' : name, exact: true }),
   );
 }
+
+// ---- Shared bodies of the scripts' openGroup, openSheet, sheet and addBase (audit P4-23) ----------------------------
+
+/** Open the folded group titled `title` (`details.group`), when it shows and is closed. */
+export async function openGroup(page, title) {
+  const s = page
+    .locator('details.group > summary')
+    .filter({ hasText: new RegExp(`^${title}$`) })
+    .first();
+  if (
+    (await s.isVisible().catch(() => false)) &&
+    !(await s.evaluate((el) => el.parentElement.open))
+  )
+    await s.click({ timeout: 5000 });
+}
+
+/** Open the phone's sheet by its peek row, when the row shows and the sheet is closed. */
+export async function openSheet(page) {
+  const peek = page.locator('.sheet-peek');
+  if (
+    (await peek.isVisible().catch(() => false)) &&
+    (await peek.getAttribute('aria-expanded')) === 'false'
+  )
+    await peek.click();
+}
+
+/** Open or close the phone's sheet by its peek row, then wait `ms`; nothing happens where no peek row shows. */
+export async function setSheet(page, open, ms = 250) {
+  const peek = page.locator('.sheet-peek');
+  if (!(await peek.isVisible().catch(() => false))) return;
+  if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
+  await page.waitForTimeout(ms);
+}
+
+/** Add a "Base cabinet" through the Add a piece dialog, placing it to the right when asked. The list must be in view. */
+export async function addBaseCabinet(page) {
+  const dlg = page.locator('dialog[open]');
+  await strictClick(page.getByRole('button', { name: 'Add a piece', exact: true }));
+  await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
+  await pickCatalogRow(dlg);
+  await dlg.waitFor({ state: 'detached' }).catch(() => {});
+  const place = page.getByRole('button', { name: 'Place to the right', exact: true });
+  await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+  if (await place.isVisible()) await strictClick(place);
+}

@@ -13,7 +13,7 @@ import {
   noSideScroll,
 } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow, strictClick } from '../lib/steps.mjs';
+import { strictClick, openGroup as openGroupIn, setSheet, addBaseCabinet } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -32,14 +32,7 @@ for (const width of [1440, 375]) {
   const page = await ctx.newPage();
   // ADR-117: the selected piece's Position, Clearance, Finish and Merge are folded groups: open one by its title
   // (when it is on screen; a phone's closed sheet hides the whole card, which is read as before).
-  const openGroup = async (title) => {
-    const s = page
-      .locator('details.group > summary')
-      .filter({ hasText: new RegExp(`^${title}$`) })
-      .first();
-    if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
-      await s.click({ timeout: 5000 });
-  };
+  const openGroup = (title) => openGroupIn(page, title);
   const cdp = await ctx.newCDPSession(page);
   const errors = trackErrors(page);
   const shot = (name) =>
@@ -98,21 +91,10 @@ for (const width of [1440, 375]) {
   };
 
   // On a phone the project's pieces sit in the Compose sheet: open it to add, close it to see the plan.
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(200);
-  };
+  const sheet = (open) => setSheet(page, open, 200);
   const addBase = async () => {
     await sheet(true);
-    await click(btn('Add a piece'));
-    await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-    await pickCatalogRow(dlg);
-    await dlg.waitFor({ state: 'detached' }).catch(() => {});
-    const place = btn('Place to the right');
-    await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
-    if (await place.isVisible()) await click(place);
+    await addBaseCabinet(page);
     await page.waitForTimeout(150);
     await sheet(false);
   };

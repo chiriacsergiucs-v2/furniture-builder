@@ -5,7 +5,7 @@
 // line → the seller product picker → Use this, no question, the product under the line; then a project with two chests
 // → select one → the same pick asks "All pieces" or "Only this piece". Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, makeChecker, finish } from '../lib/harness.mjs';
-import { goBuild, goCompose, openTab, pickCatalogRow, skipHints } from '../lib/steps.mjs';
+import { goBuild, goCompose, openTab, pickCatalogRow, skipHints, setSheet } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -29,12 +29,7 @@ for (const width of [390, 1280]) {
   const shot = (name) => page.screenshot({ path: `${out}/hardware-product-${name}-${width}.png` });
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(250);
-  };
+  const sheet = (open) => setSheet(page, open);
   // Hardware tab → the runner line → the picker → the first product's Use this. Returns the line.
   const pickRunner = async () => {
     await goBuild(page);

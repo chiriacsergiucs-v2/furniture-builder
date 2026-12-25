@@ -5,7 +5,7 @@ import { sampleProjects } from './fixtures/mobila';
 
 /**
  * The Dormitor project file the browser script tools/shapes/find-it.mjs imports is the generator's output (G-028: the
- * other sample files left docs/samples). `WRITE_SAMPLES=1 npx vitest run tests/samples-files.test.ts` rewrites it.
+ * other sample files left docs/samples). `WRITE_SAMPLES=1 pnpm exec vitest run tests/samples-files.test.ts` rewrites it.
  */
 describe('sample project file', () => {
   const s = sampleProjects.find((p) => p.id === 'mobila-dormitor')!;

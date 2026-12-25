@@ -10,7 +10,7 @@ import {
   trackErrors,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { openPieceEditor, showPieces } from '../lib/steps.mjs';
+import { openPieceEditor, showPieces, openSheet as openSheetOf } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl();
@@ -220,11 +220,7 @@ for (const width of [1280, 390, 360]) {
   await page.locator('dialog[open]').getByRole('button', { name: 'Create project' }).click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   // On a phone the project's pieces sit in the Compose sheet: tap its peek row to open it.
-  const openSheet = async () => {
-    const peek = page.locator('.sheet-peek');
-    if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')
-      await peek.click();
-  };
+  const openSheet = () => openSheetOf(page);
   await openSheet();
   await page.getByRole('button', { name: 'Add a piece' }).filter({ visible: true }).first().click();
   const add = page.locator('dialog[open]');

@@ -10,7 +10,12 @@ import {
   trackErrors,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { showPieces, strictClick } from '../lib/steps.mjs';
+import {
+  showPieces,
+  strictClick,
+  openGroup as openGroupIn,
+  openSheet as openSheetOf,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -26,14 +31,7 @@ for (const width of [1440, 375]) {
   const page = await ctx.newPage();
   // ADR-117: the selected piece's Position, Clearance, Finish and Merge are folded groups: open one by its title
   // (when it is on screen; a phone's closed sheet hides the whole card, which is read as before).
-  const openGroup = async (title) => {
-    const s = page
-      .locator('details.group > summary')
-      .filter({ hasText: new RegExp(`^${title}$`) })
-      .first();
-    if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
-      await s.click({ timeout: 5000 });
-  };
+  const openGroup = (title) => openGroupIn(page, title);
   const errors = trackErrors(page);
   const shot = (name) =>
     page.screenshot({ path: `${out}/project-undo-${name}-${width}.png`, fullPage: true });
@@ -42,11 +40,7 @@ for (const width of [1440, 375]) {
   const redo = page.getByRole('button', { name: 'Redo', exact: true });
   // Phones (≤760 px, N82): the project panel is a bottom sheet; its peek row ("<project>: N pieces" or
   // "Selected: …") opens it. Elsewhere the panel is always shown and the peek row is hidden.
-  const openSheet = async () => {
-    const peek = page.locator('.sheet-peek');
-    if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')
-      await peek.click();
-  };
+  const openSheet = () => openSheetOf(page);
   const addPiece = async (search, name) => {
     await openSheet();
     await page

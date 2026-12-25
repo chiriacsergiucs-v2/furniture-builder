@@ -479,7 +479,7 @@ export function buildCorner(
 }
 
 /** A hung corner's wall rails (G-716): along the back wall, and along the side wall for an L-shape or a diagonal. */
-export function cornerRails(p: CornerParams): { length: Mm; note: string }[] {
+function cornerRails(p: CornerParams): { length: Mm; note: string }[] {
   if (p.variant === 'blind') return [{ length: p.width, note: 'cut to cabinet width' }];
   const side = p.variant === 'l-shape' ? p.wingWidth : p.width;
   return [

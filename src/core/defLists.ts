@@ -11,7 +11,7 @@ import type { DefinitionList, Project, ProjectItem } from './projectDoc';
 import { withSettings } from './projectSettings';
 import { MAX_EXPR, MAX_VARIABLE_NAME, MAX_VARIABLES } from './variableCore';
 
-export { dropListValues, listDiagnostics, listOf, listValues, valueSource } from './listValues';
+export { listDiagnostics, listValues, valueSource } from './listValues';
 
 /** "List A", "List B", … the first free one (case-insensitive), then "List 27", … */
 function freeName(lists: readonly DefinitionList[]): string {

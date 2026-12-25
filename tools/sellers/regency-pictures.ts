@@ -106,12 +106,14 @@ export async function download(
       try {
         const r = await fetchFn(job.url);
         const type = r.headers.get('content-type') ?? '';
-        if (!r.ok || !type.startsWith('image/')) throw new Error(type);
+        if (!r.ok || !type.startsWith('image/'))
+          throw new Error(`${r.ok ? '' : 'request refused, '}content type "${type}"`);
         const bytes = new Uint8Array(await r.arrayBuffer());
         if (!isPicture(bytes)) throw new Error('not a picture');
         writeFileSync(join(dir, job.file), bytes);
         saved++;
-      } catch {
+      } catch (e) {
+        console.warn(`${job.url}: ${e instanceof Error ? e.message : String(e)}`);
         failed.push(job.url);
       }
     }
@@ -132,6 +134,8 @@ export async function downloadNew(
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as Catalog;
   const plan = picturePlan(catalog, filesIn(dir));
   const r = await download(plan, newDir, fetchFn);
+  if (plan.length > 0 && r.saved === 0)
+    throw new Error(`No picture saved: all ${r.failed.length} downloads failed`);
   return `${r.saved} pictures saved, ${r.failed.length} failed`;
 }
 

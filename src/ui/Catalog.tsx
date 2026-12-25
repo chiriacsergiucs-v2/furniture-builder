@@ -428,7 +428,7 @@ function StartFinder({ onPick, onBrowse, dragFor }: StartProps) {
   );
 }
 
-/** Picture made before runtime from the shipped design (ADR-042, `npm run catalog:snapshots`). */
+/** Picture made before runtime from the shipped design (ADR-042, `pnpm catalog:snapshots`). */
 const snapshotUrl = (variantId: string) => `${import.meta.env.BASE_URL}catalog/${variantId}.svg`;
 
 /**
