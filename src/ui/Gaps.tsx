@@ -209,7 +209,7 @@ export function GapsPage({
   };
 
   return (
-    <main className="catalog-page gaps-page" aria-label="Gaps">
+    <main className="catalog-page gaps-page" aria-label="Gaps" lang="en">
       <header className="catalog-head">
         <div>
           <h1>Gaps</h1>
