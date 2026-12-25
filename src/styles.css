@@ -775,6 +775,11 @@ select {
   background: var(--surface-2);
   color: var(--ink);
 }
+/* The counter clips to its rounded border, so the ring is drawn inside the button. */
+.counter button:focus-visible,
+.cs-counter button:focus-visible {
+  outline-offset: -2px;
+}
 .counter button:disabled {
   opacity: 0.4;
 }
