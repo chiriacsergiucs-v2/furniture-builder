@@ -400,6 +400,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
           r.edgesW,
           bandKey(r.band),
           drilling,
+          r.outline,
         ].join('|');
         const labels = r.labels.map((l) => `Run: ${l}`);
         const cur = rows.get(key);
@@ -426,7 +427,16 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
     };
     for (const r of cutlist(model, pm.materials))
       rows.set(
-        ['common', r.materialId, r.length, r.width, r.edgesL, r.edgesW, bandKey(r.band)].join('|'),
+        [
+          'common',
+          r.materialId,
+          r.length,
+          r.width,
+          r.edgesL,
+          r.edgesW,
+          bandKey(r.band),
+          r.outline,
+        ].join('|'),
         r,
       );
   }
@@ -460,6 +470,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
         r.drilling,
         bandKey(r.band),
         !!r.bandFront,
+        r.outline,
       ].join('|');
       const labels = r.labels.map((l) => `${item.design.name}: ${l}`);
       const panelIds = r.panelIds.map((p) => `${item.id}:${p}`);
