@@ -225,6 +225,20 @@ async function storeLocal(
 
 // ---- Sync (ADR-129) --------------------------------------------------------------------------------------------------
 
+/** What the open editor tells a pull (audit 2026-12-24, P1-06). `rowHash` is the stored row's hash before the pull. */
+export interface EditorHooks {
+  /** Write the waiting edits, so the sync sees them. */
+  flush(): Promise<void>;
+  /** The item is open with edits its stored row lacks: it is not pulled over them. */
+  unsaved(table: LocalTable, id: string, rowHash: string): boolean;
+  /** The pulled version is stored: show it. False when an edit arrived meanwhile. */
+  pulled(table: LocalTable, id: string, body: unknown, rowHash: string): boolean;
+}
+let editor: EditorHooks | null = null;
+export function setEditorHooks(h: EditorHooks | null): void {
+  editor = h;
+}
+
 let running: Promise<void> | null = null;
 let again = false;
 
@@ -251,6 +265,7 @@ async function syncOnce(): Promise<void> {
   if (!user) return;
   setStatus({ state: 'syncing', error: undefined });
   try {
+    await editor?.flush();
     await b.purgeTrash().catch(() => 0);
     // Items that belong to another account on this device are not this account's to upload (ADR-142).
     const [{ items: all, unreadable }, remotes, ls, others] = await Promise.all([
@@ -301,13 +316,20 @@ async function syncOnce(): Promise<void> {
           again = true; // the next round sees the newer revision and keeps both
         else refuse(a.item.name, r.error);
       } else if (a.type === 'pull') {
+        // Edits not stored yet: left for the next save, which then differs on both sides and keeps both (G-226).
+        if (editor?.unsaved(a.item.table, a.item.id, a.item.hash)) continue;
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
-        if (stored)
-          await putLink({
-            ...a.link,
-            revision: a.remote.revision,
-            syncedHash: contentHash(stored),
-          });
+        if (!stored) continue;
+        if (editor && !editor.pulled(a.item.table, a.item.id, stored, a.item.hash)) {
+          // The link stays behind, so the edit that arrived meanwhile is a conflict, not a clean upload.
+          again = true;
+          continue;
+        }
+        await putLink({
+          ...a.link,
+          revision: a.remote.revision,
+          syncedHash: contentHash(stored),
+        });
       } else if (a.type === 'conflict') {
         // Keep both (G-226): the account's version becomes a new copy here, linked to its record; this device's
         // version is uploaded as a new record on the next round.

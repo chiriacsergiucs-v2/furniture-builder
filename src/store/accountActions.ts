@@ -22,6 +22,7 @@ async function started(user: AccountUser): Promise<void> {
   const c = await online();
   unsubscribe?.();
   unsubscribe = c.onSyncStatus((s) => st().set({ sync: { ...s } }));
+  c.setEditorHooks((await import('./syncEditor')).editorHooks);
   c.startAutoSync();
   await refreshHidden();
 }

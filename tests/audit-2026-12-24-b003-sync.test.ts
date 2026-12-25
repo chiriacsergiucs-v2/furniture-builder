@@ -1,0 +1,76 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { templates } from '../src/core/design';
+import type { Design } from '../src/core/types';
+import * as client from '../src/online/client';
+import { fakeBackend, fakeServer } from '../src/online/fake';
+import { db, saveDesign } from '../src/persist/db';
+import { useDesign } from '../src/store/designStore';
+import { editorHooks } from '../src/store/syncEditor';
+
+// Audit 2026-12-24, batch B003: account sync.
+beforeEach(async () => {
+  client.stopAutoSync();
+  client.setEditorHooks(null);
+  await db.designs.clear();
+  await db.images.clear();
+  await db.accountLinks.clear();
+});
+
+async function signedIn() {
+  const server = fakeServer();
+  const b = fakeBackend(server);
+  client.setBackend(b);
+  const r = await b.signUp('me@example.com', 'secret-123456');
+  if (!r.ok) throw new Error(r.error);
+  return { b, server, user: r.user };
+}
+
+/** One synced piece, then a newer version of it from another device. */
+async function changedElsewhere() {
+  const s = await signedIn();
+  const d = templates[0].create();
+  await saveDesign(d);
+  await client.sync();
+  const rec = [...s.server.records.values()][0];
+  const other = { ...d, name: 'Other device' };
+  await s.b.saveRecord({
+    id: rec.id,
+    kind: 'design',
+    name: other.name,
+    body: other,
+    bodySchema: other.schemaVersion,
+    baseRevision: rec.revision,
+  });
+  return { ...s, d, rec };
+}
+const rowNames = async () => (await db.designs.toArray()).map((r) => r.name).sort();
+const edit = (patch: Partial<Design>) =>
+  useDesign.setState((s) => ({
+    design: { ...s.design, ...patch },
+    dirtyAt: Date.now(),
+    pristine: false,
+  }));
+
+describe('a pull and the open editor (P1-06)', () => {
+  it('shows the pulled version in the open piece', async () => {
+    const { d } = await changedElsewhere();
+    useDesign.getState().load(d, { fromStorage: true });
+    client.setEditorHooks(editorHooks);
+    await client.sync();
+    expect(useDesign.getState().design.name).toBe('Other device');
+  });
+
+  it('does not pull over unsaved edits; once saved they are kept beside the account version', async () => {
+    const { d, server } = await changedElsewhere();
+    useDesign.getState().load(d, { fromStorage: true });
+    edit({ name: 'This screen' });
+    client.setEditorHooks({ ...editorHooks, flush: async () => {} });
+    await client.sync();
+    expect(useDesign.getState().design.name).toBe('This screen');
+    await saveDesign(useDesign.getState().design);
+    await client.sync();
+    expect(await rowNames()).toEqual(['Other device (from your account)', 'This screen']);
+    expect(server.records.size).toBe(2);
+  });
+});
