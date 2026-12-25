@@ -9,7 +9,8 @@ Follow `.claude/skills/health-bugs/loop.md` with:
 
 - `FINDER`: `bug-hunter` · `FIXER`: `bug-fixer`
 - `REPORT`: `bug-hunting-report.md` · `CHANGES`: `bug-changes.json`
-- `SCOPE`: type and build errors; logic errors in `src/core` (generators, checks, cut list, nesting) such as off-by-one
+- `SCOPE`: `src/`, `packages/*/src`, `tests/`, `tools/` and `supabase/functions`: type and build errors; logic errors
+  in `src/core` (generators, checks, cut list) and `packages/nesting/src` (sheet placing) such as off-by-one
   splits, lost millimetres or non-integer results (ADR-003); user input that throws or is clamped silently instead of
   becoming a diagnostic (ADR-008); geometry computed in UI code instead of `buildModel()` (ADR-004); Zustand selectors
   that return new references (`.filter()`/`.map()` inside a selector); effects and listeners that leak; the 3D viewer

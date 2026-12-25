@@ -1418,7 +1418,7 @@ td.note {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--actions-h, 0px) + var(--s-4));
+  bottom: calc(var(--actions-h, 0px) + var(--s-4) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   background: var(--bar-bg);
   color: var(--bar-ink);
@@ -1446,9 +1446,16 @@ td.note {
   flex-wrap: nowrap;
   align-items: center;
   gap: var(--s-3);
-  padding: var(--s-1) var(--s-4);
+  /* viewport-fit=cover: keep clear of the notch and the side cut-outs. */
+  padding: calc(var(--s-1) + env(safe-area-inset-top, 0px))
+    max(var(--s-4), env(safe-area-inset-right, 0px)) var(--s-1)
+    max(var(--s-4), env(safe-area-inset-left, 0px));
   background: var(--bar-bg);
   color: var(--bar-ink);
+}
+.work {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 .bar .name {
   background: transparent;
@@ -2802,7 +2809,9 @@ table.buy {
     position: sticky;
     top: 0;
     z-index: 31;
-    padding: var(--s-1) var(--s-3);
+    padding: calc(var(--s-1) + env(safe-area-inset-top, 0px))
+      max(var(--s-3), env(safe-area-inset-right, 0px)) var(--s-1)
+      max(var(--s-3), env(safe-area-inset-left, 0px));
   }
   .bar .name {
     width: auto;
@@ -5628,6 +5637,8 @@ p > .info-tip {
     max-height: 100dvh;
     margin: 0;
     border-radius: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   }
 }
 
@@ -6775,7 +6786,7 @@ p > .info-tip {
   gap: var(--s-2);
 }
 .toast.backup-reminder {
-  bottom: calc(var(--actions-h, 0px) + var(--s-4));
+  bottom: calc(max(var(--actions-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--s-4));
 }
 
 /* Accounts (ADR-136, ADR-137, ADR-139, ADR-142) and share links (ADR-138, ADR-143). */
@@ -7215,7 +7226,10 @@ ul.plain {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: var(--s-3);
+  padding: max(var(--s-3), env(safe-area-inset-top, 0px))
+    max(var(--s-3), env(safe-area-inset-right, 0px))
+    max(var(--s-3), env(safe-area-inset-bottom, 0px))
+    max(var(--s-3), env(safe-area-inset-left, 0px));
   pointer-events: none;
 }
 .ar-overlay[hidden] {
