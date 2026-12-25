@@ -114,7 +114,7 @@ export interface RoomInput extends Omit<WallInput, 'width' | 'height'> {
 }
 
 /** A stretch of a wall that pieces may stand on: `from`..`to` along the wall from its start corner. */
-export interface Stretch {
+interface Stretch {
   wall: number;
   from: Mm;
   to: Mm;
@@ -146,7 +146,7 @@ export interface RoomMix {
   peninsula?: string;
 }
 
-export interface RoomFill {
+interface RoomFill {
   mixes: RoomMix[];
   problems: Diagnostic[];
   /** Mixes hidden because their estimate is above the ceiling (ADR-210), and the cheapest of them. */

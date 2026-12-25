@@ -352,7 +352,7 @@ function blindDescription(): string {
   return `${c.blindWidth} mm blind section on the ${c.side}, one door`;
 }
 
-export interface Template {
+interface Template {
   id: string;
   name: string;
   description: string;

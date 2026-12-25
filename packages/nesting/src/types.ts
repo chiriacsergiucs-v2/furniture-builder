@@ -6,7 +6,7 @@
  * boards), **y along the sheet width**. Trim margins lie outside `usable`.
  */
 
-export interface NestPart {
+interface NestPart {
   /** Stable identity, e.g. the first panel id of a cut-list row. */
   key: string;
   label: string;

@@ -108,7 +108,7 @@ export interface Mix {
   warnings: Diagnostic[];
 }
 
-export interface WallFill {
+interface WallFill {
   mixes: Mix[];
   /** Why nothing (or nothing more) could be suggested; errors mean the input itself is wrong. */
   problems: Diagnostic[];

@@ -58,7 +58,7 @@ export function useDeterminism(): void {
   });
 }
 
-export function resetDeterminism(): void {
+function resetDeterminism(): void {
   uuid = 0;
   rnd = 12345;
   vi.setSystemTime(NOW);
@@ -76,12 +76,12 @@ export function dropDeterminism(): void {
  * nothing selected. `drill`: as `project`, with piece `a` selected and loaded for edits from the project editor
  * (ADR-088). `editing`: as `project`, with piece `a` open in the piece editor (`editItem`).
  */
-export type Fixture = 'piece' | 'project' | 'drill' | 'editing';
+type Fixture = 'piece' | 'project' | 'drill' | 'editing';
 
 /** Ids of the project fixture: four base units in a row (a, b, c, d) and a display-only 3D model (m). */
 export const FX = { a: '', b: '', c: '', d: '', m: 'm1' };
 
-export const tpl = (id: string): Design => templates.find((x) => x.id === id)!.create();
+const tpl = (id: string): Design => templates.find((x) => x.id === id)!.create();
 
 /** Four base units side by side against the back wall of a 4000 × 3000 room, a fridge model and a plan picture. */
 function fixtureProject(): Project {
@@ -154,7 +154,7 @@ export function invariantBreaks(): string[] {
 }
 
 /** Deep equality as `toEqual` judges it (undefined keys ignored), through JSON: the models hold only plain data. */
-export const same = (x: unknown, y: unknown): boolean => JSON.stringify(x) === JSON.stringify(y);
+const same = (x: unknown, y: unknown): boolean => JSON.stringify(x) === JSON.stringify(y);
 
 // ---- The action table -------------------------------------------------------------------------------------------
 

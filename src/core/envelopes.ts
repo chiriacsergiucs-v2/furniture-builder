@@ -118,7 +118,7 @@ interface EnvelopePiece {
   carried: Set<string>;
 }
 
-export type Severity = 'none' | 'warning' | 'error';
+type Severity = 'none' | 'warning' | 'error';
 
 /**
  * Check every envelope: another piece's panels, a run part or a room obstacle inside it is a warning, as is a chair or
