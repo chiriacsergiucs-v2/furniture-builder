@@ -70,7 +70,11 @@ const updateSW = registerSW({
       type: 'button',
       className: 'btn primary sm',
     });
-    btn.onclick = () => updateSW(true);
+    // The waiting autosave is written before the page reloads (audit 2026-12-24, P1-17).
+    btn.onclick = () =>
+      void import('./store/autosave')
+        .then((m) => m.flushAutosave())
+        .finally(() => updateSW(true));
     bar.append(btn);
     document.body.append(bar);
   },

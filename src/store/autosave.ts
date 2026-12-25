@@ -226,6 +226,14 @@ export function startAutosave(): () => void {
     await Promise.all([writeNow(pieceSlot), writeNow(projectSlot)]);
     await retryAll();
   };
+  // A hidden or closing page may never run the timer: write the waiting edits at once (audit 2026-12-24, P1-17).
+  const onPageHide = () => void flush();
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') void flush();
+  };
+  if (typeof window !== 'undefined') window.addEventListener?.('pagehide', onPageHide);
+  if (typeof document !== 'undefined')
+    document.addEventListener?.('visibilitychange', onVisibility);
   schedule();
 
   // Reopen the last piece or project on this device.
@@ -279,6 +287,9 @@ export function startAutosave(): () => void {
   return () => {
     stopped = true;
     off();
+    if (typeof window !== 'undefined') window.removeEventListener?.('pagehide', onPageHide);
+    if (typeof document !== 'undefined')
+      document.removeEventListener?.('visibilitychange', onVisibility);
     clearTimeout(pieceSlot?.timer);
     clearTimeout(projectSlot?.timer);
     clearTimeout(retry);
