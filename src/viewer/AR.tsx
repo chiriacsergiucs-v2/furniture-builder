@@ -505,14 +505,10 @@ let entering = false;
 export async function enterAR(overlay: HTMLElement | null): Promise<string | null> {
   const l = live;
   const xr = xrSystem();
-<<<<<<< HEAD
   if (!l || !xr) return t('AR is not available on this device. Use the 3D view here, or try another device.');
-=======
-  if (!l || !xr) return t('AR is not available on this device.');
   if (entering || session) return null;
   entering = true;
   let own: typeof session = null;
->>>>>>> origin/claude/audit-fb-a14
   try {
     const s = await xr.requestSession('immersive-ar', {
       requiredFeatures: ['hit-test'],
