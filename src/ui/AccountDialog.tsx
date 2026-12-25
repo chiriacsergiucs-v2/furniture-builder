@@ -51,6 +51,7 @@ function Field({
       <label htmlFor={id}>{t(label)}</label>
       <input
         id={id}
+        name={id.slice('acct-'.length)}
         className="input"
         type={type}
         value={value}
