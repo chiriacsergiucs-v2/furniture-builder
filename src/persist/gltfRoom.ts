@@ -1,7 +1,7 @@
 /**
  * A GLB as the room (glue only, loaded only when a room model is imported): the file is checked, read with three's
  * loader (src/persist/gltf.ts), walked into world space and handed to the pure core (src/core/roomScan.ts), which
- * decides the outline and height. `renderWallImage` draws one wall of the same model as a flat picture for the wall
+ * decides the outline and height. `drawWall` draws one wall of the same model as a flat picture for the wall
  * background (ADR-145, ADR-146). Nothing here is stored; nothing is requested from the network (ADR-002).
  */
 import {
@@ -506,16 +506,4 @@ export async function drawWall(
     renderer?.dispose();
     renderer?.forceContextLoss();
   }
-}
-
-/** `drawWall`, as the file or undefined (the contract of the first slice). */
-export async function renderWallImage(
-  scene: Object3D,
-  room: Room,
-  wall: number,
-  rotationDeg: number,
-  pxPerMetre = 100,
-): Promise<File | undefined> {
-  const r = await drawWall(scene, room, wall, rotationDeg, pxPerMetre);
-  return r.ok ? r.file : undefined;
 }
