@@ -1,4 +1,5 @@
 import { newId, validateDesign } from './design';
+import { isObj } from './guards';
 import { validateProject } from './projectValidate';
 import { type Project } from './projectDoc';
 import { templateProblemTexts, validateLocalTemplate, type LocalTemplate } from './catalog/local';
@@ -44,8 +45,6 @@ export const BACKUP_TABLES = [
 export type BackupTable = (typeof BACKUP_TABLES)[number][0];
 type KeyPath = string | readonly string[];
 export const keyOf = (t: BackupTable): KeyPath => BACKUP_TABLES.find(([n]) => n === t)![1];
-
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
 
 /**
  * A row's key as text: its key field, or the fields of a compound key as a JSON array (`["acc","designs","d1"]`).

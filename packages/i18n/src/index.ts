@@ -142,7 +142,8 @@ function shapeOf(text: string): { names: string[]; value: string } | undefined {
  * built once (ADR-256): the text before the first placeholder must be non-empty, so a pattern never matches everything.
  */
 let namePatterns: { re: RegExp; names: string[]; value: string }[] | undefined;
-const escapeRe = (x: string) => x.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+/** A text as a literal inside a regular expression. */
+export const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function nameFill(text: string): string | undefined {
   if (!namePatterns) {
     namePatterns = [];
