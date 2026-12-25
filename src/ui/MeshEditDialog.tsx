@@ -5,6 +5,7 @@ import { isNeutral, parseEdit, type EditField } from '../core/meshEdit';
 import type { StoredModel } from '../store/libraryStore';
 import { Dialog } from './Dialog';
 import { ErrorAlert } from './controls';
+import { saveFile } from '../shared/platform';
 
 /**
  * Edit meshes (ADR-309): a tool of its own, opened from My 3D models. It reads the stored file's bytes, lets the user
@@ -184,13 +185,7 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
         });
         return;
       }
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: file });
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      if (!(await saveFile(file, bytes, 'model/gltf-binary'))) return;
       setNote({ ok: true, text: t('Download started: {name}.', { name: file }) });
       setLost(left);
     } catch (e) {

@@ -118,9 +118,32 @@ export function dataSource(text: string): string {
   return dataOriginal.get(text) ?? text;
 }
 
+let onPhone = false;
+/** The Android app (ADR-322): texts that name the browser name the phone. Set once, before the app's modules load. */
+export function setPhoneWording(on: boolean): void {
+  onPhone = on;
+}
+/** The words that say where the app runs. In Russian both nouns take the same endings. */
+const phoneWords = (text: string): string =>
+  text
+    .replace(/\bbrowser storage\b/g, 'phone storage')
+    .replace(/\bThe browser\b/g, 'Android')
+    .replace(/\bthe browser\b/g, 'Android')
+    .replace(/\b([Tt]his|your) browser\b/g, '$1 phone')
+    // A phone has no Alt key: what does the same is named.
+    .replace(/hold Alt \(or turn Snap off\)/g, 'turn Snap off')
+    .replace(/hold Alt/g, 'turn Snap off')
+    .replace(/Alt while dragging or Move alone/g, 'Move alone')
+    .replace(/удерживайте Alt \(или выключите привязку\)/g, 'выключите привязку')
+    .replace(/удерживайте Alt/g, 'выключите привязку')
+    .replace(/Alt при перетаскивании или «Двигать отдельно»/g, '«Двигать отдельно»')
+    .replace(/браузер/g, 'телефон')
+    .replace(/Браузер/g, 'Телефон');
+
 /** The text in the current language. */
 export function t(key: Key, params?: Params): string {
-  const text = format((lang === 'ru' ? RU[key] : undefined) ?? english(key), params);
+  const own = (lang === 'ru' ? RU[key] : undefined) ?? english(key);
+  const text = format(onPhone ? phoneWords(own) : own, params);
   return Object.hasOwn(WARNING_RO, key) ? recordText(text, key, params) : text;
 }
 

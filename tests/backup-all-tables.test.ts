@@ -157,6 +157,8 @@ describe('the backup carries settings, bands, Recently deleted and account links
         'backup-kept',
         'backup-status',
         'persist-asked',
+        'safety-copy-kept',
+        'safety-copy-owned',
         'first-save-at',
         'last-change-at',
         'backup-reminder-later-at',

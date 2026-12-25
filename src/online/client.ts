@@ -49,6 +49,7 @@ import {
 } from '../persist/db';
 import { onSavedChange } from '../persist/events';
 import { onlineConfigured } from './origins';
+import { browserPlatform, platform } from '../shared/platform';
 
 /**
  * Everything online, in one lazily loaded chunk (ADR-126, G-215): sign-in (ADR-134, ADR-135, ADR-136), saving pieces,
@@ -63,8 +64,13 @@ export function setBackend(b: Backend | null): void {
   backend = b;
 }
 
+/** Where the mail links and the browser sign-in come back to: the published app, also from the Android app. */
 const appUrl = () =>
-  typeof location === 'undefined' ? '' : `${location.origin}${import.meta.env.BASE_URL ?? '/'}`;
+  platform() !== browserPlatform
+    ? platform().publicUrl()
+    : typeof location === 'undefined'
+      ? ''
+      : `${location.origin}${import.meta.env.BASE_URL ?? '/'}`;
 
 export async function getBackend(): Promise<Backend> {
   if (backend) return backend;
@@ -72,7 +78,7 @@ export async function getBackend(): Promise<Backend> {
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
   if (!onlineConfigured(url) || !key) throw new Error(t('Accounts are not set up in this build.'));
   const { supabaseBackend } = await import('./supabase');
-  backend = supabaseBackend(url!, key, appUrl());
+  backend = supabaseBackend(url!, key, appUrl(), platform().signIn);
   return backend;
 }
 
@@ -627,6 +633,12 @@ export const signIn = async (email: string, password: string): Promise<AuthResul
 export const signUp = async (email: string, password: string): Promise<AuthResult> =>
   (await getBackend()).signUp(email, password);
 export const signInWithGoogle = async () => (await getBackend()).signInWithGoogle();
+/** The Android app came back from the browser sign-in with this address (ADR-322). */
+export const finishSignIn = async (address: string) =>
+  (await getBackend()).finishSignIn?.(address) ?? {
+    ok: false as const,
+    error: t('Google sign-in did not finish. Try again.'),
+  };
 export const sendReset = async (email: string) => (await getBackend()).sendPasswordReset(email);
 export const updatePassword = async (password: string) =>
   (await getBackend()).updatePassword(password);

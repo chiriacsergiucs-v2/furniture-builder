@@ -20,6 +20,8 @@ export function onSavedChange(l: Listener): () => void {
 /** Rows changed since the folder backup last took them (ADR-235), by table: the next backup reads only these. */
 const dirty = new Map<string, Set<string>>();
 
+export const hasDirty = (): boolean => dirty.size > 0;
+
 /** The changed rows so far, by table; the set starts empty again. */
 export function takeDirty(): Map<string, Set<string>> {
   const out = new Map(dirty);

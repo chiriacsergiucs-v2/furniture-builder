@@ -81,6 +81,7 @@ import { useSolidWalls } from '../store/useSolidWalls';
 import { SHADOW_CATCHER, setCapture, setStage } from './renderBridge';
 import type { ClearanceZone } from '../core/envelopes';
 import { useViewStore } from '../store/viewStore';
+import { useTouchShell } from '../store/touchShell';
 import {
   boxOf,
   edgePositions,
@@ -1222,10 +1223,13 @@ export function Fit({ bounds }: { bounds: Box }) {
   const fitDist = (radius / Math.sin(Math.min(vfov, hfov) / 2)) * 1.08;
   // Frame once per design (and when the user asks, through the view store's fit request, ADR-230); editing dimensions
   // must not yank the camera. A fit request frames what was framed when this mounted, as before.
-  const framed = useRef<{ target: readonly [number, number, number]; dist: number } | null>(null);
+  const framed = useRef<{ target: readonly [number, number, number]; radius: number } | null>(null);
+  /** The camera is where a fit put it: nobody turned or zoomed since. */
+  const untouched = useRef(true);
+  const [pressedAt] = useState(() => new Vector3());
   useEffect(() => {
     const dist = fitDist / Math.hypot(0.55, 0.35, 0.85);
-    framed.current = { target, dist };
+    framed.current = { target, radius };
     camera.position.set(target[0] + dist * 0.55, target[1] + dist * 0.35, target[2] + dist * 0.85);
     camera.lookAt(...target);
     controls.current?.target.set(...target);
@@ -1234,16 +1238,22 @@ export function Fit({ bounds }: { bounds: Box }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const fitRequest = useViewStore((s) => s.fitRequest);
+  const touchShell = useTouchShell((s) => s.on);
   const seenFit = useRef(fitRequest);
   useEffect(() => {
-    if (fitRequest === seenFit.current || !framed.current) return;
+    // The Android app's view changes height with its sheet: a view nobody turned is framed again for its new shape.
+    const reshaped = touchShell && untouched.current;
+    if ((fitRequest === seenFit.current && !reshaped) || !framed.current) return;
     seenFit.current = fitRequest;
-    const { target: at, dist } = framed.current;
+    untouched.current = true;
+    // The distance for the view's size now, not the size it had when it opened.
+    const { target: at, radius: r } = framed.current;
+    const dist = ((r / Math.sin(Math.min(vfov, hfov) / 2)) * 1.08) / Math.hypot(0.55, 0.35, 0.85);
     camera.position.set(at[0] + dist * 0.55, at[1] + dist * 0.35, at[2] + dist * 0.85);
     controls.current?.target.set(...at);
     controls.current?.update();
     invalidate();
-  }, [fitRequest, camera]);
+  }, [fitRequest, camera, vfov, hfov, touchShell]);
   // Turn and zoom by button (accessibility review A7): the camera only, round the same target as a drag.
   const viewStep = useViewStore((s) => s.viewStep);
   const seenStep = useRef(viewStep);
@@ -1251,6 +1261,7 @@ export function Fit({ bounds }: { bounds: Box }) {
     const c = controls.current;
     if (!viewStep || viewStep === seenStep.current || !c) return;
     seenStep.current = viewStep;
+    untouched.current = false;
     const at = new Spherical().setFromVector3(camera.position.clone().sub(c.target));
     const s = viewStep.step;
     at.theta += s === 'left' ? -TURN_STEP : s === 'right' ? TURN_STEP : 0;
@@ -1273,9 +1284,15 @@ export function Fit({ bounds }: { bounds: Box }) {
       // While the view is turned, camera-independent work pauses (OrbitQuality, FloorShadow, Occlusion). Turning
       // starts with the first camera move while a pointer is pressed, so a tap (no move) and a wheel notch (no
       // pointer) change nothing.
-      onStart={presses.onStart}
+      onStart={() => {
+        pressedAt.copy(camera.position);
+        presses.onStart();
+      }}
       onChange={presses.onChange}
-      onEnd={presses.onEnd}
+      onEnd={() => {
+        if (!pressedAt.equals(camera.position)) untouched.current = false;
+        presses.onEnd();
+      }}
     />
   );
 }

@@ -458,8 +458,8 @@ export const ru_shell = {
   'Close the card': 'Закрыть карточку',
   // One phone editor (ADR-312).
   'The editor sheet': 'Панель редактора',
-  'Tap the drawing to select: each tap goes one space deeper. Up one level in the sheet goes back.':
-    'Нажмите на чертёж, чтобы выбрать: каждое нажатие — на уровень глубже. «На уровень выше» в панели ведёт обратно.',
+  'Tap the drawing to select: each tap goes one space deeper. The Structure list selects any level.':
+    'Нажмите на чертёж, чтобы выбрать: каждое нажатие — на уровень глубже. Список «Структура» выбирает любой уровень.',
   'Selecting opens the sheet below the drawing. Drag its handle for more room; What goes here comes first.':
     'Выбор открывает панель под чертежом. Потяните за её ручку, чтобы стало больше места; «Что здесь будет» идёт первым.',
   'Front@@view': 'Фасад',

@@ -1,0 +1,23 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    // Capacitor's own module declares its repositories itself.
+    repositoriesMode = RepositoriesMode.PREFER_SETTINGS
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'Furniture Builder'
+include ':app'
+
+// The Android runtime of Capacitor, from the bridge package's own dependencies (pnpm install first).
+include ':capacitor-android'
+project(':capacitor-android').projectDir =
+    new File(settingsDir, '../packages/android-bridge/node_modules/@capacitor/android/capacitor')

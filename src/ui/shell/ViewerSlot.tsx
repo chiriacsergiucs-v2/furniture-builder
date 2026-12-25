@@ -3,6 +3,7 @@ import { t } from '@furniture-builder/i18n';
 import { Icon } from '../icons';
 import { CountStepper } from '../CountStepper';
 import { MoveToButtons } from '../MoveTo';
+import { useTouchShell } from '../../store/touchShell';
 
 const Viewer3D = lazy(() => import('../../viewer/Viewer3D'));
 // What the 3D view draws from the ui (ADR-230: the viewer imports nothing from src/ui).
@@ -50,8 +51,10 @@ export function ViewerSlot({
   countDock: HTMLDivElement | null;
   slimTools?: boolean;
 }) {
+  // Counts up when the Android app starts the view again after its graphics context was lost (ADR-322).
+  const start = useTouchShell((s) => s.viewer);
   return mount ? (
-    <ViewerBoundary>
+    <ViewerBoundary key={start}>
       <Suspense
         fallback={
           <div className="no-3d">

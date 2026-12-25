@@ -8,6 +8,7 @@ import { db, saveDesign } from '../src/persist/db';
 import { fakeBackend, fakeServer, type FakeServer } from '../src/online/fake';
 import * as client from '../src/online/client';
 import { useAccount } from '../src/store/accountStore';
+import { finishSignIn } from '../src/store/accountActions';
 import { AccountButton, AccountDialog, AccountBadge } from '../src/ui/Account';
 import { ShareLinkDialog, SharedItemDialog } from '../src/ui/Share';
 
@@ -298,6 +299,31 @@ describe('signed in (ADR-130, ADR-137, ADR-139, ADR-142)', () => {
       await screen.findByText('This link no longer works. Ask the owner for a new one.'),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Open a copy' })).toBeNull();
+  });
+});
+
+// ADR-322: the Android app signs in and resets a password in the browser, which hands it back by a link.
+describe('back in the app from the browser', () => {
+  const user = { id: 'u1', email: 'a@example.test', provider: 'email' as const };
+  const link = 'io.github.chiriacsergiucsv2.furniturebuilder://auth';
+  const answer = (r: object) =>
+    client.setBackend({
+      ...fakeBackend(server),
+      finishSignIn: () => Promise.resolve(r as never),
+    });
+
+  it('asks for the new password after a password mail, and for nothing after a sign-in', async () => {
+    answer({ ok: true, user });
+    await finishSignIn(`${link}/reset?code=x`);
+    expect(useAccount.getState().dialog).toBe('reset');
+    await finishSignIn(`${link}?code=x`);
+    expect(useAccount.getState().dialog).toBeNull();
+  });
+
+  it('says why when it did not work', async () => {
+    answer({ ok: false, error: 'No.' });
+    await finishSignIn(`${link}/reset?code=x`);
+    expect(useAccount.getState()).toMatchObject({ dialog: 'sign-in', error: 'No.' });
   });
 });
 

@@ -19,6 +19,7 @@ import {
 import { snapIsOn } from '../store/useSnap';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { boxCentre } from '../core/geometry';
+import { sizesAfterResize } from '../core/partSize';
 import { DRAWER_BOX_ROLES, FRONT_ROLES } from '../core/panelRoles';
 import { farInfills, hasRearView, rearView, rearX } from '../core/rearView';
 import { pt } from '@furniture-builder/i18n/print';
@@ -38,6 +39,9 @@ import { faceMapping } from '../core/surface';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
+import { bindingOf } from '../core/variables';
+import { useDrawingZoom } from '../store/touchShell';
+import { useDrawerGroups } from '../store/useDrawerGroups';
 import { useEntered } from '../store/useEntered';
 import { useMediaQuery } from '../store/useMediaQuery';
 import type { Diagnostic, FurnitureModel, Material, Panel, SpaceOpening } from '../core/types';
@@ -171,8 +175,11 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   // Labels never draw smaller than MIN_LABEL_PX on screen (audit F-26): the viewBox shrinks to the phone's width, so a
   // size set in drawing units alone came out 5 to 6 px tall at 390 px.
   const [pxScale, setPxScale] = useState(0);
+  // The Android app's pinch zoom (ADR-322): labels and handles keep their size on screen; 1 in a browser and in print.
+  const drawn = useDrawingZoom(print ? '' : `front:${design.id}${rear ? ':rear' : ''}`);
+  const { k } = drawn;
   const floorUnits = !print && pxScale > 0 ? MIN_LABEL_PX / pxScale : 0;
-  const fontSize = Math.max(Math.max(b.w, b.h) / 26, floorUnits);
+  const fontSize = Math.max(Math.max(b.w, b.h) / 26 / k, floorUnits);
   // Size tags (ADR-284): on a phone a size on the drawing is a button that opens its field in the editor sheet
   // (ADR-312); the handles, picks and pins below are phone tools too.
   const onDrawing = usePhoneEditor() && !print;
@@ -182,7 +189,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const depthLabel = t('D {n}', { n: b.d });
   const drop = onDrawing ? depthDrop(b.w, `${b.w}`, fontSize, depthLabel, depthSize, hit) : 0;
   const viewH = b.h + 2 * pad * 1.4 + Math.max(0, drop - pad * 0.3);
-  const vb = `${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${viewH}`;
+  const vb = drawn.view({ x: b.x - pad, y: -(b.y + b.h) - pad, w: b.w + 2 * pad, h: viewH });
   const wholeTag = (field: 'Width' | 'Height' | 'Depth', n: number): DimTag | undefined =>
     onDrawing
       ? {
@@ -213,6 +220,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const partSpace = partFound ? spaceParent(partFound.root, partFound.space.id) : undefined;
   const partParent: Selection = partSpace ? partSpace.id : null;
   const partAxis = partSpace?.kind === 'split' ? partSpace.axis : undefined;
+  const [groupsOn] = useDrawerGroups();
   const partTag = (name: string): DimTag | undefined =>
     onDrawing && partParent !== null && typeof selectedId === 'string'
       ? {
@@ -220,9 +228,10 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
           hit,
           onActivate: () => {
             const part = selectedId;
-            select(partParent);
+            // In drawer groups the space's own size field is under Sizing; without them it is in its parent's Division.
+            if (!groupsOn) select(partParent);
             openLens({
-              tab: t('Division'),
+              tab: groupsOn ? t('Size of this space') : t('Division'),
               group: 'sizing',
               focus: (body) => body.querySelector<HTMLElement>(`[data-part-id="${part}"] input`),
             });
@@ -246,11 +255,24 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
         )
       : [];
   const [barDrag, setBarDrag] = useState<{ i: number; value: number } | null>(null);
+  // The size of a part that follows a variable stays; another neighbour gives.
+  const barItem = useDesign((st) =>
+    st.project?.items.find((it) => it.id === (st.drillItemId ?? st.editingItemId)),
+  );
   const commitBar = (i: number, value: number) => {
     if (!barSplit || barSplit.kind !== 'split') return;
     updateSpace(barSplit.id, (sp) =>
       sp.kind === 'split'
-        ? { ...sp, sizes: sp.sizes.map((z, j) => (j === i ? { mode: 'mm' as const, value } : z)) }
+        ? {
+            ...sp,
+            sizes: sizesAfterResize(
+              sp.sizes,
+              barBoxes.map((b) => (sp.axis === 'x' ? b?.w : b?.h)),
+              i,
+              value,
+              (n) => !!barItem && !!bindingOf(barItem, `split:${barSplit.id}:${n}`),
+            ),
+          }
         : sp,
     );
   };
@@ -297,9 +319,9 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   useLayoutEffect(() => {
     const r = svgRef.current?.getBoundingClientRect();
     if (!r || !r.width || !r.height) return;
-    const next = Math.min(r.width / (b.w + 2 * pad), r.height / viewH);
+    const next = Math.min(r.width / (b.w + 2 * pad), r.height / viewH) * k;
     setPxScale((p) => (Math.abs(p - next) < 0.001 ? p : next));
-  }, [b.w, b.h, pad, viewH, tick]);
+  }, [b.w, b.h, pad, viewH, tick, k]);
   useLayoutEffect(() => {
     const fig = figRef.current,
       sel = selRef.current,
@@ -313,7 +335,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
       ...boxIn(f, selDimRef.current, 2),
     ]);
     setPos((p) => (p && p.left === next.left && p.top === next.top ? p : next));
-  }, [sb?.x, sb?.y, sb?.w, sb?.h, b.x, b.y, b.w, b.h, tick, design.product]);
+  }, [sb?.x, sb?.y, sb?.w, sb?.h, b.x, b.y, b.w, b.h, tick, design.product, drawn.zoom]);
 
   // In-space picks (ADR-286): placed over the selected space, in the figure's own pixels.
   const [pickBox, setPickBox] = useState<{
@@ -321,6 +343,8 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     top: number;
     width: number;
     height: number;
+    /** The space is smaller on screen than its buttons: they would cover it. */
+    covers?: boolean;
   } | null>(null);
   const picksOn = onDrawing && selNode !== undefined && selNode.kind === 'empty' && !selNode.infill;
   useLayoutEffect(() => {
@@ -328,18 +352,20 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
       sel = selRef.current;
     if (!picksOn || !fig || !sel) return setPickBox(null);
     const [raw] = boxIn(fig.getBoundingClientRect(), sel);
-    const bx = raw && pickStyle(raw, fig.clientWidth);
+    const at = raw && pickStyle(raw, fig.clientWidth);
+    const bx = at && { ...at, covers: at.width > raw.width || at.height > raw.height };
     setPickBox((p) =>
       bx &&
       (!p ||
         p.left !== bx.left ||
         p.top !== bx.top ||
         p.width !== bx.width ||
-        p.height !== bx.height)
+        p.height !== bx.height ||
+        p.covers !== bx.covers)
         ? bx
         : (p ?? null),
     );
-  }, [picksOn, sb?.x, sb?.y, sb?.w, sb?.h, b.x, b.y, b.w, b.h, tick, pxScale]);
+  }, [picksOn, sb?.x, sb?.y, sb?.w, sb?.h, b.x, b.y, b.w, b.h, tick, pxScale, drawn.zoom]);
 
   // The Parts lens (ADR-288): each front on the drawing shows its cut size, the same row the Parts list shows.
   const outLens = useOutLens();
@@ -457,7 +483,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
     >
       <svg
         ref={svgRef}
-        viewBox={vb}
+        {...vb}
         preserveAspectRatio="xMidYMid meet"
         role="group"
         onClick={onTap}
@@ -835,7 +861,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
       )}
       {picksOn && pickBox && selNode && (
         <div
-          className="space-picks"
+          className={`space-picks${pickBox.covers ? ' covers' : ''}`}
           role="group"
           aria-label={t('Fill this space')}
           style={{
@@ -1252,6 +1278,7 @@ function DividerBar({
   const shown = drag ?? size;
   const pos = drag === null ? at : at + (aLow ? drag - size : size - drag);
   const start = useRef<{ client: number; snap: boolean; moved: boolean } | null>(null);
+  const wasDrag = useRef(false);
   const toValue = (client: number) => {
     const s = start.current!;
     const moved = (client - s.client) / (pxScale || 1);
@@ -1279,10 +1306,14 @@ function DividerBar({
       aria-valuenow={shown}
       aria-valuetext={t('{n} mm', { n: shown })}
       aria-orientation={across ? 'horizontal' : 'vertical'}
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        if (wasDrag.current) e.stopPropagation();
+        wasDrag.current = false;
+      }}
       onPointerDown={(e) => {
         e.stopPropagation();
         (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+        wasDrag.current = false;
         const client = across ? e.clientX : e.clientY;
         start.current = { client, snap: snapIsOn() && !e.altKey, moved: false };
       }}
@@ -1295,6 +1326,8 @@ function DividerBar({
         if (!start.current) return;
         const client = across ? e.clientX : e.clientY;
         const v = dragged(client) ? toValue(client) : size;
+        // The click after a drag is the drag's own; after a tap it selects what is under the divider.
+        wasDrag.current = start.current.moved;
         start.current = null;
         if (v !== size) onCommit(v);
         else onDrag(null);

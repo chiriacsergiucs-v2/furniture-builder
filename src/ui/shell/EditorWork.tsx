@@ -8,6 +8,7 @@ import { PHONE, useMediaQuery } from '../../store/useMediaQuery';
 import { takeKeepSheetClosed, useUi } from '../../store/uiStore';
 import { setRoomMode, useRoomMode } from '../../store/useRoomMode';
 import { useClearances } from '../../store/clearances';
+import { useTouchShell } from '../../store/touchShell';
 import { useViewStore } from '../../store/viewStore';
 import {
   scrollToBlock,
@@ -15,6 +16,7 @@ import {
   useKeyboardInset,
   useLensHeight,
   useLensRequests,
+  usePhoneEditor,
 } from '../drawingTools';
 import { Group, rovingKeys, rovingTab } from '../controls';
 import { EditorHints } from '../EditorHints';
@@ -296,7 +298,10 @@ export function EditorWork({
   // Editor modes (ADR-079, ADR-080). Cut List shows 3D; Compose shows the drawing; Settings is a dialog.
   const mode = useUi((s) => s.mode);
   const setMode = useUi((s) => s.setMode);
-  const phone = useMediaQuery(PHONE);
+  // A phone's editor: the sheet and the drawing's own tools, also with the Android app held sideways (ADR-322).
+  const phone = usePhoneEditor();
+  // The sheet lies over the drawing; sideways it stands beside it.
+  const narrow = useMediaQuery(PHONE);
   // A short screen wider than a phone (844 × 390 landscape, a short desktop window, ADR-295): the view tools go behind
   // Options as on a phone, so the tool row stays one row and the 3D view keeps its height, with no sideways scroll.
   const short = useMediaQuery('(min-width: 761px) and (max-height: 500px)');
@@ -310,6 +315,18 @@ export function EditorWork({
   // The choice stays when the mode changes (G-266).
   // A single piece opened on a phone switches to Front below (G-708).
   const [view, setView] = useState<StageView>(() => defaultView(has3d));
+  // The Android app (ADR-322): it notes the view, asks for it again after Android closed the app, and keeps the drawing
+  // large when something is selected (its own bar edits the selection).
+  const touchShell = useTouchShell((s) => s.on);
+  const noteView = useTouchShell((s) => s.setView);
+  useEffect(() => noteView(view), [view, noteView]);
+  const viewAsk = useTouchShell((s) => s.viewAsk);
+  const [lastViewAsk, setLastViewAsk] = useState(viewAsk);
+  if (viewAsk !== lastViewAsk) {
+    setLastViewAsk(viewAsk);
+    if (viewAsk && viewOptions(has3d, inProject).some((o) => o.id === viewAsk.view && !o.disabled))
+      setView(viewAsk.view as StageView);
+  }
   // The phone Compose sheet's stop (ADR-211, G-027): peek, half (today's open sheet) or full.
   const [sheetStop, setSheetStop] = useState<SheetStop>('peek');
   const sheetOpen = sheetStop !== 'peek';
@@ -362,8 +379,8 @@ export function EditorWork({
   }, [phone]);
   // The drawing re-frames into the stage left above the half-open sheet, so the selection stays in sight (ADR-312,
   // from the canvas editor's card, ADR-283); the full sheet covers the drawing, which keeps its size.
-  useLensHeight(sideRef, workRef, phone && mode === 'compose' && sheetStop === 'half');
-  useKeyboardInset(workRef, phone);
+  useLensHeight(sideRef, workRef, narrow && mode === 'compose' && sheetStop === 'half');
+  useKeyboardInset(workRef, narrow);
   // Output lenses (ADR-288): the results shown as a card over the drawing, opened from the sheet's Results fold.
   const [outOpen, setOutOpen] = useState(false);
   // A size tag on the drawing (ADR-284): open the sheet, scroll to its block and focus the field, once it shows.
@@ -371,6 +388,7 @@ export function EditorWork({
     if (!phone) return;
     if (req.group) useUi.getState().setDrawerGroup(req.group);
     setOutOpen(false);
+    useTouchShell.getState().setFull(false);
     if (sheetStop === 'peek' || (req.showDrawing && sheetStop === 'full')) setSheetStop('half');
     scrollWhenShown(req.tab, (body) => {
       if (!req.focus) return true;
@@ -390,7 +408,7 @@ export function EditorWork({
   useLayoutEffect(() => {
     resultsRef.current = workRef.current?.querySelector<HTMLElement>('.output') ?? null;
   });
-  useLensHeight(resultsRef, workRef, outLensOn);
+  useLensHeight(resultsRef, workRef, narrow && outLensOn);
   useEffect(() => setOutLens(outLensOn), [outLensOn]);
   const outputs: [Tab, string][] = [
     ['parts', t('Parts')],
@@ -450,7 +468,7 @@ export function EditorWork({
   if (openedKey !== lastOpened) {
     setLastOpened(openedKey);
     setAsideFrom(null);
-    if (phone && sheetStop === 'peek') setSheetStop('half');
+    if (phone && !touchShell && sheetStop === 'peek') setSheetStop('half');
     // On a phone a single piece opens on Front (G-708). A project, and any wider screen, keeps the view: the browser
     // scripts' harness picks the drawing once per page load (tools/lib/harness.mjs) and relies on it staying.
     if (phone && !project) setView(defaultView(has3d, true));
@@ -503,7 +521,14 @@ export function EditorWork({
     setLastSel(selKey);
     // Choosing something opens the edit sheet to half; a peek-row action (duplicate) asks to keep it closed once.
     const keepClosed = takeKeepSheetClosed();
-    if (selKey !== null && selKey !== undefined && !keepClosed && !tapMode && sheetStop === 'peek')
+    if (
+      selKey !== null &&
+      selKey !== undefined &&
+      !keepClosed &&
+      !touchShell &&
+      !tapMode &&
+      sheetStop === 'peek'
+    )
       setSheetStop('half');
   }
   // A project check tapped under Checks (ADR-071) is shown on the plan: the drawing comes forward, the sheet steps aside.
@@ -670,9 +695,9 @@ export function EditorWork({
         </div>
       </section>
       {/* Phones: the 3D view's quick-count card docks here, under the stage, which keeps its height (G-070). */}
-      {phone && <div id="count-dock" ref={setCountDock} className="count-dock-slot" />}
+      {narrow && <div id="count-dock" ref={setCountDock} className="count-dock-slot" />}
       {/* Phones: the running estimate heads the Cut list place (ADR-241; was in the mode row). */}
-      {phone && (
+      {narrow && (
         <div className="cut-estimate">
           <EstimateChip compact />
         </div>

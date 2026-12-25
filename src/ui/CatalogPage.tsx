@@ -75,6 +75,7 @@ import {
 import { familyGlyph, templateGlyph } from './Templates';
 import { finderFamilies, finderRooms, finderTypes, NO_FILTER } from './catalogFinder';
 import { writeLocal } from '../persist/localPrefs';
+import { saveFile } from '../shared/platform';
 /**
  * Paging (N311). The catalog was 15 000 px (desktop) to 27 000 px (phone) tall because every card was in the page. A group
  * lists its first GROUP_PAGE families and each tap adds GROUP_STEP; a flat list (saved designs, a brand's decors and
@@ -255,12 +256,7 @@ export function CatalogPage({
       null,
       2,
     );
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    Object.assign(document.createElement('a'), {
-      href: url,
-      download: 'mobila-templates.json',
-    }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    void saveFile('mobila-templates.json', data, 'application/json');
   };
   const importLocal = async (file: File) => {
     if (file.size > MAX_IMPORT_BYTES) {
