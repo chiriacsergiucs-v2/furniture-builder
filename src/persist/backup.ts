@@ -130,7 +130,15 @@ export interface FolderState {
  * (ADR-235), until the user chooses one.
  */
 let chosen: Promise<DirHandle | undefined> | undefined;
-const folder = () => (chosen ??= getSetting<DirHandle>(FOLDER_KEY));
+const folder = () =>
+  (chosen ??= db.settings.get(FOLDER_KEY).then(
+    (r) => r?.value as DirHandle | undefined,
+    () => {
+      // A failed read is not "no folder": the next call reads again.
+      chosen = undefined;
+      return undefined;
+    },
+  ));
 
 export async function folderState(): Promise<FolderState> {
   const h = await folder();
