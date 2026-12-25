@@ -222,12 +222,33 @@ const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const modelName = (fileName: string) =>
   (fileName.replace(/\.(glb|gltf)$/i, '').trim() || '3D model').slice(0, 80);
 
-/** Triangles drawn: every primitive of every mesh, times the nodes that show it (at least once). */
-export function countTriangles(json: Record<string, unknown>): number {
+const count = (acc: unknown): number =>
+  isObj(acc) && typeof acc.count === 'number' && acc.count > 0 ? acc.count : 0;
+
+/** Copies a node draws of its mesh: 1, or the instance count of `EXT_mesh_gpu_instancing`. */
+function instances(node: Record<string, unknown>, accessors: unknown[]): number {
+  const ext = isObj(node.extensions) ? node.extensions.EXT_mesh_gpu_instancing : undefined;
+  const attrs = isObj(ext) && isObj(ext.attributes) ? Object.values(ext.attributes) : [];
+  return attrs.reduce<number>(
+    (n, ref) => Math.max(n, typeof ref === 'number' ? count(accessors[ref]) : 0),
+    1,
+  );
+}
+
+/** How often each mesh is drawn, by mesh index: once per node that shows it, times that node's instances. */
+function meshUses(json: Record<string, unknown>): Map<number, number> {
   const accessors = arr(json.accessors);
   const uses = new Map<number, number>();
   for (const n of arr(json.nodes))
-    if (isObj(n) && typeof n.mesh === 'number') uses.set(n.mesh, (uses.get(n.mesh) ?? 0) + 1);
+    if (isObj(n) && typeof n.mesh === 'number')
+      uses.set(n.mesh, (uses.get(n.mesh) ?? 0) + instances(n, accessors));
+  return uses;
+}
+
+/** Triangles drawn: every primitive of every mesh, times its uses (at least once). */
+export function countTriangles(json: Record<string, unknown>): number {
+  const accessors = arr(json.accessors);
+  const uses = meshUses(json);
   let total = 0;
   arr(json.meshes).forEach((mesh, i) => {
     if (!isObj(mesh)) return;
@@ -236,8 +257,7 @@ export function countTriangles(json: Record<string, unknown>): number {
       if (!isObj(p)) continue;
       const attrs = isObj(p.attributes) ? p.attributes : {};
       const ref = typeof p.indices === 'number' ? p.indices : attrs.POSITION;
-      const acc = typeof ref === 'number' ? accessors[ref] : undefined;
-      const n = isObj(acc) && typeof acc.count === 'number' && acc.count > 0 ? acc.count : 0;
+      const n = typeof ref === 'number' ? count(accessors[ref]) : 0;
       const mode = typeof p.mode === 'number' ? p.mode : 4;
       own += mode === 4 ? Math.floor(n / 3) : mode === 5 || mode === 6 ? Math.max(0, n - 2) : 0;
     }
