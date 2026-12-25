@@ -18,9 +18,11 @@ export function PrintHost() {
       document.fonts.load(`${w} 1em Barlow`, 'șțăîâȘȚĂÎÂ'),
     );
     const t = setTimeout(() => {
+      // A font that does not load is printed in the fallback face.
       void Promise.all(glyphs)
         .then(() => document.fonts.ready)
-        .then(() => window.print());
+        .catch(() => undefined)
+        .finally(() => window.print());
     }, 50);
     return () => {
       clearTimeout(t);
