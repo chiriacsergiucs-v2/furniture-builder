@@ -31,7 +31,7 @@ const authParams = () =>
   typeof location !== 'undefined' &&
   (/[?&]code=/.test(location.search) ||
     /access_token=|#reset-password/.test(location.hash) ||
-    /[?&]error_description=/.test(location.search));
+    /[?#&]error_description=/.test(location.search + location.hash));
 
 let waiting: (() => void) | null = null;
 /** The session could not be checked offline: check it once when the connection returns. */
@@ -40,6 +40,16 @@ function retryWhenOnline(): void {
   if (waiting) window.removeEventListener('online', waiting);
   waiting = () => void initAccount();
   window.addEventListener('online', waiting, { once: true });
+}
+
+/** Why the sign-in service sent the app back with an error, if it did. */
+function returnError(): 'expired' | 'other' | null {
+  if (typeof location === 'undefined') return null;
+  const all = location.search + location.hash;
+  if (!/[?#&]error_description=/.test(all)) return null;
+  return /[?#&]error_code=otp_expired|[?#&]error_description=[^&#]*expired/i.test(all)
+    ? 'expired'
+    : 'other';
 }
 
 /**
@@ -55,10 +65,13 @@ export async function initAccount(): Promise<void> {
     if (user) await started(user);
     else if (typeof navigator === 'undefined' || navigator.onLine !== false) rememberAccount(null);
     else retryWhenOnline();
-    if (typeof location !== 'undefined' && location.hash === '#reset-password')
-      st().setDialog('reset');
-    if (typeof location !== 'undefined' && /[?&]error_description=/.test(location.search))
+    const failed = returnError();
+    if (failed === 'expired')
+      st().set({ dialog: 'forgot', error: t('This link has expired. Ask for a new one.') });
+    else if (failed && !user)
       st().set({ dialog: 'sign-in', error: t('Google sign-in did not finish. Try again.') });
+    else if (typeof location !== 'undefined' && location.hash === '#reset-password')
+      st().setDialog('reset');
     if (typeof history !== 'undefined' && authParams())
       history.replaceState(null, '', `${location.pathname}#projects`);
   } catch {
