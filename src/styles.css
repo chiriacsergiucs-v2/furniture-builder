@@ -5163,11 +5163,12 @@ button.tile:hover {
     font-size: var(--fs-xs);
     line-height: 18px;
     text-align: center;
-    color: #fff;
+    color: var(--on-warn);
     background: var(--warn-fill);
   }
   .pages.places a .badge.error {
-    background: var(--error);
+    background: var(--error-fill);
+    color: var(--on-error);
   }
   /* ADR-247: Settings and Material open inside the Compose sheet (full height), in place of the sheet's body. */
   .side:has(.sheet-slot > dialog[open]) .side-body {
