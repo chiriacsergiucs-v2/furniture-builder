@@ -1332,6 +1332,21 @@ const sayRearRemoved =
     });
   };
 
+/** A single or doubled top panel: the cabinet and the corner cabinet ask it alike. */
+function TopLayers({ value, onChange }: { value?: 1 | 2; onChange: (v: 1 | 2) => void }) {
+  return (
+    <Segmented<1 | 2>
+      label={t('Top layers')}
+      value={value ?? 1}
+      options={[
+        { value: 1, label: t('Single') },
+        { value: 2, label: t('Doubled'), title: t('Two panels glued, the second under the top') },
+      ]}
+      onChange={onChange}
+    />
+  );
+}
+
 function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material[] }) {
   const set = sayRearRemoved(useDesign((s) => s.updateCabinet));
   // The gap a wall-hung back is set in by (ADR-318): the piece's list's, the project's, else 18 mm.
@@ -1447,19 +1462,7 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
           }
         />
         {(p.topKind ?? 'panel') === 'panel' && (
-          <Segmented<1 | 2>
-            label={t('Top layers')}
-            value={p.topLayers ?? 1}
-            options={[
-              { value: 1, label: t('Single') },
-              {
-                value: 2,
-                label: t('Doubled'),
-                title: t('Two panels glued, the second under the top'),
-              },
-            ]}
-            onChange={(v) => set({ topLayers: v })}
-          />
+          <TopLayers value={p.topLayers} onChange={(v) => set({ topLayers: v })} />
         )}
         {p.topKind === 'rails' && (
           <MmField
@@ -1913,19 +1916,7 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           ]}
           onChange={(v) => set({ top: v })}
         />
-        <Segmented<1 | 2>
-          label={t('Top layers')}
-          value={p.topLayers ?? 1}
-          options={[
-            { value: 1, label: t('Single') },
-            {
-              value: 2,
-              label: t('Doubled'),
-              title: t('Two panels glued, the second under the top'),
-            },
-          ]}
-          onChange={(v) => set({ topLayers: v })}
-        />
+        <TopLayers value={p.topLayers} onChange={(v) => set({ topLayers: v })} />
         <Segmented
           label={t('Back@@panel')}
           value={p.back}
