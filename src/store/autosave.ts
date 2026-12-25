@@ -253,7 +253,9 @@ export function startAutosave(): () => void {
   if (pid) {
     loadProject(pid)
       .then((p) => {
-        if (p && !stopped && untouched()) useDesign.getState().openProject(p);
+        // Missing or unreadable is a failed reopen too (audit 2026-12-24, P1-20).
+        if (!p) failed();
+        else if (!stopped && untouched()) useDesign.getState().openProject(p);
       }, failed)
       .catch(() => {})
       .finally(done);
@@ -262,7 +264,8 @@ export function startAutosave(): () => void {
     if (id)
       loadDesign(id)
         .then((d) => {
-          if (d && !stopped && untouched()) useDesign.getState().load(d, { fromStorage: true });
+          if (!d) failed();
+          else if (!stopped && untouched()) useDesign.getState().load(d, { fromStorage: true });
         }, failed)
         .catch(() => {})
         .finally(done);
