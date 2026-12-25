@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
 
-export const NOTICES_FILE = 'third-party-licences.txt';
+const NOTICES_FILE = 'third-party-licences.txt';
 
 interface Manifest {
   name: string;

@@ -28,7 +28,7 @@ export function worldToPlan(f: ScanFrame, x: number, z: number): [number, number
 }
 
 /** Share of wall length that must match (software parameter, see the header). */
-export const MIN_COVERAGE = 0.6;
+const MIN_COVERAGE = 0.6;
 const BIN_M = 0.005;
 const MATCH_M = 0.025;
 
