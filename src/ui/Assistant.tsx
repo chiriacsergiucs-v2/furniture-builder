@@ -147,6 +147,9 @@ function Chat() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
+            // A phone has no Shift+Enter, so there Enter is a new line and Send sends; an IME's Enter only composes.
+            if (e.nativeEvent.isComposing || window.matchMedia?.('(pointer: coarse)')?.matches)
+              return;
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               e.currentTarget.form?.requestSubmit();
