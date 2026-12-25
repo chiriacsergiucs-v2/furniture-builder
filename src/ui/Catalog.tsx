@@ -23,6 +23,7 @@ import { variantSize } from '../core/catalog/size';
 import { templates } from '../core/design';
 import { withClosedPattern, type ClosedPattern } from '../core/infill';
 import type { Design } from '../core/types';
+import { useAccount } from '../store/accountStore';
 import { useTemplates } from '../store/templatesStore';
 import {
   finderFamilies,
@@ -63,10 +64,16 @@ export function useGrouping(): [Grouping, (g: Grouping) => void] {
 export function useLocalTemplates(): LocalTemplate[] | null {
   const locals = useTemplates((s) => s.locals);
   const loaded = useTemplates((s) => s.loaded);
+  // Another account's templates are hidden in every list, never removed (ADR-142).
+  const hidden = useAccount((s) => s.hidden);
+  const mine = useMemo(
+    () => locals.filter((l) => !hidden.has(`templates:${l.id}`)),
+    [locals, hidden],
+  );
   useEffect(() => {
     if (!loaded) void useTemplates.getState().refresh();
   }, [loaded]);
-  return loaded ? locals : null;
+  return loaded ? mine : null;
 }
 
 /** Shipped families merged with the ones edited on this device. Computed outside any store selector. */

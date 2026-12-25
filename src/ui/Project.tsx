@@ -38,6 +38,7 @@ import {
   type DesignListing,
 } from '../store/libraryStore';
 import type { ProjectTemplate } from '../core/projectTemplate';
+import { useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
 import {
   ErrorAlert,
@@ -1589,6 +1590,9 @@ export function AddPieceList({
     return true;
   };
   const [saved, setSaved] = useState<(DesignListing & { design: Design })[]>([]);
+  // Another account's pieces are hidden in every list, never removed (ADR-142).
+  const hidden = useAccount((s) => s.hidden);
+  const shown = saved.filter((r) => !hidden.has(`designs:${r.id}`));
   // A read the device refuses is said, not shown as an empty list (ADR-261).
   const [readFailed, setReadFailed] = useState(false);
   useEffect(() => {
@@ -1646,11 +1650,11 @@ export function AddPieceList({
         }
       />
       <MyModels onDone={onDone} />
-      {saved.length > 0 && (
+      {shown.length > 0 && (
         <>
           <h3 className="list-head">{t('Your saved pieces')}</h3>
           <ul className="template-list">
-            {saved.map((r) => (
+            {shown.map((r) => (
               <li key={r.id}>
                 <RowButton
                   {...(drag ? dragSource(() => ({ design: r.design, libraryId: r.id })) : {})}

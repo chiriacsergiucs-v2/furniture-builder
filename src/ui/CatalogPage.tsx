@@ -39,6 +39,7 @@ import {
 } from '../store/libraryStore';
 import { decorBrands, usesBrand } from '../core/catalog/decorBrands';
 import { kindName, type Decor } from '../core/materials';
+import { useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { useCatalogFinder } from '../store/useCatalogFinder';
@@ -1200,6 +1201,8 @@ function DecorBrandList({
     { decors: Decor[]; saved: DesignListing[]; savedFailed?: boolean } | 'error' | null
   >(null);
   const [picked, setPicked] = useState<string | null>(null);
+  // Another account's pieces are hidden in every list, never removed (ADR-142).
+  const hidden = useAccount((s) => s.hidden);
   useEffect(() => {
     let live = true;
     // A failed read of the saved pieces is said in the brand's section, never as "none" (ADR-262).
@@ -1254,7 +1257,7 @@ function DecorBrandList({
         <BrandBody
           key={brand.key}
           brand={brand}
-          saved={data.saved}
+          saved={data.saved.filter((r) => !hidden.has(`designs:${r.id}`))}
           savedFailed={data.savedFailed}
           onTake={onTake}
         />
@@ -1267,7 +1270,10 @@ function DecorBrandList({
 function SavedList({ onTake }: { onTake: (d: Design) => void }) {
   const [rows, setRows] = useState<(DesignListing & { design: Design })[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const { visible, more } = usePaged(rows ?? []);
+  // Another account's pieces are hidden in every list, never removed (ADR-142).
+  const hidden = useAccount((s) => s.hidden);
+  const shown = (rows ?? []).filter((r) => !hidden.has(`designs:${r.id}`));
+  const { visible, more } = usePaged(shown);
   useEffect(() => {
     listDesigns()
       // A row the app cannot read is not offered to take (G-493).
@@ -1286,7 +1292,7 @@ function SavedList({ onTake }: { onTake: (d: Design) => void }) {
       </p>
     );
   if (!rows) return <p className="loading">{t('Loading…')}</p>;
-  if (!rows.length)
+  if (!shown.length)
     return (
       <p className="empty center">
         <Icon name="folder" />
