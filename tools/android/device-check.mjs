@@ -107,6 +107,24 @@ const button = (name) => page.getByRole('button', { name }).first();
 const divider = () => page.getByRole('slider', { name: /^Divider/ }).first();
 const mm = async () => Number(await divider().getAttribute('aria-valuenow'));
 
+/** One part of the check. When it stops early, the app is started again, so the parts after it still run. */
+async function part(name, go) {
+  try {
+    await go();
+  } catch (e) {
+    check(`${name}: ran to its end`, false, `${e.message.split('\n')[0]}; on top: ${top()}`);
+    shot(`failed-${name.replace(/\W+/g, '-')}`);
+    sh('settings put system user_rotation 0');
+    sh(`am force-stop ${APP}`);
+    sh(`am start -W -n ${SCREEN}`);
+    await attach();
+    await page.evaluate(() => (location.hash = 'editor'));
+    await sleep(2500);
+    await measure();
+    await tap(page.getByRole('radio', { name: 'Front' }));
+  }
+}
+
 try {
   adb('install', '-r', '-t', apk);
   sh(`pm clear ${APP}`);
@@ -159,81 +177,102 @@ try {
   await tap(button(/^Undo/));
   check('Undo takes it back', (await mm()) === before);
 
-  // Being ended in the background, and coming back.
-  sh('input keyevent KEYCODE_HOME');
-  await sleep(1500);
-  sh(`am kill ${APP}`);
-  await until('the app to end', () => sh(`pidof ${APP} || true`) === '');
-  sh(`am start -W -n ${SCREEN} -a android.intent.action.MAIN -c android.intent.category.LAUNCHER`);
-  await attach();
-  await until('the drawing again', () => page.locator('svg[data-drawing^="front:"]').first().isVisible(), 30_000);
-  await sleep(1500);
-  check('ended in the background, it comes back in the editor with the selection', await page.getByText(/Selected: Left/).first().isVisible());
-  shot('4-back-again');
-  await measure();
+  await part('coming back', async () => {
+    // Being ended in the background, and coming back.
+    sh('input keyevent KEYCODE_HOME');
+    await sleep(1500);
+    // Android ends it this way only once it is idle in the background.
+    await until(
+      'the app to end',
+      () => {
+        sh(`am kill ${APP}`);
+        return sh(`pidof ${APP} || true`) === '';
+      },
+      60_000,
+    );
+    sh(`am start -W -n ${SCREEN} -a android.intent.action.MAIN -c android.intent.category.LAUNCHER`);
+    await attach();
+    await until('the drawing again', () => page.locator('svg[data-drawing^="front:"]').first().isVisible(), 30_000);
+    await sleep(1500);
+    check('ended in the background, it comes back in the editor with the selection', await page.getByText(/Selected: Left/).first().isVisible());
+    shot('4-back-again');
+    await measure();
+  });
 
-  // Turning the phone.
-  sh('settings put system user_rotation 1');
-  await until('the turn', () => page.evaluate(() => innerWidth > innerHeight));
-  await sleep(1200);
-  shot('5-sideways');
-  await measure();
-  const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-  check('held sideways nothing scrolls sideways and the selection stays', wide[0] <= wide[1] + 1 && (await page.locator('.android-adjust').isVisible()), wide.join(' of '));
-  await tap(button('Full screen'));
-  await sleep(800);
-  shot('6-full');
-  check('full screen takes the bars away', await page.locator('html.fb-full').count());
-  await back();
-  check('Back leaves full screen', !(await page.locator('html.fb-full').count()) && top().startsWith(APP));
-  sh('settings put system user_rotation 0');
-  await until('the turn back', () => page.evaluate(() => innerWidth < innerHeight));
-  await sleep(1000);
-  await measure();
+  await part('turning', async () => {
+    // Turning the phone.
+    sh('settings put system user_rotation 1');
+    await until('the turn', () => page.evaluate(() => innerWidth > innerHeight));
+    await sleep(1200);
+    shot('5-sideways');
+    await measure();
+    const wide = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    check('held sideways nothing scrolls sideways and the selection stays', wide[0] <= wide[1] + 1 && (await page.locator('.android-adjust').isVisible()), wide.join(' of '));
+    await tap(button('Full screen'));
+    await sleep(800);
+    shot('6-full');
+    check('full screen takes the bars away', await page.locator('html.fb-full').count());
+    await back();
+    check('Back leaves full screen', !(await page.locator('html.fb-full').count()) && top().startsWith(APP));
+    sh('settings put system user_rotation 0');
+    await until('the turn back', () => page.evaluate(() => innerWidth < innerHeight));
+    await sleep(1000);
+    await measure();
+  });
 
-  // 3D.
-  await tap(page.getByRole('radio', { name: '3D' }));
-  await page.locator('.view.three canvas').waitFor({ timeout: 40_000 });
-  await sleep(4000);
-  shot('7-3d');
-  check('3D draws', !(await page.getByText(/3D is not available/).count()));
-  await tap(page.getByRole('radio', { name: 'Front' }));
+  await part('3D', async () => {
+    // 3D.
+    await tap(page.getByRole('radio', { name: '3D' }));
+    await page.locator('.view.three canvas').waitFor({ timeout: 40_000 });
+    await sleep(4000);
+    shot('7-3d');
+    check('3D draws', !(await page.getByText(/3D is not available/).count()));
+    await tap(page.getByRole('radio', { name: 'Front' }));
+  });
 
-  // Files out.
-  await tap(page.getByRole('link', { name: /^Cut List/ }).first());
-  await tap(button(/CSV/));
-  await tap(button('Send to another app'));
-  await until('the share sheet', () => /Chooser|Resolver|intentresolver/i.test(top()));
-  check('sharing opens Android’s share sheet', true, top());
-  shot('8-share');
-  await back();
-  await until('the app', () => top().startsWith(APP));
-  await tap(button(/CSV/));
-  await tap(button('Save to this phone'));
-  await until('the file picker', () => /documentsui/i.test(top()));
-  check('saving opens Android’s file picker', true, top());
-  shot('9-save');
-  await back();
-  if (/documentsui/i.test(top())) await back();
-  await until('the app', () => top().startsWith(APP));
-  check('backing out of it keeps the question', await button('Save to this phone').isVisible());
-  await back();
-  await tap(button(/^Print/));
-  await until('the print screen', () => /printspooler/i.test(top()), 25_000);
-  await sleep(4000);
-  check('Print opens Android’s print screen', true, top());
-  shot('10-print');
-  await back();
-  await until('the app', () => top().startsWith(APP));
+  await part('files out', async () => {
+    // Files out.
+    await tap(page.getByRole('link', { name: /^Cut List/ }).first());
+    await tap(button(/CSV/));
+    await tap(button('Send to another app'));
+    await until('the share sheet', () => /Chooser|Resolver|intentresolver/i.test(top()));
+    check('sharing opens Android’s share sheet', true, top());
+    shot('8-share');
+    await back();
+    await until('the app', () => top().startsWith(APP));
+    await tap(button(/CSV/));
+    await tap(button('Save to this phone'));
+    await until('the file picker', () => /documentsui/i.test(top()));
+    check('saving opens Android’s file picker', true, top());
+    shot('9-save');
+    await back();
+    if (/documentsui/i.test(top())) await back();
+    await until('the app', () => top().startsWith(APP));
+    check('backing out of it keeps the question', await button('Save to this phone').isVisible());
+    await back();
+  });
 
-  // Files in: a file another app shows. The shell's own provider is not there, so a plain web link stands for it.
-  const code = await page.evaluate(() => location.hash);
-  check('the app kept its place', code === '#editor', code);
-  notes.memoryMb = Math.round(Number(/TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${APP}`))?.[1] ?? 0) / 1024);
-  sh(`am start -W -n ${SCREEN} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT not-a-code`);
-  await page.getByText('Open the design from this link?', { exact: false }).waitFor();
-  check('a text another app shares is asked about', true);
-  await back();
+  await part('printing', async () => {
+    await tap(page.getByRole('link', { name: /^Cut List/ }).first());
+    await tap(button(/^Print/));
+    await until('the print screen', () => /printspooler/i.test(top()), 25_000);
+    await sleep(4000);
+    check('Print opens Android’s print screen', true, top());
+    shot('10-print');
+    await back();
+    await until('the app', () => top().startsWith(APP));
+  });
+
+  await part('files in', async () => {
+    // Files in: a file another app shows. The shell's own provider is not there, so a plain web link stands for it.
+    const code = await page.evaluate(() => location.hash);
+    check('the app kept its place', code === '#editor', code);
+    notes.memoryMb = Math.round(Number(/TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${APP}`))?.[1] ?? 0) / 1024);
+    sh(`am start -W -n ${SCREEN} -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT not-a-code`);
+    await page.getByText('Open the design from this link?', { exact: false }).waitFor();
+    check('a text another app shares is asked about', true);
+    await back();
+  });
   check('no script errors', logs.flat().length === 0, logs.flat().join(' | '));
 
   // Back all the way.
