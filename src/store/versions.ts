@@ -4,6 +4,7 @@
  * rewritten or deleted here (G-156).
  */
 import { makeVersion, restoredProject, type ProjectVersion } from '../core/projectVersion';
+import type { Project } from '../core/project';
 import { saveProjectVersion, type Database } from '../persist/db';
 import { useDesign } from './designStore';
 
@@ -22,11 +23,17 @@ export async function saveVersionNow(database?: Database): Promise<ProjectVersio
  */
 export async function keepSessionVersion(database?: Database): Promise<ProjectVersion | null> {
   const base = useDesign.getState().takeSessionBase();
-  if (!base || (!base.items.length && !base.room && !base.models?.length)) return null;
-  const v = makeVersion(base, 'session');
-  await saveProjectVersion(v, database);
+  const v = base && sessionVersion(base);
+  if (v) await saveProjectVersion(v, database);
   return v;
 }
+
+/** The version that keeps `base`, the project as it was opened; null when there is nothing to go back to. */
+export const sessionVersion = (base: Project): ProjectVersion | null =>
+  base.items.length || base.room || base.models?.length ? makeVersion(base, 'session') : null;
+
+export const storeVersion = (v: ProjectVersion): Promise<void> =>
+  saveProjectVersion(v).then(() => {});
 
 /** Restore `v` over the open project: the current state is kept as a version first. */
 export async function restoreVersion(v: ProjectVersion, database?: Database): Promise<boolean> {

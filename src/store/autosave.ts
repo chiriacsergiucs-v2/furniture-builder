@@ -11,7 +11,7 @@ import {
   saveProject,
 } from './libraryStore';
 import { useDesign, type State } from './designStore';
-import { keepSessionVersion } from './versions';
+import { sessionVersion, storeVersion } from './versions';
 import { useUi } from './uiStore';
 import type { Design } from '../core/types';
 
@@ -30,7 +30,7 @@ interface Pending {
 }
 type Slot = Pending | undefined;
 
-type Kind = 'designs' | 'projects';
+type Kind = 'designs' | 'projects' | 'versions';
 /** A document whose write failed: it is kept here and written again until it is stored (audit 2026-12-24, P1-05). */
 interface Unsaved {
   id: string;
@@ -147,17 +147,31 @@ export function startAutosave(): () => void {
     return { id: design.id, edited, timer: setTimeout(write, edited ? 400 : 0), write };
   }
 
+  /** Session bases already handed to storage; a failed write stays in `unsaved` and is written again. */
+  const keptBases = new WeakSet<object>();
+  function keepBase(base: NonNullable<State['sessionBase']>): Promise<void> {
+    if (keptBases.has(base)) return Promise.resolve();
+    keptBases.add(base);
+    if (useDesign.getState().sessionBase === base) useDesign.setState({ sessionBase: null });
+    const v = sessionVersion(base);
+    return v ? store('versions', v.id, v, () => storeVersion(v)) : Promise.resolve();
+  }
+
   /** Projects autosave too, and are reopened next time. */
   function project(s: State): Slot {
     if (!started) return undefined;
     rememberLastProject(s.project?.id ?? null);
     const p = s.project;
     if (!p || !s.projectDirtyAt) return undefined;
-    const write = () => {
+    // The project as it was opened is kept as a version at its first change (ADR-123, G-155). Taken now, so a quick
+    // switch to another project cannot lose it.
+    const base = s.sessionBase && s.sessionBase !== p && s.sessionBase.id === p.id ? s.sessionBase : null;
+    const write = async () => {
       projectSlot = undefined;
-      // The project as it was opened is kept as a version at its first change (ADR-123, G-155).
-      if (useDesign.getState().project?.id === p.id) void keepSessionVersion().catch(() => {});
-      return store('projects', p.id, p, () => saveProject(p));
+      await Promise.all([
+        base ? keepBase(base) : undefined,
+        store('projects', p.id, p, () => saveProject(p)),
+      ]);
     };
     return { id: p.id, edited: true, timer: setTimeout(write, 400), write };
   }
