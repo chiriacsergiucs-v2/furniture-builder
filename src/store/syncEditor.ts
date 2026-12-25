@@ -2,9 +2,8 @@
  * The open editor as account sync sees it (audit 2026-12-24, P1-06): a pull reaches the open piece, and never lands
  * over edits its stored row does not have yet.
  */
-import { contentHash, type LocalTable } from '../core/sync';
+import { contentHash, type EditorHooks, type LocalTable } from '../core/sync';
 import type { Design } from '../core/types';
-import type { EditorHooks } from '../online/client';
 import { flushAutosave, hasUnsaved } from './autosave';
 import { useDesign } from './designStore';
 import { useTemplates } from './templatesStore';
