@@ -235,6 +235,8 @@ export const ru_shell = {
   'Band list: {list}, {n|# band|# bands}.':
     'Список кромок: {list}, {n|# кромка|# кромки|# кромок}.',
   'The decor list could not be removed on this device.': 'Не удалось удалить список декоров на этом устройстве.',
+  'The decor list could not be read from this browser.': 'Не удалось прочитать список декоров из этого браузера.',
+  'The band list could not be read from this browser.': 'Не удалось прочитать список кромок из этого браузера.',
   'Band list: none.': 'Список кромок: нет.',
   'About the band list': 'О списке кромок',
   'Import your own CSV with the columns {columns} (thickness in mm with one decimal, width whole mm, #rrggbb; decor optional) to pick bands in each board’s edge band.':

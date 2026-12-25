@@ -290,10 +290,13 @@ export function MaterialsPanel() {
   // The user's decor list (ADR-049): the decor choice appears only once a list has been imported.
   const [decors, setDecors] = useState<Decor[]>([]);
   const [decorMsg, setDecorMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // A failed read says so, never "none".
+  const [decorUnread, setDecorUnread] = useState(false);
+  const [bandUnread, setBandUnread] = useState(false);
   useEffect(() => {
     listDecors()
       .then(setDecors)
-      .catch(() => setDecors([]));
+      .catch(() => setDecorUnread(true));
   }, []);
   // The user's band list (ADR-212, G-038): offered in each board's band editor once imported.
   const [bands, setBands] = useState<Band[]>([]);
@@ -301,7 +304,7 @@ export function MaterialsPanel() {
   useEffect(() => {
     listBands()
       .then(setBands)
-      .catch(() => setBands([]));
+      .catch(() => setBandUnread(true));
   }, []);
   const importBands = async (f: File) => {
     if (f.size > MAX_IMPORT_BYTES) {
@@ -433,7 +436,9 @@ export function MaterialsPanel() {
                 list: decors[0].list,
                 n: decors.length,
               })
-            : t('Decor list: none.')}{' '}
+            : decorUnread
+              ? t('The decor list could not be read from this browser.')
+              : t('Decor list: none.')}{' '}
           <InfoTip label={t('About the decor list')} align="start">
             {decors.length
               ? t('Choose one on any board below.')
@@ -506,7 +511,9 @@ export function MaterialsPanel() {
                 list: bands[0].list,
                 n: bands.length,
               })
-            : t('Band list: none.')}{' '}
+            : bandUnread
+              ? t('The band list could not be read from this browser.')
+              : t('Band list: none.')}{' '}
           <InfoTip label={t('About the band list')} align="start">
             {t(
               'Import your own CSV with the columns {columns} (thickness in mm with one decimal, width whole mm, #rrggbb; decor optional) to pick bands in each board’s edge band.',
