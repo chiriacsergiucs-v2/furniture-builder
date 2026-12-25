@@ -709,6 +709,8 @@ export function RunHandlesAndSinks() {
   const [baseId, setBaseId] = useState('');
   const [w, setW] = useState('');
   const [d, setD] = useState('');
+  const [hobW, setHobW] = useState('');
+  const [hobD, setHobD] = useState('');
   const name = (id: string) => tr(project.items.find((i) => i.id === id)?.design.name ?? id);
   const run = runs[Number(runIdx)] ?? runs[0];
   // Push to open has no handle to line up.
@@ -719,6 +721,8 @@ export function RunHandlesAndSinks() {
   const base = bases.includes(baseId) ? baseId : bases[0];
   const sinkW = typed(w),
     sinkD = typed(d);
+  const hobCutW = typed(hobW),
+    hobCutD = typed(hobD);
   const addHandles = () => {
     if (!handlesReady) return;
     setRunHandle({
@@ -739,11 +743,11 @@ export function RunHandlesAndSinks() {
   };
   // A hob works like a sink (ADR-205): over a chosen base, its cut-out size typed by the user.
   const addHob = () => {
-    if (!base || sinkW === null || sinkD === null) return;
-    setHob({ id: newId(), baseId: base, w: sinkW, d: sinkD });
+    if (!base || hobCutW === null || hobCutD === null) return;
+    setHob({ id: newId(), baseId: base, w: hobCutW, d: hobCutD });
     setOpen(null);
-    setW('');
-    setD('');
+    setHobW('');
+    setHobD('');
   };
   const toggleOwn = (rh: RunHandle, id: string, own: boolean) => {
     const rest = (rh.own ?? []).filter((x) => x !== id);
@@ -978,20 +982,20 @@ export function RunHandlesAndSinks() {
               />
               <TypedMm
                 label={t('Cut-out width')}
-                value={w}
-                onChange={setW}
+                value={hobW}
+                onChange={setHobW}
                 hint={t("From the hob's installation drawing; there is no default.")}
               />
               <TypedMm
                 label={t('Cut-out depth')}
-                value={d}
-                onChange={setD}
+                value={hobD}
+                onChange={setHobD}
                 hint={t("From the hob's installation drawing; there is no default.")}
               />
               <button
                 type="button"
                 className="btn primary"
-                disabled={sinkW === null || sinkD === null}
+                disabled={hobCutW === null || hobCutD === null}
                 onClick={addHob}
               >
                 {t('Add hob')}
