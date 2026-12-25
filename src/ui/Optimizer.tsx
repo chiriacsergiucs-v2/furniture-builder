@@ -272,22 +272,21 @@ export function OptimizerPage({
         </button>
       </section>
 
-      <section aria-labelledby="opt-result" aria-live="polite">
+      <section aria-labelledby="opt-result">
         <h2 id="opt-result">{t('Result')}</h2>
-        {check.filled === 0 ? (
-          <p className="hint">{t('Add at least one part with its length and width.')}</p>
-        ) : !check.job ? (
-          <p className="hint">{t('Fix the fields marked above to lay out the sheets.')}</p>
-        ) : run.status === 'error' ? (
-          <p className="alert error blocked">
-            <Icon name="alert-circle" className="sm" />
-            <span>{run.error}</span>
-          </p>
-        ) : run.status !== 'done' ? (
-          <p className="loading">{t('Laying out sheets…')}</p>
-        ) : (
-          <>
-            {result?.valid && (
+        {/* Only the summary and the messages are announced, not the sheet drawings. */}
+        <div aria-live="polite">
+          {check.filled === 0 ? (
+            <p className="hint">{t('Add at least one part with its length and width.')}</p>
+          ) : !check.job ? (
+            <p className="hint">{t('Fix the fields marked above to lay out the sheets.')}</p>
+          ) : run.status === 'error' ? (
+            <p className="alert error blocked">
+              <Icon name="alert-circle" className="sm" />
+              <span>{run.error}</span>
+            </p>
+          ) : (
+            result?.valid && (
               <p className="opt-summary">
                 <strong>{t('{n|# sheet|# sheets}', { n: result.stats.sheetsUsed })}</strong>{' '}
                 {t('{used}% of the board used', {
@@ -296,7 +295,11 @@ export function OptimizerPage({
                 {result.unplaced.length > 0 &&
                   ` · ${t('{n|# part not placed|# parts not placed}', { n: result.unplaced.length })}`}
               </p>
-            )}
+            )
+          )}
+        </div>
+        {check.job &&
+          (run.status === 'done' ? (
             <MaterialSheets
               result={run.result}
               job={run.job}
@@ -305,8 +308,9 @@ export function OptimizerPage({
               labelOf={labelOf}
               onHover={() => {}}
             />
-          </>
-        )}
+          ) : (
+            run.status !== 'error' && <p className="loading">{t('Laying out sheets…')}</p>
+          ))}
       </section>
     </main>
   );
