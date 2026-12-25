@@ -33,6 +33,15 @@ const authParams = () =>
     /access_token=|#reset-password/.test(location.hash) ||
     /[?&]error_description=/.test(location.search));
 
+let waiting: (() => void) | null = null;
+/** The session could not be checked offline: check it once when the connection returns. */
+function retryWhenOnline(): void {
+  if (typeof window === 'undefined') return;
+  if (waiting) window.removeEventListener('online', waiting);
+  waiting = () => void initAccount();
+  window.addEventListener('online', waiting, { once: true });
+}
+
 /**
  * At start: a remembered account shows at once (no request); then, or when coming back from Google or a reset link,
  * the session is checked. Offline, the remembered account stays and every offline feature works (ADR-134).
@@ -45,6 +54,7 @@ export async function initAccount(): Promise<void> {
     const user = await c.currentUser();
     if (user) await started(user);
     else if (typeof navigator === 'undefined' || navigator.onLine !== false) rememberAccount(null);
+    else retryWhenOnline();
     if (typeof location !== 'undefined' && location.hash === '#reset-password')
       st().setDialog('reset');
     if (typeof location !== 'undefined' && /[?&]error_description=/.test(location.search))
@@ -53,6 +63,7 @@ export async function initAccount(): Promise<void> {
       history.replaceState(null, '', `${location.pathname}#projects`);
   } catch {
     /* offline or not set up: the remembered account stays */
+    retryWhenOnline();
   }
 }
 
