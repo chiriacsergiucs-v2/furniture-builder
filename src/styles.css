@@ -5419,6 +5419,11 @@ button.tile:hover {
   border-radius: var(--r);
   min-width: 0;
 }
+.run-pick .radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
 .run-pick legend {
   font-size: var(--fs-xs);
   color: var(--ink-2);
@@ -5944,6 +5949,7 @@ p > .info-tip {
   .account-links .btn.link,
   .account-known .btn.link,
   .account-switch .btn.link,
+  .run-pick .radio,
   .account-form .btn.link {
     min-height: 44px;
   }
@@ -6331,6 +6337,10 @@ p > .info-tip {
 .straighten-handle {
   position: absolute;
   transform: translate(-50%, -50%);
+}
+.straighten-handle[aria-pressed='true'] {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Gaps page (ADR-101) ----------------------------------------------------- */

@@ -155,7 +155,10 @@ export function ShoppingList() {
   };
   const printList = () => {
     const w = window.open('', '_blank');
-    if (!w) return;
+    if (!w) {
+      setMsg(t('The print window was blocked. Allow pop-ups for this site, then print again.'));
+      return;
+    }
     const rowsHtml = SECTIONS.map((s) => {
       const ls = lines.filter((l) => l.section === s.id);
       return ls.length

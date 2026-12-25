@@ -81,7 +81,7 @@ export const ru_variables = {
   'A named number or formula. Bind a piece’s width, height, depth, a division or its position to it with the ƒ button beside the field; change the variable and every bound piece follows.':
     'Именованное число или формула. Привяжите ширину, высоту, глубину, деление или положение изделия кнопкой ƒ рядом с полем; измените переменную, и каждое привязанное изделие последует.',
   'A variable needs a value or a formula.': 'Переменной нужно значение или формула.',
-  'Delete “{name}”? {list} use it; they keep their current numbers.':
+  'Delete “{name}”? Used by: {list}. They keep their current numbers.':
     'Удалить «{name}»? Её используют: {list}; они сохранят текущие числа.',
   'Delete “{name}”?': 'Удалить «{name}»?',
   'Name of {name}': 'Имя {name}',
@@ -177,7 +177,7 @@ export const ru_variables = {
   'Add list': 'Добавить список',
   '{setting}: the project’s. Pieces keep what they have.':
     '{setting}: как в проекте. Изделия сохраняют своё.',
-  'Delete “{name}”? {list} use it; their bound sizes go back to the project’s values.':
+  'Delete “{name}”? Used by: {list}. Their bound sizes go back to the project’s values.':
     'Удалить «{name}»? Его используют: {list}; их привязанные размеры вернутся к значениям проекта.',
   'Project’s': 'Как в проекте',
   '{name} in {list}': '{name} в {list}',

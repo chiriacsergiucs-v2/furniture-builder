@@ -1,4 +1,10 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react';
 import { t } from '@furniture-builder/i18n';
 import { isQuad, type Pt } from '../core/room';
 import { DEFAULT_CORNERS, PHOTO_UNITS } from '../core/wallPicture';
@@ -32,7 +38,7 @@ const KEY_STEP = 20;
 /**
  * Straighten a wall photo taken at an angle (ADR-146): the whole photo, with four handles to drag onto the wall's
  * corners in it. Apply saves them; the part inside, straightened, then fills the wall picture's rectangle. Reset
- * removes the straightening. Handles also move with the arrow keys.
+ * removes the straightening. Handles also move with the arrow keys, or with a tap on the handle and then on its spot.
  */
 export function StraightenPhoto({
   wallName,
@@ -52,21 +58,39 @@ export function StraightenPhoto({
   const [aspect, setAspect] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const ok = isQuad(q);
+  // The handle tapped to be placed by the next tap on the photo (WCAG 2.5.7).
+  const [picked, setPicked] = useState<number | null>(null);
+  const dragged = useRef(false);
   const put = (k: number, p: Pt) =>
     setQ((old) => old.map((c, j) => (j === k ? p : c)) as [Pt, Pt, Pt, Pt]);
   const clampUnit = (v: number) => Math.min(PHOTO_UNITS, Math.max(0, Math.round(v)));
+  const at = (r: DOMRect, x: number, y: number): Pt => [
+    clampUnit(((x - r.left) / r.width) * PHOTO_UNITS),
+    clampUnit(((y - r.top) / r.height) * PHOTO_UNITS),
+  ];
+  const place = (e: MouseEvent<HTMLDivElement>) => {
+    if (picked === null || (e.target as HTMLElement).closest('button')) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    put(picked, at(r, e.clientX, e.clientY));
+    setPicked(null);
+  };
   const drag = (k: number) => (e: PointerEvent<HTMLButtonElement>) => {
     const el = box.current;
     if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    dragged.current = false;
     const move = (ev: globalThis.PointerEvent) => {
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
-      put(k, [
-        clampUnit(((ev.clientX - r.left) / r.width) * PHOTO_UNITS),
-        clampUnit(((ev.clientY - r.top) / r.height) * PHOTO_UNITS),
-      ]);
+      // A few pixels of jitter are a tap, not a drag.
+      if (!dragged.current && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
+      dragged.current = true;
+      setPicked(null);
+      put(k, at(r, ev.clientX, ev.clientY));
     };
     const up = () => {
       window.removeEventListener('pointermove', move);
@@ -115,12 +139,13 @@ export function StraightenPhoto({
     >
       <p className="hint">
         {t(
-          'Drag the four handles onto the corners of the wall in the photo. The part inside is straightened to fill the wall picture.',
+          'Drag the four handles onto the corners of the wall in the photo, or tap a handle and then its new spot. The part inside is straightened to fill the wall picture.',
         )}
       </p>
       <div
         className="straighten-photo"
         ref={box}
+        onClick={place}
         style={aspect ? { width: `min(100% - 44px, ${(55 * aspect).toFixed(2)}vh)` } : undefined}
       >
         <img
@@ -147,7 +172,13 @@ export function StraightenPhoto({
             style={{ left: pct(p[0]), top: pct(p[1]) }}
             aria-label={CORNERS[k].label}
             title={CORNERS[k].title}
+            aria-pressed={picked === k}
             onPointerDown={drag(k)}
+            onClick={(e) => {
+              // A click that ended a drag is not a tap.
+              if (dragged.current && e.detail > 0) return;
+              setPicked(picked === k ? null : k);
+            }}
             onKeyDown={nudge(k)}
           >
             {k + 1}

@@ -280,6 +280,8 @@ export function MaterialFields() {
     (c: SellerCatalog[], q: string) => (board ? boardOffers(c, board, q) : []),
     [board],
   );
+  // Only the latest pick's reply may set the picture or re-enable Apply.
+  const sellerRequest = useRef(0);
   const pickSeller = async (o: Offer) => {
     if (!board) return;
     // As a decor is (boards.ts): grain and sheet trim stay, the seller states the rest; the look follows its picture.
@@ -293,7 +295,9 @@ export function MaterialFields() {
     setBoardKey(SELLER);
     setMsg(null);
     setSellerNote(o.p.i ? { busy: true, text: t('Loading the seller’s picture…') } : null);
+    const id = ++sellerRequest.current;
     const r = await sellerPicture(o);
+    if (id !== sellerRequest.current) return;
     if ('text' in r) return setSellerNote({ busy: false, text: r.text });
     setSellerBoard((b) => (b && b.product?.id === picked.product?.id ? { ...b, ...r } : b));
     setSellerNote(null);
