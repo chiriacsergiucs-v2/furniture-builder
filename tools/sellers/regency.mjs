@@ -132,7 +132,8 @@ export function convert(data, thumbs = null, previous = null) {
       `only ${products.length} products converted (${skipped} skipped for price, price basis or currency; ` +
         `shipped catalog: ${shipped}): check the export format`,
     );
-  if (skipped) console.warn(`${skipped} products skipped: no price, unknown price basis or currency`);
+  if (skipped)
+    console.warn(`${skipped} products skipped: no price, unknown price basis or currency`);
   // A refresh keeps the shipped thumbnail paths and picture marks (ADR-162, ADR-172) of products still sold.
   for (const o of products) {
     const was = kept.get(o.id);
