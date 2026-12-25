@@ -147,10 +147,7 @@ When invoked, you must follow these steps:
             "name": "FILE_UPLOAD",
             "type": "constants",
             "canonical": "src/core/file-upload-constants.ts",
-            "replaced": [
-              "src/ui/constants.ts",
-              "src/viewer/config.ts"
-            ],
+            "replaced": ["src/ui/constants.ts", "src/viewer/config.ts"],
             "status": "success",
             "timestamp": "2025-10-18T12:05:30.000Z"
           }
