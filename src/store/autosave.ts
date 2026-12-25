@@ -10,7 +10,7 @@ import {
   saveDesign,
   saveProject,
 } from './libraryStore';
-import { useDesign, type State } from './designStore';
+import { projectToSave, useDesign, type State } from './designStore';
 import { sessionVersion, storeVersion } from './versions';
 import { useUi } from './uiStore';
 import type { Design } from '../core/types';
@@ -167,11 +167,13 @@ export function startAutosave(): () => void {
     // The project as it was opened is kept as a version at its first change (ADR-123, G-155). Taken now, so a quick
     // switch to another project cannot lose it.
     const base = s.sessionBase && s.sessionBase !== p && s.sessionBase.id === p.id ? s.sessionBase : null;
+    const toSave = projectToSave(s);
     const write = async () => {
       projectSlot = undefined;
+      const doc = toSave();
       await Promise.all([
         base ? keepBase(base) : undefined,
-        store('projects', p.id, p, () => saveProject(p)),
+        store('projects', p.id, doc, () => saveProject(doc)),
       ]);
     };
     return { id: p.id, edited: true, timer: setTimeout(write, 400), write };
