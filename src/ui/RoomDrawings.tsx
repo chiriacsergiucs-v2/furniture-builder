@@ -1131,6 +1131,16 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
     dragging: boolean;
   } | null>(null);
   const lifted = useRef(false);
+  // As on the plan: a touch drag of a height must not scroll the page and cancel the pointer.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onMove = (e: TouchEvent) => {
+      if (liftRef.current || boxRef.current) e.preventDefault();
+    };
+    svg.addEventListener('touchmove', onMove, { passive: false });
+    return () => svg.removeEventListener('touchmove', onMove);
+  }, []);
   const svgY = (e: { clientX: number; clientY: number }, el: SVGGraphicsElement) => {
     const m = el.ownerSVGElement?.getScreenCTM();
     return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).y : null;
@@ -1173,7 +1183,8 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
     const at = lift;
     setLift(null);
     if (!g.dragging) return;
-    lifted.current = true;
+    // A cancelled pointer sends no click, so it must not swallow the next one.
+    lifted.current = commit;
     if (commit && at?.id === g.id && at.height !== g.start) setItemHeight(g.id, at.height);
   };
   // Back-wall backgrounds (ADR-145): floor to room height behind the pieces against them; a picture covers its
