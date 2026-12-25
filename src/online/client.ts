@@ -646,28 +646,38 @@ export const updatePassword = async (password: string) =>
 export async function signOut(accountId: string, removeCopies = false): Promise<number> {
   stopAutoSync();
   let stayed = 0;
+  let removalFailed = false;
   if (removeCopies) {
-    const ls = await links(accountId);
-    const { items, unreadable } = await localItems();
-    const here = new Map(items.map((i) => [`${i.table}:${i.id}`, i]));
-    for (const l of ls) {
-      if (!l.remoteId) continue;
-      if (l.table !== 'images') {
-        const key = `${l.table}:${l.localId}`;
-        const item = here.get(key);
-        // A row this app cannot read is never deleted (ADR-012).
-        if (unreadable.has(key) || (item && item.hash !== l.syncedHash)) {
-          stayed++;
-          continue;
+    try {
+      const ls = await links(accountId);
+      const { items, unreadable } = await localItems();
+      const here = new Map(items.map((i) => [`${i.table}:${i.id}`, i]));
+      for (const l of ls) {
+        if (!l.remoteId) continue;
+        if (l.table !== 'images') {
+          const key = `${l.table}:${l.localId}`;
+          const item = here.get(key);
+          // A row this app cannot read is never deleted (ADR-012).
+          if (unreadable.has(key) || (item && item.hash !== l.syncedHash)) {
+            stayed++;
+            continue;
+          }
         }
+        if (l.table === 'designs') await deleteDesign(l.localId);
+        else if (l.table === 'templates') await deleteTemplate(l.localId);
+        await dropLink(l);
       }
-      if (l.table === 'designs') await deleteDesign(l.localId);
-      else if (l.table === 'templates') await deleteTemplate(l.localId);
-      await dropLink(l);
+    } catch (e) {
+      console.error('could not remove the account’s copies', e);
+      removalFailed = true;
     }
   }
   await (await getBackend()).signOut();
   setStatus({ state: 'idle', waiting: 0, conflicts: [], items: {}, elsewhere: [] });
+  if (removalFailed)
+    throw new UserError(
+      t('Some copies of your account’s items could not be removed from this device.'),
+    );
   return stayed;
 }
 

@@ -143,8 +143,9 @@ export async function signOut(removeCopies = false): Promise<void> {
           { n: stayed },
         ),
       });
-  } catch {
-    /* offline: forget the session here anyway */
+  } catch (e) {
+    // The session is forgotten here anyway; what did not finish is said.
+    useUi.getState().setNotice({ ok: false, text: plainError(e) });
   } finally {
     rememberAccount(null);
     st().set({ busy: false, dialog: null });

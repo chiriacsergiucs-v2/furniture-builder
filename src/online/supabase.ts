@@ -152,7 +152,11 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
     },
     async signOut() {
       known.clear();
-      await sb.auth.signOut({ scope: 'local' });
+      const { error } = await sb.auth.signOut({ scope: 'local' });
+      if (error)
+        throw new UserError(
+          t('The sign-in could not be ended on the server. Check your connection and try again.'),
+        );
     },
     async listRecords() {
       // The API gives at most 1000 rows an answer (`max_rows`): read on after the last id until a page is short, so sync
