@@ -324,8 +324,9 @@ export function AppBar({
               <Icon name="layers" className="sm" />
               <span>{t('Cut List')}</span>
               {(errors || warnings) > 0 && (
-                <span className={`badge ${errors ? 'error' : 'warning'}`} aria-label={buildMeta}>
+                <span className={`badge ${errors ? 'error' : 'warning'}`}>
                   {errors || warnings}
+                  <span className="sr-only"> {buildMeta}</span>
                 </span>
               )}
             </a>
