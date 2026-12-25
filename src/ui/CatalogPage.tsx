@@ -1058,10 +1058,13 @@ function ShippedUpdated({ f }: { f: ViewFamily }) {
         className="btn sm"
         onClick={async () => {
           if (
-            await askConfirm(t('Replace your edits with the shipped template?'), {
-              confirmLabel: t('Use shipped'),
-              danger: true,
-            })
+            await askConfirm(
+              t(
+                'Replace your edits to “{name}” with the shipped template? Your edits on this device are removed.',
+                { name: tr(f.name) },
+              ),
+              { confirmLabel: t('Use shipped'), danger: true },
+            )
           )
             void remove(f.localId!);
         }}

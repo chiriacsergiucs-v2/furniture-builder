@@ -76,7 +76,8 @@ export const ru_catalog = {
   'The shipped template was updated (revision {rev}). Shipped: {shipped} variants; yours: {yours}.':
     'Встроенный шаблон обновлён (ревизия {rev}). Встроенный: {shipped|# вариант|# варианта|# вариантов}; ваш: {yours|# вариант|# варианта|# вариантов}.',
   'Keep mine': 'Оставить мой',
-  'Replace your edits with the shipped template?': 'Заменить ваши изменения встроенным шаблоном?',
+  'Replace your edits to “{name}” with the shipped template? Your edits on this device are removed.':
+    'Заменить ваши изменения в «{name}» встроенным шаблоном? Ваши изменения на этом устройстве будут удалены.',
   'Use shipped': 'Взять встроенный',
   'Save this piece as a template': 'Сохранить это изделие как шаблон',
   'Loading…': 'Загрузка…',
