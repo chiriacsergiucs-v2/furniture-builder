@@ -1,4 +1,9 @@
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import {
+  createClient,
+  isAuthRetryableFetchError,
+  type SupabaseClient,
+  type User,
+} from '@supabase/supabase-js';
 import {
   UserError,
   type AccountUser,
@@ -85,7 +90,10 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
   });
   return {
     async currentUser() {
-      const { data } = await sb.auth.getSession();
+      const { data, error } = await sb.auth.getSession();
+      // A token refresh that failed on the network says nothing about the session: the account is not forgotten.
+      if (!data.session && isAuthRetryableFetchError(error))
+        throw new UserError(t('Check your connection and try again.'));
       return data.session?.user ? toUser(data.session.user) : null;
     },
     async signInWithPassword(email, password) {
@@ -247,7 +255,9 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
       return { ok: true };
     },
     async askAssistant(body) {
-      const { data: session } = await sb.auth.getSession();
+      const { data: session, error: lost } = await sb.auth.getSession();
+      if (!session.session && isAuthRetryableFetchError(lost))
+        return { ok: false, error: t('Check your connection and try again.') };
       if (!session.session) return { ok: false, error: t('Sign in to use the assistant.') };
       const { data, error } = await sb.functions.invoke('assistant', {
         body: body as Record<string, unknown>,

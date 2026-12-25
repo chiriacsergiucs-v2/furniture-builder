@@ -94,7 +94,7 @@ export async function continueWithGoogle(): Promise<void> {
   const r = await run(async () => (await online()).signInWithGoogle());
   if (r.ok) {
     // A fake backend signs in at once; Supabase leaves the page.
-    const user = await (await online()).currentUser();
+    const user = await (await online()).currentUser().catch(() => null);
     if (user) {
       await started(user);
       st().setDialog(null);

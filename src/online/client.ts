@@ -303,8 +303,15 @@ export function sync(): Promise<void> {
 
 async function syncOnce(): Promise<void> {
   const b = await getBackend();
-  const user = await b.currentUser();
-  if (!user) return;
+  let found: AccountUser | null;
+  try {
+    found = await b.currentUser();
+  } catch (e) {
+    setStatus({ state: 'offline', error: plainError(e) });
+    return;
+  }
+  if (!found) return;
+  const user = found;
   setStatus({ state: 'syncing', error: undefined });
   try {
     await editor?.flush();
@@ -617,12 +624,9 @@ export async function restoreFromTrash(id: string): Promise<void> {
 
 // ---- Sign-in (ADR-134, ADR-135, ADR-136) -----------------------------------------------------------------------------
 
+/** Throws when the session cannot be checked (a weak network): null means signed out. */
 export async function currentUser(): Promise<AccountUser | null> {
-  try {
-    return await (await getBackend()).currentUser();
-  } catch {
-    return null;
-  }
+  return (await getBackend()).currentUser();
 }
 export const signIn = async (email: string, password: string): Promise<AuthResult> =>
   (await getBackend()).signInWithPassword(email, password);
@@ -713,7 +717,7 @@ export async function listShares(): Promise<(ShareLink & { name: string })[]> {
 export const stopShare = async (id: string) => (await getBackend()).stopShare(id);
 /** The local item's record id in the current account, for "Shared links" per item. */
 export async function remoteIdOf(table: LocalTable, localId: string): Promise<string | undefined> {
-  const user = await currentUser();
+  const user = await currentUser().catch(() => null);
   return user ? (await loadAccountLink(user.id, table, localId))?.remoteId : undefined;
 }
 

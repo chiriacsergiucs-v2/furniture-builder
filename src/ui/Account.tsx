@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { RemoteRecord } from '../core/account';
+import { plainError } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import { STATE_LABEL, type LocalTable } from '../core/sync';
 import { setDeviceOnly, syncNow } from '../store/accountActions';
@@ -174,7 +175,9 @@ export function InYourAccount({ onOpened }: { onOpened: () => void }) {
   if (!user || !elsewhere?.length) return null;
   const open = async (r: RemoteRecord) => {
     const c = await online();
-    const res = await c.openFromAccount(r);
+    const res = await c
+      .openFromAccount(r)
+      .catch((e: unknown) => ({ ok: false as const, error: plainError(e) }));
     if (!res.ok) {
       setMsg(res.error);
       return;
