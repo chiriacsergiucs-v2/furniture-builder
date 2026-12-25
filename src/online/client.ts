@@ -610,7 +610,8 @@ export async function restoreFromTrash(id: string): Promise<void> {
   const b = await getBackend();
   const records = await b.listRecords();
   const rec = records.find((r) => r.id === id);
-  if (!rec) return;
+  if (!rec)
+    throw new UserError(t('This item was already removed for good. It cannot be restored.'));
   await b.trashRecord(id, false);
   const pics = imageIdsIn(rec.body, new Set());
   if (pics.size)

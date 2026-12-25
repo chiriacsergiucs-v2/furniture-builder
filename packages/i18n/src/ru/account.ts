@@ -295,4 +295,6 @@ export const ru_account = {
     'Пароль слишком короткий или слабый. Выберите подлиннее.',
   'Enter a valid email address.':
     'Введите правильный адрес электронной почты.',
+  'This item was already removed for good. It cannot be restored.':
+    'Этот элемент уже удалён окончательно. Восстановить его нельзя.',
 } satisfies Record<string, string>;
