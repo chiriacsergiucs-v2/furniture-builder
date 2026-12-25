@@ -162,8 +162,10 @@ export function SelectionCard() {
           className="btn outline sm danger"
           onClick={async () => {
             if (
-              await askConfirm(t('Delete these {n} pieces from this project?', { n: ids.length }), {
-                confirmLabel: t('Delete'),
+              await askConfirm(t('Remove these {n} pieces from this project? Undo brings them back.', {
+                n: ids.length,
+              }), {
+                confirmLabel: t('Remove'),
                 danger: true,
                 cancelFirst: true,
               })
@@ -171,7 +173,7 @@ export function SelectionCard() {
               del();
           }}
         >
-          {t('Delete')}
+          {t('Remove')}
         </button>
         <button type="button" className="btn ghost sm" onClick={() => clear(null)}>
           {t('Clear selection')}

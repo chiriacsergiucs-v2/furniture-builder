@@ -786,12 +786,15 @@ function AgainstWall({ project, id }: { project: Project; id: string }) {
 /** Asks, then removes a project piece; from More actions and the Delete key (ADR-160). */
 export async function askRemove(item: ProjectItem, remove: (id: string) => void) {
   if (
-    await askConfirm(t('Remove “{name}” from this project?', { name: tr(item.design.name) }), {
-      confirmLabel: t('Remove'),
-      danger: true,
-      // Enter keeps the piece; removing takes a deliberate tap (ADR-246).
-      cancelFirst: true,
-    })
+    await askConfirm(
+      t('Remove “{name}” from this project? Undo brings it back.', { name: tr(item.design.name) }),
+      {
+        confirmLabel: t('Remove'),
+        danger: true,
+        // Enter keeps the piece; removing takes a deliberate tap (ADR-246).
+        cancelFirst: true,
+      },
+    )
   )
     remove(item.id);
 }

@@ -1,5 +1,6 @@
 /** Russian text for viewer (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_viewer = {
+  'Remove “{name}” from this project? Undo brings it back.': 'Убрать «{name}» из этого проекта? «Отменить» вернёт изделие.',
   'Drawing a wall from the 3D model needs WebGL, which is not available here.':
     'Для рисования стены по 3D-модели нужен WebGL, он здесь недоступен.',
   'Nothing of the 3D model was drawn on this wall.':

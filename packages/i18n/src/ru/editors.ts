@@ -1,5 +1,6 @@
 /** Russian text for editors (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_editors = {
+  'Remove these {n} pieces from this project? Undo brings them back.': 'Убрать эти изделия ({n}) из проекта? «Отменить» вернёт их.',
   Front: 'Фасад',
   'Based on {name} (catalog revision {revision})':
     'Основано на {name} (ревизия каталога {revision})',
@@ -259,7 +260,6 @@ export const ru_editors = {
     'Стоит на полу: {n|# изделие|# изделия|# изделий}.',
   Mirror: 'Отразить',
   Group: 'Сгруппировать',
-  'Delete these {n} pieces from this project?': 'Удалить эти изделия ({n}) из проекта?',
   'Clear selection': 'Снять выделение',
   'Align to the first selected piece': 'Выровнять по первому выбранному изделию',
   'Align to {name}:': 'Выровнять по «{name}»:',
