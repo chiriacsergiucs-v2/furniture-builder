@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import {
   bandFromOffer,
@@ -64,9 +64,17 @@ export function BoardProduct({ m }: { m: Material }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<{ busy: boolean; text: string } | null>(null);
   const offers = useCallback((cats: SellerCatalog[], q: string) => boardOffers(cats, m, q), [m]);
-  const takePicture = async (o: Offer) => {
-    if (o.p.i) setStatus({ busy: true, text: t('Loading the seller’s picture…') });
+  // A late picture applies only to the latest pick, on the same design and board, while the product is still linked.
+  const request = useRef(0);
+  const takePicture = async (o: Offer, productId: string | undefined) => {
+    const id = ++request.current;
+    const designId = useDesign.getState().design.id;
+    setStatus(o.p.i ? { busy: true, text: t('Loading the seller’s picture…') } : null);
     const r = await sellerPicture(o);
+    if (id !== request.current) return;
+    const { design } = useDesign.getState();
+    const now = design.materials.find((x) => x.id === m.id);
+    if (design.id !== designId || !now || now.product?.id !== productId) return setStatus(null);
     if ('text' in r) return setStatus({ busy: false, text: r.text });
     update(m.id, r);
     setStatus(null);
@@ -94,9 +102,10 @@ export function BoardProduct({ m }: { m: Material }) {
         offers={offers}
         onClose={() => setOpen(false)}
         onPick={(o: Offer) => {
-          update(m.id, boardPatch(o, m));
+          const patch = boardPatch(o, m);
+          update(m.id, patch);
           setOpen(false);
-          void takePicture(o);
+          void takePicture(o, patch.product?.id);
         }}
       />
     </div>
