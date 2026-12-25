@@ -464,7 +464,7 @@ export function shoppingCsvRo(
 ): string {
   const sep = printCsvSep();
   const dec = (s: string) => (sep === ',' ? s : s.replace('.', ','));
-  const esc = (v: string | number) => csvCell(v, sep);
+  const esc = (v: string | number) => csvCell(v);
   const money = (minor: number) => dec((minor / 100).toFixed(2));
   const head = [
     pt('Secțiune'),
