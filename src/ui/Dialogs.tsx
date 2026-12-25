@@ -48,6 +48,7 @@ import { useImageUrls } from '../store/useImageUrls';
 import { FINISHES, MAX_TILE } from '../core/surface';
 import { usePieceLockHint } from './pieceLockHint';
 import { Dialog } from './Dialog';
+import { ColourInput } from './ColourInput';
 
 // The modal shell lives in ./Dialog, so a dialog shown from this file imports it without a cycle (G-485).
 export { Dialog };
@@ -566,11 +567,10 @@ export function MaterialsPanel() {
         {materials.map((m: Material) => (
           // Each board's fields are found and announced within their board (ADR-255).
           <li key={m.id} role="group" aria-label={t('Board {name}', { name: tr(m.name) })}>
-            <input
-              type="color"
+            <ColourInput
               aria-label={t('{name} colour', { name: tr(m.name) })}
               value={m.color}
-              onChange={(e) => update(m.id, { color: e.target.value })}
+              onCommit={(color) => update(m.id, { color })}
             />
             <input
               className="mat-name"

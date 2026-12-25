@@ -14,6 +14,7 @@ import { ErrorAlert, MmField, Select, Toggle } from './controls';
 import { askConfirm } from './Confirm';
 import { Icon } from './icons';
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
+import { ColourInput } from './ColourInput';
 
 /**
  * Room surfaces on the plan (ADR-208): the plan picture to trace over (G-012), the floor background (G-274), the
@@ -256,11 +257,10 @@ export function FloorBackground({ room }: { room: Room }) {
       {kind === 'colour' && f && (
         <label className="wall-colour">
           <span>{t('Colour')}</span>
-          <input
-            type="color"
+          <ColourInput
             aria-label={t('Floor colour')}
             value={f.colour}
-            onChange={(e) => apply({ colour: e.target.value })}
+            onCommit={(colour) => apply({ colour })}
           />
         </label>
       )}
