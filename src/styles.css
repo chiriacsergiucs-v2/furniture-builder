@@ -1396,7 +1396,7 @@ td.note {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: calc(var(--actions-h, 0px) + var(--s-4));
   transform: translateX(-50%);
   background: var(--bar-bg);
   color: var(--bar-ink);

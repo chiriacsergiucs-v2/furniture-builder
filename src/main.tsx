@@ -72,6 +72,13 @@ const updateSW = registerSW({
     });
     btn.onclick = () => updateSW(true);
     bar.append(btn);
+    const later = Object.assign(document.createElement('button'), {
+      textContent: t('Later'),
+      type: 'button',
+      className: 'btn sm',
+    });
+    later.onclick = () => bar.remove();
+    bar.append(later);
     document.body.append(bar);
   },
 });
