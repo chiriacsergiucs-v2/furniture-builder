@@ -1,7 +1,7 @@
 // The parts Fill a wall (ADR-103/104) and Fill the room (ADR-173) share: a size field, the problems under a step, a
 // mix card's frame and warnings, the Refine fields, the result's problems, the save error and the footer (cleanup
 // audit 2026-11-09, item 5; reuse health check M5, G-570).
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { snapshotSvg, svgDataUrl } from '../core/snapshot';
 import type { Diagnostic, FurnitureModel, Material } from '../core/types';
@@ -131,6 +131,93 @@ export function FillFooter({
       </button>
     </div>
   );
+}
+
+/**
+ * The step logic both fills share (ADR-193): the steps, the problems of the answers and the fields they name, Show
+ * suggestions, Enter, the footer and using a mix. Both have the Suggestions (`mixes`) and Refine steps.
+ */
+export function useFillSteps<S extends string, I extends { message: string }>({
+  start,
+  fieldOf,
+  stepOf,
+  check,
+  apply,
+  applied,
+  leave,
+  onClose,
+  onOpened,
+}: {
+  start: S | 'mixes' | 'refine';
+  /** The form field a problem names. */
+  fieldOf: (d: I) => string | undefined;
+  /** The step that asks about a problem. */
+  stepOf: (d: I) => S | 'mixes' | 'refine';
+  /** What is wrong with the typed answers. */
+  check: () => I[];
+  /** Makes the cards from the typed answers. */
+  apply: () => void;
+  applied: boolean;
+  /** What keeps the user on a step when leaving it. */
+  leave?: (from: S | 'mixes' | 'refine', to: S | 'mixes' | 'refine') => I[];
+  onClose: () => void;
+  onOpened: () => void;
+}) {
+  type Step = S | 'mixes' | 'refine';
+  const uid = useId();
+  const [step, setStep] = useState<Step>(start);
+  const [problems, setProblems] = useState<I[]>([]);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const problemId = (i: number) => `${uid}-problem-${i}`;
+  const problem = (k: string) =>
+    problems
+      .map((d, i) => (fieldOf(d) === k ? problemId(i) : ''))
+      .filter(Boolean)
+      .join(' ') || undefined;
+  const go = (s: Step) => {
+    const bad = leave?.(step, s) ?? [];
+    if (bad.length) {
+      setProblems(bad);
+      return;
+    }
+    setProblems([]);
+    setStep(s);
+    document.querySelector('.dialog[open] .dialog-body')?.scrollTo({ top: 0 });
+  };
+  // A wrong answer keeps the user on the step, named under the fields (ADR-008, ADR-193).
+  const suggest = () => {
+    const bad = check();
+    if (bad.length) {
+      setProblems(bad);
+      // Suggestions has no fields: the user goes to the step that holds the first problem.
+      if (step === 'mixes') setStep(stepOf(bad[0]));
+      return;
+    }
+    apply();
+    go('mixes');
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (step === 'mixes') go('refine');
+    else suggest();
+  };
+  /** The footer's Back and primary action; `back` and `label` are those of a step before Suggestions. */
+  const footer = (back: S, label: string) => ({
+    // Back to Suggestions with nothing applied yet makes them from the typed answers (ADR-193).
+    onBack: () =>
+      step === 'refine' && !applied ? suggest() : go(step === 'refine' ? 'mixes' : back),
+    submit: step === 'mixes' ? t('Refine') : step === 'refine' ? t('Suggest again') : label,
+  });
+  const openMix = async (open: () => void | Promise<void>) => {
+    try {
+      await open();
+      onClose();
+      onOpened();
+    } catch {
+      setSaveError(t('The project could not be saved in this browser’s storage.'));
+    }
+  };
+  return { step, problems, saveError, problemId, problem, go, suggest, submit, footer, openMix };
 }
 
 /** A form string as a number; empty = absent for `opt`. The core reports what is wrong with a bad value. */

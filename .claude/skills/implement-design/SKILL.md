@@ -25,14 +25,16 @@ no visual, copy or flow changes without the user's approval.
      bottom bar keeps every tab and action reachable;
    - every state from step 2; error diagnostics never hidden or softened;
    - keyboard focus visible, labels on icon buttons and inputs, touch targets ≥ 44 px.
-5. **Copy:** English in the app; Romanian only on printed sheets and the parts CSV (ADR-020).
+5. **Copy:** the app is English, with Russian on request (ADR-153); printed sheets and the parts CSV are Romanian by
+   default, Russian or English on request (ADR-157). Every added, changed or deleted text updates its translations in
+   the same change (`t()`, `tr()`, `pt()`; _Translation rule_ in `CLAUDE.md`).
 6. **Find-it test (R3):** write `tests/find-it/<feature>.test.tsx` (jsdom, ADR-108; copy
    `count-stepper.test.tsx`) that starts from the bare app and finds the feature by role and
    visible text at both `WIDTHS`. jsdom has no CSS: for an ADR with `- Acceptance: browser`
    (layout/CSS, 3D view, Move mode) write `tools/<feature>/find-it.mjs` instead (copy an existing
    one), with screenshots, and run it on `pnpm build` + `vite preview`. Skip it when the ADR
    says `- Acceptance: light`, and record `find-it pending (light, ADR-066)` in the backlog row (ADR-066).
-7. **Verify** with the `verify` skill, add logic tests with `add-tests`, and report what
+7. **Verify** with the sandbox checks in _Verify before done_ (`CLAUDE.md`; CI runs the full suite), add logic tests with `add-tests`, and report what
    was built, which states are covered, screenshots, and any deviation with the reason.
 
 ## Rules

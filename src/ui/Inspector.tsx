@@ -1332,6 +1332,21 @@ const sayRearRemoved =
     });
   };
 
+/** A single or doubled top panel: the cabinet and the corner cabinet ask it alike. */
+function TopLayers({ value, onChange }: { value?: 1 | 2; onChange: (v: 1 | 2) => void }) {
+  return (
+    <Segmented<1 | 2>
+      label={t('Top layers')}
+      value={value ?? 1}
+      options={[
+        { value: 1, label: t('Single') },
+        { value: 2, label: t('Doubled'), title: t('Two panels glued, the second under the top') },
+      ]}
+      onChange={onChange}
+    />
+  );
+}
+
 function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material[] }) {
   const set = sayRearRemoved(useDesign((s) => s.updateCabinet));
   // The gap a wall-hung back is set in by (ADR-318): the piece's list's, the project's, else 18 mm.
@@ -1447,19 +1462,7 @@ function CabinetEditor({ p, materials }: { p: CabinetParams; materials: Material
           }
         />
         {(p.topKind ?? 'panel') === 'panel' && (
-          <Segmented<1 | 2>
-            label={t('Top layers')}
-            value={p.topLayers ?? 1}
-            options={[
-              { value: 1, label: t('Single') },
-              {
-                value: 2,
-                label: t('Doubled'),
-                title: t('Two panels glued, the second under the top'),
-              },
-            ]}
-            onChange={(v) => set({ topLayers: v })}
-          />
+          <TopLayers value={p.topLayers} onChange={(v) => set({ topLayers: v })} />
         )}
         {p.topKind === 'rails' && (
           <MmField
@@ -1913,19 +1916,7 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           ]}
           onChange={(v) => set({ top: v })}
         />
-        <Segmented<1 | 2>
-          label={t('Top layers')}
-          value={p.topLayers ?? 1}
-          options={[
-            { value: 1, label: t('Single') },
-            {
-              value: 2,
-              label: t('Doubled'),
-              title: t('Two panels glued, the second under the top'),
-            },
-          ]}
-          onChange={(v) => set({ topLayers: v })}
-        />
+        <TopLayers value={p.topLayers} onChange={(v) => set({ topLayers: v })} />
         <Segmented
           label={t('Back@@panel')}
           value={p.back}
@@ -2207,6 +2198,11 @@ function JointsEditor({ p }: { p: PanelSetParams }) {
   const joints = p.joints ?? [];
   if (placed.length < 2 && !joints.length) return null;
   const opts = placed.map((lp) => ({ value: lp.id, label: lp.name }));
+  // A chosen panel that has since been removed gives way to the default.
+  const choose = (id: string, i: number) =>
+    opts.some((o) => o.value === id) ? id : (opts[i]?.value ?? '');
+  const from = choose(a, 0),
+    to = choose(b, 1);
   return (
     <Section
       title={t('Screwed joints')}
@@ -2235,26 +2231,16 @@ function JointsEditor({ p }: { p: PanelSetParams }) {
         <p className="hint">{t('No joints yet.')}</p>
       )}
       <div className="dims2">
-        <Select
-          label={t('Panel')}
-          value={a || opts[0]?.value || ''}
-          options={opts}
-          onChange={setA}
-        />
-        <Select
-          label={t('Screwed to')}
-          value={b || opts[1]?.value || ''}
-          options={opts}
-          onChange={setB}
-        />
+        <Select label={t('Panel')} value={from} options={opts} onChange={setA} />
+        <Select label={t('Screwed to')} value={to} options={opts} onChange={setB} />
       </div>
       <button
         type="button"
         className="btn outline"
-        disabled={opts.length < 2 || (a || opts[0]?.value) === (b || opts[1]?.value)}
+        disabled={opts.length < 2 || from === to}
         onClick={() =>
           set({
-            joints: [...joints, { a: a || opts[0].value, b: b || opts[1].value, kind: 'screwed' }],
+            joints: [...joints, { a: from, b: to, kind: 'screwed' }],
           })
         }
       >

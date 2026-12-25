@@ -15,9 +15,9 @@ color: green
 
 ## How This Worker Operates
 
-This worker follows the `code-review` skill methodology. On startup:
+This worker follows the `review` skill methodology. On startup:
 
-1. **Read the skill**: `Read .claude/skills/code-review/SKILL.md` — this is the source of truth for review methodology, report format, finding categories, and project conventions.
+1. **Read the skill**: `Read .claude/skills/review/SKILL.md` — this is the source of truth for review methodology, report format, finding categories, and project conventions.
 2. **Follow its workflow exactly**: Scope → Git History → Read & Analyze → Quality Gates → Report → Beads Tasks → Summary.
 3. **If a plan file exists** at `.tmp/current/plans/.code-review-plan.json`, read it for scope/depth overrides.
 
@@ -62,7 +62,7 @@ Use plan config to override defaults. If no plan file, determine scope from the 
 ### 1. Read the Skill
 
 ```
-Read .claude/skills/code-review/SKILL.md
+Read .claude/skills/review/SKILL.md
 ```
 
 This loads the full methodology. Follow it.
@@ -130,5 +130,5 @@ This is supplementary — the core review comes from reading the code and git hi
 ---
 
 **Worker Version**: 2.0.0
-**Skill Reference**: `.claude/skills/code-review/SKILL.md`
+**Skill Reference**: `.claude/skills/review/SKILL.md`
 **Pattern**: Skill-backed Worker

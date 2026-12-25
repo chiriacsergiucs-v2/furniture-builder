@@ -5,7 +5,7 @@
 // the wall corner (Wall blind corner) above the corner cabinet.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { openSheet, renderApp, WIDTHS } from './setup';
+import { openSheet, renderApp, step, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('fill the room at %ipx (find-it, ADR-173)', (width) => {
   it('Room type → Bedroom fills the walls with wardrobes; the kitchen choices are not asked (G-446)', async () => {
@@ -96,3 +96,31 @@ describe.each(WIDTHS)('fill the room at %ipx (find-it, ADR-173)', (width) => {
     ).toBe(before);
   });
 });
+
+describe.each(WIDTHS)(
+  'fill the room, island then another shape, at %ipx (audit P1-53)',
+  (width) => {
+    it('the island tick is neither shown nor sent for a shape that is not a rectangle', async () => {
+      const { user } = await renderApp(width);
+      await user.click(screen.getByLabelText('More'));
+      await user.click(await screen.findByRole('button', { name: /New…/ }));
+      const start = await screen.findByRole('dialog', { name: 'Start something new' });
+      await user.click(within(start).getByRole('button', { name: /^Fill the room/ }));
+      const dlg = await screen.findByRole('dialog', { name: 'Fill the room' });
+      await user.click(within(dlg).getByRole('button', { name: 'Next' }));
+      await user.click(within(dlg).getByRole('button', { name: 'Show suggestions' }));
+      await user.click(within(dlg).getAllByRole('button', { name: 'Refine' })[0]);
+      const island = () =>
+        within(dlg).getByRole('checkbox', { name: 'Add an island' }) as HTMLInputElement;
+      await user.click(island());
+      await user.click(step(dlg, 'Fill the room steps', 'Room'));
+      await user.click(within(dlg).getByRole('radio', { name: 'L' }));
+      await user.click(step(dlg, 'Fill the room steps', 'Refine'));
+      expect(island().checked).toBe(false);
+      expect(within(dlg).queryByLabelText('Walkway width')).toBeNull();
+      await user.click(within(dlg).getByRole('button', { name: 'Suggest again' }));
+      // Suggestions show: no island error kept the user on Refine.
+      expect((await within(dlg).findAllByText('Suggested room mixes')).length).toBeGreaterThan(0);
+    });
+  },
+);

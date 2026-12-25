@@ -216,6 +216,37 @@ describe('3D model file check (ADR-076)', () => {
       }),
     ).toBe(16);
   });
+  it('budgets every point or line primitive that shares one accessor (audit P2-05)', () => {
+    const cloud = (primitives: number) =>
+      gltfText({
+        asset: { version: '2.0' },
+        meshes: [
+          {
+            primitives: Array.from({ length: primitives }, () => ({
+              attributes: { POSITION: 0 },
+              mode: 0,
+            })),
+          },
+        ],
+        accessors: [{ count: 1_000_000 }],
+      });
+    expect(checkGltf('cloud.gltf', cloud(20))).toMatchObject({ ok: true });
+    expect(checkGltf('cloud.gltf', cloud(21))).toMatchObject({ ok: false });
+  });
+  it('counts every GPU instance against the triangle limit (audit P2-04)', () => {
+    const json = {
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+      accessors: [{ count: 3 }, { count: 1_000_000 }],
+      nodes: [
+        { mesh: 0, extensions: { EXT_mesh_gpu_instancing: { attributes: { TRANSLATION: 1 } } } },
+        { mesh: 0 },
+      ],
+    };
+    expect(countTriangles(json)).toBe(1_000_001);
+    expect(checkGltf('many.gltf', gltfText({ asset: { version: '2.0' }, ...json }))).toMatchObject({
+      ok: false,
+    });
+  });
 });
 
 describe('model items in a project (ADR-076)', () => {
