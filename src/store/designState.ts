@@ -423,8 +423,8 @@ export interface State {
   transact: (name: string, fn: () => void) => void;
   /** Add a project template's pieces (ADR-123), selected and waiting for a tap on the plan; one undo step. */
   insertTemplate: (t: ProjectTemplate) => string[];
-  /** Put a restored version's content in place of the open project (ADR-123); one undo step. */
-  restoreProjectTo: (p: Project) => void;
+  /** Put a restored version's content in place of the open project (ADR-123); one undo step. Returns why it was refused, if it was. */
+  restoreProjectTo: (p: Project) => string | null;
   /** The opened project, once, if it changed since opening (ADR-123, G-155); null otherwise. */
   takeSessionBase: () => Project | null;
   /** Put a style on the pieces a finish scope reaches (ADR-123); one undo step. */
