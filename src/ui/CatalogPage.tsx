@@ -1,4 +1,5 @@
 // The Catalog page (ADR-027, ADR-032), split from Catalog.tsx so it loads on first use (ADR-222).
+import { downloadBlob } from '../shared/download';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { repairTwoFaced } from '../core/twoFaced';
 import { sizeProblem } from '../core/sizeBudget';
@@ -256,12 +257,7 @@ export function CatalogPage({
       null,
       2,
     );
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-    Object.assign(document.createElement('a'), {
-      href: url,
-      download: 'mobila-templates.json',
-    }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob('mobila-templates.json', new Blob([data], { type: 'application/json' }));
   };
   const importLocal = async (file: File) => {
     if (file.size > MAX_IMPORT_BYTES) {

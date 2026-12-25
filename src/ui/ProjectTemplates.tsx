@@ -1,3 +1,4 @@
+import { downloadBlob } from '../shared/download';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   projectFromTemplate,
@@ -331,17 +332,10 @@ export function ProjectTemplateList({
                     onClick={() =>
                       void run(async () => {
                         const file = await projectTemplateFile(pt);
-                        const url = URL.createObjectURL(
+                        downloadBlob(
+                          `${pt.name}.project-template.json`,
                           new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }),
                         );
-                        try {
-                          Object.assign(document.createElement('a'), {
-                            href: url,
-                            download: `${pt.name}.project-template.json`,
-                          }).click();
-                        } finally {
-                          setTimeout(() => URL.revokeObjectURL(url), 1000);
-                        }
                       }, t('The project template could not be exported.'))
                     }
                   >

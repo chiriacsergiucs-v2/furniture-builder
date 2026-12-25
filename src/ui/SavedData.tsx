@@ -1,3 +1,4 @@
+import { downloadBlob } from '../shared/download';
 import { useEffect, useRef, useState } from 'react';
 import type { BackupStatus, RestorePlan } from '../core/backup';
 import {
@@ -257,9 +258,7 @@ export function SavedDataPanel() {
             onClick={() =>
               run(async () => {
                 const z = await backupZip();
-                const url = URL.createObjectURL(z.blob);
-                Object.assign(document.createElement('a'), { href: url, download: z.name }).click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                downloadBlob(z.name, z.blob);
                 setStatus(z.status);
               }, t('The backup could not be made in this browser.'))
             }
