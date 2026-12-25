@@ -13,6 +13,7 @@ import { useUi } from '../store/uiStore';
 import { useDesign } from '../store/designStore';
 import { heldScanFor } from './roomScanHold';
 import { wallFromModel } from './wallFromModel';
+import { ColourInput } from './ColourInput';
 
 /** Starting paint colour for a wall: the grey the 3D view shows walls in. */
 const WALL_GREY = '#c9cdc8';
@@ -119,13 +120,12 @@ export function WallBackground({
       {kind === 'colour' && (
         <label className="wall-colour">
           <span>{t('Colour')}</span>
-          <input
-            type="color"
+          <ColourInput
             aria-label={t('{name} colour', { name })}
             value={f!.colour}
-            onChange={(e) => {
+            onCommit={(colour) => {
               operation.current++;
-              set({ colour: e.target.value });
+              set({ colour });
             }}
           />
         </label>

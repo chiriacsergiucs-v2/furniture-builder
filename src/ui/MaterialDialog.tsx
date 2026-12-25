@@ -135,10 +135,11 @@ export function MaterialFields() {
   const [msg, setMsg] = useState<string | null>(null);
   const [force, setForce] = useState(false);
   const [decors, setDecors] = useState<Decor[]>([]);
+  const [decorUnread, setDecorUnread] = useState(false);
   useEffect(() => {
     listDecors()
       .then(setDecors)
-      .catch(() => setDecors([]));
+      .catch(() => setDecorUnread(true));
   }, []);
   // Edge band (ADR-188): keep the board's, a band of the project, one picked from a seller, or your own.
   const [bandChoice, setBandChoice] = useState(KEEP);
@@ -666,6 +667,12 @@ export function MaterialFields() {
             </p>
           )}
         </div>
+      )}
+      {decorUnread && (
+        <p className="alert error" role="alert">
+          <Icon name="alert-circle" className="sm" />
+          <span>{t('The decor list could not be read from this browser.')}</span>
+        </p>
       )}
       <button
         type="button"

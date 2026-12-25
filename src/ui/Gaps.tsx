@@ -209,7 +209,7 @@ export function GapsPage({
   };
 
   return (
-    <main className="catalog-page gaps-page" aria-label="Gaps">
+    <main className="catalog-page gaps-page" aria-label="Gaps" lang="en">
       <header className="catalog-head">
         <div>
           <h1>Gaps</h1>
@@ -333,9 +333,10 @@ export function GapsPage({
       </section>
       {showDecisions && (
         <section className="gaps-decisions" aria-label="Decisions to paste to Claude">
-          <h2>Decisions to paste to Claude</h2>
+          <h2 id="gaps-decisions-title">Decisions to paste to Claude</h2>
           {decisions ? (
             <textarea
+              aria-labelledby="gaps-decisions-title"
               readOnly
               rows={Math.min(12, decisions.split('\n').length + 1)}
               value={decisions}

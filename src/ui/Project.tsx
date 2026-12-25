@@ -1395,20 +1395,7 @@ function PlacementFields({ item }: { item: ProjectItem }) {
         label={t('Placed')}
         value={kind}
         onChange={setPlacement}
-        options={[
-          { value: 'floor', label: t('Floor'), title: t('Stands on the floor') },
-          { value: 'wall', label: t('Wall'), title: t('Hung on the wall at a height') },
-          ...(bases.length
-            ? [
-                {
-                  value: 'above' as const,
-                  label: t('On a piece'),
-                  title: t('Stands on, or hangs above, another piece and follows it'),
-                },
-              ]
-            : []),
-          { value: 'free', label: t('Anywhere'), title: t('Set all three distances yourself') },
-        ]}
+        options={placementOptions(bases.length > 0)}
       />
       {kind === 'floor' && xz}
       {kind === 'wall' && pl?.kind === 'wall' && (
@@ -2415,5 +2402,6 @@ function RoomSection({ open }: { open: boolean }) {
 }
 
 import { WalkWalls, WallTools } from './RoomWalls';
+import { placementOptions } from './placementOptions';
 
 export * from './RoomDrawings';

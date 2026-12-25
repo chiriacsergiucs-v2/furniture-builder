@@ -39,6 +39,7 @@ import { modelDrop } from '../core/modelPlace';
 import { placementBases } from '../core/project';
 import type { ModelPlacement } from '../core/model3d';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { placementOptions } from './placementOptions';
 
 // Edit meshes (ADR-309): its own dialog and its own three scene, loaded when it is opened (ADR-014).
 const MeshEditDialog = lazy(() => import('./MeshEditDialog'));
@@ -253,20 +254,7 @@ function ModelPlacementFields({ item }: { item: ModelItem }) {
         label={t('Placed')}
         value={pl?.kind ?? 'free'}
         onChange={choose}
-        options={[
-          { value: 'floor', label: t('Floor'), title: t('Stands on the floor') },
-          { value: 'wall', label: t('Wall'), title: t('Hung on the wall at a height') },
-          ...(bases.length
-            ? [
-                {
-                  value: 'above' as const,
-                  label: t('On a piece'),
-                  title: t('Stands on, or hangs above, another piece and follows it'),
-                },
-              ]
-            : []),
-          { value: 'free', label: t('Anywhere'), title: t('Set all three distances yourself') },
-        ]}
+        options={placementOptions(bases.length > 0)}
       />
       {pl?.kind === 'wall' && (
         <MmField
