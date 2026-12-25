@@ -284,6 +284,12 @@ let again = false;
 /** Set while signing out: no new sync starts and the running one does not repeat. */
 let stopping = false;
 
+/** One tab at a time syncs or removes copies; without Web Locks the guard is per tab only. */
+const withSyncLock = <T>(f: () => Promise<T>): Promise<T> =>
+  typeof navigator !== 'undefined' && navigator.locks
+    ? (navigator.locks.request('furniture-builder-sync', f) as Promise<T>)
+    : f();
+
 /** One sync now; a call during a sync runs one more after it. Offline or failing, the items wait here (G-225). */
 export function sync(): Promise<void> {
   if (stopping) return running ?? Promise.resolve();
@@ -294,7 +300,7 @@ export function sync(): Promise<void> {
   running = (async () => {
     do {
       again = false;
-      await syncOnce();
+      await withSyncLock(syncOnce);
     } while (again && !stopping);
   })().finally(() => {
     running = null;
@@ -674,7 +680,7 @@ export async function signOut(accountId: string, removeCopies = false): Promise<
   try {
     again = false;
     await running?.catch(() => {});
-    return await removeAndSignOut(accountId, removeCopies);
+    return await withSyncLock(() => removeAndSignOut(accountId, removeCopies));
   } finally {
     stopping = false;
   }
