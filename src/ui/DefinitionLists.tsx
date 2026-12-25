@@ -72,7 +72,7 @@ function ListCard({ list }: { list: DefinitionList }) {
   };
   const del = async () => {
     const message = users.length
-      ? t('Delete “{name}”? {list} use it; their bound sizes go back to the project’s values.', {
+      ? t('Delete “{name}”? Used by: {list}. Their bound sizes go back to the project’s values.', {
           name: list.name,
           list: users.map((i) => tr(i.design.name)).join(', '),
         })

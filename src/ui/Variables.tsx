@@ -308,7 +308,7 @@ function VariableSection({
     const v = vars.find((x) => x.id === id)!;
     const names = usersOf(id);
     const message = names.length
-      ? t('Delete “{name}”? {list} use it; they keep their current numbers.', {
+      ? t('Delete “{name}”? Used by: {list}. They keep their current numbers.', {
           name: v.name,
           list: names.join(', '),
         })
