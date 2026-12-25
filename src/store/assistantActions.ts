@@ -154,6 +154,12 @@ export const CATALOG: Record<string, Entry> = {
   updateMeta: {
     description: 'Catalog metadata and guidance settings of the open piece.',
     args: [obj('patch')],
+    run: (s, a) => {
+      const patch = a.patch as Parameters<typeof s.updateMeta>[0];
+      if ('id' in patch || 'schemaVersion' in patch)
+        throw new Error('id and schemaVersion cannot be changed.');
+      return s.updateMeta(patch);
+    },
   },
   updateSpace: {
     description:
