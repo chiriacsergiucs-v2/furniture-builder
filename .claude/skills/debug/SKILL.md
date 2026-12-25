@@ -28,7 +28,7 @@ Dexie storage, React UI, lazy three.js viewer.
    no hidden diagnostic, no loosened validation. Saved designs must still load.
 7. **Add a regression test** that fails before the fix and passes after (`add-tests`).
    Show that it failed first. Geometry fixes also run the deep fuzz.
-8. **Verify** with the `verify` skill. Remove temporary logging.
+8. **Verify** with the sandbox checks in _Verify before done_ (`CLAUDE.md`; CI runs the full suite). Remove temporary logging.
 9. **Report:** symptom, root cause, fix, test added, similar risks elsewhere; update the
    backlog row if the bug belongs to one.
 
