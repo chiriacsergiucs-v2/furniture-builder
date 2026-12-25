@@ -71,5 +71,5 @@ More, with sources: [docs/android/viewer-editor-comparison.md](../android/viewer
 - [x] Zoom, pan, exact and stepped sizes, long press, measure, Back, files in and out, and coming back after being
       ended pass from the bare app at phone sizes (`tools/android/find-it.mjs`)
 - [x] The native part passes on simulated Android 8 and 15 (`:app:testDebugUnitTest`) and Android lint has no error
-- [ ] The app passes `tools/android/device-check.mjs` on a running Android
+- [x] The app passes `tools/android/device-check.mjs` on a running Android (21/21 on an Android 16 emulator, run 51771420430)
 - [ ] The backend accepts the app's sign-in address

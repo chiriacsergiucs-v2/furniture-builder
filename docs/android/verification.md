@@ -1,7 +1,7 @@
 # Verification of the Android app
 
-Run on 2026-12-25 in a cloud machine without a phone and without hardware acceleration for an emulator. **Nothing here ran
-on a real phone.** What only a phone can show is listed at the end (G-748).
+Run on 2026-12-25 in a cloud machine without a phone; the installed app ran on an emulator in CI. **Nothing here ran on a
+real phone.** What only a phone can show is listed at the end (G-748).
 
 ## Checks
 
@@ -16,11 +16,24 @@ on a real phone.** What only a phone can show is listed at the end (G-748).
 | `pnpm android:find-it`: the Android build in Chromium with touch and a stand-in for the phone, at 412, 360 and 860 px | 94 of 94 |
 | Browser scripts on the web build: size-tags 20/20, one-phone-editor 40/40, count-stepper 44/44, move-alone 30/30 | Pass |
 | Browser scripts drill-select (22/26) and divide-handles (stops) | Fail, and fail the same way on the commit before this work (G-751) |
-| `tools/android/device-check.mjs` on an emulator | Written, runs in `.github/workflows/android.yml`; see the pull request for its result |
+| `tools/android/device-check.mjs` on an emulator | 21 of 21 on commit `bee0ba2` (Android 16, WebView 133, `android.yml` run 51771420430) |
 
 One test had to change: `tests/find-it/accounts.test.tsx` used a stand-in for downloads that never took effect, so the
 download in it always failed, and the old code said "Last backup" all the same. The stand-in now works; what the test
 expects is unchanged (AD-35).
+
+## What the emulator showed
+
+The check installs the app and touches it through `adb`: select, drag a divider, undo, be ended in the background and come
+back, turn, full screen, Back, 3D, share, save, print, take a shared text, leave. It found faults that Chromium had not:
+
+- Full screen held sideways kept the side panel over the drawing. Fixed.
+- Printed pages had the app's dark colour in their margins. Fixed; the check reads the colour of the margin.
+- A selected space printed its quick count card over the cutting plan and faded the rest of the piece, on the website too.
+  Fixed (`tests/print-selection.test.tsx`).
+
+It does not cover: the content of a file after it is saved or received by another app, the camera, the backup folder, the
+keyboard, TalkBack, signing in, an older Android or WebView.
 
 ## Measurements
 
@@ -39,6 +52,9 @@ stand-in for a modest phone, not a measurement of one.
 | Release APK, unsigned | 70.5 MB |
 
 Most of it is the catalog's pictures and models, which are in the app so that it works offline.
+
+On the emulator the app started in 5 to 8 s and drew a drag at about 3 frames a second. It has no graphics hardware, so
+this says nothing about a phone; speed on a phone is not known.
 
 The 3D view's speed was not measured: here the processor draws it, which says nothing about a phone.
 

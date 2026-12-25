@@ -1602,7 +1602,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-322
-- Missing: Checked in Chromium with a stand-in for the phone, on simulated Android (Robolectric) and by tools/android/device-check.mjs where an emulator runs; no person has held it, no TalkBack pass, no old or slow phone
+- Missing: Checked in Chromium with a stand-in for the phone, on simulated Android (Robolectric) and on an Android 16 emulator in CI (tools/android/device-check.mjs, 21/21); no person has held it, no TalkBack pass, no old or slow phone
 - Request: Install the APK and go through docs/android/verification.md, Still to check
 - Questions: None
 - Suggested pick: None
