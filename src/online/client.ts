@@ -238,6 +238,17 @@ async function storeLocal(
   return JSON.parse(encodeRow(clean));
 }
 
+/**
+ * A conflict copy of the user's own template is a family of its own, or the two share one id. A copy that shadows a
+ * shipped family keeps it: what to do with two shadows is the owner's decision (audit 2026-12-24, P1-41).
+ */
+function withNewFamily(body: unknown): unknown {
+  const tpl = body as LocalTemplate | null;
+  return tpl?.family && !tpl.shadows
+    ? { ...tpl, family: { ...tpl.family, id: `own-${newId()}` } }
+    : body;
+}
+
 /** Store these pictures from the account's records, and link them. One already here is never overwritten. */
 async function fetchPictures(
   want: Set<string>,
@@ -433,7 +444,7 @@ async function syncOnce(): Promise<void> {
             : await storeLocal(
                 a.item.table,
                 copyId,
-                a.remote.body,
+                a.item.table === 'templates' ? withNewFamily(a.remote.body) : a.remote.body,
                 a.item.table === 'designs'
                   ? t('{name} (from your account)', { name: a.remote.name })
                   : undefined,
