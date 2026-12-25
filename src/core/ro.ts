@@ -275,7 +275,10 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
     case 'rail-support':
       return { item: pt('Suport bară haine'), note: '' };
     case 'shelf-pin':
-      return { item: pt('Suport raft (pin) ø5'), note: pt('4 pe raft mobil') };
+      // The diagonal corner's shelves can be fixed (audit P1-44).
+      return h.note?.startsWith('fixed shelves')
+        ? { item: pt('Suport raft'), note: pt('4 pe raft fix') }
+        : { item: pt('Suport raft (pin) ø5'), note: pt('4 pe raft mobil') };
     case 'handle': {
       const s = /(\d+) mm centres/.exec(h.label)?.[1];
       return { item: s ? pt('Mâner, {s} mm între găuri', { s }) : pt('Buton'), note: '' };
@@ -350,11 +353,13 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
         item: pt('Șină uși glisante, sus și jos'),
         note: pt('verificați sistemul glisant în fișa tehnică'),
       };
-    case 'flap-stay':
+    case 'flap-stay': {
+      const fitting = /^Flap fitting: (.+)$/.exec(h.label)?.[1];
       return {
-        item: pt('Mecanism clapă'),
+        item: fitting ? pt('Mecanism clapă: {s}', { s: fitting }) : pt('Mecanism clapă'),
         note: pt('alegeți după greutatea și înălțimea frontului (fișa tehnică)'),
       };
+    }
     case 'purchased':
       return { item: h.label, note: h.note ?? '' };
     case 'screws':
