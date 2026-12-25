@@ -247,6 +247,7 @@ try {
     await tap(button('Send to another app'));
     await until('the share sheet', () => /Chooser|Resolver|intentresolver/i.test(top()));
     check('sharing opens Android’s share sheet', true, top());
+    await sleep(3000);
     shot('8-share');
     await back();
     await until('the app', () => top().startsWith(APP));
@@ -254,6 +255,7 @@ try {
     await tap(button('Save to this phone'));
     await until('the file picker', () => /documentsui/i.test(top()));
     check('saving opens Android’s file picker', true, top());
+    await sleep(3000);
     shot('9-save');
     await back();
     if (/documentsui/i.test(top())) await back();
@@ -266,9 +268,20 @@ try {
     await tap(page.getByRole('link', { name: /^Cut List/ }).first());
     await tap(button(/^Print/));
     await until('the print screen', () => /printspooler/i.test(top()), 25_000);
-    await sleep(4000);
     check('Print opens Android’s print screen', true, top());
+    // The preview names its pages once Android has the pages, and draws them a little later.
+    const pages = await until(
+      'the pages of the preview',
+      () => {
+        sh('uiautomator dump /sdcard/screen.xml');
+        return /Page \d+ of \d+/.exec(sh('cat /sdcard/screen.xml'))?.[0];
+      },
+      60_000,
+    ).catch(() => null);
+    await sleep(5000);
     shot('10-print');
+    check('the print preview has pages', pages, pages ?? 'none');
+    if (!pages) writeFileSync(`${out}/print-screen.xml`, sh('cat /sdcard/screen.xml'));
     await back();
     await until('the app', () => top().startsWith(APP));
   });
