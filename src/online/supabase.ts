@@ -20,6 +20,19 @@ import { t } from '@furniture-builder/i18n';
  * The session is kept in this device's storage (G-234), so a reload or an offline start stays signed in.
  */
 
+/** A stalled request fails instead of blocking every later sync; the assistant's answer takes longer. */
+const TIMEOUT_MS = 30_000;
+const FUNCTION_TIMEOUT_MS = 160_000;
+const timedFetch: typeof fetch = (input, init) => {
+  const url = input instanceof Request ? input.url : String(input);
+  const limit = AbortSignal.timeout(
+    url.includes('/functions/v1/') ? FUNCTION_TIMEOUT_MS : TIMEOUT_MS,
+  );
+  const signal =
+    init?.signal && 'any' in AbortSignal ? AbortSignal.any([init.signal, limit]) : limit;
+  return fetch(input, { ...init, signal });
+};
+
 /** Rows asked for at a time, below the API's own limit (`max_rows`), so a short page means the end. */
 const RECORDS_PAGE = 500;
 const toUser = (u: User): AccountUser => ({
@@ -81,6 +94,7 @@ function said(e: { message?: string; code?: string } | null | undefined): string
 
 export function supabaseBackend(url: string, anonKey: string, appUrl: string): Backend {
   const sb: SupabaseClient = createClient(url, anonKey, {
+    global: { fetch: timedFetch },
     auth: {
       persistSession: true,
       autoRefreshToken: true,
