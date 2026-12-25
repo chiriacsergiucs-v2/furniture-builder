@@ -41,8 +41,8 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Furniture',
         description: 'Parametric furniture designer with 3D preview and cut list. Works offline.',
         display: 'standalone',
-        theme_color: '#1d1f1c',
-        background_color: '#f4f2ec',
+        theme_color: '#22272a',
+        background_color: '#eef0ee',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
