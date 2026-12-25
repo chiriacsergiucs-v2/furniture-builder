@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import {
   defaultOptimizerInput,
@@ -15,6 +15,7 @@ import { InfoTip } from './controls';
 import { Icon } from './icons';
 import { MaterialSheets } from './Sheets';
 import { useNestWorker } from './useNestWorker';
+import { useUi, type Notice } from '../store/uiStore';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 /** The last typed list and board stay on this device only (no Dexie table, no design document). */
@@ -122,6 +123,36 @@ export function OptimizerPage({
     return p ? { labels: [p.label.trim() || `${p.length}×${p.width}`], panelIds: [] } : undefined;
   };
   const result = run.status === 'done' ? run.result : null;
+  const removedNotice = useRef<Notice | null>(null);
+  // Undo writes into this page's list, so the notice does not outlive the page.
+  useEffect(
+    () => () => {
+      const ui = useUi.getState();
+      if (ui.notice && ui.notice === removedNotice.current) ui.setNotice(null);
+    },
+    [],
+  );
+  const removePart = (id: string, n: number) => {
+    const at = input.parts.findIndex((x) => x.id === id);
+    const part = input.parts[at];
+    // The empty row that stands in for an emptied list; Undo takes it out again if nothing was typed in it.
+    const blank = input.parts.length === 1 ? emptyOptimizerPart() : null;
+    setInput((s) => {
+      const parts = s.parts.filter((x) => x.id !== id);
+      return { ...s, parts: parts.length ? parts : [blank ?? emptyOptimizerPart()] };
+    });
+    removedNotice.current = {
+      ok: true,
+      text: t('Removed part {n}.', { n }),
+      undo: () =>
+        setInput((s) => {
+          const parts = s.parts.filter((x) => x !== blank);
+          parts.splice(at, 0, part);
+          return { ...s, parts };
+        }),
+    };
+    useUi.getState().setNotice(removedNotice.current);
+  };
   return (
     <main className="catalog-page optimizer-page" aria-label={t('Cut list optimizer')}>
       <header className="catalog-head">
@@ -224,12 +255,7 @@ export function OptimizerPage({
                 type="button"
                 className="btn icon ghost"
                 aria-label={t('Remove part {n}', { n: i + 1 })}
-                onClick={() =>
-                  setInput((s) => {
-                    const parts = s.parts.filter((x) => x.id !== p.id);
-                    return { ...s, parts: parts.length ? parts : [emptyOptimizerPart()] };
-                  })
-                }
+                onClick={() => removePart(p.id, i + 1)}
               >
                 <Icon name="trash" className="sm" />
               </button>

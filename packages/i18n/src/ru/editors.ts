@@ -386,6 +386,7 @@ export const ru_editors = {
   'Prices could not be read from this browser.': 'Не удалось прочитать цены в этом браузере.',
   'The price could not be saved on this device.': 'Не удалось сохранить цену на этом устройстве.',
   'No prices imported.': 'Цены не импортированы.',
+  'Removed part {n}.': 'Деталь {n} удалена.',
   '{n} prices imported': 'Импортировано цен: {n}',
   ', {n} rows skipped: {list}': ', пропущено строк: {n}: {list}',
   'Fix the problems under Checks first; sheets are counted only for a valid design. Boards are shown in m² until then.':
