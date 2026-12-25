@@ -138,12 +138,13 @@ export function trackErrors(page) {
 export const noSideScroll = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-/** Closes the browser, prints "n/m passed" for the script's `results` and ends it: exit 1 when a check failed (G-569). */
+/** Closes the browser, prints "n/m passed" for the script's `results` and ends it: exit 1 when a check failed (G-569) or none ran (audit P1-93). */
 export async function finish(browser, results) {
   await browser.close();
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);
-  process.exit(failed ? 1 : 0);
+  if (!results.length) console.log('FAIL no checks ran');
+  process.exit(failed || !results.length ? 1 : 0);
 }
 
 /**
