@@ -333,6 +333,7 @@ export function MaterialsPanel() {
       return;
     }
     setBands(r.bands);
+    setBandUnread(false);
     setBandMsg({
       ok: r.problems.length === 0,
       text: `${t('{n|# band|# bands} imported from {file}.', { n: r.bands.length, file: f.name })}${r.problems.length ? ` ${t('{n|# row|# rows} skipped: {problems}', { n: r.problems.length, problems: r.problems.slice(0, 4).join(' ') })}` : ''}`,
@@ -365,6 +366,7 @@ export function MaterialsPanel() {
       return;
     }
     setDecors(r.decors);
+    setDecorUnread(false);
     setDecorMsg({
       ok: r.problems.length === 0,
       text: `${t('{n|# decor|# decors} imported from {file}.', { n: r.decors.length, file: f.name })}${r.problems.length ? ` ${t('{n|# row|# rows} skipped: {problems}', { n: r.problems.length, problems: r.problems.slice(0, 4).join(' ') })}` : ''}`,
