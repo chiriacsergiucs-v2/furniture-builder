@@ -30,7 +30,7 @@ SOURCES = {
     ),
     "CI event hints": (".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml"),
     "Hooks": (".husky/*", ".githooks/*", ".pre-commit-config.yaml", ".claude/settings.json"),
-    "Agents (.claude/agents/*.md)": (".claude/agents/*.md",),
+    "Agents (.claude/agents/**/*.md)": (".claude/agents/**/*.md",),
     "Skills (directories with SKILL.md)": (
         ".claude/skills/*/SKILL.md", "skills/*/SKILL.md", "skills/*/*/SKILL.md",
     ),
@@ -101,14 +101,15 @@ def events(text):
 
 
 def describe(path, data):
-    if path.parent == Path(".claude/agents"):
+    if path.parts[:2] == (".claude", "agents"):
         header = data.decode("utf-8", errors="replace").splitlines()
         if header and header[0] == "---" and "---" in header[1:]:
             for line in header[1:header.index("---", 1)]:
                 match = re.fullmatch(r"model:\s*(sonnet|haiku|opus|inherit)\s*", line)
                 if match:
                     return f"{path.stem} ({match[1]})"
-        return path.stem
+            return path.stem
+        return None  # README and licence notes are not agents
     if path.name == "SKILL.md":
         return str(path.parent)
     if path.name in ("package.json", "settings.json"):
@@ -129,7 +130,7 @@ def render(entries):
     lines = ["# Project context", "Discovery hints only. Verify rules, commands and filters at source."]
     # Bound each group so a large workspace cannot crowd out CI or agent metadata.
     for group, rows in entries.items():
-        budget = {"Build": 1300, "Skills": 1150, "Agents": 800}.get(group.split()[0], 410)
+        budget = {"Build": 1300, "Skills": 1150, "Agents": 1600}.get(group.split()[0], 410)
         items = []
         omitted = 0
         for path, data in rows:
