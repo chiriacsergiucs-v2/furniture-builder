@@ -924,6 +924,8 @@ select {
 /* Selectable rows (templates, library, pieces) */
 .row-btn {
   width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: left;
   display: grid;
   grid-template-columns: auto 1fr auto;
