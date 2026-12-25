@@ -472,7 +472,15 @@ export function MaterialsPanel() {
                   ))
                 )
                   return;
-                await clearDecors();
+                try {
+                  await clearDecors();
+                } catch {
+                  setDecorMsg({
+                    ok: false,
+                    text: t('The decor list could not be removed on this device.'),
+                  });
+                  return;
+                }
                 setDecors([]);
                 setDecorMsg(null);
               }}
