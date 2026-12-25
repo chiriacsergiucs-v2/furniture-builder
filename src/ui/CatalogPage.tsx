@@ -37,6 +37,7 @@ import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { useCatalogFinder } from '../store/useCatalogFinder';
 import { saveRevision, useTemplates } from '../store/templatesStore';
+import { templateRows } from '../persist/db';
 import { saveDesignToCatalog } from '../store/saveToCatalog';
 import { ProjectTemplateList } from './ProjectTemplates';
 import { TvWalls, useTvWalls } from './TvWalls';
@@ -305,11 +306,33 @@ export function CatalogPage({
             continue;
           }
         }
+        // The file's id may already be a saved template here: the save would replace it, so different content is
+        // asked about too. A row the app cannot read is never replaced (ADR-012): the import gets a new id.
+        let id = tpl.id;
+        if (!edited.some((l) => l.id === id)) {
+          const same = store.locals.find((l) => l.id === id);
+          if (same && JSON.stringify(same) !== JSON.stringify(tpl)) {
+            const use = await askConfirm(
+              t('“{name}” is already saved on this device. Keep yours or use the imported one?', {
+                name: tr(same.family.name),
+              }),
+              {
+                confirmLabel: t('Use the imported one'),
+                cancelLabel: t('Keep mine'),
+                cancelFirst: true,
+              },
+            );
+            if (!use) {
+              kept++;
+              continue;
+            }
+          } else if (!same && (await templateRows()).some((r) => r.id === id)) id = newId();
+        }
         // A refused write is shown as the storage alert and not counted as imported (ADR-195). The device's other
         // edits of the family go only once the imported one is saved, so a failed save loses nothing (ADR-262).
-        if (await store.save(tpl)) {
+        if (await store.save({ ...tpl, id })) {
           ok++;
-          for (const l of edited) if (l.id !== tpl.id) await store.remove(l.id);
+          for (const l of edited) if (l.id !== id) await store.remove(l.id);
         }
       }
       setMsg(

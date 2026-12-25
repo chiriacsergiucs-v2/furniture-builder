@@ -241,6 +241,8 @@ export const ru_catalog = {
   'Keep them': 'Оставить их',
   '“{name}” is already edited on this device. Keep yours or use the imported one?':
     '«{name}» уже изменён на этом устройстве. Оставить ваш вариант или взять импортированный?',
+  '“{name}” is already saved on this device. Keep yours or use the imported one?':
+    '«{name}» уже сохранён на этом устройстве. Оставить ваш вариант или взять импортированный?',
   'Use the imported one': 'Взять импортированный',
   ', {n} kept as they were': ', {n} оставлено как было',
   'Bedroom: bed, two nightstands and a wardrobe': 'Спальня: кровать, две тумбочки и шкаф',

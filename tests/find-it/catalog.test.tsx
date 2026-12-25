@@ -231,4 +231,26 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
       screen.getByRole('checkbox', { name: 'I check safety-regulated items myself' }),
     ).toHaveProperty('checked', true);
   });
+
+  it('Import a templates file: a saved template with the same id is asked about, not replaced (audit P2-01)', async () => {
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
+    const { db, saveTemplate } = await import('../../src/persist/db');
+    const { shadowOf } = await import('../../src/core/catalog/local');
+    const { findFamily } = await import('../../src/core/catalog');
+    const { useTemplates } = await import('../../src/store/templatesStore');
+    const base = shadowOf(findFamily('sideboard')!);
+    const own = { ...base, shadows: undefined, family: { ...base.family, name: 'Mine now' } };
+    await saveTemplate(own);
+    act(() => useTemplates.setState({ loaded: false }));
+    await openCatalog(user);
+    await screen.findByRole('article', { name: 'Mine now' });
+    const older = { ...own, family: { ...own.family, name: 'Old export' } };
+    const file = new File([JSON.stringify({ templates: [older] })], 'mobila-templates.json', {
+      type: 'application/json',
+    });
+    await user.upload(document.querySelector<HTMLInputElement>('input[accept*="json"]')!, file);
+    await user.click(await screen.findByRole('button', { name: 'Keep mine' }));
+    await screen.findByText(/1 kept as they were/);
+    expect((await db.templates.get(own.id))!.template.family.name).toBe('Mine now');
+  });
 });
