@@ -1,5 +1,6 @@
 /** Russian text for project (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_project = {
+  'The 3D model could not be turned into a room. Try another .glb or .gltf file, or draw the room.': 'Не удалось построить комнату из 3D-модели. Выберите другой файл .glb или .gltf или нарисуйте комнату.',
   'The saved piece could not be read from this device. Try again.': 'Не удалось прочитать сохранённое изделие с этого устройства. Попробуйте ещё раз.',
   '{d|# door|# doors} and {w|# window|# windows} found in the model.':
     'В модели найдено: {d|# дверь|# двери|# дверей} и {w|# окно|# окна|# окон}.',
@@ -21,7 +22,6 @@ export const ru_project = {
     'Изображения стен рисуются по формам и цветам модели, потому что 3D-файл не содержит изображений.',
   '{n} of {m} wall pictures drawn.': 'Нарисовано изображений стен: {n} из {m}.',
   'Drawing wall {n} of {m}': 'Рисование стены {n} из {m}',
-  'The 3D model could not be turned into a room.': 'Не удалось построить комнату из 3D-модели.',
   'The model uses instanced or skinned meshes, which a room import does not support.':
     'Модель использует инстансированные или скиннинговые меши; импорт комнаты их не поддерживает.',
   'Wall {n} turned {a}° onto its axis.': 'Стена {n} повёрнута на {a}° на свою ось.',

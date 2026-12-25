@@ -1,5 +1,6 @@
 /** Russian text for account (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_account = {
+  'This browser cannot make codes. Update the browser or try another one.': 'Этот браузер не умеет создавать коды. Обновите браузер или откройте приложение в другом.',
   // Account button, sync status and badges
   'Your account': 'Ваш аккаунт',
   'Uploading…': 'Загрузка…',
@@ -144,7 +145,6 @@ export const ru_account = {
   'Paste the code in Open from code on another device, or open the link there. Pictures and 3D models stay on this device; a project file carries them.':
     'Вставьте код в «Открыть из кода» на другом устройстве или откройте там ссылку. Изображения и 3D-модели остаются на этом устройстве; их переносит файл проекта.',
   'Making the code…': 'Создание кода…',
-  'This browser cannot make codes.': 'Этот браузер не умеет создавать коды.',
   Code: 'Код',
   Link: 'Ссылка',
   'Code copied.': 'Код скопирован.',

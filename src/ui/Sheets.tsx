@@ -19,7 +19,7 @@ import { Icon } from './icons';
 const REASON: Record<string, string> = {
   'too-large': t('larger than the usable sheet'),
   'no-sheet-left': t('no sheets left in stock'),
-  'invalid-job': t('sheet settings are invalid'),
+  'invalid-job': t('sheet settings are invalid; check the sheet size, trim and saw cut'),
 };
 
 export function Sheets() {

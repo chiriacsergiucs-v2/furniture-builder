@@ -1,5 +1,6 @@
 /** Russian text for editors (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_editors = {
+  'sheet settings are invalid; check the sheet size, trim and saw cut': 'неверные настройки листа; проверьте размер листа, обрезку и пропил',
   'Remove these {n} pieces from this project? Undo brings them back.': 'Убрать эти изделия ({n}) из проекта? «Отменить» вернёт их.',
   Front: 'Фасад',
   'Based on {name} (catalog revision {revision})':
@@ -345,7 +346,6 @@ export const ru_editors = {
   '{n} pcs': '{n} шт.',
   'larger than the usable sheet': 'больше полезной площади листа',
   'no sheets left in stock': 'на складе не осталось листов',
-  'sheet settings are invalid': 'неверные настройки листа',
   'Fix the problems under Checks first; sheets are laid out only for a valid design.':
     'Сначала исправьте проблемы в «Проверках»; листы раскладываются только для корректного проекта.',
   'Laying out sheets…': 'Раскладка листов…',

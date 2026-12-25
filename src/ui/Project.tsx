@@ -1992,7 +1992,7 @@ function RoomSection({ open }: { open: boolean }) {
         result = await scanToRoom(bytes, file.name);
       } catch (e) {
         console.error('room scan failed', e);
-        problems = [t('The 3D model could not be turned into a room.')];
+        problems = [t('The 3D model could not be turned into a room. Try another .glb or .gltf file, or draw the room.')];
       }
     }
     if (token !== scanToken.current) return;
