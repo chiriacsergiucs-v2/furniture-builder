@@ -4,7 +4,7 @@ import { templates } from '../src/core/design';
 import type { Design } from '../src/core/types';
 import * as client from '../src/online/client';
 import { fakeBackend, fakeServer } from '../src/online/fake';
-import { db, saveDesign } from '../src/persist/db';
+import { db, saveDesign, saveImage } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { editorHooks } from '../src/store/syncEditor';
 
@@ -91,5 +91,45 @@ describe('an edit saved while a sync runs (P1-07)', () => {
     };
     await client.sync();
     expect(await rowNames()).toEqual(['Other device (from your account)', 'Saved during the sync']);
+  });
+});
+
+const picture = (id: string) => ({
+  id,
+  name: id,
+  type: 'image/png',
+  width: 1,
+  height: 1,
+  bytes: new Uint8Array([1]).buffer,
+  createdAt: '2026',
+});
+const withPicture = (d: Design, id: string): Design => {
+  const out = structuredClone(d);
+  out.materials[0].image = { id, name: id, tileLength: 100, tileWidth: 100 };
+  return out;
+};
+
+describe('a picture another account item uses (P1-08)', () => {
+  it('is not trashed with the last piece here that used it, and is once nothing uses it', async () => {
+    const { b, server } = await signedIn();
+    await saveImage(picture('pic-shared'));
+    const d = withPicture(templates[0].create(), 'pic-shared');
+    await saveDesign(d);
+    await client.sync();
+    const other = await b.saveRecord({
+      kind: 'design',
+      name: 'Elsewhere',
+      body: withPicture(templates[1].create(), 'pic-shared'),
+      bodySchema: 3,
+    });
+    if (!other.ok) throw new Error('save failed');
+    await db.designs.delete(d.id);
+    await db.images.delete('pic-shared');
+    await client.sync();
+    const image = () => [...server.records.values()].find((r) => r.kind === 'image')!;
+    expect(image().deletedAt).toBeNull();
+    await b.trashRecord(other.record.id, true);
+    await client.sync();
+    expect(image().deletedAt).not.toBeNull();
   });
 });

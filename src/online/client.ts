@@ -297,7 +297,22 @@ async function syncOnce(): Promise<void> {
     const refuse = (name: string, error?: string) => {
       if (error) refused ??= t('“{name}” did not upload: {why}', { name, why: error });
     };
-    for (const a of planSync(locals, remotes, ls, user.id, unreadable)) {
+    // Records this round moves to the Trash: they no longer hold on to their pictures.
+    const trashed = new Set<string>();
+    /** A picture a live record still uses, perhaps one that is not on this device (P1-08). */
+    const usedByRecord = (pictureId: string) =>
+      remotes.some(
+        (r) =>
+          r.kind !== 'image' &&
+          !r.deletedAt &&
+          !trashed.has(r.id) &&
+          imageIdsIn(r.body, new Set()).has(pictureId),
+      );
+    const isPicture = (a: { type: string; link?: AccountLink }) =>
+      a.type === 'trash' && a.link?.table === 'images' ? 1 : 0;
+    const plan = planSync(locals, remotes, ls, user.id, unreadable);
+    // Pictures are trashed last, after the pieces that used them.
+    for (const a of plan.sort((x, y) => isPicture(x) - isPicture(y))) {
       if (a.type === 'create') {
         const r = await b.saveRecord({
           kind: kindOf(a.item.table),
@@ -377,7 +392,10 @@ async function syncOnce(): Promise<void> {
         conflicts.push(a.item.name);
         again = true;
       } else if (a.type === 'trash') {
+        // The link stays, so the picture is trashed once nothing uses it (pieces are planned first).
+        if (a.link.table === 'images' && usedByRecord(a.link.localId)) continue;
         await b.trashRecord(a.link.remoteId!, true);
+        trashed.add(a.link.remoteId!);
         await dropLink(a.link);
       } else {
         // Trashed or gone from the account: the item stays here, now only on this device.
