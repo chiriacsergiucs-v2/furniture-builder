@@ -240,7 +240,8 @@ function toInput(f: Form, room: Room, walls: number[], extras?: Extras): RoomInp
   if (f.use !== 'kitchen') return { ...shared, use: f.use };
   return {
     ...shared,
-    ...(f.island ? { island: { walkway: opt(f.walkway) } } : {}),
+    // Only a rectangle room takes an island (ADR-210): the tick is kept but not sent for another shape.
+    ...(f.island && isRectangle(room) ? { island: { walkway: opt(f.walkway) } } : {}),
     ...(f.peninsula ? { peninsula: { walkway: opt(f.walkway) } } : {}),
     tallDepth: opt(f.tallDepth),
     baseHeight: opt(f.baseHeight),
@@ -679,7 +680,7 @@ function RoomFill({
               <label className="toggle small">
                 <input
                   type="checkbox"
-                  checked={form.island}
+                  checked={form.island && rectangle}
                   disabled={!rectangle}
                   onChange={(e) =>
                     setForm((f) => ({
@@ -714,7 +715,7 @@ function RoomFill({
                   )}
                 </p>
               )}
-              {(form.island || form.peninsula) && (
+              {((form.island && rectangle) || form.peninsula) && (
                 <Field
                   label={t('Walkway width')}
                   value={form.walkway}
