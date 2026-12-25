@@ -2878,6 +2878,9 @@ table.buy {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+  /* The tool row's "more tools" fade follows the scroll position, not time, so it stays. */
+  *:not(.three-tools) {
     animation: none !important;
   }
 }
