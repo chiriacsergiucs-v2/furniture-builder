@@ -2557,9 +2557,12 @@ td.note {
 .sh-part {
   cursor: pointer;
 }
-.sh-part.on rect,
-.sh-part:focus-visible rect {
+.sh-part.on rect {
   stroke: var(--on-accent);
+  stroke-width: 3;
+}
+.sh-part:focus-visible rect {
+  stroke: var(--link);
   stroke-width: 3;
 }
 .sh-part:focus-visible {
