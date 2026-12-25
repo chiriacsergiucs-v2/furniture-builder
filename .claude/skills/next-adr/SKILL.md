@@ -66,7 +66,8 @@ ADRs are all in `docs/adr-done/`.
    - saved data or a new Dexie table → `add-storage-version`
    - a screen or component → `implement-design`
    - tests → `add-tests`
-7. **Check:** `pnpm typecheck`, `pnpm format`, `pnpm exec vitest related --run <changed files>`, `pnpm docs:check`;
+7. **Check:** `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm exec vitest related --run <changed files>`,
+   `pnpm build`, `pnpm docs:check`;
    fuzz after geometry changes. Visible changes get or extend a jsdom find-it test (R3); `Acceptance: browser` runs
    `tools/<feature>/find-it.mjs` on the production build. Full `verify` only when the user asks; CI runs it.
 8. **Backlog:** update the row in `docs/backlog.md` with the evidence you ran.
