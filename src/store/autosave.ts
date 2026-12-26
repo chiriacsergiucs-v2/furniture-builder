@@ -7,12 +7,15 @@ import {
   loadProject,
   rememberLast,
   rememberLastProject,
+  SaveClash,
   saveDesign,
   saveProject,
 } from './libraryStore';
-import { projectToSave, useDesign, type State } from './designStore';
+import { openAsCopy, projectToSave, useDesign, type State } from './designStore';
 import { sessionVersion, storeVersion } from './versions';
 import { useUi } from './uiStore';
+import { newId } from '../core/design';
+import type { Project } from '../core/project';
 import type { Design } from '../core/types';
 
 /** How the last autosave went, shown by the bar's badge (`src/ui/shell/SaveStatus.tsx`). */
@@ -36,6 +39,8 @@ interface Unsaved {
   id: string;
   kind: Kind;
   doc: unknown;
+  /** The version the document was opened with (`opened`). */
+  base?: string;
   write: () => Promise<void>;
 }
 const RETRY_MS = 5000;
@@ -88,14 +93,89 @@ export function startAutosave(): () => void {
   /** The newest write per document: an older one that fails late is not kept over it. */
   const newest = new Map<string, number>();
   let writes = 0;
-  /** Documents already put back on screen from `unsaved`. */
-  const restored = new WeakSet<object>();
+  /** Documents already put back on screen from `unsaved`, with the version they were first opened with. */
+  const restored = new Map<object, string | undefined>();
+  /** The `updatedAt` each document had when it was opened: a save goes only over that version (P1-21). */
+  const opened = new Map<string, string | undefined>();
+  let openKey = '';
+  /** Documents another tab changed or deleted: the copy their edits went to, until they are opened again. */
+  const moved = new Map<string, { id: string; name: string; createdAt: string }>();
   unsaved.clear();
   setSave('idle');
 
   const retryAll = () => Promise.all([...unsaved.values()].map((u) => u.write()));
 
-  function store(kind: Kind, id: string, doc: unknown, save: () => Promise<void>): Promise<void> {
+  /** Take the version of a document just opened, before any of its edits is written. */
+  function noteOpened(s: State) {
+    // A template edit returns to the same work.
+    if (s.templateEdit) return;
+    const doc = s.project ?? s.design;
+    const key = `${s.project ? 'projects' : 'designs'}:${doc.id}`;
+    const clean = !(s.project ? s.projectDirtyAt : s.dirtyAt);
+    if (key === openKey && !clean) return;
+    openKey = key;
+    moved.delete(key);
+    // Edited before this run saw it: its history starts with the version that was opened.
+    const first = s.project ? (s.sessionBase ?? s.projectPast[0]) : s.past[0];
+    opened.set(
+      key,
+      restored.has(doc)
+        ? restored.get(doc)
+        : (clean || first?.id !== doc.id ? doc : first).updatedAt,
+    );
+  }
+
+  /**
+   * Another tab changed or deleted the stored row (audit 2026-12-24, P1-21; owner decision "Keep both"): that row stays
+   * as it is, and this document is stored as a new copy, which takes its place on screen.
+   */
+  function keepBoth(
+    kind: 'designs' | 'projects',
+    doc: Design | Project,
+    reason: SaveClash['reason'],
+  ): Promise<void> {
+    const key = `${kind}:${doc.id}`;
+    const now = new Date().toISOString();
+    let to = moved.get(key);
+    if (!to) {
+      to = { id: newId(), name: t('{name} (copy)', { name: doc.name }), createdAt: now };
+      moved.set(key, to);
+      // An edit still waiting for the old row is on screen, so it is written with the copy.
+      const waiting = kind === 'projects' ? projectSlot : pieceSlot;
+      if (waiting?.id === doc.id && openKey === key) {
+        clearTimeout(waiting.timer);
+        if (kind === 'projects') projectSlot = undefined;
+        else pieceSlot = undefined;
+      }
+      openAsCopy(kind, doc.id, to);
+      const names = { name: doc.name, copy: to.name };
+      useUi.getState().setNotice({
+        ok: false,
+        text:
+          reason === 'deleted'
+            ? t(
+                '“{name}” was deleted in another tab and stays deleted. Your changes are in a new copy, “{copy}”.',
+                names,
+              )
+            : t(
+                '“{name}” was changed in another tab. Both are kept: your changes are in “{copy}”.',
+                names,
+              ),
+      });
+    }
+    const copy = { ...doc, ...to, updatedAt: now };
+    return store(kind, copy.id, copy, () =>
+      kind === 'projects' ? saveProject(copy as Project) : saveDesign(copy as Design),
+    );
+  }
+
+  function store(
+    kind: Kind,
+    id: string,
+    doc: unknown,
+    save: () => Promise<void>,
+    base?: string,
+  ): Promise<void> {
     const key = `${kind}:${id}`;
     const seq = ++writes;
     newest.set(key, seq);
@@ -103,9 +183,11 @@ export function startAutosave(): () => void {
     setSave('saving');
     const saving = save().then(
       () => setSave(unsaved.size ? 'failed' : 'saved'),
-      () => {
+      (e: unknown) => {
+        if (e instanceof SaveClash && kind !== 'versions')
+          return keepBoth(kind, doc as Design | Project, e.reason);
         if (newest.get(key) !== seq) return;
-        unsaved.set(key, { id, kind, doc, write: () => store(kind, id, doc, save) });
+        unsaved.set(key, { id, kind, doc, base, write: () => store(kind, id, doc, save, base) });
         setSave('failed');
         clearTimeout(retry);
         if (!stopped) retry = setTimeout(() => void retryAll(), RETRY_MS);
@@ -127,7 +209,7 @@ export function startAutosave(): () => void {
     if (s.project) s.openProject(u.doc as NonNullable<State['project']>);
     else s.load(u.doc as Design, { fromStorage: true });
     const now = useDesign.getState();
-    restored.add(now.project ?? now.design);
+    restored.set(now.project ?? now.design, u.base);
     return true;
   }
 
@@ -147,9 +229,10 @@ export function startAutosave(): () => void {
     // Opened from storage and untouched: nothing to write (an old file is upgraded only when edited).
     if (s.pristine) return undefined;
     const design = s.design;
+    const from = opened.get(`designs:${design.id}`);
     const write = () => {
       pieceSlot = undefined;
-      return store('designs', design.id, design, () => saveDesign(design));
+      return store('designs', design.id, design, () => saveDesign(design, from), from);
     };
     const edited = !!s.dirtyAt;
     return { id: design.id, edited, timer: setTimeout(write, edited ? 400 : 0), write };
@@ -176,13 +259,14 @@ export function startAutosave(): () => void {
     // switch to another project cannot lose it.
     const base =
       s.sessionBase && s.sessionBase !== p && s.sessionBase.id === p.id ? s.sessionBase : null;
+    const from = opened.get(`projects:${p.id}`);
     const toSave = projectToSave(s);
     const write = async () => {
       projectSlot = undefined;
       const doc = toSave();
       await Promise.all([
         base ? keepBase(base) : undefined,
-        store('projects', p.id, doc, () => saveProject(doc)),
+        store('projects', p.id, doc, () => saveProject(doc, from), from),
       ]);
     };
     return { id: p.id, edited: true, timer: setTimeout(write, 400), write };
@@ -194,6 +278,7 @@ export function startAutosave(): () => void {
     const s = useDesign.getState();
     // The store change schedules the next run, which sees the restored work.
     if (restore(s)) return;
+    noteOpened(s);
     const pd = [s.design, s.dirtyAt, started];
     const jd = [s.project, s.projectDirtyAt, started];
     if (held) {

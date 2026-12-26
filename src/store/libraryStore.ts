@@ -88,7 +88,9 @@ export const loadModelScene = (id: string) => stored_loadModelScene(id);
 export const holdModelScene = (id: string) => stored_holdModelScene(id);
 
 // ---- Designs (pieces) ------------------------------------------------------------------------------------------------
-export const saveDesign = (d: Design) => stored_saveDesign(d);
+/** With `base`, only over the version the piece was opened with; else `SaveClash` (audit 2026-12-24, P1-21). */
+export const saveDesign = (d: Design, base?: string) => stored_saveDesign(d, undefined, base);
+export { SaveClash } from '../persist/db';
 export const listDesigns = () => stored_listDesigns();
 export { readableDesign } from '../persist/db';
 export const loadDesign = (id: string) => stored_loadDesign(id);
@@ -96,7 +98,8 @@ export const deleteDesign = (id: string) => stored_deleteDesign(id);
 export const copyDesign = (id: string, name: string) => stored_copyDesign(id, name);
 
 // ---- Projects --------------------------------------------------------------------------------------------------------
-export const saveProject = (p: Project) => stored_saveProject(p);
+/** `base` as in `saveDesign`. */
+export const saveProject = (p: Project, base?: string) => stored_saveProject(p, undefined, base);
 export const listProjects = () => stored_listProjects();
 export const loadProject = (id: string) => stored_loadProject(id);
 export const deleteProject = (id: string) => stored_deleteProject(id);

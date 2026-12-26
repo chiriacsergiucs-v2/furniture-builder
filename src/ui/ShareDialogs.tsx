@@ -15,6 +15,7 @@ import type { Design } from '../core/types';
 import { saveDesign, saveTemplate } from '../store/libraryStore';
 import { online, useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
+import { useUi } from '../store/uiStore';
 import { appBase } from './appBase';
 import { Dialog } from './Dialogs';
 import { ErrorAlert } from './controls';
@@ -30,6 +31,34 @@ export function ShareLinkFor({ item }: { item: { table: LocalTable; id: string; 
   const [copied, setCopied] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState(0);
+  const [pictures, setPictures] = useState<string | null>(null);
+  // What the link does with the board pictures (ADR-325); unknown (offline, say) shows nothing.
+  useEffect(() => {
+    let live = true;
+    void online()
+      .then((c) => c.sharePictures(item.table, item.id))
+      .then((p) => {
+        if (!live) return;
+        setPictures(
+          !p.total
+            ? null
+            : !p.supported
+              ? t(
+                  'Its board pictures do not go with the link yet: the server needs an update. A copy opened from the link shows plain colours.',
+                )
+              : p.left
+                ? t(
+                    '{n|# board picture does|# board pictures do} not go with the link: not in your account yet, or too large together.',
+                    { n: p.left },
+                  )
+                : t('Its board pictures go with the link.'),
+        );
+      })
+      .catch(() => live && setPictures(null));
+    return () => {
+      live = false;
+    };
+  }, [item, round]);
   useEffect(() => {
     let live = true;
     (async () => {
@@ -98,6 +127,11 @@ export function ShareLinkFor({ item }: { item: { table: LocalTable; id: string; 
             'Anyone with the link can open a copy of the latest saved version. Your item never changes. Stop sharing turns a link off.',
           )}
         </p>
+        {pictures && (
+          <p className="hint" role="status">
+            {pictures}
+          </p>
+        )}
         {links === null ? (
           <p className="loading">{t('Loading…')}</p>
         ) : (
@@ -205,13 +239,28 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
   const b = view?.model.bounds;
   // One tap makes one copy, saved before it opens; a failed save is said here and the dialog stays (ADR-263).
   const saving = useRef(false);
+  // Closed while the pictures were on their way: nothing is saved or opened.
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const open = async () => {
     if (saving.current) return;
     saving.current = true;
+    setBusy(true);
     const item = state!.item!;
     const now = new Date().toISOString();
     try {
+      // Its board pictures first, so the copy shows with them (ADR-325); without them it still opens and says so.
+      const missing = await online()
+        .then((c) => c.takeSharePictures(opening, item.body))
+        .catch(() => 0);
+      if (closed.current) return;
       if (item.kind === 'design') {
         const copy = { ...(item.body as Design), id: newId(), updatedAt: now };
         await saveDesign(copy);
@@ -224,8 +273,17 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
         set({ opening: null });
         location.hash = '#catalog';
       }
+      if (missing)
+        useUi.getState().setNotice({
+          ok: false,
+          text: t(
+            '{n|# board picture|# board pictures} did not come with the link. The boards show plain colours.',
+            { n: missing },
+          ),
+        });
     } catch {
       saving.current = false;
+      setBusy(false);
       setSaveError(t('The copy could not be saved in this browser’s storage.'));
     }
   };
@@ -246,7 +304,12 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
             </button>
           )}
           {state?.item && view && (
-            <button type="button" className="btn primary" onClick={() => void open()}>
+            <button
+              type="button"
+              className={`btn primary${busy ? ' loading' : ''}`}
+              disabled={busy}
+              onClick={() => void open()}
+            >
               {t('Open a copy')}
             </button>
           )}

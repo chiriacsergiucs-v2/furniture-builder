@@ -1,4 +1,5 @@
 import {
+  SHARE_PICTURES_MAX,
   UserError,
   type AccountUser,
   type Backend,
@@ -26,6 +27,8 @@ export interface FakeServer {
   /** Requests left today; 0 = the daily limit is reached. Absent = no limit. */
   assistantLeft?: number;
   assistantUsage?: { day: string; count: number }[];
+  /** A server older than the 20261226 migration: links carry no pictures (ADR-325). */
+  noSharePictures?: boolean;
 }
 
 export const fakeServer = (): FakeServer => ({
@@ -197,6 +200,26 @@ export function fakeBackend(server: FakeServer = fakeServer()): Backend & { serv
             updatedAt: r.updatedAt,
           }
         : null;
+    },
+    async openSharePictures(shareId) {
+      net();
+      if (server.noSharePictures) return null;
+      const s = server.shares.get(shareId);
+      const r = s && !s.stoppedAt ? server.records.get(s.recordId) : undefined;
+      if (!s || !r || r.deletedAt) return [];
+      const text = JSON.stringify(r.body);
+      const pics = new Map<string, { body: unknown; size: number }>();
+      for (const x of server.records.values()) {
+        const pid = (x.body as { id?: string } | null)?.id;
+        if (x.owner === s.owner && x.kind === 'image' && !x.deletedAt && pid)
+          if (text.includes(`"id":"${pid}"`))
+            pics.set(pid, { body: structuredClone(x.body), size: JSON.stringify(x.body).length });
+      }
+      let total = 0;
+      return [...pics.values()]
+        .sort((a, b) => a.size - b.size)
+        .filter((p) => (total += p.size) <= SHARE_PICTURES_MAX)
+        .map((p) => p.body);
     },
     async deleteAccount() {
       const o = own();

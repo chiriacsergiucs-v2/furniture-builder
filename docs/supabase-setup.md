@@ -27,6 +27,8 @@ Open SQL editor and run every file in `supabase/migrations/` once, one at a time
 4. `20261223000000_limits.sql` — server limits from the 2026-12-23 security audit.
 5. `20261224000000_audit_fixes.sql` — fixes from the 2026-12-24 audit, including `my_assistant_usage`, which the app
    calls.
+6. `20261226000000_share_pictures.sql` — share links send the item's board pictures (ADR-325). The app works before it is
+   run: links then open without pictures, and the app says so. After it, links already made send pictures too.
 
 The same rules are tested on a local PostgreSQL with `bash tools/supabase/test-sql.sh`.
 

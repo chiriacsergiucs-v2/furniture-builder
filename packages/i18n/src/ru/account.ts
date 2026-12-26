@@ -120,6 +120,13 @@ export const ru_account = {
   'Share link: {name}': 'Ссылка для доступа: {name}',
   'Anyone with the link can open a copy of the latest saved version. Your item never changes. Stop sharing turns a link off.':
     'Любой, у кого есть ссылка, может открыть копию последней сохранённой версии. Ваш элемент не меняется. «Закрыть доступ» отключает ссылку.',
+  'Its board pictures go with the link.': 'Изображения плит передаются вместе со ссылкой.',
+  'Its board pictures do not go with the link yet: the server needs an update. A copy opened from the link shows plain colours.':
+    'Изображения плит пока не передаются со ссылкой: нужно обновить сервер. В копии, открытой по ссылке, будут обычные цвета.',
+  '{n|# board picture does|# board pictures do} not go with the link: not in your account yet, or too large together.':
+    '{n|# изображение плиты не передаётся|# изображения плит не передаются|# изображений плит не передаются} со ссылкой: их ещё нет в аккаунте или вместе они слишком большие.',
+  '{n|# board picture|# board pictures} did not come with the link. The boards show plain colours.':
+    '{n|# изображение плиты не пришло|# изображения плит не пришли|# изображений плит не пришли} по ссылке. Плиты показаны обычными цветами.',
   Copied: 'Скопировано',
   'Copy link': 'Копировать ссылку',
   'Make another link': 'Создать ещё одну ссылку',
