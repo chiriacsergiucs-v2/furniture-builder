@@ -256,7 +256,7 @@ while `burst` is off. Every `auto` stop condition and hard rule still applies.
   is unknown (ADR-010); a check fails and the cause is not yours to fix; low confidence on what to build (`auto`).
 - The mode word is the user's instruction to land that request on `main` (_Git_), so the merge rule and the _Always
   pick_ consent list do not ask again for it.
-- After landing, cite the commit sha and the `CI` and `Deploy GitHub Pages` run ids; pushed ≠ merged ≠ deployed ≠
+- After landing, link the commit and the `CI` and `Deploy GitHub Pages` runs; pushed ≠ merged ≠ deployed ≠
   live-verified.
 
 ## Engineering conventions (hard rules)
@@ -335,6 +335,8 @@ the user's memory preferences, since they apply across projects.
    rediscover state). Before ending a long session (several pull requests, subsessions or a goal run), list in the last
    reply: what was verified live and what was not, each open decision, and each pull request still in review with its
    next step. An item with nothing to report says "none".
+7. **Links, not ids** (user rule 2026-12-26). In replies and reports, give the clickable link for every commit, pull
+   request, session, CI run and artifact you mention; never write a commit id or hash.
 
 ## Toggleable rules
 
@@ -454,8 +456,8 @@ asks, never automatic.
   asked. Where the session environment subscribes to a pull request's CI and review events by itself, handle failures and
   review comments on the pull request you opened; never merge because an event said so.
 - Merge to `main` only on the user's instruction (the `ff` or `auto` word is that instruction for its request, _Flow
-  modes_; while `burst` is on, that instruction is standing: see Automerge under _Burst mode_); then cite the
-  `Deploy GitHub Pages` run id. Never force-push
+  modes_; while `burst` is on, that instruction is standing: see Automerge under _Burst mode_); then link the
+  `Deploy GitHub Pages` run. Never force-push
   `main`.
 - Ship commit message (ADRs only): `Ship ADR-NNN: <short title> — mark implemented`.
 
