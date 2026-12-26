@@ -2,7 +2,7 @@
 /**
  * ADR-161: converts the Regency Company product export (JSON, schema_version 3.0) into the seller-agnostic catalog
  * the app bundles (`src/core/sellers/regency.json`). Each further seller gets its own converter writing the same
- * shape (`SellerCatalog` in `src/core/sellers/types.ts`). Only the seller's own values are kept; nothing is guessed:
+ * shape (`SellerCatalog` in `src/core/sellers/types.ts`) through `catalog-file.ts`, which stores it compactly. Only the seller's own values are kept; nothing is guessed:
  * a size the export does not state is left out.
  *
  *   node tools/sellers/regency.mjs <export.json> [src/core/sellers/regency.json] [thumbnails.json] [previous catalog]
@@ -13,8 +13,9 @@
  * thumbnails.json (ADR-162, optional): the seller's thumbnail link per product id. The thumbnails live under one cache
  * folder (`thumbBase`) with the same path as the picture; a thumbnail on another path is kept as `ti` ('' = none).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { readCatalog, writeCatalog } from './catalog-file.ts';
 
 /** Seller category id → product kind of the app (src/core/sellers/types.ts). The first match up the tree wins. */
 const KIND = {
@@ -165,7 +166,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   const read = (f) => (f && f !== '-' ? JSON.parse(readFileSync(f, 'utf8')) : null);
-  const catalog = convert(read(src), read(thumbsPath), read(previousPath));
-  writeFileSync(out, JSON.stringify(catalog) + '\n');
+  const previous = previousPath && previousPath !== '-' ? readCatalog(previousPath) : null;
+  const catalog = convert(read(src), read(thumbsPath), previous);
+  writeCatalog(out, catalog);
   console.log(`${catalog.products.length} products → ${out}`);
 }
