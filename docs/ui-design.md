@@ -293,6 +293,11 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   Material open inside the Compose sheet at its full stop, in place of the sheet's body; × Close or Esc closes them
   and the sheet returns to half height. Desktop and the Projects page keep the modal.
 
+## Android app
+
+The Android build (ADR-322) has its own touch layer over these screens: see
+[android/navigation-and-editing.md](android/navigation-and-editing.md).
+
 ## 5. Rollout
 
 Shipped as one slice on `ccr-38ebfeec-gnv63w` because the tokens, components and screens share one stylesheet; each

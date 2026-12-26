@@ -14,6 +14,7 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
 - three + @react-three/fiber + drei, lazy-loaded (ADR-013, ADR-014)
 - Dexie 4 (IndexedDB), vite-plugin-pwa (ADR-012)
 - Node 24, pnpm 12, Vitest, ESLint + Prettier (ADR-053, the same tooling as reserv)
+- The same web app is also built as an Android app with Capacitor (ADR-322, `docs/android/`; audit A26-13)
 - Static site on GitHub Pages; offline core with no request until the user opts in to an online feature; no
   telemetry, analytics, remote AI or CDN (ADR-002, network rule replaced by ADR-126; the opt-in assistant reaches an AI model
   only through the backend, ADR-239)
@@ -289,7 +290,7 @@ while `burst` is off. Every `auto` stop condition and hard rule still applies.
 - Keyboard focus visible; no horizontal page scroll at 390 px.
 - No committed browser/E2E suite, refactors or polish unless the user asks (ADR-015, ADR-016). `pnpm browser:capture` is
   not a suite: it asserts nothing and runs only on request (toggle `browser-on-demand`).
-- No dependency with an unknown licence or telemetry. Lockfile committed; base path `/furniture-builder/`.
+- No dependency with an unknown licence or telemetry. Lockfile committed; base path `/furniture-builder/` (the Android build uses `/`, ADR-322; audit A26-13).
 - Never renumber ADR or F/N/D ids.
 
 ## Delivery (user rule 2026-10-23; R1 requirement ledger dropped by the user 2026-11-07)
