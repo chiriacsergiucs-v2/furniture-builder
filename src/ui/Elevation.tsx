@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type MouseEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
   changeKind,
   findInProduct,
@@ -47,7 +48,7 @@ import { useMediaQuery } from '../store/useMediaQuery';
 import type { Diagnostic, FurnitureModel, Material, Panel, SpaceOpening } from '../core/types';
 import { frontOutline } from '../core/shape';
 import { hingeSide } from '../core/clearance';
-import { boxIn, cardCorner, CountStepper } from './CountStepper';
+import { boxIn, cardCorner, CountStepper, useCountsDock } from './CountStepper';
 import { WallBehind } from './WallBehind';
 import { controlByLabel, openLens, OVERVIEW, useOutLens, usePhoneEditor } from './drawingTools';
 import { useView } from '../store/useView';
@@ -299,6 +300,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const selDimRef = useRef<SVGGElement>(null);
   const stepRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const countsDock = useCountsDock();
   const [tick, setTick] = useState(0);
   useLayoutEffect(() => {
     const fig = figRef.current;
@@ -898,14 +900,17 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
           </button>
         </div>
       )}
-      {selectedSpace && (
-        <CountStepper
-          ref={stepRef}
-          className="floating"
-          compact
-          style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
-        />
-      )}
+      {selectedSpace &&
+        (countsDock && !print ? (
+          createPortal(<CountStepper />, countsDock)
+        ) : (
+          <CountStepper
+            ref={stepRef}
+            className="floating"
+            compact
+            style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
+          />
+        ))}
     </figure>
   );
 }

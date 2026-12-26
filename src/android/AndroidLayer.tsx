@@ -5,7 +5,8 @@ import { codeLink, encodeCode } from '../core/shareCode';
 import { useDesign } from '../store/designStore';
 import { useEntered } from '../store/useEntered';
 import { useProblem } from '../store/problemStore';
-import { useTouchShell } from '../store/touchShell';
+import { SIDEWAYS, useTouchShell } from '../store/touchShell';
+import { useMediaQuery } from '../store/useMediaQuery';
 import { useUi } from '../store/uiStore';
 import { findInProduct } from '../core/design';
 import { selectionBox } from '../core/selectPath';
@@ -46,6 +47,9 @@ export function AndroidLayer() {
   const full = useTouchShell((s) => s.full);
   const zooming = useAway((s) => s.zooming);
   const mode = useUi((s) => s.mode);
+  // Upright only: a phone held sideways has no height to give the quick counts.
+  const sideways = useMediaQuery(SIDEWAYS);
+  const setCountsDock = useTouchShell((s) => s.setCountsDock);
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
@@ -85,6 +89,10 @@ export function AndroidLayer() {
     <>
       {tools && createPortal(<ViewButtons />, tools)}
       {stage && mode === 'compose' && createPortal(<AdjustBar />, stage)}
+      {stage &&
+        mode === 'compose' &&
+        !sideways &&
+        createPortal(<div ref={setCountsDock} className="android-counts" />, stage)}
       <Bubble />
       <MeasureLines />
       <OutgoingDialog />

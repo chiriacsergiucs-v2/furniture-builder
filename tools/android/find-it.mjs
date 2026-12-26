@@ -323,6 +323,19 @@ const SECTIONS = {
     );
     p.check('its longer row fits', cut === 0, `${cut} do not`);
     await p.shot('hanging');
+    // G-749: the quick counts stand under the drawing, not over a piece, with fingers' buttons.
+    const docked = p.page.locator('.android-counts .count-stepper');
+    p.check('the quick counts dock under the drawing', await docked.isVisible());
+    const small = await docked.locator('.cs-counter button').evaluateAll(
+      (all) => all.filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.width < 47.5 || r.height < 47.5;
+      }).length,
+    );
+    p.check('their − and + are 48 px', small === 0, `${small} smaller`);
+    const under = await docked.boundingBox();
+    const drawn = await front.boundingBox();
+    p.check('and cover nothing of the front view', !!under && !!drawn && under.y >= drawn.y + drawn.height - 1);
     const y0 = await centre(wall);
     await p.fingers.drag(y0, [y0[0], y0[1] + 40]);
     await p.wait(400);

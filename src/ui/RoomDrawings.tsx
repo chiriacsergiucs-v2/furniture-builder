@@ -12,7 +12,8 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
-import { boxIn, cardCorner, CountStepper } from './CountStepper';
+import { createPortal } from 'react-dom';
+import { boxIn, cardCorner, CountStepper, useCountsDock } from './CountStepper';
 import {
   DRAG_STEP,
   isLocked,
@@ -1316,6 +1317,7 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
   const anchorRef = useRef<SVGRectElement>(null);
   const selDimsRef = useRef<SVGGElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const countsDock = useCountsDock();
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const [tick, setTick] = useState(0);
   useLayoutEffect(() => {
@@ -1600,14 +1602,17 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
           />
         )}
       </svg>
-      {at && (
-        <CountStepper
-          ref={cardRef}
-          className="floating"
-          compact
-          style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
-        />
-      )}
+      {at &&
+        (countsDock ? (
+          createPortal(<CountStepper />, countsDock)
+        ) : (
+          <CountStepper
+            ref={cardRef}
+            className="floating"
+            compact
+            style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
+          />
+        ))}
     </figure>
   );
 }
