@@ -6,7 +6,9 @@
  * ADR-168); a template with none of them stays version 1. Since schemaVersion 3 (ADR-204) it keeps the run handles
  * and sinks (ADR-125) over template refs, the project's display-only 3D models (ADR-208: offset and placement over
  * refs) and (ADR-205) each piece's clearance zones (ADR-073); a template without them stays version 1 or 2. Also at
- * version 3 (ADR-209), the run requests over template refs, with new ids when the template is used.
+ * version 3 (ADR-209), the run requests over template refs, with new ids when the template is used. Since schemaVersion
+ * 5 (ADR-323) it keeps the hobs (ADR-205), common tops and bottoms (ADR-165), shared sides (ADR-190) and worktop
+ * corner joints (ADR-205) over template refs.
  */
 import { t as tx } from '@furniture-builder/i18n';
 import { DEFAULT_KERF, newId, validateDesign } from './design';
@@ -15,13 +17,17 @@ import { planRuns } from './projectWorktops';
 import { removeProjectItem } from './projectMove';
 import {
   PROJECT_SCHEMA,
+  type CommonPanel,
   type DefinitionList,
   type Project,
   type QuarterTurn,
   type RunHandle,
+  type RunHob,
   type RunRequest,
   type RunSettings,
   type RunSink,
+  type SharedSides,
+  type WorktopJoint,
 } from './projectDoc';
 import { validateProject } from './projectValidate';
 import { type Placement } from './placement';
@@ -63,11 +69,11 @@ interface TemplateItem {
 /**
  * 1 = ADR-060; 2 = variables, bindings and connections (ADR-170); 3 = run handles and sinks (ADR-204), connection
  * kinds and wall connections (ADR-207), 3D models (ADR-208), item clearance zones (ADR-205) and the project's
- * seller items (ADR-210); 4 = definition lists and the pieces' links to them (ADR-307). An older app refuses a version
- * it does not know.
+ * seller items (ADR-210); 4 = definition lists and the pieces' links to them (ADR-307); 5 = hobs, common tops and
+ * bottoms, shared sides and worktop joints (ADR-323). An older app refuses a version it does not know.
  */
-export const TEMPLATE_SCHEMA = 4 as const;
-type TemplateSchemaVersion = 1 | 2 | 3 | typeof TEMPLATE_SCHEMA;
+export const TEMPLATE_SCHEMA = 5 as const;
+type TemplateSchemaVersion = 1 | 2 | 3 | 4 | typeof TEMPLATE_SCHEMA;
 /** The version that first stores variables, bindings and connections (ADR-170). */
 const VARS_SINCE = 2;
 /** The version that first stores run handles and sinks (ADR-204), connection kinds and wall connections (ADR-207). */
@@ -75,6 +81,8 @@ export const TEMPLATE_RUN_EXTRAS = 3;
 const RUN_EXTRAS_SINCE = TEMPLATE_RUN_EXTRAS;
 /** The version that first stores definition lists and the pieces' links to them (ADR-307). */
 const LISTS_SINCE_T = 4;
+/** The version that first stores hobs, common tops and bottoms, shared sides and worktop joints (ADR-323). */
+const JOINED_SINCE = 5;
 
 /** A display-only 3D model kept in a template (ADR-208): a project's model item with an offset; `ref` is its id. */
 interface TemplateModel {
@@ -93,6 +101,13 @@ interface TemplateModel {
 type TemplateRunHandle = Omit<RunHandle, 'id'>;
 /** A sink kept in a template (ADR-204): `baseId` is a template ref; a new id is given on use. */
 type TemplateSink = Omit<RunSink, 'id'>;
+/** A hob kept in a template (ADR-323), like a sink. */
+type TemplateHob = Omit<RunHob, 'id'>;
+/** A common top or bottom and shared sides kept in a template (ADR-323): `itemIds` are template refs. */
+type TemplateCommon = Omit<CommonPanel, 'id'>;
+type TemplateShared = Omit<SharedSides, 'id'>;
+/** A worktop corner joint kept in a template (ADR-323): `a` and `b` are run-part keys over template refs. */
+type TemplateJoint = Omit<WorktopJoint, 'id'>;
 
 /** A connection in a template, over template refs (ADR-168); its kind and wall since version 3 (ADR-207). */
 interface TemplateConnection {
@@ -133,7 +148,32 @@ export interface ProjectTemplate {
   models?: TemplateModel[];
   /** The project's own seller items (schemaVersion 3, ADR-210). */
   sellerItems?: SellerItem[];
+  /** Hobs over base units (ADR-205), over template refs (schemaVersion 5, ADR-323). */
+  hobs?: TemplateHob[];
+  /** Common tops and bottoms (ADR-165), over template refs (schemaVersion 5, ADR-323). */
+  common?: TemplateCommon[];
+  /** Neighbours sharing one side (ADR-190), over template refs (schemaVersion 5, ADR-323). */
+  sharedSides?: TemplateShared[];
+  /** Worktop corner joints (ADR-205), run-part keys over template refs (schemaVersion 5, ADR-323). */
+  worktopJoints?: TemplateJoint[];
 }
+
+/** Sinks or hobs (ADR-204, ADR-323) with new ids and their base mapped through `ids`; one over a gone base goes. */
+const remapCutouts = (
+  list: readonly TemplateSink[] | undefined,
+  ids: ReadonlyMap<string, string>,
+): RunSink[] =>
+  (list ?? [])
+    .filter((c) => ids.has(c.baseId))
+    .map((c) => ({
+      id: newId(),
+      baseId: ids.get(c.baseId)!,
+      w: c.w,
+      d: c.d,
+      // Where the cut-out is (ADR-209).
+      ...(c.x !== undefined ? { x: c.x } : {}),
+      ...(c.z !== undefined ? { z: c.z } : {}),
+    }));
 
 /**
  * Run handles and sinks with their piece ids mapped through `ids` (ADR-204): ids not mapped (pieces not there any
@@ -155,18 +195,7 @@ export function remapRunExtras(
       ...(rh.own ? { own: map(rh.own) } : {}),
     }))
     .filter((rh) => rh.from.length);
-  const out = (sinks ?? [])
-    .filter((sk) => ids.has(sk.baseId))
-    .map((sk) => ({
-      id: newId(),
-      baseId: ids.get(sk.baseId)!,
-      w: sk.w,
-      d: sk.d,
-      // Where the cut-out is (ADR-209).
-      ...(sk.x !== undefined ? { x: sk.x } : {}),
-      ...(sk.z !== undefined ? { z: sk.z } : {}),
-    }));
-  return { runHandles, sinks: out };
+  return { runHandles, sinks: remapCutouts(sinks, ids) };
 }
 
 /**
@@ -194,6 +223,49 @@ export function remapRunKey(key: string, ids: ReadonlyMap<string, string>): stri
   if (!from.length || mapped.some((id) => id === undefined)) return null;
   return `${key.slice(0, bar)}|${mapped.join(',')}`;
 }
+
+/**
+ * Hobs, common tops and bottoms, shared sides and worktop joints with new ids and their pieces mapped through `ids`
+ * (ADR-323). As `pruneCommon` and `pruneShared` do, a piece not mapped leaves its panel, and one left with fewer than
+ * two goes; a joint goes when one of its worktops names a piece not mapped.
+ */
+export function remapJoined(
+  from: Pick<ProjectTemplate, 'hobs' | 'common' | 'sharedSides' | 'worktopJoints'>,
+  ids: ReadonlyMap<string, string>,
+): {
+  hobs: RunHob[];
+  common: CommonPanel[];
+  sharedSides: SharedSides[];
+  worktopJoints: WorktopJoint[];
+} {
+  const map = (xs: readonly string[]) =>
+    xs.map((x) => ids.get(x)).filter((x): x is string => x !== undefined);
+  return {
+    hobs: remapCutouts(from.hobs, ids),
+    common: (from.common ?? [])
+      .map((c) => ({ id: newId(), kind: c.kind, itemIds: map(c.itemIds) }))
+      .filter((c) => c.itemIds.length >= 2),
+    sharedSides: (from.sharedSides ?? [])
+      .map((s) => ({ id: newId(), itemIds: map(s.itemIds) }))
+      .filter((s) => s.itemIds.length >= 2),
+    worktopJoints: (from.worktopJoints ?? []).flatMap((j) => {
+      const a = remapRunKey(j.a, ids),
+        b = remapRunKey(j.b, ids);
+      return a && b
+        ? [{ id: newId(), a, b, kind: j.kind, ...(j.through ? { through: j.through } : {}) }]
+        : [];
+    }),
+  };
+}
+
+/** The pieces under the worktops the joints name (ADR-323): their runs are planned along the side walls too. */
+export const jointPieces = (joints: readonly Pick<WorktopJoint, 'a' | 'b'>[]): string[] =>
+  joints.flatMap((j) => [j.a, j.b].flatMap((k) => k.slice(k.indexOf('|') + 1).split(',')));
+
+const withoutId = <T extends { id: string }>({ id: _id, ...rest }: T): Omit<T, 'id'> => {
+  void _id;
+  return rest;
+};
 
 const remapKeys = (keys: readonly string[], ids: ReadonlyMap<string, string>) =>
   keys.map((k) => remapRunKey(k, ids)).filter((k): k is string => k !== null);
@@ -239,6 +311,12 @@ export function templateFromProject(
   });
   // Run requests over template refs (ADR-209): ones over pieces no longer there are dropped.
   const runRequests = remapRunRequests(p.runRequests, refs);
+  // Hobs, common tops and bottoms, shared sides and worktop joints over template refs need version 5 (ADR-323).
+  const joined = remapJoined(p, refs);
+  const hobs = joined.hobs.map(withoutId);
+  const common = joined.common.map(withoutId);
+  const sharedSides = joined.sharedSides.map(withoutId);
+  const worktopJoints = joined.worktopJoints.map(withoutId);
   const models: TemplateModel[] = (p.models ?? []).map((m) => ({
     ref: m.id,
     modelId: m.modelId,
@@ -251,21 +329,26 @@ export function templateFromProject(
   }));
   return {
     kind: 'project-template',
+    // The lowest version that stores what the template holds: hobs, common tops and bottoms, shared sides or worktop
+    // joints need version 5 (ADR-323); definition lists version 4 (ADR-307).
     // Run handles, sinks, connection kinds, 3D models or item zones need version 3 (ADR-204, ADR-207, ADR-208,
     // ADR-205); variables, bindings or connections version 2 (ADR-170); without them an older app can still read it.
-    schemaVersion: lists
-      ? TEMPLATE_SCHEMA
-      : runHandles.length ||
-          sinks.length ||
-          runRequests.length ||
-          connections?.some((c) => c.kind) ||
-          models.length ||
-          zoned ||
-          p.sellerItems?.length
-        ? RUN_EXTRAS_SINCE
-        : variables || connections?.length || bound
-          ? VARS_SINCE
-          : 1,
+    schemaVersion:
+      hobs.length || common.length || sharedSides.length || worktopJoints.length
+        ? JOINED_SINCE
+        : lists
+          ? LISTS_SINCE_T
+          : runHandles.length ||
+              sinks.length ||
+              runRequests.length ||
+              connections?.some((c) => c.kind) ||
+              models.length ||
+              zoned ||
+              p.sellerItems?.length
+            ? RUN_EXTRAS_SINCE
+            : variables || connections?.length || bound
+              ? VARS_SINCE
+              : 1,
     id: newId(),
     name,
     description: opts.description ?? '',
@@ -292,6 +375,10 @@ export function templateFromProject(
     ...(runRequests.length ? { runRequests } : {}),
     ...(models.length ? { models } : {}),
     ...(p.sellerItems?.length ? { sellerItems: structuredClone(p.sellerItems) } : {}),
+    ...(hobs.length ? { hobs } : {}),
+    ...(common.length ? { common } : {}),
+    ...(sharedSides.length ? { sharedSides } : {}),
+    ...(worktopJoints.length ? { worktopJoints } : {}),
     ...(p.runParts?.length || p.runSettings
       ? {
           runRecipe: {
@@ -339,6 +426,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
   const extras = remapRunExtras(t.runHandles, t.sinks, ids);
   const runRequests = remapRunRequests(t.runRequests, ids);
   const models = templateModels(t.models, ids);
+  const joined = remapJoined(t, ids);
   // A room can hold what only a later project version stores, such as a painted wall (audit P1-03).
   const extended =
     !!t.room ||
@@ -350,6 +438,10 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     extras.sinks.length ||
     runRequests.length ||
     models.length ||
+    joined.hobs.length ||
+    joined.common.length ||
+    joined.sharedSides.length ||
+    joined.worktopJoints.length ||
     t.sellerItems?.length;
   const base: Project = {
     // Linked copies, angled pieces, bindings, connections, run handles and sinks need the project version that stores
@@ -370,6 +462,10 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     ...(runRequests.length ? { runRequests } : {}),
     ...(models.length ? { models } : {}),
     ...(t.sellerItems?.length ? { sellerItems: structuredClone(t.sellerItems) } : {}),
+    ...(joined.hobs.length ? { hobs: joined.hobs } : {}),
+    ...(joined.common.length ? { common: joined.common } : {}),
+    ...(joined.sharedSides.length ? { sharedSides: joined.sharedSides } : {}),
+    ...(joined.worktopJoints.length ? { worktopJoints: joined.worktopJoints } : {}),
   };
   if (!t.runRecipe) return t.variables?.length ? applyBindings(base) : base;
   const removed = remapKeys(t.runRecipe.removed ?? [], ids);
@@ -378,7 +474,11 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     runSettings: { ...t.runRecipe.settings },
     ...(removed.length ? { runPartsRemoved: removed } : {}),
   };
-  const planned = { ...withSettings, runParts: planRuns(withSettings).parts };
+  // A joint needs both its worktops, also the one along a side wall (ADR-323).
+  const planned = {
+    ...withSettings,
+    runParts: planRuns(withSettings, { sidesOf: jointPieces(joined.worktopJoints) }).parts,
+  };
   // Bound sizes take their variables' values at once (ADR-166).
   return t.variables?.length ? applyBindings(planned) : planned;
 }
@@ -445,12 +545,15 @@ export function validateProjectTemplate(t: unknown): string[] {
   const errs: string[] = [];
   if (
     t.kind !== 'project-template' ||
-    ![1, VARS_SINCE, RUN_EXTRAS_SINCE, TEMPLATE_SCHEMA].includes(t.schemaVersion as number)
+    ![1, VARS_SINCE, RUN_EXTRAS_SINCE, LISTS_SINCE_T, TEMPLATE_SCHEMA].includes(
+      t.schemaVersion as number,
+    )
   )
     errs.push(tx('Not a project template'));
   const v2 = typeof t.schemaVersion === 'number' && t.schemaVersion >= VARS_SINCE;
   const v3 = typeof t.schemaVersion === 'number' && t.schemaVersion >= RUN_EXTRAS_SINCE;
   const v4 = typeof t.schemaVersion === 'number' && t.schemaVersion >= LISTS_SINCE_T;
+  const v5 = typeof t.schemaVersion === 'number' && t.schemaVersion >= JOINED_SINCE;
   const listIds = new Set(
     Array.isArray(t.definitionLists)
       ? t.definitionLists
@@ -645,6 +748,36 @@ export function validateProjectTemplate(t: unknown): string[] {
   // The project's own seller items (ADR-210): version 3; each item is checked on the project the template makes.
   if (t.sellerItems !== undefined && (!v3 || !Array.isArray(t.sellerItems)))
     errs.push(tx('Seller items need template schemaVersion {v}', { v: RUN_EXTRAS_SINCE }));
+  // Hobs, common tops and bottoms, shared sides and worktop joints (ADR-323): version 5, every piece a template item;
+  // the rest of their shape is checked on the project the template makes.
+  if (t.hobs !== undefined) {
+    if (!v5 || !Array.isArray(t.hobs))
+      errs.push(tx('Hobs need template schemaVersion {v}', { v: JOINED_SINCE }));
+    else
+      for (const hb of t.hobs)
+        if (!isObj(hb) || typeof hb.baseId !== 'string' || !refs.has(hb.baseId))
+          errs.push(tx('Invalid template hob'));
+  }
+  const joinsItems = (c: unknown) =>
+    isObj(c) && allRefs(c.itemIds) && (c.itemIds as string[]).length >= 2;
+  if (t.common !== undefined) {
+    if (!v5 || !Array.isArray(t.common))
+      errs.push(tx('Common tops and bottoms need template schemaVersion {v}', { v: JOINED_SINCE }));
+    else if (!t.common.every(joinsItems)) errs.push(tx('Invalid template common top or bottom'));
+  }
+  if (t.sharedSides !== undefined) {
+    if (!v5 || !Array.isArray(t.sharedSides))
+      errs.push(tx('Shared sides need template schemaVersion {v}', { v: JOINED_SINCE }));
+    else if (!t.sharedSides.every(joinsItems)) errs.push(tx('Invalid template shared sides'));
+  }
+  if (t.worktopJoints !== undefined) {
+    const same = new Map([...refs].map((r) => [r, r]));
+    const overItems = (k: unknown) => typeof k === 'string' && remapRunKey(k, same) !== null;
+    if (!v5 || !Array.isArray(t.worktopJoints))
+      errs.push(tx('Worktop joints need template schemaVersion {v}', { v: JOINED_SINCE }));
+    else if (!t.worktopJoints.every((j) => isObj(j) && overItems(j.a) && overItems(j.b)))
+      errs.push(tx('Invalid template worktop joint'));
+  }
   const rr = t.runRecipe;
   if (rr !== undefined) {
     const s = isObj(rr) ? rr.settings : null;
