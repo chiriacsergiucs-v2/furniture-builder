@@ -257,7 +257,7 @@ export function MixCardFrame({
 }
 
 /** The Refine answers both fills ask, kept as typed. */
-interface RefineAnswers {
+export interface RefineAnswers {
   minWidth: string;
   maxWidth: string;
   baseHeight: string;
@@ -268,6 +268,7 @@ interface RefineAnswers {
   door: string;
   wallRow: WallRow;
   wallHeight: string;
+  /** Tall cabinet height and wall cabinet depth (ADR-204). */
   tallHeight: string;
   wallDepth: string;
 }

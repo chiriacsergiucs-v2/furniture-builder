@@ -1220,12 +1220,6 @@ export const useDesign = create<State>((rawSet, get) => {
       if (!p) return null;
       return commitProject({ ...next, id: p.id }, t('Restore a version'));
     },
-    takeSessionBase: () => {
-      const { sessionBase, project } = get();
-      if (!sessionBase || !project || project === sessionBase) return null;
-      set({ sessionBase: null });
-      return sessionBase;
-    },
     ...runActions(h),
     ...roomActions(h),
     unlockKit: () => {
@@ -1544,3 +1538,6 @@ export const useDesign = create<State>((rawSet, get) => {
     },
   };
 });
+
+/** Clear the notice, so one left by an earlier action is not read as the next action's refusal (ADR-244). */
+export const clearNotice = (): void => useDesign.setState({ notice: null });

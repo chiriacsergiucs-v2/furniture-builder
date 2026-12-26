@@ -110,7 +110,7 @@ export interface State {
   projectFutureNames: string[];
   /**
    * The project as it was opened, until its first change (ADR-123, G-155): kept as a "When opened" version then.
-   * Taken (and cleared) by `takeSessionBase`.
+   * Taken (and cleared) by the autosave.
    */
   sessionBase: Project | null;
   /**
@@ -425,8 +425,6 @@ export interface State {
   insertTemplate: (t: ProjectTemplate) => string[];
   /** Put a restored version's content in place of the open project (ADR-123); one undo step. Returns why it was refused, if it was. */
   restoreProjectTo: (p: Project) => string | null;
-  /** The opened project, once, if it changed since opening (ADR-123, G-155); null otherwise. */
-  takeSessionBase: () => Project | null;
   /** Put a style on the pieces a finish scope reaches (ADR-123); one undo step. */
   applyStyle: (
     id: string,

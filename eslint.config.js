@@ -11,6 +11,13 @@ const DEEP = {
   regex: '^@furniture-builder/[^/]+/(src|tests)(/|$)|(^|/)packages/',
   message: 'Import a workspace package by its name and exports, not its files (ADR-279).',
 };
+// The web build ships none of the Android app's code (ADR-322): outside src/android nothing imports it or its bridge
+// statically. src/main.tsx loads it with a dynamic import, which this rule does not cover.
+const NO_ANDROID = {
+  regex: '^(\\.\\.?/)+android(/|$)|^@furniture-builder/android-bridge(/|$)',
+  message:
+    'Only src/android imports the Android app and its bridge; src/main.tsx loads it dynamically (ADR-322).',
+};
 const CORE = [
   {
     regex: '^(\\.\\./)+(store|ui|persist|viewer|online)(/|$)',
@@ -21,6 +28,7 @@ const CORE = [
     message: 'src/core imports no framework, 3D, storage or online package (ADR-219).',
   },
   DEEP,
+  NO_ANDROID,
 ];
 // prettier-ignore
 const MODEL = ['geometry', 'cabinet', 'build', 'panel', 'panelset', 'frame', 'shape', 'corner', 'desk', 'rules', 'clearance', 'cutlist', 'materials'];
@@ -43,7 +51,7 @@ const ANDROID_BRIDGE = {
   regex: '^(?!\\./|@capacitor/core$)',
   message: 'The Android bridge imports only its own files and @capacitor/core (ADR-279, ADR-322).',
 };
-const APP = [DEEP];
+const APP = [DEEP, NO_ANDROID];
 // The 3D viewer imports nothing from src/ui (ADR-230): ui pieces come in as render props.
 const VIEWER = {
   regex: '^(\\.\\./)+ui(/|$)',
@@ -91,6 +99,7 @@ export default tseslint.config(
     files: ['src/*.{ts,tsx}', 'src/{ui,store,persist,viewer,online,android}/**/*.{ts,tsx}'],
     rules: restrict(APP),
   },
+  { files: ['src/android/**/*.{ts,tsx}'], rules: restrict([DEEP]) },
   { files: ['src/viewer/**/*.{ts,tsx}'], rules: restrict([...APP, VIEWER]) },
   { files: ['src/shared/**/*.{ts,tsx}'], rules: restrict([...APP, SHARED]) },
   { files: ['src/persist/**/*.{ts,tsx}'], rules: restrict([...APP, PERSIST]) },

@@ -16,8 +16,6 @@ import {
   suggestMixes,
   type Mix,
   type WallIssue,
-  type TallPosition,
-  type WallRow,
   type WallInput,
 } from '../core/wallfill';
 import { saveProject } from '../store/libraryStore';
@@ -37,6 +35,7 @@ import {
   opt,
   useFillSteps,
   WidthDepthFields,
+  type RefineAnswers,
 } from './fillParts';
 
 type StepId = 'wall' | 'mixes' | 'refine';
@@ -47,26 +46,13 @@ const STEPS: { id: StepId; label: string }[] = [
 ];
 
 /** What the user typed, kept as text so a wrong entry shows as a problem instead of vanishing (ADR-008). */
-interface Form {
+interface Form extends RefineAnswers {
   width: string;
   depth: string;
   height: string;
   tallDepth: string;
-  minWidth: string;
-  maxWidth: string;
-  baseHeight: string;
   pieces: string;
-  tallCount: string;
-  tallPosition: TallPosition | 'auto';
-  shelves: string;
-  drawers: string;
-  door: string;
   equalFronts: string;
-  wallRow: WallRow;
-  wallHeight: string;
-  /** Tall cabinet height and wall cabinet depth (ADR-204). */
-  tallHeight: string;
-  wallDepth: string;
 }
 
 const START: Form = {

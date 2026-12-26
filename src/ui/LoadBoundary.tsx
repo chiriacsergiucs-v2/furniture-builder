@@ -1,11 +1,11 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { t } from '@furniture-builder/i18n';
 
-/** Says that a part of the app did not load, with the one way to get it: a reload. */
-export function LoadFailed({ toast }: { toast?: boolean }) {
+/** Says that a part of the app did not load (or `message`), with the one way to get it: a reload. */
+export function LoadFailed({ toast, message }: { toast?: boolean; message?: string }) {
   return (
     <div className={toast ? 'toast' : 'alert error'} role="alert">
-      <span>{t('This part of the app could not be loaded.')}</span>{' '}
+      <span>{message ?? t('This part of the app could not be loaded.')}</span>{' '}
       <button type="button" className="btn sm" onClick={() => window.location.reload()}>
         {t('Reload')}
       </button>
@@ -13,14 +13,27 @@ export function LoadFailed({ toast }: { toast?: boolean }) {
   );
 }
 
-class Boundary extends Component<{ children: ReactNode; toast?: boolean }, { failed: boolean }> {
+class Boundary extends Component<
+  { children: ReactNode; toast?: boolean; message?: string },
+  { failed: boolean }
+> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   render() {
-    return this.state.failed ? <LoadFailed toast={this.props.toast} /> : this.props.children;
+    const { toast, message, children } = this.props;
+    return this.state.failed ? <LoadFailed toast={toast} message={message} /> : children;
   }
+}
+
+/** Around the whole app: an error while drawing a screen says so instead of leaving the page blank (A-ARCH-2). */
+export function AppBoundary({ children }: { children: ReactNode }) {
+  return (
+    <Boundary message={t('The app stopped because of an error. Reload it to continue.')}>
+      {children}
+    </Boundary>
+  );
 }
 
 /**

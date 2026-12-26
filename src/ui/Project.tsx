@@ -2442,5 +2442,3 @@ function RoomSection({ open }: { open: boolean }) {
 
 import { WalkWalls, WallTools } from './RoomWalls';
 import { placementOptions } from './placementOptions';
-
-export * from './RoomDrawings';

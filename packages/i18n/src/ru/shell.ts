@@ -2,6 +2,8 @@
 export const ru_shell = {
   // App shell
   'This part of the app could not be loaded.': 'Не удалось загрузить эту часть приложения.',
+  'The app stopped because of an error. Reload it to continue.':
+    'Приложение остановилось из-за ошибки. Перезагрузите его, чтобы продолжить.',
   Reload: 'Перезагрузить',
   '3D preview is not available in this browser. The front view and parts list still work.':
     '3D-просмотр недоступен в этом браузере. Вид спереди и список деталей по-прежнему работают.',
