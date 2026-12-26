@@ -272,8 +272,9 @@ export function planRuns(
   /**
    * `sides`: plan the runs along the side walls too (ADR-205: the user asked, Suggest). Without it a side-wall run gets
    * parts only when it already has some or the user asked for one of its worktops, so existing run parts never change.
+   * `sidesOf`: pieces whose side-wall runs are planned all the same (ADR-323: the worktops a template's joints name).
    */
-  opts: { sides?: boolean } = {},
+  opts: { sides?: boolean; sidesOf?: readonly string[] } = {},
 ): {
   parts: RunPart[];
   notes: string[];
@@ -287,6 +288,7 @@ export function planRuns(
   const notes: string[] = [];
   const requests = project.runRequests ?? [];
   const had = new Set([
+    ...(opts.sidesOf ?? []),
     ...(project.runParts ?? []).flatMap((rp) => rp.from ?? []),
     ...requests.filter((r) => r.kind !== 'filler').flatMap((r) => r.from),
   ]);

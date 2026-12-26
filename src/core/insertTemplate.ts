@@ -2,13 +2,16 @@
  * Insert a project template into an open project (ADR-123, research "paste ensemble"). The template's pieces join
  * the project as fresh copies with new ids (ADR-011): relative positions and placements are kept, linked copies get
  * new link ids so they never join the project's own links (ADR-111), and the template's run-part recipe applies when
- * the project has none of its own (ADR-060). Overlaps are left to the project checks (ADR-008).
+ * the project has none of its own (ADR-060). The project keeps its own settings and saw
+ * kerf (ADR-323). Overlaps are left to the project checks (ADR-008).
  */
 import { newId } from './design';
 import { placedBounds } from './projectPlace';
-import { type Project, type ProjectItem } from './projectDoc';
+import { type Project, type ProjectItem, type RunPart, type WorktopJoint } from './projectDoc';
 import { withSettings } from './projectSettings';
 import {
+  jointPieces,
+  remapJoined,
   remapRunExtras,
   remapRunKey,
   remapRunRequests,
@@ -16,7 +19,9 @@ import {
   templateModels,
   type ProjectTemplate,
 } from './projectTemplate';
+import { planRuns, runPartKey } from './projectWorktops';
 import type { Mm } from './types';
+import { applyBindings } from './variables';
 
 interface InsertResult {
   project: Project;
@@ -46,6 +51,18 @@ function insertPoint(project: Project): { x: Mm; z: Mm } {
 export function keptVariables(project: Project, t: ProjectTemplate): string[] {
   const have = new Set((project.variables ?? []).map((v) => v.name.toLowerCase()));
   return (t.variables ?? []).filter((v) => have.has(v.name.toLowerCase())).map((v) => v.name);
+}
+
+/**
+ * The worktops `joints` name, planned at the sizes the bindings give the pieces. One that is no longer made as it was in
+ * the template (its run now continues over a piece of the project) is left out; the corner check then asks for a joint.
+ */
+function jointWorktops(project: Project, joints: readonly WorktopJoint[]): RunPart[] {
+  if (!joints.length) return [];
+  const keys = new Set(joints.flatMap((j) => [j.a, j.b]));
+  return planRuns(applyBindings(project), { sidesOf: jointPieces(joints) }).parts.filter((rp) =>
+    keys.has(runPartKey(rp)),
+  );
 }
 
 /** The project with `t`'s pieces added, the block's left-back corner at `at` (default `insertPoint`). */
@@ -96,6 +113,8 @@ export function insertTemplate(
   const extras = remapRunExtras(t.runHandles, t.sinks, ids);
   // Its run requests too, over the new piece ids (ADR-209).
   const runRequests = remapRunRequests(t.runRequests, ids);
+  // Its hobs, common tops and bottoms, shared sides and worktop joints too (ADR-323).
+  const joined = remapJoined(t, ids);
   // The template's 3D models join too (ADR-208), with new ids; one on a piece follows that piece.
   const models = templateModels(t.models, ids, ax - ox, az - oz);
   const recipe = t.runRecipe;
@@ -121,6 +140,18 @@ export function insertTemplate(
       ? { runRequests: [...(project.runRequests ?? []), ...runRequests] }
       : {}),
     ...(models.length ? { models: [...(project.models ?? []), ...models] } : {}),
+    ...(joined.hobs.length ? { hobs: [...(project.hobs ?? []), ...joined.hobs] } : {}),
+    ...(joined.common.length ? { common: [...(project.common ?? []), ...joined.common] } : {}),
+    ...(joined.sharedSides.length
+      ? { sharedSides: [...(project.sharedSides ?? []), ...joined.sharedSides] }
+      : {}),
+    ...(joined.worktopJoints.length
+      ? { worktopJoints: [...(project.worktopJoints ?? []), ...joined.worktopJoints] }
+      : {}),
   };
+  // A joint lives only while both its worktops do, and a refresh plans no run along a side wall that has no parts yet:
+  // the worktops the joints name join with the pieces (ADR-323).
+  const tops = jointWorktops(next, joined.worktopJoints);
+  if (tops.length) next.runParts = [...(next.runParts ?? []), ...tops];
   return { project: next, ids: items.map((i) => i.id), kept, droppedWalls };
 }

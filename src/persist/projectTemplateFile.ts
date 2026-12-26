@@ -17,7 +17,11 @@ import { t } from '@furniture-builder/i18n';
 export const projectTemplateFile = async (t: ProjectTemplate) =>
   withPictures(
     await withModels(t),
-    t.items.map((i) => i.design),
+    [
+      ...t.items.map((i) => i.design),
+      // The project settings' boards (ADR-323).
+      { materials: [t.settings?.body, t.settings?.front, t.settings?.back].filter((m) => !!m) },
+    ],
   );
 
 type ProjectTemplateImport =
