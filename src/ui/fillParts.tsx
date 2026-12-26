@@ -208,9 +208,10 @@ export function useFillSteps<S extends string, I extends { message: string }>({
       step === 'refine' && !applied ? suggest() : go(step === 'refine' ? 'mixes' : back),
     submit: step === 'mixes' ? t('Refine') : step === 'refine' ? t('Suggest again') : label,
   });
-  const openMix = async (open: () => void | Promise<void>) => {
+  // `open` answers false when the user stayed where they were: the dialog stays too.
+  const openMix = async (open: () => Promise<void | false>) => {
     try {
-      await open();
+      if ((await open()) === false) return;
       onClose();
       onOpened();
     } catch {

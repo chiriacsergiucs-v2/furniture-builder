@@ -574,6 +574,8 @@ export const useDesign = create<State>((rawSet, get) => {
     notice: null,
 
     load: (raw, opts) => {
+      // A template edit never stays set over another document (audit A-UI-1); the UI asks first (`leaveTemplate.ts`).
+      get().finishTemplateEdit(false);
       const d = upgradeDesign(raw);
       set({
         design: d,
@@ -628,6 +630,8 @@ export const useDesign = create<State>((rawSet, get) => {
       set({ selectedId: next === undefined ? null : next });
     },
     openProject: (raw) => {
+      // As `load`: an open template edit ends without saving (audit A-UI-1).
+      get().finishTemplateEdit(false);
       // A piece-editor session of another project never undoes into this one (ADR-245).
       projectBeforeEdit = null;
       const p = resolvePlacements(raw);

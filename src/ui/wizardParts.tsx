@@ -48,6 +48,7 @@ import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { Counter, InfoTip, Segmented, Select } from './controls';
 import { Icon } from './icons';
+import { confirmLeaveTemplate } from './leaveTemplate';
 
 const picture = (model: FurnitureModel, materials: Material[], size: number) =>
   svgDataUrl(snapshotSvg(model, materials, size, true));
@@ -791,6 +792,7 @@ export function useCommit({
       else onCreated();
       return;
     }
+    if (!(await confirmLeaveTemplate()) || saving.current) return;
     saving.current = true;
     setBusy(true);
     try {

@@ -9,9 +9,11 @@
  *   node tools/sellers/regency-pictures.ts download [catalog.json] [new dir] [public/sellers/regency]
  *   node tools/sellers/regency-pictures.ts mark [catalog.json] [public/sellers/regency]
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { SellerCatalog } from '../../src/core/sellers/types.ts';
+import { readCatalog, writeCatalog } from './catalog-file.ts';
 
 interface Product {
   id: string;
@@ -131,7 +133,7 @@ export async function downloadNew(
   dir: string,
   fetchFn: Fetch,
 ): Promise<string> {
-  const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as Catalog;
+  const catalog = readCatalog(catalogPath);
   const plan = picturePlan(catalog, filesIn(dir));
   const r = await download(plan, newDir, fetchFn);
   if (plan.length > 0 && r.saved === 0)
@@ -141,9 +143,9 @@ export async function downloadNew(
 
 /** Marks the catalog with the pictures now in `dir`. */
 export function mark(catalogPath: string, dir: string): string {
-  const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as Catalog;
+  const catalog = readCatalog(catalogPath);
   const next = markHosted(catalog, filesIn(dir), 'sellers/regency/');
-  writeFileSync(catalogPath, JSON.stringify(next) + '\n');
+  writeCatalog(catalogPath, next as SellerCatalog);
   return `${next.products.filter((p) => p.h).length} products have the app's own picture`;
 }
 

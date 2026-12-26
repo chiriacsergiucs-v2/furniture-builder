@@ -7,6 +7,7 @@ import { setDeviceOnly, syncNow } from '../store/accountActions';
 import { online, useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
 import { Icon } from './icons';
+import { confirmLeaveTemplate } from './leaveTemplate';
 
 /** Offline: sign-in buttons are disabled with this line (ADR-136). */
 export function useOnline(): boolean {
@@ -177,6 +178,7 @@ export function InYourAccount({ onOpened }: { onOpened: () => void }) {
   const [opening, setOpening] = useState(false);
   if (!user || !elsewhere?.length) return null;
   const open = async (r: RemoteRecord) => {
+    if (r.kind === 'design' && !(await confirmLeaveTemplate())) return;
     if (busy.current) return;
     busy.current = true;
     setOpening(true);

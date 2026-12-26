@@ -37,6 +37,7 @@ import {
   WidthDepthFields,
   type RefineAnswers,
 } from './fillParts';
+import { confirmLeaveTemplate } from './leaveTemplate';
 
 type StepId = 'wall' | 'mixes' | 'refine';
 const STEPS: { id: StepId; label: string }[] = [
@@ -163,6 +164,7 @@ function WallFill({ onClose, onOpened }: { onClose: () => void; onOpened: () => 
     });
   const pickMix = (m: Mix) =>
     openMix(async () => {
+      if (!(await confirmLeaveTemplate())) return false;
       await saveProject(m.project);
       openProject(m.project);
     });
