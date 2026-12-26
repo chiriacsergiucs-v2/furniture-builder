@@ -1614,7 +1614,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-322
-- Missing: On a small phone the quick-count card covers part of the room's front view, so a piece behind it cannot be tapped there; its − and + are smaller than 48 px
+- Missing: On a small phone the quick-count card covers part of the room's front view, so a piece behind it cannot be tapped there; its − and + are smaller than 48 px. Built (N625), not yet verified: upright, the card docks under the drawing with 48 px buttons; no test or script run, no phone
 - Request: Let the card fold away or dock below the drawing in the Android app; the counts are also in the sheet
 - Questions: None
 - Suggested pick: None
@@ -1638,7 +1638,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N621
-- Missing: tools/drill-select/find-it.mjs (4 checks) and tools/divide-handles/find-it.mjs (stops) fail on main too; both were run on the commit before the Android work with the same result
+- Missing: tools/drill-select/find-it.mjs (4 checks) and tools/divide-handles/find-it.mjs (stops) fail on main too; both were run on the commit before the Android work with the same result. Read on 2026-12-26 without running (N625): no cause found in the diff since the scripts last passed; the failing check names are needed
 - Request: Update the two scripts to today's editor, or fix what they show
 - Questions: None
 - Suggested pick: None
