@@ -119,6 +119,17 @@ export function buildProjectModel(input: Project): ProjectModel {
         materials.set(k, { ...m, id: k, sheet: sheetOf(m) });
         continue;
       }
+      // One price and one sheet setting for both, though their parts stay in separate rows.
+      if ((seen.stock === 'solid') !== (m.stock === 'solid'))
+        diagnostics.push({
+          severity: 'warning',
+          code: 'material-sheet-conflict',
+          message: t(
+            '{board} is solid stock in one piece and a sheet board in another ({name}); rename one, as they share one price.',
+            { board: tr(m.name), name: tr(pc.item.design.name) },
+          ),
+          nodeId: pc.item.id,
+        });
       const a = seen.sheet!,
         b = sheetOf(m);
       if (
@@ -238,14 +249,17 @@ export function buildProjectModel(input: Project): ProjectModel {
   // The sink and hob cut-outs, cut through their worktops in 3D (ADR-209).
   const cutouts = cutoutOutlines(project, pieces);
   for (const rp of project.runParts ?? []) {
-    // Made for pieces that are gone, or a run plinth no longer as long as its pieces (refresh off, ADR-061).
+    // Made for pieces that are gone, or a run plinth no longer as long as its pieces (refresh off, ADR-061), along its
+    // own run: x on the back wall, z on a side wall (ADR-205).
+    const [at, len] = rp.grainAxis === 'z' ? (['z', 'd'] as const) : (['x', 'w'] as const);
     const src = (rp.from ?? []).map((id) => placedById.get(id));
     const stale =
       src.some((pc) => !pc) ||
       (rp.kind === 'plinth' &&
         src.length > 0 &&
-        (Math.min(...src.map((pc) => pc!.bounds.x)) !== rp.box.x ||
-          Math.max(...src.map((pc) => pc!.bounds.x + pc!.bounds.w)) !== rp.box.x + rp.box.w));
+        (Math.min(...src.map((pc) => pc!.bounds[at])) !== rp.box[at] ||
+          Math.max(...src.map((pc) => pc!.bounds[at] + pc!.bounds[len])) !==
+            rp.box[at] + rp.box[len]));
     if (stale)
       diagnostics.push({
         severity: 'error',

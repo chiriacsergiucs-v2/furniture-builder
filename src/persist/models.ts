@@ -12,7 +12,7 @@ import {
   type ModelItem,
   type ModelSize,
 } from '../core/model3d';
-import { base64ToBytes, bytesToBase64 } from '../core/surface';
+import { base64ToBytes, bytesToBase64, sniffPictureType } from '../core/surface';
 import { db, loadModel, saveModel, type StoredModel } from './db';
 
 type ModelImport = { ok: true; model: StoredModel } | { ok: false; problem: string };
@@ -274,6 +274,8 @@ export async function takeModels(
       } catch {
         thumb = undefined;
       }
+      // Only a PNG is kept, as a backup restore requires (`modelRowProblems`); the model is saved either way.
+      if (thumb && sniffPictureType(thumb) !== 'image/png') thumb = undefined;
       const id = `mdl-${newId()}${newId()}`;
       await saveModel(
         {
