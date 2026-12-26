@@ -47,14 +47,14 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
 - `src/store` — Zustand store: design, derived model, selection, undo/redo
 - `src/persist` — IndexedDB (Dexie) storage
 - `src/ui` — React UI; `src/viewer` — lazy three.js preview
-- `src/shared` — code both `src/ui` and `src/viewer` import (drag helpers, render support); imports nothing from the app (ADR-219)
+- `src/shared` — code both `src/ui` and `src/viewer` import (`download.ts`, `drawingZoom.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`); imports nothing from the app (ADR-219)
 - `src/android` — the Android app's touch and device layer, loaded only by `vite build --mode android` (ADR-322);
   `android/` — its Gradle project; `packages/android-bridge` — the only code that knows Capacitor. How to build and check:
   `docs/android/README.md`
 - `src/online` — opt-in online features (ADR-126); `supabase/` — the backend: `functions/assistant`, `migrations/`
 - `tests/` — core, fuzz, storage and UI-logic tests (Vitest); `pnpm test` also runs `packages/*/tests`
-- `tools/` — the find-it acceptance scripts (`tools/*/find-it.mjs`), the shared browser harness (`tools/lib`) and the
-  on-demand capture (`tools/capture`)
+- `tools/` — the find-it acceptance scripts (`tools/*/find-it.mjs`), the shared browser harness (`tools/lib`), the
+  on-demand capture (`tools/capture`), the seller scripts (`tools/sellers`), the SQL tests (`tools/supabase`), the regress runner (`tools/regress.mjs`) and the Android device checks (`tools/android`)
 - `scripts/check-docs.py` — checks ADRs, the index and every ADR and backlog id (`pnpm docs:check`); `scripts/*_hook.py` — hooks
   (see _Settings and hooks_)
 - `docs/adr/` — pending ADRs, `README.md` (index), `_template.md`
@@ -65,11 +65,10 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   (`pnpm catalog:docs`); `docs/retros/` — retrospectives
 - `.claude/skills/` — `build` (the one flow, ff and auto are its modes), `new-adr`, `next-adr`, `ship-adr`, `verify`, `review`, `debug`, `add-tests`,
   `implement-design`, `design-review`, `add-storage-version`, `add-model-feature` (reserv's `add-endpoint`
-  counterpart), `security-review`, `architect-review`, `ff`, `auto`, `babysit`, `skip-review`, `catch-up`, `maker` (pick and brief subagents), `goal-builder`, `goal-improver`, `cleanup-sweep`, `apf`, `apl`, `pick` (personal skills copied from `ai-config`, user 2026-12-23: "get latest AI config skills, the personal ones, merge them"), `archive-insights` (keeps the private Insights archive page), `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request), `skill-improver` (evaluates and improves named skills) (all three personal, from `ai-config`), `ui-rework` (a whole-flow redesign from findings to fixes on one branch and one pull request), `goal-runner` (drives a `goals/<name>.md` file to verified completion by looping checks and fix agents; user 2026-11-26: "Create a reusable goal runner that drives this task, and later tasks, to verified completion"), `prompt-to-goal` (turns a simple prompt into a goal file for `goal-runner`; user 2026-11-29: "define a abstract reusable script to apply to any prompt"), `frontend-design`, `caveman`,
+  counterpart), `security-review`, `architect-review`, `ff`, `auto`, `babysit`, `skip-review`, `catch-up`, `maker` (pick and brief subagents), `goal-builder`, `goal-improver`, `cleanup-sweep`, `apf`, `apl`, `pick` (personal skills copied from `ai-config`, user 2026-12-23: "get latest AI config skills, the personal ones, merge them"), `archive-insights` (keeps the private Insights archive page), `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request), `skill-improver` (evaluates and improves named skills) (all three personal, from `ai-config`), `ui-rework` (a whole-flow redesign from findings to fixes on one branch and one pull request), `goal-runner` (drives a `goals/<name>.md` file to verified completion by looping checks and fix agents; user 2026-11-26: "Create a reusable goal runner that drives this task, and later tasks, to verified completion"), `prompt-to-goal` (turns a simple prompt into a goal file for `goal-runner`; user 2026-11-29: "define a abstract reusable script to apply to any prompt"), `prompt-composer` (composes a long autonomous-delivery master prompt for a new task from switchable components; writes the prompt, never performs the task; use only when asked), `frontend-design`, `caveman`,
   the `ecc-*` guidance skills imported from `affaan-m/everything-claude-code` (TypeScript, React, Vite, testing, a11y, errors, security checklist),
   and the health loops `health-bugs`, `health-security`, `health-deps`, `health-cleanup`, `health-reuse` (shared loop in
   `health-bugs/loop.md`; see _Orchestration_)
-  `ledger-check` compares merged pull requests with the ledger and reports only discrepancies.
   `ledger-check` compares merged pull requests with the ledger and reports only discrepancies.
 - `.claude/agents/` — subagents from the MIT-licensed `maslennikov-ig/claude-code-orchestrator-kit`, by area (health,
   testing, development, database, documentation, infrastructure, meta, research), and `ecc/` — 14 `ecc-*` agents adapted from
@@ -108,7 +107,7 @@ Not in CI, run when relevant: `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test
 `pnpm regress` (on request only, user 2026-11-15): builds, serves the production preview and runs every
 `tools/*/find-it*.mjs` in a real browser; `pnpm regress <word>` runs the scripts whose path has the word, `--no-build`
 reuses `dist/`, `--list` lists them; each failing check prints as it is found; logs, `failures.txt` and `summary.json` go to `regress-report/`; exit 1 when any script fails.
-`pnpm browser:capture [url] [out dir]` (on the user's request only, toggle `browser-on-demand`; first
+`pnpm browser:capture [url] [out dir]` (on the user's request only, toggle `browser-on-demand`; `pnpm browser:capture-flows`, `pnpm browser:capture-flows3` and `pnpm browser:contrast` (package.json) run under the same rule; first
 `pnpm build:ci && pnpm preview &`) saves a screenshot and an element-box JSON per place and width (default out dir
 `docs/research/ui-capture`, may be committed).
 
@@ -342,7 +341,7 @@ asks, never automatic.
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `snapshot-before-tests` | Process › Snapshot before tests: screenshots approved before checks                                                                           | off   | 2026-11-05, user: "set screenshots validation rule as inactive until further notice with possibility to turn back on"                                             |
 | `find-it-jsdom-default` | Delivery › R3: find-it tests default to jsdom; off = the browser script for every ADR                                                         | on    | 2026-11-05, user: "Do 2 and 3" (listed, state unchanged)                                                                                                          |
-| `browser-on-demand`     | Process › Browser on demand: run `pnpm browser:capture` (Playwright screenshots and element boxes at 390 and 1280 px) only when the user asks | on    | 2026-11-14, user: "Create a new feature which will allow you to run playwright, update the docs to allow it on user demand"                                       |
+| `browser-on-demand`     | Process › Browser on demand: run `pnpm browser:capture`, `pnpm browser:capture-flows`, `pnpm browser:capture-flows3` or `pnpm browser:contrast` (Playwright screenshots and element boxes at 390 and 1280 px) only when the user asks | on    | 2026-11-14, user: "Create a new feature which will allow you to run playwright, update the docs to allow it on user demand"                                       |
 | `auto-open-pr`          | Git › Open the pull request automatically once an implementation is done and pushed                                                           | on    | 2026-11-07, user: "Autocreate autopush" (turned back on)                                                                                                          |
 | `burst`                 | Process › Burst mode: skip the slow steps while pushing fast; every skip is logged as debt                                                    | on    | 2026-12-04, user: "set burst as default mode" (on since 2026-11-16 "Burst on"; now the default mode, _Flow modes_; say "burst off" or "catch up" to pay the debt) |
 

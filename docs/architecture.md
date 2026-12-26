@@ -20,7 +20,7 @@
  src/persist  Dexie `furniture-builder` v13 (db.ts `version(…)` calls): designs, projects, templates, ... (autosave, library, import/export)
 ```
 
-Boundaries: `src/core` imports nothing from React, three or Dexie (ADR-013). `src/shared` (`planDrag.ts`, `renderSupport.ts`) holds code that `src/ui` and `src/viewer` both import and imports nothing from the app (ADR-219). Views never generate geometry
+Boundaries: `src/core` imports nothing from React, three or Dexie (ADR-013). `src/shared` (`download.ts`, `drawingZoom.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`) holds code that `src/ui` and `src/viewer` both import and imports nothing from the app (ADR-219). Views never generate geometry
 (ADR-004). The viewer never edits a design (ADR-014); it only places project pieces with Move and Turn (ADR-093, `src/viewer/pieceDrag.ts` → `src/core/drag3d.ts`). Checks in `build.ts` do not trust generators (ADR-008).
 Network (ADR-126, replacing ADR-002's rule): the offline core makes no request; online features live in `src/online`,
 are imported only dynamically after the user opts in, and contact only `onlineOrigins()` (`tests/network-boundary.test.ts`).
@@ -110,6 +110,7 @@ package imports only its own files and the packages its `package.json` declares 
 Status: the grouping of the flat `src/core` (137 files), `src/ui` (107) and `src/store` (44), counted 2026-12-25, by domain. Decided by
 ADR-279: separate packages, core first, one package per ADR. The grouping below comes from file names, not from the import graph; files that straddle
 domains (`shopping`, `connections`, `rules`, `gaps`, `variables`) are settled from the imports before any move.
+The list is partial: files not named under a domain below have no domain assigned here.
 
 `src/core`:
 
