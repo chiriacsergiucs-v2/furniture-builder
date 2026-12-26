@@ -1476,7 +1476,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: The build rows are fixed (N581, N629, N630, N632). Left: a failed assistant call still spends the allowance; run parts priced by product make `useNesting` lay out an unchanged material twice (Sheets tab plus the estimate), which needs a per-material cache. (The `assistant` function was deployed 2026-12-24.)
+- Missing: Built (N640): the per-material layout cache. Left: a failed assistant call still spends the allowance
 - Request: cleanup-sweep: full project, apply safe rows
 - Questions: Owner questions 2-4 in the ledger
 - Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
@@ -1507,15 +1507,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
-
-### G-738: No islands outside rectangle rooms
-
-- Status: Open
-- Origin: ADR-210, 2026-12-24; split from G-445 (its pick names the peninsula only)
-- Missing: Fill the room offers an island in rectangle rooms only (ADR-210 item 5); none in L or U rooms.
-- Request: “Fill the room” (user 2026-11-04)
-- Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
-- Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).
 
 ### G-742: Audit 2026-12-24: assistant key and workflow runs
 
@@ -1579,7 +1570,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Status: Open
 - Origin: ADR-322
 - Missing: The hosted project's redirect list lacks io.github.chiriacsergiucsv2.furniturebuilder://auth and …://auth/reset, so Google sign-in and password reset from the app end in the web app; the assistant function must also be deployed with the app's origin
-- Request: The owner adds both addresses (docs/supabase-setup.md, 3); the function deploys on merge
+- Request: The owner adds both addresses (docs/supabase-setup.md, 3). The function does not deploy on merge: the repository has no Supabase secrets (G-742)
 - Questions: None
 - Suggested pick: None
 - Work: Low
@@ -1598,23 +1589,11 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: High
 - Necessity: High
 
-### G-749: Android app: quick-count card covers pieces on small screens
-
-- Status: Open
-- Origin: ADR-322
-- Missing: On a small phone the quick-count card covers part of the room's front view, so a piece behind it cannot be tapped there; its − and + are smaller than 48 px. Built (N628), not yet verified: upright, the card docks under the drawing with 48 px buttons; its Vitest test passed 2026-12-26; script not run, no phone
-- Request: Let the card fold away or dock below the drawing in the Android app; the counts are also in the sheet
-- Questions: None
-- Suggested pick: None
-- Work: Medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-750: Android app: a backup file can be cut short
 
 - Status: Open
 - Origin: ADR-322
-- Missing: A backup file in the user's folder is written in place; if Android ends the app during the write, that one file is cut short until the next backup writes it again. Built (N624), not yet verified: not compiled, no test run, no real provider
+- Missing: A backup file in the user's folder is written beside the old one, then renamed (N624). Java unit tests, lint and the emulator run passed (Android run 51925113839). Not tried with a real backup provider
 - Request: Write beside it and rename, where the folder's provider can rename
 - Questions: None
 - Suggested pick: None
@@ -1636,7 +1615,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-752: Templates still drop worktop edges, groups and products
 
-- Status: Open
+- Status: ADR-324
 - Origin: N630
 - Missing: Project templates still drop worktop edges, groups and run-part products; inserting a template into an open project drops its clearance zones, definition lists and seller items
 - Request: Not a quote: found by the fix-and-clean run of 2026-12-26
@@ -1647,7 +1626,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Audit 2026-12-26
-- Missing: Owner decisions left: two new-piece wizards ship; one-off scripts tools/flow-cost and tools/perf-measure; 27 MB of screenshots in docs/research/ui-capture; dependency majors and three 0.188
+- Missing: Built (N637): stepper wizard, one-off scripts and screenshots deleted. Left: dependency majors and three 0.188
 - Request: Not a quote: found by the fix-and-clean run of 2026-12-26
 - Questions: Retire the old wizard? Delete the scripts and screenshots?
 - Suggested pick: Retire the stepper wizard; delete the one-off scripts
@@ -1656,7 +1635,16 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Audit 2026-12-24
-- Missing: 23 findings of goals/audit-2026-12-24-full.md are not built because each needs an owner decision (P1-21, P1-34, P1-45, P1-88, P2-07, P2-15, P2-18, P2-19, P2-21, P3-04, P3-05, P4-24, P4-30, P4-31, P4-33, P4-45, P5-17, P5-21, P5-45, P5-62, P5-66, P5-72, P2-06)
+- Missing: Audit 2026-12-24 findings still waiting: P2-06, P2-07, P2-15, P2-19, P2-21, P3-04, P3-05 (each needs a dashboard setting, a live database step or a hosting choice). The others were decided and built 2026-12-26 (N635 to N641)
 - Request: Not a quote: found by the fix-and-clean run of 2026-12-26
 - Questions: One answer per finding
 - Suggested pick: Decide the Should findings first
+
+### G-756: Dependency update checks
+
+- Status: Open
+- Origin: Fix-and-clean run 2026-12-26
+- Missing: Dependabot for GitHub Actions and Gradle is not set up (audit A26-10); pnpm 12.31.0 not taken, one day old (A26-11)
+- Request: Not a quote: found by the run's audit
+- Questions: Add Dependabot?
+- Suggested pick: Add it for github-actions and gradle

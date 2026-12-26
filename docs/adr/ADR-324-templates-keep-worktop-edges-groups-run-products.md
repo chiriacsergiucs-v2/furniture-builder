@@ -7,7 +7,7 @@
 
 ## Context
 
-After [ADR-323](../adr-done/ADR-323-project-templates-keep-joined-pieces.md), a project template still drops worktop
+After [ADR-323](../adr-done/ADR-323-project-templates-keep-hobs-common-panels-shared-sides-and.md), a project template still drops worktop
 front edges (ADR-209), groups (ADR-097) and seller products linked to run parts (ADR-206). Inserting a template into an
 open project also drops its pieces' clearance zones (ADR-073), its definition lists (ADR-307) and its seller items
 (ADR-210). Gap G-752.

@@ -383,3 +383,5 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-321](../adr-done/ADR-321-build-a-cabinet-with-no-top-under-a-separate-worktop.md) | Build a cabinet with no top under a separate worktop | ADR-036 | ✅ Implemented |
 | [ADR-322](ADR-322-android-app-around-the-web-app.md) | An Android app around the web app | ADR-002, ADR-012, ADR-014, ADR-126, ADR-133, ADR-279, ADR-312 | Pending |
 | [ADR-323](../adr-done/ADR-323-project-templates-keep-hobs-common-panels-shared-sides-and.md) | Project templates keep hobs, common panels, shared sides, worktop joints, settings and kerf | ADR-011, ADR-060, ADR-123, ADR-124, ADR-165, ADR-190, ADR-204, ADR-205 | ✅ Implemented |
+| [ADR-324](ADR-324-templates-keep-worktop-edges-groups-run-products.md) | Project templates keep worktop edges, groups and run-part products | ADR-011, ADR-060, ADR-073, ADR-097, ADR-123, ADR-206, ADR-209, ADR-210, ADR-307, ADR-323 | Pending |
+| [ADR-325](ADR-325-share-links-carry-board-pictures.md) | Share links carry board pictures | ADR-126, ADR-128, ADR-132, ADR-138 | Pending |
