@@ -9,6 +9,7 @@ const phone = vi.hoisted(() => ({
   calls: [] as [string, ...unknown[]][],
   on: {} as Record<string, (x?: unknown) => void>,
   save: true as boolean | Error,
+  shared: true,
 }));
 vi.mock('@furniture-builder/android-bridge', async (original) => {
   const real = await original<typeof import('@furniture-builder/android-bridge')>();
@@ -24,8 +25,8 @@ vi.mock('@furniture-builder/android-bridge', async (original) => {
       restored: () => Promise.resolve(false),
       save: () =>
         phone.save instanceof Error ? Promise.reject(phone.save) : Promise.resolve(phone.save),
-      share: note('share'),
-      open: note('open'),
+      share: (...a: unknown[]) => note('share')(...a).then(() => phone.shared),
+      open: (...a: unknown[]) => note('open')(...a).then(() => phone.shared),
       shareText: note('shareText'),
       openUrl: note('openUrl'),
       print: note('print'),
@@ -77,6 +78,7 @@ afterAll(() => m.setPhoneWording(false));
 beforeEach(() => {
   phone.calls.length = 0;
   phone.save = true;
+  phone.shared = true;
   location.hash = '#editor';
   act(() => {
     m.useDesign.getState().load(m.templates.find((d) => d.id === 'wardrobe')!.create());
@@ -240,6 +242,20 @@ describe('files out', () => {
     await act(async () => fireEvent.click(button()));
     expect(saved).toBe(true);
     expect(m.useAway.getState().outgoing).toBeNull();
+  });
+  it('a chooser closed without a choice is not a save (G-753)', async () => {
+    render(<m.AndroidLayer />);
+    phone.shared = false;
+    let saved: boolean | undefined;
+    act(() => {
+      void m.saveFile('a.csv', 'x', 'text/csv').then((ok) => (saved = ok));
+    });
+    const button = () => screen.getByRole('button', { name: 'Send to another app', hidden: true });
+    await act(async () => fireEvent.click(button()));
+    expect(saved).toBeUndefined();
+    phone.shared = true;
+    await act(async () => fireEvent.click(button()));
+    expect(saved).toBe(true);
   });
   it('a failure is said, and is not a save', async () => {
     render(<m.AndroidLayer />);

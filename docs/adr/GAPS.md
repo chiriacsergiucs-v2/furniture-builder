@@ -1655,15 +1655,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: None
 - Suggested pick: Keep them in templates as ADR-323 did for the others
 
-### G-753: Android share counted as backup
-
-- Status: Open
-- Origin: Audit 2026-12-26
-- Missing: Android: cancelling the share chooser still records a backup as done (DevicePlugin.java shareFile/openFile, src/android/AndroidLayer.tsx)
-- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
-- Questions: Should a backup sent to another app ever count?
-- Suggested pick: Count only Save to this phone
-
 ### G-754: Clean-up choices that need the owner
 
 - Status: Open
@@ -1677,7 +1668,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Audit 2026-12-24
-- Missing: 25 findings of goals/audit-2026-12-24-full.md are not built because each needs an owner decision (P4-05, P4-07 Must; P1-21, P1-34, P1-45, P1-88, P2-07, P2-15, P2-18, P2-19, P2-21, P3-04, P3-05, P4-24, P4-30, P4-31, P4-33, P4-45, P5-17, P5-21, P5-45, P5-62, P5-66, P5-72, P2-06)
+- Missing: 23 findings of goals/audit-2026-12-24-full.md are not built because each needs an owner decision (P1-21, P1-34, P1-45, P1-88, P2-07, P2-15, P2-18, P2-19, P2-21, P3-04, P3-05, P4-24, P4-30, P4-31, P4-33, P4-45, P5-17, P5-21, P5-45, P5-62, P5-66, P5-72, P2-06)
 - Request: Not a quote: found by the fix-and-clean run of 2026-12-26
 - Questions: One answer per finding
-- Suggested pick: Decide the two Must findings first
+- Suggested pick: Decide the Should findings first

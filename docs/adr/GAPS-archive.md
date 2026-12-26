@@ -6464,3 +6464,12 @@ highest id in either file.
 - Issue: Several adjustable shelves share one hole height with no warning.
 - Fix: Compare the number of hole heights with the number of adjustable shelves of the space in addPinRows.
 - Conflicts: none
+
+### G-753: Android share counted as backup
+
+- Status: Done (N633)
+- Origin: Audit 2026-12-26
+- Missing: Android: cancelling the share chooser still records a backup as done (DevicePlugin.java shareFile/openFile, src/android/AndroidLayer.tsx)
+- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
+- Questions: Should a backup sent to another app ever count?
+- Suggested pick: Count only Save to this phone

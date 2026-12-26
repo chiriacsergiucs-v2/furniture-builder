@@ -7,7 +7,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Activity;
 import android.content.Intent;
+import android.content.IntentSender;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Bundle;
@@ -19,6 +21,7 @@ import com.getcapacitor.PluginCall;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
 import org.json.JSONException;
 import org.junit.After;
@@ -141,8 +144,20 @@ public class DeviceTest {
         DevicePlugin device = open();
         String id = ask(device::beginFile, with("name", "parts.csv")).answer.getString("id");
         assertNull(ask(device::appendFile, with("id", id, "data", Base64.getEncoder().encodeToString("a;b".getBytes()))).error);
-        assertNull(ask(device::shareFile, with("id", id, "mime", "text/csv")).error);
-        Intent chooser = shadowOf(screen.get()).getNextStartedActivity();
+        // The call answers only once the user picked an app in the chooser.
+        Call shared = new Call(with("id", id, "mime", "text/csv"));
+        device.shareFile(shared);
+        shadowOf(Looper.getMainLooper()).idle();
+        Intent chooser = shadowOf(screen.get()).getNextStartedActivityForResult().intent;
+        assertNull(shared.answer);
+        IntentSender picked = chooser.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT_INTENT_SENDER);
+        try {
+            picked.sendIntent(screen.get(), 0, null, null, null);
+        } catch (IntentSender.SendIntentException e) {
+            throw new AssertionError(e);
+        }
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(true, shared.answer.getBool("shared"));
         assertEquals(Intent.ACTION_CHOOSER, chooser.getAction());
         Intent send = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
         Uri file = send.getParcelableExtra(Intent.EXTRA_STREAM);
@@ -155,6 +170,20 @@ public class DeviceTest {
         Uri photo = FileProvider.getUriForFile(screen.get(), screen.get().getPackageName() + ".fileprovider", new File(dir, "a.jpg"));
         assertEquals("content", photo.getScheme());
         assertNotNull(ask(device::shareFile, with("id", "../../x", "mime", "text/csv")).error);
+    }
+
+    @Test
+    public void aClosedChooserIsNotAShare() throws JSONException {
+        DevicePlugin device = open();
+        String id = ask(device::beginFile, with("name", "parts.csv")).answer.getString("id");
+        assertNull(ask(device::appendFile, with("id", id, "data", Base64.getEncoder().encodeToString("a;b".getBytes()))).error);
+        Call shared = new Call(with("id", id, "mime", "text/csv"));
+        device.shareFile(shared);
+        shadowOf(Looper.getMainLooper()).idle();
+        Intent chooser = shadowOf(screen.get()).getNextStartedActivityForResult().intent;
+        shadowOf(screen.get()).receiveResult(chooser, Activity.RESULT_CANCELED, null);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+        assertEquals(false, shared.answer.getBool("shared"));
     }
 
     @Test
