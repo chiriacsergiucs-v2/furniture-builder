@@ -251,7 +251,7 @@ export default function AccountDialogState({ dialog }: { dialog: NonNullable<Dia
           error={error}
         />
         <Field
-          label="Confirm"
+          label="Confirm new password"
           type="password"
           value={confirm}
           onChange={(v) => {
