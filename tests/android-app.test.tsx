@@ -58,6 +58,7 @@ async function load() {
     ...(await import('../src/store/touchShell')),
     ...(await import('../src/shared/platform')),
     ...(await import('../src/core/design')),
+    ...(await import('../src/core/project')),
     ...(await import('@furniture-builder/i18n')),
   };
 }
@@ -198,6 +199,25 @@ describe('after Android ended the app', () => {
     expect(m.useDesign.getState().selectedId).toBe(id);
     expect(m.useTouchShell.getState().zoom).toEqual({ x: { k: 2, cx: 1, cy: 1 } });
     expect(m.useTouchShell.getState().viewAsk?.view).toBe('front');
+  });
+  it('selects the space inside a project piece again (G-746)', async () => {
+    const piece = m.templates.find((d) => d.id === 'wardrobe')!.create();
+    const empty = m.newProject('Room');
+    const room = { ...empty, items: [m.makeItem(empty, piece)] };
+    const item = room.items[0].id;
+    act(() => {
+      m.useDesign.getState().openProject(room);
+      m.useDesign.getState().selectItem(item);
+    });
+    const space = m.useDesign.getState().model.spaces.at(-1)!.nodeId;
+    act(() => m.useDesign.getState().select(space));
+    m.notePlace();
+    act(() => m.useDesign.getState().load(piece));
+    m.returnToPlace();
+    act(() => m.useDesign.getState().openProject(structuredClone(room)));
+    await act(() => new Promise((r) => setTimeout(r, 5)));
+    expect(m.useDesign.getState().drillItemId).toBe(item);
+    expect(m.useDesign.getState().selectedId).toBe(space);
   });
   it('a note it cannot read is no note', () => {
     for (const text of [null, '', '{', 'null', '{"hash":1}', '{"hash":"","doc":"d"}'])

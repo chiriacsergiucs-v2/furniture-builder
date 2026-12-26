@@ -93,7 +93,17 @@ final class FolderAccess {
 
     private List<Entry> list(Uri tree, String dir) throws FileNotFoundException {
         String parent = dir == null ? DocumentsContract.getTreeDocumentId(tree) : dirId(tree, dir, false);
-        return children(tree, parent);
+        List<Entry> entries = children(tree, parent);
+        if (dir == null) return entries;
+        List<String> names = new ArrayList<>();
+        for (Entry e : entries) if (!e.directory()) names.add(e.name());
+        try {
+            if (BackupFolder.finishWrites(documents(tree, parent), names)) return children(tree, parent);
+        } catch (IOException | RuntimeException e) {
+            // The folder is still listed; the next write of that file finishes it.
+            return children(tree, parent);
+        }
+        return entries;
     }
 
     private String read(Uri tree, String dir, String file) throws IOException {
@@ -108,22 +118,66 @@ final class FolderAccess {
     private void write(Uri tree, String dir, String file, String text) throws IOException {
         String parent = dirId(tree, dir, true);
         if (!fileIds.containsKey(parent)) children(tree, parent);
-        String id = fileIds.get(parent).get(file);
-        if (id != null && !exists(uri(tree, id))) {
-            // Removed or replaced by someone else since the listing.
-            children(tree, parent);
-            id = fileIds.get(parent).get(file);
-        }
-        Uri target = id != null
-            ? uri(tree, id)
-            // octet-stream: a provider adds its own extension for a type it knows, and ".json" is already there.
-            : DocumentsContract.createDocument(resolver, uri(tree, parent), "application/octet-stream", file);
-        if (target == null) throw new IOException("The file could not be made: " + file);
-        fileIds.get(parent).put(file, DocumentsContract.getDocumentId(target));
-        try (OutputStream out = resolver.openOutputStream(target, "wt")) {
-            if (out == null) throw new IOException("The file cannot be written: " + file);
-            out.write(text.getBytes(StandardCharsets.UTF_8));
-        }
+        BackupFolder.writeBeside(documents(tree, parent), file, text);
+    }
+
+    /** The files of one table folder, by name. */
+    private BackupFolder.Documents documents(Uri tree, String parent) {
+        return new BackupFolder.Documents() {
+            @Override
+            public String find(String name) throws IOException {
+                if (!fileIds.containsKey(parent)) children(tree, parent);
+                String id = fileIds.get(parent).get(name);
+                if (id != null && !exists(uri(tree, id))) {
+                    // Removed or replaced by someone else since the listing.
+                    children(tree, parent);
+                    id = fileIds.get(parent).get(name);
+                }
+                return id;
+            }
+
+            @Override
+            public String create(String name) throws IOException {
+                // octet-stream: a provider adds its own extension for a type it knows, and ".json" is already there.
+                Uri made = DocumentsContract.createDocument(resolver, uri(tree, parent), "application/octet-stream", name);
+                if (made == null) throw new IOException("The file could not be made: " + name);
+                String id = DocumentsContract.getDocumentId(made);
+                fileIds.get(parent).put(name, id);
+                return id;
+            }
+
+            @Override
+            public boolean canSwap(String id) {
+                int needed = Document.FLAG_SUPPORTS_RENAME | Document.FLAG_SUPPORTS_DELETE;
+                try (Cursor c = resolver.query(uri(tree, id), new String[] { Document.COLUMN_FLAGS }, null, null, null)) {
+                    return c != null && c.moveToFirst() && (c.getInt(0) & needed) == needed;
+                }
+            }
+
+            @Override
+            public void fill(String id, String text) throws IOException {
+                try (OutputStream out = resolver.openOutputStream(uri(tree, id), "wt")) {
+                    if (out == null) throw new IOException("The file cannot be written.");
+                    out.write(text.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+
+            @Override
+            public String rename(String id, String name) throws IOException {
+                Uri renamed = DocumentsContract.renameDocument(resolver, uri(tree, id), name);
+                // Null when the id stays the same.
+                String now = renamed == null ? id : DocumentsContract.getDocumentId(renamed);
+                fileIds.get(parent).values().remove(id);
+                fileIds.get(parent).put(name, now);
+                return now;
+            }
+
+            @Override
+            public void delete(String id) throws IOException {
+                DocumentsContract.deleteDocument(resolver, uri(tree, id));
+                fileIds.get(parent).values().remove(id);
+            }
+        };
     }
 
     private static Uri uri(Uri tree, String id) {
