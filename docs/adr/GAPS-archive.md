@@ -6442,6 +6442,15 @@ highest id in either file.
 - Questions: none
 - Suggested pick: Close as obsolete.
 
+### G-738: No islands outside rectangle rooms
+
+- Status: Done (N636)
+- Origin: ADR-210, 2026-12-24; split from G-445 (its pick names the peninsula only)
+- Missing: Fill the room offers an island in rectangle rooms only (ADR-210 item 5); none in L or U rooms.
+- Request: “Fill the room” (user 2026-11-04)
+- Questions: Offer islands in L and U rooms too? ADR-210 settled rectangle rooms only.
+- Suggested pick: Yes: place the island with the peninsula's room and walkway checks, in any room shape (estimate: effort +10%, value +5%).
+
 ### G-739: Shelf pin holes differ between left and right side
 
 - Status: Done (N597)
@@ -6476,6 +6485,18 @@ highest id in either file.
 - Issue: Several adjustable shelves share one hole height with no warning.
 - Fix: Compare the number of hole heights with the number of adjustable shelves of the space in addPinRows.
 - Conflicts: none
+
+### G-749: Android app: quick-count card covers pieces on small screens
+
+- Status: Done (N628: Android run 51925113839, device find-it 97/97)
+- Origin: ADR-322
+- Missing: On a small phone the quick-count card covers part of the room's front view, so a piece behind it cannot be tapped there; its − and + are smaller than 48 px. Built (N628), not yet verified: upright, the card docks under the drawing with 48 px buttons; its Vitest test passed 2026-12-26; script not run, no phone
+- Request: Let the card fold away or dock below the drawing in the Android app; the counts are also in the sheet
+- Questions: None
+- Suggested pick: None
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
 
 ### G-753: Android share counted as backup
 

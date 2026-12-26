@@ -278,11 +278,15 @@ jobs:
           cache: true
           require-lockfile: true
 
-      # The same public variables as the deploy (deploy.yml), so CI checks the build that ships (audit A24 P6-01).
-      - run: pnpm build:ci
+      # The same public variables as the deploy (deploy.yml, .env.android), so CI checks the build that ships (audit A24 P6-01).
+      - run: |
+          . ./.env.android
+          VITE_SUPABASE_URL="${URL_VAR:-$VITE_SUPABASE_URL}" \
+          VITE_SUPABASE_ANON_KEY="${KEY_VAR:-$VITE_SUPABASE_ANON_KEY}" \
+            pnpm build:ci
         env:
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://nllwhcxvcbtjfkdhsyse.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_jnuJfAkWljedvgaXtG-lVg_8FbXCFRC' }}
+          URL_VAR: ${{ vars.SUPABASE_URL }}
+          KEY_VAR: ${{ vars.SUPABASE_ANON_KEY }}
 
       # ADR-222: the first-paint `index` chunk stays free of three.js and the account backend, under
       # its byte budget. ADR-234: the precache lists the shell, the seller catalog and the 3D chunks, under its budget.

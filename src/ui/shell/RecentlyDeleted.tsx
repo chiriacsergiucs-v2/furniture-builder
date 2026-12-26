@@ -49,10 +49,10 @@ export function RecentlyDeletedList({
       live = false;
     };
   }, [reload, again]);
-  const title = t('Recently deleted ({n})', { n: rows.length });
+  const title = t('Recently deleted on this device ({n})', { n: rows.length });
   if (readError)
     return (
-      <Group title={t('Recently deleted')} id="recently-deleted" defaultOpen={false}>
+      <Group title={t('Recently deleted on this device')} id="recently-deleted" defaultOpen={false}>
         <p className="alert error" role="alert">
           <span>{t('Saved work could not be read from this browser.')}</span>
           <button type="button" className="btn outline sm" onClick={() => setAgain((n) => n + 1)}>

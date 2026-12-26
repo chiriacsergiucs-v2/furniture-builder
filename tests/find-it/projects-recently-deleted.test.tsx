@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Find-it for ADR-305 (G-014), in jsdom (ADR-108), at 390 and 1280 px: Projects → Delete a saved project → it is
-// listed under "Recently deleted (1)" → Restore brings it back to the Projects list; Delete forever asks first.
+// listed under "Recently deleted on this device (1)" → Restore brings it back to the Projects list; Delete forever asks first.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { newProjectNamed, renderApp, toProjects, WIDTHS } from './setup';
@@ -56,12 +56,12 @@ describe.each(WIDTHS)('Recently deleted on Projects at %ipx (find-it, ADR-305)',
     await user.click(within(ask).getByRole('button', { name: 'Delete' }));
 
     const folded = await within(page).findByText(
-      'Recently deleted (2)',
+      'Recently deleted on this device (2)',
       { selector: 'summary' },
       { timeout: 5000 },
     );
     await user.click(folded);
-    const list = within(page).getByRole('list', { name: 'Recently deleted (2)' });
+    const list = within(page).getByRole('list', { name: 'Recently deleted on this device (2)' });
     expect(within(list).getByText(name)).toBeTruthy();
     expect(within(list).getByText(piece)).toBeTruthy();
 
@@ -73,14 +73,19 @@ describe.each(WIDTHS)('Recently deleted on Projects at %ipx (find-it, ADR-305)',
     await user.click(within(list).getByRole('button', { name: `Delete ${piece} forever` }));
     ask = await screen.findByRole('dialog', { name: 'Confirm' });
     await user.click(within(ask).getByRole('button', { name: 'Delete forever' }));
-    const one = await within(page).findByRole('list', { name: 'Recently deleted (1)' });
+    const one = await within(page).findByRole('list', {
+      name: 'Recently deleted on this device (1)',
+    });
 
     // Restore brings the project back to the list.
     await user.click(within(one).getByRole('button', { name: `Restore ${name}` }));
     const projects = await within(page).findByRole('list', { name: 'Projects' });
     expect(await within(projects).findByText(name)).toBeTruthy();
     await vi.waitFor(
-      () => expect(within(page).queryByRole('list', { name: /^Recently deleted/ })).toBeNull(),
+      () =>
+        expect(
+          within(page).queryByRole('list', { name: /^Recently deleted on this device/ }),
+        ).toBeNull(),
       { timeout: 5000 },
     );
     expect(await dbm.db.recentlyDeleted.count()).toBe(0);

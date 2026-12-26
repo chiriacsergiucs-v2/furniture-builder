@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { t } from '@furniture-builder/i18n';
+import { Icon } from './icons';
 
 /** The phone Compose sheet's three stops (ADR-211, G-027): the 56 px peek row, today's half sheet, the full screen. */
 export type SheetStop = 'peek' | 'half' | 'full';
@@ -45,6 +46,11 @@ export function SheetHandle({ stop, onStop }: { stop: SheetStop; onStop: (s: She
     side: HTMLElement;
     heights: Record<SheetStop, number>;
   } | null>(null);
+
+  // Where the expand button goes back to (WCAG 2.5.7: full is reachable without a drag).
+  const before = useRef<SheetStop>('half');
+  const full = stop === 'full';
+  const expandText = full ? t('Shrink the sheet') : t('Expand the sheet');
 
   const sideOf = (el: HTMLElement) => el.closest<HTMLElement>('.side');
   const clearInline = (side: HTMLElement) => {
@@ -104,29 +110,43 @@ export function SheetHandle({ stop, onStop }: { stop: SheetStop; onStop: (s: She
   };
 
   return (
-    <div
-      className="sheet-handle"
-      role="slider"
-      tabIndex={0}
-      aria-label={t('Resize the sheet')}
-      aria-orientation="vertical"
-      aria-valuemin={0}
-      aria-valuemax={SHEET_STOPS.length - 1}
-      aria-valuenow={SHEET_STOPS.indexOf(stop)}
-      aria-valuetext={STOP_TEXT[stop]()}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={(e) => end(e, false)}
-      onPointerCancel={(e) => end(e, true)}
-      // A tap moves the sheet under the finger; the browser's click that follows a touch is hit-tested again and
-      // landed on whatever rose there (Results › Hardware, which closed the sheet again). The handle has no click of
-      // its own, so the click a touch would send is cancelled (N489).
-      onTouchEnd={(e) => {
-        if (e.cancelable) e.preventDefault();
-      }}
-      onKeyDown={onKeyDown}
-    >
-      <span className="sheet-grip" aria-hidden="true" />
-    </div>
+    <>
+      <div
+        className="sheet-handle"
+        role="slider"
+        tabIndex={0}
+        aria-label={t('Resize the sheet')}
+        aria-orientation="vertical"
+        aria-valuemin={0}
+        aria-valuemax={SHEET_STOPS.length - 1}
+        aria-valuenow={SHEET_STOPS.indexOf(stop)}
+        aria-valuetext={STOP_TEXT[stop]()}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={(e) => end(e, false)}
+        onPointerCancel={(e) => end(e, true)}
+        // A tap moves the sheet under the finger; the browser's click that follows a touch is hit-tested again and
+        // landed on whatever rose there (Results › Hardware, which closed the sheet again). The handle has no click of
+        // its own, so the click a touch would send is cancelled (N489).
+        onTouchEnd={(e) => {
+          if (e.cancelable) e.preventDefault();
+        }}
+        onKeyDown={onKeyDown}
+      >
+        <span className="sheet-grip" aria-hidden="true" />
+      </div>
+      <button
+        type="button"
+        className="sheet-expand"
+        aria-label={expandText}
+        title={expandText}
+        onClick={() => {
+          if (!full) before.current = stop;
+          onStop(full ? before.current : 'full');
+        }}
+      >
+        <Icon name={full ? 'shrink' : 'expand'} className="sm" />
+      </button>
+    </>
   );
 }

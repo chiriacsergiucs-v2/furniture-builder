@@ -299,6 +299,12 @@ export function SavedDataPanel() {
             })}
           </p>
         ))}
+      {status?.warning && (
+        <p className="alert error" role="alert">
+          <Icon name="alert-circle" className="sm" />
+          <span>{status.warning}</span>
+        </p>
+      )}
       <div className="btn-row backup-actions">
         {canFolder && (
           <button

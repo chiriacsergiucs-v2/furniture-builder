@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Find-it for the wizard labels and step titles (N344, N345), in jsdom (ADR-108): from the bare app, Catalog → New piece
-// → each construction type → every step in the rail. The step titles, the labels 'Back panel', 'Modesty panel',
+// → each construction type → every section in the jump index. The step titles, the labels 'Back panel', 'Modesty panel',
 // 'Knob' and the option 'Open' are found by role and visible text, in English and in Russian (data-wizard.ts), and no
 // "@@context" marker is ever visible (labels tagged @@wizard show the text before the marker).
 import { screen, within } from '@testing-library/react';
@@ -11,7 +11,7 @@ import { renderApp, WIDTHS } from './setup';
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 type Lang = 'en' | 'ru';
 
-const TITLES = ['Size', 'Type', 'Dividers', 'Contents', 'Doors', 'Base', 'Back', 'Review'];
+const TITLES = ['Size', 'Type', 'Dividers', 'Contents', 'Doors', 'Base', 'Back'];
 const LABELS = ['Back panel@@wizard', 'Modesty panel@@wizard', 'Knob@@wizard', 'Open@@wizard'];
 // Cabinet, Open shelving, Wardrobe, Bed, Desk: the types whose steps carry the four labels.
 const TYPE_INDEX = [0, 1, 2, 3, 6];
@@ -19,13 +19,13 @@ const UI = {
   en: {
     catalog: /Catalog/,
     newPiece: 'New piece',
-    rail: 'Wizard steps',
+    rail: 'Jump to section',
     types: 'Construction type',
   },
   ru: {
     catalog: /Каталог/,
     newPiece: 'Новое изделие',
-    rail: 'Шаги мастера',
+    rail: 'Перейти к разделу',
     types: 'Тип конструкции',
   },
 };
@@ -41,8 +41,7 @@ async function run(user: User, lang: Lang) {
   const seen = new Set<string>();
   const found = new Set<string>();
   for (const index of TYPE_INDEX) {
-    // Back to the Type step, choose the type, then visit every step the rail offers for it.
-    await user.click(rail().getAllByRole('button')[0]);
+    // Choose the type, then visit every section the jump index offers for it.
     const group = within(wiz).getByRole('radiogroup', { name: ui.types });
     await user.click(within(group).getAllByRole('radio')[index]);
     const names = rail()
@@ -71,13 +70,13 @@ async function run(user: User, lang: Lang) {
 
 describe.each(WIDTHS)('wizard step titles and labels at %ipx (find-it, N344, N345)', (width) => {
   it('English: every step title; Back panel, Modesty panel, Knob and Open, no @@', async () => {
-    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await run(user, 'en');
   });
 
   it('Russian: the same titles and labels from data-wizard.ts, no @@', async () => {
     localStorage.setItem('fb:lang', 'ru');
-    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     expect(shown('Knob@@wizard', 'ru')).toBe('Кнопка');
     await run(user, 'ru');
   });

@@ -9,6 +9,8 @@
  * version 3 (ADR-209), the run requests over template refs, with new ids when the template is used. Since schemaVersion
  * 5 (ADR-323) it keeps the hobs (ADR-205), common tops and bottoms (ADR-165), shared sides (ADR-190) and worktop
  * corner joints (ADR-205) over template refs, the project settings (ADR-124) and a saw kerf other than the default.
+ * Since schemaVersion 6 (ADR-324) it keeps the worktop edges (ADR-209), groups (ADR-097) and run-part products
+ * (ADR-206) over template refs.
  */
 import { t as tx } from '@furniture-builder/i18n';
 import { DEFAULT_KERF, newId, validateDesign } from './design';
@@ -20,6 +22,7 @@ import {
   type CommonPanel,
   type DefinitionList,
   type Project,
+  type ProjectItem,
   type ProjectSettings,
   type QuarterTurn,
   type RunHandle,
@@ -28,6 +31,7 @@ import {
   type RunSettings,
   type RunSink,
   type SharedSides,
+  type WorktopEdge,
   type WorktopJoint,
 } from './projectDoc';
 import { validateProject } from './projectValidate';
@@ -44,10 +48,53 @@ import {
   type ModelTurn,
 } from './model3d';
 import type { ItemZones } from './envelopes';
-import type { Design, Mm, SellerItem } from './types';
+import type { Design, HardwareProduct, Mm, SellerItem } from './types';
 import { isObj, isInt } from './guards';
 
-interface TemplateItem {
+/** The piece's flags that are either `true` or absent. */
+const LOCK_FLAGS = [
+  'locked',
+  'sizeLocked',
+  'turnLocked',
+  'boardsLocked',
+  'constructionLocked',
+] as const;
+type KeptItemKey = (typeof LOCK_FLAGS)[number] | 'sizeLocks' | 'libraryId' | 'backCuts';
+/** `templateRef` is the piece's `ref` (ADR-124): a template item's `ref` is its own id. */
+type KeptItemFields = Pick<ProjectItem, KeptItemKey> & { templateRef?: ProjectItem['ref'] };
+
+/**
+ * A piece's locks (ADR-095, ADR-122, ADR-171, ADR-211), template reference (ADR-124), library origin and back cut-outs
+ * (ADR-205) as copies (ADR-324). The cut-outs name room features, so they are kept only with the room.
+ */
+function keptItemFields(from: KeptItemFields, withRoom: boolean): KeptItemFields {
+  return {
+    ...Object.fromEntries(LOCK_FLAGS.filter((k) => from[k]).map((k) => [k, true])),
+    ...(from.sizeLocks?.length ? { sizeLocks: [...from.sizeLocks] } : {}),
+    ...(from.templateRef ? { templateRef: structuredClone(from.templateRef) } : {}),
+    ...(from.libraryId ? { libraryId: from.libraryId } : {}),
+    ...(withRoom && from.backCuts?.length ? { backCuts: [...from.backCuts] } : {}),
+  };
+}
+
+/** Whether the piece holds something of these that an older app would drop with a loss: then version 6. */
+const needsKeptVersion = (i: KeptItemFields, withRoom: boolean) =>
+  LOCK_FLAGS.some((k) => i[k]) ||
+  !!i.sizeLocks?.length ||
+  !!(withRoom && i.backCuts?.length) ||
+  !!(i.templateRef && Object.keys(i.templateRef.overrides).length);
+
+/** The same fields of a project item, under the template's names, and back. */
+const fromProject = ({ ref, ...i }: ProjectItem): KeptItemFields => ({ ...i, templateRef: ref });
+export const toProject = (
+  i: KeptItemFields,
+  withRoom: boolean,
+): Pick<ProjectItem, KeptItemKey | 'ref'> => {
+  const { templateRef, ...rest } = keptItemFields(i, withRoom);
+  return { ...rest, ...(templateRef ? { ref: templateRef } : {}) };
+};
+
+interface TemplateItem extends KeptItemFields {
   /** Id inside the template, so placements can point at their base. */
   ref: string;
   design: Design;
@@ -71,11 +118,11 @@ interface TemplateItem {
  * 1 = ADR-060; 2 = variables, bindings and connections (ADR-170); 3 = run handles and sinks (ADR-204), connection
  * kinds and wall connections (ADR-207), 3D models (ADR-208), item clearance zones (ADR-205) and the project's
  * seller items (ADR-210); 4 = definition lists and the pieces' links to them (ADR-307); 5 = hobs, common tops and
- * bottoms, shared sides, worktop joints, project settings and the saw kerf (ADR-323). An older app refuses a
- * version it does not know.
+ * bottoms, shared sides, worktop joints, project settings and the saw kerf (ADR-323); 6 = worktop edges, groups and
+ * run-part products (ADR-324). An older app refuses a version it does not know.
  */
-export const TEMPLATE_SCHEMA = 5 as const;
-type TemplateSchemaVersion = 1 | 2 | 3 | 4 | typeof TEMPLATE_SCHEMA;
+export const TEMPLATE_SCHEMA = 6 as const;
+type TemplateSchemaVersion = 1 | 2 | 3 | 4 | 5 | typeof TEMPLATE_SCHEMA;
 /** The version that first stores variables, bindings and connections (ADR-170). */
 const VARS_SINCE = 2;
 /** The version that first stores run handles and sinks (ADR-204), connection kinds and wall connections (ADR-207). */
@@ -85,6 +132,10 @@ const RUN_EXTRAS_SINCE = TEMPLATE_RUN_EXTRAS;
 const LISTS_SINCE_T = 4;
 /** The version that first stores hobs, common panels, shared sides, worktop joints, settings and kerf (ADR-323). */
 const JOINED_SINCE = 5;
+/** The version that first stores worktop edges, groups and run-part products (ADR-324). */
+const EXTRAS_6_SINCE = 6;
+/** A group kept in a template (ADR-324): `itemIds` are template refs. */
+type TemplateGroup = Omit<NonNullable<Project['groups']>[number], 'id'>;
 
 /** A display-only 3D model kept in a template (ADR-208): a project's model item with an offset; `ref` is its id. */
 interface TemplateModel {
@@ -162,6 +213,45 @@ export interface ProjectTemplate {
   settings?: ProjectSettings;
   /** The project's saw kerf (schemaVersion 5, ADR-323); absent = the default. An insert keeps the project's own. */
   cutting?: { kerf: Mm };
+  /** Worktop front edges (ADR-209), by run-part key over template refs (schemaVersion 6, ADR-324). */
+  worktopEdges?: WorktopEdge[];
+  /** Groups of pieces (ADR-097), over template refs (schemaVersion 6, ADR-324). */
+  groups?: TemplateGroup[];
+  /** Run parts' seller products (ADR-206), by run-part key over template refs (schemaVersion 6, ADR-324). */
+  runProducts?: Record<string, HardwareProduct>;
+}
+
+/**
+ * Worktop edges, groups and run-part products with their pieces mapped through `ids` (ADR-324): an edge or product
+ * whose key names a piece not mapped goes; a group left with fewer than two pieces goes; groups get new ids.
+ */
+export function remapKept(
+  from: Pick<ProjectTemplate, 'worktopEdges' | 'groups' | 'runProducts'>,
+  ids: ReadonlyMap<string, string>,
+): {
+  worktopEdges: WorktopEdge[];
+  groups: NonNullable<Project['groups']>;
+  runProducts: Record<string, HardwareProduct>;
+} {
+  return {
+    worktopEdges: (from.worktopEdges ?? []).flatMap((e) => {
+      const key = remapRunKey(e.key, ids);
+      return key ? [{ ...e, key }] : [];
+    }),
+    groups: (from.groups ?? [])
+      .map((g) => ({
+        id: newId(),
+        name: g.name,
+        itemIds: g.itemIds.map((x) => ids.get(x)).filter((x): x is string => x !== undefined),
+      }))
+      .filter((g) => g.itemIds.length >= 2),
+    runProducts: Object.fromEntries(
+      Object.entries(from.runProducts ?? {}).flatMap(([k, v]) => {
+        const key = remapRunKey(k, ids);
+        return key ? [[key, structuredClone(v)]] : [];
+      }),
+    ),
+  };
 }
 
 /** Sinks or hobs (ADR-204, ADR-323) with new ids and their base mapped through `ids`; one over a gone base goes. */
@@ -264,9 +354,20 @@ export function remapJoined(
   };
 }
 
-/** The pieces under the worktops the joints name (ADR-323): their runs are planned along the side walls too. */
-export const jointPieces = (joints: readonly Pick<WorktopJoint, 'a' | 'b'>[]): string[] =>
-  joints.flatMap((j) => [j.a, j.b].flatMap((k) => k.slice(k.indexOf('|') + 1).split(',')));
+/** The run parts that joints, worktop edges and products name, by key (ADR-323, ADR-324). */
+export const namedRunKeys = (from: {
+  worktopJoints: readonly Pick<WorktopJoint, 'a' | 'b'>[];
+  worktopEdges: readonly Pick<WorktopEdge, 'key'>[];
+  runProducts: Record<string, unknown>;
+}): string[] => [
+  ...from.worktopJoints.flatMap((j) => [j.a, j.b]),
+  ...from.worktopEdges.map((e) => e.key),
+  ...Object.keys(from.runProducts),
+];
+
+/** The pieces under the run parts `keys` name: their runs are planned along the side walls too. */
+export const keyPieces = (keys: readonly string[]): string[] =>
+  keys.flatMap((k) => k.slice(k.indexOf('|') + 1).split(','));
 
 const withoutId = <T extends { id: string }>({ id: _id, ...rest }: T): Omit<T, 'id'> => {
   void _id;
@@ -328,6 +429,10 @@ export function templateFromProject(
     p.settings && Object.keys(p.settings).length ? structuredClone(p.settings) : undefined;
   const kerf = p.cutting?.kerf ?? DEFAULT_KERF;
   const ownKerf = kerf !== DEFAULT_KERF;
+  // Worktop edges, groups and run-part products over template refs need version 6 (ADR-324).
+  const { worktopEdges, groups: kept, runProducts } = remapKept(p, refs);
+  const groups = kept.map(withoutId);
+  const products = Object.keys(runProducts).length ? runProducts : undefined;
   const models: TemplateModel[] = (p.models ?? []).map((m) => ({
     ref: m.id,
     modelId: m.modelId,
@@ -345,26 +450,31 @@ export function templateFromProject(
     // Run handles, sinks, connection kinds, 3D models or item zones need version 3 (ADR-204, ADR-207, ADR-208,
     // ADR-205); variables, bindings or connections version 2 (ADR-170); without them an older app can still read it.
     schemaVersion:
-      hobs.length ||
-      common.length ||
-      sharedSides.length ||
-      worktopJoints.length ||
-      settings ||
-      ownKerf
-        ? JOINED_SINCE
-        : lists
-          ? LISTS_SINCE_T
-          : runHandles.length ||
-              sinks.length ||
-              runRequests.length ||
-              connections?.some((c) => c.kind) ||
-              models.length ||
-              zoned ||
-              p.sellerItems?.length
-            ? RUN_EXTRAS_SINCE
-            : variables || connections?.length || bound
-              ? VARS_SINCE
-              : 1,
+      worktopEdges.length ||
+      groups.length ||
+      products ||
+      p.items.some((i) => needsKeptVersion(fromProject(i), withRoom))
+        ? EXTRAS_6_SINCE
+        : hobs.length ||
+            common.length ||
+            sharedSides.length ||
+            worktopJoints.length ||
+            settings ||
+            ownKerf
+          ? JOINED_SINCE
+          : lists
+            ? LISTS_SINCE_T
+            : runHandles.length ||
+                sinks.length ||
+                runRequests.length ||
+                connections?.some((c) => c.kind) ||
+                models.length ||
+                zoned ||
+                p.sellerItems?.length
+              ? RUN_EXTRAS_SINCE
+              : variables || connections?.length || bound
+                ? VARS_SINCE
+                : 1,
     id: newId(),
     name,
     description: opts.description ?? '',
@@ -382,6 +492,7 @@ export function templateFromProject(
       ...(i.bindings?.length ? { bindings: structuredClone(i.bindings) } : {}),
       ...(i.zones ? { zones: structuredClone(i.zones) } : {}),
       ...(lists && i.list ? { list: structuredClone(i.list) } : {}),
+      ...keptItemFields(fromProject(i), withRoom),
     })),
     ...(variables ? { variables } : {}),
     ...(lists ? { definitionLists: lists } : {}),
@@ -397,6 +508,9 @@ export function templateFromProject(
     ...(worktopJoints.length ? { worktopJoints } : {}),
     ...(settings ? { settings } : {}),
     ...(ownKerf ? { cutting: { kerf } } : {}),
+    ...(worktopEdges.length ? { worktopEdges } : {}),
+    ...(groups.length ? { groups } : {}),
+    ...(products ? { runProducts: products } : {}),
     ...(p.runParts?.length || p.runSettings
       ? {
           runRecipe: {
@@ -438,6 +552,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
       ...(i.list && listIds.has(i.list.id)
         ? { list: { ...structuredClone(i.list), id: listIds.get(i.list.id)! } }
         : {}),
+      ...toProject(i, !!t.room),
     };
   });
   const connections = templateConnections(t.connections, ids, t.room).connections;
@@ -445,10 +560,14 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
   const runRequests = remapRunRequests(t.runRequests, ids);
   const models = templateModels(t.models, ids);
   const joined = remapJoined(t, ids);
+  const keptExtras = remapKept(t, ids);
+  const products = Object.keys(keptExtras.runProducts).length ? keptExtras.runProducts : undefined;
   // A room can hold what only a later project version stores, such as a painted wall (audit P1-03).
   const extended =
     !!t.room ||
     items.some((i) => i.linkId || i.angle || i.bindings || i.zones) ||
+    items.some((i) => i.ref) ||
+    t.items.some((i) => needsKeptVersion(i, !!t.room)) ||
     definitionLists.length ||
     t.variables?.length ||
     connections.length ||
@@ -461,6 +580,9 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     joined.sharedSides.length ||
     joined.worktopJoints.length ||
     t.settings ||
+    keptExtras.worktopEdges.length ||
+    keptExtras.groups.length ||
+    products ||
     t.sellerItems?.length;
   const base: Project = {
     // Linked copies, angled pieces, bindings, connections, run handles and sinks need the project version that stores
@@ -486,6 +608,9 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     ...(joined.common.length ? { common: joined.common } : {}),
     ...(joined.sharedSides.length ? { sharedSides: joined.sharedSides } : {}),
     ...(joined.worktopJoints.length ? { worktopJoints: joined.worktopJoints } : {}),
+    ...(keptExtras.worktopEdges.length ? { worktopEdges: keptExtras.worktopEdges } : {}),
+    ...(keptExtras.groups.length ? { groups: keptExtras.groups } : {}),
+    ...(products ? { runProducts: products } : {}),
   };
   if (!t.runRecipe) return t.variables?.length ? applyBindings(base) : base;
   const removed = remapKeys(t.runRecipe.removed ?? [], ids);
@@ -494,10 +619,12 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     runSettings: { ...t.runRecipe.settings },
     ...(removed.length ? { runPartsRemoved: removed } : {}),
   };
-  // A joint needs both its worktops, also the one along a side wall (ADR-323).
+  // A joint needs both its worktops, also the one along a side wall (ADR-323); so does an edge or a product (ADR-324).
   const planned = {
     ...withSettings,
-    runParts: planRuns(withSettings, { sidesOf: jointPieces(joined.worktopJoints) }).parts,
+    runParts: planRuns(withSettings, {
+      sidesOf: keyPieces(namedRunKeys({ worktopJoints: joined.worktopJoints, ...keptExtras })),
+    }).parts,
   };
   // Bound sizes take their variables' values at once (ADR-166).
   return t.variables?.length ? applyBindings(planned) : planned;
@@ -565,7 +692,7 @@ export function validateProjectTemplate(t: unknown): string[] {
   const errs: string[] = [];
   if (
     t.kind !== 'project-template' ||
-    ![1, VARS_SINCE, RUN_EXTRAS_SINCE, LISTS_SINCE_T, TEMPLATE_SCHEMA].includes(
+    ![1, VARS_SINCE, RUN_EXTRAS_SINCE, LISTS_SINCE_T, JOINED_SINCE, TEMPLATE_SCHEMA].includes(
       t.schemaVersion as number,
     )
   )
@@ -574,6 +701,7 @@ export function validateProjectTemplate(t: unknown): string[] {
   const v3 = typeof t.schemaVersion === 'number' && t.schemaVersion >= RUN_EXTRAS_SINCE;
   const v4 = typeof t.schemaVersion === 'number' && t.schemaVersion >= LISTS_SINCE_T;
   const v5 = typeof t.schemaVersion === 'number' && t.schemaVersion >= JOINED_SINCE;
+  const v6 = typeof t.schemaVersion === 'number' && t.schemaVersion >= EXTRAS_6_SINCE;
   const listIds = new Set(
     Array.isArray(t.definitionLists)
       ? t.definitionLists
@@ -640,6 +768,23 @@ export function validateProjectTemplate(t: unknown): string[] {
         tx('{name}: clearance zones need template schemaVersion {v}', {
           name,
           v: RUN_EXTRAS_SINCE,
+        }),
+      );
+    // Locks, own template values and back cut-outs (ADR-324): version 6; the project checks the rest of their shape.
+    const bad =
+      LOCK_FLAGS.some((k) => it[k] !== undefined && (!v6 || it[k] !== true)) ||
+      (it.sizeLocks !== undefined && (!v6 || !Array.isArray(it.sizeLocks))) ||
+      (it.backCuts !== undefined && (!v6 || !t.room || !Array.isArray(it.backCuts))) ||
+      (it.templateRef !== undefined &&
+        (!isObj(it.templateRef) ||
+          !isObj(it.templateRef.overrides) ||
+          (!v6 && Object.keys(it.templateRef.overrides).length > 0))) ||
+      (it.libraryId !== undefined && typeof it.libraryId !== 'string');
+    if (bad)
+      errs.push(
+        tx('{name}: locks, own values or back cut-outs need template schemaVersion {v}', {
+          name,
+          v: EXTRAS_6_SINCE,
         }),
       );
     // A definition list link (ADR-307): version 4, to a list of the template; values are checked on the project.
@@ -797,6 +942,26 @@ export function validateProjectTemplate(t: unknown): string[] {
       errs.push(tx('Worktop joints need template schemaVersion {v}', { v: JOINED_SINCE }));
     else if (!t.worktopJoints.every((j) => isObj(j) && overItems(j.a) && overItems(j.b)))
       errs.push(tx('Invalid template worktop joint'));
+  }
+  // Worktop edges, groups and run-part products (ADR-324): version 6, every piece a template item.
+  const sameRefs = new Map([...refs].map((r) => [r, r]));
+  const ownKey = (k: unknown) => typeof k === 'string' && remapRunKey(k, sameRefs) !== null;
+  if (t.worktopEdges !== undefined) {
+    if (!v6 || !Array.isArray(t.worktopEdges))
+      errs.push(tx('Worktop edges need template schemaVersion {v}', { v: EXTRAS_6_SINCE }));
+    else if (!t.worktopEdges.every((e) => isObj(e) && ownKey(e.key)))
+      errs.push(tx('Invalid template worktop edge'));
+  }
+  if (t.groups !== undefined) {
+    if (!v6 || !Array.isArray(t.groups))
+      errs.push(tx('Groups need template schemaVersion {v}', { v: EXTRAS_6_SINCE }));
+    else if (!t.groups.every(joinsItems)) errs.push(tx('Invalid template group'));
+  }
+  if (t.runProducts !== undefined) {
+    if (!v6 || !isObj(t.runProducts))
+      errs.push(tx('Run part products need template schemaVersion {v}', { v: EXTRAS_6_SINCE }));
+    else if (!Object.keys(t.runProducts).every(ownKey))
+      errs.push(tx('Invalid template run part product'));
   }
   // Project settings and the saw kerf (ADR-323): version 5; their values are checked on the project too.
   if (t.settings !== undefined && (!v5 || !isObj(t.settings)))

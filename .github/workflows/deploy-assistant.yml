@@ -1,13 +1,16 @@
 name: Deploy assistant function
-# Deploys supabase/functions/assistant (ADR-239) when a push to main changes it. Needs two repository secrets:
-# SUPABASE_ACCESS_TOKEN (a Supabase personal access token) and SUPABASE_PROJECT_REF (the project's reference id).
-# Without either, the run prints a notice and passes; nothing is deployed. ANTHROPIC_API_KEY stays a Supabase secret.
-# It deploys only after the CI run of the same commit on main passed (audit A24-013), a manual run included.
+# Deploys supabase/functions/assistant (ADR-239). Needs two repository secrets: SUPABASE_ACCESS_TOKEN (a Supabase
+# personal access token) and SUPABASE_PROJECT_REF (the project's reference id). Without either, the run prints a notice
+# and passes; nothing is deployed. ANTHROPIC_API_KEY stays a Supabase secret.
+# It runs after every successful CI run of a push to main (audit A24-013) and deploys when the function differs from
+# the last deployed commit, so a change whose CI failed is deployed by a later green run (A26-02). The last deployed
+# commit is the newest successful GitHub deployment of the environment "assistant", recorded by this workflow.
+# A manual run deploys the current main whether or not it differs, after CI's run of that commit passed.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'supabase/functions/assistant/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,15 +18,20 @@ concurrency:
   group: deploy-assistant
   cancel-in-progress: false
 jobs:
-  # Waits for CI's run of this commit on main; anything but success stops here. A commit with no such run (a manual
-  # run of another branch) times out and fails.
-  ci:
+  # As deploy.yml: only the run for main's newest commit goes on, so an older function never replaces a newer one.
+  latest:
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
+      contents: read
       actions: read
+    outputs:
+      deploy: ${{ steps.tip.outputs.deploy }}
     steps:
-      - env:
+      # A manual run has no CI result of its own: wait for CI's run of this commit on main.
+      - if: github.event_name == 'workflow_dispatch'
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
           while true; do
@@ -36,12 +44,28 @@ jobs:
             esac
             sleep 30
           done
+      - id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          deploy=false
+          [ "$tip" = "$SHA" ] && deploy=true
+          echo "main is $tip, this run is for $SHA: deploy=$deploy"
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
   deploy:
-    needs: ci
+    needs: latest
+    if: needs.latest.outputs.deploy == 'true'
     runs-on: ubuntu-latest
-    # The token is set only on the two steps that need it, not for the whole job (S9).
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      deployments: write
+    # The token is set only on the steps that need it, not for the whole job (S9).
     env:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - id: secrets
         env:
@@ -55,11 +79,41 @@ jobs:
           fi
       - if: steps.secrets.outputs.ready == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - if: steps.secrets.outputs.ready == 'true'
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      # No recorded deployment, or one whose commit is gone, means: deploy.
+      - id: changed
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=""
+          for row in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=assistant&per_page=30" --jq '.[] | "\(.id):\(.sha)"'); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/${row%%:*}/statuses?per_page=100" --jq 'any(.[]; .state == "success")')
+            if [ "$state" = "true" ]; then last="${row#*:}"; break; fi
+          done
+          deploy=true
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ -n "$last" ] &&
+            git diff --quiet "$last" "$SHA" -- supabase/functions/assistant; then
+            deploy=false
+          fi
+          echo "last deployed: ${last:-none}; this commit: $SHA; deploy=$deploy"
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+      - if: steps.changed.outputs.deploy == 'true'
         uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
         with:
           version: 2.122.1
-      - if: steps.secrets.outputs.ready == 'true'
+      - if: steps.changed.outputs.deploy == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase functions deploy assistant --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Record the deployed commit
+        if: steps.changed.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(printf '{"ref":"%s","environment":"assistant","auto_merge":false,"required_contexts":[]}' "$SHA" |
+            gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=success

@@ -1,6 +1,7 @@
 import {
   newShareId,
   plainError,
+  SHARE_PICTURES_MAX,
   UserError,
   trashList,
   type AccountUser,
@@ -30,7 +31,7 @@ import {
   type LocalTable,
 } from '../core/sync';
 import { sizeProblem } from '../core/sizeBudget';
-import { imageRowProblems } from '../core/surface';
+import { imageRowProblems, MAX_FILE_PICTURES } from '../core/surface';
 import { encodePicture } from '../persist/images';
 import { zipStore } from '../core/zip';
 import {
@@ -764,6 +765,78 @@ export async function otherAccountsItems(accountId: string | null): Promise<Set<
 
 // ---- Share links (ADR-132, ADR-138) ----------------------------------------------------------------------------------
 
+/** The pictures a saved item uses and, of those, the ones its account has no record of yet. */
+async function picturesOf(
+  accountId: string,
+  table: LocalTable,
+  localId: string,
+): Promise<{ ids: string[]; notUploaded: Set<string> }> {
+  const body =
+    table === 'designs'
+      ? (await designRows()).find((r) => r.id === localId)?.design
+      : table === 'templates'
+        ? (await templateRows()).find((r) => r.id === localId)?.template
+        : undefined;
+  const ids = [...imageIdsIn(body, new Set())];
+  const notUploaded = new Set<string>();
+  for (const id of ids)
+    if (!(await loadAccountLink(accountId, 'images', id))?.remoteId) notUploaded.add(id);
+  return { ids, notUploaded };
+}
+
+/**
+ * What a link to this item says of its board pictures (ADR-325): how many it uses, how many stay behind, and whether
+ * the server sends pictures at all.
+ */
+export async function sharePictures(
+  table: LocalTable,
+  localId: string,
+): Promise<{ total: number; left: number; supported: boolean }> {
+  const b = await getBackend();
+  const user = await b.currentUser();
+  const { ids, notUploaded } = user
+    ? await picturesOf(user.id, table, localId)
+    : { ids: [], notUploaded: new Set<string>() };
+  if (!ids.length) return { total: 0, left: 0, supported: true };
+  // An empty id names no link: the answer only tells whether the server knows the question.
+  if ((await b.openSharePictures('')) === null)
+    return { total: ids.length, left: ids.length, supported: false };
+  let left = notUploaded.size;
+  let sum = 0;
+  // The server sends the smallest first, up to its limit.
+  const sizes = (await imageRows(ids.filter((id) => !notUploaded.has(id))))
+    .map((img) => (img ? JSON.stringify(imageBody(img)).length : 0))
+    .sort((x, y) => x - y);
+  for (const size of sizes) if ((sum += size) > SHARE_PICTURES_MAX) left++;
+  return { total: ids.length, left, supported: true };
+}
+
+/**
+ * Store the board pictures of a shared item before its copy is saved (ADR-325): only the ones it uses and this device
+ * lacks, each checked and drawn again like one from a file. Returns how many are missing after; never throws, so the
+ * copy opens without them.
+ */
+export async function takeSharePictures(shareId: string, body: unknown): Promise<number> {
+  const want = imageIdsIn(body, new Set());
+  try {
+    for (const img of await imageRows([...want])) if (img) want.delete(img.id);
+    if (!want.size) return 0;
+    const pictures = (await (await getBackend()).openSharePictures(shareId)) ?? [];
+    for (const p of pictures.slice(0, MAX_FILE_PICTURES)) {
+      const id = (p as { id?: unknown } | null)?.id;
+      if (typeof id !== 'string' || !want.has(id)) continue;
+      try {
+        if (await storeLocal('images', id, p)) want.delete(id);
+      } catch {
+        /* a picture that cannot be read or stored stays missing */
+      }
+    }
+  } catch {
+    /* no connection, or too many opens: the pictures stay missing */
+  }
+  return want.size;
+}
+
 /** A link for a saved item that is in the account; the item is uploaded first when needed. */
 export async function createShare(
   table: LocalTable,
@@ -773,7 +846,8 @@ export async function createShare(
   const user = await b.currentUser();
   if (!user) return { ok: false, error: t('Sign in to share a link.') };
   let link = await loadAccountLink(user.id, table, localId);
-  if (!link?.remoteId) {
+  // The pictures go with the link too (ADR-325), so they are uploaded first as well.
+  if (!link?.remoteId || (await picturesOf(user.id, table, localId)).notUploaded.size) {
     await sync();
     link = await loadAccountLink(user.id, table, localId);
   }

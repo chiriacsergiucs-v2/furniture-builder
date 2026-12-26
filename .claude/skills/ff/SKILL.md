@@ -13,6 +13,6 @@ user approves the change list before landing. Steps, landing and stop conditions
 ## Burst mode
 
 `ff` already skips tests and find-it. While the `burst` toggle in `CLAUDE.md` is **on**, also log each skipped item
-(related tests, full suite, fuzz, find-it, live-verify; `pnpm lint` still runs) on the backlog row as
-`burst-skipped: <item> (burst, YYYY-MM-DD; blocker: <what blocks it>; cost: S|M|L)`, so the `catch-up` skill can pay it. Prefer `auto`, which keeps related
-tests and fuzz.
+(full suite, find-it, live-verify; `pnpm lint`, related tests and fuzz after geometry still run, as _Burst mode_ in
+`CLAUDE.md` says under "Still run"; audit P4-24) on the backlog row as
+`burst-skipped: <item> (burst, YYYY-MM-DD; blocker: <what blocks it>; cost: S|M|L)`, so the `catch-up` skill can pay it.

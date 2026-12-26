@@ -46,6 +46,16 @@ describe('Regency cutting order', () => {
     expect(regencyBandCode(undefined)).toBeNull();
   });
 
+  it('gives only ABS bands a code: another kind is never ordered as ABS (P1-45)', () => {
+    const pvc = { kind: 'pvc' as const, thickness: 20, width: 23 };
+    expect(regencyBandCode(pvc)).toBeNull();
+    const rows = [row({ band: pvc })];
+    expect(regencyUnmapped(rows)).toBe(1);
+    const r = cells(sheet(regencyOrderXlsx(rows)), 2);
+    expect(r.G).toBeUndefined();
+    expect(r.M).toContain('cant altul decât ABS');
+  });
+
   it('writes the template header and one row per cut row with the banded edges in G–J', () => {
     const rows = [
       row({}),

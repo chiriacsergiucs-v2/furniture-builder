@@ -357,6 +357,10 @@ export const ru_core = {
     'Снова разрешите доступ к папке резервных копий, чтобы сделать копию.',
   'Backup failed. Check the backup folder and free disk space, then try again.':
     'Резервное копирование не удалось. Проверьте папку копий и свободное место на диске и повторите.',
+  'The app’s own safety copy failed. Check free disk space, then try again.':
+    'Не удалось сохранить внутреннюю страховочную копию приложения. Проверьте свободное место на диске и повторите.',
+  'The file could not be saved. Export it again.':
+    'Не удалось сохранить файл. Экспортируйте его ещё раз.',
   'unknown error': 'неизвестная ошибка',
   'compressed; not written by this app': 'сжат; записан не этим приложением',
   'the .zip is cut short or damaged; items after the damage were not restored':
@@ -415,6 +419,16 @@ export const ru_core = {
   'Invalid template common top or bottom': 'Неверная общая крышка или дно в шаблоне',
   'Invalid template shared sides': 'Неверные общие боковины в шаблоне',
   'Invalid template worktop joint': 'Неверное соединение столешниц в шаблоне',
+  'Worktop edges need template schemaVersion {v}':
+    'Кромки столешниц требуют schemaVersion шаблона {v}',
+  '{name}: locks, own values or back cut-outs need template schemaVersion {v}':
+    '{name}: блокировки, свои значения и вырезы в задней стенке требуют schemaVersion шаблона {v}',
+  'Invalid template worktop edge': 'Неверная кромка столешницы в шаблоне',
+  'Groups need template schemaVersion {v}': 'Группы требуют schemaVersion шаблона {v}',
+  'Invalid template group': 'Неверная группа в шаблоне',
+  'Run part products need template schemaVersion {v}':
+    'Товары примыкающих деталей требуют schemaVersion шаблона {v}',
+  'Invalid template run part product': 'Неверный товар примыкающей детали в шаблоне',
   'Invalid template 3D model': 'Неверная 3D-модель в шаблоне',
   'Invalid run-part recipe': 'Неверные настройки деталей ряда',
   'The template cannot be used: {why}': 'Шаблон нельзя использовать: {why}',

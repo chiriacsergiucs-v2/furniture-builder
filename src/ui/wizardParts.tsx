@@ -1,8 +1,7 @@
 /**
- * The pieces the New-piece wizard's two faces share (ADR-044, ADR-191, ADR-194, ADR-310): fields by kind, the preview
- * picture, the problem list, the suggestion cards, the answers and parts summaries, the board choices and the commit.
- * The step-by-step wizard (`Wizard.tsx`) and the one-form wizard (`WizardForm.tsx`) both render these, so no rule is
- * copied between them. No branch here knows a construction type.
+ * The pieces of the New-piece wizard (ADR-044, ADR-191, ADR-194, ADR-310): fields by kind, the preview picture, the
+ * problem list, the suggestion cards, the answers and parts summaries, the board choices and the commit, rendered by
+ * `WizardForm.tsx`. No branch here knows a construction type.
  */
 import {
   useDeferredValue,

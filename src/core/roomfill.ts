@@ -8,7 +8,7 @@
  * blind corner, L and diagonal → its wall L corner), the wall rows meeting it; a window splits a wall row into the
  * parts beside it, each filled as its own row up to the window edge.
  * ADR-210: a style put on every piece of each mix before its checks; each mix's estimate, with a budget ceiling that
- * hides costlier mixes; and an island of base cabinets in a rectangle room, its fronts facing the longest filled wall's
+ * hides costlier mixes; and an island of base cabinets, its fronts facing the longest filled wall's
  * run across a walkway the user types (no prefilled clearance, ADR-010).
  * G-445: or a peninsula, base cabinets square to the free end of a wall's run, joined to it by the chosen corner cabinet,
  * with the user's walkway in front of it, behind it and past its tip.
@@ -518,7 +518,7 @@ export function checkRoom(input: RoomInput): RoomIssue[] {
   out.push(
     ...checkWall(probe).filter((d) => d.field !== 'width' && !(sized && d.field === 'height')),
   );
-  // An island (ADR-210): the user's walkway width, in a rectangle room.
+  // An island (ADR-210, G-738): the user's walkway width; any room, as its place is checked against the outline.
   if (input.island) {
     const w = input.island.walkway;
     if (w === undefined)
@@ -531,8 +531,6 @@ export function checkRoom(input: RoomInput): RoomIssue[] {
         ...err('room-island', t('The walkway width must be a whole number of mm above 0.')),
         field: 'walkway',
       });
-    if (!isRectangle(input.room))
-      out.push(err('room-island-not-rectangle', t('An island needs a rectangle room.')));
   }
   // A peninsula (G-445): the user's walkway width; any room, as its place is checked against the outline.
   if (input.peninsula) {
@@ -553,7 +551,7 @@ export function checkRoom(input: RoomInput): RoomIssue[] {
   return out;
 }
 
-/** A room of four walls, each along x or z (ADR-210: islands go in rectangle rooms only). */
+/** A room of four walls, each along x or z: its island is centred on the longest filled wall (ADR-210). */
 export function isRectangle(room: Room): boolean {
   const o = room.outline;
   return (
@@ -626,6 +624,71 @@ function planIsland(
     offset,
     input: widthInput,
   };
+}
+
+/**
+ * The island in a room that is not a rectangle (G-738: L, U and other shapes), checked as the peninsula is: the same
+ * cabinets and walkway, the whole island inside the room and off every door, and the walkway on all four sides inside
+ * the room and off every run, corner cabinet and obstacle. The longest filled wall with such a place is taken, the
+ * longest island on it in 50 mm steps, as near the wall's middle as fits.
+ */
+function planOpenIsland(
+  ctx: Pick<PlanContext, 'input' | 'corners' | 'take' | 'depth' | 'perWall'>,
+  stretches: Stretch[],
+  kept: number[],
+): IslandPlan | Diagnostic {
+  const { input, take, depth, perWall } = ctx;
+  const room = input.room;
+  const walkway = input.island!.walkway!;
+  const min = input.minWidth ?? 400;
+  const probe = newProject('island');
+  const doors = doorZones(room);
+  const taken = [
+    ...kept.map((i) => cornerBox(room, i, take)),
+    ...room.features.flatMap((f) => {
+      const b = f.kind === 'obstacle' ? featureBox(room, f) : null;
+      return b ? [b] : [];
+    }),
+    ...stretches.map((s) => stretchBox(room, s, depth)),
+  ];
+  const walls = [...new Set(stretches.map((s) => s.wall))].sort(
+    (a, b) => wallLength(room, b) - wallLength(room, a),
+  );
+  for (const wall of walls) {
+    const len = wallLength(room, wall);
+    const [nx, nz] = wallInward(room, wall);
+    const turn = turnFor([-nx, -nz]);
+    for (let long = Math.floor((len - 2 * walkway) / 50) * 50; long >= min; long -= 50) {
+      const widthInput: WallInput = { ...perWall, width: long, wallRow: 'never', tallCount: 0 };
+      const best = candidates(widthInput).sort(compareCandidates)[0];
+      if (!best) continue;
+      const across = Math.max(
+        ...best.slots.map((s) => footOf(probe, piece(s, widthInput), turn).across),
+      );
+      const offset = Math.max(depth, across) + walkway;
+      const fits = (from: Mm) => {
+        const own = boxOff(room, wall, from, long, offset, across);
+        const around = boxOff(
+          room,
+          wall,
+          from - walkway,
+          long + 2 * walkway,
+          offset - walkway,
+          across + 2 * walkway,
+        );
+        return (
+          boxInside(room.outline, around) &&
+          !taken.some((o) => clash(o, around)) &&
+          !doors.some((o) => clash(o, own))
+        );
+      };
+      const middle = Math.floor((len - long) / 2);
+      for (let step = 0; step <= middle; step += 50)
+        for (const from of [middle - step, middle + step])
+          if (fits(from)) return { wall, from, slots: best.slots, offset, input: widthInput };
+    }
+  }
+  return err('room-island-too-small', t('The room is too small for an island with this walkway.'));
 }
 
 /** The island's pieces in project `p`, turned to face the wall's run (ADR-210). */
@@ -975,9 +1038,11 @@ function suggestRoomMixesWith(typed: RoomInput, limit: number, memo: RoomMemo): 
   const room = input.room;
   const walls = (input.walls ?? room.outline.map((_, i) => i)).slice().sort((a, b) => a - b);
   // The island first (ADR-210): the same for every mix; a room too small for it is an error.
-  const island = input.island
-    ? planIsland(input, walls, { ...input, width: 0, height: input.height ?? room.height })
-    : null;
+  // Any other shape places it per corner plan, off that plan's runs (G-738).
+  const island =
+    input.island && isRectangle(room)
+      ? planIsland(input, walls, { ...input, width: 0, height: input.height ?? room.height })
+      : null;
   if (island && 'severity' in island) return { mixes: [], problems: [island] };
   const corner = input.corner ?? 'blind';
   const height = input.height ?? room.height;
@@ -1084,7 +1149,8 @@ function fillPlan(
   clashed: number;
   cheapest?: number;
 } {
-  const { input, walls, corner, corners, take, depth, perWall, island, memo, intoErrors } = ctx;
+  const { input, walls, corner, corners, take, depth, perWall, memo, intoErrors } = ctx;
+  let { island } = ctx;
   const room = input.room;
   const n = room.outline.length;
   const min = input.minWidth ?? 400;
@@ -1125,6 +1191,14 @@ function fillPlan(
     }
     peninsula = found.plan;
     stretches = found.stretches;
+  }
+  if (input.island && !island) {
+    const found = planOpenIsland(ctx, stretches, kept);
+    if ('severity' in found) {
+      problems.push(found);
+      return none;
+    }
+    island = found;
   }
   for (const i of walls)
     if (!stretches.some((s) => s.wall === i))

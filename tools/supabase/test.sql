@@ -217,4 +217,119 @@ do $$ begin
   if exists (select 1 from public.shares where owner = '00000000-0000-0000-0000-00000000000a') then raise exception 'shares kept'; end if;
   if not exists (select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000b') then raise exception 'other user deleted'; end if;
 end $$;
+-- 9. Share links send the item's board pictures (ADR-325), from its owner's account only.
+insert into auth.users values ('00000000-0000-0000-0000-00000000000d', 'd@example.com'),
+                              ('00000000-0000-0000-0000-00000000000e', 'e@example.com');
+set role authenticated;
+-- E's pictures: one with an id that D's item names, one only E has.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
+select public.save_record(null, 'image', 'theirs', '{"id":"p-other","by":"e"}', 1, null);
+select public.save_record(null, 'image', 'theirs', '{"id":"p1","by":"e"}', 1, null);
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+insert into t_ids select 'pic-item', (public.save_record(null, 'design', 'With pictures',
+  '{"materials":[{"image":{"id":"p1"}},{"image":{"id":"p2"}},{"image":{"id":"p-other"}},{"image":{"id":"p-trash"}}],
+    "id":"p-unnamed"}', 3, null)).id;
+select public.save_record(null, 'image', 'p1', '{"id":"p1","by":"d","v":1}', 1, null);
+select public.save_record(null, 'image', 'p1', '{"id":"p1","by":"d","v":2}', 1, null);
+select public.save_record(null, 'image', 'p2', '{"id":"p2","by":"d"}', 1, null);
+select public.save_record(null, 'image', 'unnamed', '{"id":"p-unnamed","by":"d"}', 1, null);
+insert into t_ids select 'pic-trash', (public.save_record(null, 'image', 'gone', '{"id":"p-trash","by":"d"}', 1, null)).id;
+select public.trash_record((select id from t_ids where k = 'pic-trash'), true);
+select public.create_share((select id from t_ids where k = 'pic-item'), 'pictures-link-00000001');
+reset role;
+set role anon;
+select pg_temp.as_user(null);
+-- Only what the item names, the newest record of each, never another owner's or a trashed one.
+do $$ declare got jsonb; begin
+  select jsonb_agg(body order by body ->> 'id') into got from public.open_share_pictures('pictures-link-00000001');
+  if got is distinct from '[{"id":"p1","by":"d","v":2},{"id":"p2","by":"d"}]'::jsonb then
+    raise exception 'wrong pictures: %', got;
+  end if;
+  if (select count(*) from public.open_share_pictures('nope-nope-nope-nope-nope')) <> 0 then
+    raise exception 'unknown id gave pictures';
+  end if;
+end $$;
+select pg_temp.expect_error('select * from public.share_picture_opens', '42501');
+-- A trashed item gives nothing; restored, it gives them again; a stopped link gives nothing.
+reset role;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select public.trash_record((select id from t_ids where k = 'pic-item'), true);
+do $$ begin
+  if (select count(*) from public.open_share_pictures('pictures-link-00000001')) <> 0 then
+    raise exception 'trashed item gave pictures';
+  end if;
+end $$;
+select public.trash_record((select id from t_ids where k = 'pic-item'), false);
+do $$ begin
+  if (select count(*) from public.open_share_pictures('pictures-link-00000001')) <> 2 then
+    raise exception 'restored item gave no pictures';
+  end if;
+end $$;
+select public.stop_share('pictures-link-00000001');
+do $$ begin
+  if (select count(*) from public.open_share_pictures('pictures-link-00000001')) <> 0 then
+    raise exception 'stopped link gave pictures';
+  end if;
+end $$;
+-- 12 MB a request: of seven pictures of almost 2 MB and a small one, the small one and six large ones are sent.
+do $$ declare ids jsonb; begin
+  for i in 1..7 loop
+    perform public.save_record(null, 'image', 'big',
+      jsonb_build_object('id', 'big' || i, 'data', repeat('a', 1900000 + i)), 1, null);
+  end loop;
+  perform public.save_record(null, 'image', 'small', '{"id":"small"}', 1, null);
+  select jsonb_agg(jsonb_build_object('image', jsonb_build_object('id', x))) into ids
+    from (select 'big' || n as x from generate_series(1, 7) n union all select 'small') w;
+  insert into t_ids select 'big-item', (public.save_record(null, 'template', 'Big', jsonb_build_object('m', ids), 1, null)).id;
+end $$;
+select public.create_share((select id from t_ids where k = 'big-item'), 'pictures-big-000000001');
+do $$ declare n int; total bigint; has_last boolean; begin
+  select count(*), sum(octet_length(body::text)), bool_or(body ->> 'id' = 'big7') into n, total, has_last
+    from public.open_share_pictures('pictures-big-000000001');
+  if n <> 7 or total > 12 * 1024 * 1024 or has_last then
+    raise exception '12 MB limit: % pictures, % bytes, biggest sent %', n, total, has_last;
+  end if;
+end $$;
+-- 60 requests per link an hour; older ones do not count.
+select public.create_share((select id from t_ids where k = 'pic-item'), 'pictures-link-00000002');
+reset role;
+delete from public.share_picture_opens;
+insert into public.share_picture_opens (share_id) select 'pictures-link-00000002' from generate_series(1, 59);
+insert into public.share_picture_opens (share_id, at)
+  select 'pictures-link-00000002', now() - interval '2 hours' from generate_series(1, 100);
+set role anon;
+do $$ begin
+  if (select count(*) from public.open_share_pictures('pictures-link-00000002')) <> 2 then
+    raise exception '60th picture request refused';
+  end if;
+end $$;
+select pg_temp.expect_error($q$select * from public.open_share_pictures('pictures-link-00000002')$q$, '53400');
+-- 300 per owner an hour over all links; another owner's links still answer.
+reset role;
+insert into public.shares (id, record_id, owner)
+  select 'pictures-many-0000000' || n, (select id from t_ids where k = 'pic-item'), '00000000-0000-0000-0000-00000000000d'
+  from generate_series(1, 6) n;
+delete from public.share_picture_opens;
+insert into public.share_picture_opens (share_id)
+  select 'pictures-many-0000000' || n from generate_series(1, 4) n, generate_series(1, 60);
+insert into public.share_picture_opens (share_id) select 'pictures-many-00000005' from generate_series(1, 59);
+set role anon;
+do $$ begin
+  if (select count(*) from public.open_share_pictures('pictures-many-00000006')) <> 2 then
+    raise exception '300th picture request refused';
+  end if;
+end $$;
+select pg_temp.expect_error($q$select * from public.open_share_pictures('pictures-many-00000006')$q$, '53400');
+reset role;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
+insert into t_ids select 'e-item', (public.save_record(null, 'design', 'E', '{"image":{"id":"p1"}}', 3, null)).id;
+select public.create_share((select id from t_ids where k = 'e-item'), 'pictures-other-0000001');
+do $$ begin
+  if (select body ->> 'by' from public.open_share_pictures('pictures-other-0000001')) <> 'e' then
+    raise exception 'owner limit reached another account';
+  end if;
+end $$;
+reset role;
 select 'ALL SERVER CHECKS PASSED' as result;

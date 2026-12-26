@@ -19,7 +19,6 @@ import { backendConfigured, useAccount } from '../../store/accountStore';
 import { useAssistant } from '../../store/assistantStore';
 import { useUi } from '../../store/uiStore';
 import { useCatalogFinder } from '../../store/useCatalogFinder';
-import { useNewWizard } from '../../store/useNewWizard';
 import { useDrawerGroups } from '../../store/useDrawerGroups';
 import { setTheme, useTheme } from '../../store/useTheme';
 import { AccountButton } from '../Account';
@@ -59,7 +58,6 @@ export function MoreMenu({
   current?: 'info' | 'optimizer';
 }) {
   const [catalogFinder, setCatalogFinder] = useCatalogFinder();
-  const [newWizard, setNewWizard] = useNewWizard();
   const [drawerGroups, setDrawerGroups] = useDrawerGroups();
   const theme = useTheme();
   // Settings and Material open their drawer group when the selection offers it, else their dialogs (ADR-313).
@@ -410,20 +408,6 @@ export function MoreMenu({
             {t('Catalog finder (preview)')}{' '}
             <small>
               {catalogFinder ? t('on: search and filters') : t('off: the grouped catalog')}
-            </small>
-          </button>
-          {/* The New-piece wizard as one live form, a preview behind a device flag (ADR-310). */}
-          <button
-            type="button"
-            aria-pressed={newWizard}
-            onClick={run(() => setNewWizard(!newWizard))}
-          >
-            <Icon name="sliders" />
-            {t('New piece form (preview)')}{' '}
-            <small>
-              {newWizard
-                ? t('on: one form with a live preview')
-                : t('off: the step-by-step wizard')}
             </small>
           </button>
           {/* Drawer groups (ADR-313), on by default; off gives the full drawer back. */}

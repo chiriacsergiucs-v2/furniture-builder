@@ -1,10 +1,9 @@
 // Browser acceptance for ADR-310 (CLAUDE.md R3, `- Acceptance: browser`): the New-piece wizard as one live form, on
-// the production build, from the bare app at 360 and 390 px with the flag `fb:newWizard` on, and the step-by-step
-// wizard with the flag off. Checks the sections, the phone strip staying in view after a scroll, no sideways scroll,
+// the production build, from the bare app at 360 and 390 px. Checks the sections, the phone strip staying in view after a scroll, no sideways scroll,
 // 44 px targets and a piece created from the footer.
 //   pnpm build && pnpm preview &
 //   node tools/wizard-rework/find-it.mjs [url] [out dir]
-// Prints `PASS 360`, `PASS 390` and `PASS flag-off` when each run passes; exits 1 on any failure. Not part of `pnpm test`.
+// Prints `PASS 360` and `PASS 390` when each run passes; exits 1 on any failure. Not part of `pnpm test`.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, outDir, previewUrl } from '../lib/harness.mjs';
 
@@ -18,10 +17,9 @@ const browser = await launchBrowser({
 });
 let failed = 0;
 
-/** One run: a fresh context at `width` with the flag set to `flag`; `body` gets `check(name, ok, detail)`. */
-async function run(label, width, flag, body) {
+/** One run: a fresh context at `width`; `body` gets `check(name, ok, detail)`. */
+async function run(label, width, body) {
   const ctx = await browser.newContext({ viewport: { width, height: 800 } });
-  await ctx.addInitScript((v) => localStorage.setItem('fb:newWizard', v), flag);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -67,7 +65,7 @@ const box = async (loc) => {
 
 try {
   for (const width of [360, 390]) {
-    await run(String(width), width, 'on', async ({ page, wiz, check }) => {
+    await run(String(width), width, async ({ page, wiz, check }) => {
       const strip = wiz.getByRole('complementary', { name: 'Preview' });
       const create = wiz.getByRole('button', { name: 'Create piece', exact: true });
       check(
@@ -147,16 +145,6 @@ try {
       check('the piece is created and the wizard closes', (await wiz.count()) === 0);
     });
   }
-
-  await run('flag-off', 390, 'off', async ({ page, wiz, check }) => {
-    check('the step rail', await wiz.getByRole('list', { name: 'Wizard steps' }).isVisible());
-    check('Next', await wiz.getByRole('button', { name: 'Next', exact: true }).isVisible());
-    check(
-      'no jump index',
-      (await wiz.getByRole('list', { name: 'Jump to section' }).count()) === 0,
-    );
-    check('no sideways scroll', await noSideScroll(page));
-  });
 } finally {
   await browser.close();
 }

@@ -743,6 +743,13 @@ export function RoomPlan({
                     }
                   />
                   <line
+                    className="front-casing"
+                    x1={pc.front[0]}
+                    y1={pc.front[1]}
+                    x2={pc.front[2]}
+                    y2={pc.front[3]}
+                  />
+                  <line
                     className="front"
                     x1={pc.front[0]}
                     y1={pc.front[1]}
@@ -762,6 +769,7 @@ export function RoomPlan({
                       board.fillOf(pc.item.id) ? { fill: board.fillOf(pc.item.id) } : undefined
                     }
                   />
+                  <line className="front-casing" x1={fx1} y1={fz1} x2={fx2} y2={fz2} />
                   <line className="front" x1={fx1} y1={fz1} x2={fx2} y2={fz2} />
                 </>
               )}

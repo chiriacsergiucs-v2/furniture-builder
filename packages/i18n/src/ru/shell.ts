@@ -9,6 +9,10 @@ export const ru_shell = {
   'Not saved — browser storage unavailable': 'Не сохранено — хранилище браузера недоступно',
   'Could not reopen your last work. Nothing was overwritten.':
     'Не удалось снова открыть вашу последнюю работу. Ничего не перезаписано.',
+  '“{name}” was changed in another tab. Both are kept: your changes are in “{copy}”.':
+    '«{name}» изменён в другой вкладке. Сохранены обе версии: ваши изменения — в «{copy}».',
+  '“{name}” was deleted in another tab and stays deleted. Your changes are in a new copy, “{copy}”.':
+    '«{name}» удалён в другой вкладке и остаётся удалённым. Ваши изменения — в новой копии «{copy}».',
   Editor: 'Редактор',
   'Cut List': 'Список деталей',
   '{n|problem|problems}': '{n|проблема|проблемы|проблем}',
@@ -261,7 +265,9 @@ export const ru_shell = {
   '0 = buy as needed': '0 = покупать по необходимости',
   'Remove board': 'Удалить плиту',
   'New board': 'Новая плита',
-  'Add a material': 'Добавить материал',
+  'Add a board': 'Добавить плиту',
+  'Expand the sheet': 'Развернуть панель',
+  'Shrink the sheet': 'Свернуть панель',
   'The board keeps its current picture.': 'Плита сохраняет текущую картинку.',
   'The board keeps its plain colour.': 'Плита сохраняет простой цвет.',
   'Picture of {name}': 'Картинка: {name}',
@@ -354,7 +360,6 @@ export const ru_shell = {
   'Wizard: {name}': 'Мастер: {name}',
   'The piece could not be saved in this browser’s storage.':
     'Изделие не удалось сохранить в хранилище этого браузера.',
-  'Wizard steps': 'Шаги мастера',
   'Reopened with the answers it was made from. “Update piece” replaces “{name}” in place.':
     'Открыто снова с ответами, по которым оно создано. «Обновить изделие» заменит «{name}» на месте.',
   ' It was changed in the editor since; those changes will be replaced.':
@@ -459,9 +464,6 @@ export const ru_shell = {
   'on: search and filters': 'вкл.: поиск и фильтры',
   'off: the grouped catalog': 'выкл.: каталог по группам',
   // The New-piece wizard as one form (ADR-310).
-  'New piece form (preview)': 'Форма нового изделия (предпросмотр)',
-  'on: one form with a live preview': 'вкл.: одна форма с живым предпросмотром',
-  'off: the step-by-step wizard': 'выкл.: пошаговый мастер',
   'Use defaults: {step}': 'Взять значения по умолчанию: {step}',
   'Suggestions for this step': 'Предложения для этого шага',
   'Jump to section': 'Перейти к разделу',

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 // Find-it for the New-piece wizard as one live form (ADR-310), in jsdom (ADR-108): from the bare app, by role and
-// visible text, at 390 and 1280 px. Flag off (opted in with `renderApp(width, { old: ['newWizard'] })`, MU-05): the step-by-step wizard as before. Flag on
-// (the app default, no flag set): the
+// visible text, at 390 and 1280 px. The
 // sections by heading, every construction type created from the footer button, the strip's size and problem count, the
 // type's cards and a later section's cards, the draft, a reopened piece's "Update piece" and Add to project.
 // Layout (the sticky strip, no sideways scroll) is checked in the browser script `tools/wizard-rework/find-it.mjs`.
@@ -22,7 +21,7 @@ const TYPES = [
   /^Desk/,
 ];
 
-/** The bare app with the one-form wizard: the app default since ADR-310, so no flag is set (MU-05). */
+/** The bare app with its default wizard. */
 const renderWithForm = (width: number) => renderApp(width);
 
 /** ⋯ › New… › New piece, step by step. */
@@ -35,26 +34,7 @@ const closed = (name: string | RegExp) =>
   waitFor(() => expect(screen.queryByRole('dialog', { name })).toBeNull());
 
 describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)', (width) => {
-  it('flag off: the step-by-step wizard as before; the More switch reads off', async () => {
-    const { user } = await renderApp(width, { old: ['newWizard'] });
-    const wiz = await openWizard(user);
-    expect(within(wiz).getByRole('list', { name: 'Wizard steps' })).toBeTruthy();
-    expect(within(wiz).getByRole('button', { name: 'Next' })).toBeTruthy();
-    expect(within(wiz).queryByRole('list', { name: 'Jump to section' })).toBeNull();
-    await user.click(within(wiz).getByRole('button', { name: 'Close' }));
-    await closed('New piece');
-    await user.click(screen.getByLabelText('More'));
-    const sw = await screen.findByRole('button', { name: /New piece form \(preview\)/ });
-    expect(sw.getAttribute('aria-pressed')).toBe('false');
-    expect(sw.textContent).toContain('off: the step-by-step wizard');
-    // The switch turns the form on for the next wizard.
-    await user.click(sw);
-    const form = await openWizard(user);
-    expect(within(form).getByRole('list', { name: 'Jump to section' })).toBeTruthy();
-    expect(ru_shell['New piece form (preview)']).toBe('Форма нового изделия (предпросмотр)');
-  });
-
-  it('flag on: every type renders as sections and is created from the footer', async () => {
+  it('every type renders as sections and is created from the footer', async () => {
     const { user } = await renderWithForm(width);
     for (const type of TYPES) {
       const wiz = await openWizard(user);
@@ -81,7 +61,7 @@ describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)',
     }
   }, 180_000);
 
-  it('flag on: the strip, field problems, the cards, a later section’s cards, the jump index and the draft', async () => {
+  it('the strip, field problems, the cards, a later section’s cards, the jump index and the draft', async () => {
     const { user } = await renderWithForm(width);
     let wiz = await openWizard(user);
     const strip = within(wiz).getByRole('complementary', { name: 'Preview' });
@@ -199,7 +179,7 @@ describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)',
     expect(ru_shell['Suggestions for this step']).toBe('Предложения для этого шага');
   }, 120_000);
 
-  it('flag on: a reopened piece reads "Update piece"; a project’s Add a piece reads "Add to project"', async () => {
+  it('a reopened piece reads "Update piece"; a project’s Add a piece reads "Add to project"', async () => {
     const { user } = await renderWithForm(width);
     let wiz = await openWizard(user);
     await user.click(within(wiz).getByRole('radio', { name: /^Open shelving/ }));

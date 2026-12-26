@@ -14,7 +14,10 @@ import { useTouchShell } from '../store/touchShell';
 import { useUi } from '../store/uiStore';
 import { useAway } from './away';
 
-export const device = createDevice();
+export const device = createDevice(undefined, () => ({
+  saved: t('Saved {name}.'),
+  failed: t('The file could not be saved. Export it again.'),
+}));
 
 /** Where the web app is published: links other people open. */
 export const PUBLIC_URL = 'https://chiriacsergiucs-v2.github.io/furniture-builder/';

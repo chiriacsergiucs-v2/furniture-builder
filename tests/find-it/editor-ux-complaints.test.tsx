@@ -190,7 +190,13 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
         .map(label)
         .filter((n) => !n.startsWith('Selected') && n !== 'Resize the sheet'),
       // Add and Turn left this row (user 2026-12-07); Results opens the results card (ADR-314).
-    ).toEqual(['Results', 'Edit Base cabinet, 1 door', 'Duplicate Base cabinet, 1 door']);
+      // The sheet handle's expand button (audit P5-72) sits beside the slider.
+    ).toEqual([
+      'Expand the sheet',
+      'Results',
+      'Edit Base cabinet, 1 door',
+      'Duplicate Base cabinet, 1 door',
+    ]);
     expect(screen.getAllByRole('button', { name: 'Edit Base cabinet, 1 door' })).toHaveLength(1);
   });
 });

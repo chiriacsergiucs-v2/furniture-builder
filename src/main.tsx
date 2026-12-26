@@ -78,13 +78,14 @@ start().catch((e: unknown) => {
 
 // Offline support. New versions wait for the user instead of reloading mid-edit. Only the tab where `Update now` was
 // clicked reloads, after its edits are written; another tab keeps running and reloads on its own click.
+// A framed page starts nothing, so it caches nothing either (P2-18).
 let updateClicked = false;
 let newWorkerActive = false;
 async function reloadAfterSaving() {
   const { flushAutosave } = await import('./store/autosave');
   await flushAutosave().finally(() => window.location.reload());
 }
-const updateSW = registerSW({
+const updateSW = (isFramed(window) ? () => async () => {} : registerSW)({
   onNeedReload() {
     newWorkerActive = true;
     if (updateClicked) void reloadAfterSaving();

@@ -2289,6 +2289,21 @@ td.note {
   stroke-width: 5;
   vector-effect: non-scaling-stroke;
 }
+/* Dark casing under the yellow front edge: the yellow alone is under 3:1 on light fills (audit P5-17, WCAG 1.4.11).
+   The dark theme passes without it. */
+.plan-piece .front-casing {
+  stroke: var(--on-accent);
+  stroke-width: 8;
+  vector-effect: non-scaling-stroke;
+}
+:root[data-theme='dark'] .plan-piece .front-casing {
+  display: none;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .plan-piece .front-casing {
+    display: none;
+  }
+}
 /* The turn handle of the selected piece (ADR-169): a knob on a stem from the front; the turned outline while dragging. */
 .turn-handle {
   touch-action: none;
@@ -2909,11 +2924,15 @@ table.buy {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
   /* The tool row's "more tools" fade follows the scroll position, not time, so it stays. */
-  *:not(.three-tools) {
+  *:not(.three-tools),
+  *::before,
+  *::after {
     animation: none !important;
   }
 }
@@ -4172,19 +4191,6 @@ button.tile:hover {
     padding-left: var(--s-4);
     padding-right: var(--s-4);
   }
-  /* The New-piece wizard's footer, two rows on a phone (ADR-194): Back | Next first, the defaults button full width under them. The DOM order
-     (Back, defaults, Next) stays (ADR-118). */
-  .wz-footer {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wz-footer .wz-spacer {
-    display: none;
-  }
-  .wz-footer .wz-defaults {
-    order: 1;
-    grid-column: 1 / -1;
-  }
   .wz-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4719,9 +4725,9 @@ button.tile:hover {
   padding: var(--s-1) var(--s-2);
 }
 .menu-items .menu-choice button[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .menu-sep {
   height: 1px;
@@ -5935,6 +5941,22 @@ p > .info-tip {
     outline: 2px solid var(--link);
     outline-offset: -2px;
   }
+  .work.mode-compose .sheet-expand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 56px;
+    border: 0;
+    color: inherit;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .work.mode-compose .sheet-expand:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+  }
   .work.mode-compose .sheet-grip {
     width: 6px;
     height: 28px;
@@ -7108,8 +7130,9 @@ ul.plain {
   align-items: start;
 }
 .btn.bind.on {
-  background: var(--accent);
-  color: var(--on-accent, #fff);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .variables {
   display: grid;

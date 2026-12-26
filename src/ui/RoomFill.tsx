@@ -23,7 +23,6 @@ import { listProjects, saveProject } from '../store/libraryStore';
 import { usePrices } from '../store/priceStore';
 import {
   checkRoom,
-  isRectangle,
   suggestRoomMixes,
   type CornerKind,
   type RoomInput,
@@ -244,8 +243,7 @@ function toInput(f: Form, room: Room, walls: number[], extras?: Extras): RoomInp
   if (f.use !== 'kitchen') return { ...shared, use: f.use };
   return {
     ...shared,
-    // Only a rectangle room takes an island (ADR-210): the tick is kept but not sent for another shape.
-    ...(f.island && isRectangle(room) ? { island: { walkway: opt(f.walkway) } } : {}),
+    ...(f.island ? { island: { walkway: opt(f.walkway) } } : {}),
     ...(f.peninsula ? { peninsula: { walkway: opt(f.walkway) } } : {}),
     tallDepth: opt(f.tallDepth),
     baseHeight: opt(f.baseHeight),
@@ -384,7 +382,6 @@ function RoomFill({
     [applied, projectRoom, intoProject, styles, prices],
   );
   const badCeiling = form.ceiling.trim() !== '' && parseMoney(form.ceiling) === null;
-  const rectangle = isRectangle(room);
   const { step, problems, saveError, problemId, problem, go, suggest, submit, footer, openMix } =
     useFillSteps<'room' | 'walls', RoomIssue>({
       start: projectRoom ? 'walls' : 'room',
@@ -639,8 +636,7 @@ function RoomFill({
               <label className="toggle small">
                 <input
                   type="checkbox"
-                  checked={form.island && rectangle}
-                  disabled={!rectangle}
+                  checked={form.island}
                   onChange={(e) =>
                     setForm((f) => ({
                       ...f,
@@ -651,7 +647,6 @@ function RoomFill({
                 />
                 <span>{t('Add an island')}</span>
               </label>
-              {!rectangle && <p className="hint">{t('An island needs a rectangle room.')}</p>}
               {/* One or the other: ticking one unticks the other (G-445). */}
               <label className="toggle small">
                 <input
@@ -674,7 +669,7 @@ function RoomFill({
                   )}
                 </p>
               )}
-              {((form.island && rectangle) || form.peninsula) && (
+              {(form.island || form.peninsula) && (
                 <Field
                   label={t('Walkway width')}
                   value={form.walkway}

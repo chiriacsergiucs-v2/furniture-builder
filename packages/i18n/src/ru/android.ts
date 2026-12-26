@@ -38,6 +38,10 @@ export const ru_android = {
   'Show the whole drawing': 'Показать весь чертёж',
   'Leave full screen': 'Выйти из полного экрана',
   'Drawing tools': 'Инструменты чертежа',
+  'Drawing tools: Look only is on': 'Инструменты чертежа: включён режим «Только просмотр»',
+  'Drawing tools: Measure is on': 'Инструменты чертежа: включено измерение',
+  'Drawing tools: Look only and Measure are on':
+    'Инструменты чертежа: включены «Только просмотр» и измерение',
   Zoom: 'Масштаб',
   'Look only: one finger moves the drawing, nothing is edited':
     'Только просмотр: один палец двигает чертёж, ничего не меняется',
@@ -82,10 +86,12 @@ export const ru_android = {
   'Move to the front by {n} mm': 'Сдвинуть вперёд на {n} мм',
   'Raise by {n} mm': 'Поднять на {n} мм',
   'Lower by {n} mm': 'Опустить на {n} мм',
-  'Up and down change the height on the wall': 'Вверх и вниз меняют высоту на стене',
+  '{mode}: up and down change the height on the wall':
+    '{mode}: вверх и вниз меняют высоту на стене',
   'Turn left by {n}°': 'Повернуть влево на {n}°',
   'Turn right by {n}°': 'Повернуть вправо на {n}°',
-  'Size changed: {name}. Tap for the next one': 'Меняется размер: {name}. Нажмите для следующего',
+  '{letters}: size changed: {name}. Tap for the next one':
+    '{letters}: меняется размер: {name}. Нажмите для следующего',
   '{label}: smaller by {n} mm': '{label}: меньше на {n} мм',
   '{label}: larger by {n} mm': '{label}: больше на {n} мм',
   '{label}: enter {min} to {max} mm.': '{label}: введите от {min} до {max} мм.',

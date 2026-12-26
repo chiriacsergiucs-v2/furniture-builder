@@ -1,8 +1,8 @@
 /**
- * The New-piece wizard as one live form (ADR-310), behind the device flag `fb:newWizard`: the type radios and the
+ * The New-piece wizard as one live form (ADR-310): the type radios and the
  * type's cards first, then every visible step as a section, the Checks last, a jump index over them, a preview that
  * stays in view (a strip on a phone, a side column on a desktop) and the commit button in the footer from the start.
- * Fields, cards, problems and the commit are the step-by-step wizard's own (`wizardParts.tsx`); every option, range,
+ * Fields, cards, problems and the commit live in `wizardParts.tsx`; every option, range,
  * size and problem comes from the wizard engine (ADR-004), and every problem is listed under Checks (ADR-008).
  */
 import { useEffect, useRef, useState } from 'react';
@@ -80,7 +80,7 @@ export function WizardForm({
     };
   }, [dirtyRef, dirtyNow]);
 
-  // The session's draft of a new piece (ADR-211), the same shape as the stepper's: its step is the first open section.
+  // The session's draft of a new piece (ADR-211), its step is the first open section.
   const draft = useUi((s) => s.wizardDraft);
   const setDraft = useUi((s) => s.setWizardDraft);
   const [offerDraft, setOfferDraft] = useState(() => !from && !!draft);
@@ -137,7 +137,7 @@ export function WizardForm({
     setDone(new Set([TYPE]));
     jump(after(b, TYPE));
   };
-  /** "Use defaults" puts one section back to the type's defaults, as the stepper's footer button does. */
+  /** "Use defaults" puts one section back to the type's defaults. */
   const resetSection = (step: StepDef) => {
     setA(
       Object.fromEntries(Object.entries(a).filter(([k]) => !step.fields.some((f) => f.id === k))),
