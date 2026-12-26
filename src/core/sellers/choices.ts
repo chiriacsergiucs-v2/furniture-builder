@@ -24,7 +24,7 @@ export function withHardwareProduct(
 }
 
 /** `items` with `it` appended, or its quantity added to the same seller product (at most 9999). */
-function addItem(items: SellerItem[], it: SellerItem): SellerItem[] {
+export function addSellerItem(items: SellerItem[], it: SellerItem): SellerItem[] {
   const i = items.findIndex((x) => x.seller === it.seller && x.id === it.id);
   return i < 0
     ? [...items, it]
@@ -35,7 +35,7 @@ function addItem(items: SellerItem[], it: SellerItem): SellerItem[] {
 
 /** Adds a seller item; the same product again adds to its quantity. */
 export function withSellerItem(d: Design, it: SellerItem): Design {
-  const next = addItem(d.sellerItems ?? [], it);
+  const next = addSellerItem(d.sellerItems ?? [], it);
   return { ...d, schemaVersion: SCHEMA_VERSION, sellerItems: next };
 }
 
@@ -80,7 +80,7 @@ export function projectSellerChoices(p: Project): {
 
 /** Adds a seller item to the project's own list (ADR-210); the same product again adds to its quantity. */
 export function projectWithSellerItem(p: Project, it: SellerItem): Project {
-  const next = addItem(p.sellerItems ?? [], it);
+  const next = addSellerItem(p.sellerItems ?? [], it);
   return { ...p, schemaVersion: PROJECT_SCHEMA, sellerItems: next };
 }
 
