@@ -324,6 +324,20 @@ describe('sync engine with a fake server (ADR-129, ADR-137)', () => {
     expect((await client.openShare(made.share.id)).ok).toBe(false);
   });
 
+  it('a share link with oversized content is refused, not opened (S5)', async () => {
+    const { server } = await signedIn();
+    const d = templates[0].create();
+    await saveDesign(d);
+    const made = await client.createShare('designs', d.id);
+    if (!made.ok) throw new Error(made.error);
+    // The content comes from someone else: more shelves than any piece may hold.
+    const rec = [...server.records.values()][0];
+    rec.body = { ...d, product: { kind: 'shelves', count: 6000 } };
+    const opened = await client.openShare(made.share.id);
+    expect(opened.ok).toBe(false);
+    if (!opened.ok) expect(opened.error).toContain('was not opened');
+  });
+
   it('sign out keeps this device’s copies by default and removes them on request (G-227)', async () => {
     const { user } = await signedIn();
     const d = templates[0].create();
@@ -350,6 +364,20 @@ describe('sync engine with a fake server (ADR-129, ADR-137)', () => {
     expect(await client.signOut(user.id, true)).toBe(1);
     expect(await db.designs.get(synced.id)).toBeUndefined();
     expect((await db.designs.get(edited.id))?.name).toBe('Edited offline');
+  });
+
+  it('sign out with removal keeps a row this app cannot read, and counts it (ADR-012)', async () => {
+    const { user } = await signedIn();
+    const [readable, held] = [templates[0].create(), templates[1].create()];
+    await saveDesign(readable);
+    await saveDesign(held);
+    await client.sync();
+    // As a row written by a newer version of the app reads here.
+    const newer = { ...held, schemaVersion: 99 };
+    await db.designs.put({ id: held.id, name: held.name, updatedAt: 'x', design: newer as never });
+    expect(await client.signOut(user.id, true)).toBe(1);
+    expect(await db.designs.get(readable.id)).toBeUndefined();
+    expect((await db.designs.get(held.id))?.design).toEqual(newer);
   });
 
   it('export my data gives the account’s items; delete my account removes them all (ADR-130)', async () => {
