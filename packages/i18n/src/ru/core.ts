@@ -33,6 +33,8 @@ export const ru_core = {
     '{front} изделия {a} и {other} изделия {b} открываются в одно и то же место.',
   "{board} has different sheet settings in {name}; the first piece's sheet ({l} × {w}) is used for the whole project.":
     '{board} имеет другие настройки листа в {name}; для всего проекта используется лист первого изделия ({l} × {w}).',
+  '{board} is solid stock in one piece and a sheet board in another ({name}); rename one, as they share one price.':
+    '{board}: в одном изделии это массив, в другом ({name}) — листовая плита; переименуйте один из них, так как цена у них общая.',
   '{name} has {n|# problem|# problems}; open it to fix.':
     'В {name} {n|# проблема|# проблемы|# проблем}; откройте его, чтобы исправить.',
   'a removed piece': 'удалённое изделие',

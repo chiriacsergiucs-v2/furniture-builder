@@ -221,8 +221,13 @@ export function shoppingList(input: {
   const mat = new Map(materials.map((m) => [m.id, m]));
   const lines: ShopLine[] = [];
   const byMat = new Map<string, CutRow[]>();
-  for (const r of rows) byMat.set(r.materialId, [...(byMat.get(r.materialId) ?? []), r]);
-  for (const [id, list] of byMat) {
+  // Solid stock is bought by length, so it never shares a line with a sheet board of the same name.
+  for (const r of rows) {
+    const k = `${r.materialId}|${!!r.solid}`;
+    byMat.set(k, [...(byMat.get(k) ?? []), r]);
+  }
+  for (const list of byMat.values()) {
+    const id = list[0].materialId;
     const m = mat.get(id);
     const name = list[0].materialName;
     const key = m ? `board:${materialKey(m)}` : `board:${name}`;

@@ -401,6 +401,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
           bandKey(r.band),
           drilling,
           r.outline,
+          !!r.solid,
         ].join('|');
         const labels = r.labels.map((l) => `Run: ${l}`);
         const cur = rows.get(key);
@@ -460,6 +461,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
         bandKey(r.band),
         !!r.bandFront,
         r.outline,
+        !!r.solid,
       ].join('|');
       const labels = r.labels.map((l) => `${item.design.name}: ${l}`);
       const panelIds = r.panelIds.map((p) => `${item.id}:${p}`);
