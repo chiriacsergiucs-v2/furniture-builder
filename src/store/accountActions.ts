@@ -3,6 +3,10 @@ import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
 import { online, rememberAccount, useAccount } from './accountStore';
 import { useUi } from './uiStore';
+import { flushAutosave } from './autosave';
+import { useDesign } from './designStore';
+import { loadDesign, rememberLast } from './libraryStore';
+import { templates } from '../core/design';
 import { saveFile } from '../shared/platform';
 
 /**
@@ -155,7 +159,14 @@ export async function saveNewPassword(password: string): Promise<boolean> {
 export async function signOut(removeCopies = false): Promise<void> {
   const user = st().user;
   st().set({ busy: true });
+  let open: string | null = null;
   try {
+    if (removeCopies) {
+      // The edit under way is stored first, so it counts as a change the account does not have.
+      await flushAutosave();
+      const s = useDesign.getState();
+      if (!s.project && !s.templateEdit && (await loadDesign(s.design.id))) open = s.design.id;
+    }
     unsubscribe?.();
     unsubscribe = null;
     const stayed = user ? await (await online()).signOut(user.id, removeCopies) : 0;
@@ -171,10 +182,21 @@ export async function signOut(removeCopies = false): Promise<void> {
     // The session is forgotten here anyway; what did not finish is said.
     useUi.getState().setNotice({ ok: false, text: plainError(e) });
   } finally {
+    if (open) await closeRemoved(open).catch(() => {});
     rememberAccount(null);
     st().set({ busy: false, dialog: null });
     await refreshHidden().catch(() => {});
   }
+}
+
+/** The open piece was removed with the account's copies: an untouched empty one takes its place. */
+async function closeRemoved(id: string): Promise<void> {
+  const s = useDesign.getState();
+  if (s.project || s.templateEdit || s.design.id !== id || (await loadDesign(id))) return;
+  s.load(templates[0].create(), { fromStorage: true });
+  // Autosave remembers the new id in a queued microtask; it is not stored, so the pointer is cleared after it.
+  await Promise.resolve();
+  rememberLast('');
 }
 
 /** Switch to another account used on this device (ADR-142): sign out here, keep copies, sign in as the other. */

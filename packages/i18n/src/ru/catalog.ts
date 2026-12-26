@@ -244,6 +244,9 @@ export const ru_catalog = {
   '“{name}” is already saved on this device. Keep yours or use the imported one?':
     '«{name}» уже сохранён на этом устройстве. Оставить ваш вариант или взять импортированный?',
   'Use the imported one': 'Взять импортированный',
+  '“{name}” in the file replaces the built-in template. Use it or keep the built-in one?':
+    'Шаблон «{name}» из файла заменяет встроенный. Взять его или оставить встроенный?',
+  'Keep the built-in one': 'Оставить встроенный',
   ', {n} kept as they were': ', {n} оставлено как было',
   'Bedroom: bed, two nightstands and a wardrobe': 'Спальня: кровать, две тумбочки и шкаф',
   'Home office: desk and bookcase': 'Домашний кабинет: стол и книжный шкаф',

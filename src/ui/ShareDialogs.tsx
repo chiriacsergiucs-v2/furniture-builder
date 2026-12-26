@@ -269,7 +269,11 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
         onOpened();
       } else {
         const tpl = item.body as LocalTemplate;
-        await saveTemplate({ ...tpl, id: newId(), shadows: undefined, updatedAt: now });
+        // A copy of an edited built-in template is its own family, never a second card under the built-in's id.
+        const family = tpl.family.id.startsWith('own-')
+          ? tpl.family
+          : { ...tpl.family, id: `own-${newId()}` };
+        await saveTemplate({ ...tpl, id: newId(), shadows: undefined, family, updatedAt: now });
         set({ opening: null });
         location.hash = '#catalog';
       }

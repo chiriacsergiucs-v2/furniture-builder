@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { validateLocalTemplate, type LocalTemplate } from '../core/catalog/local';
 import { deleteTemplate, listTemplates, saveTemplate } from '../persist/db';
+import { onSavedTable } from './onSavedTable';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from './designStore';
 
@@ -59,6 +60,12 @@ export const useTemplates = create<TemplatesState>((set, get) => ({
   clearError: () => set({ error: null }),
   setDraft: (draft) => set({ draft }),
 }));
+
+// Restore, share links and account sync write rows directly: a list already read follows them.
+onSavedTable('templates', async () => {
+  if (useTemplates.getState().loaded)
+    useTemplates.setState({ locals: await listTemplates() });
+});
 
 /** Save a template editor draft as the template's next revision: one save, one revision (ADR-096, ADR-195). */
 export async function saveRevision(draft: LocalTemplate): Promise<LocalTemplate | null> {
