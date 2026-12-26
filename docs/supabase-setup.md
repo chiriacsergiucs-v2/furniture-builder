@@ -53,12 +53,13 @@ The same rules are tested on a local PostgreSQL with `bash tools/supabase/test-s
 ## 4. Turn accounts on in the deployed app
 
 Nothing to do here. The project is `https://nllwhcxvcbtjfkdhsyse.supabase.co`; its URL and publishable key are
-set as defaults in `.github/workflows/deploy.yml` (user 2026-10-28), so every `Deploy GitHub Pages` run already
-builds with accounts: the **Account** button appears in the top bar and the content security policy allows only
+set as defaults in `.env.android` (user 2026-10-28). `ci.yml`, `deploy.yml` and the Android build read that file, so
+every `Deploy GitHub Pages` run already builds with accounts: the **Account** button appears in the top bar and the content security policy allows only
 that Supabase origin (ADR-131).
 
 Only to point the app at a different project, add repository variables in GitHub (Settings › Secrets and
-variables › Actions › **Variables**); when set, they take the place of the defaults:
+variables › Actions › **Variables**); when set, they take the place of the defaults in `ci.yml` and `deploy.yml`
+(`android.yml` does not read them):
 
 - `SUPABASE_URL` = the project URL
 - `SUPABASE_ANON_KEY` = the anon (publishable) key
