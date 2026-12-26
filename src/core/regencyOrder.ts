@@ -26,8 +26,9 @@ const HEADER: XlsxCell[] = [
 ];
 
 /**
- * Regency's code for a band in the board's colour, by thickness in tenths of a mm. Regency lists 0.4, 1, 1.3 and 2 mm;
- * a 0.8 mm band is ordered as 1 mm (user 2026-12-16: "ABS-1 (1 mm)"). Any other thickness has no code.
+ * Regency's code for an ABS band in the board's colour, by thickness in tenths of a mm. Regency lists 0.4, 1, 1.3 and 2 mm;
+ * a 0.8 mm band is ordered as 1 mm (user 2026-12-16: "ABS-1 (1 mm)"). Any other thickness has no code, and
+ * neither has a band of another kind (P1-45): it is never ordered as ABS.
  */
 const BAND_CODES: Readonly<Record<number, string>> = {
   4: 'ABS-0.4',
@@ -38,9 +39,12 @@ const BAND_CODES: Readonly<Record<number, string>> = {
 };
 
 export const regencyBandCode = (band: EdgeBand | undefined): string | null =>
-  band ? (BAND_CODES[band.thickness] ?? null) : null;
+  band?.kind === 'abs' ? (BAND_CODES[band.thickness] ?? null) : null;
 
-/** Banded, with no Regency code: no band named, or a thickness Regency does not list. */
+/** Banded, with no Regency code: no band named, not ABS, or a thickness Regency does not list. */
+/** A band that is named but not ABS: its own note, so it is not ordered as ABS by hand either. */
+const notAbs = (r: CutRow) => !!r.band && r.band.kind !== 'abs';
+
 const lacksCode = (r: CutRow) => r.edgesL + r.edgesW > 0 && !regencyBandCode(r.band);
 
 /** How many rows of the order leave their edge cells empty for want of a code. */
@@ -71,7 +75,9 @@ export function regencyOrderXlsx(
         edge(r.edgesW, 2),
         null,
         null,
-        lacksCode(r) ? `${name} (${pt('cant fără cod Regency')})` : name,
+        lacksCode(r)
+          ? `${name} (${pt(notAbs(r) ? 'cant altul decât ABS, fără cod Regency' : 'cant fără cod Regency')})`
+          : name,
       ];
     });
   const header = [...HEADER, null, null, pt('Denumire')];

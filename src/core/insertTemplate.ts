@@ -3,15 +3,23 @@
  * the project as fresh copies with new ids (ADR-011): relative positions and placements are kept, linked copies get
  * new link ids so they never join the project's own links (ADR-111), and the template's run-part recipe applies when
  * the project has none of its own (ADR-060). The project keeps its own settings and saw
- * kerf (ADR-323). Overlaps are left to the project checks (ADR-008).
+ * kerf (ADR-323). Zones, definition lists, seller items, groups, worktop edges and run-part products join too
+ * (ADR-324). Overlaps are left to the project checks (ADR-008).
  */
 import { newId } from './design';
 import { placedBounds } from './projectPlace';
-import { type Project, type ProjectItem, type RunPart, type WorktopJoint } from './projectDoc';
+import {
+  type DefinitionList,
+  type Project,
+  type ProjectItem,
+  type RunPart,
+} from './projectDoc';
 import { withSettings } from './projectSettings';
 import {
-  jointPieces,
+  keyPieces,
+  namedRunKeys,
   remapJoined,
+  remapKept,
   remapRunExtras,
   remapRunKey,
   remapRunRequests,
@@ -20,8 +28,10 @@ import {
   type ProjectTemplate,
 } from './projectTemplate';
 import { planRuns, runPartKey } from './projectWorktops';
+import { addSellerItem } from './sellers/choices';
 import type { Mm } from './types';
 import { applyBindings } from './variables';
+import { MAX_VARIABLE_NAME } from './varLimits';
 
 interface InsertResult {
   project: Project;
@@ -54,15 +64,46 @@ export function keptVariables(project: Project, t: ProjectTemplate): string[] {
 }
 
 /**
- * The worktops `joints` name, planned at the sizes the bindings give the pieces. One that is no longer made as it was in
- * the template (its run now continues over a piece of the project) is left out; the corner check then asks for a joint.
+ * The run parts `keys` name (joints, worktop edges, products), planned at the sizes the bindings give the pieces. One
+ * that is no longer made as it was in the template (its run now continues over a piece of the project) is left out;
+ * for a worktop joint the corner check then asks for one.
  */
-function jointWorktops(project: Project, joints: readonly WorktopJoint[]): RunPart[] {
-  if (!joints.length) return [];
-  const keys = new Set(joints.flatMap((j) => [j.a, j.b]));
-  return planRuns(applyBindings(project), { sidesOf: jointPieces(joints) }).parts.filter((rp) =>
+function namedRunParts(project: Project, keys: ReadonlySet<string>): RunPart[] {
+  if (!keys.size) return [];
+  return planRuns(applyBindings(project), { sidesOf: keyPieces([...keys]) }).parts.filter((rp) =>
     keys.has(runPartKey(rp)),
   );
+}
+
+/**
+ * The template's definition lists beside the project's (ADR-324), with new ids. One whose name the project has is
+ * that list when its values and settings are the same, else it joins under a numbered name, so no value is lost.
+ */
+function joinLists(
+  have: readonly DefinitionList[],
+  add: readonly DefinitionList[],
+): { lists: DefinitionList[]; ids: Map<string, string> } {
+  const lists = [...have];
+  const ids = new Map<string, string>();
+  const content = (l: DefinitionList) => JSON.stringify([l.values, l.settings ?? null]);
+  const named = (name: string) =>
+    lists.find((l) => l.name.trim().toLowerCase() === name.trim().toLowerCase());
+  for (const l of add) {
+    const same = named(l.name);
+    if (same && content(same) === content(l)) {
+      ids.set(l.id, same.id);
+      continue;
+    }
+    let name = l.name;
+    for (let n = 2; named(name); n++) {
+      const end = ` (${n})`;
+      name = l.name.slice(0, MAX_VARIABLE_NAME - end.length) + end;
+    }
+    const id = newId();
+    ids.set(l.id, id);
+    lists.push({ ...structuredClone(l), id, name });
+  }
+  return { lists, ids };
 }
 
 /** The project with `t`'s pieces added, the block's left-back corner at `at` (default `insertPoint`). */
@@ -83,6 +124,8 @@ export function insertTemplate(
     if (!links.has(l)) links.set(l, newId());
     return links.get(l)!;
   };
+  // Its definition lists and the pieces' links to them (ADR-307, ADR-324).
+  const defs = joinLists(project.definitionLists ?? [], t.definitionLists ?? []);
   const items: ProjectItem[] = t.items.map((i) => {
     const pl =
       i.placement?.kind === 'above'
@@ -99,6 +142,11 @@ export function insertTemplate(
       ...(i.linkId ? { linkId: linkOf(i.linkId) } : {}),
       ...(i.angle ? { angle: i.angle } : {}),
       ...(i.bindings?.length ? { bindings: structuredClone(i.bindings) } : {}),
+      // Its clearance zones (ADR-073, ADR-324).
+      ...(i.zones ? { zones: structuredClone(i.zones) } : {}),
+      ...(i.list && defs.ids.has(i.list.id)
+        ? { list: { ...structuredClone(i.list), id: defs.ids.get(i.list.id)! } }
+        : {}),
     };
   });
   // The template's variables join the project; one whose name the project already has keeps the project's (ADR-170).
@@ -115,12 +163,16 @@ export function insertTemplate(
   const runRequests = remapRunRequests(t.runRequests, ids);
   // Its hobs, common tops and bottoms, shared sides and worktop joints too (ADR-323).
   const joined = remapJoined(t, ids);
+  // Its worktop edges, groups and run-part products (ADR-324).
+  const extra = remapKept(t, ids);
   // The template's 3D models join too (ADR-208), with new ids; one on a piece follows that piece.
   const models = templateModels(t.models, ids, ax - ox, az - oz);
   const recipe = t.runRecipe;
   const removed = (recipe?.removed ?? [])
     .map((k) => remapRunKey(k, ids))
     .filter((k): k is string => k !== null);
+  // Its own seller items (ADR-210): one the project already lists adds its quantity (ADR-324).
+  const sellerItems = (t.sellerItems ?? []).reduce(addSellerItem, project.sellerItems ?? []);
   const next: Project = {
     ...project,
     items: [...project.items, ...items],
@@ -148,10 +200,22 @@ export function insertTemplate(
     ...(joined.worktopJoints.length
       ? { worktopJoints: [...(project.worktopJoints ?? []), ...joined.worktopJoints] }
       : {}),
+    ...(defs.lists.length ? { definitionLists: defs.lists } : {}),
+    ...(extra.groups.length ? { groups: [...(project.groups ?? []), ...extra.groups] } : {}),
+    ...(t.sellerItems?.length ? { sellerItems } : {}),
   };
-  // A joint lives only while both its worktops do, and a refresh plans no run along a side wall that has no parts yet:
-  // the worktops the joints name join with the pieces (ADR-323).
-  const tops = jointWorktops(next, joined.worktopJoints);
-  if (tops.length) next.runParts = [...(next.runParts ?? []), ...tops];
+  // A joint or an edge lives only while its worktops do, and a refresh plans no run along a side wall that has no parts
+  // yet: the run parts the joints, edges and products name join with the pieces (ADR-323, ADR-324).
+  const parts = namedRunParts(
+    next,
+    new Set(namedRunKeys({ worktopJoints: joined.worktopJoints, ...extra })),
+  );
+  if (parts.length) next.runParts = [...(next.runParts ?? []), ...parts];
+  const made = new Set(parts.map(runPartKey));
+  const edges = extra.worktopEdges.filter((e) => made.has(e.key));
+  if (edges.length) next.worktopEdges = [...(project.worktopEdges ?? []), ...edges];
+  const products = Object.entries(extra.runProducts).filter(([k]) => made.has(k));
+  if (products.length)
+    next.runProducts = { ...project.runProducts, ...Object.fromEntries(products) };
   return { project: next, ids: items.map((i) => i.id), kept, droppedWalls };
 }
