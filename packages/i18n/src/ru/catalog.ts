@@ -68,8 +68,8 @@ export const ru_catalog = {
     'Сбросить «{name}» до встроенного шаблона? Ваши изменения на этом устройстве будут удалены.',
   Reset: 'Сбросить',
   'Reset to shipped': 'Сбросить до встроенного',
-  'Delete your template “{name}”? It does not go to Recently deleted. A copy in your account stays in its Trash for 7 days.':
-    'Удалить ваш шаблон «{name}»? Он не попадёт в «Недавно удалённые». Копия в вашем аккаунте хранится в его корзине 7 дней.',
+  'Delete your template “{name}”? It does not go to Recently deleted on this device. A copy stays in Recently deleted in account for 7 days.':
+    'Удалить ваш шаблон «{name}»? Он не попадёт в «Недавно удалённые на этом устройстве». Копия хранится в «Недавно удалённых в аккаунте» 7 дней.',
   Delete: 'Удалить',
   'Delete template': 'Удалить шаблон',
   'The shipped template was updated (revision {rev}). Shipped: {shipped} variants; yours: {yours}.':
@@ -186,8 +186,8 @@ export const ru_catalog = {
   'Delete “{name}”? It stays in Recently deleted for 30 days.':
     'Удалить «{name}»? Оно останется в «Недавно удалённых» на 30 дней.',
   // Recently deleted (ADR-305)
-  'Recently deleted': 'Недавно удалённые',
-  'Recently deleted ({n})': 'Недавно удалённые ({n})',
+  'Recently deleted on this device': 'Недавно удалённые на этом устройстве',
+  'Recently deleted on this device ({n})': 'Недавно удалённые на этом устройстве ({n})',
   'About Recently deleted': 'О недавно удалённых',
   'Projects and pieces you delete stay here for 30 days. Older ones are removed when the app starts.':
     'Удалённые проекты и изделия хранятся здесь 30 дней. Более старые убираются при запуске приложения.',

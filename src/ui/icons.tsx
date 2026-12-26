@@ -27,6 +27,8 @@ const PATHS = {
   'turn-left': 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4',
   'turn-right': 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4',
   mirror: 'M12 3v18M9 7l-5 5 5 5zM15 7l5 5-5 5z',
+  expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  shrink: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   trash: 'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3',
   copy: 'M9 9h11v11H9zM5 15V5a2 2 0 0 1 2-2h10',
   pencil: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',

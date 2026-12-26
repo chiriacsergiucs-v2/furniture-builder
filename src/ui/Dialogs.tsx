@@ -737,7 +737,7 @@ export function MaterialsPanel() {
         }
       >
         <Icon name="plus" />
-        {t('Add a material')}
+        {t('Add a board')}
       </button>
     </Group>
   );

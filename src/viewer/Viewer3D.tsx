@@ -48,6 +48,7 @@ import { aabbOf } from '../core/shape';
 import { useDesign } from '../store/designStore';
 import { useView, ViewOverride } from '../store/useView';
 import { useTheme } from '../store/useTheme';
+import { useMediaQuery } from '../store/useMediaQuery';
 import { setSolidWalls, useSolidWalls } from '../store/useSolidWalls';
 import { setRoomMode, useRoomMode } from '../store/useRoomMode';
 import { useRendering } from './renderBridge';
@@ -124,6 +125,7 @@ export default function Viewer3D({
   // Only a render (ADR-068) uses the realistic look; the Look switch is gone (user 2026-12-07).
   const rendering = useRendering();
   const realistic = rendering;
+  const wide = useMediaQuery('(min-width: 1024px)');
   // In AR, drei's contact shadows would render their depth pass through the XR camera: a wrong blob under the pieces.
   const arOn = useARState() !== 'off';
   // Stage colours come from the stylesheet tokens so the canvas matches the light or dark theme.
@@ -300,12 +302,13 @@ export default function Viewer3D({
         <ContextWatch onLost={setContextLost} />
         <Stage />
         <OrbitQuality />
+        {/* Ambient occlusion (ADR-067): wide screens only, so phones stay fast; a render draws itself. */}
+        {wide && !rendering && <Occlusion />}
         {realistic ? (
           <>
             <RoomLight />
             <KeyLight bounds={bounds} />
             <ShadowCatcher bounds={bounds} />
-            {!rendering && <Occlusion />}
           </>
         ) : (
           <>

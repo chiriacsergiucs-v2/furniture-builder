@@ -108,8 +108,8 @@ export const ru_account = {
   'Your sign-in is kept in this browser’s storage so the app opens signed in, offline too. It is strictly needed for the account you asked for; nothing else is stored for the account.':
     'Вход хранится в хранилище этого браузера, поэтому приложение открывается уже с выполненным входом, даже без сети. Это строго необходимо для запрошенного вами аккаунта; больше ничего для аккаунта не хранится.',
   'How long': 'Как долго',
-  'Until you delete it. An item you delete stays in your account’s Trash for 7 days and is then removed by a daily job on the server. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.':
-    'Пока вы их не удалите. Удалённый элемент 7 дней остаётся в Корзине вашего аккаунта, а затем удаляется ежедневной задачей на сервере. «Удалить мой аккаунт» сразу удаляет аккаунт, все элементы в нём и все ссылки для доступа; собственные резервные копии службы устаревают по её графику.',
+  'Until you delete it. An item you delete stays in Recently deleted in account for 7 days and is then removed by a daily job on the server. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.':
+    'Пока вы их не удалите. Удалённый элемент 7 дней остаётся в «Недавно удалённых в аккаунте», а затем удаляется ежедневной задачей на сервере. «Удалить мой аккаунт» сразу удаляет аккаунт, все элементы в нём и все ссылки для доступа; собственные резервные копии службы устаревают по её графику.',
   'Your rights': 'Ваши права',
   'You can see and download your data (Export my data), correct it, and delete it (Delete my account), or write to the contact above. You can also complain to the Romanian data protection authority (ANSPDCP).':
     'Вы можете просмотреть и скачать свои данные («Экспорт моих данных»), исправить и удалить их («Удалить мой аккаунт») или написать по указанному выше контакту. Вы также можете подать жалобу в румынский орган по защите данных (ANSPDCP).',
@@ -275,9 +275,10 @@ export const ru_account = {
   'Your account is full.': 'Ваш аккаунт заполнен.',
   'Too many links in the last hour.': 'Слишком много ссылок за последний час.',
   'Google sign-in did not finish. Try again.': 'Вход через Google не завершён. Попробуйте снова.',
-  // Account Trash (G-279)
-  Trash: 'Корзина',
-  'The Trash could not be loaded.': 'Не удалось загрузить корзину.',
+  // Recently deleted in account (G-279)
+  'Recently deleted in account': 'Недавно удалённые в аккаунте',
+  'Recently deleted in account could not be loaded.':
+    'Не удалось загрузить недавно удалённые в аккаунте.',
   '{n|# day left|# days left}': '{n|остался # день|осталось # дня|осталось # дней}',
   '“{name}” is back in your account. Open it from In your account.':
     '«{name}» снова в вашем аккаунте. Откройте его в разделе «В вашем аккаунте».',
