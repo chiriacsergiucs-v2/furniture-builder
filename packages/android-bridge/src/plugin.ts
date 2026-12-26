@@ -22,8 +22,8 @@ export interface DevicePlugin {
   beginFile(o: { name: string }): Promise<{ id: string }>;
   appendFile(o: { id: string; data: string }): Promise<void>;
   saveFile(o: { id: string; mime: string }): Promise<{ saved: boolean; name?: string }>;
-  shareFile(o: { id: string; mime: string }): Promise<void>;
-  openFile(o: { id: string; mime: string }): Promise<void>;
+  shareFile(o: { id: string; mime: string }): Promise<{ shared: boolean }>;
+  openFile(o: { id: string; mime: string }): Promise<{ shared: boolean }>;
   shareText(o: { text: string }): Promise<void>;
   openUrl(o: { url: string }): Promise<void>;
   print(o: { name: string; html?: string }): Promise<void>;

@@ -123,6 +123,12 @@ alone. `pnpm lint` and `pnpm format` run before every push in every mode, burst 
 https://chiriacsergiucs-v2.github.io/furniture-builder/ and find each change by its visible text (R3), then report
 where to click and whether it is live (R4).
 
+Goal runs only (`goal-runner`, `goal-builder`; user 2026-12-24, confirmed 2026-12-26, audit P4-07): even where this file
+asks otherwise, never run or trigger end-to-end checks, locally or in CI (Playwright, Cypress, Maestro, Detox, simulator or
+browser-driven flows, `tools/*/find-it*.mjs`, `pnpm regress`, `pnpm browser:capture`; jsdom tests under `tests/` are not
+end-to-end). Report each as `not run (e2e)`; CI that runs them on its own stays as configured. Run a full test suite,
+build or bundle export locally only when CI will not run it.
+
 ## Grounding
 
 For status reviews, research, ADR context and extraction, cite file:line before each claim. If the repo doesn't show

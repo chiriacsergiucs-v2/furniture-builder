@@ -1,11 +1,14 @@
 package io.github.chiriacsergiucsv2.furniturebuilder;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
@@ -30,6 +33,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResult;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.content.IntentCompat;
 import androidx.core.view.WindowCompat;
@@ -69,6 +73,11 @@ public class DevicePlugin extends Plugin {
     private BackupFolder safetyCopy;
     private FolderAccess folders;
     private OnBackPressedCallback back;
+    /** The share or open call whose chooser is up, and what hears the user's choice. Main thread only. */
+    private PluginCall choosing;
+    private BroadcastReceiver choice;
+    /** A choice is a broadcast: it may arrive just after the chooser's own result. */
+    private static final long CHOICE_WAIT_MS = 1000;
     /** Kept while its print dialog is open: a WebView without a holder is collected and prints blank pages. */
     private WebView printView;
 
@@ -185,8 +194,7 @@ public class DevicePlugin extends Plugin {
                 .putExtra(Intent.EXTRA_SUBJECT, file.getName())
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             send.setClipData(ClipData.newRawUri(file.getName(), uri));
-            getActivity().startActivity(Intent.createChooser(send, null));
-            call.resolve();
+            choose(call, send);
         } catch (IOException | ActivityNotFoundException | IllegalArgumentException e) {
             call.reject(e.getMessage(), e);
         }
@@ -212,11 +220,66 @@ public class DevicePlugin extends Plugin {
             Intent view = new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, call.getString("mime", "text/plain"))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            getActivity().startActivity(Intent.createChooser(view, null));
-            call.resolve();
+            choose(call, view);
         } catch (IOException | ActivityNotFoundException | IllegalArgumentException e) {
             call.reject(e.getMessage(), e);
         }
+    }
+
+    /**
+     * Android's chooser for `target`. The call answers `shared: true` only when the user picked an app there; a chooser
+     * that closes without a choice answers `shared: false`.
+     */
+    private void choose(PluginCall call, Intent target) {
+        getActivity().runOnUiThread(() -> {
+            chosen(false);
+            choosing = call;
+            String action = getContext().getPackageName() + ".CHOSEN." + call.getString("id");
+            choice = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    if (call == choosing) chosen(true);
+                }
+            };
+            ContextCompat.registerReceiver(getContext(), choice, new IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED);
+            // Mutable: Android adds the chosen app to it. Named package: Android 14 refuses a mutable one without.
+            int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
+            PendingIntent picked = PendingIntent.getBroadcast(
+                getContext(),
+                0,
+                new Intent(action).setPackage(getContext().getPackageName()),
+                mutable | PendingIntent.FLAG_UPDATE_CURRENT
+            );
+            try {
+                startActivityForResult(call, Intent.createChooser(target, null, picked.getIntentSender()), "chooserClosed");
+            } catch (ActivityNotFoundException e) {
+                forgetChoice();
+                call.reject(e.getMessage(), e);
+            }
+        });
+    }
+
+    @ActivityCallback
+    private void chooserClosed(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        // The result code says nothing about a choice: only the broadcast does.
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (call == choosing) chosen(false);
+        }, CHOICE_WAIT_MS);
+    }
+
+    /** Answer the waiting chooser call, if there is one. */
+    private void chosen(boolean shared) {
+        PluginCall call = choosing;
+        if (call == null) return;
+        forgetChoice();
+        call.resolve(new JSObject().put("shared", shared));
+    }
+
+    private void forgetChoice() {
+        choosing = null;
+        if (choice != null) getContext().unregisterReceiver(choice);
+        choice = null;
     }
 
     @PluginMethod
@@ -595,6 +658,7 @@ public class DevicePlugin extends Plugin {
     protected void handleOnDestroy() {
         if (printView != null) printView.destroy();
         printView = null;
+        forgetChoice();
         super.handleOnDestroy();
     }
 
