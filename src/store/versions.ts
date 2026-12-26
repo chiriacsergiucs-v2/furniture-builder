@@ -4,6 +4,7 @@
  * rewritten or deleted here (G-156).
  */
 import { makeVersion, restoredProject, type ProjectVersion } from '../core/projectVersion';
+import type { Project } from '../core/project';
 import { saveProjectVersion, type Database } from '../persist/db';
 import { useDesign } from './designStore';
 
@@ -22,19 +23,30 @@ export async function saveVersionNow(database?: Database): Promise<ProjectVersio
  */
 export async function keepSessionVersion(database?: Database): Promise<ProjectVersion | null> {
   const base = useDesign.getState().takeSessionBase();
-  if (!base || (!base.items.length && !base.room && !base.models?.length)) return null;
-  const v = makeVersion(base, 'session');
-  await saveProjectVersion(v, database);
+  const v = base && sessionVersion(base);
+  if (v) await saveProjectVersion(v, database);
   return v;
 }
 
-/** Restore `v` over the open project: the current state is kept as a version first. */
-export async function restoreVersion(v: ProjectVersion, database?: Database): Promise<boolean> {
+/** The version that keeps `base`, the project as it was opened; null when there is nothing to go back to. */
+export const sessionVersion = (base: Project): ProjectVersion | null =>
+  base.items.length || base.room || base.models?.length ? makeVersion(base, 'session') : null;
+
+export const storeVersion = (v: ProjectVersion): Promise<void> =>
+  saveProjectVersion(v).then(() => {});
+
+/**
+ * Restore `v` over the open project: the current state is kept as a version first. False when the project is not (or
+ * no longer) the one to restore over; a text when the change was refused, saying why.
+ */
+export async function restoreVersion(
+  v: ProjectVersion,
+  database?: Database,
+): Promise<boolean | string> {
   const p = useDesign.getState().project;
   if (!p || p.id !== v.projectId) return false;
   await saveProjectVersion(makeVersion(p, 'before-restore'), database);
   // An edit or project switch while the backup write was pending must never be overwritten (ADR-200).
   if (useDesign.getState().project !== p) return false;
-  useDesign.getState().restoreProjectTo(restoredProject(p, v));
-  return true;
+  return useDesign.getState().restoreProjectTo(restoredProject(p, v)) ?? true;
 }

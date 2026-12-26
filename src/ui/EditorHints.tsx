@@ -59,7 +59,15 @@ export function EditorHints({ on }: { on: boolean }) {
   ];
   const bodies = touch ? touchBodies : webBodies;
   return (
-    <dialog ref={ref} className="canvas-hints" aria-label={t('Getting started')} onClose={finish}>
+    <dialog
+      ref={ref}
+      className="canvas-hints"
+      aria-label={t('Getting started')}
+      // A close while still shown is Escape; hiding by navigation closes too and must not finish.
+      onClose={() => {
+        if (show) finish();
+      }}
+    >
       {step < STEP_COUNT && (
         <>
           <p className="hint">{t('Step {i} of {n}', { i: step + 1, n: STEP_COUNT })}</p>

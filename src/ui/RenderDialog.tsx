@@ -21,7 +21,7 @@ type State =
   | { kind: 'idle' }
   | { kind: 'rendering'; n: number }
   | { kind: 'done'; png: Blob }
-  | { kind: 'failed'; message: string };
+  | { kind: 'failed' };
 
 /**
  * Render a picture (ADR-068): path-traces what the 3D view shows and saves it as a PNG on this device. The path
@@ -104,7 +104,8 @@ export function RenderDialog({
     } catch (e) {
       if (run.current !== mine) return;
       stop();
-      setState({ kind: 'failed', message: e instanceof Error ? e.message : String(e) });
+      console.error('render failed', e);
+      setState({ kind: 'failed' });
     }
   };
 
@@ -181,7 +182,9 @@ export function RenderDialog({
           {state.kind === 'failed' && (
             <p className="alert error" role="alert">
               <Icon name="alert-circle" className="sm" />
-              <span>{t('Could not render: {message}', { message: state.message })}</span>
+              <span>
+                {t('The picture could not be rendered. Try again, or pick a smaller size.')}
+              </span>
             </p>
           )}
           <div className="render-frame" ref={holder} />

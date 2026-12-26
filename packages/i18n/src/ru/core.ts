@@ -201,6 +201,8 @@ export const ru_core = {
   'Room height must be whole mm': 'Высота комнаты должна быть в целых мм',
   'Room outline must be at least four whole-mm corners':
     'Контур комнаты должен иметь не меньше четырёх углов в целых мм',
+  'A room has at most {max} corners.': 'Углов в комнате может быть не больше {max}.',
+  'A room has at most {max} features.': 'Элементов в комнате может быть не больше {max}.',
   'Room features missing': 'Нет элементов комнаты',
   'Invalid room feature': 'Неверный элемент комнаты',
   'Invalid room shape': 'Неверная форма комнаты',
@@ -353,7 +355,8 @@ export const ru_core = {
   'No backup folder chosen.': 'Папка для резервных копий не выбрана.',
   'Allow the backup folder again to back up.':
     'Снова разрешите доступ к папке резервных копий, чтобы сделать копию.',
-  'Backup failed: {why}': 'Резервное копирование не удалось: {why}',
+  'Backup failed. Check the backup folder and free disk space, then try again.':
+    'Резервное копирование не удалось. Проверьте папку копий и свободное место на диске и повторите.',
   'unknown error': 'неизвестная ошибка',
   'compressed; not written by this app': 'сжат; записан не этим приложением',
   'the .zip is cut short or damaged; items after the damage were not restored':

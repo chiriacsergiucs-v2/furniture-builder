@@ -38,8 +38,9 @@ describe.each(WIDTHS)('Delete the open project at %ipx (find-it)', (width) => {
     const { useDesign } = await import('../../src/store/designStore');
     expect(useDesign.getState().project?.name).not.toBe(name);
     expect(useDesign.getState().projectPast).toEqual([]);
-    // Wait past the autosave delay: the deleted project is not written back.
-    await new Promise((r) => setTimeout(r, 700));
+    // With any waiting autosave written now, the deleted project is not written back.
+    const { flushAutosave } = await import('../../src/store/autosave');
+    await flushAutosave();
     expect((await dbm.listProjects()).some((p) => p.name === name)).toBe(false);
     expect(
       (await dbm.db.recentlyDeleted.toArray()).some((r) => JSON.stringify(r).includes(name)),

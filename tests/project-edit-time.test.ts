@@ -1,7 +1,7 @@
 // G-487: one edit of a 60-item project through the store (commitProject), plus the view every mounted useView() reads.
 // Before G-487 each mounted useView() derived the project cut list and hardware itself; now viewOf makes the view once
-// per state and every mount shares it. The time bound is generous so a busy machine does not fail it; set G487_LOG=1
-// to print the medians.
+// per state and every mount shares it. The time bound runs only with TIMING=1 (audit P6-24); set G487_LOG=1 to print
+// the medians.
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { templates } from '../src/core/design';
@@ -79,8 +79,8 @@ describe('a 60-item project edit (G-487)', () => {
         `G-487 60 items: commit ${commit.toFixed(2)} ms, derive ${m((r) => r.derive).toFixed(2)} ms per mount, ` +
           `${MOUNTS} mounts before ${before.toFixed(2)} ms, after ${after.toFixed(2)} ms`,
       );
-    // The gap's threshold is 10 ms on a quiet machine; 150 ms keeps a loaded CI runner from failing it.
-    expect(after).toBeLessThan(150);
+    // The gap's threshold is 10 ms on a quiet machine. Wall-clock limits are opt-in.
+    if (process.env.TIMING) expect(after).toBeLessThan(150);
   });
 
   it('a new state makes a new view; the same state gives the same view', () => {

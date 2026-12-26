@@ -158,7 +158,7 @@ const fromBase = (
 };
 
 /** Living wall 3220 wide (the file's envelope): four doors of equal width, so 805 · 1610 · 805. */
-export const LIVING_WIDTHS = [805, 1610, 805] as const;
+const LIVING_WIDTHS = [805, 1610, 805] as const;
 
 /**
  * Living, re-done from the catalog (user request 2026-10-24): per row a 1-door base cabinet on the left, then a 2-door
@@ -280,7 +280,7 @@ export function mobilaDormitor(): Project {
  * The Mobila rooms as projects. Used by the tests and to regenerate `tests/fixtures/mobila-dormitor.project.json`; the app no longer
  * lists them (the "Built in the app" list was removed at the user's request, 2026-10-24, backlog D02).
  */
-export interface SampleProject {
+interface SampleProject {
   id: string;
   name: string;
   description: string;

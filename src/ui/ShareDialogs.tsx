@@ -1,7 +1,8 @@
 // The share link and shared item dialogs (ADR-138, ADR-143), split from Share.tsx so they load on first use (ADR-222).
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { LazyPart } from './LoadBoundary';
 import { repairTwoFaced } from '../core/twoFaced';
-import { shareLink, type SharedItem, type ShareLink } from '../core/account';
+import { plainError, shareLink, type SharedItem, type ShareLink } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
 import { buildModel, hasErrors } from '../core/build';
@@ -37,9 +38,9 @@ export function ShareLinkFor({ item }: { item: { table: LocalTable; id: string; 
       return rid ? (await c.listShares()).filter((s) => s.recordId === rid && !s.stoppedAt) : [];
     })().then(
       (l) => live && setLinks(l),
-      (e: Error) => {
+      (e: unknown) => {
         if (!live) return;
-        setError(e.message);
+        setError(plainError(e));
         setLinks([]);
       },
     );
@@ -68,9 +69,7 @@ export function ShareLinkFor({ item }: { item: { table: LocalTable; id: string; 
     try {
       await (await online()).stopShare(id);
     } catch (e) {
-      setError(
-        e instanceof Error && e.message ? e.message : t('Check your connection and try again.'),
-      );
+      setError(plainError(e));
     }
     load();
   };
@@ -176,7 +175,7 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
     void online()
       .then((c) => c.openShare(opening))
       .then((r) => live && setState(r.ok ? { item: r.item } : { error: r.error }))
-      .catch((e: Error) => live && setState({ error: e.message }));
+      .catch((e: unknown) => live && setState({ error: plainError(e) }));
     return () => {
       live = false;
     };
@@ -271,7 +270,7 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
           <>
             <p className="hint">
               {t(
-                '{kind} · {w} × {h} × {d} mm · {n} parts. Open a copy to save it on this device; the original is not changed.',
+                '{kind} · {w} × {h} × {d} mm · {n|# part|# parts}. Open a copy to save it on this device; the original is not changed.',
                 {
                   kind: DESIGN_KIND[state.item!.kind] ?? t('Item'),
                   w: b!.w,
@@ -298,9 +297,9 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
               {show3d ? (
                 <div className="shared-3d view three active">
                   <ViewOverride.Provider value={view}>
-                    <Suspense fallback={<p className="loading">{t('Loading 3D…')}</p>}>
+                    <LazyPart fallback={<p className="loading">{t('Loading 3D…')}</p>}>
                       <Viewer3D />
-                    </Suspense>
+                    </LazyPart>
                   </ViewOverride.Provider>
                 </div>
               ) : (

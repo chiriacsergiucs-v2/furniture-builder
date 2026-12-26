@@ -55,5 +55,5 @@ export function catalogMarkdown(families: CatalogFamily[] = catalogFamilies): st
 }
 
 export const CATALOG_BEGIN =
-  '<!-- catalog:begin (generated from src/core/catalog by `npm run catalog:docs`; do not edit by hand) -->';
+  '<!-- catalog:begin (generated from src/core/catalog by `pnpm catalog:docs`; do not edit by hand) -->';
 export const CATALOG_END = '<!-- catalog:end -->';

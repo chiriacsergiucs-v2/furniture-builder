@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, useLayoutEffect } from 'react';
+import { useEffect, useRef, useState, type ReactNode, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@furniture-builder/i18n';
 import { useUi } from '../store/uiStore';
@@ -70,6 +70,31 @@ function CloseButton({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** The title row of both forms: the title, its info tip and ×. */
+function DialogHeader({
+  title,
+  info,
+  onClose,
+}: {
+  title: string;
+  info?: ReactNode;
+  onClose: () => void;
+}) {
+  return (
+    <header>
+      {info ? (
+        <div className="info-row">
+          <h2>{title}</h2>
+          {info}
+        </div>
+      ) : (
+        <h2>{title}</h2>
+      )}
+      <CloseButton onClose={onClose} />
+    </header>
+  );
+}
+
 /** The sheet form of a dialog (ADR-247): a non-modal `<dialog open>` in the Compose sheet; Esc and × close it. */
 function SheetDialog({
   title,
@@ -88,6 +113,20 @@ function SheetDialog({
 }) {
   const ask = useUi((s) => s.askSheet);
   const ref = useRef<HTMLDialogElement>(null);
+  // What had the focus before the sheet took it, read before the sheet is on the page.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+  // Closing gives the focus back, as `ModalDialog` does; focus that has moved elsewhere stays there.
+  useLayoutEffect(() => {
+    const d = ref.current;
+    return () => {
+      const at = document.activeElement;
+      if (!d || !opener || !(at === document.body || d.contains(at))) return;
+      queueMicrotask(() => {
+        if (!d.isConnected && opener.isConnected && document.activeElement === document.body)
+          opener.focus({ preventScroll: true });
+      });
+    };
+  }, [opener]);
   useEffect(() => {
     ask('full');
     return () => ask('half');
@@ -110,17 +149,7 @@ function SheetDialog({
         onClose();
       }}
     >
-      <header>
-        {info ? (
-          <div className="info-row">
-            <h2>{title}</h2>
-            {info}
-          </div>
-        ) : (
-          <h2>{title}</h2>
-        )}
-        <CloseButton onClose={onClose} />
-      </header>
+      <DialogHeader title={title} info={info} onClose={onClose} />
       <div className="dialog-body">{children}</div>
       {footer && <div className="dialog-footer">{footer}</div>}
     </dialog>,
@@ -216,17 +245,7 @@ function ModalDialog({
       }}
       aria-label={title}
     >
-      <header>
-        {info ? (
-          <div className="info-row">
-            <h2>{title}</h2>
-            {info}
-          </div>
-        ) : (
-          <h2>{title}</h2>
-        )}
-        <CloseButton onClose={onClose} />
-      </header>
+      <DialogHeader title={title} info={info} onClose={onClose} />
       <div className="dialog-body">{children}</div>
       {footer && <div className="dialog-footer">{footer}</div>}
     </dialog>

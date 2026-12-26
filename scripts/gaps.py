@@ -30,7 +30,7 @@ highest id in either file.
 """
 FIELDS = ("Status", "Origin", "Missing", "Request", "Questions", "Suggested pick")
 STATUS = re.compile(r"Open|Acknowledged \(\d{4}-\d{2}-\d{2}\)|ADR-\d{3}|Done \(.+\)")
-HEAD = re.compile(r"^### (G-\d{3}): (.+)$", re.M)
+HEAD = re.compile(r"^### (G-\d{3,}): (.+)$", re.M)
 # The rating scale of the gaps (ADR-187).
 SCALE = ("Low", "Low-medium", "Medium", "Medium-high", "High")
 RATINGS = ("Work", "Impact", "Necessity")
@@ -122,7 +122,7 @@ def archive(text, archived):
         return text, archived or ARCHIVE_HEAD, []
     for gid in moved:
         old[gid] = ledger.pop(gid)
-    join = lambda h, es: h.rstrip("\n") + "\n\n" + "\n".join(es[k] for k in sorted(es)) if es else h
+    join = lambda h, es: h.rstrip("\n") + "\n\n" + "\n".join(es[k] for k in sorted(es, key=lambda i: int(i[2:]))) if es else h
     return join(head, ledger), join(ahead, old), moved
 
 

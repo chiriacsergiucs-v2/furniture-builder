@@ -21,8 +21,10 @@ export function usePage(): [Page, (p: Page) => void] {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const go = useCallback((p: Page) => {
-    if (p === 'projects') history.replaceState(null, '', location.pathname + location.search);
-    else location.hash = p;
+    // Projects pushes an entry like the hashed places (none when already there): replacing one left two Projects
+    // entries in a row, where Back changed nothing.
+    if (p !== 'projects') location.hash = p;
+    else if (location.hash) history.pushState(null, '', location.pathname + location.search);
     setPage(p);
     window.scrollTo({ top: 0 });
   }, []);

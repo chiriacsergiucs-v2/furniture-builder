@@ -4,7 +4,7 @@ import type { DevicePlugin } from './plugin';
  * The backup folder as the File System Access handles the backup code already uses (ADR-133), so one backup and restore
  * runs in both apps. Only what that code calls is here: the chosen folder, its table folders, and text files in them.
  */
-export interface FolderFile {
+interface FolderFile {
   kind: 'file';
   name: string;
   getFile(): Promise<File>;

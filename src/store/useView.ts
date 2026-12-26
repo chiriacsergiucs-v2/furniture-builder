@@ -52,7 +52,8 @@ export interface ViewData {
   hardware: HardwareItem[];
   diagnostics: Diagnostic[];
   kerf: number;
-  jobs: () => NestJob[];
+  /** The sheet layout's jobs; `rows` replaces `cutRows`, to lay out fewer parts (audit P1-10). */
+  jobs: (rows?: CutRow[]) => NestJob[];
   /** Seller products chosen for hardware lines and added items (ADR-161); a project gathers its pieces'. */
   hardwareProducts?: Record<string, HardwareProduct>;
   sellerItems?: SellerItem[];
@@ -80,6 +81,35 @@ function allFixings(
     parts.set(k, cur ? { ...cur, at: [...cur.at, ...v.at] } : v);
   }
   return { parts, tooShort: joints.tooShort, backsNotDrawn: backs.notDrawn };
+}
+
+/** Each piece design's positions per id prefix, for the fastener choices they were made with. */
+const pieceFixings = new WeakMap<
+  Design,
+  Map<
+    string,
+    {
+      carcass: FastenerChoice | undefined;
+      back: FastenerChoice | undefined;
+      found: ReturnType<typeof allFixings>;
+    }
+  >
+>();
+
+/** `allFixings` of one project piece, built once per design object and fastener choice. */
+function fixingsOfPiece(
+  design: Design,
+  carcass: FastenerChoice | undefined,
+  back: FastenerChoice | undefined,
+  prefix: string,
+) {
+  let byPrefix = pieceFixings.get(design);
+  if (!byPrefix) pieceFixings.set(design, (byPrefix = new Map()));
+  const hit = byPrefix.get(prefix);
+  if (hit && hit.carcass === carcass && hit.back === back) return hit.found;
+  const found = allFixings(buildModel(design), carcass, back, prefix);
+  byPrefix.set(prefix, { carcass, back, found });
+  return found;
 }
 
 /** The rows with each part's drilling positions in its notes (ADR-209); the same rows when there are none. */
@@ -147,7 +177,7 @@ function makeView({
     const fixings = { parts: new Map<string, FixingPart>(), tooShort: 0, backsNotDrawn: 0 };
     if (carcass?.edge !== undefined || (back?.edge !== undefined && back.spacing !== undefined))
       for (const item of project.items) {
-        const f = allFixings(buildModel(item.design), carcass, back, `${item.id}:`);
+        const f = fixingsOfPiece(item.design, carcass, back, `${item.id}:`);
         for (const [k, v] of f.parts) fixings.parts.set(k, v);
         fixings.tooShort += f.tooShort;
         fixings.backsNotDrawn += f.backsNotDrawn;
@@ -169,7 +199,7 @@ function makeView({
       hardware: projectHardware(project, projectModel),
       diagnostics: projectModel.diagnostics,
       kerf: project.cutting?.kerf ?? DEFAULT_KERF,
-      jobs: () => projectNestingJobs(project, cutRows, projectModel.materials),
+      jobs: (r = cutRows) => projectNestingJobs(project, r, projectModel.materials),
       ...projectSellerChoices(project),
       fixings,
     };
@@ -190,7 +220,7 @@ function makeView({
     hardware: hardwareSummary(model),
     diagnostics: model.diagnostics,
     kerf: kerfOf(design),
-    jobs: () => nestingJobs(design, model, split.cut).jobs,
+    jobs: (r = split.cut) => nestingJobs(design, model, r).jobs,
     hardwareProducts: design.hardwareProducts,
     sellerItems: design.sellerItems,
   };

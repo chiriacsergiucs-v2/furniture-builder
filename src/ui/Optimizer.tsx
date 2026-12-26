@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { nest } from '../core/nesting';
 import {
   defaultOptimizerInput,
   emptyOptimizerPart,
@@ -12,10 +11,11 @@ import {
   type OptimizerProblem,
 } from '../core/optimizer';
 import type { NestJob, NestResult } from '@furniture-builder/nesting';
-import { createNestWorker, type NestResponse } from '@furniture-builder/nesting/client';
 import { InfoTip } from './controls';
 import { Icon } from './icons';
 import { MaterialSheets } from './Sheets';
+import { useNestWorker } from './useNestWorker';
+import { useUi, type Notice } from '../store/uiStore';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 /** The last typed list and board stay on this device only (no Dexie table, no design document). */
@@ -41,52 +41,26 @@ type Run =
 /** Lays out the job in the nesting worker 300 ms after the last edit; a newer run wins (ADR-018). */
 function useOptimize(job: NestJob | null): Run {
   const [run, setRun] = useState<Run>({ status: 'idle' });
-  const worker = useRef<Worker | null>(null);
-  const req = useRef(0);
+  const { run: layOut, cancel } = useNestWorker();
   const key = job ? JSON.stringify(job) : '';
   useEffect(() => {
-    const id = ++req.current;
+    cancel();
     // With no job the page shows what to fix instead of a result, so the last run is left as it is.
     if (!job) return;
     const timer = setTimeout(() => {
       setRun({ status: 'running' });
-      const finish = (msg: NestResponse) => {
-        if (msg.id !== id) return;
+      layOut([job], (msg) =>
         setRun(
           'results' in msg
             ? { status: 'done', job, result: msg.results[0] }
             : { status: 'error', error: msg.error },
-        );
-      };
-      try {
-        worker.current ??= createNestWorker();
-        worker.current.onmessage = (e: MessageEvent<NestResponse>) => finish(e.data);
-        worker.current.onerror = () => {
-          // A worker that failed answers nothing more: the next layout starts a new one.
-          worker.current?.terminate();
-          worker.current = null;
-          finish({ id, error: t('The sheet layout could not run in this browser.') });
-        };
-        worker.current.postMessage({ id, jobs: [job] });
-      } catch {
-        try {
-          finish({ id, results: [nest(job)] });
-        } catch (err) {
-          finish({ id, error: String(err) });
-        }
-      }
+        ),
+      );
     }, 300);
     return () => clearTimeout(timer);
     // The job is compared by its text: a new object with the same values does not run again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  useEffect(
-    () => () => {
-      worker.current?.terminate();
-      worker.current = null;
-    },
-    [],
-  );
   return run;
 }
 
@@ -149,6 +123,36 @@ export function OptimizerPage({
     return p ? { labels: [p.label.trim() || `${p.length}×${p.width}`], panelIds: [] } : undefined;
   };
   const result = run.status === 'done' ? run.result : null;
+  const removedNotice = useRef<Notice | null>(null);
+  // Undo writes into this page's list, so the notice does not outlive the page.
+  useEffect(
+    () => () => {
+      const ui = useUi.getState();
+      if (ui.notice && ui.notice === removedNotice.current) ui.setNotice(null);
+    },
+    [],
+  );
+  const removePart = (id: string, n: number) => {
+    const at = input.parts.findIndex((x) => x.id === id);
+    const part = input.parts[at];
+    // The empty row that stands in for an emptied list; Undo takes it out again if nothing was typed in it.
+    const blank = input.parts.length === 1 ? emptyOptimizerPart() : null;
+    setInput((s) => {
+      const parts = s.parts.filter((x) => x.id !== id);
+      return { ...s, parts: parts.length ? parts : [blank ?? emptyOptimizerPart()] };
+    });
+    removedNotice.current = {
+      ok: true,
+      text: t('Removed part {n}.', { n }),
+      undo: () =>
+        setInput((s) => {
+          const parts = s.parts.filter((x) => x !== blank);
+          parts.splice(at, 0, part);
+          return { ...s, parts };
+        }),
+    };
+    useUi.getState().setNotice(removedNotice.current);
+  };
   return (
     <main className="catalog-page optimizer-page" aria-label={t('Cut list optimizer')}>
       <header className="catalog-head">
@@ -251,12 +255,7 @@ export function OptimizerPage({
                 type="button"
                 className="btn icon ghost"
                 aria-label={t('Remove part {n}', { n: i + 1 })}
-                onClick={() =>
-                  setInput((s) => {
-                    const parts = s.parts.filter((x) => x.id !== p.id);
-                    return { ...s, parts: parts.length ? parts : [emptyOptimizerPart()] };
-                  })
-                }
+                onClick={() => removePart(p.id, i + 1)}
               >
                 <Icon name="trash" className="sm" />
               </button>
@@ -273,22 +272,21 @@ export function OptimizerPage({
         </button>
       </section>
 
-      <section aria-labelledby="opt-result" aria-live="polite">
+      <section aria-labelledby="opt-result">
         <h2 id="opt-result">{t('Result')}</h2>
-        {check.filled === 0 ? (
-          <p className="hint">{t('Add at least one part with its length and width.')}</p>
-        ) : !check.job ? (
-          <p className="hint">{t('Fix the fields marked above to lay out the sheets.')}</p>
-        ) : run.status === 'error' ? (
-          <p className="alert error blocked">
-            <Icon name="alert-circle" className="sm" />
-            <span>{run.error}</span>
-          </p>
-        ) : run.status !== 'done' ? (
-          <p className="loading">{t('Laying out sheets…')}</p>
-        ) : (
-          <>
-            {result?.valid && (
+        {/* Only the summary and the messages are announced, not the sheet drawings. */}
+        <div aria-live="polite">
+          {check.filled === 0 ? (
+            <p className="hint">{t('Add at least one part with its length and width.')}</p>
+          ) : !check.job ? (
+            <p className="hint">{t('Fix the fields marked above to lay out the sheets.')}</p>
+          ) : run.status === 'error' ? (
+            <p className="alert error blocked">
+              <Icon name="alert-circle" className="sm" />
+              <span>{run.error}</span>
+            </p>
+          ) : (
+            result?.valid && (
               <p className="opt-summary">
                 <strong>{t('{n|# sheet|# sheets}', { n: result.stats.sheetsUsed })}</strong>{' '}
                 {t('{used}% of the board used', {
@@ -297,7 +295,11 @@ export function OptimizerPage({
                 {result.unplaced.length > 0 &&
                   ` · ${t('{n|# part not placed|# parts not placed}', { n: result.unplaced.length })}`}
               </p>
-            )}
+            )
+          )}
+        </div>
+        {check.job &&
+          (run.status === 'done' ? (
             <MaterialSheets
               result={run.result}
               job={run.job}
@@ -306,8 +308,9 @@ export function OptimizerPage({
               labelOf={labelOf}
               onHover={() => {}}
             />
-          </>
-        )}
+          ) : (
+            run.status !== 'error' && <p className="loading">{t('Laying out sheets…')}</p>
+          ))}
       </section>
     </main>
   );

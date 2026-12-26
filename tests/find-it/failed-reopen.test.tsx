@@ -31,8 +31,9 @@ describe.each(WIDTHS)('a failed reopen at %ipx (find-it, MU-13)', (width) => {
     expect(
       await screen.findByText('Could not reopen your last work. Nothing was overwritten.'),
     ).toBeTruthy();
-    // Past the autosave delay: the pointer still names the piece that could not be read.
-    await new Promise((r) => setTimeout(r, 500));
+    // With any waiting autosave written now, the pointer still names the piece that could not be read.
+    const { flushAutosave } = await import('../../src/store/autosave');
+    await flushAutosave();
     expect(localStorage.getItem(LAST_DESIGN)).toBe('d1');
   });
 });

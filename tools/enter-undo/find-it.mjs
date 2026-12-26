@@ -11,7 +11,7 @@ import {
   trackErrors,
 } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow, moreItem } from '../lib/steps.mjs';
+import { pickCatalogRow, moreItem, openGroup as openGroupIn } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -26,14 +26,7 @@ for (const width of [1280, 390]) {
   const page = await ctx.newPage();
   // ADR-117: the selected piece's Position, Clearance, Finish and Merge are folded groups: open one by its title
   // (when it is on screen; a phone's closed sheet hides the whole card, which is read as before).
-  const openGroup = async (title) => {
-    const s = page
-      .locator('details.group > summary')
-      .filter({ hasText: new RegExp(`^${title}$`) })
-      .first();
-    if ((await s.isVisible()) && !(await s.evaluate((el) => el.parentElement.open)))
-      await s.click({ timeout: 5000 });
-  };
+  const openGroup = (title) => openGroupIn(page, title);
   const errors = trackErrors(page);
   const dlg = page.locator('dialog[open]');
   // ADR-198: Ctrl+Z never reaches the design from a field or from under an open dialog, so the undo step is taken with

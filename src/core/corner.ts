@@ -9,7 +9,7 @@ import {
   noFrontRoomMessage,
   type PartialModel,
 } from './cabinet';
-import { box, equalParts, halfLo, swapXZ } from './geometry';
+import { box, equalParts, halfLo, rotateBox, swapXZ } from './geometry';
 import type {
   Box,
   CabinetParams,
@@ -82,12 +82,13 @@ const FACE_MIRROR: Record<Face, Face> = {
 };
 
 /** Quarter turn for wing B: local depth → world x, local width → world z running from `zEnd` back towards the corner. */
-function rotateBox(b: Box, zEnd: number): Box {
-  return { x: b.z, y: b.y, z: zEnd - (b.x + b.w), w: b.d, h: b.h, d: b.w };
+function wingBox(b: Box, zEnd: number): Box {
+  const turned = rotateBox(b, 90);
+  return { ...turned, z: zEnd + turned.z };
 }
 const rotatePanel = (p: Panel, zEnd: number): Panel => ({
   ...p,
-  box: rotateBox(p.box, zEnd),
+  box: wingBox(p.box, zEnd),
   thicknessAxis: swapXZ(p.thicknessAxis),
   grainAxis: swapXZ(p.grainAxis),
   banded: p.banded.map((f) => FACE_ROT[f]),
@@ -479,7 +480,7 @@ export function buildCorner(
 }
 
 /** A hung corner's wall rails (G-716): along the back wall, and along the side wall for an L-shape or a diagonal. */
-export function cornerRails(p: CornerParams): { length: Mm; note: string }[] {
+function cornerRails(p: CornerParams): { length: Mm; note: string }[] {
   if (p.variant === 'blind') return [{ length: p.width, note: 'cut to cabinet width' }];
   const side = p.variant === 'l-shape' ? p.wingWidth : p.width;
   return [
@@ -630,7 +631,7 @@ function buildCornerUnit(
     panels: bLocal.panels.map((x) => rotatePanel(x, p.wingWidth)),
     spaces: bLocal.spaces.map((s): SpaceOpening => ({
       ...s,
-      box: rotateBox(s.box, p.wingWidth),
+      box: wingBox(s.box, p.wingWidth),
       view: 'side',
     })),
     hardware: bLocal.hardware,

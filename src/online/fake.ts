@@ -1,4 +1,11 @@
-import type { AccountUser, Backend, RemoteRecord, ShareLink, SharedItem } from '../core/account';
+import {
+  UserError,
+  type AccountUser,
+  type Backend,
+  type RemoteRecord,
+  type ShareLink,
+  type SharedItem,
+} from '../core/account';
 import { t } from '@furniture-builder/i18n';
 
 /**
@@ -43,7 +50,7 @@ const now = () => new Date().toISOString();
 export function fakeBackend(server: FakeServer = fakeServer()): Backend & { server: FakeServer } {
   let me: AccountUser | null = null;
   const net = () => {
-    if (server.offline) throw new Error(t('Check your connection and try again.'));
+    if (server.offline) throw new UserError(t('Check your connection and try again.'));
   };
   const own = () => {
     net();

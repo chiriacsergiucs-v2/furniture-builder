@@ -6,6 +6,7 @@ import { useDesign } from '../store/designStore';
 import { Icon } from './icons';
 import { selectionLabel } from './selectionLabel';
 import { askConfirm } from './Confirm';
+import { useTouchShell } from '../store/touchShell';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 // Folded or open over 3D on a phone (G-058), kept on this device only (localStorage, ADR-002). Open until folded.
@@ -22,6 +23,12 @@ const SHORT: Partial<Record<CountKey, string>> = {
   hdiv: t('H. dividers'),
   sliding: t('Sliding'),
 };
+
+/**
+ * Where a drawing's card goes instead of over the drawing (the Android app, G-749). Not while 3D shows: a drawing
+ * kept mounted behind it must not add a second card.
+ */
+export const useCountsDock = () => useTouchShell((s) => (s.view === '3d' ? null : s.countsDock));
 
 /**
  * The counts that apply to the selected space or piece, each as − N + (ADR-084). Nothing when none apply.

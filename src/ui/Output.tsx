@@ -9,7 +9,7 @@ import {
   hasPinNote,
   pinWarning,
 } from '../core/cutlist';
-import { t, tr } from '@furniture-builder/i18n';
+import { t, tr, formatNumber } from '@furniture-builder/i18n';
 import type { FixingPart } from '../core/fasteners';
 import { useDesign, type Tab } from '../store/designStore';
 import { Sheets } from './Sheets';
@@ -281,7 +281,7 @@ function Parts() {
         </p>
       )}
       <p className="summary">
-        {t('{total} parts in {n|# material|# materials}.', { total, n: byMat.length })}
+        {t('{total|# part|# parts} in {n|# material|# materials}.', { total, n: byMat.length })}
         {ownedCount > 0 && ` ${t('{n} owned, not cut.', { n: ownedCount })}`}
         {allUnnamed && t(' Edge bands are not named yet.')}{' '}
         <InfoTip label={t('About the parts list')} align="start">
@@ -332,8 +332,10 @@ function Parts() {
             <caption>
               <strong>{name}</strong>
               <span>
-                {t('{n} m²', { n: areaM2(rows, mid).toFixed(2) })}
-                {bands.get(mid) ? t(', {n} m edge band', { n: bands.get(mid)!.toFixed(1) }) : ''}
+                {t('{n} m²', { n: formatNumber(areaM2(rows, mid), 2) })}
+                {bands.get(mid)
+                  ? t(', {n} m edge band', { n: formatNumber(bands.get(mid)!, 1) })
+                  : ''}
                 {list[0].grain ? t(', grain along length') : ''}
               </span>
               {bandText && <span className="band">{bandText}</span>}

@@ -108,7 +108,7 @@ export interface Mix {
   warnings: Diagnostic[];
 }
 
-export interface WallFill {
+interface WallFill {
   mixes: Mix[];
   /** Why nothing (or nothing more) could be suggested; errors mean the input itself is wrong. */
   problems: Diagnostic[];
@@ -138,11 +138,11 @@ export const MAX_PIECES = 40;
  */
 export const MAX_CANDIDATES = 12000;
 
-const kindText = (k: PieceKind, n: number): string =>
+export const kindText = (k: PieceKind, n: number): string =>
   ({
     tall: t('{n} tall', { n }),
-    shelves: t('{n} open shelves', { n }),
-    drawers: t('{n} drawers', { n }),
+    shelves: t('{n|# open shelf|# open shelves}', { n }),
+    drawers: t('{n|# drawer|# drawers}@@unit', { n }),
     door: t('{n} door + shelves', { n }),
   })[k];
 const PIECE_NAME: Record<PieceKind, string> = {
@@ -571,7 +571,7 @@ function interiors(kind: PieceKind): Space[] {
 }
 
 /** Warnings an interior change can avoid: a sagging shelf or a door wider than the guidance (ADR-035). */
-const AVOID = new Set(['shelf-span', 'door-wide']);
+export const AVOID = new Set(['shelf-span', 'door-wide']);
 
 export function piece(slot: Slot, input: WallInput): Design {
   const isTall = slot.kind === 'tall';

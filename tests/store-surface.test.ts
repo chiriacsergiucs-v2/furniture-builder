@@ -90,6 +90,7 @@ const ACTIONS = [
   'linkToList',
   'load',
   'markPristine',
+  'markRoomDrag',
   'mergeItems',
   'mirrorItem',
   'mirrorRun',

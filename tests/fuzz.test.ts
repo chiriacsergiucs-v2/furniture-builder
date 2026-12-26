@@ -3,7 +3,7 @@
  * For each random cabinet/desk that builds without error diagnostics it asserts: valid document, no throw,
  * integer mm, no overlaps, everything inside the envelope, no floating panels, fronts in the front plane,
  * exact gaps between fronts and half-gap outer reveals, drawer parts inside their slot, longest fitting runner.
- * FUZZ_N=50000 npx vitest run tests/fuzz.test.ts for a deep run.
+ * FUZZ_N=50000 pnpm exec vitest run tests/fuzz.test.ts for a deep run.
  */
 import { isDeepStrictEqual } from 'node:util';
 import { it, expect } from 'vitest';

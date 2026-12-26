@@ -11,6 +11,8 @@ import {
   type Change,
   type PlanCall,
 } from '../core/assistant';
+import { validateDesign } from '../core/design';
+import { validateProject } from '../core/projectValidate';
 import type { Diagnostic } from '../core/types';
 import { actionSpecs, CATALOG } from './assistantActions';
 import { useDesign } from './designStore';
@@ -54,6 +56,18 @@ function runCalls(calls: readonly PlanCall[]): string[] {
   return notes;
 }
 
+/** Why the document the plan ends with could not be stored and read back; only what the plan itself broke. */
+function invalidAfter(start: Store, end: Store): string[] {
+  if (start.project && end.project) {
+    if (end.project.id !== start.project.id) return ['The plan changes the project id.'];
+    const was = new Set(validateProject(start.project));
+    return validateProject(end.project).filter((p) => !was.has(p));
+  }
+  if (end.design.id !== start.design.id) return ['The plan changes the piece id.'];
+  const was = new Set(validateDesign(start.design));
+  return validateDesign(end.design).filter((p) => !was.has(p));
+}
+
 /** The store as it was, and the one choice a call also writes to this device (_Change all copies_). */
 function putBack(start: Store) {
   if (useDesign.getState().linkAll !== start.linkAll) start.setLinkAll(start.linkAll);
@@ -68,6 +82,8 @@ export function previewPlan(calls: PlanCall[]): RunResult {
   try {
     const notes = runCalls(calls);
     const end = useDesign.getState();
+    const invalid = invalidAfter(start, end);
+    if (invalid.length) return { ok: false, problems: invalid };
     const changes = changesBetween(doc(start), doc(end));
     return {
       ok: true,

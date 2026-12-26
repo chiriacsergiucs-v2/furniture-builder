@@ -37,7 +37,8 @@ user decision › implemented ADR › code and tests › earlier discussion › 
    - **Viewer** (ADR-014): lazy, mounts only when visible, selects only; each edit path from the
      viewer is on the exception list in `CLAUDE.md`.
    - **Network** (ADR-002, ADR-126, ADR-239): no request in the offline core; online code only
-     in `src/online`, only to `onlineOrigins()`; no telemetry, analytics, CDN or remote fonts;
+     in `src/online`, only to `onlineOrigins()` and, for opt-in seller pictures, `SELLER_IMAGE_ORIGINS`
+     (`src/online/sellerOrigins.ts`, ADR-161, ADR-320); no telemetry, analytics, CDN or remote fonts;
      the assistant reaches a model only through `supabase/functions/assistant`.
    - **State** : Zustand selectors return stable references; the store holds design, selection and
      history, not derived geometry.

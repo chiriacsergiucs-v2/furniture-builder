@@ -4,7 +4,7 @@
  */
 import type { Key } from '@furniture-builder/i18n';
 
-export interface Feature {
+interface Feature {
   /** What the user can do, in a few words. */
   name: Key;
   /** One sentence more, optional. */

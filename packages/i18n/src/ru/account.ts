@@ -1,5 +1,7 @@
 /** Russian text for account (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_account = {
+  'This browser cannot make codes. Update the browser or try another one.':
+    'Этот браузер не умеет создавать коды. Обновите браузер или откройте приложение в другом.',
   // Account button, sync status and badges
   'Your account': 'Ваш аккаунт',
   'Uploading…': 'Загрузка…',
@@ -18,6 +20,8 @@ export const ru_account = {
   'removes it from your account': 'удаляет из вашего аккаунта',
   '“{name}” is now in Catalog › Templates on this device.':
     '«{name}» теперь в разделе Каталог › Шаблоны на этом устройстве.',
+  '“{name}” could not be opened. Check your connection and try again.':
+    'Не удалось открыть «{name}». Проверьте соединение и попробуйте ещё раз.',
   Piece: 'Изделие',
   'not on this device': 'нет на этом устройстве',
 
@@ -130,7 +134,7 @@ export const ru_account = {
   'Try again': 'Повторить',
   'This shared item is not a valid piece or template, so it cannot be opened.':
     'Этот общий элемент не является корректным изделием или шаблоном, поэтому его нельзя открыть.',
-  '{kind} · {w} × {h} × {d} mm · {n} parts. Open a copy to save it on this device; the original is not changed.':
+  '{kind} · {w} × {h} × {d} mm · {n|# part|# parts}. Open a copy to save it on this device; the original is not changed.':
     '{kind} · {w} × {h} × {d} мм · {n|# деталь|# детали|# деталей}. Откройте копию, чтобы сохранить её на этом устройстве; оригинал не изменится.',
   'It has problems to fix: {n|# error|# errors}.':
     'Есть проблемы, которые нужно исправить: {n|# ошибка|# ошибки|# ошибок}.',
@@ -144,7 +148,6 @@ export const ru_account = {
   'Paste the code in Open from code on another device, or open the link there. Pictures and 3D models stay on this device; a project file carries them.':
     'Вставьте код в «Открыть из кода» на другом устройстве или откройте там ссылку. Изображения и 3D-модели остаются на этом устройстве; их переносит файл проекта.',
   'Making the code…': 'Создание кода…',
-  'This browser cannot make codes.': 'Этот браузер не умеет создавать коды.',
   Code: 'Код',
   Link: 'Ссылка',
   'Code copied.': 'Код скопирован.',
@@ -280,6 +283,9 @@ export const ru_account = {
     '«{name}» снова в вашем аккаунте. Откройте его в разделе «В вашем аккаунте».',
   'If you use the assistant: your message, the earlier messages of the chat, the open piece or project and what is selected, to answer you. The app stores no chat or design from these requests; it counts your requests per day, to apply the daily limit.':
     'Если вы пользуетесь ассистентом: ваше сообщение, предыдущие сообщения разговора, открытое изделие или проект и выделение — чтобы ответить вам. Приложение не хранит ни разговор, ни проект из этих запросов; оно считает ваши запросы за день, чтобы применять дневной лимит.',
+  '“{name}” could not be updated from your account. Update the app.':
+    '«{name}» не удалось обновить из вашего аккаунта. Обновите приложение.',
+  'Your session has ended. Sign in again.': 'Сеанс завершён. Войдите снова.',
   '“{name}” did not upload: {why}': '«{name}» не загрузился: {why}',
   'This item is too large for your account (over 2 MB).':
     'Этот элемент слишком большой для аккаунта (больше 2 МБ).',
@@ -289,4 +295,14 @@ export const ru_account = {
     'У вас слишком много ссылок для доступа. Закройте часть из них и повторите.',
   'This link was opened too many times in the last hour. Try again later.':
     'Эту ссылку открывали слишком много раз за последний час. Повторите позже.',
+  'Choose a password different from the old one.': 'Выберите пароль, отличный от прежнего.',
+  'This password is too short or too weak. Choose a longer one.':
+    'Пароль слишком короткий или слабый. Выберите подлиннее.',
+  'Enter a valid email address.': 'Введите правильный адрес электронной почты.',
+  'This item was already removed for good. It cannot be restored.':
+    'Этот элемент уже удалён окончательно. Восстановить его нельзя.',
+  'The sign-in could not be ended on the server. Check your connection and try again.':
+    'Не удалось завершить вход на сервере. Проверьте подключение и попробуйте снова.',
+  'Some copies of your account’s items could not be removed from this device.':
+    'Некоторые копии элементов аккаунта не удалось удалить с этого устройства.',
 } satisfies Record<string, string>;

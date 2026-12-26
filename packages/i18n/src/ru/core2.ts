@@ -108,8 +108,9 @@ export const ru_core2 = {
   '{n|# wardrobe|# wardrobes}': '{n|# шкаф|# шкафа|# шкафов}',
   '{n|# bookcase|# bookcases}': '{n|# книжный шкаф|# книжных шкафа|# книжных шкафов}',
   '{n} tall': '{n|# пенал|# пенала|# пеналов}',
-  '{n} open shelves': '{n|# с открытыми полками|# с открытыми полками|# с открытыми полками}',
-  '{n} drawers': '{n|# с ящиками|# с ящиками|# с ящиками}',
+  '{n|# open shelf|# open shelves}':
+    '{n|# с открытыми полками|# с открытыми полками|# с открытыми полками}',
+  '{n|# drawer|# drawers}@@unit': '{n|# с ящиками|# с ящиками|# с ящиками}',
   '{n} door + shelves': '{n|# с дверцей и полками|# с дверцей и полками|# с дверцей и полками}',
   '{label} must be a whole number of mm above 0.': '{label}: нужно целое число мм больше 0.',
   'Room type': 'Тип комнаты',
@@ -480,7 +481,7 @@ export const ru_core2 = {
   'Edge band for {name}': 'Кромка для «{name}»',
   'name the band (type, thickness, width) on the board before buying':
     'перед покупкой укажите кромку (тип, толщину, ширину) у плиты',
-  'solid stock, {n} parts': 'массив, деталей: {n}',
+  'solid stock, {n|# part|# parts}': 'массив, деталей: {n}',
   '{t} mm, sheet {l} × {w}, {m2} m² of parts': '{t} мм, лист {l} × {w}, деталей на {m2} м²',
   '{t} mm, {m2} m² of parts': '{t} мм, деталей на {m2} м²',
   'choose the product before buying': 'выберите изделие перед покупкой',
@@ -552,6 +553,8 @@ export const ru_core2 = {
   'Replaced.': 'Заменено.',
   '{name} is not a PNG, JPEG or WebP picture.': '{name} — не картинка PNG, JPEG или WebP.',
   'This file': 'Этот файл',
+  '{name} has too many pixels; the limit is {n} million.':
+    '{name}: слишком много пикселей; предел — {n} млн.',
   '{name} is empty.': '{name}: файл пуст.',
   '{name} is larger than {mb} MB.': '{name} больше {mb} МБ.',
   'picture must be an object': 'картинка должна быть объектом',

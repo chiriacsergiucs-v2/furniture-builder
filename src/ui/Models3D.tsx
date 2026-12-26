@@ -1,5 +1,6 @@
 import { POSITION_MAX, POSITION_MIN } from '../core/limits';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { LazyPart } from './LoadBoundary';
 import {
   makeModelItem,
   modelYaw,
@@ -11,7 +12,7 @@ import {
 } from '../core/model3d';
 import { DEFAULT_MOUNT_HEIGHT, newId } from '../core/design';
 import { boxCentre, frontEdge } from '../core/geometry';
-import { t, tr } from '@furniture-builder/i18n';
+import { t, tr, formatNumber } from '@furniture-builder/i18n';
 import { PROJECT_SCHEMA, type ProjectModel } from '../core/project';
 import type { Box } from '../core/types';
 import {
@@ -39,6 +40,7 @@ import { modelDrop } from '../core/modelPlace';
 import { placementBases } from '../core/project';
 import type { ModelPlacement } from '../core/model3d';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { placementOptions } from './placementOptions';
 
 // Edit meshes (ADR-309): its own dialog and its own three scene, loaded when it is opened (ADR-014).
 const MeshEditDialog = lazy(() => import('./MeshEditDialog'));
@@ -253,20 +255,7 @@ function ModelPlacementFields({ item }: { item: ModelItem }) {
         label={t('Placed')}
         value={pl?.kind ?? 'free'}
         onChange={choose}
-        options={[
-          { value: 'floor', label: t('Floor'), title: t('Stands on the floor') },
-          { value: 'wall', label: t('Wall'), title: t('Hung on the wall at a height') },
-          ...(bases.length
-            ? [
-                {
-                  value: 'above' as const,
-                  label: t('On a piece'),
-                  title: t('Stands on, or hangs above, another piece and follows it'),
-                },
-              ]
-            : []),
-          { value: 'free', label: t('Anywhere'), title: t('Set all three distances yourself') },
-        ]}
+        options={placementOptions(bases.length > 0)}
       />
       {pl?.kind === 'wall' && (
         <MmField
@@ -509,7 +498,7 @@ export function MyModels({ onDone }: { onDone: () => void }) {
                 sub={
                   <>
                     {r.size.w} × {r.size.h} × {r.size.d} {t('mm')} ·{' '}
-                    {t('{n} triangles', { n: r.triangles.toLocaleString('en') })}
+                    {t('{n} triangles', { n: formatNumber(r.triangles) })}
                   </>
                 }
                 subNum
@@ -536,9 +525,9 @@ export function MyModels({ onDone }: { onDone: () => void }) {
         </ul>
       )}
       {editing && (
-        <Suspense fallback={null}>
+        <LazyPart>
           <MeshEditDialog model={editing} onClose={() => setEditing(null)} />
-        </Suspense>
+        </LazyPart>
       )}
     </section>
   );

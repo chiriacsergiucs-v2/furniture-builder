@@ -194,7 +194,7 @@ export function WizardForm({
   const quietErrors = typeUntouched;
   const sizeLine = c.model
     ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
-        '{n} parts',
+        '{n|# part|# parts}',
         {
           n: c.model.panels.length,
         },

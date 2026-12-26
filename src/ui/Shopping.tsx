@@ -141,9 +141,9 @@ export function ShoppingList() {
     await savePrices(r.prices);
     await reloadPrices();
     setMsg(
-      `${t('{n} prices imported', { n: r.prices.length })}${
+      `${t('{n|# price|# prices} imported', { n: r.prices.length })}${
         r.problems.length
-          ? t(', {n} rows skipped: {list}', {
+          ? t(', {n|# row|# rows} skipped: {list}', {
               n: r.problems.length,
               list: r.problems
                 .slice(0, 3)
@@ -184,10 +184,12 @@ export function ShoppingList() {
             })
           : pt(' (prețurile tale)')),
     );
-    platform().printHtml(
+    const opened = platform().printHtml(
       title,
       `<!doctype html><meta charset="utf-8"><title>${title}</title><style>body{font:12px sans-serif;margin:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 6px;text-align:left}h2{font-size:14px;margin:14px 0 4px}</style><h1>${title}</h1>${rowsHtml}<p>${escapeHtml(notCountedPrint())}</p><p>${estimate}</p>`,
     );
+    if (!opened)
+      setMsg(t('The print window was blocked. Allow pop-ups for this site, then print again.'));
   };
   const blocked = hasErrors(view);
   // ADR-008: errors block every export, like Parts CSV and Print cutting sheet.

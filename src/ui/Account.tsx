@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
+import { LazyPart } from './LoadBoundary';
 import type { RemoteRecord } from '../core/account';
 import { t } from '@furniture-builder/i18n';
 import { STATE_LABEL, type LocalTable } from '../core/sync';
@@ -171,22 +172,40 @@ export function InYourAccount({ onOpened }: { onOpened: () => void }) {
   const user = useAccount((s) => s.user);
   const elsewhere = useAccount((s) => s.sync?.elsewhere);
   const [msg, setMsg] = useState<string | null>(null);
+  // One open at a time: a second tap would make a second copy (audit 2026-12-24, P1-35).
+  const busy = useRef(false);
+  const [opening, setOpening] = useState(false);
   if (!user || !elsewhere?.length) return null;
   const open = async (r: RemoteRecord) => {
-    const c = await online();
-    const res = await c.openFromAccount(r);
-    if (!res.ok) {
-      setMsg(res.error);
-      return;
-    }
-    if (res.table === 'designs') {
-      const { loadDesign } = await import('../store/libraryStore');
-      const d = await loadDesign(res.id);
-      if (d) {
-        useDesign.getState().load(d, { fromStorage: true });
-        onOpened();
+    if (busy.current) return;
+    busy.current = true;
+    setOpening(true);
+    setMsg(null);
+    const failed = () =>
+      setMsg(
+        t('“{name}” could not be opened. Check your connection and try again.', { name: r.name }),
+      );
+    try {
+      const c = await online();
+      const res = await c.openFromAccount(r);
+      if (!res.ok) {
+        setMsg(res.error);
+        return;
       }
-    } else setMsg(t('“{name}” is now in Catalog › Templates on this device.', { name: r.name }));
+      if (res.table === 'designs') {
+        const { loadDesign } = await import('../store/libraryStore');
+        const d = await loadDesign(res.id);
+        if (d) {
+          useDesign.getState().load(d, { fromStorage: true });
+          onOpened();
+        } else failed();
+      } else setMsg(t('“{name}” is now in Catalog › Templates on this device.', { name: r.name }));
+    } catch {
+      failed();
+    } finally {
+      busy.current = false;
+      setOpening(false);
+    }
   };
   return (
     <section className="home-section" aria-labelledby="home-account">
@@ -201,7 +220,12 @@ export function InYourAccount({ onOpened }: { onOpened: () => void }) {
       <ul className="library">
         {elsewhere.map((r) => (
           <li key={r.id}>
-            <button type="button" className="row-btn" onClick={() => void open(r)}>
+            <button
+              type="button"
+              className="row-btn"
+              disabled={opening}
+              onClick={() => void open(r)}
+            >
               <span className="glyph">
                 <Icon name={r.kind === 'template' ? 'catalog' : 'cube'} />
               </span>
@@ -227,8 +251,8 @@ export function AccountDialog() {
   const dialog = useAccount((s) => s.dialog);
   // The dialog's states load on first use (ADR-222).
   return dialog ? (
-    <Suspense fallback={null}>
+    <LazyPart toast>
       <AccountDialogState key={dialog} dialog={dialog} />
-    </Suspense>
+    </LazyPart>
   ) : null;
 }

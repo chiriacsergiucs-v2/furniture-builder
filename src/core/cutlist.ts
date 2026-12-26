@@ -1,5 +1,6 @@
 import { t, tr } from '@furniture-builder/i18n';
 import { cutDimensions } from './geometry';
+import { PIN_PITCH } from './limits';
 import { bandFor, bandText, FRONT_BAND_ROLES } from './materials';
 import { shapeNote } from './shape';
 import type { EdgeBand, Face, FurnitureModel, HardwareItem, Material, Mm, Panel } from './types';
@@ -10,7 +11,6 @@ export const baseLabel = (label: string) => label.replace(/\s\d+\b/g, '').trim()
 type Side = 'left' | 'right';
 
 /** The shelf-pin pitch before N599, as `cabinet.ts` drills. */
-const PIN_PITCH = 32;
 
 /** Which side of a standing board a drilled face is, seen from the piece's front; the front is its banded upright edge. */
 function faceSide(p: Panel, face: Face): Side {
@@ -290,6 +290,8 @@ export interface CutRow {
   band?: EdgeBand;
   /** The band is the board's separate front band (doors and drawer fronts, ADR-077). */
   bandFront?: boolean;
+  /** The outline and holes of a shaped blank: blanks of one size with different outlines stay apart. */
+  outline?: string;
   labels: string[];
   panelIds: string[];
 }
@@ -311,6 +313,8 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
     // A band chosen for the part or its role wins over the board's (ADR-188).
     const band = p.band ?? bandFor(m, p.role);
     const bandFront = !p.band && !!m.frontBand && FRONT_BAND_ROLES.has(p.role);
+    const outline =
+      p.shape?.kind === 'profile' ? JSON.stringify([p.shape.points, p.shape.holes ?? []]) : '';
     const key = [
       m.id,
       c.thickness,
@@ -321,6 +325,7 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
       drilling,
       bandKey(band),
       bandFront,
+      outline,
     ].join('|');
     const row = rows.get(key);
     if (row) {
@@ -342,6 +347,7 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
         grain: m.grain,
         drilling,
         ...(old ? { old: [old] } : {}),
+        ...(outline ? { outline } : {}),
         labels: [baseLabel(p.label)],
         panelIds: [p.id],
         ...(m.stock === 'solid' ? { solid: true } : {}),

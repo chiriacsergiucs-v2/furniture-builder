@@ -1,6 +1,6 @@
 name: Deploy GitHub Pages
 # ADR-197: deploy only after CI passed on a push to main, so the checks and tests run once per merge (in CI), not
-# again here. A manual run still deploys the current main.
+# again here. A manual run deploys the current main, after CI's run of that commit passed.
 on:
   workflow_run:
     workflows: [CI]
@@ -9,8 +9,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -21,9 +19,28 @@ jobs:
   latest:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       deploy: ${{ steps.tip.outputs.deploy }}
     steps:
+      # A manual run has no CI result of its own: wait for CI's run of this commit on main, as deploy-assistant.yml.
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while true; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push" \
+              --jq '.workflow_runs[0] | "\(.status // "missing") \(.conclusion // "")"')
+            echo "CI: $state"
+            case "$state" in
+              "completed success") exit 0 ;;
+              completed*) echo "::error::CI did not pass for $GITHUB_SHA; nothing is deployed."; exit 1 ;;
+            esac
+            sleep 30
+          done
       - id: tip
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,6 +55,7 @@ jobs:
     needs: latest
     if: needs.latest.outputs.deploy == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -60,6 +78,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

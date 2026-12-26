@@ -69,7 +69,7 @@ function hull2(pts: [number, number][]): [number, number][] {
 }
 
 /** A convex solid for drawing bounds and the separating-axis test. */
-export interface Solid {
+interface Solid {
   vertices: V3[];
   normals: V3[];
   edges: V3[];

@@ -79,4 +79,37 @@ describe.each(WIDTHS)('choosing a backup folder at %ipx (find-it, N566)', (width
     expect(await within(dlg).findByText(/^Last backup:/)).toBeTruthy();
     await waitFor(() => expect(designs.files.has('gone.json')).toBe(stays));
   });
+
+  it('"Keep files" first copies a file held in another version to .kept.json (N569)', async () => {
+    let path = '';
+    const { user } = await renderApp(width, {
+      seed: async () => {
+        const { templates } = await import('../../src/core/design');
+        const { planBackup } = await import('../../src/core/backup');
+        const { saveDesign } = await import('../../src/persist/db');
+        const d = templates[0].create();
+        await saveDesign(d);
+        path = planBackup({
+          designs: [{ id: d.id, name: d.name, updatedAt: d.updatedAt, design: d }],
+        })[0].path;
+      },
+    });
+    const [table, file] = path.split('/');
+    const root = new MemDir();
+    const dir = await root.getDirectoryHandle(table);
+    dir.files.set(file, 'other version');
+    Object.assign(window, { showDirectoryPicker: async () => root });
+
+    await user.click(screen.getByLabelText('More'));
+    await user.click(await screen.findByRole('button', { name: /Saved data and backup/ }));
+    const dlg = await screen.findByRole('dialog', { name: 'Saved data and backup' });
+    await user.click(within(dlg).getByRole('button', { name: 'Choose backup folder' }));
+    const ask = await screen.findByRole('dialog', { name: 'Confirm' });
+    expect(within(ask).getByText(/copied to a name ending in \.kept\.json/)).toBeTruthy();
+    await user.click(within(ask).getByRole('button', { name: 'Keep files' }));
+
+    expect(await within(dlg).findByText(/^Last backup:/)).toBeTruthy();
+    await waitFor(() => expect(dir.files.get(file)).not.toBe('other version'));
+    expect(dir.files.get(file.replace(/\.json$/, '.kept.json'))).toBe('other version');
+  });
 });

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Find-it for "Import room from 3D model" (GLB as the room), in jsdom (ADR-108), at 1280 and 390 px, from the bare app
 // by role and visible text: Room → Import room from 3D model → the measured size and "Use this room" → the room is
-// set → Wall 1 → "Use the model's wall as background". jsdom has no WebGL, so `renderWallImage` is mocked at the
+// set → Wall 1 → "Use the model's wall as background". jsdom has no WebGL, so `drawWall` is mocked at the
 // module boundary (src/persist/gltfRoom) with a small PNG; the scan itself (checkGltf, GLTFLoader, the core) is real.
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';

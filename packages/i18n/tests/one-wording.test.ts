@@ -6,6 +6,7 @@ import { ru, ruData } from '../src/ru';
 /** Two meanings on purpose: a verb and an adjective, a side and a board, a rod and an apron, and so on. */
 const TWO_MEANINGS = [
   'Back',
+  'Back panel',
   'Blind corner',
   'Bottom',
   'Desk',

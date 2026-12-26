@@ -1,4 +1,6 @@
 import { newId, validateDesign } from './design';
+import { sizeProblem } from './sizeBudget';
+import { isObj } from './guards';
 import { validateProject } from './projectValidate';
 import { type Project } from './projectDoc';
 import { templateProblemTexts, validateLocalTemplate, type LocalTemplate } from './catalog/local';
@@ -44,8 +46,6 @@ export const BACKUP_TABLES = [
 export type BackupTable = (typeof BACKUP_TABLES)[number][0];
 type KeyPath = string | readonly string[];
 export const keyOf = (t: BackupTable): KeyPath => BACKUP_TABLES.find(([n]) => n === t)![1];
-
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
 
 /**
  * A row's key as text: its key field, or the fields of a compound key as a JSON array (`["acc","designs","d1"]`).
@@ -340,6 +340,12 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
       // A piece template is written as its stored row (`rowText`), so the template is inside it; every backup made so
       // far has that shape.
       if (table === 'templates' && isObj(value) && isObj(value.template)) value = value.template;
+      // The same size limits as an import, checked before the validators walk the document.
+      const tooLarge = sizeProblem(value);
+      if (tooLarge) {
+        plan.skipped.push({ path: f.path, reason: tooLarge });
+        continue;
+      }
       const errs =
         table === 'designs'
           ? validateDesign(value)

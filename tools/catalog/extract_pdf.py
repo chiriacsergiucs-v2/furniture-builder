@@ -109,6 +109,10 @@ def regions(objs):
     return sorted(union(g) for g in groups.values())
 
 
+class OcrFailed(Exception):
+    """Tesseract ran and exited with an error."""
+
+
 def ocr_words(page):
     """Words from local Tesseract for a page without a text layer, or None when Tesseract is not installed."""
     exe = shutil.which('tesseract')
@@ -118,7 +122,10 @@ def ocr_words(page):
     with tempfile.TemporaryDirectory() as tmp:
         png = os.path.join(tmp, 'page.png')
         page.to_image(resolution=300).original.save(png)
-        out = subprocess.run([exe, png, 'stdout', 'tsv'], capture_output=True, text=True, check=False).stdout
+        run = subprocess.run([exe, png, 'stdout', 'tsv'], capture_output=True, text=True, check=False)
+        if run.returncode != 0:
+            raise OcrFailed(f'exit {run.returncode}: {run.stderr.strip()[:200]}')
+        out = run.stdout
     words = []
     for row in out.splitlines()[1:]:
         cols = row.split('\t')
@@ -133,14 +140,19 @@ def extract_page(page, number, facts, warnings):
     words = page.extract_words(keep_blank_chars=False, use_text_flow=False, extra_attrs=['size'])
     source = 'text'
     if not words:
-        ocr = ocr_words(page)
-        if ocr is None:
-            warnings.append({'page': number, 'kind': 'ocr-unavailable', 'text': 'No text layer and no local Tesseract; page text not read'})
+        try:
+            ocr = ocr_words(page)
+        except OcrFailed as error:
+            warnings.append({'page': number, 'kind': 'ocr-failed', 'text': f'No text layer and Tesseract failed ({error}); page text not read'})
             source = 'none'
         else:
-            words, source = ocr, 'ocr'
-            if not words:
-                warnings.append({'page': number, 'kind': 'no-text', 'text': 'No text layer; OCR found no words'})
+            if ocr is None:
+                warnings.append({'page': number, 'kind': 'ocr-unavailable', 'text': 'No text layer and no local Tesseract; page text not read'})
+                source = 'none'
+            else:
+                words, source = ocr, 'ocr'
+                if not words:
+                    warnings.append({'page': number, 'kind': 'no-text', 'text': 'No text layer; OCR found no words'})
 
     page_median = median([w['size'] for w in words])
     runs = runs_of(words) if words else []

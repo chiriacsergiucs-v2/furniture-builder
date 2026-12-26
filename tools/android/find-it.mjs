@@ -253,9 +253,11 @@ const SECTIONS = {
     const [x1] = await centre(piece);
     p.check('the arrow moves it', x1 > x0 + 2, `${x0.toFixed(0)} → ${x1.toFixed(0)}`);
     await p.shot('moved');
-    await p.fingers.drag([x1, at[1]], [x1 - 30, at[1] + 40]);
+    // Measured again: the quick counts dock under the plan once a piece is selected (G-749), so the plan is smaller.
+    const [xd, yd] = await centre(piece);
+    await p.fingers.drag([xd, yd], [xd - 30, yd + 40]);
     const [x2, y2] = await centre(piece);
-    p.check('a finger drags it on the plan', Math.abs(y2 - at[1]) > 8 || Math.abs(x2 - x1) > 8);
+    p.check('a finger drags it on the plan', Math.abs(y2 - yd) > 8 || Math.abs(x2 - xd) > 8, `${xd.toFixed(0)},${yd.toFixed(0)} → ${x2.toFixed(0)},${y2.toFixed(0)}`);
     await p.tap('button', 'Turn right by 90°');
     await p.wait(300);
     p.check('no script errors so far', p.errors.length === 0, p.errors.join(' | '));
@@ -323,6 +325,19 @@ const SECTIONS = {
     );
     p.check('its longer row fits', cut === 0, `${cut} do not`);
     await p.shot('hanging');
+    // G-749: the quick counts stand under the drawing, not over a piece, with fingers' buttons.
+    const docked = p.page.locator('.android-counts .count-stepper');
+    p.check('the quick counts dock under the drawing', await docked.isVisible());
+    const small = await docked.locator('.cs-counter button').evaluateAll(
+      (all) => all.filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.width < 47.5 || r.height < 47.5;
+      }).length,
+    );
+    p.check('their − and + are 48 px', small === 0, `${small} smaller`);
+    const under = await docked.boundingBox();
+    const drawn = await front.boundingBox();
+    p.check('and cover nothing of the front view', !!under && !!drawn && under.y >= drawn.y + drawn.height - 1);
     const y0 = await centre(wall);
     await p.fingers.drag(y0, [y0[0], y0[1] + 40]);
     await p.wait(400);

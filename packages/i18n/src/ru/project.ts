@@ -1,5 +1,12 @@
 /** Russian text for project (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_project = {
+  'Plan: arrow keys move the cross, Enter sets a point':
+    'План: стрелки двигают перекрестие, Enter ставит точку',
+  'Cross at {x}, {z} mm': 'Перекрестие: {x}, {z} мм',
+  'The 3D model could not be turned into a room. Try another .glb or .gltf file, or draw the room.':
+    'Не удалось построить комнату из 3D-модели. Выберите другой файл .glb или .gltf или нарисуйте комнату.',
+  'The saved piece could not be read from this device. Try again.':
+    'Не удалось прочитать сохранённое изделие с этого устройства. Попробуйте ещё раз.',
   '{d|# door|# doors} and {w|# window|# windows} found in the model.':
     'В модели найдено: {d|# дверь|# двери|# дверей} и {w|# окно|# окна|# окон}.',
   'No doors or windows were looked for: the model could not be matched to this room.':
@@ -20,7 +27,6 @@ export const ru_project = {
     'Изображения стен рисуются по формам и цветам модели, потому что 3D-файл не содержит изображений.',
   '{n} of {m} wall pictures drawn.': 'Нарисовано изображений стен: {n} из {m}.',
   'Drawing wall {n} of {m}': 'Рисование стены {n} из {m}',
-  'The 3D model could not be turned into a room.': 'Не удалось построить комнату из 3D-модели.',
   'The model uses instanced or skinned meshes, which a room import does not support.':
     'Модель использует инстансированные или скиннинговые меши; импорт комнаты их не поддерживает.',
   'Wall {n} turned {a}° onto its axis.': 'Стена {n} повёрнута на {a}° на свою ось.',
@@ -272,6 +278,8 @@ export const ru_project = {
   'Earliest kept step': 'Самый ранний сохранённый шаг',
   'An amount, for example 12.50': 'Сумма, например 12.50',
   'A number above 0, for example 1 or 0.5.': 'Число больше 0, например 1 или 0.5.',
+  'The print window was blocked. Allow pop-ups for this site, then print again.':
+    'Окно печати заблокировано. Разрешите всплывающие окна для этого сайта и напечатайте снова.',
   'The prices could not be saved on this device.': 'Не удалось сохранить цены на этом устройстве.',
   'The pack could not be made: pictures or 3D models could not be read from this browser.':
     'Не удалось собрать пакет: картинки или 3D-модели не читаются в этом браузере.',
@@ -281,6 +289,8 @@ export const ru_project = {
   'Checks: {n} to check': 'Проверки: проверить {n}',
   'Tap a different point.': 'Коснитесь другой точки.',
   'Replace picture for the floor': 'Заменить картинку пола',
+  'The prepared picture was not applied because another project is open.':
+    'Подготовленная картинка не применена: открыт другой проект.',
   'The prepared picture was not applied because the floor background changed.':
     'Подготовленная картинка не применена: фон пола изменился.',
   'Turn ↺': 'Повернуть ↺',

@@ -10,7 +10,7 @@ import path from 'node:path';
 
 const WARN_FN = new Set(['warn', 'info', 'note', 'warning']);
 
-export interface WarningSite {
+interface WarningSite {
   file: string;
   line: number;
   /** The literal keys; null when the key is chosen at run time. */

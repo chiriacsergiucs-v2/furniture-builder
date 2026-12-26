@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createDevice, isFolderToken, PIECE, type DevicePlugin, type Folder } from '../src/index';
+import { createDevice, isFolderToken, type DevicePlugin, type Folder } from '../src/index';
 import { fromBase64, toBase64 } from '../src/base64';
+
+/** The size of one part of a file passed to the phone. */
+const PIECE = 768 * 1024;
 
 /** The plugin's shapes over plain maps. */
 function phone(over: Partial<DevicePlugin> = {}) {

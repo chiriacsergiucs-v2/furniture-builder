@@ -15,9 +15,14 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const word = (name: string) => new RegExp(`(?<![\\w$])${escape(name)}(?![\\w$])`);
 
 const SRC = walk('src', /\.(ts|tsx)$/);
+/** The workspace packages' sources (ADR-279). */
+const PACKAGES = readdirSync(join(ROOT, 'packages')).flatMap((n) =>
+  walk(`packages/${n}/src`, /\.(ts|tsx)$/),
+);
 /** Everything that may use an export: the app, the tests, the find-it scripts and the backend function. */
 const USERS = [
   ...SRC,
+  ...PACKAGES,
   ...walk('tests', /\.(ts|tsx)$/),
   ...walk('tools', /\.(mjs|ts)$/),
   ...walk('supabase', /\.ts$/),
@@ -25,9 +30,9 @@ const USERS = [
 const text = new Map(USERS.map((f) => [f, read(f)]));
 
 describe('dead code guards (cleanup audit 2026-11-09)', () => {
-  it('every named export in src is used outside its own file', () => {
+  it('every named export in src and packages is used outside its own file', () => {
     const unused: string[] = [];
-    for (const f of SRC) {
+    for (const f of [...SRC, ...PACKAGES]) {
       const own = text.get(f)!;
       for (const m of own.matchAll(
         /^export (?:async )?(?:function|const|let|class|type|interface|enum) ([A-Za-z_$][\w$]*)/gm,
@@ -57,8 +62,10 @@ describe('dead code guards (cleanup audit 2026-11-09)', () => {
     expect(dead).toEqual([]);
   });
 
-  it('every Russian entry for code text still has its English text in src', () => {
-    const code = SRC.filter((f) => !f.includes('/i18n/ru/'))
+  it('every Russian entry for code text still has its English text in the code', () => {
+    // The Russian tables hold every key, so they do not count as a use.
+    const code = [...SRC, ...PACKAGES]
+      .filter((f) => !f.startsWith('packages/i18n/src/ru/'))
       .map((f) => text.get(f)!)
       .join('\n');
     const dir = 'packages/i18n/src/ru';

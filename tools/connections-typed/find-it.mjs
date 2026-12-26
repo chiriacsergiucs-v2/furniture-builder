@@ -24,6 +24,7 @@ import {
   roomMode,
   moreItem,
   strictClick,
+  setSheet,
 } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -49,12 +50,7 @@ for (const width of [1280, 390]) {
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const side = page.getByRole('complementary', { name: 'Compose' });
   /** The phone's bottom sheet holds the side panel: open or close it. */
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(200);
-  };
+  const sheet = (open) => setSheet(page, open, 200);
   const toCompose = async () => {
     await goCompose(page);
     await page.waitForTimeout(150);

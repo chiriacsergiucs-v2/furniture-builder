@@ -1,10 +1,12 @@
 import { useThree } from '@react-three/fiber';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Raycaster, Vector2 } from 'three';
 import { wallInward, wallLength, type Room } from '../core/room';
 import { snapStep } from '../core/roomEdit';
 import { useDesign } from '../store/designStore';
+import { useDragSession } from './dragSession';
 import { onRoomModeOff } from '../store/useRoomMode';
+import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { S } from './pieceDrag';
 import { store } from './wallPictureDrag';
 
@@ -18,6 +20,8 @@ onRoomModeOff(() => {
 });
 /** The wall being dragged, how far it has moved (mm along its inward normal) and its length, live. */
 const live = store<{ wall: number; by: number; len: number; why: string | null } | null>(null);
+
+const clearLive = () => live.set(null);
 
 /** Move walls on, and the switch for it; turning it off forgets the chosen wall. */
 export function useMoveWalls(): [boolean, (on: boolean) => void] {
@@ -36,29 +40,14 @@ export const useWallLive = () => live.use();
  * Dragging a room wall across the floor in the 3D view (ADR-308). The pointer is turned into a point on the floor
  * plane (y = 0); the wall moves by its displacement along the wall's inward normal (as the plan's handle), in 10 mm
  * steps, whole mm with Alt. Each change is `editRoomWall('move', …)` from the room as it was at the press, amending
- * one undo step. Esc, a second finger or a cancelled pointer put the base room back. The camera does not orbit.
+ * one undo step. Esc, a second finger or a cancelled pointer put the project and its history back. The camera does not orbit.
  */
 export function useWallDrag() {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
-  const get = useThree((s) => s.get);
   const raycaster = useMemo(() => new Raycaster(), []);
   const ndc = useMemo(() => new Vector2(), []);
-  const cleanup = useRef<(() => void) | null>(null);
-  const orbit = useCallback(
-    (on: boolean) => {
-      const c = get().controls as { enabled: boolean } | null;
-      if (c) c.enabled = on;
-    },
-    [get],
-  );
-  const end = useCallback(() => {
-    cleanup.current?.();
-    cleanup.current = null;
-    live.set(null);
-    orbit(true);
-  }, [orbit]);
-  useEffect(() => end, [end]);
+  const { busy, begin, end } = useDragSession(clearLive);
 
   /** Screen point → point on the floor in room mm (x, z), or null when the ray does not meet it. */
   const onFloor = useCallback(
@@ -88,14 +77,17 @@ export function useWallDrag() {
       },
       wall: number,
     ) => {
-      if ((e.pointerType === 'mouse' && e.button !== 0) || cleanup.current) return false;
+      if ((e.pointerType === 'mouse' && e.button !== 0) || busy()) return false;
       const base: Room | undefined = useDesign.getState().project?.room;
       const from = onFloor(e.clientX, e.clientY);
       if (!base || !from) return false;
       const [ix, iz] = wallInward(base, wall);
       const len = wallLength(base, wall);
       const { pointerId } = e;
-      let by = 0,
+      const sx = e.clientX,
+        sy = e.clientY;
+      let dragging = false,
+        by = 0,
         made = false,
         alt = e.altKey,
         last = from;
@@ -110,19 +102,25 @@ export function useWallDrag() {
         by = v;
         made ||= v !== 0;
       };
+      const undoDrag = useDesign.getState().markRoomDrag();
+      // The project and its history as before the press; nothing to put back when nothing was committed.
       const restore = () => {
-        // The base room back, in the same undo step; nothing to put back when nothing was committed.
-        if (made) useDesign.getState().editRoomWall('move', wall, 0, { base, amend: true });
+        if (made) undoDrag();
       };
-      orbit(false);
       live.set({ wall, by: 0, len, why: null });
       const onMove = (ev: PointerEvent) => {
         if (ev.pointerId !== pointerId) return;
+        // A shaky tap only chooses the wall.
+        dragging ||= Math.hypot(ev.clientX - sx, ev.clientY - sy) > DRAG_THRESHOLD_PX;
+        if (!dragging) return;
         // Along a floor seen edge-on, keep the last readable point.
         apply(onFloor(ev.clientX, ev.clientY) ?? last);
       };
       const onUp = (ev: PointerEvent) => {
-        if (ev.pointerId === pointerId) end();
+        if (ev.pointerId !== pointerId) return;
+        // Released where it began: no change, so no undo step.
+        if (by === 0) restore();
+        end();
       };
       const cancel = (ev: Event) => {
         if (ev instanceof PointerEvent) {
@@ -155,22 +153,9 @@ export function useWallDrag() {
           end();
         }
       };
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', cancel);
-      window.addEventListener('pointerdown', cancel, true);
-      window.addEventListener('keydown', cancel, true);
-      window.addEventListener('keyup', cancel, true);
-      cleanup.current = () => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', cancel);
-        window.removeEventListener('pointerdown', cancel, true);
-        window.removeEventListener('keydown', cancel, true);
-        window.removeEventListener('keyup', cancel, true);
-      };
+      begin({ move: onMove, up: onUp, cancel });
       return true;
     },
-    [onFloor, orbit, end],
+    [onFloor, busy, begin, end],
   );
 }

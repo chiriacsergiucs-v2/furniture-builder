@@ -32,8 +32,7 @@ export const ru_catalog = {
     'Выберите изделие, чтобы открыть свою копию в редакторе.',
   '{items} in {families} · {ready} open right away.':
     '{items} в {families} · {ready} открываются сразу.',
-  '{n} items': '{n|# изделие|# изделия|# изделий}',
-  '{n} families': '{n|# семействе|# семействах|# семействах}',
+  '{n|# family|# families}': '{n|# семействе|# семействах|# семействах}',
   'New piece': 'Новое изделие',
   'Back to the editor': 'Назад в редактор',
   'I check safety-regulated items myself': 'Изделия с требованиями безопасности я проверяю сам',
@@ -48,7 +47,6 @@ export const ru_catalog = {
   'Jump to a group': 'Перейти к группе',
   Ready: 'Готово',
   '{w} × {h} × {d} mm': '{w} × {h} × {d} мм',
-  '{n} parts': '{n|# деталь|# детали|# деталей}',
   '{n} problems': '{n|# проблема|# проблемы|# проблем}',
   '{n} to check': 'проверить: {n}',
   '{name}, 3D view': '{name}, 3D-вид',
@@ -290,7 +288,7 @@ export const ru_catalog = {
   // N303: the catalog lists a group's first families, then "Show more".
   'Showing {shown} of {total}': 'Показано {shown} из {total}',
   'Show {n} more': 'Показать ещё {n}',
-  'Showing {shown} of {total} families': 'Показано {shown} из {total} семейств',
+  'Showing {shown} of {total|# family|# families}': 'Показано {shown} из {total} семейств',
   'Show {n|# more family|# more families}': 'Показать ещё {n|# семейство|# семейства|# семейств}',
   // ADR-195: catalog and template flows.
   '{n|# item|# items}': '{n|# изделие|# изделия|# изделий}',

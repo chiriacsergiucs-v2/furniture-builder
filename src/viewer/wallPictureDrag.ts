@@ -3,30 +3,25 @@ import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'r
 import { Raycaster, Vector2 } from 'three';
 import { setWallFinish, wallFinish, wallLength, type WallRect } from '../core/room';
 import { dragPicture, pictureRect, wallPlanePoint, type PictureHandle } from '../core/wallPicture';
+import { createListeners } from '../store/deviceValue';
 import { useDesign } from '../store/designStore';
 import { onRoomModeOff } from '../store/useRoomMode';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { S } from './pieceDrag';
+import { useDragSession } from './dragSession';
 
 /** A tiny store outside React state (as the Move ghost): a pointer move re-renders only what reads it. */
 export function store<T>(start: T) {
   let now = start;
-  const ls = new Set<() => void>();
+  const { subscribe, notify } = createListeners();
   return {
     get: () => now,
     set: (v: T) => {
       if (v === now) return;
       now = v;
-      ls.forEach((f) => f());
+      notify();
     },
-    use: () =>
-      useSyncExternalStore(
-        (l) => {
-          ls.add(l);
-          return () => ls.delete(l);
-        },
-        () => now,
-      ),
+    use: () => useSyncExternalStore(subscribe, () => now),
   };
 }
 
@@ -40,6 +35,8 @@ onRoomModeOff(() => {
 });
 /** The picture rectangle while a drag is in progress. */
 const preview = store<{ wall: number; rect: WallRect } | null>(null);
+
+const clearPreview = () => preview.set(null);
 
 /** Adjust wall picture on, and the switch for it; turning it off forgets the chosen wall. */
 export function useAdjustMode(): [boolean, (on: boolean) => void] {
@@ -81,28 +78,13 @@ export function setPictureFit(wall: number, rect: WallRect | null) {
 export function usePictureDrag(snapOn: boolean) {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
-  const get = useThree((s) => s.get);
   const raycaster = useMemo(() => new Raycaster(), []);
   const ndc = useMemo(() => new Vector2(), []);
-  const cleanup = useRef<(() => void) | null>(null);
   const snap = useRef(snapOn);
   useEffect(() => {
     snap.current = snapOn;
   }, [snapOn]);
-  const orbit = useCallback(
-    (on: boolean) => {
-      const c = get().controls as { enabled: boolean } | null;
-      if (c) c.enabled = on;
-    },
-    [get],
-  );
-  const end = useCallback(() => {
-    cleanup.current?.();
-    cleanup.current = null;
-    preview.set(null);
-    orbit(true);
-  }, [orbit]);
-  useEffect(() => end, [end]);
+  const { busy, begin, end } = useDragSession(clearPreview);
 
   /** Screen point → point on wall `wall`'s plane in wall mm, or null when it cannot be read. */
   const onWall = useCallback(
@@ -135,7 +117,7 @@ export function usePictureDrag(snapOn: boolean) {
       wall: number,
       handle: PictureHandle,
     ) => {
-      if ((e.pointerType === 'mouse' && e.button !== 0) || cleanup.current) return false;
+      if ((e.pointerType === 'mouse' && e.button !== 0) || busy()) return false;
       const room = useDesign.getState().project?.room;
       const img = room && wallFinish(room, wall)?.image;
       const from = onWall(e.clientX, e.clientY, wall);
@@ -148,7 +130,6 @@ export function usePictureDrag(snapOn: boolean) {
       let dragging = false,
         to = from,
         alt = e.altKey;
-      orbit(false);
       const show = () =>
         preview.set({
           wall,
@@ -194,22 +175,9 @@ export function usePictureDrag(snapOn: boolean) {
         }
         end();
       };
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', cancel);
-      window.addEventListener('pointerdown', cancel, true);
-      window.addEventListener('keydown', cancel, true);
-      window.addEventListener('keyup', cancel, true);
-      cleanup.current = () => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', cancel);
-        window.removeEventListener('pointerdown', cancel, true);
-        window.removeEventListener('keydown', cancel, true);
-        window.removeEventListener('keyup', cancel, true);
-      };
+      begin({ move: onMove, up: onUp, cancel });
       return true;
     },
-    [onWall, orbit, end],
+    [onWall, busy, begin, end],
   );
 }

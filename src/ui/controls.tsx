@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { scrollBehavior } from '../shared/scroll';
 import { t } from '@furniture-builder/i18n';
 import { clamp } from '../core/clamp';
 import { Icon, type IconName } from './icons';
@@ -104,7 +105,8 @@ export function MmField({
         </button>
         <input
           id={id}
-          inputMode="numeric"
+          // The iOS numeric keypad has no minus key.
+          inputMode={min < 0 ? undefined : 'numeric'}
           value={text}
           disabled={disabled}
           aria-invalid={!!problem}
@@ -434,7 +436,7 @@ export function revealGroup(id: string) {
   if (el instanceof HTMLDetailsElement) el.open = true;
   el.scrollIntoView({
     block: 'start',
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    behavior: scrollBehavior(),
   });
 }
 

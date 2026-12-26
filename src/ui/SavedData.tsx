@@ -24,26 +24,25 @@ import {
   type FolderState,
   type StorageState,
 } from '../persist/backup';
-import { countDesigns, countProjects, getSetting, setSetting } from '../store/libraryStore';
+import {
+  countDesigns,
+  countProjects,
+  getSetting,
+  readSetting,
+  setSetting,
+} from '../store/libraryStore';
 import { onSavedChange } from '../persist/events';
-import { getLang, t } from '@furniture-builder/i18n';
+import { t } from '@furniture-builder/i18n';
 import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
 import { useAccount } from '../store/accountStore';
 import { useUi } from '../store/uiStore';
 import { platform, saveFile } from '../shared/platform';
+import { dateTimeText } from './when';
 
 const mb = (n?: number) =>
   n === undefined ? '?' : t('{n} MB', { n: Math.max(0.1, n / 1e6).toFixed(1) });
-const when = (iso: string) =>
-  new Date(iso).toLocaleString(getLang() === 'ru' ? 'ru-RU' : 'en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 
 const REMINDER_KEY = 'backup-reminder-days';
 const NOTICE_KEY = 'device-notice-dismissed-at';
@@ -90,6 +89,7 @@ export function SavedDataPanel() {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [days, setDays] = useState<number>(DEFAULT_REMINDER_DAYS);
   const zipInput = useRef<HTMLInputElement>(null);
+  const [unread, setUnread] = useState(false);
   const canFolder = folderAccess();
 
   useEffect(() => {
@@ -97,7 +97,12 @@ export function SavedDataPanel() {
     void storageState().then((s) => live && setStore(s));
     void folderState().then((s) => live && setDir(s));
     void lastBackup().then((s) => live && setStatus(s));
-    void getSetting<number>(REMINDER_KEY).then((d) => live && d !== undefined && setDays(d));
+    // A strict read: the folder, the last backup and the reminder all come from this table, and the other reads
+    // answer with defaults when it cannot be read.
+    void readSetting<number>(REMINDER_KEY).then(
+      (d) => live && d !== undefined && setDays(d),
+      () => live && setUnread(true),
+    );
     const off = onBackupStatus((s) => setStatus(s));
     return () => {
       live = false;
@@ -160,6 +165,14 @@ export function SavedDataPanel() {
       <div className="card-title">
         <span>{t('Saved data')}</span>
       </div>
+      {unread && (
+        <p className="alert warning" role="alert">
+          <Icon name="alert-triangle" className="sm" />
+          <span>
+            {t('Saved settings could not be read from this browser. Defaults are shown here.')}
+          </span>
+        </p>
+      )}
       {store && (
         <p className={`alert ${store.persisted ? 'ok' : 'warning'}`} role="status">
           <Icon name={store.persisted ? 'check' : 'alert-triangle'} className="sm" />
@@ -281,7 +294,7 @@ export function SavedDataPanel() {
         ) : (
           <p className="hint" role="status">
             {t('Last backup: {when} — {n|# item|# items}', {
-              when: when(status.at),
+              when: dateTimeText(status.at),
               n: status.items,
             })}
           </p>

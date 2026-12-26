@@ -1,5 +1,16 @@
 /** Russian text for editors (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_editors = {
+  'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.':
+    'Этот раскрой не прошёл собственную проверку и не показан. Проверьте размер листа, обрезку, пропил и размеры деталей этой плиты.',
+  'Technical details': 'Технические подробности',
+  'The sheet layout could not run in this browser. Update the browser or try another one.':
+    'Раскрой не может работать в этом браузере. Обновите браузер или откройте приложение в другом.',
+  'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.':
+    'Не удалось выполнить раскрой. Проверьте размеры листа и деталей, затем измените любой, чтобы запустить снова.',
+  'sheet settings are invalid; check the sheet size, trim and saw cut':
+    'неверные настройки листа; проверьте размер листа, обрезку и пропил',
+  'Remove these {n} pieces from this project? Undo brings them back.':
+    'Убрать эти изделия ({n}) из проекта? «Отменить» вернёт их.',
   Front: 'Фасад',
   'Based on {name} (catalog revision {revision})':
     'Основано на {name} (ревизия каталога {revision})',
@@ -259,7 +270,6 @@ export const ru_editors = {
     'Стоит на полу: {n|# изделие|# изделия|# изделий}.',
   Mirror: 'Отразить',
   Group: 'Сгруппировать',
-  'Delete these {n} pieces from this project?': 'Удалить эти изделия ({n}) из проекта?',
   'Clear selection': 'Снять выделение',
   'Align to the first selected piece': 'Выровнять по первому выбранному изделию',
   'Align to {name}:': 'Выровнять по «{name}»:',
@@ -345,7 +355,6 @@ export const ru_editors = {
   '{n} pcs': '{n} шт.',
   'larger than the usable sheet': 'больше полезной площади листа',
   'no sheets left in stock': 'на складе не осталось листов',
-  'sheet settings are invalid': 'неверные настройки листа',
   'Fix the problems under Checks first; sheets are laid out only for a valid design.':
     'Сначала исправьте проблемы в «Проверках»; листы раскладываются только для корректного проекта.',
   'Laying out sheets…': 'Раскладка листов…',
@@ -360,14 +369,12 @@ export const ru_editors = {
   '{n} (incomplete)': '{n} (неполно)',
   ', incomplete': ', неполно',
   invalid: 'неверно',
-  'This layout failed its own check and is not shown:':
-    'Эта раскладка не прошла собственную проверку и не показана:',
   '{n|# sheet|# sheets}, {used}% used, trim {trim} mm':
     '{n|# лист|# листа|# листов}, использовано {used}%, обрезка {trim} мм',
   ', grain along the length': ', текстура вдоль длины',
   '{q} × {parts} not placed: {reason}.': '{q} × {parts} не размещено: {reason}.',
   'Sheet {n}': 'Лист {n}',
-  'Sheet {n}: {count} parts': 'Лист {n}: {count|# деталь|# детали|# деталей}',
+  'Sheet {n}: {count|# part|# parts}': 'Лист {n}: {count|# деталь|# детали|# деталей}',
   Boards: 'Плиты',
   'Edge banding': 'Кромка',
   'Run parts': 'Детали ряда',
@@ -386,8 +393,9 @@ export const ru_editors = {
   'Prices could not be read from this browser.': 'Не удалось прочитать цены в этом браузере.',
   'The price could not be saved on this device.': 'Не удалось сохранить цену на этом устройстве.',
   'No prices imported.': 'Цены не импортированы.',
-  '{n} prices imported': 'Импортировано цен: {n}',
-  ', {n} rows skipped: {list}': ', пропущено строк: {n}: {list}',
+  'Removed part {n}.': 'Деталь {n} удалена.',
+  '{n|# price|# prices} imported': 'Импортировано цен: {n}',
+  ', {n|# row|# rows} skipped: {list}': ', пропущено строк: {n}: {list}',
   'Fix the problems under Checks first; sheets are counted only for a valid design. Boards are shown in m² until then.':
     'Сначала исправьте проблемы в «Проверках»; листы считаются только для корректного проекта. До тех пор плиты показаны в м².',
   'Estimate: {amount} {currency}': 'Оценка: {amount} {currency}',
@@ -430,7 +438,7 @@ export const ru_editors = {
     'В этом проекте есть проблемы (см. «Проверки»). Исправьте их перед раскроем.',
   'This design has problems (see Checks). Fix them before cutting.':
     'В этом изделии есть проблемы (см. «Проверки»). Исправьте их перед раскроем.',
-  '{total} parts in {n|# material|# materials}.': 'Деталей: {total}, материалов: {n}.',
+  '{total|# part|# parts} in {n|# material|# materials}.': 'Деталей: {total}, материалов: {n}.',
   ' Edge bands are not named yet.': ' Кромки ещё не указаны.',
   'About the parts list': 'О списке деталей',
   'Sizes are finished sizes; edges marked for banding.':
@@ -494,7 +502,7 @@ export const ru_editors = {
   'About suggested styles': 'О предлагаемых стилях',
   "Suggestions only: board and handle combinations from the app's board list and from your own projects. They go on the pieces chosen under “Apply to”.":
     'Только предложения: сочетания плит и ручек из списка плит приложения и из ваших проектов. Применяются к изделиям, выбранным в «Применить к».',
-  'Yours, on {n} pieces · ': 'Ваш, на изделиях: {n} · ',
+  'Yours, on {n|# piece|# pieces} · ': 'Ваш, на изделиях: {n} · ',
   'Fronts {front}, carcass {body}': 'Фасады {front}, корпус {body}',
   'Apply {name}': 'Применить «{name}»',
   '{name} applied to {n|# piece|# pieces}.':
@@ -502,8 +510,6 @@ export const ru_editors = {
   'Nothing changed: {why}.': 'Ничего не изменилось: {why}.',
   'no piece reached': 'ни одно изделие не затронуто',
   'Hide styles': 'Скрыть стили',
-  'The sheet layout could not run in this browser.':
-    'Раскладка листов не может работать в этом браузере.',
   // Assembly steps (ADR-174).
   Assembly: 'Сборка',
   'Print assembly steps': 'Печать шагов сборки',

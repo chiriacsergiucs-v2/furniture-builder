@@ -1,6 +1,6 @@
 /**
  * The assistant's action catalog (ADR-240): every design-changing action of the editor store, described for the
- * model, with its arguments in call order. A plan may only call these; `tests/assistant-catalog.test.ts` fails when a
+ * model, with its arguments in call order. A plan may only call these; `tests/assistant.test.ts` fails when a
  * store action is neither here nor in `EXCLUDED`, so a new editor action cannot be forgotten.
  *
  * Descriptions are for the model only (never shown in the app), so they are not translated.
@@ -154,6 +154,12 @@ export const CATALOG: Record<string, Entry> = {
   updateMeta: {
     description: 'Catalog metadata and guidance settings of the open piece.',
     args: [obj('patch')],
+    run: (s, a) => {
+      const patch = a.patch as Parameters<typeof s.updateMeta>[0];
+      if ('id' in patch || 'schemaVersion' in patch)
+        throw new Error('id and schemaVersion cannot be changed.');
+      return s.updateMeta(patch);
+    },
   },
   updateSpace: {
     description:
@@ -528,6 +534,7 @@ export const EXCLUDED: Record<string, string> = {
   cancelDrawRoom: 'a drawing gesture',
   selectRoomWall: 'a selection gesture',
   editRoomWall: 'a wall drag gesture; setRoom instead',
+  markRoomDrag: 'a wall drag gesture',
   setRoomFromWalls: 'a typed-walls form; setRoom instead',
   startScalePlan: 'a picture gesture',
   addScalePoint: 'a picture gesture',

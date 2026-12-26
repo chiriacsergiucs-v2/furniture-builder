@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, useEffect, useMemo, useState } from 'react';
+import { LazyPart } from './LoadBoundary';
 import { t } from '@furniture-builder/i18n';
 import { formatMoney } from '../core/prices';
 import {
@@ -206,9 +207,9 @@ export function ProductPicker({
               ) : (
                 pictures &&
                 thumbUrl(o) && (
-                  <Suspense fallback={null}>
+                  <LazyPart>
                     <SellerPicture src={thumbUrl(o)!} alt="" />
-                  </Suspense>
+                  </LazyPart>
                 )
               )}
               <div className="product-text">

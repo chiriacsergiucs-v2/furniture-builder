@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { clamp } from '../core/clamp';
 import { readLocal, writeLocal } from '../persist/localPrefs';
+import { createListeners } from './deviceValue';
 
 /**
  * Theme variables the user can change (Appearance dialog): font sizes, line height, spacing, corner radii and the two
@@ -137,7 +138,7 @@ export function parseThemeVars(raw: string | null): {
   return { values, ignored };
 }
 
-const listeners = new Set<() => void>();
+const { subscribe, notify } = createListeners();
 function load() {
   return readLocal(KEY, parseThemeVars, { values: {}, ignored: 0 });
 }
@@ -151,7 +152,7 @@ export function applyThemeVars(): void {
     if (n === undefined) root.style.removeProperty(v.name);
     else root.style.setProperty(v.name, cssValue(v, n));
   }
-  listeners.forEach((l) => l());
+  notify();
 }
 
 function save(values: Record<string, number>) {
@@ -231,13 +232,6 @@ export function scaleThemeVars(
 
 export function resetAllThemeVars(): void {
   save({});
-}
-
-function subscribe(l: () => void) {
-  listeners.add(l);
-  return () => {
-    listeners.delete(l);
-  };
 }
 
 /** The saved values and how many saved entries were ignored; the object changes only when a value does. */

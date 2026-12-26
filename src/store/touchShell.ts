@@ -26,6 +26,9 @@ interface TouchShell {
   /** Bumped to start the 3D view again after its graphics context was lost. */
   viewer: number;
   restartViewer: () => void;
+  /** Where the Android app docks the drawing's quick counts, under the drawing (G-749); null = over the drawing. */
+  countsDock: HTMLElement | null;
+  setCountsDock: (countsDock: HTMLElement | null) => void;
 }
 
 export const useTouchShell = create<TouchShell>((set) => ({
@@ -49,6 +52,8 @@ export const useTouchShell = create<TouchShell>((set) => ({
   askView: (view) => set((s) => ({ viewAsk: { view, n: (s.viewAsk?.n ?? 0) + 1 } })),
   viewer: 0,
   restartViewer: () => set((s) => ({ viewer: s.viewer + 1 })),
+  countsDock: null,
+  setCountsDock: (countsDock) => set({ countsDock }),
 }));
 
 /**

@@ -22,6 +22,7 @@ import type { Project } from '../core/project';
 import type { LocalTemplate } from '../core/catalog/local';
 import { db, getSetting, savedRows, setSetting } from './db';
 import { encodePicture, type PictureEncoder } from './images';
+import { readLocal, writeLocal } from './localPrefs';
 import { hasDirty, onSavedChange, takeDirty } from './events';
 import { t } from '@furniture-builder/i18n';
 import { platform } from '../shared/platform';
@@ -69,6 +70,9 @@ const STATUS_KEY = 'backup-status';
 /** Paths in the chosen folder that backups leave alone: the user chose to keep them when choosing the folder. */
 const KEPT_KEY = 'backup-kept';
 const PERSIST_ASKED_KEY = 'persist-asked';
+/** In localStorage, written at once: a saved change no backup has taken yet. A new value per change. */
+const DUE_KEY = 'furniture-builder:backup-due';
+const due = () => readLocal(DUE_KEY, (v) => v, null);
 
 export interface StorageState {
   /** The browser offers persistent storage at all. */
@@ -127,8 +131,13 @@ export interface FolderState {
  */
 let chosen: Promise<DirHandle | undefined> | undefined;
 const folder = () =>
-  (chosen ??= getSetting<unknown>(FOLDER_KEY).then((stored) =>
-    stored ? (platform().folder?.revive(stored) as DirHandle | undefined) : undefined,
+  (chosen ??= db.settings.get(FOLDER_KEY).then(
+    (r) => (r?.value ? (platform().folder?.revive(r.value) as DirHandle | undefined) : undefined),
+    () => {
+      // A failed read is not "no folder": the next call reads again.
+      chosen = undefined;
+      return undefined;
+    },
   ));
 
 export async function folderState(): Promise<FolderState> {
@@ -455,6 +464,7 @@ async function backUp(): Promise<BackupStatus> {
   const at = new Date().toISOString();
   const h = await folder();
   try {
+    const taken = due();
     const own = safetyCopy() && !(await lostWork()) ? safetyCopy() : undefined;
     if (!h && !own) return record({ at, items: 0, error: t('No backup folder chosen.') });
     const refused = !!h && (await h.queryPermission?.({ mode: 'readwrite' })) === 'prompt';
@@ -473,15 +483,18 @@ async function backUp(): Promise<BackupStatus> {
     if (own) await write(own, writtenSafely, COPY_KEPT_KEY);
     if (h && !refused) await write(h, written, KEPT_KEY);
     if (refused) return record({ at, items: 0, error: again });
+    // A change saved while this backup ran stays due.
+    if (due() === taken) writeLocal(DUE_KEY, null);
     const done = { at, items: files.length };
     // The copy inside the app goes with the app: it never counts as the user's backup (ADR-322).
     return h ? record(done) : done;
   } catch (e) {
+    console.error('backup failed', e);
     cache = undefined; // the next backup reads everything again
     return record({
       at,
       items: 0,
-      error: t('Backup failed: {why}', { why: (e as Error).message || t('unknown error') }),
+      error: t('Backup failed. Check the backup folder and free disk space, then try again.'),
     });
   }
 }
@@ -514,20 +527,34 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let waiting: (() => Promise<void>) | undefined;
 /**
  * Back up automatically a few seconds after saved data changes, while a folder is chosen and allowed (G-242).
+ * When the browser asks for the folder again, the failure is recorded and `blocked` is called, once.
  * Returns the unsubscribe function.
  */
-export function startAutoBackup(delayMs = 4000): () => void {
-  return onSavedChange((c) => {
-    if (c.table === 'settings') return;
-    void askPersistOnce();
+export function startAutoBackup(delayMs = 4000, blocked: () => void = () => {}): () => void {
+  let told = false;
+  const later = () => {
     clearTimeout(timer);
     waiting = async () => {
       waiting = undefined;
       clearTimeout(timer);
       const s = await folderState();
-      if (s.permission === 'granted' || safetyCopy()) await backupNow();
+      const own = !!safetyCopy();
+      if (!own && s.permission !== 'granted' && s.permission !== 'prompt') return;
+      await backupNow();
+      if (s.permission === 'prompt' && !told) {
+        told = true;
+        blocked();
+      }
     };
     timer = setTimeout(waiting, delayMs);
+  };
+  // The app closed before the last change was backed up.
+  if (due()) later();
+  return onSavedChange((c) => {
+    if (c.table === 'settings') return;
+    void askPersistOnce();
+    writeLocal(DUE_KEY, `${Date.now()}-${Math.random()}`);
+    later();
   });
 }
 /**

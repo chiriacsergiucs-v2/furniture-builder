@@ -262,7 +262,10 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
       };
     case 'hinge':
       return {
-        item: pt('Balama aplicată, cupă 35 mm, soft-close, clip-on'),
+        // The diagonal corner's door needs another hinge than an overlay one (audit P1-11).
+        item: h.label.includes('45° diagonal')
+          ? pt('Balama pentru ușă de colț diagonală la 45° (de colț sau cu placă în unghi)')
+          : pt('Balama aplicată, cupă 35 mm, soft-close, clip-on'),
         note: perDoor
           ? pt('{n} pe ușă (orientativ — verificați fișa tehnică)', { n: perDoor })
           : '',
@@ -272,7 +275,10 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
     case 'rail-support':
       return { item: pt('Suport bară haine'), note: '' };
     case 'shelf-pin':
-      return { item: pt('Suport raft (pin) ø5'), note: pt('4 pe raft mobil') };
+      // The diagonal corner's shelves can be fixed (audit P1-44).
+      return h.note?.startsWith('fixed shelves')
+        ? { item: pt('Suport raft'), note: pt('4 pe raft fix') }
+        : { item: pt('Suport raft (pin) ø5'), note: pt('4 pe raft mobil') };
     case 'handle': {
       const s = /(\d+) mm centres/.exec(h.label)?.[1];
       return { item: s ? pt('Mâner, {s} mm între găuri', { s }) : pt('Buton'), note: '' };
@@ -332,6 +338,12 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
         note: pt('verificați nișa după desenul de montaj al aparatului'),
       };
     case 'front-fixing':
+      // A fixed (false) front comes with no appliance, so nothing supplies its fixing (audit P1-43).
+      if (h.label === 'Fixing for the fixed (false) front')
+        return {
+          item: pt('Prindere pentru front fix (fals)'),
+          note: pt('alegeți cleme sau colțare pentru frontul de la chiuvetă'),
+        };
       return {
         item: pt('Kit prindere front'),
         note: pt('de obicei livrat cu aparatul — verificați desenul de montaj'),
@@ -341,11 +353,13 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
         item: pt('Șină uși glisante, sus și jos'),
         note: pt('verificați sistemul glisant în fișa tehnică'),
       };
-    case 'flap-stay':
+    case 'flap-stay': {
+      const fitting = /^Flap fitting: (.+)$/.exec(h.label)?.[1];
       return {
-        item: pt('Mecanism clapă'),
+        item: fitting ? pt('Mecanism clapă: {s}', { s: fitting }) : pt('Mecanism clapă'),
         note: pt('alegeți după greutatea și înălțimea frontului (fișa tehnică)'),
       };
+    }
     case 'purchased':
       return { item: h.label, note: h.note ?? '' };
     case 'screws':
@@ -476,7 +490,7 @@ export function cutlistCsvRo(rows: CutRow[], pieceNames?: ReadonlyMap<string, st
     ]),
   ];
   const sep = printCsvSep();
-  return '﻿' + lines.map((l) => l.map((c) => csvCell(c, sep)).join(sep)).join('\r\n') + '\r\n';
+  return '﻿' + lines.map((l) => l.map((c) => csvCell(c)).join(sep)).join('\r\n') + '\r\n';
 }
 
 /**
@@ -494,7 +508,7 @@ const isMessageParam = (key: string, name: string): boolean =>
  * `WARNING_RO`; its key and params are looked up and the Romanian text for that key is printed with the params, a
  * param that is itself such a message (a reason) the same way, and a data word (a part label) is taken back to its
  * English text and printed in the print language (G-516). A message with no entry is printed as it is, in the
- * app language; `tests/warning-print.test.ts` keeps that from happening for the warnings the core makes.
+ * app language; `tests/warning-print.test.tsx` keeps that from happening for the warnings the core makes.
  */
 export function warningText(message: string, pieceNames?: ReadonlyMap<string, string>): string {
   const rec = recordedMessage(message);

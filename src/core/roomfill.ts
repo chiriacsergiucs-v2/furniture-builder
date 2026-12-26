@@ -52,6 +52,7 @@ import {
   wallPiece,
   wallRowFor,
   checkWall,
+  kindText,
   type Candidate,
   type Slot,
   type WallInput,
@@ -114,7 +115,7 @@ export interface RoomInput extends Omit<WallInput, 'width' | 'height'> {
 }
 
 /** A stretch of a wall that pieces may stand on: `from`..`to` along the wall from its start corner. */
-export interface Stretch {
+interface Stretch {
   wall: number;
   from: Mm;
   to: Mm;
@@ -146,7 +147,7 @@ export interface RoomMix {
   peninsula?: string;
 }
 
-export interface RoomFill {
+interface RoomFill {
   mixes: RoomMix[];
   problems: Diagnostic[];
   /** Mixes hidden because their estimate is above the ceiling (ADR-210), and the cheapest of them. */
@@ -1423,15 +1424,7 @@ const summaryOf = (slots: Slot[]): string => {
       .join(', ');
   return (Object.entries(count) as [Slot['kind'], number][])
     .filter(([, c]) => c > 0)
-    .map(
-      ([k, c]) =>
-        ({
-          tall: t('{n} tall', { n: c }),
-          shelves: t('{n} open shelves', { n: c }),
-          drawers: t('{n} drawers', { n: c }),
-          door: t('{n} door + shelves', { n: c }),
-        })[k],
-    )
+    .map(([k, c]) => kindText(k, c))
     .join(', ');
 };
 

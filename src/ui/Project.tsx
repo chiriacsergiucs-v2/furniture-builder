@@ -1,3 +1,4 @@
+import { MODEL_LIMITS } from '../core/model3d';
 import { POSITION_MAX, POSITION_MIN } from '../core/limits';
 import { DEFAULT_MOUNT_HEIGHT } from '../core/design';
 import { isSizeLocked, lockedAxes } from '../core/sizeLock';
@@ -38,6 +39,7 @@ import {
   type DesignListing,
 } from '../store/libraryStore';
 import type { ProjectTemplate } from '../core/projectTemplate';
+import { useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
 import {
   ErrorAlert,
@@ -161,7 +163,9 @@ export function ProjectPanel({
     id: null,
     text: null,
   });
-  const [libMsg, setLibMsg] = useState<string | null>(null);
+  // Kept with its piece, so it never shows on another one.
+  const [libState, setLibState] = useState<{ id: string; text: string } | null>(null);
+  const libMsg = libState && libState.id === selectedId ? libState.text : null;
   /** The piece just saved to the catalog (ADR-107): its card shows the confirmation. */
   const [savedId, setSavedId] = useState<string | null>(null);
   const [pieceSettings, setPieceSettings] = useState(false);
@@ -198,9 +202,17 @@ export function ProjectPanel({
 
   const updateFromLibrary = async () => {
     if (!item?.libraryId) return;
-    const d = await loadDesign(item.libraryId).catch(() => undefined);
+    const say = (text: string) => setLibState({ id: item.id, text });
+    let d: Awaited<ReturnType<typeof loadDesign>>;
+    try {
+      d = await loadDesign(item.libraryId);
+    } catch (e) {
+      console.error('saved piece read failed', e);
+      say(t('The saved piece could not be read from this device. Try again.'));
+      return;
+    }
     if (!d) {
-      setLibMsg(t('The saved piece this came from no longer exists.'));
+      say(t('The saved piece this came from no longer exists.'));
       return;
     }
     if (
@@ -215,7 +227,7 @@ export function ProjectPanel({
       return;
     // Said as done only when the store took it (ADR-261); a refusal shows its reason.
     const why = update(item.id, { design: structuredClone(d) });
-    setLibMsg(why ? tr(why) : t('Updated from the saved piece.'));
+    say(why ? tr(why) : t('Updated from the saved piece.'));
   };
 
   if (mode === 'configure')
@@ -779,12 +791,15 @@ function AgainstWall({ project, id }: { project: Project; id: string }) {
 /** Asks, then removes a project piece; from More actions and the Delete key (ADR-160). */
 export async function askRemove(item: ProjectItem, remove: (id: string) => void) {
   if (
-    await askConfirm(t('Remove “{name}” from this project?', { name: tr(item.design.name) }), {
-      confirmLabel: t('Remove'),
-      danger: true,
-      // Enter keeps the piece; removing takes a deliberate tap (ADR-246).
-      cancelFirst: true,
-    })
+    await askConfirm(
+      t('Remove “{name}” from this project? Undo brings it back.', { name: tr(item.design.name) }),
+      {
+        confirmLabel: t('Remove'),
+        danger: true,
+        // Enter keeps the piece; removing takes a deliberate tap (ADR-246).
+        cancelFirst: true,
+      },
+    )
   )
     remove(item.id);
 }
@@ -828,6 +843,7 @@ function PieceMenu({
   };
   const [msg, setMsg] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   // The sizes this piece shows (a bed: its mattress; a panel: no depth), for Lock {axis} (ADR-253).
   const lockableAxes = useMemo(() => {
     const bed = bedSizeFields(item.design.product);
@@ -852,6 +868,7 @@ function PieceMenu({
       if (e.key === 'Escape') {
         e.stopPropagation();
         setOpen(false);
+        trigger.current?.focus();
       }
     };
     document.addEventListener('pointerdown', away);
@@ -864,11 +881,14 @@ function PieceMenu({
   const pick = (f: () => void) => () => {
     setOpen(false);
     setMsg(null);
+    // Back to ⋯ first, so a dialog the choice opens returns focus there.
+    trigger.current?.focus();
     f();
   };
   return (
     <div className="piece-menu-wrap" ref={ref}>
       <button
+        ref={trigger}
         type="button"
         className="btn icon outline sm"
         aria-label={t('More actions')}
@@ -1395,20 +1415,7 @@ function PlacementFields({ item }: { item: ProjectItem }) {
         label={t('Placed')}
         value={kind}
         onChange={setPlacement}
-        options={[
-          { value: 'floor', label: t('Floor'), title: t('Stands on the floor') },
-          { value: 'wall', label: t('Wall'), title: t('Hung on the wall at a height') },
-          ...(bases.length
-            ? [
-                {
-                  value: 'above' as const,
-                  label: t('On a piece'),
-                  title: t('Stands on, or hangs above, another piece and follows it'),
-                },
-              ]
-            : []),
-          { value: 'free', label: t('Anywhere'), title: t('Set all three distances yourself') },
-        ]}
+        options={placementOptions(bases.length > 0)}
       />
       {kind === 'floor' && xz}
       {kind === 'wall' && pl?.kind === 'wall' && (
@@ -1589,6 +1596,9 @@ export function AddPieceList({
     return true;
   };
   const [saved, setSaved] = useState<(DesignListing & { design: Design })[]>([]);
+  // Another account's pieces are hidden in every list, never removed (ADR-142).
+  const hidden = useAccount((s) => s.hidden);
+  const shown = saved.filter((r) => !hidden.has(`designs:${r.id}`));
   // A read the device refuses is said, not shown as an empty list (ADR-261).
   const [readFailed, setReadFailed] = useState(false);
   useEffect(() => {
@@ -1646,11 +1656,11 @@ export function AddPieceList({
         }
       />
       <MyModels onDone={onDone} />
-      {saved.length > 0 && (
+      {shown.length > 0 && (
         <>
           <h3 className="list-head">{t('Your saved pieces')}</h3>
           <ul className="template-list">
-            {saved.map((r) => (
+            {shown.map((r) => (
               <li key={r.id}>
                 <RowButton
                   {...(drag ? dragSource(() => ({ design: r.design, libraryId: r.id })) : {})}
@@ -1848,7 +1858,9 @@ function RoomSection({ open }: { open: boolean }) {
   const room = project.room;
   const [shapeChoice, setShape] = useState<RoomShape>('rectangle');
   const shape = room?.shape?.kind ?? shapeChoice;
-  const [sizes, setSizes] = useState<ShapeSizes>(() => suggestRoomSize(pm?.pieces ?? []));
+  // Sizes typed for this project; until then they follow the pieces.
+  const [typed, setTyped] = useState<{ id: string; sizes: ShapeSizes } | null>(null);
+  const sizes = typed?.id === project.id ? typed.sizes : suggestRoomSize(pm?.pieces ?? []);
   const [walking, setWalking] = useState(false);
   const [scanning, setScanning] = useState(false);
   type Scanned = {
@@ -1950,18 +1962,32 @@ function RoomSection({ open }: { open: boolean }) {
     let bytes: ArrayBuffer | undefined;
     let problems: string[] = [];
     let result: Awaited<ReturnType<typeof import('../persist/gltfRoom').scanToRoom>> | undefined;
-    try {
-      bytes = await file.arrayBuffer();
-    } catch {
-      problems = [t('{file} could not be read as a 3D model.', { file: file.name })];
-    }
+    // Refuse an oversize file before reading it into memory.
+    if (file.size > MODEL_LIMITS.bytes)
+      problems = [
+        t('{name} is {size} MB; the limit is {limit} MB.', {
+          name: file.name,
+          size: (file.size / 1024 / 1024).toFixed(1),
+          limit: MODEL_LIMITS.bytes / 1024 / 1024,
+        }),
+      ];
+    else
+      try {
+        bytes = await file.arrayBuffer();
+      } catch {
+        problems = [t('{file} could not be read as a 3D model.', { file: file.name })];
+      }
     if (bytes) {
       try {
         const { scanToRoom } = await import('../persist/gltfRoom');
         result = await scanToRoom(bytes, file.name);
       } catch (e) {
         console.error('room scan failed', e);
-        problems = [t('The 3D model could not be turned into a room.')];
+        problems = [
+          t(
+            'The 3D model could not be turned into a room. Try another .glb or .gltf file, or draw the room.',
+          ),
+        ];
       }
     }
     if (token !== scanToken.current) return;
@@ -1986,7 +2012,7 @@ function RoomSection({ open }: { open: boolean }) {
   const shown = room?.shape?.sizes ?? sizes;
   const setSize = (k: keyof ShapeSizes, v: number) => {
     const next = { ...shown, [k]: v };
-    setSizes(next);
+    setTyped({ id: project.id, sizes: next });
     if (room) make(shape, next);
   };
   const issues = room ? outlineIssues(room.outline) : [];
@@ -2415,5 +2441,6 @@ function RoomSection({ open }: { open: boolean }) {
 }
 
 import { WalkWalls, WallTools } from './RoomWalls';
+import { placementOptions } from './placementOptions';
 
 export * from './RoomDrawings';

@@ -13,7 +13,15 @@
 //   sideways).
 // Not part of `pnpm test`.
 import { launchBrowser, previewUrl, outDir, WIDTHS, makeChecker, finish } from '../lib/harness.mjs';
-import { goBuild, goCompose, showPieces, pickCatalogRow, strictClick } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  showPieces,
+  strictClick,
+  setSheet,
+  openGroup as openGroupIn,
+  addBaseCabinet,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -58,32 +66,11 @@ for (const width of WIDTHS) {
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const click = (loc) => strictClick(loc);
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(200);
-  };
-  const openGroup = async (title) => {
-    const s = page
-      .locator('details.group > summary')
-      .filter({ hasText: new RegExp(`^${title}$`) })
-      .first();
-    if (
-      (await s.isVisible().catch(() => false)) &&
-      !(await s.evaluate((el) => el.parentElement.open))
-    )
-      await s.click({ timeout: 5000 });
-  };
+  const sheet = (open) => setSheet(page, open, 200);
+  const openGroup = (title) => openGroupIn(page, title);
   const addBase = async () => {
     await sheet(true);
-    await click(btn('Add a piece'));
-    await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-    await pickCatalogRow(dlg);
-    await dlg.waitFor({ state: 'detached' }).catch(() => {});
-    const place = btn('Place to the right');
-    await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
-    if (await place.isVisible()) await click(place);
+    await addBaseCabinet(page);
     await page.waitForTimeout(150);
   };
   const list = page.getByRole('list', { name: 'Pieces' }).first();

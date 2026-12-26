@@ -1,5 +1,17 @@
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
-import type { AccountUser, Backend, RemoteRecord, SaveResult, ShareLink } from '../core/account';
+import {
+  createClient,
+  isAuthRetryableFetchError,
+  type SupabaseClient,
+  type User,
+} from '@supabase/supabase-js';
+import {
+  UserError,
+  type AccountUser,
+  type Backend,
+  type RemoteRecord,
+  type SaveResult,
+  type ShareLink,
+} from '../core/account';
 import { t } from '@furniture-builder/i18n';
 
 /**
@@ -7,6 +19,19 @@ import { t } from '@furniture-builder/i18n';
  * functions (`supabase/migrations/`). Only the public (anon) key ships; the server enforces every rule (ADR-131).
  * The session is kept in this device's storage (G-234), so a reload or an offline start stays signed in.
  */
+
+/** A stalled request fails instead of blocking every later sync; the assistant's answer takes longer. */
+const TIMEOUT_MS = 30_000;
+const FUNCTION_TIMEOUT_MS = 160_000;
+const timedFetch: typeof fetch = (input, init) => {
+  const url = input instanceof Request ? input.url : String(input);
+  const limit = AbortSignal.timeout(
+    url.includes('/functions/v1/') ? FUNCTION_TIMEOUT_MS : TIMEOUT_MS,
+  );
+  const signal =
+    init?.signal && 'any' in AbortSignal ? AbortSignal.any([init.signal, limit]) : limit;
+  return fetch(input, { ...init, signal });
+};
 
 /** Rows asked for at a time, below the API's own limit (`max_rows`), so a short page means the end. */
 const RECORDS_PAGE = 500;
@@ -47,17 +72,24 @@ const toShare = (s: ShareRow): ShareLink => ({
   stoppedAt: s.stopped_at,
 });
 
-/** Plain words for the messages the user sees; the provider's text when there is no better one. */
+/** Plain words for the messages the user sees; never the provider's own text. */
 function said(e: { message?: string; code?: string } | null | undefined): string {
   const m = e?.message ?? '';
   if (/invalid login credentials/i.test(m)) return t('Email or password is wrong.');
   if (/already registered|already exists/i.test(m))
     return t('An account with this email already exists.');
-  if (/fetch|network|failed to/i.test(m)) return t('Check your connection and try again.');
+  if (/fetch|network|failed to|abort|timeout|timed out/i.test(m))
+    return t('Check your connection and try again.');
   if (/rate limit/i.test(m)) return t('Too many tries. Wait a while and try again.');
   if (/expired|invalid.*(token|link)/i.test(m))
     return t('This link has expired. Ask for a new one.');
-  return m || t('Something went wrong. Try again.');
+  if (/password.*different|different.*password/i.test(m))
+    return t('Choose a password different from the old one.');
+  if (/password.*(at least|weak|short|characters)|weak.password/i.test(m))
+    return t('This password is too short or too weak. Choose a longer one.');
+  if (/validate email|invalid email|email.*invalid/i.test(m))
+    return t('Enter a valid email address.');
+  return t('Something went wrong. Try again.');
 }
 
 export function supabaseBackend(
@@ -68,6 +100,7 @@ export function supabaseBackend(
   outside?: { returnTo: string; open(url: string): Promise<void> },
 ): Backend {
   const sb: SupabaseClient = createClient(url, anonKey, {
+    global: { fetch: timedFetch },
     auth: {
       persistSession: true,
       autoRefreshToken: true,
@@ -75,9 +108,15 @@ export function supabaseBackend(
       flowType: 'pkce',
     },
   });
+  // Record bodies by revision: a sync lists metadata first and downloads only the bodies that changed.
+  const known = new Map<string, Row>();
+  const stamp = (r: Row) => `${r.revision} ${r.updated_at}`;
   return {
     async currentUser() {
-      const { data } = await sb.auth.getSession();
+      const { data, error } = await sb.auth.getSession();
+      // A token refresh that failed on the network says nothing about the session: the account is not forgotten.
+      if (!data.session && isAuthRetryableFetchError(error))
+        throw new UserError(t('Check your connection and try again.'));
       return data.session?.user ? toUser(data.session.user) : null;
     },
     async signInWithPassword(email, password) {
@@ -138,7 +177,12 @@ export function supabaseBackend(
         : { ok: true, user: toUser(data.user) };
     },
     async signOut() {
-      await sb.auth.signOut({ scope: 'local' });
+      known.clear();
+      const { error } = await sb.auth.signOut({ scope: 'local' });
+      if (error)
+        throw new UserError(
+          t('The sign-in could not be ended on the server. Check your connection and try again.'),
+        );
     },
     async listRecords() {
       // The API gives at most 1000 rows an answer (`max_rows`): read on after the last id until a page is short, so sync
@@ -147,15 +191,42 @@ export function supabaseBackend(
       for (;;) {
         const page = sb
           .from('records')
-          .select('id, kind, name, body, body_schema, revision, updated_at, deleted_at')
+          .select('id, kind, name, body_schema, revision, updated_at, deleted_at')
           .order('id')
           .limit(RECORDS_PAGE);
         const last = rows.at(-1)?.id;
         const { data, error } = await (last === undefined ? page : page.gt('id', last));
-        if (error) throw new Error(said(error));
+        if (error) throw new UserError(said(error));
         rows.push(...(data as Row[]));
-        if (data.length < RECORDS_PAGE) return rows.map(toRecord);
+        if (data.length < RECORDS_PAGE) break;
       }
+      const changed = rows.filter((r) => {
+        const k = known.get(r.id);
+        return !k || stamp(k) !== stamp(r);
+      });
+      const fresh = new Map<string, Row>();
+      // 100 ids at a time keep the request's address short.
+      for (let i = 0; i < changed.length; i += 100) {
+        const { data, error } = await sb
+          .from('records')
+          .select('id, kind, name, body, body_schema, revision, updated_at, deleted_at')
+          .in(
+            'id',
+            changed.slice(i, i + 100).map((r) => r.id),
+          );
+        if (error) throw new UserError(said(error));
+        for (const r of data as Row[]) fresh.set(r.id, r);
+      }
+      // A record removed between the two reads has no body and is left out: it is gone.
+      const full = rows.flatMap((r) => {
+        const got = fresh.get(r.id);
+        if (got) return [got];
+        const k = known.get(r.id);
+        return k && stamp(k) === stamp(r) ? [{ ...r, body: k.body }] : [];
+      });
+      known.clear();
+      for (const r of full) known.set(r.id, r);
+      return full.map(toRecord);
     },
     async saveRecord(r): Promise<SaveResult> {
       const { data, error } = await sb.rpc('save_record', {
@@ -183,17 +254,17 @@ export function supabaseBackend(
     },
     async trashRecord(id, trash) {
       const { error } = await sb.rpc('trash_record', { p_id: id, p_trash: trash });
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
     },
     async purgeTrash() {
       const { data, error } = await sb.rpc('purge_trash');
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
       return (data as number) ?? 0;
     },
     async createShare(recordId, shareId) {
       const { data, error } = await sb.rpc('create_share', { p_record: recordId, p_id: shareId });
       if (error)
-        throw new Error(
+        throw new UserError(
           error.code === '53400'
             ? t('Too many links in the last hour.')
             : error.code === '54000'
@@ -213,7 +284,7 @@ export function supabaseBackend(
           .limit(RECORDS_PAGE);
         const last = rows.at(-1)?.id;
         const { data, error } = await (last === undefined ? page : page.gt('id', last));
-        if (error) throw new Error(said(error));
+        if (error) throw new UserError(said(error));
         rows.push(...(data as ShareRow[]));
         // Read in id order for the paging, shown in the order they were made.
         if (data.length < RECORDS_PAGE)
@@ -224,17 +295,17 @@ export function supabaseBackend(
       const { data, error } = await sb.rpc('my_assistant_usage');
       // A server without the 20261224 migration has no such function: the export says so with `null`.
       if (error?.code === 'PGRST202') return null;
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
       return data as { day: string; count: number }[];
     },
     async stopShare(shareId) {
       const { error } = await sb.rpc('stop_share', { p_id: shareId });
-      if (error) throw new Error(said(error));
+      if (error) throw new UserError(said(error));
     },
     async openShare(shareId) {
       const { data, error } = await sb.rpc('open_share', { p_id: shareId });
       if (error)
-        throw new Error(
+        throw new UserError(
           error.code === '53400'
             ? t('This link was opened too many times in the last hour. Try again later.')
             : said(error),
@@ -255,11 +326,14 @@ export function supabaseBackend(
     async deleteAccount() {
       const { error } = await sb.rpc('delete_my_account');
       if (error) return { ok: false, error: said(error) };
+      known.clear();
       await sb.auth.signOut({ scope: 'local' });
       return { ok: true };
     },
     async askAssistant(body) {
-      const { data: session } = await sb.auth.getSession();
+      const { data: session, error: lost } = await sb.auth.getSession();
+      if (!session.session && isAuthRetryableFetchError(lost))
+        return { ok: false, error: t('Check your connection and try again.') };
       if (!session.session) return { ok: false, error: t('Sign in to use the assistant.') };
       const { data, error } = await sb.functions.invoke('assistant', {
         body: body as Record<string, unknown>,

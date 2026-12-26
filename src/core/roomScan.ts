@@ -37,7 +37,7 @@ const LEVEL_TOP_VERTICES = 4;
  */
 const LEVEL_CLEAR_RATIO = 0.25;
 /** Segment ends and chain nodes closer than this many metres (0.5 mm) are the same point. */
-export const JOIN_M = 0.0005;
+const JOIN_M = 0.0005;
 /** Walls off their axis by less than this many degrees are not reported as straightened (rounding noise). */
 const STRAIGHTENED_MIN_DEG = 0.05;
 
@@ -176,7 +176,8 @@ export function heightFromVertices(
   };
 }
 
-const cell = (m: number) => Math.round(m / JOIN_M);
+/** A point's grid cell at the join distance. */
+export const cell = (m: number) => Math.round(m / JOIN_M);
 
 /** Chain unordered segments into one closed loop of points (metres), or a problem. */
 function chain(segments: Segment[]): { pts: [number, number][] } | { problem: string } {

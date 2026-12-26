@@ -1,6 +1,8 @@
 /** Russian text for shell (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_shell = {
   // App shell
+  'This part of the app could not be loaded.': 'Не удалось загрузить эту часть приложения.',
+  Reload: 'Перезагрузить',
   '3D preview is not available in this browser. The front view and parts list still work.':
     '3D-просмотр недоступен в этом браузере. Вид спереди и список деталей по-прежнему работают.',
   'Saving…': 'Сохранение…',
@@ -105,10 +107,10 @@ export const ru_shell = {
     'Шаблон проекта не удалось сохранить на этом устройстве.',
   'Project template “{name}” imported. Use it from Projects → Create from a project template.':
     'Шаблон проекта «{name}» импортирован. Используйте его в разделе Проекты → Создать из шаблона проекта.',
-  'That file is not a valid project: {errors}.':
-    'Этот файл не является корректным проектом: {errors}.',
-  'That file is not a valid design: {errors}.':
-    'Этот файл не является корректным изделием: {errors}.',
+  'That file is not a valid project: it is damaged or was made by a newer version of the app. Update the app or save the file again, then import it. Details: {errors}.':
+    'Этот файл не удалось открыть как проект: он повреждён или создан в более новой версии приложения. Обновите приложение или сохраните файл заново, затем импортируйте его. Подробности: {errors}.',
+  'That file is not a valid design: it is damaged or was made by a newer version of the app. Update the app or save the file again, then import it. Details: {errors}.':
+    'Этот файл не удалось открыть как изделие: он повреждён или создан в более новой версии приложения. Обновите приложение или сохраните файл заново, затем импортируйте его. Подробности: {errors}.',
   'Opened, but {problems}': 'Открыто, но {problems}',
   'That file could not be saved on this device.':
     'Этот файл не удалось сохранить на этом устройстве.',
@@ -234,6 +236,12 @@ export const ru_shell = {
     'Импортировано из {file}: {n|# кромка|# кромки|# кромок}.',
   'Band list: {list}, {n|# band|# bands}.':
     'Список кромок: {list}, {n|# кромка|# кромки|# кромок}.',
+  'The decor list could not be removed on this device.':
+    'Не удалось удалить список декоров на этом устройстве.',
+  'The decor list could not be read from this browser.':
+    'Не удалось прочитать список декоров из этого браузера.',
+  'The band list could not be read from this browser.':
+    'Не удалось прочитать список кромок из этого браузера.',
   'Band list: none.': 'Список кромок: нет.',
   'About the band list': 'О списке кромок',
   'Import your own CSV with the columns {columns} (thickness in mm with one decimal, width whole mm, #rrggbb; decor optional) to pick bands in each board’s edge band.':
@@ -285,6 +293,8 @@ export const ru_shell = {
   ' Space used: {size}.': ' Занято: {size}.',
   'The browser said no. Back up to a folder instead.':
     'Браузер отказал. Сделайте резервную копию в папку.',
+  'Saved settings could not be read from this browser. Defaults are shown here.':
+    'Не удалось прочитать сохранённые настройки из этого браузера. Здесь показаны значения по умолчанию.',
   'Keep saved data': 'Хранить сохранённые данные',
   'Backup folder: {name}': 'Папка резервных копий: {name}',
   'No backup folder chosen yet.': 'Папка резервных копий ещё не выбрана.',

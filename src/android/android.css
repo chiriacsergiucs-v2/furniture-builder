@@ -21,6 +21,7 @@
 .android.fb-look .view .space-picks,
 .android.fb-look .plus-handle,
 .android.fb-look .android-adjust,
+.android.fb-look .android-counts,
 .android.fb-look .work > .count-dock-slot {
   display: none;
 }
@@ -42,7 +43,7 @@
 
 /* The row under the drawing. */
 .android .stage {
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
 }
 .android .stage > .views {
   grid-row: 2;
@@ -132,7 +133,37 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* The quick counts stand under the drawing, never over a piece (G-749). */
+.android .stage > .android-counts {
+  grid-row: 4;
+  grid-column: 1 / -1;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.android-counts:empty {
+  display: none;
+}
+.android-counts .count-stepper {
+  justify-content: center;
+  max-width: none;
+  border-radius: 0;
+  border-inline: 0;
+  box-shadow: none;
+}
+/* Fingers: 48 px, wherever the card stands. */
+.android .count-stepper .cs-counter {
+  grid-template-columns: 48px 32px 48px;
+}
+.android .count-stepper .cs-counter button {
+  height: 48px;
+  font-size: 1.2rem;
+}
+.android .count-stepper.foldable .cs-fold {
+  min-height: 48px;
+}
 /* The open sheet holds the same fields: the drawing keeps the room. */
+.android .work.sheet-open .android-counts,
+.android .work.out-lens .android-counts,
 .android .work.sheet-open .android-adjust,
 .android .work.out-lens .android-adjust {
   display: none;

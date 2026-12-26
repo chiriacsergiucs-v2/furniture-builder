@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FinishScope } from '../core/finish';
-import { getLang, t, tr } from '@furniture-builder/i18n';
+import { t, tr } from '@furniture-builder/i18n';
 import { VERSION_KIND_TEXT, type ProjectVersion } from '../core/projectVersion';
 import { builtInStyles, HANDLE_NAMES, yourStyles, type Style } from '../core/styles';
 import {
@@ -18,12 +18,7 @@ import { askConfirm } from './Confirm';
 import { Group, InfoTip } from './controls';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString(getLang() === 'ru' ? 'ru' : undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
+import { dateTimeText } from './when';
 
 /** A project switch remounts its history, so no rows or pending messages leak to the next project (ADR-200). */
 export function ProjectHistory() {
@@ -155,7 +150,7 @@ function HistoryForProject() {
           {versions.map((v) => (
             <li key={v.id} className="version-row">
               <span>
-                <strong>{when(v.savedAt)}</strong>
+                <strong>{dateTimeText(v.savedAt)}</strong>
                 <span className="sub">
                   {tr(VERSION_KIND_TEXT[v.kind])} · {v.project.name} ·{' '}
                   {t('{n|# piece|# pieces}', { n: v.project.items.length })}
@@ -172,7 +167,7 @@ function HistoryForProject() {
                         !(await askConfirm(
                           t(
                             'Restore the version of {when}? The project as it is now is kept as a version first.',
-                            { when: when(v.savedAt) },
+                            { when: dateTimeText(v.savedAt) },
                           ),
                           { confirmLabel: t('Restore') },
                         ))
@@ -182,18 +177,20 @@ function HistoryForProject() {
                       const restored = await restoreVersion(v);
                       if (useDesign.getState().project?.id === id)
                         setMsg(
-                          restored
+                          restored === true
                             ? {
                                 ok: true,
                                 text: t('Restored the version of {when}.', {
-                                  when: when(v.savedAt),
+                                  when: dateTimeText(v.savedAt),
                                 }),
                               }
                             : {
                                 ok: false,
-                                text: t(
-                                  'The project changed while saving the version. Try restoring again.',
-                                ),
+                                text:
+                                  restored ||
+                                  t(
+                                    'The project changed while saving the version. Try restoring again.',
+                                  ),
                               },
                         );
                     }, t('The version could not be restored.'))
@@ -205,13 +202,13 @@ function HistoryForProject() {
                   type="button"
                   className="btn sm ghost"
                   disabled={busy}
-                  aria-label={t('Delete the version of {when}', { when: when(v.savedAt) })}
+                  aria-label={t('Delete the version of {when}', { when: dateTimeText(v.savedAt) })}
                   onClick={() =>
                     void run(async () => {
                       if (
                         !(await askConfirm(
                           t('Delete the version of {when}? It cannot be undone.', {
-                            when: when(v.savedAt),
+                            when: dateTimeText(v.savedAt),
                           }),
                           { confirmLabel: t('Delete'), danger: true },
                         ))
@@ -316,7 +313,9 @@ export function OrphanVersions({ reload }: { reload: number }) {
     run(async () => {
       if (
         !(await askConfirm(
-          t('Delete the version of {when}? It cannot be undone.', { when: when(v.savedAt) }),
+          t('Delete the version of {when}? It cannot be undone.', {
+            when: dateTimeText(v.savedAt),
+          }),
           { confirmLabel: t('Delete'), danger: true },
         ))
       )
@@ -339,7 +338,7 @@ export function OrphanVersions({ reload }: { reload: number }) {
             <span>
               <strong>{v.project.name}</strong>
               <span className="sub">
-                {when(v.savedAt)} · {tr(VERSION_KIND_TEXT[v.kind])} ·{' '}
+                {dateTimeText(v.savedAt)} · {tr(VERSION_KIND_TEXT[v.kind])} ·{' '}
                 {t('{n|# piece|# pieces}', { n: v.project.items.length })}
               </span>
             </span>
@@ -356,7 +355,7 @@ export function OrphanVersions({ reload }: { reload: number }) {
                 type="button"
                 className="btn sm ghost"
                 disabled={busy}
-                aria-label={t('Delete the version of {when}', { when: when(v.savedAt) })}
+                aria-label={t('Delete the version of {when}', { when: dateTimeText(v.savedAt) })}
                 onClick={() => void remove(v)}
               >
                 <Icon name="trash" className="sm" />
@@ -462,7 +461,9 @@ export function StyleSuggestions({ itemId, scope }: { itemId: string; scope: Fin
             <span>
               <strong>{tr(st.name)}</strong>
               <span className="sub">
-                {st.source === 'yours' ? t('Yours, on {n} pieces · ', { n: String(st.uses) }) : ''}
+                {st.source === 'yours'
+                  ? t('Yours, on {n|# piece|# pieces} · ', { n: String(st.uses) })
+                  : ''}
                 {t('Fronts {front}, carcass {body}', {
                   front: tr(st.front.name),
                   body: tr(st.body.name),

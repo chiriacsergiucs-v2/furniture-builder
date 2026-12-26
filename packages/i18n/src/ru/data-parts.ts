@@ -307,39 +307,41 @@ const FIXED: Record<string, string> = {
  */
 /** Why a run part is there (`RunPart.reason`), with the pieces' names and the sizes as placeholders. */
 const RUN_REASONS: Record<string, string> = {
+  'repair gap {w} mm so {a} opens clear of {b}':
+    'ремонтный зазор {w} мм, чтобы «{a}» открывалось, не задевая «{b}»',
   'gap {gap} mm between {a} and {b}': 'зазор {gap} мм между «{a}» и «{b}»',
   'gap {gap} mm + {scribe} mm scribe between {a} and {b}':
     'зазор {gap} мм + {scribe} мм на подгонку между «{a}» и «{b}»',
   'exposed left end of {name}': 'открытый левый торец: {name}',
   'exposed right end of {name}': 'открытый правый торец: {name}',
   'run of {n} piece, {mm} mm long; replaces their own plinths':
-    'ряд из {n} предмета, длина {mm} мм; заменяет их собственные цоколи',
+    'ряд из {n} изделия, длина {mm} мм; заменяет их собственные цоколи',
   'run of {n} pieces, {mm} mm long; replaces their own plinths':
-    'ряд из {n} {n|предмета|предметов|предметов}, длина {mm} мм; заменяет их собственные цоколи',
-  'run of {n} piece, {mm} mm long': 'ряд из {n} предмета, длина {mm} мм',
-  'run of {n} pieces, {mm} mm long': 'ряд из {n} {n|предмета|предметов|предметов}, длина {mm} мм',
-  'over {n} piece, {mm} mm long': 'над {n} предметом, длина {mm} мм',
-  'over {n} pieces, {mm} mm long': 'над {n} {n|предметом|предметами|предметами}, длина {mm} мм',
+    'ряд из {n} {n|изделия|изделий|изделий}, длина {mm} мм; заменяет их собственные цоколи',
+  'run of {n} piece, {mm} mm long': 'ряд из {n} изделия, длина {mm} мм',
+  'run of {n} pieces, {mm} mm long': 'ряд из {n} {n|изделия|изделий|изделий}, длина {mm} мм',
+  'over {n} piece, {mm} mm long': 'над {n} изделием, длина {mm} мм',
+  'over {n} pieces, {mm} mm long': 'над {n} {n|изделием|изделиями|изделиями}, длина {mm} мм',
   'run of {n} piece, {mm} mm long, overhang {front} mm front, {side} mm sides':
-    'ряд из {n} предмета, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+    'ряд из {n} изделия, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
   'run of {n} pieces, {mm} mm long, overhang {front} mm front, {side} mm sides':
-    'ряд из {n} {n|предмета|предметов|предметов}, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+    'ряд из {n} {n|изделия|изделий|изделий}, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
   'over {n} piece, {mm} mm long, overhang {front} mm front, {side} mm sides':
-    'над {n} предметом, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+    'над {n} изделием, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
   'over {n} pieces, {mm} mm long, overhang {front} mm front, {side} mm sides':
-    'над {n} {n|предметом|предметами|предметами}, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
+    'над {n} {n|изделием|изделиями|изделиями}, длина {mm} мм, свес {front} мм спереди, {side} мм по бокам',
   'from {y} mm up to the {h} mm ceiling, {mm} mm along {n} piece':
-    'от {y} мм до потолка {h} мм, {mm} мм вдоль {n} предмета',
+    'от {y} мм до потолка {h} мм, {mm} мм вдоль {n} изделия',
   'from {y} mm up to the {h} mm ceiling, {mm} mm along {n} pieces':
-    'от {y} мм до потолка {h} мм, {mm} мм вдоль {n} {n|предмета|предметов|предметов}',
+    'от {y} мм до потолка {h} мм, {mm} мм вдоль {n} {n|изделия|изделий|изделий}',
   'on top, {h} mm high, {mm} mm along {n} piece':
-    'сверху, высота {h} мм, {mm} мм вдоль {n} предмета',
+    'сверху, высота {h} мм, {mm} мм вдоль {n} изделия',
   'on top, {h} mm high, {mm} mm along {n} pieces':
-    'сверху, высота {h} мм, {mm} мм вдоль {n} {n|предмета|предметов|предметов}',
+    'сверху, высота {h} мм, {mm} мм вдоль {n} {n|изделия|изделий|изделий}',
   'under the units, {h} mm high, {mm} mm along {n} piece':
-    'под шкафами, высота {h} мм, {mm} мм вдоль {n} предмета',
+    'под шкафами, высота {h} мм, {mm} мм вдоль {n} изделия',
   'under the units, {h} mm high, {mm} mm along {n} pieces':
-    'под шкафами, высота {h} мм, {mm} мм вдоль {n} {n|предмета|предметов|предметов}',
+    'под шкафами, высота {h} мм, {mm} мм вдоль {n} {n|изделия|изделий|изделий}',
 };
 const NUMBERED: Record<string, string> = {
   'Shelf {n}': 'Полка {n}',

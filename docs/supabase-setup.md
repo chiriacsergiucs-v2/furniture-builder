@@ -18,9 +18,17 @@ Pro is $25 per month.
 
 ## 2. Create the tables and rules
 
-Open SQL editor and run `supabase/migrations/20261028000000_accounts.sql` once. It creates `records` and `shares`,
-the row-level security rules and the functions the app calls. The same rules are tested on a local PostgreSQL with
-`bash tools/supabase/test-sql.sh`.
+Open SQL editor and run every file in `supabase/migrations/` once, one at a time, in this order:
+
+1. `20261028000000_accounts.sql` — creates `records` and `shares`, the row-level security rules and the functions the
+   app calls.
+2. `20261109000000_assistant.sql` — the assistant's daily request count.
+3. `20261127000000_records_writes_via_functions.sql` — saved items are written only through functions.
+4. `20261223000000_limits.sql` — server limits from the 2026-12-23 security audit.
+5. `20261224000000_audit_fixes.sql` — fixes from the 2026-12-24 audit, including `my_assistant_usage`, which the app
+   calls.
+
+The same rules are tested on a local PostgreSQL with `bash tools/supabase/test-sql.sh`.
 
 ## 3. Sign-in settings (Authentication)
 

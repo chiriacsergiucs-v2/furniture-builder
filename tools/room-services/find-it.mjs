@@ -12,7 +12,13 @@ import {
   trackErrors,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { goBuild, goCompose, roomMode, strictClick } from '../lib/steps.mjs';
+import {
+  goBuild,
+  goCompose,
+  roomMode,
+  strictClick,
+  openSheet as openSheetOf,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -36,11 +42,7 @@ for (const width of [1440, 1280, 390, 375]) {
   const dlg = page.locator('dialog[open]');
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const click = (loc) => strictClick(loc);
-  const openSheet = async () => {
-    const peek = page.locator('.sheet-peek');
-    if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')
-      await peek.click();
-  };
+  const openSheet = () => openSheetOf(page);
   const plan = page.getByRole('figure', { name: /Room plan, seen from above/ });
 
   // 1. Bare app → new project → one base cabinet.

@@ -14,6 +14,7 @@ import {
   type Texture,
   Vector3,
 } from 'three';
+import { OK } from './colors';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
@@ -168,7 +169,7 @@ export interface EdgeItem {
 }
 
 const EDGE = '#3b403c';
-export const SELECT = '#2d5b4c';
+export const SELECT = OK;
 
 /** Every item's edges, moved to where its mesh sits, in one array of segment end points. */
 function mergeEdges(items: readonly EdgeItem[]): Float32Array {

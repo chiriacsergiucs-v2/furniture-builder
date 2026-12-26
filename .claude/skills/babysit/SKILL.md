@@ -52,7 +52,8 @@ when everything is clean.
 ## When green — merge and ship (user rule 2026-10-29)
 
 Green = CI passes on the latest commit, no merge conflict, no review thread waiting on Claude,
-every `Done when` item has evidence, and the user confirmed the screenshots.
+every `Done when` item has evidence and, only while the `snapshot-before-tests` toggle in `CLAUDE.md`
+is on, the user confirmed the screenshots.
 
 1. Run the `ship-adr` skill for the pull request's ADR **on the branch** and push the ship
    commit (`Ship ADR-NNN: <short title> — mark implemented`) after `pnpm docs:check`,
@@ -61,7 +62,7 @@ every `Done when` item has evidence, and the user confirmed the screenshots.
 3. Wait for the `Deploy GitHub Pages` run on `main` and cite its run id. Say "deployed", not
    "live-verified", unless the published URL was opened and checked.
 4. Unsubscribe, cancel any pending check-in, and report: where to click, merged, deployed run
-   id, the backlog table and **Skipped this iteration**.
+   id and **Skipped this iteration** (no backlog status table).
 
 A pull request with no ADR (docs or rules only) skips step 1.
 

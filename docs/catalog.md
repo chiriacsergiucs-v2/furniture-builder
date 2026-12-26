@@ -19,7 +19,7 @@ room it lists; the first is its primary room. Kitchen defaults (ADR-036 open que
 plinth, 560 deep; wall units 320 deep; width grid 150 · 200 · 300 · 400 · 450 · 500 · 600 · 800 · 900 · 1000 · 1200
 (free sizes allowed). Run parts — worktop, fillers, cover panels — are added to projects (ADR-036).
 
-<!-- catalog:begin (generated from src/core/catalog by `npm run catalog:docs`; do not edit by hand) -->
+<!-- catalog:begin (generated from src/core/catalog by `pnpm catalog:docs`; do not edit by hand) -->
 ### Kitchen cabinets (10 families, 62 variants)
 
 | Family | Rooms | Root · support | Default size | Structure | Configurations | Variants (≤ 5) |

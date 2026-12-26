@@ -1,4 +1,5 @@
 import { useThree } from '@react-three/fiber';
+import { SNAP } from './colors';
 import { useEffect, useMemo } from 'react';
 import { Raycaster, Vector2, type Camera } from 'three';
 import { floorPoint, type FloorPoint } from '../core/drag3d';
@@ -75,7 +76,7 @@ export function CatalogDrop({ snapOn }: { snapOn: boolean }) {
     <mesh position={[c.x * S, c.y * S, c.z * S]} raycast={() => null} renderOrder={5}>
       <boxGeometry args={[b.w * S, b.h * S, b.d * S]} />
       <meshBasicMaterial
-        color={target.snap ? '#2e7d4f' : SELECT}
+        color={target.snap ? SNAP : SELECT}
         transparent
         opacity={0.28}
         depthWrite={false}

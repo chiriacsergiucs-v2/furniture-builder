@@ -6,7 +6,7 @@ import { snapshotSvg, svgDataUrl } from '../src/core/snapshot';
 import type { FurnitureModel, Material, Panel } from '../src/core/types';
 
 /**
- * Catalog pictures are made before the app runs (ADR-042): `npm run catalog:snapshots` writes
+ * Catalog pictures are made before the app runs (ADR-042): `pnpm catalog:snapshots` writes
  * `public/catalog/<variant>.svg`; this test fails when a committed picture no longer matches its design.
  */
 const dir = new URL('../public/catalog/', import.meta.url);
@@ -21,11 +21,10 @@ describe('catalog snapshots (ADR-042)', () => {
       const svg = snapshotSvg(buildModel(d), d.materials, 240, false, true);
       const file = new URL(`${v.id}.svg`, dir);
       if (process.env.WRITE_SNAPSHOTS) writeFileSync(file, svg);
-      expect(existsSync(file), `${v.id}.svg missing: run npm run catalog:snapshots`).toBe(true);
-      expect(
-        readFileSync(file, 'utf8'),
-        `${v.id}.svg is stale: run npm run catalog:snapshots`,
-      ).toBe(svg);
+      expect(existsSync(file), `${v.id}.svg missing: run pnpm catalog:snapshots`).toBe(true);
+      expect(readFileSync(file, 'utf8'), `${v.id}.svg is stale: run pnpm catalog:snapshots`).toBe(
+        svg,
+      );
     }
     const expected = new Set(shipped.map(({ v }) => `${v.id}.svg`));
     expect(readdirSync(dir).filter((n) => !expected.has(n))).toEqual([]);

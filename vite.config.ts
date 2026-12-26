@@ -48,13 +48,15 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       disable: mode === 'android',
       registerType: 'prompt',
+      // The install icons are fetched when the app is installed: not precached, to stay within the budget (ADR-234).
+      includeManifestIcons: false,
       manifest: {
         name: 'Furniture Builder',
         short_name: 'Furniture',
         description: 'Parametric furniture designer with 3D preview and cut list. Works offline.',
         display: 'standalone',
-        theme_color: '#1d1f1c',
-        background_color: '#f4f2ec',
+        theme_color: '#22272a',
+        background_color: '#eef0ee',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

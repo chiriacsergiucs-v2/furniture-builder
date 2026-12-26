@@ -34,6 +34,9 @@ const wall = (over: Partial<WallInput> = {}): WallInput => ({
 
 const sum = (ws: number[]) => ws.reduce((a, b) => a + b, 0);
 
+/** Wall-clock limits run only on request (`TIMING=1`): a loaded runner fails them (audit P6-24). */
+const TIMING = !!process.env.TIMING;
+
 describe('suggestMixes', () => {
   it('fills 3000 mm exactly, in range and without errors; the example comes first', () => {
     const r = suggestMixes(wall({ wallRow: 'never' }));
@@ -48,7 +51,7 @@ describe('suggestMixes', () => {
     }
     const first = r.mixes[0];
     expect(first.widths).toBe('600 · 600 · 600 · 600 · 600');
-    expect(first.summary).toBe('1 tall, 2 open shelves, 1 drawers, 1 door + shelves');
+    expect(first.summary).toBe('1 tall, 2 open shelves, 1 drawer, 1 door + shelves');
   });
 
   it('a max width of 600 drops wider pieces; 0 tall cabinets drops tall pieces', () => {
@@ -172,7 +175,7 @@ describe('input problems', () => {
     ]) {
       const t = performance.now();
       const r = suggestMixes(wall(over));
-      expect(performance.now() - t).toBeLessThan(3000);
+      if (TIMING) expect(performance.now() - t).toBeLessThan(3000);
       for (const m of r.mixes) expect(m.slots.length).toBeLessThanOrEqual(MAX_PIECES);
       if (!r.mixes.length) expect(r.problems[0].message).toMatch(/more than 40 pieces/);
     }
@@ -191,7 +194,7 @@ describe('input problems', () => {
     const t = performance.now();
     const r = suggestMixes(wall({ width: 9000 }));
     expect(r.mixes.length).toBe(MIXES_FIRST);
-    expect(performance.now() - t).toBeLessThan(3000);
+    if (TIMING) expect(performance.now() - t).toBeLessThan(3000);
   });
 });
 
@@ -445,11 +448,11 @@ describe('a width per base kind (ADR-204)', () => {
     expect(suggestMixes(wall()).mixes.map((m) => [m.key, m.summary])).toEqual([
       [
         '1|600,600,600,600,600|wall',
-        '1 tall, 2 open shelves, 1 drawers, 1 door + shelves; wall row: 4 wall cabinets + top box',
+        '1 tall, 2 open shelves, 1 drawer, 1 door + shelves; wall row: 4 wall cabinets + top box',
       ],
       [
         '1|500,500,500,500,500,500|wall',
-        '1 tall, 3 open shelves, 1 drawers, 1 door + shelves; wall row: 5 wall cabinets + top box',
+        '1 tall, 3 open shelves, 1 drawer, 1 door + shelves; wall row: 5 wall cabinets + top box',
       ],
     ]);
   });
@@ -459,7 +462,7 @@ describe('a width per base kind (ADR-204)', () => {
     expect(report.capped).toBe(true);
     const t0 = performance.now();
     const r = suggestMixes(wall({ width: 6000 }));
-    expect(performance.now() - t0).toBeLessThan(3000);
+    if (TIMING) expect(performance.now() - t0).toBeLessThan(3000);
     expect(r.mixes).toHaveLength(MIXES_FIRST);
     const note = r.problems.find((p) => p.code === 'wall-capped')!;
     // Reported like MAX_PIECES ('wall-many'): a note on the result, never an error.

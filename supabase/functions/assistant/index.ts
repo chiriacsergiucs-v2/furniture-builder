@@ -28,6 +28,24 @@ const cors = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   Vary: 'Origin',
 };
+/** The body as text, or null once it is over `max` bytes: the rest is not read, declared length or not. */
+async function readCapped(req: Request, max: number): Promise<string | null> {
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    bytes += value.byteLength;
+    if (bytes > max) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -59,8 +77,9 @@ async function answer(req: Request): Promise<Response> {
   // Refuse a declared oversized body before reading it; the length of what was read is checked again below.
   const declared = Number(req.headers.get('Content-Length'));
   if (Number.isFinite(declared) && declared > MAX_BODY) return json(413, { error: 'Too large.' });
-  const text = await req.text();
-  if (text.length > MAX_BODY) return json(413, { error: 'Too large.' });
+  // A character is at most 3 UTF-8 bytes, so this limit refuses nothing the character limit allows.
+  const text = await readCapped(req, MAX_BODY * 3);
+  if (text === null || text.length > MAX_BODY) return json(413, { error: 'Too large.' });
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -106,7 +125,7 @@ async function answer(req: Request): Promise<Response> {
   let res;
   try {
     res = await client.beta.messages.create(
-      params as unknown as Parameters<typeof client.beta.messages.create>[0],
+      params as unknown as Anthropic.Beta.Messages.MessageCreateParamsNonStreaming,
     );
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError)

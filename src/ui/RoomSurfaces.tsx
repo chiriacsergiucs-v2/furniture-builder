@@ -14,6 +14,7 @@ import { ErrorAlert, MmField, Select, Toggle } from './controls';
 import { askConfirm } from './Confirm';
 import { Icon } from './icons';
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
+import { ColourInput } from './ColourInput';
 
 /**
  * Room surfaces on the plan (ADR-208): the plan picture to trace over (G-012), the floor background (G-274), the
@@ -221,6 +222,7 @@ export function FloorBackground({ room }: { room: Room }) {
   const pick = async (file: File | undefined) => {
     if (!file) return;
     const token = ++op.current;
+    const projectId = useDesign.getState().project?.id;
     setBusy(true);
     setProblem(null);
     const r = await importImage(file);
@@ -232,6 +234,8 @@ export function FloorBackground({ room }: { room: Room }) {
     }
     setBusy(false);
     if (!r.ok) return setProblem(r.problem);
+    if (useDesign.getState().project?.id !== projectId)
+      return setProblem(t('The prepared picture was not applied because another project is open.'));
     apply({ colour: r.color, image: { id: r.image.id, name: r.image.name } });
   };
   return (
@@ -256,11 +260,10 @@ export function FloorBackground({ room }: { room: Room }) {
       {kind === 'colour' && f && (
         <label className="wall-colour">
           <span>{t('Colour')}</span>
-          <input
-            type="color"
+          <ColourInput
             aria-label={t('Floor colour')}
             value={f.colour}
-            onChange={(e) => apply({ colour: e.target.value })}
+            onCommit={(colour) => apply({ colour })}
           />
         </label>
       )}
@@ -312,12 +315,15 @@ export function PlanPictureSection() {
     });
   const pick = async (file: File | undefined) => {
     if (!file) return;
+    const projectId = useDesign.getState().project?.id;
     setBusy(true);
     setProblem(null);
     const r = await importImage(file);
     setBusy(false);
     if (!r.ok) return setProblem(r.problem);
     const row = await loadImage(r.image.id).catch(() => undefined);
+    if (useDesign.getState().project?.id !== projectId)
+      return setProblem(t('The prepared picture was not applied because another project is open.'));
     set(newPlanPicture(r.image.id, r.image.name, row?.width ?? 1000));
   };
   return (

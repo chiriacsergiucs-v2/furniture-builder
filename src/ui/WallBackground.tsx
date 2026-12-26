@@ -4,7 +4,8 @@ import { wallFinish, type Room, type WallFinish } from '../core/room';
 import { pictureRect, rectLabel } from '../core/wallPicture';
 import { importImage } from '../persist/images';
 import { useImageUrls } from '../store/useImageUrls';
-import { ErrorAlert, Select } from './controls';
+import { ErrorAlert, MmField, Select } from './controls';
+import { MAX_TILE } from '../core/surface';
 import { Icon } from './icons';
 import { StraightenPhoto } from './StraightenPhoto';
 import { applyWallFinish } from './wallFinishTarget';
@@ -12,6 +13,7 @@ import { useUi } from '../store/uiStore';
 import { useDesign } from '../store/designStore';
 import { heldScanFor } from './roomScanHold';
 import { wallFromModel } from './wallFromModel';
+import { ColourInput } from './ColourInput';
 
 /** Starting paint colour for a wall: the grey the 3D view shows walls in. */
 const WALL_GREY = '#c9cdc8';
@@ -118,13 +120,12 @@ export function WallBackground({
       {kind === 'colour' && (
         <label className="wall-colour">
           <span>{t('Colour')}</span>
-          <input
-            type="color"
+          <ColourInput
             aria-label={t('{name} colour', { name })}
             value={f!.colour}
-            onChange={(e) => {
+            onCommit={(colour) => {
               operation.current++;
-              set({ colour: e.target.value });
+              set({ colour });
             }}
           />
         </label>
@@ -184,6 +185,35 @@ export function WallBackground({
             {t('Covers: {rect}', { rect: rectLabel(pictureRect(room, wall, img)) })}
             {img.straighten ? t(' · straightened') : ''}
           </p>
+          {/* The same rectangle Adjust wall picture drags in 3D, typed (WCAG 2.1.1, 2.5.7). */}
+          <div
+            className="wall-picture-fields"
+            role="group"
+            aria-label={t('Picture on {name}', { name })}
+          >
+            {(
+              [
+                ['x', t('From left'), -MAX_TILE],
+                ['y', t('From floor'), -MAX_TILE],
+                ['w', t('Width'), 1],
+                ['h', t('Height'), 1],
+              ] as const
+            ).map(([key, label, min]) => (
+              <MmField
+                key={key}
+                label={label}
+                min={min}
+                max={MAX_TILE}
+                value={pictureRect(room, wall, img)[key]}
+                onChange={(v) =>
+                  set({
+                    colour: f!.colour,
+                    image: { ...img, fit: { ...pictureRect(room, wall, img), [key]: v } },
+                  })
+                }
+              />
+            ))}
+          </div>
           <div className="row-actions">
             <button
               type="button"

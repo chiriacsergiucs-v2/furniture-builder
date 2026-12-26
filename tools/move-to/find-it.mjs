@@ -16,7 +16,7 @@ import {
   noSideScroll,
 } from '../lib/harness.mjs';
 import { mkdirSync } from 'node:fs';
-import { pickCatalogRow, addRoom, roomMode, strictClick } from '../lib/steps.mjs';
+import { addRoom, roomMode, strictClick, setSheet, addBaseCabinet } from '../lib/steps.mjs';
 
 const url = previewUrl();
 const out = outDir();
@@ -52,21 +52,10 @@ for (const width of [1280, 390]) {
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
   const click = (loc) => strictClick(loc);
   // On a phone the project's pieces sit in the Compose sheet: open it to read or tap, close it to see the view.
-  const sheet = async (open) => {
-    const peek = page.locator('.sheet-peek');
-    if (!(await peek.isVisible().catch(() => false))) return;
-    if (((await peek.getAttribute('aria-expanded')) === 'true') !== open) await peek.click();
-    await page.waitForTimeout(200);
-  };
+  const sheet = (open) => setSheet(page, open, 200);
   const addBase = async () => {
     await sheet(true);
-    await click(btn('Add a piece'));
-    await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
-    await pickCatalogRow(dlg);
-    await dlg.waitFor({ state: 'detached' }).catch(() => {});
-    const place = btn('Place to the right');
-    await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
-    if (await place.isVisible()) await click(place);
+    await addBaseCabinet(page);
     await page.waitForTimeout(150);
   };
   const openPosition = async () => {

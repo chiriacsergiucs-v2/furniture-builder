@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { Icon } from '../icons';
+import { LoadFailed } from '../LoadBoundary';
 import { CountStepper } from '../CountStepper';
 import { MoveToButtons } from '../MoveTo';
 import { useTouchShell } from '../../store/touchShell';
@@ -27,7 +28,14 @@ class ViewerBoundary extends Component<{ children: ReactNode }, { failed: boolea
     return { failed: true };
   }
   render() {
-    return this.state.failed ? <NoViewer /> : this.props.children;
+    return this.state.failed ? (
+      <>
+        <NoViewer />
+        <LoadFailed />
+      </>
+    ) : (
+      this.props.children
+    );
   }
 }
 const NoViewer = () => (

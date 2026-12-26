@@ -9,13 +9,13 @@ import {
   estimate,
   type Estimate,
   type PriceEntry,
-  runUnitFits,
+  runPricedKeys,
   type SellerLookup,
 } from '../core/prices';
 import { sheetsToBuy } from '../core/nesting';
 import { sinkList } from '../core/project';
 import { productIndex, sellerPriceLookup } from '../core/sellers';
-import { shoppingList, worktopJointList, type ShopLine } from '../core/shopping';
+import { pricedRunPanels, shoppingList, worktopJointList, type ShopLine } from '../core/shopping';
 import { useDesign } from '../store/designStore';
 import { useFastenerCounts } from './Fasteners';
 import { useFastenerChoices } from '../store/fastenerStore';
@@ -33,9 +33,14 @@ interface EstimateView {
   currency: string;
   /** The sheets per board from the layout, or null until it is laid out; a board with a part not placed has none. */
   sheets: Map<string, number> | null;
+  /** The prices, seller catalogs and sheet layout are all in, or have failed: the total will not change by itself. */
+  ready: boolean;
 }
 
-export function useEstimate(): EstimateView {
+export function useEstimate(
+  /** How long the parts must rest before the sheets are laid out again, ms (audit P6-14). */
+  delay?: number,
+): EstimateView {
   const view = useView();
   const runParts = useDesign((s) =>
     s.project && !s.editingItemId ? s.project.runParts : undefined,
@@ -49,36 +54,39 @@ export function useEstimate(): EstimateView {
     () => (shownProject ? worktopJointList(shownProject) : []),
     [shownProject],
   );
-  const n = useNesting(true);
   const fastenerCounts = useFastenerCounts();
   const fastenerChoices = useFastenerChoices();
   const prices = usePrices((s) => s.prices);
   const priceState = usePrices((s) => s.state);
   const load = usePrices((s) => s.load);
   useEffect(() => load(), [load]);
-  const sheets = useMemo(() => (n.status === 'done' ? sheetsToBuy(n.results) : null), [n]);
   // Seller prices (ADR-161): the bundled catalogs load only when a line links a seller product (a run part's too).
-  const cats = useSellerCatalogs(
+  const needsCats =
     !!runProducts ||
-      Object.keys(view.hardwareProducts ?? {}).length > 0 ||
-      !!view.sellerItems?.length ||
-      view.rows.some((r) => r.band?.product) ||
-      [...view.materials, ...(runParts ?? []).map((r) => r.material)].some(
-        (m) => m.product || m.band?.product || m.frontBand?.product,
-      ),
-  );
+    Object.keys(view.hardwareProducts ?? {}).length > 0 ||
+    !!view.sellerItems?.length ||
+    view.rows.some((r) => r.band?.product) ||
+    [...view.materials, ...(runParts ?? []).map((r) => r.material)].some(
+      (m) => m.product || m.band?.product || m.frontBand?.product,
+    );
+  const cats = useSellerCatalogs(needsCats);
   const index = useMemo(() => (cats && cats !== 'error' ? productIndex(cats) : null), [cats]);
   // Run parts whose product's unit fits are priced by it and leave their board's line (ADR-206).
-  const runPriced = useMemo(() => {
-    const out = new Set<string>();
-    if (!index || !runProducts) return out;
-    const price = sellerPriceLookup(index);
-    for (const [k, v] of Object.entries(runProducts)) {
-      const sp = price(v);
-      if (sp && runUnitFits(sp.unit)) out.add(k);
-    }
-    return out;
-  }, [index, runProducts]);
+  const runPriced = useMemo(
+    () => runPricedKeys(runProducts, index ? sellerPriceLookup(index) : undefined),
+    [index, runProducts],
+  );
+  // Those parts are bought as products, so they are not laid out on sheets as well (audit P1-10).
+  const onProducts = useMemo(
+    () => pricedRunPanels(runParts, runProducts, runPriced),
+    [runParts, runProducts, runPriced],
+  );
+  const n = useNesting(true, onProducts, delay);
+  const sheets = useMemo(
+    // A design with errors is not laid out (ADR-018): the last layout's counts are not its own.
+    () => (!n.blocked && n.status === 'done' ? sheetsToBuy(n.results) : null),
+    [n],
+  );
   const lines = useMemo(
     () =>
       shoppingList({
@@ -117,5 +125,9 @@ export function useEstimate(): EstimateView {
     [prices],
   );
   const est = useMemo(() => estimate(lines, prices, seller), [lines, prices, seller]);
-  return { lines, prices, priceState, seller, est, currency, sheets };
+  const ready =
+    (priceState === 'ready' || priceState === 'failed') &&
+    (!needsCats || cats !== null) &&
+    (n.blocked || n.status === 'error' || n.fresh);
+  return { lines, prices, priceState, seller, est, currency, sheets, ready };
 }

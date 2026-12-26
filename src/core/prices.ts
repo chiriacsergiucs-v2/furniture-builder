@@ -38,6 +38,20 @@ export const runUnitFits = (unit: SellerPrice['unit']) => unit === 'piece' || un
 /** A linked product's price from the bundled seller catalogs (ADR-161); null when it is not in them. */
 export type SellerLookup = (r: ProductRef) => SellerPrice | null;
 
+/** The run parts priced by their own product: the linked seller product is found and its unit fits (ADR-206). */
+export function runPricedKeys(
+  runProducts: Record<string, ProductRef> | undefined,
+  seller: SellerLookup | undefined,
+): Set<string> {
+  const out = new Set<string>();
+  if (!seller) return out;
+  for (const [k, v] of Object.entries(runProducts ?? {})) {
+    const sp = seller(v);
+    if (sp && runUnitFits(sp.unit)) out.add(k);
+  }
+  return out;
+}
+
 /**
  * The seller's price of a line (ADR-161), when its unit fits: a board per piece is per sheet (or per worktop board),
  * per m² by area; bands and solid stock per metre; hardware per piece × seller units per item. Packs, sets and other
@@ -200,12 +214,11 @@ export function validatePrice(p: unknown): string[] {
 const KIND_PREFIX: Record<string, string> = { board: 'board:', band: 'band:', hardware: 'hw:' };
 
 /** Cells starting with = + - @ tab or CR are prefixed with ' so a spreadsheet does not run them as formulas (like the Parts CSV). */
-export function csvCell(v: string | number, sep: ';' | ',' = ';'): string {
+export function csvCell(v: string | number): string {
   const s = String(v);
   const safe = /^[\t\r=+\-@]/.test(s) ? `'${s}` : s;
-  return /[";\r\n]/.test(safe) || (sep === ',' && safe.includes(','))
-    ? `"${safe.replace(/"/g, '""')}"`
-    : safe;
+  // Both separators and tab are quoted in either file: a spreadsheet may split on any of them.
+  return /[",;\t\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 /** One `;` row into cells: quoted cells may hold `;` and `""`; a neutralising leading ' is removed again. */

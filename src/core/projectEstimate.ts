@@ -4,7 +4,13 @@
  * user's prices and the seller prices. Fill the room shows it on each mix and checks the budget ceiling with it.
  */
 import { nest, sheetsToBuy } from './nesting';
-import { estimate, type Estimate, type PriceEntry, type SellerLookup } from './prices';
+import {
+  estimate,
+  runPricedKeys,
+  type Estimate,
+  type PriceEntry,
+  type SellerLookup,
+} from './prices';
 import { projectCutlist, projectHardware, projectNestingJobs } from './projectProfiles';
 import { sinkList } from './projectRuns';
 import { type Project } from './projectDoc';
@@ -47,6 +53,7 @@ export function projectEstimate(
     worktopJoints: worktopJointList(project),
     diagnostics: pm.diagnostics,
     runProducts: project.runProducts,
+    runPriced: runPricedKeys(project.runProducts, seller),
     ...projectSellerChoices(project),
   });
   return { lines, est: estimate(lines, [...prices], seller) };

@@ -2,7 +2,7 @@
 // ADR-322: the Android app's own layer, over a stand-in for the phone. The gestures and the layout are checked in a real
 // browser by tools/android/find-it.mjs.
 import 'fake-indexeddb/auto';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const phone = vi.hoisted(() => ({
@@ -264,4 +264,18 @@ it('a measured point lands on the nearest edge, else on whole millimetres', () =
 
 it('texts name the phone, not a browser', () => {
   expect(m.t('The browser said no. Back up to a folder instead.')).not.toMatch(/browser/);
+});
+
+describe('the quick counts (G-749)', () => {
+  it('have a dock under the drawing, which 3D leaves to its own card', async () => {
+    const { useCountsDock } = await import('../src/ui/CountStepper');
+    const dock = document.createElement('div');
+    act(() => m.useTouchShell.getState().setCountsDock(dock));
+    act(() => m.useTouchShell.getState().setView('front'));
+    const at = renderHook(() => useCountsDock());
+    expect(at.result.current).toBe(dock);
+    act(() => m.useTouchShell.getState().setView('3d'));
+    expect(at.result.current).toBeNull();
+    act(() => m.useTouchShell.getState().setCountsDock(null));
+  });
 });

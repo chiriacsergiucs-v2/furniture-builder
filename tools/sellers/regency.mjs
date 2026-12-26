@@ -116,7 +116,8 @@ export function convert(data, thumbs = null, previous = null) {
       .filter((s) => s.name !== 'Producator')
       .map((s) => `${s.name}: ${s.value}`)
       .join(' · ');
-    if (p.link.startsWith(ORIGIN)) o.a = p.link.slice(ORIGIN.length);
+    // With the slash: `regencycompany.ro.example.com` is another origin (audit P2-17).
+    if (p.link.startsWith(`${ORIGIN}/`)) o.a = p.link.slice(ORIGIN.length);
     if (p.image.startsWith(IMG)) o.i = p.image.slice(IMG.length);
     // The thumbnail (ADR-162): the picture's path under THUMB unless the file says otherwise; '' for none.
     const th = thumbs?.[p.id];

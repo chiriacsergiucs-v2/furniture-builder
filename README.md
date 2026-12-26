@@ -7,7 +7,7 @@ Runs in the browser, works offline, keeps everything on your device.
 
 ## How it works
 
-1. **Projects · Catalog · Editor** (bottom bar on phones). **New** → **Start from** a catalog template (cabinets, chest,
+1. **Projects · Catalog · Editor · Cut List** (bottom bar on phones). **New** → **Start from** a catalog template (cabinets, chest,
    bookcase, sideboard, wardrobe, wall, blind, L-shaped and diagonal corners, kitchen modules, desks, tables, benches,
    beds), the **New piece** wizard, **Fill a wall**, **Fill the room**, a **Room preset**, or a **project** with several
    pieces.
@@ -188,7 +188,7 @@ rejected ones (ADR-063).
 - **Exact gaps between fronts** (ADR-006, ADR-196)
 - **Sliding doors** (ADR-037)
 - **Lift-up and drop-down flaps** (ADR-037, ADR-196)
-- **No doors or handles inside other doors** ()
+- **No doors or handles inside other doors**
 - **Front-only panels** — An integrated appliance door or a cover panel with no carcass. (ADR-036)
 
 #### Drawers
@@ -304,7 +304,7 @@ rejected ones (ADR-063).
 
 - **3D preview, select by click** (ADR-014)
 - **Exploded 3D view** (ADR-014)
-- **Realistic look** — Board finishes, room light and soft shadows. (ADR-067)
+- **Realistic render** — A rendered picture shows board finishes, room light and soft shadows. (ADR-067, ADR-068)
 - **Render a photo-quality picture** — Saved as PNG; best on a laptop, a phone may be slow. (ADR-068)
 - **Export scene (.glb)** — The 3D scene with its boards and their pictures as one binary glTF file, for Blender or another renderer; made on this device. (ADR-206)
 - **WebGPU rendering** — Render uses the WebGPU path tracer when the device has WebGPU, WebGL 2 otherwise. (ADR-208)

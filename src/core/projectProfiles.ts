@@ -189,7 +189,7 @@ export function planRepairFiller(r: RunRequest, byId: Map<string, PlacedPiece>):
     from: [...r.from],
     kind: 'filler',
     label: 'Filler',
-    reason: `${w} mm gap so ${pc.item.design.name} opens clear of ${other.item.design.name} (repair)`,
+    reason: `repair gap ${w} mm so ${pc.item.design.name} opens clear of ${other.item.design.name}`,
     box,
     material: { ...m },
     thicknessAxis: along === 'x' ? 'z' : 'x',
@@ -400,6 +400,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
           r.edgesW,
           bandKey(r.band),
           drilling,
+          r.outline,
         ].join('|');
         const labels = r.labels.map((l) => `Run: ${l}`);
         const cur = rows.get(key);
@@ -424,11 +425,9 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
       diagnostics: [],
       bounds: { x: 0, y: 0, z: 0, w: 0, h: 0, d: 0 },
     };
-    for (const r of cutlist(model, pm.materials))
-      rows.set(
-        ['common', r.materialId, r.length, r.width, r.edgesL, r.edgesW, bandKey(r.band)].join('|'),
-        r,
-      );
+    // `cutlist` has grouped the identical panels already: rows of one size differ (drilling, shape, band), so each
+    // keeps a row of its own.
+    for (const r of cutlist(model, pm.materials)) rows.set(`common|${rows.size}`, r);
   }
   project.items.forEach((item, n) => {
     // The piece as the project model built it (ADR-221), or built the same way here.
@@ -460,6 +459,7 @@ export function projectCutlist(input: Project, projectModel?: ProjectModel): Cut
         r.drilling,
         bandKey(r.band),
         !!r.bandFront,
+        r.outline,
       ].join('|');
       const labels = r.labels.map((l) => `${item.design.name}: ${l}`);
       const panelIds = r.panelIds.map((p) => `${item.id}:${p}`);

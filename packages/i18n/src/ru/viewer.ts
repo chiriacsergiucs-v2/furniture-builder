@@ -1,5 +1,9 @@
 /** Russian text for viewer (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_viewer = {
+  'The picture could not be rendered. Try again, or pick a smaller size.':
+    'Не удалось выполнить рендер. Попробуйте ещё раз или выберите меньший размер.',
+  'Remove “{name}” from this project? Undo brings it back.':
+    'Убрать «{name}» из этого проекта? «Отменить» вернёт изделие.',
   'Drawing a wall from the 3D model needs WebGL, which is not available here.':
     'Для рисования стены по 3D-модели нужен WebGL, он здесь недоступен.',
   'Nothing of the 3D model was drawn on this wall.':
@@ -30,8 +34,8 @@ export const ru_viewer = {
     'Рендерит то, что показывает 3D-вид, с реалистичным светом. Лучше всего на ноутбуке; на телефоне может быть медленно. Картинка остаётся на этом устройстве.',
   'Rendering… {n} / {total} samples': 'Рендер… {n} / {total} проходов',
   'Done: {n} samples': 'Готово: {n} проходов',
-  'Could not render: {message}': 'Не удалось выполнить рендер: {message}',
   'Open the 3D view first.': 'Сначала откройте 3D-вид.',
+  'The render failed.': 'Не удалось выполнить рендер.',
 
   // Straighten a wall photo (StraightenPhoto.tsx)
   'Bottom-left corner of the wall': 'Нижний левый угол стены',
@@ -47,8 +51,8 @@ export const ru_viewer = {
   'Top-left corner of the wall: drag, or use the arrow keys':
     'Верхний левый угол стены: перетащите или используйте клавиши со стрелками',
   'Straighten the photo on {wall}': 'Выровнять фото: {wall}',
-  'Drag the four handles onto the corners of the wall in the photo. The part inside is straightened to fill the wall picture.':
-    'Перетащите четыре маркера на углы стены на фото. Часть внутри выпрямляется и заполняет картинку стены.',
+  'Drag the four handles onto the corners of the wall in the photo, or tap a handle and then its new spot. The part inside is straightened to fill the wall picture.':
+    'Перетащите четыре маркера на углы стены на фото или нажмите на маркер, а затем на его новое место. Часть внутри выпрямляется и заполняет картинку стены.',
   'Photo on {wall}': 'Фото: {wall}',
   "The corners cross or lie in a line. Put them on the wall's four corners in order.":
     'Углы пересекаются или лежат на одной линии. Поставьте их на четыре угла стены по порядку.',
@@ -132,6 +136,9 @@ export const ru_viewer = {
     'Сторона модели, которая является её лицевой, если модель повёрнута не туда.',
   'From left': 'От левого края',
   'From back': 'От задней стены',
+  'From floor': 'От пола',
+  'The 3D view stopped: the graphics context was lost. It comes back by itself; if it does not, reload the page.':
+    '3D-вид остановился: графический контекст потерян. Он восстановится сам; если нет, перезагрузите страницу.',
   'Height above floor': 'Высота над полом',
   'Remove “{name}” from this project?': 'Убрать «{name}» из этого проекта?',
   'Remove from project': 'Убрать из проекта',

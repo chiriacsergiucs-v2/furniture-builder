@@ -570,7 +570,7 @@ function generatedSteps(model: FurnitureModel): AssemblyStep[] {
 // ---------------------------------------------------------------------------
 
 /** 'app': the tab, in the app language (ADR-153); 'print': the sheet, in the print language (ADR-157). */
-export type Words = 'app' | 'print';
+type Words = 'app' | 'print';
 
 /** A part's name: `tr()` on the tab, `partRo()` on the sheet. */
 export const partName = (label: string, w: Words): string =>

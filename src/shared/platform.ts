@@ -3,6 +3,8 @@
  * links, the backup folder and the app's public address. The browser's way is the default; the Android app replaces it
  * at start (`src/android/start.ts`), before anything is rendered. Imports nothing from the app (ADR-219).
  */
+import { downloadBlob } from './download';
+
 export interface Platform {
   /** Give the user a file. False: they backed out. */
   saveFile(name: string, data: Blob): Promise<boolean>;
@@ -54,11 +56,8 @@ const browserFolder: FolderDriver = {
 
 export const browserPlatform: Platform = {
   saveFile(name, data) {
-    const url = URL.createObjectURL(data);
-    const a = Object.assign(document.createElement('a'), { href: url, download: name });
-    a.click();
     // A large file is still being read by the browser for a while after the click.
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    downloadBlob(name, data, { attach: true, revokeMs: 30_000 });
     return Promise.resolve(true);
   },
   printHtml(_name, html) {

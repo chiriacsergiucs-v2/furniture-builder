@@ -9,10 +9,10 @@ const ASSETS = join(__dirname, '..', 'dist', 'assets');
 const built = existsSync(ASSETS);
 
 /**
- * Raw bytes of the `index` chunk measured 2026-11-07 after ADR-222 (`pnpm build`), + 2 %. Before ADR-222 it was
- * 2 677 213 bytes (800 KB gzip).
+ * Raw bytes of the `index` chunk (the entry only; the app loads with the `App` chunk) measured 2026-12-24
+ * (`pnpm build`, audit P6-18), + 10 %.
  */
-const INDEX_BUDGET = Math.round(1_884_648 * 1.02);
+const INDEX_BUDGET = Math.round(39_451 * 1.1);
 
 /**
  * Raw bytes of everything loaded before first paint: `index`, the `App` and `autosave` chunks `main.tsx` imports at

@@ -122,8 +122,56 @@ export function loadModelScene(id: string): Promise<ModelScene | null> {
   wait.then((s) => (s ? undefined : scenes.delete(id)));
   return wait;
 }
-/** Drop a parsed model from memory (after it was deleted from the library). */
-export const forgetModelScene = (id: string) => scenes.delete(id);
+/** How many parsed models nothing shows are kept, so that going back to a view does not parse them again. */
+const IDLE_SCENES = 4;
+const held = new Map<string, number>();
+/** Parsed models nothing shows now, oldest first. */
+const idle = new Set<string>();
+
+/** Free the geometry, materials and textures of a parsed model. */
+function disposeScene(wait: Promise<ModelScene | null>) {
+  void wait.then((s) =>
+    s?.scene.traverse((o) => {
+      const { geometry, material } = o as import('three').Mesh;
+      geometry?.dispose();
+      for (const m of [material ?? []].flat()) {
+        for (const v of Object.values(m))
+          if ((v as { isTexture?: boolean } | null)?.isTexture)
+            (v as import('three').Texture).dispose();
+        m.dispose();
+      }
+    }),
+  );
+}
+
+/** Drop a parsed model from memory and dispose it, unless something still shows it. */
+export function forgetModelScene(id: string) {
+  const wait = scenes.get(id);
+  if (!wait || held.has(id)) return;
+  idle.delete(id);
+  scenes.delete(id);
+  disposeScene(wait);
+}
+
+/** Say that the model is shown; call the returned function when it is not any more. */
+export function holdModelScene(id: string): () => void {
+  held.set(id, (held.get(id) ?? 0) + 1);
+  idle.delete(id);
+  return () => {
+    const n = (held.get(id) ?? 1) - 1;
+    if (n > 0) {
+      held.set(id, n);
+      return;
+    }
+    held.delete(id);
+    idle.add(id);
+    for (const old of idle) {
+      if (idle.size <= IDLE_SCENES) break;
+      idle.delete(old);
+      forgetModelScene(old);
+    }
+  };
+}
 
 /** A stored model with exactly these bytes and name, so importing the same file again does not store it twice. */
 async function sameModel(name: string, bytes: ArrayBuffer, database = db) {

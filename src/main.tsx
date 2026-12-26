@@ -59,24 +59,63 @@ async function start(): Promise<void> {
   // The start-up reopen and the autosave run once, beside the app, not inside a component (MU-12).
   startAutosave();
 }
-void start();
+// The app's own chunks can fail to load (a new version replaced them, a broken cache): say so, never a blank page.
+start().catch((e: unknown) => {
+  console.error(e);
+  const msg = Object.assign(document.createElement('p'), {
+    className: 'alert error',
+    textContent: t('This part of the app could not be loaded.'),
+  });
+  msg.setAttribute('role', 'alert');
+  const reload = Object.assign(document.createElement('button'), {
+    textContent: t('Reload'),
+    type: 'button',
+    className: 'btn sm',
+  });
+  reload.onclick = () => window.location.reload();
+  document.getElementById('root')!.replaceChildren(msg, reload);
+});
 
-// Offline support. New versions wait for the user instead of reloading mid-edit.
+// Offline support. New versions wait for the user instead of reloading mid-edit. Only the tab where `Update now` was
+// clicked reloads, after its edits are written; another tab keeps running and reloads on its own click.
+let updateClicked = false;
+let newWorkerActive = false;
+async function reloadAfterSaving() {
+  const { flushAutosave } = await import('./store/autosave');
+  await flushAutosave().finally(() => window.location.reload());
+}
 const updateSW = registerSW({
+  onNeedReload() {
+    newWorkerActive = true;
+    if (updateClicked) void reloadAfterSaving();
+  },
   onNeedRefresh() {
     const bar = document.createElement('div');
     bar.className = 'toast';
     bar.setAttribute('role', 'status');
     const msg = document.createElement('span');
-    msg.textContent = t('A new version is ready.');
     bar.append(msg);
     const btn = Object.assign(document.createElement('button'), {
       textContent: t('Update now'),
       type: 'button',
       className: 'btn primary sm',
     });
-    btn.onclick = () => updateSW(true);
+    btn.onclick = () => {
+      updateClicked = true;
+      // Already taken over from another tab: no worker is waiting, so reload directly.
+      if (newWorkerActive) void reloadAfterSaving();
+      else void updateSW();
+    };
     bar.append(btn);
+    const later = Object.assign(document.createElement('button'), {
+      textContent: t('Later'),
+      type: 'button',
+      className: 'btn sm',
+    });
+    later.onclick = () => bar.remove();
+    bar.append(later);
     document.body.append(bar);
+    // Filled after the status region is in the page, so it is announced (WCAG 4.1.3).
+    setTimeout(() => (msg.textContent = t('A new version is ready.')), 100);
   },
 });

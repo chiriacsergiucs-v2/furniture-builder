@@ -14,7 +14,7 @@ export const PRINT_RU = {
   'Cant pentru {name}': 'Кромка для {name}',
   'denumiți cantul (tip, grosime, lățime) pe placă înainte de cumpărare':
     'укажите кромку (тип, толщину, ширину) на плите перед покупкой',
-  'lemn masiv, {n} piese': 'массив, деталей: {n}',
+  'lemn masiv, {n|# piesă|# piese}': 'массив, деталей: {n}',
   '{t} mm, placă {l} × {w}, {m2} m² de piese': '{t} мм, лист {l} × {w}, {m2} м² деталей',
   '{t} mm, {m2} m² de piese': '{t} мм, {m2} м² деталей',
   'alegeți produsul înainte de cumpărare': 'выберите товар перед покупкой',
@@ -88,6 +88,14 @@ export const PRINT_RU = {
     'Петля накладная, чашка 35 мм, с доводчиком, clip-on',
   '{n} pe ușă (orientativ — verificați fișa tehnică)':
     '{n} на дверцу (ориентировочно — сверьтесь с техпаспортом)',
+  'Balama pentru ușă de colț diagonală la 45° (de colț sau cu placă în unghi)':
+    'Петля для диагональной угловой дверцы 45° (угловая или с угловой ответной планкой)',
+  'Prindere pentru front fix (fals)': 'Крепление глухого (фальш) фасада',
+  'alegeți cleme sau colțare pentru frontul de la chiuvetă':
+    'выберите клипсы или уголки для фасада под мойку',
+  'Suport raft': 'Полкодержатель',
+  '4 pe raft fix': '4 на стационарную полку',
+  'Mecanism clapă: {s}': 'Подъёмный механизм фасада: {s}',
   'Bară haine': 'Штанга для одежды',
   'tăiată la lățimea golului': 'отрезать по ширине проёма',
   'Suport bară haine': 'Держатель штанги',
@@ -655,7 +663,7 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'Cant pentru {name}': 'Edge band for {name}',
   'denumiți cantul (tip, grosime, lățime) pe placă înainte de cumpărare':
     'name the band (type, thickness, width) on the board before buying',
-  'lemn masiv, {n} piese': 'solid stock, {n} parts',
+  'lemn masiv, {n|# piesă|# piese}': 'solid stock, {n|# part|# parts}',
   '{t} mm, placă {l} × {w}, {m2} m² de piese': '{t} mm, sheet {l} × {w}, {m2} m² of parts',
   '{t} mm, {m2} m² de piese': '{t} mm, {m2} m² of parts',
   'alegeți produsul înainte de cumpărare': 'choose the product before buying',
@@ -722,6 +730,14 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     'Overlay hinge, 35 mm cup, soft-close, clip-on',
   '{n} pe ușă (orientativ — verificați fișa tehnică)':
     '{n} per door (guidance — check the data sheet)',
+  'Balama pentru ușă de colț diagonală la 45° (de colț sau cu placă în unghi)':
+    'Hinge for a 45° diagonal corner door (corner hinge or angled plate)',
+  'Prindere pentru front fix (fals)': 'Fixing for a fixed (false) front',
+  'alegeți cleme sau colțare pentru frontul de la chiuvetă':
+    'choose clips or brackets for the sink front',
+  'Suport raft': 'Shelf support',
+  '4 pe raft fix': '4 per fixed shelf',
+  'Mecanism clapă: {s}': 'Flap stay: {s}',
   'Bară haine': 'Clothes rail',
   'tăiată la lățimea golului': 'cut to the opening width',
   'Suport bară haine': 'Rail support',

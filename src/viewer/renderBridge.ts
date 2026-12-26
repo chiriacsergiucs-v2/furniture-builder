@@ -35,9 +35,23 @@ export function captureStill(): string | null {
   }
 }
 
-export function setRendering(v: boolean) {
-  rendering = v;
+/** How many render starts are preparing the scene. */
+let holds = 0;
+const hold = (by: number) => {
+  holds += by;
+  rendering = holds > 0;
   listeners.forEach((l) => l());
+};
+
+/** Turn the rendering look on until the returned release is called; each start releases only its own hold. */
+export function holdRendering(): () => void {
+  let held = true;
+  hold(1);
+  return () => {
+    if (!held) return;
+    held = false;
+    hold(-1);
+  };
 }
 
 export function useRendering(): boolean {

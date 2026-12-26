@@ -19,7 +19,7 @@ import {
 } from './room';
 
 /** Snap step for wall lengths and wall moves, mm (ADR-308 default; the user can type any whole mm). */
-export const WALL_STEP: Mm = 10;
+const WALL_STEP: Mm = 10;
 
 /** The result of a wall edit: the room, and why nothing changed when it did not. */
 interface RoomEdit {

@@ -83,7 +83,7 @@ describe('plans (ADR-240)', () => {
     expect(st().past).toBe(past);
     expect(
       run.preview.changes.some(
-        (c) => /width/.test(c.path) && c.before === '800' && c.after === '1000',
+        (c) => /width/i.test(c.path) && c.before === '800' && c.after === '1000',
       ),
     ).toBe(true);
   });
@@ -138,7 +138,7 @@ describe('plans (ADR-240)', () => {
       { items: [{ id: 'x', name: 'Wardrobe', w: 1200 }], updatedAt: '1' },
       { items: [{ id: 'x', name: 'Wardrobe', w: 1000 }], updatedAt: '2' },
     );
-    expect(c).toEqual([{ path: 'items › Wardrobe › w', before: '1200', after: '1000' }]);
+    expect(c).toEqual([{ path: 'Pieces › Wardrobe › Width', before: '1200', after: '1000' }]);
   });
 
   it('parseReply reads a question or a plan and nothing else', () => {
@@ -257,11 +257,12 @@ describe('the request flow (ADR-239)', () => {
     await useAssistant.getState().send('c');
     expect(last()?.text).toBe('The assistant is not set up on this server yet.');
 
+    // The provider's or server's own text is never shown (audit 2026-12-24, P5-42).
     server.assistant = () => {
       throw new Error('Model error 502.');
     };
     await useAssistant.getState().send('provider');
-    expect(last()).toEqual({ role: 'error', text: 'Model error 502.' });
+    expect(last()).toEqual({ role: 'error', text: 'Something went wrong. Try again.' });
 
     rememberAccount(null);
     await useAssistant.getState().send('d');

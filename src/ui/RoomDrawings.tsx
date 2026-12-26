@@ -12,7 +12,8 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
-import { boxIn, cardCorner, CountStepper } from './CountStepper';
+import { createPortal } from 'react-dom';
+import { boxIn, cardCorner, CountStepper, useCountsDock } from './CountStepper';
 import {
   DRAG_STEP,
   isLocked,
@@ -151,6 +152,8 @@ export function RoomPlan({
   const select = useDesign((s) => s.selectItem);
   const tapItem = useDesign((s) => s.tapItem);
   const [hover, setHover] = useState<{ x: number; z: number } | null>(null);
+  /** The keyboard's cross in a tap mode: corners and scale points without a pointer. */
+  const [cross, setCross] = useState<{ x: number; z: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   // The plan's rendered size, so its labels never shrink below a readable floor on a phone (G-700, F4).
   const svgPx = useSvgPx(svgRef);
@@ -294,6 +297,8 @@ export function RoomPlan({
   const pts = [
     ...(room?.outline ?? []),
     ...(drawing ?? []),
+    // The frame follows the keyboard's cross.
+    ...(tapping && cross ? ([[cross.x, cross.z]] as [number, number][]) : []),
     ...(project ? setRooms(project).flatMap((sr) => sr.room.outline) : []),
     // The plan picture is framed too while it is shown (ADR-208).
     ...(pictureRect && !planPicture?.hidden
@@ -396,6 +401,11 @@ export function RoomPlan({
           { range: SNAP_RANGE },
         )}
       </InfoTip>
+      {tapping && cross && (
+        <span className="sr-only" role="status">
+          {t('Cross at {x}, {z} mm', { x: cross.x, z: cross.z })}
+        </span>
+      )}
       {/* Live snap feedback while a piece is dragged; over the plan, so it takes no room (ADR-080). */}
       {target ? (
         <span className="plan-drag-note" role="status">
@@ -427,6 +437,38 @@ export function RoomPlan({
         ref={svgRef}
         {...drawn.view(base)}
         className={tapping ? 'placing' : multi ? 'selecting' : undefined}
+        tabIndex={tapping ? 0 : undefined}
+        role={tapping ? 'application' : undefined}
+        aria-label={tapping ? t('Plan: arrow keys move the cross, Enter sets a point') : undefined}
+        onKeyDown={(e) => {
+          if (!tapping || e.target !== e.currentTarget) return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const at = cross ?? {
+            x: Math.round((x0 + x1) / 200) * 100,
+            z: Math.round((z0 + z1) / 200) * 100,
+          };
+          const step = e.shiftKey ? 10 : 100;
+          const d = (
+            {
+              ArrowLeft: [-step, 0],
+              ArrowRight: [step, 0],
+              ArrowUp: [0, -step],
+              ArrowDown: [0, step],
+            } as Record<string, [number, number]>
+          )[e.key];
+          const enter = e.key === 'Enter' || e.key === ' ';
+          if (!d && !enter) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (d) {
+            const next = { x: at.x + d[0], z: at.z + d[1] };
+            setCross(next);
+            setHover(next);
+          } else if (!cross) setCross(at);
+          else if (scaling) {
+            if (planPicture) addScalePoint(roomToPicture(planPicture, at.x, at.z));
+          } else addCorner(at.x, at.z);
+        }}
         onPointerMove={(e) => {
           if (tapping) setHover(toRoom(e));
           const bx = boxRef.current;
@@ -758,6 +800,24 @@ export function RoomPlan({
         {project && <PlanKitchenMarks project={project} pieces={pm.pieces} fs={fs} />}
         {project && <ConnectionTicks project={project} pieces={pm.pieces} fs={fs} />}
         <PlanModels pm={pm} fs={fs} min={labelMin} tapping={tapping} />
+        {tapping && cross && (
+          <g aria-hidden="true">
+            <line
+              className="draw-line"
+              x1={cross.x - fs}
+              y1={cross.z}
+              x2={cross.x + fs}
+              y2={cross.z}
+            />
+            <line
+              className="draw-line"
+              x1={cross.x}
+              y1={cross.z - fs}
+              x2={cross.x}
+              y2={cross.z + fs}
+            />
+          </g>
+        )}
         {pm.blocked
           .filter((c) => c.itemId === selectedId)
           .map((c, i) => (
@@ -880,6 +940,9 @@ export function RoomPlan({
               if (deg !== null) setRotation(turnPc.item.id, deg);
             }}
             onCancel={() => setTurn(null)}
+            onStep={(deg) =>
+              setRotation(turnPc.item.id, (((rotationOf(turnPc.item) + deg) % 360) + 360) % 360)
+            }
           />
         )}
       </svg>
@@ -1141,6 +1204,16 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
     dragging: boolean;
   } | null>(null);
   const lifted = useRef(false);
+  // As on the plan: a touch drag of a height must not scroll the page and cancel the pointer.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onMove = (e: TouchEvent) => {
+      if (liftRef.current || boxRef.current) e.preventDefault();
+    };
+    svg.addEventListener('touchmove', onMove, { passive: false });
+    return () => svg.removeEventListener('touchmove', onMove);
+  }, []);
   const svgY = (e: { clientX: number; clientY: number }, el: SVGGraphicsElement) => {
     const m = el.ownerSVGElement?.getScreenCTM();
     return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).y : null;
@@ -1183,7 +1256,8 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
     const at = lift;
     setLift(null);
     if (!g.dragging) return;
-    lifted.current = true;
+    // A cancelled pointer sends no click, so it must not swallow the next one.
+    lifted.current = commit;
     if (commit && at?.id === g.id && at.height !== g.start) setItemHeight(g.id, at.height);
   };
   // Back-wall backgrounds (ADR-145): floor to room height behind the pieces against them; a picture covers its
@@ -1243,6 +1317,7 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
   const anchorRef = useRef<SVGRectElement>(null);
   const selDimsRef = useRef<SVGGElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const countsDock = useCountsDock();
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const [tick, setTick] = useState(0);
   useLayoutEffect(() => {
@@ -1527,14 +1602,17 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
           />
         )}
       </svg>
-      {at && (
-        <CountStepper
-          ref={cardRef}
-          className="floating"
-          compact
-          style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
-        />
-      )}
+      {at &&
+        (countsDock ? (
+          createPortal(<CountStepper />, countsDock)
+        ) : (
+          <CountStepper
+            ref={cardRef}
+            className="floating"
+            compact
+            style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
+          />
+        ))}
     </figure>
   );
 }

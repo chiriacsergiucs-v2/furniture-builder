@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
 
-export const NOTICES_FILE = 'third-party-licences.txt';
+const NOTICES_FILE = 'third-party-licences.txt';
 
 interface Manifest {
   name: string;
@@ -93,18 +93,22 @@ export function licenceNotices(root: string): string {
   const builder = pwa && packageDir('workbox-build', pwa);
   if (builder) for (const name of SERVICE_WORKER) add(name, builder);
 
-  const sections = [...found]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, { manifest: m, dir }]) => {
-      const texts = readdirSync(dir)
-        .filter((f) => /^(licen[cs]e|copying|notice|ofl)/i.test(f))
-        .sort()
-        .map((f) => readFileSync(join(dir, f), 'utf8').trim());
-      const body =
-        texts.join('\n\n') || standardText(m, root) || 'The package ships no licence text.';
-      return `${m.name}@${m.version} (${m.license ?? 'licence not stated'})\n\n${body}`;
-    });
-  return `Third-party notices for Furniture Builder\n\n${sections.join(`\n\n${'-'.repeat(72)}\n\n`)}\n`;
+  // Packages with the same text share one copy of it: the file is precached, so its size counts (ADR-234).
+  const sections = new Map<string, { names: string[]; body: string }>();
+  for (const [, { manifest: m, dir }] of [...found].sort(([a], [b]) => a.localeCompare(b))) {
+    const texts = readdirSync(dir)
+      .filter((f) => /^(licen[cs]e|copying|notice|ofl)/i.test(f))
+      .sort()
+      .map((f) => readFileSync(join(dir, f), 'utf8').trim());
+    const body =
+      texts.join('\n\n') || standardText(m, root) || 'The package ships no licence text.';
+    const same = body.replace(/\s+/g, ' ');
+    const section = sections.get(same) ?? { names: [], body };
+    section.names.push(`${m.name}@${m.version} (${m.license ?? 'licence not stated'})`);
+    sections.set(same, section);
+  }
+  const notices = [...sections.values()].map((x) => `${x.names.join('\n')}\n\n${x.body}`);
+  return `Third-party notices for Furniture Builder\n\n${notices.join(`\n\n${'-'.repeat(72)}\n\n`)}\n`;
 }
 
 export const licences = (): Plugin => ({

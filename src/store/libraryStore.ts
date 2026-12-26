@@ -34,6 +34,7 @@ import {
   lastDesignId as stored_lastDesignId,
   lastProjectId as stored_lastProjectId,
   listBands as stored_listBands,
+  readSetting as stored_readSetting,
   listDecors as stored_listDecors,
   listDesigns as stored_listDesigns,
   listGapMarks as stored_listGapMarks,
@@ -67,6 +68,7 @@ import {
   unusedImageIds as stored_unusedImageIds,
 } from '../persist/db';
 
+import { holdModelScene as stored_holdModelScene } from '../persist/models';
 import { loadModelScene as stored_loadModelScene } from '../persist/models';
 
 export type {
@@ -83,6 +85,7 @@ export type { ModelScene } from '../persist/models';
 // ---- 3D models for the viewer (ADR-076, G-497) -----------------------------------------------------------------------
 /** The stored model parsed once per id, for the 3D view; the view reads it here, never from `src/persist`. */
 export const loadModelScene = (id: string) => stored_loadModelScene(id);
+export const holdModelScene = (id: string) => stored_holdModelScene(id);
 
 // ---- Designs (pieces) ------------------------------------------------------------------------------------------------
 export const saveDesign = (d: Design) => stored_saveDesign(d);
@@ -156,6 +159,7 @@ export const deleteModelIfUnused = (id: string, keep?: Iterable<string>) =>
 
 // ---- Device settings (ADR-133) and counts ----------------------------------------------------------------------------
 export const getSetting = <T>(key: string) => stored_getSetting<T>(key);
+export const readSetting = <T>(key: string) => stored_readSetting<T>(key);
 export const setSetting = (key: string, value: unknown) => stored_setSetting(key, value);
 export const countDesigns = () => stored_countDesigns();
 export const countProjects = () => stored_countProjects();

@@ -141,6 +141,72 @@ const readLinkAll = (): boolean => readLocal(LINK_ALL_KEY, (v) => v !== '1', tru
 // A browser that keeps nothing: the choice lasts for this visit only.
 const writeLinkAll = (on: boolean) => void writeLocal(LINK_ALL_KEY, on ? null : '1');
 
+/**
+ * What a committed project change goes through: linked copies, size locks, bindings, value sets and run parts. Pure, so
+ * the autosave can store a piece-editor session as Back would commit it (audit 2026-12-24, P1-24).
+ */
+function passProject(
+  base: Project | null,
+  next: Project,
+  linkAll: boolean,
+): { locked: string } | { project: Project; held: string | null } {
+  // Pieces on or above others follow them (ADR-031); run parts follow the pieces in the same step (ADR-061).
+  // A piece no longer in the project leaves its group (ADR-097).
+  // A change to a linked copy reaches the others, or unlinks it (ADR-111).
+  let linked = propagateLinks(base, next, linkAll);
+  // Template references keep their overrides up to date while the template's revision is the catalog's (ADR-124).
+  const items = linked.items.map((i) => syncRef(i, catalogFamilies));
+  if (items.some((i, n) => i !== linked.items[n])) linked = { ...linked, items };
+  // Nothing resizes a size-locked piece (ADR-122), also through a linked copy, a project-wide setting or Replace:
+  // the whole change is refused.
+  const locked = sizeLockBlocked(base, linked) ?? pieceLocksBlocked(base, linked);
+  if (locked) return { locked };
+  // Bindings take their variables' values and value sets keep their duplicates (ADR-166, ADR-167); a bound field
+  // the change tried to move is held and the reason shown.
+  // Sets first, so a fresh duplicate takes its set's values in the same step.
+  // A piece's own bindings first (ADR-210), so a project binding on the same target wins. With automatic refresh
+  // off, the parts of run requests a binding changed are made again (ADR-209).
+  const synced = applyPieceBindings(syncSets(linked));
+  const bound = remakeAskedParts(synced, applyBindings(synced));
+  const held = heldByBinding(base, linked, bound);
+  // Staggered rows follow the size the change gave each piece (ADR-282, G-576).
+  const restaggered = restagger(bound);
+  // Worktop corner joints and edges follow their worktops (ADR-205, ADR-209).
+  const stamped = {
+    ...pruneWorktopEdges(
+      pruneWorktopJoints(
+        refreshRunParts(
+          resolvePlacements(
+            pruneRunExtras(pruneShared(pruneConnections(pruneCommon(pruneGroups(restaggered))))),
+          ),
+        ),
+      ),
+    ),
+    schemaVersion: PROJECT_SCHEMA, // an edited project is saved in the current shape (ADR-011, ADR-073)
+    updatedAt: new Date().toISOString(),
+  };
+  return { project: stamped, held };
+}
+
+/** The project as it was when its piece editor opened; one undo step if the piece changed (ADR-051). */
+let projectBeforeEdit: Project | null = null;
+
+/**
+ * What storage gets for the open project. In the piece editor the change reaches linked copies and bindings only on
+ * Back, so a reload or a project switch would keep them apart: the stored copy takes the same pass now. A change the
+ * pass refuses is stored as it is, never dropped.
+ */
+export function projectToSave(s: State): () => Project {
+  const p = s.project!;
+  const before = s.editingItemId ? projectBeforeEdit : null;
+  const { linkAll } = s;
+  return () => {
+    if (!before || before === p) return p;
+    const passed = passProject(before, p, linkAll);
+    return 'locked' in passed ? p : passed.project;
+  };
+}
+
 export const useDesign = create<State>((rawSet, get) => {
   // Setting the main selected piece alone selects just that piece (ADR-097).
   const withIds = (p: Partial<State>): Partial<State> =>
@@ -275,8 +341,6 @@ export const useDesign = create<State>((rawSet, get) => {
       set({ project: next, projectModel: buildProjectModel(next), projectDirtyAt: Date.now() });
     }
   };
-  /** The project as it was when its piece editor opened; one undo step if the piece changed (ADR-051). */
-  let projectBeforeEdit: Project | null = null;
   /** Load a project piece for edits from the project editor (ADR-088), with `sel` selected inside it. */
   const loadDrill = (item: ProjectItem, sel: Selection) => {
     const d = upgradeDesign(item.design);
@@ -317,17 +381,9 @@ export const useDesign = create<State>((rawSet, get) => {
     // What the change is checked against and undoes to: the current project, or the project as it was when the
     // piece editor opened (ADR-226).
     const base = opts && 'base' in opts ? (opts.base ?? null) : get().project;
-    // Pieces on or above others follow them (ADR-031); run parts follow the pieces in the same step (ADR-061).
-    // A piece no longer in the project leaves its group (ADR-097).
-    // A change to a linked copy reaches the others, or unlinks it (ADR-111).
-    let linked = propagateLinks(base, next, get().linkAll);
-    // Template references keep their overrides up to date while the template's revision is the catalog's (ADR-124).
-    const items = linked.items.map((i) => syncRef(i, catalogFamilies));
-    if (items.some((i, n) => i !== linked.items[n])) linked = { ...linked, items };
-    // Nothing resizes a size-locked piece (ADR-122), also through a linked copy, a project-wide setting or Replace:
-    // the whole change is refused.
-    const locked = sizeLockBlocked(base, linked) ?? pieceLocksBlocked(base, linked);
-    if (locked) {
+    const passed = passProject(base, next, get().linkAll);
+    if ('locked' in passed) {
+      const { locked } = passed;
       // Refused: the project stays as it was before the change (ADR-226: also after a piece-editor session).
       const cur = get().project;
       set(
@@ -339,30 +395,7 @@ export const useDesign = create<State>((rawSet, get) => {
       );
       return locked;
     }
-    // Bindings take their variables' values and value sets keep their duplicates (ADR-166, ADR-167); a bound field
-    // the change tried to move is held and the reason shown.
-    // Sets first, so a fresh duplicate takes its set's values in the same step.
-    // A piece's own bindings first (ADR-210), so a project binding on the same target wins. With automatic refresh
-    // off, the parts of run requests a binding changed are made again (ADR-209).
-    const synced = applyPieceBindings(syncSets(linked));
-    const bound = remakeAskedParts(synced, applyBindings(synced));
-    const held = heldByBinding(base, linked, bound);
-    // Staggered rows follow the size the change gave each piece (ADR-282, G-576).
-    const restaggered = restagger(bound);
-    // Worktop corner joints and edges follow their worktops (ADR-205, ADR-209).
-    const stamped = {
-      ...pruneWorktopEdges(
-        pruneWorktopJoints(
-          refreshRunParts(
-            resolvePlacements(
-              pruneRunExtras(pruneShared(pruneConnections(pruneCommon(pruneGroups(restaggered))))),
-            ),
-          ),
-        ),
-      ),
-      schemaVersion: PROJECT_SCHEMA, // an edited project is saved in the current shape (ADR-011, ADR-073)
-      updatedAt: new Date().toISOString(),
-    };
+    const { project: stamped, held } = passed;
     const prev = base;
     // Amending (a template placed by the tap after its insert): the change joins the step before it (ADR-123).
     const amend = !!opts?.amend && get().projectPast.length > 0;
@@ -1133,8 +1166,8 @@ export const useDesign = create<State>((rawSet, get) => {
     },
     restoreProjectTo: (next) => {
       const p = get().project;
-      if (!p) return;
-      commitProject({ ...next, id: p.id }, t('Restore a version'));
+      if (!p) return null;
+      return commitProject({ ...next, id: p.id }, t('Restore a version'));
     },
     takeSessionBase: () => {
       const { sessionBase, project } = get();
