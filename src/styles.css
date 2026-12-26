@@ -8368,6 +8368,14 @@ fieldset.group-locked {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
   }
+  /* At half the width the plan's toggles wrapped over the drawing's height: one row that scrolls sideways, and wraps
+     again while a panel under it is open, which a scrolling row would clip (as the 3D tool row, G-619). */
+  .work.mode-compose.sheet-open:not(.sheet-full)
+    .plan-tools:not(:has(details[open], [aria-expanded='true'])) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
 /* In Compose the half-open sheet covers what sits under the stage, so the docked quick-count card goes above the
    view instead, where it can be tapped (mobile review 2026-12-09, F9: its centre hit-tested to the sheet). */
