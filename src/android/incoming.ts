@@ -22,9 +22,16 @@ function said(r: ImportResult) {
 
 async function takeFile(i: { file: string; name: string }) {
   const file = await device.readIncoming(i);
-  // The edit under way is saved before another document takes its place.
-  await flushAutosave();
   if (!/\.zip$/i.test(file.name)) {
+    if (
+      !(await askConfirm(
+        t('Open {name}? It is saved on this device as a new copy.', { name: file.name }),
+        { confirmLabel: t('Open') },
+      ))
+    )
+      return;
+    // The edit under way is saved before another document takes its place.
+    await flushAutosave();
     said(await importFile(file));
     return;
   }
@@ -37,6 +44,7 @@ async function takeFile(i: { file: string; name: string }) {
     ))
   )
     return;
+  await flushAutosave();
   const p = await restoreFromZip(file);
   const none = !p.actions.length && !p.identical && !p.skipped.length;
   useUi.getState().setNotice({

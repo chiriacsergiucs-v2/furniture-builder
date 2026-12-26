@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import type { FastenerChoice, JointType } from '../core/fasteners';
 import { t } from '@furniture-builder/i18n';
 import { deleteFastener, listFasteners, saveFastener } from '../persist/db';
+import { onSavedTable } from './onSavedTable';
 
 /**
  * The user's fastener list (ADR-074), shared by Settings › Fasteners, the Hardware tab and the Shopping list. It is
@@ -47,6 +48,12 @@ export const useFastenerList = create<FastenerState>((set, get) => ({
     );
   },
 }));
+
+// A restore writes fasteners directly (into the prices table): a list already read follows it.
+onSavedTable('prices', async () => {
+  if (useFastenerList.getState().ready)
+    useFastenerList.setState({ choices: await listFasteners() });
+});
 
 /** A write failed: show what is really saved again, so no view counts an unsaved fastener. */
 function failed(set: (p: Partial<FastenerState>) => void, error: string) {

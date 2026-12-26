@@ -322,6 +322,24 @@ export function CatalogPage({
             continue;
           }
         }
+        // One that replaces a built-in family not yet edited here is asked about too.
+        const shipped = tpl.shadows ? catalogFamilies.find((f) => f.id === tpl.shadows) : undefined;
+        if (shipped && !edited.length) {
+          const use = await askConfirm(
+            t('“{name}” in the file replaces the built-in template. Use it or keep the built-in one?', {
+              name: tr(shipped.name),
+            }),
+            {
+              confirmLabel: t('Use the imported one'),
+              cancelLabel: t('Keep the built-in one'),
+              cancelFirst: true,
+            },
+          );
+          if (!use) {
+            kept++;
+            continue;
+          }
+        }
         // The file's id may already be a saved template here: the save would replace it, so different content is
         // asked about too. A row the app cannot read is never replaced (ADR-012): the import gets a new id.
         let id = tpl.id;
