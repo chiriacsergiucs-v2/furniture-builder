@@ -22,6 +22,7 @@ import {
   type CommonPanel,
   type DefinitionList,
   type Project,
+  type ProjectItem,
   type ProjectSettings,
   type QuarterTurn,
   type RunHandle,
@@ -50,7 +51,39 @@ import type { ItemZones } from './envelopes';
 import type { Design, HardwareProduct, Mm, SellerItem } from './types';
 import { isObj, isInt } from './guards';
 
-interface TemplateItem {
+/** The piece's flags that are either `true` or absent. */
+const LOCK_FLAGS = [
+  'locked',
+  'sizeLocked',
+  'turnLocked',
+  'boardsLocked',
+  'constructionLocked',
+] as const;
+type KeptItemKey = (typeof LOCK_FLAGS)[number] | 'sizeLocks' | 'ref' | 'libraryId' | 'backCuts';
+type KeptItemFields = Pick<ProjectItem, KeptItemKey>;
+
+/**
+ * A piece's locks (ADR-095, ADR-122, ADR-171, ADR-211), template reference (ADR-124), library origin and back cut-outs
+ * (ADR-205) as copies (ADR-324). The cut-outs name room features, so they are kept only with the room.
+ */
+export function keptItemFields(from: KeptItemFields, withRoom: boolean): KeptItemFields {
+  return {
+    ...Object.fromEntries(LOCK_FLAGS.filter((k) => from[k]).map((k) => [k, true])),
+    ...(from.sizeLocks?.length ? { sizeLocks: [...from.sizeLocks] } : {}),
+    ...(from.ref ? { ref: structuredClone(from.ref) } : {}),
+    ...(from.libraryId ? { libraryId: from.libraryId } : {}),
+    ...(withRoom && from.backCuts?.length ? { backCuts: [...from.backCuts] } : {}),
+  };
+}
+
+/** Whether the piece holds something of these that an older app would drop with a loss: then version 6. */
+const needsKeptVersion = (i: KeptItemFields, withRoom: boolean) =>
+  LOCK_FLAGS.some((k) => i[k]) ||
+  !!i.sizeLocks?.length ||
+  !!(withRoom && i.backCuts?.length) ||
+  !!(i.ref && Object.keys(i.ref.overrides).length);
+
+interface TemplateItem extends KeptItemFields {
   /** Id inside the template, so placements can point at their base. */
   ref: string;
   design: Design;
@@ -406,7 +439,10 @@ export function templateFromProject(
     // Run handles, sinks, connection kinds, 3D models or item zones need version 3 (ADR-204, ADR-207, ADR-208,
     // ADR-205); variables, bindings or connections version 2 (ADR-170); without them an older app can still read it.
     schemaVersion:
-      worktopEdges.length || groups.length || products
+      worktopEdges.length ||
+      groups.length ||
+      products ||
+      p.items.some((i) => needsKeptVersion(i, withRoom))
         ? EXTRAS_6_SINCE
         : hobs.length ||
       common.length ||
@@ -445,6 +481,7 @@ export function templateFromProject(
       ...(i.bindings?.length ? { bindings: structuredClone(i.bindings) } : {}),
       ...(i.zones ? { zones: structuredClone(i.zones) } : {}),
       ...(lists && i.list ? { list: structuredClone(i.list) } : {}),
+      ...keptItemFields(i, withRoom),
     })),
     ...(variables ? { variables } : {}),
     ...(lists ? { definitionLists: lists } : {}),
@@ -504,6 +541,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
       ...(i.list && listIds.has(i.list.id)
         ? { list: { ...structuredClone(i.list), id: listIds.get(i.list.id)! } }
         : {}),
+      ...keptItemFields(i, !!t.room),
     };
   });
   const connections = templateConnections(t.connections, ids, t.room).connections;
@@ -517,6 +555,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
   const extended =
     !!t.room ||
     items.some((i) => i.linkId || i.angle || i.bindings || i.zones) ||
+    items.some((i) => needsKeptVersion(i, true) || i.ref) ||
     definitionLists.length ||
     t.variables?.length ||
     connections.length ||
@@ -719,6 +758,23 @@ export function validateProjectTemplate(t: unknown): string[] {
         tx('{name}: clearance zones need template schemaVersion {v}', {
           name,
           v: RUN_EXTRAS_SINCE,
+        }),
+      );
+    // Locks, own template values and back cut-outs (ADR-324): version 6; the project checks the rest of their shape.
+    const bad =
+      LOCK_FLAGS.some((k) => it[k] !== undefined && (!v6 || it[k] !== true)) ||
+      (it.sizeLocks !== undefined && (!v6 || !Array.isArray(it.sizeLocks))) ||
+      (it.backCuts !== undefined && (!v6 || !t.room || !Array.isArray(it.backCuts))) ||
+      (it.ref !== undefined &&
+        (!isObj(it.ref) ||
+          !isObj(it.ref.overrides) ||
+          (!v6 && Object.keys(it.ref.overrides).length > 0))) ||
+      (it.libraryId !== undefined && typeof it.libraryId !== 'string');
+    if (bad)
+      errs.push(
+        tx('{name}: locks, own values or back cut-outs need template schemaVersion {v}', {
+          name,
+          v: EXTRAS_6_SINCE,
         }),
       );
     // A definition list link (ADR-307): version 4, to a list of the template; values are checked on the project.

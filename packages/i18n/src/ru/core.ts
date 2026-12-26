@@ -417,6 +417,8 @@ export const ru_core = {
   'Invalid template worktop joint': 'Неверное соединение столешниц в шаблоне',
   'Worktop edges need template schemaVersion {v}':
     'Кромки столешниц требуют schemaVersion шаблона {v}',
+  '{name}: locks, own values or back cut-outs need template schemaVersion {v}':
+    '{name}: блокировки, свои значения и вырезы в задней стенке требуют schemaVersion шаблона {v}',
   'Invalid template worktop edge': 'Неверная кромка столешницы в шаблоне',
   'Groups need template schemaVersion {v}': 'Группы требуют schemaVersion шаблона {v}',
   'Invalid template group': 'Неверная группа в шаблоне',

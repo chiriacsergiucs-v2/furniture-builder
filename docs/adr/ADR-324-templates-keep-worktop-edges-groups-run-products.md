@@ -17,6 +17,11 @@ open project also drops its pieces' clearance zones (ADR-073), its definition li
 - **Template document:** three optional fields over template refs: `worktopEdges` (keys are run-part keys), `groups`
   (without ids) and `runProducts` (by run-part key). `TEMPLATE_SCHEMA` becomes 6; a template with none of the three
   keeps the lowest version that fits (1 to 5). Versions 1 to 5 load unchanged; an older app refuses 6.
+- **Piece fields:** a template piece also keeps the locks (`locked`, `sizeLocked`, `sizeLocks`, `turnLocked`,
+  `boardsLocked`, `constructionLocked`), `ref` (own values), `libraryId` and, only with the room, `backCuts`. Locks,
+  cut-outs and non-empty own values need version 6; `libraryId` and an empty `ref` do not raise the version. An insert
+  keeps a locked board or construction choice over the project's settings and drops cut-outs for room features the
+  project's room lacks.
 - **Using:** as ADR-323 does for joints, the runs under the named run parts are planned too (side walls included).
 - **Inserting:** zones stay on their pieces. Seller items join the project's; the same product adds its quantity.
   A definition list with the name, values and settings of a project list is that list; the same name with other content
@@ -45,5 +50,6 @@ open project also drops its pieces' clearance zones (ADR-073), its definition li
       without them keeps its earlier version.
 - [ ] Each new field below version 6, an unknown ref and a key over an unknown piece are errors; versions 1 to 5 load.
 - [ ] A project made from the template has the three over its new piece ids and validates, also for a side-wall worktop.
+- [ ] Locks, own values, the library id and (with the room) back cut-outs survive save, create and insert.
 - [ ] Inserting a template adds its zones, definition lists, seller items, groups, edges and products; one Undo removes
       them; a same-named list with other values joins under a numbered name.

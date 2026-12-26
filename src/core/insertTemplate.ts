@@ -7,6 +7,7 @@
  * (ADR-324). Overlaps are left to the project checks (ADR-008).
  */
 import { newId } from './design';
+import { boardsChanged, constructionChanged } from './pieceLocks';
 import { placedBounds } from './projectPlace';
 import {
   type DefinitionList,
@@ -16,6 +17,7 @@ import {
 } from './projectDoc';
 import { withSettings } from './projectSettings';
 import {
+  keptItemFields,
   keyPieces,
   namedRunKeys,
   remapJoined,
@@ -126,15 +128,25 @@ export function insertTemplate(
   };
   // Its definition lists and the pieces' links to them (ADR-307, ADR-324).
   const defs = joinLists(project.definitionLists ?? [], t.definitionLists ?? []);
+  // Back cut-outs name room features: one the project's room lacks is left out (ADR-324).
+  const features = new Set((project.room?.features ?? []).map((f) => f.id));
   const items: ProjectItem[] = t.items.map((i) => {
     const pl =
       i.placement?.kind === 'above'
         ? { ...i.placement, baseId: ids.get(i.placement.baseId) ?? i.placement.baseId }
         : i.placement;
+    // An inserted piece follows the project's settings, as a piece added from the catalog does (ADR-124, ADR-170),
+    // unless its boards or construction are locked against what they would change (ADR-211).
+    const own = { ...structuredClone(i.design), id: newId() };
+    const set = withSettings(own, project.settings);
+    const locked =
+      (i.boardsLocked && boardsChanged(own, set)) ||
+      (i.constructionLocked && constructionChanged(own, set));
+    const cuts = i.backCuts?.filter((f) => features.has(f));
     return {
       id: ids.get(i.ref)!,
-      // An inserted piece follows the project's settings, as a piece added from the catalog does (ADR-124, ADR-170).
-      design: withSettings({ ...structuredClone(i.design), id: newId() }, project.settings),
+      ...keptItemFields({ ...i, backCuts: cuts }, true),
+      design: locked ? own : set,
       quantity: i.quantity,
       position: { x: i.offset.x - ox + ax, y: i.offset.y, z: i.offset.z - oz + az },
       rotationY: i.rotationY,
