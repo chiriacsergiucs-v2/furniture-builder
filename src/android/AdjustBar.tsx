@@ -279,7 +279,7 @@ function Pieces({ step, onStep }: { step: Step; onStep: (s: Step) => void }) {
     say();
   };
   const deg = one ? TURN[step] : 90;
-  const pending = count ? `${count * step} mm` : turning ? `${turning * deg}°` : null;
+  const pending = count ? t('{n} mm', { n: count * step }) : turning ? `${turning * deg}°` : null;
   return (
     <>
       <Repeat
@@ -466,7 +466,7 @@ function SizeRow({
     const d = within(n);
     if (d) {
       set(value + d);
-      useAway.setState({ said: `${label}: ${value + d} mm` });
+      useAway.setState({ said: `${label}: ${t('{n} mm', { n: value + d })}` });
     } else {
       device.haptic('reject');
       useAway.setState({ said: t('{label}: enter {min} to {max} mm.', { label, min, max }) });

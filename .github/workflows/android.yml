@@ -16,6 +16,11 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'vite.config.ts'
+      - 'csp.ts'
+      - 'licences.ts'
+      - 'public/**'
+      - 'tsconfig*.json'
+      - 'pnpm-workspace.yaml'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
@@ -37,6 +42,7 @@ jobs:
           runtime: node@24
           cache: true
           require-lockfile: true
+      - uses: gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - run: pnpm android:web
       - name: Page on a phone's screen, with a stand-in for the phone
         run: |
