@@ -333,7 +333,9 @@ function Parts() {
               <strong>{name}</strong>
               <span>
                 {t('{n} m²', { n: formatNumber(areaM2(rows, mid), 2) })}
-                {bands.get(mid) ? t(', {n} m edge band', { n: formatNumber(bands.get(mid)!, 1) }) : ''}
+                {bands.get(mid)
+                  ? t(', {n} m edge band', { n: formatNumber(bands.get(mid)!, 1) })
+                  : ''}
                 {list[0].grain ? t(', grain along length') : ''}
               </span>
               {bandText && <span className="band">{bandText}</span>}

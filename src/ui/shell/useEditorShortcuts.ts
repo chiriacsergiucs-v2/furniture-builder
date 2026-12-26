@@ -58,11 +58,14 @@ export function useEditorShortcuts(page: Page) {
         ) {
           e.preventDefault();
           const n = st.selectedItemIds.length;
-          void askConfirm(t('Remove these {n} pieces from this project? Undo brings them back.', { n }), {
-            confirmLabel: t('Remove'),
-            danger: true,
-            cancelFirst: true,
-          }).then((ok) => ok && useDesign.getState().deleteSelection());
+          void askConfirm(
+            t('Remove these {n} pieces from this project? Undo brings them back.', { n }),
+            {
+              confirmLabel: t('Remove'),
+              danger: true,
+              cancelFirst: true,
+            },
+          ).then((ok) => ok && useDesign.getState().deleteSelection());
         }
       }
       // Ctrl/Cmd+D duplicates the piece selected in a project (ADR-069).

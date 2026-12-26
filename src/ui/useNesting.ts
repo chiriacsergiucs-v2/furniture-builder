@@ -14,7 +14,9 @@ type NestState =
   | { status: 'done'; results: NestResult[]; jobs: NestJob[]; rows: CutRow[] }
   | { status: 'error'; error: string };
 
-type Stored = Exclude<NestState, { status: 'done' }> | { status: 'done'; results: NestResult[]; jobs: NestJob[] };
+type Stored =
+  | Exclude<NestState, { status: 'done' }>
+  | { status: 'done'; results: NestResult[]; jobs: NestJob[] };
 
 /** The layout of one set of jobs, shared by everything that shows it. */
 interface Layout {
@@ -72,7 +74,9 @@ function start(key: string, layout: Layout, delay: number) {
       console.error('sheet layout failed', err);
       finish({
         id,
-        error: t('The sheet layout failed. Check the sheet and part sizes, then change one to run it again.'),
+        error: t(
+          'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.',
+        ),
       });
     };
     try {
@@ -86,7 +90,9 @@ function start(key: string, layout: Layout, delay: number) {
         worker = null;
         finish({
           id,
-          error: t('The sheet layout could not run in this browser. Update the browser or try another one.'),
+          error: t(
+            'The sheet layout could not run in this browser. Update the browser or try another one.',
+          ),
         });
       };
       worker.postMessage({ id, jobs });
@@ -142,7 +148,9 @@ export function useNesting(
     },
     [key, delay],
   );
-  const stored = useSyncExternalStore(subscribe, () => (key === undefined ? IDLE : (layouts.get(key)?.state ?? IDLE)));
+  const stored = useSyncExternalStore(subscribe, () =>
+    key === undefined ? IDLE : (layouts.get(key)?.state ?? IDLE),
+  );
   // A layout of the same jobs is shown with the rows of this view.
   const current = useMemo<NestState>(
     () => (stored.status === 'done' ? { ...stored, rows: input?.rows ?? [] } : stored),

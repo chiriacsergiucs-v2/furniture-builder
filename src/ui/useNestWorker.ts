@@ -26,17 +26,25 @@ export function useNestWorker() {
       console.error('sheet layout failed', err);
       finish({
         id,
-        error: t('The sheet layout failed. Check the sheet and part sizes, then change one to run it again.'),
+        error: t(
+          'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.',
+        ),
       });
     };
     try {
       worker.current ??= createNestWorker();
-      worker.current.onmessage = (e: MessageEvent<NestResponse>) => 'results' in e.data ? finish(e.data) : fail(e.data.error);
+      worker.current.onmessage = (e: MessageEvent<NestResponse>) =>
+        'results' in e.data ? finish(e.data) : fail(e.data.error);
       worker.current.onerror = () => {
         // A worker that failed answers nothing more: the next layout starts a new one.
         worker.current?.terminate();
         worker.current = null;
-        finish({ id, error: t('The sheet layout could not run in this browser. Update the browser or try another one.') });
+        finish({
+          id,
+          error: t(
+            'The sheet layout could not run in this browser. Update the browser or try another one.',
+          ),
+        });
       };
       worker.current.postMessage({ id, jobs });
     } catch {

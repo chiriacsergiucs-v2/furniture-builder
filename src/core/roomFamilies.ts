@@ -6,7 +6,14 @@
 import { renew, templates } from './design';
 import { buildModel } from './build';
 import { door, even, hanging, splitX } from './catalog/helpers';
-import { AVOID, exactSplit, MAX_PIECES, type Candidate, type Slot, type WallInput } from './wallfill';
+import {
+  AVOID,
+  exactSplit,
+  MAX_PIECES,
+  type Candidate,
+  type Slot,
+  type WallInput,
+} from './wallfill';
 import type { Design, Mm, Space } from './types';
 
 /** What a room is filled for; absent = a kitchen, as before. */

@@ -22,10 +22,9 @@ describe('catalog snapshots (ADR-042)', () => {
       const file = new URL(`${v.id}.svg`, dir);
       if (process.env.WRITE_SNAPSHOTS) writeFileSync(file, svg);
       expect(existsSync(file), `${v.id}.svg missing: run pnpm catalog:snapshots`).toBe(true);
-      expect(
-        readFileSync(file, 'utf8'),
-        `${v.id}.svg is stale: run pnpm catalog:snapshots`,
-      ).toBe(svg);
+      expect(readFileSync(file, 'utf8'), `${v.id}.svg is stale: run pnpm catalog:snapshots`).toBe(
+        svg,
+      );
     }
     const expected = new Set(shipped.map(({ v }) => `${v.id}.svg`));
     expect(readdirSync(dir).filter((n) => !expected.has(n))).toEqual([]);

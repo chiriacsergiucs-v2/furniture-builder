@@ -1,11 +1,16 @@
 /** Russian text for editors (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_editors = {
-  'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.': 'Этот раскрой не прошёл собственную проверку и не показан. Проверьте размер листа, обрезку, пропил и размеры деталей этой плиты.',
+  'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.':
+    'Этот раскрой не прошёл собственную проверку и не показан. Проверьте размер листа, обрезку, пропил и размеры деталей этой плиты.',
   'Technical details': 'Технические подробности',
-  'The sheet layout could not run in this browser. Update the browser or try another one.': 'Раскрой не может работать в этом браузере. Обновите браузер или откройте приложение в другом.',
-  'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.': 'Не удалось выполнить раскрой. Проверьте размеры листа и деталей, затем измените любой, чтобы запустить снова.',
-  'sheet settings are invalid; check the sheet size, trim and saw cut': 'неверные настройки листа; проверьте размер листа, обрезку и пропил',
-  'Remove these {n} pieces from this project? Undo brings them back.': 'Убрать эти изделия ({n}) из проекта? «Отменить» вернёт их.',
+  'The sheet layout could not run in this browser. Update the browser or try another one.':
+    'Раскрой не может работать в этом браузере. Обновите браузер или откройте приложение в другом.',
+  'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.':
+    'Не удалось выполнить раскрой. Проверьте размеры листа и деталей, затем измените любой, чтобы запустить снова.',
+  'sheet settings are invalid; check the sheet size, trim and saw cut':
+    'неверные настройки листа; проверьте размер листа, обрезку и пропил',
+  'Remove these {n} pieces from this project? Undo brings them back.':
+    'Убрать эти изделия ({n}) из проекта? «Отменить» вернёт их.',
   Front: 'Фасад',
   'Based on {name} (catalog revision {revision})':
     'Основано на {name} (ревизия каталога {revision})',

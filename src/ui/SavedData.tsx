@@ -39,6 +39,7 @@ import { Icon } from './icons';
 import { useAccount } from '../store/accountStore';
 import { useUi } from '../store/uiStore';
 import { platform, saveFile } from '../shared/platform';
+import { dateTimeText } from './when';
 
 const mb = (n?: number) =>
   n === undefined ? '?' : t('{n} MB', { n: Math.max(0.1, n / 1e6).toFixed(1) });

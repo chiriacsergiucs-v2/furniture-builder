@@ -174,7 +174,8 @@ export function startAutosave(): () => void {
     if (!p || !s.projectDirtyAt) return undefined;
     // The project as it was opened is kept as a version at its first change (ADR-123, G-155). Taken now, so a quick
     // switch to another project cannot lose it.
-    const base = s.sessionBase && s.sessionBase !== p && s.sessionBase.id === p.id ? s.sessionBase : null;
+    const base =
+      s.sessionBase && s.sessionBase !== p && s.sessionBase.id === p.id ? s.sessionBase : null;
     const toSave = projectToSave(s);
     const write = async () => {
       projectSlot = undefined;

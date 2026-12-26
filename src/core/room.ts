@@ -374,8 +374,7 @@ function strictlyInConvex(poly: [number, number][], x: number, z: number): boole
 /** Far above any real room; the crossing check is O(n²), so a crafted file would hang the tab. */
 const MAX_ROOM_CORNERS = 200;
 const MAX_ROOM_FEATURES = 500;
-const tooManyCorners = () =>
-  t('A room has at most {max} corners.', { max: MAX_ROOM_CORNERS });
+const tooManyCorners = () => t('A room has at most {max} corners.', { max: MAX_ROOM_CORNERS });
 
 /** Problems with the outline itself; room checks are skipped while there are any (ADR-008). */
 export function outlineIssues(outline: Pt[]): string[] {

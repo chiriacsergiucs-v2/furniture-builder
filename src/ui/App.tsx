@@ -30,8 +30,12 @@ const InfoPage = lazy(() => import('./Info').then((m) => ({ default: m.InfoPage 
 const OptimizerPage = lazy(() => import('./Optimizer').then((m) => ({ default: m.OptimizerPage })));
 // Rarely opened dialogs load on their first opening (audit P6-20).
 const WizardDialog = lazy(() => import('./Wizard').then((m) => ({ default: m.WizardDialog })));
-const WallFillDialog = lazy(() => import('./WallFill').then((m) => ({ default: m.WallFillDialog })));
-const RoomFillDialog = lazy(() => import('./RoomFill').then((m) => ({ default: m.RoomFillDialog })));
+const WallFillDialog = lazy(() =>
+  import('./WallFill').then((m) => ({ default: m.WallFillDialog })),
+);
+const RoomFillDialog = lazy(() =>
+  import('./RoomFill').then((m) => ({ default: m.RoomFillDialog })),
+);
 const RenderDialog = lazy(() =>
   import('./RenderDialog').then((m) => ({ default: m.RenderDialog })),
 );

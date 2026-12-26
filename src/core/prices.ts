@@ -218,9 +218,7 @@ export function csvCell(v: string | number): string {
   const s = String(v);
   const safe = /^[\t\r=+\-@]/.test(s) ? `'${s}` : s;
   // Both separators and tab are quoted in either file: a spreadsheet may split on any of them.
-  return /[",;\t\r\n]/.test(safe)
-    ? `"${safe.replace(/"/g, '""')}"`
-    : safe;
+  return /[",;\t\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
 /** One `;` row into cells: quoted cells may hold `;` and `""`; a neutralising leading ' is removed again. */

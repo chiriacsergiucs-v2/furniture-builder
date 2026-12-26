@@ -46,7 +46,6 @@ export function ringMatchesFloor(ring: [number, number][], floor: [number, numbe
   }
 }
 
-
 type Loop = { segments: Segment[]; area: number; hole: boolean };
 
 /** The closed loops of one mesh's oriented segments; a piece that is not one simple loop is counted as skipped. */

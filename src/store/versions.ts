@@ -39,7 +39,10 @@ export const storeVersion = (v: ProjectVersion): Promise<void> =>
  * Restore `v` over the open project: the current state is kept as a version first. False when the project is not (or
  * no longer) the one to restore over; a text when the change was refused, saying why.
  */
-export async function restoreVersion(v: ProjectVersion, database?: Database): Promise<boolean | string> {
+export async function restoreVersion(
+  v: ProjectVersion,
+  database?: Database,
+): Promise<boolean | string> {
   const p = useDesign.getState().project;
   if (!p || p.id !== v.projectId) return false;
   await saveProjectVersion(makeVersion(p, 'before-restore'), database);

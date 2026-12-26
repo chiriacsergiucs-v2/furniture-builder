@@ -477,12 +477,7 @@ export function MoreMenu({
       {roomFill &&
         createPortal(
           <LazyPart toast>
-            <RoomFillDialog
-              open
-              addTo
-              onClose={() => setRoomFill(false)}
-              onOpened={onOpened}
-            />
+            <RoomFillDialog open addTo onClose={() => setRoomFill(false)} onOpened={onOpened} />
           </LazyPart>,
           document.body,
         )}

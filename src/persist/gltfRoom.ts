@@ -375,7 +375,14 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     };
   } catch (e) {
     console.error('scanToRoom failed', e);
-    return { ok: false, problems: [t('The 3D model could not be turned into a room. Try another .glb or .gltf file, or draw the room.')] };
+    return {
+      ok: false,
+      problems: [
+        t(
+          'The 3D model could not be turned into a room. Try another .glb or .gltf file, or draw the room.',
+        ),
+      ],
+    };
   }
 }
 

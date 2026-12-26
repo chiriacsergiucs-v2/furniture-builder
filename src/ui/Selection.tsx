@@ -162,13 +162,16 @@ export function SelectionCard() {
           className="btn outline sm danger"
           onClick={async () => {
             if (
-              await askConfirm(t('Remove these {n} pieces from this project? Undo brings them back.', {
-                n: ids.length,
-              }), {
-                confirmLabel: t('Remove'),
-                danger: true,
-                cancelFirst: true,
-              })
+              await askConfirm(
+                t('Remove these {n} pieces from this project? Undo brings them back.', {
+                  n: ids.length,
+                }),
+                {
+                  confirmLabel: t('Remove'),
+                  danger: true,
+                  cancelFirst: true,
+                },
+              )
             )
               del();
           }}

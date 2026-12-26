@@ -1,6 +1,7 @@
 /** Russian text for room surfaces, plan tracing, placed 3D models and AR (ADR-208, ADR-153). */
 export const ru_surfaces = {
-  'AR is not available on this device. Use the 3D view here, or try another device.': 'AR недоступна на этом устройстве. Используйте 3D-вид или другое устройство.',
+  'AR is not available on this device. Use the 3D view here, or try another device.':
+    'AR недоступна на этом устройстве. Используйте 3D-вид или другое устройство.',
   // Room surfaces and the plan picture (src/ui/RoomSurfaces.tsx, src/ui/WallBehind.tsx)
   'Floor background': 'Фон пола',
   'Floor colour': 'Цвет пола',

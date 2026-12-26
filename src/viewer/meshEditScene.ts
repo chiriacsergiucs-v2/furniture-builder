@@ -529,8 +529,7 @@ export function mountCanvas(
   const ray = new Raycaster();
   const onDown = (e: PointerEvent) => {
     // A second finger ends the tap: that is a zoom or a pan.
-    down =
-      e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    down = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
   };
   const onCancel = () => {
     down = null;

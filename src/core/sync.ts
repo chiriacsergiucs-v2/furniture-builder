@@ -105,9 +105,7 @@ export function planSync(
     if (link?.deviceOnly || (!link && kept.has(linkKey(item.table, item.id)))) continue;
     if (!link?.remoteId) {
       const at = loose.length ? canonical(item.body) : '';
-      const i = loose.findIndex(
-        (r) => TABLE_OF[r.kind] === item.table && canonical(r.body) === at,
-      );
+      const i = loose.findIndex((r) => TABLE_OF[r.kind] === item.table && canonical(r.body) === at);
       if (i >= 0) actions.push({ type: 'relink', item, remote: loose.splice(i, 1)[0] });
       else actions.push({ type: 'create', item });
       continue;

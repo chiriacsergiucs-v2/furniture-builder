@@ -90,16 +90,12 @@ export const PRINT_RU = {
     '{n} на дверцу (ориентировочно — сверьтесь с техпаспортом)',
   'Balama pentru ușă de colț diagonală la 45° (de colț sau cu placă în unghi)':
     'Петля для диагональной угловой дверцы 45° (угловая или с угловой ответной планкой)',
-  'Prindere pentru front fix (fals)':
-    'Крепление глухого (фальш) фасада',
+  'Prindere pentru front fix (fals)': 'Крепление глухого (фальш) фасада',
   'alegeți cleme sau colțare pentru frontul de la chiuvetă':
     'выберите клипсы или уголки для фасада под мойку',
-  'Suport raft':
-    'Полкодержатель',
-  '4 pe raft fix':
-    '4 на стационарную полку',
-  'Mecanism clapă: {s}':
-    'Подъёмный механизм фасада: {s}',
+  'Suport raft': 'Полкодержатель',
+  '4 pe raft fix': '4 на стационарную полку',
+  'Mecanism clapă: {s}': 'Подъёмный механизм фасада: {s}',
   'Bară haine': 'Штанга для одежды',
   'tăiată la lățimea golului': 'отрезать по ширине проёма',
   'Suport bară haine': 'Держатель штанги',
@@ -736,16 +732,12 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     '{n} per door (guidance — check the data sheet)',
   'Balama pentru ușă de colț diagonală la 45° (de colț sau cu placă în unghi)':
     'Hinge for a 45° diagonal corner door (corner hinge or angled plate)',
-  'Prindere pentru front fix (fals)':
-    'Fixing for a fixed (false) front',
+  'Prindere pentru front fix (fals)': 'Fixing for a fixed (false) front',
   'alegeți cleme sau colțare pentru frontul de la chiuvetă':
     'choose clips or brackets for the sink front',
-  'Suport raft':
-    'Shelf support',
-  '4 pe raft fix':
-    '4 per fixed shelf',
-  'Mecanism clapă: {s}':
-    'Flap stay: {s}',
+  'Suport raft': 'Shelf support',
+  '4 pe raft fix': '4 per fixed shelf',
+  'Mecanism clapă: {s}': 'Flap stay: {s}',
   'Bară haine': 'Clothes rail',
   'tăiată la lățimea golului': 'cut to the opening width',
   'Suport bară haine': 'Rail support',

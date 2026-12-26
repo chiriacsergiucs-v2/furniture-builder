@@ -15,12 +15,7 @@ import {
 import { sheetsToBuy } from '../core/nesting';
 import { sinkList } from '../core/project';
 import { productIndex, sellerPriceLookup } from '../core/sellers';
-import {
-  pricedRunPanels,
-  shoppingList,
-  worktopJointList,
-  type ShopLine,
-} from '../core/shopping';
+import { pricedRunPanels, shoppingList, worktopJointList, type ShopLine } from '../core/shopping';
 import { useDesign } from '../store/designStore';
 import { useFastenerCounts } from './Fasteners';
 import { useFastenerChoices } from '../store/fastenerStore';
@@ -68,12 +63,12 @@ export function useEstimate(
   // Seller prices (ADR-161): the bundled catalogs load only when a line links a seller product (a run part's too).
   const needsCats =
     !!runProducts ||
-      Object.keys(view.hardwareProducts ?? {}).length > 0 ||
-      !!view.sellerItems?.length ||
-      view.rows.some((r) => r.band?.product) ||
-      [...view.materials, ...(runParts ?? []).map((r) => r.material)].some(
-        (m) => m.product || m.band?.product || m.frontBand?.product,
-      );
+    Object.keys(view.hardwareProducts ?? {}).length > 0 ||
+    !!view.sellerItems?.length ||
+    view.rows.some((r) => r.band?.product) ||
+    [...view.materials, ...(runParts ?? []).map((r) => r.material)].some(
+      (m) => m.product || m.band?.product || m.frontBand?.product,
+    );
   const cats = useSellerCatalogs(needsCats);
   const index = useMemo(() => (cats && cats !== 'error' ? productIndex(cats) : null), [cats]);
   // Run parts whose product's unit fits are priced by it and leave their board's line (ADR-206).

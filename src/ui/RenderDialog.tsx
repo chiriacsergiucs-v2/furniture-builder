@@ -182,7 +182,9 @@ export function RenderDialog({
           {state.kind === 'failed' && (
             <p className="alert error" role="alert">
               <Icon name="alert-circle" className="sm" />
-              <span>{t('The picture could not be rendered. Try again, or pick a smaller size.')}</span>
+              <span>
+                {t('The picture could not be rendered. Try again, or pick a smaller size.')}
+              </span>
             </p>
           )}
           <div className="render-frame" ref={holder} />

@@ -313,7 +313,9 @@ export function OrphanVersions({ reload }: { reload: number }) {
     run(async () => {
       if (
         !(await askConfirm(
-          t('Delete the version of {when}? It cannot be undone.', { when: dateTimeText(v.savedAt) }),
+          t('Delete the version of {when}? It cannot be undone.', {
+            when: dateTimeText(v.savedAt),
+          }),
           { confirmLabel: t('Delete'), danger: true },
         ))
       )
@@ -459,7 +461,9 @@ export function StyleSuggestions({ itemId, scope }: { itemId: string; scope: Fin
             <span>
               <strong>{tr(st.name)}</strong>
               <span className="sub">
-                {st.source === 'yours' ? t('Yours, on {n|# piece|# pieces} · ', { n: String(st.uses) }) : ''}
+                {st.source === 'yours'
+                  ? t('Yours, on {n|# piece|# pieces} · ', { n: String(st.uses) })
+                  : ''}
                 {t('Fronts {front}, carcass {body}', {
                   front: tr(st.front.name),
                   body: tr(st.body.name),

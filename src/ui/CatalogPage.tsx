@@ -1723,7 +1723,8 @@ function FinderPage({
       {source === 'templates' && !editing && (
         <>
           <p className="hint finder-count" aria-live="polite">
-            {t('{n|# family|# families}', { n: shown.length })} · {t('{n|# item|# items}', { n: items })}
+            {t('{n|# family|# families}', { n: shown.length })} ·{' '}
+            {t('{n|# item|# items}', { n: items })}
           </p>
           {shown.length === 0 ? (
             <div className="empty center">

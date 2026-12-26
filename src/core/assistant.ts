@@ -58,7 +58,8 @@ const isInt = (v: unknown) => typeof v === 'number' && Number.isInteger(v);
 function argProblem(spec: ArgSpec, v: unknown): string | null {
   const name = spec.name;
   if (v === undefined) return spec.optional ? null : t('{name} is missing', { name });
-  if (v === null) return spec.nullable || spec.optional ? null : t('{name} must not be null', { name });
+  if (v === null)
+    return spec.nullable || spec.optional ? null : t('{name} must not be null', { name });
   switch (spec.type) {
     case 'integer':
       return isInt(v) ? null : t('{name} must be a whole number', { name });

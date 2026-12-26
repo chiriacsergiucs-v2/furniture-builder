@@ -186,7 +186,11 @@ export function WallBackground({
             {img.straighten ? t(' · straightened') : ''}
           </p>
           {/* The same rectangle Adjust wall picture drags in 3D, typed (WCAG 2.1.1, 2.5.7). */}
-          <div className="wall-picture-fields" role="group" aria-label={t('Picture on {name}', { name })}>
+          <div
+            className="wall-picture-fields"
+            role="group"
+            aria-label={t('Picture on {name}', { name })}
+          >
             {(
               [
                 ['x', t('From left'), -MAX_TILE],
