@@ -1042,7 +1042,7 @@ function FamilyBlock({
             if (
               await askConfirm(
                 t(
-                  'Delete your template “{name}”? It does not go to Recently deleted. A copy in your account stays in its Trash for 7 days.',
+                  'Delete your template “{name}”? It does not go to Recently deleted on this device. A copy stays in Recently deleted in account for 7 days.',
                   { name: f.name },
                 ),
                 {

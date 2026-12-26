@@ -132,7 +132,7 @@ for (const [width, scheme] of [
   ck(width, 'no sideways scroll (Compose)', await noSideScroll(page));
   await shot('compose');
 
-  // 3. Settings: size, construction, boards (with Add a material) and drawers; no Materials button or dialog.
+  // 3. Settings: size, construction, boards (with Add a board) and drawers; no Materials button or dialog.
   await openSettings();
   await page.waitForTimeout(200);
   ck(
@@ -140,14 +140,14 @@ for (const [width, scheme] of [
     'Settings shows Width',
     await dlg.getByLabel('Width', { exact: true }).first().isVisible(),
   );
-  // The boards (materials) live under "Boards, sheets and saw cut" with its "Add a material" (checked below); there is
+  // The boards (materials) live under "Boards, sheets and saw cut" with its "Add a board" (checked below); there is
   // no separate Materials group any more.
   for (const t of ['Construction', 'Drawers and runners', 'Boards, sheets and saw cut'])
     ck(width, `Settings shows "${t}"`, (await dgroup(t).count()) > 0);
   await dgroup('Boards, sheets and saw cut').click();
-  const addMaterial = dlg.getByRole('button', { name: 'Add a material' });
+  const addMaterial = dlg.getByRole('button', { name: 'Add a board' });
   await addMaterial.scrollIntoViewIfNeeded();
-  ck(width, 'Settings has "Add a material"', await addMaterial.isVisible());
+  ck(width, 'Settings has "Add a board"', await addMaterial.isVisible());
   ck(
     width,
     'no Materials button or dialog anywhere',

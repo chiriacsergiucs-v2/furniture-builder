@@ -145,7 +145,6 @@ export const DIAGNOSTIC_CODES = [
   'room-feature',
   'room-input',
   'room-island',
-  'room-island-not-rectangle',
   'room-island-too-small',
   'room-no-mix',
   'room-outline',

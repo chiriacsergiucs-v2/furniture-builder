@@ -364,7 +364,6 @@ export const ru_viewer = {
   'Type the walkway width to place an island.': 'Введите ширину прохода, чтобы поставить остров.',
   'The walkway width must be a whole number of mm above 0.':
     'Ширина прохода должна быть целым числом мм больше 0.',
-  'An island needs a rectangle room.': 'Для острова нужна прямоугольная комната.',
   'The room is too small for an island with this walkway.':
     'Комната слишком мала для острова с таким проходом.',
   'Island: {summary}': 'Остров: {summary}',

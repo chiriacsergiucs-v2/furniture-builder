@@ -5935,6 +5935,22 @@ p > .info-tip {
     outline: 2px solid var(--link);
     outline-offset: -2px;
   }
+  .work.mode-compose .sheet-expand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 56px;
+    border: 0;
+    color: inherit;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .work.mode-compose .sheet-expand:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+  }
   .work.mode-compose .sheet-grip {
     width: 6px;
     height: 28px;

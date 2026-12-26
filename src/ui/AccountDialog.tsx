@@ -555,8 +555,8 @@ function SharedLinks() {
 }
 
 /**
- * The account Trash (G-228, G-279): deleted pieces and templates kept 7 days on the server, each with Restore. Shown
- * signed in and online only; a failed list or Restore is said here, never hidden as an empty Trash (ADR-263).
+ * Recently deleted in account (G-228, G-279; the server's Trash): deleted pieces and templates kept 7 days on the server, each with Restore. Shown
+ * signed in and online only; a failed list or Restore is said here, never hidden as an empty list (ADR-263).
  */
 function AccountTrash() {
   const { list, listFailed, loadedAt: now, reload } = useServerList(listTrash);
@@ -567,7 +567,7 @@ function AccountTrash() {
     return (
       <div className="shared-links">
         <p className="alert error" role="alert">
-          {t('The Trash could not be loaded.')}{' '}
+          {t('Recently deleted in account could not be loaded.')}{' '}
           <button type="button" className="btn sm" onClick={reload}>
             {t('Retry')}
           </button>
@@ -590,7 +590,7 @@ function AccountTrash() {
   };
   return (
     <div className="shared-links">
-      <p className="hint">{t('Trash')}</p>
+      <p className="hint">{t('Recently deleted in account')}</p>
       {error && (
         <p className="alert error" role="alert">
           {error}
@@ -687,7 +687,7 @@ function PrivacyNotice() {
       <h3>{t('How long')}</h3>
       <p>
         {t(
-          'Until you delete it. An item you delete stays in your account’s Trash for 7 days and is then removed by a daily job on the server. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.',
+          'Until you delete it. An item you delete stays in Recently deleted in account for 7 days and is then removed by a daily job on the server. Delete my account removes your account, every item in it and every share link at once; the service’s own backups age out on its schedule.',
         )}
       </p>
       <h3>{t('Your rights')}</h3>
