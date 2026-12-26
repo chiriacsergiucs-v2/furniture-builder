@@ -69,6 +69,8 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   the `ecc-*` guidance skills imported from `affaan-m/everything-claude-code` (TypeScript, React, Vite, testing, a11y, errors, security checklist),
   and the health loops `health-bugs`, `health-security`, `health-deps`, `health-cleanup`, `health-reuse` (shared loop in
   `health-bugs/loop.md`; see _Orchestration_)
+  `ledger-check` compares merged pull requests with the ledger and reports only discrepancies.
+  `ledger-check` compares merged pull requests with the ledger and reports only discrepancies.
 - `.claude/agents/` — subagents from the MIT-licensed `maslennikov-ig/claude-code-orchestrator-kit`, by area (health,
   testing, development, database, documentation, infrastructure, meta, research), and `ecc/` — 14 `ecc-*` agents adapted from
   the MIT-licensed `affaan-m/everything-claude-code` (user 2026-11-26, N383), and `reps/` — 15 agents copied from
