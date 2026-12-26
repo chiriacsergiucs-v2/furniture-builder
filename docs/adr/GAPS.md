@@ -1626,7 +1626,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-322
-- Missing: A backup file in the user's folder is written in place; if Android ends the app during the write, that one file is cut short until the next backup writes it again
+- Missing: A backup file in the user's folder is written in place; if Android ends the app during the write, that one file is cut short until the next backup writes it again. Built (N624), not yet verified: not compiled, no test run, no real provider
 - Request: Write beside it and rename, where the folder's provider can rename
 - Questions: None
 - Suggested pick: None
