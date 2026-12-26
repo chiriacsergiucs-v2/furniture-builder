@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { bindingOf } from '../core/variables';
 import { findInProduct } from '../core/design';
@@ -321,7 +321,9 @@ function Pieces({ step, onStep }: { step: Step; onStep: (s: Step) => void }) {
           type="button"
           className={`btn outline android-step ${vertical ? 'on' : ''}`}
           aria-pressed={vertical}
-          aria-label={t('Up and down change the height on the wall')}
+          aria-label={t('{mode}: up and down change the height on the wall', {
+            mode: vertical ? t('Height') : t('Floor'),
+          })}
           onClick={() => setHeight(!height)}
         >
           <span>{vertical ? t('Height') : t('Floor')}</span>
@@ -414,10 +416,22 @@ function Sizes({ step, onStep }: { step: Step; onStep: (s: Step) => void }) {
         <button
           type="button"
           className="btn outline android-step"
-          aria-label={t('Size changed: {name}. Tap for the next one', { name: tr(f.label) })}
+          aria-label={t('{letters}: size changed: {name}. Tap for the next one', {
+            letters: fields.map((x) => tr(x.label).slice(0, 1)).join(' · '),
+            name: tr(f.label),
+          })}
           onClick={() => setAxis((axis + 1) % fields.length)}
         >
-          <span>{fields.map((x) => tr(x.label).slice(0, 1)).join(' · ')}</span>
+          <span>
+            {fields.map((x, i) => (
+              <Fragment key={x.key}>
+                {i > 0 && ' · '}
+                <span className={x === f ? 'android-axis-on' : undefined}>
+                  {tr(x.label).slice(0, 1)}
+                </span>
+              </Fragment>
+            ))}
+          </span>
         </button>
       }
       label={tr(f.label)}

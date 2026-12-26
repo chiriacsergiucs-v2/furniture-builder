@@ -139,7 +139,7 @@ describe('the row that adjusts the selection', () => {
     render(<m.AdjustBar />);
     fireEvent.click(screen.getByRole('button', { name: 'Width: smaller by 10 mm' }));
     expect(m.useDesign.getState().model.bounds.w).toBe(1190);
-    fireEvent.click(screen.getByRole('button', { name: /^Size changed: Width/ }));
+    fireEvent.click(screen.getByRole('button', { name: /size changed: Width/ }));
     expect(screen.getByRole('textbox', { name: 'Height' })).toBeTruthy();
   });
   it('is not there with nothing selected', () => {
