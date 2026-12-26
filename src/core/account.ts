@@ -95,6 +95,11 @@ export interface Backend {
   /** The account's assistant request counts per day, for "Export my data"; null when the server cannot say. */
   assistantUsage(): Promise<{ day: string; count: number }[] | null>;
   openShare(shareId: string): Promise<SharedItem | null>;
+  /**
+   * The stored picture rows a shared item's boards use (ADR-325), at most `SHARE_PICTURES_MAX` together; not yet
+   * checked. Empty for an unknown or stopped link; null when the server is older than its 20261226 migration.
+   */
+  openSharePictures(shareId: string): Promise<unknown[] | null>;
   deleteAccount(): Promise<{ ok: true } | { ok: false; error: string }>;
   /**
    * Ask the assistant (ADR-239): the request goes to the backend's `assistant` function, never to the model provider
@@ -119,6 +124,9 @@ export function newShareId(
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
+
+/** The most bytes of picture rows one link gives (ADR-325); `open_share_pictures` has the same limit. */
+export const SHARE_PICTURES_MAX = 12 * 1024 * 1024;
 
 /** The link form (G-258): a fragment, never sent to GitHub Pages. */
 export const SHARE_KEY = '#share=';

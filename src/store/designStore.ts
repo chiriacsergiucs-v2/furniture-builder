@@ -207,6 +207,57 @@ export function projectToSave(s: State): () => Project {
   };
 }
 
+/**
+ * The open piece or project becomes the copy `to` (audit 2026-12-24, P1-21): another tab changed or deleted the row it
+ * came from. Its undo history follows, so no undo goes back to the other row. Nothing happens when `id` is not open.
+ */
+export function openAsCopy(
+  table: 'designs' | 'projects',
+  id: string,
+  to: { id: string; name: string; createdAt: string },
+): void {
+  // One new object per old one: the store compares these by identity.
+  const made = new Map<object, object>();
+  const as = <T extends { id: string }>(doc: T): T => {
+    if (doc.id !== id) return doc;
+    const copy = (made.get(doc) as T | undefined) ?? { ...doc, ...to };
+    made.set(doc, copy);
+    return copy;
+  };
+  const s = useDesign.getState();
+  const te = s.templateEdit;
+  if (table === 'designs') {
+    if (te) {
+      if (te.returnTo.id === id && !te.returnProject)
+        useDesign.setState({ templateEdit: { ...te, returnTo: as(te.returnTo) } });
+    } else if (!s.project && s.design.id === id)
+      useDesign.setState({
+        design: as(s.design),
+        past: s.past.map(as),
+        future: s.future.map(as),
+      });
+    return;
+  }
+  const renamed = (from: Partial<State>): Partial<State> | null => {
+    if (from.project?.id !== id) return null;
+    const project = as(from.project);
+    return {
+      project,
+      projectModel: buildProjectModel(project),
+      projectPast: from.projectPast?.map(as) ?? [],
+      projectFuture: from.projectFuture?.map(as) ?? [],
+    };
+  };
+  const next = renamed(te?.returnProject ?? s);
+  if (!next) return;
+  if (projectBeforeEdit) projectBeforeEdit = as(projectBeforeEdit);
+  if (te)
+    useDesign.setState({
+      templateEdit: { ...te, returnProject: { ...te.returnProject, ...next } },
+    });
+  else useDesign.setState(next);
+}
+
 export const useDesign = create<State>((rawSet, get) => {
   // Setting the main selected piece alone selects just that piece (ADR-097).
   const withIds = (p: Partial<State>): Partial<State> =>

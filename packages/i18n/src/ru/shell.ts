@@ -9,6 +9,10 @@ export const ru_shell = {
   'Not saved — browser storage unavailable': 'Не сохранено — хранилище браузера недоступно',
   'Could not reopen your last work. Nothing was overwritten.':
     'Не удалось снова открыть вашу последнюю работу. Ничего не перезаписано.',
+  '“{name}” was changed in another tab. Both are kept: your changes are in “{copy}”.':
+    '«{name}» изменён в другой вкладке. Сохранены обе версии: ваши изменения — в «{copy}».',
+  '“{name}” was deleted in another tab and stays deleted. Your changes are in a new copy, “{copy}”.':
+    '«{name}» удалён в другой вкладке и остаётся удалённым. Ваши изменения — в новой копии «{copy}».',
   Editor: 'Редактор',
   'Cut List': 'Список деталей',
   '{n|problem|problems}': '{n|проблема|проблемы|проблем}',

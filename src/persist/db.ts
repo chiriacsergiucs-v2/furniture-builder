@@ -291,10 +291,74 @@ const saved =
     return r;
   };
 
-export async function saveDesign(d: Design, database = db): Promise<void> {
-  await database.designs.put({ id: d.id, name: d.name, updatedAt: d.updatedAt, design: d });
-  savedRows('designs', [d.id]);
+/** Why an open document was not written over its row (audit 2026-12-24, P1-21). */
+export class SaveClash extends Error {
+  constructor(readonly reason: 'changed' | 'deleted') {
+    super(`save clash: ${reason}`);
+  }
 }
+
+/** What this tab knows of the stored rows, by `<table>:<id>`: the rows it saw, and the `updatedAt` of its own writes. */
+interface TabRows {
+  seen: Set<string>;
+  own: Map<string, Set<string>>;
+}
+const tabRows = new WeakMap<Database, TabRows>();
+function rowsOf(database: Database): TabRows {
+  let r = tabRows.get(database);
+  if (!r) tabRows.set(database, (r = { seen: new Set(), own: new Map() }));
+  return r;
+}
+const sawRows = (table: 'designs' | 'projects', ids: Iterable<string>, database: Database) => {
+  for (const id of ids) rowsOf(database).seen.add(`${table}:${id}`);
+};
+
+/**
+ * Put a design or project. With `base` (the `updatedAt` it was opened with), the stored row must still be that version,
+ * or one this tab wrote itself; else another tab changed or deleted it, nothing is written and `SaveClash` is thrown.
+ * The check and the write share one transaction, so two tabs cannot pass it together.
+ */
+async function putDocument(
+  table: 'designs' | 'projects',
+  row: StoredDesign | StoredProject,
+  database: Database,
+  base?: string,
+): Promise<void> {
+  const rows = database.table<StoredDesign | StoredProject, string>(table);
+  const key = `${table}:${row.id}`;
+  const { seen, own } = rowsOf(database);
+  // Added before the put, inside the transaction: this tab's next write may start before the put is reported.
+  const put = () => {
+    const mine = own.get(key) ?? new Set<string>();
+    own.set(key, mine.add(row.updatedAt));
+    return rows.put(row);
+  };
+  if (base === undefined) await put();
+  else
+    await database.transaction('rw', rows, async () => {
+      const stored = await rows.get(row.id);
+      if (!stored) {
+        if (seen.has(key)) throw new SaveClash('deleted');
+      } else if (
+        stored.updatedAt !== base &&
+        stored.updatedAt !== row.updatedAt &&
+        !own.get(key)?.has(stored.updatedAt)
+      )
+        throw new SaveClash('changed');
+      await put();
+    });
+  seen.add(key);
+  savedRows(table, [row.id]);
+}
+
+/** `base`: only over the version it was opened with (`putDocument`). */
+export const saveDesign = (d: Design, database = db, base?: string): Promise<void> =>
+  putDocument(
+    'designs',
+    { id: d.id, name: d.name, updatedAt: d.updatedAt, design: d },
+    database,
+    base,
+  );
 
 /**
  * A saved design as a list shows it (G-493): its id, name and date, and the design only when it still validates, so
@@ -319,6 +383,11 @@ export interface ProjectListing {
 
 export async function listDesigns(database = db): Promise<DesignListing[]> {
   const rows = await database.designs.orderBy('updatedAt').reverse().toArray();
+  sawRows(
+    'designs',
+    rows.map((r) => r.id),
+    database,
+  );
   return rows.map(repairTwoFaced).map((r) => ({
     id: r.id,
     name: r.name,
@@ -331,6 +400,7 @@ export async function listDesigns(database = db): Promise<DesignListing[]> {
 export async function loadDesign(id: string, database = db): Promise<Design | undefined> {
   const row = repairTwoFaced(await database.designs.get(id));
   if (!row || validateDesign(row.design).length) return undefined;
+  sawRows('designs', [id], database);
   return row.design;
 }
 
@@ -345,12 +415,21 @@ export const designRows = (database = db): Promise<StoredDesign[]> => database.d
 export const templateRows = (database = db): Promise<StoredTemplate[]> =>
   database.templates.toArray();
 
-export async function saveProject(p: Project, database = db): Promise<void> {
-  await database.projects.put({ id: p.id, name: p.name, updatedAt: p.updatedAt, project: p });
-  savedRows('projects', [p.id]);
-}
+/** `base`: only over the version it was opened with (`putDocument`). */
+export const saveProject = (p: Project, database = db, base?: string): Promise<void> =>
+  putDocument(
+    'projects',
+    { id: p.id, name: p.name, updatedAt: p.updatedAt, project: p },
+    database,
+    base,
+  );
 export async function listProjects(database = db): Promise<ProjectListing[]> {
   const rows = await database.projects.orderBy('updatedAt').reverse().toArray();
+  sawRows(
+    'projects',
+    rows.map((r) => r.id),
+    database,
+  );
   return rows.map(repairTwoFaced).map((r) => ({
     id: r.id,
     name: r.name,
@@ -362,6 +441,7 @@ export async function listProjects(database = db): Promise<ProjectListing[]> {
 export async function loadProject(id: string, database = db): Promise<Project | undefined> {
   const row = repairTwoFaced(await database.projects.get(id));
   if (!row || validateProject(row.project).length) return undefined;
+  sawRows('projects', [id], database);
   return row.project;
 }
 export const deleteProject = (id: string, database = db) =>

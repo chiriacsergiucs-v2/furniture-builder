@@ -323,6 +323,18 @@ export function supabaseBackend(
           }
         : null;
     },
+    async openSharePictures(shareId) {
+      const { data, error } = await sb.rpc('open_share_pictures', { p_id: shareId });
+      // A server without the 20261226 migration has no such function: links work there without pictures (ADR-325).
+      if (error?.code === 'PGRST202') return null;
+      if (error)
+        throw new UserError(
+          error.code === '53400'
+            ? t('This link was opened too many times in the last hour. Try again later.')
+            : said(error),
+        );
+      return (data as { body: unknown }[]).map((r) => r.body);
+    },
     async deleteAccount() {
       const { error } = await sb.rpc('delete_my_account');
       if (error) return { ok: false, error: said(error) };
