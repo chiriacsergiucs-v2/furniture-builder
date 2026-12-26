@@ -546,6 +546,12 @@ export const pictureHolders = (p: Project): { materials: { image?: { id: string 
   // The floor background and the plan picture (ADR-208).
   { materials: p.room?.floor ? [p.room.floor] : [] },
   { materials: p.planPicture ? [{ image: { id: p.planPicture.id } }] : [] },
+  // The project settings' boards: a picture may be used only there.
+  {
+    materials: [p.settings?.body, p.settings?.front, p.settings?.back].filter(
+      (m): m is Material => !!m,
+    ),
+  },
 ];
 
 /**

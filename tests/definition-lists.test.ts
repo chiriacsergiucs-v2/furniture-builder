@@ -176,8 +176,8 @@ describe('definition lists (ADR-307)', () => {
     const { p: p0, ids, a } = room();
     const p = applyBindings(linkItem(p0, ids[0], a));
     const t = templateFromProject(p, 'Kitchen');
-    expect(t.schemaVersion).toBe(TEMPLATE_SCHEMA);
-    expect(TEMPLATE_SCHEMA).toBe(4);
+    expect(t.schemaVersion).toBe(4);
+    expect(TEMPLATE_SCHEMA).toBe(5);
     expect(validateProjectTemplate(JSON.parse(JSON.stringify(t)))).toEqual([]);
     const q = projectFromTemplate(t);
     expect(validateProject(q)).toEqual([]);

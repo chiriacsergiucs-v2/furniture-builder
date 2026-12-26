@@ -1,6 +1,6 @@
 /**
  * The subscriber list every small external-store hook needs (`useSyncExternalStore`): `subscribe` adds a listener and
- * returns its remover, `notify` calls every listener. One place, so the hooks (`useSnap`, `useSolidWalls`, …) share it.
+ * returns its remover, `notify` calls every listener. One place, so the hooks (`createDeviceFlag`, `useRoomMode`, …) share it.
  */
 export function createListeners() {
   const listeners = new Set<() => void>();

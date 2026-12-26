@@ -59,6 +59,8 @@ import {
   num,
   opt,
   useFillSteps,
+  PieceWidthFields,
+  WidthDepthFields,
 } from './fillParts';
 
 type StepId = 'room' | 'walls' | 'mixes' | 'refine';
@@ -475,18 +477,7 @@ function RoomFill({
             options={shapes}
           />
           <div className="wf-grid">
-            <Field
-              label={t('Width')}
-              value={form.width}
-              onChange={set('width')}
-              problem={problem('width')}
-            />
-            <Field
-              label={t('Depth')}
-              value={form.depth}
-              onChange={set('depth')}
-              problem={problem('depth')}
-            />
+            <WidthDepthFields form={form} set={set} problem={problem} />
             <Field
               label={t('Room height')}
               value={form.roomHeight}
@@ -586,18 +577,7 @@ function RoomFill({
             <RefineFields form={form} set={set} problem={problem} />
           ) : (
             <div className="wf-grid">
-              <Field
-                label={t('Min piece width')}
-                value={form.minWidth}
-                onChange={set('minWidth')}
-                problem={problem('minWidth')}
-              />
-              <Field
-                label={t('Max piece width')}
-                value={form.maxWidth}
-                onChange={set('maxWidth')}
-                problem={problem('maxWidth')}
-              />
+              <PieceWidthFields form={form} set={set} problem={problem} />
               <Field
                 label={t('Tall cabinet height')}
                 value={form.tallHeight}

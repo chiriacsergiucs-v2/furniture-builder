@@ -483,7 +483,7 @@ No screen of their own; each line states its ADR's title.
 - **Clean break** — Rebuilt from zero, no data from the previous app (ADR-001)
 - **Verification and process** — Core unit tests plus seeded fuzz; find-it acceptance in Vitest and jsdom, with a browser script as a flag; light acceptance; the gaps ledger; smallest-slice process (ADR-015, ADR-016, ADR-066, ADR-082, ADR-108, ADR-201, ADR-224)
 - **CI** — Parallel jobs, test shards, docs-only runs, caches, a deploy that waits on CI, incremental type-checking (ADR-197, ADR-220)
-- **Catalog feed** — A scheduled search-and-extract job with a local PDF extractor, gated by a pull request (ADR-029, ADR-052)
+- **Catalog feed** — A scheduled search-and-extract job, gated by a pull request (ADR-029, ADR-052)
 - **Backend choice** — Backend, sign-in provider and database (ADR-127); secure sessions, content security policy and online requests (ADR-131, ADR-233)
 - **Architecture** — Lint-enforced layer boundaries (ADR-219); persistence behind the store (ADR-223); a viewer free of UI imports (ADR-230); room and seating sizing rules in core (ADR-232); a simpler design store (ADR-231); stable diagnostic codes (ADR-225); nesting as an internal module with golden layouts (ADR-228); saved rows validated before duplicating (ADR-227); one commit path for project changes (ADR-226)
 - **Performance** — Memoised placed pieces (ADR-221); split bundle with lazy pages (ADR-222); shared viewer materials and merged panel edges (ADR-238); language dictionary loaded before the app, Russian lazy for English (ADR-229)
@@ -518,7 +518,7 @@ src/ui        React UI: front elevation, inspector, parts/hardware/checks, dialo
 src/viewer    lazy three.js preview, render and AR
 src/shared    code the UI and the viewer both import
 supabase      backend functions (assistant) and setup
-tools         catalog extractor and find-it acceptance scripts
+tools         find-it acceptance scripts
 tests         core, fuzz and storage tests
 docs          backlog (single ledger), ADRs (docs/adr, docs/adr-done), product context, UI design
 scripts       docs check (ADRs, index, ids)

@@ -396,10 +396,25 @@ export const ru_core = {
   '3D models need template schemaVersion {v}': 'Для 3D-моделей нужен шаблон schemaVersion {v}',
   'Seller items need template schemaVersion {v}':
     'Для товаров продавца нужен шаблон schemaVersion {v}',
+  'Hobs need template schemaVersion {v}': 'Для варочных панелей нужен шаблон schemaVersion {v}',
+  'Common tops and bottoms need template schemaVersion {v}':
+    'Для общих крышек и днищ нужен шаблон schemaVersion {v}',
+  'Shared sides need template schemaVersion {v}':
+    'Для общих боковин нужен шаблон schemaVersion {v}',
+  'Worktop joints need template schemaVersion {v}':
+    'Для соединений столешниц нужен шаблон schemaVersion {v}',
+  'Project settings need template schemaVersion {v}':
+    'Для настроек проекта нужен шаблон schemaVersion {v}',
+  'The saw kerf needs template schemaVersion {v}':
+    'Для ширины пропила нужен шаблон schemaVersion {v}',
   'Invalid template connection': 'Неверное соединение в шаблоне',
   'Invalid template run handle': 'Неверная ручка ряда в шаблоне',
   'Invalid template sink': 'Неверная мойка в шаблоне',
   'Invalid template run request': 'Неверная деталь ряда в шаблоне',
+  'Invalid template hob': 'Неверная варочная панель в шаблоне',
+  'Invalid template common top or bottom': 'Неверная общая крышка или дно в шаблоне',
+  'Invalid template shared sides': 'Неверные общие боковины в шаблоне',
+  'Invalid template worktop joint': 'Неверное соединение столешниц в шаблоне',
   'Invalid template 3D model': 'Неверная 3D-модель в шаблоне',
   'Invalid run-part recipe': 'Неверные настройки деталей ряда',
   'The template cannot be used: {why}': 'Шаблон нельзя использовать: {why}',

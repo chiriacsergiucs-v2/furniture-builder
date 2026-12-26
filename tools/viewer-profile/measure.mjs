@@ -2,7 +2,7 @@
 // and frame time (requestAnimationFrame deltas), idle and while the view is orbited. A MEASUREMENT, not a budget: it
 // asserts only that the numbers were read (non-zero). Draw calls are counted by wrapping the WebGL draw functions before
 // the page's scripts run; the view renders on demand, so the idle window draws nothing and the orbit window is the load (no hook in the app), so the count matches renderer.info.render.calls for the main passes.
-//   pnpm build && pnpm exec vite preview --port 4173 &  node tools/viewer-profile/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
+//   pnpm build && pnpm exec vite preview --port 4173 &  node tools/viewer-profile/measure.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Numbers depend on the GPU: a sandbox without one uses software WebGL and reads far slower than a phone or laptop.
 import { launchBrowser, previewUrl, outDir, makeChecker } from '../lib/harness.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
