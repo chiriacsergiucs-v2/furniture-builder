@@ -645,6 +645,7 @@ export function PlanModels({
             }}
           >
             <rect x={b.x} y={b.z} width={b.w} height={b.d} />
+            <line className="front-casing" x1={x1} y1={z1} x2={x2} y2={z2} />
             <line className="front" x1={x1} y1={z1} x2={x2} y2={z2} />
             <text
               x={boxCentre(b).x}

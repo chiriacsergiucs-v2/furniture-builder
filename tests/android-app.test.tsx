@@ -149,6 +149,34 @@ describe('the row that adjusts the selection', () => {
   });
 });
 
+describe('corner wing sizes and heights (audit N1, N6)', () => {
+  it('a corner’s side-wall wing takes its width from the depth', () => {
+    act(() => m.useDesign.getState().load(m.templates.find((d) => d.id === 'corner-l')!.create()));
+    const { model } = m.useDesign.getState();
+    const wing = model.spaces.find((s) => s.view === 'side')!;
+    expect(wing.box.d).not.toBe(wing.box.w);
+    expect(m.sizeOfSpace(model, wing.nodeId, 'x')).toBe(wing.box.d);
+    expect(m.sizeOfSpace(model, wing.nodeId, 'y')).toBe(wing.box.h);
+  });
+  it('lowering a hung piece past the floor changes nothing and says why', () => {
+    let p = m.newProject('Kitchen');
+    const item = m.makeItem(p, m.templates.find((d) => d.id === 'wall-cabinet')!.create());
+    p = { ...p, items: [{ ...item, placement: { kind: 'wall', height: 5 } }] };
+    act(() => {
+      m.useDesign.getState().openProject(p);
+      m.useDesign.setState({ selectedItemIds: [item.id], notice: null });
+    });
+    render(<m.AdjustBar />);
+    fireEvent.click(screen.getByRole('button', { name: /up and down change the height/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Lower by/ }));
+    expect(m.useDesign.getState().project!.items[0].placement).toEqual({
+      kind: 'wall',
+      height: 5,
+    });
+    expect(m.useDesign.getState().notice).toBeTruthy();
+  });
+});
+
 describe('Back', () => {
   it('closes the nearest thing first, and leaves the app to Android on Projects', () => {
     const step = () => act(() => m.backStep()?.());

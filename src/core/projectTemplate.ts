@@ -67,7 +67,7 @@ type KeptItemFields = Pick<ProjectItem, KeptItemKey> & { templateRef?: ProjectIt
  * A piece's locks (ADR-095, ADR-122, ADR-171, ADR-211), template reference (ADR-124), library origin and back cut-outs
  * (ADR-205) as copies (ADR-324). The cut-outs name room features, so they are kept only with the room.
  */
-export function keptItemFields(from: KeptItemFields, withRoom: boolean): KeptItemFields {
+function keptItemFields(from: KeptItemFields, withRoom: boolean): KeptItemFields {
   return {
     ...Object.fromEntries(LOCK_FLAGS.filter((k) => from[k]).map((k) => [k, true])),
     ...(from.sizeLocks?.length ? { sizeLocks: [...from.sizeLocks] } : {}),
@@ -456,25 +456,25 @@ export function templateFromProject(
       p.items.some((i) => needsKeptVersion(fromProject(i), withRoom))
         ? EXTRAS_6_SINCE
         : hobs.length ||
-      common.length ||
-      sharedSides.length ||
-      worktopJoints.length ||
-      settings ||
-      ownKerf
-        ? JOINED_SINCE
-        : lists
-          ? LISTS_SINCE_T
-          : runHandles.length ||
-              sinks.length ||
-              runRequests.length ||
-              connections?.some((c) => c.kind) ||
-              models.length ||
-              zoned ||
-              p.sellerItems?.length
-            ? RUN_EXTRAS_SINCE
-            : variables || connections?.length || bound
-              ? VARS_SINCE
-              : 1,
+            common.length ||
+            sharedSides.length ||
+            worktopJoints.length ||
+            settings ||
+            ownKerf
+          ? JOINED_SINCE
+          : lists
+            ? LISTS_SINCE_T
+            : runHandles.length ||
+                sinks.length ||
+                runRequests.length ||
+                connections?.some((c) => c.kind) ||
+                models.length ||
+                zoned ||
+                p.sellerItems?.length
+              ? RUN_EXTRAS_SINCE
+              : variables || connections?.length || bound
+                ? VARS_SINCE
+                : 1,
     id: newId(),
     name,
     description: opts.description ?? '',
@@ -623,9 +623,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
   const planned = {
     ...withSettings,
     runParts: planRuns(withSettings, {
-      sidesOf: keyPieces(
-        namedRunKeys({ worktopJoints: joined.worktopJoints, ...keptExtras }),
-      ),
+      sidesOf: keyPieces(namedRunKeys({ worktopJoints: joined.worktopJoints, ...keptExtras })),
     }).parts,
   };
   // Bound sizes take their variables' values at once (ADR-166).

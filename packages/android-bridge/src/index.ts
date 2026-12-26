@@ -39,7 +39,7 @@ export interface Device {
  * What the phone says itself when a save ends after Android dropped the page, in the app's language; `{name}` in
  * `saved` is the file's name.
  */
-export interface SaveWords {
+interface SaveWords {
   saved: string;
   failed: string;
 }

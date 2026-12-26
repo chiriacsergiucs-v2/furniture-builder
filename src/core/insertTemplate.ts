@@ -9,12 +9,7 @@
 import { newId } from './design';
 import { boardsChanged, constructionChanged } from './pieceLocks';
 import { placedBounds } from './projectPlace';
-import {
-  type DefinitionList,
-  type Project,
-  type ProjectItem,
-  type RunPart,
-} from './projectDoc';
+import { type DefinitionList, type Project, type ProjectItem, type RunPart } from './projectDoc';
 import { withSettings } from './projectSettings';
 import {
   keyPieces,

@@ -221,7 +221,7 @@ describe('signed in (ADR-130, ADR-137, ADR-139, ADR-142)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('Account › Trash lists a deleted item with days left; Restore brings it back (G-279)', async () => {
+  it('Account › Recently deleted in account lists a deleted item with days left; Restore brings it back (G-279)', async () => {
     const d = templates[0].create();
     await saveDesign(d);
     const u = await signIn();
@@ -229,7 +229,7 @@ describe('signed in (ADR-130, ADR-137, ADR-139, ADR-142)', () => {
     const rid = (await client.remoteIdOf('designs', d.id))!;
     await (await client.getBackend()).trashRecord(rid, true);
     await u.click(screen.getByRole('button', { name: /^Account/ }));
-    expect(await dlg().findByText('Trash')).toBeTruthy();
+    expect(await dlg().findByText('Recently deleted in account')).toBeTruthy();
     expect(dlg().getByText(/7 days left/)).toBeTruthy();
     await u.click(dlg().getByRole('button', { name: `Restore ${d.name}` }));
     expect(

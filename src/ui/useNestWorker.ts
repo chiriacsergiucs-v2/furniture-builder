@@ -24,17 +24,20 @@ export function useNestWorker() {
     if (busy.current) stop();
   }, [stop]);
 
-  const run = useCallback((jobs: NestJob[], done: (msg: NestResponse) => void) => {
-    if (busy.current) stop();
-    const id = ++req.current;
-    const finish = (msg: NestResponse) => {
-      if (msg.id !== id || id !== req.current) return;
-      busy.current = false;
-      done(msg);
-    };
-    busy.current = true;
-    postNestJobs(id, jobs, () => (worker.current ??= createNestWorker()), stop, finish);
-  }, [stop]);
+  const run = useCallback(
+    (jobs: NestJob[], done: (msg: NestResponse) => void) => {
+      if (busy.current) stop();
+      const id = ++req.current;
+      const finish = (msg: NestResponse) => {
+        if (msg.id !== id || id !== req.current) return;
+        busy.current = false;
+        done(msg);
+      };
+      busy.current = true;
+      postNestJobs(id, jobs, () => (worker.current ??= createNestWorker()), stop, finish);
+    },
+    [stop],
+  );
 
   useEffect(() => stop, [stop]);
 

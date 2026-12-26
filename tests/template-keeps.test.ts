@@ -4,7 +4,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { connect, isConnected } from '../src/core/connections';
 import { templates } from '../src/core/design';
 import { insertTemplate, keptVariables } from '../src/core/insertTemplate';
-import { makeItem, newProject, validateProject, type Project } from '../src/core/project';
+import {
+  makeItem,
+  newProject,
+  planRuns,
+  runPartKey,
+  validateProject,
+  type Project,
+} from '../src/core/project';
 import {
   projectFromTemplate,
   TEMPLATE_RUN_EXTRAS,
@@ -245,5 +252,96 @@ describe('run handles and sinks in templates (ADR-204)', () => {
     expect(rh.id).not.toBe('rh1');
     expect(p.sinks![1].baseId).toBe(res.ids[0]);
     expect(p.sinks![1].id).not.toBe('sk1');
+  });
+});
+
+describe('templates keep the rest of the project (ADR-324)', () => {
+  const column = {
+    id: 'column',
+    kind: 'obstacle' as const,
+    label: 'Column',
+    wall: null,
+    from: 0,
+    x: 3000,
+    z: 2000,
+    width: 300,
+    depth: 300,
+    sill: 0,
+    height: 2500,
+  };
+  const hinge = { seller: 'regency', id: 'H-1', name: 'Hinge', quantity: 2 };
+  function full(): Project {
+    const p = row('base-door', 'base-door');
+    const items: Project['items'] = [
+      {
+        ...p.items[0],
+        locked: true,
+        sizeLocks: ['width'],
+        boardsLocked: true,
+        ref: { overrides: { plinthHeight: 100 } },
+        libraryId: 'lib-1',
+        backCuts: ['column'],
+        zones: { lyingDown: true },
+        list: { id: 'list-1' },
+      },
+      p.items[1],
+    ];
+    const room = {
+      height: 2600,
+      outline: [
+        [0, 0],
+        [4000, 0],
+        [4000, 3000],
+        [0, 3000],
+      ] as [number, number][],
+      features: [column],
+    };
+    const withItems: Project = { ...p, items, room };
+    const runParts = planRuns(withItems).parts;
+    const top = runPartKey(runParts.find((r) => r.kind === 'worktop')!);
+    return {
+      ...withItems,
+      runParts,
+      worktopEdges: [{ key: top, kind: 'rounded', size: 20 }],
+      runProducts: { [top]: { seller: 'regency', id: 'W-1', name: 'Worktop', per: 1 } },
+      groups: [{ id: 'g1', name: 'Run', itemIds: items.map((i) => i.id) }],
+      definitionLists: [{ id: 'list-1', name: 'Oak', values: {} }],
+      sellerItems: [hinge],
+    };
+  }
+
+  it('a project made from the template has them all, on the new piece ids', () => {
+    const tpl = templateFromProject(full(), 'Kitchen', { includeRoom: true });
+    expect(tpl.schemaVersion).toBe(TEMPLATE_SCHEMA);
+    expect(validateProjectTemplate(tpl)).toEqual([]);
+    const p = projectFromTemplate(tpl);
+    expect(validateProject(p)).toEqual([]);
+    const ids = p.items.map((i) => i.id);
+    expect(p.items[0]).toMatchObject({
+      locked: true,
+      sizeLocks: ['width'],
+      boardsLocked: true,
+      ref: { overrides: { plinthHeight: 100 } },
+      libraryId: 'lib-1',
+      backCuts: ['column'],
+    });
+    expect(p.groups).toEqual([{ id: expect.any(String), name: 'Run', itemIds: ids }]);
+    const top = p.worktopEdges![0].key;
+    expect(p.worktopEdges![0]).toMatchObject({ kind: 'rounded', size: 20 });
+    for (const id of ids) expect(top).toContain(id);
+    expect(p.runProducts![top]).toMatchObject({ id: 'W-1' });
+    expect(p.runParts!.map(runPartKey)).toContain(top);
+  });
+
+  it('an insert keeps zones, the definition list and seller items', () => {
+    const tpl = templateFromProject(full(), 'Kitchen', { includeRoom: true });
+    const target: Project = { ...row('base-door'), sellerItems: [hinge] };
+    const res = insertTemplate(target, tpl);
+    const piece = res.project.items.find((i) => i.id === res.ids[0])!;
+    expect(piece.zones).toEqual({ lyingDown: true });
+    expect(res.project.definitionLists).toEqual([{ id: piece.list!.id, name: 'Oak', values: {} }]);
+    expect(res.project.sellerItems).toEqual([{ ...hinge, quantity: 4 }]);
+    // The project has no such room feature: the back cut-out is left out.
+    expect(piece.backCuts).toBeUndefined();
   });
 });

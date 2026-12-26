@@ -113,30 +113,36 @@ describe.each(WIDTHS)('fill the room at %ipx (find-it, ADR-173)', (width) => {
   });
 });
 
-describe.each(WIDTHS)(
-  'fill the room, island then another shape, at %ipx (audit P1-53)',
-  (width) => {
-    it('the island tick is neither shown nor sent for a shape that is not a rectangle', async () => {
-      const { user } = await renderApp(width);
-      await user.click(screen.getByLabelText('More'));
-      await user.click(await screen.findByRole('button', { name: /New…/ }));
-      const start = await screen.findByRole('dialog', { name: 'Start something new' });
-      await user.click(within(start).getByRole('button', { name: /^Fill the room/ }));
-      const dlg = await screen.findByRole('dialog', { name: 'Fill the room' });
-      await user.click(within(dlg).getByRole('button', { name: 'Next' }));
-      await user.click(within(dlg).getByRole('button', { name: 'Show suggestions' }));
-      await user.click(within(dlg).getAllByRole('button', { name: 'Refine' })[0]);
-      const island = () =>
-        within(dlg).getByRole('checkbox', { name: 'Add an island' }) as HTMLInputElement;
-      await user.click(island());
-      await user.click(step(dlg, 'Fill the room steps', 'Room'));
-      await user.click(within(dlg).getByRole('radio', { name: 'L' }));
-      await user.click(step(dlg, 'Fill the room steps', 'Refine'));
-      expect(island().checked).toBe(false);
-      expect(within(dlg).queryByLabelText('Walkway width')).toBeNull();
-      await user.click(within(dlg).getByRole('button', { name: 'Suggest again' }));
-      // Suggestions show: no island error kept the user on Refine.
-      expect((await within(dlg).findAllByText('Suggested room mixes')).length).toBeGreaterThan(0);
-    });
-  },
-);
+describe.each(WIDTHS)('fill the room, island then another shape, at %ipx (G-738)', (width) => {
+  it('the island tick stays, with its walkway, for an L-shaped room', async () => {
+    const { user } = await renderApp(width);
+    await user.click(screen.getByLabelText('More'));
+    await user.click(await screen.findByRole('button', { name: /New…/ }));
+    const start = await screen.findByRole('dialog', { name: 'Start something new' });
+    await user.click(within(start).getByRole('button', { name: /^Fill the room/ }));
+    const dlg = await screen.findByRole('dialog', { name: 'Fill the room' });
+    await user.click(within(dlg).getByRole('button', { name: 'Next' }));
+    await user.click(within(dlg).getByRole('button', { name: 'Show suggestions' }));
+    await user.click(within(dlg).getAllByRole('button', { name: 'Refine' })[0]);
+    const island = () =>
+      within(dlg).getByRole('checkbox', { name: 'Add an island' }) as HTMLInputElement;
+    await user.click(island());
+    await user.click(step(dlg, 'Fill the room steps', 'Room'));
+    await user.click(within(dlg).getByRole('radio', { name: 'L' }));
+    // A larger room than the default: runs on all six walls still leave the walkway round an island.
+    for (const [label, mm] of [
+      [/^Width/, '6000'],
+      [/^Depth/, '5000'],
+    ] as const) {
+      await user.clear(within(dlg).getByRole('textbox', { name: label }));
+      await user.type(within(dlg).getByRole('textbox', { name: label }), mm);
+    }
+    await user.click(step(dlg, 'Fill the room steps', 'Refine'));
+    expect(island().checked).toBe(true);
+    expect(island().disabled).toBe(false);
+    await user.type(within(dlg).getByLabelText('Walkway width'), '900');
+    await user.click(within(dlg).getByRole('button', { name: 'Suggest again' }));
+    // Suggestions show with an island: no island error kept the user on Refine.
+    expect((await within(dlg).findAllByText(/^Island: /)).length).toBeGreaterThan(0);
+  });
+});

@@ -20,7 +20,9 @@ describe.each(WIDTHS)('New-piece wizard at %ipx (find-it, ADR-191)', (width) => 
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });
 
     // 7: the untouched Type section hints, not an error; 4: the button names the first type; 13: types are radios.
-    expect(within(wiz).getByText('Choose a construction type.').className).toContain('hint');
+    expect(
+      within(section(wiz, 'Type')).getByText('Choose a construction type.').className,
+    ).toContain('hint');
     expect(within(wiz).getByRole('button', { name: 'Use Cabinet (closed box)' })).toBeTruthy();
     const types = within(wiz).getByRole('radiogroup', { name: 'Construction type' });
     expect(within(types).getAllByRole('radio').length).toBeGreaterThanOrEqual(7);
@@ -44,7 +46,9 @@ describe.each(WIDTHS)('New-piece wizard at %ipx (find-it, ADR-191)', (width) => 
     await user.clear(widthBox);
     await user.type(widthBox, 'abc[Tab]');
     expect(
-      within(section(wiz, 'Size')).getAllByText('Width must be a whole number from 200 to 3000 mm.'),
+      within(section(wiz, 'Size')).getAllByText(
+        'Width must be a whole number from 200 to 3000 mm.',
+      ),
     ).toHaveLength(1);
     expect(within(wiz).queryByText(/is too small for/)).toBeNull();
     expect(within(wiz).getByText('Fix the marked fields.')).toBeTruthy();

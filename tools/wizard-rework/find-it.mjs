@@ -145,7 +145,6 @@ try {
       check('the piece is created and the wizard closes', (await wiz.count()) === 0);
     });
   }
-
 } finally {
   await browser.close();
 }

@@ -233,14 +233,19 @@ describe('Fill the room Refine: island (ADR-210, G-342)', () => {
     expect(checkRoom(input(rect())).map((d) => d.code)).not.toContain('room-island');
   });
 
-  it('rectangle rooms only', () => {
+  it('an L room takes an island too: inside the room, no errors (G-738)', () => {
+    const room = lRoom();
     expect(isRectangle(rect())).toBe(true);
-    expect(isRectangle(lRoom())).toBe(false);
-    const ds = checkRoom({ ...input(lRoom(), { island: { walkway: 1000 } }), walls: [0] });
-    expect(ds.map((d) => d.message)).toContain('An island needs a rectangle room.');
-    // ADR-296: the room wording has its own code, severity unchanged.
-    const rd = ds.find((d) => d.message === 'An island needs a rectangle room.')!;
-    expect([rd.code, rd.severity]).toEqual(['room-island-not-rectangle', 'error']);
+    expect(isRectangle(room)).toBe(false);
+    const withIsland = input(room, { island: { walkway: 900 } });
+    expect(checkRoom(withIsland).filter((d) => d.code.startsWith('room-island'))).toEqual([]);
+    const r = suggestRoomMixes(withIsland);
+    expect(r.problems.filter((p) => p.severity === 'error')).toEqual([]);
+    expect(r.mixes.length).toBeGreaterThan(0);
+    for (const m of r.mixes) {
+      expect(m.island).toBeTruthy();
+      expect(m.model.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    }
   });
 
   it('too small a room for the walkway is the error the ADR names', () => {
