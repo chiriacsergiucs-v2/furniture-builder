@@ -63,8 +63,7 @@ export const useTemplates = create<TemplatesState>((set, get) => ({
 
 // Restore, share links and account sync write rows directly: a list already read follows them.
 onSavedTable('templates', async () => {
-  if (useTemplates.getState().loaded)
-    useTemplates.setState({ locals: await listTemplates() });
+  if (useTemplates.getState().loaded) useTemplates.setState({ locals: await listTemplates() });
 });
 
 /** Save a template editor draft as the template's next revision: one save, one revision (ADR-096, ADR-195). */

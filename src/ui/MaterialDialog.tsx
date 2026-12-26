@@ -75,9 +75,7 @@ function partRows(d: Design) {
     const name = n > 1 ? `${tr(p.label)} (${n})` : tr(p.label);
     return {
       id: p.id,
-      label: m
-        ? `${name} — ${t('{name}, {t} mm', { name: tr(m.name), t: m.thickness })}`
-        : name,
+      label: m ? `${name} — ${t('{name}, {t} mm', { name: tr(m.name), t: m.thickness })}` : name,
       materialId: p.materialId,
     };
   });
