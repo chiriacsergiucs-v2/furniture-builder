@@ -3,7 +3,7 @@ name: maker
 description: Pick the right subagent(s) from .claude/agents/ for a task or for each task of a goal file, record the pick in the goal file, or brief, run and verify a single task in the main session. Use when the user says "maker", "/maker", "pick an agent for X", "delegate X to an agent" or "brief the agents". Do not use when the work is one file, a typo, a config line or a lookup (do it directly), or when a health-* skill already covers the task (use that skill).
 ---
 
-# Maker — pick and brief subagents
+# Maker — pick the agent
 
 Source: user request 2026-11-22 ("save it as a skill named maker"), compiled with APL from the _Orchestration_ rules in
 CLAUDE.md. Test question and PR notice added on user request 2026-11-22 ("ask the user if tests are to be done, or
@@ -17,38 +17,27 @@ Merged 2026-12-23 with the personal `maker` skill (`ai-config`, `skills/personal
   runner briefs and verifies.
 - **Single task** (anything else): pick, brief, run and verify with _Procedure_ below.
 
-## Objective
+## One agent inventory per run
 
-Pick the right subagent(s) from `.claude/agents/` for the task, write each one a full brief, run it, and verify its
-result yourself. You are the orchestrator; the agent does the multi-file work.
+Use Builder's preloaded agent filenames and model hints to locate candidates. The index may be partial. Verify eligibility from agent definitions. Never rebuild project context here.
 
-Inputs:
+Reuse the inventory only within the same run and checkout. Cover all declared agent sources, starting with `.claude/agents/`. Check for added, removed or edited agents, including uncommitted changes. Drop removed entries. Extract frontmatter for missing, changed or uncertain entries in one local pass. With no inventory, scan all declared sources once. For Markdown agents:
 
-- `<task>`: the user's request.
-- `<mode>`: normal, `ff` or `auto` (the user's mode word for this request; normal when none).
+```sh
+awk '
+  FNR == 1 { header = ($0 ~ /^---[[:space:]]*$/); print FILENAME; next }
+  header && /^---[[:space:]]*$/ { header = 0 }
+  header { print }
+' .claude/agents/*.md
+```
 
-## Context
+Keep name, description, tools, model and source in session for the caller and all tasks. Inspect missing or ambiguous metadata directly. Read full instructions only for shortlisted agents. Recheck availability, pins and scope before reusing a pick. Use shell tools to expand paths and detect overlap, including new files. Do not start scouts per task, source or flow.
 
-Repo: `chiriacsergiucs-v2/furniture-builder`, a phone-first offline PWA (React 19, TypeScript strict, Zustand, three.js
-lazy, Dexie, no backend except the opt-in `supabase/`). The agent files come from another stack
-(`maslennikov-ig/claude-code-orchestrator-kit`).
+## Pick once per task
 
 ## Agent map (pick by task)
 
-- Bugs: `bug-hunter` (find) → `bug-fixer` (fix approved priorities), via the `health-bugs` skill
-- Security: `security-scanner` → `vulnerability-fixer`, via `health-security`
-- Dependencies: `dependency-auditor` → `dependency-updater`, via `health-deps`
-- Dead code: `dead-code-hunter` → `dead-code-remover`, via `health-cleanup`
-- Duplicates: `reuse-hunter` → `reuse-fixer`, via `health-reuse`
-- Tests: `test-writer`
-- UI quality: `accessibility-tester`; `mobile-responsiveness-tester` → `mobile-fixes-implementer`; `performance-optimizer`
-- Review and diagnosis: `code-reviewer`; `problem-investigator`
-- Types: `typescript-types-specialist`
-- Docs: `technical-writer`
-- CI/CD (GitHub Actions only): `deployment-engineer`
-- Backend (`supabase/` only): `supabase-auditor`, `supabase-fixer`, `database-architect`
-- Refactor (only when the user asked for one, ADR-016): `code-structure-refactorer`
-- New agents or skills: `meta-agent-v3`, `skill-builder-v2`
+## Routing
 
 From `affaan-m/everything-claude-code` (`.claude/agents/ecc/`, user 2026-11-26, N383; pick by name, never by default):
 
