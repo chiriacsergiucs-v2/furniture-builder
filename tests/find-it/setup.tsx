@@ -94,11 +94,9 @@ afterEach(() => {
  * default; the old side stays reachable from More, so it stays tested by explicit opt-in until the user decides which
  * side stays (MU-26 to MU-28). The canvas editor's flag went when the two phone editors became one (ADR-312).
  * - `catalogFinder`: the grouped catalog page in place of the catalog finder (ADR-291).
- * - `newWizard`: the step-by-step New-piece wizard in place of the one form (ADR-310).
  */
 const OLD_SIDE = {
   catalogFinder: 'fb:catalogFinder',
-  newWizard: 'fb:newWizard',
 } as const;
 export type OldSide = keyof typeof OLD_SIDE;
 

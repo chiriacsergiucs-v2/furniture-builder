@@ -7,17 +7,14 @@ import { renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('disabled reasons are visible text at %ipx (F-04)', (width) => {
   it('the wizard says why Create piece is off', async () => {
-    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });
     await user.click(within(wiz).getByRole('radio', { name: /Cabinet \(closed box\)/ }));
-    await user.click(within(wiz).getByRole('button', { name: 'Next' }));
     const box = within(wiz).getByRole('textbox', { name: /^Width/ });
     await user.clear(box);
     await user.type(box, 'abc[Tab]');
-    const rail = within(wiz).getByRole('list', { name: 'Wizard steps' });
-    await user.click(within(rail).getByRole('button', { name: 'Review' }));
     const create = within(wiz).getByRole('button', { name: 'Create piece' }) as HTMLButtonElement;
     expect(create.disabled).toBe(true);
     expect(within(wiz).getByText('Fix the problems listed under Checks first')).toBeTruthy();

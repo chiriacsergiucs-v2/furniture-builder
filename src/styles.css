@@ -4172,19 +4172,6 @@ button.tile:hover {
     padding-left: var(--s-4);
     padding-right: var(--s-4);
   }
-  /* The New-piece wizard's footer, two rows on a phone (ADR-194): Back | Next first, the defaults button full width under them. The DOM order
-     (Back, defaults, Next) stays (ADR-118). */
-  .wz-footer {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wz-footer .wz-spacer {
-    display: none;
-  }
-  .wz-footer .wz-defaults {
-    order: 1;
-    grid-column: 1 / -1;
-  }
   .wz-body {
     grid-template-columns: minmax(0, 1fr);
   }
