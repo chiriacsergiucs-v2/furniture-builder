@@ -206,6 +206,9 @@ importers:
       '@fontsource/fira-sans-condensed':
         specifier: 5.3.1
         version: 5.3.1
+      '@furniture-builder/android-bridge':
+        specifier: workspace:*
+        version: link:packages/android-bridge
       '@furniture-builder/i18n':
         specifier: workspace:*
         version: link:packages/i18n
@@ -318,6 +321,25 @@ importers:
       workbox-window:
         specifier: 7.4.1
         version: 7.4.1
+
+  packages/android-bridge:
+    dependencies:
+      '@capacitor/android':
+        specifier: 9.2.1
+        version: 9.2.1(@capacitor/core@9.2.1)
+      '@capacitor/core':
+        specifier: 9.2.1
+        version: 9.2.1
+    devDependencies:
+      '@types/node':
+        specifier: 24.19.5
+        version: 24.19.5
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@7.3.8(@types/node@24.19.5)(terser@5.51.4))
 
   packages/i18n:
     devDependencies:
@@ -882,6 +904,14 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@capacitor/android@9.2.1':
+    resolution: {integrity: sha512-6U/jg0N04i8FUIYlUOOp6020K4jQm5d57Vv+cq45bdNlMtQ9EbtXBJ2Jt3N+FKMnujU85z1zvo5OReLCApoXmQ==}
+    peerDependencies:
+      '@capacitor/core': ^9.2.0
+
+  '@capacitor/core@9.2.1':
+    resolution: {integrity: sha512-yckk7ImcP0zO3Ic9bK1SMx32YN8l86Hkfd69a5jBYtwPjfjjsEWrk37vukJLw/15jrUyKkbSvEZ5IHxbXPO8+w==}
 
   '@dimforge/rapier3d-compat@0.12.0':
     resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
@@ -2424,10 +2454,6 @@ packages:
   lodash.debounce@4.0.8:
     resolution: {integrity: sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==}
 
-  lru-cache@11.5.3:
-    resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
-    engines: {node: 20 || >=22}
-
   lru-cache@11.6.6:
     resolution: {integrity: sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==}
     engines: {node: 20 || >=22}
@@ -3959,6 +3985,14 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@capacitor/android@9.2.1(@capacitor/core@9.2.1)':
+    dependencies:
+      '@capacitor/core': 9.2.1
+
+  '@capacitor/core@9.2.1':
+    dependencies:
+      tslib: 2.8.1
 
   '@dimforge/rapier3d-compat@0.12.0': {}
 
@@ -5517,8 +5551,6 @@ snapshots:
 
   lodash.debounce@4.0.8: {}
 
-  lru-cache@11.5.3: {}
-
   lru-cache@11.6.6: {}
 
   lru-cache@5.1.1:
@@ -5624,7 +5656,7 @@ snapshots:
 
   path-scurry@3.0.0:
     dependencies:
-      lru-cache: 11.5.3
+      lru-cache: 11.6.6
       minipass: 7.1.3
 
   pathe@2.0.3: {}

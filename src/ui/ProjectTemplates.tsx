@@ -1,4 +1,3 @@
-import { downloadBlob } from '../shared/download';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   projectFromTemplate,
@@ -19,6 +18,7 @@ import { Dialog } from './Dialogs';
 import { RowButton, Toggle } from './controls';
 import { Icon } from './icons';
 import { t } from '@furniture-builder/i18n';
+import { saveFile } from '../shared/platform';
 
 /** A failed write keeps the name and room choice available for retry (ADR-200). */
 function TemplateNameDialog({
@@ -332,9 +332,10 @@ export function ProjectTemplateList({
                     onClick={() =>
                       void run(async () => {
                         const file = await projectTemplateFile(pt);
-                        downloadBlob(
+                        await saveFile(
                           `${pt.name}.project-template.json`,
-                          new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }),
+                          JSON.stringify(file, null, 2),
+                          'application/json',
                         );
                       }, t('The project template could not be exported.'))
                     }

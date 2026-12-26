@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { platform } from '../../shared/platform';
 import { useUi } from '../../store/uiStore';
 import { PrintAssembly } from '../Assembly';
 import { PrintClient } from '../PrintClient';
@@ -19,7 +20,10 @@ export function PrintHost() {
       setClientReady(false);
       setPrinting(false);
     };
-    window.addEventListener('afterprint', done, { once: true });
+    const own = platform().printPage;
+    let gone = false;
+    // The Android app says itself when the print screen closed; its WebView would say so after the first preview.
+    if (!own) window.addEventListener('afterprint', done, { once: true });
     // Wait for fonts: the Romanian glyphs (ș, ț, ă) load on first use, i.e. only when the print sheet appears.
     const glyphs = ['400', '500', '600'].map((w) =>
       document.fonts.load(`${w} 1em Barlow`, 'șțăîâȘȚĂÎÂ'),
@@ -29,9 +33,11 @@ export function PrintHost() {
       void Promise.all(glyphs)
         .then(() => document.fonts.ready)
         .catch(() => undefined)
-        .finally(() => window.print());
+        .then(() => (own ? own(document.title).finally(() => gone || done()) : window.print()))
+        .catch(() => undefined);
     }, 50);
     return () => {
+      gone = true;
       clearTimeout(t);
       window.removeEventListener('afterprint', done);
     };

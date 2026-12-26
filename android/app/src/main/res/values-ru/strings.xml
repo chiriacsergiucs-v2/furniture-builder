@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_saved">Файл %1$s сохранён.</string>
+    <string name="file_not_saved">Не удалось сохранить файл. Экспортируйте его ещё раз.</string>
+</resources>

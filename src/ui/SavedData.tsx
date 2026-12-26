@@ -1,4 +1,3 @@
-import { downloadBlob } from '../shared/download';
 import { useEffect, useRef, useState } from 'react';
 import type { BackupStatus, RestorePlan } from '../core/backup';
 import {
@@ -39,7 +38,7 @@ import { Dialog } from './Dialogs';
 import { Icon } from './icons';
 import { useAccount } from '../store/accountStore';
 import { useUi } from '../store/uiStore';
-import { dateTimeText } from './when';
+import { platform, saveFile } from '../shared/platform';
 
 const mb = (n?: number) =>
   n === undefined ? '?' : t('{n} MB', { n: Math.max(0.1, n / 1e6).toFixed(1) });
@@ -61,7 +60,7 @@ export function startChangeClock(): () => void {
   });
 }
 
-function restoreText(p: RestorePlan): string {
+export function restoreText(p: RestorePlan): string {
   const parts = [t('Restored {n|# item|# items} as new copies', { n: p.actions.length })];
   if (p.identical) parts.push(t('{n} already saved', { n: p.identical }));
   if (p.skipped.length)
@@ -144,6 +143,22 @@ export function SavedDataPanel() {
         }
       : { ok: !p.skipped.length, text: restoreText(p) };
 
+  const zipButton = (
+    <button
+      type="button"
+      className="btn"
+      disabled={busy}
+      onClick={() =>
+        run(async () => {
+          const z = await backupZip();
+          if (await saveFile(z.name, z.blob, z.blob.type)) setStatus(await z.saved());
+        }, t('The backup could not be made in this browser.'))
+      }
+    >
+      <Icon name="download" className="sm" />
+      {t('Download backup (.zip)')}
+    </button>
+  );
   return (
     <section className="section saved-data" aria-label={t('Saved data')}>
       <div className="card-title">
@@ -255,6 +270,8 @@ export function SavedDataPanel() {
                 {t('Back up now')}
               </button>
             )}
+            {/* The Android app's folder may be on the phone itself: one file to send elsewhere is offered too. */}
+            {platform().folder?.safetyCopy !== undefined && zipButton}
           </div>
         </>
       ) : (
@@ -264,21 +281,7 @@ export function SavedDataPanel() {
               'This browser cannot write to a folder. Download a backup instead: one .zip with a file per item.',
             )}
           </p>
-          <button
-            type="button"
-            className="btn"
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                const z = await backupZip();
-                downloadBlob(z.name, z.blob);
-                setStatus(z.status);
-              }, t('The backup could not be made in this browser.'))
-            }
-          >
-            <Icon name="download" className="sm" />
-            {t('Download backup (.zip)')}
-          </button>
+          {zipButton}
         </>
       )}
       {status &&

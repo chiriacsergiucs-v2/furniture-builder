@@ -1,0 +1,73 @@
+plugins {
+    id 'com.android.application'
+}
+
+def web = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
+
+android {
+    namespace = 'io.github.chiriacsergiucsv2.furniturebuilder'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = 'io.github.chiriacsergiucsv2.furniturebuilder'
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        // Every version given to users needs a higher number than the one before.
+        versionCode = (System.getenv('FB_VERSION_CODE') ?: '1') as int
+        versionName = web.version
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    // Vite's chunk names are kept as they are.
+    androidResources {
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    // A release is signed only when the four FB_KEY* variables are set; the key is never in the repository.
+    def store = System.getenv('FB_KEYSTORE')
+    if (store) {
+        signingConfigs {
+            release {
+                storeFile = file(store)
+                storePassword = System.getenv('FB_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('FB_KEY_ALIAS')
+                keyPassword = System.getenv('FB_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix = '.debug'
+        }
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (store) signingConfig = signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation "androidx.appcompat:appcompat:${rootProject.ext.androidxAppCompatVersion}"
+    implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
+    testImplementation "junit:junit:${rootProject.ext.junitVersion}"
+    testImplementation "org.robolectric:robolectric:${rootProject.ext.robolectricVersion}"
+}
+
+// The web app must be in the assets before anything is packaged.
+tasks.register('checkWebAssets') {
+    def index = file('src/main/assets/public/index.html')
+    doLast {
+        if (!index.exists())
+            throw new GradleException('The web app is not in the assets: run "pnpm android:web" first.')
+    }
+}
+tasks.named('preBuild') { dependsOn 'checkWebAssets' }

@@ -38,6 +38,11 @@ const I18N = {
   regex: '^(?!\\./)',
   message: 'The i18n package imports nothing outside its own files (ADR-279, ADR-280).',
 };
+// @furniture-builder/android-bridge is the only code that knows Capacitor: its own files and @capacitor/core.
+const ANDROID_BRIDGE = {
+  regex: '^(?!\\./|@capacitor/core$)',
+  message: 'The Android bridge imports only its own files and @capacitor/core (ADR-279, ADR-322).',
+};
 const APP = [DEEP];
 // The 3D viewer imports nothing from src/ui (ADR-230): ui pieces come in as render props.
 const VIEWER = {
@@ -60,7 +65,7 @@ const STORE = {
 const restrict = (patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'node_modules'] },
+  { ignores: ['dist', 'dist-android', 'dev-dist', 'node_modules', 'android'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -80,9 +85,10 @@ export default tseslint.config(
   { files: ['src/core/desk.ts'], rules: restrict([...CORE, MODEL_UP(false)]) },
   { files: ['packages/nesting/src/**/*.ts'], rules: restrict([NESTING]) },
   { files: ['packages/i18n/src/**/*.ts'], rules: restrict([I18N]) },
+  { files: ['packages/android-bridge/src/**/*.ts'], rules: restrict([ANDROID_BRIDGE]) },
   // The app outside core, including src/main.tsx and src/langInit.ts (ADR-228).
   {
-    files: ['src/*.{ts,tsx}', 'src/{ui,store,persist,viewer,online}/**/*.{ts,tsx}'],
+    files: ['src/*.{ts,tsx}', 'src/{ui,store,persist,viewer,online,android}/**/*.{ts,tsx}'],
     rules: restrict(APP),
   },
   { files: ['src/viewer/**/*.{ts,tsx}'], rules: restrict([...APP, VIEWER]) },

@@ -80,6 +80,8 @@ export interface Backend {
   signUp(email: string, password: string): Promise<AuthResult>;
   /** Starts the full-page redirect to Google (G-247); the app comes back signed in. */
   signInWithGoogle(): Promise<{ ok: true } | { ok: false; error: string }>;
+  /** Finish a sign-in that ran in the system browser, from the address it came back with (ADR-322). */
+  finishSignIn?(address: string): Promise<AuthResult>;
   sendPasswordReset(email: string): Promise<{ ok: true } | { ok: false; error: string }>;
   updatePassword(password: string): Promise<AuthResult>;
   signOut(): Promise<void>;

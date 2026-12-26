@@ -381,3 +381,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-319](../adr-done/ADR-319-wall-rails-for-runs-and-hung-corner-units.md) | Wall rails for runs and hung corner units | ADR-177, ADR-318 | ✅ Implemented |
 | [ADR-320](../adr-done/ADR-320-seller-pictures-off-until-the-user-opts-in.md) | Seller pictures off until the user opts in | ADR-002, ADR-126, ADR-161 | ✅ Implemented |
 | [ADR-321](../adr-done/ADR-321-build-a-cabinet-with-no-top-under-a-separate-worktop.md) | Build a cabinet with no top under a separate worktop | ADR-036 | ✅ Implemented |
+| [ADR-322](ADR-322-android-app-around-the-web-app.md) | An Android app around the web app | ADR-002, ADR-012, ADR-014, ADR-126, ADR-133, ADR-279, ADR-312 | Pending |

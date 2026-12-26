@@ -1,0 +1,458 @@
+/* The Android app's touch layer (ADR-322). Loaded in the Android build only; every rule sits under `.android`. */
+
+/* A drawing hears every finger itself: a divider can be dragged, two fingers zoom. The plan above the front view still
+   scrolls under one finger until it is zoomed in. */
+.android svg[data-drawing^='front:'],
+.android .plan-piece {
+  touch-action: none;
+}
+.android svg[data-drawing^='plan:'],
+.android svg[data-drawing^='room:'] {
+  touch-action: pan-y;
+}
+.android svg[data-drawing] {
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* What is placed over the drawing by its old position steps aside while the drawing moves under the fingers. */
+.android.fb-look .view .count-stepper,
+.android.fb-look .view .space-picks,
+.android.fb-look .plus-handle,
+.android.fb-look .android-adjust,
+.android.fb-look .work > .count-dock-slot {
+  display: none;
+}
+.android.fb-zooming .view .count-stepper,
+.android.fb-zooming .view .pin-callout,
+.android.fb-zooming .view .space-picks {
+  visibility: hidden;
+}
+
+/* Buttons larger than the space they fill would hide it and its +: they stand at the drawing's lower edge instead. */
+.android .space-picks.covers {
+  top: auto !important;
+  right: 0;
+  bottom: var(--s-2);
+  left: 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* The row under the drawing. */
+.android .stage {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.android .stage > .views {
+  grid-row: 2;
+}
+.android .stage > .android-adjust {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+.android-adjust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.android-adjust .btn {
+  flex: 1 1 44px;
+  width: auto;
+  min-width: 44px;
+  max-width: 56px;
+  min-height: 48px;
+  padding-inline: 0;
+  font-size: 1.2rem;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.android-adjust .android-step {
+  display: grid;
+  flex-basis: 54px;
+  min-width: 54px;
+  max-width: 72px;
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+}
+/* A hanging piece has eight: two even rows where one is too narrow. */
+@media (max-width: 411px) {
+  .android-adjust:has(> :nth-child(8)) > * {
+    flex: 1 1 22%;
+    max-width: none;
+  }
+}
+.android-adjust .android-step.on,
+.android-view .btn.on,
+.android-tools .btn.on {
+  border-color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+.android-pending {
+  display: grid;
+  flex: 0 1 54px;
+  min-width: 54px;
+  place-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.android-exact {
+  display: grid;
+  flex: 1 1 84px;
+  min-width: 72px;
+  max-width: 140px;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+.android-exact span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.android-exact input {
+  width: 100%;
+  min-height: 32px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+/* The open sheet holds the same fields: the drawing keeps the room. */
+.android .work.sheet-open .android-adjust,
+.android .work.out-lens .android-adjust {
+  display: none;
+}
+
+.android-view {
+  display: inline-flex;
+  flex: none;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+.android .stage-tools,
+.android .stage-tools:has(> .view-options) {
+  flex-wrap: wrap;
+}
+.android .stage-tools .android-view > .btn {
+  position: relative;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+}
+/* The drawing uses the room it has. */
+.android .elevation {
+  padding: var(--s-1);
+}
+.android .stage-tools .android-view > .btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+.android-tools {
+  display: grid;
+  gap: var(--s-2);
+}
+.android-tools .btn {
+  justify-content: flex-start;
+  min-height: 48px;
+  height: auto;
+  text-align: left;
+  white-space: normal;
+}
+.android-zoom {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-2);
+}
+.android-zoom .btn {
+  grid-column: span 2;
+  justify-content: center;
+}
+.android-zoom .btn.pan {
+  grid-column: auto;
+}
+.android-page {
+  width: 100%;
+  height: 65dvh;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+/* Over everything the finger does; never in its way. */
+.android-bubble,
+.android-measure {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+.android-bubble {
+  width: max-content;
+  max-width: min(80vw, 340px);
+  padding: var(--s-1) var(--s-3);
+  transform: translateX(-50%);
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.android-measure {
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+}
+.android-measure line,
+.android-measure circle {
+  fill: var(--surface);
+  stroke: var(--error);
+  stroke-width: 2.5;
+}
+.android-measured {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--actions-h, 64px) + 72px);
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--s-3));
+  padding: var(--s-2) var(--s-3);
+  transform: translateX(-50%);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  font-weight: 600;
+}
+.android-measured .btn {
+  flex: none;
+  width: auto;
+  padding-inline: var(--s-3);
+  min-height: 48px;
+}
+
+/* The editor is one screen: whatever is docked above or below the drawing takes its share of it. */
+@media (max-width: 760px) {
+  .android:not(.fb-full) .work.mode-compose {
+    height: calc(100dvh - var(--bar-h, 50px) - var(--actions-h, 64px));
+  }
+  .android:not(.fb-full) .work.mode-compose .stage {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+  .android:not(.fb-full) .work.mode-compose > .count-dock-slot {
+    flex: none;
+  }
+}
+
+/* The message of a check never takes the drawing's place. */
+@media (max-width: 760px) {
+  .android .problem-banner {
+    max-height: 30dvh;
+    overflow: auto;
+  }
+}
+
+/* The drawing alone; `html` outweighs the sideways phone's own panel rules below. */
+html.android.fb-full .bar,
+html.android.fb-full .work > .side,
+html.android.fb-full .work > .output,
+html.android.fb-full .work > .count-dock-slot,
+html.android.fb-full .notice:not(.error, :has(.btn:not(.icon))) {
+  display: none;
+}
+.android.fb-full .work.mode-compose,
+.android.fb-full .work.mode-build {
+  display: block;
+}
+.android.fb-full .work.mode-compose .stage,
+.android.fb-full .work.mode-build .stage {
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: 0;
+}
+.android.fb-full .android-measured {
+  bottom: 72px;
+}
+
+/* A phone held sideways: the drawing keeps the height; the sheet is a rail beside it that opens to a panel. */
+@media (min-width: 761px) and (max-height: 500px) {
+  .android .bar {
+    padding-block: 2px;
+  }
+  .android .work.mode-compose {
+    grid-template-columns: minmax(0, 1fr) 52px;
+    grid-template-areas: 'stage side';
+    grid-template-rows: minmax(0, 1fr);
+    /* Not hidden: a field that takes the focus would scroll the drawing away, and no finger brings it back. */
+    overflow: clip;
+  }
+  .android .work.mode-compose.sheet-open {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 42%);
+  }
+  .android .work.mode-build {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'stage out';
+    grid-template-rows: minmax(0, 1fr);
+    overflow: clip;
+  }
+  .android .work.mode-build > .side,
+  .android .work.mode-compose > .output {
+    display: none;
+  }
+  .android .work.mode-compose > .side {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: none;
+    overflow: clip;
+    border-right: 0;
+    border-left: 1px solid var(--line);
+  }
+  .android .work.mode-compose > .side > .side-body,
+  .android .work.mode-compose > .side > .sheet-slot {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .android .work.mode-compose > .side > .side-body {
+    flex: 1 1 auto;
+  }
+  .android .work.mode-compose:not(.sheet-open) > .side > .side-body {
+    display: none;
+  }
+  .android .work.mode-compose .sheet-peek-row {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--s-1);
+    padding: 0 var(--s-1);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .android .work.mode-compose .sheet-handle {
+    display: none;
+  }
+  .android .work.mode-compose .sheet-peek {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 44px;
+    min-height: 48px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+  }
+  .android .work.mode-compose .sheet-peek > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .android .work.mode-compose .sheet-peek .icon {
+    transform: rotate(-90deg);
+  }
+  .android .work.mode-compose:not(.sheet-open) .sheet-peek-row {
+    flex-direction: column;
+    border-bottom: 0;
+  }
+  .android .work.mode-compose:not(.sheet-open) .sheet-peek {
+    justify-content: center;
+  }
+  .android .work.mode-compose:not(.sheet-open) .sheet-peek > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .android .work.mode-compose:not(.sheet-open) .peek-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+  .android .work.mode-compose:not(.sheet-open) .peek-actions .btn.primary {
+    width: 44px;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+  }
+  .android .work.mode-compose.out-lens > .output {
+    position: fixed;
+    top: var(--s-2);
+    right: var(--s-2);
+    bottom: var(--s-2);
+    z-index: 30;
+    display: block;
+    width: 55%;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-3);
+    border-top: 44px solid var(--surface);
+  }
+  .android .lens-out-close {
+    position: fixed;
+    top: var(--s-2);
+    right: var(--s-3);
+    z-index: 31;
+  }
+  .android .work.mode-compose .stage {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    min-height: 0;
+  }
+  .android .stage > .stage-tools {
+    grid-column: 1 / -1;
+  }
+  /* The row stands beside the drawing: the height is what a sideways phone lacks. */
+  .android .stage > .android-adjust {
+    display: grid;
+    grid-row: 2;
+    grid-column: 2;
+    grid-template-columns: 54px 54px;
+    align-content: center;
+    padding: var(--s-1);
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .android .stage > .android-adjust .btn,
+  .android .stage > .android-adjust .android-pending {
+    width: 100%;
+    min-width: 0;
+  }
+  .android .stage > .android-adjust > .android-step {
+    order: -1;
+  }
+  .android .stage > .android-adjust > .android-exact {
+    grid-column: 1 / -1;
+    order: -2;
+    min-width: 0;
+  }
+  .android-measured,
+  .android.fb-full .android-measured {
+    bottom: 60px;
+  }
+}

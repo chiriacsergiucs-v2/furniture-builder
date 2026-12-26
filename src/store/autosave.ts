@@ -47,6 +47,13 @@ let flush: () => Promise<void> = async () => {};
 /** Write the waiting edits now; settles when they are stored (or the write failed, which the badge says). */
 export const flushAutosave = (): Promise<void> => flush();
 
+/** Saves on their way to storage: a flush waits for these too. */
+const underWay = new Set<Promise<void>>();
+const tracked = (p: Promise<void>): Promise<void> => {
+  underWay.add(p);
+  return p.finally(() => underWay.delete(p));
+};
+
 /** Whether any of the values differs from the last run's (`Object.is`, as React compares effect dependencies). */
 const changed = (prev: readonly unknown[] | null, next: readonly unknown[]) =>
   !prev || prev.some((v, i) => !Object.is(v, next[i]));
@@ -94,7 +101,7 @@ export function startAutosave(): () => void {
     newest.set(key, seq);
     unsaved.delete(key);
     setSave('saving');
-    return save().then(
+    const saving = save().then(
       () => setSave(unsaved.size ? 'failed' : 'saved'),
       () => {
         if (newest.get(key) !== seq) return;
@@ -104,6 +111,7 @@ export function startAutosave(): () => void {
         if (!stopped) retry = setTimeout(() => void retryAll(), RETRY_MS);
       },
     );
+    return tracked(saving);
   }
 
   /**
@@ -222,20 +230,21 @@ export function startAutosave(): () => void {
     queueMicrotask(run);
   };
   const off = useDesign.subscribe(schedule);
+  // The page may be ended while it is hidden (a closed tab, a phone short of memory): the waiting edit is written now.
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') void flush();
+  };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onHide);
   flush = async () => {
     if (stopped) return;
     if (queued) run();
     await Promise.all([writeNow(pieceSlot), writeNow(projectSlot)]);
     await retryAll();
+    await Promise.all(underWay);
   };
   // A hidden or closing page may never run the timer: write the waiting edits at once (audit 2026-12-24, P1-17).
   const onPageHide = () => void flush();
-  const onVisibility = () => {
-    if (document.visibilityState === 'hidden') void flush();
-  };
   if (typeof window !== 'undefined') window.addEventListener?.('pagehide', onPageHide);
-  if (typeof document !== 'undefined')
-    document.addEventListener?.('visibilitychange', onVisibility);
   schedule();
 
   // Reopen the last piece or project on this device.
@@ -290,8 +299,7 @@ export function startAutosave(): () => void {
     stopped = true;
     off();
     if (typeof window !== 'undefined') window.removeEventListener?.('pagehide', onPageHide);
-    if (typeof document !== 'undefined')
-      document.removeEventListener?.('visibilitychange', onVisibility);
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onHide);
     clearTimeout(pieceSlot?.timer);
     clearTimeout(projectSlot?.timer);
     clearTimeout(retry);

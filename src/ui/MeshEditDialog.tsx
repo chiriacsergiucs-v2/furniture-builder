@@ -1,4 +1,3 @@
-import { downloadBlob } from '../shared/download';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { checkGltf } from '../core/model3d';
@@ -6,6 +5,7 @@ import { isNeutral, parseEdit, type EditField } from '../core/meshEdit';
 import type { StoredModel } from '../store/libraryStore';
 import { Dialog } from './Dialog';
 import { ErrorAlert } from './controls';
+import { saveFile } from '../shared/platform';
 
 /**
  * Edit meshes (ADR-309): a tool of its own, opened from My 3D models. It reads the stored file's bytes, lets the user
@@ -185,10 +185,7 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
         });
         return;
       }
-      downloadBlob(file, new Blob([bytes], { type: 'model/gltf-binary' }), {
-        attach: true,
-        revokeMs: 30000,
-      });
+      if (!(await saveFile(file, bytes, 'model/gltf-binary'))) return;
       setNote({ ok: true, text: t('Download started: {name}.', { name: file }) });
       setLost(left);
     } catch (e) {

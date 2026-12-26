@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { onSavedChange } from '../../persist/events';
 import { newProject } from '../../core/project';
 import {
   copyDesign,
@@ -114,6 +115,23 @@ export function ProjectsPage({
   useEffect(() => {
     if (!settingsOpen) void flushAutosave().then(refresh);
   }, [settingsOpen, lastSync]);
+  // A restore from Saved data, or a file another app sent, brings items while this list is on screen (ADR-322).
+  const refreshNow = useRef(refresh);
+  useEffect(() => {
+    refreshNow.current = refresh;
+  });
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const off = onSavedChange((c) => {
+      if (c.table !== 'designs' && c.table !== 'projects') return;
+      clearTimeout(timer);
+      timer = setTimeout(() => refreshNow.current(), 400);
+    });
+    return () => {
+      off();
+      clearTimeout(timer);
+    };
+  }, []);
 
   const create = async () => {
     const name = await askText(t('Name of the new project'), t('New project'), t('Create project'));

@@ -1,10 +1,10 @@
-import { downloadBlob } from '../../shared/download';
 import { bytesToBase64 } from '../../core/surface';
+import { saveFile } from '../../shared/platform';
 import type { Design } from '../../core/types';
 import { loadImage } from '../../store/libraryStore';
 
 export function download(name: string, text: string | Uint8Array, type: string) {
-  downloadBlob(name, new Blob([text as BlobPart], { type }));
+  void saveFile(name, text as BlobPart, type);
 }
 
 /** A file name from a piece's or project's name: letters of any alphabet, digits, `_` and `-`. */

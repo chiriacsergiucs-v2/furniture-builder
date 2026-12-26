@@ -1,4 +1,3 @@
-import { downloadBlob } from '../shared/download';
 import { useEffect, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { pictureHolders } from '../core/project';
@@ -9,13 +8,9 @@ import { useDesign } from '../store/designStore';
 import { Dialog } from './Dialogs';
 import { InfoTip } from './controls';
 import { Icon } from './icons';
+import { saveFile } from '../shared/platform';
 import { fileName } from './shell/files';
 import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/print';
-
-/** Save bytes as a file on the device. */
-function save(name: string, bytes: Uint8Array) {
-  downloadBlob(name, new Blob([bytes as BlobPart], { type: 'application/zip' }));
-}
 
 /**
  * Hand to a professional (ADR-121): one .zip with the summary to print, the parts CSV, the plan and 3D drawings and the
@@ -113,8 +108,9 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
             disabled={!pack}
             onClick={() => {
               if (!pack) return;
-              save(pack.name, pack.zip);
-              setMsg(t('Saved {name}.', { name: pack.name }));
+              void saveFile(pack.name, pack.zip as BlobPart, 'application/zip').then(
+                (saved) => saved && setMsg(t('Saved {name}.', { name: pack.name })),
+              );
             }}
           >
             <Icon name="download" className="sm" />

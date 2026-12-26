@@ -108,7 +108,7 @@ export function CopyCodeDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** A code or link read, validated and opened as a new copy (ADR-124); the message when it did not open. */
-async function openCode(text: string): Promise<ImportResult> {
+export async function openCode(text: string): Promise<ImportResult> {
   const r = await decodeCode(text);
   if (!r.ok) return { opened: false, message: { ok: false, text: r.error } };
   return importDocument(r.doc);

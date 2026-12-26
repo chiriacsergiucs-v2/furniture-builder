@@ -9,8 +9,9 @@ import { renderApp, WIDTHS } from './setup';
 beforeEach(() => {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://test-project.supabase.co');
   vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'sb_publishable_test');
-  URL.createObjectURL ??= () => 'blob:test';
-  URL.revokeObjectURL ??= () => {};
+  // Always replaced: the one Vitest gives jsdom throws on jsdom's own Blob, and a download that failed is no backup.
+  URL.createObjectURL = () => 'blob:test';
+  URL.revokeObjectURL = () => {};
   HTMLAnchorElement.prototype.click = () => {};
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Only the files the user exported, on their way to another app. -->
+    <cache-path
+        name="outgoing"
+        path="outgoing/" />
+    <!-- Where Capacitor's file chooser lets the camera app put a photo for the app. -->
+    <external-files-path
+        name="photos"
+        path="Pictures/" />
+</paths>

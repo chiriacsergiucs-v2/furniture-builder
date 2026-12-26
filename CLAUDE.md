@@ -42,12 +42,15 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
 - `packages/<name>` — workspace packages `@furniture-builder/<name>` (ADR-279): private, consumed as TypeScript
   source through their `exports`, each with its own `tests/`, `test` and `typecheck` scripts. A package imports
   only its own files and the packages its `package.json` declares; nobody imports a package's files
-  (`tests/core-boundary.test.ts`, `pnpm lint`). Today: `i18n` (the bottom package: `t`, `tr`, `pt` and the text tables, ADR-280) and `nesting` (the sheet
+  (`tests/core-boundary.test.ts`, `pnpm lint`). Today: `android-bridge`, `i18n` (the bottom package: `t`, `tr`, `pt` and the text tables, ADR-280) and `nesting` (the sheet
   placer, validator and worker).
 - `src/store` — Zustand store: design, derived model, selection, undo/redo
 - `src/persist` — IndexedDB (Dexie) storage
 - `src/ui` — React UI; `src/viewer` — lazy three.js preview
 - `src/shared` — code both `src/ui` and `src/viewer` import (drag helpers, render support); imports nothing from the app (ADR-219)
+- `src/android` — the Android app's touch and device layer, loaded only by `vite build --mode android` (ADR-322);
+  `android/` — its Gradle project; `packages/android-bridge` — the only code that knows Capacitor. How to build and check:
+  `docs/android/README.md`
 - `src/online` — opt-in online features (ADR-126); `supabase/` — the backend: `functions/assistant`, `migrations/`
 - `tests/` — core, fuzz, storage and UI-logic tests (Vitest); `pnpm test` also runs `packages/*/tests`
 - `tools/` — the catalog PDF extractor, the find-it acceptance scripts (`tools/*/find-it.mjs`), the shared browser
@@ -73,6 +76,7 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
 - `.github/workflows/ci.yml` — CI; the source of truth for what "passing" means.
   `deploy.yml` publishes `main` to GitHub Pages. `deploy-assistant.yml` changes the live backend: a push to `main` that
   touches `supabase/functions/assistant/` deploys the function once CI passed, when its two repository secrets are set.
+  `android.yml` builds and checks the Android app on a pull request that touches it; it publishes nothing.
   `seller-pictures.yml` and `seller-prices.yml` run by hand and push a branch with a pull request (audit 2026-12-24,
   A24-060: the three were not listed).
 
@@ -92,6 +96,9 @@ each check runs (_Verify before done_); the full table runs on request (`verify`
 | Test          | `pnpm test` (the full suite)                     | CI      |
 | Build         | `pnpm build`                                     | Sandbox |
 | Docs check    | `pnpm docs:check`                                | Sandbox |
+
+After a change to `src/android`, `android/` or `packages/android-bridge` (CI: `android.yml`): `pnpm android:web`,
+`pnpm android:find-it`, `pnpm android:test`.
 
 Not in CI, run when relevant: `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` after any geometry change;
 `pnpm catalog:docs` and `pnpm catalog:snapshots` after catalog changes; the matching

@@ -11,6 +11,9 @@
       "path": "./tsconfig.supabase.json"
     },
     {
+      "path": "./packages/android-bridge"
+    },
+    {
       "path": "./packages/i18n"
     },
     {

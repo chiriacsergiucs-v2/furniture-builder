@@ -1,4 +1,3 @@
-import { downloadBlob } from '../shared/download';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import type { RenderJob } from '../viewer/pathtrace';
@@ -16,6 +15,7 @@ import {
   renderFileName,
   type RenderSize,
 } from '../shared/renderSupport';
+import { saveFile } from '../shared/platform';
 
 type State =
   | { kind: 'idle' }
@@ -109,7 +109,7 @@ export function RenderDialog({
     }
   };
 
-  const save = (png: Blob) => downloadBlob(renderFileName(name), png);
+  const save = (png: Blob) => void saveFile(renderFileName(name), png, 'image/png');
 
   const busy = state.kind === 'rendering';
   const footer = !supported ? null : (

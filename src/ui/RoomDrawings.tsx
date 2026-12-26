@@ -69,6 +69,7 @@ import { FrontModels, PlanModels } from './Models3D';
 import { FrontCutoutMarks, PlanKitchenMarks } from './RunRequests';
 import { ZoneOverlay, ZoneToolbar } from './Clearances';
 import { useClearances } from '../store/clearances';
+import { useDrawingZoom } from '../store/touchShell';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { ViewOptions } from './ViewOptions';
 import { inOptions } from './viewChoice';
@@ -320,11 +321,20 @@ export function RoomPlan({
     z0 = Math.min(0, ...zs),
     z1 = Math.max(1000, ...zs);
   const span = Math.max(x1 - x0, z1 - z0, 1000);
+  // The Android app's pinch zoom (ADR-322): labels and handles keep their size on screen; 1 in a browser.
+  const drawn = useDrawingZoom(`plan:${project?.id ?? ''}`);
+  const { k } = drawn;
   const pad = span * 0.1,
-    fs = span / 40,
-    dfs = span / 32;
+    fs = span / 40 / k,
+    dfs = span / 32 / k;
   // Every label renders at least 11 CSS px tall, whatever the room's span (G-700, F4; accessibility review A8).
-  const labelMin = labelFloorMm(svgPx.w, svgPx.h, x1 - x0 + pad * 2.4, z1 - z0 + pad * 2.8);
+  const base = {
+    x: x0 - pad * 1.2,
+    y: z0 - pad * 1.6,
+    w: x1 - x0 + pad * 2.4,
+    h: z1 - z0 + pad * 2.8,
+  };
+  const labelMin = labelFloorMm(svgPx.w, svgPx.h, base.w, base.h) / k;
   const sel =
     pm.pieces.find((p) => p.item.id === selectedId)?.bounds ??
     pm.models.find((m) => m.item.id === selectedId)?.box;
@@ -424,7 +434,7 @@ export function RoomPlan({
       )}
       <svg
         ref={svgRef}
-        viewBox={`${x0 - pad * 1.2} ${z0 - pad * 1.6} ${x1 - x0 + pad * 2.4} ${z1 - z0 + pad * 2.8}`}
+        {...drawn.view(base)}
         className={tapping ? 'placing' : multi ? 'selecting' : undefined}
         tabIndex={tapping ? 0 : undefined}
         role={tapping ? 'application' : undefined}
@@ -669,7 +679,7 @@ export function RoomPlan({
                   const pt = toRoom(e);
                   const prev = lastTap.current;
                   lastTap.current = pt;
-                  const near = (span / 100) ** 2;
+                  const near = (span / 100 / k) ** 2;
                   const same =
                     !!pt && !!prev && (pt.x - prev.x) ** 2 + (pt.z - prev.z) ** 2 <= near;
                   const under = same && project ? itemsAt(project, pt!.x, pt!.z, footprints) : [];
@@ -1274,9 +1284,11 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
     x1 = Math.max(b.x + b.w, rv?.x1 ?? 0),
     top = Math.max(b.y + b.h, rv?.height ?? 0);
   const span = Math.max(x1 - x0, top, 1000);
+  const drawn = useDrawingZoom(`room:${project?.id ?? ''}`);
+  const { k } = drawn;
   const pad = span * 0.1,
-    dfs = span / 32;
-  const labelMin = labelFloorMm(svgPx.w, svgPx.h, x1 - x0 + pad * 2.4, top + pad * 2.8);
+    dfs = span / 32 / k;
+  const labelMin = labelFloorMm(svgPx.w, svgPx.h, x1 - x0 + pad * 2.4, top + pad * 2.8) / k;
   const Y = (y: number, h: number) => -(y + h);
   // Painted back to front so nearer panels cover the ones behind them.
   const parts = pm.pieces.flatMap((pc) =>
@@ -1342,7 +1354,7 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
       ...boxIn(f, fig.querySelector(':scope > .plan-tools'), 2),
     ]);
     setPos((p) => (p && p.left === next.left && p.top === next.top ? p : next));
-  }, [at?.x, at?.y, at?.w, at?.h, tick, pm]);
+  }, [at?.x, at?.y, at?.w, at?.h, tick, pm, drawn.zoom]);
   return (
     <figure
       className="plan with-tools"
@@ -1364,7 +1376,12 @@ export function RoomFront({ pm, card }: { pm: ProjectModel; card?: boolean }) {
       </InfoTip>
       <svg
         ref={svgRef}
-        viewBox={`${x0 - pad * 1.2} ${-top - pad * 0.8} ${x1 - x0 + pad * 2.4} ${top + pad * 1.8}`}
+        {...drawn.view({
+          x: x0 - pad * 1.2,
+          y: -top - pad * 0.8,
+          w: x1 - x0 + pad * 2.4,
+          h: top + pad * 1.8,
+        })}
         className={multi ? 'selecting' : undefined}
         // The plan's box rules (ADR-097) in the front view (ADR-211): a press on empty space with a mouse or pen, or
         // with Select on, draws a box; Shift/Ctrl/Cmd adds to the selection.

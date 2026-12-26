@@ -52,7 +52,16 @@ const json = (status: number, body: unknown) =>
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
 
+/** The Android app's page has this origin on every phone (ADR-322). Signing in is still what lets a request through. */
+const APP_ORIGIN = 'https://localhost';
 Deno.serve(async (req) => {
+  const res = await answer(req);
+  if (req.headers.get('Origin') === APP_ORIGIN)
+    res.headers.set('Access-Control-Allow-Origin', APP_ORIGIN);
+  return res;
+});
+
+async function answer(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json(405, { error: 'POST only' });
 
@@ -155,4 +164,4 @@ Deno.serve(async (req) => {
     .join('\n')
     .trim();
   return json(200, { kind: 'question', text: said || 'Could you say that differently?' });
-});
+}
