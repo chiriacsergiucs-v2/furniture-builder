@@ -6,7 +6,7 @@ export type Incoming =
   | { text: string; file?: undefined; url?: undefined }
   | { url: string; file?: undefined; text?: undefined };
 
-export interface FolderEntry {
+interface FolderEntry {
   name: string;
   directory: boolean;
   size: number;

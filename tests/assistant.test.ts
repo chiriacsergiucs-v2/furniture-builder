@@ -257,11 +257,12 @@ describe('the request flow (ADR-239)', () => {
     await useAssistant.getState().send('c');
     expect(last()?.text).toBe('The assistant is not set up on this server yet.');
 
+    // The provider's or server's own text is never shown (audit 2026-12-24, P5-42).
     server.assistant = () => {
       throw new Error('Model error 502.');
     };
     await useAssistant.getState().send('provider');
-    expect(last()).toEqual({ role: 'error', text: 'Model error 502.' });
+    expect(last()).toEqual({ role: 'error', text: 'Something went wrong. Try again.' });
 
     rememberAccount(null);
     await useAssistant.getState().send('d');

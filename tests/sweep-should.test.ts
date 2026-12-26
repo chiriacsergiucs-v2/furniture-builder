@@ -114,10 +114,10 @@ describe('cleanup sweep, in Russian', () => {
     expect(tr('exposed left end of A')).toBe('открытый левый торец: A');
     expect(tr('run of 3 pieces, 1800 mm long')).toBe('ряд из 3 изделий, длина 1800 мм');
     expect(tr('over 2 pieces, 1200 mm long, overhang 40 mm front, 10 mm sides')).toBe(
-      'над 2 предметами, длина 1200 мм, свес 40 мм спереди, 10 мм по бокам',
+      'над 2 изделиями, длина 1200 мм, свес 40 мм спереди, 10 мм по бокам',
     );
     expect(tr('on top, 80 mm high, 1200 mm along 2 pieces')).toBe(
-      'сверху, высота 80 мм, 1200 мм вдоль 2 предметов',
+      'сверху, высота 80 мм, 1200 мм вдоль 2 изделий',
     );
   });
 });

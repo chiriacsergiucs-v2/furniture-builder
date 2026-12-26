@@ -6,7 +6,7 @@ export { isFolderToken, SAFETY_COPY, type Folder, type FolderToken } from './fol
 export type { DevicePlugin, Haptic, Incoming } from './plugin';
 
 /** Bytes per message to the native side: a multiple of 3, so each piece is whole base64. */
-export const PIECE = 768 * 1024;
+const PIECE = 768 * 1024;
 
 /** The phone's functions the app uses, in the app's terms. */
 export interface Device {

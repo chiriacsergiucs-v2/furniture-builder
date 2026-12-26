@@ -3,7 +3,7 @@
 // N602 changed on screen, at 1280 and 390 px. Sizes, colours and places (CSS) are not checked here.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../../src/core/design';
+import { fr, templates } from '../../src/core/design';
 import type { Project, QuarterTurn } from '../../src/core/project';
 import type { Space } from '../../src/core/types';
 import { withCab } from '../helpers/cabinet';
@@ -57,18 +57,27 @@ const firstHoles = (panel: HTMLElement) =>
     .map((r) => r.textContent ?? '')
     .filter((text) => /(Left|Right) side/.test(text))
     .flatMap((text) =>
-      [...text.matchAll(/at (\d+)[\d, ]* mm from bottom edge/g)].map((m) => Number(m[1])),
+      [...text.matchAll(/at (\d+)[\d–, ]* mm from bottom edge/g)].map((m) => Number(m[1])),
     );
 
 const loose: Space = { id: 'i', kind: 'shelves', count: 2, adjustable: true };
+/** Two such bays with a divider between them: its two faces are the ones the drilling note names. */
+const bays: Space = {
+  id: 'r',
+  kind: 'split',
+  axis: 'x',
+  sizes: [fr(), fr()],
+  children: [
+    { ...loose, id: 'a' },
+    { ...loose, id: 'b' },
+  ],
+};
 
 describe.each(WIDTHS)('burst catch-up at %ipx (find-it)', (width) => {
   it('N563 (V16): an empty project says what to add and offers no output', async () => {
     const { user } = await openSeeded(width, []);
     const panel = await resultsTab(user, /^Parts/);
-    expect(
-      within(panel).getByText('Add pieces under Compose to see their parts.'),
-    ).toBeTruthy();
+    expect(within(panel).getByText('Add pieces under Compose to see their parts.')).toBeTruthy();
     for (const name of ['Print', 'Regency order', 'Client sheet'])
       expect(within(panel).queryByRole('button', { name })).toBeNull();
   });
@@ -93,7 +102,7 @@ describe.each(WIDTHS)('burst catch-up at %ipx (find-it)', (width) => {
   it('N563 (V19): the catalog source switch comes before the search box', async () => {
     const { user } = await renderApp(width);
     await openCatalog(user);
-    const source = screen.getAllByRole('radio', { name: /Templates/ })[0];
+    const source = screen.getAllByRole('tab', { name: /Templates/ })[0];
     const search = screen.getAllByRole('searchbox')[0];
     expect(source.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -101,7 +110,7 @@ describe.each(WIDTHS)('burst catch-up at %ipx (find-it)', (width) => {
   it('N563 (V4): in Russian one sheet is «1 лист»', async () => {
     localStorage.setItem('fb:lang', 'ru');
     const { user } = await openSeeded(width, [{ id: 'base-door' }]);
-    const panel = await resultsTab(user, /^Покупки/);
+    const panel = await resultsTab(user, /Список покупок/);
     await waitFor(() => expect(panel.textContent).toMatch(/1 лист(?!ов)/), { timeout: 10_000 });
     expect(panel.textContent).not.toMatch(/(^|\D)1 листов/);
   });
@@ -159,13 +168,19 @@ describe.each(WIDTHS)('burst catch-up at %ipx (find-it)', (width) => {
     expect((await screen.findAllByText(/open into the same space\./)).length).toBeGreaterThan(0);
   });
 
-  it('N597, N602: both sides of a cabinet are drilled at the same height, faces named from the front', async () => {
+  it('N597: both sides of a cabinet are drilled at the same height', async () => {
     const { user } = await openSeeded(width, [{ id: 'base-door', interior: loose }]);
     const panel = await resultsTab(user, /^Parts/);
-    expect(panel.textContent).toContain('face (seen from the front):');
     const holes = firstHoles(panel);
     expect(holes.length).toBeGreaterThan(0);
     expect(new Set(holes).size).toBe(1);
+  });
+
+  it('N602: a divider drilled on both faces names them as seen from the front', async () => {
+    const { user } = await openSeeded(width, [{ id: 'base-door', interior: bays }]);
+    const panel = await resultsTab(user, /^Parts/);
+    expect(panel.textContent).toContain('left face (seen from the front):');
+    expect(panel.textContent).toContain('right face (seen from the front):');
   });
 
   it('N598: shared sides on a common bottom keep two hole grids, 16 mm apart', async () => {

@@ -253,9 +253,11 @@ const SECTIONS = {
     const [x1] = await centre(piece);
     p.check('the arrow moves it', x1 > x0 + 2, `${x0.toFixed(0)} → ${x1.toFixed(0)}`);
     await p.shot('moved');
-    await p.fingers.drag([x1, at[1]], [x1 - 30, at[1] + 40]);
+    // Measured again: the quick counts dock under the plan once a piece is selected (G-749), so the plan is smaller.
+    const [xd, yd] = await centre(piece);
+    await p.fingers.drag([xd, yd], [xd - 30, yd + 40]);
     const [x2, y2] = await centre(piece);
-    p.check('a finger drags it on the plan', Math.abs(y2 - at[1]) > 8 || Math.abs(x2 - x1) > 8);
+    p.check('a finger drags it on the plan', Math.abs(y2 - yd) > 8 || Math.abs(x2 - xd) > 8, `${xd.toFixed(0)},${yd.toFixed(0)} → ${x2.toFixed(0)},${y2.toFixed(0)}`);
     await p.tap('button', 'Turn right by 90°');
     await p.wait(300);
     p.check('no script errors so far', p.errors.length === 0, p.errors.join(' | '));
