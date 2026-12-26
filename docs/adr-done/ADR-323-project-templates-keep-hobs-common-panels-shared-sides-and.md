@@ -1,10 +1,11 @@
 # ADR-323: Project templates keep hobs, common panels, shared sides, worktop joints, settings and kerf
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-26
+- Implemented: 2026-12-26
 - Depends on: ADR-011, ADR-060, ADR-123, ADR-124, ADR-165, ADR-190, ADR-204, ADR-205
 - Design: n/a
-- Backlog: none
+- Backlog: N630
 
 ## Context
 
@@ -68,18 +69,18 @@ alone would not keep it: its side worktop would not exist, and the next edit wou
 
 ## Done when
 
-- [ ] A project with a hob (with `x` and `z`), a common top, shared sides and a worktop joint saves as a template at
+- [x] A project with a hob (with `x` and `z`), a common top, shared sides and a worktop joint saves as a template at
       schemaVersion 5 that validates; a template with none of them keeps its earlier version (1 to 4).
       A value-set duplicate in the common top is left out.
-- [ ] Templates at versions 1 to 4 still validate and load; each new field below version 5 is an error, and so are an
+- [x] Templates at versions 1 to 4 still validate and load; each new field below version 5 is an error, and so are an
       unknown ref, a panel of one piece and a joint key over an unknown piece.
-- [ ] A project made from the template has all four over its new piece ids with new record ids, and validates.
-- [ ] An L kitchen whose side-wall worktop came from Suggest keeps its joint in a project made from the template: both
+- [x] A project made from the template has all four over its new piece ids with new record ids, and validates.
+- [x] An L kitchen whose side-wall worktop came from Suggest keeps its joint in a project made from the template: both
       worktops exist, there is no `worktop-corner-joint` error, and the joint is still there after the next edit.
-- [ ] Inserting the template into an open project adds all four beside the project's own, with the automatic refresh on
+- [x] Inserting the template into an open project adds all four beside the project's own, with the automatic refresh on
       and off; one Undo removes them.
-- [ ] A project with a kerf of 3 mm and project settings saves them in a template at version 5; a project made from it has
+- [x] A project with a kerf of 3 mm and project settings saves them in a template at version 5; a project made from it has
       both, and an insert leaves the open project's kerf and settings as they were.
-- [ ] Export and import of a version 5 template file, and a backup and restore, keep every new field.
-- [ ] Find-it: Project → Save as project template, then Projects → Create from a project template; the new project
+- [x] Export and import of a version 5 template file, and a backup and restore, keep every new field.
+- [x] Find-it: Project → Save as project template, then Projects → Create from a project template; the new project
       shows the hob and the common top, at 390 and 1280 px.

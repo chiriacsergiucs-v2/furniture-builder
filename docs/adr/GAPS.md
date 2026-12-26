@@ -1474,7 +1474,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-724: Assistant sign-up is not protected against invented accounts
 
-- Status: Open
+- Status: Acknowledged (2026-12-26)
 - Origin: Security audit 2026-12-23, S1; N562
 - Missing: Email confirmation or CAPTCHA on sign-up is off; the project-wide daily budget only limits the bill
 - Request: Fix every finding of the 2026-12-23 security audit
@@ -1488,7 +1488,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: The build rows are fixed (N581). Fixed since (N629): the capture script that clicked moved buttons (not run yet), the Esc inputs and the repair filler reason. Left: templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); run parts priced by product make `useNesting` lay out an unchanged material twice (Sheets tab plus the estimate), which needs a per-material cache. (The `assistant` function was deployed 2026-12-24.)
+- Missing: The build rows are fixed (N581, N629, N630, N632). Left: a failed assistant call still spends the allowance; run parts priced by product make `useNesting` lay out an unchanged material twice (Sheets tab plus the estimate), which needs a per-material cache. (The `assistant` function was deployed 2026-12-24.)
 - Request: cleanup-sweep: full project, apply safe rows
 - Questions: Owner questions 2-4 in the ledger
 - Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
@@ -1578,7 +1578,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-322
-- Missing: The piece opens again, without the space that was selected in it. Built (N623), not yet verified: no test run, no phone
+- Missing: The piece opens again, without the space that was selected in it. Built (N623), not yet verified: test passed 2026-12-26, no phone
 - Request: Restore the space after the piece's model is ready
 - Questions: None
 - Suggested pick: None
@@ -1614,7 +1614,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-322
-- Missing: On a small phone the quick-count card covers part of the room's front view, so a piece behind it cannot be tapped there; its − and + are smaller than 48 px. Built (N628), not yet verified: upright, the card docks under the drawing with 48 px buttons; no test or script run, no phone
+- Missing: On a small phone the quick-count card covers part of the room's front view, so a piece behind it cannot be tapped there; its − and + are smaller than 48 px. Built (N628), not yet verified: upright, the card docks under the drawing with 48 px buttons; its Vitest test passed 2026-12-26; script not run, no phone
 - Request: Let the card fold away or dock below the drawing in the Android app; the counts are also in the sheet
 - Questions: None
 - Suggested pick: None
@@ -1645,3 +1645,39 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Medium
+
+### G-752: Templates still drop worktop edges, groups and products
+
+- Status: Open
+- Origin: N630
+- Missing: Project templates still drop worktop edges, groups and run-part products; inserting a template into an open project drops its clearance zones, definition lists and seller items
+- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
+- Questions: None
+- Suggested pick: Keep them in templates as ADR-323 did for the others
+
+### G-753: Android share counted as backup
+
+- Status: Open
+- Origin: Audit 2026-12-26
+- Missing: Android: cancelling the share chooser still records a backup as done (DevicePlugin.java shareFile/openFile, src/android/AndroidLayer.tsx)
+- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
+- Questions: Should a backup sent to another app ever count?
+- Suggested pick: Count only Save to this phone
+
+### G-754: Clean-up choices that need the owner
+
+- Status: Open
+- Origin: Audit 2026-12-26
+- Missing: Owner decisions left: two new-piece wizards ship; one-off scripts tools/flow-cost and tools/perf-measure; 27 MB of screenshots in docs/research/ui-capture; dependency majors and three 0.188
+- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
+- Questions: Retire the old wizard? Delete the scripts and screenshots?
+- Suggested pick: Retire the stepper wizard; delete the one-off scripts
+
+### G-755: Audit 2026-12-24 findings waiting for a decision
+
+- Status: Open
+- Origin: Audit 2026-12-24
+- Missing: 25 findings of goals/audit-2026-12-24-full.md are not built because each needs an owner decision (P4-05, P4-07 Must; P1-21, P1-34, P1-45, P1-88, P2-07, P2-15, P2-18, P2-19, P2-21, P3-04, P3-05, P4-24, P4-30, P4-31, P4-33, P4-45, P5-17, P5-21, P5-45, P5-62, P5-66, P5-72, P2-06)
+- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
+- Questions: One answer per finding
+- Suggested pick: Decide the two Must findings first

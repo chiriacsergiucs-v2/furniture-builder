@@ -382,4 +382,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-320](../adr-done/ADR-320-seller-pictures-off-until-the-user-opts-in.md) | Seller pictures off until the user opts in | ADR-002, ADR-126, ADR-161 | ✅ Implemented |
 | [ADR-321](../adr-done/ADR-321-build-a-cabinet-with-no-top-under-a-separate-worktop.md) | Build a cabinet with no top under a separate worktop | ADR-036 | ✅ Implemented |
 | [ADR-322](ADR-322-android-app-around-the-web-app.md) | An Android app around the web app | ADR-002, ADR-012, ADR-014, ADR-126, ADR-133, ADR-279, ADR-312 | Pending |
-| [ADR-323](ADR-323-project-templates-keep-hobs-common-panels-shared-sides-and.md) | Project templates keep hobs, common panels, shared sides, worktop joints, settings and kerf | ADR-011, ADR-060, ADR-123, ADR-124, ADR-165, ADR-190, ADR-204, ADR-205 | Pending |
+| [ADR-323](../adr-done/ADR-323-project-templates-keep-hobs-common-panels-shared-sides-and.md) | Project templates keep hobs, common panels, shared sides, worktop joints, settings and kerf | ADR-011, ADR-060, ADR-123, ADR-124, ADR-165, ADR-190, ADR-204, ADR-205 | ✅ Implemented |
