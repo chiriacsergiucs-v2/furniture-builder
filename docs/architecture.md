@@ -84,6 +84,7 @@ package imports only its own files and the packages its `package.json` declares 
 
 - Built: `nesting` (`place`, `validate`, `types`, `worker`; `index` exports the engine, `client` exports
   `createNestWorker`). `src/core/nesting` keeps the cut-list bridge (`jobsFromCutlist`, `nestingJobs`).
+- Built: `android-bridge` (ADR-322): typed functions over Capacitor, the only code that knows it.
 - Built: `i18n` (ADR-280): `.` exports `t`, `tr` and the UI language, `./print` exports `pt`, the print language
   and the print and warning tables, `./ru/*` exports one Russian table. `warningText` stays in `src/core/ro.ts`
   next to `partRo`, so the package imports nothing from the app.

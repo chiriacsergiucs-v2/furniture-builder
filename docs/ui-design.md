@@ -85,7 +85,7 @@ Iconography: inline SVG, 24-unit grid, 1.75 stroke, round caps — the same cons
 | Segmented (radio group)               | `Segmented` → `.segmented`                                                                                                               | on (primary fill), hover, focus-visible inside; `--control-h` tall (`.small`: `--control-h-sm`); labels never wrap                                           |
 | Counter                               | `Counter` → `.counter`                                                                                                                   | hover, disabled at min/max, live `output`                                                                                                                    |
 | Toggle                                | `Toggle` → `.toggle`                                                                                                                     | native checkbox, accent colour                                                                                                                               |
-| Steps rail (wizard-ready)             | `Steps`, `Step` → `.steps`                                                                                                               | per step: `done` (green number), tone `ok` / `warn` / `error` (status colour), `aria-current="step"` (current), `disabled`; `.wizard-footer` for Back / Next |
+| Steps rail                            | `Steps`, `Step` → `.steps`                                                                                                               | per step: `done` (green number), tone `ok` / `warn` / `error`, `aria-current="step"`, `disabled`; wizard: jump index, commit button in `.wizard-footer`      |
 | Section card                          | `Section` → `.section` + `.card-title`                                                                                                   | —                                                                                                                                                            |
 | Collapsible group                     | `Group` (with `id`) → `.group`, `revealGroup(id)`                                                                                        | open / closed chevron; opened and scrolled to from the rail                                                                                                  |
 | Row button (template, library, piece) | `.row-btn` with `.glyph` `.sub` `.chev`                                                                                                  | hover, `on` / `aria-pressed` / `aria-current` (primary border + soft fill)                                                                                   |
@@ -217,7 +217,7 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   - _Catalog:_ the sticky filter row takes the page colour; on a phone the safety choice, **Save this piece as
     a template** and **Template files** fold under **Catalog actions**, with **New piece**, at every width; variant kinds read **Interior
     only** / **New construction**; a room lists its own families first; Start from says **N ready items**.
-  - _Wizard:_ **Type** comes before **Size**; Skip's title says what it does.
+  - _Wizard:_ **Type** comes before **Size**.
   - _Settings:_ on a phone the steps rail runs in rows of three.
   - _Results:_ the Parts summary says **Edge bands are not named yet.** once when no board names one; on a
     phone the Hardware item column takes the room. An empty project says **Add pieces under Compose to see
@@ -252,11 +252,14 @@ described above. Audit and wireframes are in `docs/research/2026-10-24-ui-redesi
   **Board**) lists the project's boards (or the piece's), then the decor list as "maker code name, thickness mm (your
   list)"; the built-in boards only when there is nothing else. The wizard's Board starts on the project's carcass
   board and its help says every part takes it.
-- _Wizard critique fixes (ADR-191)._ The footer's defaults button reads **Use defaults** (on Type: **Use <first type>**),
-  no tooltip. The untouched Type step shows **Choose a construction type.** as a hint. Review opens with **Answers**:
-  one row per step ("Label: value") with **Edit**. The side panel lists other steps' problems only; a size typo
-  reads **Fix the marked fields.** Types are radios. A backdrop click never closes the wizard; × and Esc ask
-  **Discard the answers?** when anything changed.
+- _New-piece wizard (ADR-310, ADR-191, ADR-194)._ One live form (`src/ui/WizardForm.tsx`): the type radios and cards,
+  then every visible step as a section, **Checks** last, a jump index over them, and a preview that stays in view (a
+  strip on a phone, a side column on a desktop). Before a type is chosen only the type and **Checks** show, with a
+  **Use <first type>** button; the missing type is a hint, not an error. Every other section has **Use defaults**.
+  Problems sit under their field or in their section, and **Checks** lists them all, then **Answers** (one row per
+  step with **Edit**) and the parts summary. The commit button is in the footer from the start, disabled while there
+  are errors. A backdrop click never closes the wizard. × and Esc ask before closing a changed form: a new piece's
+  answers stay as a draft for the session; a reopened piece asks **Discard the answers?**.
 - _Common top and bottom (ADR-165)._ With two or more pieces selected, the selected-pieces card shows a group
   **Common top, bottom and sides** (ADR-190 renamed it from "Common top and bottom") with the toggles **Common top** and **Common bottom** (each with an info tip). A toggle
   that cannot be switched on is disabled with its reason below it ("Wardrobe is not the same height or floor
