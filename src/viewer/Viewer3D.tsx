@@ -60,6 +60,7 @@ import { SNAP_RANGE } from '../core/snap';
 import { S, useMoveMode } from './pieceDrag';
 import { ExplodedWhy } from './ExplodedWhy';
 import { ARBridge, useARState } from './AR';
+import { BoardButtons } from './boardView';
 
 /**
  * Non-authoritative preview: renders the model's panels exactly as built, never edits them.
@@ -149,6 +150,11 @@ export default function Viewer3D({
     () => (exploded ? explode(view.pieces) : view.model.panels),
     [exploded, view],
   );
+  // Hidden boards (G-745) last as long as the same design or project is shown.
+  const boardScope = designId.slice(0, designId.lastIndexOf(':'));
+  const scopeBoards = useViewStore((s) => s.scopeBoards);
+  useEffect(() => scopeBoards(boardScope), [boardScope, scopeBoards]);
+  const isolating = useViewStore((s) => s.isolatedBoard !== null);
   // A project's display-only 3D models (ADR-076) are framed too.
   const extent = useDesign((s) => (view.mode === 'project' ? s.projectModel?.extent : undefined));
   const bounds = useMemo(
@@ -293,6 +299,7 @@ export default function Viewer3D({
         shadows={realistic}
         onPointerMissed={() => {
           if (preview) return;
+          useViewStore.getState().pickBoard(null);
           const st = useDesign.getState();
           if (st.project && !st.editingItemId) st.selectItem(null);
           else st.select(undefined);
@@ -346,10 +353,10 @@ export default function Viewer3D({
             <SetRoomWalls />
           </>
         )}
-        {view.mode === 'project' && !exploded && (
+        {view.mode === 'project' && !exploded && (rendering || !isolating) && (
           <ModelItems plain={rendering} moving={moving} snapOn={snapOn} />
         )}
-        {view.mode === 'project' && !exploded && !rendering && !preview && (
+        {view.mode === 'project' && !exploded && !rendering && !preview && !isolating && (
           <SeamLines color={primary} />
         )}
         {/* A catalog item dragged from the piece list lands on the floor here too (ADR-303). */}
@@ -390,6 +397,7 @@ export default function Viewer3D({
       {!(hasPieces || hasPicture || hasWalls) && !rendering && !preview && (
         <div className="three-tools" role="toolbar" aria-label={t('3D view tools')}>
           <ThreeMore />
+          <BoardButtons panels={panels} />
           {inProject && !slimTools && (
             <button
               type="button"
@@ -406,6 +414,7 @@ export default function Viewer3D({
       {(hasPieces || hasPicture || hasWalls) && !rendering && (
         <div className="three-tools" role="toolbar" aria-label={t('Place pieces in 3D')}>
           {!preview && <ThreeMore />}
+          {!preview && <BoardButtons panels={panels} />}
           {inProject && !preview && !slimTools && (
             <button
               type="button"

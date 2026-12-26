@@ -400,4 +400,8 @@ export const ru_viewer = {
   'Tilt the view down': 'Наклонить вид вниз',
   'Zoom in': 'Приблизить',
   'Zoom out': 'Отдалить',
+  // Hide and isolate boards in 3D (boardView.tsx)
+  'Hide board': 'Скрыть деталь',
+  'Show only this board': 'Показать только эту деталь',
+  'Show all boards': 'Показать все детали',
 } satisfies Record<string, string>;

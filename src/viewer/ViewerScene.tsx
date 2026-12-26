@@ -115,6 +115,7 @@ import {
   toggleARStep,
   turnAR,
   turnARStep,
+  useARState,
   useARSupported,
   useARUi,
 } from './AR';
@@ -145,6 +146,7 @@ import {
   profileGeometry,
   useTextures,
 } from './sceneGeometry';
+import { useBoardHidden, usePickedBoard } from './boardView';
 
 /**
  * The 3D view's AR (ADR-208): a View in AR button when this device offers immersive AR. The AR overlay (dom-overlay)
@@ -333,7 +335,7 @@ function useDrillItem() {
  * The selected space's or piece's box as a thick outline (ADR-087), drawn over the panels so it shows through the
  * doors, a few mm outside the box so it does not hide in the panel edges.
  */
-function SelectionOutline({ box }: { box: Box }) {
+function SelectionOutline({ box, color = SELECT }: { box: Box; color?: string }) {
   const points = useMemo(() => {
     const o = 3;
     return boxSegments({
@@ -349,7 +351,7 @@ function SelectionOutline({ box }: { box: Box }) {
     <Line
       points={points}
       segments
-      color={SELECT}
+      color={color}
       lineWidth={3.5}
       depthTest={false}
       depthWrite={false}
@@ -1477,8 +1479,18 @@ export function Panels({
   // Hide draws nothing outside the selection, except in the exploded view, which keeps every panel.
   const hidden = (p: Panel) => focusLook === 'hide' && !exploded && !litFaded(p) && focusFaded(p);
 
+  // Boards hidden or shown alone (G-745); a rendered picture and AR show the whole design.
+  const boardHidden = useBoardHidden(panels);
+  const arOn = useARState() !== 'off';
+  const wholeDesign = plain || arOn;
+  const picked = usePickedBoard(panels);
+  const pickBoard = useViewStore((s) => s.pickBoard);
+  const hiddenBoards = useViewStore((s) => s.hiddenBoards);
+  const isolatedBoard = useViewStore((s) => s.isolatedBoard);
+
   const meshes = panels
     .filter((p) => (showFronts || !FRONT.has(p.role)) && !hidden(p))
+    .filter((p) => wholeDesign || !boardHidden(p))
     .map((p) =>
       yawed(
         p,
@@ -1535,6 +1547,7 @@ export function Panels({
             // The click ending a 3D move (or the press that selected the piece) does nothing more (ADR-093), nor does
             // the one ending a mouse drag that turned the view (a touch drag sends no click).
             if (drag.clicked() || preview || pressWasDrag()) return;
+            pickBoard(p.id);
             const at = hitToMm(e.point, built.get(p.id), exploded);
             const n = e.nativeEvent;
             if (view.mode === 'project' && (multi || n.shiftKey || n.ctrlKey || n.metaKey))
@@ -1657,6 +1670,16 @@ export function Panels({
           />
         </YawGroup>
       )}
+      {picked && !wholeDesign && !moving && (
+        // The board Hide and Show only act on (G-745).
+        <YawGroup yaw={picked.box.yaw}>
+          <SelectionOutline
+            key={picked.id}
+            color={HIGHLIGHT}
+            box={aabbOf({ ...picked, box: { ...picked.box, yaw: undefined } })}
+          />
+        </YawGroup>
+      )}
       {moving && <MoveGhost panels={view.model.panels} showFronts={showFronts} />}
       {meshes}
       {!realistic && (
@@ -1665,6 +1688,9 @@ export function Panels({
           deps={[
             panels,
             showFronts,
+            hiddenBoards,
+            isolatedBoard,
+            wholeDesign,
             edgeItems
               .map((i) => `${i.selected ? 1 : 0}${i.faded ? 2 : 0}${i.fadeOpacity ?? ''}`)
               .join(''),
