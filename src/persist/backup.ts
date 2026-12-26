@@ -22,8 +22,9 @@ import type { Project } from '../core/project';
 import type { LocalTemplate } from '../core/catalog/local';
 import { db, getSetting, savedRows, setSetting } from './db';
 import { encodePicture, type PictureEncoder } from './images';
-import { onSavedChange, takeDirty } from './events';
+import { hasDirty, onSavedChange, takeDirty } from './events';
 import { t } from '@furniture-builder/i18n';
+import { platform } from '../shared/platform';
 
 /**
  * Persistent storage and the folder backup (ADR-133). Browser APIs only: what to write and what to restore is decided
@@ -51,9 +52,6 @@ interface FileHandleLike {
     close(): Promise<void>;
   }>;
 }
-type PickerWindow = Window & {
-  showDirectoryPicker?: (o?: { mode?: 'readwrite'; id?: string }) => Promise<DirHandle>;
-};
 
 /** The largest backup restored (.zip or folder), and the largest single file in one: far above a real library (S11). */
 export const MAX_BACKUP_BYTES = 1_000_000_000;
@@ -115,9 +113,7 @@ async function askPersistOnce(): Promise<void> {
   await askPersist();
 }
 
-export const folderAccess = (): boolean =>
-  typeof window !== 'undefined' &&
-  typeof (window as PickerWindow).showDirectoryPicker === 'function';
+export const folderAccess = (): boolean => platform().folder !== null;
 
 export interface FolderState {
   name?: string;
@@ -130,7 +126,10 @@ export interface FolderState {
  * (ADR-235), until the user chooses one.
  */
 let chosen: Promise<DirHandle | undefined> | undefined;
-const folder = () => (chosen ??= getSetting<DirHandle>(FOLDER_KEY));
+const folder = () =>
+  (chosen ??= getSetting<unknown>(FOLDER_KEY).then((stored) =>
+    stored ? (platform().folder?.revive(stored) as DirHandle | undefined) : undefined,
+  ));
 
 export async function folderState(): Promise<FolderState> {
   const h = await folder();
@@ -143,6 +142,52 @@ export async function folderState(): Promise<FolderState> {
   } catch {
     return { name: h.name, permission: 'prompt' };
   }
+}
+
+/**
+ * The Android app's own backup folder (ADR-322), written beside the chosen one: a WebView never gets persistent
+ * storage, so the copy the app keeps itself is what survives Android clearing it.
+ */
+const safetyCopy = () => platform().folder?.safetyCopy as DirHandle | undefined;
+const writtenSafely = new Map<string, string>();
+
+/** In the database: the safety copy is this database's own. It goes with the database, so a copy without it is older. */
+const COPY_OWNED_KEY = 'safety-copy-owned';
+/** Files of the safety copy a restore could not bring back: later backups leave them there. */
+const COPY_KEPT_KEY = 'safety-copy-kept';
+/** Device settings and links: nobody misses a backup of only these. */
+const NOT_WORK = new Set<string>(['settings', 'accountLinks', 'recentlyDeleted']);
+async function ownCopy(kept: string[] = []): Promise<void> {
+  await setSetting(COPY_KEPT_KEY, kept);
+  await setSetting(COPY_OWNED_KEY, true);
+}
+/** The user gave the safety copy up: the next backup starts it anew. */
+export const releaseSafetyCopy = (): Promise<void> => ownCopy();
+/**
+ * The number of saved items in a safety copy that a cleared database left behind; 0 = the copy is this database's own.
+ * No backup writes to such a copy until it was restored or given up, also after a restart and once new work was saved.
+ */
+export async function lostWork(): Promise<number> {
+  const root = safetyCopy();
+  if (!root) return 0;
+  // Read straight from the table: a failed read must not count as "not owned" or as "nothing there".
+  if ((await db.settings.get(COPY_OWNED_KEY))?.value) return 0;
+  const tables = new Set<string>(BACKUP_TABLES.map(([name]) => name));
+  let n = 0;
+  for await (const d of root.values())
+    if (d.kind === 'directory' && tables.has(d.name) && !NOT_WORK.has(d.name))
+      for await (const f of d.values()) if (f.kind === 'file' && f.name.endsWith('.json')) n++;
+  if (!n) await ownCopy();
+  return n;
+}
+export async function restoreSafetyCopy(): Promise<RestorePlan | null> {
+  const root = safetyCopy();
+  if (!root) return null;
+  const plan = await restoreFrom(root);
+  // Refused whole: the copy stays held. What could not be brought back one by one stays in the copy.
+  if (plan.actions.length || plan.identical || !plan.skipped.length)
+    await ownCopy(plan.skipped.map((s) => s.path));
+  return plan;
 }
 
 /**
@@ -193,14 +238,11 @@ async function copyAside(root: DirHandle, path: string): Promise<string> {
 export async function chooseFolder(
   mayRemove: (count: number) => Promise<boolean> = async () => false,
 ): Promise<FolderState | 'cancelled'> {
-  const pick = (window as PickerWindow).showDirectoryPicker;
-  if (!pick) return { permission: 'none' };
-  let h: DirHandle;
-  try {
-    h = await pick({ mode: 'readwrite', id: 'furniture-builder-backup' });
-  } catch {
-    return 'cancelled';
-  }
+  const driver = platform().folder;
+  if (!driver) return { permission: 'none' };
+  const picked = await driver.pick(true);
+  if (!picked) return 'cancelled';
+  const h = picked.handle as DirHandle;
   // Answered before the folder is switched to, so no automatic backup reaches it while the question is open.
   const { gone, differs } = await filesAtRisk(h);
   const count = gone.length + differs.length;
@@ -213,7 +255,8 @@ export async function chooseFolder(
   // Nothing is known to be written in this folder yet: every file is written to it again.
   written.clear();
   chosen = Promise.resolve(h);
-  await setSetting(FOLDER_KEY, h);
+  await setSetting(FOLDER_KEY, picked.stored);
+  await driver.chosen(picked.stored);
   return { name: h.name, permission: 'granted' };
 }
 
@@ -257,7 +300,13 @@ const written = new Map<string, string>();
  * Write the files, remove the backup's files of rows deleted since (never one the user chose to keep), and say whether a file this session wrote was
  * missing from the folder (someone removed it, or another folder was chosen): it is written again.
  */
-async function writeFolder(root: DirHandle, files: BackupFile[]): Promise<boolean> {
+async function writeFolder(
+  root: DirHandle,
+  files: BackupFile[],
+  written: Map<string, string>,
+  /** The setting with the paths this folder keeps, whatever the backup holds. */
+  keptKey: string,
+): Promise<boolean> {
   const byDir = new Map<string, BackupFile[]>();
   for (const f of files) {
     const [dir] = f.path.split('/');
@@ -265,7 +314,7 @@ async function writeFolder(root: DirHandle, files: BackupFile[]): Promise<boolea
   }
   let missing = false;
   // Read straight from the table: a failed read must stop the backup, not count as "nothing to keep".
-  const stored = ((await db.settings.get(KEPT_KEY))?.value ?? []) as string[];
+  const stored = ((await db.settings.get(keptKey))?.value ?? []) as string[];
   const kept = new Set(stored);
   // A kept file this device now has a row for is its own again, and goes when that row is deleted. One with other
   // text is copied aside before it is written over (A24-075).
@@ -280,7 +329,7 @@ async function writeFolder(root: DirHandle, files: BackupFile[]): Promise<boolea
       kept.delete(f.path);
     }
   if (kept.size !== stored.length || stored.some((p) => !kept.has(p)))
-    await setSetting(KEPT_KEY, [...kept]);
+    await setSetting(keptKey, [...kept]);
   for (const [name] of BACKUP_TABLES) {
     const list = byDir.get(name) ?? [];
     const dir = await root.getDirectoryHandle(name, { create: true });
@@ -405,19 +454,28 @@ export function backupNow(): Promise<BackupStatus> {
 async function backUp(): Promise<BackupStatus> {
   const at = new Date().toISOString();
   const h = await folder();
-  if (!h) return record({ at, items: 0, error: t('No backup folder chosen.') });
   try {
-    if ((await h.queryPermission?.({ mode: 'readwrite' })) === 'prompt')
-      return record({ at, items: 0, error: t('Allow the backup folder again to back up.') });
+    const own = safetyCopy() && !(await lostWork()) ? safetyCopy() : undefined;
+    if (!h && !own) return record({ at, items: 0, error: t('No backup folder chosen.') });
+    const refused = !!h && (await h.queryPermission?.({ mode: 'readwrite' })) === 'prompt';
+    const again = t('Allow the backup folder again to back up.');
+    if (refused && !own) return record({ at, items: 0, error: again });
     // Only the rows saved since the last backup are read (ADR-235); the first backup of a visit reads everything,
     // and so does one that finds a file of its own missing from the folder.
     const dirty = takeDirty();
     let files = cache ? await changedFiles(cache, dirty) : await fullFiles();
-    if (await writeFolder(h, files)) {
-      files = await fullFiles();
-      await writeFolder(h, files);
-    }
-    return record({ at, items: files.length });
+    const write = async (root: DirHandle, seen: Map<string, string>, keptKey: string) => {
+      if (await writeFolder(root, files, seen, keptKey)) {
+        files = await fullFiles();
+        await writeFolder(root, files, seen, keptKey);
+      }
+    };
+    if (own) await write(own, writtenSafely, COPY_KEPT_KEY);
+    if (h && !refused) await write(h, written, KEPT_KEY);
+    if (refused) return record({ at, items: 0, error: again });
+    const done = { at, items: files.length };
+    // The copy inside the app goes with the app: it never counts as the user's backup (ADR-322).
+    return h ? record(done) : done;
   } catch (e) {
     cache = undefined; // the next backup reads everything again
     return record({
@@ -429,7 +487,13 @@ async function backUp(): Promise<BackupStatus> {
 }
 
 /** The same backup as one .zip download, where folders are not available (G-243). */
-export async function backupZip(): Promise<{ blob: Blob; name: string; status: BackupStatus }> {
+export async function backupZip(): Promise<{
+  blob: Blob;
+  name: string;
+  status: BackupStatus;
+  /** Keep the status as the last backup, once the file is really saved. */
+  saved: () => Promise<BackupStatus>;
+}> {
   const enc = new TextEncoder();
   const files = planBackup(await readTables());
   const bytes = zipStore(
@@ -437,15 +501,17 @@ export async function backupZip(): Promise<{ blob: Blob; name: string; status: B
     new Date(),
   );
   const day = new Date().toISOString().slice(0, 10);
-  const status = await record({ at: new Date().toISOString(), items: files.length });
+  const status = { at: new Date().toISOString(), items: files.length };
   return {
     blob: new Blob([bytes as BlobPart], { type: 'application/zip' }),
     name: `furniture-builder-backup-${day}.zip`,
     status,
+    saved: () => record(status),
   };
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
+let waiting: (() => Promise<void>) | undefined;
 /**
  * Back up automatically a few seconds after saved data changes, while a folder is chosen and allowed (G-242).
  * Returns the unsubscribe function.
@@ -455,11 +521,22 @@ export function startAutoBackup(delayMs = 4000): () => void {
     if (c.table === 'settings') return;
     void askPersistOnce();
     clearTimeout(timer);
-    timer = setTimeout(async () => {
+    waiting = async () => {
+      waiting = undefined;
+      clearTimeout(timer);
       const s = await folderState();
-      if (s.permission === 'granted') await backupNow();
-    }, delayMs);
+      if (s.permission === 'granted' || safetyCopy()) await backupNow();
+    };
+    timer = setTimeout(waiting, delayMs);
   });
+}
+/**
+ * Bring the safety copy up to date now: the Android app is about to go to the background (ADR-322). A save just made
+ * has not reached `startAutoBackup` yet, so the changed rows themselves are asked.
+ */
+export async function flushAutoBackup(): Promise<void> {
+  if (waiting) await waiting();
+  else if (safetyCopy() && hasDirty()) await backupNow();
 }
 
 async function existing() {
@@ -578,14 +655,12 @@ export async function restoreFiles(
 
 /** Read every table folder of a chosen backup folder. */
 export async function restoreFromFolder(): Promise<RestorePlan | 'cancelled'> {
-  const pick = (window as PickerWindow).showDirectoryPicker;
-  if (!pick) return 'cancelled';
-  let root: DirHandle;
-  try {
-    root = await pick({ id: 'furniture-builder-backup' });
-  } catch {
-    return 'cancelled';
-  }
+  const picked = await platform().folder?.pick(false);
+  if (!picked) return 'cancelled';
+  return restoreFrom(picked.handle as DirHandle);
+}
+
+async function restoreFrom(root: DirHandle): Promise<RestorePlan> {
   const files: BackupFile[] = [];
   let total = 0;
   for await (const d of root.values()) {

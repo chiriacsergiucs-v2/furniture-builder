@@ -60,7 +60,13 @@ function said(e: { message?: string; code?: string } | null | undefined): string
   return m || t('Something went wrong. Try again.');
 }
 
-export function supabaseBackend(url: string, anonKey: string, appUrl: string): Backend {
+export function supabaseBackend(
+  url: string,
+  anonKey: string,
+  appUrl: string,
+  /** The Android app: Google refuses to sign in inside a WebView, so the system browser does it (ADR-322). */
+  outside?: { returnTo: string; open(url: string): Promise<void> },
+): Backend {
   const sb: SupabaseClient = createClient(url, anonKey, {
     auth: {
       persistSession: true,
@@ -90,15 +96,35 @@ export function supabaseBackend(url: string, anonKey: string, appUrl: string): B
     },
     async signInWithGoogle() {
       // Full-page redirect (G-247); scopes only what sign-in needs (ADR-135).
-      const { error } = await sb.auth.signInWithOAuth({
+      const { data, error } = await sb.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: appUrl, scopes: 'openid email profile' },
+        options: {
+          redirectTo: outside?.returnTo ?? appUrl,
+          scopes: 'openid email profile',
+          ...(outside ? { skipBrowserRedirect: true } : {}),
+        },
       });
-      return error ? { ok: false, error: said(error) } : { ok: true };
+      if (error) return { ok: false, error: said(error) };
+      if (outside && data.url) await outside.open(data.url);
+      return { ok: true };
+    },
+    async finishSignIn(address) {
+      const code = new URL(address).searchParams.get('code');
+      const failed = {
+        ok: false as const,
+        error: address.includes('/reset')
+          ? t('This password link did not work. Ask for a new one.')
+          : t('Google sign-in did not finish. Try again.'),
+      };
+      if (!code) return failed;
+      // PKCE: only this device holds the verifier, so a code another app sees is of no use to it.
+      const { data, error } = await sb.auth.exchangeCodeForSession(code);
+      return error || !data.user ? failed : { ok: true, user: toUser(data.user) };
     },
     async sendPasswordReset(email) {
       const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: `${appUrl}#reset-password`,
+        // The app holds the PKCE verifier, so the link must come back to the app that asked (ADR-322).
+        redirectTo: outside ? `${outside.returnTo}/reset` : `${appUrl}#reset-password`,
       });
       // The same answer whether or not the account exists (ADR-136); only real failures are reported.
       return error && !/not found|no user/i.test(error.message)

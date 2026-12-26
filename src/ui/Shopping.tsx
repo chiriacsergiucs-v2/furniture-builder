@@ -49,6 +49,7 @@ import { useEstimate } from './useEstimate';
 import { GuidanceTip, InfoTip } from './controls';
 import { Icon } from './icons';
 import { useView } from '../store/useView';
+import { platform } from '../shared/platform';
 
 const SECTIONS: { id: ShopSection; title: string }[] = [
   { id: 'boards', title: 'Boards' },
@@ -154,8 +155,6 @@ export function ShoppingList() {
     );
   };
   const printList = () => {
-    const w = window.open('', '_blank');
-    if (!w) return;
     const rowsHtml = SECTIONS.map((s) => {
       const ls = lines.filter((l) => l.section === s.id);
       return ls.length
@@ -185,12 +184,10 @@ export function ShoppingList() {
             })
           : pt(' (prețurile tale)')),
     );
-    w.document.write(
+    platform().printHtml(
+      title,
       `<!doctype html><meta charset="utf-8"><title>${title}</title><style>body{font:12px sans-serif;margin:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 6px;text-align:left}h2{font-size:14px;margin:14px 0 4px}</style><h1>${title}</h1>${rowsHtml}<p>${escapeHtml(notCountedPrint())}</p><p>${estimate}</p>`,
     );
-    w.document.close();
-    w.focus();
-    w.print();
   };
   const blocked = hasErrors(view);
   // ADR-008: errors block every export, like Parts CSV and Print cutting sheet.

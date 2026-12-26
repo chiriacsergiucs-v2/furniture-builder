@@ -67,6 +67,14 @@ numbers, locate the code.
 - **⋯ More.** `src/ui/shell/MoreMenu.tsx`; `LanguageMenu.tsx`, `files.ts` and `importFile.ts` sit beside it.
 - Layout detail and tokens: `docs/ui-design.md`.
 
+## The Android app (ADR-322)
+
+`vite build --mode android` builds the same app for a WebView: base `/`, no service worker, and `src/android/` loaded by
+`main.tsx`. Shared code never names Android; it asks `src/shared/platform.ts` for what a device does (save, print, folders,
+public address, sign-in) and reads `src/store/touchShell.ts` for zoom, full screen and Look only. Only
+`packages/android-bridge` knows Capacitor; the native part is `android/app`. Details, build and checks:
+`docs/android/README.md`.
+
 ## Packages (ADR-279)
 
 Decided 2026-11-19: the domains below become pnpm workspace packages `@furniture-builder/<name>` in `packages/`,

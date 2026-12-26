@@ -1,6 +1,7 @@
 import { useSyncExternalStore, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { createListeners } from '../store/deviceValue';
+import { SIDEWAYS, useTouchShell } from '../store/touchShell';
 import type { DrawerGroup } from '../store/drawerGroups';
 
 /**
@@ -53,7 +54,16 @@ export function useLensHeight(
 
 /** True on a phone (≤ 760 px), where the editor is the sheet and the drawing carries its tools (ADR-312). */
 export function usePhoneEditor(): boolean {
-  return useMediaQuery(PHONE);
+  const phone = useMediaQuery(PHONE);
+  // In the Android app a phone held sideways is still a phone (ADR-322).
+  const sideways = useSideways();
+  return phone || sideways;
+}
+
+/** True in the Android app on a phone held sideways: the sheet stands beside the drawing (ADR-322). */
+function useSideways(): boolean {
+  const on = useTouchShell((s) => s.on);
+  return useMediaQuery(SIDEWAYS) && on;
 }
 
 /** A request to open the editor sheet on a block and focus one control in it (ADR-284, ADR-312). */

@@ -44,11 +44,16 @@ async function start(): Promise<void> {
     document.getElementById('root')!.append(open);
     return;
   }
+  // The Android app (ADR-322): its device functions and its own touch layer, in a build of their own. The web build
+  // drops this branch, so it ships none of that code.
+  const android = import.meta.env.MODE === 'android' ? await import('./android/start') : null;
+  await android?.startAndroid();
   const { App } = await import('./ui/App');
   const { startAutosave } = await import('./store/autosave');
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
+      {android && <android.AndroidLayer />}
     </StrictMode>,
   );
   // The start-up reopen and the autosave run once, beside the app, not inside a component (MU-12).

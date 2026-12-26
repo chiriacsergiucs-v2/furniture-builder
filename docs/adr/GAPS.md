@@ -1537,3 +1537,111 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: run goal-runner on the audit ledger
 - Questions: Set the Anthropic key (it costs money per request)? Add the two repository secrets? Owner 2026-12-24: the 500 active share links cap is kept and the new wording is approved.
 - Suggested pick: Set the key in the Supabase dashboard if the assistant is wanted; repair the migration history before the first `db push`
+
+### G-743: Android app: signed release and store listing
+
+- Status: Open
+- Origin: ADR-322
+- Missing: The APK in CI is a debug build; no signing key exists and nothing is published
+- Request: The user makes a key, sets the four FB_KEY* variables and decides where the app is offered
+- Questions: Play Store, or an APK on GitHub Releases?
+- Suggested pick: None (publishing was outside the request)
+- Work: Medium
+- Impact: High
+- Necessity: Medium
+
+### G-744: Android app: AR inside the app
+
+- Status: Open
+- Origin: ADR-322
+- Missing: Android's WebView has no WebXR; the app hands a copy of the design to the web app in the browser, which needs the network
+- Request: A native AR screen (ARCore) fed with the model as glTF
+- Questions: Is AR through the browser enough?
+- Suggested pick: Browser hand-off built (ADR-322)
+- Work: High
+- Impact: Medium
+- Necessity: Low
+
+### G-745: Measure, hide and isolate parts in 3D
+
+- Status: Open
+- Origin: ADR-322
+- Missing: Measuring works on the 2D drawings only; the 3D view cannot hide or isolate a board
+- Request: Snap to box corners in the viewer; a hide and show list
+- Questions: None
+- Suggested pick: 2D measuring built (ADR-322)
+- Work: Medium-high
+- Impact: Medium
+- Necessity: Medium
+
+### G-746: Android app: a space inside a project's piece is not selected again after Android ended the app
+
+- Status: Open
+- Origin: ADR-322
+- Missing: The piece opens again, without the space that was selected in it
+- Request: Restore the space after the piece's model is ready
+- Questions: None
+- Suggested pick: None
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-747: Android app: sign-in address missing in Supabase
+
+- Status: Open
+- Origin: ADR-322
+- Missing: The hosted project's redirect list lacks io.github.chiriacsergiucsv2.furniturebuilder://auth and …://auth/reset, so Google sign-in and password reset from the app end in the web app; the assistant function must also be deployed with the app's origin
+- Request: The owner adds both addresses (docs/supabase-setup.md, 3); the function deploys on merge
+- Questions: None
+- Suggested pick: None
+- Work: Low
+- Impact: High
+- Necessity: High
+
+### G-748: Android app: not yet used on a real phone
+
+- Status: Open
+- Origin: ADR-322
+- Missing: Checked in Chromium with a stand-in for the phone, on simulated Android (Robolectric) and on an Android 16 emulator in CI (tools/android/device-check.mjs, 21/21); no person has held it, no TalkBack pass, no old or slow phone
+- Request: Install the APK and go through docs/android/verification.md, Still to check
+- Questions: None
+- Suggested pick: None
+- Work: Medium
+- Impact: High
+- Necessity: High
+
+### G-749: Android app: quick-count card covers pieces on small screens
+
+- Status: Open
+- Origin: ADR-322
+- Missing: On a small phone the quick-count card covers part of the room's front view, so a piece behind it cannot be tapped there; its − and + are smaller than 48 px
+- Request: Let the card fold away or dock below the drawing in the Android app; the counts are also in the sheet
+- Questions: None
+- Suggested pick: None
+- Work: Medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-750: Android app: a backup file can be cut short
+
+- Status: Open
+- Origin: ADR-322
+- Missing: A backup file in the user's folder is written in place; if Android ends the app during the write, that one file is cut short until the next backup writes it again
+- Request: Write beside it and rename, where the folder's provider can rename
+- Questions: None
+- Suggested pick: None
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
+### G-751: Two browser scripts fail on main
+
+- Status: Open
+- Origin: N621
+- Missing: tools/drill-select/find-it.mjs (4 checks) and tools/divide-handles/find-it.mjs (stops) fail on main too; both were run on the commit before the Android work with the same result
+- Request: Update the two scripts to today's editor, or fix what they show
+- Questions: None
+- Suggested pick: None
+- Work: Low-medium
+- Impact: Low
+- Necessity: Medium

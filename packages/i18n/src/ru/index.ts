@@ -3,6 +3,7 @@
  * code (typed keys for `t`); `ruData` holds text from built-in data (looked up by `tr`, ADR-155).
  */
 import { ru_account } from './account';
+import { ru_android } from './android';
 import { ru_appearance } from './appearance';
 import { ru_assistant } from './assistant';
 import { ru_base } from './base';
@@ -49,6 +50,7 @@ export const ru = {
   ...ru_kitchen,
   ...ru_flows,
   ...ru_appearance,
+  ...ru_android,
 };
 
 export const ruData: Record<string, string> = {

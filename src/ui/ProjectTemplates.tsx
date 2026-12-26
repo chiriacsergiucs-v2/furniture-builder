@@ -18,6 +18,7 @@ import { Dialog } from './Dialogs';
 import { RowButton, Toggle } from './controls';
 import { Icon } from './icons';
 import { t } from '@furniture-builder/i18n';
+import { saveFile } from '../shared/platform';
 
 /** A failed write keeps the name and room choice available for retry (ADR-200). */
 function TemplateNameDialog({
@@ -331,17 +332,11 @@ export function ProjectTemplateList({
                     onClick={() =>
                       void run(async () => {
                         const file = await projectTemplateFile(pt);
-                        const url = URL.createObjectURL(
-                          new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }),
+                        await saveFile(
+                          `${pt.name}.project-template.json`,
+                          JSON.stringify(file, null, 2),
+                          'application/json',
                         );
-                        try {
-                          Object.assign(document.createElement('a'), {
-                            href: url,
-                            download: `${pt.name}.project-template.json`,
-                          }).click();
-                        } finally {
-                          setTimeout(() => URL.revokeObjectURL(url), 1000);
-                        }
                       }, t('The project template could not be exported.'))
                     }
                   >

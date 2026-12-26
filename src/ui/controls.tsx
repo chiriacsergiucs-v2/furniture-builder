@@ -110,6 +110,16 @@ export function MmField({
           aria-invalid={!!problem}
           aria-describedby={problem ? `${id}-err` : undefined}
           onChange={(e) => setText(e.target.value.replace(/[^\d.,-]/g, ''))}
+          // Under a finger there is no Ctrl+A: typing replaces the number instead of adding digits to it.
+          onFocus={(e) => {
+            if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) {
+              const el = e.target;
+              const was = el.value;
+              el.select();
+              // The tap puts its caret after this; a digit already typed is not selected away.
+              requestAnimationFrame(() => el.value === was && el.select());
+            }
+          }}
           onBlur={commit}
           onKeyDown={(e) => {
             // Enter leaves the field; the blur commits, once (committing here too made two undo steps).

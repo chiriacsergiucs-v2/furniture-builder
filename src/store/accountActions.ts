@@ -3,6 +3,7 @@ import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '../core/sync';
 import { online, rememberAccount, useAccount } from './accountStore';
 import { useUi } from './uiStore';
+import { saveFile } from '../shared/platform';
 
 /**
  * What the account UI does (ADR-134 to ADR-138, ADR-142). Each action loads the online chunk on first use.
@@ -102,6 +103,16 @@ export async function continueWithGoogle(): Promise<void> {
   }
 }
 
+/** Back in the Android app from the browser sign-in (ADR-322). */
+export async function finishSignIn(address: string): Promise<void> {
+  const r = await run(async () => (await online()).finishSignIn(address));
+  if (r.ok && 'user' in r) {
+    await started((r as { user: AccountUser }).user);
+    // From a password mail: the new password is asked now.
+    st().setDialog(/\/reset(\?|#|$)/.test(address) ? 'reset' : null);
+  } else st().set({ dialog: 'sign-in' });
+}
+
 export async function sendReset(email: string): Promise<void> {
   const r = await run(async () => (await online()).sendReset(email));
   if (r.ok) st().set({ dialog: 'forgot-sent', email });
@@ -161,9 +172,7 @@ export async function exportMyData(): Promise<void> {
   st().set({ busy: true, error: null });
   try {
     const z = await (await online()).exportMyData();
-    const url = URL.createObjectURL(z.blob);
-    Object.assign(document.createElement('a'), { href: url, download: z.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await saveFile(z.name, z.blob, z.blob.type);
   } catch (e) {
     st().set({ error: (e as Error).message });
   } finally {

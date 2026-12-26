@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Furniture Builder</string>
+    <string name="file_saved">Saved %1$s.</string>
+    <string name="file_not_saved">The file could not be saved. Export it again.</string>
+</resources>

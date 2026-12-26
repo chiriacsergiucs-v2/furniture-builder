@@ -15,6 +15,7 @@ import {
   renderFileName,
   type RenderSize,
 } from '../shared/renderSupport';
+import { saveFile } from '../shared/platform';
 
 type State =
   | { kind: 'idle' }
@@ -107,14 +108,7 @@ export function RenderDialog({
     }
   };
 
-  const save = (png: Blob) => {
-    const url = URL.createObjectURL(png);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = renderFileName(name);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const save = (png: Blob) => void saveFile(renderFileName(name), png, 'image/png');
 
   const busy = state.kind === 'rendering';
   const footer = !supported ? null : (

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app bar and the bottom bar (src/styles.css); behind the system bars, so they look like one piece. -->
+    <color name="graphite">#22272A</color>
+    <color name="paper">#EEF0EE</color>
+    <color name="tape">#F2C230</color>
+</resources>

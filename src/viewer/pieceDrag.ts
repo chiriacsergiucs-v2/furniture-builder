@@ -203,8 +203,11 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
       // Pressing a piece selects it; the click that follows must not also open it (ADR-083). With Select on, or
       // Shift/Ctrl/Cmd, the click adds or removes the piece instead (ADR-159), so the press leaves the selection alone.
       const adding = st.multiSelect || ne.shiftKey || ne.ctrlKey || ne.metaKey;
-      if (!several && !adding && st.selectedItemId !== id) {
-        st.selectItem(id);
+      // Under a finger it is selected on release: selecting opens the phone's sheet, which would shrink the view, and
+      // with it the drag's scale, under the moving finger.
+      const selectAfter = !several && !adding && st.selectedItemId !== id;
+      if (selectAfter) {
+        if (!touch) st.selectItem(id);
         swallow.current = true;
       }
       orbit(false);
@@ -240,6 +243,7 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
         const g = gesture.current;
         if (!g || ev.pointerId !== g.pointerId) return;
         end();
+        if (selectAfter && touch) useDesign.getState().selectItem(g.id);
         if (!g.dragging) return;
         swallow.current = true;
         const snapping = live.current.snapOn && !ev.altKey;

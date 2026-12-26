@@ -141,3 +141,16 @@ describe('assistant function', () => {
     expect(model.create).not.toHaveBeenCalled();
   });
 });
+
+// ADR-322: the Android app's page asks from its own origin; every other origin gets the web app's answer.
+it('answers the Android app under its own origin, and no other', async () => {
+  const from = async (origin: string, method: string) =>
+    (
+      await handler(new Request('https://x.test', { method, headers: { Origin: origin } }))
+    ).headers.get('Access-Control-Allow-Origin');
+  const web = await from('https://example.com', 'OPTIONS');
+  expect(web).not.toBe('https://example.com');
+  expect(await from('http://localhost', 'OPTIONS')).toBe(web);
+  for (const method of ['OPTIONS', 'GET', 'POST'])
+    expect(await from('https://localhost', method)).toBe('https://localhost');
+});

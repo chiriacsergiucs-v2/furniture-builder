@@ -36,7 +36,7 @@ const MODEL = [
   'materials',
 ].map((m) => `src/core/${m}.ts`);
 const CORE_PACKAGE = /^(react|react-dom|three|dexie|zustand)(\/|$)|^@react-three\/|^@supabase\//;
-const APP = /^src\/(store|ui|persist|viewer|online)(\/|$)/;
+const APP = /^src\/(store|ui|persist|viewer|online|android)(\/|$)/;
 const MODEL_UP =
   /^src\/core\/(project\w*|room|design)$|^src\/core\/(catalog|nesting|wizard|sellers)(\/|$)|^@furniture-builder\/(nesting(\/|$)|i18n\/print$)/;
 // ADR-279: a workspace package is reached by its name and exports, never by its files.

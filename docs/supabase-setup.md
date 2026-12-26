@@ -24,9 +24,11 @@ the row-level security rules and the functions the app calls. The same rules are
 
 ## 3. Sign-in settings (Authentication)
 
-- **URL configuration:** Site URL `https://chiriacsergiucs-v2.github.io/furniture-builder/`; add the same URL, and only
-  that URL, to the redirect URLs. Do not add `http://localhost:5173/furniture-builder/`: it is allowed only by the local
+- **URL configuration:** Site URL `https://chiriacsergiucs-v2.github.io/furniture-builder/`; add the same URL to
+  the redirect URLs, and nothing else but the app's address below. Do not add `http://localhost:5173/furniture-builder/`: it is allowed only by the local
   stack (`supabase/config.toml`, G-544 L-6).
+  For the Android app (ADR-322, G-747) also add `io.github.chiriacsergiucsv2.furniturebuilder://auth` and
+  `io.github.chiriacsergiucsv2.furniturebuilder://auth/reset`; without them Google sign-in and password reset from the app return to the web app instead.
 - **Email provider:** on. Turn **Confirm email off** (G-254: no email verification).
 - **Google provider:** on, with a Google Cloud OAuth client (G-248): create an OAuth client of type _Web application_
   in Google Cloud Console, add Supabase's callback URL shown on the provider page as an authorised redirect URI,

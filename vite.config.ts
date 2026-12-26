@@ -28,13 +28,25 @@ const csp = (mode: string): Plugin => ({
 /** The deployed base path (GitHub Pages project site). */
 const BASE = process.env.BASE_PATH ?? '/furniture-builder/';
 
+/**
+ * `--mode android` (ADR-322): the same app for the Android shell, in `dist-android`. It is served from the APK's assets
+ * at the root and is offline by itself, so it has no service worker. The shell keeps the page clear of the system bars,
+ * so the page does not ask to draw under them.
+ */
+const android = (): Plugin => ({
+  name: 'furniture-builder-android',
+  transformIndexHtml: (html) => html.replace(', viewport-fit=cover', ''),
+});
+
 export default defineConfig(({ mode }) => ({
-  base: BASE,
+  base: mode === 'android' ? '/' : BASE,
   plugins: [
     react(),
     csp(mode),
     licences(),
+    mode === 'android' && android(),
     VitePWA({
+      disable: mode === 'android',
       registerType: 'prompt',
       manifest: {
         name: 'Furniture Builder',
@@ -64,6 +76,7 @@ export default defineConfig(({ mode }) => ({
   ],
   // three.js is ~1 MB and lazy-loaded on demand (ADR-013).
   build: {
+    outDir: mode === 'android' ? 'dist-android' : 'dist',
     chunkSizeWarningLimit: 1100,
     // Named chunks for the large libraries (ADR-222), so a static import cannot pull them into `index` unnoticed
     // (tests/bundle-boundary.test.ts).
