@@ -276,7 +276,7 @@ outside the total and outside `tests` in the map; its files are under the map's 
   a wall-clock bound on a shared CI runner can fail without a code change.
 
 Frame rate and draw calls are measured only by on-demand browser scripts that assert nothing by default
-(`tools/viewer-profile/find-it.mjs`, `tools/mobile-middle/drag-perf.mjs`).
+(`tools/viewer-profile/measure.mjs`, `tools/mobile-middle/drag-perf.mjs`).
 
 ### 3.8 Guards
 
@@ -452,7 +452,7 @@ No test imports `src/ui/Project.tsx` today, so the first step before splitting i
 | The pure parts already outside the scene keep their results | keep tests/orbiting.test.ts:1, tests/drag-glue.test.tsx:1, tests/viewer-resources.test.ts:62, tests/drag3d.test.ts:1, tests/model-move-3d.test.ts:1 green | exist |
 | What the scene draws for a model: one mesh per panel with its size, position, turn and material key | not possible in vitest without WebGL or a new dependency. Either (a) first move the "model → list of mesh descriptions" step into a pure function with a golden over the sample projects, as a move-only change checked by the browser scripts, or (b) a browser script that reads the scene through the render bridge and compares with a committed list | not found in the repo |
 | Selection, Move mode, the height drag, the turn handle, wall pictures, model resize in 3D | the existing browser scripts (`tools/move-3d`, `tools/turn-handle`, `tools/model-size`, `tools/wall-picture-fit`, `tools/ui-audit-3d`), run with `pnpm regress <word>` before and after, PASS lists compared | exist, on demand, not in CI |
-| Draw calls and frame time do not get worse | `tools/viewer-profile/find-it.mjs` before and after; it measures and asserts nothing | exists, on demand |
+| Draw calls and frame time do not get worse | `tools/viewer-profile/measure.mjs` before and after; it measures and asserts nothing | exists, on demand |
 
 Because CI cannot see this file's behaviour, every extraction from it needs the before-and-after browser run
 recorded in the pull request. Whether those scripts pass at the audited commit was **not verified** (no browser

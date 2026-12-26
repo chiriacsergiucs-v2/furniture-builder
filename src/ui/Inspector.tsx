@@ -1950,6 +1950,43 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
   );
 }
 
+/** A loose panel's length, width and quantity: the same fields in the Sizing group and in the panel's own group. */
+function LoosePanelSizeFields({
+  lp,
+  change,
+}: {
+  lp: LoosePanel;
+  change: (id: string, patch: Partial<LoosePanel>) => void;
+}) {
+  return (
+    <>
+      <MmField
+        label={t('Length')}
+        value={lp.length}
+        min={1}
+        max={5000}
+        step={1}
+        onChange={(v) => change(lp.id, { length: v })}
+      />
+      <MmField
+        label={t('Width')}
+        value={lp.width}
+        min={1}
+        max={3000}
+        step={1}
+        onChange={(v) => change(lp.id, { width: v })}
+      />
+      <Counter
+        label={t('Quantity')}
+        value={lp.quantity}
+        min={1}
+        max={MAX_LOOSE}
+        onChange={(v) => change(lp.id, { quantity: v })}
+      />
+    </>
+  );
+}
+
 /** Panel set (ADR-041): a list of cut sizes. No assembly, so no inside and no construction choices. */
 /**
  * Loose panels' sizes in the drawer's Sizing group (drawer audit 2026-12-08, D3): each panel's length, width and
@@ -1967,29 +2004,7 @@ function PanelSizes({ p }: { p: PanelSetParams }) {
             <span>{lp.name || t('Panel')}</span>
           </div>
           <div className="dims3">
-            <MmField
-              label={t('Length')}
-              value={lp.length}
-              min={1}
-              max={5000}
-              step={1}
-              onChange={(v) => change(lp.id, { length: v })}
-            />
-            <MmField
-              label={t('Width')}
-              value={lp.width}
-              min={1}
-              max={3000}
-              step={1}
-              onChange={(v) => change(lp.id, { width: v })}
-            />
-            <Counter
-              label={t('Quantity')}
-              value={lp.quantity}
-              min={1}
-              max={MAX_LOOSE}
-              onChange={(v) => change(lp.id, { quantity: v })}
-            />
+            <LoosePanelSizeFields lp={lp} change={change} />
           </div>
         </section>
       ))}
@@ -2069,29 +2084,7 @@ function PanelSetEditor({ p, materials }: { p: PanelSetParams; materials: Materi
             onChange={(name) => change(lp.id, { name })}
           />
           <PieceDims>
-            <MmField
-              label={t('Length')}
-              value={lp.length}
-              min={1}
-              max={5000}
-              step={1}
-              onChange={(v) => change(lp.id, { length: v })}
-            />
-            <MmField
-              label={t('Width')}
-              value={lp.width}
-              min={1}
-              max={3000}
-              step={1}
-              onChange={(v) => change(lp.id, { width: v })}
-            />
-            <Counter
-              label={t('Quantity')}
-              value={lp.quantity}
-              min={1}
-              max={MAX_LOOSE}
-              onChange={(v) => change(lp.id, { quantity: v })}
-            />
+            <LoosePanelSizeFields lp={lp} change={change} />
           </PieceDims>
           <Select
             label={t('Board')}

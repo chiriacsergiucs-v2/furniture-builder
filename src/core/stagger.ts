@@ -17,7 +17,7 @@ const TRIES = 200;
 type Split = Extract<Space, { kind: 'split' }>;
 
 /** Small seeded generator (mulberry32): the same seed gives the same layout on every device. */
-export function seeded(seed: number): () => number {
+function seeded(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;

@@ -1523,7 +1523,7 @@ unit(
         "slowdown as a stated stand-in for a mid-range phone (proposed; the record names the multiplier and the "
         "host CPU and does not call the result a phone number), or a real phone if the user provides one, "
         "named by model. Also in part B: frame time during a piece drag and a wall drag "
-        "(`tools/mobile-middle/drag-perf.mjs`, `tools/viewer-profile/find-it.mjs`); the count of live "
+        "(`tools/mobile-middle/drag-perf.mjs`, `tools/viewer-profile/measure.mjs`); the count of live "
         "geometries the renderer reports before and after 50 edits of a piece with a profiled board; the "
         "time of the one `JSON.parse` of the seller catalogue at first use (src/core/sellers/index.ts:29); "
         "and the main-thread time of the shopping list made again when sheet counts arrive "
@@ -1660,7 +1660,7 @@ unit(
         "If the deferral is built: a test that the estimate's final lines and totals are identical to today's "
         "once the deferred value has settled.",
         "If a viewer item is built: `tests/viewer-resources.test.ts` passes, the matching "
-        "`tools/viewer-profile/find-it.mjs` run is attached, and for the wall drag `tests/project-undo.test.ts` "
+        "`tools/viewer-profile/measure.mjs` run is attached, and for the wall drag `tests/project-undo.test.ts` "
         "shows one undo step per drag, as today.",
         "`tests/warning-print-names.test.tsx` passes; the names are identical when passed in.",
         "MU-24's tests are re-run and the record gets an 'after' column: the gain is stated as measured, with "
