@@ -21,11 +21,6 @@ async function visit<T>(load: () => Promise<T>, key: string, stored: string | nu
 const solid = () => import('../src/store/useSolidWalls');
 const flags = [
   {
-    name: 'New-piece wizard',
-    key: 'fb:newWizard',
-    load: async () => (await import('../src/store/useNewWizard')).useNewWizard,
-  },
-  {
     name: 'drawer groups',
     key: 'fb:drawerGroups',
     load: async () => (await import('../src/store/useDrawerGroups')).useDrawerGroups,

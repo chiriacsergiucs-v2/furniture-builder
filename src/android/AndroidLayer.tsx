@@ -218,7 +218,15 @@ function ViewButtons() {
       <button
         type="button"
         className={`btn icon outline sm ${(look && !three) || measure ? 'on' : ''}`}
-        aria-label={t('Drawing tools')}
+        aria-label={
+          look && !three && measure
+            ? t('Drawing tools: Look only and Measure are on')
+            : look && !three
+              ? t('Drawing tools: Look only is on')
+              : measure
+                ? t('Drawing tools: Measure is on')
+                : t('Drawing tools')
+        }
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >

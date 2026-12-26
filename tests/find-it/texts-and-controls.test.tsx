@@ -40,22 +40,18 @@ describe.each(WIDTHS)('texts and controls at %ipx (find-it, ADR-202)', (width) =
   });
 
   it('wizard: Doors is a five-option segmented control that wraps; Review reads "Compartment widths"', async () => {
-    const { user } = await renderApp(width, { old: ['catalogFinder', 'newWizard'] });
+    const { user } = await renderApp(width, { old: ['catalogFinder'] });
     await user.click(await screen.findByRole('link', { name: /Catalog/ }));
     await user.click(await screen.findByRole('button', { name: 'New piece' }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });
     await user.click(within(wiz).getByRole('radio', { name: /Cabinet \(closed box\)/ }));
-    const next = () => user.click(within(wiz).getByRole('button', { name: 'Next' }));
-    for (let i = 0; i < 10 && !within(wiz).queryByRole('heading', { name: 'Dividers' }); i++)
-      await next();
-    // One divider, custom widths: the long field label shows on its step.
-    await user.click(within(wiz).getByRole('button', { name: /^More/ }));
+    // One divider, custom widths: the long field label shows in its section.
+    const dividers = within(wiz).getByRole('region', { name: 'Dividers' });
+    await user.click(within(dividers).getByRole('button', { name: /^More/ }));
     const spacing = within(wiz).getByRole('radiogroup', { name: 'Compartment widths' });
     await user.click(within(spacing).getByRole('radio', { name: 'Custom' }));
     expect(within(wiz).getByText('Width of each compartment (0 = share the rest)')).toBeTruthy();
 
-    for (let i = 0; i < 10 && !within(wiz).queryByRole('heading', { name: 'Doors' }); i++)
-      await next();
     const doors = within(wiz).getByRole('radiogroup', { name: 'Doors' });
     expect(doors.className).toBe('segmented wrap');
     expect(
@@ -69,8 +65,6 @@ describe.each(WIDTHS)('texts and controls at %ipx (find-it, ADR-202)', (width) =
       'true',
     );
 
-    for (let i = 0; i < 20 && !within(wiz).queryByRole('button', { name: 'Create piece' }); i++)
-      await next();
     const answers = within(wiz).getByRole('region', { name: 'Answers' });
     expect(within(answers).getByText(/Compartment widths: 0 mm/)).toBeTruthy();
     expect(within(answers).queryByText(/Width of each compartment/)).toBeNull();

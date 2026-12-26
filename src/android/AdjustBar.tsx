@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { bindingOf } from '../core/variables';
 import { findInProduct } from '../core/design';
@@ -6,7 +6,7 @@ import { heightDraggable } from '../core/height';
 import { maxResize, sizesAfterResize } from '../core/partSize';
 import { sizeFields } from '../core/pieceSize';
 import { rotationOf } from '../core/projectMove';
-import { boxOfSpace, parentSplit } from './parts';
+import { parentSplit, sizeOfSpace } from './parts';
 import { useDesign } from '../store/designStore';
 import { takeMoveAlone } from '../store/useMoveAlone';
 import { useUi } from '../store/uiStore';
@@ -264,7 +264,7 @@ function Pieces({ step, onStep }: { step: Step; onStep: (s: Step) => void }) {
   const raise = (by: number) => {
     const pl = one?.placement;
     if (one && pl?.kind === 'wall')
-      useDesign.getState().setItemHeight(one.id, Math.max(0, pl.height + by));
+      useDesign.getState().setItemHeight(one.id, pl.height + by);
     say();
   };
   const turn = (dir: 1 | -1, n: number) => {
@@ -321,7 +321,9 @@ function Pieces({ step, onStep }: { step: Step; onStep: (s: Step) => void }) {
           type="button"
           className={`btn outline android-step ${vertical ? 'on' : ''}`}
           aria-pressed={vertical}
-          aria-label={t('Up and down change the height on the wall')}
+          aria-label={t('{mode}: up and down change the height on the wall', {
+            mode: vertical ? t('Height') : t('Floor'),
+          })}
           onClick={() => setHeight(!height)}
         >
           <span>{vertical ? t('Height') : t('Floor')}</span>
@@ -374,17 +376,14 @@ function Sizes({ step, onStep }: { step: Step; onStep: (s: Step) => void }) {
   );
   const part = found && parentSplit(found.root, found.space.id);
   if (part) {
-    const box = boxOfSpace(model, found.space.id);
-    if (!box) return up;
-    const across = part.split.axis === 'x';
-    const value = across ? box.w : box.h;
+    const axis = part.split.axis;
+    const value = sizeOfSpace(model, found.space.id, axis);
+    if (value === undefined) return up;
+    const across = axis === 'x';
     const item = project?.items.find((i) => i.id === drillId);
     // A size that follows a variable is changed there.
     const follows = (i: number) => !!item && !!bindingOf(item, `split:${part.split.id}:${i}`);
-    const now = part.split.children.map((c) => {
-      const b = boxOfSpace(model, c.id);
-      return across ? b?.w : b?.h;
-    });
+    const now = part.split.children.map((c) => sizeOfSpace(model, c.id, axis));
     const set = (v: number) =>
       useDesign
         .getState()
@@ -414,10 +413,22 @@ function Sizes({ step, onStep }: { step: Step; onStep: (s: Step) => void }) {
         <button
           type="button"
           className="btn outline android-step"
-          aria-label={t('Size changed: {name}. Tap for the next one', { name: tr(f.label) })}
+          aria-label={t('{letters}: size changed: {name}. Tap for the next one', {
+            letters: fields.map((x) => tr(x.label).slice(0, 1)).join(' · '),
+            name: tr(f.label),
+          })}
           onClick={() => setAxis((axis + 1) % fields.length)}
         >
-          <span>{fields.map((x) => tr(x.label).slice(0, 1)).join(' · ')}</span>
+          <span>
+            {fields.map((x, i) => (
+              <Fragment key={x.key}>
+                {i > 0 && ' · '}
+                <span className={x === f ? 'android-axis-on' : undefined}>
+                  {tr(x.label).slice(0, 1)}
+                </span>
+              </Fragment>
+            ))}
+          </span>
         </button>
       }
       label={tr(f.label)}

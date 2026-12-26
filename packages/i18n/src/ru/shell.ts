@@ -356,7 +356,6 @@ export const ru_shell = {
   'Wizard: {name}': 'Мастер: {name}',
   'The piece could not be saved in this browser’s storage.':
     'Изделие не удалось сохранить в хранилище этого браузера.',
-  'Wizard steps': 'Шаги мастера',
   'Reopened with the answers it was made from. “Update piece” replaces “{name}” in place.':
     'Открыто снова с ответами, по которым оно создано. «Обновить изделие» заменит «{name}» на месте.',
   ' It was changed in the editor since; those changes will be replaced.':
@@ -461,9 +460,6 @@ export const ru_shell = {
   'on: search and filters': 'вкл.: поиск и фильтры',
   'off: the grouped catalog': 'выкл.: каталог по группам',
   // The New-piece wizard as one form (ADR-310).
-  'New piece form (preview)': 'Форма нового изделия (предпросмотр)',
-  'on: one form with a live preview': 'вкл.: одна форма с живым предпросмотром',
-  'off: the step-by-step wizard': 'выкл.: пошаговый мастер',
   'Use defaults: {step}': 'Взять значения по умолчанию: {step}',
   'Suggestions for this step': 'Предложения для этого шага',
   'Jump to section': 'Перейти к разделу',
