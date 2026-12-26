@@ -2,7 +2,8 @@
  * Insert a project template into an open project (ADR-123, research "paste ensemble"). The template's pieces join
  * the project as fresh copies with new ids (ADR-011): relative positions and placements are kept, linked copies get
  * new link ids so they never join the project's own links (ADR-111), and the template's run-part recipe applies when
- * the project has none of its own (ADR-060). Overlaps are left to the project checks (ADR-008).
+ * the project has none of its own (ADR-060). The project keeps its own settings and saw
+ * kerf (ADR-323). Overlaps are left to the project checks (ADR-008).
  */
 import { newId } from './design';
 import { placedBounds } from './projectPlace';

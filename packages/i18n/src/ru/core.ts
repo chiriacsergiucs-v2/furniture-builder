@@ -403,6 +403,10 @@ export const ru_core = {
     'Для общих боковин нужен шаблон schemaVersion {v}',
   'Worktop joints need template schemaVersion {v}':
     'Для соединений столешниц нужен шаблон schemaVersion {v}',
+  'Project settings need template schemaVersion {v}':
+    'Для настроек проекта нужен шаблон schemaVersion {v}',
+  'The saw kerf needs template schemaVersion {v}':
+    'Для ширины пропила нужен шаблон schemaVersion {v}',
   'Invalid template connection': 'Неверное соединение в шаблоне',
   'Invalid template run handle': 'Неверная ручка ряда в шаблоне',
   'Invalid template sink': 'Неверная мойка в шаблоне',

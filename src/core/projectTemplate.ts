@@ -8,7 +8,7 @@
  * refs) and (ADR-205) each piece's clearance zones (ADR-073); a template without them stays version 1 or 2. Also at
  * version 3 (ADR-209), the run requests over template refs, with new ids when the template is used. Since schemaVersion
  * 5 (ADR-323) it keeps the hobs (ADR-205), common tops and bottoms (ADR-165), shared sides (ADR-190) and worktop
- * corner joints (ADR-205) over template refs.
+ * corner joints (ADR-205) over template refs, the project settings (ADR-124) and a saw kerf other than the default.
  */
 import { t as tx } from '@furniture-builder/i18n';
 import { DEFAULT_KERF, newId, validateDesign } from './design';
@@ -20,6 +20,7 @@ import {
   type CommonPanel,
   type DefinitionList,
   type Project,
+  type ProjectSettings,
   type QuarterTurn,
   type RunHandle,
   type RunHob,
@@ -70,7 +71,8 @@ interface TemplateItem {
  * 1 = ADR-060; 2 = variables, bindings and connections (ADR-170); 3 = run handles and sinks (ADR-204), connection
  * kinds and wall connections (ADR-207), 3D models (ADR-208), item clearance zones (ADR-205) and the project's
  * seller items (ADR-210); 4 = definition lists and the pieces' links to them (ADR-307); 5 = hobs, common tops and
- * bottoms, shared sides and worktop joints (ADR-323). An older app refuses a version it does not know.
+ * bottoms, shared sides, worktop joints, project settings and the saw kerf (ADR-323). An older app refuses a
+ * version it does not know.
  */
 export const TEMPLATE_SCHEMA = 5 as const;
 type TemplateSchemaVersion = 1 | 2 | 3 | 4 | typeof TEMPLATE_SCHEMA;
@@ -81,7 +83,7 @@ export const TEMPLATE_RUN_EXTRAS = 3;
 const RUN_EXTRAS_SINCE = TEMPLATE_RUN_EXTRAS;
 /** The version that first stores definition lists and the pieces' links to them (ADR-307). */
 const LISTS_SINCE_T = 4;
-/** The version that first stores hobs, common tops and bottoms, shared sides and worktop joints (ADR-323). */
+/** The version that first stores hobs, common panels, shared sides, worktop joints, settings and kerf (ADR-323). */
 const JOINED_SINCE = 5;
 
 /** A display-only 3D model kept in a template (ADR-208): a project's model item with an offset; `ref` is its id. */
@@ -156,6 +158,10 @@ export interface ProjectTemplate {
   sharedSides?: TemplateShared[];
   /** Worktop corner joints (ADR-205), run-part keys over template refs (schemaVersion 5, ADR-323). */
   worktopJoints?: TemplateJoint[];
+  /** The project-wide settings (ADR-124; schemaVersion 5, ADR-323). A project it is inserted into keeps its own. */
+  settings?: ProjectSettings;
+  /** The project's saw kerf (schemaVersion 5, ADR-323); absent = the default. An insert keeps the project's own. */
+  cutting?: { kerf: Mm };
 }
 
 /** Sinks or hobs (ADR-204, ADR-323) with new ids and their base mapped through `ids`; one over a gone base goes. */
@@ -317,6 +323,11 @@ export function templateFromProject(
   const common = joined.common.map(withoutId);
   const sharedSides = joined.sharedSides.map(withoutId);
   const worktopJoints = joined.worktopJoints.map(withoutId);
+  // The project settings and a kerf other than the default need version 5 too (ADR-323).
+  const settings =
+    p.settings && Object.keys(p.settings).length ? structuredClone(p.settings) : undefined;
+  const kerf = p.cutting?.kerf ?? DEFAULT_KERF;
+  const ownKerf = kerf !== DEFAULT_KERF;
   const models: TemplateModel[] = (p.models ?? []).map((m) => ({
     ref: m.id,
     modelId: m.modelId,
@@ -329,12 +340,17 @@ export function templateFromProject(
   }));
   return {
     kind: 'project-template',
-    // The lowest version that stores what the template holds: hobs, common tops and bottoms, shared sides or worktop
-    // joints need version 5 (ADR-323); definition lists version 4 (ADR-307).
+    // The lowest version that stores what the template holds: hobs, common tops and bottoms, shared sides, worktop
+    // joints, project settings or a kerf need version 5 (ADR-323); definition lists version 4 (ADR-307).
     // Run handles, sinks, connection kinds, 3D models or item zones need version 3 (ADR-204, ADR-207, ADR-208,
     // ADR-205); variables, bindings or connections version 2 (ADR-170); without them an older app can still read it.
     schemaVersion:
-      hobs.length || common.length || sharedSides.length || worktopJoints.length
+      hobs.length ||
+      common.length ||
+      sharedSides.length ||
+      worktopJoints.length ||
+      settings ||
+      ownKerf
         ? JOINED_SINCE
         : lists
           ? LISTS_SINCE_T
@@ -379,6 +395,8 @@ export function templateFromProject(
     ...(common.length ? { common } : {}),
     ...(sharedSides.length ? { sharedSides } : {}),
     ...(worktopJoints.length ? { worktopJoints } : {}),
+    ...(settings ? { settings } : {}),
+    ...(ownKerf ? { cutting: { kerf } } : {}),
     ...(p.runParts?.length || p.runSettings
       ? {
           runRecipe: {
@@ -442,6 +460,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     joined.common.length ||
     joined.sharedSides.length ||
     joined.worktopJoints.length ||
+    t.settings ||
     t.sellerItems?.length;
   const base: Project = {
     // Linked copies, angled pieces, bindings, connections, run handles and sinks need the project version that stores
@@ -452,7 +471,8 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
     createdAt: now,
     updatedAt: now,
     items,
-    cutting: { kerf: DEFAULT_KERF },
+    cutting: { kerf: t.cutting?.kerf ?? DEFAULT_KERF },
+    ...(t.settings ? { settings: structuredClone(t.settings) } : {}),
     ...(t.room ? { room: structuredClone(t.room) } : {}),
     ...(t.variables?.length ? { variables: structuredClone(t.variables) } : {}),
     ...(definitionLists.length ? { definitionLists } : {}),
@@ -778,6 +798,11 @@ export function validateProjectTemplate(t: unknown): string[] {
     else if (!t.worktopJoints.every((j) => isObj(j) && overItems(j.a) && overItems(j.b)))
       errs.push(tx('Invalid template worktop joint'));
   }
+  // Project settings and the saw kerf (ADR-323): version 5; their values are checked on the project too.
+  if (t.settings !== undefined && (!v5 || !isObj(t.settings)))
+    errs.push(tx('Project settings need template schemaVersion {v}', { v: JOINED_SINCE }));
+  if (t.cutting !== undefined && (!v5 || !isObj(t.cutting) || !isInt(t.cutting.kerf, 0)))
+    errs.push(tx('The saw kerf needs template schemaVersion {v}', { v: JOINED_SINCE }));
   const rr = t.runRecipe;
   if (rr !== undefined) {
     const s = isObj(rr) ? rr.settings : null;
