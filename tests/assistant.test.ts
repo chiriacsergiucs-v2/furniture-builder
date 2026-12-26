@@ -83,7 +83,7 @@ describe('plans (ADR-240)', () => {
     expect(st().past).toBe(past);
     expect(
       run.preview.changes.some(
-        (c) => /width/.test(c.path) && c.before === '800' && c.after === '1000',
+        (c) => /width/i.test(c.path) && c.before === '800' && c.after === '1000',
       ),
     ).toBe(true);
   });
@@ -138,7 +138,7 @@ describe('plans (ADR-240)', () => {
       { items: [{ id: 'x', name: 'Wardrobe', w: 1200 }], updatedAt: '1' },
       { items: [{ id: 'x', name: 'Wardrobe', w: 1000 }], updatedAt: '2' },
     );
-    expect(c).toEqual([{ path: 'items › Wardrobe › w', before: '1200', after: '1000' }]);
+    expect(c).toEqual([{ path: 'Pieces › Wardrobe › Width', before: '1200', after: '1000' }]);
   });
 
   it('parseReply reads a question or a plan and nothing else', () => {

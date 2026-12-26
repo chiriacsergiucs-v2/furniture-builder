@@ -51,7 +51,7 @@ describe('suggestMixes', () => {
     }
     const first = r.mixes[0];
     expect(first.widths).toBe('600 · 600 · 600 · 600 · 600');
-    expect(first.summary).toBe('1 tall, 2 open shelves, 1 drawers, 1 door + shelves');
+    expect(first.summary).toBe('1 tall, 2 open shelves, 1 drawer, 1 door + shelves');
   });
 
   it('a max width of 600 drops wider pieces; 0 tall cabinets drops tall pieces', () => {
@@ -448,11 +448,11 @@ describe('a width per base kind (ADR-204)', () => {
     expect(suggestMixes(wall()).mixes.map((m) => [m.key, m.summary])).toEqual([
       [
         '1|600,600,600,600,600|wall',
-        '1 tall, 2 open shelves, 1 drawers, 1 door + shelves; wall row: 4 wall cabinets + top box',
+        '1 tall, 2 open shelves, 1 drawer, 1 door + shelves; wall row: 4 wall cabinets + top box',
       ],
       [
         '1|500,500,500,500,500,500|wall',
-        '1 tall, 3 open shelves, 1 drawers, 1 door + shelves; wall row: 5 wall cabinets + top box',
+        '1 tall, 3 open shelves, 1 drawer, 1 door + shelves; wall row: 5 wall cabinets + top box',
       ],
     ]);
   });

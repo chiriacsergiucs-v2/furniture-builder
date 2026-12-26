@@ -193,7 +193,9 @@ describe('P6-12 folder backup failures', () => {
     await v.dbm.saveDesign(v.templates[1].create());
     v.root.ctl.failWrites = 1;
     const status = await v.backup.backupNow();
-    expect(status.error).toBe('Backup failed: disk full');
+    expect(status.error).toBe(
+      'Backup failed. Check the backup folder and free disk space, then try again.',
+    );
     expect((await v.backup.backupNow()).error).toBeUndefined();
     expect(folderFiles(v.root)).toEqual(await full(v));
   });

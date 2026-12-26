@@ -25,7 +25,7 @@ import type {
   SellerItem,
 } from './types';
 
-export type QuarterTurn = 0 | 90 | 180 | 270;
+export type { QuarterTurn };
 
 export type { Placement } from './placement';
 

@@ -95,14 +95,14 @@ describe('Unit price column in the CSV and the print, in ro, ru and en (ADR-181)
     [
       'ro',
       'Secțiune;Articol;Cantitate;UM;Detalii;Preț (lei);Preț unitar (lei)',
-      'Plăci;PAL alb;2;plăci;18 mm;337,50;45,00 / m²',
+      'Plăci;PAL alb;2;plăci;18 mm;"337,50";"45,00 / m²"',
       'Feronerie;Hinge;4;buc;;;',
       '45,00 lei / m²',
     ],
     [
       'ru',
       'Раздел;Позиция;Количество;Ед. изм.;Подробности;Цена (lei);Цена за единицу (lei)',
-      'Листы;PAL alb;2;листы;18 mm;337,50;45,00 / м²',
+      'Листы;PAL alb;2;листы;18 mm;"337,50";"45,00 / м²"',
       'Фурнитура;Hinge;4;шт.;;;',
       '45,00 lei / м²',
     ],

@@ -112,7 +112,7 @@ describe('cleanup sweep, in Russian', () => {
       'зазор 30 мм + 5 мм на подгонку между «A» и «B»',
     );
     expect(tr('exposed left end of A')).toBe('открытый левый торец: A');
-    expect(tr('run of 3 pieces, 1800 mm long')).toBe('ряд из 3 предметов, длина 1800 мм');
+    expect(tr('run of 3 pieces, 1800 mm long')).toBe('ряд из 3 изделий, длина 1800 мм');
     expect(tr('over 2 pieces, 1200 mm long, overhang 40 mm front, 10 mm sides')).toBe(
       'над 2 предметами, длина 1200 мм, свес 40 мм спереди, 10 мм по бокам',
     );

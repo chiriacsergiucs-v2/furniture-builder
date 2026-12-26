@@ -48,6 +48,8 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       disable: mode === 'android',
       registerType: 'prompt',
+      // The install icons are fetched when the app is installed: not precached, to stay within the budget (ADR-234).
+      includeManifestIcons: false,
       manifest: {
         name: 'Furniture Builder',
         short_name: 'Furniture',

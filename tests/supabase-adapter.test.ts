@@ -17,6 +17,7 @@ const stored = Array.from({ length: 1200 }, (_, i) => ({
   created_at: String(1200 - i).padStart(5, '0'),
 }));
 function recordsQuery() {
+  let ids: string[] | undefined;
   let after = '';
   let limit = 1000;
   const q = {
@@ -24,8 +25,12 @@ function recordsQuery() {
     order: () => q,
     limit: (n: number) => ((limit = Math.min(n, 1000)), q),
     gt: (_: string, id: string) => ((after = id), q),
+    in: (_: string, wanted: string[]) => ((ids = wanted), q),
     then: (done: (v: unknown) => void) =>
-      done({ data: stored.filter((r) => r.id > after).slice(0, limit), error: null }),
+      done({
+        data: stored.filter((r) => r.id > after && (!ids || ids.includes(r.id))).slice(0, limit),
+        error: null,
+      }),
   };
   return q;
 }

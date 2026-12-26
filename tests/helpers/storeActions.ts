@@ -1159,7 +1159,9 @@ export const CASES: ActionCase[] = [...PIECE_ACTIONS, ...DRILLED, ...PROJECT_ACT
  * Store actions with no case in the table, each with why. Empty today: every action of `useDesign` has a call.
  * A new action goes into the table, or here with its reason.
  */
-export const SKIPPED: Record<string, string> = {};
+export const SKIPPED: Record<string, string> = {
+  markRoomDrag: 'writes nothing to the model: it returns how to put the history back after a drag',
+};
 
 /** The function-valued keys of the store, as tests/assistant.test.ts lists them. */
 export const storeActions = (): string[] =>
