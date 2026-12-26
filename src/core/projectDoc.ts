@@ -6,6 +6,7 @@ import { type ItemZones } from './envelopes';
 import { type Room } from './room';
 import { type VariableSet } from './setRoom';
 import type { Placement } from './placement';
+import type { QuarterTurn } from './geometry';
 import { type Binding, type ProjectVariable } from './variables';
 import { DEFAULT_KERF, leftoverListProblem, newId } from './design';
 import { type Connection } from './connections';

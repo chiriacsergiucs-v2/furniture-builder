@@ -78,7 +78,8 @@ export async function getBackend(): Promise<Backend> {
   if (backend) return backend;
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!onlineConfigured(url) || !key) throw new UserError(t('Accounts are not set up in this build.'));
+  if (!onlineConfigured(url) || !key)
+    throw new UserError(t('Accounts are not set up in this build.'));
   const { supabaseBackend } = await import('./supabase');
   backend = supabaseBackend(url!, key, appUrl(), platform().signIn);
   return backend;

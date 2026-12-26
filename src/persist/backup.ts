@@ -139,7 +139,6 @@ const folder = () =>
       return undefined;
     },
   ));
-  ));
 
 export async function folderState(): Promise<FolderState> {
   const h = await folder();
