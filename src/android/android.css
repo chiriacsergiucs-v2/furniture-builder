@@ -126,7 +126,8 @@
 }
 .android-exact input {
   width: 100%;
-  min-height: 48px;
+  /* The label around it is the touch target; a taller box takes height from the drawing. */
+  min-height: 32px;
   border: 1px solid var(--line-control);
   border-radius: var(--r);
   background: var(--surface);
@@ -185,8 +186,8 @@
 }
 .android .stage-tools .android-view > .btn {
   position: relative;
-  width: 40px;
-  min-width: 40px;
+  width: 38px;
+  min-width: 38px;
   height: 38px;
   min-height: 38px;
   padding: 0;
