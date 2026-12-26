@@ -35,7 +35,20 @@ export interface Device {
   onIncoming(f: (i: Incoming) => void): void;
 }
 
-export function createDevice(plugin: DevicePlugin = nativePlugin()): Device {
+/**
+ * What the phone says itself when a save ends after Android dropped the page, in the app's language; `{name}` in
+ * `saved` is the file's name.
+ */
+export interface SaveWords {
+  saved: string;
+  failed: string;
+}
+
+export function createDevice(
+  plugin: DevicePlugin = nativePlugin(),
+  /** Read when a save starts, so it follows the app's language. */
+  words?: () => SaveWords,
+): Device {
   /** Send a file to the native side's cache in pieces; its id names it there. */
   const send = async (name: string, data: Blob) => {
     const { id } = await plugin.beginFile({ name });
@@ -49,7 +62,11 @@ export function createDevice(plugin: DevicePlugin = nativePlugin()): Device {
   const quiet = (p: Promise<unknown>) => void p.catch(() => undefined);
   return {
     restored: async () => (await plugin.startState().catch(() => ({ restored: false }))).restored,
-    save: async (name, data) => (await plugin.saveFile(await send(name, data))).saved,
+    async save(name, data) {
+      const file = await send(name, data);
+      const w = words?.();
+      return (await plugin.saveFile({ ...file, savedText: w?.saved, failedText: w?.failed })).saved;
+    },
     share: async (name, data) => (await plugin.shareFile(await send(name, data))).shared,
     open: async (name, data) => (await plugin.openFile(await send(name, data))).shared,
     shareText: (text) => plugin.shareText({ text }),

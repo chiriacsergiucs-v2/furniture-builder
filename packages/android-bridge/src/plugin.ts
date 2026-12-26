@@ -21,7 +21,12 @@ export interface DevicePlugin {
   setBackHandled(o: { on: boolean }): Promise<void>;
   beginFile(o: { name: string }): Promise<{ id: string }>;
   appendFile(o: { id: string; data: string }): Promise<void>;
-  saveFile(o: { id: string; mime: string }): Promise<{ saved: boolean; name?: string }>;
+  saveFile(o: {
+    id: string;
+    mime: string;
+    savedText?: string;
+    failedText?: string;
+  }): Promise<{ saved: boolean; name?: string }>;
   shareFile(o: { id: string; mime: string }): Promise<{ shared: boolean }>;
   openFile(o: { id: string; mime: string }): Promise<{ shared: boolean }>;
   shareText(o: { text: string }): Promise<void>;

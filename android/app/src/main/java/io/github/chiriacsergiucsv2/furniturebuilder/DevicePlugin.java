@@ -171,11 +171,15 @@ public class DevicePlugin extends Plugin {
             try {
                 outgoing.copyTo(call.getString("id"), resolver(), target);
                 String name = displayName(target);
-                if (pageIsGone) say(getContext().getString(R.string.file_saved, name));
+                if (pageIsGone) {
+                    // The app's language, sent when saving started; the phone's own words without it.
+                    String said = call.getString("savedText");
+                    say(said == null ? getContext().getString(R.string.file_saved, name) : said.replace("{name}", name));
+                }
                 call.resolve(new JSObject().put("saved", true).put("name", name));
             } catch (IOException | RuntimeException e) {
                 deleteQuietly(target);
-                if (pageIsGone) say(getContext().getString(R.string.file_not_saved));
+                if (pageIsGone) say(call.getString("failedText", getContext().getString(R.string.file_not_saved)));
                 call.reject(e.getMessage(), e);
             } finally {
                 outgoing.discard(call.getString("id"));

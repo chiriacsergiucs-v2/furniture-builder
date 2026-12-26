@@ -19,7 +19,8 @@ jobs:
   latest:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # A manual run waits here for CI's run of the commit.
+    timeout-minutes: 40
     permissions:
       contents: read
       actions: read
@@ -66,12 +67,17 @@ jobs:
           runtime: node@24
           cache: true
           require-lockfile: true
-      # Accounts (ADR-126, ADR-127): the Supabase project URL and its publishable (anon) key, public by design. The
-      # repository's Actions variables win when set. Never a secret or service key here (ADR-131).
-      - run: pnpm build:ci
+      # Accounts (ADR-126, ADR-127): the Supabase project URL and its publishable (anon) key, public by design, kept
+      # in .env.android (shared with CI and the Android build). The repository's Actions variables win when set. Never
+      # a secret or service key there (ADR-131).
+      - run: |
+          . ./.env.android
+          VITE_SUPABASE_URL="${URL_VAR:-$VITE_SUPABASE_URL}" \
+          VITE_SUPABASE_ANON_KEY="${KEY_VAR:-$VITE_SUPABASE_ANON_KEY}" \
+            pnpm build:ci
         env:
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://nllwhcxvcbtjfkdhsyse.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || 'sb_publishable_jnuJfAkWljedvgaXtG-lVg_8FbXCFRC' }}
+          URL_VAR: ${{ vars.SUPABASE_URL }}
+          KEY_VAR: ${{ vars.SUPABASE_ANON_KEY }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
