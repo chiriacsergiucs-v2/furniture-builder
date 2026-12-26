@@ -35,8 +35,11 @@ function startShare() {
     canShare: (d?: ShareData) => !!d?.files?.length || !!d?.url || !!d?.text,
     async share(d: ShareData) {
       const file = d.files?.[0];
-      if (file) await device.share(file.name, file);
-      else await device.shareText([d.text, d.url].filter(Boolean).join('\n'));
+      if (file) {
+        // As in a browser: a share the user backed out of fails.
+        if (!(await device.share(file.name, file)))
+          throw new DOMException('Share cancelled.', 'AbortError');
+      } else await device.shareText([d.text, d.url].filter(Boolean).join('\n'));
     },
   });
 }

@@ -111,6 +111,9 @@ export async function phone(ctx, { restored = false, folder = {} } = {}) {
       }
       case 'saveFile':
         return { saved: device.saves };
+      case 'shareFile':
+      case 'openFile':
+        return { shared: true };
       case 'readIncoming':
         return { data: device.files.get(o.file).bytes.toString('base64') };
       case 'pickFolder':

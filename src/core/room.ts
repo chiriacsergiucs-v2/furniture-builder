@@ -176,7 +176,7 @@ const SUGGESTED_ROOM_MIN: Mm = 3000;
 /** Free floor a suggested new room leaves in front of the deepest piece (ADR-232): a starting size, not a rule. */
 const SUGGESTED_ROOM_FRONT: Mm = 1000;
 /** Starting cut-out, notch or alcove width, depth and offset of a new shaped room (ADR-232); the user edits them. */
-const SUGGESTED_ROOM_CUT: Mm = 1000;
+export const SUGGESTED_ROOM_CUT: Mm = 1000;
 /** Suggested sizes are rounded up to this step. */
 const SUGGESTED_ROOM_STEP: Mm = 100;
 
