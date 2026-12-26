@@ -2289,6 +2289,21 @@ td.note {
   stroke-width: 5;
   vector-effect: non-scaling-stroke;
 }
+/* Dark casing under the yellow front edge: the yellow alone is under 3:1 on light fills (audit P5-17, WCAG 1.4.11).
+   The dark theme passes without it. */
+.plan-piece .front-casing {
+  stroke: var(--on-accent);
+  stroke-width: 8;
+  vector-effect: non-scaling-stroke;
+}
+:root[data-theme='dark'] .plan-piece .front-casing {
+  display: none;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .plan-piece .front-casing {
+    display: none;
+  }
+}
 /* The turn handle of the selected piece (ADR-169): a knob on a stem from the front; the turned outline while dragging. */
 .turn-handle {
   touch-action: none;
@@ -2909,11 +2924,15 @@ table.buy {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
   /* The tool row's "more tools" fade follows the scroll position, not time, so it stays. */
-  *:not(.three-tools) {
+  *:not(.three-tools),
+  *::before,
+  *::after {
     animation: none !important;
   }
 }
@@ -4719,9 +4738,9 @@ button.tile:hover {
   padding: var(--s-1) var(--s-2);
 }
 .menu-items .menu-choice button[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .menu-sep {
   height: 1px;
@@ -7108,8 +7127,9 @@ ul.plain {
   align-items: start;
 }
 .btn.bind.on {
-  background: var(--accent);
-  color: var(--on-accent, #fff);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .variables {
   display: grid;

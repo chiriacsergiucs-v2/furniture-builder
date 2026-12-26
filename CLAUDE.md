@@ -416,6 +416,8 @@ asks, never automatic.
   reason. In `auto` and burst (no questions) do not ask: pick the plan with the lowest estimated cost and record the
   pick and its estimate in the pull request (user pick 2026-12-10, N551: "Pick it myself in auto"). Defaults the user can change: size L is 3 or more independent parts, about 10 or more files, or several rounds
   of agent work; parallel uses only agents and sessions that already exist.
+  Exception (audit P4-30): a goal run (`goal-runner`) makes no cost comparison and asks no pick; it follows the skill's
+  Schedule step (user 2026-12-24).
 - Smallest functional slice; for each change ask "needed to demonstrate this now?" — if not, it goes under
   _Skipped this iteration_.
 - Cover small leftovers (user rule 2026-11-26, PR #325: the final replies listed G-602, G-603, G-604 and G-605 as "still
