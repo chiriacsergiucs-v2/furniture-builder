@@ -22,6 +22,7 @@ import {
   showPieces,
   pickCatalogRow,
   editorTool,
+  moreItem,
 } from '../lib/steps.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -153,9 +154,6 @@ for (const scheme of SCHEMES) {
       await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
       await pickCatalogRow(dlg);
       await dlg.waitFor({ state: 'detached' }).catch(() => {});
-      const place = btn('Place to the right');
-      await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
-      if (await place.isVisible()) await place.click();
       await wait(300);
     };
     let seeded = false;
@@ -189,19 +187,8 @@ for (const scheme of SCHEMES) {
     });
     await state(width, scheme, 'piece-selected', async () => {
       needPieces();
-      if (phone) {
-        // The phone canvas has no piece list: tap the first piece on the plan (G-589).
-        await escape();
-        await page.locator('g.plan-piece').first().click({ timeout: 3000 });
-      } else {
-        await showPieces(page);
-        await page
-          .getByRole('list', { name: 'Pieces' })
-          .first()
-          .getByRole('button')
-          .first()
-          .click();
-      }
+      await showPieces(page);
+      await page.getByRole('list', { name: 'Pieces' }).first().getByRole('button').first().click();
       await wait(400);
       await shot(page, width, scheme, 'piece-selected');
     });
@@ -217,15 +204,19 @@ for (const scheme of SCHEMES) {
 
     // The room tools: the empty Room section, the room added (fold open), the drawing mode, Fill the room.
     const roomSection = page.getByRole('region', { name: 'Room', exact: true }).first();
+    // Room is a group in the drawer's "What to change" row (ADR-313, G-677), offered with no piece selected.
+    const roomGroup = page
+      .getByRole('toolbar', { name: 'What to change' })
+      .getByRole('button', { name: 'Room', exact: true });
+    const setRoom = async (on) => {
+      if (((await roomGroup.getAttribute('aria-pressed', { timeout: 3000 })) === 'true') !== on)
+        await roomGroup.click({ timeout: 3000 });
+    };
     const showRoom = async () => {
-      // The phone canvas keeps the Room section in the project's card: clear the selection, then the chip rail's
-      // "Edit <project>" opens it (G-589).
-      if (phone && !(await roomSection.isVisible().catch(() => false))) {
-        await escape();
-        await page.locator('.chip.edit-open').first().click({ timeout: 3000 });
-        await wait(300);
-      }
+      if (phone) await escape();
       await showPieces(page);
+      await sheet(true);
+      await setRoom(true);
       await roomSection.scrollIntoViewIfNeeded({ timeout: 3000 });
       await wait(200);
     };
@@ -271,7 +262,11 @@ for (const scheme of SCHEMES) {
       await escape();
     });
 
-    // The 3D view of the project, and its ⋯ menu.
+    // Room mode off again, so the states below show the pieces.
+    await sheet(true);
+    await setRoom(false).catch(() => {});
+
+    // The 3D view of the project, and its Options menu (a phone's; a desktop shows those tools in the view row).
     await state(width, scheme, '3d-view', async () => {
       needPieces();
       await sheet(false);
@@ -285,14 +280,16 @@ for (const scheme of SCHEMES) {
       await wait(2000);
       await shot(page, width, scheme, '3d-view');
     });
-    await state(width, scheme, '3d-more-menu', async () => {
-      needPieces();
-      await page.locator('summary[aria-label="More 3D actions"]').first().click({ timeout: 3000 });
-      await wait(300);
-      await shot(page, width, scheme, '3d-more-menu');
-      await page.locator('summary[aria-label="More 3D actions"]').first().click();
-      await wait(200);
-    });
+    if (phone)
+      await state(width, scheme, '3d-more-menu', async () => {
+        needPieces();
+        const options = page.locator('.stage-tools details.view-options > summary').first();
+        await options.click({ timeout: 3000 });
+        await wait(300);
+        await shot(page, width, scheme, '3d-more-menu');
+        await options.click();
+        await wait(200);
+      });
     await state(width, scheme, 'results-parts', async () => {
       needPieces();
       await goBuild(page);
@@ -386,10 +383,8 @@ for (const scheme of SCHEMES) {
     };
     await p.goto(onlineUrl, { waitUntil: 'networkidle' }).catch(() => {});
     await state(width, scheme, 'account-sign-in', async () => {
-      await p
-        .getByRole('button', { name: 'Account', exact: true })
-        .first()
-        .click({ timeout: 3000 });
+      // Account is in the More menu (user 2026-12-07).
+      await moreItem(p, 'Account');
       await odlg.getByRole('heading', { name: 'Sign in' }).first().waitFor({ timeout: 3000 });
       await owait();
       await shot(p, width, scheme, 'account-sign-in');
