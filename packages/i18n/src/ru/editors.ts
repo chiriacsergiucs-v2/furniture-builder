@@ -429,6 +429,10 @@ export const ru_editors = {
   'Download the parts as a Regency cutting order (xlsx, Regency template columns)':
     'Скачать детали как заказ на раскрой Regency (xlsx, столбцы шаблона Regency)',
   'Regency order': 'Заказ Regency',
+  'Regency order: {n|# row has|# rows have} holes, cut-outs, joints or a shaped outline that the file does not carry.':
+    'Заказ Regency: {n|# строка|# строки|# строк} с отверстиями, вырезами, соединениями или фигурным контуром, которых нет в файле.',
+  'Regency order: {n|# solid-timber part is|# solid-timber parts are} left out; see “Solid timber to buy” below.':
+    'Заказ Regency: {n|# деталь|# детали|# деталей} из массива не включено; см. «Массив к покупке» ниже.',
   'Regency order: {n|# row has|# rows have} banded edges without a Regency code; those edge cells stay empty.':
     'Заказ Regency: {n|# строка|# строки|# строк} с кромкой без кода Regency; эти ячейки кромки остаются пустыми.',
   'Print the cutting sheet (in the print language, A4) or save it as PDF':
@@ -603,7 +607,7 @@ export const ru_editors = {
   'Tap a part to see what it is.': 'Нажмите на деталь, чтобы увидеть, что это.',
   '{size} mm': '{size} мм',
   'One front across the whole space ({n} sections).':
-    'Один фасад на всё пространство ({n} секции).',
+    'Один фасад на всё пространство ({n} {n|секция|секции|секций}).',
   'Put one on each section': 'Поставить на каждую секцию',
   'Each section has its own front: select a section to change it.':
     'У каждой секции свой фасад: выберите секцию, чтобы изменить его.',

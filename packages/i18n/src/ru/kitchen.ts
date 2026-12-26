@@ -82,9 +82,9 @@ export const ru_kitchen = {
   // ADR-209: kitchen run follow-ups
   // Moulding profiles (G-405)
   'Moulding profile': 'Профиль молдинга',
-  'Moulding profile drawing; tap to add a point':
-    'Чертёж профиля молдинга; нажмите, чтобы добавить точку',
+  'Moulding profile drawing': 'Чертёж профиля молдинга',
   'e.g. 0,0; 20,0; 20,45; 0,60': 'напр. 0,0; 20,0; 20,45; 0,60',
+  'You can also type the points in the field above.': 'Точки можно также ввести в поле выше.',
   'Remove last point': 'Убрать последнюю точку',
   'Clear profile': 'Очистить профиль',
   'Type whole-mm points as across,up separated by ";". Not saved until it is.':

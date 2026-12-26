@@ -138,7 +138,7 @@ describe('sign-in screens (ADR-136)', () => {
     useAccount.setState({ dialog: 'reset' });
     ui();
     await u.type((await dlgA()).getByLabelText('New password'), 'new-pass-1');
-    await u.type(dlg().getByLabelText('Confirm'), 'new-pass-1');
+    await u.type(dlg().getByLabelText('Confirm new password'), 'new-pass-1');
     await u.click(dlg().getByRole('button', { name: 'Save new password' }));
     expect(await dlg().findByText('This link has expired. Ask for a new one.')).toBeTruthy();
     expect(dlg().getByRole('button', { name: 'Send a new link' })).toBeTruthy();

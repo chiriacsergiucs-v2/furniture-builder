@@ -237,7 +237,7 @@ function ProfileEditor({
         className="profile-grid"
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={t('Moulding profile drawing; tap to add a point')}
+        aria-label={t('Moulding profile drawing')}
         onPointerDown={tap}
       >
         {grid
@@ -294,6 +294,7 @@ function ProfileEditor({
               ? t('Profile {w} × {h} mm: the strip takes this size.', { w: b.w, h: b.h })
               : t('Optional: without a profile the trim is a plain strip.')}
       </p>
+      <p className="hint">{t('You can also type the points in the field above.')}</p>
     </div>
   );
 }

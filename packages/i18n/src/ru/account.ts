@@ -29,6 +29,7 @@ export const ru_account = {
   Email: 'Эл. почта',
   Password: 'Пароль',
   'New password': 'Новый пароль',
+  'Confirm new password': 'Повторите новый пароль',
   'Your email': 'Ваша эл. почта',
   'The sign-in service sets the minimum length and says if a password is too short.':
     'Минимальную длину задаёт служба входа; она сообщит, если пароль слишком короткий.',

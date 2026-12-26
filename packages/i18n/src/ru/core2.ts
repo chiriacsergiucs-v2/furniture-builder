@@ -40,7 +40,7 @@ export const ru_core2 = {
   'A {track} mm track is too shallow for two {tf} mm door planes.':
     'Направляющая {track} мм слишком мелкая для двух плоскостей дверец по {tf} мм.',
   'Overlap {ov} mm does not suit {n} doors on {w} mm.':
-    'Нахлёст {ov} мм не подходит для {n} дверец на {w} мм.',
+    'Нахлёст {ov} мм не подходит для {n} {n|дверцы|дверец|дверец} на {w} мм.',
   'Door {w}×{h} mm is too small.': 'Дверца {w}×{h} мм слишком мала.',
   'Flap {w}×{h} mm is too small.': 'Откидной фасад {w}×{h} мм слишком мал.',
   'Choose the lift-up system for this {w}×{h} mm front from its datasheet and name it here.':

@@ -22,7 +22,12 @@ import { askText } from './Confirm';
 import { GuidanceTip, InfoTip, rovingKeys, rovingTab } from './controls';
 import { Icon } from './icons';
 import { cutlistCsvRo } from '../core/ro';
-import { regencyOrderXlsx, regencyUnmapped } from '../core/regencyOrder';
+import {
+  regencyOrderXlsx,
+  regencySolidLeftOut,
+  regencyUncarried,
+  regencyUnmapped,
+} from '../core/regencyOrder';
 import { printPieceNames } from '../core/catalog/printName';
 import { download, fileName } from './shell/files';
 import { useUi } from '../store/uiStore';
@@ -160,6 +165,8 @@ function Parts() {
   }, [byMat]);
   const total = rows.reduce((n, r) => n + r.quantity, 0);
   const noRegencyCode = regencyUnmapped(view.cutRows);
+  const notCarried = regencyUncarried(view.cutRows);
+  const solidLeftOut = regencySolidLeftOut(view.cutRows);
 
   const setPrinting = useUi((s) => s.setPrinting);
   const printWith = useUi((s) => s.printWith);
@@ -293,6 +300,22 @@ function Parts() {
           {t(
             'Regency order: {n|# row has|# rows have} banded edges without a Regency code; those edge cells stay empty.',
             { n: noRegencyCode },
+          )}
+        </p>
+      )}
+      {!blocked && notCarried > 0 && (
+        <p className="hint warn">
+          {t(
+            'Regency order: {n|# row has|# rows have} holes, cut-outs, joints or a shaped outline that the file does not carry.',
+            { n: notCarried },
+          )}
+        </p>
+      )}
+      {!blocked && solidLeftOut > 0 && (
+        <p className="hint warn">
+          {t(
+            'Regency order: {n|# solid-timber part is|# solid-timber parts are} left out; see “Solid timber to buy” below.',
+            { n: solidLeftOut },
           )}
         </p>
       )}

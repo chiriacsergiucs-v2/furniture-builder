@@ -125,9 +125,9 @@ describe('ADR-264 account', () => {
     useAccount.setState({ dialog: 'reset' });
     ui();
     await u.type(dlg().getByLabelText('New password'), 'new-pass-1');
-    await u.type(dlg().getByLabelText('Confirm'), 'new-pass-2');
+    await u.type(dlg().getByLabelText('Confirm new password'), 'new-pass-2');
     await u.click(dlg().getByRole('button', { name: 'Save new password' }));
-    const c = dlg().getByLabelText('Confirm');
+    const c = dlg().getByLabelText('Confirm new password');
     expect(c.getAttribute('aria-describedby')).toBe('acct-mismatch');
     expect(dlg().getByText('The two passwords are not the same.').id).toBe('acct-mismatch');
     await u.type(c, 'x');

@@ -51,6 +51,14 @@ const lacksCode = (r: CutRow) => r.edgesL + r.edgesW > 0 && !regencyBandCode(r.b
 export const regencyUnmapped = (rows: readonly CutRow[]): number =>
   rows.filter((r) => !r.solid && lacksCode(r)).length;
 
+/** How many rows of the order have holes, cut-outs, joints or a shaped outline, none of which the file carries. */
+export const regencyUncarried = (rows: readonly CutRow[]): number =>
+  rows.filter((r) => !r.solid && (r.drilling || r.outline)).length;
+
+/** How many solid-timber parts the order leaves out (they are in the lengths list). */
+export const regencySolidLeftOut = (rows: readonly CutRow[]): number =>
+  rows.reduce((n, r) => n + (r.solid ? r.quantity : 0), 0);
+
 export function regencyOrderXlsx(
   rows: CutRow[],
   pieceNames?: ReadonlyMap<string, string>,

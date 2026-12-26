@@ -375,7 +375,6 @@ export const ru_shell = {
   '{parts} parts · {sizes} different cut sizes · {pieces} pieces to cut':
     '{parts|# деталь|# детали|# деталей} · {sizes|# размер|# размера|# размеров} раскроя · {pieces|# заготовка|# заготовки|# заготовок}',
   '…and {n} more in the parts list after creating.': '…и ещё {n} в списке деталей после создания.',
-  Problems: 'Проблемы',
   Checks: 'Проверки',
   Preview: 'Предпросмотр',
   'Preview of {name}': 'Предпросмотр: {name}',
