@@ -53,8 +53,8 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   `docs/android/README.md`
 - `src/online` — opt-in online features (ADR-126); `supabase/` — the backend: `functions/assistant`, `migrations/`
 - `tests/` — core, fuzz, storage and UI-logic tests (Vitest); `pnpm test` also runs `packages/*/tests`
-- `tools/` — the catalog PDF extractor, the find-it acceptance scripts (`tools/*/find-it.mjs`), the shared browser
-  harness (`tools/lib`) and the on-demand capture (`tools/capture`)
+- `tools/` — the find-it acceptance scripts (`tools/*/find-it.mjs`), the shared browser harness (`tools/lib`) and the
+  on-demand capture (`tools/capture`)
 - `scripts/check-docs.py` — checks ADRs, the index and every ADR and backlog id (`pnpm docs:check`); `scripts/*_hook.py` — hooks
   (see _Settings and hooks_)
 - `docs/adr/` — pending ADRs, `README.md` (index), `_template.md`

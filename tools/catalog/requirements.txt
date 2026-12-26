@@ -1,2 +1,0 @@
-# Local PDF extraction for the catalog feed (ADR-029). Not part of the app build.
-pdfplumber==0.11.10
