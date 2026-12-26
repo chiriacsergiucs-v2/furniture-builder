@@ -1488,7 +1488,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: The build rows are fixed (N581). Left: the capture scripts that click moved buttons (they run on request only); templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); two nesting workers for one job; the two size inputs in `src/ui/Inspector.tsx` that keep a typed value on Esc; the repair filler reason in `src/core/projectProfiles.ts` that is not translated. (The `assistant` function was deployed 2026-12-24.)
+- Missing: The build rows are fixed (N581). Fixed since (N629): the capture script that clicked moved buttons (not run yet), the Esc inputs and the repair filler reason. Left: templates drop hobs, common panels, shared sides and worktop joints (document shape, needs an ADR); a failed assistant call still spends the allowance; the leftover tools `tools/catalog`, `tools/catch-up/live-verify.mjs` and `tools/architecture-audit` (deletion needs consent); run parts priced by product make `useNesting` lay out an unchanged material twice (Sheets tab plus the estimate), which needs a per-material cache. (The `assistant` function was deployed 2026-12-24.)
 - Request: cleanup-sweep: full project, apply safe rows
 - Questions: Owner questions 2-4 in the ledger
 - Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
