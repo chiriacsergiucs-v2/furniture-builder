@@ -84,8 +84,16 @@ function startIncoming(): void {
           if (link && (link.includes(LINK_KEY) || link.includes(SHARE_KEY))) await takeLink(link);
           else await takeCode(i.text.trim());
         }
-      } catch {
-        sayFailed(t('What the other app sent could not be opened.'));
+      } catch (e) {
+        if (i.file !== undefined && (e as { code?: unknown } | null)?.code === 'TOO_LARGE')
+          sayFailed(
+            /\.zip$/i.test(i.name)
+              ? t('{name} is too large to open this way. Restore it in More › Saved data and backup, with Restore a .zip.', {
+                  name: i.name,
+                })
+              : t('{name} is too large to open.', { name: i.name }),
+          );
+        else sayFailed(t('What the other app sent could not be opened.'));
       }
     });
   });

@@ -16,6 +16,9 @@ export const ru_android = {
   '{name} could not be handed over.': 'Не удалось передать {name}.',
   'What the other app sent could not be opened.':
     'Не удалось открыть то, что прислало другое приложение.',
+  '{name} is too large to open this way. Restore it in More › Saved data and backup, with Restore a .zip.':
+    'Файл {name} слишком велик, чтобы открыть его так. Восстановите его: Ещё › Сохранённые данные и резервная копия, «Восстановить из .zip».',
+  '{name} is too large to open.': 'Файл {name} слишком велик, чтобы открыть его.',
   'Restore from {name}? What is saved here stays; other items are added beside it.':
     'Восстановить из {name}? Сохранённое здесь останется; другие элементы добавятся рядом.',
   'Android cleared the saved work, but the app kept a copy of {n|# item|# items}. Bring it back?':
