@@ -59,8 +59,9 @@ const LOCK_FLAGS = [
   'boardsLocked',
   'constructionLocked',
 ] as const;
-type KeptItemKey = (typeof LOCK_FLAGS)[number] | 'sizeLocks' | 'ref' | 'libraryId' | 'backCuts';
-type KeptItemFields = Pick<ProjectItem, KeptItemKey>;
+type KeptItemKey = (typeof LOCK_FLAGS)[number] | 'sizeLocks' | 'libraryId' | 'backCuts';
+/** `templateRef` is the piece's `ref` (ADR-124): a template item's `ref` is its own id. */
+type KeptItemFields = Pick<ProjectItem, KeptItemKey> & { templateRef?: ProjectItem['ref'] };
 
 /**
  * A piece's locks (ADR-095, ADR-122, ADR-171, ADR-211), template reference (ADR-124), library origin and back cut-outs
@@ -70,7 +71,7 @@ export function keptItemFields(from: KeptItemFields, withRoom: boolean): KeptIte
   return {
     ...Object.fromEntries(LOCK_FLAGS.filter((k) => from[k]).map((k) => [k, true])),
     ...(from.sizeLocks?.length ? { sizeLocks: [...from.sizeLocks] } : {}),
-    ...(from.ref ? { ref: structuredClone(from.ref) } : {}),
+    ...(from.templateRef ? { templateRef: structuredClone(from.templateRef) } : {}),
     ...(from.libraryId ? { libraryId: from.libraryId } : {}),
     ...(withRoom && from.backCuts?.length ? { backCuts: [...from.backCuts] } : {}),
   };
@@ -81,7 +82,17 @@ const needsKeptVersion = (i: KeptItemFields, withRoom: boolean) =>
   LOCK_FLAGS.some((k) => i[k]) ||
   !!i.sizeLocks?.length ||
   !!(withRoom && i.backCuts?.length) ||
-  !!(i.ref && Object.keys(i.ref.overrides).length);
+  !!(i.templateRef && Object.keys(i.templateRef.overrides).length);
+
+/** The same fields of a project item, under the template's names, and back. */
+const fromProject = ({ ref, ...i }: ProjectItem): KeptItemFields => ({ ...i, templateRef: ref });
+export const toProject = (
+  i: KeptItemFields,
+  withRoom: boolean,
+): Pick<ProjectItem, KeptItemKey | 'ref'> => {
+  const { templateRef, ...rest } = keptItemFields(i, withRoom);
+  return { ...rest, ...(templateRef ? { ref: templateRef } : {}) };
+};
 
 interface TemplateItem extends KeptItemFields {
   /** Id inside the template, so placements can point at their base. */
@@ -442,7 +453,7 @@ export function templateFromProject(
       worktopEdges.length ||
       groups.length ||
       products ||
-      p.items.some((i) => needsKeptVersion(i, withRoom))
+      p.items.some((i) => needsKeptVersion(fromProject(i), withRoom))
         ? EXTRAS_6_SINCE
         : hobs.length ||
       common.length ||
@@ -481,7 +492,7 @@ export function templateFromProject(
       ...(i.bindings?.length ? { bindings: structuredClone(i.bindings) } : {}),
       ...(i.zones ? { zones: structuredClone(i.zones) } : {}),
       ...(lists && i.list ? { list: structuredClone(i.list) } : {}),
-      ...keptItemFields(i, withRoom),
+      ...keptItemFields(fromProject(i), withRoom),
     })),
     ...(variables ? { variables } : {}),
     ...(lists ? { definitionLists: lists } : {}),
@@ -541,7 +552,7 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
       ...(i.list && listIds.has(i.list.id)
         ? { list: { ...structuredClone(i.list), id: listIds.get(i.list.id)! } }
         : {}),
-      ...keptItemFields(i, !!t.room),
+      ...toProject(i, !!t.room),
     };
   });
   const connections = templateConnections(t.connections, ids, t.room).connections;
@@ -555,7 +566,8 @@ export function projectFromTemplate(t: ProjectTemplate, name = t.name): Project 
   const extended =
     !!t.room ||
     items.some((i) => i.linkId || i.angle || i.bindings || i.zones) ||
-    items.some((i) => needsKeptVersion(i, true) || i.ref) ||
+    items.some((i) => i.ref) ||
+    t.items.some((i) => needsKeptVersion(i, !!t.room)) ||
     definitionLists.length ||
     t.variables?.length ||
     connections.length ||
@@ -765,10 +777,10 @@ export function validateProjectTemplate(t: unknown): string[] {
       LOCK_FLAGS.some((k) => it[k] !== undefined && (!v6 || it[k] !== true)) ||
       (it.sizeLocks !== undefined && (!v6 || !Array.isArray(it.sizeLocks))) ||
       (it.backCuts !== undefined && (!v6 || !t.room || !Array.isArray(it.backCuts))) ||
-      (it.ref !== undefined &&
-        (!isObj(it.ref) ||
-          !isObj(it.ref.overrides) ||
-          (!v6 && Object.keys(it.ref.overrides).length > 0))) ||
+      (it.templateRef !== undefined &&
+        (!isObj(it.templateRef) ||
+          !isObj(it.templateRef.overrides) ||
+          (!v6 && Object.keys(it.templateRef.overrides).length > 0))) ||
       (it.libraryId !== undefined && typeof it.libraryId !== 'string');
     if (bad)
       errs.push(

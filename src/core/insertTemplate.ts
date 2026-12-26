@@ -17,7 +17,6 @@ import {
 } from './projectDoc';
 import { withSettings } from './projectSettings';
 import {
-  keptItemFields,
   keyPieces,
   namedRunKeys,
   remapJoined,
@@ -27,6 +26,7 @@ import {
   remapRunRequests,
   templateConnections,
   templateModels,
+  toProject,
   type ProjectTemplate,
 } from './projectTemplate';
 import { planRuns, runPartKey } from './projectWorktops';
@@ -145,7 +145,7 @@ export function insertTemplate(
     const cuts = i.backCuts?.filter((f) => features.has(f));
     return {
       id: ids.get(i.ref)!,
-      ...keptItemFields({ ...i, backCuts: cuts }, true),
+      ...toProject({ ...i, backCuts: cuts }, true),
       design: locked ? own : set,
       quantity: i.quantity,
       position: { x: i.offset.x - ox + ax, y: i.offset.y, z: i.offset.z - oz + az },

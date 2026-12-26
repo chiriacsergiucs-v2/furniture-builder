@@ -18,8 +18,8 @@ open project also drops its pieces' clearance zones (ADR-073), its definition li
   (without ids) and `runProducts` (by run-part key). `TEMPLATE_SCHEMA` becomes 6; a template with none of the three
   keeps the lowest version that fits (1 to 5). Versions 1 to 5 load unchanged; an older app refuses 6.
 - **Piece fields:** a template piece also keeps the locks (`locked`, `sizeLocked`, `sizeLocks`, `turnLocked`,
-  `boardsLocked`, `constructionLocked`), `ref` (own values), `libraryId` and, only with the room, `backCuts`. Locks,
-  cut-outs and non-empty own values need version 6; `libraryId` and an empty `ref` do not raise the version. An insert
+  `boardsLocked`, `constructionLocked`), its `ref` as `templateRef` (own values), `libraryId` and, only with the room, `backCuts`. Locks,
+  cut-outs and non-empty own values need version 6; `libraryId` and an empty `templateRef` do not raise the version. An insert
   keeps a locked board or construction choice over the project's settings and drops cut-outs for room features the
   project's room lacks.
 - **Using:** as ADR-323 does for joints, the runs under the named run parts are planned too (side walls included).
