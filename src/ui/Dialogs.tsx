@@ -49,6 +49,7 @@ import { FINISHES, MAX_TILE } from '../core/surface';
 import { usePieceLockHint } from './pieceLockHint';
 import { Dialog } from './Dialog';
 import { ColourInput } from './ColourInput';
+import { confirmLeaveTemplate, leavingTemplate } from './leaveTemplate';
 
 // The modal shell lives in ./Dialog, so a dialog shown from this file imports it without a cycle (G-485).
 export { Dialog };
@@ -109,6 +110,7 @@ export function NewDialog({
   // ADR-193: the new project is saved before it opens; a storage failure is said here and nothing opens. Another
   // tap while it saves, or before the dialog has closed, does nothing, so one tap makes one project.
   const newProjectOpened = async () => {
+    if (!(await confirmLeaveTemplate())) return;
     if (saving.current) return;
     saving.current = true;
     const p = newProject();
@@ -176,10 +178,12 @@ export function NewDialog({
       <RoomPresets open={open} onOpened={opened} />
       {open && (
         <StartFrom
-          onPick={(d) => {
-            load(d);
-            opened();
-          }}
+          onPick={(d) =>
+            leavingTemplate(() => {
+              load(d);
+              opened();
+            })
+          }
           onBrowse={onBrowse}
         />
       )}
@@ -214,6 +218,7 @@ function RoomPresets({ open, onOpened }: { open: boolean; onOpened: () => void }
     project: ReturnType<typeof projectFromTemplate>;
   } | null>(null);
   const use = async (template: ProjectTemplate) => {
+    if (!(await confirmLeaveTemplate())) return;
     if (saving.current) return;
     saving.current = true;
     try {

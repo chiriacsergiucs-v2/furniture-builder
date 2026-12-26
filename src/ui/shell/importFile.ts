@@ -9,6 +9,7 @@ import { readProjectTemplateFile } from '../../persist/projectTemplateFile';
 import { takePictures } from '../../persist/images';
 import { takeModels } from '../../persist/models';
 import { useDesign } from '../../store/designStore';
+import { confirmLeaveTemplate } from '../leaveTemplate';
 
 /** The largest design, project or template file the importer reads. */
 export const MAX_IMPORT_BYTES = 20_000_000;
@@ -16,6 +17,8 @@ export const MAX_IMPORT_BYTES = 20_000_000;
 export interface ImportResult {
   /** A design or project was saved as a new copy and is now open in the editor. */
   opened: boolean;
+  /** The user stayed in the template being edited: nothing was saved or opened. */
+  stayed?: true;
   /** What to tell the user; absent when the file opened cleanly. */
   message?: { ok: boolean; text: string };
 }
@@ -102,6 +105,7 @@ export async function importDocument(input: unknown, name?: string): Promise<Imp
               ),
         },
       };
+    if (!(await confirmLeaveTemplate())) return { opened: false, stayed: true };
     // Pictures carried in the file go to this device (ADR-048); a bad one is reported, the file still opens.
     const pics = await takePictures(parsed);
     // 3D models carried in a project file (ADR-076) are stored again under new ids; a bad one is reported.

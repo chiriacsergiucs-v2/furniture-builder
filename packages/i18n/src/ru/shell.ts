@@ -28,6 +28,10 @@ export const ru_shell = {
   'Save to template': 'Сохранить в шаблон',
   'Saved to the template on this device': 'Сохраняется в шаблон на этом устройстве',
   ' to template': ' в шаблон',
+  'You are editing a template. Leave it and drop the changes not saved to the template?':
+    'Вы редактируете шаблон. Выйти и отбросить изменения, не сохранённые в шаблон?',
+  'Leave and drop changes': 'Выйти без сохранения',
+  'Stay in the template': 'Остаться в шаблоне',
   'Back to project {name}': 'Назад к проекту {name}',
   'Changes to {name} stay in this project': 'Изменения в «{name}» остаются в этом проекте',
   'Changes to this piece stay in this project': 'Изменения этого изделия остаются в этом проекте',

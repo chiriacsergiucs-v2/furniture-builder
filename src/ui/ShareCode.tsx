@@ -130,6 +130,7 @@ export function OpenFromCode({
     setBusy(true);
     const r = await openCode(text);
     setBusy(false);
+    if (r.stayed) return;
     if (r.opened) {
       setOpen(false);
       setText('');

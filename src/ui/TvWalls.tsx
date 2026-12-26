@@ -10,6 +10,7 @@ import type { Project } from '../core/projectDoc';
 import { useDesign } from '../store/designStore';
 import { saveProject } from '../store/libraryStore';
 import { RowButton } from './controls';
+import { confirmLeaveTemplate } from './leaveTemplate';
 
 /** Whether a wardrobe wall matches the catalog search (lower-case `q`; empty matches all). */
 const tvWallMatches = (p: TvWallPreset, q: string) =>
@@ -32,6 +33,7 @@ export function TvWalls({ presets, onDone }: { presets: TvWallPreset[]; onDone: 
   // One tap makes one project; a retry after a failed save saves the same project again (ADR-193, ADR-248).
   const made = useRef<{ id: string; project: Project } | null>(null);
   const use = async (pr: TvWallPreset) => {
+    if (!(await confirmLeaveTemplate())) return;
     if (saving.current) return;
     saving.current = true;
     try {

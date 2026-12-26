@@ -37,6 +37,7 @@ import { useAccount } from '../../store/accountStore';
 import { useMediaQuery } from '../../store/useMediaQuery';
 import { t, tr } from '@furniture-builder/i18n';
 import { dateText } from '../when';
+import { confirmLeaveTemplate, leavingTemplate } from '../leaveTemplate';
 
 /** Where a saved row's three buttons fold into one menu (ADR-120). */
 const NARROW = '(max-width: 520px)';
@@ -63,7 +64,8 @@ export function ProjectsPage({
 }) {
   const load = useDesign((s) => s.load);
   const openProject = useDesign((s) => s.openProject);
-  const currentId = useDesign((s) => (s.project ? s.project.id : s.design.id));
+  // While a template is edited no row is the open one: what was open before waits behind it (audit A-UI-1).
+  const currentId = useDesign((s) => (s.templateEdit ? null : (s.project ?? s.design).id));
   const [projects, setProjects] = useState<ProjectListing[] | null>(null);
   // Accounts (ADR-137, ADR-142): another account's copies are hidden here, never removed.
   const hidden = useAccount((s) => s.hidden);
@@ -137,6 +139,7 @@ export function ProjectsPage({
     const name = await askText(t('Name of the new project'), t('New project'), t('Create project'));
     if (name === null) return;
     // The prefilled default is stored in English and shown translated (ADR-265); a typed name stays as typed.
+    if (!(await confirmLeaveTemplate())) return;
     const typed = name.trim();
     const p = newProject(typed && typed !== t('New project') ? typed : undefined);
     // Saved before it opens; a failed save is said here and nothing opens (ADR-193, ADR-248).
@@ -265,6 +268,11 @@ export function ProjectsPage({
     if ('items' in stored) openProject(stored);
     else load(stored, { fromStorage: true });
   };
+  // Read when tapped: leaving a template puts the work behind it back first.
+  const openId = () => {
+    const { project, design } = useDesign.getState();
+    return (project ?? design).id;
+  };
   const row = (
     r: DesignListing | ProjectListing,
     kind: 'piece' | 'project',
@@ -275,21 +283,24 @@ export function ProjectsPage({
     // A built-in name in the user's language (ADR-265); a name the user typed stays as typed.
     const name = tr(r.name);
     // Settings edit the open copy (ADR-080): this row becomes the one open now, and autosave writes it back.
-    const settings = () => {
-      if (r.id !== currentId) open();
-      setSettingsOpen(true);
-    };
+    const settings = () =>
+      leavingTemplate(() => {
+        if (r.id !== openId()) open();
+        setSettingsOpen(true);
+      });
     return (
       <li key={r.id} className={r.id === currentId ? 'current' : ''}>
         <button
           type="button"
           className="row-btn"
           aria-current={r.id === currentId ? 'true' : undefined}
-          onClick={() => {
-            if (r.id === currentId) void reopenStored(r.id, kind);
-            else open();
-            onOpened();
-          }}
+          onClick={() =>
+            leavingTemplate(() => {
+              if (r.id === openId()) void reopenStored(r.id, kind);
+              else open();
+              onOpened();
+            })
+          }
         >
           <span className="glyph">
             <Icon name={glyph} />

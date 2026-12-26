@@ -19,6 +19,7 @@ import { Group, InfoTip } from './controls';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
 import { dateTimeText } from './when';
+import { confirmLeaveTemplate } from './leaveTemplate';
 
 /** A project switch remounts its history, so no rows or pending messages leak to the next project (ADR-200). */
 export function ProjectHistory() {
@@ -298,6 +299,7 @@ export function OrphanVersions({ reload }: { reload: number }) {
   };
   const restore = (v: ProjectVersion) =>
     run(async () => {
+      if (!(await confirmLeaveTemplate())) return;
       const now = new Date().toISOString();
       const copy = {
         ...structuredClone(v.project),

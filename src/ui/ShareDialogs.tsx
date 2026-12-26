@@ -21,6 +21,7 @@ import { Dialog } from './Dialogs';
 import { ErrorAlert } from './controls';
 import { Icon } from './icons';
 import { ViewOverride, type ViewData } from '../store/useView';
+import { confirmLeaveTemplate } from './leaveTemplate';
 
 const Viewer3D = lazy(() => import('../viewer/Viewer3D'));
 
@@ -250,10 +251,11 @@ export function SharedItemFor({ opening, onOpened }: { opening: string; onOpened
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const open = async () => {
+    const item = state!.item!;
+    if (item.kind === 'design' && !(await confirmLeaveTemplate())) return;
     if (saving.current) return;
     saving.current = true;
     setBusy(true);
-    const item = state!.item!;
     const now = new Date().toISOString();
     try {
       // Its board pictures first, so the copy shows with them (ADR-325); without them it still opens and says so.
