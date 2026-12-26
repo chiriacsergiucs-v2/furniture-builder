@@ -1495,6 +1495,9 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
+- Note: 2026-12-26 (N642): the three layouts changed in CSS; not seen in a browser.
+
+- Note: 2026-12-26 (N642): the three layouts changed in CSS; not seen in a browser.
 
 ### G-737: Dependency updates held back: Anthropic SDK 1.25.0, three 0.188, pathtracer 0.0.31
 
@@ -1507,6 +1510,9 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
+- Note: 2026-12-26 (N642): the SDK is 1.25.0 (app and function); three 0.188 and pathtracer 0.0.31 stay.
+
+- Note: 2026-12-26 (N642): the SDK is 1.25.0 (app and function); three 0.188 and pathtracer 0.0.31 stay.
 
 ### G-742: Audit 2026-12-24: assistant key and workflow runs
 
@@ -1552,6 +1558,9 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium-high
 - Impact: Medium
 - Necessity: Medium
+- Note: 2026-12-26 (N642): hide and isolate boards and corner measuring built; unit tests only, not seen in a browser.
+
+- Note: 2026-12-26 (N642): hide and isolate boards and corner measuring built; unit tests only, not seen in a browser.
 
 ### G-746: Android app: a space inside a project's piece is not selected again after Android ended the app
 
@@ -1613,15 +1622,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Medium
 
-### G-752: Templates still drop worktop edges, groups and products
-
-- Status: ADR-324
-- Origin: N630
-- Missing: Project templates still drop worktop edges, groups and run-part products; inserting a template into an open project drops its clearance zones, definition lists and seller items
-- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
-- Questions: None
-- Suggested pick: Keep them in templates as ADR-323 did for the others
-
 ### G-754: Clean-up choices that need the owner
 
 - Status: Open
@@ -1639,12 +1639,3 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not a quote: found by the fix-and-clean run of 2026-12-26
 - Questions: One answer per finding
 - Suggested pick: Decide the Should findings first
-
-### G-756: Dependency update checks
-
-- Status: Open
-- Origin: Fix-and-clean run 2026-12-26
-- Missing: Dependabot for GitHub Actions and Gradle is not set up (audit A26-10); pnpm 12.31.0 not taken, one day old (A26-11)
-- Request: Not a quote: found by the run's audit
-- Questions: Add Dependabot?
-- Suggested pick: Add it for github-actions and gradle

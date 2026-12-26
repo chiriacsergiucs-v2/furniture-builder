@@ -400,12 +400,7 @@ export default function Viewer3D({
           </>
         )}
         {view.mode === 'project' && !exploded && (rendering || !isolating) && (
-          <ModelItems
-            plain={rendering}
-            moving={moving}
-            snapOn={snapOn}
-            measuring={measuring}
-          />
+          <ModelItems plain={rendering} moving={moving} snapOn={snapOn} measuring={measuring} />
         )}
         {view.mode === 'project' && !exploded && !rendering && !preview && !isolating && (
           <SeamLines color={primary} />
