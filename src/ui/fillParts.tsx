@@ -273,6 +273,53 @@ interface RefineAnswers {
 }
 type RefineText = Exclude<keyof RefineAnswers, 'tallPosition' | 'wallRow'>;
 
+/** A pair of size fields of a fill form, by their keys: what `WidthDepthFields` and `PieceWidthFields` take. */
+interface PairProps<K extends string> {
+  form: Record<K, string>;
+  set: (k: K) => (v: string) => void;
+  problem: (k: K) => string | undefined;
+}
+
+/** Width and depth of the space: the first two fields of both fills' size step. */
+export function WidthDepthFields({ form, set, problem }: PairProps<'width' | 'depth'>) {
+  return (
+    <>
+      <Field
+        label={t('Width')}
+        value={form.width}
+        onChange={set('width')}
+        problem={problem('width')}
+      />
+      <Field
+        label={t('Depth')}
+        value={form.depth}
+        onChange={set('depth')}
+        problem={problem('depth')}
+      />
+    </>
+  );
+}
+
+/** The piece width range both fills refine by. */
+export function PieceWidthFields({ form, set, problem }: PairProps<'minWidth' | 'maxWidth'>) {
+  return (
+    <>
+      <Field
+        label={t('Min piece width')}
+        value={form.minWidth}
+        onChange={set('minWidth')}
+        problem={problem('minWidth')}
+      />
+      <Field
+        label={t('Max piece width')}
+        value={form.maxWidth}
+        onChange={set('maxWidth')}
+        problem={problem('maxWidth')}
+      />
+    </>
+  );
+}
+
 /**
  * The Refine fields both fills share, in their order. Fill a wall adds its own fields where it shows them: `afterBase`
  * after Base height, `beforeWall` before Wall cabinet height.
@@ -302,18 +349,7 @@ export function RefineFields({
   );
   return (
     <div className="wf-grid">
-      <Field
-        label={t('Min piece width')}
-        value={form.minWidth}
-        onChange={set('minWidth')}
-        problem={problem('minWidth')}
-      />
-      <Field
-        label={t('Max piece width')}
-        value={form.maxWidth}
-        onChange={set('maxWidth')}
-        problem={problem('maxWidth')}
-      />
+      <PieceWidthFields form={form} set={set} problem={problem} />
       <Field
         label={t('Base height')}
         value={form.baseHeight}

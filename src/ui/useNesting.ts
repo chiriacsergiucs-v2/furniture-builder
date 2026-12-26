@@ -1,12 +1,11 @@
 import { hasErrors } from '../core/build';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import type { CutRow } from '../core/cutlist';
-import { t } from '@furniture-builder/i18n';
-import { nest } from '../core/nesting';
 import { withoutRunParts } from '../core/shopping';
 import type { NestJob, NestResult } from '@furniture-builder/nesting';
 import { createNestWorker, type NestResponse } from '@furniture-builder/nesting/client';
 import { useView } from '../store/useView';
+import { postNestJobs } from './nestRun';
 
 type NestState =
   | { status: 'idle' }
@@ -69,40 +68,20 @@ function start(key: string, layout: Layout, delay: number) {
           : { status: 'error', error: msg.error },
       );
     };
-    // The raw exception is for the console; the page says what to do.
-    const fail = (err: unknown) => {
-      console.error('sheet layout failed', err);
-      finish({
-        id,
-        error: t(
-          'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.',
-        ),
-      });
-    };
-    try {
-      worker = spare ?? createNestWorker();
-      spare = null;
-      worker.onmessage = (e: MessageEvent<NestResponse>) =>
-        'results' in e.data ? finish(e.data) : fail(e.data.error);
-      worker.onerror = () => {
-        // A worker that failed answers nothing more: the next layout starts a new one.
+    postNestJobs(
+      id,
+      jobs,
+      () => {
+        worker = spare ?? createNestWorker();
+        spare = null;
+        return worker;
+      },
+      () => {
         worker?.terminate();
         worker = null;
-        finish({
-          id,
-          error: t(
-            'The sheet layout could not run in this browser. Update the browser or try another one.',
-          ),
-        });
-      };
-      worker.postMessage({ id, jobs });
-    } catch {
-      try {
-        finish({ id, results: jobs.map((j) => nest(j)) });
-      } catch (err) {
-        fail(err);
-      }
-    }
+      },
+      finish,
+    );
   }, delay);
   layout.stop = () => {
     clearTimeout(timer);

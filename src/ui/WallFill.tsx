@@ -36,6 +36,7 @@ import {
   num,
   opt,
   useFillSteps,
+  WidthDepthFields,
 } from './fillParts';
 
 type StepId = 'wall' | 'mixes' | 'refine';
@@ -196,18 +197,7 @@ function WallFill({ onClose, onOpened }: { onClose: () => void; onOpened: () => 
             )}
           </p>
           <div className="wf-grid">
-            <Field
-              label={t('Width')}
-              value={form.width}
-              onChange={set('width')}
-              problem={problem('width')}
-            />
-            <Field
-              label={t('Depth')}
-              value={form.depth}
-              onChange={set('depth')}
-              problem={problem('depth')}
-            />
+            <WidthDepthFields form={form} set={set} problem={problem} />
             <Field
               label={t('Height')}
               value={form.height}
