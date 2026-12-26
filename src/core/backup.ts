@@ -423,4 +423,6 @@ export interface BackupStatus {
   at: string;
   items: number;
   error?: string;
+  /** The backup was made, but something beside it failed. */
+  warning?: string;
 }

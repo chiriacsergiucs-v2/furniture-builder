@@ -463,13 +463,27 @@ export function backupNow(): Promise<BackupStatus> {
 async function backUp(): Promise<BackupStatus> {
   const at = new Date().toISOString();
   const h = await folder();
+  // The safety copy has its own try: its failure never stops the backup to the chosen folder.
+  let ownFailed: string | undefined;
+  const failOwn = (e: unknown) => {
+    console.error('safety copy failed', e);
+    ownFailed = t('The app’s own safety copy failed. Check free disk space, then try again.');
+  };
+  const fail = (error: string) =>
+    record({ at, items: 0, error: ownFailed ? `${error} ${ownFailed}` : error });
   try {
     const taken = due();
-    const own = safetyCopy() && !(await lostWork()) ? safetyCopy() : undefined;
-    if (!h && !own) return record({ at, items: 0, error: t('No backup folder chosen.') });
+    let own: DirHandle | undefined;
+    try {
+      own = safetyCopy() && !(await lostWork()) ? safetyCopy() : undefined;
+    } catch (e) {
+      failOwn(e);
+    }
+    if (!h && !own)
+      return record({ at, items: 0, error: ownFailed ?? t('No backup folder chosen.') });
     const refused = !!h && (await h.queryPermission?.({ mode: 'readwrite' })) === 'prompt';
     const again = t('Allow the backup folder again to back up.');
-    if (refused && !own) return record({ at, items: 0, error: again });
+    if (refused && !own) return fail(again);
     // Only the rows saved since the last backup are read (ADR-235); the first backup of a visit reads everything,
     // and so does one that finds a file of its own missing from the folder.
     const dirty = takeDirty();
@@ -480,22 +494,19 @@ async function backUp(): Promise<BackupStatus> {
         await writeFolder(root, files, seen, keptKey);
       }
     };
-    if (own) await write(own, writtenSafely, COPY_KEPT_KEY);
+    if (own) await write(own, writtenSafely, COPY_KEPT_KEY).catch(failOwn);
     if (h && !refused) await write(h, written, KEPT_KEY);
-    if (refused) return record({ at, items: 0, error: again });
-    // A change saved while this backup ran stays due.
-    if (due() === taken) writeLocal(DUE_KEY, null);
+    if (refused) return fail(again);
+    // A change saved while this backup ran stays due, and so does one the safety copy missed.
+    if (!ownFailed && due() === taken) writeLocal(DUE_KEY, null);
     const done = { at, items: files.length };
     // The copy inside the app goes with the app: it never counts as the user's backup (ADR-322).
-    return h ? record(done) : done;
+    if (!h) return ownFailed ? record({ at, items: 0, error: ownFailed }) : done;
+    return record(ownFailed ? { ...done, warning: ownFailed } : done);
   } catch (e) {
     console.error('backup failed', e);
     cache = undefined; // the next backup reads everything again
-    return record({
-      at,
-      items: 0,
-      error: t('Backup failed. Check the backup folder and free disk space, then try again.'),
-    });
+    return fail(t('Backup failed. Check the backup folder and free disk space, then try again.'));
   }
 }
 

@@ -357,6 +357,10 @@ export const ru_core = {
     'Снова разрешите доступ к папке резервных копий, чтобы сделать копию.',
   'Backup failed. Check the backup folder and free disk space, then try again.':
     'Резервное копирование не удалось. Проверьте папку копий и свободное место на диске и повторите.',
+  'The app’s own safety copy failed. Check free disk space, then try again.':
+    'Не удалось сохранить внутреннюю страховочную копию приложения. Проверьте свободное место на диске и повторите.',
+  'The file could not be saved. Export it again.':
+    'Не удалось сохранить файл. Экспортируйте его ещё раз.',
   'unknown error': 'неизвестная ошибка',
   'compressed; not written by this app': 'сжат; записан не этим приложением',
   'the .zip is cut short or damaged; items after the damage were not restored':
