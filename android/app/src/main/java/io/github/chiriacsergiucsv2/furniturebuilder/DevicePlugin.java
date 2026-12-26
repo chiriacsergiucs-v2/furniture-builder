@@ -235,13 +235,12 @@ public class DevicePlugin extends Plugin {
             chosen(false);
             choosing = call;
             String action = getContext().getPackageName() + ".CHOSEN." + call.getString("id");
-            choice = new BroadcastReceiver() {
+            BroadcastReceiver heard = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     if (call == choosing) chosen(true);
                 }
             };
-            ContextCompat.registerReceiver(getContext(), choice, new IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED);
             // Mutable: Android adds the chosen app to it. Named package: Android 14 refuses a mutable one without.
             int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
             PendingIntent picked = PendingIntent.getBroadcast(
@@ -251,8 +250,11 @@ public class DevicePlugin extends Plugin {
                 mutable | PendingIntent.FLAG_UPDATE_CURRENT
             );
             try {
+                ContextCompat.registerReceiver(getContext(), heard, new IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED);
+                // Kept only once registered: unregistering any other receiver throws.
+                choice = heard;
                 startActivityForResult(call, Intent.createChooser(target, null, picked.getIntentSender()), "chooserClosed");
-            } catch (ActivityNotFoundException e) {
+            } catch (RuntimeException e) {
                 forgetChoice();
                 call.reject(e.getMessage(), e);
             }

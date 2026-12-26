@@ -141,6 +141,9 @@ public class DeviceTest {
 
     @Test
     public void sharesAFileTheReceiverMayRead() throws JSONException {
+        // An installed app holds its own signature permission for private receivers; Robolectric grants it on no SDK here.
+        shadowOf(RuntimeEnvironment.getApplication())
+            .grantPermissions(RuntimeEnvironment.getApplication().getPackageName() + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION");
         DevicePlugin device = open();
         String id = ask(device::beginFile, with("name", "parts.csv")).answer.getString("id");
         assertNull(ask(device::appendFile, with("id", id, "data", Base64.getEncoder().encodeToString("a;b".getBytes()))).error);
@@ -169,21 +172,17 @@ public class DeviceTest {
         File dir = screen.get().getExternalFilesDir(Environment.DIRECTORY_PICTURES);
         Uri photo = FileProvider.getUriForFile(screen.get(), screen.get().getPackageName() + ".fileprovider", new File(dir, "a.jpg"));
         assertEquals("content", photo.getScheme());
-        assertNotNull(ask(device::shareFile, with("id", "../../x", "mime", "text/csv")).error);
-    }
-
-    @Test
-    public void aClosedChooserIsNotAShare() throws JSONException {
-        DevicePlugin device = open();
-        String id = ask(device::beginFile, with("name", "parts.csv")).answer.getString("id");
-        assertNull(ask(device::appendFile, with("id", id, "data", Base64.getEncoder().encodeToString("a;b".getBytes()))).error);
-        Call shared = new Call(with("id", id, "mime", "text/csv"));
-        device.shareFile(shared);
+        // A chooser closed without a choice is not a share. Kept in this test: FileProvider keeps its roots between tests.
+        String again = ask(device::beginFile, with("name", "parts.csv")).answer.getString("id");
+        assertNull(ask(device::appendFile, with("id", again, "data", Base64.getEncoder().encodeToString("a;b".getBytes()))).error);
+        Call closed = new Call(with("id", again, "mime", "text/csv"));
+        device.shareFile(closed);
         shadowOf(Looper.getMainLooper()).idle();
-        Intent chooser = shadowOf(screen.get()).getNextStartedActivityForResult().intent;
-        shadowOf(screen.get()).receiveResult(chooser, Activity.RESULT_CANCELED, null);
+        Intent second = shadowOf(screen.get()).getNextStartedActivityForResult().intent;
+        shadowOf(screen.get()).receiveResult(second, Activity.RESULT_CANCELED, null);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
-        assertEquals(false, shared.answer.getBool("shared"));
+        assertEquals(false, closed.answer.getBool("shared"));
+        assertNotNull(ask(device::shareFile, with("id", "../../x", "mime", "text/csv")).error);
     }
 
     @Test
