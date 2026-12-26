@@ -153,7 +153,10 @@ public class DeviceTest {
         shadowOf(Looper.getMainLooper()).idle();
         Intent chooser = shadowOf(screen.get()).getNextStartedActivityForResult().intent;
         assertNull(shared.answer);
+        // Android 15 carries the same sender under a newer name.
         IntentSender picked = chooser.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT_INTENT_SENDER);
+        if (picked == null) picked = chooser.getParcelableExtra("android.intent.extra.CHOOSER_RESULT_INTENT_SENDER");
+        assertNotNull(picked);
         try {
             picked.sendIntent(screen.get(), 0, null, null, null);
         } catch (IntentSender.SendIntentException e) {
