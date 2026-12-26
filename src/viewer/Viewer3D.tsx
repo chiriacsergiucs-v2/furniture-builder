@@ -61,6 +61,8 @@ import { S, useMoveMode } from './pieceDrag';
 import { ExplodedWhy } from './ExplodedWhy';
 import { ARBridge, useARState } from './AR';
 import { BoardButtons } from './boardView';
+import { MeasureMarks, MeasureNote } from './measure';
+import type { V3 } from '../core/shape';
 
 /**
  * Non-authoritative preview: renders the model's panels exactly as built, never edits them.
@@ -232,7 +234,16 @@ export default function Viewer3D({
   const roomModeOn = useRoomMode() && inProject;
   // Drawing the room on the Plan turns moving and turning off, as on the Plan (ADR-059).
   const tapping = useDesign((s) => !!s.drawingRoom);
-  const moving = moveOn && !roomModeOn && hasPieces && !exploded && !rendering && !tapping;
+  // Measure mode (G-745): taps pick two board corners; Move, the room tools and selection are off meanwhile.
+  const [measureOn, setMeasureOn] = useState(false);
+  const measuring = measureOn && !exploded && !rendering && !preview && !arOn;
+  const [measured, setMeasured] = useState<{ of: unknown; at: V3[] }>({ of: null, at: [] });
+  // An edit moves the boards, so the old points are dropped.
+  const corners = measured.of === panels ? measured.at : [];
+  const addCorner = (c: V3) =>
+    setMeasured({ of: panels, at: corners.length === 1 ? [corners[0], c] : [c] });
+  const moving =
+    moveOn && !roomModeOn && hasPieces && !exploded && !rendering && !tapping && !measuring;
   // The views' shared Select (ADR-097, ADR-159): taps add and remove whole pieces.
   const multi = useDesign((s) => s.multiSelect);
   const setMulti = useDesign((s) => s.setMultiSelect);
@@ -242,12 +253,14 @@ export default function Viewer3D({
   const roomMode = roomModeOn;
   const hasPicture = useDesign((s) => inProject && !!s.project?.room?.walls?.some((f) => f.image));
   const [adjustOn, setAdjustOn] = useAdjustMode();
-  const adjusting = adjustOn && roomMode && hasPicture && !exploded && !rendering && !tapping;
+  const adjusting =
+    adjustOn && roomMode && hasPicture && !exploded && !rendering && !tapping && !measuring;
   const [adjustWall] = useAdjustWall();
   // Moving a room wall from 3D (ADR-308): only one of Move, Adjust wall picture and Move walls is on.
   const hasWalls = useDesign((s) => inProject && !!s.project?.room);
   const [wallsOn, setWallsOn] = useMoveWalls();
-  const movingWalls = wallsOn && roomMode && hasWalls && !exploded && !rendering && !tapping;
+  const movingWalls =
+    wallsOn && roomMode && hasWalls && !exploded && !rendering && !tapping && !measuring;
   const turnId = useDesign((s) =>
     inProject && s.selectedItemId && s.project?.items.some((i) => i.id === s.selectedItemId)
       ? s.selectedItemId
@@ -283,6 +296,37 @@ export default function Viewer3D({
   const solidWalls = useSolidWalls();
   // The plan's Clearances switch also draws the zones in 3D (ADR-205).
   const [zonesOn, setZonesOn] = useClearances();
+  const measureButtons = !preview && !rendering && (
+    <>
+      <button
+        type="button"
+        className="btn sm outline measure-toggle"
+        aria-pressed={measuring}
+        disabled={exploded}
+        title={exploded ? t('Turn off Exploded 3D to measure') : t('Measure between two points')}
+        onClick={() => {
+          setMeasureOn(!measuring);
+          setMeasured({ of: null, at: [] });
+          if (measuring) return;
+          setMoveOn(false);
+          setMoveAlone(false);
+          setAdjustOn(false);
+          setWallsOn(false);
+        }}
+      >
+        {t('Measure')}
+      </button>
+      {measuring && corners.length > 0 && (
+        <button
+          type="button"
+          className="btn sm outline"
+          onClick={() => setMeasured({ of: null, at: [] })}
+        >
+          {t('Clear')}
+        </button>
+      )}
+    </>
+  );
   return (
     <>
       <Canvas
@@ -298,7 +342,7 @@ export default function Viewer3D({
         events={orbitEvents}
         shadows={realistic}
         onPointerMissed={() => {
-          if (preview) return;
+          if (preview || measuring) return;
           useViewStore.getState().pickBoard(null);
           const st = useDesign.getState();
           if (st.project && !st.editingItemId) st.selectItem(null);
@@ -343,7 +387,9 @@ export default function Viewer3D({
           plain={rendering}
           moving={moving}
           snapOn={snapOn}
+          onMeasure={measuring ? addCorner : undefined}
         />
+        {measuring && <MeasureMarks points={corners} />}
         {counts && !docked && (
           <CountsAnchor place={placeCard} inProject={view.mode === 'project'} />
         )}
@@ -354,7 +400,12 @@ export default function Viewer3D({
           </>
         )}
         {view.mode === 'project' && !exploded && (rendering || !isolating) && (
-          <ModelItems plain={rendering} moving={moving} snapOn={snapOn} />
+          <ModelItems
+            plain={rendering}
+            moving={moving}
+            snapOn={snapOn}
+            measuring={measuring}
+          />
         )}
         {view.mode === 'project' && !exploded && !rendering && !preview && !isolating && (
           <SeamLines color={primary} />
@@ -397,6 +448,7 @@ export default function Viewer3D({
       {!(hasPieces || hasPicture || hasWalls) && !rendering && !preview && (
         <div className="three-tools" role="toolbar" aria-label={t('3D view tools')}>
           <ThreeMore />
+          {measureButtons}
           <BoardButtons panels={panels} />
           {inProject && !slimTools && (
             <button
@@ -414,6 +466,7 @@ export default function Viewer3D({
       {(hasPieces || hasPicture || hasWalls) && !rendering && (
         <div className="three-tools" role="toolbar" aria-label={t('Place pieces in 3D')}>
           {!preview && <ThreeMore />}
+          {measureButtons}
           {!preview && <BoardButtons panels={panels} />}
           {inProject && !preview && !slimTools && (
             <button
@@ -440,6 +493,7 @@ export default function Viewer3D({
               // A tap flips what the button shows (G-181): Move can be on but not in effect (placing a piece or drawing the
               // room), and flipping the stored value then changed nothing on screen, so the first tap seemed lost.
               onClick={() => {
+                setMeasureOn(false);
                 setMoveOn(!moving);
                 // Move alone is for the next move in Move mode only; leaving Move mode turns it off.
                 if (moving) setMoveAlone(false);
@@ -491,6 +545,7 @@ export default function Viewer3D({
                     )
               }
               onClick={() => {
+                setMeasureOn(false);
                 setAdjustOn(!adjusting);
                 setMoveOn(false);
                 setWallsOn(false);
@@ -514,6 +569,7 @@ export default function Viewer3D({
                     )
               }
               onClick={() => {
+                setMeasureOn(false);
                 setWallsOn(!movingWalls);
                 setMoveOn(false);
                 setAdjustOn(false);
@@ -591,6 +647,7 @@ export default function Viewer3D({
       {movingWalls && <WallNote />}
       {moving && <DragNote snapOn={snapOn} />}
       {moving && <ResizeNote />}
+      {measuring && <MeasureNote points={corners} />}
       {moving && <HeightNote />}
       {emptyProject && (
         <div className="no-3d empty-3d">

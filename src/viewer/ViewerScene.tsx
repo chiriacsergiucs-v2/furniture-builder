@@ -72,7 +72,7 @@ import { useAdjustWall, usePictureDrag, usePicturePreview } from './wallPictureD
 import { useWallDrag, useWallLive } from './wallDrag';
 import { ERROR, SNAP } from './colors';
 import { pieceBoxToRoom, type PlacedPiece } from '../core/project';
-import { aabbOf } from '../core/shape';
+import { aabbOf, type V3 } from '../core/shape';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
 import { holdModelScene, loadModelScene, type ModelScene } from '../store/libraryStore';
 import { modelBox, modelYaw, type ModelItem } from '../core/model3d';
@@ -146,6 +146,7 @@ import {
   profileGeometry,
   useTextures,
 } from './sceneGeometry';
+import { nearestCorner } from '../core/measure3d';
 import { useBoardHidden, usePickedBoard } from './boardView';
 
 /**
@@ -577,10 +578,12 @@ export function ModelItems({
   plain,
   moving,
   snapOn,
+  measuring,
 }: {
   plain: boolean;
   moving: boolean;
   snapOn: boolean;
+  measuring: boolean;
 }) {
   const models = useDesign((s) => s.projectModel?.models);
   const preview = useResizePreview();
@@ -601,6 +604,7 @@ export function ModelItems({
             plain={plain}
             handles={moving ? m.item : null}
             drag={drag}
+            measuring={measuring}
           />
         );
       })}
@@ -615,7 +619,9 @@ function ModelItemMesh({
   plain,
   handles,
   drag,
+  measuring,
 }: {
+  measuring: boolean;
   item: ModelItem;
   box: Box;
   plain: boolean;
@@ -669,7 +675,7 @@ function ModelItemMesh({
           e.stopPropagation();
           // The click ending a 3D move (or the press that selected the model) does nothing more (ADR-093, ADR-203),
           // nor does the one ending a mouse drag that turned the view.
-          if (drag.clicked() || pressWasDrag()) return;
+          if (drag.clicked() || pressWasDrag() || measuring) return;
           // Select mode or a modifier adds the model to the selection, as for a piece (ADR-159, ADR-246).
           const n = e.nativeEvent;
           if (multi || n.shiftKey || n.ctrlKey || n.metaKey) toggleItem(item.id);
@@ -1368,6 +1374,7 @@ export function Panels({
   plain,
   moving = false,
   snapOn = true,
+  onMeasure,
 }: {
   panels: Panel[];
   realistic: boolean;
@@ -1376,6 +1383,8 @@ export function Panels({
   /** Move mode in a project (ADR-093): pressing a piece drags it across the floor. */
   moving?: boolean;
   snapOn?: boolean;
+  /** Measure mode (G-745): a tap gives the board's nearest corner (mm) and selects nothing. */
+  onMeasure?: (corner: V3) => void;
 }) {
   const view = useView();
   const preview = !!useContext(ViewOverride);
@@ -1547,6 +1556,11 @@ export function Panels({
             // The click ending a 3D move (or the press that selected the piece) does nothing more (ADR-093), nor does
             // the one ending a mouse drag that turned the view (a touch drag sends no click).
             if (drag.clicked() || preview || pressWasDrag()) return;
+            if (onMeasure) {
+              const { x, y, z } = e.point;
+              onMeasure(nearestCorner(p, [x / S, y / S, z / S]));
+              return;
+            }
             pickBoard(p.id);
             const at = hitToMm(e.point, built.get(p.id), exploded);
             const n = e.nativeEvent;
@@ -1670,7 +1684,7 @@ export function Panels({
           />
         </YawGroup>
       )}
-      {picked && !wholeDesign && !moving && (
+      {picked && !wholeDesign && !moving && !onMeasure && (
         // The board Hide and Show only act on (G-745).
         <YawGroup yaw={picked.box.yaw}>
           <SelectionOutline

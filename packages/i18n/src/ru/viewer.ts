@@ -404,4 +404,10 @@ export const ru_viewer = {
   'Hide board': 'Скрыть деталь',
   'Show only this board': 'Показать только эту деталь',
   'Show all boards': 'Показать все детали',
+
+  // Measure in 3D (measure.tsx)
+  Measure: 'Измерить',
+  'Turn off Exploded 3D to measure': 'Выключите разнесённый 3D-вид, чтобы измерять',
+  'Across {x} · Up {y} · Deep {z} · Direct {d} mm':
+    'По ширине {x} · По высоте {y} · По глубине {z} · Напрямую {d} мм',
 } satisfies Record<string, string>;
