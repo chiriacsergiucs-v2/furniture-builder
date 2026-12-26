@@ -437,7 +437,7 @@ function OutgoingDialog() {
             type="button"
             className="btn outline block"
             disabled={busy}
-            onClick={() => run(() => device.share(out.name, out.data).then(() => true))}
+            onClick={() => run(() => device.share(out.name, out.data))}
           >
             <Icon name="link" className="sm" />
             {t('Send to another app')}
@@ -446,7 +446,7 @@ function OutgoingDialog() {
             type="button"
             className="btn outline block"
             disabled={busy}
-            onClick={() => run(() => device.open(out.name, out.data).then(() => true))}
+            onClick={() => run(() => device.open(out.name, out.data))}
           >
             <Icon name="folder" className="sm" />
             {t('Open in another app')}

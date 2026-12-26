@@ -258,7 +258,9 @@ try {
     shot('8-share');
     await back();
     await until('the app', () => top().startsWith(APP));
-    await tap(button(/CSV/));
+    // A sheet closed without a choice is not a share (G-753): the question stays, ready again after a moment.
+    await until('the question again', () => button('Save to this phone').isEnabled());
+    check('backing out of the share sheet keeps the question', true);
     await tap(button('Save to this phone'));
     await until('the file picker', () => /documentsui/i.test(top()));
     check('saving opens Android’s file picker', true, top());

@@ -8,6 +8,22 @@ import { describe, expect, it } from 'vitest';
 import { openSheet, renderApp, step, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('fill the room at %ipx (find-it, ADR-173)', (width) => {
+  it.each(['U', 'Alcove'])(
+    'a %s room starts with a cut offset that passes (G-462)',
+    async (shape) => {
+      const { user } = await renderApp(width);
+      await user.click(screen.getByLabelText('More'));
+      await user.click(await screen.findByRole('button', { name: /New…/ }));
+      const start = await screen.findByRole('dialog', { name: 'Start something new' });
+      await user.click(within(start).getByRole('button', { name: /^Fill the room/ }));
+      const dlg = await screen.findByRole('dialog', { name: 'Fill the room' });
+      await user.click(within(dlg).getByRole('radio', { name: new RegExp(`^${shape}`) }));
+      expect((within(dlg).getByLabelText('Cut offset') as HTMLInputElement).value).toBe('1000');
+      await user.click(within(dlg).getByRole('button', { name: 'Next' }));
+      expect(within(dlg).getByRole('group', { name: 'Walls to fill' })).toBeTruthy();
+    },
+  );
+
   it('Room type → Bedroom fills the walls with wardrobes; the kitchen choices are not asked (G-446)', async () => {
     const { user } = await renderApp(width);
     await user.click(screen.getByLabelText('More'));

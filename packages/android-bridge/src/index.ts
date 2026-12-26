@@ -14,9 +14,10 @@ export interface Device {
   restored(): Promise<boolean>;
   /** Ask where to put a file and write it there; false when the user backed out. */
   save(name: string, data: Blob): Promise<boolean>;
-  share(name: string, data: Blob): Promise<void>;
-  /** Show a file in another app of the phone. */
-  open(name: string, data: Blob): Promise<void>;
+  /** Offer a file to another app; false when the user closed the chooser without picking one. */
+  share(name: string, data: Blob): Promise<boolean>;
+  /** Show a file in another app of the phone; false as for `share`. */
+  open(name: string, data: Blob): Promise<boolean>;
   shareText(text: string): Promise<void>;
   openUrl(url: string): Promise<void>;
   /** Print the page on screen, or `html`; settles once the print screen has closed. */
@@ -49,8 +50,8 @@ export function createDevice(plugin: DevicePlugin = nativePlugin()): Device {
   return {
     restored: async () => (await plugin.startState().catch(() => ({ restored: false }))).restored,
     save: async (name, data) => (await plugin.saveFile(await send(name, data))).saved,
-    share: async (name, data) => plugin.shareFile(await send(name, data)),
-    open: async (name, data) => plugin.openFile(await send(name, data)),
+    share: async (name, data) => (await plugin.shareFile(await send(name, data))).shared,
+    open: async (name, data) => (await plugin.openFile(await send(name, data))).shared,
     shareText: (text) => plugin.shareText({ text }),
     openUrl: (url) => plugin.openUrl({ url }),
     print: (name, html) => plugin.print(html === undefined ? { name } : { name, html }),

@@ -895,18 +895,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Conflicts: none
 - Note: Suggested pick accepted (add Lock insides when a real project needs it); auto-accepted 2026-11-27.
 
-### G-462: Fill the room starts U and Alcove with an offset the size check rejects
-
-- Status: Acknowledged (2026-11-06)
-- Origin: ADR-193, 2026-11-06; agent kept the existing start value (no default invented)
-- Missing: Fill the room starts with Cut offset 0. With ADR-193's size check (offset inside the room) a U or Alcove at offset 0 is named as an error on Next ('Cut offset must be a whole number of mm above 0.'), because at 0 a wall has no length and the outline folds back. The user must type an offset before a U or Alcove can go on.
-- Request: Not a quote: ADR-193 item 2, 'cut and offset inside the room'; the start value was not part of the decision.
-- Questions: Which start value should Cut offset have for U and Alcove (for example the Project room editor's 1000 mm, or centred: (width - cut width) / 2)?
-- Suggested pick: Start Cut offset at the Project room editor's 1000 mm, so the default U and Alcove pass Next without typing; the same value the app already uses for a project's room. (estimate: effort +2% of ADR-193, value +5%)
-- Work: Low
-- Impact: Low-medium
-- Fix: Keep the Cut offset start value at 0 (user 2026-11-06); the size check names it for U and Alcove until the user types a valid offset.
-
 ### G-463: Arrow keys choose a type in the wizard
 
 - Status: Acknowledged (2026-11-06)
@@ -1655,15 +1643,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: None
 - Suggested pick: Keep them in templates as ADR-323 did for the others
 
-### G-753: Android share counted as backup
-
-- Status: Open
-- Origin: Audit 2026-12-26
-- Missing: Android: cancelling the share chooser still records a backup as done (DevicePlugin.java shareFile/openFile, src/android/AndroidLayer.tsx)
-- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
-- Questions: Should a backup sent to another app ever count?
-- Suggested pick: Count only Save to this phone
-
 ### G-754: Clean-up choices that need the owner
 
 - Status: Open
@@ -1677,7 +1656,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Audit 2026-12-24
-- Missing: 25 findings of goals/audit-2026-12-24-full.md are not built because each needs an owner decision (P4-05, P4-07 Must; P1-21, P1-34, P1-45, P1-88, P2-07, P2-15, P2-18, P2-19, P2-21, P3-04, P3-05, P4-24, P4-30, P4-31, P4-33, P4-45, P5-17, P5-21, P5-45, P5-62, P5-66, P5-72, P2-06)
+- Missing: 23 findings of goals/audit-2026-12-24-full.md are not built because each needs an owner decision (P1-21, P1-34, P1-45, P1-88, P2-07, P2-15, P2-18, P2-19, P2-21, P3-04, P3-05, P4-24, P4-30, P4-31, P4-33, P4-45, P5-17, P5-21, P5-45, P5-62, P5-66, P5-72, P2-06)
 - Request: Not a quote: found by the fix-and-clean run of 2026-12-26
 - Questions: One answer per finding
-- Suggested pick: Decide the two Must findings first
+- Suggested pick: Decide the Should findings first

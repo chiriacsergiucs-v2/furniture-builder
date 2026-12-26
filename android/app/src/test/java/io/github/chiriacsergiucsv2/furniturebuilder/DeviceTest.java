@@ -7,7 +7,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Activity;
 import android.content.Intent;
+import android.content.IntentSender;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Bundle;
@@ -19,6 +21,7 @@ import com.getcapacitor.PluginCall;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
 import org.json.JSONException;
 import org.junit.After;
@@ -138,11 +141,29 @@ public class DeviceTest {
 
     @Test
     public void sharesAFileTheReceiverMayRead() throws JSONException {
+        // An installed app holds its own signature permission for private receivers; Robolectric grants it on no SDK here.
+        shadowOf(RuntimeEnvironment.getApplication())
+            .grantPermissions(RuntimeEnvironment.getApplication().getPackageName() + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION");
         DevicePlugin device = open();
         String id = ask(device::beginFile, with("name", "parts.csv")).answer.getString("id");
         assertNull(ask(device::appendFile, with("id", id, "data", Base64.getEncoder().encodeToString("a;b".getBytes()))).error);
-        assertNull(ask(device::shareFile, with("id", id, "mime", "text/csv")).error);
-        Intent chooser = shadowOf(screen.get()).getNextStartedActivity();
+        // The call answers only once the user picked an app in the chooser.
+        Call shared = new Call(with("id", id, "mime", "text/csv"));
+        device.shareFile(shared);
+        shadowOf(Looper.getMainLooper()).idle();
+        Intent chooser = shadowOf(screen.get()).getNextStartedActivityForResult().intent;
+        assertNull(shared.answer);
+        // Android 15 carries the same sender under a newer name.
+        IntentSender picked = chooser.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT_INTENT_SENDER);
+        if (picked == null) picked = chooser.getParcelableExtra("android.intent.extra.CHOOSER_RESULT_INTENT_SENDER");
+        assertNotNull(picked);
+        try {
+            picked.sendIntent(screen.get(), 0, null, null, null);
+        } catch (IntentSender.SendIntentException e) {
+            throw new AssertionError(e);
+        }
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(true, shared.answer.getBool("shared"));
         assertEquals(Intent.ACTION_CHOOSER, chooser.getAction());
         Intent send = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
         Uri file = send.getParcelableExtra(Intent.EXTRA_STREAM);
@@ -154,6 +175,16 @@ public class DeviceTest {
         File dir = screen.get().getExternalFilesDir(Environment.DIRECTORY_PICTURES);
         Uri photo = FileProvider.getUriForFile(screen.get(), screen.get().getPackageName() + ".fileprovider", new File(dir, "a.jpg"));
         assertEquals("content", photo.getScheme());
+        // A chooser closed without a choice is not a share. Kept in this test: FileProvider keeps its roots between tests.
+        String again = ask(device::beginFile, with("name", "parts.csv")).answer.getString("id");
+        assertNull(ask(device::appendFile, with("id", again, "data", Base64.getEncoder().encodeToString("a;b".getBytes()))).error);
+        Call closed = new Call(with("id", again, "mime", "text/csv"));
+        device.shareFile(closed);
+        shadowOf(Looper.getMainLooper()).idle();
+        Intent second = shadowOf(screen.get()).getNextStartedActivityForResult().intent;
+        shadowOf(screen.get()).receiveResult(second, Activity.RESULT_CANCELED, null);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+        assertEquals(false, closed.answer.getBool("shared"));
         assertNotNull(ask(device::shareFile, with("id", "../../x", "mime", "text/csv")).error);
     }
 
