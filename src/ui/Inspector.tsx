@@ -86,8 +86,6 @@ import {
 import { Icon } from './icons';
 import { CountStepper } from './CountStepper';
 
-// In its own module so CountStepper reads it without importing this file (G-485).
-export { selectionLabel } from './selectionLabel';
 import { PieceSize } from './PieceSize';
 import {
   BindButton,

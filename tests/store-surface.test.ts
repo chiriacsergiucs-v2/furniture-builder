@@ -173,7 +173,6 @@ const ACTIONS = [
   'startScalePlan',
   'stepCount',
   'suggestRunParts',
-  'takeSessionBase',
   'tapItem',
   'tapPiece',
   'toggleItem',

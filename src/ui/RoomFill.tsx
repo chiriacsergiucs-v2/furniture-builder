@@ -13,9 +13,7 @@ import {
   WALL_HEIGHT,
   MIXES_FIRST,
   WALL_DEFAULTS,
-  type TallPosition,
   type WallField,
-  type WallRow,
 } from '../core/wallfill';
 import { CURRENCY_ID, DEFAULT_CURRENCY, formatMoney, parseMoney } from '../core/prices';
 import { builtInStyles, yourStyles, type Style } from '../core/styles';
@@ -61,6 +59,7 @@ import {
   useFillSteps,
   PieceWidthFields,
   WidthDepthFields,
+  type RefineAnswers,
 } from './fillParts';
 
 type StepId = 'room' | 'walls' | 'mixes' | 'refine';
@@ -72,7 +71,7 @@ const STEPS: { id: StepId; label: string }[] = [
 ];
 
 /** What the user typed, kept as text so a wrong entry shows as a problem instead of vanishing (ADR-008). */
-interface Form {
+interface Form extends RefineAnswers {
   /** What the room is (G-446): kitchen cabinets, wardrobes, or bookcases and a desk. */
   use: RoomUse;
   shape: RoomShape;
@@ -84,20 +83,7 @@ interface Form {
   roomHeight: string;
   pieceDepth: string;
   tallDepth: string;
-  minWidth: string;
-  maxWidth: string;
-  baseHeight: string;
-  tallCount: string;
-  tallPosition: TallPosition | 'auto';
-  shelves: string;
-  drawers: string;
-  door: string;
-  wallRow: WallRow;
-  wallHeight: string;
   corner: CornerKind;
-  /** Tall cabinet height and wall cabinet depth (ADR-204). */
-  tallHeight: string;
-  wallDepth: string;
   /** The room's doors, windows and other features (ADR-204). */
   features: RoomFeature[];
   /** Budget ceiling as typed (empty = none), the style's id ('' = Any), an island or a peninsula and its walkway. */

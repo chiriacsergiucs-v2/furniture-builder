@@ -1,10 +1,9 @@
 /**
  * A piece's name on the printed sheets (ADR-202, G-353). While a catalog piece keeps the default name of the variant
  * it came from, it prints in the print language: Romanian `{nameRo} — {VARIANT_RO}`, Russian its `ru/data-catalog.ts`
- * entry (read directly, whatever the UI language), English the name. A renamed piece prints as typed (G-304).
+ * entry (`ruCatalogName`, whatever the UI language), English the name. A renamed piece prints as typed (G-304).
  */
-import { getPrintLang } from '@furniture-builder/i18n/print';
-import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog';
+import { getPrintLang, ruCatalogName } from '@furniture-builder/i18n/print';
 import type { Design } from '../types';
 import { findFamily } from './index';
 import { VARIANT_RO } from './ro';
@@ -52,6 +51,6 @@ export function printPieceName(design: Pick<Design, 'name' | 'catalog'>): string
     const v = VARIANT_RO[o.variantId];
     return v ? `${family.nameRo} — ${v}` : family.nameRo;
   }
-  if (lang === 'ru') return data_catalog[design.name] ?? design.name;
+  if (lang === 'ru') return ruCatalogName(design.name) ?? design.name;
   return design.name;
 }

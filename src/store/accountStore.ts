@@ -1,7 +1,9 @@
 import { create } from 'zustand';
-import type { AccountUser, KnownAccount, RemoteRecord } from '../core/account';
+import type { AccountUser, KnownAccount } from '../core/account';
 import { isHttpsOrigin } from '../core/origin';
-import type { ItemSyncState, LocalTable } from '../core/sync';
+import type { LocalTable } from '../core/sync';
+// Type only: the online chunk is loaded on use (`online`, below).
+import type { SyncStatus } from '../online/client';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 /**
@@ -22,16 +24,6 @@ export type AccountDialog =
   | 'privacy'
   | 'delete';
 
-interface SyncView {
-  state: 'idle' | 'syncing' | 'offline' | 'error';
-  waiting: number;
-  conflicts: string[];
-  lastSyncAt?: string;
-  error?: string;
-  items: Record<string, ItemSyncState>;
-  elsewhere: RemoteRecord[];
-}
-
 interface AccountState {
   /** This build has a backend (`VITE_SUPABASE_URL` and the public key); without it nothing online is shown. */
   configured: boolean;
@@ -43,7 +35,7 @@ interface AccountState {
   email: string;
   busy: boolean;
   error: string | null;
-  sync: SyncView | null;
+  sync: SyncStatus | null;
   /** `table:id` of saved items that belong to another account on this device: hidden, never removed (ADR-142). */
   hidden: Set<string>;
   /** The item whose Share link dialog is open (ADR-138). */
