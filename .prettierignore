@@ -40,3 +40,6 @@ goals/reports/
 .claude/skills/archive-insights/
 .claude/skills/feedback-optimizer/
 .claude/skills/skill-improver/
+
+# Copied verbatim from the ai-config hub.
+.claude/skills/prompt-composer/
