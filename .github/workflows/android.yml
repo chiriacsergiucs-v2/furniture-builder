@@ -22,6 +22,26 @@ on:
       - 'tsconfig*.json'
       - 'pnpm-workspace.yaml'
       - '.github/workflows/android.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'packages/**'
+      - 'scripts/android-assets.mjs'
+      - 'src/**'
+      - 'tools/android/**'
+      - 'tools/lib/**'
+      - '.env.android'
+      - 'index.html'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'vite.config.ts'
+      - 'csp.ts'
+      - 'licences.ts'
+      - 'public/**'
+      - 'tsconfig*.json'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
