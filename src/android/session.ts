@@ -37,7 +37,8 @@ export function notePlace(): void {
     zoom,
     editing: st.editingItemId,
     items: st.selectedItemIds,
-    space: st.project && !st.editingItemId ? undefined : st.selectedId,
+    // In a project the selected space belongs to the piece being edited or looked into, if any.
+    space: st.project && !st.editingItemId && !st.drillItemId ? undefined : st.selectedId,
   };
   writeLocal(KEY, JSON.stringify(place));
 }
@@ -59,9 +60,13 @@ function goBackTo(p: Place) {
   if (p.editing && has(p.editing)) st.editItem(p.editing);
   else if (p.items.length > 1) st.selectItems(p.items.filter(has));
   else if (p.items.length && has(p.items[0])) st.selectItem(p.items[0]);
-  // A space that is gone leaves nothing selected.
-  const ids = useDesign.getState().model.spaces.map((s) => s.nodeId);
-  if (p.space === null || (p.space && ids.includes(p.space))) useDesign.getState().select(p.space);
+  // A space that is gone leaves nothing selected. In a project the model is a piece's only while one is open, so a
+  // piece that did not come back never gets another's space.
+  const { project, editingItemId, drillItemId, model } = useDesign.getState();
+  const open = !project || !!editingItemId || !!drillItemId;
+  const ids = model.spaces.map((s) => s.nodeId);
+  if (open && (p.space === null || (p.space && ids.includes(p.space))))
+    useDesign.getState().select(p.space);
   useTouchShell.setState({ zoom: p.zoom ?? {} });
   if (p.view) useTouchShell.getState().askView(p.view);
 }

@@ -1578,7 +1578,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-322
-- Missing: The piece opens again, without the space that was selected in it
+- Missing: The piece opens again, without the space that was selected in it. Built (N623), not yet verified: no test run, no phone
 - Request: Restore the space after the piece's model is ready
 - Questions: None
 - Suggested pick: None

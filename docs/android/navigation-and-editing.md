@@ -85,6 +85,6 @@ before it opens. A picture field asks **Take a photo** or **Choose a picture**.
 - When the storage was emptied, the app asks whether to restore the safety copy, and does not write over it until that is
   answered. What a restore could not read stays in the copy.
 - When Android ends the app, it opens again at the same place, view, zoom and selection. A space selected inside a
-  piece of a project comes back as the piece only (G-746).
+  piece of a project is selected again too (G-746, not yet verified).
 - When Android has cleared the app's storage, the app offers the safety copy. Not taking it leaves it alone; dropping
   it is a second question.
