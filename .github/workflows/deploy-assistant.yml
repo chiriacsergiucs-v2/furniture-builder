@@ -103,7 +103,7 @@ jobs:
           echo "last deployed: ${last:-none}; this commit: $SHA; deploy=$deploy"
           echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
       - if: steps.changed.outputs.deploy == 'true'
-        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
         with:
           version: 2.122.1
       - if: steps.changed.outputs.deploy == 'true'
