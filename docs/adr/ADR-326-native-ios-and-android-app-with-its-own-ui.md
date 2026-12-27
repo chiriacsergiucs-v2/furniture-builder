@@ -1,6 +1,6 @@
 # ADR-326: Native iOS and Android app with its own UI
 
-- Status: Deferred (open questions)
+- Status: Pending
 - Date: 2026-12-27
 - Depends on: ADR-002, ADR-011, ADR-012, ADR-279
 - Design: docs/ui-design.md, docs/native/inventory.md
@@ -17,9 +17,9 @@ accepted, replaces that rejection. It also adds a framework beside the stack of 
 
 ## Decision
 
-Proposed; items marked (Q) wait for the answers below.
+The user picked points 1, 10 and 11 on 2026-12-27.
 
-1. **Framework (Q1):** Expo (React Native) in `apps/mobile`, one code base for both phones, native controls and
+1. **Framework:** Expo (React Native) in `apps/mobile`, one code base for both phones, native controls and
    navigation. The workspace gains `apps/*`.
 2. **One model.** `src/core` moves to `packages/core` unchanged in behaviour, so the web and the native app build the
    same `buildModel()`. UI code computes no geometry (ADR-004). `packages/i18n` and `packages/nesting` are shared.
@@ -36,6 +36,8 @@ Proposed; items marked (Q) wait for the answers below.
 8. **Old apps stay** (decided by Claude). The web app and the Capacitor app keep working; retiring the Capacitor app
    is a later decision of the user.
 9. **Delivery** (decided by Claude): slices to full parity, one pull request each, in the order of the inventory.
+10. **iOS builds** run on a GitHub Actions macOS runner.
+11. **First slice** after slice 0: open a design, edit the front elevation, see the cut list.
 
 ## Technical risks, to prove in slice 0 before any screen
 
@@ -43,7 +45,7 @@ Proposed; items marked (Q) wait for the answers below.
 - `src/core/shareCode.ts` uses `CompressionStream` [VERIFY in Hermes]; otherwise a licensed JavaScript deflate.
 - `packages/nesting` runs in a Web Worker: needs another off-thread runner [VERIFY].
 - 3D: react-three-fiber over `expo-gl` [VERIFY on both phones]; path-traced renders may not run at all.
-- iOS builds need macOS with Xcode; this repository's sandbox is Linux (Q2).
+- iOS builds need macOS with Xcode; this repository's sandbox is Linux (point 10).
 
 ## Alternatives considered
 
@@ -74,9 +76,3 @@ Proposed; items marked (Q) wait for the answers below.
 - [ ] The app's tests run in CI for Android and iOS builds
 - [ ] Device check passes on an Android emulator and an iOS simulator
 - [ ] Find-it test: every place is reachable by visible text from the bare app on a phone
-
-## Open questions
-
-- Q1 approach: Expo (suggested), hybrid WebView, or Swift and Kotlin (G-762).
-- Q2 iOS builds: GitHub Actions macOS runner (suggested), EAS Build cloud, or the user's Mac (G-762).
-- Q3 first slice after slice 0: open, edit and cut list (suggested), or view only (G-762).

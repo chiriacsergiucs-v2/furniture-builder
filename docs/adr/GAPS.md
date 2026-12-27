@@ -1679,14 +1679,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low-medium
 
-### G-762: Native app not built: ADR-326 waits for answers
+### G-762: Native app not built (ADR-326)
 
 - Status: Open
 - Origin: ADR-326 (N646)
-- Missing: All native code; approach, iOS build place and first slice are not chosen
+- Missing: All native code; slice 0 (technical proofs) has not started
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
-- Questions: Which approach, iOS build place and first slice?
-- Suggested pick: Expo, GitHub Actions macOS runner, open-edit-cut list
+- Questions: Start slice 0?
+- Suggested pick: Start slice 0
 - Work: High
 - Impact: High
 - Necessity: Medium

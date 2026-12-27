@@ -385,4 +385,4 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-323](../adr-done/ADR-323-project-templates-keep-hobs-common-panels-shared-sides-and.md) | Project templates keep hobs, common panels, shared sides, worktop joints, settings and kerf | ADR-011, ADR-060, ADR-123, ADR-124, ADR-165, ADR-190, ADR-204, ADR-205 | ✅ Implemented |
 | [ADR-324](../adr-done/ADR-324-templates-keep-worktop-edges-groups-run-products.md) | Project templates keep worktop edges, groups and run-part products | ADR-011, ADR-060, ADR-073, ADR-097, ADR-123, ADR-206, ADR-209, ADR-210, ADR-307, ADR-323 | ✅ Implemented |
 | [ADR-325](ADR-325-share-links-carry-board-pictures.md) | Share links carry board pictures | ADR-126, ADR-128, ADR-132, ADR-138 | Pending |
-| [ADR-326](ADR-326-native-ios-and-android-app-with-its-own-ui.md) | Native iOS and Android app with its own UI | ADR-002, ADR-011, ADR-012, ADR-279 | Deferred (open questions) |
+| [ADR-326](ADR-326-native-ios-and-android-app-with-its-own-ui.md) | Native iOS and Android app with its own UI | ADR-002, ADR-011, ADR-012, ADR-279 | Pending |
