@@ -2,7 +2,7 @@
 // ADR-322: what `startAndroid` puts in place over the web app: links, sharing, a lost graphics context, held labels and
 // file fields. The phone is a stand-in.
 import 'fake-indexeddb/auto';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAway } from '../src/android/away';
 import { openPicker } from '../src/android/pickers';
 import { startAndroid } from '../src/android/start';
@@ -37,6 +37,8 @@ afterEach(() => {
   vi.useRealTimers();
   document.body.innerHTML = '';
 });
+// The Back gesture looks at the page 60 ms after a tap (`startBack`): let that run before the page is torn down.
+afterAll(() => new Promise((done) => setTimeout(done, 100)));
 
 it('marks the page as the Android app', () => {
   expect(document.documentElement.classList.contains('android')).toBe(true);
