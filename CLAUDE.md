@@ -80,8 +80,9 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   `deploy.yml` publishes `main` to GitHub Pages. `deploy-assistant.yml` changes the live backend: after CI passes on `main`,
   it deploys the assistant function when it changed since the last recorded deployment and its two repository secrets
   are set (audit A-DOC-8, A-DOC-9, 2026-12-26).
-  `android.yml` builds and checks the Android app on a pull request or a push to `main` that touches it, or by hand; it
-  publishes nothing.
+  `android.yml` (Capacitor app and APK) and `native.yml` (ADR-326 app, Android) run only by hand, and only when the user
+  asks for that build; CI builds no iOS app (user 2026-12-27: "stop building ios completely, build android and apk only
+  on user specific asking"). They publish nothing.
   `seller-pictures.yml` and `seller-prices.yml` run by hand and push a branch with a pull request (audit 2026-12-24,
   A24-060: the three were not listed).
 

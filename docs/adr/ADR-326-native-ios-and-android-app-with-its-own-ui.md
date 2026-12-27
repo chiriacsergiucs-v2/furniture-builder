@@ -36,7 +36,8 @@ The user picked points 1, 10 and 11 on 2026-12-27.
 8. **Old apps stay** (decided by Claude). The web app and the Capacitor app keep working; retiring the Capacitor app
    is a later decision of the user.
 9. **Delivery** (decided by Claude): slices to full parity, one pull request each, in the order of the inventory.
-10. **iOS builds** run on a GitHub Actions macOS runner.
+10. **iOS is not built in CI** (user 2026-12-27, replaces the macOS runner answer). The Android build runs on GitHub
+    Actions only by hand, when the user asks.
 11. **First slice** after slice 0: open a design, edit the front elevation, see the cut list.
 
 ## Technical risks, to prove in slice 0 before any screen
@@ -45,7 +46,7 @@ The user picked points 1, 10 and 11 on 2026-12-27.
 - `src/core/shareCode.ts` uses `CompressionStream` [VERIFY in Hermes]; otherwise a licensed JavaScript deflate.
 - `packages/nesting` runs in a Web Worker: needs another off-thread runner [VERIFY].
 - 3D: react-three-fiber over `expo-gl` [VERIFY on both phones]; path-traced renders may not run at all.
-- iOS builds need macOS with Xcode; this repository's sandbox is Linux (point 10).
+- iOS builds need macOS with Xcode; this repository's sandbox is Linux and CI does not build iOS (point 10).
 
 ## Alternatives considered
 
@@ -73,6 +74,6 @@ The user picked points 1, 10 and 11 on 2026-12-27.
 - [ ] A backup `.zip` from the web app opens in the native app with the same cut list (test)
 - [ ] Every row of the inventory is built, or has its own gap
 - [ ] No request leaves the app or its build tools while signed out (network capture)
-- [ ] The app's tests run in CI for Android and iOS builds
-- [ ] Device check passes on an Android emulator and an iOS simulator
+- [ ] The app's tests run in CI; the Android build runs there when asked
+- [ ] Device check passes on an Android emulator
 - [ ] Find-it test: every place is reachable by visible text from the bare app on a phone

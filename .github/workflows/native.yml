@@ -1,16 +1,9 @@
 name: Native app
 
-# ADR-326: builds the native app for Android and iOS, runs it on an emulator and a simulator, and keeps screenshots of
-# each with the run. Taps and checks
+# ADR-326: builds the native app for Android, runs it on an emulator, and keeps screenshots with the run. Runs only by
+# hand, when the user asks for it; iOS is not built (user 2026-12-27). Taps and checks
 # come from apps/mobile/maestro. It publishes nothing.
 on:
-  pull_request:
-    paths:
-      - 'apps/mobile/**'
-      - 'src/core/**'
-      - 'packages/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/native.yml'
   workflow_dispatch:
 
 permissions:
@@ -87,51 +80,3 @@ jobs:
           path: |
             shots
             emulator.log
-
-  ios:
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
-        with:
-          runtime: node@24
-          cache: true
-          require-lockfile: true
-      - name: Build the app
-        working-directory: apps/mobile
-        run: |
-          pnpm exec expo prebuild --platform ios
-          cd ios
-          xcodebuild -workspace FurnitureBuilder.xcworkspace -scheme FurnitureBuilder -configuration Release \
-            -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
-      - name: Get Maestro
-        run: |
-          cd "$RUNNER_TEMP"
-          curl -sSfL -o maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
-          echo "$MAESTRO_SHA256  maestro.zip" | shasum -a 256 -c -
-          unzip -q maestro.zip
-          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      - name: Use the app on a simulator
-        timeout-minutes: 20
-        run: |
-          mkdir shots
-          device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device"
-          xcrun simctl install "$device" apps/mobile/ios/build/Build/Products/Release-iphonesimulator/FurnitureBuilder.app
-          app=io.github.chiriacsergiucsv2.furniturebuilder
-          flow="$PWD/apps/mobile/maestro/edit-and-restart.yaml"
-          cd shots
-          if ! maestro --device "$device" test --debug-output debug --flatten-debug-output -e APP_ID="$app" -e SHOTS=ios "$flow"; then
-            xcrun simctl spawn "$device" log show --last 3m --style compact \
-              --predicate 'process == "FurnitureBuilder" AND (messageType == error OR messageType == fault)' | tail -60
-            cp ~/Library/Logs/DiagnosticReports/FurnitureBuilder*.ips . || true
-            exit 1
-          fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: always()
-        with:
-          name: native-ios
-          retention-days: 14
-          path: shots
