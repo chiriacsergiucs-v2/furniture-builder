@@ -469,6 +469,8 @@ export const PRINT_RU = {
     '{name} сделано для подвеса на стену, но стоит на полу.',
   '{name}: spatele este retras {inset} mm, mai puțin decât spațiul de {gap} mm pentru șină; șina de perete s-ar putea să nu încapă în spate.':
     '{name}: задняя стенка утоплена на {inset} мм — меньше зазора под шину {gap} мм; шина может не поместиться.',
+  '{board} este lemn masiv într-o piesă și placă în alta ({name}); redenumiți una, deoarece au un singur preț.':
+    '{board} в одном изделии массив, а в другом ({name}) — листовая плита; переименуйте один из них, так как цена у них общая.',
   '{board} are setări de placă diferite în {name}; placa primei piese ({l} × {w}) este folosită pentru tot proiectul.':
     '{board} имеет другие настройки листа в {name}; для всего проекта используется лист первого изделия ({l} × {w}).',
   '{front} de la {name} nu se poate deschide complet: lovește {other} (are nevoie de {need} mm, sunt {free} mm liberi).':
@@ -1091,6 +1093,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
     '{name} is built to hang on the wall but is placed on the floor.',
   '{name}: spatele este retras {inset} mm, mai puțin decât spațiul de {gap} mm pentru șină; șina de perete s-ar putea să nu încapă în spate.':
     '{name}: its back is set in {inset} mm, less than the {gap} mm rail gap; the wall rail may not fit behind it.',
+  '{board} este lemn masiv într-o piesă și placă în alta ({name}); redenumiți una, deoarece au un singur preț.':
+    '{board} is solid stock in one piece and a sheet board in another ({name}); rename one, as they share one price.',
   '{board} are setări de placă diferite în {name}; placa primei piese ({l} × {w}) este folosită pentru tot proiectul.':
     "{board} has different sheet settings in {name}; the first piece's sheet ({l} × {w}) is used for the whole project.",
   '{front} de la {name} nu se poate deschide complet: lovește {other} (are nevoie de {need} mm, sunt {free} mm liberi).':

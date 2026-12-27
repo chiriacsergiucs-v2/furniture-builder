@@ -22,9 +22,11 @@ import {
   copyProject as stored_copyProject,
   countDesigns as stored_countDesigns,
   countProjects as stored_countProjects,
+  deleteDesign as stored_deleteDesign,
   deleteForever as stored_deleteForever,
   deleteImages as stored_deleteImages,
   deleteModelIfUnused as stored_deleteModelIfUnused,
+  deleteProject as stored_deleteProject,
   deleteProjectTemplate as stored_deleteProjectTemplate,
   deleteProjectVersion as stored_deleteProjectVersion,
   deleteProjectVersions as stored_deleteProjectVersions,
@@ -92,6 +94,7 @@ export { SaveClash } from '../persist/db';
 export const listDesigns = () => stored_listDesigns();
 export { readableDesign } from '../persist/db';
 export const loadDesign = (id: string) => stored_loadDesign(id);
+export const deleteDesign = (id: string) => stored_deleteDesign(id);
 export const copyDesign = (id: string, name: string) => stored_copyDesign(id, name);
 
 // ---- Projects --------------------------------------------------------------------------------------------------------
@@ -99,6 +102,7 @@ export const copyDesign = (id: string, name: string) => stored_copyDesign(id, na
 export const saveProject = (p: Project, base?: string) => stored_saveProject(p, undefined, base);
 export const listProjects = () => stored_listProjects();
 export const loadProject = (id: string) => stored_loadProject(id);
+export const deleteProject = (id: string) => stored_deleteProject(id);
 export const copyProject = (id: string, name: string) => stored_copyProject(id, name);
 
 // ---- Recently deleted (ADR-305) -------------------------------------------------------------------------------------

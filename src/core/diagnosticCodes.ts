@@ -102,6 +102,7 @@ export const DIAGNOSTIC_CODES = [
   'list-value',
   'material-missing',
   'material-sheet-conflict',
+  'material-stock-conflict',
   'mattress-size',
   'model-overlap',
   'modesty-height',

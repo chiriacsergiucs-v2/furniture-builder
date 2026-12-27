@@ -123,7 +123,7 @@ export function buildProjectModel(input: Project): ProjectModel {
       if ((seen.stock === 'solid') !== (m.stock === 'solid'))
         diagnostics.push({
           severity: 'warning',
-          code: 'material-sheet-conflict',
+          code: 'material-stock-conflict',
           message: t(
             '{board} is solid stock in one piece and a sheet board in another ({name}); rename one, as they share one price.',
             { board: tr(m.name), name: tr(pc.item.design.name) },

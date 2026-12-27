@@ -111,6 +111,8 @@ export const WARNING_RO = {
     '{name} este făcut să se agațe pe perete, dar este așezat pe podea.',
   '{name}: its back is set in {inset} mm, less than the {gap} mm rail gap; the wall rail may not fit behind it.':
     '{name}: spatele este retras {inset} mm, mai puțin decât spațiul de {gap} mm pentru șină; șina de perete s-ar putea să nu încapă în spate.',
+  '{board} is solid stock in one piece and a sheet board in another ({name}); rename one, as they share one price.':
+    '{board} este lemn masiv într-o piesă și placă în alta ({name}); redenumiți una, deoarece au un singur preț.',
   "{board} has different sheet settings in {name}; the first piece's sheet ({l} × {w}) is used for the whole project.":
     '{board} are setări de placă diferite în {name}; placa primei piese ({l} × {w}) este folosită pentru tot proiectul.',
   '{front} of {name} cannot open fully: it hits {other} (needs {need} mm, {free} mm free).':

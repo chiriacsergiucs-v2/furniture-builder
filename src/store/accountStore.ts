@@ -3,7 +3,7 @@ import type { AccountUser, KnownAccount } from '../core/account';
 import { isHttpsOrigin } from '../core/origin';
 import type { LocalTable } from '../core/sync';
 // Type only: the online chunk is loaded on use (`online`, below).
-import type { SyncStatus } from '../online/client';
+import type { SyncStatus } from '../core/sync';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 /**

@@ -1,16 +1,10 @@
 // ADR-162: the script that downloads Regency board pictures for the app to ship.
-import {
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { pictureExt as appExt, thumbUrl, type SellerCatalog } from '../src/core/sellers';
+import { readCatalog } from '../tools/sellers/catalog-file';
 import {
   download,
   markHosted,
@@ -135,7 +129,7 @@ describe('Regency board pictures (ADR-162)', () => {
     for (const f of readdirSync(join(dir, 'new')))
       renameSync(join(dir, 'new', f), join(dir, 'out', f));
     mark(path, join(dir, 'out'));
-    const c = JSON.parse(readFileSync(path, 'utf8'));
+    const c = readCatalog(path);
     expect(c.products.filter((p: { h?: number }) => p.h).map((p: { id: string }) => p.id)).toEqual([
       '1',
       '2',

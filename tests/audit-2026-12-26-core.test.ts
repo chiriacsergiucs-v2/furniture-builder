@@ -83,9 +83,9 @@ describe('A-CORE-4: solid stock and a sheet board of one name', () => {
     return p;
   };
   const conflicts = (p: Project) =>
-    buildProjectModel(p).diagnostics.filter((d) => d.code === 'material-sheet-conflict');
+    buildProjectModel(p).diagnostics.filter((d) => d.code === 'material-stock-conflict');
 
-  it('gives separate cut-list rows and the material-sheet-conflict warning', () => {
+  it('gives separate cut-list rows and the material-stock-conflict warning', () => {
     expect(conflicts(two(false))).toEqual([]);
     const p = two(true);
     expect(conflicts(p).map((d) => d.severity)).toEqual(['warning']);

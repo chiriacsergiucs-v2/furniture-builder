@@ -7,8 +7,11 @@ import { isDeepStrictEqual } from 'node:util';
 import { decodeCatalog, encodeCatalog, type CatalogFile } from '../../src/core/sellers/codec.ts';
 import type { SellerCatalog } from '../../src/core/sellers/types.ts';
 
-export const readCatalog = (path: string): SellerCatalog =>
-  decodeCatalog(JSON.parse(readFileSync(path, 'utf8')) as CatalogFile);
+/** A catalog saved before the compact form (no `columns`) reads as it is: the price check compares with such files. */
+export function readCatalog(path: string): SellerCatalog {
+  const file = JSON.parse(readFileSync(path, 'utf8')) as CatalogFile | SellerCatalog;
+  return 'columns' in file ? decodeCatalog(file) : file;
+}
 
 /** Writes the catalog, and fails before writing when reading it back would not give the same catalog. */
 export function writeCatalog(path: string, catalog: SellerCatalog): void {
