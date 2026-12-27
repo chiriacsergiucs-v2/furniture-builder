@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { templates } from '../src/core/design';
 import { licenceNotices } from '../licences';
-import { depthDrop } from '../src/ui/labelFloor';
+import { depthSlide } from '../src/ui/labelFloor';
 import { fakeBackend, fakeServer } from '../src/online/fake';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -240,9 +240,10 @@ describe('A24-022: third-party licence notices', () => {
 });
 
 describe('A24-014: the depth tag', () => {
-  it('stays beside the width tag while both fit, and drops a row when they would cover each other', () => {
-    expect(depthDrop(2000, '2000', 50, 'D 560', 45, 100)).toBe(0);
-    expect(depthDrop(400, '400', 40, 'D 560', 34, 150)).toBe(150);
+  it('stays at the right edge while both fit, and slides right when they would cover each other', () => {
+    expect(depthSlide(2000, '2000', 50, 'D 560', 45, 100)).toBe(0);
+    // Width hit ends at 200 + 150 / 2 = 275; the depth hit starts at 400 - 69.7 - 75 = 255.3.
+    expect(depthSlide(400, '400', 40, 'D 560', 34, 150)).toBeCloseTo(19.7);
   });
 });
 

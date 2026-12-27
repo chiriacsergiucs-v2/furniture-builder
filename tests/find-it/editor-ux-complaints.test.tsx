@@ -268,6 +268,19 @@ describe('complaint (2): the sheet (drawer) keeps its functions at 390 px (ADR-3
   });
 });
 
+describe('G-751: a size tag does not take the taps meant for the piece', () => {
+  it('the height tag is hit only left of the piece', async () => {
+    const { user } = await open();
+    await freshPiece(user);
+    const tag = within(drawing()).getByRole('button', { name: /^Height \d+ mm$/ });
+    // The bare rect is the tag's transparent hit area; jsdom has no layout, so its drawing units are read.
+    const hit = tag.firstElementChild!;
+    const right = Number(hit.getAttribute('x')) + Number(hit.getAttribute('width'));
+    // The piece's left edge is x = 0 in the front view.
+    expect(right).toBeLessThanOrEqual(0);
+  });
+});
+
 describe('complaint (6): the view buttons say what they show at 390 px (ADR-312)', () => {
   it('without WebGL: Front is chosen and explained; 3D is off with a reason', async () => {
     const { user } = await open();

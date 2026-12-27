@@ -6498,6 +6498,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-751: Two browser scripts fail on main
+
+- Status: Done (N647: `pnpm regress drill-select`, `divide-handles` and `size-tags --no-build` against this change's `pnpm build`, all pass, 2026-12-27)
+- Origin: N621
+- Missing: tools/drill-select/find-it.mjs (4 checks) and tools/divide-handles/find-it.mjs (stops) fail on main too; both were run on the commit before the Android work with the same result. Read on 2026-12-26 without running (N628): no cause found in the diff since the scripts last passed; the failing check names are needed
+- Request: Update the two scripts to today's editor, or fix what they show
+- Questions: None
+- Suggested pick: None
+- Work: Low-medium
+- Impact: Low
+- Necessity: Medium
+
 ### G-752: Templates still drop worktop edges, groups and products
 
 - Status: Done (ADR-324)

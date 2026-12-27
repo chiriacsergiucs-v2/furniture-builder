@@ -34,11 +34,12 @@ export function showsLabel(text: string, sizeMm: number, ownMm: number, widthMm:
 }
 
 /**
- * How far the front view's depth tag moves below the overall width tag, in drawing units (A24-014): zero while the two
- * fit side by side. The depth tag ends at the piece's right edge and the width tag sits at its middle; each is at
- * least one touch target (`hit`) wide.
+ * How far the front view's depth tag moves right of the piece's right edge, in drawing units (A24-014): zero while it
+ * fits beside the overall width tag. The depth tag ends at the piece's right edge and the width tag sits at its
+ * middle; each is at least one touch target (`hit`) wide. It slides sideways, not one row down: a second row took
+ * 44 px off a phone's drawing height and left the spaces too small to tap (G-751).
  */
-export function depthDrop(
+export function depthSlide(
   widthMm: number,
   widthLabel: string,
   fontSize: number,
@@ -51,7 +52,7 @@ export function depthDrop(
   const d = pill(depthLabel, depthSize);
   const widthEnd = widthMm / 2 + Math.max(w, hit) / 2;
   const depthStart = widthMm - d / 2 - Math.max(d, hit) / 2;
-  return widthEnd <= depthStart ? 0 : Math.max(fontSize * 1.4, hit);
+  return Math.max(0, widthEnd - depthStart);
 }
 
 /** The drawn size of an SVG in CSS pixels, followed through resizes; zero while it is not measured. */
