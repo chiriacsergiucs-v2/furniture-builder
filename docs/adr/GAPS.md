@@ -1610,18 +1610,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-751: Two browser scripts fail on main
-
-- Status: Open
-- Origin: N621
-- Missing: tools/drill-select/find-it.mjs (4 checks) and tools/divide-handles/find-it.mjs (stops) fail on main too; both were run on the commit before the Android work with the same result. Read on 2026-12-26 without running (N628): no cause found in the diff since the scripts last passed; the failing check names are needed
-- Request: Update the two scripts to today's editor, or fix what they show
-- Questions: None
-- Suggested pick: None
-- Work: Low-medium
-- Impact: Low
-- Necessity: Medium
-
 ### G-755: Audit 2026-12-24 findings waiting for a decision
 
 - Status: Open
@@ -1690,3 +1678,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: High
 - Impact: High
 - Necessity: Medium
+
+### G-763: space-picks browser script fails on main
+
+- Status: Open
+- Origin: G-751
+- Missing: tools/space-picks/find-it.mjs fails 'the drawing names the shelves' at 360 and 390 px, also without the G-751 change: after the Shelves pick the figure's visible text holds only sizes; the shelves are named by the space's accessible name
+- Request: Not a quote: found while fixing G-751
+- Questions: None
+- Suggested pick: None
+- Work: Low
+- Impact: Low
+- Necessity: Medium
+
+### G-764: Phone drawing: some targets and tools lie over the piece
+
+- Status: Open
+- Origin: G-751
+- Missing: On a phone the 44 px hit areas of the width tag and of the selected space's size tags still reach a few px into the piece in the front view, and the 3D view's tool row (Measure, Hide board, Show only this board) covers the top of a tall piece
+- Request: Not a quote: found while fixing G-751
+- Questions: Give the drawing less height to clear them, or keep as is?
+- Suggested pick: None
+- Work: Low-medium
+- Impact: Low
+- Necessity: Low

@@ -1,4 +1,4 @@
-import { depthDrop, showsLabel } from './labelFloor';
+import { depthSlide, showsLabel } from './labelFloor';
 import { svgId } from './svgId';
 import {
   useId,
@@ -187,12 +187,15 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   // (ADR-312); the handles, picks and pins below are phone tools too.
   const onDrawing = usePhoneEditor() && !print;
   const hit = pxScale > 0 ? 44 / pxScale : fontSize * 3;
-  // A narrow drawing has no room for the depth tag beside the width: it goes one row lower (A24-014).
+  // A narrow drawing has no room for the depth tag beside the width: it slides past the right edge (A24-014, G-751).
   const depthSize = Math.max(fontSize * 0.85, floorUnits);
   const depthLabel = t('D {n}', { n: b.d });
-  const drop = onDrawing ? depthDrop(b.w, `${b.w}`, fontSize, depthLabel, depthSize, hit) : 0;
-  const viewH = b.h + 2 * pad * 1.4 + Math.max(0, drop - pad * 0.3);
-  const vb = drawn.view({ x: b.x - pad, y: -(b.y + b.h) - pad, w: b.w + 2 * pad, h: viewH });
+  const slide = onDrawing ? depthSlide(b.w, `${b.w}`, fontSize, depthLabel, depthSize, hit) : 0;
+  // Room beside the piece for the height tag's hit area, which lies wholly outside it (G-751).
+  const side = onDrawing ? Math.max(pad, hit) : pad;
+  const viewW = b.w + 2 * side;
+  const viewH = b.h + 2 * pad * 1.4;
+  const vb = drawn.view({ x: b.x - side, y: -(b.y + b.h) - pad, w: viewW, h: viewH });
   const wholeTag = (field: 'Width' | 'Height' | 'Depth', n: number): DimTag | undefined =>
     onDrawing
       ? {
@@ -323,9 +326,9 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   useLayoutEffect(() => {
     const r = svgRef.current?.getBoundingClientRect();
     if (!r || !r.width || !r.height) return;
-    const next = Math.min(r.width / (b.w + 2 * pad), r.height / viewH) * k;
+    const next = Math.min(r.width / viewW, r.height / viewH) * k;
     setPxScale((p) => (Math.abs(p - next) < 0.001 ? p : next));
-  }, [b.w, b.h, pad, viewH, tick, k]);
+  }, [viewW, viewH, tick, k]);
   useLayoutEffect(() => {
     const fig = figRef.current,
       sel = selRef.current,
@@ -677,12 +680,13 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
           fontSize={fontSize}
           label={`${b.h}`}
           tag={wholeTag('Height', b.h)}
+          hitEnd={b.x}
         />
         {onDrawing && (
           // At the right end of the overall width line, clear of the selected space's size above the piece.
           <TagPill
-            x={b.x + b.w}
-            y={pad * 0.75 + drop}
+            x={b.x + b.w + slide}
+            y={pad * 0.75}
             fontSize={depthSize}
             label={depthLabel}
             tag={wholeTag('Depth', b.d)!}
@@ -1149,6 +1153,7 @@ export function DimV({
   fontSize,
   subtle,
   tag,
+  hitEnd,
 }: {
   y1: number;
   y2: number;
@@ -1157,6 +1162,8 @@ export function DimV({
   fontSize: number;
   subtle?: boolean;
   tag?: DimTag;
+  /** The hit area never reaches past this x: a tap on the piece stays the piece's (G-751). */
+  hitEnd?: number;
 }) {
   const mid = (y1 + y2) / 2;
   const w = label.length * fontSize * 0.62 + fontSize;
@@ -1165,7 +1172,10 @@ export function DimV({
       {tag && (
         <rect
           className="dim-hit"
-          x={x - Math.max(fontSize * 1.4, tag.hit) / 2}
+          x={
+            Math.min(x + Math.max(fontSize * 1.4, tag.hit) / 2, hitEnd ?? Infinity) -
+            Math.max(fontSize * 1.4, tag.hit)
+          }
           y={mid - Math.max(w, tag.hit) / 2}
           width={Math.max(fontSize * 1.4, tag.hit)}
           height={Math.max(w, tag.hit)}

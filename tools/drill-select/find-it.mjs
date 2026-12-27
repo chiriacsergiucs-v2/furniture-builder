@@ -103,7 +103,10 @@ for (const width of [390, 1280]) {
     // ADR-238: pixels in the selection colour (#2d5b4c, edges and tint) on the canvas, per tap.
     const green = [];
     const greenPixels = async () => {
-      const png = (await page.screenshot({ clip: c })).toString('base64');
+      // Only what the 3D view draws: the tools floating over the canvas (Measure, Hide board, Show only this board,
+      // turn) would cover the top of the outline and count their own borders (G-751).
+      const style = '.three-tools, .view-turn { visibility: hidden !important; }';
+      const png = (await page.screenshot({ clip: c, style })).toString('base64');
       return page.evaluate(async (b64) => {
         // A data: picture (the page's CSP allows data: images, not a fetch of one).
         const img = new Image();
