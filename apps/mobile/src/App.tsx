@@ -1,12 +1,24 @@
 // ADR-326: the first native screens (read only). Sizes and parts come from the shared model, never from this code.
-import { t } from '@furniture-builder/i18n';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { t, tr } from '@furniture-builder/i18n';
+import { useEffect, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { templates } from '../../../src/core/design';
+import { buildModel } from '../../../src/core/build';
+import type { Design } from '../../../src/core/types';
 import { CutList } from './CutList';
 import { Designs } from './Designs';
 import { Drawing } from './Drawing';
+import type { Edit } from './edit';
+import { copyOf, loadDesigns, saveDesign } from './library';
 import { colours } from './theme';
 
 const TABS = ['designs', 'drawing', 'cutlist'] as const;
@@ -15,13 +27,45 @@ type Tab = (typeof TABS)[number];
 // Set only in the screenshot build of CI: the app then shows each screen in turn.
 const TOUR_MS = Number(process.env.EXPO_PUBLIC_TOUR_MS ?? 0);
 
+const fromTemplate = (id: string): Design =>
+  (templates.find((x) => x.id === id) ?? templates[0]!).create();
+
+/** The saved designs. The screenshot build saves one first, so a restart in CI shows that it stayed. */
+function startLibrary() {
+  if (TOUR_MS && !loadDesigns().designs.length) saveDesign(copyOf(fromTemplate('sideboard')));
+  return loadDesigns();
+}
+
 export function App() {
   const [tab, setTab] = useState<Tab>('designs');
-  const [templateId, setTemplateId] = useState('sideboard');
-  const design = useMemo(
-    () => (templates.find((x) => x.id === templateId) ?? templates[0]!).create(),
-    [templateId],
+  const [library, setLibrary] = useState(startLibrary);
+  // The open design and the states before it, newest last (undo).
+  const [open, setOpen] = useState<{ design: Design; past: Design[] }>(() => ({
+    design: library.designs[0] ?? fromTemplate('sideboard'),
+    past: [],
+  }));
+  const [selected, setSelected] = useState<string | undefined>(() =>
+    TOUR_MS
+      ? buildModel(open.design).spaces.find((s) => s.leaf && s.kind === 'drawers')?.nodeId
+      : undefined,
   );
+  const [inside, setInside] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const design = open.design;
+
+  const show = (next: Design, past: Design[]) => {
+    setOpen({ design: next, past });
+    setErrors([]);
+  };
+  const store = (next: Design, past: Design[]) => {
+    saveDesign(next);
+    setLibrary(loadDesigns());
+    show(next, past);
+  };
+  const apply = (edit: Edit) => {
+    if (!edit.ok) return setErrors(edit.errors);
+    store({ ...edit.design, updatedAt: new Date().toISOString() }, [...open.past, design]);
+  };
 
   useEffect(() => {
     if (!TOUR_MS) return;
@@ -41,20 +85,43 @@ export function App() {
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
       <SafeAreaView style={styles.page}>
-        <Text style={styles.title}>{tab === 'designs' ? names.designs : design.name}</Text>
-        <View style={styles.body}>
+        <Text style={styles.title}>{tab === 'designs' ? names.designs : tr(design.name)}</Text>
+        <KeyboardAvoidingView
+          style={styles.body}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           {tab === 'designs' && (
             <Designs
-              selected={templateId}
-              onOpen={(id) => {
-                setTemplateId(id);
+              saved={library.designs}
+              unreadable={library.unreadable}
+              current={design.id}
+              onOpen={(next) => {
+                show(next, []);
+                setSelected(undefined);
+                setTab('drawing');
+              }}
+              onNew={(id) => {
+                store(copyOf(fromTemplate(id)), []);
+                setSelected(undefined);
                 setTab('drawing');
               }}
             />
           )}
-          {tab === 'drawing' && <Drawing design={design} />}
+          {tab === 'drawing' && (
+            <Drawing
+              design={design}
+              selected={selected}
+              inside={inside}
+              errors={errors}
+              canUndo={open.past.length > 0}
+              onSelect={setSelected}
+              onInside={() => setInside(!inside)}
+              onUndo={() => store(open.past.at(-1)!, open.past.slice(0, -1))}
+              apply={apply}
+            />
+          )}
           {tab === 'cutlist' && <CutList design={design} />}
-        </View>
+        </KeyboardAvoidingView>
         <View style={styles.tabs}>
           {TABS.map((x) => (
             <Pressable

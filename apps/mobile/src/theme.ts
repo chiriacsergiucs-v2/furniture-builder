@@ -6,5 +6,6 @@ export const colours = {
   muted: '#5a625e',
   line: '#cdd3cf',
   accent: '#2d5b4c',
+  error: '#a8321f',
   board: '#dbe7e1',
 };
