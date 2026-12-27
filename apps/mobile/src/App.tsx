@@ -1,6 +1,6 @@
-// ADR-326: the first native screens (read only). Sizes and parts come from the shared model, never from this code.
+// ADR-326: the native app's screens. Sizes and parts come from the shared model, never from this code.
 import { t, tr } from '@furniture-builder/i18n';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { templates } from '../../../src/core/design';
-import { buildModel } from '../../../src/core/build';
 import type { Design } from '../../../src/core/types';
 import { CutList } from './CutList';
 import { Designs } from './Designs';
@@ -24,31 +23,18 @@ import { colours } from './theme';
 const TABS = ['designs', 'drawing', 'cutlist'] as const;
 type Tab = (typeof TABS)[number];
 
-// Set only in the screenshot build of CI: the app then shows each screen in turn.
-const TOUR_MS = Number(process.env.EXPO_PUBLIC_TOUR_MS ?? 0);
-
 const fromTemplate = (id: string): Design =>
   (templates.find((x) => x.id === id) ?? templates[0]!).create();
 
-/** The saved designs. The screenshot build saves one first, so a restart in CI shows that it stayed. */
-function startLibrary() {
-  if (TOUR_MS && !loadDesigns().designs.length) saveDesign(copyOf(fromTemplate('sideboard')));
-  return loadDesigns();
-}
-
 export function App() {
   const [tab, setTab] = useState<Tab>('designs');
-  const [library, setLibrary] = useState(startLibrary);
+  const [library, setLibrary] = useState(loadDesigns);
   // The open design and the states before it, newest last (undo).
   const [open, setOpen] = useState<{ design: Design; past: Design[] }>(() => ({
     design: library.designs[0] ?? fromTemplate('sideboard'),
     past: [],
   }));
-  const [selected, setSelected] = useState<string | undefined>(() =>
-    TOUR_MS
-      ? buildModel(open.design).spaces.find((s) => s.leaf && s.kind === 'drawers')?.nodeId
-      : undefined,
-  );
+  const [selected, setSelected] = useState<string>();
   const [inside, setInside] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const design = open.design;
@@ -66,14 +52,6 @@ export function App() {
     if (!edit.ok) return setErrors(edit.errors);
     store({ ...edit.design, updatedAt: new Date().toISOString() }, [...open.past, design]);
   };
-
-  useEffect(() => {
-    if (!TOUR_MS) return;
-    // The screens repeat, so a slow launch cannot make CI miss one.
-    let i = 0;
-    const timer = setInterval(() => setTab(TABS[++i % TABS.length]!), TOUR_MS);
-    return () => clearInterval(timer);
-  }, []);
 
   const names: Record<Tab, string> = {
     designs: t('Designs'),
