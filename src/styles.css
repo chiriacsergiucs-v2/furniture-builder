@@ -6150,10 +6150,11 @@ p > .info-tip {
     grid-template-rows: auto;
   }
   /* With a results tab open, the drawing above it is a smaller preview, so the list or sheet starts higher (mobile
-     review 2026-12-09, F16: the Sheets layout started at y 777 of 844). */
+     review 2026-12-09, F16: the Sheets layout started at y 777 of 844). Not below 36dvh: at 28dvh the 3D view under
+     the view row was 183 px tall (G-735). */
   .work.mode-build:not(:has(.output.collapsed)) .stage {
-    height: 28dvh;
-    min-height: 180px;
+    height: 36dvh;
+    min-height: 240px;
   }
   .work.mode-build:has(.output.collapsed) .stage {
     height: calc(
@@ -8316,6 +8317,32 @@ fieldset.group-locked {
     top: 0;
     z-index: 1;
     background: var(--surface);
+  }
+  /* Sticky stops at the scroller's padding, so card text showed in the strip above the search (G-735). */
+  .piece-list-body .start-from > .search {
+    top: calc(-1 * var(--s-3));
+  }
+  .dialog-body .start-from > .search {
+    top: calc(-1 * var(--s-4));
+  }
+}
+/* A project's plan and front view above the half-open sheet: stacked at 260 px each (G-709) the front view lay below
+   the fold, so here they sit side by side and both show (G-735). */
+@media (max-width: 760px) {
+  .work.mode-compose.sheet-open:not(.sheet-full)
+    .plan-views:not(.placing):not(:has(> .problem-banner)) {
+    --plan-min: 0px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  /* At half the width the plan's toggles wrapped over the drawing's height: one row that scrolls sideways, and wraps
+     again while a panel under it is open, which a scrolling row would clip (as the 3D tool row, G-619). */
+  .work.mode-compose.sheet-open:not(.sheet-full)
+    .plan-tools:not(:has(details[open], [aria-expanded='true'])) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 /* In Compose the half-open sheet covers what sits under the stage, so the docked quick-count card goes above the

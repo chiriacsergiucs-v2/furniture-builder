@@ -6498,6 +6498,15 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-752: Templates still drop worktop edges, groups and products
+
+- Status: Done (ADR-324)
+- Origin: N630
+- Missing: Project templates still drop worktop edges, groups and run-part products; inserting a template into an open project drops its clearance zones, definition lists and seller items
+- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
+- Questions: None
+- Suggested pick: Keep them in templates as ADR-323 did for the others
+
 ### G-753: Android share counted as backup
 
 - Status: Done (N633)
@@ -6515,3 +6524,12 @@ highest id in either file.
 - Request: Not a quote: found by the fix-and-clean run of 2026-12-26
 - Questions: Retire the old wizard? Delete the scripts and screenshots?
 - Suggested pick: Retire the stepper wizard; delete the one-off scripts
+
+### G-756: Dependency update checks
+
+- Status: Done (N642: .github/dependabot.yml for github-actions and gradle; pnpm stays 12.30.1)
+- Origin: Fix-and-clean run 2026-12-26
+- Missing: Dependabot for GitHub Actions and Gradle is not set up (audit A26-10); pnpm 12.31.0 not taken, one day old (A26-11)
+- Request: Not a quote: found by the run's audit
+- Questions: Add Dependabot?
+- Suggested pick: Add it for github-actions and gradle

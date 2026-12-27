@@ -3,6 +3,7 @@
  * same height against the same wall share one rail, as long as the run; each loses its own rail line. A lone hung
  * cabinet keeps its own rail. Corner units keep their own rails (`cornerRails`).
  */
+import { itemIdOf } from './nodeId';
 import type { Box, Design, HardwareItem, Mm } from './types';
 
 /**
@@ -89,7 +90,7 @@ export function joinRunRails(hardware: HardwareItem[], runs: readonly RailRun[])
   const placed = new Set<RailRun>();
   const out: HardwareItem[] = [];
   for (const h of hardware) {
-    const run = h.kind === 'wall-rail' ? runOf.get(h.nodeId.split(':')[0]) : undefined;
+    const run = h.kind === 'wall-rail' ? runOf.get(itemIdOf(h.nodeId)) : undefined;
     if (!run) {
       out.push(h);
       continue;

@@ -1,4 +1,5 @@
 // The 3D view's scene parts: panels, room, models, handles, overlays and the ⋯ menu (ADR-014): moved out of Viewer3D.tsx unchanged (cleanup audit 2026-11-09, item 13).
+import { itemIdOf } from '../core/nodeId';
 import { invalidate, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { ContactShadows, Html, Line, OrbitControls } from '@react-three/drei';
 import {
@@ -72,7 +73,7 @@ import { useAdjustWall, usePictureDrag, usePicturePreview } from './wallPictureD
 import { useWallDrag, useWallLive } from './wallDrag';
 import { ERROR, SNAP } from './colors';
 import { pieceBoxToRoom, type PlacedPiece } from '../core/project';
-import { aabbOf } from '../core/shape';
+import { aabbOf, type V3 } from '../core/shape';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
 import { holdModelScene, loadModelScene, type ModelScene } from '../store/libraryStore';
 import { modelBox, modelYaw, type ModelItem } from '../core/model3d';
@@ -115,6 +116,7 @@ import {
   toggleARStep,
   turnAR,
   turnARStep,
+  useARState,
   useARSupported,
   useARUi,
 } from './AR';
@@ -145,6 +147,8 @@ import {
   profileGeometry,
   useTextures,
 } from './sceneGeometry';
+import { nearestCorner } from '../core/measure3d';
+import { useBoardHidden, usePickedBoard } from './boardView';
 
 /**
  * The 3D view's AR (ADR-208): a View in AR button when this device offers immersive AR. The AR overlay (dom-overlay)
@@ -333,7 +337,7 @@ function useDrillItem() {
  * The selected space's or piece's box as a thick outline (ADR-087), drawn over the panels so it shows through the
  * doors, a few mm outside the box so it does not hide in the panel edges.
  */
-function SelectionOutline({ box }: { box: Box }) {
+function SelectionOutline({ box, color = SELECT }: { box: Box; color?: string }) {
   const points = useMemo(() => {
     const o = 3;
     return boxSegments({
@@ -349,7 +353,7 @@ function SelectionOutline({ box }: { box: Box }) {
     <Line
       points={points}
       segments
-      color={SELECT}
+      color={color}
       lineWidth={3.5}
       depthTest={false}
       depthWrite={false}
@@ -575,10 +579,12 @@ export function ModelItems({
   plain,
   moving,
   snapOn,
+  measuring,
 }: {
   plain: boolean;
   moving: boolean;
   snapOn: boolean;
+  measuring: boolean;
 }) {
   const models = useDesign((s) => s.projectModel?.models);
   const preview = useResizePreview();
@@ -599,6 +605,7 @@ export function ModelItems({
             plain={plain}
             handles={moving ? m.item : null}
             drag={drag}
+            measuring={measuring}
           />
         );
       })}
@@ -613,7 +620,9 @@ function ModelItemMesh({
   plain,
   handles,
   drag,
+  measuring,
 }: {
+  measuring: boolean;
   item: ModelItem;
   box: Box;
   plain: boolean;
@@ -667,7 +676,7 @@ function ModelItemMesh({
           e.stopPropagation();
           // The click ending a 3D move (or the press that selected the model) does nothing more (ADR-093, ADR-203),
           // nor does the one ending a mouse drag that turned the view.
-          if (drag.clicked() || pressWasDrag()) return;
+          if (drag.clicked() || pressWasDrag() || measuring) return;
           // Select mode or a modifier adds the model to the selection, as for a piece (ADR-159, ADR-246).
           const n = e.nativeEvent;
           if (multi || n.shiftKey || n.ctrlKey || n.metaKey) toggleItem(item.id);
@@ -1366,6 +1375,7 @@ export function Panels({
   plain,
   moving = false,
   snapOn = true,
+  onMeasure,
 }: {
   panels: Panel[];
   realistic: boolean;
@@ -1374,6 +1384,8 @@ export function Panels({
   /** Move mode in a project (ADR-093): pressing a piece drags it across the floor. */
   moving?: boolean;
   snapOn?: boolean;
+  /** Measure mode (G-745): a tap gives the board's nearest corner (mm) and selects nothing. */
+  onMeasure?: (corner: V3) => void;
 }) {
   const view = useView();
   const preview = !!useContext(ViewOverride);
@@ -1477,8 +1489,18 @@ export function Panels({
   // Hide draws nothing outside the selection, except in the exploded view, which keeps every panel.
   const hidden = (p: Panel) => focusLook === 'hide' && !exploded && !litFaded(p) && focusFaded(p);
 
+  // Boards hidden or shown alone (G-745); a rendered picture and AR show the whole design.
+  const boardHidden = useBoardHidden(panels);
+  const arOn = useARState() !== 'off';
+  const wholeDesign = plain || arOn;
+  const picked = usePickedBoard(panels);
+  const pickBoard = useViewStore((s) => s.pickBoard);
+  const hiddenBoards = useViewStore((s) => s.hiddenBoards);
+  const isolatedBoard = useViewStore((s) => s.isolatedBoard);
+
   const meshes = panels
     .filter((p) => (showFronts || !FRONT.has(p.role)) && !hidden(p))
+    .filter((p) => wholeDesign || !boardHidden(p))
     .map((p) =>
       yawed(
         p,
@@ -1488,7 +1510,7 @@ export function Panels({
           const selected =
             !plain &&
             (view.mode === 'project'
-              ? !preview && selectedIds.includes(p.nodeId.split(':')[0])
+              ? !preview && selectedIds.includes(itemIdOf(p.nodeId))
               : selectedId === null || p.nodeId === selectedId);
           const lit = !plain && hl.has(p.id);
           const faded = isFaded(p);
@@ -1535,14 +1557,20 @@ export function Panels({
             // The click ending a 3D move (or the press that selected the piece) does nothing more (ADR-093), nor does
             // the one ending a mouse drag that turned the view (a touch drag sends no click).
             if (drag.clicked() || preview || pressWasDrag()) return;
+            if (onMeasure) {
+              const { x, y, z } = e.point;
+              onMeasure(nearestCorner(p, [x / S, y / S, z / S]));
+              return;
+            }
+            pickBoard(p.id);
             const at = hitToMm(e.point, built.get(p.id), exploded);
             const n = e.nativeEvent;
             if (view.mode === 'project' && (multi || n.shiftKey || n.ctrlKey || n.metaKey))
-              toggleItem(p.nodeId.split(':')[0]);
-            else if (view.mode === 'project') tapItem(p.nodeId.split(':')[0], at);
+              toggleItem(itemIdOf(p.nodeId));
+            else if (view.mode === 'project') tapItem(itemIdOf(p.nodeId), at);
             else tapPiece(at.x, at.y, false, useUi.getState().enteredId);
           };
-          const onDown = (e: ThreeEvent<PointerEvent>) => drag.press(e, p.nodeId.split(':')[0]);
+          const onDown = (e: ThreeEvent<PointerEvent>) => drag.press(e, itemIdOf(p.nodeId));
           // A board with a picture has its own texture coordinates; a plain box shares its size's geometry.
           // A mesh never switches between the two (keyed apart): a removed geometry prop would reset it.
           const box = map && img ? null : boxFor(b);
@@ -1657,6 +1685,16 @@ export function Panels({
           />
         </YawGroup>
       )}
+      {picked && !wholeDesign && !moving && !onMeasure && (
+        // The board Hide and Show only act on (G-745).
+        <YawGroup yaw={picked.box.yaw}>
+          <SelectionOutline
+            key={picked.id}
+            color={HIGHLIGHT}
+            box={aabbOf({ ...picked, box: { ...picked.box, yaw: undefined } })}
+          />
+        </YawGroup>
+      )}
       {moving && <MoveGhost panels={view.model.panels} showFronts={showFronts} />}
       {meshes}
       {!realistic && (
@@ -1665,6 +1703,9 @@ export function Panels({
           deps={[
             panels,
             showFronts,
+            hiddenBoards,
+            isolatedBoard,
+            wholeDesign,
             edgeItems
               .map((i) => `${i.selected ? 1 : 0}${i.faded ? 2 : 0}${i.fadeOpacity ?? ''}`)
               .join(''),

@@ -232,7 +232,7 @@ for (const width of [390, 1280, 1600]) {
     const three = await page.locator('.view.three').boundingBox();
     check(
       width,
-      // With a results tab open the stage is 28vh (min 180 px), so the list starts higher (F16, N519).
+      // With a results tab open the stage is 36vh (min 240 px), so the list still starts high (F16, N519; G-735).
       'Build: 3D view ≥ 150 px tall',
       three.height >= 150,
       `${Math.round(three.height)} px`,

@@ -50,9 +50,9 @@ and the pictures are part of it.
 
 ## Done when
 
-- [ ] A piece and a template with board pictures, opened from a link on another device, show the pictures (test)
-- [ ] A stopped, unknown or trashed link gives no pictures, and no picture the item does not name (SQL test)
-- [ ] The 12 MB, 60 and 300 limits hold (SQL test)
-- [ ] A picture with wrong bytes is not stored, and the copy still opens (test)
-- [ ] Against a server without the function, the link and the copy work and both dialogs say pictures are left out (test)
+- [x] A piece and a template with board pictures, opened from a link on another device, show the pictures (test)
+- [x] A stopped, unknown or trashed link gives no pictures, and no picture the item does not name (SQL test)
+- [x] The 12 MB, 60 and 300 limits hold (SQL test)
+- [x] A picture with wrong bytes is not stored, and the copy still opens (test)
+- [x] Against a server without the function, the link and the copy work and both dialogs say pictures are left out (test)
 - [ ] `20261226000000_share_pictures.sql` is applied to the live project by the owner
