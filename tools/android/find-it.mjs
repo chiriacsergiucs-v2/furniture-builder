@@ -468,6 +468,9 @@ const SECTIONS = {
     );
     p.d.files.set(id, { name: 'x.json', bytes: Buffer.from(JSON.stringify({ ...design, name: 'From another app' })) });
     await p.d.send(p.page, 'incoming', { file: id, name: 'x.json' });
+    await p.wait(300);
+    // Asked first: it is saved on this phone (audit A-SEC-5).
+    await p.tap('button', 'Open', { exact: true });
     await p.wait(900);
     p.check('a design another app sends opens as a copy', await p.page.getByText('From another app').first().isVisible().catch(() => false) || (await p.page.locator('input[value="From another app"]').count()) > 0);
     await p.d.send(p.page, 'incoming', { text: 'not a code' });
