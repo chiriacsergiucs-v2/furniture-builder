@@ -71,6 +71,10 @@ jobs:
             adb exec-out screencap -p > "shots/android-$2.png"
           }
           for i in $(seq -w 1 16); do shot 5 "$i"; done
+          # A saved design is still there after the app was closed.
+          adb shell am force-stop "$app"
+          adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
+          shot 8 after-restart
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -121,6 +125,10 @@ jobs:
             xcrun simctl io "$device" screenshot "shots/ios-$2.png"
           }
           for i in $(seq -w 1 16); do shot 5 "$i"; done
+          # A saved design is still there after the app was closed.
+          xcrun simctl terminate "$device" "$app"
+          xcrun simctl launch "$device" "$app"
+          shot 12 after-restart
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
