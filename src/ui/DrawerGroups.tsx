@@ -12,6 +12,7 @@ import {
   type DrawerTarget,
 } from '../store/drawerGroups';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
+import { Icon } from './icons';
 import { findInProduct } from '../core/design';
 import { groupOf, sameIds } from '../core/selection';
 
@@ -157,6 +158,8 @@ export function openDrawerGroup(g: DrawerGroup, offered: DrawerGroup[]): boolean
 export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
   const { on, group, offered, fitting } = useDrawerGroupState();
   const setGroup = useUi((s) => s.setDrawerGroup);
+  const phone = useMediaQuery(PHONE);
+  const desktopProject = useDesign((s) => !!s.project && !s.editingItemId) && !phone;
   // The drawer head sticks under this row, not behind it (mobile review 2026-12-09, F1): the row's height, as a CSS
   // variable on the scrolling body.
   const rowRef = useRef<HTMLDivElement>(null);
@@ -201,6 +204,23 @@ export function DrawerGroupsFrame({ children }: { children: ReactNode }) {
               {GROUP_LABEL[g]()}
             </button>
           ))}
+        </div>
+      )}
+      {/* A desktop project's group says its name and closes back to the pieces. */}
+      {on && desktopProject && group && (group === 'room' || !fitting) && (
+        <div className="group-head">
+          <h3 className="list-head">{GROUP_LABEL[group]()}</h3>
+          <button
+            type="button"
+            className="btn icon ghost sm"
+            aria-label={t('Close {name}', { name: GROUP_LABEL[group]() })}
+            onClick={() => {
+              setRoomMode(false);
+              setGroup(null);
+            }}
+          >
+            <Icon name="x" className="sm" />
+          </button>
         </div>
       )}
       {children}

@@ -3,7 +3,7 @@
  * it exactly, each drawn like a catalog card. Refine narrows the mixes; "Use this mix" saves and opens a project.
  * The mixes are worked out in `src/core/wallfill.ts`; this file only collects the answers and shows the result.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
 import {
   BASE_HEIGHT,
@@ -33,6 +33,7 @@ import {
   ResultProblems,
   num,
   opt,
+  useDiscardGuard,
   useFillSteps,
   WidthDepthFields,
   type RefineAnswers,
@@ -137,19 +138,45 @@ export function WallFillDialog({
   onClose: () => void;
   onOpened: () => void;
 }) {
+  const guard = useDiscardGuard(onClose);
   return (
-    <Dialog open={open} onClose={onClose} title={t('Fill a wall')} wide>
-      {open && <WallFill onClose={onClose} onOpened={onOpened} />}
+    <Dialog
+      open={open}
+      onClose={guard.close}
+      title={t('Fill a wall')}
+      wide
+      backdropClose={!guard.dirty}
+    >
+      {open && (
+        <WallFill
+          onClose={onClose}
+          onCancel={guard.close}
+          onDirty={guard.setDirty}
+          onOpened={onOpened}
+        />
+      )}
     </Dialog>
   );
 }
 
-function WallFill({ onClose, onOpened }: { onClose: () => void; onOpened: () => void }) {
+function WallFill({
+  onClose,
+  onCancel,
+  onDirty,
+  onOpened,
+}: {
+  onClose: () => void;
+  onCancel: () => void;
+  onDirty: (dirty: boolean) => void;
+  onOpened: () => void;
+}) {
   const openProject = useDesign((s) => s.openProject);
   const [form, setForm] = useState<Form>(START);
   // The answers the cards were made from: set by "Show suggestions" and "Suggest again"; none until then (ADR-193).
   const [applied, setApplied] = useState<Form | null>(null);
   const set = (k: keyof Form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const dirty = JSON.stringify(form) !== JSON.stringify(START);
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
   const result = useMemo(() => (applied ? suggestMixes(toInput(applied)) : null), [applied]);
   const { step, problems, saveError, problemId, problem, go, suggest, submit, footer, openMix } =
     useFillSteps<'wall', WallIssue>({
@@ -265,7 +292,7 @@ function WallFill({ onClose, onOpened }: { onClose: () => void; onOpened: () => 
       )}
       <FillFooter
         backDisabled={step === 'wall'}
-        onClose={onClose}
+        onClose={onCancel}
         {...footer('wall', t('Show suggestions'))}
       />
     </form>

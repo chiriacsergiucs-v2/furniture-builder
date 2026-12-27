@@ -332,7 +332,7 @@ export function MaterialFields() {
           ? t('{part}: board set.', { part: part ? tr(part.label.split(' — ')[0]) : '' })
           : r.skipped.length
             ? t('Nothing changed: {why}.', { why: r.skipped.join('; ') })
-            : t('No item is selected.')
+            : t('No piece is selected. Tap a piece first.')
         : r.applied.length
           ? `${t('Applied to {n|# item|# items}', { n: r.applied.length })}${r.skipped.length ? t(', {n} skipped: {list}', { n: r.skipped.length, list: r.skipped.join('; ') }) : ''}.`
           : t('Nothing changed: {why}.', { why: r.skipped.join('; ') || t('no piece reached') });
@@ -368,7 +368,7 @@ export function MaterialFields() {
             disabled: !groupOk,
             title: groupOk
               ? t('Group: the selected items, or the run this item stands in')
-              : t('Not in a run; select two or more items for a group'),
+              : t('Not in a run: select two or more pieces to make a group'),
           },
           { value: 'project' as const, label: t('Whole project') },
         ]
@@ -382,6 +382,23 @@ export function MaterialFields() {
         : scope === 'group'
           ? 'run'
           : 'piece';
+  if (inProject && !project.items.length)
+    return (
+      <div className="material-fields empty center">
+        <p>{t('No pieces yet. Add a piece to choose its board.')}</p>
+        <button
+          type="button"
+          className="btn primary"
+          onClick={() => {
+            useUi.getState().setMaterialOpen(false);
+            useUi.getState().askAddPiece();
+          }}
+        >
+          <Icon name="plus" className="sm" />
+          {t('Add a piece')}
+        </button>
+      </div>
+    );
   return (
     <div className="material-fields">
       <div className="field">
@@ -429,7 +446,9 @@ export function MaterialFields() {
             </p>
           ))}
       </div>
-      {needsItem && <p className="hint">{t('No item is selected.')}</p>}
+      {needsItem && (
+        <p className="hint">{t('No piece is selected. Tap a piece, or choose Whole project.')}</p>
+      )}
       {scope === 'part' ? (
         <Select
           label={t('Part@@scope')}

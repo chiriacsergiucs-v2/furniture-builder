@@ -6,7 +6,14 @@
 // read failures) and ADR-263 (Share link failures).
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addPiece, openSheet, projectWithTwoPieces, renderApp, roomMode } from './find-it/setup';
+import {
+  addPiece,
+  openSheet,
+  projectWithTwoPieces,
+  renderApp,
+  roomMode,
+  composePanel,
+} from './find-it/setup';
 
 const flags = vi.hoisted(() => ({
   failFastener: false,
@@ -163,7 +170,7 @@ describe('ADR-254 construction fields', () => {
     await user.click(within(start).getByRole('button', { name: /Project with several pieces/ }));
     await user.click(await screen.findByRole('radio', { name: 'Compose' }));
     for (const what of [/Base cabinet, doors/, /Wall cabinet/]) {
-      await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+      await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
       const list = await screen.findByRole('dialog', { name: 'Add a piece' });
       await user.click(within(list).getAllByRole('button', { name: what })[0]);
       await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a piece' })).toBeNull());
@@ -456,7 +463,7 @@ describe('ADR-261 deletes and reads', () => {
     const { user } = await renderApp(1280);
     await projectWithTwoPieces(user);
     flags.failListDesigns = true;
-    await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+    await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
     const list = await screen.findByRole('dialog', { name: 'Add a piece' });
     expect(
       await within(list).findByText('Saved work could not be read from this browser.'),

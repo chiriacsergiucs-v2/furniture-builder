@@ -351,6 +351,7 @@ export function AppBar({
           {/* Account, theme, Settings and Material are in the More menu (user 2026-12-07). */}
           <MoreMenu
             editor={page === 'editor' && designOpen}
+            away={page !== 'editor'}
             onNew={onNew}
             onOpened={() => setPage('editor')}
             onInfo={() => setPage('info')}

@@ -92,6 +92,9 @@ interface Ui {
    */
   sheetAsk: { stop: 'peek' | 'half' | 'full'; n: number } | null;
   askSheet: (stop: 'peek' | 'half' | 'full') => void;
+  /** Bumped by an empty state's "Add a piece": the editor opens the piece list in Compose. */
+  addAsk: number;
+  askAddPiece: () => void;
   /** Groups the user opened or closed in the drawer, by group id (ADR-267); memory only, never stored. */
   groupOpen: Record<string, boolean>;
   setGroupOpen: (key: string, open: boolean) => void;
@@ -176,6 +179,8 @@ export const useUi = create<Ui>((set) => ({
   setWizardDraft: (wizardDraft) => set({ wizardDraft }),
   sheetAsk: null,
   askSheet: (stop) => set((s) => ({ sheetAsk: { stop, n: (s.sheetAsk?.n ?? 0) + 1 } })),
+  addAsk: 0,
+  askAddPiece: () => set((s) => ({ addAsk: s.addAsk + 1 })),
   groupOpen: {},
   setGroupOpen: (key, open) =>
     set((s) => (s.groupOpen[key] === open ? s : { groupOpen: { ...s.groupOpen, [key]: open } })),

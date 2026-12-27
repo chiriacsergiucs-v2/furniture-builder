@@ -359,7 +359,7 @@ export function RoomPlan({
       <div className="plan-tools">
         {fronts && (
           <Toggle
-            label={t('Fronts')}
+            label={t('Doors')}
             name={t('Doors and fronts')}
             checked={showFronts}
             onChange={setShowFronts}

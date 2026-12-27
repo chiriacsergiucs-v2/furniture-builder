@@ -7,7 +7,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ru_shell } from '@furniture-builder/i18n/ru/shell';
-import { renderApp, startNewWith, WIDTHS } from './setup';
+import { renderApp, startNewWith, WIDTHS, composePanel } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -212,7 +212,7 @@ describe.each(WIDTHS)('New-piece wizard as one form at %ipx (find-it, ADR-310)',
     await user.click(within(start).getByRole('button', { name: /Project with several pieces/ }));
     await user.click(await screen.findByRole('radio', { name: 'Compose' }));
     const side = screen.getByRole('complementary', { name: 'Compose' });
-    await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+    await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
     const list = await screen.findByRole('dialog', { name: 'Add a piece' });
     await user.click(within(list).getByRole('button', { name: /New piece, step by step/ }));
     wiz = await screen.findByRole('dialog', { name: 'New piece' });

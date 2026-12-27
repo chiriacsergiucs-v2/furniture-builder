@@ -3,7 +3,7 @@
 // (ADR-108): from the bare app, by role and visible text, at desktop and phone widths.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp, WIDTHS } from './setup';
+import { renderApp, WIDTHS, composePanel } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -20,7 +20,7 @@ describe.each(WIDTHS)('save a project piece to the catalog at %ipx (find-it, ADR
   it('project › a piece › Save to catalog › name, room › Save › Catalog › Templates lists it', async () => {
     const { user } = await renderApp(width);
     await openProject(user);
-    await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+    await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
     const list = await screen.findByRole('dialog', { name: 'Add a piece' });
     await user.click(within(list).getAllByRole('button', { name: /Base cabinet/ })[0]);
 
@@ -47,7 +47,7 @@ describe.each(WIDTHS)('save a project piece to the catalog at %ipx (find-it, ADR
     await openProject(user);
     const side = screen.getByRole('complementary', { name: 'Compose' });
     expect(within(side).getByText(/No pieces yet/)).toBeTruthy();
-    await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+    await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
     const list = await screen.findByRole('dialog', { name: 'Add a piece' });
     await user.click(within(list).getByRole('button', { name: /New piece, step by step/ }));
     const wiz = await screen.findByRole('dialog', { name: 'New piece' });

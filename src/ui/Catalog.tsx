@@ -257,6 +257,9 @@ export function FinderFilters({
               type="button"
               className={`chip-toggle ${value.ready ? 'on' : ''}`}
               aria-pressed={value.ready}
+              title={t(
+                'Hides families with nothing you can open: they are not available yet or need your safety check.',
+              )}
               onClick={() => onChange({ ...value, ready: !value.ready })}
             >
               {t('Ready to open')}

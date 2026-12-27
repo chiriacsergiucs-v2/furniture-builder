@@ -1,5 +1,5 @@
 // Browser find-it for drawer groups (ADR-313, G-676): what jsdom cannot see. From the bare app at 360 and 390 px,
-// with More › Drawer groups turned on: the "What to change" row stays at the top of the drawer while it scrolls
+// with More › Appearance › Group editing controls turned on: the "What to change" row stays at the top of the drawer while it scrolls
 // (sticky), scrolls sideways itself when its buttons do not fit while the page never does, its buttons are 44 px
 // tall, and More does not repeat Construction while the row offers it (drawer audit 2026-12-08, D16).
 import {
@@ -10,7 +10,15 @@ import {
   finish,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { moreItem, moreItemLocator, closeMore, sheetTo, skipHints } from '../lib/steps.mjs';
+import {
+  moreItem,
+  moreItemLocator,
+  closeMore,
+  sheetTo,
+  skipHints,
+  appearanceSwitch,
+  closeAppearance,
+} from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -41,9 +49,9 @@ for (const width of [360, 390]) {
   await page.locator('main.work').waitFor({ state: 'visible' });
   await skipHints(page).catch(() => {});
   // Groups are on by default; turn them on if this device chose off.
-  const sw = await moreItemLocator(page, /Drawer groups/);
+  const sw = await appearanceSwitch(page, /Group editing controls/);
   if (/off/.test(await sw.innerText())) await sw.click();
-  else await closeMore(page);
+  await closeAppearance(page);
   await page.waitForTimeout(300);
   // The phone sheet opens half way so the drawer (and its row) is on screen.
   await sheetTo(page, 'Half');

@@ -47,7 +47,7 @@ import { listDecors, saveDesign } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { Counter, InfoTip, Segmented, Select } from './controls';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { confirmLeaveTemplate } from './leaveTemplate';
 
 const picture = (model: FurnitureModel, materials: Material[], size: number) =>
@@ -142,6 +142,17 @@ function FieldProblems({
   );
 }
 
+/** A picture per construction type, so the types tell apart at a glance. */
+const TYPE_ICON: Partial<Record<string, IconName>> = {
+  cabinet: 'base-door',
+  shelving: 'bookcase',
+  wardrobe: 'wardrobe',
+  bed: 'bed',
+  table: 'table',
+  bench: 'bench',
+  desk: 'desk-pedestal',
+};
+
 /** One choice of several as radios (ADR-191), with a roving tabindex: one tab stop, arrow keys move between them (ADR-194). */
 function RadioOptions({
   label,
@@ -152,7 +163,7 @@ function RadioOptions({
 }: {
   label: string;
   value: AnswerValue | undefined;
-  options: { value: string; label: string; help?: string }[];
+  options: { value: string; label: string; help?: string; icon?: IconName }[];
   onChange: (v: string) => void;
   errorId?: string;
 }) {
@@ -207,7 +218,13 @@ function RadioOptions({
           }}
         >
           <span className="glyph">
-            {value === o.value ? <Icon name="check" /> : <Icon name="box" />}
+            {o.icon ? (
+              <Icon name={o.icon} />
+            ) : value === o.value ? (
+              <Icon name="check" />
+            ) : (
+              <Icon name="box" />
+            )}
           </span>
           <span>
             <strong>{o.label}</strong>
@@ -305,7 +322,9 @@ export function FieldInput({
             <RadioOptions
               label={label}
               value={v}
-              options={opts}
+              options={
+                f.id === 'type' ? opts.map((o) => ({ ...o, icon: TYPE_ICON[o.value] })) : opts
+              }
               errorId={invalid}
               onChange={(x) => set(f.id, x)}
             />

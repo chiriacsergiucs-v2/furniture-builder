@@ -73,9 +73,30 @@ export async function openTab(page, name) {
   await tab.click();
 }
 
+/** Open the Parts output's Export menu (Regency order, Client sheet, Render) if it is closed. */
+export async function openExport(scope) {
+  const menu = scope.locator('details.export-menu').first();
+  if (!(await menu.evaluate((d) => d.open))) await menu.locator(':scope > summary').click();
+}
+
+/**
+ * The switches of ⋯ › Appearance › Editor: opens the dialog and returns the switch whose name matches `name`,
+ * unclicked. Close the dialog with `closeAppearance`.
+ */
+export async function appearanceSwitch(page, name) {
+  await moreItem(page, /^Appearance/);
+  return page.getByRole('dialog', { name: 'Appearance' }).getByRole('button', { name });
+}
+
+export async function closeAppearance(page) {
+  const dlg = page.getByRole('dialog', { name: 'Appearance' });
+  await dlg.getByRole('button', { name: 'Done' }).click();
+}
+
 /**
  * The Render button (ADR-068): it moved from the 3D view's options to the Parts output's actions, beside "Client sheet"
- * (user 2026-12-07, N490). Shows the results (`goBuild`) on the Parts tab and returns the button there, unclicked.
+ * (user 2026-12-07, N490), in their Export menu. Shows the results (`goBuild`) on the Parts tab, opens the menu and
+ * returns the button there, unclicked.
  */
 export async function partsRenderButton(page) {
   await goBuild(page);
@@ -83,6 +104,7 @@ export async function partsRenderButton(page) {
   const tab = page.getByRole('tab', { name: /^Parts/ }).first();
   const id = await tab.getAttribute('aria-controls');
   const panel = id ? page.locator(`[id="${id}"]`) : page;
+  await openExport(panel);
   return panel.getByRole('button', { name: 'Render', exact: true });
 }
 

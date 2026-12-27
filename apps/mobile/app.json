@@ -4,7 +4,7 @@
     "slug": "furniture-builder",
     "version": "1.0.0",
     "orientation": "default",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android"],
     "ios": {
       "bundleIdentifier": "io.github.chiriacsergiucsv2.furniturebuilder",

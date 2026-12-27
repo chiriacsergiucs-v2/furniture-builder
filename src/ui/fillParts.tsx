@@ -6,6 +6,7 @@ import { t } from '@furniture-builder/i18n';
 import { snapshotSvg, svgDataUrl } from '../core/snapshot';
 import type { Diagnostic, FurnitureModel, Material } from '../core/types';
 import type { TallPosition, WallRow } from '../core/wallfill';
+import { askConfirm } from './Confirm';
 import { Segmented } from './controls';
 import { Icon } from './icons';
 
@@ -137,6 +138,21 @@ export function FillFooter({
  * The step logic both fills share (ADR-193): the steps, the problems of the answers and the fields they name, Show
  * suggestions, Enter, the footer and using a mix. Both have the Suggestions (`mixes`) and Refine steps.
  */
+/** A changed fill form asks before it closes, and a backdrop click never drops it (as the wizard, ADR-191). */
+export function useDiscardGuard(onClose: () => void) {
+  const [dirty, setDirty] = useState(false);
+  const close = async () => {
+    if (
+      dirty &&
+      !(await askConfirm(t('Discard the answers?'), { confirmLabel: t('Discard'), danger: true }))
+    )
+      return;
+    setDirty(false);
+    onClose();
+  };
+  return { dirty, setDirty, close: () => void close() };
+}
+
 export function useFillSteps<S extends string, I extends { message: string }>({
   start,
   fieldOf,

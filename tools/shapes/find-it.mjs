@@ -233,7 +233,7 @@ for (const width of [1440, 375]) {
     .getByRole('link', { name: /Projects/ })
     .click();
   await page
-    .getByLabel('Import a design, project or project template file')
+    .getByLabel('Import a file: design, project or project template')
     .setInputFiles(
       new URL('../../tests/fixtures/mobila-dormitor.project.json', import.meta.url).pathname,
     );

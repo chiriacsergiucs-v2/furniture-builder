@@ -325,15 +325,6 @@ export function WizardForm({
                     </button>
                   )}
                 </div>
-                {isType && !a.type && firstType && (
-                  <button
-                    type="button"
-                    className="btn outline wz-defaults"
-                    onClick={() => pickFirstType(s)}
-                  >
-                    {t('Use {label}', { label: tr(firstType.label) })}
-                  </button>
-                )}
                 {/* A field's problems sit under the field; the list keeps the section's other problems (ADR-194). */}
                 {fields.map((f) => (
                   <FieldInput
@@ -347,6 +338,15 @@ export function WizardForm({
                     sizeHint={s.id === BASICS && f.id === 'depth' ? depthHint : undefined}
                   />
                 ))}
+                {isType && !a.type && firstType && (
+                  <button
+                    type="button"
+                    className="btn outline wz-defaults"
+                    onClick={() => pickFirstType(s)}
+                  >
+                    {t('Use {label}', { label: tr(firstType.label) })}
+                  </button>
+                )}
                 {others.length > 0 && <ProblemList problems={others} />}
                 {/* The type's cards show under the type radios; a later section's open on request. */}
                 {hasCards && isType && (

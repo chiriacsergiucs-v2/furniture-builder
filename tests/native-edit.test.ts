@@ -11,6 +11,7 @@ import {
 } from '../apps/mobile/src/edit';
 import { buildModel } from '../src/core/build';
 import { templates, validateDesign } from '../src/core/design';
+import { countRows } from '../src/core/counts';
 import type { Design } from '../src/core/types';
 
 const sideboard = () => templates.find((x) => x.id === 'sideboard')!.create();
@@ -39,5 +40,33 @@ describe('edits in the native app (ADR-326)', () => {
       buildModel(d).spaces.length + 2,
     );
     expect(countOf(ok(setKind(d, shelves, 'drawers')), shelves)?.key).toBe('drawers');
+  });
+
+  it('names the field that refused a size, in the field words', () => {
+    const d = sideboard();
+    for (const [key, name] of [
+      ['width', 'Width'],
+      ['height', 'Height'],
+      ['depth', 'Depth'],
+    ] as const) {
+      const edit = setSize(d, key, 'abc');
+      expect(edit).toMatchObject({ ok: false, field: key });
+      expect(!edit.ok && edit.errors).toContain(`${name}: enter a whole number of mm`);
+    }
+  });
+
+  // The app compares the product to skip saving and undo, so an edit that changes nothing must give it back equal.
+  it('leaves the product equal for an edit that changes nothing, including a step past a limit', () => {
+    const d = sideboard();
+    const drawers = spaceOf(d, 'drawers');
+    const same = (e: ReturnType<typeof setSize>) => expect(ok(e).product).toEqual(d.product);
+    same(setSize(d, 'width', String(sizeOf(d, 'width'))));
+    same(setKind(d, drawers, 'drawers'));
+
+    let low = d;
+    for (let i = 0; i < 20; i++) low = ok(step(low, drawers, -1));
+    const min = countRows(low.product, drawers).find((r) => r.key === 'drawers')!.min;
+    expect(countOf(low, drawers)?.value).toBe(min);
+    expect(ok(step(low, drawers, -1)).product).toEqual(low.product);
   });
 });

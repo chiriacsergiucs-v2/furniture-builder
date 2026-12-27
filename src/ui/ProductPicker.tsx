@@ -79,7 +79,13 @@ function readPictures(): boolean {
 
 /** The bundled seller catalogs, loaded on first use (a lazy chunk, ADR-161). */
 export function useSellerCatalogs(enabled = true): SellerCatalog[] | null | 'error' {
+  return useLoadedCatalogs(enabled).cats;
+}
+
+/** The same, with a way to try a failed load again. */
+function useLoadedCatalogs(enabled: boolean) {
   const [cats, setCats] = useState<SellerCatalog[] | null | 'error'>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
@@ -89,8 +95,12 @@ export function useSellerCatalogs(enabled = true): SellerCatalog[] | null | 'err
     return () => {
       live = false;
     };
-  }, [enabled]);
-  return cats;
+  }, [enabled, attempt]);
+  const retry = () => {
+    setCats(null);
+    setAttempt((n) => n + 1);
+  };
+  return { cats, retry };
 }
 
 /** "2800 × 2070 × 18 mm", "43 × 2 mm" — only the sizes the seller states. */
@@ -122,7 +132,7 @@ export function ProductPicker({
   onPick: (o: Offer) => void;
   onClose: () => void;
 }) {
-  const cats = useSellerCatalogs(open);
+  const { cats, retry } = useLoadedCatalogs(open);
   const [query, setQuery] = useState('');
   const [pictures, setPictures] = useState(readPictures);
   const [finder] = useCatalogFinder();
@@ -194,6 +204,9 @@ export function ProductPicker({
           <p className="alert error" role="alert">
             <Icon name="alert-circle" className="sm" />
             <span>{t('Seller products could not be loaded.')}</span>
+            <button type="button" className="btn sm" onClick={retry}>
+              {t('Retry')}
+            </button>
           </p>
         )}
         {cats && cats !== 'error' && !matching.length && (

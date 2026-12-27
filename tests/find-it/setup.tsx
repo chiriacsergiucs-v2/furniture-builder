@@ -246,7 +246,7 @@ export async function projectWithTwoPieces(user: User) {
   await user.click(within(dlg).getByRole('button', { name: /Project with several pieces/ }));
   await user.click(await screen.findByRole('radio', { name: 'Compose' }));
   for (let i = 0; i < 2; i++) {
-    await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+    await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
     const list = await screen.findByRole('dialog', { name: 'Add a piece' });
     await user.click(within(list).getAllByRole('button', { name: /Base cabinet, doors/ })[0]);
   }

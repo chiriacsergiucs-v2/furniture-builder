@@ -1,5 +1,11 @@
 import { hasErrors } from '../core/build';
-import { useCallback, useId, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import {
   CURRENCY_ID,
   formatMoney,
@@ -38,7 +44,7 @@ import {
   type ShopSection,
   type ShopUnit,
 } from '../core/shopping';
-import { t, tr } from '@furniture-builder/i18n';
+import { formatNumber, t, tr } from '@furniture-builder/i18n';
 import { MAX_IMPORT_BYTES } from './shell/importFile';
 import { pt } from '@furniture-builder/i18n/print';
 import { printPieceName } from '../core/catalog/printName';
@@ -46,7 +52,7 @@ import { savePrices } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';
 import { usePrices } from '../store/priceStore';
 import { useEstimate } from './useEstimate';
-import { GuidanceTip, InfoTip } from './controls';
+import { escapeRestores, GuidanceTip, InfoTip } from './controls';
 import { Icon } from './icons';
 import { useView } from '../store/useView';
 import { platform } from '../shared/platform';
@@ -85,6 +91,17 @@ const PER: Record<ShopUnit, string> = {
   m: t('per m'),
   piece: t('per piece'),
 };
+
+/** Typed values commit on Enter (the blur does it) and Escape restores the stored one. */
+function commitKeys(e: ReactKeyboardEvent<HTMLInputElement>, restored?: () => void) {
+  const el = e.currentTarget;
+  if (e.key === 'Enter') el.blur();
+  else
+    escapeRestores(e, el.value !== el.defaultValue, () => {
+      el.value = el.defaultValue;
+      restored?.();
+    });
+}
 
 /**
  * Shopping list (ADR-064) with the cost estimate from the user's own prices (ADR-062): boards in sheets from the
@@ -307,9 +324,12 @@ export function ShoppingList() {
               // Remounts on a new stored value (an import), so a blur never saves the old one.
               key={currency}
               defaultValue={currency}
+              onKeyDown={commitKeys}
               onBlur={(e) => {
                 const v = e.target.value.trim();
                 if (v) setPrice({ id: CURRENCY_ID, unit: 'piece', amount: 0, text: v });
+                // An emptied box shows the stored currency again: there is always one.
+                else e.target.value = currency;
               }}
             />
           </label>
@@ -428,7 +448,7 @@ function Line({
     <>
       <tr className={sellerRow ? 'has-seller' : undefined}>
         <td className="num">
-          {l.unit === 'sheet' || l.unit === 'piece' ? l.quantity : l.quantity.toFixed(2)}{' '}
+          {l.unit === 'sheet' || l.unit === 'piece' ? l.quantity : formatNumber(l.quantity, 2)}{' '}
           {l.unit === 'sheet' ? t('{n|sheet|sheets}', { n: l.quantity }) : UNIT_SHOWN[l.unit]}
         </td>
         <td>{tr(l.label)}</td>
@@ -448,6 +468,7 @@ function Line({
                   aria-invalid={bad || undefined}
                   aria-describedby={bad ? badId : undefined}
                   title={bad ? t('An amount, for example 12.50') : undefined}
+                  onKeyDown={(e) => commitKeys(e, () => setBad(false))}
                   onBlur={(ev) => {
                     const a = parseMoney(ev.target.value);
                     setBad(ev.target.value.trim() !== '' && a === null);
@@ -585,6 +606,7 @@ function LineProduct({ l, projectView }: { l: ShopLine; projectView: boolean }) 
             // A wrong quantity is said, not dropped in silence (ADR-008, ADR-260).
             aria-invalid={badQty || undefined}
             aria-describedby={badQty ? `qty-${i}-err` : undefined}
+            onKeyDown={(e) => commitKeys(e, () => setBadQty(false))}
             onBlur={(e) => {
               // An empty box is not 0: 0 removes the product.
               const v = e.target.value.trim() === '' ? NaN : Number(e.target.value);
@@ -633,6 +655,7 @@ function LineProduct({ l, projectView }: { l: ShopLine; projectView: boolean }) 
               className={bad ? 'bad' : undefined}
               aria-invalid={bad || undefined}
               aria-describedby={bad ? `per-${productKey}-err` : undefined}
+              onKeyDown={(e) => commitKeys(e, () => setBad(false))}
               onBlur={(e) => {
                 const v = Number(e.target.value.trim().replace(',', '.'));
                 const ok = validPer(v);

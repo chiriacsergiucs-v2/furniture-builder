@@ -313,8 +313,8 @@ export const ru_shell = {
   'Backups run after each change while the app is open, one file per item.':
     'Резервные копии создаются после каждого изменения, пока приложение открыто, по одному файлу на элемент.',
   'Choose backup folder': 'Выбрать папку резервных копий',
-  'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace them? Keep files leaves them in the folder. A file in another version is then first copied to a name ending in .kept.json.':
-    'В этой папке есть {n|# файл|# файла|# файлов} резервной копии, которых нет на этом устройстве или которые на нём в другой версии. Удалить или заменить их? «Оставить файлы» сохранит их в папке. Файл в другой версии перед этим копируется под именем, оканчивающимся на .kept.json.',
+  'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace deletes the files this device does not have and overwrites the others with this device’s version. Keep files leaves them in the folder; a file in another version is first copied to a name ending in .kept.json.':
+    'В этой папке есть файлы резервной копии, которых нет на этом устройстве или они в другой версии: {n}. «Удалить или заменить» удаляет файлы, которых нет на этом устройстве, и перезаписывает остальные версией с этого устройства. «Оставить файлы» оставляет их в папке; файл в другой версии сначала копируется под именем, оканчивающимся на .kept.json.',
   'Remove or replace': 'Удалить или заменить',
   'Keep files': 'Оставить файлы',
   'Allow backup folder': 'Разрешить папку резервных копий',
@@ -512,11 +512,21 @@ export const ru_shell = {
   'Open Checks': 'Открыть проверки',
   'Select it': 'Выбрать',
   // Drawer groups (ADR-313).
-  'Drawer groups': 'Группы в панели',
   'on: one kind of change at a time': 'вкл.: один вид изменений за раз',
-  'off: every control in the drawer': 'выкл.: все настройки в панели',
   '“{name}” was not opened. {why} Split it into smaller parts, or ask who made it for a smaller one.':
     '«{name}» не открыт. {why} Разделите его на части поменьше или попросите у автора файл поменьше.',
   'This was not opened. {why} Split it into smaller parts, or ask who made it for a smaller one.':
     'Это не открыто. {why} Разделите на части поменьше или попросите у автора вариант поменьше.',
+  'Group editing controls': 'Группировать настройки',
+  'off: show all controls in one panel': 'выкл.: все настройки в одной панели',
+  'For “{name}”': 'Для «{name}»',
+  'Import a file: design, project or project template':
+    'Импортировать файл: изделие, проект или шаблон проекта',
+  'Size, type and a few questions. Saved to the Catalog.':
+    'Размер, тип и несколько вопросов. Сохраняется в Каталог.',
+  'Place pieces; get one parts list.': 'Расставьте изделия и получите общий список деталей.',
+  'Cabinet mixes that fill a wall exactly.': 'Наборы шкафов точно по ширине стены.',
+  'Cabinet mixes for every wall.': 'Наборы шкафов для каждой стены.',
+  'A ready room with its pieces.': 'Готовая комната с изделиями.',
+  'Discard the changes to this model?': 'Отбросить изменения в этой модели?',
 } satisfies Record<string, string>;

@@ -5,6 +5,8 @@ import { isNeutral, parseEdit, type EditField } from '../core/meshEdit';
 import type { StoredModel } from '../store/libraryStore';
 import { Dialog } from './Dialog';
 import { ErrorAlert } from './controls';
+import { askConfirm } from './Confirm';
+import { setUnsaved } from '../store/unloadGuard';
 import { saveFile } from '../shared/platform';
 
 /**
@@ -49,6 +51,23 @@ export default function MeshEditDialog({
   onClose: () => void;
 }) {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
+  // Changes not yet downloaded: closing asks first, and so does leaving the page.
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    setUnsaved('mesh', dirty);
+    return () => setUnsaved('mesh', false);
+  }, [dirty]);
+  const close = async () => {
+    if (
+      dirty &&
+      !(await askConfirm(t('Discard the changes to this model?'), {
+        confirmLabel: t('Discard'),
+        danger: true,
+      }))
+    )
+      return;
+    onClose();
+  };
   useEffect(() => {
     let live = true;
     let made: Session | undefined;
@@ -88,10 +107,11 @@ export default function MeshEditDialog({
     <Dialog
       open
       wide
-      onClose={onClose}
+      onClose={() => void close()}
+      backdropClose={!dirty}
       title={t('Edit meshes: {name}', { name: model.name })}
       footer={
-        <button type="button" className="btn outline" onClick={onClose}>
+        <button type="button" className="btn outline" onClick={() => void close()}>
           {t('Close')}
         </button>
       }
@@ -102,7 +122,9 @@ export default function MeshEditDialog({
         </p>
       )}
       {load.state === 'failed' && <ErrorAlert message={load.text} />}
-      {load.state === 'ready' && <Editor model={model} session={load.session} scene={load.scene} />}
+      {load.state === 'ready' && (
+        <Editor model={model} session={load.session} scene={load.scene} onDirty={setDirty} />
+      )}
     </Dialog>
   );
 }
@@ -110,13 +132,25 @@ export default function MeshEditDialog({
 /** The name a node is listed under; unnamed nodes are numbered in file order. */
 const nodeName = (n: { name: string; index: number }) => n.name || t('Node {n}', { n: n.index });
 
-function Editor({ model, session, scene }: { model: StoredModel; session: Session; scene: Scene }) {
+function Editor({
+  model,
+  session,
+  scene,
+  onDirty,
+}: {
+  model: StoredModel;
+  session: Session;
+  scene: Scene;
+  onDirty: (dirty: boolean) => void;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<ReturnType<Scene['mountCanvas']>>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [text, setText] = useState(BLANK);
   // Bumped after every change to the session, so the readout and the buttons read it again.
   const [rev, setRev] = useState(0);
+  // The change the last download holds.
+  const [savedRev, setSavedRev] = useState(0);
   const [noGl, setNoGl] = useState(false);
   const [lost, setLost] = useState<string[]>([]);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -187,6 +221,7 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
       }
       if (!(await saveFile(file, bytes, 'model/gltf-binary'))) return;
       setNote({ ok: true, text: t('Download started: {name}.', { name: file }) });
+      setSavedRev(rev);
       setLost(left);
     } catch {
       setNote({
@@ -197,6 +232,9 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
       });
     }
   };
+
+  const dirty = (session.canUndo && rev !== savedRev) || Object.values(text).some((v) => v.trim());
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
 
   // `rev` makes these read the session again after each change.
   const left = (void rev, session.leftOut());

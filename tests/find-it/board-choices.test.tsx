@@ -3,7 +3,7 @@
 // boards and the user's decor list, starts on the project's carcass board, and puts it on every part.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp, WIDTHS } from './setup';
+import { renderApp, WIDTHS, composePanel } from './setup';
 
 const CSV =
   'manufacturer;type;code;name;thickness;color\nEgger;PAL;H1145;Bardolino oak;18;#a07850\n';
@@ -31,7 +31,7 @@ describe.each(WIDTHS)('board choices at %ipx (find-it, ADR-164)', (width) => {
     const start = await screen.findByRole('dialog', { name: 'Start something new' });
     await user.click(within(start).getByRole('button', { name: /Project with several pieces/ }));
     await user.click(await screen.findByRole('radio', { name: 'Compose' }));
-    await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+    await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
     let list = await screen.findByRole('dialog', { name: 'Add a piece' });
     await user.click(within(list).getAllByRole('button', { name: /Base cabinet/ })[0]);
     await user.click(screen.getByRole('button', { name: 'Material' }));

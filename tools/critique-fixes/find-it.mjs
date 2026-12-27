@@ -69,7 +69,7 @@ for (const width of [390, 1280]) {
   check(width, 'no sideways scroll (Catalog finder)', await noSideScroll(page));
 
   // Catalog: the group chips sit in the sticky toolbar, one row that scrolls itself. They belong to the classic list,
-  // which the Catalog finder (on by default, More switch) replaces, so the finder is turned off as the switch would.
+  // which the Catalog finder (on by default, Appearance switch) replaces, so the finder is turned off as the switch would.
   await page.evaluate(() => localStorage.setItem('fb:catalogFinder', 'off'));
   await page.reload();
   await page

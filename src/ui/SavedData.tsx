@@ -32,7 +32,7 @@ import {
   setSetting,
 } from '../store/libraryStore';
 import { onSavedChange } from '../persist/events';
-import { t } from '@furniture-builder/i18n';
+import { formatNumber, t } from '@furniture-builder/i18n';
 import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';
 import { Icon } from './icons';
@@ -42,7 +42,7 @@ import { platform, saveFile } from '../shared/platform';
 import { dateTimeText } from './when';
 
 const mb = (n?: number) =>
-  n === undefined ? '?' : t('{n} MB', { n: Math.max(0.1, n / 1e6).toFixed(1) });
+  n === undefined ? '?' : t('{n} MB', { n: formatNumber(Math.max(0.1, n / 1e6), 1) });
 
 const REMINDER_KEY = 'backup-reminder-days';
 const NOTICE_KEY = 'device-notice-dismissed-at';
@@ -226,7 +226,7 @@ export function SavedDataPanel() {
                   const s = await chooseFolder((n) =>
                     askConfirm(
                       t(
-                        'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace them? Keep files leaves them in the folder. A file in another version is then first copied to a name ending in .kept.json.',
+                        'This folder has {n|# backup file|# backup files} that this device does not have or has in another version. Remove or replace deletes the files this device does not have and overwrites the others with this device’s version. Keep files leaves them in the folder; a file in another version is first copied to a name ending in .kept.json.',
                         { n },
                       ),
                       {

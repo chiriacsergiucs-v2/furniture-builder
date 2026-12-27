@@ -99,8 +99,13 @@ describe.each(WIDTHS)('one phone editor at %ipx (find-it, ADR-312)', (width) => 
     const { user } = await renderApp(width);
     await newChest(user);
     await user.click(screen.getByLabelText('More'));
-    expect(await screen.findByRole('button', { name: /Catalog finder \(preview\)/ })).toBeTruthy();
+    const appearance = await screen.findByRole('button', { name: /^Appearance/ });
     expect(screen.queryByRole('button', { name: /Canvas editor \(preview\)/ })).toBeNull();
+    // The preview switches live in Appearance.
+    await user.click(appearance);
+    const dlg = await screen.findByRole('dialog', { name: 'Appearance' });
+    expect(within(dlg).getByRole('button', { name: /Catalog finder \(preview\)/ })).toBeTruthy();
+    expect(within(dlg).queryByRole('button', { name: /Canvas editor \(preview\)/ })).toBeNull();
   });
 });
 

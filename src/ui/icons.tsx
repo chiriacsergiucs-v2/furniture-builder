@@ -53,6 +53,7 @@ const PATHS = {
   /* Fill the room: an L-shaped room outline seen from above (ADR-211) */
   'room-plan': 'M3 3h18v18H3zM3 7h4v14M7 7h14M17 7v4',
   table: 'M3 8h18M5 8v12M19 8v12M5 12h14',
+  bench: 'M2 11h20M5 11v7M19 11v7M5 15h14',
   bed: 'M3 18V7M21 18v-5H3M3 13V9h7v4M3 18h18',
   chair: 'M7 3v18M7 12h10v9M7 12V3M17 12v-2',
   panel: 'M7 3h10v18H7zM14 6v3',

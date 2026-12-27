@@ -18,6 +18,8 @@ import {
   useThemeColours,
 } from '../store/themeColours';
 import { useState } from 'react';
+import { useCatalogFinder } from '../store/useCatalogFinder';
+import { useDrawerGroups } from '../store/useDrawerGroups';
 import { Dialog } from './Dialogs';
 
 /**
@@ -27,6 +29,8 @@ import { Dialog } from './Dialogs';
 export function AppearanceDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { values, ignored: ignoredVars } = useThemeVars();
   const { values: colours, ignored: ignoredColours } = useThemeColours();
+  const [catalogFinder, setCatalogFinder] = useCatalogFinder();
+  const [drawerGroups, setDrawerGroups] = useDrawerGroups();
   const ignored = ignoredVars + ignoredColours;
   const anyColour = COLOUR_SETS.some((s) => Object.keys(colours[s]).length > 0);
   const setTitle = (s: (typeof COLOUR_SETS)[number]) =>
@@ -65,6 +69,32 @@ export function AppearanceDialog({ open, onClose }: { open: boolean; onClose: ()
       }
     >
       <p className="hint">{t('Changes apply at once and stay on this device.')}</p>
+      {/* The two editor switches, moved here from the More menu. */}
+      <fieldset className="appearance-group">
+        <legend>{t('Editor')}</legend>
+        <button
+          type="button"
+          aria-pressed={catalogFinder}
+          onClick={() => setCatalogFinder(!catalogFinder)}
+        >
+          {t('Catalog finder (preview)')}{' '}
+          <small>
+            {catalogFinder ? t('on: search and filters') : t('off: the grouped catalog')}
+          </small>
+        </button>
+        <button
+          type="button"
+          aria-pressed={drawerGroups}
+          onClick={() => setDrawerGroups(!drawerGroups)}
+        >
+          {t('Group editing controls')}{' '}
+          <small>
+            {drawerGroups
+              ? t('on: one kind of change at a time')
+              : t('off: show all controls in one panel')}
+          </small>
+        </button>
+      </fieldset>
       <div className="appearance-scale" role="group" aria-label={t('All variables')}>
         <span>{t('All variables')}</span>
         <button type="button" onClick={() => scale('all', -1)} aria-label={t('All variables −5%')}>
