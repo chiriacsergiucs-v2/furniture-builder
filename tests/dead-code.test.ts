@@ -20,9 +20,12 @@ const PACKAGES = readdirSync(join(ROOT, 'packages')).flatMap((n) =>
   walk(`packages/${n}/src`, /\.(ts|tsx)$/),
 );
 /** Everything that may use an export: the app, the tests, the find-it scripts and the backend function. */
+// The native app (ADR-326) uses the shared code too.
+const APPS = walk('apps/mobile/src', /\.(ts|tsx)$/);
 const USERS = [
   ...SRC,
   ...PACKAGES,
+  ...APPS,
   ...walk('tests', /\.(ts|tsx)$/),
   ...walk('tools', /\.(mjs|ts)$/),
   ...walk('supabase', /\.ts$/),
@@ -64,7 +67,7 @@ describe('dead code guards (cleanup audit 2026-11-09)', () => {
 
   it('every Russian entry for code text still has its English text in the code', () => {
     // The Russian tables hold every key, so they do not count as a use.
-    const code = [...SRC, ...PACKAGES]
+    const code = [...SRC, ...PACKAGES, ...APPS]
       .filter((f) => !f.startsWith('packages/i18n/src/ru/'))
       .map((f) => text.get(f)!)
       .join('\n');

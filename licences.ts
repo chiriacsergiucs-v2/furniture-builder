@@ -15,6 +15,7 @@ interface Manifest {
   author?: string | { name?: string };
   dependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>;
 }
 
 const manifest = (dir: string) =>
@@ -81,7 +82,12 @@ export function licenceNotices(root: string): string {
     if (found.has(key)) return;
     // The app's own packages carry the app's licence; only their dependencies are third-party.
     if (!m.name.startsWith('@furniture-builder/')) found.set(key, { manifest: m, dir });
-    for (const dep of Object.keys({ ...m.dependencies, ...m.peerDependencies })) add(dep, dir);
+    // An optional peer is not shipped unless someone depends on it: the native app's Expo (ADR-326) is installed
+    // beside the web app and would otherwise be listed as a peer of the 3D libraries.
+    const peers = Object.keys(m.peerDependencies ?? {}).filter(
+      (p) => !m.peerDependenciesMeta?.[p]?.optional,
+    );
+    for (const dep of [...Object.keys(m.dependencies ?? {}), ...peers]) add(dep, dir);
   };
   for (const name of Object.keys(manifest(root).dependencies ?? {})) add(name, root);
   // The tools themselves only: their own dependencies run at build time and do not ship.

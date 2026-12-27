@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Furniture Builder",
+    "slug": "furniture-builder",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "io.github.chiriacsergiucsv2.furniturebuilder",
+      "supportsTablet": true
+    },
+    "android": { "package": "io.github.chiriacsergiucsv2.furniturebuilder.mobile" }
+  }
+}
