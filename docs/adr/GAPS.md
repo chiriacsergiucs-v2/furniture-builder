@@ -1683,10 +1683,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-326 (N646)
-- Missing: All native code; slice 0 (technical proofs) has not started
+- Missing: Editing, storage, 3D, nesting and share code proofs; only read-only designs, drawing and cut list screens exist
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
-- Questions: Start slice 0?
-- Suggested pick: Start slice 0
+- Questions: none
+- Suggested pick: Proofs next, then editing
 - Work: High
 - Impact: High
 - Necessity: Medium
