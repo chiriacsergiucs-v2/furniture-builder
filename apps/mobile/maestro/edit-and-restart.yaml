@@ -1,0 +1,57 @@
+# ADR-326: what a person does, tap by tap. A size and a drawer count are changed, the app is closed and opened again,
+# and both must still be there. CI runs it on an Android emulator and an iPhone simulator.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Start from'
+- takeScreenshot: ${SHOTS}-1-designs
+- tapOn: 'Sideboard.*'
+- assertVisible: '1600 × 800 × .*'
+- takeScreenshot: ${SHOTS}-2-drawing
+
+# The middle of the drawing is the drawer bank.
+- tapOn:
+    point: '50%,30%'
+- assertVisible: 'Split top and bottom'
+- tapOn: '\+'
+- assertVisible: '4'
+
+- scrollUntilVisible:
+    element:
+      id: 'size-width'
+    visibilityPercentage: 100
+- tapOn:
+    id: 'size-width'
+- eraseText: 8
+- inputText: '1800'
+# The number pad has no return key on iPhone; its toolbar has Done.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: 'Done'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Enter
+- scrollUntilVisible:
+    element:
+      text: '1800 × 800 × .*'
+    direction: UP
+- takeScreenshot: ${SHOTS}-3-edited
+
+- stopApp
+- launchApp
+- assertVisible: 'My designs'
+- takeScreenshot: ${SHOTS}-4-after-restart
+- tapOn: 'Drawing'
+- assertVisible: '1800 × 800 × .*'
+- tapOn:
+    point: '50%,30%'
+- assertVisible: '4'
+- takeScreenshot: ${SHOTS}-5-kept
+- tapOn: 'Cut list'
+- assertVisible: '.*parts in the cut list'
+- takeScreenshot: ${SHOTS}-6-cut-list

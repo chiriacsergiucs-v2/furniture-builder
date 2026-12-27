@@ -23,6 +23,7 @@ export function SizeFields(props: { design: Design; onSet: (key: SizeKey, text: 
               // A new value from the model, or undo, replaces the typed text.
               key={`${props.design.id}:${value}`}
               accessibilityLabel={names[key]}
+              testID={`size-${key}`}
               defaultValue={String(value)}
               keyboardType="number-pad"
               returnKeyType="done"
