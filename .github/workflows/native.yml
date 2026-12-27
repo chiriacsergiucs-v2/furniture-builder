@@ -21,8 +21,8 @@ concurrency:
 
 env:
   EXPO_NO_TELEMETRY: '1'
-  # The app shows each screen for this long; the screenshots are taken in the middle of each.
-  EXPO_PUBLIC_TOUR_MS: '20000'
+  # The app shows each screen for this long, in a loop; a frame is taken every few seconds, so every screen is caught.
+  EXPO_PUBLIC_TOUR_MS: '15000'
 
 jobs:
   android:
@@ -70,9 +70,7 @@ jobs:
             adb shell pidof "$app" > /dev/null || { adb logcat -d -b crash,main '*:E' | tail -60; exit 1; }
             adb exec-out screencap -p > "shots/android-$2.png"
           }
-          shot 12 1-designs
-          shot 20 2-drawing
-          shot 20 3-cutlist
+          for i in $(seq -w 1 16); do shot 5 "$i"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -122,9 +120,7 @@ jobs:
             fi
             xcrun simctl io "$device" screenshot "shots/ios-$2.png"
           }
-          shot 12 1-designs
-          shot 20 2-drawing
-          shot 20 3-cutlist
+          for i in $(seq -w 1 16); do shot 5 "$i"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

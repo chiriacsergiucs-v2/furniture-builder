@@ -25,8 +25,10 @@ export function App() {
 
   useEffect(() => {
     if (!TOUR_MS) return;
-    const timers = TABS.map((next, i) => setTimeout(() => setTab(next), i * TOUR_MS));
-    return () => timers.forEach(clearTimeout);
+    // The screens repeat, so a slow launch cannot make CI miss one.
+    let i = 0;
+    const timer = setInterval(() => setTab(TABS[++i % TABS.length]!), TOUR_MS);
+    return () => clearInterval(timer);
   }, []);
 
   const names: Record<Tab, string> = {
