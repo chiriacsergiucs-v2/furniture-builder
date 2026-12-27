@@ -10,6 +10,6 @@
       "bundleIdentifier": "io.github.chiriacsergiucsv2.furniturebuilder",
       "supportsTablet": true
     },
-    "android": { "package": "io.github.chiriacsergiucsv2.furniturebuilder.native" }
+    "android": { "package": "io.github.chiriacsergiucsv2.furniturebuilder.mobile" }
   }
 }

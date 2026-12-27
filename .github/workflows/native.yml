@@ -54,7 +54,7 @@ jobs:
           adb="$ANDROID_HOME/platform-tools/adb"
           mkdir shots
           "$adb" install apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          "$adb" shell monkey -p io.github.chiriacsergiucsv2.furniturebuilder.native -c android.intent.category.LAUNCHER 1
+          "$adb" shell monkey -p io.github.chiriacsergiucsv2.furniturebuilder.mobile -c android.intent.category.LAUNCHER 1
           sleep 12
           "$adb" exec-out screencap -p > shots/android-1-designs.png
           sleep 20
