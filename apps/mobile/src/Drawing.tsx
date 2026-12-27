@@ -206,7 +206,7 @@ export function Drawing(props: {
           <Button label={t('Undo')} disabled={!props.canUndo} onPress={props.onUndo} />
           <Button label={t('Show inside')} toggle on={props.inside} onPress={props.onInside} />
           {!chosen && spaces.length > 0 && (
-            <Button label="›" name={t('Next space')} onPress={() => move(1)} />
+            <Button label={t('Next space')} onPress={() => move(1)} />
           )}
         </View>
         {chosen ? (
