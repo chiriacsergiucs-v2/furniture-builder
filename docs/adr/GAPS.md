@@ -1670,7 +1670,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 ### G-761: Native app: store publishing and release signing
 
 - Status: Open
-- Origin: ADR-326 (N645)
+- Origin: ADR-326 (N646)
 - Missing: Store listings, signing keys and release builds for the native iOS and Android app
 - Request: Not asked: out of scope of ADR-326
 - Questions: Should the app go to the App Store and Google Play, and under which accounts?
@@ -1682,7 +1682,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 ### G-762: Native app not built: ADR-326 waits for answers
 
 - Status: Open
-- Origin: ADR-326 (N645)
+- Origin: ADR-326 (N646)
 - Missing: All native code; approach, iOS build place and first slice are not chosen
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: Which approach, iOS build place and first slice?

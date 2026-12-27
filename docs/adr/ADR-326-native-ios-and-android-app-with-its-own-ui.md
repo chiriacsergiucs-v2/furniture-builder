@@ -4,7 +4,7 @@
 - Date: 2026-12-27
 - Depends on: ADR-002, ADR-011, ADR-012, ADR-279
 - Design: docs/ui-design.md, docs/native/inventory.md
-- Backlog: N645
+- Backlog: N646
 
 ## Context
 
