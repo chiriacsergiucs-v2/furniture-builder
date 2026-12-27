@@ -1,0 +1,109 @@
+name: Native app
+
+# ADR-326: builds the native app for Android and iOS, runs it on an emulator and a simulator, and keeps screenshots of
+# each with the run. It publishes nothing.
+on:
+  pull_request:
+    paths:
+      - 'apps/mobile/**'
+      - 'src/core/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+  # The app shows each screen for this long; the screenshots are taken in the middle of each.
+  EXPO_PUBLIC_TOUR_MS: '20000'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - run: pnpm --filter @furniture-builder/mobile run typecheck
+      - name: Build the app
+        working-directory: apps/mobile
+        run: |
+          pnpm exec expo prebuild --platform android --no-install
+          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64
+      - name: Start an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          yes | "$sdk/sdkmanager" "$image" emulator platform-tools > /dev/null
+          echo no | "$sdk/avdmanager" create avd -n shots -k "$image" -d pixel_7
+          "$ANDROID_HOME/emulator/emulator" -avd shots -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" wait-for-device
+          timeout 600 sh -c "until [ \"\$($adb shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 5; done"
+      - name: Screenshots
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          mkdir shots
+          "$adb" install apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          "$adb" shell monkey -p io.github.chiriacsergiucsv2.furniturebuilder.native -c android.intent.category.LAUNCHER 1
+          sleep 12
+          "$adb" exec-out screencap -p > shots/android-1-designs.png
+          sleep 20
+          "$adb" exec-out screencap -p > shots/android-2-drawing.png
+          sleep 20
+          "$adb" exec-out screencap -p > shots/android-3-cutlist.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: native-android
+          retention-days: 14
+          path: |
+            shots
+            emulator.log
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - name: Build the app
+        working-directory: apps/mobile
+        run: |
+          pnpm exec expo prebuild --platform ios
+          cd ios
+          xcodebuild -workspace FurnitureBuilder.xcworkspace -scheme FurnitureBuilder -configuration Release \
+            -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Screenshots
+        run: |
+          mkdir shots
+          device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device"
+          xcrun simctl install "$device" apps/mobile/ios/build/Build/Products/Release-iphonesimulator/FurnitureBuilder.app
+          xcrun simctl launch "$device" io.github.chiriacsergiucsv2.furniturebuilder
+          sleep 12
+          xcrun simctl io "$device" screenshot shots/ios-1-designs.png
+          sleep 20
+          xcrun simctl io "$device" screenshot shots/ios-2-drawing.png
+          sleep 20
+          xcrun simctl io "$device" screenshot shots/ios-3-cutlist.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: native-ios
+          retention-days: 14
+          path: shots

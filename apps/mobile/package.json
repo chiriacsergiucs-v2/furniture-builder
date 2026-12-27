@@ -1,0 +1,24 @@
+{
+  "name": "@furniture-builder/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Native iOS and Android app (ADR-326).",
+  "main": "index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "EXPO_NO_TELEMETRY=1 expo start",
+    "export:check": "EXPO_NO_TELEMETRY=1 expo export --platform ios --platform android --output-dir dist --clear",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "58.0.26",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "react-native-safe-area-context": "5.10.1",
+    "react-native-svg": "15.16.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "5.9.3"
+  }
+}
