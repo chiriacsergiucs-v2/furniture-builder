@@ -1666,3 +1666,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not a quote: found by the run's audit
 - Questions: Which of these are wanted?
 - Suggested pick: Guard the held piece first; the rest with the next change to those files
+
+### G-761: Native app: store publishing and release signing
+
+- Status: Open
+- Origin: ADR-326 (N646)
+- Missing: Store listings, signing keys and release builds for the native iOS and Android app
+- Request: Not asked: out of scope of ADR-326
+- Questions: Should the app go to the App Store and Google Play, and under which accounts?
+- Suggested pick: Decide after slice 1
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-762: Native app not built (ADR-326)
+
+- Status: Open
+- Origin: ADR-326 (N646)
+- Missing: All native code; slice 0 (technical proofs) has not started
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: Start slice 0?
+- Suggested pick: Start slice 0
+- Work: High
+- Impact: High
+- Necessity: Medium
