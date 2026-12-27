@@ -56,6 +56,7 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
 - `tests/` — core, fuzz, storage and UI-logic tests (Vitest); `pnpm test` also runs `packages/*/tests`
 - `tools/` — the find-it acceptance scripts (`tools/*/find-it.mjs`), the shared browser harness (`tools/lib`), the
   on-demand capture (`tools/capture`), the seller scripts (`tools/sellers`), the SQL tests (`tools/supabase`), the regress runner (`tools/regress.mjs`) and the Android device checks (`tools/android`)
+- `goals/` — goal files and audit goal ledgers
 - `scripts/check-docs.py` — checks ADRs, the index and every ADR and backlog id (`pnpm docs:check`); `scripts/*_hook.py` — hooks
   (see _Settings and hooks_)
 - `docs/adr/` — pending ADRs, `README.md` (index), `_template.md`
@@ -76,9 +77,11 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   the MIT-licensed `affaan-m/everything-claude-code` (user 2026-11-26, N383), and `reps/` — 15 agents copied from
   `chiriacsergiucs-v2/REPS` with their licences (user 2026-12-23: "get all the agents from reps"); see _Orchestration_
 - `.github/workflows/ci.yml` — CI; the source of truth for what "passing" means.
-  `deploy.yml` publishes `main` to GitHub Pages. `deploy-assistant.yml` changes the live backend: a push to `main` that
-  touches `supabase/functions/assistant/` deploys the function once CI passed, when its two repository secrets are set.
-  `android.yml` builds and checks the Android app on a pull request that touches it; it publishes nothing.
+  `deploy.yml` publishes `main` to GitHub Pages. `deploy-assistant.yml` changes the live backend: after CI passes on `main`,
+  it deploys the assistant function when it changed since the last recorded deployment and its two repository secrets
+  are set (audit A-DOC-8, A-DOC-9, 2026-12-26).
+  `android.yml` builds and checks the Android app on a pull request or a push to `main` that touches it, or by hand; it
+  publishes nothing.
   `seller-pictures.yml` and `seller-prices.yml` run by hand and push a branch with a pull request (audit 2026-12-24,
   A24-060: the three were not listed).
 
@@ -120,7 +123,11 @@ CI on every push to `main` and on most pull requests. Not on three kinds (audit 
 the full suite as passed for them: a docs-only pull request runs no tests; a core-only one (`src/core` and docs) runs
 `vitest --changed` and the tests that read files; a "Ship ADR-" pull request that changes only docs runs `docs:check`
 alone. `pnpm lint` and `pnpm format` run before every push in every mode, burst included (retro 2026-11-20, P2: 10 lint and
-10 format fix-up commits came from skipping them). Healthy output: every command exits 0. For anything visible, after merge open
+10 format fix-up commits came from skipping them). Healthy output: every command exits 0. Read a result
+from the command's own exit code and summary, never through a pipe (fix-and-clean run 2026-12-26: a piped test run
+showed exit 0 with 9 failures). The bundle and precache budgets count only in a build with the public backend values
+(`. ./.env.android` exported, then `pnpm build:ci`, then the three bundle tests; same run: a plain build hid that the
+precache had 21 KB left). For anything visible, after merge open
 https://chiriacsergiucs-v2.github.io/furniture-builder/ and find each change by its visible text (R3), then report
 where to click and whether it is live (R4).
 

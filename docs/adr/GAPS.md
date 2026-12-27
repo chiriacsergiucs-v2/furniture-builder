@@ -528,7 +528,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-127, 2026-10-28; found while building (Claude)
-- Missing: Supabase migration not applied, Google sign-in not registered, email settings not set, no live check; the project URL and key are in .github/workflows/deploy.yml:55-56.
+- Missing: Newest Supabase migration not applied (four were, 2026-12-24, G-742), Google sign-in not registered, email settings not set, no live check; the project URL and key are in .env.android.
 - Request: Task 2026-10-28: “takes Furniture Builder from device-only storage to user accounts”; answers G-217 Supabase, G-219 my personal account
 - Questions: Create the Supabase project and Google client (docs/supabase-setup.md), then let a session test sign-in, sync and share links against it?
 - Suggested pick: Yes: follow docs/supabase-setup.md, then run a live check (estimate 1 hour of your time)
@@ -1478,8 +1478,8 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
 - Missing: Built (N640): the per-material layout cache. Left: a failed assistant call still spends the allowance
 - Request: cleanup-sweep: full project, apply safe rows
-- Questions: Owner questions 2-4 in the ledger
-- Suggested pick: Answer the owner questions; fix the Inspector inputs and the repair reason with the next change to those files
+- Questions: Should a failed assistant call give the allowance back?
+- Suggested pick: Give it back
 - Work: Low-medium
 - Impact: Medium
 - Necessity: Medium
@@ -1622,15 +1622,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: None
 - Suggested pick: Keep them in templates as ADR-323 did for the others
 
-### G-754: Clean-up choices that need the owner
-
-- Status: Open
-- Origin: Audit 2026-12-26
-- Missing: Built (N637): stepper wizard, one-off scripts and screenshots deleted. Left: dependency majors and three 0.188
-- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
-- Questions: Retire the old wizard? Delete the scripts and screenshots?
-- Suggested pick: Retire the stepper wizard; delete the one-off scripts
-
 ### G-755: Audit 2026-12-24 findings waiting for a decision
 
 - Status: Open
@@ -1648,3 +1639,39 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not a quote: found by the run's audit
 - Questions: Add Dependabot?
 - Suggested pick: Add it for github-actions and gradle
+
+### G-757: Shared pictures have no project-wide download limit
+
+- Status: Open
+- Origin: Fix-and-clean run 2026-12-26, audit
+- Missing: open_share_pictures has a per-link and per-owner limit but no project-wide limit; the migration is not applied (A-SEC-1)
+- Request: Not a quote: found by the run's audit
+- Questions: What daily download budget for the whole project?
+- Suggested pick: Add a project-wide daily byte budget before applying the migration
+
+### G-758: Architecture drift left after the audit
+
+- Status: Open
+- Origin: Fix-and-clean run 2026-12-26, audit
+- Missing: Core keeps mutable settings the UI writes (A-ARCH-5); the viewer splits panel ids by hand (A-ARCH-9, waits for PR 546); save-then-open, export gate and large files (A-ARCH-7, 10, 11)
+- Request: Not a quote: found by the run's audit
+- Questions: Do these refactors?
+- Suggested pick: A-ARCH-9 after PR 546 merges, A-ARCH-5 in its own pull request
+
+### G-759: Bought run parts still appear in cut outputs
+
+- Status: Open
+- Origin: Fix-and-clean run 2026-12-26, audit
+- Missing: Bought run parts are still in Sheets, the parts CSV and the Regency order (A-CORE-6); solid and sheet boards of one name still share one price entry
+- Request: Not a quote: found by the run's audit
+- Questions: Should a bought run part leave the cut outputs?
+- Suggested pick: Mark such rows rather than drop them
+
+### G-760: Small audit findings not built
+
+- Status: Open
+- Origin: Fix-and-clean run 2026-12-26, audit
+- Missing: Seller-picture workflow converts downloads in the job that pushes (A-SEC-8); every parts row is a tab stop (A-A11Y-13); repeated test helpers and a doubled file-handle type (A-DUP-3 to 6); CLAUDE.md says to read a file too large to read (A-DOC-14); deleting the piece held behind a template edit is not guarded
+- Request: Not a quote: found by the run's audit
+- Questions: Which of these are wanted?
+- Suggested pick: Guard the held piece first; the rest with the next change to those files
