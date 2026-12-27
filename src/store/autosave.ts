@@ -375,8 +375,10 @@ export function startAutosave(): () => void {
         .catch(() => {})
         .finally(done);
     // Nothing to reopen: the start-up placeholder is saved only once it is edited, so a fresh device lists nothing.
+    // Its id is not remembered either: it is never stored, so the next start could not reopen it.
     else {
       useDesign.getState().markPristine();
+      held = useDesign.getState().design;
       done();
     }
   }

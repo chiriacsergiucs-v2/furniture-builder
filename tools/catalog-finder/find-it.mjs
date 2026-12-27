@@ -5,7 +5,7 @@
 // Not part of `pnpm test`. Every check prints PASS or FAIL; the script exits 1 when any check fails.
 import { mkdirSync } from 'node:fs';
 import { launchBrowser, makeChecker, outDir, previewUrl, noSideScroll } from '../lib/harness.mjs';
-import { goBuild, openTab } from '../lib/steps.mjs';
+import { goBuild, openTab, appearanceSwitch, closeAppearance } from '../lib/steps.mjs';
 
 const url = previewUrl('http://127.0.0.1:4176/furniture-builder/');
 const out = outDir('/tmp/furniture-catalog-finder-acceptance');
@@ -34,8 +34,7 @@ try {
       await page.waitForTimeout(600);
     };
     const finderSwitch = async () => {
-      await page.getByLabel('More', { exact: true }).first().click();
-      const sw = page.getByRole('button', { name: /^Catalog finder \(preview\)/ });
+      const sw = await appearanceSwitch(page, /^Catalog finder \(preview\)/);
       await sw.waitFor();
       return sw;
     };
@@ -43,7 +42,7 @@ try {
     await page.goto(url);
     await page.waitForTimeout(800);
 
-    // First visit, nothing stored: the finder is the default (G-582); the More switch brings the grouped page back.
+    // First visit, nothing stored: the finder is the default (G-582); the Appearance switch brings the grouped page back.
     await openCatalog();
     const gridNow = page.getByRole('list', { name: 'Families' });
     await gridNow.waitFor({ timeout: 5000 }).catch(() => {});
@@ -51,10 +50,11 @@ try {
     let sw = await finderSwitch();
     check(
       width,
-      'More has "Catalog finder (preview)", on',
+      'Appearance has "Catalog finder (preview)", on',
       (await sw.getAttribute('aria-pressed')) === 'true',
     );
     await sw.click();
+    await closeAppearance(page);
     await page.waitForTimeout(500);
     check(
       width,
@@ -63,14 +63,15 @@ try {
         (await page.getByRole('button', { name: 'Catalog actions' }).count()) === 0,
     );
 
-    // Turn it on again from More.
+    // Turn it on again from Appearance.
     sw = await finderSwitch();
     check(
       width,
-      'More has "Catalog finder (preview)", off',
+      'Appearance has "Catalog finder (preview)", off',
       (await sw.getAttribute('aria-pressed')) === 'false',
     );
     await sw.click();
+    await closeAppearance(page);
     await page.waitForTimeout(500);
     const grid = page.getByRole('list', { name: 'Families' });
     await grid.waitFor({ timeout: 5000 }).catch(() => {});

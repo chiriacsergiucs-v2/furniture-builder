@@ -77,7 +77,7 @@ describe.each(WIDTHS)('burst catch-up at %ipx (find-it)', (width) => {
   it('N563 (V16): an empty project says what to add and offers no output', async () => {
     const { user } = await openSeeded(width, []);
     const panel = await resultsTab(user, /^Parts/);
-    expect(within(panel).getByText('Add pieces under Compose to see their parts.')).toBeTruthy();
+    expect(within(panel).getByText('Add a piece to see its parts.')).toBeTruthy();
     for (const name of ['Print', 'Regency order', 'Client sheet'])
       expect(within(panel).queryByRole('button', { name })).toBeNull();
   });

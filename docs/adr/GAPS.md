@@ -1702,3 +1702,23 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low-medium
 - Impact: Low
 - Necessity: Low
+
+### G-765: Native app has no language setting
+
+- Status: Open
+- Origin: ADR-326 UI audits 2026-12-27
+- Missing: The native app shows English only; no Russian switch
+- Request: UI and design audits (user 2026-12-27)
+- Questions: none
+- Suggested pick: Add the language setting with the next native slice
+- Work: Low-medium
+
+### G-766: Regency warning shows on pieces that never use that supplier
+
+- Status: Open
+- Origin: UI and design audits 2026-12-27
+- Missing: The Parts panel warns about missing Regency codes on a fresh default piece; not changed because it would hide a warning
+- Request: UI and design audits (user 2026-12-27)
+- Questions: Show it only when the Regency order is used?
+- Suggested pick: Keep until the user decides
+- Work: Low

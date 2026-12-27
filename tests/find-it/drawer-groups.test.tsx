@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // Find-it for ADR-313 (drawer groups), in jsdom (ADR-108), from the bare app by role and visible text, at 390 and
-// 1280 px. On by default (user 2026-12-06); the More switch "Drawer groups" gives the full drawer back. A group button
+// 1280 px. On by default (user 2026-12-06); the Appearance switch "Group editing controls" gives the full drawer back. A group button
 // shows only its blocks; the group that fits the selection opens with it (drawer audit 2026-12-08, D14).
 // Browser only, recorded as debt: the row's sticky position, sideways scroll and 44 px targets.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { composePanel, renderApp, WIDTHS } from './setup';
+import { addPiece, composePanel, renderApp, WIDTHS } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -28,7 +28,10 @@ async function newChest(user: User) {
 
 async function toggle(user: User) {
   await user.click(screen.getByLabelText('More'));
-  await user.click(await screen.findByRole('button', { name: /Drawer groups/ }));
+  await user.click(await screen.findByRole('button', { name: /^Appearance/ }));
+  const dlg = await screen.findByRole('dialog', { name: 'Appearance' });
+  await user.click(within(dlg).getByRole('button', { name: /Group editing controls/ }));
+  await user.click(within(dlg).getByRole('button', { name: 'Done' }));
 }
 
 const row = () => within(composePanel()).queryByRole('toolbar', { name: 'What to change' });
@@ -47,7 +50,7 @@ async function tapSpace(user: User) {
 }
 
 describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
-  it('on by default; the More switch gives the full drawer back', async () => {
+  it('on by default; the Appearance switch gives the full drawer back', async () => {
     const { user } = await renderApp(width, { drawerGroups: true });
     await newChest(user);
     await waitFor(() => expect(row()).not.toBeNull());
@@ -115,10 +118,16 @@ describe.each(WIDTHS)('drawer groups at %ipx (find-it, ADR-313)', (width) => {
     const start = await screen.findByRole('dialog');
     await user.click(within(start).getByRole('button', { name: /^Project with several pieces/ }));
     const bar = await waitFor(() => row()!);
-    // The list, or its empty line for a project with no pieces yet.
-    const head = () =>
-      within(composePanel()).queryByRole('list', { name: 'Pieces' }) ??
-      within(composePanel()).queryByText(/^No pieces yet/);
+    // With no pieces the empty line stays whatever group is open.
+    const empty = () => within(composePanel()).queryByText(/^No pieces yet\. Add a piece/);
+    await user.click(within(bar).getByRole('button', { name: 'Material' }));
+    expect(empty()).not.toBeNull();
+    await user.click(within(bar).getByRole('button', { name: 'Material' }));
+    await addPiece(user);
+    // The new piece is selected, which replaces the list (ADR-160): back to the whole list.
+    const all = within(composePanel()).queryByRole('button', { name: /^All pieces \(\d+\)$/ });
+    if (all) await user.click(all);
+    const head = () => within(composePanel()).queryByRole('list', { name: 'Pieces' });
     expect(head()).not.toBeNull();
     await user.click(within(bar).getByRole('button', { name: 'Material' }));
     expect(head()).toBeNull();

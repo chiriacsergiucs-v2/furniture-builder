@@ -30,8 +30,6 @@ export const ru_catalog = {
     'Выберите изделие, чтобы добавить его в открытый проект.',
   'Pick one to open your own copy in the editor.':
     'Выберите изделие, чтобы открыть свою копию в редакторе.',
-  '{items} in {families} · {ready} open right away.':
-    '{items} в {families} · {ready} открываются сразу.',
   '{n|# family|# families}': '{n|# семействе|# семействах|# семействах}',
   'New piece': 'Новое изделие',
   'Back to the editor': 'Назад в редактор',
@@ -64,20 +62,12 @@ export const ru_catalog = {
   'Edited on this device': 'Изменён на этом устройстве',
   'main room: {room}': 'основная комната: {room}',
   'Edit template': 'Изменить шаблон',
-  'Reset “{name}” to the shipped template? Your edits to it on this device are removed.':
-    'Сбросить «{name}» до встроенного шаблона? Ваши изменения на этом устройстве будут удалены.',
   Reset: 'Сбросить',
-  'Reset to shipped': 'Сбросить до встроенного',
   'Delete your template “{name}”? It does not go to Recently deleted on this device. A copy stays in Recently deleted in account for 7 days.':
     'Удалить ваш шаблон «{name}»? Он не попадёт в «Недавно удалённые на этом устройстве». Копия хранится в «Недавно удалённых в аккаунте» 7 дней.',
   Delete: 'Удалить',
   'Delete template': 'Удалить шаблон',
-  'The shipped template was updated (revision {rev}). Shipped: {shipped} variants; yours: {yours}.':
-    'Встроенный шаблон обновлён (ревизия {rev}). Встроенный: {shipped|# вариант|# варианта|# вариантов}; ваш: {yours|# вариант|# варианта|# вариантов}.',
   'Keep mine': 'Оставить мой',
-  'Replace your edits to “{name}” with the shipped template? Your edits on this device are removed.':
-    'Заменить ваши изменения в «{name}» встроенным шаблоном? Ваши изменения на этом устройстве будут удалены.',
-  'Use shipped': 'Взять встроенный',
   'Save this piece as a template': 'Сохранить это изделие как шаблон',
   'Loading…': 'Загрузка…',
   'Nothing saved on this device yet.': 'На этом устройстве пока ничего не сохранено.',
@@ -85,8 +75,6 @@ export const ru_catalog = {
   'Your design': 'Ваш проект',
   'Edit template {name}': 'Изменить шаблон {name}',
   'About editing a template': 'Об изменении шаблона',
-  'Saved on this device only; the shipped template never changes.':
-    'Сохраняется только на этом устройстве; встроенный шаблон не меняется.',
   Name: 'Название',
   'Other names (comma-separated)': 'Другие названия (через запятую)',
   'Rooms (the first ticked is the main one)': 'Комнаты (первая отмеченная — основная)',
@@ -217,8 +205,6 @@ export const ru_catalog = {
   'Create a new project': 'Создать новый проект',
   'New single piece': 'Новое отдельное изделие',
   'Import a file': 'Импортировать файл',
-  'Import a design, project or project template file':
-    'Импортировать файл проекта изделия, проекта или шаблона проекта',
   'Choose a project': 'Выберите проект',
   'No projects saved yet. Create a new project or a single piece, or import a file.':
     'Сохранённых проектов пока нет. Создайте новый проект или отдельное изделие либо импортируйте файл.',
@@ -341,8 +327,7 @@ export const ru_catalog = {
   'Nothing matches these filters.': 'Ничего не подходит под эти фильтры.',
   'Clear filters': 'Сбросить фильтры',
   Families: 'Семейства',
-  '{n|# opens right away|# open right away}':
-    '{n|# открывается сразу|# открываются сразу|# открываются сразу}', // ADR-298: Highlights and kits.
+  // ADR-298: Highlights and kits.
   Highlights: 'Лучшее',
   Highlight: 'Избранное',
   Kit: 'Комплект',
@@ -352,4 +337,24 @@ export const ru_catalog = {
   'Nothing highlighted yet. Mark a template as a highlight in Edit template.':
     'Пока нет избранного. Отметьте шаблон как избранный в «Изменить шаблон».',
   'Highlight variant {n}': 'Избранный вариант {n}',
+  'Discard the changes to this template?': 'Отбросить изменения в этом шаблоне?',
+  'Hides families with nothing you can open: they are not available yet or need your safety check.':
+    'Скрывает семейства, в которых нечего открыть: изделия пока недоступны или требуют вашей проверки безопасности.',
+  '{items} in {families} · {ready} can be used now; the rest are not available yet or need your safety check.':
+    '{items} в {families} · {ready} можно использовать сейчас; остальные пока недоступны или требуют вашей проверки безопасности.',
+  '{items} in {families} · all can be used now.':
+    '{items} в {families} · все можно использовать сейчас.',
+  '{n} can be used now': 'можно использовать сейчас: {n}',
+  'Restore the built-in version of “{name}”? Your edits to it on this device are removed.':
+    'Восстановить встроенную версию «{name}»? Ваши изменения на этом устройстве будут удалены.',
+  'Restore built-in version': 'Восстановить встроенную версию',
+  'The built-in version was updated (revision {rev}). Built-in: {shipped} variants; yours: {yours}.':
+    'Встроенная версия обновлена (ревизия {rev}). Встроенный: {shipped|# вариант|# варианта|# вариантов}; ваш: {yours|# вариант|# варианта|# вариантов}.',
+  'Replace your edits to “{name}” with the built-in version? Your edits on this device are removed.':
+    'Заменить ваши изменения в «{name}» встроенной версией? Ваши изменения на этом устройстве будут удалены.',
+  'Use built-in version': 'Взять встроенную версию',
+  'Saved on this device only; the built-in template never changes.':
+    'Сохраняется только на этом устройстве; встроенный шаблон не меняется.',
+  'Delete your template “{name}”? It does not go to Recently deleted on this device.':
+    'Удалить ваш шаблон «{name}»? Он не попадёт в «Недавно удалённые на этом устройстве».',
 } satisfies Record<string, string>;

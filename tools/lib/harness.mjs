@@ -36,7 +36,7 @@ function chromiumPath() {
 function sheetEditorUnlessChosen() {
   try {
     // Scripts written before drawer groups (ADR-313, on by default since 2026-12-06) test the full drawer, which the
-    // app keeps behind the More menu's switch: with groups on, Settings opens the Construction group instead of the
+    // app keeps behind the Appearance switch: with groups on, Settings opens the Construction group instead of the
     // Settings dialog and the selected-piece card's Position and arrange tools sit behind their groups (G-680). A
     // script that tests drawer groups launches with `{ appDefault: true }` or sets this key itself.
     if (localStorage.getItem('fb:drawerGroups') === null)

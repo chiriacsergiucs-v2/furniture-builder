@@ -7,7 +7,26 @@ export const ru_native = {
   'Tap a space on the drawing to change it': 'Нажмите на отсек на чертеже, чтобы изменить его',
   'Split left and right': 'Разделить на левую и правую части',
   'Split top and bottom': 'Разделить на верхнюю и нижнюю части',
-  '{n|# saved design|# saved designs} cannot be read and stay on the phone':
-    '{n|# сохранённый проект не читается|# сохранённых проекта не читаются|# сохранённых проектов не читаются}, но остаются на телефоне',
+  '{n|# saved design cannot be opened. It is still on this phone.|# saved designs cannot be opened. They are still on this phone.}':
+    '{n|# сохранённый проект не открывается. Он остаётся на этом телефоне.|# сохранённых проекта не открываются. Они остаются на этом телефоне.|# сохранённых проектов не открываются. Они остаются на этом телефоне.}',
   '{n|# part|# parts} in the cut list': '{n|# деталь|# детали|# деталей} в списке деталей',
+  'Fix these errors on Drawing before cutting.': 'Перед распилом исправьте эти ошибки на чертеже.',
+  'Length × width, mm': 'Длина × ширина, мм',
+  'length {l} mm, width {w} mm, quantity {n}': 'длина {l} мм, ширина {w} мм, количество {n}',
+  'grain along length': 'волокна по длине',
+  'Width, mm': 'Ширина, мм',
+  'Height, mm': 'Высота, мм',
+  'Depth, mm': 'Глубина, мм',
+  '{field}: enter a whole number of mm': '{field}: введите целое число миллиметров',
+  'With fronts: {w} × {h} × {d} mm': 'С фасадами: {w} × {h} × {d} мм',
+  'Previous space': 'Предыдущий отсек',
+  'Next space': 'Следующий отсек',
+  'Fewer drawers': 'Меньше ящиков',
+  'More drawers': 'Больше ящиков',
+  'Fewer shelves': 'Меньше полок',
+  'More shelves': 'Больше полок',
+  'Open@@current': 'Открыт',
+  'Updated {date}': 'Изменён {date}',
+  'Not saved. Phone storage failed; changes are lost if the app is closed.':
+    'Не сохранено. Память телефона недоступна; при закрытии приложения изменения пропадут.',
 };

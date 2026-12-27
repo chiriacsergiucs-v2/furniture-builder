@@ -381,8 +381,6 @@ export const ru_editors = {
   'To choose before buying': 'Выбрать перед покупкой',
   '{n|sheet|sheets}': '{n|лист|листа|листов}',
   'Pick a part on sheet {n}': 'Выбрать деталь на листе {n}',
-  'Add pieces under Compose to see their parts.':
-    'Добавьте изделия в режиме «Компоновка», чтобы увидеть их детали.',
   'm²': 'м²',
   m: 'м',
   pcs: 'шт.',
@@ -476,8 +474,6 @@ export const ru_editors = {
     'Шурупы и стяжки ниже считаются только как соединения (ориентир), кроме винтовых соединений, указанных в проекте (шурупы для них выбираете вы). Количество петель и полкодержателей — по общим рекомендациям; решает паспорт производителя.',
   Size: 'Размер',
   Note: 'Примечание',
-  'Nothing to check yet. Add pieces under Compose.':
-    'Пока нечего проверять. Добавьте изделия в «Компоновке».',
   'No problems found. Parts fit, nothing overlaps, every size is a whole millimetre.':
     'Проблем не найдено. Детали помещаются, ничего не пересекается, все размеры — целые миллиметры.',
   'Show on the plan and see repairs': 'Показать на плане и варианты исправления',
@@ -626,4 +622,11 @@ export const ru_editors = {
   'Cannot move these leftovers: {problem}': 'Нельзя перенести эти остатки: {problem}',
   "Pieces of this board you already have, for the whole project. Parts go on them first; only full sheets are bought. A piece's own leftovers count only when it is laid out alone.":
     'Куски этой плиты, которые у вас уже есть, для всего проекта. Детали сначала раскладываются на них; покупаются только целые листы. Собственные остатки изделия учитываются, только когда оно раскладывается отдельно.',
+  'Add a piece to see its parts.': 'Добавьте изделие, чтобы увидеть его детали.',
+  'Nothing to check yet. Add a piece first.': 'Проверять пока нечего. Сначала добавьте изделие.',
+  'Parts and other results': 'Детали и другие результаты',
+  'Skip to content': 'Перейти к содержимому',
+  'Add a piece first: run parts are made over pieces.':
+    'Сначала добавьте изделие: детали ряда строятся над изделиями.',
+  'Close {name}': 'Закрыть: {name}',
 } satisfies Record<string, string>;

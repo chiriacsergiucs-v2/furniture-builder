@@ -179,7 +179,7 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
     expect(within(drawing()).getByRole('radiogroup', { name: 'View' })).toBeTruthy();
   });
 
-  it('in a project with a piece selected the peek row holds Results, Edit and Duplicate, each name once', async () => {
+  it('in a project with a piece selected the peek row holds Parts, Edit and Duplicate, each name once', async () => {
     const { user } = await open();
     await projectWithTwoPieces(user);
     await skipHints(user);
@@ -189,11 +189,11 @@ describe('complaint (5): no search on a phone at 390 px (ADR-312)', () => {
         .getAllByRole('button')
         .map(label)
         .filter((n) => !n.startsWith('Selected') && n !== 'Resize the sheet'),
-      // Add and Turn left this row (user 2026-12-07); Results opens the results card (ADR-314).
+      // Add and Turn left this row (user 2026-12-07); Parts opens the results card (ADR-314).
       // The sheet handle's expand button (audit P5-72) sits beside the slider.
     ).toEqual([
       'Expand the sheet',
-      'Results',
+      'Parts and other results',
       'Edit Base cabinet, 1 door',
       'Duplicate Base cabinet, 1 door',
     ]);

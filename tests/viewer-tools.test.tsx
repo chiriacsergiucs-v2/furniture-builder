@@ -154,7 +154,7 @@ describe('the 3D tool row of a project', () => {
     view.unmount();
     open(newProject('Empty'));
     render(<Viewer3D />);
-    expect(screen.getByText('Add pieces under Compose to see them in 3D.')).toBeTruthy();
+    expect(screen.getByText('Add a piece to see it in 3D.')).toBeTruthy();
     expect(has('Turn the view')).toBe(false);
   });
 });

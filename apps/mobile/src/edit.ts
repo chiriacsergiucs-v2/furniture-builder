@@ -1,4 +1,5 @@
 // ADR-326: edits to a design, without any screen code, so the root tests cover them. Every rule is the model's own.
+import { t } from '@furniture-builder/i18n';
 import {
   changeKind,
   findInProduct,
@@ -15,7 +16,7 @@ export const SIZE_KEYS = ['width', 'height', 'depth'] as const;
 export type SizeKey = (typeof SIZE_KEYS)[number];
 
 /** An edit either gives a design that can be saved and read back, or says why not. Nothing is clamped. */
-export type Edit = { ok: true; design: Design } | { ok: false; errors: string[] };
+export type Edit = { ok: true; design: Design } | { ok: false; errors: string[]; field?: SizeKey };
 
 function checked(design: Design): Edit {
   const errors = validateDesign(design);
@@ -33,7 +34,19 @@ export function setSize(design: Design, key: SizeKey, text: string): Edit {
     ...design.product,
     params: { ...design.product.params, [key]: value },
   } as Product);
-  return checked({ ...design, product });
+  const edit = checked({ ...design, product });
+  if (edit.ok) return edit;
+  // The model names the stored key; the person reads the field's name.
+  const names: Record<SizeKey, string> = {
+    width: t('Width'),
+    height: t('Height'),
+    depth: t('Depth'),
+  };
+  const raw = t('{k} must be a whole number of mm', { k: key });
+  const errors = edit.errors.map((e) =>
+    e === raw ? t('{field}: enter a whole number of mm', { field: names[key] }) : e,
+  );
+  return { ok: false, errors, field: key };
 }
 
 function editSpace(design: Design, id: string, fn: (s: Space) => Space): Edit {

@@ -211,7 +211,7 @@ async function open(width) {
   const options = plan.locator('details.view-options');
   const optionsSummary = options.locator(':scope > summary');
   const row = [
-    plan.getByText('Fronts', { exact: true }),
+    plan.getByText('Doors', { exact: true }),
     plan.getByRole('checkbox', { name: 'Select', exact: true }),
     optionsSummary,
   ];
@@ -219,7 +219,7 @@ async function open(width) {
   const mids = boxes.map((b) => (b ? b.y + b.height / 2 : NaN));
   check(
     width,
-    'plan toolbar: "Fronts", "Select" and "Options" on one row',
+    'plan toolbar: "Doors", "Select" and "Options" on one row',
     boxes.every((b) => b && b.width > 0) && Math.max(...mids) - Math.min(...mids) < 12,
     boxes.map((b) => (b ? `${Math.round(b.x)},${Math.round(b.y)}` : 'none')).join(' | '),
   );

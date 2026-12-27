@@ -4,7 +4,7 @@ import { DEFAULT_MOUNT_HEIGHT } from '../core/design';
 import { isSizeLocked, lockedAxes } from '../core/sizeLock';
 import { RoomFront, RoomPlan } from './RoomDrawings';
 import { SelectTip } from './RoomDrawingParts';
-import { t, tr } from '@furniture-builder/i18n';
+import { formatNumber, t, tr } from '@furniture-builder/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bedSizeFields, sizeFields } from '../core/pieceSize';
 import { touchingRun } from '../core/arrange';
@@ -317,7 +317,8 @@ export function ProjectPanel({
       </div>
       {/* The pieces list is the project's summary: a group shown hides it (user 2026-12-06, G-677), Room excepted:
           Room only adds the room tools, so the list stays (flow cost audit 2026-12-08, P3). */}
-      {(!groupShown || roomMode) && (
+      {/* With no pieces the empty text stays, whatever group is open. */}
+      {(!groupShown || roomMode || project.items.length === 0) && (
         <>
           {project.items.length === 0 ? (
             <p className="empty center">
@@ -663,15 +664,16 @@ function editInPlace(id: string) {
   else show();
 }
 
-export function PeekActions({ onAdd }: { onAdd: () => void }) {
+export function PeekActions({ onAdd, sheetOpen }: { onAdd: () => void; sheetOpen?: boolean }) {
   const project = useDesign((s) => s.project);
   const selectedId = useDesign((s) => s.selectedItemId);
   const count = useDesign((s) => s.selectedItemIds.length);
   const duplicate = useDesign((s) => s.duplicateItem);
   const item = project?.items.find((i) => i.id === selectedId);
   if (!project || count > 1) return null;
+  // An open sheet shows the panel's own Add a piece: one Add control at a time.
   if (!item)
-    return (
+    return sheetOpen ? null : (
       <span className="peek-actions">
         <button
           type="button"
@@ -1805,6 +1807,11 @@ function RunParts() {
           {n}
         </p>
       ))}
+      {!project.items.length && (
+        <p id="run-parts-why" className="hint">
+          {t('Add a piece first: run parts are made over pieces.')}
+        </p>
+      )}
       <WorktopCorners />
       <AskRunParts />
       <RunHandlesAndSinks />
@@ -1967,7 +1974,7 @@ function RoomSection({ open }: { open: boolean }) {
       problems = [
         t('{name} is {size} MB; the limit is {limit} MB.', {
           name: file.name,
-          size: (file.size / 1024 / 1024).toFixed(1),
+          size: formatNumber(file.size / 1024 / 1024, 1),
           limit: MODEL_LIMITS.bytes / 1024 / 1024,
         }),
       ];

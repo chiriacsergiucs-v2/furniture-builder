@@ -284,8 +284,6 @@ export const ru_viewer = {
   'Solid walls': 'Сплошные стены',
   'Edit the room and its walls; the piece tools come back when it is off':
     'Изменить комнату и её стены; инструменты для предметов вернутся, когда режим выключен',
-  'Add pieces under Compose to see them in 3D.':
-    'Добавьте изделия в разделе «Компоновка», чтобы увидеть их в 3D.',
   'Resize width': 'Изменить ширину',
   'Resize height': 'Изменить высоту',
   'Resize depth': 'Изменить глубину',
@@ -410,4 +408,7 @@ export const ru_viewer = {
   'Turn off Exploded 3D to measure': 'Выключите разнесённый 3D-вид, чтобы измерять',
   'Across {x} · Up {y} · Deep {z} · Direct {d} mm':
     'По ширине {x} · По высоте {y} · По глубине {z} · Напрямую {d} мм',
+  'Add a piece to see it in 3D.': 'Добавьте изделие, чтобы увидеть его в 3D.',
+  '3D view. Arrow keys turn it, plus and minus zoom':
+    '3D-вид. Стрелки поворачивают, плюс и минус меняют масштаб',
 } satisfies Record<string, string>;

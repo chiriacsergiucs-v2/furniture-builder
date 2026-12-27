@@ -41,6 +41,7 @@ import { createPortal } from 'react-dom';
 import { explode } from '../core/explode';
 import { t } from '@furniture-builder/i18n';
 import { useViewStore, type ViewStep } from '../store/viewStore';
+import { useUi } from '../store/uiStore';
 import { setPictureFit, useAdjustMode, useAdjustWall } from './wallPictureDrag';
 import { useMoveWalls } from './wallDrag';
 import { union } from '../core/geometry';
@@ -333,7 +334,13 @@ export default function Viewer3D({
         className="three-canvas"
         tabIndex={0}
         role="group"
-        aria-label={t('3D view')}
+        aria-label={t('3D view. Arrow keys turn it, plus and minus zoom')}
+        onKeyDown={(e) => {
+          const step = VIEW_KEYS[e.key];
+          if (!step || rendering || preview || e.ctrlKey || e.metaKey || e.altKey) return;
+          e.preventDefault();
+          useViewStore.getState().turnView(step);
+        }}
         onPointerDown={(e) => e.currentTarget.focus({ preventScroll: true })}
         camera={{ fov: 32, near: 0.01, far: 100 }}
         // Draw only when something changes (ADR-121): orbiting, a change in the scene, a drag. Idle = no frames.
@@ -646,7 +653,16 @@ export default function Viewer3D({
       {moving && <HeightNote />}
       {emptyProject && (
         <div className="no-3d empty-3d">
-          <p>{t('Add pieces under Compose to see them in 3D.')}</p>
+          <p>{t('Add a piece to see it in 3D.')}</p>
+          {!preview && (
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => useUi.getState().askAddPiece()}
+            >
+              {t('Add a piece')}
+            </button>
+          )}
         </div>
       )}
       {/* The docked card (G-070) folds to one row on a phone (G-058). */}
@@ -661,6 +677,16 @@ export default function Viewer3D({
 }
 
 export * from './ViewerScene';
+
+const VIEW_KEYS: Partial<Record<string, ViewStep>> = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  '+': 'in',
+  '=': 'in',
+  '-': 'out',
+};
 
 const STEPS: { step: ViewStep; label: () => string; face: string }[] = [
   { step: 'left', label: () => t('Turn the view left'), face: '←' },

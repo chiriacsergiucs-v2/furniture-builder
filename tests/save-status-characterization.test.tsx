@@ -81,10 +81,16 @@ describe('MU-01 SaveStatus: autosave and reopen (RC-10)', () => {
     expect(lib.rememberLast).not.toHaveBeenCalled();
   });
 
-  it('a fresh device saves nothing for the start-up placeholder, but remembers its id', async () => {
+  it('a fresh device saves nothing for the start-up placeholder, nor remembers its id', async () => {
     start();
     await wait(500);
     expect(lib.saveDesign).not.toHaveBeenCalled();
+    // The id of a piece that is never stored could not be reopened next start.
+    expect(lib.rememberLast).not.toHaveBeenCalled();
+    // The first edit saves it and remembers it.
+    edit('A');
+    await wait(500);
+    expect(lib.saveDesign).toHaveBeenCalledTimes(1);
     expect(lib.rememberLast).toHaveBeenCalledWith(placeholder.id);
   });
 

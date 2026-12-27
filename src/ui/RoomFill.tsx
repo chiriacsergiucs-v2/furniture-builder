@@ -56,6 +56,7 @@ import {
   ResultProblems,
   num,
   opt,
+  useDiscardGuard,
   useFillSteps,
   PieceWidthFields,
   WidthDepthFields,
@@ -304,19 +305,38 @@ export function RoomFillDialog({
   /** Fill the open project's room and add the pieces to it (Project ⋯ → Fill the room…). */
   addTo?: boolean;
 }) {
+  const guard = useDiscardGuard(onClose);
   return (
-    <Dialog open={open} onClose={onClose} title={t('Fill the room')} wide>
-      {open && <RoomFill onClose={onClose} onOpened={onOpened} addTo={addTo} />}
+    <Dialog
+      open={open}
+      onClose={guard.close}
+      title={t('Fill the room')}
+      wide
+      backdropClose={!guard.dirty}
+    >
+      {open && (
+        <RoomFill
+          onClose={onClose}
+          onCancel={guard.close}
+          onDirty={guard.setDirty}
+          onOpened={onOpened}
+          addTo={addTo}
+        />
+      )}
     </Dialog>
   );
 }
 
 function RoomFill({
   onClose,
+  onCancel,
+  onDirty,
   onOpened,
   addTo,
 }: {
   onClose: () => void;
+  onCancel: () => void;
+  onDirty: (dirty: boolean) => void;
   onOpened: () => void;
   addTo: boolean;
 }) {
@@ -332,6 +352,8 @@ function RoomFill({
   const room = useMemo(() => projectRoom ?? roomOf(form), [projectRoom, form]);
   const [walls, setWalls] = useState<number[] | null>(null);
   const ticked = walls ?? room.outline.map((_, i) => i);
+  const dirty = walls !== null || JSON.stringify(form) !== JSON.stringify(START);
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
   const set = (k: keyof Form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   // Styles (ADR-123): the built-in ones and yours, from your saved projects (ADR-210).
   const [mine, setMine] = useState<Style[]>([]);
@@ -723,7 +745,7 @@ function RoomFill({
       )}
       <FillFooter
         backDisabled={step === 'room' || (step === 'walls' && !!projectRoom)}
-        onClose={onClose}
+        onClose={onCancel}
         {...footer(
           step === 'mixes' ? 'walls' : 'room',
           step === 'room' ? t('Next') : t('Show suggestions'),

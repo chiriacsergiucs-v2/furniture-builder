@@ -177,6 +177,7 @@ function Tree() {
               <span className="tree-name">
                 {size ? t('{name}, {size} mm', { name: r.label, size }) : r.label}
               </span>
+              {k === selKey && <Icon name="check" className="sm tree-check" />}
             </div>
           );
         })}

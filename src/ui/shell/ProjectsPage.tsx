@@ -383,7 +383,7 @@ export function ProjectsPage({
             <input
               type="file"
               accept="application/json,.json"
-              aria-label={t('Import a design, project or project template file')}
+              aria-label={t('Import a file: design, project or project template')}
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void onImport(f);

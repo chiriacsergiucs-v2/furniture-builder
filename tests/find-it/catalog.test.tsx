@@ -205,9 +205,9 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
     act(() => useTemplates.setState({ loaded: false }));
     await openCatalog(user);
     const fam = (await screen.findAllByRole('article', { name: 'Sideboard' }))[0];
-    expect(within(fam).getByText(/The shipped template was updated/)).toBeTruthy();
+    expect(within(fam).getByText(/The built-in version was updated/)).toBeTruthy();
     await user.click(within(fam).getByRole('button', { name: 'Keep mine' }));
-    await waitFor(() => expect(screen.queryByText(/The shipped template was updated/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/The built-in version was updated/)).toBeNull());
     const row = (await db.templates.get(old.id))!.template;
     expect(row).toMatchObject({ basedOn: 0, revision: 3, seenShipped: 1 });
   });

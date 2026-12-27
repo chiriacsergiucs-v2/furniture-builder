@@ -1,13 +1,17 @@
 // ADR-326: the native app's screens. Sizes and parts come from the shared model, never from this code.
 import { t, tr } from '@furniture-builder/i18n';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  AccessibilityInfo,
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   StatusBar,
   StyleSheet,
   Text,
+  useColorScheme,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +22,9 @@ import { Designs } from './Designs';
 import { Drawing } from './Drawing';
 import type { Edit } from './edit';
 import { copyOf, loadDesigns, saveDesign } from './library';
-import { colours } from './theme';
+import type { Problem } from './SizeFields';
+import { TabIcon } from './TabIcon';
+import { themed } from './theme';
 
 const TABS = ['designs', 'drawing', 'cutlist'] as const;
 type Tab = (typeof TABS)[number];
@@ -36,12 +42,27 @@ export function App() {
   }));
   const [selected, setSelected] = useState<string>();
   const [inside, setInside] = useState(false);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [problem, setProblem] = useState<Problem>();
   const design = open.design;
+  const { colours, styles } = useTheme();
+  const dark = useColorScheme() === 'dark';
+  const screen = useWindowDimensions();
+  const compact = screen.width > screen.height;
+
+  // Android back: leave the chosen space, then go to Designs, then leave the app.
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (tab === 'drawing' && selected) setSelected(undefined);
+      else if (tab !== 'designs') setTab('designs');
+      else return false;
+      return true;
+    });
+    return () => back.remove();
+  }, [tab, selected]);
 
   const show = (next: Design, past: Design[]) => {
     setOpen({ design: next, past });
-    setErrors([]);
+    setProblem(undefined);
   };
   const store = (next: Design, past: Design[]) => {
     saveDesign(next);
@@ -49,7 +70,13 @@ export function App() {
     show(next, past);
   };
   const apply = (edit: Edit) => {
-    if (!edit.ok) return setErrors(edit.errors);
+    if (!edit.ok) {
+      AccessibilityInfo.announceForAccessibility(edit.errors.join('. '));
+      return setProblem({ field: edit.field, messages: edit.errors });
+    }
+    // Nothing changed: nothing to save or to undo.
+    if (JSON.stringify(edit.design.product) === JSON.stringify(design.product))
+      return setProblem(undefined);
     store({ ...edit.design, updatedAt: new Date().toISOString() }, [...open.past, design]);
   };
 
@@ -61,9 +88,16 @@ export function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <SafeAreaView style={styles.page}>
-        <Text style={styles.title}>{tab === 'designs' ? names.designs : tr(design.name)}</Text>
+        <Text accessibilityRole="header" style={[styles.title, compact && styles.compact]}>
+          {tab === 'designs' ? names.designs : tr(design.name)}
+        </Text>
+        {library.failed && (
+          <Text accessibilityRole="alert" style={styles.failed}>
+            {t('Not saved. Phone storage failed; changes are lost if the app is closed.')}
+          </Text>
+        )}
         <KeyboardAvoidingView
           style={styles.body}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -90,7 +124,8 @@ export function App() {
               design={design}
               selected={selected}
               inside={inside}
-              errors={errors}
+              problem={problem}
+              onClear={() => setProblem(undefined)}
               canUndo={open.past.length > 0}
               onSelect={setSelected}
               onInside={() => setInside(!inside)}
@@ -107,8 +142,11 @@ export function App() {
               accessibilityRole="tab"
               accessibilityState={{ selected: x === tab }}
               onPress={() => setTab(x)}
-              style={styles.tab}
+              android_ripple={{ color: colours.line }}
+              style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
             >
+              <View style={[styles.indicator, x === tab && styles.indicatorOn]} />
+              <TabIcon tab={x} colour={x === tab ? colours.accent : colours.muted} />
               <Text style={[styles.tabText, x === tab && styles.tabOn]}>{names[x]}</Text>
             </Pressable>
           ))}
@@ -118,16 +156,24 @@ export function App() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colours.page },
-  title: { fontSize: 28, fontWeight: '700', color: colours.ink, padding: 16 },
-  body: { flex: 1 },
-  tabs: {
-    flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colours.line,
-  },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56 },
-  tabText: { fontSize: 15, color: colours.muted },
-  tabOn: { color: colours.accent, fontWeight: '700' },
-});
+const useTheme = themed((colours) => ({
+  colours,
+  styles: StyleSheet.create({
+    page: { flex: 1, backgroundColor: colours.page },
+    title: { fontSize: 28, fontWeight: '700', color: colours.ink, padding: 16 },
+    compact: { fontSize: 18, paddingVertical: 4 },
+    failed: { fontSize: 14, color: colours.error, paddingHorizontal: 16, paddingBottom: 8 },
+    body: { flex: 1 },
+    tabs: {
+      flexDirection: 'row',
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: colours.line,
+    },
+    tab: { flex: 1, alignItems: 'center', minHeight: 56, paddingBottom: 4, gap: 2 },
+    pressed: { opacity: 0.7 },
+    indicator: { height: 3, width: 40, borderRadius: 2, marginBottom: 2 },
+    indicatorOn: { backgroundColor: colours.accent },
+    tabText: { fontSize: 13, color: colours.muted },
+    tabOn: { color: colours.accent, fontWeight: '700' },
+  }),
+}));

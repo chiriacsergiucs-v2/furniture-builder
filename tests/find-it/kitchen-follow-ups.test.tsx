@@ -6,7 +6,7 @@
 // checked by the browser script `tools/kitchen-follow-ups/find-it.mjs` (Acceptance: browser).
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderApp, WIDTHS, roomMode } from './setup';
+import { renderApp, WIDTHS, roomMode, composePanel } from './setup';
 
 type User = Awaited<ReturnType<typeof renderApp>>['user'];
 
@@ -31,7 +31,7 @@ async function kitchen(user: User) {
     /Wall cabinet/,
     /Wall cabinet/,
   ]) {
-    await user.click(await screen.findByRole('button', { name: 'Add a piece' }));
+    await user.click(within(composePanel()).getByRole('button', { name: 'Add a piece' }));
     const list = await screen.findByRole('dialog', { name: 'Add a piece' });
     await user.click(within(list).getAllByRole('button', { name: what })[0]);
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a piece' })).toBeNull());

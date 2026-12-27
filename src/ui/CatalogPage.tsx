@@ -44,6 +44,7 @@ import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { useCatalogFinder } from '../store/useCatalogFinder';
 import { saveRevision, useTemplates } from '../store/templatesStore';
+import { templateDirty, useCatalogPage, type CatalogSource } from '../store/catalogPageStore';
 import { saveDesignToCatalog } from '../store/saveToCatalog';
 import { ProjectTemplateList } from './ProjectTemplates';
 import { TvWalls, useTvWalls } from './TvWalls';
@@ -105,7 +106,7 @@ function itemFacts(f: ViewFamily, v: CatalogVariant) {
   };
 }
 
-type Source = 'templates' | 'saved' | 'brands' | 'highlights';
+type Source = CatalogSource;
 
 /**
  * The Catalog page (ADR-027 as amended by ADR-032): a full page, reached from the "Catalog" tab in the top bar or
@@ -126,13 +127,28 @@ export function CatalogPage({
   const [finder] = useCatalogFinder();
   const phone = useMediaQuery(PHONE);
   const [grouping, setGrouping] = useGrouping();
-  const [source, setSource] = useState<Source>('templates');
-  const [query, setQuery] = useState('');
+  // Search, source tab and an unsaved template draft survive leaving the page and returning.
+  const source = useCatalogPage((s) => s.source);
+  const setSource = useCatalogPage((s) => s.setSource);
+  const query = useCatalogPage((s) => s.query);
+  const setQuery = useCatalogPage((s) => s.setQuery);
+  const editing = useCatalogPage((s) => s.editing?.tpl ?? null);
+  const setEditing = useCatalogPage((s) => s.setEditing);
   // A draft handed back by template mode (Cancel, or a Save that could not be stored) opens again here (ADR-195).
-  const [editing, setEditing] = useState<LocalTemplate | null>(() => useTemplates.getState().draft);
   useEffect(() => {
-    if (useTemplates.getState().draft) useTemplates.getState().setDraft(null);
-  }, []);
+    const draft = useTemplates.getState().draft;
+    if (!draft) return;
+    useTemplates.getState().setDraft(null);
+    const stored = useTemplates.getState().locals.find((x) => x.id === draft.id);
+    setEditing({ tpl: draft, base: stored ? JSON.stringify(stored) : null });
+  }, [setEditing]);
+  /** True when there is no changed template draft, or the user agrees to drop it. */
+  const mayDropDraft = async () =>
+    !templateDirty(useCatalogPage.getState().editing) ||
+    (await askConfirm(t('Discard the changes to this template?'), {
+      confirmLabel: t('Discard'),
+      danger: true,
+    }));
   const storageError = useTemplates((s) => s.error);
   const errorRef = useRef<HTMLParagraphElement>(null);
   // A new storage failure is brought into view: the Save that failed may be far below it (ADR-195).
@@ -155,7 +171,8 @@ export function CatalogPage({
     grouping,
     extra: {},
   });
-  const jumpTo = (id: string) => {
+  const jumpTo = async (id: string) => {
+    if (!(await mayDropDraft())) return;
     setSource('templates');
     setQuery('');
     setEditing(null);
@@ -256,13 +273,15 @@ export function CatalogPage({
       />
     </label>
   );
-  const startEdit = (f: ViewFamily) => {
+  const startEdit = async (f: ViewFamily) => {
+    if (!(await mayDropDraft())) return;
     const local = f.localId
       ? useTemplates.getState().locals.find((x) => x.id === f.localId)
       : undefined;
-    setEditing(
-      local ? structuredClone(local) : shadowOf(catalogFamilies.find((x) => x.id === f.id)!),
-    );
+    const tpl = local
+      ? structuredClone(local)
+      : shadowOf(catalogFamilies.find((x) => x.id === f.id)!);
+    setEditing({ tpl, base: JSON.stringify(tpl) });
     window.scrollTo({ top: 0 });
   };
   const toggleSafety = (v: boolean) => {
@@ -467,7 +486,7 @@ export function CatalogPage({
               href={`#fam-${savedFamily.id}`}
               onClick={(e) => {
                 e.preventDefault();
-                jumpTo(savedFamily.id);
+                void jumpTo(savedFamily.id);
               }}
             >
               {t('Show “{name}”', { name: savedFamily.name })}
@@ -481,13 +500,17 @@ export function CatalogPage({
     <>
       <TemplateEditor
         key={editing.id}
-        draft={editing}
+        onCancel={async () => {
+          if (await mayDropDraft()) setEditing(null);
+        }}
         onDone={(m) => {
           setEditing(null);
           if (m) setMsg(m);
         }}
         onEditDesign={(tpl, vid) =>
           leavingTemplate(() => {
+            // Template mode takes the draft over; Cancel or Save there hands it back.
+            setEditing(null);
             useDesign.getState().editTemplateVariant(tpl, vid);
             onDone();
           })
@@ -597,7 +620,7 @@ export function CatalogPage({
         jump={jump}
         onConfirmSafety={() => toggleSafety(true)}
         onTake={take}
-        onEdit={startEdit}
+        onEdit={(f) => void startEdit(f)}
         actions={
           <>
             {onNewPiece && (
@@ -642,11 +665,7 @@ export function CatalogPage({
             </InfoTip>
           </div>
           <p className="hint">
-            {tNode('{items} in {families} · {ready} open right away.', {
-              items: <strong className="num">{t('{n|# item|# items}', { n: all.length })}</strong>,
-              families: t('{n|# family|# families}', { n: families.length }),
-              ready: String(ready),
-            })}
+            <CountLine total={all.length} families={families.length} ready={ready} />
           </p>
         </div>
         <div className="split-actions">
@@ -745,7 +764,7 @@ export function CatalogPage({
                     safety={safety}
                     onConfirmSafety={() => toggleSafety(true)}
                     onTake={take}
-                    onEdit={() => startEdit(family)}
+                    onEdit={() => void startEdit(family)}
                   />
                 ))}
                 <ShowMore
@@ -988,6 +1007,9 @@ function FamilyBlock({
   onEdit: () => void;
 }) {
   const remove = useTemplates((s) => s.remove);
+  const inAccount = useAccount(
+    (s) => !!s.user && s.sync?.items[`templates:${f.localId}`] === 'in-account',
+  );
   const items = f.variants.filter((v) => matches(f, v, q) && (!highlightsOnly || v.highlight));
   const facts = useMemo(
     () => new Map(f.variants.map((v) => [v.id, itemFacts(f, v)])),
@@ -1050,16 +1072,16 @@ function FamilyBlock({
             if (
               await askConfirm(
                 t(
-                  'Reset “{name}” to the shipped template? Your edits to it on this device are removed.',
+                  'Restore the built-in version of “{name}”? Your edits to it on this device are removed.',
                   { name: tr(f.name) },
                 ),
-                { confirmLabel: t('Reset'), danger: true },
+                { confirmLabel: t('Restore'), danger: true },
               )
             )
               void remove(f.localId!);
           }}
         >
-          {t('Reset to shipped')}
+          {t('Restore built-in version')}
         </button>
       )}
       {f.own && (
@@ -1067,12 +1089,18 @@ function FamilyBlock({
           type="button"
           className="danger-link"
           onClick={async () => {
+            // Only an item that is in the account leaves a copy there.
             if (
               await askConfirm(
-                t(
-                  'Delete your template “{name}”? It does not go to Recently deleted on this device. A copy stays in Recently deleted in account for 7 days.',
-                  { name: f.name },
-                ),
+                inAccount
+                  ? t(
+                      'Delete your template “{name}”? It does not go to Recently deleted on this device. A copy stays in Recently deleted in account for 7 days.',
+                      { name: f.name },
+                    )
+                  : t(
+                      'Delete your template “{name}”? It does not go to Recently deleted on this device.',
+                      { name: f.name },
+                    ),
                 {
                   confirmLabel: t('Delete'),
                   danger: true,
@@ -1099,7 +1127,7 @@ function ShippedUpdated({ f }: { f: ViewFamily }) {
       <Icon name="info" className="sm" />
       <span>
         {t(
-          'The shipped template was updated (revision {rev}). Shipped: {shipped} variants; yours: {yours}.',
+          'The built-in version was updated (revision {rev}). Built-in: {shipped} variants; yours: {yours}.',
           {
             rev: shipped.catalogVersion,
             shipped: shipped.variants.length,
@@ -1125,16 +1153,16 @@ function ShippedUpdated({ f }: { f: ViewFamily }) {
           if (
             await askConfirm(
               t(
-                'Replace your edits to “{name}” with the shipped template? Your edits on this device are removed.',
+                'Replace your edits to “{name}” with the built-in version? Your edits on this device are removed.',
                 { name: tr(f.name) },
               ),
-              { confirmLabel: t('Use shipped'), danger: true },
+              { confirmLabel: t('Use built-in version'), danger: true },
             )
           )
             void remove(f.localId!);
         }}
       >
-        {t('Use shipped')}
+        {t('Use built-in version')}
       </button>
     </p>
   );
@@ -1377,19 +1405,24 @@ function SavedList({ onTake }: { onTake: (d: Design) => void }) {
 
 /** Edit a family on this device (ADR-034): names, grouping, text, variant order and names; designs in the editor. */
 function TemplateEditor({
-  draft: initial,
   onDone,
+  onCancel,
   onEditDesign,
 }: {
-  draft: LocalTemplate;
+  onCancel: () => void;
   onDone: (msg?: string) => void;
   onEditDesign: (t: LocalTemplate, variantId: string) => void;
 }) {
-  const [tpl, setT] = useState(initial);
+  // The draft lives in the store, so it is still here after the page is left.
+  const tpl = useCatalogPage((s) => s.editing!.tpl);
+  const setT = (next: LocalTemplate) => {
+    const s = useCatalogPage.getState();
+    s.setEditing({ tpl: next, base: s.editing?.base ?? null });
+  };
   const [busy, setBusy] = useState(false);
   // The list fields keep the typed text (a comma or a new line stays while typing); the template gets the parsed list.
-  const [aliases, setAliases] = useState(() => initial.family.aliases.join(', '));
-  const [configs, setConfigs] = useState(() => initial.family.configurations.join('\n'));
+  const [aliases, setAliases] = useState(() => tpl.family.aliases.join(', '));
+  const [configs, setConfigs] = useState(() => tpl.family.configurations.join('\n'));
   const f = tpl.family;
   const setF = (patch: Partial<typeof f>) => setT({ ...tpl, family: { ...f, ...patch } });
   const setV = (i: number, patch: Partial<(typeof f.variants)[number]>) =>
@@ -1415,7 +1448,7 @@ function TemplateEditor({
         <span className="info-row">
           <span>{t('Edit template')}</span>
           <InfoTip label={t('About editing a template')} align="start">
-            {t('Saved on this device only; the shipped template never changes.')}
+            {t('Saved on this device only; the built-in template never changes.')}
           </InfoTip>
         </span>
       </div>
@@ -1624,12 +1657,27 @@ function TemplateEditor({
         >
           {t('Save template')}
         </button>
-        <button type="button" className="btn outline" onClick={() => onDone()}>
+        <button type="button" className="btn outline" onClick={onCancel}>
           {t('Cancel')}
         </button>
       </div>
     </section>
   );
+}
+
+/** The catalog's size, and what the items that cannot be used yet are waiting for. */
+function CountLine({ total, families, ready }: { total: number; families: number; ready: number }) {
+  const nodes = {
+    items: <strong className="num">{t('{n|# item|# items}', { n: total })}</strong>,
+    families: t('{n|# family|# families}', { n: families }),
+    ready: String(ready),
+  };
+  return ready < total
+    ? tNode(
+        '{items} in {families} · {ready} can be used now; the rest are not available yet or need your safety check.',
+        nodes,
+      )
+    : tNode('{items} in {families} · all can be used now.', nodes);
 }
 
 /** How many families the finder's grid shows first, and how many each "Show more" adds (ADR-291). */
@@ -1707,11 +1755,7 @@ function FinderPage({
         <div>
           <h1>{t('Catalog')}</h1>
           <p className="hint">
-            {tNode('{items} in {families} · {ready} open right away.', {
-              items: <strong className="num">{t('{n|# item|# items}', { n: total })}</strong>,
-              families: t('{n|# family|# families}', { n: families.length }),
-              ready: String(ready),
-            })}
+            <CountLine total={total} families={families.length} ready={ready} />
           </p>
         </div>
         <button
@@ -1823,9 +1867,7 @@ function FinderTile({ f, q, onOpen }: { f: ViewFamily; q: string; onOpen: () => 
         <strong>{tr(f.name)}</strong>
         <span className="sub">
           {t('{n|# item|# items}', { n: items.length })}
-          {opens < items.length
-            ? ` · ${t('{n|# opens right away|# open right away}', { n: opens })}`
-            : ''}
+          {opens < items.length ? ` · ${t('{n} can be used now', { n: opens })}` : ''}
         </span>
         {f.localId && (
           <span className="chip edited">

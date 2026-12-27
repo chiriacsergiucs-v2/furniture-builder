@@ -255,7 +255,7 @@ for (const width of [1280, 390]) {
   const planFig = front.getByRole('figure', { name: /^Room plan, seen from above/ });
   const planMenu = planFig.locator('details.view-options');
   const tools = [
-    planFig.getByText('Fronts', { exact: true }),
+    planFig.getByText('Doors', { exact: true }),
     planFig.getByRole('checkbox', { name: 'Select', exact: true }),
     ...(phone
       ? []
@@ -269,8 +269,8 @@ for (const width of [1280, 390]) {
   check(
     width,
     phone
-      ? '"Fronts" and "Select" on one row, "Options" in the plan toolbar'
-      : '"Fronts", "Snap", "Select" and "Clear." on one row',
+      ? '"Doors" and "Select" on one row, "Options" in the plan toolbar'
+      : '"Doors", "Snap", "Select" and "Clear." on one row',
     tb.every((b) => b.width > 0) &&
       Math.max(...mid) - Math.min(...mid) < 12 &&
       (!phone || (await planMenu.locator(':scope > summary').isVisible())),

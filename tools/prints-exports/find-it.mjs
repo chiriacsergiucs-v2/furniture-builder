@@ -19,7 +19,7 @@ import {
   finish,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { goBuild, goCompose, moreItem, strictClick } from '../lib/steps.mjs';
+import { goBuild, goCompose, moreItem, strictClick, openExport } from '../lib/steps.mjs';
 import { mkdirSync, readFileSync } from 'node:fs';
 
 const url = previewUrl('http://localhost:4306/furniture-builder/');
@@ -237,6 +237,7 @@ for (const width of [1280, 390]) {
   // 4. Parts › Client sheet: one A4 page with the 3D still.
   // ---------------------------------------------------------------------------------------------------------------
   panel = await tab(/^Parts/);
+  await openExport(panel);
   const client = panel.getByRole('button', { name: 'Client sheet' });
   check(width, 'Parts has "Client sheet"', await client.isVisible());
   await click(client);

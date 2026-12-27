@@ -10,7 +10,7 @@ describe.each(WIDTHS)('import of a too-large file at %ipx (find-it, N342)', (wid
     const { user } = await renderApp(width);
     await toProjects(user);
     const main = screen.getByRole('main', { name: 'Projects' });
-    const input = within(main).getByLabelText('Import a design, project or project template file');
+    const input = within(main).getByLabelText('Import a file: design, project or project template');
     const file = new File(['{}'], 'big.json', { type: 'application/json' });
     Object.defineProperty(file, 'size', { value: 20_000_001 });
     await user.upload(input, file);

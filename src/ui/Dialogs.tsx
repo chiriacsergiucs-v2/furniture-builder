@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUi } from '../store/uiStore';
+import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { kerfOf, newId, sheetOf } from '../core/design';
 import type { BoardFinish, Material, MaterialKind, MaterialMaker } from '../core/types';
 import { t, tr } from '@furniture-builder/i18n';
@@ -103,6 +104,8 @@ export function NewDialog({
   useEffect(() => {
     if (open) saving.current = false;
   }, [open]);
+  // A phone's cards say less, so the ready items below stay in reach.
+  const phone = useMediaQuery(PHONE);
   const opened = () => {
     onClose();
     onOpened?.();
@@ -141,18 +144,26 @@ export function NewDialog({
           onClick={onWizard}
           icon="plus"
           heading={t('New piece, step by step')}
-          sub={t(
-            'Size, type, then only the questions that apply (dividers, shelves, drawers, doors, base), with suggested combinations. Saved to the Catalog.',
-          )}
+          sub={
+            phone
+              ? t('Size, type and a few questions. Saved to the Catalog.')
+              : t(
+                  'Size, type, then only the questions that apply (dividers, shelves, drawers, doors, base), with suggested combinations. Saved to the Catalog.',
+                )
+          }
         />
       )}
       <RowButton
         onClick={() => void newProjectOpened()}
         icon="project"
         heading={t('Project with several pieces')}
-        sub={t(
-          'A kitchen, a bedroom or a room: place pieces, then get one parts list and one set of sheets.',
-        )}
+        sub={
+          phone
+            ? t('Place pieces; get one parts list.')
+            : t(
+                'A kitchen, a bedroom or a room: place pieces, then get one parts list and one set of sheets.',
+              )
+        }
       />
       <ErrorAlert message={saveError} />
       {onFillWall && (
@@ -160,9 +171,13 @@ export function NewDialog({
           onClick={onFillWall}
           icon="wall"
           heading={t('Fill a wall')}
-          sub={t(
-            "Enter a wall's width, depth and height; get suggested mixes of tall and base cabinets that fill it exactly, then refine them.",
-          )}
+          sub={
+            phone
+              ? t('Cabinet mixes that fill a wall exactly.')
+              : t(
+                  "Enter a wall's width, depth and height; get suggested mixes of tall and base cabinets that fill it exactly, then refine them.",
+                )
+          }
         />
       )}
       {onFillRoom && (
@@ -170,9 +185,13 @@ export function NewDialog({
           onClick={onFillRoom}
           icon="room-plan"
           heading={t('Fill the room')}
-          sub={t(
-            'Pick a room shape and type; get suggested mixes for every wall at once, then refine them.',
-          )}
+          sub={
+            phone
+              ? t('Cabinet mixes for every wall.')
+              : t(
+                  'Pick a room shape and type; get suggested mixes for every wall at once, then refine them.',
+                )
+          }
         />
       )}
       <RoomPresets open={open} onOpened={opened} />
@@ -197,6 +216,7 @@ export function NewDialog({
  */
 function RoomPresets({ open, onOpened }: { open: boolean; onOpened: () => void }) {
   const openProject = useDesign((s) => s.openProject);
+  const phone = useMediaQuery(PHONE);
   const saving = useRef(false);
   const [shown, setShown] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -243,9 +263,13 @@ function RoomPresets({ open, onOpened }: { open: boolean; onOpened: () => void }
         onClick={() => setShown((v) => !v)}
         icon="project"
         heading={t('Room preset')}
-        sub={t(
-          'A ready room with its pieces against the walls: a bedroom, a home office, a kitchen and desk.',
-        )}
+        sub={
+          phone
+            ? t('A ready room with its pieces.')
+            : t(
+                'A ready room with its pieces against the walls: a bedroom, a home office, a kitchen and desk.',
+              )
+        }
         chevron={shown ? 'chevron-down' : 'chevron-right'}
       />
       {shown && (

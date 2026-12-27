@@ -126,7 +126,7 @@ function StageTools({
             aria-label={t('Doors and fronts')}
             onClick={() => setShowFronts(!showFronts)}
           >
-            {t('Fronts')}
+            {t('Doors')}
           </button>
         </div>
       )}
@@ -502,6 +502,17 @@ export function EditorWork({
     if (stopRef.current !== 'peek') setAsideFrom(stopRef.current);
     setSheetStop('peek');
   }, [setPiecesOpen]);
+  // An empty state's "Add a piece" (results, 3D view, Material): Compose with the piece list open.
+  useEffect(
+    () =>
+      useUi.subscribe((s, prev) => {
+        if (s.addAsk === prev.addAsk) return;
+        s.setMode('compose');
+        setOutOpen(false);
+        openPieces();
+      }),
+    [openPieces],
+  );
 
   // A room being drawn (ADR-059) is done on the plan, in Compose.
   const tapMode = useDesign((s) => (s.drawingRoom ? 'draw' : ''));
@@ -614,18 +625,19 @@ export function EditorWork({
           {phone && (
             <button
               type="button"
-              className="btn icon outline peek-results"
-              aria-label={t('Results')}
-              title={t('Results')}
+              className="btn sm outline peek-results"
+              aria-label={t('Parts and other results')}
+              title={t('Parts and other results')}
               onClick={() => {
                 const tab = useDesign.getState().tab;
                 openOutput(tab === 'checks' ? 'parts' : tab);
               }}
             >
               <Icon name="layers" className="sm" />
+              <span>{t('Parts')}</span>
             </button>
           )}
-          {phone && inProject && <PeekActions onAdd={openPieces} />}
+          {phone && inProject && <PeekActions onAdd={openPieces} sheetOpen={sheetOpen} />}
         </div>
         {/* Phones: Settings and Material open here, the sheet at full height (ADR-247). */}
         <div id="sheet-slot" className="sheet-slot" />

@@ -148,6 +148,19 @@ export function App() {
   return (
     <>
       <div className={`app page-${page}`}>
+        {/* A button, not a hash link: the hash names the page. */}
+        <button
+          type="button"
+          className="skip-link"
+          onClick={() => {
+            const main = document.querySelector<HTMLElement>('main:not([hidden])');
+            if (!main) return;
+            main.tabIndex = -1;
+            main.focus();
+          }}
+        >
+          {t('Skip to content')}
+        </button>
         <AppBar
           page={page}
           setPage={setPage}

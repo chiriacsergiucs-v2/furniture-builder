@@ -48,8 +48,6 @@ export const ru_material = {
   'Material for: Group': 'Материал для: группа',
   'Group: the selected items, or the run this item stands in':
     'Группа: выбранные изделия или ряд, в котором стоит это изделие',
-  'Not in a run; select two or more items for a group':
-    'Не в ряду; для группы выберите два и более изделий',
   'Parts@@material': 'Детали',
   'Fronts@@role': 'Фасады',
   'Carcass@@role': 'Корпус',
@@ -65,7 +63,6 @@ export const ru_material = {
   'Replace parts with their own board too': 'Заменить и детали с собственной плитой',
   'Choose a board for parts…': 'Выбрать плиту для деталей…',
   'Pick at least one part.': 'Выберите хотя бы одну деталь.',
-  'No item is selected.': 'Изделие не выбрано.',
   'Applied to {n|# item|# items}': 'Применено к {n|# изделию|# изделиям|# изделиям}',
   '{part}: board set.': '{part}: плита назначена.',
   'Apply material': 'Применить материал',
@@ -192,4 +189,11 @@ export const ru_material = {
   'Connected pieces': 'Соединённые изделия',
   'A snap joins two touching pieces; they move together, the seam is marked on the plan, the front view and in 3D, and a pair that no longer touches is warned about.':
     'Примагничивание соединяет два соприкасающихся изделия; они перемещаются вместе, шов отмечен на плане, на виде спереди и в 3D, а о паре, которая больше не касается, выводится предупреждение.',
+  'No piece is selected. Tap a piece first.': 'Изделие не выбрано. Сначала нажмите на изделие.',
+  'No piece is selected. Tap a piece, or choose Whole project.':
+    'Изделие не выбрано. Нажмите на изделие или выберите «Весь проект».',
+  'Not in a run: select two or more pieces to make a group':
+    'Не в ряду: выберите два или больше изделий, чтобы получить группу',
+  'No pieces yet. Add a piece to choose its board.':
+    'Изделий пока нет. Добавьте изделие, чтобы выбрать плиту.',
 } as const;

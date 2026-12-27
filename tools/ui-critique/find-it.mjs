@@ -237,11 +237,11 @@ for (const width of [390, 1280, 1600]) {
       three.height >= 150,
       `${Math.round(three.height)} px`,
     );
-    // Doors and fronts stays in the toolbar row on a phone, as the short "Fronts" button (G-269, ADR-144; a pressed
+    // Doors and fronts stays in the toolbar row on a phone, as the short "Doors" button (G-269, ADR-144; a pressed
     // button since user 2026-12-07, N490).
     check(
       width,
-      'Build: "Fronts" stays in the toolbar row',
+      'Build: "Doors" stays in the toolbar row',
       await tools.getByRole('button', { name: 'Doors and fronts', exact: true }).isVisible(),
     );
     await options.click();

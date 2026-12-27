@@ -341,8 +341,8 @@ for (const width of [390, 1280]) {
   await page.waitForTimeout(1500);
   check(
     width,
-    'empty project: 3D says "Add pieces under Compose"',
-    await page.getByText('Add pieces under Compose to see them in 3D.').isVisible(),
+    'empty project: 3D says "Add a piece to see it in 3D."',
+    await page.getByText('Add a piece to see it in 3D.').isVisible(),
   );
   await openTab(page, /^Checks/);
   check(

@@ -440,6 +440,8 @@ export function AskRunParts() {
           type="button"
           className="btn outline sm"
           aria-expanded={open === 'worktop'}
+          disabled={!project.items.length}
+          aria-describedby={project.items.length ? undefined : 'run-parts-why'}
           onClick={() => show('worktop')}
         >
           <Icon name="plus" className="sm" />
@@ -449,6 +451,8 @@ export function AskRunParts() {
           type="button"
           className="btn outline sm"
           aria-expanded={open === 'trim'}
+          disabled={!project.items.length}
+          aria-describedby={project.items.length ? undefined : 'run-parts-why'}
           onClick={() => show('trim')}
         >
           <Icon name="plus" className="sm" />
@@ -842,6 +846,8 @@ export function RunHandlesAndSinks() {
           type="button"
           className="btn outline sm"
           aria-expanded={open === 'handles'}
+          disabled={!project.items.length}
+          aria-describedby={project.items.length ? undefined : 'run-parts-why'}
           onClick={() => setOpen(open === 'handles' ? null : 'handles')}
         >
           <Icon name="plus" className="sm" />
@@ -851,6 +857,8 @@ export function RunHandlesAndSinks() {
           type="button"
           className="btn outline sm"
           aria-expanded={open === 'sink'}
+          disabled={!project.items.length}
+          aria-describedby={project.items.length ? undefined : 'run-parts-why'}
           onClick={() => setOpen(open === 'sink' ? null : 'sink')}
         >
           <Icon name="plus" className="sm" />
@@ -860,6 +868,8 @@ export function RunHandlesAndSinks() {
           type="button"
           className="btn outline sm"
           aria-expanded={open === 'hob'}
+          disabled={!project.items.length}
+          aria-describedby={project.items.length ? undefined : 'run-parts-why'}
           onClick={() => setOpen(open === 'hob' ? null : 'hob')}
         >
           <Icon name="plus" className="sm" />

@@ -176,11 +176,11 @@ for (const width of [1280, 390, 1600]) {
     check(width, `N145 ${mode}: 3D shows the 3D view`, await canvasShown(page));
     // removed (user 2026-12-08, N501): "Both shows 2D and 3D" — Both is gone.
     if (phone) {
-      const fronts = await page.getByText('Fronts', { exact: true }).isVisible();
+      const fronts = await page.getByText('Doors', { exact: true }).isVisible();
       await page.locator('.stage-tools summary', { hasText: 'Options' }).click();
       const inOpts = await page.getByText('Exploded 3D').isVisible();
       await page.locator('.stage-tools summary', { hasText: 'Options' }).click();
-      check(width, `N145 ${mode}: Fronts in the row, Exploded 3D behind Options`, fronts && inOpts);
+      check(width, `N145 ${mode}: Doors in the row, Exploded 3D behind Options`, fronts && inOpts);
     }
     check(width, `N145 ${mode}: no horizontal scroll`, await noSideScroll(page));
   }

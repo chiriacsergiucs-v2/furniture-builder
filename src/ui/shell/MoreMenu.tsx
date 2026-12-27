@@ -18,14 +18,12 @@ import { importFile } from './importFile';
 import { backendConfigured, useAccount } from '../../store/accountStore';
 import { useAssistant } from '../../store/assistantStore';
 import { useUi } from '../../store/uiStore';
-import { useCatalogFinder } from '../../store/useCatalogFinder';
-import { useDrawerGroups } from '../../store/useDrawerGroups';
 import { setTheme, useTheme } from '../../store/useTheme';
 import { AccountButton } from '../Account';
 import { openDrawerGroup, useDrawerGroupState } from '../DrawerGroups';
 import { LanguageMenu } from './LanguageMenu';
 import { AppearanceDialog } from '../Appearance';
-import { t } from '@furniture-builder/i18n';
+import { t, tr } from '@furniture-builder/i18n';
 
 const RoomFillDialog = lazy(() =>
   import('../RoomFill').then((m) => ({ default: m.RoomFillDialog })),
@@ -46,7 +44,10 @@ export function MoreMenu({
   onOptimizer,
   current,
   editor = false,
+  away = false,
 }: {
+  /** Shown away from the Editor: the per-piece exports say which piece or project they act on. */
+  away?: boolean;
   /** A piece or project is open in the editor: Settings and Material head the menu (user 2026-12-07). */
   editor?: boolean;
   onNew: () => void;
@@ -57,8 +58,6 @@ export function MoreMenu({
   /** The page the menu leads to that is open now (audit F-29): the menu and its item are marked as current. */
   current?: 'info' | 'optimizer';
 }) {
-  const [catalogFinder, setCatalogFinder] = useCatalogFinder();
-  const [drawerGroups, setDrawerGroups] = useDrawerGroups();
   const theme = useTheme();
   // Settings and Material open their drawer group when the selection offers it, else their dialogs (ADR-313).
   const { offered } = useDrawerGroupState();
@@ -261,6 +260,11 @@ export function MoreMenu({
             {t('Files')}
           </p>
           <div role="group" aria-labelledby="menu-files">
+            {away && (
+              <p className="menu-head named">
+                {t('For “{name}”', { name: tr(inProject ? project.name : design.name) })}
+              </p>
+            )}
             {inProject ? (
               <button
                 type="button"
@@ -360,6 +364,7 @@ export function MoreMenu({
               <Icon name="copy" />
               {t('Copy code')} <small>{t('a code or link to open on another device')}</small>
             </button>
+            {away && <span className="menu-sep" aria-hidden="true" />}
             <label className="menu-file">
               <Icon name="upload" />
               {t('Import a file')} <small>{t('design, project or project template')}</small>
@@ -397,33 +402,6 @@ export function MoreMenu({
               </button>
             </>
           )}
-          <span className="menu-sep" aria-hidden="true" />
-          {/* The catalog finder, a preview behind a device flag (ADR-291). */}
-          <button
-            type="button"
-            aria-pressed={catalogFinder}
-            onClick={run(() => setCatalogFinder(!catalogFinder))}
-          >
-            <Icon name="search" />
-            {t('Catalog finder (preview)')}{' '}
-            <small>
-              {catalogFinder ? t('on: search and filters') : t('off: the grouped catalog')}
-            </small>
-          </button>
-          {/* Drawer groups (ADR-313), on by default; off gives the full drawer back. */}
-          <button
-            type="button"
-            aria-pressed={drawerGroups}
-            onClick={run(() => setDrawerGroups(!drawerGroups))}
-          >
-            <Icon name="sliders" />
-            {t('Drawer groups')}{' '}
-            <small>
-              {drawerGroups
-                ? t('on: one kind of change at a time')
-                : t('off: every control in the drawer')}
-            </small>
-          </button>
           <span className="menu-sep" aria-hidden="true" />
           {/* The account and the theme, moved here from the top bar (user 2026-12-07). */}
           <AccountButton inMenu onPicked={() => close(true)} />

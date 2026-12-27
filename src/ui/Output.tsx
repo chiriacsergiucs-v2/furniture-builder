@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   areaM2,
   bandMetersFromRows,
@@ -111,6 +111,59 @@ export function Output() {
   );
 }
 
+/** The next step of an empty result: the editor opens the piece list. */
+function AddPieceButton() {
+  return (
+    <button type="button" className="btn primary" onClick={() => useUi.getState().askAddPiece()}>
+      <Icon name="plus" className="sm" />
+      {t('Add a piece')}
+    </button>
+  );
+}
+
+/** The less used exports behind one button; Escape, a pick or a click outside closes it. */
+function ExportMenu({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (ref.current?.open && !ref.current.contains(e.target as Node))
+        ref.current.removeAttribute('open');
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+  const close = () => {
+    ref.current?.removeAttribute('open');
+    ref.current?.querySelector('summary')?.focus();
+  };
+  return (
+    <details
+      className="menu export-menu"
+      ref={ref}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !ref.current?.open) return;
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      }}
+    >
+      <summary className="btn outline">
+        <Icon name="upload" />
+        {t('Export')}
+        <Icon name="chevron-down" className="sm" />
+      </summary>
+      <div
+        className="menu-items"
+        onClick={(e) => {
+          if ((e.target as Element).closest('button')) close();
+        }}
+      >
+        {children}
+      </div>
+    </details>
+  );
+}
+
 function Parts() {
   const view = useView();
   const project = useDesign((s) => s.project);
@@ -186,7 +239,8 @@ function Parts() {
       <div className="parts">
         <div className="empty center">
           <Icon name="project" />
-          <p>{t('Add pieces under Compose to see their parts.')}</p>
+          <p>{t('Add a piece to see its parts.')}</p>
+          {!readOnly && <AddPieceButton />}
         </div>
       </div>
     );
@@ -220,62 +274,64 @@ function Parts() {
           type="button"
           className="btn outline"
           disabled={blocked}
-          title={
-            why ??
-            t('Download the parts as a Regency cutting order (xlsx, Regency template columns)')
-          }
-          onClick={() =>
-            download(
-              `${fileName(view.title)}-regency.xlsx`,
-              regencyOrderXlsx(
-                view.cutRows,
-                view.mode === 'project' && project
-                  ? printPieceNames(project.items.map((i) => i.design))
-                  : undefined,
-              ),
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            )
-          }
-        >
-          <Icon name="download" />
-          {t('Regency order')}
-        </button>
-        <button
-          type="button"
-          className="btn outline"
-          disabled={blocked}
           title={why ?? t('Print the cutting sheet (in the print language, A4) or save it as PDF')}
           onClick={() => setPrinting(true)}
         >
           <Icon name="printer" />
           {t('Print')}
         </button>
-        <button
-          type="button"
-          className="btn outline"
-          disabled={blocked}
-          title={
-            why ??
-            t('Print one page for your client: a picture, the pieces and the estimated price')
-          }
-          onClick={() =>
-            // The last render of this session, else a still of the open 3D view, else the front view (ADR-206).
-            printWith('client', { client: render ?? captureStill() })
-          }
-        >
-          <Icon name="printer" />
-          {t('Client sheet')}
-        </button>
-        {/* Render lives beside Client sheet, whose picture it makes (user 2026-12-07). */}
-        <button
-          type="button"
-          className="btn outline"
-          title={t('Render a photo-quality picture. Best on a laptop; a phone may be slow.')}
-          onClick={() => useUi.getState().setRenderOpen(true)}
-        >
-          <Icon name="camera" />
-          {t('Render')}
-        </button>
+        <ExportMenu>
+          <button
+            type="button"
+            className="btn outline"
+            disabled={blocked}
+            title={
+              why ??
+              t('Download the parts as a Regency cutting order (xlsx, Regency template columns)')
+            }
+            onClick={() =>
+              download(
+                `${fileName(view.title)}-regency.xlsx`,
+                regencyOrderXlsx(
+                  view.cutRows,
+                  view.mode === 'project' && project
+                    ? printPieceNames(project.items.map((i) => i.design))
+                    : undefined,
+                ),
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              )
+            }
+          >
+            <Icon name="download" />
+            {t('Regency order')}
+          </button>
+          <button
+            type="button"
+            className="btn outline"
+            disabled={blocked}
+            title={
+              why ??
+              t('Print one page for your client: a picture, the pieces and the estimated price')
+            }
+            onClick={() =>
+              // The last render of this session, else a still of the open 3D view, else the front view (ADR-206).
+              printWith('client', { client: render ?? captureStill() })
+            }
+          >
+            <Icon name="printer" />
+            {t('Client sheet')}
+          </button>
+          {/* Render lives beside Client sheet, whose picture it makes (user 2026-12-07). */}
+          <button
+            type="button"
+            className="btn outline"
+            title={t('Render a photo-quality picture. Best on a laptop; a phone may be slow.')}
+            onClick={() => useUi.getState().setRenderOpen(true)}
+          >
+            <Icon name="camera" />
+            {t('Render')}
+          </button>
+        </ExportMenu>
       </div>
       {blocked && (
         <p className="alert error blocked">
@@ -674,10 +730,11 @@ function Checks() {
   // An empty project has nothing to check yet: no "No problems found" over zero parts (G-059).
   if (!diags.length && view.mode === 'project' && !projectModel?.pieces.length)
     return (
-      <p className="empty center">
+      <div className="empty center">
         <Icon name="info" />
-        {t('Nothing to check yet. Add pieces under Compose.')}
-      </p>
+        <p>{t('Nothing to check yet. Add a piece first.')}</p>
+        <AddPieceButton />
+      </div>
     );
   if (!diags.length)
     return (
