@@ -1,7 +1,8 @@
 # ADR-324: Project templates keep worktop edges, groups and run-part products; inserting keeps zones, lists and seller items
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-26
+- Implemented: 2026-12-26
 - Depends on: ADR-011, ADR-060, ADR-073, ADR-097, ADR-123, ADR-206, ADR-209, ADR-210, ADR-307, ADR-323
 - Design: n/a
 
@@ -46,10 +47,10 @@ open project also drops its pieces' clearance zones (ADR-073), its definition li
 
 ## Done when
 
-- [ ] Saving a project with a worktop edge, a group and a run-part product gives a valid version 6 template; a template
+- [x] Saving a project with a worktop edge, a group and a run-part product gives a valid version 6 template; a template
       without them keeps its earlier version.
-- [ ] Each new field below version 6, an unknown ref and a key over an unknown piece are errors; versions 1 to 5 load.
-- [ ] A project made from the template has the three over its new piece ids and validates, also for a side-wall worktop.
-- [ ] Locks, own values, the library id and (with the room) back cut-outs survive save, create and insert.
-- [ ] Inserting a template adds its zones, definition lists, seller items, groups, edges and products; one Undo removes
+- [x] Each new field below version 6, an unknown ref and a key over an unknown piece are errors; versions 1 to 5 load.
+- [x] A project made from the template has the three over its new piece ids and validates, also for a side-wall worktop.
+- [x] Locks, own values, the library id and (with the room) back cut-outs survive save, create and insert.
+- [x] Inserting a template adds its zones, definition lists, seller items, groups, edges and products; one Undo removes
       them; a same-named list with other values joins under a numbered name.

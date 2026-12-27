@@ -345,3 +345,148 @@ describe('templates keep the rest of the project (ADR-324)', () => {
     expect(piece.backCuts).toBeUndefined();
   });
 });
+
+describe('ADR-324 Done-when: versions, errors, side walls, insert and undo', () => {
+  /** Two base units with a worktop edge, a run-part product, a group and a list of their own. */
+  function kept(rotationY: 0 | 90 = 0): Project {
+    const base = row('base-door', 'base-door');
+    // Turned a quarter, the second unit sits after the first along the side wall.
+    const items = base.items.map((i, n) =>
+      rotationY ? { ...i, rotationY, position: { x: 0, y: i.position.y, z: n * 600 } } : i,
+    );
+    const p: Project = { ...base, items };
+    const runParts = planRuns(p, { sides: rotationY === 90 }).parts;
+    const top = runPartKey(runParts.find((r) => r.kind === 'worktop')!);
+    return {
+      ...p,
+      runParts,
+      worktopEdges: [{ key: top, kind: 'rounded', size: 20 }],
+      runProducts: { [top]: { seller: 'regency', id: 'W-1', name: 'Worktop', per: 1 } },
+      groups: [{ id: 'g1', name: 'Run', itemIds: items.map((i) => i.id) }],
+    };
+  }
+
+  it('without the three a template keeps version 1; with them it is version 6', () => {
+    expect(templateFromProject(row('base-door'), 'Plain').schemaVersion).toBe(1);
+    expect(templateFromProject(kept(), 'Kept').schemaVersion).toBe(6);
+  });
+
+  it('refuses each field below version 6, unknown refs and keys over unknown pieces', () => {
+    const tpl = templateFromProject(kept(), 'Kept');
+    expect(validateProjectTemplate(tpl)).toEqual([]);
+    const { worktopEdges, groups, runProducts, ...rest } = tpl;
+    for (const field of [{ worktopEdges }, { groups }, { runProducts }])
+      expect(
+        validateProjectTemplate({ ...rest, ...field, schemaVersion: 5 }).length,
+      ).toBeGreaterThan(0);
+    const key = worktopEdges![0].key;
+    const gone = key.replace(tpl.items[0].ref, 'nope');
+    for (const bad of [
+      { ...tpl, worktopEdges: [{ ...worktopEdges![0], key: gone }] },
+      { ...tpl, groups: [{ name: 'Run', itemIds: [tpl.items[0].ref, 'nope'] }] },
+      { ...tpl, runProducts: { [gone]: runProducts![key] } },
+    ])
+      expect(validateProjectTemplate(bad).length).toBeGreaterThan(0);
+  });
+
+  it('keeps them for a worktop along a side wall', () => {
+    const p = projectFromTemplate(templateFromProject(kept(90), 'Side'));
+    expect(validateProject(p)).toEqual([]);
+    expect(p.worktopEdges).toHaveLength(1);
+    expect(p.runParts!.map(runPartKey)).toContain(p.worktopEdges![0].key);
+  });
+
+  it('an insert adds groups, edges and products, and one Undo removes them', () => {
+    st().openProject(row());
+    const before = st().project!;
+    const ids = st().insertTemplate(templateFromProject(kept(), 'Kept'));
+    const after = st().project!;
+    expect(after.groups).toEqual([{ id: expect.any(String), name: 'Run', itemIds: ids }]);
+    expect(after.worktopEdges).toHaveLength(1);
+    expect(Object.keys(after.runProducts ?? {})).toEqual([after.worktopEdges![0].key]);
+    st().undoProject();
+    expect(st().project!.items).toEqual(before.items);
+    expect(st().project!.groups ?? []).toEqual([]);
+    expect(st().project!.worktopEdges ?? []).toEqual([]);
+    expect(st().project!.runProducts ?? {}).toEqual({});
+  });
+
+  it('a list with a taken name and other values joins under a numbered name', () => {
+    const src = row('base-door');
+    const tpl = templateFromProject(
+      {
+        ...src,
+        items: [{ ...src.items[0], list: { id: 'l1' } }],
+        definitionLists: [{ id: 'l1', name: 'Oak', values: { plinthHeight: '100' } }],
+      },
+      'Listed',
+    );
+    const target: Project = {
+      ...row('base-door'),
+      definitionLists: [{ id: 'mine', name: 'Oak', values: { plinthHeight: '80' } }],
+    };
+    const res = insertTemplate(target, tpl);
+    expect(res.project.definitionLists!.map((l) => l.name)).toEqual(['Oak', 'Oak (2)']);
+  });
+
+  it('an insert keeps locks, own values and the library id', () => {
+    const src = row('base-door');
+    const tpl = templateFromProject(
+      {
+        ...src,
+        items: [
+          {
+            ...src.items[0],
+            locked: true,
+            sizeLocks: ['width'],
+            ref: { overrides: { plinthHeight: 100 } },
+            libraryId: 'lib-1',
+          },
+        ],
+      },
+      'Locked',
+    );
+    const res = insertTemplate(row('base-door'), tpl);
+    expect(res.project.items.find((i) => i.id === res.ids[0])).toMatchObject({
+      locked: true,
+      sizeLocks: ['width'],
+      ref: { overrides: { plinthHeight: 100 } },
+      libraryId: 'lib-1',
+    });
+  });
+
+  it('an insert keeps a back cut-out when the project’s room has the feature', () => {
+    const src = row('base-door');
+    const room = {
+      height: 2600,
+      outline: [
+        [0, 0],
+        [4000, 0],
+        [4000, 3000],
+        [0, 3000],
+      ] as [number, number][],
+      features: [
+        {
+          id: 'column',
+          kind: 'obstacle' as const,
+          label: 'Column',
+          wall: null,
+          from: 0,
+          x: 3000,
+          z: 2000,
+          width: 300,
+          depth: 300,
+          sill: 0,
+          height: 2500,
+        },
+      ],
+    };
+    const tpl = templateFromProject(
+      { ...src, room, items: [{ ...src.items[0], backCuts: ['column'] }] },
+      'Cut',
+      { includeRoom: true },
+    );
+    const res = insertTemplate({ ...row('base-door'), room }, tpl);
+    expect(res.project.items.find((i) => i.id === res.ids[0])!.backCuts).toEqual(['column']);
+  });
+});

@@ -15,7 +15,7 @@ const model = vi.hoisted(() => {
     RateLimitError,
   };
 });
-vi.mock('npm:@anthropic-ai/sdk@1.11.0', () => ({
+vi.mock('npm:@anthropic-ai/sdk@1.25.0', () => ({
   default: class {
     static APIError = model.APIError;
     static RateLimitError = model.RateLimitError;
