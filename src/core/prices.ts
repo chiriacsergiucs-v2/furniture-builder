@@ -3,7 +3,7 @@
  * (bani, cents) so sums are exact. A missing price is listed by name and the total is marked incomplete.
  */
 import { t } from '@furniture-builder/i18n';
-import { csvLines } from './csv';
+import { csvLines, csvSeparator } from './csv';
 import type { ShopLine, ShopUnit } from './shopping-types';
 import type { SellerPrice } from './sellers';
 import type { ProductRef } from './types';
@@ -221,8 +221,8 @@ export function csvCell(v: string | number): string {
   return /[",;\t\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-/** One `;` row into cells: quoted cells may hold `;` and `""`; a neutralising leading ' is removed again. */
-function splitRow(line: string): string[] {
+/** One row into cells: quoted cells may hold the separator and `""`; a neutralising leading ' is removed again. */
+function splitRow(line: string, sep: ';' | ','): string[] {
   const cells: string[] = [];
   let cur = '',
     q = false,
@@ -238,7 +238,7 @@ function splitRow(line: string): string[] {
     } else if (c === '"' && !cur.trim()) {
       q = quoted = true;
       cur = '';
-    } else if (c === ';') {
+    } else if (c === sep) {
       cells.push(quoted ? cur : cur.trim());
       cur = '';
       quoted = false;
@@ -273,16 +273,19 @@ export function parsePricesCsv(text: string): { prices: PriceEntry[]; problems: 
     problems: string[] = [];
   const lines = csvLines(text);
   let four: boolean | null = null;
+  // A spreadsheet may save the file with commas.
+  const sep = csvSeparator(lines[0] ?? '');
   lines.forEach((line, i) => {
-    if (i === 0 && /^kind;key;unit;price/i.test(line)) {
+    const cells = splitRow(line, sep);
+    const head = i === 0 ? cells.join(';').toLowerCase() : '';
+    if (head.startsWith('kind;key;unit;price')) {
       four = true;
       return;
     }
-    if (i === 0 && /^key;unit;price/i.test(line)) {
+    if (head.startsWith('key;unit;price')) {
       four = false;
       return;
     }
-    const cells = splitRow(line);
     const isFour =
       four ?? (cells.length >= 4 && (cells[0] in KIND_PREFIX || cells[0] === CURRENCY_ID));
     let id: string, unit: string, price: string;

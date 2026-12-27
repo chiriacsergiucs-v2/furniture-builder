@@ -9,8 +9,9 @@
  *
  * `priceChanges()` is also exported for tests.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { readCatalog } from './catalog-file.ts';
 
 /** At most this many changed lines are listed. */
 export const MAX_LINES = 50;
@@ -90,8 +91,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('usage: node tools/sellers/price-changes.mjs <previous> <new> [out.md]');
     process.exit(1);
   }
-  const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
-  const md = priceChanges(read(prevPath), read(nextPath));
+  const md = priceChanges(readCatalog(prevPath), readCatalog(nextPath));
   if (outPath) writeFileSync(outPath, md);
   else process.stdout.write(md);
 }

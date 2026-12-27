@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import type { PriceEntry } from '../core/prices';
 import { deletePrice, listPrices, savePrice } from '../persist/db';
+import { onSavedTable } from './onSavedTable';
 
 interface PriceStore {
   prices: PriceEntry[];
@@ -56,3 +57,8 @@ export const usePrices = create<PriceStore>((set, get) => ({
     );
   },
 }));
+
+// A restore writes prices directly: a list already read follows it.
+onSavedTable('prices', async () => {
+  if (usePrices.getState().state === 'ready') await usePrices.getState().reload();
+});

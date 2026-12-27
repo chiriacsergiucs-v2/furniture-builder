@@ -1,4 +1,5 @@
 // The 3D view's scene parts: panels, room, models, handles, overlays and the ⋯ menu (ADR-014): moved out of Viewer3D.tsx unchanged (cleanup audit 2026-11-09, item 13).
+import { itemIdOf } from '../core/nodeId';
 import { invalidate, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { ContactShadows, Html, Line, OrbitControls } from '@react-three/drei';
 import {
@@ -1509,7 +1510,7 @@ export function Panels({
           const selected =
             !plain &&
             (view.mode === 'project'
-              ? !preview && selectedIds.includes(p.nodeId.split(':')[0])
+              ? !preview && selectedIds.includes(itemIdOf(p.nodeId))
               : selectedId === null || p.nodeId === selectedId);
           const lit = !plain && hl.has(p.id);
           const faded = isFaded(p);
@@ -1565,11 +1566,11 @@ export function Panels({
             const at = hitToMm(e.point, built.get(p.id), exploded);
             const n = e.nativeEvent;
             if (view.mode === 'project' && (multi || n.shiftKey || n.ctrlKey || n.metaKey))
-              toggleItem(p.nodeId.split(':')[0]);
-            else if (view.mode === 'project') tapItem(p.nodeId.split(':')[0], at);
+              toggleItem(itemIdOf(p.nodeId));
+            else if (view.mode === 'project') tapItem(itemIdOf(p.nodeId), at);
             else tapPiece(at.x, at.y, false, useUi.getState().enteredId);
           };
-          const onDown = (e: ThreeEvent<PointerEvent>) => drag.press(e, p.nodeId.split(':')[0]);
+          const onDown = (e: ThreeEvent<PointerEvent>) => drag.press(e, itemIdOf(p.nodeId));
           // A board with a picture has its own texture coordinates; a plain box shares its size's geometry.
           // A mesh never switches between the two (keyed apart): a removed geometry prop would reset it.
           const box = map && img ? null : boxFor(b);

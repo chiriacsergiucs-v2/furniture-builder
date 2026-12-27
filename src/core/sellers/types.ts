@@ -1,7 +1,7 @@
 /**
  * ADR-161: the seller-agnostic product catalog the app bundles. Each seller's export is converted to this shape by
  * its own script (`tools/sellers/<seller>.mjs`); only values the seller states are kept (ADR-010). Short keys keep
- * the bundled file small.
+ * the bundled file small; the file itself holds the products by field (`codec.ts`).
  */
 
 /** What a product is to the app; the seller's own category stays in `c`. */

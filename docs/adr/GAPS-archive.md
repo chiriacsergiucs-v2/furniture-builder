@@ -6516,6 +6516,15 @@ highest id in either file.
 - Questions: Should a backup sent to another app ever count?
 - Suggested pick: Count only Save to this phone
 
+### G-754: Clean-up choices that need the owner
+
+- Status: Done (N637; the rest, dependency majors and three 0.188, is G-737)
+- Origin: Audit 2026-12-26
+- Missing: Built (N637): stepper wizard, one-off scripts and screenshots deleted. Left: dependency majors and three 0.188
+- Request: Not a quote: found by the fix-and-clean run of 2026-12-26
+- Questions: Retire the old wizard? Delete the scripts and screenshots?
+- Suggested pick: Retire the stepper wizard; delete the one-off scripts
+
 ### G-756: Dependency update checks
 
 - Status: Done (N642: .github/dependabot.yml for github-actions and gradle; pnpm stays 12.30.1)

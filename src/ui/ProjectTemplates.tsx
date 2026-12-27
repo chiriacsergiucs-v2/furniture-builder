@@ -19,6 +19,7 @@ import { RowButton, Toggle } from './controls';
 import { Icon } from './icons';
 import { t } from '@furniture-builder/i18n';
 import { saveFile } from '../shared/platform';
+import { confirmLeaveTemplate } from './leaveTemplate';
 
 /** A failed write keeps the name and room choice available for retry (ADR-200). */
 function TemplateNameDialog({
@@ -388,6 +389,7 @@ export function ProjectTemplateList({
           onClose={() => choose(null)}
           onSave={async (name) => {
             if (action.kind === 'create') {
+              if (!(await confirmLeaveTemplate())) return;
               const project = {
                 ...(created.current ?? projectFromTemplate(action.template, name)),
                 name,

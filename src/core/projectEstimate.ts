@@ -16,7 +16,13 @@ import { sinkList } from './projectRuns';
 import { type Project } from './projectDoc';
 import { type ProjectModel } from './projectModel';
 import { projectSellerChoices } from './sellers/choices';
-import { shoppingList, worktopJointList, type ShopLine } from './shopping';
+import {
+  pricedRunPanels,
+  shoppingList,
+  withoutRunParts,
+  worktopJointList,
+  type ShopLine,
+} from './shopping';
 
 interface ProjectEstimate {
   lines: ShopLine[];
@@ -35,12 +41,16 @@ export function projectEstimate(
   sheets?: Map<string, number> | null,
 ): ProjectEstimate {
   const rows = projectCutlist(project);
+  const runPriced = runPricedKeys(project.runProducts, seller);
   let counts = sheets;
   if (counts === undefined) {
     counts = sheetsToBuy(
-      projectNestingJobs(project, rows, pm.materials).map((job) =>
-        nest(job, { seed: 1, maxAttempts: 1 }),
-      ),
+      // Run parts bought as their product take no sheet (ADR-206, audit P1-10).
+      projectNestingJobs(
+        project,
+        withoutRunParts(rows, pricedRunPanels(project.runParts, project.runProducts, runPriced)),
+        pm.materials,
+      ).map((job) => nest(job, { seed: 1, maxAttempts: 1 })),
     );
   }
   const lines = shoppingList({
@@ -53,7 +63,7 @@ export function projectEstimate(
     worktopJoints: worktopJointList(project),
     diagnostics: pm.diagnostics,
     runProducts: project.runProducts,
-    runPriced: runPricedKeys(project.runProducts, seller),
+    runPriced,
     ...projectSellerChoices(project),
   });
   return { lines, est: estimate(lines, [...prices], seller) };

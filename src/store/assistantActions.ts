@@ -499,7 +499,6 @@ export const EXCLUDED: Record<string, string> = {
   replaceDesign: 'replaces the whole document',
   updateProject: 'replaces the whole project (a function argument)',
   restoreProjectTo: 'restores a saved version',
-  takeSessionBase: 'internal (versions)',
   markPristine: 'internal (start-up autosave, MU-12)',
   transact: 'internal (undo grouping)',
   editTemplateVariant: 'catalog template writes',

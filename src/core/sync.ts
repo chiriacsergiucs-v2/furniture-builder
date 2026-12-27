@@ -158,3 +158,16 @@ export interface EditorHooks {
   /** The pulled version is stored: show it. False when an edit arrived meanwhile. */
   pulled(table: LocalTable, id: string, body: unknown, rowHash: string): boolean;
 }
+
+export interface SyncStatus {
+  state: 'idle' | 'syncing' | 'offline' | 'error';
+  /** Items saved here and not yet in the account. */
+  waiting: number;
+  conflicts: string[];
+  lastSyncAt?: string;
+  error?: string;
+  /** Per saved item (`table:id`), its badge. */
+  items: Record<string, ItemSyncState>;
+  /** Account records not on this device (ADR-137 "In your account"). */
+  elsewhere: RemoteRecord[];
+}

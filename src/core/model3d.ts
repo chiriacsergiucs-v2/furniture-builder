@@ -9,7 +9,7 @@ import { clamp } from './clamp';
 import { overlaps } from './geometry';
 import type { Box, Diagnostic, Mm } from './types';
 import { isObj, isInt } from './guards';
-import { sniffPictureType } from './surface';
+import { base64ToBytes, MAX_IMAGE_PIXELS, pictureHeaderSize, sniffPictureType } from './surface';
 
 /** Default limits (ADR-076, open question: the user may change them). */
 export const MODEL_LIMITS = { bytes: 30 * 1024 * 1024, triangles: 500_000 } as const;
@@ -208,6 +208,7 @@ type GltfCheck =
 const MB = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 const GLB_MAGIC = 0x46546c67; // 'glTF'
 const JSON_CHUNK = 0x4e4f534a; // 'JSON'
+const BIN_CHUNK = 0x004e4942; // 'BIN'
 /** Extensions that need a decoder fetched from elsewhere: refused, so nothing is ever downloaded (ADR-002). */
 const NEEDS_DECODER: Record<string, string> = {
   KHR_draco_mesh_compression: t('Draco compression'),
@@ -292,6 +293,47 @@ function externalUris(json: Record<string, unknown>): string[] {
   );
 }
 
+/** The bytes of a `data:` URI as the loader's fetch reads it; undefined when it cannot be read. */
+function dataUriBytes(uri: unknown): Uint8Array | undefined {
+  if (typeof uri !== 'string') return undefined;
+  const comma = uri.indexOf(',');
+  if (comma < 0) return undefined;
+  const body = uri
+    .slice(comma + 1)
+    .replace(/%([0-9a-f]{2})/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
+  try {
+    return /;\s*base64\s*$/i.test(uri.slice(0, comma))
+      ? new Uint8Array(base64ToBytes(body))
+      : Uint8Array.from(body, (c) => c.charCodeAt(0));
+  } catch {
+    return undefined;
+  }
+}
+
+/** Whether an embedded picture's header declares more pixels than may be decoded (`bin` = the GLB's binary chunk). */
+function hasHugeImage(json: Record<string, unknown>, bin: Uint8Array | undefined): boolean {
+  const views = arr(json.bufferViews);
+  const buffers = arr(json.buffers);
+  const read = new Map<number, Uint8Array | undefined>();
+  return arr(json.images).some((image) => {
+    if (!isObj(image)) return false;
+    let data = dataUriBytes(image.uri);
+    const view = typeof image.bufferView === 'number' ? views[image.bufferView] : undefined;
+    if (!data && isObj(view) && typeof view.buffer === 'number') {
+      const n = view.buffer;
+      const buffer = buffers[n];
+      if (!read.has(n))
+        read.set(n, isObj(buffer) && buffer.uri !== undefined ? dataUriBytes(buffer.uri) : bin);
+      const from = typeof view.byteOffset === 'number' ? view.byteOffset : 0;
+      if (typeof view.byteLength === 'number')
+        data = read.get(n)?.subarray(from, from + view.byteLength);
+    }
+    if (!data) return false;
+    const size = pictureHeaderSize(data.slice().buffer);
+    return !!size && size.w * size.h > MAX_IMAGE_PIXELS;
+  });
+}
+
 /**
  * Checks a file the user picked before any parser reads it (ADR-076): GLB or glTF 2.0, within the size and triangle
  * limits, every buffer and image inside the file, no decoder that would have to be downloaded. Never throws.
@@ -315,6 +357,7 @@ export function checkGltf(
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const glb = bytes.byteLength >= 12 && view.getUint32(0, true) === GLB_MAGIC;
   let json: unknown;
+  let bin: Uint8Array | undefined;
   try {
     if (glb) {
       if (view.getUint32(4, true) !== 2)
@@ -324,6 +367,9 @@ export function checkGltf(
       const len = view.getUint32(12, true);
       if (20 + len > bytes.byteLength) return no(t('{file} is cut short.', { file: fileName }));
       json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + len)));
+      const at = 20 + len;
+      if (at + 8 <= bytes.byteLength && view.getUint32(at + 4, true) === BIN_CHUNK)
+        bin = bytes.subarray(at + 8, at + 8 + view.getUint32(at, true));
     } else {
       if (!/\.gltf$/i.test(fileName) && !/\.glb$/i.test(fileName))
         return no(t('{file} is not a .glb or .gltf file.', { file: fileName }));
@@ -366,6 +412,13 @@ export function checkGltf(
   if (declared > elementLimit)
     return no(
       t('{file} declares more data than a model within the limits needs.', { file: fileName }),
+    );
+  if (hasHugeImage(json, bin))
+    return no(
+      t('{name} has too many pixels; the limit is {n} million.', {
+        name: fileName,
+        n: MAX_IMAGE_PIXELS / 1_000_000,
+      }),
     );
   const triangles = countTriangles(json);
   if (triangles > limits.triangles)

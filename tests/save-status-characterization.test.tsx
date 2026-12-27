@@ -28,7 +28,6 @@ vi.mock('../src/store/libraryStore', async (orig) => ({
   ...(await orig<typeof import('../src/store/libraryStore')>()),
   ...lib,
 }));
-vi.mock('../src/store/versions', () => ({ keepSessionVersion: vi.fn(async () => null) }));
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const initial = useDesign.getState();

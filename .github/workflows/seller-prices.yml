@@ -63,7 +63,7 @@ jobs:
             exit 0
           fi
           date="$(node -e "console.log(JSON.parse(require('fs').readFileSync('src/core/sellers/regency.json','utf8')).extracted)")"
-          count="$(node -e "console.log(JSON.parse(require('fs').readFileSync('src/core/sellers/regency.json','utf8')).products.length)")"
+          count="$(node -e "console.log(JSON.parse(require('fs').readFileSync('src/core/sellers/regency.json','utf8')).count)")"
           branch="seller-prices-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -32,8 +32,8 @@ export const ru_viewer = {
   'Rendering needs WebGL 2 on this device': 'Для рендера на этом устройстве нужен WebGL 2',
   'Renders what the 3D view shows, with realistic light. Best on a laptop; a phone may be slow. The picture stays on this device.':
     'Рендерит то, что показывает 3D-вид, с реалистичным светом. Лучше всего на ноутбуке; на телефоне может быть медленно. Картинка остаётся на этом устройстве.',
-  'Rendering… {n} / {total} samples': 'Рендер… {n} / {total} проходов',
-  'Done: {n} samples': 'Готово: {n} проходов',
+  'Rendering… {n} / {total} samples': 'Рендер… проходы: {n} / {total}',
+  'Done: {n} samples': 'Готово: {n} {n|проход|прохода|проходов}',
   'Open the 3D view first.': 'Сначала откройте 3D-вид.',
   'The render failed.': 'Не удалось выполнить рендер.',
 
@@ -222,8 +222,8 @@ export const ru_viewer = {
   'Hidden nodes left out: {n}.': 'Не включено скрытых узлов: {n}.',
   'The edited file did not pass the check: {problem}':
     'Изменённый файл не прошёл проверку: {problem}',
-  'The edited file could not be written: {message}':
-    'Не удалось записать изменённый файл: {message}',
+  'The edited file could not be written. Try “Download edited .glb” again; if it fails again, close the editor and repeat the edit.':
+    'Не удалось записать изменённый файл. Нажмите «Скачать изменённый .glb» ещё раз; если снова не получится, закройте редактор и повторите правку.',
   '{n} triangles': 'треугольников: {n}',
   '{name} (3D model), {w} by {d} mm': '{name} (3D-модель), {w} на {d} мм',
   '{name} (3D model), {w} wide, {h} high': '{name} (3D-модель), ширина {w}, высота {h}',

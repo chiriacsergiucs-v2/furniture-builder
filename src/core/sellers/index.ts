@@ -12,6 +12,7 @@ import type {
   ProductRef,
 } from '../types';
 import { MAKER_WORDS } from '../materials';
+import { decodeCatalog, type CatalogFile } from './codec';
 import type { ProductKind, SellerCatalog, SellerProduct } from './types';
 
 export type { SellerCatalog, SellerProduct } from './types';
@@ -26,7 +27,7 @@ let loading: Promise<SellerCatalog[]> | null = null;
 /** Loads (once) and returns every seller catalog. */
 export function loadSellerCatalogs(): Promise<SellerCatalog[]> {
   loading ??= Promise.all(
-    SOURCES.map((s) => s.load().then((t) => JSON.parse(t) as SellerCatalog)),
+    SOURCES.map((s) => s.load().then((t) => decodeCatalog(JSON.parse(t) as CatalogFile))),
   ).catch((e) => {
     loading = null;
     throw e;

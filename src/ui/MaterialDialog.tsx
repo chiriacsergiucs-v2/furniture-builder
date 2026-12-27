@@ -75,7 +75,7 @@ function partRows(d: Design) {
     const name = n > 1 ? `${tr(p.label)} (${n})` : tr(p.label);
     return {
       id: p.id,
-      label: m ? `${name} — ${tr(m.name)}, ${m.thickness} mm` : name,
+      label: m ? `${name} — ${t('{name}, {t} mm', { name: tr(m.name), t: m.thickness })}` : name,
       materialId: p.materialId,
     };
   });
@@ -203,7 +203,10 @@ export function MaterialFields() {
     // The item's run parts follow its own parts in the Part list.
     const runs = runPartsOf(project, new Set([itemId])).map((rp) => ({
       id: `run:${rp.id}`,
-      label: `${t('Run: {part}', { part: tr(rp.label) })} — ${tr(rp.material.name)}, ${rp.material.thickness} mm`,
+      label: `${t('Run: {part}', { part: tr(rp.label) })} — ${t('{name}, {t} mm', {
+        name: tr(rp.material.name),
+        t: rp.material.thickness,
+      })}`,
       materialId: '',
       material: rp.material,
     }));

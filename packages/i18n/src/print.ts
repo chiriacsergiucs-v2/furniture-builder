@@ -7,16 +7,34 @@
  */
 import { format, type Params } from './index';
 import type * as Tables from './print-text';
+import type * as Names from './ru/data-catalog';
 
 export { WARNING_RO } from './warning-text';
 
 type PrintTables = typeof Tables;
 /** Kept on the global object so every copy of this module (tests load the app again per render) shares one load. */
-const shared = globalThis as { __fbPrintTables?: PrintTables };
+const shared = globalThis as {
+  __fbPrintTables?: PrintTables;
+  __fbPrintNames?: (typeof Names)['data_catalog'];
+};
 
-/** Load the Russian and English print tables once; Romanian needs none. */
+/**
+ * Load the Russian and English print tables once, with the catalog's Russian names (a part of the lazy Russian
+ * dictionary, `ruCatalogName`); Romanian needs none.
+ */
 export async function loadPrintTables(): Promise<void> {
-  shared.__fbPrintTables ??= await import('./print-text');
+  const [tables, names] = await Promise.all([
+    shared.__fbPrintTables ?? import('./print-text'),
+    shared.__fbPrintNames ?? import('./ru/data-catalog').then((m) => m.data_catalog),
+  ]);
+  shared.__fbPrintTables ??= tables;
+  shared.__fbPrintNames ??= names;
+}
+
+/** A catalog text's Russian name, whatever the UI language; needs `loadPrintTables()` first, as `pt` does. */
+export function ruCatalogName(name: string): string | undefined {
+  if (!shared.__fbPrintNames) throw new Error('print names not loaded (loadPrintTables)');
+  return shared.__fbPrintNames[name];
 }
 
 export type PrintLang = 'ro' | 'ru' | 'en';

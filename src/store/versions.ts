@@ -18,17 +18,9 @@ export async function saveVersionNow(database?: Database): Promise<ProjectVersio
 }
 
 /**
- * The project as it was opened, kept once per editing session at its first change (G-155). Projects opened empty
- * (nothing to go back to) are not kept.
+ * The version that keeps `base`, the project as it was opened; null when there is nothing to go back to. The autosave
+ * stores it once per editing session, at the first change (G-155).
  */
-export async function keepSessionVersion(database?: Database): Promise<ProjectVersion | null> {
-  const base = useDesign.getState().takeSessionBase();
-  const v = base && sessionVersion(base);
-  if (v) await saveProjectVersion(v, database);
-  return v;
-}
-
-/** The version that keeps `base`, the project as it was opened; null when there is nothing to go back to. */
 export const sessionVersion = (base: Project): ProjectVersion | null =>
   base.items.length || base.room || base.models?.length ? makeVersion(base, 'session') : null;
 

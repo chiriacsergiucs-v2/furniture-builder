@@ -87,6 +87,24 @@ describe('layer boundaries (ADR-219)', () => {
     expect(hits).toEqual([]);
   });
 
+  // ADR-322 (audit A-ARCH-3): the web build ships none of the Android app, so only a dynamic import reaches it.
+  it('nothing outside src/android statically imports the Android app or its bridge', () => {
+    const android = (file: string, text: string) =>
+      specifiers(text.replace(/\bimport\s*\(/g, 'dynamic(')).filter((s) => {
+        const target = s.startsWith('.') ? posix.normalize(posix.join(posix.dirname(file), s)) : s;
+        return /^src\/android(\/|$)|^@furniture-builder\/android-bridge(\/|$)/.test(target);
+      });
+    const hits = SOURCES.filter((s) => !s.file.startsWith('src/android/')).flatMap(
+      ({ file, text }) => android(file, text).map((s) => `${file} → ${s}`),
+    );
+    expect(hits).toEqual([]);
+    expect(android('src/ui/a.tsx', "import { a } from '../android/start';")).toHaveLength(1);
+    expect(android('src/main.tsx', "import '@furniture-builder/android-bridge';\n")).toHaveLength(
+      1,
+    );
+    expect(android('src/main.tsx', "await import('./android/start');")).toEqual([]);
+  });
+
   it('import.meta.glob only in the data loaders', () => {
     const hits = SOURCES.filter(({ file, text }) => GLOB.test(text) && !RAW_ALLOWED.test(file));
     expect(hits.map((h) => h.file)).toEqual([]);

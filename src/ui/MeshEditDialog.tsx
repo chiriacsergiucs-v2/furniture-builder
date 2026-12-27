@@ -188,12 +188,12 @@ function Editor({ model, session, scene }: { model: StoredModel; session: Sessio
       if (!(await saveFile(file, bytes, 'model/gltf-binary'))) return;
       setNote({ ok: true, text: t('Download started: {name}.', { name: file }) });
       setLost(left);
-    } catch (e) {
+    } catch {
       setNote({
         ok: false,
-        text: t('The edited file could not be written: {message}', {
-          message: e instanceof Error ? e.message : String(e),
-        }),
+        text: t(
+          'The edited file could not be written. Try “Download edited .glb” again; if it fails again, close the editor and repeat the edit.',
+        ),
       });
     }
   };

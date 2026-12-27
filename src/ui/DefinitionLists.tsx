@@ -6,7 +6,7 @@ import { materialKey, type DefinitionList, type ProjectItem } from '../core/proj
 import { SETTING_LABEL, type SettingKey } from '../core/projectSettings';
 import type { FrontStyle, Material } from '../core/types';
 import { evaluatedText, evaluateVariables } from '../core/variables';
-import { useDesign } from '../store/designStore';
+import { clearNotice, useDesign } from '../store/designStore';
 import { askConfirm } from './Confirm';
 import { HANDLES, handleValue } from './handleChoices';
 import { InfoTip, MmField, Select, Toggle } from './controls';
@@ -55,7 +55,7 @@ function ListCard({ list }: { list: DefinitionList }) {
   const s = list.settings ?? {};
   const boards = boardChoices(project, null);
   const apply = (key: SettingKey, value: Parameters<typeof setSetting>[2]) => {
-    useDesign.setState({ notice: null });
+    clearNotice();
     const applied = setSetting(list.id, key, value);
     const refused = useDesign.getState().notice;
     if (refused) return setMsg(refused);

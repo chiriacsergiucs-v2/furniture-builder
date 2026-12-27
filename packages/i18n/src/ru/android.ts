@@ -18,6 +18,8 @@ export const ru_android = {
     'Не удалось открыть то, что прислало другое приложение.',
   '{name} is too large to open this way. Restore it in More › Saved data and backup, with Restore a .zip.':
     'Файл {name} слишком велик, чтобы открыть его так. Восстановите его: Ещё › Сохранённые данные и резервная копия, «Восстановить из .zip».',
+  'Open {name}? It is saved on this device as a new copy.':
+    'Открыть {name}? Он сохранится на этом устройстве как новая копия.',
   '{name} is too large to open.': 'Файл {name} слишком велик, чтобы открыть его.',
   'Restore from {name}? What is saved here stays; other items are added beside it.':
     'Восстановить из {name}? Сохранённое здесь останется; другие элементы добавятся рядом.',

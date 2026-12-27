@@ -49,11 +49,14 @@ async function start(): Promise<void> {
   const android = import.meta.env.MODE === 'android' ? await import('./android/start') : null;
   await android?.startAndroid();
   const { App } = await import('./ui/App');
+  const { AppBoundary } = await import('./ui/LoadBoundary');
   const { startAutosave } = await import('./store/autosave');
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
-      {android && <android.AndroidLayer />}
+      <AppBoundary>
+        <App />
+        {android && <android.AndroidLayer />}
+      </AppBoundary>
     </StrictMode>,
   );
   // The start-up reopen and the autosave run once, beside the app, not inside a component (MU-12).

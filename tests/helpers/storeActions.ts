@@ -843,14 +843,6 @@ const PROJECT_ACTIONS: ActionCase[] = [
     noSequence: 'replaces the whole project (roadmap: what it does to the history was not read)',
   },
   {
-    action: 'takeSessionBase',
-    fixture: 'project',
-    run: () => {
-      st().moveItemBy(FX.a, 0, 100);
-      st().takeSessionBase();
-    },
-  },
-  {
     action: 'applyStyle',
     fixture: 'project',
     run: () => void st().applyStyle(FX.a, builtInStyles()[0], 'piece'),

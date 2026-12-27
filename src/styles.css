@@ -1562,7 +1562,7 @@ td.note {
   touch-action: none;
 }
 .three-canvas:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--link);
   outline-offset: -2px;
 }
 .no-3d {
@@ -2126,7 +2126,7 @@ td.note {
   background: var(--surface-2);
 }
 .piece-menu > button[aria-pressed='true'] {
-  color: var(--primary);
+  color: var(--link);
 }
 .piece-menu > button.danger {
   color: var(--error);
@@ -2711,7 +2711,7 @@ table.buy {
   width: 36px;
   height: 38px;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--r);
   background: none;
 }
@@ -3888,12 +3888,6 @@ button.tile:hover {
 .pairs dd {
   margin: 0;
 }
-.cites {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s-3);
-  font-size: var(--fs-xs);
-}
 .checks {
   list-style: none;
   margin: 0;
@@ -3934,39 +3928,6 @@ button.tile:hover {
     min-width: 14ch;
   }
 }
-/* Assessment dashboard (ADR-043 addendum) */
-.matrix {
-  max-width: 860px;
-}
-.matrix caption {
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
-.matrix th,
-.matrix td {
-  text-align: center;
-}
-.matrix tbody th {
-  text-align: left;
-  white-space: nowrap;
-}
-.ranked {
-  margin: 0;
-  padding-left: var(--s-5);
-  display: grid;
-  gap: var(--s-1);
-  font-size: var(--fs-sm);
-}
-.ranked .link {
-  text-align: left;
-  font-weight: 600;
-}
-.ranked .facts {
-  display: block;
-  color: var(--ink-2);
-  font-size: var(--fs-xs);
-}
-
 /* New-piece wizard (ADR-044/045) ------------------------------------------ */
 .wizard {
   display: grid;
@@ -6384,7 +6345,7 @@ p > .info-tip {
   transform: translate(-50%, -50%);
 }
 .straighten-handle[aria-pressed='true'] {
-  outline: 3px solid var(--primary);
+  outline: 3px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -6502,9 +6463,9 @@ p > .info-tip {
   margin-top: var(--s-3);
 }
 .gap-actions .btn[aria-pressed='true'] {
-  border-color: var(--primary);
+  border-color: var(--link);
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--link);
 }
 .gap-note {
   display: grid;
@@ -7553,6 +7514,13 @@ fieldset.group-locked {
   flex: none;
   color: var(--ink-3);
 }
+@media (pointer: coarse) {
+  .tree-chev {
+    width: 24px;
+    align-self: stretch;
+    align-items: center;
+  }
+}
 
 /* Hover preview and pinned space on the front view (ADR-269). */
 .el-hover,
@@ -8028,13 +7996,13 @@ fieldset.group-locked {
 }
 .finder-filters select.on,
 .chip-toggle.on {
-  border-color: var(--primary);
+  border-color: var(--link);
   background-color: var(--primary-soft);
 }
 .chip-toggle:focus-visible,
 .finder-filters select:focus-visible,
 .finder-tile:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 .catalog-page.finder .finder-count,
@@ -8411,6 +8379,7 @@ select,
 .mat-name,
 .catalog-toolbar .search,
 .gaps-toolbar .search,
+.start-from .search,
 .finder-filters select,
 .chip-toggle,
 .view-options > summary {

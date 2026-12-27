@@ -6,49 +6,54 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, WIDTHS } from './setup';
 
 // A small catalog: one board with a shipped picture (h), one without.
-vi.mock('../../src/core/sellers/regency.json?raw', () => ({
-  default: JSON.stringify({
-    id: 'regency',
-    name: 'Regency Company',
-    origin: 'https://regencycompany.ro',
-    imageBase: 'https://regencycompany.ro/media/',
-    hostedBase: 'sellers/regency/',
-    currency: 'RON',
-    priceNote: 'VAT included',
-    extracted: '2026-10-29',
-    products: [
-      {
-        id: '101',
-        n: 'Pal hosted blue, 2800 x 2070 x 18 mm',
-        k: 'board',
-        c: 'Pal',
-        p: 40000,
-        u: 'piece',
-        s: 'in',
-        t: 18,
-        l: 2800,
-        w: 2070,
-        x: '',
-        i: 'a/b/blue.jpg',
-        h: 1,
-      },
-      {
-        id: '102',
-        n: 'Pal remote red, 2800 x 2070 x 18 mm',
-        k: 'board',
-        c: 'Pal',
-        p: 40000,
-        u: 'piece',
-        s: 'in',
-        t: 18,
-        l: 2800,
-        w: 2070,
-        x: '',
-        i: 'a/b/red.jpg',
-      },
-    ],
-  }),
-}));
+vi.mock('../../src/core/sellers/regency.json?raw', async () => {
+  const { encodeCatalog } = await import('../../src/core/sellers/codec');
+  return {
+    default: JSON.stringify(
+      encodeCatalog({
+        id: 'regency',
+        name: 'Regency Company',
+        origin: 'https://regencycompany.ro',
+        imageBase: 'https://regencycompany.ro/media/',
+        hostedBase: 'sellers/regency/',
+        currency: 'RON',
+        priceNote: 'VAT included',
+        extracted: '2026-10-29',
+        products: [
+          {
+            id: '101',
+            n: 'Pal hosted blue, 2800 x 2070 x 18 mm',
+            k: 'board',
+            c: 'Pal',
+            p: 40000,
+            u: 'piece',
+            s: 'in',
+            t: 18,
+            l: 2800,
+            w: 2070,
+            x: '',
+            i: 'a/b/blue.jpg',
+            h: 1,
+          },
+          {
+            id: '102',
+            n: 'Pal remote red, 2800 x 2070 x 18 mm',
+            k: 'board',
+            c: 'Pal',
+            p: 40000,
+            u: 'piece',
+            s: 'in',
+            t: 18,
+            l: 2800,
+            w: 2070,
+            x: '',
+            i: 'a/b/red.jpg',
+          },
+        ],
+      }),
+    ),
+  };
+});
 // jsdom cannot decode pictures: the import stands in, returning the picture's average colour.
 vi.mock('../../src/persist/images', async (orig) => ({
   ...(await orig<typeof import('../../src/persist/images')>()),

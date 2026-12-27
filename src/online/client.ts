@@ -29,7 +29,10 @@ import {
   type ItemSyncState,
   type LocalItem,
   type LocalTable,
+  type SyncStatus,
 } from '../core/sync';
+
+export type { SyncStatus };
 import { sizeProblem } from '../core/sizeBudget';
 import { imageRowProblems, MAX_FILE_PICTURES } from '../core/surface';
 import { encodePicture } from '../persist/images';
@@ -88,18 +91,6 @@ export async function getBackend(): Promise<Backend> {
 
 // ---- Sync status, read by the account store (ADR-139) --------------------------------------------------------------
 
-export interface SyncStatus {
-  state: 'idle' | 'syncing' | 'offline' | 'error';
-  /** Items saved here and not yet in the account. */
-  waiting: number;
-  conflicts: string[];
-  lastSyncAt?: string;
-  error?: string;
-  /** Per saved item (`table:id`), its badge. */
-  items: Record<string, ItemSyncState>;
-  /** Account records not on this device (ADR-137 "In your account"). */
-  elsewhere: RemoteRecord[];
-}
 let status: SyncStatus = { state: 'idle', waiting: 0, conflicts: [], items: {}, elsewhere: [] };
 const statusListeners = new Set<(s: SyncStatus) => void>();
 export function onSyncStatus(l: (s: SyncStatus) => void): () => void {

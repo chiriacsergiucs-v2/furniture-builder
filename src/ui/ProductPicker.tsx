@@ -99,7 +99,7 @@ function sizesText(p: SellerProduct): string {
     return p.w && p.t ? t('{w} × {t} mm', { w: p.w, t: (p.t / 10).toString() }) : '';
   const s = [p.l, p.w, p.t].filter((v): v is number => v !== undefined);
   if (p.L) s.push(p.L);
-  return s.length ? `${s.join(' × ')} mm` : '';
+  return s.length ? t('{size} mm', { size: s.join(' × ') }) : '';
 }
 
 /**

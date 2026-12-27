@@ -574,6 +574,8 @@ export const useDesign = create<State>((rawSet, get) => {
     notice: null,
 
     load: (raw, opts) => {
+      // A template edit never stays set over another document (audit A-UI-1); the UI asks first (`leaveTemplate.ts`).
+      get().finishTemplateEdit(false);
       const d = upgradeDesign(raw);
       set({
         design: d,
@@ -628,6 +630,8 @@ export const useDesign = create<State>((rawSet, get) => {
       set({ selectedId: next === undefined ? null : next });
     },
     openProject: (raw) => {
+      // As `load`: an open template edit ends without saving (audit A-UI-1).
+      get().finishTemplateEdit(false);
       // A piece-editor session of another project never undoes into this one (ADR-245).
       projectBeforeEdit = null;
       const p = resolvePlacements(raw);
@@ -1220,12 +1224,6 @@ export const useDesign = create<State>((rawSet, get) => {
       if (!p) return null;
       return commitProject({ ...next, id: p.id }, t('Restore a version'));
     },
-    takeSessionBase: () => {
-      const { sessionBase, project } = get();
-      if (!sessionBase || !project || project === sessionBase) return null;
-      set({ sessionBase: null });
-      return sessionBase;
-    },
     ...runActions(h),
     ...roomActions(h),
     unlockKit: () => {
@@ -1544,3 +1542,6 @@ export const useDesign = create<State>((rawSet, get) => {
     },
   };
 });
+
+/** Clear the notice, so one left by an earlier action is not read as the next action's refusal (ADR-244). */
+export const clearNotice = (): void => useDesign.setState({ notice: null });

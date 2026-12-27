@@ -245,6 +245,10 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
     const b = shadowOf(findFamily(fresh)!);
     b.family.name = 'Second chest';
     await user.upload(input, file([a, b]));
+    // The first replaces a built-in, so it is asked about too (audit A-SEC-6).
+    ask = await confirmDialog();
+    await user.click(within(ask).getByRole('button', { name: 'Use the imported one' }));
+    await within(await confirmDialog()).findByText(/“Second chest”/);
     ask = await confirmDialog();
     expect(within(ask).getByText(/“Second chest” is already edited on this device/)).toBeTruthy();
     await user.click(within(ask).getByRole('button', { name: 'Keep mine' }));

@@ -121,7 +121,7 @@ function UnusedLeftovers({ boards }: { boards: Material[] }) {
                   >
                     {boards.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {tr(m.name)}, {m.thickness} mm
+                        {t('{name}, {t} mm', { name: tr(m.name), t: m.thickness })}
                       </option>
                     ))}
                   </select>

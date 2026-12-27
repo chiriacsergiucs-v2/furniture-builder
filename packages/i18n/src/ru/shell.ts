@@ -2,6 +2,8 @@
 export const ru_shell = {
   // App shell
   'This part of the app could not be loaded.': 'Не удалось загрузить эту часть приложения.',
+  'The app stopped because of an error. Reload it to continue.':
+    'Приложение остановилось из-за ошибки. Перезагрузите его, чтобы продолжить.',
   Reload: 'Перезагрузить',
   '3D preview is not available in this browser. The front view and parts list still work.':
     '3D-просмотр недоступен в этом браузере. Вид спереди и список деталей по-прежнему работают.',
@@ -28,6 +30,10 @@ export const ru_shell = {
   'Save to template': 'Сохранить в шаблон',
   'Saved to the template on this device': 'Сохраняется в шаблон на этом устройстве',
   ' to template': ' в шаблон',
+  'You are editing a template. Leave it and drop the changes not saved to the template?':
+    'Вы редактируете шаблон. Выйти и отбросить изменения, не сохранённые в шаблон?',
+  'Leave and drop changes': 'Выйти без сохранения',
+  'Stay in the template': 'Остаться в шаблоне',
   'Back to project {name}': 'Назад к проекту {name}',
   'Changes to {name} stay in this project': 'Изменения в «{name}» остаются в этом проекте',
   'Changes to this piece stay in this project': 'Изменения этого изделия остаются в этом проекте',
@@ -375,7 +381,6 @@ export const ru_shell = {
   '{parts} parts · {sizes} different cut sizes · {pieces} pieces to cut':
     '{parts|# деталь|# детали|# деталей} · {sizes|# размер|# размера|# размеров} раскроя · {pieces|# заготовка|# заготовки|# заготовок}',
   '…and {n} more in the parts list after creating.': '…и ещё {n} в списке деталей после создания.',
-  Problems: 'Проблемы',
   Checks: 'Проверки',
   Preview: 'Предпросмотр',
   'Preview of {name}': 'Предпросмотр: {name}',

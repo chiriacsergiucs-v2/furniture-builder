@@ -28,6 +28,9 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
     if (!open || !project || !pm) return;
     let live = true;
     void (async () => {
+      // Never offer the pack, or show the message, of another project or an earlier state of this one.
+      setPack(null);
+      setMsg(null);
       let json: string;
       try {
         json = JSON.stringify(

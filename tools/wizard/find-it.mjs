@@ -226,7 +226,7 @@ for (const width of [1440, 375]) {
       width,
       `${t.label}: Review shows parts and checks`,
       (await wizard.getByRole('region', { name: 'Parts' }).isVisible()) &&
-        (await wizard.getByRole('region', { name: 'Problems' }).isVisible()),
+        (await wizard.getByRole('region', { name: 'Checks' }).isVisible()),
     );
     check(width, `${t.label}: no sideways scroll in the wizard`, await noSideScroll(page));
     if (n === 0) {

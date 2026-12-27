@@ -1,7 +1,7 @@
 name: Deploy assistant function
 # Deploys supabase/functions/assistant (ADR-239). Needs two repository secrets: SUPABASE_ACCESS_TOKEN (a Supabase
-# personal access token) and SUPABASE_PROJECT_REF (the project's reference id). Without either, the run prints a notice
-# and passes; nothing is deployed. ANTHROPIC_API_KEY stays a Supabase secret.
+# personal access token) and SUPABASE_PROJECT_REF (the project's reference id). Without either, the run passes with a
+# warning and the summary line "NOT deployed"; nothing is deployed. ANTHROPIC_API_KEY stays a Supabase secret.
 # It runs after every successful CI run of a push to main (audit A24-013) and deploys when the function differs from
 # the last deployed commit, so a change whose CI failed is deployed by a later green run (A26-02). The last deployed
 # commit is the newest successful GitHub deployment of the environment "assistant", recorded by this workflow.
@@ -72,7 +72,8 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
-            echo "::notice::SUPABASE_ACCESS_TOKEN or SUPABASE_PROJECT_REF is not set; the assistant function was not deployed."
+            echo "::warning::SUPABASE_ACCESS_TOKEN or SUPABASE_PROJECT_REF is not set; the assistant function was not deployed."
+            echo "Assistant function: NOT deployed (SUPABASE_ACCESS_TOKEN or SUPABASE_PROJECT_REF is not set)." >> "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"

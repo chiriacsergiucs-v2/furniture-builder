@@ -10,7 +10,7 @@ import {
 } from '../core/projectSettings';
 import type { FrontStyle } from '../core/types';
 import { t } from '@furniture-builder/i18n';
-import { useDesign } from '../store/designStore';
+import { clearNotice, useDesign } from '../store/designStore';
 import { HANDLES, handleValue } from './handleChoices';
 import { InfoTip, MmField, Select, Toggle } from './controls';
 import { Icon } from './icons';
@@ -31,7 +31,7 @@ export function ProjectSettingsPanel() {
   const s = project.settings ?? {};
   const apply = (key: SettingKey, value: Parameters<typeof set>[1]) => {
     // A notice left by an earlier action is not this one's refusal (ADR-244).
-    useDesign.setState({ notice: null });
+    clearNotice();
     const applied = set(key, value);
     // Refused because it would resize a size-locked piece (ADR-122): the store's notice says which.
     const refused = useDesign.getState().notice;

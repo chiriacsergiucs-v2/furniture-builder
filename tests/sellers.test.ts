@@ -21,6 +21,7 @@ import {
   type SellerCatalog,
   type SellerProduct,
 } from '../src/core/sellers';
+import { decodeCatalog, type CatalogFile } from '../src/core/sellers/codec';
 import {
   projectSellerChoices,
   projectWithHardwareProduct,
@@ -143,7 +144,9 @@ const CATS = [
 ];
 
 describe('bundled Regency catalog (converter output)', () => {
-  const data = JSON.parse(readFileSync('src/core/sellers/regency.json', 'utf8')) as SellerCatalog;
+  const data = decodeCatalog(
+    JSON.parse(readFileSync('src/core/sellers/regency.json', 'utf8')) as CatalogFile,
+  );
   it('keeps every product of the export with a kind, a unit and a whole price', () => {
     expect(data.products).toHaveLength(7495);
     expect(new Set(data.products.map((p) => p.id)).size).toBe(7495);

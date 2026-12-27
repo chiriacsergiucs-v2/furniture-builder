@@ -32,6 +32,11 @@ Runs in the browser, works offline, keeps everything on your device.
 Sizes are finished sizes; banded edges are marked L/W. Defaults: 4 mm saw cut, 10 mm sheet trim, PAL/HDF 2800 × 2070,
 MDF 2440 × 1220 (Materials). Hinge, pin and bracket counts are common guidance — the maker's datasheet decides.
 
+## Android app
+
+The same web app is also built as an Android app with Capacitor (ADR-322). How to build and check it:
+[docs/android/README.md](docs/android/README.md).
+
 ## Features
 
 Built features by area, with the ADRs that built them. Sources: the Information and guides page
@@ -508,7 +513,9 @@ request and is not part of CI.
 ## Layout
 
 ```
-packages      workspace packages: i18n (t, tr, pt and the text tables) and nesting (sheet placer and worker)
+packages      workspace packages: i18n (t, tr, pt and the text tables), nesting (sheet placer and worker) and
+              android-bridge (the only code that knows Capacitor)
+android       Gradle project of the Android app
 src/core      pure TypeScript model: geometry, generators, checks, cut list, the bridge to nesting, projects, rooms,
               wizard, print output, Fusion export, design document
 src/store     Zustand store: design, derived model, selection, undo/redo
@@ -517,6 +524,7 @@ src/online    opt-in accounts, account storage, share links, assistant client (d
 src/ui        React UI: front elevation, inspector, parts/hardware/checks, dialogs
 src/viewer    lazy three.js preview, render and AR
 src/shared    code the UI and the viewer both import
+src/android   the Android app's touch and device layer, loaded by the android build only
 supabase      backend functions (assistant) and setup
 tools         find-it acceptance scripts
 tests         core, fuzz and storage tests

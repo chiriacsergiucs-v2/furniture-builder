@@ -78,6 +78,7 @@ import { familyGlyph, templateGlyph } from './Templates';
 import { finderFamilies, finderRooms, finderTypes, NO_FILTER } from './catalogFinder';
 import { writeLocal } from '../persist/localPrefs';
 import { saveFile } from '../shared/platform';
+import { leavingTemplate } from './leaveTemplate';
 /**
  * Paging (N311). The catalog was 15 000 px (desktop) to 27 000 px (phone) tall because every card was in the page. A group
  * lists its first GROUP_PAGE families and each tap adds GROUP_STEP; a flat list (saved designs, a brand's decors and
@@ -182,8 +183,12 @@ export function CatalogPage({
       useDesign.getState().addPiece(d);
       // The piece is placed right away (P4); Compose shows it, as placing did.
       useUi.getState().setMode('compose');
-    } else useDesign.getState().load(d);
-    onDone();
+      onDone();
+    } else
+      leavingTemplate(() => {
+        useDesign.getState().load(d);
+        onDone();
+      });
   };
   const q = query.trim().toLowerCase();
   const shown = useMemo(
@@ -314,6 +319,27 @@ export function CatalogPage({
             {
               confirmLabel: t('Use the imported one'),
               cancelLabel: t('Keep mine'),
+              cancelFirst: true,
+            },
+          );
+          if (!use) {
+            kept++;
+            continue;
+          }
+        }
+        // One that replaces a built-in family not yet edited here is asked about too.
+        const shipped = tpl.shadows ? catalogFamilies.find((f) => f.id === tpl.shadows) : undefined;
+        if (shipped && !edited.length) {
+          const use = await askConfirm(
+            t(
+              '“{name}” in the file replaces the built-in template. Use it or keep the built-in one?',
+              {
+                name: tr(shipped.name),
+              },
+            ),
+            {
+              confirmLabel: t('Use the imported one'),
+              cancelLabel: t('Keep the built-in one'),
               cancelFirst: true,
             },
           );
@@ -460,10 +486,12 @@ export function CatalogPage({
           setEditing(null);
           if (m) setMsg(m);
         }}
-        onEditDesign={(tpl, vid) => {
-          useDesign.getState().editTemplateVariant(tpl, vid);
-          onDone();
-        }}
+        onEditDesign={(tpl, vid) =>
+          leavingTemplate(() => {
+            useDesign.getState().editTemplateVariant(tpl, vid);
+            onDone();
+          })
+        }
       />
     </>
   );

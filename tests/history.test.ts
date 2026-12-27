@@ -30,8 +30,9 @@ import {
   saveProject,
   saveProjectVersion,
 } from '../src/persist/db';
+import { flushAutosave, startAutosave } from '../src/store/autosave';
 import { useDesign } from '../src/store/designStore';
-import { keepSessionVersion, restoreVersion, saveVersionNow } from '../src/store/versions';
+import { restoreVersion, saveVersionNow } from '../src/store/versions';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 function run(ids: string[], name = 'Run'): Project {
@@ -278,15 +279,27 @@ describe('kept project versions (ADR-123, Dexie v10)', () => {
   });
 
   it('keeps the project as opened at its first change, once per session', async () => {
+    const settle = () => new Promise((r) => setTimeout(r, 20));
     const p = run(['base-door']);
-    s().openProject(p);
-    expect(await keepSessionVersion()).toBeNull();
-    s().moveItemBy(p.items[0].id, 10, 0);
-    const v = await keepSessionVersion();
-    expect(v?.kind).toBe('session');
-    expect(v?.project).toEqual(p);
-    s().moveItemBy(p.items[0].id, 10, 0);
-    expect(await keepSessionVersion()).toBeNull();
+    await saveProject(p);
+    const stop = startAutosave();
+    try {
+      await settle();
+      s().openProject(p);
+      await settle();
+      await flushAutosave();
+      expect(await listProjectVersions(p.id)).toEqual([]);
+      for (let i = 0; i < 2; i++) {
+        s().moveItemBy(p.items[0].id, 10, 0);
+        await settle();
+        await flushAutosave();
+        const kept = await listProjectVersions(p.id);
+        expect(kept.map((v) => v.kind)).toEqual(['session']);
+        expect(kept[0].project).toEqual(p);
+      }
+    } finally {
+      stop();
+    }
   });
 
   it('versions are removed only by Delete; unreadable rows are skipped and kept', async () => {
