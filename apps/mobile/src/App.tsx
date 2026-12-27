@@ -1,7 +1,7 @@
 // ADR-326: the first native screens (read only). Sizes and parts come from the shared model, never from this code.
 import { t } from '@furniture-builder/i18n';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { templates } from '../../../src/core/design';
 import { CutList } from './CutList';
@@ -37,6 +37,7 @@ export function App() {
 
   return (
     <SafeAreaProvider>
+      <StatusBar barStyle="dark-content" />
       <SafeAreaView style={styles.page}>
         <Text style={styles.title}>{tab === 'designs' ? names.designs : design.name}</Text>
         <View style={styles.body}>

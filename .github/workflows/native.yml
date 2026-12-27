@@ -107,12 +107,17 @@ jobs:
           xcrun simctl bootstatus "$device"
           xcrun simctl install "$device" apps/mobile/ios/build/Build/Products/Release-iphonesimulator/FurnitureBuilder.app
           app=io.github.chiriacsergiucsv2.furniturebuilder
-          xcrun simctl launch "$device" "$app"
+          xcrun simctl launch --stdout="$PWD/shots/ios-stdout.log" --stderr="$PWD/shots/ios-stderr.log" "$device" "$app"
           shot() {
             sleep "$1"
             if ! xcrun simctl spawn "$device" launchctl list | grep -q "$app"; then
               xcrun simctl spawn "$device" log show --last 3m --style compact \
                 --predicate 'process == "FurnitureBuilder" AND (messageType == error OR messageType == fault)' | tail -60
+              cat shots/ios-stdout.log shots/ios-stderr.log | tail -60
+              # The crash report is written a few seconds after the crash.
+              sleep 30
+              cp ~/Library/Logs/DiagnosticReports/FurnitureBuilder*.ips shots/ || true
+              head -c 9000 shots/FurnitureBuilder*.ips || true
               exit 1
             fi
             xcrun simctl io "$device" screenshot "shots/ios-$2.png"
