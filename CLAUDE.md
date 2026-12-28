@@ -32,7 +32,7 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   entry in `packages/i18n/src/ru/<area>.ts` (a key without one fails `pnpm typecheck`); text from built-in data goes
   through `tr()` with its entry in `packages/i18n/src/ru/data-*.ts`; print and CSV text goes through `pt()` with its
   Russian and English entries in `packages/i18n/src/print-text.ts`. A deleted text deletes its entries. The feature tree
-  (`src/ui/info/features.ts`, ADR-158) is updated only when the user asks (user 2026-11-07). The Gaps page is not translated (user
+  (`packages/core/src/features.ts`, ADR-158) is updated only when the user asks (user 2026-11-07). The Gaps page is not translated (user
   2026-10-29).
 
 ## Repository layout
@@ -451,7 +451,7 @@ asks, never automatic.
 - Pushed ≠ merged ≠ deployed ≠ live-verified. Never claim tests or deployments that did not run. "Live-verified"
   only if someone opened the published URL and checked it.
 - Sync only what is pending (user rule 2026-11-05): a gap or feature sync checks only what `pnpm sync:pending` lists, and
-  sets `checked` (the date) on the feature lines it verifies (`src/ui/info/features.ts`); Done gaps live in
+  sets `checked` (the date) on the feature lines it verifies (`packages/core/src/features.ts`); Done gaps live in
   `docs/adr/GAPS-archive.md` and are never re-checked.
 - Gaps ledger (ADR-082): required again since 2026-11-15 (user: "Wire as is"; it was optional 2026-11-07 to 2026-11-14). Every
   unbuilt item is recorded with `pnpm gaps add` and its G id cited in the reply; the Stop hook reminds (_Settings and hooks_).
