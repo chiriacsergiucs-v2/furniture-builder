@@ -64,7 +64,11 @@ export interface OutputData {
   runProducts?: Project['runProducts'];
   sinks: ReturnType<typeof sinkList>;
   worktopJoints: ReturnType<typeof worktopJointList>;
+  skipped: Skipped;
 }
+
+/** Joints and backs the person's distances leave without drilling positions. */
+type Skipped = { tooShort: number; backsNotDrawn: number };
 
 /** The drilling positions of one model's parts, from the user's fasteners (ADR-209, G-439). */
 function fixingsOf(
@@ -72,6 +76,7 @@ function fixingsOf(
   choices: FastenerChoice[],
   prefix: string,
   into: Map<string, FixingPart>,
+  skipped: Skipped,
 ): void {
   const joints = fixingPositions(
     model,
@@ -83,6 +88,8 @@ function fixingsOf(
     choices.find((c) => c.joint === 'back-fixing'),
     prefix,
   );
+  skipped.tooShort += joints.tooShort;
+  skipped.backsNotDrawn += backs.notDrawn;
   for (const [k, v] of joints.parts) into.set(k, v);
   for (const [k, v] of backs.parts) {
     const had = into.get(k);
@@ -103,11 +110,12 @@ function withNotes(rows: CutRow[], parts: Map<string, FixingPart>): CutRow[] {
 
 export function outputData(subject: Subject, choices: FastenerChoice[] = []): OutputData {
   const fixings = new Map<string, FixingPart>();
+  const skipped: Skipped = { tooShort: 0, backsNotDrawn: 0 };
   if (subject.kind === 'project') {
     const { project } = subject;
     const built = buildProjectModel(project);
     for (const item of project.items)
-      fixingsOf(buildModel(item.design), choices, `${item.id}:`, fixings);
+      fixingsOf(buildModel(item.design), choices, `${item.id}:`, fixings, skipped);
     // Owned parts are taken off before the notes are added: a note must not change a part's key.
     const base = projectCutlist(project, built);
     const cutRows = withNotes(applyOwned(base, project.ownedParts, built.materials).cut, fixings);
@@ -134,11 +142,12 @@ export function outputData(subject: Subject, choices: FastenerChoice[] = []): Ou
       runProducts: project.runProducts,
       sinks: sinkList(project),
       worktopJoints: worktopJointList(project),
+      skipped,
     };
   }
   const { design } = subject;
   const model = buildModel(design);
-  fixingsOf(model, choices, '', fixings);
+  fixingsOf(model, choices, '', fixings, skipped);
   const base = cutlist(model, design.materials);
   const owned = applyOwned(base, design.ownedParts, design.materials).cut;
   const cutRows = withNotes(owned, fixings);
@@ -158,6 +167,7 @@ export function outputData(subject: Subject, choices: FastenerChoice[] = []): Ou
     sellerItems: design.sellerItems,
     sinks: [],
     worktopJoints: [],
+    skipped,
   };
 }
 

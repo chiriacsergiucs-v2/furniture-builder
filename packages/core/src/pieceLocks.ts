@@ -125,3 +125,22 @@ export const setBoardsLocked = (project: Project, id: string, on: boolean): Proj
 /** Lock or unlock a piece's construction; the flag is absent when unlocked. The same project when nothing changes. */
 export const setConstructionLocked = (project: Project, id: string, on: boolean): Project =>
   setFlag(project, id, 'constructionLocked', on);
+
+/**
+ * A change to many pieces leaves each one whose `keys` lock is on as it was and names it (ADR-244), instead of the
+ * whole change being refused by one locked piece.
+ */
+export function keepLockedPieces(
+  base: Project,
+  next: Project,
+  keys: readonly ('boardsLocked' | 'constructionLocked')[],
+): { project: Project; kept: string[] } {
+  const kept: string[] = [];
+  const items = next.items.map((it) => {
+    const was = base.items.find((b) => b.id === it.id);
+    if (!was || was.design === it.design || !keys.some((k) => was[k])) return it;
+    kept.push(was.design.name);
+    return { ...it, design: was.design };
+  });
+  return kept.length ? { project: { ...next, items }, kept } : { project: next, kept };
+}

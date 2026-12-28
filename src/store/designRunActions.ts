@@ -4,8 +4,9 @@ import {
   applyFinish,
   applyMaterial,
   putPartBoard,
+  putProjectPartBoard,
+  withoutPartBoard,
   putRoleBoards,
-  putRunBoard,
   RUN_ROLES,
   type RunRole,
   roleName,
@@ -31,7 +32,6 @@ import {
   type Project,
   type WorktopJoint,
 } from '@furniture-builder/core/project';
-import type { Design } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
 import type { State, StoreHelpers } from './designState';
 
@@ -203,26 +203,10 @@ export function runActions(h: StoreHelpers): RunActions {
         };
       }
       if (scope === 'part') {
-        const it = p.items.find((i) => i.id === id);
-        if (!it || !panelId) return { applied: [], skipped: [] };
-        // A run part (ADR-188): its own board copy.
-        const rp = (p.runParts ?? []).find((x) => `run:${x.id}` === panelId);
-        if (rp) {
-          const why = commitProject(putRunBoard(p, [rp], board, band), t('Apply material'));
-          return why ? { applied: [], skipped: [why] } : { applied: [rp.label], skipped: [] };
-        }
-        // Project part ids are `${item.id}:${panel.id}`; the piece stores the panel's own id.
-        const own = panelId.startsWith(`${id}:`) ? panelId.slice(id.length + 1) : panelId;
-        const why = commitProject(
-          {
-            ...p,
-            items: p.items.map((i) =>
-              i.id === id ? { ...i, design: putPartBoard(i.design, own, board, band) } : i,
-            ),
-          },
-          t('Apply material'),
-        );
-        return why ? { applied: [], skipped: [why] } : { applied: [own], skipped: [] };
+        const put = panelId ? putProjectPartBoard(p, id, panelId, board, band) : undefined;
+        if (!put) return { applied: [], skipped: [] };
+        const why = commitProject(put.project, t('Apply material'));
+        return why ? { applied: [], skipped: [why] } : { applied: [put.label], skipped: [] };
       }
       const r = applyMaterial(p, id, allRoles, board, scope, get().selectedItemIds, band, force);
       return commitApplied(p, r, t('Apply material'), ['boardsLocked']);
@@ -324,19 +308,13 @@ export function runActions(h: StoreHelpers): RunActions {
     clearPartBoard: (id, panelId) => {
       const p = get().project;
       if (!id || !p || get().editingItemId === id) return get().setPartMaterial(panelId, null);
-      const drop = (d: Design): Design => {
-        const next = { ...d.partMaterials };
-        delete next[panelId];
-        const bands = { ...d.partBands };
-        delete bands[panelId];
-        return {
-          ...d,
-          partMaterials: Object.keys(next).length ? next : undefined,
-          partBands: Object.keys(bands).length ? bands : undefined,
-        };
-      };
       return commitProject(
-        { ...p, items: p.items.map((i) => (i.id === id ? { ...i, design: drop(i.design) } : i)) },
+        {
+          ...p,
+          items: p.items.map((i) =>
+            i.id === id ? { ...i, design: withoutPartBoard(i.design, panelId) } : i,
+          ),
+        },
         t('Clear part board'),
       );
     },

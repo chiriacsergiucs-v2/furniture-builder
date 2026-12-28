@@ -493,3 +493,43 @@ function runRoleName(r: RunRole): string {
       return t('trims');
   }
 }
+
+/** The design without the own board and own band of one part (ADR-151, ADR-188). */
+export function withoutPartBoard(d: Design, panelId: string): Design {
+  const next = { ...d.partMaterials };
+  delete next[panelId];
+  const bands = { ...d.partBands };
+  delete bands[panelId];
+  return {
+    ...d,
+    partMaterials: Object.keys(next).length ? next : undefined,
+    partBands: Object.keys(bands).length ? bands : undefined,
+  };
+}
+
+/**
+ * `board` on one part of a project item: a run part (`run:<id>`, ADR-188) takes its own board copy; else the piece's
+ * panel (project part ids are `${item.id}:${panel.id}`, the piece stores the panel's own id). Undefined when there is
+ * no such item. `label` names what was changed.
+ */
+export function putProjectPartBoard(
+  p: Project,
+  itemId: string,
+  panelId: string,
+  board: Material,
+  band?: EdgeBand,
+): { project: Project; label: string } | undefined {
+  if (!p.items.some((i) => i.id === itemId)) return undefined;
+  const rp = (p.runParts ?? []).find((x) => `run:${x.id}` === panelId);
+  if (rp) return { project: putRunBoard(p, [rp], board, band), label: rp.label };
+  const own = panelId.startsWith(`${itemId}:`) ? panelId.slice(itemId.length + 1) : panelId;
+  return {
+    project: {
+      ...p,
+      items: p.items.map((i) =>
+        i.id === itemId ? { ...i, design: putPartBoard(i.design, own, board, band) } : i,
+      ),
+    },
+    label: own,
+  };
+}

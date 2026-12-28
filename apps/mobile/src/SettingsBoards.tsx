@@ -2,58 +2,26 @@
 // their own files hold is offered; nothing is filled in (ADR-010).
 import {
   BAND_COLUMNS,
-  bandFromList,
-  bandsForBoard,
-  bandText,
   DECOR_COLUMNS,
   parseBandList,
   parseDecorList,
-  type Band,
-  type Decor,
 } from '@furniture-builder/core/materials';
 import { kerfOf } from '@furniture-builder/core/design';
-import type { Design, Material } from '@furniture-builder/core/types';
-import { t, tr } from '@furniture-builder/i18n';
-import { Fragment, useRef, useState } from 'react';
+import type { Design } from '@furniture-builder/core/types';
+import { t } from '@furniture-builder/i18n';
+import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { Button } from './Button';
 import { phone, pickText } from './device';
 import { Commit, Heading, Line, Note, Status } from './form';
-import {
-  addBoard,
-  patchBoard,
-  removeBoard,
-  setBand,
-  setDecor,
-  setKerf,
-  whole,
-} from './pieceSettings';
-import { Picker, type Apply } from './SettingsFields';
-
-const decorText = (d: Decor) =>
-  t('{maker} {code} {name}, {n} mm', {
-    maker: d.makerText,
-    code: d.code,
-    name: d.name,
-    n: d.thickness,
-  });
-
-const bandLabel = (b: Band) => `${b.makerText} ${b.code} ${b.name} · ${bandText(bandFromList(b))}`;
+import { addBoard, setKerf } from './pieceSettings';
+import { BoardFields } from './SettingsBoard';
+import type { Apply } from './SettingsFields';
 
 export function Boards({ design, round, apply }: { design: Design; round: number; apply: Apply }) {
   const [lists, setLists] = useState(() => ({ decors: phone.decors(), bands: phone.bands() }));
   const reread = () => setLists({ decors: phone.decors(), bands: phone.bands() });
   const { decors, bands } = lists;
-
-  const remove = (m: Material) =>
-    Alert.alert(t('Remove the board “{name}”?', { name: tr(m.name) }), undefined, [
-      { text: t('Cancel'), style: 'cancel' },
-      {
-        text: t('Remove board'),
-        style: 'destructive',
-        onPress: () => apply(removeBoard(design, m.id)),
-      },
-    ]);
 
   return (
     <>
@@ -65,55 +33,17 @@ export function Boards({ design, round, apply }: { design: Design; round: number
         number
         onCommit={(text) => apply(setKerf(design, text))}
       />
-      {design.materials.map((m) => {
-        const { matching, others } = bandsForBoard(bands, m);
-        return (
-          <Fragment key={`${design.id}:${m.id}:${m.name}:${m.thickness}:${round}`}>
-            <Commit
-              label={t('Board name')}
-              value={tr(m.name)}
-              onCommit={(name) => apply(patchBoard(design, m.id, { name: name.trim() }))}
-            />
-            <Commit
-              label={t('Thickness, mm')}
-              value={String(m.thickness)}
-              number
-              onCommit={(text) => apply(patchBoard(design, m.id, { thickness: whole(text) }))}
-            />
-            <Button
-              label={t('Grain')}
-              name={`${t('Grain')}: ${tr(m.name)}`}
-              toggle
-              on={m.grain}
-              onPress={() => apply(patchBoard(design, m.id, { grain: !m.grain }))}
-            />
-            {decors.length > 0 && (
-              <Picker
-                title={t('Decor from your list for {name}', { name: tr(m.name) })}
-                items={decors}
-                text={decorText}
-                noneLabel={t('Not from the list')}
-                onPick={(d) => apply(setDecor(design, m.id, d))}
-              />
-            )}
-            {m.band && <Line>{`${t('Edge band')}: ${bandText(m.band)}`}</Line>}
-            {bands.length > 0 && (
-              <Picker
-                title={t('Edge band for {name}', { name: tr(m.name) })}
-                items={[...matching, ...others]}
-                text={bandLabel}
-                noneLabel={t('Not named')}
-                onPick={(b) => apply(setBand(design, m.id, b))}
-              />
-            )}
-            <Button
-              label={t('Remove board')}
-              name={`${t('Remove board')}: ${tr(m.name)}`}
-              onPress={() => remove(m)}
-            />
-          </Fragment>
-        );
-      })}
+      {design.materials.map((m) => (
+        <BoardFields
+          key={`${design.id}:${m.id}`}
+          design={design}
+          material={m}
+          decors={decors}
+          bands={bands}
+          round={round}
+          apply={apply}
+        />
+      ))}
       <Button label={t('Add a board')} onPress={() => apply(addBoard(design))} />
 
       <ListFile

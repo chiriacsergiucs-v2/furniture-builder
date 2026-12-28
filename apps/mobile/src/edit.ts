@@ -13,6 +13,7 @@ import {
 import { countRows, stepCount, type CountKey } from '@furniture-builder/core/counts';
 import { fitToBack, hasInfill, withoutStrayInfill } from '@furniture-builder/core/infill';
 import { sizesAfterResize } from '@furniture-builder/core/partSize';
+import { settleDesign } from '@furniture-builder/core/settleDesign';
 import type {
   Design,
   Product,
@@ -27,7 +28,9 @@ export type SizeKey = (typeof SIZE_KEYS)[number];
 /** An edit either gives a design that can be saved and read back, or says why not. Nothing is clamped. */
 export type Edit = { ok: true; design: Design } | { ok: false; errors: string[]; field?: SizeKey };
 
-function checked(design: Design): Edit {
+function checked(edited: Design): Edit {
+  // Bindings and staggered rows are settled as the web store does.
+  const design = settleDesign(edited);
   const errors = validateDesign(design);
   return errors.length ? { ok: false, errors } : { ok: true, design };
 }
@@ -54,6 +57,12 @@ export function sizeOf(design: Design, key: SizeKey): number | undefined {
 }
 
 export function setSize(design: Design, key: SizeKey, text: string): Edit {
+  if (design.bindings?.some((b) => b.target === key))
+    return {
+      ok: false,
+      errors: [t('This size follows a variable. Change the variable.')],
+      field: key,
+    };
   const value = /^\s*\d+\s*$/.test(text) ? Number(text) : NaN;
   const product = fitToBack({
     ...design.product,

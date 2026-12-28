@@ -4,6 +4,7 @@
 import { decodeRow, encodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
 import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { imageRowProblems } from '@furniture-builder/core/surface';
 import { isObj } from '@furniture-builder/core/guards';
 import {
   validateBand,
@@ -690,6 +691,37 @@ export function createLibrary(open: () => Db) {
         const old = rowText('projectVersions', id);
         if (old === undefined || !readVersion(old)) return false;
         removeRow('projectVersions', id);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** A stored picture (the web app's `images` row); undefined when absent or unreadable. */
+    imageRow(id: string): { type: string; bytes: ArrayBuffer } | undefined {
+      try {
+        const [stored] = database().getAllSync<{ doc: string }>(
+          "SELECT doc FROM backup_items WHERE tbl = 'images' AND key = ?",
+          id,
+        );
+        const row = stored && readRow(stored.doc);
+        return isObj(row) && !imageRowProblems(row).length
+          ? (row as unknown as { type: string; bytes: ArrayBuffer })
+          : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+
+    /** A new picture; one already stored is never written over. */
+    saveImageRow(row: { id: string; bytes: ArrayBuffer } & Record<string, unknown>): boolean {
+      try {
+        if (imageRowProblems(row).length) return false;
+        database().runSync(
+          "INSERT INTO backup_items (tbl, key, doc) VALUES ('images', ?, ?)",
+          row.id,
+          encodeRow(row),
+        );
         return true;
       } catch {
         return false;

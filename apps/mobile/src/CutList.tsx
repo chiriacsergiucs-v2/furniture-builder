@@ -4,7 +4,9 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { buildModel, hasErrors } from '@furniture-builder/core/build';
 import {
   boardBandText,
-  cutlist,
+  drillingOnScreen,
+  hasPinNote,
+  pinWarning,
   hardwareSummary,
   type CutRow,
 } from '@furniture-builder/core/cutlist';
@@ -18,6 +20,9 @@ import {
 } from '@furniture-builder/core/projectProfiles';
 import type { Design, FurnitureModel, HardwareItem, Material } from '@furniture-builder/core/types';
 import { Button } from './Button';
+import { phone } from './device';
+import { outputData } from './outputData';
+import { readPriceRows } from './storedPrices';
 import { Diagnostics } from './Diagnostics';
 import { Sheets } from './Sheets';
 import { sheetInput } from './sheetLayouts';
@@ -36,6 +41,7 @@ function spoken(row: CutRow): string {
     t('Banded: {l} along length, {w} along width', { l: row.edgesL, w: row.edgesW }),
     boardBandText([row]),
     row.grain ? t('grain along length') : null,
+    row.drilling ? t('Drill: {what}', { what: drillingOnScreen(row.drilling) }) : null,
   ]
     .filter(Boolean)
     .join('. ');
@@ -43,7 +49,12 @@ function spoken(row: CutRow): string {
 
 export function CutList({ design }: { design: Design }) {
   const model = useMemo(() => buildModel(design), [design]);
-  const rows = useMemo(() => cutlist(model, design.materials), [model, design.materials]);
+  // Each part's drilling positions from the person's own fasteners are in its row, as the web app (ADR-209, G-439).
+  const [fasteners] = useState(() => readPriceRows(phone.priceRows()).fasteners);
+  const { cutRows: rows, skipped } = useMemo(
+    () => outputData({ kind: 'piece', design }, fasteners),
+    [design, fasteners],
+  );
   const hardware = useMemo(() => hardwareSummary(model), [model]);
   const layout = useMemo(
     () => ({
@@ -57,6 +68,7 @@ export function CutList({ design }: { design: Design }) {
       layout={layout}
       model={model}
       rows={rows}
+      skipped={skipped}
       hardware={hardware}
       blockedText={t('Fix these errors on Drawing before cutting.')}
     />
@@ -65,13 +77,15 @@ export function CutList({ design }: { design: Design }) {
 
 /** A project's combined lists, as the web app's: parts already owned are not cut. */
 export function ProjectCutList({ project }: { project: Project }) {
+  const [fasteners] = useState(() => readPriceRows(phone.priceRows()).fasteners);
   const view = useMemo(() => {
     const built = buildProjectModel(project);
-    const { cut, owned } = applyOwned(
+    const { owned } = applyOwned(
       projectCutlist(project, built),
       project.ownedParts,
       built.materials,
     );
+    const { cutRows: cut, skipped } = outputData({ kind: 'project', project }, fasteners);
     const model = { ...built.model, diagnostics: built.diagnostics };
     return {
       model,
@@ -82,10 +96,11 @@ export function ProjectCutList({ project }: { project: Project }) {
         materials: built.materials,
       },
       rows: cut,
+      skipped,
       hardware: projectHardware(project, built),
       owned: owned.reduce((n, e) => n + e.owned, 0),
     };
-  }, [project]);
+  }, [project, fasteners]);
   return <Lists {...view} blockedText={t('This project has errors. Fix them before cutting.')} />;
 }
 
@@ -96,6 +111,7 @@ function Lists({
   hardware,
   blockedText,
   owned = 0,
+  skipped,
 }: {
   /** What the Sheets view lays out. */
   layout: { input: ReturnType<typeof sheetInput> | undefined; materials: Material[] };
@@ -104,6 +120,7 @@ function Lists({
   hardware: HardwareItem[];
   blockedText: string;
   owned?: number;
+  skipped: { tooShort: number; backsNotDrawn: number };
 }) {
   const styles = useStyles();
   const total = rows.reduce((n, r) => n + r.quantity, 0);
@@ -126,6 +143,25 @@ function Lists({
         </Text>
       )}
       <Diagnostics model={model} />
+      {list === 'parts' && rows.some((r) => hasPinNote(r.drilling)) && (
+        <Text style={styles.note}>{pinWarning()}</Text>
+      )}
+      {list === 'parts' && !!skipped.tooShort && (
+        <Text style={styles.note}>
+          {t(
+            '{n|# joint is|# joints are} shorter than twice your distance from each end: no drilling positions there.',
+            { n: skipped.tooShort },
+          )}
+        </Text>
+      )}
+      {list === 'parts' && !!skipped.backsNotDrawn && (
+        <Text style={styles.note}>
+          {t(
+            '{n|# back is|# backs are} too small for your distance from the edges, or not a rectangle: no drilling positions there.',
+            { n: skipped.backsNotDrawn },
+          )}
+        </Text>
+      )}
       {list === 'parts' && (
         <Text style={styles.note}>
           {t('{n|# part|# parts} in the cut list', { n: total })}
@@ -193,6 +229,11 @@ function Lists({
                 {item.grain ? t(', grain along length') : ''}
               </Text>
               {band && <Text style={styles.note}>{band}</Text>}
+              {!!item.drilling && (
+                <Text style={styles.note}>
+                  {t('Drill: {what}', { what: drillingOnScreen(item.drilling) })}
+                </Text>
+              )}
             </View>
             <Text style={styles.size}>{`${item.length} × ${item.width}`}</Text>
             <Text style={[styles.size, styles.count, styles.bold]}>{item.quantity}</Text>
