@@ -4,20 +4,15 @@ Phone-first, offline PWA for casework design (`chiriacsergiucs-v2/furniture-buil
 https://chiriacsergiucs-v2.github.io/furniture-builder/). React 19, TypeScript 5.9 strict, Vite 7, Zustand 5,
 three, Dexie 4, pnpm 12, Node 24, Vitest. `supabase/` is the opt-in backend. Prefer the smallest slice that works.
 
-Full detail is in `docs/claude-reference.md`: grep the section you need, never read it whole. This file wins over it
-and over any skill or agent file.
+Full detail is in `docs/claude-reference.md`. This file wins over it.
 
 ## Spend as little as possible (user 2026-12-28)
 
 "Too many tokens spend each run, too much ci time, too much bloating." Rules this file drops can let old mistakes
 return; the user accepted that.
 
-- No subagents, workflows, reviews, skills (including superpowers), find-it scripts, screenshots, retros or
-  feature-tree updates unless the user asks. Where a skill asks for a step this file does not, skip it.
-- Grep, then read only the lines needed. Never read `docs/backlog.md` or `docs/adr/GAPS.md` whole.
-- Before pushing run only `pnpm typecheck`, `pnpm lint`, `pnpm format`. No local tests, build or docs check.
-  Exception: when a change touches `.github/` or `scripts/`, run `pnpm docs:check`.
-- Do not poll or wait on CI. Report tests and build as run by CI, never as passed by you.
+- No subagents or reviews unless the user asks.
+- Before pushing run only `pnpm typecheck`, `pnpm lint`, `pnpm format`. No local tests or build.
 
 ## Verify before done
 
@@ -69,4 +64,4 @@ or document shape, the Dexie schema or the network boundary (`new-adr`, `ship-ad
 | `burst`        | Merge the pull request as soon as CI is green; do not check `main` | on    |
 | `auto-open-pr` | Open the pull request once pushed                                  | on    |
 
-Other toggles are in the reference and stay off or on-request.
+Other toggles are in the reference.
