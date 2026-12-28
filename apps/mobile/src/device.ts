@@ -5,7 +5,7 @@ import { openDatabaseSync } from 'expo-sqlite';
 import { MAX_BACKUP_BYTES } from '@furniture-builder/core/backup';
 import { createLibrary } from './library';
 
-export const library = createLibrary(() => openDatabaseSync('designs.db'));
+export const phone = createLibrary(() => openDatabaseSync('designs.db'));
 
 type Picked =
   | { kind: 'cancelled' }
