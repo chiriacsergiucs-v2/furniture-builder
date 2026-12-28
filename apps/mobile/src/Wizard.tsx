@@ -39,13 +39,21 @@ import {
   type WizardState,
 } from './wizardState';
 
-export default function Wizard({ design, update, addPiece }: PlaceProps) {
+export default function Wizard({
+  design,
+  update,
+  addPiece,
+  reopen = false,
+}: Pick<PlaceProps, 'design' | 'update' | 'addPiece'> & {
+  /** Opens with the piece's own answers, as a project piece's "Change in the wizard" does. */
+  reopen?: boolean;
+}) {
   const { styles } = useForm();
   const [decors] = useState(() => phone.decors());
   /** The reopened piece, or null for a new one (ADR-046). */
-  const [from, setFrom] = useState<typeof design | null>(null);
-  const [state, setState] = useState<WizardState>(() => openWizard(decors, null));
-  const [offerDraft, setOfferDraft] = useState(() => !!readDraft());
+  const [from, setFrom] = useState<typeof design | null>(reopen ? design : null);
+  const [state, setState] = useState<WizardState>(() => openWizard(decors, reopen ? design : null));
+  const [offerDraft, setOfferDraft] = useState(() => !reopen && !!readDraft());
   const [cardsOpen, setCardsOpen] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   useAnnounce(message);
@@ -55,7 +63,9 @@ export default function Wizard({ design, update, addPiece }: PlaceProps) {
   useUnsaved(changed ? t('Discard the answers?') : undefined);
   const saving = useRef(false);
   /** The reopened piece was changed in the editor since the wizard made it. */
-  const [edited, setEdited] = useState(false);
+  const [edited, setEdited] = useState(
+    () => reopen && editedSinceWizard(design, openWizard(decors, design).answers),
+  );
   const a = state.answers;
   const c = check(a);
   const sections = sectionsOf(a);

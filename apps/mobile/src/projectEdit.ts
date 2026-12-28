@@ -81,10 +81,16 @@ const restagger = (p: Project): Project => {
   return changed ? { ...p, items } : p;
 };
 
+/** "Change all copies" (ADR-245), on unless the person turned it off; the editor sets it from the phone's setting. */
+let linkAll = true;
+export const setLinkAll = (on: boolean) => {
+  linkAll = on;
+};
+
 /** `next` as it is saved after a change to `base`. The same project back when nothing changed. */
 export function commit(base: Project, next: Project, note?: string): Change {
   if (next === base) return { ok: true, project: base, note };
-  let linked = propagateLinks(base, next, true);
+  let linked = propagateLinks(base, next, linkAll);
   const items = linked.items.map((i) => syncRef(i, catalogFamilies));
   if (items.some((i, n) => i !== linked.items[n])) linked = { ...linked, items };
   const locked = sizeLockBlocked(base, linked) ?? pieceLocksBlocked(base, linked);

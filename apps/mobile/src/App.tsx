@@ -30,6 +30,7 @@ import { readCode } from './codes';
 import { phone, pickBackup, pickText, saveBackup } from './device';
 import { Hints } from './Hints';
 import { held, readDocumentFile, saveImported, type ImportedDoc } from './importDoc';
+import { redrawn, redrawPictures } from './redraw';
 import { wantProject } from './openProject';
 import { More } from './More';
 import { PLACES } from './places';
@@ -278,7 +279,8 @@ export function App() {
         return setNotice([t('That file is too large to import (over 20 MB).')]);
       const read = readDocumentFile(picked.text, held(phone), picked.name);
       if (!read.ok) return setNotice([read.error]);
-      if (!takeImported(read)) setNotice([t('That file could not be saved on this device.')]);
+      if (!takeImported(await redrawn(read)))
+        setNotice([t('That file could not be saved on this device.')]);
     } catch {
       setNotice([t('That file could not be saved on this device.')]);
     } finally {
@@ -298,9 +300,9 @@ export function App() {
           text: t('Open'),
           onPress: () =>
             leave(() => {
-              void readCode(url, held(phone)).then((read) => {
+              void readCode(url, held(phone)).then(async (read) => {
                 if (!read.ok) return setNotice([read.error]);
-                if (!takeImported(read))
+                if (!takeImported(await redrawn(read)))
                   setNotice([t('That file could not be saved on this device.')]);
               });
             }),
@@ -344,7 +346,10 @@ export function App() {
       if (picked.kind === 'cancelled') return;
       if (picked.kind === 'too-large')
         return setNotice([`${picked.name}: ${t('too large to be a backup of this app')}`]);
-      const plan = planImport(picked.name, picked.bytes, phone.stored());
+      const planned = planImport(picked.name, picked.bytes, phone.stored());
+      // The backup's pictures are drawn again first (G-542).
+      const pictures = await redrawPictures(planned.items);
+      const plan = { ...planned, items: pictures.items };
       const added =
         plan.designs.length ||
         plan.deleted.length ||
@@ -381,6 +386,7 @@ export function App() {
             ]
           : []),
         ...plan.skipped.map((x) => `${x.path}: ${x.reason}`),
+        ...pictures.problems,
       ]);
     } catch {
       setNotice([t('The backup could not be imported. Nothing was changed.')]);
@@ -507,7 +513,19 @@ export function App() {
               inside={{ value: inside, set: setInside }}
             />
           )}
-          {tab === 'cutlist' && <CutList design={design} />}
+          {tab === 'cutlist' && (
+            <CutList
+              design={design}
+              apply={(edit) => {
+                if (edit.kind === 'refused') return Alert.alert(edit.errors.join(' '));
+                if (edit.kind === 'piece')
+                  store({ ...edit.design, updatedAt: new Date().toISOString() }, [
+                    ...open.past,
+                    design,
+                  ]);
+              }}
+            />
+          )}
           {tab === 'view3d' && (
             <Suspense>
               <View3D

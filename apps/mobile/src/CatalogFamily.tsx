@@ -32,7 +32,7 @@ export interface OpenProject {
 }
 
 /** One item. One with closed panels asks which side they face before it is added (ADR-294). */
-function Item({
+export function Item({
   f,
   v,
   onTake,
@@ -41,7 +41,8 @@ function Item({
 }: {
   f: ViewFamily;
   v: CatalogVariant;
-  onTake: (d: Design) => void;
+  /** Absent: only the open project takes the item. */
+  onTake?: (d: Design) => void;
   project: OpenProject | undefined;
   onSafety: () => void;
 }) {
@@ -103,15 +104,17 @@ function Item({
           </>
         ) : (
           <>
-            <Button
-              label={v.kit ? t('Add kit') : t('Add')}
-              name={
-                v.kit
-                  ? t('Add kit {name}', { name: `${name} ${size}` })
-                  : t('Add {name}', { name: `${name} ${size}` })
-              }
-              onPress={() => take(onTake)}
-            />
+            {onTake && (
+              <Button
+                label={v.kit ? t('Add kit') : t('Add')}
+                name={
+                  v.kit
+                    ? t('Add kit {name}', { name: `${name} ${size}` })
+                    : t('Add {name}', { name: `${name} ${size}` })
+                }
+                onPress={() => take(onTake)}
+              />
+            )}
             {project && (
               <Button
                 label={t('Add to “{name}”', { name: project.name })}

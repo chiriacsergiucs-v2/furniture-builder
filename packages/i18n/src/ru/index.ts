@@ -42,6 +42,7 @@ import { ru_surfaces } from './surfaces';
 import { ru_viewer } from './viewer';
 import { ru_wizard } from './wizard';
 import { ru_native_parity2 } from './native-parity2';
+import { ru_native_parity3 } from './native-parity3';
 
 export const ru = {
   ...ru_base,
@@ -81,6 +82,7 @@ export const ru = {
   ...ru_appearance,
   ...ru_android,
   ...ru_native_parity4,
+  ...ru_native_parity3,
 };
 
 export const ruData: Record<string, string> = {

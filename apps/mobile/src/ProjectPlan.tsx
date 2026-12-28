@@ -38,6 +38,8 @@ export function ProjectPlan(props: {
   room: Room | undefined;
   model: ProjectModel;
   selected?: string;
+  /** Others chosen with it (ADR-097). */
+  also?: readonly string[];
   onSelect?: (id: string) => void;
   /** While set, a tap gives its room point. */
   onPoint?: (x: number, z: number) => void;
@@ -58,6 +60,7 @@ export function ProjectPlan(props: {
   const { colours } = useProjectTheme();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const { room, model, drag, onPoint, onSelect } = props;
+  const isOn = (id: string) => id === props.selected || !!props.also?.includes(id);
   const pp = props.picture && !props.picture.hidden ? props.picture : undefined;
   const ppUri = pp && pictureUri(pp.id);
   const ppSize = pp && pictureSize(pp.id);
@@ -208,7 +211,7 @@ export function ProjectPlan(props: {
           <Polygon
             key={p.item.id}
             points={points(p.footprint)}
-            fill={p.item.id === props.selected ? colours.accent : colours.board}
+            fill={isOn(p.item.id) ? colours.accent : colours.board}
             fillOpacity={0.8}
             stroke={colours.ink}
             {...line}
@@ -248,7 +251,7 @@ export function ProjectPlan(props: {
             y={p.bounds.z + p.bounds.d / 2 + font / 3}
             fontSize={font}
             textAnchor="middle"
-            fill={p.item.id === props.selected ? colours.page : colours.ink}
+            fill={isOn(p.item.id) ? colours.page : colours.ink}
           >
             {i + 1}
           </SvgText>

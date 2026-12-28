@@ -4,16 +4,25 @@ import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { DEFAULT_MOUNT_HEIGHT, templates, upgradeDesign } from '@furniture-builder/core/design';
+import { catalogFamilies } from '@furniture-builder/core/catalog';
+import { groupOf, sameIds } from '@furniture-builder/core/selection';
+import type { ProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import { newerCount, newerText } from '@furniture-builder/core/templateRevision';
 import { modelDrop } from '@furniture-builder/core/drag3d';
 import { moveModelTo } from '@furniture-builder/core/modelPlace';
-import { MOVE_TO_ACTIONS, moveToOptions, type MoveToAction } from '@furniture-builder/core/moveTo';
+import { MOVE_TO_ACTIONS, moveToOptions } from '@furniture-builder/core/moveTo';
 import type { Project, ProjectItem } from '@furniture-builder/core/projectDoc';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
 import { isLocked, placementBases, rotationOf } from '@furniture-builder/core/projectMove';
 import { leftNeighbour } from '@furniture-builder/core/projectRuns';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
+import { CatalogPick } from './CatalogPick';
 import { phone } from './device';
+import { insertInto, moveSelection } from './pieceOps';
+import { ProjectPieceActions } from './ProjectPieceActions';
+import { ProjectGroups, ProjectSelection } from './ProjectSelection';
+import { TvWalls, useTvWalls } from './ReadyMade';
 import { ProjectProblems, useProblemRepairs } from './ProjectProblems';
 import {
   addPiece,
@@ -32,6 +41,7 @@ import {
   turnPiece,
   type Change,
 } from './projectEdit';
+import { moveToLabel } from './moveLabels';
 import { dragGhost, pieceDrop } from './planDrag';
 import { Choice, confirm, NameForm, NumberField, useProjectTheme } from './projectFields';
 import { ProjectPieceExtras } from './ProjectPieceExtras';
@@ -41,29 +51,31 @@ import { PieceSettingRows } from './ProjectSettingsTab';
 
 type Placed = 'floor' | 'wall' | 'above' | 'free';
 
-export const moveToLabel = (a: MoveToAction): string =>
-  ({
-    wall: t('To wall'),
-    left: t('To left piece'),
-    right: t('To right piece'),
-    corner: t('Into corner'),
-    centre: t('Centre'),
-    ceiling: t('To ceiling'),
-    down: t('Down'),
-    alignTopLeft: t('Align top ←'),
-    alignTopRight: t('Align top →'),
-    alignFrontLeft: t('Align front ←'),
-    alignFrontRight: t('Align front →'),
-  })[a];
-
 export function ProjectPieces(props: {
   project: Project;
   model: ProjectModel;
   change: (c: Change) => boolean;
+  /** Opens a piece's own editor or its wizard, or the wizard for a new piece. */
+  onEdit: (id: string | undefined, kind: 'draw' | 'wizard') => void;
 }) {
   const { colours, styles } = useProjectTheme();
   const { project, model, change } = props;
-  const [selected, setSelected] = useState<string>();
+  const [chosen, setIds] = useState<string[]>([]);
+  const [multi, setMulti] = useState(false);
+  // What is gone (removed, undone) is no longer chosen.
+  const ids = chosen.filter(
+    (id) => project.items.some((i) => i.id === id) || project.models?.some((m) => m.id === id),
+  );
+  const selected = ids.length === 1 ? ids[0] : undefined;
+  const setSelected = (id: string | undefined) => setIds(id ? [id] : []);
+  /** A tap on a piece: in Select mode it joins or leaves; else a group is chosen first, then the piece (ADR-097). */
+  const tap = (id: string) => {
+    if (multi) return setIds(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+    const group = groupOf(project, id);
+    if (group && !sameIds(ids, group.itemIds) && !(ids.length === 1 && ids[0] === id))
+      return setIds([id, ...group.itemIds.filter((x) => x !== id)]);
+    setSelected(ids.length === 1 && ids[0] === id ? undefined : id);
+  };
   const [placing, setPlacing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [snap, setSnap] = useState(true);
@@ -83,7 +95,8 @@ export function ProjectPieces(props: {
         room={project.room}
         model={model}
         selected={selected}
-        onSelect={setSelected}
+        also={ids}
+        onSelect={tap}
         preview={problem.chosen?.preview}
         drag={{
           allow: ['piece', 'model'],
@@ -95,9 +108,15 @@ export function ProjectPieces(props: {
               return;
             }
             if (hit.kind !== 'piece') return;
-            setSelected(hit.id);
+            const together = ids.length > 1 && ids.includes(hit.id);
+            if (!together) setSelected(hit.id);
             const drop = pieceDrop(project, model, hit.id, from, to, snap);
-            if (drop) change(movePiece(project, hit.id, drop.dx, drop.dz, drop.snapped));
+            if (!drop) return;
+            change(
+              together
+                ? moveSelection(project, ids, drop.dx, drop.dz, drop.snapped)
+                : movePiece(project, hit.id, drop.dx, drop.dz, drop.snapped),
+            );
           },
         }}
         onPoint={
@@ -118,8 +137,43 @@ export function ProjectPieces(props: {
         <Button label={t('Add a piece')} on={adding} onPress={() => setAdding(!adding)} />
         <Button label={t('Snap')} toggle on={snap} onPress={() => setSnap(!snap)} />
         <Button label={t('Clearances')} toggle on={zones} onPress={() => setZones(!zones)} />
+        {!!project.items.length && (
+          <Button label={t('Select')} toggle on={multi} onPress={() => setMulti(!multi)} />
+        )}
       </View>
-      {adding && <AddList onAdd={add} />}
+      {multi && !!project.models?.length && (
+        <View style={styles.wrap}>
+          {project.models.map((m) => (
+            <Button
+              key={m.id}
+              label={m.name}
+              toggle
+              on={ids.includes(m.id)}
+              onPress={() => tap(m.id)}
+            />
+          ))}
+        </View>
+      )}
+      {ids.length > 1 && (
+        <ProjectSelection
+          project={project}
+          model={model}
+          ids={ids}
+          setIds={setIds}
+          change={change}
+        />
+      )}
+      <NewerNote project={project} />
+      {adding && (
+        <AddList
+          project={project}
+          onAdd={add}
+          onWizard={() => props.onEdit(undefined, 'wizard')}
+          onInsert={(c) => {
+            if (change(c)) setAdding(false);
+          }}
+        />
+      )}
       {!project.items.length && (
         <Text style={styles.note}>
           {t('No pieces yet. Add a cabinet, a corner unit or a desk to start.')}
@@ -129,14 +183,14 @@ export function ProjectPieces(props: {
         const b = model.pieces.find((p) => p.item.id === i.id)?.bounds;
         const name = `${n + 1}. ${i.quantity > 1 ? `${i.quantity} × ` : ''}${tr(i.design.name)}`;
         return (
-          <View key={i.id} style={[styles.card, i.id === selected && styles.on]}>
+          <View key={i.id} style={[styles.card, ids.includes(i.id) && styles.on]}>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ expanded: i.id === selected }}
+              accessibilityState={{ expanded: i.id === selected, selected: ids.includes(i.id) }}
               android_ripple={{ color: colours.line }}
               onPress={() => {
                 setPlacing(false);
-                setSelected(i.id === selected ? undefined : i.id);
+                tap(i.id);
               }}
             >
               <Text style={styles.name}>{name}</Text>
@@ -153,11 +207,15 @@ export function ProjectPieces(props: {
                 change={change}
                 placing={placing}
                 onPlacing={() => setPlacing(!placing)}
+                model={model}
+                onSelect={setSelected}
+                onEdit={(kind) => props.onEdit(i.id, kind)}
               />
             )}
           </View>
         );
       })}
+      <ProjectGroups project={project} ids={ids} setIds={setIds} change={change} />
       <ProjectProblems
         project={project}
         model={model}
@@ -176,6 +234,9 @@ function Piece(props: {
   change: (c: Change) => boolean;
   placing: boolean;
   onPlacing: () => void;
+  model: ProjectModel;
+  onSelect: (id: string) => void;
+  onEdit: (kind: 'draw' | 'wizard') => void;
 }) {
   const { styles } = useProjectTheme();
   const { project, item, change } = props;
@@ -261,6 +322,14 @@ function Piece(props: {
         onSet={(quantity) => change(patchPiece(project, id, { quantity }))}
       />
       <PieceSettingRows project={project} item={item} change={change} />
+      <ProjectPieceActions
+        project={project}
+        model={props.model}
+        item={item}
+        change={change}
+        onSelect={props.onSelect}
+        onEdit={props.onEdit}
+      />
       <ProjectPieceExtras project={project} item={item} change={change} />
       <Choice
         label={t('Move by, mm')}
@@ -372,15 +441,55 @@ function Piece(props: {
   );
 }
 
-/** The templates, the saved pieces and the imported piece templates; a copy goes into the project. */
-function AddList(props: { onAdd: (design: Design, libraryId?: string) => void }) {
+/** "2 pieces have a newer template" (ADR-096). */
+function NewerNote({ project }: { project: Project }) {
+  const { styles } = useProjectTheme();
+  const [locals] = useState(() => {
+    try {
+      return phone.templates();
+    } catch {
+      return [];
+    }
+  });
+  const n = useMemo(
+    () => newerCount(project.items, catalogFamilies, locals),
+    [project.items, locals],
+  );
+  if (!n) return null;
+  return (
+    <Text
+      style={styles.note}
+    >{`${newerText(n)}. ${t('Select one to keep it or replace it.')}`}</Text>
+  );
+}
+
+/**
+ * The templates, the saved pieces and the imported piece templates, a catalog item, a new piece from the wizard, or a
+ * whole project template; a copy goes into the project.
+ */
+function AddList(props: {
+  project: Project;
+  onAdd: (design: Design, libraryId?: string) => void;
+  onWizard: () => void;
+  onInsert: (c: Change) => void;
+}) {
   const { styles } = useProjectTheme();
   const library = useMemo(() => phone.load(), []);
+  const [from, setFrom] = useState<'catalog' | 'project'>();
+  const tvWalls = useTvWalls('');
   const own = library.templates.flatMap((x) =>
     x.family.variants.flatMap(({ id, name, design }) =>
       design ? [{ key: `${x.id}/${id}`, label: `${tr(x.family.name)}, ${tr(name)}`, design }] : [],
     ),
   );
+  const [rooms] = useState(() => {
+    try {
+      return phone.projectTemplates().flatMap((r) => (r.template ? [r] : []));
+    } catch {
+      return [];
+    }
+  });
+  const insert = (tpl: ProjectTemplate) => props.onInsert(insertInto(props.project, tpl));
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.head}>
@@ -408,6 +517,35 @@ function AddList(props: { onAdd: (design: Design, libraryId?: string) => void })
           <Button key={d.id} label={tr(d.name)} onPress={() => props.onAdd(d, d.id)} />
         ))}
       </View>
+      <View style={styles.wrap}>
+        <Button
+          label={t('From the catalog')}
+          on={from === 'catalog'}
+          onPress={() => setFrom(from === 'catalog' ? undefined : 'catalog')}
+        />
+        <Button label={t('New piece')} onPress={props.onWizard} />
+        <Button
+          label={t('Insert a project template')}
+          on={from === 'project'}
+          onPress={() => setFrom(from === 'project' ? undefined : 'project')}
+        />
+      </View>
+      {from === 'catalog' && (
+        <CatalogPick into={tr(props.project.name)} onPick={(d) => props.onAdd(d)} />
+      )}
+      {from === 'project' && (
+        <>
+          {!rooms.length && <Text style={styles.note}>{t('No project templates yet.')}</Text>}
+          {rooms.map((r) => (
+            <Button
+              key={r.key}
+              label={t('Insert {name}', { name: tr(r.name) })}
+              onPress={() => insert({ ...r.template!, name: tr(r.name) })}
+            />
+          ))}
+          <TvWalls walls={tvWalls} into={{ name: tr(props.project.name), add: insert }} />
+        </>
+      )}
     </View>
   );
 }

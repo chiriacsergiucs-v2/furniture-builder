@@ -28,6 +28,8 @@ export function FrontActions(props: {
   change: SpaceChange;
   set: SpaceChange;
   select: (id: string) => void;
+  /** The run's handle reaching this project piece: shown read-only (ADR-203). */
+  runHandle?: Handle;
 }) {
   const styles = useEditorStyles();
   const { space, root, change, set } = props;
@@ -156,7 +158,19 @@ export function FrontActions(props: {
           />
         </>
       )}
-      <Handles space={space} behindDoors={behindDoors} change={change} />
+      {props.runHandle && (space.front || (space.kind === 'drawers' && !behindDoors)) ? (
+        <Text style={styles.note}>
+          {`${t('Set by Handles for this run')}: ${
+            props.runHandle.kind === 'bar'
+              ? `${t('Bar')}, ${t('Hole centres')} ${t('{n} mm', { n: props.runHandle.holeSpacing ?? 128 })}`
+              : props.runHandle.kind === 'knob'
+                ? t('Knob')
+                : t('Push to open')
+          }`}
+        </Text>
+      ) : (
+        <Handles space={space} behindDoors={behindDoors} change={change} />
+      )}
     </Section>
   );
 }

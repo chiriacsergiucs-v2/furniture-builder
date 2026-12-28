@@ -1,7 +1,9 @@
 // The small parts the drawing editor's panels share (ADR-326).
 import { StyleSheet, Text, View } from 'react-native';
 import type { ReactNode } from 'react';
-import type { Design, Space } from '@furniture-builder/core/types';
+import type { Project, ProjectItem } from '@furniture-builder/core/projectDoc';
+import type { Design, Handle, Space } from '@furniture-builder/core/types';
+import type { Change } from './projectEdit';
 import { Button } from './Button';
 import type { Edit } from './edit';
 import { themed } from './theme';
@@ -17,6 +19,16 @@ export type Editor = {
   /** Says what else an edit did. */
   note: (text: string) => void;
   select: (id: string | null) => void;
+  /** Set inside a project: a part's size can follow a variable (ADR-166) and a run sets the handles (ADR-203). */
+  inProject?: InProject;
+};
+
+export type InProject = {
+  project: Project;
+  item: ProjectItem;
+  /** False: the change was refused. */
+  change: (c: Change) => boolean;
+  runHandle?: Handle;
 };
 
 /** A change to one space. */

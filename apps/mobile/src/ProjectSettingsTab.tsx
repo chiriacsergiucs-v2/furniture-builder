@@ -18,7 +18,9 @@ import {
 import { RAIL_GAP_MAX, railGapOf } from '@furniture-builder/core/railGap';
 import type { FrontStyle, Handle } from '@furniture-builder/core/types';
 import { Button } from './Button';
-import { followSetting, setSetting, type Change } from './projectEdit';
+import { MaterialForm } from './MaterialForm';
+import { commit, followSetting, setSetting, type Change } from './projectEdit';
+import { Fold } from './SettingsFields';
 import { Choice, NumberField, useProjectTheme } from './projectFields';
 import { ProjectRules } from './ProjectRules';
 import { ProjectHistory } from './ProjectHistory';
@@ -149,10 +151,38 @@ export function ProjectSettingsTab(props: { project: Project; change: (c: Change
           {said}
         </Text>
       )}
+      <NumberField
+        label={t('Saw cut (kerf) for this project')}
+        value={project.cutting?.kerf ?? 4}
+        onSet={(kerf) =>
+          kerf >= 0 && kerf <= 20
+            ? change(commit(project, { ...project, cutting: { kerf } }))
+            : change({ ok: false, errors: [t('Whole number from 0 to {max}.', { max: 20 })] })
+        }
+      />
+      {project.items.length > 0 && <ProjectBoards project={project} change={change} />}
       <ProjectRules project={project} change={change} />
       <SaveAsTemplate project={project} />
       <ProjectHistory project={project} change={change} />
     </>
+  );
+}
+
+/** "Choose a board for parts…" (ADR-188): the same form a piece has, its scope up to the whole project. */
+function ProjectBoards(props: { project: Project; change: (c: Change) => boolean }) {
+  const { project, change } = props;
+  const [picked, setPicked] = useState(project.items[0]!.id);
+  const item = project.items.find((i) => i.id === picked) ?? project.items[0]!;
+  return (
+    <Fold title={t('Choose a board for parts…')}>
+      <Choice
+        label={t('Piece')}
+        value={item.id}
+        options={project.items.map((i) => ({ value: i.id, label: tr(i.design.name) }))}
+        onChange={setPicked}
+      />
+      <MaterialForm key={item.id} project={project} itemId={item.id} change={change} />
+    </Fold>
   );
 }
 

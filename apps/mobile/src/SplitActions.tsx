@@ -6,12 +6,15 @@ import { withPartCount, withStagger } from '@furniture-builder/core/splitParts';
 import { newSeed } from '@furniture-builder/core/stagger';
 import type { FurnitureModel, Space, SplitSize, StaggerRule } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
+import { bindingOf, scopeFor, setBinding } from '@furniture-builder/core/variables';
 import { Button } from './Button';
 import { updateSpace } from './edit';
 import { Section, Stepper, useEditorStyles, type Editor, type SpaceChange } from './editorParts';
 import { NumberEntry } from './Entry';
+import { commit } from './projectEdit';
 import { Choice, confirm } from './projectFields';
+import { BindField } from './VariableList';
 
 export function SplitActions(props: {
   edit: Editor;
@@ -55,6 +58,9 @@ export function SplitActions(props: {
         onStep={count}
       />
       {space.children.map((c, i) => {
+        const target = `split:${c.id}:${i}`;
+        const inProject = edit.inProject;
+        const bound = inProject && bindingOf(inProject.item, target);
         const z = space.sizes[i]!;
         const box = boxOf(c.id);
         const actual = box ? (across ? box.w : box.h) : undefined;
@@ -66,37 +72,61 @@ export function SplitActions(props: {
         return (
           <View key={c.id} style={styles.section}>
             <Button label={name} onPress={() => edit.select(c.id)} />
-            <Choice<'fr' | 'mm'>
-              label={t('{name} sizing', { name })}
-              value={z.mode}
-              options={[
-                { value: 'fr', label: t('Share') },
-                { value: 'mm', label: t('Fixed') },
-              ]}
-              onChange={(mode) =>
-                change(
-                  put(mode === 'mm' ? { mode, value: actual ?? 300 } : { mode: 'fr', value: 1 }),
-                )
-              }
-            />
-            <View style={styles.fields}>
-              <NumberEntry
-                key={z.mode}
-                label={
-                  z.mode === 'mm'
-                    ? across
-                      ? t('{name} width in mm', { name })
-                      : t('{name} height in mm', { name })
-                    : t('{name} share', { name })
+            {bound ? (
+              <Text style={styles.noun}>{t('{field} follows a variable.', { field: name })}</Text>
+            ) : (
+              <>
+                <Choice<'fr' | 'mm'>
+                  label={t('{name} sizing', { name })}
+                  value={z.mode}
+                  options={[
+                    { value: 'fr', label: t('Share') },
+                    { value: 'mm', label: t('Fixed') },
+                  ]}
+                  onChange={(mode) =>
+                    change(
+                      put(
+                        mode === 'mm' ? { mode, value: actual ?? 300 } : { mode: 'fr', value: 1 },
+                      ),
+                    )
+                  }
+                />
+                <View style={styles.fields}>
+                  <NumberEntry
+                    key={z.mode}
+                    label={
+                      z.mode === 'mm'
+                        ? across
+                          ? t('{name} width in mm', { name })
+                          : t('{name} height in mm', { name })
+                        : t('{name} share', { name })
+                    }
+                    value={z.value}
+                    min={1}
+                    max={POSITION_MAX}
+                    share={z.mode === 'fr'}
+                    hint={actual === undefined ? undefined : t('{n} mm', { n: actual })}
+                    onSet={(value) => set(put({ mode: z.mode, value } as SplitSize))}
+                  />
+                </View>
+              </>
+            )}
+            {inProject && !inProject.item.set && (
+              <BindField
+                label={name}
+                current={bound?.expr}
+                vars={inProject.project.variables ?? []}
+                scope={scopeFor(inProject.project, inProject.item)}
+                onBind={(expr) =>
+                  inProject.change(
+                    commit(
+                      inProject.project,
+                      setBinding(inProject.project, inProject.item.id, target, expr),
+                    ),
+                  )
                 }
-                value={z.value}
-                min={1}
-                max={POSITION_MAX}
-                share={z.mode === 'fr'}
-                hint={actual === undefined ? undefined : t('{n} mm', { n: actual })}
-                onSet={(value) => set(put({ mode: z.mode, value } as SplitSize))}
               />
-            </View>
+            )}
           </View>
         );
       })}

@@ -19,7 +19,8 @@ import {
 import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { escapeHtml as e } from '@furniture-builder/core/escapeHtml';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
-import { stepPictureSvg } from '@furniture-builder/core/snapshot';
+import { explode } from '@furniture-builder/core/explode';
+import { snapshotSvg, stepPictureSvg } from '@furniture-builder/core/snapshot';
 import type { Design, FurnitureModel, Material } from '@furniture-builder/core/types';
 import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/print';
 import type { OutputData } from './outputData';
@@ -68,6 +69,25 @@ export function piecesOf(data: OutputData): { pieces: Piece[]; stages: ProjectSt
   return { pieces, stages: projectAssemblyOrder(project, built) };
 }
 
+/**
+ * A step's picture: the piece pushed apart with the step's parts lit; in a project the whole scene, piece by piece, as
+ * the web app's 3D view takes it (ADR-206).
+ */
+export function stepScene(data: OutputData, piece: Piece, lit: readonly string[], size: number) {
+  if (!data.project || !piece.itemId)
+    return stepPictureSvg(piece.model, piece.materials, new Set(lit), size);
+  const groups = new Map<string, FurnitureModel['panels']>();
+  for (const p of data.model.panels) {
+    const key = p.id.slice(0, p.id.indexOf(':'));
+    const group = groups.get(key);
+    if (group) group.push(p);
+    else groups.set(key, [p]);
+  }
+  const panels = explode([...groups.values()]);
+  const on = new Set(lit.map((id) => `${piece.itemId}:${id}`));
+  return snapshotSvg({ ...data.model, panels }, data.materials, size, false, false, on);
+}
+
 function orderBlock(stages: ProjectStage[]): string {
   if (!stages.length) return '';
   const sheet = projectOrderPrint(stages);
@@ -112,7 +132,7 @@ export function assemblySheetHtml(data: OutputData, now = new Date()): string | 
       ];
       const lit = stepLitIds(s);
       const picture = lit.length
-        ? `<div class="pic">${stepPictureSvg(piece.model, piece.materials, new Set(lit), 400)}</div>`
+        ? `<div class="pic">${stepScene(data, piece, lit, 400)}</div>`
         : '';
       return `<tr><td><strong>${e(`${s.n}. ${stepTitle(s, 'print')}`)}</strong><div class="do">${e(stepInstruction(s, 'print'))}</div>${picture}</td><td>${parts.join('')}</td><td>${lines(fixings)}</td></tr>`;
     });
