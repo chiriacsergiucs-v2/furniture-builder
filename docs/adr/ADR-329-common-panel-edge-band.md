@@ -4,7 +4,7 @@
 - Date: 2026-12-28
 - Depends on: ADR-011, ADR-165, ADR-188
 - Design: n/a
-- Backlog: N664
+- Backlog: N666
 
 ## Context
 

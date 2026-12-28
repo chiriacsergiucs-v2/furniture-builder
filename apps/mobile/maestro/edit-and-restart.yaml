@@ -58,3 +58,20 @@ appId: ${APP_ID}
 - tapOn: 'Cut list'
 - assertVisible: '.*parts in the cut list'
 - takeScreenshot: ${SHOTS}-6-cut-list
+
+# The 3D views of a piece and of a project: both must still be there a moment after they open.
+- tapOn: '3D'
+- waitForAnimationToEnd
+- takeScreenshot: ${SHOTS}-7-piece-3d
+- assertVisible: 'Reset view'
+- tapOn: 'More'
+- tapOn: 'Projects'
+- tapOn: 'New project'
+- tapOn: 'Create'
+# The project's own 3D button, above the tab bar's.
+- tapOn:
+    text: '3D'
+    index: 0
+- waitForAnimationToEnd
+- takeScreenshot: ${SHOTS}-8-project-3d
+- assertVisible: 'Exploded 3D'

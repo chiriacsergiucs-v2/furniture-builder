@@ -1726,7 +1726,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-327, 2026-12-28; agent scoped it out
-- Missing: On a back cut around pipes the printed cut template keeps the carcass outline while the cut list states the larger blank (corner units have the oversize since N669)
+- Missing: On a back cut around pipes the printed cut template keeps the carcass outline while the cut list states the larger blank (corner units have the oversize since N671)
 - Request: Not a quote: G-722 asked for the oversize on the cabinet
 - Questions: How should the template of a shaped back grow?
 - Suggested pick: Grow the template with the blank (estimate: effort +4%, value +2%)
