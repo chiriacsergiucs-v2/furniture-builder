@@ -344,6 +344,11 @@ the user's memory preferences, since they apply across projects.
    next step. An item with nothing to report says "none".
 7. **Links, not ids** (user rule 2026-12-26). In replies and reports, give the clickable link for every commit, pull
    request, session, CI run and artifact you mention; never write a commit id or hash.
+8. **The user's facts are facts** (user 2026-12-28: "i said no old app, i did not say i do not know, or maybe, any
+   unreasonable doubt is a no*go"; incident: an install failure, where the reply doubted "no app installed" and started
+   a test build on that doubt). A plain statement from the user about their device, data or what they saw is not
+   re-questioned and no work is built on doubting it. Raise it only when a tool result contradicts it, and name that
+   result. Doubt your own reasoning first.
 
 ## Toggleable rules
 
