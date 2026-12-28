@@ -4,13 +4,17 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+# A clean install opens the tour over the first screen.
+- tapOn: 'Skip'
 - assertVisible: 'Start from'
 - takeScreenshot: ${SHOTS}-1-designs
 - tapOn: 'Sideboard.*'
 - assertVisible: '.*1600 × 800 × .*'
 - takeScreenshot: ${SHOTS}-2-drawing
 
-# A space is found by its spoken name, as a screen reader user finds it.
+# A space is found by its spoken name, as a screen reader user finds it. The first tap selects the whole piece, the
+# next one the space (ADR-314).
+- tapOn: '3 drawers space.*'
 - tapOn: '3 drawers space.*'
 - assertVisible: 'Split top and bottom'
 - tapOn: 'More drawers'
@@ -47,6 +51,7 @@ appId: ${APP_ID}
 - takeScreenshot: ${SHOTS}-4-after-restart
 - tapOn: 'Drawing'
 - assertVisible: '.*1800 × 800 × .*'
+- tapOn: '4 drawers space.*'
 - tapOn: '4 drawers space.*'
 - assertVisible: '(Drawers: )?4'
 - takeScreenshot: ${SHOTS}-5-kept
