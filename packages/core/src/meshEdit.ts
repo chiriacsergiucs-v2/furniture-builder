@@ -11,7 +11,7 @@
  * columns); then `T' = T + move / 1000` in the PARENT's axes (whole millimetres become metres), `R' = R · Ry(turn)`
  * about the node's OWN vertical axis, `S' = S ⊙ scale` along the node's OWN axes. A positive turn is counter-clockwise
  * seen from +y (three's `rotation.y`), so a turn of 90 degrees maps +x to -z. A matrix that already has shear, or an
- * axis of zero length, cannot be split: it is returned unchanged with a problem.
+ * axis of zero length, cannot be split: that is a problem, and no matrix is given.
  *
  * Limits are software parameters, not physical facts (ADR-010): a typed value outside them is a problem shown to
  * the user, never clamped silently (ADR-008). Nothing here throws.
@@ -211,12 +211,6 @@ export function tryEdit(
   } catch {
     return bad(t('The values could not be read.'));
   }
-}
-
-/** `tryEdit`'s matrix, or an unchanged copy of the input when there is a problem. */
-export function applyEdit(local: number[], edit: MeshEdit): number[] {
-  const r = tryEdit(local, edit);
-  return r.ok ? r.matrix : Array.isArray(local) ? local.slice() : [];
 }
 
 /**

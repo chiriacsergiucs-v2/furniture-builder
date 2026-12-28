@@ -41,10 +41,12 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   (`core/nesting`), projects, Romanian output, Fusion export, the design document. Imports nothing from React,
   three or Dexie.
 - `packages/<name>` — workspace packages `@furniture-builder/<name>` (ADR-279): private, consumed as TypeScript
-  source through their `exports`, each with its own `tests/`, `test` and `typecheck` scripts. A package imports
+  source through their `exports`, each with its own `tests/`, `test` and `typecheck` scripts (`core`'s tests are in the root
+  `tests/`). A package imports
   only its own files and the packages its `package.json` declares; nobody imports a package's files
   (`tests/core-boundary.test.ts`, `pnpm lint`). Today: `android-bridge`, `core` (the model, ADR-326), `i18n` (the bottom package: `t`, `tr`, `pt` and the text tables, ADR-280) and `nesting` (the sheet
   placer, validator and worker).
+- `apps/mobile` — the native iOS and Android app (Expo, React Native; ADR-326): its own screens over `packages/core`
 - `src/store` — Zustand store: design, derived model, selection, undo/redo
 - `src/persist` — IndexedDB (Dexie) storage
 - `src/ui` — React UI; `src/viewer` — lazy three.js preview
@@ -92,19 +94,22 @@ CI is the source of truth (`.github/workflows/ci.yml`; scripts in `package.json`
 each check runs (_Verify before done_); the full table runs on request (`verify` skill) and in CI.
 `pnpm format` fixes formatting.
 
-| Check         | Command                                          | Runs in |
-| ------------- | ------------------------------------------------ | ------- |
-| Install       | `pnpm install --frozen-lockfile`                 | Sandbox |
-| Lint          | `pnpm lint`                                      | Sandbox |
-| Format        | `pnpm format:check`                              | Sandbox |
-| Type-check    | `pnpm typecheck`                                 | Sandbox |
-| Related tests | `pnpm exec vitest related --run <changed files>` | Sandbox |
-| Test          | `pnpm test` (the full suite)                     | CI      |
-| Build         | `pnpm build`                                     | Sandbox |
-| Docs check    | `pnpm docs:check`                                | Sandbox |
+| Check         | Command                                                 | Runs in |
+| ------------- | ------------------------------------------------------- | ------- |
+| Install       | `pnpm install --frozen-lockfile`                        | Sandbox |
+| Lint          | `pnpm lint`                                             | Sandbox |
+| Format        | `pnpm format:check`                                     | Sandbox |
+| Type-check    | `pnpm typecheck`                                        | Sandbox |
+| Mobile types  | `pnpm --filter @furniture-builder/mobile run typecheck` | Sandbox |
+| Related tests | `pnpm exec vitest related --run <changed files>`        | Sandbox |
+| Test          | `pnpm test` (the full suite)                            | CI      |
+| Build         | `pnpm build`                                            | Sandbox |
+| Docs check    | `pnpm docs:check`                                       | Sandbox |
 
 After a change to `src/android`, `android/` or `packages/android-bridge` (CI: `android.yml`): `pnpm android:web`,
 `pnpm android:find-it`, `pnpm android:test`.
+
+Run _Mobile types_ after a change to `apps/mobile` or `packages/core` (CI: `ci.yml`).
 
 Not in CI, run when relevant: `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` after any geometry change;
 `pnpm catalog:docs` and `pnpm catalog:snapshots` after catalog changes; the matching

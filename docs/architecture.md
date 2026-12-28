@@ -75,6 +75,17 @@ public address, sign-in) and reads `src/store/touchShell.ts` for zoom, full scre
 `packages/android-bridge` knows Capacitor; the native part is `android/app`. Details, build and checks:
 `docs/android/README.md`.
 
+## The native app (ADR-326)
+
+`apps/mobile` is a second app, built with Expo (React Native) for iOS and Android, with its own native screens: Designs,
+Drawing (the front elevation in SVG) and Cut List. It shares `packages/core` (`buildModel()`, validation, backup) and
+`packages/i18n` with the web app, and computes no geometry of its own (ADR-004). Designs are the same documents
+(ADR-011), stored in SQLite (`src/library.ts`, opened by `src/device.ts`); a web backup `.zip` carries them over
+(`src/importBackup.ts`). It makes no request. The language changes while the app runs, so a text of `packages/core` that
+this app shows must call `t()` when it is read, not when its module loads. Its screen-free modules are tested from the root
+`tests/` (`native-*.test.ts`); CI type-checks it, and `native.yml` builds Android only when the user asks. ADR-326 is
+still Pending: the slices and what is left are listed there.
+
 ## Packages (ADR-279)
 
 Decided 2026-11-19: the domains below become pnpm workspace packages `@furniture-builder/<name>` in `packages/`,

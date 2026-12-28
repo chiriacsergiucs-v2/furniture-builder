@@ -31,12 +31,6 @@ export const KINDS: { value: MaterialKind; label: string }[] = [
 export const makerName = (v: MaterialMaker | undefined) => MAKERS.find((m) => m.value === v)?.label;
 export const kindName = (v: MaterialKind | undefined) => KINDS.find((k) => k.value === v)?.label;
 
-/** "PAL 18 white · Egger, PAL" — the name, then whichever labels are set. */
-export function materialLabel(m: Pick<Material, 'name' | 'maker' | 'kind'>): string {
-  const tags = [makerName(m.maker), kindName(m.kind)].filter(Boolean);
-  return tags.length ? `${m.name} · ${tags.join(', ')}` : m.name;
-}
-
 /** Problems with a material's labels and decor link (design validation). */
 export function materialLabelProblems(m: Record<string, unknown>): string[] {
   const errs: string[] = [];
@@ -73,13 +67,29 @@ export function productRefProblems(v: unknown): string[] {
 // Edge band specs (ADR-077): named by the user per board; nothing is filled in (ADR-010).
 // ---------------------------------------------------------------------------
 
+// The translated labels are getters: the native app changes language after this module has loaded.
 export const BAND_KINDS: { value: EdgeBandKind; label: string }[] = [
   { value: 'abs', label: 'ABS' },
   { value: 'pvc', label: 'PVC' },
   { value: 'pp', label: 'PP' },
-  { value: 'melamine', label: t('Melamine') },
-  { value: 'veneer', label: t('Veneer') },
-  { value: 'other', label: t('Other') },
+  {
+    value: 'melamine',
+    get label() {
+      return t('Melamine');
+    },
+  },
+  {
+    value: 'veneer',
+    get label() {
+      return t('Veneer');
+    },
+  },
+  {
+    value: 'other',
+    get label() {
+      return t('Other');
+    },
+  },
 ];
 /** Common supplier thicknesses in tenths of a mm (0.4 · 0.8 · 1 · 2 · 3 mm): choices only, never a default. */
 export const COMMON_BAND_THICKNESS = [4, 8, 10, 20, 30];

@@ -72,6 +72,13 @@ const STORE = {
   regex: '^(\\.\\./)+(ui|viewer)(/|$)',
   message: 'src/store imports nothing from src/ui or the viewer (ADR-219).',
 };
+// The native app (ADR-326) reaches shared code only through the workspace packages, never by a relative path into the
+// web app or a package, and it makes no request (ADR-002, ADR-126).
+const NATIVE = {
+  regex: '^(\\.\\./){3,}(src|tests|tools)(/|$)',
+  message: 'The native app imports nothing from the web app, tests or tools (ADR-326).',
+};
+const NO_REQUEST = 'The native app makes no request (ADR-002, ADR-126).';
 const restrict = (patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
 
 export default tseslint.config(
@@ -106,6 +113,28 @@ export default tseslint.config(
   { files: ['src/shared/**/*.{ts,tsx}'], rules: restrict([...APP, SHARED]) },
   { files: ['src/persist/**/*.{ts,tsx}'], rules: restrict([...APP, PERSIST]) },
   { files: ['src/store/**/*.{ts,tsx}'], rules: restrict([...APP, STORE]) },
+  {
+    files: ['apps/*/src/**/*.{ts,tsx}'],
+    rules: {
+      ...restrict([...APP, NATIVE]),
+      'no-restricted-globals': [
+        'error',
+        ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map((name) => ({
+          name,
+          message: NO_REQUEST,
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        { object: 'navigator', property: 'sendBeacon', message: NO_REQUEST },
+        ...['globalThis', 'window'].map((object) => ({
+          object,
+          property: 'fetch',
+          message: NO_REQUEST,
+        })),
+      ],
+    },
+  },
   // Vite-only module syntax stays in the data loaders (ADR-219). Allowance: src/ui/Gaps.tsx reads the gaps ledger
   // as text (G-503).
   {

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { templates, validateDesign } from '@furniture-builder/core/design';
-import { decorPatch, materialLabel, parseDecorList } from '@furniture-builder/core/materials';
+import { decorPatch, parseDecorList } from '@furniture-builder/core/materials';
 import { base64ToBytes, bytesToBase64, pictureFileProblems } from '@furniture-builder/core/surface';
 import type { Design, Material } from '@furniture-builder/core/types';
 import {
@@ -34,7 +34,7 @@ const patch = (d: Design, id: string, p: Partial<Material>): Design => ({
 const desk = () => templates.find((t) => t.id === 'desk-pedestal')!.create();
 
 describe('labels (ADR-049)', () => {
-  it('are optional, validated, and shown after the name', () => {
+  it('are optional and validated', () => {
     const d = templates[0].create();
     expect(validateDesign(patch(d, 'pal18', { maker: 'egger', kind: 'pal' }))).toEqual([]);
     expect(validateDesign(patch(d, 'pal18', { maker: 'ikea' as never })).join()).toMatch(
@@ -45,10 +45,6 @@ describe('labels (ADR-049)', () => {
     );
     expect(validateDesign(patch(d, 'pal18', { decor: { code: '', list: 'x' } })).join()).toMatch(
       /invalid decor link/,
-    );
-    expect(materialLabel({ name: 'PAL 18 white' })).toBe('PAL 18 white');
-    expect(materialLabel({ name: 'H1145', maker: 'egger', kind: 'worktop' })).toBe(
-      'H1145 · Egger, Kitchen worktop',
     );
   });
   it('labels never change the parts', () => {
