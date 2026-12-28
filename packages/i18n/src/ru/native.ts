@@ -1,6 +1,10 @@
 /** Text of the native iOS and Android app (ADR-326). */
 export const ru_native = {
   Drawing: 'Чертёж',
+  '3D': '3D',
+  '3D view of {name}': '3D-вид: {name}',
+  'Rounded and bevelled edges are shown square.':
+    'Скруглённые и скошенные кромки показаны прямыми.',
   'My pieces': 'Мои изделия',
   'Show inside': 'Показать внутри',
   'Tap a space on the drawing to change it': 'Нажмите на отсек на чертеже, чтобы изменить его',
@@ -20,21 +24,35 @@ export const ru_native = {
   'With fronts: {w} × {h} × {d} mm': 'С фасадами: {w} × {h} × {d} мм',
   'Previous space': 'Предыдущий отсек',
   'Next space': 'Следующий отсек',
-  'Fewer drawers': 'Меньше ящиков',
-  'More drawers': 'Больше ящиков',
-  'Fewer shelves': 'Меньше полок',
-  'More shelves': 'Больше полок',
   'Open@@current': 'Открыто',
   'Updated {date}': 'Изменено {date}',
   'Not saved. Phone storage failed; changes are lost if the app is closed.':
     'Не сохранено. Память телефона недоступна; при закрытии приложения изменения пропадут.',
   'Import a backup .zip': 'Импортировать копию .zip',
+  'Save a backup .zip': 'Сохранить копию .zip',
+  'Backup saved: {name}': 'Копия сохранена: {name}',
+  'Backup saved.': 'Копия сохранена.',
+  '{n|# piece added to Recently deleted|# pieces added to Recently deleted}':
+    '{n|В недавно удалённые добавлено: # изделие|В недавно удалённые добавлено: # изделия|В недавно удалённые добавлено: # изделий}',
+  'The backup could not be saved.': 'Не удалось сохранить копию.',
+  'There is nothing to back up yet.': 'Пока нечего сохранять в копию.',
   '{n|# piece imported|# pieces imported}':
     '{n|Импортировано: # изделие|Импортировано: # изделия|Импортировано: # изделий}',
-  '{n|# piece was already saved|# pieces were already saved}':
-    '{n|Уже сохранено: # изделие|Уже сохранено: # изделия|Уже сохранено: # изделий}',
-  'Not imported, as this app holds single pieces only:':
-    'Не импортировано, так как это приложение хранит только отдельные изделия:',
+  '{n|# item was already saved|# items were already saved}':
+    '{n|Уже сохранено: # элемент|Уже сохранено: # элемента|Уже сохранено: # элементов}',
+  'Also imported:': 'Также импортировано:',
+  'Projects and piece templates can be used on Pieces. The rest is only kept for this phone’s backup.':
+    'Проекты и шаблоны изделий доступны на вкладке «Изделия». Остальное только хранится для резервной копии этого телефона.',
+  'Not imported, as they belong to the signed-in web device:':
+    'Не импортировано, так как относится к веб-устройству со входом в учётную запись:',
+  'not a valid recently deleted item; it is only kept for this phone’s backup':
+    'недопустимый удалённый элемент; он только хранится для резервной копии этого телефона',
+  'Back to Pieces': 'Назад к изделиям',
+  'Read only': 'Только просмотр',
+  'This project cannot be opened. It is still on this phone.':
+    'Этот проект не открывается. Он остаётся на этом телефоне.',
+  'This project has errors. Fix them before cutting.':
+    'В проекте есть ошибки. Исправьте их перед распилом.',
   '{what}: {n}': '{what}: {n}',
   'Piece templates': 'Шаблоны изделий',
   Pictures: 'Картинки',
@@ -56,4 +74,22 @@ export const ru_native = {
   '“{name}” could not be restored: a piece with the same id is saved again.':
     'Не удалось восстановить «{name}»: изделие с таким же идентификатором уже снова сохранено.',
   'The language could not be saved on this phone.': 'Не удалось сохранить язык на этом телефоне.',
+  'A part must be at least 1 mm. The divider was not moved.':
+    'Часть должна быть не меньше 1 мм. Перегородка не перемещена.',
+  'Vertical divider {i} of {n}: {size} mm on its left':
+    'Вертикальная перегородка {i} из {n}: слева от неё {size} мм',
+  'Horizontal divider {i} of {n}: {size} mm above it':
+    'Горизонтальная перегородка {i} из {n}: над ней {size} мм',
+  'Move vertical divider {i} of {n} left': 'Сдвинуть вертикальную перегородку {i} из {n} влево',
+  'Move vertical divider {i} of {n} right': 'Сдвинуть вертикальную перегородку {i} из {n} вправо',
+  'Move horizontal divider {i} of {n} up': 'Сдвинуть горизонтальную перегородку {i} из {n} вверх',
+  'Move horizontal divider {i} of {n} down': 'Сдвинуть горизонтальную перегородку {i} из {n} вниз',
+  'Share code': 'Поделиться кодом',
+  'The code could not be shared.': 'Не удалось поделиться кодом.',
+  'the .zip holds it twice; only the first is read':
+    'в .zip он записан дважды; читается только первый',
+  'too large to import on a phone': 'слишком большой для импорта на телефоне',
+  'Turn view left': 'Повернуть вид влево',
+  'Turn view right': 'Повернуть вид вправо',
+  'Back to More': 'Назад к «Ещё»',
 };

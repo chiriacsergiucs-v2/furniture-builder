@@ -1,7 +1,4 @@
-import { getLang } from '@furniture-builder/i18n';
-
-/** Dates on screen follow the app language, not the browser's (A24 P4-16). Print has its own language. */
-const locale = () => (getLang() === 'ru' ? 'ru-RU' : 'en-GB');
+import { dateLocale as locale } from '@furniture-builder/i18n';
 
 export const dateText = (at: string | number) =>
   new Date(at).toLocaleDateString(locale(), { dateStyle: 'medium' });

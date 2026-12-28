@@ -1,4 +1,4 @@
-import { limitZoom, pointAt, viewBoxOf, zoomRect, zoomTo, type Shown, type Zoom } from '../shared/drawingZoom';
+import { limitZoom, pointAt, viewBoxOf, zoomRect, zoomTo, type Shown, type Zoom } from '@furniture-builder/core/drawingZoom';
 import { useTouchShell } from '../store/touchShell';
 import { useAway } from './away';
 import { baseOf, drawingAt, drawingPoint, edges, keyOf, noteDrawing, snapTo, under } from './drawing';

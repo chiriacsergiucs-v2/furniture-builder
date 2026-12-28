@@ -1,12 +1,13 @@
-import { getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furniture-builder/i18n';
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { dateLocale, getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furniture-builder/i18n';
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { buildModel } from '@furniture-builder/core/build';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { templates } from '@furniture-builder/core/design';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { badName, MAX_NAME } from './edit';
-import type { Deleted } from './library';
+import type { Deleted, ListedProject } from './library';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
@@ -19,9 +20,7 @@ function sizeText(design: Design): string {
 }
 
 const date = (iso: unknown) =>
-  typeof iso === 'string'
-    ? new Date(iso).toLocaleDateString(getLang() === 'ru' ? 'ru-RU' : 'en-GB')
-    : '—';
+  typeof iso === 'string' ? new Date(iso).toLocaleDateString(dateLocale()) : '—';
 
 /** A template's line, with the size it builds where its description leaves the size out (as the web app). */
 function templateText(template: (typeof templates)[number]): string {
@@ -45,6 +44,7 @@ const DesignRow = memo(function DesignRow(props: {
   onOpen: (design: Design) => void;
   onRename: (design: Design, name: string) => void;
   onDelete: (design: Design) => void;
+  onDuplicate: (design: Design) => void;
 }) {
   const { colours, styles } = useTheme();
   const { design: d, current } = props;
@@ -113,6 +113,11 @@ const DesignRow = memo(function DesignRow(props: {
             onPress={() => setNaming(name)}
           />
           <Button
+            label={t('Duplicate')}
+            name={t('Duplicate {name}', { name })}
+            onPress={() => props.onDuplicate(d)}
+          />
+          <Button
             label={t('Delete')}
             name={t('Delete {name}', { name })}
             onPress={() =>
@@ -132,13 +137,24 @@ const DesignRow = memo(function DesignRow(props: {
 export function Designs(props: {
   saved: Design[];
   deleted: Deleted[];
-  /** A backup is being imported. */
-  importing: boolean;
+  /** The backup action that is running. */
+  busy: 'import' | 'export' | undefined;
   onImport: () => void;
+  /** Imports one design, project or project template .json. */
+  onImportFile: () => void;
+  onDuplicate: (design: Design) => void;
+  onExport: () => void;
+  /** Design codes: open one, share the open piece. */
+  codes: ReactNode;
   onRename: (design: Design, name: string) => void;
   onDelete: (design: Design) => void;
   onRestore: (item: Deleted) => void;
   onForever: (item: Deleted) => void;
+  /** What a web backup brought: its projects, and the piece templates saved there. */
+  projects: ListedProject[];
+  templates: LocalTemplate[];
+  onProject: (project: ListedProject['project']) => void;
+  onFromTemplate: (design: Design) => void;
   onLang: (lang: Lang) => void;
   unreadable: number;
   current: string | undefined;
@@ -156,10 +172,31 @@ export function Designs(props: {
       onOpen: (d: Design) => latest.current.onOpen(d),
       onRename: (d: Design, name: string) => latest.current.onRename(d, name),
       onDelete: (d: Design) => latest.current.onDelete(d),
+      onDuplicate: (d: Design) => latest.current.onDuplicate(d),
     }),
     [],
   );
   const starts = useMemo(() => templates.map((x) => ({ ...x, text: templateText(x) })), []);
+  // One line per variant of an imported template that carries its design.
+  const own = useMemo(
+    () =>
+      props.templates.flatMap((x) =>
+        x.family.variants.flatMap(({ id, name, design }) =>
+          design
+            ? [
+                {
+                  key: `${x.id}/${id}`,
+                  family: x.family.name,
+                  variant: name,
+                  design,
+                  size: sizeText(design),
+                },
+              ]
+            : [],
+        ),
+      ),
+    [props.templates],
+  );
   const unreadable =
     props.unreadable > 0
       ? t(
@@ -183,13 +220,48 @@ export function Designs(props: {
       {props.saved.map((d) => (
         <DesignRow key={d.id} design={d} current={d.id === props.current} {...row} />
       ))}
+      {props.projects.length > 0 && (
+        <Text accessibilityRole="header" style={styles.head}>
+          {t('Projects')}
+        </Text>
+      )}
+      {props.projects.map((x) => (
+        <Pressable
+          key={x.key}
+          accessibilityRole={x.project ? 'button' : undefined}
+          disabled={!x.project}
+          onPress={() => props.onProject(x.project)}
+          android_ripple={{ color: colours.line }}
+          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+        >
+          <Text style={styles.name}>{tr(x.name)}</Text>
+          {x.project ? (
+            x.project.items.map((i) => (
+              <Text key={i.id} style={styles.note}>
+                {t('{what}: {n}', { what: tr(i.design.name), n: i.quantity })}
+              </Text>
+            ))
+          ) : (
+            <Text style={styles.note}>
+              {t('This project cannot be opened. It is still on this phone.')}
+            </Text>
+          )}
+        </Pressable>
+      ))}
       <View style={styles.section}>
         <Button
-          label={props.importing ? t('Importing…') : t('Import a backup .zip')}
-          disabled={props.importing}
+          label={props.busy === 'import' ? t('Importing…') : t('Import a backup .zip')}
+          disabled={!!props.busy}
           onPress={props.onImport}
         />
+        <Button
+          label={props.busy === 'export' ? t('Saving…') : t('Save a backup .zip')}
+          disabled={!!props.busy}
+          onPress={props.onExport}
+        />
+        <Button label={t('Import a file')} disabled={!!props.busy} onPress={props.onImportFile} />
       </View>
+      {props.codes}
       <Text accessibilityRole="header" style={styles.head}>
         {t('Start from')}
       </Text>
@@ -203,6 +275,18 @@ export function Designs(props: {
         >
           <Text style={styles.name}>{tr(x.name)}</Text>
           <Text style={styles.note}>{x.text}</Text>
+        </Pressable>
+      ))}
+      {own.map((x) => (
+        <Pressable
+          key={x.key}
+          accessibilityRole="button"
+          onPress={() => props.onFromTemplate(x.design)}
+          android_ripple={{ color: colours.line }}
+          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+        >
+          <Text style={styles.name}>{tr(x.family)}</Text>
+          <Text style={styles.note}>{`${tr(x.variant)}, ${x.size}`}</Text>
         </Pressable>
       ))}
       {props.deleted.length > 0 && (

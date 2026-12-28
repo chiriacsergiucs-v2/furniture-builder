@@ -81,7 +81,10 @@ public address, sign-in) and reads `src/store/touchShell.ts` for zoom, full scre
 Drawing (the front elevation in SVG) and Cut List. It shares `packages/core` (`buildModel()`, validation, backup) and
 `packages/i18n` with the web app, and computes no geometry of its own (ADR-004). Designs are the same documents
 (ADR-011), stored in SQLite (`src/library.ts`, opened by `src/device.ts`); a web backup `.zip` carries them over
-(`src/importBackup.ts`). It makes no request. The language changes while the app runs, so a text of `packages/core` that
+(`src/importBackup.ts`), and the phone writes the same layout (`src/exportBackup.ts`, not yet
+run on a device). The 3D view is `src/View3D.tsx` over `src/scene3d.ts` (react-three-fiber on
+`expo-gl`; it never edits, ADR-014), sheet layouts `src/Sheets.tsx`, share codes `src/codes.ts`. The More tab lists further places (`src/places.ts`, each loaded when first opened); screen-free logic is in the
+`.ts` module beside each screen. It makes no request. The language changes while the app runs, so a text of `packages/core` that
 this app shows must call `t()` when it is read, not when its module loads. Its screen-free modules are tested from the root
 `tests/` (`native-*.test.ts`); CI type-checks it, and `native.yml` builds Android only when the user asks. ADR-326 is
 still Pending: the slices and what is left are listed there.

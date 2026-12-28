@@ -41,7 +41,8 @@ import {
 } from '@furniture-builder/core/spaceNames';
 import { StructureTree } from './StructureTree';
 import { openLens } from './drawingTools';
-import { DEFAULT_STAGGER_WIDTHS, newSeed } from '@furniture-builder/core/stagger';
+import { newSeed } from '@furniture-builder/core/stagger';
+import { withPartCount, withStagger } from '@furniture-builder/core/splitParts';
 import { boardChoices } from '@furniture-builder/core/boards';
 import type { Decor } from '@furniture-builder/core/materials';
 import {
@@ -1065,23 +1066,7 @@ function SplitEditor({
       }))
     )
       return;
-    onChange((s) => {
-      if (s.kind !== 'split') return s;
-      if (k > s.children.length) {
-        const extra = splitSpace(
-          { id: 'tmp', kind: 'shelves', count: 2 },
-          s.axis,
-          k - s.children.length + 1,
-        );
-        const add = extra.kind === 'split' ? extra.children.slice(1) : [];
-        return {
-          ...s,
-          children: [...s.children, ...add],
-          sizes: [...s.sizes, ...add.map(() => ({ mode: 'fr', value: 1 }) as SplitSize)],
-        };
-      }
-      return { ...s, children: s.children.slice(0, k), sizes: s.sizes.slice(0, k) };
-    });
+    onChange((s) => withPartCount(s, k));
   };
   const across = space.axis === 'x';
   const middle = (i: number) => (n > 3 ? t('Middle {n}', { n: i }) : t('Middle'));
@@ -1249,24 +1234,7 @@ function StaggerEditor({
   onChange: (fn: (s: Space) => Space) => void;
 }) {
   const rule = space.stagger;
-  const setRule = (patch: Partial<StaggerRule> | null) =>
-    onChange((s) => {
-      if (s.kind !== 'split') return s;
-      if (!patch) {
-        const { stagger: _off, ...rest } = s;
-        void _off;
-        return rest;
-      }
-      return {
-        ...s,
-        stagger: {
-          widths: [...DEFAULT_STAGGER_WIDTHS],
-          seed: newSeed(),
-          ...s.stagger,
-          ...patch,
-        },
-      };
-    });
+  const setRule = (patch: Partial<StaggerRule> | null) => onChange((s) => withStagger(s, patch));
   if (!rule)
     return (
       <div className="field">

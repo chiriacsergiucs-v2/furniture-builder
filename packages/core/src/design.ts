@@ -785,7 +785,9 @@ export const MAX_LOOSE = 100;
 
 /** A safe integer of `min` or more, no upper bound (callers check their own maximum). */
 const isInt = (v: unknown, min = 0) => isIntIn(v, min, Number.MAX_SAFE_INTEGER);
-const isStr = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length < 500;
+/** The longest text a design document holds, a piece's name among them. */
+export const MAX_TEXT = 499;
+const isStr = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length <= MAX_TEXT;
 
 const validSize = (z: unknown) =>
   isObj(z) &&

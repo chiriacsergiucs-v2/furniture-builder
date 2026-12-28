@@ -15,6 +15,9 @@ import {
   frontOnEachSection,
   frontOverWhole,
   sectionsForFronts,
+  frontKind,
+  frontOfKind,
+  type FrontKind,
 } from '@furniture-builder/core/sectionFronts';
 import { boardLabel } from '@furniture-builder/core/boards';
 import type {
@@ -46,10 +49,6 @@ import { usePieceLockHint } from './pieceLockHint';
 const matOptions = (materials: Material[], filter?: (m: Material) => boolean) =>
   materials.filter(filter ?? (() => true)).map((m) => ({ value: m.id, label: boardLabel(m) }));
 
-type FrontKind = 'none' | 'doors1' | 'doors2' | 'sliding' | 'flap';
-const frontKind = (f: Front | null | undefined): FrontKind =>
-  !f ? 'none' : f.kind === 'doors' ? (f.count === 1 ? 'doors1' : 'doors2') : f.kind;
-
 /** Doors, sliding doors or a flap on a space (ADR-005, ADR-037). */
 export function FrontEditor({
   space,
@@ -80,16 +79,7 @@ export function FrontEditor({
           { value: 'flap', label: t('Flap') },
         ]}
         onChange={(k) => {
-          const front: Front | null =
-            k === 'none'
-              ? null
-              : k === 'doors1'
-                ? { ...(f?.kind === 'doors' ? f : {}), kind: 'doors', count: 1 }
-                : k === 'doors2'
-                  ? { ...(f?.kind === 'doors' ? f : {}), kind: 'doors', count: 2 }
-                  : k === 'sliding'
-                    ? { kind: 'sliding', count: 2 }
-                    : { kind: 'flap', count: 1, direction: 'up' };
+          const front = frontOfKind(f, k);
           // A divided space gets one front across it all at once, with Undo and the other choice in the notice
           // (ADR-314, user 2026-12-09; it asked before, N501).
           if (!front || sections.length === 0) return set(front);

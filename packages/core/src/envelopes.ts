@@ -242,3 +242,12 @@ export const BODY_CODES = new Set([
   'installation-blocked',
   'installation-height',
 ]);
+
+/** Drop unset keys so a piece with nothing set has no `zones` at all. */
+export function tidyZones(z: ItemZones): ItemZones | undefined {
+  const out: ItemZones = {};
+  if (z.chairDepth !== undefined) out.chairDepth = z.chairDepth;
+  if (z.service) out.service = z.service.depth === undefined ? { side: z.service.side } : z.service;
+  if (z.lyingDown) out.lyingDown = true;
+  return Object.keys(out).length ? out : undefined;
+}

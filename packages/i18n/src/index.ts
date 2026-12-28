@@ -245,3 +245,6 @@ export function tr(text: string, params?: Params): string {
 export function hasRu(text: string): boolean {
   return Object.prototype.hasOwnProperty.call(RU_ALL, text);
 }
+
+/** The locale of dates on screen: the app language's, not the device's (A24 P4-16). */
+export const dateLocale = (): string => (getLang() === 'ru' ? 'ru-RU' : 'en-GB');

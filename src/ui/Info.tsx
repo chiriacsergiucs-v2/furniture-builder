@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FEATURES, type FeatureDomain } from './info/features';
+import { FEATURES, type FeatureDomain } from '@furniture-builder/core/features';
 import { t } from '@furniture-builder/i18n';
 import { Icon } from './icons';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';

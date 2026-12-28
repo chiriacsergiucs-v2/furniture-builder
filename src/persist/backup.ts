@@ -12,6 +12,7 @@ import {
   type BackupTable,
   type RestorePlan,
   MAX_BACKUP_BYTES,
+  backupName,
 } from '@furniture-builder/core/backup';
 import { validateDesign } from '@furniture-builder/core/design';
 import { validateProject } from '@furniture-builder/core/project';
@@ -525,11 +526,10 @@ export async function backupZip(): Promise<{
     files.map((f) => ({ name: f.path, data: enc.encode(f.text) })),
     new Date(),
   );
-  const day = new Date().toISOString().slice(0, 10);
   const status = { at: new Date().toISOString(), items: files.length };
   return {
     blob: new Blob([bytes as BlobPart], { type: 'application/zip' }),
-    name: `furniture-builder-backup-${day}.zip`,
+    name: backupName(new Date()),
     status,
     saved: () => record(status),
   };

@@ -1,5 +1,7 @@
-// The tokens of docs/ui-design.md (src/styles.css). The app follows the system's light or dark theme.
-import { useColorScheme } from 'react-native';
+// The tokens of docs/ui-design.md (src/styles.css). The app follows the system's light or dark theme, unless the person
+// chose one; the accent and primary colours of each can be changed on this device (G-588).
+import { useSyncExternalStore } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
 
 const light = {
   page: '#eef0ee',
@@ -33,9 +35,66 @@ const dark: Colours = {
   board: '#24403a',
 };
 
-/** A hook giving what `make` builds from the current theme's colours; both themes are built once. */
+export type ThemeChoice = 'system' | 'light' | 'dark';
+export type ColourSet = 'light' | 'dark';
+export type ColourName = 'accent' | 'primary';
+export type Custom = Record<ColourSet, Partial<Record<ColourName, string>>>;
+
+export const DEFAULTS: Record<ColourSet, Record<ColourName, string>> = { light, dark };
+export const THEME_KEY = 'theme';
+export const COLOURS_KEY = 'theme-colours';
+export const HEX = /^#[0-9a-f]{6}$/;
+
+export const parseTheme = (raw: string | undefined): ThemeChoice =>
+  raw === 'light' || raw === 'dark' ? raw : 'system';
+
+/** Saved colours; anything that is not a `#rrggbb` value of a known name is left at its default. */
+export function parseColours(raw: string | undefined): Custom {
+  const out: Custom = { light: {}, dark: {} };
+  try {
+    const data = JSON.parse(raw ?? '{}') as Partial<Record<ColourSet, Record<string, unknown>>>;
+    for (const set of ['light', 'dark'] as const)
+      for (const name of ['accent', 'primary'] as const) {
+        const v = data?.[set]?.[name];
+        if (typeof v === 'string' && HEX.test(v)) out[set][name] = v;
+      }
+  } catch {
+    // The defaults.
+  }
+  return out;
+}
+
+let custom: Custom = { light: {}, dark: {} };
+let version = 0;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+const current = () => version;
+
+export function applyTheme(choice: ThemeChoice) {
+  Appearance.setColorScheme(choice === 'system' ? 'unspecified' : choice);
+}
+
+export function applyColours(next: Custom) {
+  custom = next;
+  version++;
+  listeners.forEach((l) => l());
+}
+
+/** A hook giving what `make` builds from the current theme's colours; built once per theme and colour change. */
 export function themed<T>(make: (colours: Colours) => T): () => T {
-  const day = make(light);
-  const night = make(dark);
-  return () => (useColorScheme() === 'dark' ? night : day);
+  const built = new Map<string, T>();
+  return () => {
+    const at = useSyncExternalStore(subscribe, current);
+    const set: ColourSet = useColorScheme() === 'dark' ? 'dark' : 'light';
+    const key = `${set}${at}`;
+    let made = built.get(key);
+    if (made === undefined) {
+      made = make({ ...(set === 'dark' ? dark : light), ...custom[set] });
+      built.set(key, made);
+    }
+    return made;
+  };
 }

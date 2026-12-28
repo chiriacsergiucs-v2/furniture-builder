@@ -20,6 +20,19 @@ import { ru_inspector } from './inspector';
 import { ru_kitchen } from './kitchen';
 import { ru_material } from './material';
 import { ru_native } from './native';
+import { ru_native_catalog } from './native-catalog';
+import { ru_native_output } from './native-output';
+import { ru_native_parity5a } from './native-parity5a';
+import { ru_nativeParity1 } from './native-parity1';
+import { ru_native_parity4 } from './native-parity4';
+import { ru_native_print } from './native-print';
+import { ru_native_sellers } from './native-sellers';
+import { ru_native_settings } from './native-settings';
+import { ru_native_template } from './native-template';
+import { ru_native_project } from './native-project';
+import { ru_native_project2 } from './native-project2';
+import { ru_native_parity5b } from './native-parity5b';
+import { ru_nativeViewer } from './native-viewer';
 import { ru_project } from './project';
 import { ru_prints } from './prints';
 import { ru_sellers } from './sellers';
@@ -28,6 +41,8 @@ import { ru_shell } from './shell';
 import { ru_surfaces } from './surfaces';
 import { ru_viewer } from './viewer';
 import { ru_wizard } from './wizard';
+import { ru_native_parity2 } from './native-parity2';
+import { ru_native_parity3 } from './native-parity3';
 
 export const ru = {
   ...ru_base,
@@ -36,6 +51,19 @@ export const ru = {
   ...ru_inspector,
   ...ru_viewer,
   ...ru_native,
+  ...ru_native_catalog,
+  ...ru_native_output,
+  ...ru_native_parity5a,
+  ...ru_nativeParity1,
+  ...ru_native_print,
+  ...ru_native_sellers,
+  ...ru_native_settings,
+  ...ru_native_template,
+  ...ru_native_project,
+  ...ru_native_project2,
+  ...ru_native_parity5b,
+  ...ru_native_parity2,
+  ...ru_nativeViewer,
   ...ru_catalog,
   ...ru_editors,
   ...ru_account,
@@ -53,6 +81,8 @@ export const ru = {
   ...ru_flows,
   ...ru_appearance,
   ...ru_android,
+  ...ru_native_parity4,
+  ...ru_native_parity3,
 };
 
 export const ruData: Record<string, string> = {

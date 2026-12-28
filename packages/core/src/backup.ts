@@ -55,6 +55,10 @@ export function purgeDue(deletedAt: unknown, now: Date): boolean {
   const at = typeof deletedAt === 'string' ? Date.parse(deletedAt) : NaN;
   return Number.isFinite(at) && at < now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
 }
+export const BACKUP_PREFIX = 'furniture-builder-backup-';
+/** The name of a backup .zip saved on `now` (the UTC date). The web and the native app write the same one. */
+export const backupName = (now: Date): string =>
+  `${BACKUP_PREFIX}${now.toISOString().slice(0, 10)}.zip`;
 export const keyOf = (t: BackupTable): KeyPath => BACKUP_TABLES.find(([n]) => n === t)![1];
 
 /**
@@ -204,6 +208,12 @@ export function tableFiles(
 
 type RowTable = Exclude<BackupTable, 'designs' | 'projects' | 'templates'>;
 
+/** The size limits of a project file (sizeBudget), for the rows that hold one. */
+function tooLarge(doc: unknown): string[] {
+  const why = sizeProblem(doc);
+  return why ? [why] : [];
+}
+
 /**
  * Problems of a stored row read from a backup, against its table's shape (G-542). Empty = it may be restored. The
  * retired research tables have no shape in the code (nothing reads them), so only their key is checked.
@@ -221,10 +231,10 @@ function rowProblems(table: RowTable, row: Record<string, unknown>): string[] {
     case 'gapMarks':
       return validateGapMark(row) ? [] : [t('not a valid gap mark')];
     case 'projectVersions':
-      return validateVersion(row);
+      return [...validateVersion(row), ...tooLarge(row.project)];
     case 'projectTemplates':
       return typeof row.name === 'string' && typeof row.updatedAt === 'string'
-        ? validateProjectTemplate(row.template)
+        ? [...validateProjectTemplate(row.template), ...tooLarge(row.template)]
         : [t('Missing template id or name')];
     case 'researchMarks':
     case 'researchDocs':

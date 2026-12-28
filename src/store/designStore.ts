@@ -1,3 +1,4 @@
+import { settleDesign } from '@furniture-builder/core/settleDesign';
 import { hasStagger, refreshStagger } from '@furniture-builder/core/stagger';
 import { kitBlocked, unlockKit } from '@furniture-builder/core/kit';
 import { turnModelItem } from '@furniture-builder/core/model3d';
@@ -119,12 +120,12 @@ import { t } from '@furniture-builder/i18n';
 import { syncSets } from '@furniture-builder/core/sets';
 import {
   applyBindings,
-  applyDesignBindings,
   applyPieceBindings,
   heldByBinding,
 } from '@furniture-builder/core/variables';
 import type { State, StoreHelpers } from './designState';
 
+import { keepLockedPieces } from '@furniture-builder/core/pieceLocks';
 import { variableActions } from './designVariables';
 
 import { runActions } from './designRunActions';
@@ -307,16 +308,7 @@ export const useDesign = create<State>((rawSet, get) => {
     // The piece's own bindings take its own variables' values (ADR-210); inside a project, a project binding on the
     // same target wins, so it is left to the project's commit.
     const openItem = p0 && open ? p0.items.find((i) => i.id === open) : undefined;
-    const bound = applyDesignBindings(next, openItem?.bindings?.map((b) => b.target) ?? []);
-    // A copy of a brand's product stops being that brand's product once edited; its origin stays (ADR-028).
-    const debranded =
-      bound.catalog?.brand && bound.catalog.origin
-        ? { ...bound, catalog: { ...bound.catalog, brand: undefined } }
-        : bound;
-    // Staggered rows (ADR-282) are written from their rule for the size the piece has now.
-    const ruled = hasStagger(debranded.product)
-      ? refreshStagger(debranded, buildModel(debranded))
-      : debranded;
+    const ruled = settleDesign(next, openItem?.bindings?.map((b) => b.target) ?? []);
     const stamped = { ...ruled, updatedAt: new Date().toISOString() };
     // Edited from the project editor (ADR-088): each change is one project undo step (ADR-051), and the piece keeps
     // no history of its own (ADR-231).
@@ -363,20 +355,7 @@ export const useDesign = create<State>((rawSet, get) => {
    * Group and project scopes leave a piece whose `keys` lock is on as it was and name it (ADR-244), instead of the
    * whole change being refused by one locked piece.
    */
-  const leaveLocked = (
-    base: Project,
-    next: Project,
-    keys: readonly ('boardsLocked' | 'constructionLocked')[],
-  ): { project: Project; kept: string[] } => {
-    const kept: string[] = [];
-    const items = next.items.map((it) => {
-      const was = base.items.find((b) => b.id === it.id);
-      if (!was || was.design === it.design || !keys.some((k) => was[k])) return it;
-      kept.push(was.design.name);
-      return { ...it, design: was.design };
-    });
-    return kept.length ? { project: { ...next, items }, kept } : { project: next, kept };
-  };
+  const leaveLocked = keepLockedPieces;
   /** Commit an apply-to-many result (ADR-244): locked pieces kept, and a refusal reported, never a false "applied". */
   const commitApplied = (
     base: Project,

@@ -6555,3 +6555,63 @@ highest id in either file.
 - Questions: none
 - Suggested pick: Add the language setting with the next native slice
 - Work: Low-medium
+
+### G-767: Native app: advisories under react-native-svg
+
+- Status: Done (obsolete: pnpm-workspace.yaml overrides react-native-svg>css-select to 7; `pnpm audit` found no known vulnerabilities 2026-12-28)
+- Origin: Repository pass 2026-12-28 audit
+- Missing: pnpm audit reports 9 advisories (2 high) under react-native-svg 15.16.0 > css-select > domutils and css-what; the app draws only Svg, Rect and Path
+- Request: Not a quote: found by the audit
+- Questions: Override to new majors, or wait for react-native-svg?
+- Suggested pick: Wait for react-native-svg
+- Work: Low
+- Impact: Low
+- Necessity: Low
+
+### G-769: Native app, rest of slice 2: moving and turning in 3D, the optimizer, the wizard
+
+- Status: Done (N652: built, unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: Moving and turning pieces in the 3D view, project sheet layouts, optimizer options, the new-piece wizard
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: High
+- Necessity: Medium
+
+### G-770: Native app slice 3: catalog, project, room, walls, fills
+
+- Status: Done (N652: built, unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: Catalog and template pages, project editing, room plans, walls and fills
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: High
+- Necessity: Medium
+
+### G-773: Native app: smaller differences from the web app
+
+- Status: Done (N652: the listed differences are built; unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652)
+- Missing: Dragging and wall drawing on the room plan; run parts editing; budget ceiling; seller catalogs and seller prices; template .json export and import; project templates and versions; template design mode; client and assembly sheets, review pack, Regency xlsx; space labels on the printed front view; leftover editing; drawer, runner, desk and corner settings, decor and band lists; project settings; licences and Gaps pages
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Device run first, then by use
+- Work: High
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-774: Native app: details the web app has that the phone does not
+
+- Status: Done (N655: built; unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652), left after G-773
+- Missing: Board colour, finish, maker, type, sheet size, stock and pictures; front edge band and typed band fields; cabinet top layers; bays and shelves quick layout; binding sizes or run-part values to variables; linking boards and bands to seller products; client sheet with a 3D picture; assembly step pictures; profile grid tapping; multi-select drag
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Device run first, then by use
+- Work: High
+- Impact: Low-medium
+- Necessity: Low

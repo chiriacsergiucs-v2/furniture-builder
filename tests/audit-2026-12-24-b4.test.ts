@@ -254,7 +254,7 @@ describe('A24-042, A24-061, A24-066: source text', () => {
   it('names the Cut List button, not the retired Build & Preview', () => {
     for (const path of [
       'README.md',
-      'src/ui/info/features.ts',
+      'packages/core/src/features.ts',
       'src/ui/shell/AppBar.tsx',
       'src/ui/shell/EditorWork.tsx',
       'src/styles.css',

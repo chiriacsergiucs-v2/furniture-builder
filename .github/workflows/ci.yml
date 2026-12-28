@@ -177,10 +177,12 @@ jobs:
       - if: env.DOCS_ONLY != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
-          path: node_modules/.tmp
-          key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json') }}-${{ github.sha }}
+          path: |
+            node_modules/.tmp
+            packages/*/node_modules/.tmp
+          key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tsconfig.supabase.json', 'packages/*/tsconfig.json') }}-${{ github.sha }}
           restore-keys: |
-            tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json') }}-
+            tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tsconfig.supabase.json', 'packages/*/tsconfig.json') }}-
 
       - if: env.DOCS_ONLY != 'true'
         run: pnpm typecheck
@@ -203,8 +205,10 @@ jobs:
       - if: github.event_name == 'push'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
-          path: node_modules/.tmp
-          key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json') }}-${{ github.sha }}
+          path: |
+            node_modules/.tmp
+            packages/*/node_modules/.tmp
+          key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tsconfig.supabase.json', 'packages/*/tsconfig.json') }}-${{ github.sha }}
 
   test:
     needs: ship-check

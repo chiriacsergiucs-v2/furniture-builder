@@ -1,9 +1,12 @@
 // ADR-326: the native app's screens. Sizes and parts come from the shared model, never from this code.
 import { loadDictionary, setLang, t, tr, type Lang } from '@furniture-builder/i18n';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  Alert,
+  AppState,
   BackHandler,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -15,22 +18,46 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { templates } from '@furniture-builder/core/design';
+import { templates, upgradeDesign } from '@furniture-builder/core/design';
+import { LINK_KEY } from '@furniture-builder/core/shareCode';
+import type { Selection } from '@furniture-builder/core/selectPath';
 import type { Design } from '@furniture-builder/core/types';
-import { CutList } from './CutList';
+import { CutList, ProjectCutList } from './CutList';
 import { Button } from './Button';
 import { Designs } from './Designs';
-import { phone, pickBackup } from './device';
-import { Drawing } from './Drawing';
-import { rename, type Edit } from './edit';
-import { planImport } from './importBackup';
-import { copyOf, type Deleted } from './library';
-import type { Problem } from './SizeFields';
+import { runAutoBackup } from './autoBackup';
+import { readCode } from './codes';
+import { phone, pickBackup, pickText, saveBackup } from './device';
+import { Hints } from './Hints';
+import { held, readDocumentFile, saveImported, type ImportedDoc } from './importDoc';
+import { redrawn, redrawPictures } from './redraw';
+import { wantProject } from './openProject';
+import { More } from './More';
+import { PLACES } from './places';
+import { DesignEditor } from './DesignEditor';
+import { rename } from './edit';
+import { exportBackup } from './exportBackup';
+import { leave } from './leaveGuard';
+import { backupNotice, LAST_BACKUP_KEY } from './savedData';
+import { planImport, MAX_OTHER_BYTES } from './importBackup';
+import { copyOf, type Deleted, type ListedProject } from './library';
+import { ShareCodes } from './ShareCodes';
 import { TabIcon } from './TabIcon';
-import { themed } from './theme';
+import {
+  applyColours,
+  applyTheme,
+  COLOURS_KEY,
+  parseColours,
+  parseTheme,
+  THEME_KEY,
+  themed,
+} from './theme';
 import { useAnnounce } from './useAnnounce';
 
-const TABS = ['designs', 'drawing', 'cutlist'] as const;
+// Loaded when first shown (ADR-014).
+const View3D = lazy(() => import('./View3D'));
+
+const TABS = ['designs', 'drawing', 'cutlist', 'view3d', 'more'] as const;
 type Tab = (typeof TABS)[number];
 
 const fromTemplate = (id: string): Design =>
@@ -50,22 +77,32 @@ async function loadLang(next: Lang): Promise<Lang> {
 export function App() {
   const [tab, setTab] = useState<Tab>('designs');
   const [library, setLibrary] = useState(() => {
+    applyTheme(parseTheme(phone.setting(THEME_KEY)));
+    applyColours(parseColours(phone.setting(COLOURS_KEY)));
     phone.purge();
     return phone.load();
   });
   // Nothing is drawn until the stored language's dictionary is loaded.
   const [lang, setShownLang] = useState<Lang>();
   const [notice, setNotice] = useState<string[]>([]);
-  const importing = useRef(false);
-  const [busy, setBusy] = useState(false);
-  // The open design and the states before it, newest last (undo).
-  const [open, setOpen] = useState<{ design: Design; past: Design[] }>(() => ({
+  // One backup action at a time: the ref refuses a second tap, the state shows which is running.
+  const working = useRef(false);
+  const [busy, setBusy] = useState<'import' | 'export'>();
+  // The open design, the states before it, newest last (undo), and those undone (redo).
+  const [open, setOpen] = useState<{ design: Design; past: Design[]; future: Design[] }>(() => ({
     design: library.designs[0] ?? fromTemplate('sideboard'),
     past: [],
+    future: [],
   }));
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<Selection>(undefined);
   const [inside, setInside] = useState(false);
-  const [problem, setProblem] = useState<Problem>();
+  // The place open under More.
+  const [place, setPlace] = useState<string>();
+  // Counts the times Projects was asked to show a project.
+  const [request, setRequest] = useState(0);
+  // The imported project being read, over the Pieces tab.
+  const [reading, setReading] = useState<ListedProject['project']>();
+  const project = tab === 'designs' ? reading : undefined;
   const design = open.design;
   const { colours, styles } = useTheme();
   const dark = useColorScheme() === 'dark';
@@ -73,49 +110,68 @@ export function App() {
   const compact = screen.width > screen.height;
 
   useEffect(() => {
-    void loadLang(phone.lang()).then(setShownLang);
+    void loadLang(phone.lang()).then((loaded) => {
+      setShownLang(loaded);
+      const due = backupNotice(
+        phone,
+        [
+          ...library.designs,
+          ...library.projects.flatMap((x) => x.project ?? []),
+          ...library.templates,
+        ],
+        new Date(),
+      );
+      if (due) setNotice([due]);
+    });
+    // Once, at the start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Android back: leave the chosen space, then go to Designs, then leave the app.
+  // Android back: close the project, leave the chosen space, then go to Designs, then leave the app.
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (tab === 'drawing' && selected) setSelected(undefined);
-      else if (tab !== 'designs') setTab('designs');
+      if (project) setReading(undefined);
+      else if (tab === 'drawing' && selected !== undefined) leave(() => setSelected(undefined));
+      else if (tab === 'more' && place) leave(() => setPlace(undefined));
+      else if (tab !== 'designs') leave(() => setTab('designs'));
       else return false;
       return true;
     });
     return () => back.remove();
-  }, [tab, selected]);
+  }, [tab, selected, project, place]);
 
   const failed = library.failed
     ? t('Not saved. Phone storage failed; changes are lost if the app is closed.')
     : '';
   useAnnounce(failed);
   useAnnounce(notice.join('. '), notice);
-  useAnnounce(problem?.messages.join('. ') ?? '', problem);
 
-  const show = (next: Design, past: Design[]) => {
-    setOpen({ design: next, past });
-    setProblem(undefined);
+  const show = (next: Design, past: Design[], future: Design[] = []) => {
+    setOpen({ design: next, past, future });
   };
   const reload = () => setLibrary(phone.load());
-  const store = (next: Design, past: Design[]) => {
+  const store = (next: Design, past: Design[], future: Design[] = []) => {
     phone.save(next);
     reload();
-    show(next, past);
+    show(next, past, future);
   };
-  const apply = (edit: Edit) => {
-    if (!edit.ok) return setProblem({ field: edit.field, messages: edit.errors });
-    // Nothing changed: nothing to save or to undo.
-    if (JSON.stringify(edit.design.product) === JSON.stringify(design.product))
-      return setProblem(undefined);
-    store({ ...edit.design, updatedAt: new Date().toISOString() }, [...open.past, design]);
+  const undo = () => {
+    const earlier = open.past.at(-1);
+    if (!earlier) return;
+    store({ ...earlier, updatedAt: new Date().toISOString() }, open.past.slice(0, -1), [
+      design,
+      ...open.future,
+    ]);
+  };
+  const redo = () => {
+    const [later, ...rest] = open.future;
+    if (!later) return;
+    store({ ...later, updatedAt: new Date().toISOString() }, [...open.past, design], rest);
   };
 
   // What was said is in the old language, so it goes.
   const chooseLang = async (next: Lang) => {
     setShownLang(await loadLang(next));
-    setProblem(undefined);
     setNotice(phone.saveLang(next) ? [] : [t('The language could not be saved on this phone.')]);
   };
   const renameDesign = (chosen: Design, text: string) => {
@@ -166,38 +222,205 @@ export function App() {
         : [t('“{name}” could not be deleted from Recently deleted.', { name: tr(item.name) })],
     );
   };
+  /** A piece made or read on this phone: saved and opened. False: nothing was saved. */
+  const openImported = (next: Design) => {
+    if (!phone.add([next])) return false;
+    reload();
+    show(upgradeDesign(next), []);
+    setSelected(undefined);
+    setTab('drawing');
+    return true;
+  };
+  const duplicateDesign = (from: Design) => {
+    const copy = { ...copyOf(from), name: t('{name} (copy)', { name: tr(from.name) }) };
+    const done = phone.add([copy]);
+    reload();
+    setNotice(done ? [] : [t('The piece could not be saved on this phone.')]);
+  };
+  /** What a file, a code or a link held: saved, then shown where it belongs. False: nothing was saved. */
+  const takeImported = (read: ImportedDoc) => {
+    if (!saveImported(phone, read)) return false;
+    reload();
+    const problems = read.problems.length
+      ? [t('Opened, but {problems}', { problems: read.problems.slice(0, 3).join(' ') })]
+      : [];
+    if (read.kind === 'template') {
+      setNotice([
+        t('Project template “{name}” imported. It is listed under Projects.', {
+          name: read.template.name,
+        }),
+        ...read.problems.slice(0, 3),
+      ]);
+      return true;
+    }
+    setNotice(problems);
+    setReading(undefined);
+    if (read.kind === 'design') {
+      show(upgradeDesign(read.design), []);
+      setSelected(undefined);
+      setTab('drawing');
+    } else {
+      wantProject(read.project.id);
+      setRequest((n) => n + 1);
+      setPlace('projects');
+      setTab('more');
+    }
+    return true;
+  };
+  const importFile = async () => {
+    if (working.current) return;
+    working.current = true;
+    setBusy('import');
+    setNotice([]);
+    try {
+      const picked = await pickText();
+      if (picked.kind === 'cancelled') return;
+      if (picked.kind === 'too-large')
+        return setNotice([t('That file is too large to import (over 20 MB).')]);
+      const read = readDocumentFile(picked.text, held(phone), picked.name);
+      if (!read.ok) return setNotice([read.error]);
+      if (!takeImported(await redrawn(read)))
+        setNotice([t('That file could not be saved on this device.')]);
+    } catch {
+      setNotice([t('That file could not be saved on this device.')]);
+    } finally {
+      working.current = false;
+      setBusy(undefined);
+    }
+  };
+  /** A link of the app's own scheme holding a code (ADR-124): asks, then opens it as a new copy. */
+  const openLink = (url: string | null | undefined) => {
+    if (!url?.includes(LINK_KEY)) return;
+    Alert.alert(
+      t('Open the design from this link? It is saved on this device as a new copy.'),
+      undefined,
+      [
+        { text: t('Cancel'), style: 'cancel' },
+        {
+          text: t('Open'),
+          onPress: () =>
+            leave(() => {
+              void readCode(url, held(phone)).then(async (read) => {
+                if (!read.ok) return setNotice([read.error]);
+                if (!takeImported(await redrawn(read)))
+                  setNotice([t('That file could not be saved on this device.')]);
+              });
+            }),
+        },
+      ],
+    );
+  };
+  // The listeners are added once and call the newest handlers.
+  const links = useRef(openLink);
+  useLayoutEffect(() => {
+    links.current = openLink;
+  });
+  const ready = !!lang;
+  useEffect(() => {
+    if (!ready) return;
+    void Linking.getInitialURL().then((url) => links.current(url));
+    const sub = Linking.addEventListener('url', (e) => links.current(e.url));
+    return () => sub.remove();
+  }, [ready]);
+  useEffect(() => {
+    if (!ready) return;
+    const run = () => {
+      void runAutoBackup().then((done) => {
+        if (done === 'failed')
+          setNotice([t('The automatic backup could not be written to the chosen folder.')]);
+      });
+    };
+    run();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') run();
+    });
+    return () => sub.remove();
+  }, [ready]);
   const importBackup = async () => {
-    if (importing.current) return;
-    importing.current = true;
-    setBusy(true);
+    if (working.current) return;
+    working.current = true;
+    setBusy('import');
     setNotice([]);
     try {
       const picked = await pickBackup();
       if (picked.kind === 'cancelled') return;
       if (picked.kind === 'too-large')
         return setNotice([`${picked.name}: ${t('too large to be a backup of this app')}`]);
-      const plan = planImport(picked.name, picked.bytes, phone.stored());
-      if (plan.designs.length && !phone.add(plan.designs))
+      const planned = planImport(picked.name, picked.bytes, phone.stored());
+      // The backup's pictures are drawn again first (G-542).
+      const pictures = await redrawPictures(planned.items);
+      const plan = { ...planned, items: pictures.items };
+      const added =
+        plan.designs.length ||
+        plan.deleted.length ||
+        plan.deletedProjects.length ||
+        plan.items.length;
+      if (added && !phone.add(plan.designs, plan.deleted, plan.items, plan.deletedProjects))
         return setNotice([t('The backup could not be imported. Nothing was changed.')]);
       reload();
       setNotice([
         t('{n|# piece imported|# pieces imported}', { n: plan.designs.length }),
+        ...(plan.deleted.length
+          ? [
+              t('{n|# piece added to Recently deleted|# pieces added to Recently deleted}', {
+                n: plan.deleted.length,
+              }),
+            ]
+          : []),
         ...(plan.identical
-          ? [t('{n|# piece was already saved|# pieces were already saved}', { n: plan.identical })]
+          ? [t('{n|# item was already saved|# items were already saved}', { n: plan.identical })]
+          : []),
+        ...(plan.kept.length
+          ? [
+              t('Also imported:'),
+              ...plan.kept.map((x) => t('{what}: {n}', x)),
+              t(
+                'Projects and piece templates can be used on Pieces. The rest is only kept for this phone’s backup.',
+              ),
+            ]
           : []),
         ...(plan.others.length
           ? [
-              t('Not imported, as this app holds single pieces only:'),
+              t('Not imported, as they belong to the signed-in web device:'),
               ...plan.others.map((x) => t('{what}: {n}', x)),
             ]
           : []),
         ...plan.skipped.map((x) => `${x.path}: ${x.reason}`),
+        ...pictures.problems,
       ]);
     } catch {
       setNotice([t('The backup could not be imported. Nothing was changed.')]);
     } finally {
-      importing.current = false;
-      setBusy(false);
+      working.current = false;
+      setBusy(undefined);
+    }
+  };
+  const saveToFolder = async () => {
+    if (working.current) return;
+    working.current = true;
+    setBusy('export');
+    setNotice([]);
+    try {
+      const backup = exportBackup(phone.exportRows());
+      // Reading the rows also writes pending edits, so the storage warning may be over.
+      reload();
+      if (!backup.items) return setNotice([t('There is nothing to back up yet.')]);
+      const name = await saveBackup(backup.name, backup.bytes);
+      if (name !== null) {
+        phone.saveSetting(LAST_BACKUP_KEY, new Date().toISOString());
+        const saved = name ? t('Backup saved: {name}', { name }) : t('Backup saved.');
+        // Pictures, models and versions past this do not all fit back onto a phone.
+        setNotice(
+          backup.bytes.length > MAX_OTHER_BYTES
+            ? [saved, t('This backup is larger than a phone can import in full. The web app can.')]
+            : [saved],
+        );
+      }
+    } catch {
+      setNotice([t('The backup could not be saved.')]);
+    } finally {
+      working.current = false;
+      setBusy(undefined);
     }
   };
 
@@ -207,6 +430,8 @@ export function App() {
     designs: t('Pieces'),
     drawing: t('Drawing'),
     cutlist: t('Cut list'),
+    view3d: t('3D'),
+    more: t('More'),
   };
 
   return (
@@ -215,7 +440,13 @@ export function App() {
       {/* Remounted on a language switch, so every text and every memoised model message is made again. */}
       <SafeAreaView key={lang} style={styles.page}>
         <Text accessibilityRole="header" style={[styles.title, compact && styles.compact]}>
-          {tab === 'designs' ? names.designs : tr(design.name)}
+          {project
+            ? tr(project.name)
+            : tab === 'designs'
+              ? names.designs
+              : tab === 'more'
+                ? (PLACES.find((x) => x.id === place)?.title() ?? names.more)
+                : tr(design.name)}
         </Text>
         {!!failed && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failed}>
@@ -226,22 +457,46 @@ export function App() {
           style={styles.body}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          {tab === 'designs' && (
+          {project && (
+            <>
+              <View style={styles.back}>
+                <Button label={t('Back to Pieces')} onPress={() => setReading(undefined)} />
+                <Text style={styles.notice}>{t('Read only')}</Text>
+              </View>
+              <ProjectCutList key={project.id} project={project} />
+            </>
+          )}
+          {tab === 'designs' && !project && (
             <Designs
               saved={library.designs}
               deleted={library.deleted}
               unreadable={library.unreadable}
+              projects={library.projects}
+              templates={library.templates}
+              onProject={setReading}
+              onFromTemplate={(template) => {
+                store(copyOf(upgradeDesign(template)), []);
+                setSelected(undefined);
+                setTab('drawing');
+              }}
               current={design.id}
-              importing={busy}
+              busy={busy}
               onImport={() => void importBackup()}
+              onExport={() => void saveToFolder()}
+              codes={<ShareCodes design={design} onImport={takeImported} />}
+              onImportFile={() => void importFile()}
+              onDuplicate={duplicateDesign}
               onRename={renameDesign}
               onDelete={deleteDesign}
               onRestore={restoreDesign}
               onForever={deleteForever}
               onLang={(next) => void chooseLang(next)}
               onOpen={(next) => {
-                show(next, []);
-                setSelected(undefined);
+                // The open piece keeps its undo history.
+                if (next.id !== design.id) {
+                  show(next, []);
+                  setSelected(undefined);
+                }
                 setTab('drawing');
               }}
               onNew={(id) => {
@@ -252,25 +507,66 @@ export function App() {
             />
           )}
           {tab === 'drawing' && (
-            <Drawing
+            <DesignEditor
+              key={design.id}
               design={design}
-              selected={selected}
-              inside={inside}
-              problem={problem}
-              onClear={() => setProblem(undefined)}
+              update={(next) => store(next, [...open.past, design])}
+              undo={undo}
+              redo={redo}
               canUndo={open.past.length > 0}
-              onSelect={setSelected}
-              onInside={() => setInside(!inside)}
-              onUndo={() =>
-                store(
-                  { ...open.past.at(-1)!, updatedAt: new Date().toISOString() },
-                  open.past.slice(0, -1),
-                )
-              }
-              apply={apply}
+              canRedo={open.future.length > 0}
+              selection={{ value: selected, set: setSelected }}
+              inside={{ value: inside, set: setInside }}
             />
           )}
-          {tab === 'cutlist' && <CutList design={design} />}
+          {tab === 'cutlist' && (
+            <CutList
+              design={design}
+              apply={(edit) => {
+                if (edit.kind === 'refused') return Alert.alert(edit.errors.join(' '));
+                if (edit.kind === 'piece')
+                  store({ ...edit.design, updatedAt: new Date().toISOString() }, [
+                    ...open.past,
+                    design,
+                  ]);
+              }}
+            />
+          )}
+          {tab === 'view3d' && (
+            <Suspense>
+              <View3D
+                design={design}
+                inside={inside}
+                onInside={() => setInside(!inside)}
+                apply={(edit) => {
+                  if (!edit.ok) return Alert.alert(edit.errors.join(' '));
+                  if (JSON.stringify(edit.design.product) !== JSON.stringify(design.product))
+                    store({ ...edit.design, updatedAt: new Date().toISOString() }, [
+                      ...open.past,
+                      design,
+                    ]);
+                }}
+              />
+            </Suspense>
+          )}
+          {tab === 'more' && (
+            <More
+              open={place}
+              onOpen={setPlace}
+              request={request}
+              past={open.past}
+              future={open.future}
+              design={design}
+              update={(next) =>
+                store({ ...next, updatedAt: new Date().toISOString() }, [...open.past, design])
+              }
+              addPiece={openImported}
+              reload={reload}
+              backUp={() => void saveToFolder()}
+              restore={() => void importBackup()}
+              busy={!!busy}
+            />
+          )}
         </KeyboardAvoidingView>
         {/* Always mounted, so Android reads what appears in it. */}
         <View accessibilityLiveRegion="polite">
@@ -287,13 +583,20 @@ export function App() {
             </View>
           )}
         </View>
+        <Hints />
         <View style={styles.tabs}>
           {TABS.map((x) => (
             <Pressable
               key={x}
               accessibilityRole="tab"
               accessibilityState={{ selected: x === tab }}
-              onPress={() => setTab(x)}
+              onPress={() => {
+                if (x === tab) return;
+                leave(() => {
+                  setReading(undefined);
+                  setTab(x);
+                });
+              }}
               android_ripple={{ color: colours.line }}
               style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
             >
@@ -316,6 +619,13 @@ const useTheme = themed((colours) => ({
     compact: { fontSize: 18, paddingVertical: 4 },
     failed: { fontSize: 14, color: colours.error, paddingHorizontal: 16, paddingBottom: 8 },
     body: { flex: 1 },
+    back: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingBottom: 8,
+    },
     banner: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -37,3 +37,25 @@ export function frontOnEachSection(space: Space, front: Front): Space {
     ),
   };
 }
+
+/** The front choices of the editors (ADR-005, ADR-037). */
+export type FrontKind = 'none' | 'doors1' | 'doors2' | 'sliding' | 'flap';
+
+export const frontKind = (f: Front | null | undefined): FrontKind =>
+  !f ? 'none' : f.kind === 'doors' ? (f.count === 1 ? 'doors1' : 'doors2') : f.kind;
+
+/** The front a choice gives; a hinged door keeps its other settings when it becomes a pair and back. */
+export function frontOfKind(current: Front | null | undefined, k: FrontKind): Front | null {
+  switch (k) {
+    case 'none':
+      return null;
+    case 'doors1':
+      return { ...(current?.kind === 'doors' ? current : {}), kind: 'doors', count: 1 };
+    case 'doors2':
+      return { ...(current?.kind === 'doors' ? current : {}), kind: 'doors', count: 2 };
+    case 'sliding':
+      return { kind: 'sliding', count: 2 };
+    case 'flap':
+      return { kind: 'flap', count: 1, direction: 'up' };
+  }
+}

@@ -9,6 +9,16 @@ export function nearestCorner(p: Panel, at: V3): V3 {
   return [Math.round(x), Math.round(y), Math.round(z)];
 }
 
+/** The board's corners as drawn, in whole millimetres, each once, from the floor up: what a button steps through. */
+export function boardCorners(p: Panel): V3[] {
+  const all = new Map<string, V3>();
+  for (const [x, y, z] of solidOf(p).vertices) {
+    const c: V3 = [Math.round(x), Math.round(y), Math.round(z)];
+    all.set(c.join(), c);
+  }
+  return [...all.values()].sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]);
+}
+
 /** Across (x), up (y), deep (z) and straight distance between two points, in whole millimetres. */
 export function measureBetween(a: V3, b: V3): { x: number; y: number; z: number; d: number } {
   const [x, y, z] = [0, 1, 2].map((i) => Math.abs(a[i] - b[i]));
