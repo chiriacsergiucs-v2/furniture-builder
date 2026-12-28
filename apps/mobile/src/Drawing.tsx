@@ -11,14 +11,15 @@ import {
   type LayoutChangeEvent,
   type ScrollViewInstance,
 } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
+import Svg, { Line, Rect } from 'react-native-svg';
 import { buildModel } from '@furniture-builder/core/build';
 import { findInProduct } from '@furniture-builder/core/design';
 import { spaceWording } from '@furniture-builder/core/spaceNames';
 import type { Design, SpaceOpening } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
-import { setSize, type Edit } from './edit';
+import { DividerButtons, DividerGrip } from './Dividers';
+import { dividerAt, dividersOf, moveDivider, setSize, type Divider, type Edit } from './edit';
 import { SizeFields, type Problem } from './SizeFields';
 import { SpaceActions } from './SpaceActions';
 import { themed } from './theme';
@@ -98,6 +99,14 @@ export function Drawing(props: {
     if (next) props.onSelect(next.nodeId);
   };
 
+  const dividers = useMemo(
+    () => dividersOf(design, model.spaces, props.selected),
+    [design, model, props.selected],
+  );
+  const keyOf = (d: Divider) => `${d.splitId}-${d.index}`;
+  const [drag, setDrag] = useState<{ key: string; size: number }>();
+  const dragged = drag && dividers.find((d) => keyOf(d) === drag.key);
+
   const view = { x: b.x - 20, y: -(b.y + b.h) - 20, w: b.w + 40, h: b.h + 40 };
   // Where the drawing lands inside its frame: centred, as large as fits.
   const scale = Math.min(frame.w / view.w, frame.h / view.h);
@@ -146,6 +155,27 @@ export function Drawing(props: {
                   onPress={() => props.onSelect(s.nodeId)}
                 />
               ))}
+              {dragged && (
+                <Line
+                  {...(dragged.axis === 'x'
+                    ? {
+                        x1: dividerAt(dragged, drag.size),
+                        x2: dividerAt(dragged, drag.size),
+                        y1: view.y,
+                        y2: view.y + view.h,
+                      }
+                    : {
+                        x1: view.x,
+                        x2: view.x + view.w,
+                        y1: -dividerAt(dragged, drag.size),
+                        y2: -dividerAt(dragged, drag.size),
+                      })}
+                  stroke={colours.accent}
+                  strokeWidth={2}
+                  strokeDasharray="6 4"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
             </Svg>
           </View>
           {scale > 0 &&
@@ -175,6 +205,25 @@ export function Drawing(props: {
                 />
               );
             })}
+          {/* Over the space targets; the nearest split's dividers last, so on top. */}
+          {scale > 0 &&
+            [...dividers].reverse().map((d) => {
+              const key = keyOf(d);
+              const at = drag?.key === key ? dividerAt(d, drag.size) : d.at;
+              const [x, y] = d.axis === 'x' ? [at, d.mid] : [d.mid, at];
+              return (
+                <DividerGrip
+                  key={key}
+                  divider={d}
+                  x={left + (x - view.x) * scale}
+                  y={top + (-y - view.y) * scale}
+                  scale={scale}
+                  onDrag={(size) => setDrag(size === undefined ? undefined : { key, size })}
+                  onDrop={(from, size) => apply(moveDivider(design, from, size))}
+                />
+              );
+            })}
+          {dragged && <Text style={styles.readout}>{t('{n} mm', { n: drag.size })}</Text>}
         </View>
       </View>
       <ScrollView
@@ -206,6 +255,7 @@ export function Drawing(props: {
               <Button label="›" name={t('Next space')} onPress={() => move(1)} />
             </View>
             <SpaceActions design={design} id={chosen.nodeId} apply={apply} />
+            <DividerButtons design={design} dividers={dividers} apply={apply} />
           </>
         ) : (
           <Text style={styles.size}>{t('Tap a space on the drawing to change it')}</Text>
@@ -241,6 +291,18 @@ const useTheme = themed((colours) => ({
     above: { marginHorizontal: 16 },
     target: { position: 'absolute' },
     pressed: { backgroundColor: colours.accent, opacity: 0.2 },
+    readout: {
+      position: 'absolute',
+      top: 0,
+      alignSelf: 'center',
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 6,
+      overflow: 'hidden',
+      backgroundColor: colours.card,
+      fontSize: 15,
+      color: colours.ink,
+    },
     panelRows: { padding: 16, gap: 10 },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     heading: { flexDirection: 'row', alignItems: 'center', gap: 8 },

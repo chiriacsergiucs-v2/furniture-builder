@@ -63,4 +63,14 @@ export const ru_native = {
   '“{name}” could not be restored: a piece with the same id is saved again.':
     'Не удалось восстановить «{name}»: изделие с таким же идентификатором уже снова сохранено.',
   'The language could not be saved on this phone.': 'Не удалось сохранить язык на этом телефоне.',
+  'A part must be at least 1 mm. The divider was not moved.':
+    'Часть должна быть не меньше 1 мм. Перегородка не перемещена.',
+  'Vertical divider {i} of {n}: {size} mm on its left':
+    'Вертикальная перегородка {i} из {n}: слева от неё {size} мм',
+  'Horizontal divider {i} of {n}: {size} mm above it':
+    'Горизонтальная перегородка {i} из {n}: над ней {size} мм',
+  'Move vertical divider {i} of {n} left': 'Сдвинуть вертикальную перегородку {i} из {n} влево',
+  'Move vertical divider {i} of {n} right': 'Сдвинуть вертикальную перегородку {i} из {n} вправо',
+  'Move horizontal divider {i} of {n} up': 'Сдвинуть горизонтальную перегородку {i} из {n} вверх',
+  'Move horizontal divider {i} of {n} down': 'Сдвинуть горизонтальную перегородку {i} из {n} вниз',
 };

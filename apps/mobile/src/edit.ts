@@ -4,6 +4,7 @@ import {
   changeKind,
   findInProduct,
   mapProductSpace,
+  parentOf,
   SCHEMA_VERSION,
   splitSpace,
   validateDesign,
@@ -11,7 +12,14 @@ import {
 } from '@furniture-builder/core/design';
 import { countRows, stepCount, type CountKey } from '@furniture-builder/core/counts';
 import { fitToBack, hasInfill, withoutStrayInfill } from '@furniture-builder/core/infill';
-import type { Design, Product, Space, SpaceKind } from '@furniture-builder/core/types';
+import { sizesAfterResize } from '@furniture-builder/core/partSize';
+import type {
+  Design,
+  Product,
+  Space,
+  SpaceKind,
+  SpaceOpening,
+} from '@furniture-builder/core/types';
 
 export const SIZE_KEYS = ['width', 'height', 'depth'] as const;
 export type SizeKey = (typeof SIZE_KEYS)[number];
@@ -99,3 +107,80 @@ export function hasDoor(design: Design, id: string): boolean {
 
 export const toggleDoor = (design: Design, id: string): Edit =>
   editSpace(design, id, (s) => ({ ...s, front: s.front ? null : { kind: 'doors', count: 1 } }));
+
+/** The divider after part `index` of a split, as the front drawing shows it. Lengths are the model's mm. */
+export interface Divider {
+  splitId: string;
+  index: number;
+  /** How many dividers the split has. */
+  count: number;
+  axis: 'x' | 'y';
+  /** The divider's centre along the axis, and the middle of its span across. */
+  at: number;
+  mid: number;
+  /** The clear size of the part before it, and of every part of the split. */
+  size: number;
+  now: (number | undefined)[];
+  /** Whether that part is on the low side of the divider (left, or below). */
+  low: boolean;
+}
+
+/** The dividers that can move: those of every split around the chosen space, the nearest split first. */
+export function dividersOf(
+  design: Design,
+  spaces: SpaceOpening[],
+  selected: string | undefined,
+): Divider[] {
+  const found = selected === undefined ? undefined : findInProduct(design.product, selected);
+  if (!found) return [];
+  const boxOf = (id: string) => spaces.find((s) => s.nodeId === id && s.view !== 'side')?.box;
+  const out: Divider[] = [];
+  for (
+    let split = parentOf(found.root, found.space.id);
+    split;
+    split = parentOf(found.root, split.id)
+  ) {
+    if (split.kind !== 'split') continue;
+    const { axis, id: splitId } = split;
+    const boxes = split.children.map((c) => boxOf(c.id));
+    const now = boxes.map((b) => (axis === 'x' ? b?.w : b?.h));
+    boxes.slice(0, -1).forEach((a, index) => {
+      const b = boxes[index + 1];
+      if (!a || !b) return;
+      const low = axis === 'x' ? a.x <= b.x : a.y <= b.y;
+      const [lo, hi] = low ? [a, b] : [b, a];
+      const at = axis === 'x' ? (lo.x + lo.w + hi.x) / 2 : (lo.y + lo.h + hi.y) / 2;
+      const mid =
+        axis === 'x'
+          ? (Math.min(a.y, b.y) + Math.max(a.y + a.h, b.y + b.h)) / 2
+          : (Math.min(a.x, b.x) + Math.max(a.x + a.w, b.x + b.w)) / 2;
+      const size = axis === 'x' ? a.w : a.h;
+      out.push({ splitId, index, count: boxes.length - 1, axis, at, mid, size, now, low });
+    });
+  }
+  return out;
+}
+
+/** The part's size after its divider is dragged `by` mm (right or up is positive), in the web's 10 mm snap steps. */
+export const draggedSize = (d: Divider, by: number) =>
+  Math.round((d.size + (d.low ? by : -by)) / 10) * 10;
+
+/** The part's size after one 10 mm step of its divider: 1 is right or up, -1 left or down. */
+export const steppedSize = (d: Divider, way: 1 | -1) => d.size + (d.low ? way : -way) * 10;
+
+/** Where the divider's centre is when its part has `size`, for the preview while dragging. */
+export const dividerAt = (d: Divider, size: number) =>
+  d.at + (d.low ? size - d.size : d.size - size);
+
+/**
+ * Gives the part before a divider a fixed size, as the web editor does. A size the parts cannot hold is kept and the
+ * model reports it (ADR-008); a part under 1 mm is refused.
+ */
+export function moveDivider(design: Design, d: Divider, size: number): Edit {
+  if (size === d.size) return { ok: true, design };
+  if (size < 1)
+    return { ok: false, errors: [t('A part must be at least 1 mm. The divider was not moved.')] };
+  return editSpace(design, d.splitId, (s) =>
+    s.kind === 'split' ? { ...s, sizes: sizesAfterResize(s.sizes, d.now, d.index, size) } : s,
+  );
+}
