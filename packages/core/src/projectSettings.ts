@@ -6,7 +6,7 @@
  */
 import { offFloor } from './mount';
 import { t } from '@furniture-builder/i18n';
-import { newId } from './design';
+import { needsSchema21, newId, SCHEMA_VERSION } from './design';
 import { roleBoard } from './finish';
 import { materialKey } from './projectModel';
 import { type Project, type ProjectItem, type ProjectSettings } from './projectDoc';
@@ -129,7 +129,11 @@ function withSetting(d: Design, key: SettingKey, s: ProjectSettings): Design {
   if (key === 'handle') {
     const params = structuredClone(p.params);
     for (const h of handleHolders(params)) h.handle = structuredClone(v as Handle | null);
-    return { ...d, product: { ...p, params } as Design['product'] };
+    const product = { ...p, params } as Design['product'];
+    // A handle depth (ADR-330) is a schemaVersion 21 field.
+    return needsSchema21(product)
+      ? { ...d, schemaVersion: SCHEMA_VERSION, product }
+      : { ...d, product };
   }
   if (key === 'frontStyle' && p.kind === 'cabinet')
     return { ...d, product: { ...p, params: { ...p.params, frontStyle: v as FrontStyle } } };

@@ -6,13 +6,14 @@
 import { Html } from '@react-three/drei';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Raycaster, Vector2 } from 'three';
+import { Mesh, Raycaster, Vector2, type Intersection } from 'three';
 import { floorPoint } from '@furniture-builder/core/drag3d';
 import { boxCentre } from '@furniture-builder/core/geometry';
 import { isLocked, isTurnLocked, rotationOf } from '@furniture-builder/core/project';
 import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import {
+  bracketTurn,
   cancelTurn,
   moveTurn,
   pressTurn,
@@ -28,6 +29,13 @@ const MARGIN = 100;
 const TUBE = 10,
   HIT_TUBE = 45;
 const COLOUR = '#f5b301';
+
+/** The ring is drawn over everything, so it takes the pointer first too: its hits count as the nearest. */
+function hitFirst(this: Mesh, raycaster: Raycaster, hits: Intersection[]) {
+  const own: Intersection[] = [];
+  Mesh.prototype.raycast.call(this, raycaster, own);
+  for (const hit of own) hits.push({ ...hit, distance: 0 });
+}
 
 export function TurnRing({ id }: { id: string }) {
   const pc = useDesign((s) => s.projectModel?.pieces.find((x) => x.item.id === id));
@@ -152,7 +160,12 @@ export function TurnRing({ id }: { id: string }) {
           <torusGeometry args={[radius * S, TUBE * S, 8, 96]} />
           <meshBasicMaterial color={COLOUR} depthTest={false} transparent />
         </mesh>
-        <mesh rotation={flat} onPointerDown={pressRing} onClick={(e) => e.stopPropagation()}>
+        <mesh
+          rotation={flat}
+          raycast={hitFirst}
+          onPointerDown={pressRing}
+          onClick={(e) => e.stopPropagation()}
+        >
           <torusGeometry args={[radius * S, HIT_TUBE * S, 8, 48]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
@@ -182,11 +195,19 @@ export function TurnRing({ id }: { id: string }) {
           type="button"
           className="model-handle turn-knob"
           aria-label={t('Turn: drag round the piece')}
-          title={t('Turn: drag round the piece')}
+          title={t('Turn: drag round the piece, or press [ and ] (Shift: 15°)')}
           onPointerDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
             press(e.nativeEvent);
+          }}
+          onKeyDown={(e) => {
+            // The Plan's turn keys (ADR-169).
+            const deg = turn ? null : bracketTurn(e.key, e.shiftKey);
+            if (deg === null || e.ctrlKey || e.metaKey || e.altKey) return;
+            e.preventDefault();
+            e.stopPropagation();
+            useDesign.getState().setRotation(id, (((start + deg) % 360) + 360) % 360);
           }}
         >
           {turn ? `${turn.angle}°` : '⟳'}

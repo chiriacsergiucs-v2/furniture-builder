@@ -403,6 +403,8 @@ export const LISTS_SINCE = 23;
 export const LEFTOVERS_SINCE = 24;
 export const RAIL_GAP_SINCE = 25;
 export const COMMON_BAND_SINCE = 26;
+/** A handle depth (ADR-330) in the project's settings or a run handle. */
+export const HANDLE_DEPTH_SINCE = 26;
 
 export interface Project {
   schemaVersion: ProjectSchemaVersion;

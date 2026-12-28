@@ -290,6 +290,8 @@ export const ru_viewer = {
   '{label}: drag': '{label}: перетащите',
   'Change height': 'Изменить высоту',
   'Turn: drag round the piece': 'Поворот: перетащите вокруг изделия',
+  'Turn: drag round the piece, or press [ and ] (Shift: 15°)':
+    'Поворот: перетащите вокруг изделия или нажимайте [ и ] (с Shift: 15°)',
   'Change height: drag up or down': 'Изменить высоту: перетащите вверх или вниз',
   ' — below the floor, it will not move': ' — ниже пола, не переместится',
   '{w} × {h} × {d} mm (W × H × D)': '{w} × {h} × {d} мм (Ш × В × Г)',

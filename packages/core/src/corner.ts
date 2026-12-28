@@ -110,6 +110,8 @@ function mirror(m: PartialModel, W: number): PartialModel {
       label: swapLR(p.label),
       box: mirrorBox(p.box, W),
       banded: p.banded.map((f) => FACE_MIRROR[f]),
+      // The hinge side is as seen from the front, so a mirror swaps it.
+      ...(p.hinge ? { hinge: p.hinge === 'left' ? ('right' as const) : ('left' as const) } : {}),
       ...(p.pinRows
         ? { pinRows: p.pinRows.map((r) => ({ ...r, face: FACE_MIRROR[r.face] })) }
         : {}),
@@ -384,10 +386,9 @@ function buildDiagonal(
       );
       // The handle on the opening edge, by the cabinet's rule (ADR-196): the meeting edges of a pair, else the
       // edge away from the hinge. Mirroring for a right-hand corner flips it with the door.
-      // The hinge side (ADR-330), for the swing check: flipped here for a right-hand corner, as `mirrorParts` keeps it.
-      const hingeAt = n === 2 ? (i === 0 ? 'left' : 'right') : (doors.hinge ?? 'left');
+      // The hinge side (ADR-330), for the swing check; `mirror` swaps it for a right-hand corner.
       local.panels[local.panels.length - 1].hinge =
-        p.side === 'left' ? hingeAt : hingeAt === 'left' ? 'right' : 'left';
+        n === 2 ? (i === 0 ? 'left' : 'right') : (doors.hinge ?? 'left');
       attachHandle(
         local.panels[local.panels.length - 1],
         s.handle,

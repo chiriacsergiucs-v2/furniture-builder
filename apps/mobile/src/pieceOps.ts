@@ -183,7 +183,9 @@ export function commonPanel(
   if (on) {
     const plan = commonPanelCheck(p, ids, kind);
     if (plan.reason) return refuse(plan.reason);
-    common = [...others, { id: newId(), kind, itemIds: plan.ids }];
+    // A panel linked again keeps its own band (ADR-329).
+    const band = p.common?.find((c) => !others.includes(c) && c.band)?.band;
+    common = [...others, { id: newId(), kind, itemIds: plan.ids, ...(band ? { band } : {}) }];
   }
   const { common: _was, ...rest } = p;
   void _was;

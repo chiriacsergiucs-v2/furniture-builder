@@ -1113,7 +1113,7 @@ const validStagger = (r: unknown, rows: number) =>
 /** Most drawers side by side under a frame (ADR-331). */
 export const MAX_UNDER_DRAWERS = 6;
 
-const validHandleDepth = (v: unknown) =>
+export const validHandleDepth = (v: unknown) =>
   v === undefined || (isInt(v, 1) && (v as number) <= HANDLE_DEPTH_MAX);
 
 /** Whether a product holds a schemaVersion 21 field: a handle depth (ADR-330) or drawers under a frame (ADR-331). */

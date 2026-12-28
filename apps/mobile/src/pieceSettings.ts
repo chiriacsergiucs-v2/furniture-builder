@@ -56,7 +56,8 @@ function patchParams(design: Design, kind: Product['kind'], patch: object): Edit
     needsSchema21(patch) ||
     (kind === 'corner' && 'backOversize' in patch) ||
     (kind === 'corner' && ('mount' in patch || 'mountHeight' in patch)) ||
-    (kind === 'cabinet' && 'twoFaced' in patch);
+    (kind === 'cabinet' && ('twoFaced' in patch || 'backOversize' in patch)) ||
+    ('mount' in patch && patch.mount === 'wall-fixed');
   const next: Design = {
     ...design,
     schemaVersion: newer ? SCHEMA_VERSION : design.schemaVersion,

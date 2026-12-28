@@ -260,14 +260,22 @@ export function MaterialFields() {
     };
     return bandProblems(b).length ? null : b;
   })();
+  // A common panel with its own band (ADR-329) starts on that band, not on "Keep the board's band".
+  const ownCommonBand = common?.band;
+  const bandList =
+    ownCommonBand && !bands.some((b) => bandKey(b) === bandKey(ownCommonBand))
+      ? [ownCommonBand, ...bands]
+      : bands;
+  const shownChoice =
+    bandChoice === KEEP && ownCommonBand ? `band:${bandKey(ownCommonBand)}` : bandChoice;
   const band: EdgeBand | undefined | null =
-    bandChoice === KEEP
+    shownChoice === KEEP
       ? undefined
       : bandChoice === OWN
         ? ownBand
         : bandChoice === PICKED
           ? picked?.b
-          : bands.find((b) => `band:${bandKey(b)}` === bandChoice);
+          : bandList.find((b) => `band:${bandKey(b)}` === shownChoice);
   const board = chosen?.board;
   const pickerOffers = useCallback(
     (c: SellerCatalog[], q: string) => (board ? bandOffers(c, board, q) : []),
@@ -615,10 +623,10 @@ export function MaterialFields() {
       )}
       <Select
         label={t('Edge band')}
-        value={bandChoice}
+        value={shownChoice}
         options={[
-          { value: KEEP, label: t("Keep the board's band") },
-          ...bands.map((b) => ({ value: `band:${bandKey(b)}`, label: bandText(b) })),
+          ...(ownCommonBand ? [] : [{ value: KEEP, label: t("Keep the board's band") }]),
+          ...bandList.map((b) => ({ value: `band:${bandKey(b)}`, label: bandText(b) })),
           ...(picked
             ? [
                 {

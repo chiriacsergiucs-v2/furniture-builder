@@ -9,7 +9,7 @@
  * is added (ADR-010). The diagonal corner door swings in a box turned with it (`box.yaw`); other shaped doors keep the
  * plain box.
  */
-import { footprintOf, yawPoint } from './geometry';
+import { footprintOf, rotateBox, yawPoint } from './geometry';
 import type { Box, FurnitureModel, Mm, Yaw } from './types';
 
 export interface Clearance {
@@ -85,6 +85,30 @@ function swing(
       d: r,
     },
     ...(hinge ? { arc: { pivot: [hinge === 'left' ? b.x : b.x + b.w, front], r2 } } : {}),
+  };
+}
+
+/**
+ * The swing of a door whose front faces along x (an L-corner's side wing): worked out with the model turned so that
+ * the front faces +z, then turned back. It faces away from the space behind it.
+ */
+function sideSwing(model: FurnitureModel, p: FurnitureModel['panels'][number]): Clearance {
+  const behind = model.spaces.find((s) => s.nodeId === p.nodeId)?.box ?? model.bounds;
+  const sign: 1 | -1 = 2 * p.box.x + p.box.w > 2 * behind.x + behind.w ? 1 : -1;
+  const [to, back] = sign > 0 ? ([270, 90] as const) : ([90, 270] as const);
+  const panels = model.panels.map((q) => ({ ...q, box: rotateBox(q.box, to) }));
+  const own = { ...p, box: rotateBox(p.box, to), thicknessAxis: 'z' as const };
+  const c = swing(own, hingeSide({ ...model, panels }, own));
+  const pivot = c.arc
+    ? rotateBox({ x: c.arc.pivot[0], y: 0, z: c.arc.pivot[1], w: 0, h: 0, d: 0 }, back)
+    : null;
+  return {
+    panelId: p.id,
+    label: p.label,
+    need: c.need,
+    facing: { axis: 'x', sign },
+    box: rotateBox(c.box, back),
+    ...(c.arc && pivot ? { arc: { pivot: [pivot.x, pivot.z], r2: c.arc.r2 } } : {}),
   };
 }
 
@@ -230,7 +254,9 @@ export function localClearances(model: FurnitureModel): Clearance[] {
     // (ADR-304, G-492).
     if (p.role === 'door') {
       if (p.front === 'sliding') continue;
-      if (p.front === 'flap-up' || p.front === 'flap-down') {
+      if (p.thicknessAxis === 'x' && p.front !== 'flap-up' && p.front !== 'flap-down')
+        out.push(sideSwing(model, p));
+      else if (p.front === 'flap-up' || p.front === 'flap-down') {
         const up = p.front === 'flap-up';
         out.push({
           panelId: p.id,
