@@ -2,11 +2,11 @@
 import { loadDictionary, setLang, t, tr, type Lang } from '@furniture-builder/i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   BackHandler,
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -18,6 +18,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { templates } from '@furniture-builder/core/design';
 import type { Design } from '@furniture-builder/core/types';
 import { CutList } from './CutList';
+import { Button } from './Button';
 import { Designs } from './Designs';
 import { phone, pickBackup } from './device';
 import { Drawing } from './Drawing';
@@ -27,6 +28,7 @@ import { copyOf, type Deleted } from './library';
 import type { Problem } from './SizeFields';
 import { TabIcon } from './TabIcon';
 import { themed } from './theme';
+import { useAnnounce } from './useAnnounce';
 
 const TABS = ['designs', 'drawing', 'cutlist'] as const;
 type Tab = (typeof TABS)[number];
@@ -55,6 +57,7 @@ export function App() {
   const [lang, setShownLang] = useState<Lang>();
   const [notice, setNotice] = useState<string[]>([]);
   const importing = useRef(false);
+  const [busy, setBusy] = useState(false);
   // The open design and the states before it, newest last (undo).
   const [open, setOpen] = useState<{ design: Design; past: Design[] }>(() => ({
     design: library.designs[0] ?? fromTemplate('sideboard'),
@@ -84,6 +87,13 @@ export function App() {
     return () => back.remove();
   }, [tab, selected]);
 
+  const failed = library.failed
+    ? t('Not saved. Phone storage failed; changes are lost if the app is closed.')
+    : '';
+  useAnnounce(failed);
+  useAnnounce(notice.join('. '), notice);
+  useAnnounce(problem?.messages.join('. ') ?? '', problem);
+
   const show = (next: Design, past: Design[]) => {
     setOpen({ design: next, past });
     setProblem(undefined);
@@ -95,10 +105,7 @@ export function App() {
     show(next, past);
   };
   const apply = (edit: Edit) => {
-    if (!edit.ok) {
-      AccessibilityInfo.announceForAccessibility(edit.errors.join('. '));
-      return setProblem({ field: edit.field, messages: edit.errors });
-    }
+    if (!edit.ok) return setProblem({ field: edit.field, messages: edit.errors });
     // Nothing changed: nothing to save or to undo.
     if (JSON.stringify(edit.design.product) === JSON.stringify(design.product))
       return setProblem(undefined);
@@ -143,7 +150,7 @@ export function App() {
         ? []
         : result === 'taken'
           ? [
-              t('“{name}” could not be restored: an item with the same id is saved again.', {
+              t('“{name}” could not be restored: a piece with the same id is saved again.', {
                 name,
               }),
             ]
@@ -162,6 +169,7 @@ export function App() {
   const importBackup = async () => {
     if (importing.current) return;
     importing.current = true;
+    setBusy(true);
     setNotice([]);
     try {
       const picked = await pickBackup();
@@ -177,12 +185,10 @@ export function App() {
         ...(plan.identical
           ? [t('{n|# piece was already saved|# pieces were already saved}', { n: plan.identical })]
           : []),
-        ...(plan.projects
+        ...(plan.others.length
           ? [
-              t(
-                '{n|# project in the backup was not imported. This app holds single pieces only.|# projects in the backup were not imported. This app holds single pieces only.}',
-                { n: plan.projects },
-              ),
+              t('Not imported, as this app holds single pieces only:'),
+              ...plan.others.map((x) => t('{what}: {n}', x)),
             ]
           : []),
         ...plan.skipped.map((x) => `${x.path}: ${x.reason}`),
@@ -191,13 +197,14 @@ export function App() {
       setNotice([t('The backup could not be imported. Nothing was changed.')]);
     } finally {
       importing.current = false;
+      setBusy(false);
     }
   };
 
   if (!lang) return null;
 
   const names: Record<Tab, string> = {
-    designs: t('Designs'),
+    designs: t('Pieces'),
     drawing: t('Drawing'),
     cutlist: t('Cut list'),
   };
@@ -210,9 +217,9 @@ export function App() {
         <Text accessibilityRole="header" style={[styles.title, compact && styles.compact]}>
           {tab === 'designs' ? names.designs : tr(design.name)}
         </Text>
-        {library.failed && (
-          <Text accessibilityRole="alert" style={styles.failed}>
-            {t('Not saved. Phone storage failed; changes are lost if the app is closed.')}
+        {!!failed && (
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failed}>
+            {failed}
           </Text>
         )}
         <KeyboardAvoidingView
@@ -225,7 +232,7 @@ export function App() {
               deleted={library.deleted}
               unreadable={library.unreadable}
               current={design.id}
-              notice={notice}
+              importing={busy}
               onImport={() => void importBackup()}
               onRename={renameDesign}
               onDelete={deleteDesign}
@@ -254,12 +261,32 @@ export function App() {
               canUndo={open.past.length > 0}
               onSelect={setSelected}
               onInside={() => setInside(!inside)}
-              onUndo={() => store(open.past.at(-1)!, open.past.slice(0, -1))}
+              onUndo={() =>
+                store(
+                  { ...open.past.at(-1)!, updatedAt: new Date().toISOString() },
+                  open.past.slice(0, -1),
+                )
+              }
               apply={apply}
             />
           )}
           {tab === 'cutlist' && <CutList design={design} />}
         </KeyboardAvoidingView>
+        {/* Always mounted, so Android reads what appears in it. */}
+        <View accessibilityLiveRegion="polite">
+          {notice.length > 0 && (
+            <View style={styles.banner}>
+              <ScrollView style={styles.bannerLines}>
+                {notice.map((line, i) => (
+                  <Text key={i} style={styles.notice}>
+                    {line}
+                  </Text>
+                ))}
+              </ScrollView>
+              <Button label={t('Close')} onPress={() => setNotice([])} />
+            </View>
+          )}
+        </View>
         <View style={styles.tabs}>
           {TABS.map((x) => (
             <Pressable
@@ -289,6 +316,17 @@ const useTheme = themed((colours) => ({
     compact: { fontSize: 18, paddingVertical: 4 },
     failed: { fontSize: 14, color: colours.error, paddingHorizontal: 16, paddingBottom: 8 },
     body: { flex: 1 },
+    banner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: colours.line,
+    },
+    bannerLines: { flex: 1, maxHeight: 160 },
+    notice: { fontSize: 14, color: colours.ink },
     tabs: {
       flexDirection: 'row',
       borderTopWidth: StyleSheet.hairlineWidth,

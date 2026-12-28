@@ -18,6 +18,15 @@ export async function pickBackup(): Promise<Picked> {
   if (picked.canceled) return { kind: 'cancelled' };
   const asset = picked.assets[0]!;
   const file = new File(asset.uri);
-  if (file.size > MAX_BACKUP_BYTES) return { kind: 'too-large', name: asset.name };
-  return { kind: 'file', name: asset.name, bytes: await file.bytes() };
+  try {
+    if (file.size > MAX_BACKUP_BYTES) return { kind: 'too-large', name: asset.name };
+    return { kind: 'file', name: asset.name, bytes: await file.bytes() };
+  } finally {
+    // The picker's copy in the cache is not kept.
+    try {
+      file.delete();
+    } catch {
+      // The system clears its cache itself.
+    }
+  }
 }

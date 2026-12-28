@@ -40,7 +40,16 @@ export function SpaceActions(props: { design: Design; id: string; apply: (edit: 
             disabled={count.value <= limits.min}
             onPress={() => apply(step(design, id, -1))}
           />
-          <Text style={styles.count}>{count.value}</Text>
+          <Text
+            accessibilityLabel={t('{what}: {n}', {
+              what: drawers ? t('Drawers') : t('Shelves'),
+              n: count.value,
+            })}
+            accessibilityLiveRegion="polite"
+            style={styles.count}
+          >
+            {count.value}
+          </Text>
           <Button
             label="+"
             name={drawers ? t('More drawers') : t('More shelves')}

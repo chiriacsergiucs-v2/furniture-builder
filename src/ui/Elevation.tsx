@@ -35,7 +35,12 @@ import {
   selectionBox,
   type Selection,
 } from '@furniture-builder/core/selectPath';
-import { KIND_LABEL, WHOLE_LABEL, nameOfSpace } from '@furniture-builder/core/spaceNames';
+import {
+  KIND_LABEL,
+  WHOLE_LABEL,
+  nameOfSpace,
+  spaceWording,
+} from '@furniture-builder/core/spaceNames';
 import { faceMapping } from '@furniture-builder/core/surface';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
 import { useDesign } from '../store/designStore';
@@ -69,10 +74,10 @@ export const outlinePoints = (p: Panel) =>
 const MIN_LABEL_PX = 11;
 
 function describe(s: SpaceOpening, count?: number, print = false, closed = false): string {
-  // A closed cell (ADR-293) says so instead of Empty.
-  if (closed) return print ? pt('Panou închis') : t('Closed panel');
   // On a printed sheet the labels follow the print language (ADR-157, ADR-265).
-  if (print)
+  if (print) {
+    // A closed cell (ADR-293) says so instead of Empty.
+    if (closed) return pt('Panou închis');
     switch (s.kind) {
       case 'empty':
         return pt('Gol');
@@ -85,18 +90,8 @@ function describe(s: SpaceOpening, count?: number, print = false, closed = false
       case 'split':
         return '';
     }
-  switch (s.kind) {
-    case 'empty':
-      return t('Empty');
-    case 'shelves':
-      return t('{n|# shelf|# shelves}', { n: count ?? 0 });
-    case 'drawers':
-      return t('{n|# drawer|# drawers}', { n: count ?? 0 });
-    case 'hanging':
-      return t('Hanging');
-    case 'split':
-      return '';
   }
+  return spaceWording(s.kind, count ?? 0, closed);
 }
 
 /**

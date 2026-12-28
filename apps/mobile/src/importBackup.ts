@@ -1,7 +1,15 @@
 // ADR-326: what a web backup .zip (ADR-133) brings to the phone. Every rule is the web restore's own (`planRestore`);
 // only single pieces are taken, as the phone app holds nothing else yet. Pure: nothing is written here.
-import { BACKUP_TABLES, planRestore } from '@furniture-builder/core/backup';
-import { newId } from '@furniture-builder/core/design';
+import {
+  BACKUP_TABLES,
+  decodeRow,
+  planRestore,
+  type BackupFile,
+  type BackupTable,
+} from '@furniture-builder/core/backup';
+import { newId, validateDesign } from '@furniture-builder/core/design';
+import { isObj } from '@furniture-builder/core/guards';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { Design } from '@furniture-builder/core/types';
 import { unzipStore } from '@furniture-builder/core/zip';
 import { t } from '@furniture-builder/i18n';
@@ -13,8 +21,67 @@ interface ImportPlan {
   skipped: { path: string; reason: string }[];
   /** Pieces already saved exactly as in the backup. */
   identical: number;
-  /** Projects in the backup, which the phone app does not import. */
-  projects: number;
+  /** What else the backup holds, which the phone app does not import: how many of each kind. */
+  others: { what: string; n: number }[];
+}
+
+/** The name of what a backup table holds; designs are what is imported. */
+function kindName(table: Exclude<BackupTable, 'designs'>): string {
+  switch (table) {
+    case 'projects':
+      return t('Projects');
+    case 'templates':
+      return t('Piece templates');
+    case 'projectTemplates':
+      return t('Project templates');
+    case 'projectVersions':
+      return t('Kept versions');
+    case 'images':
+      return t('Pictures');
+    case 'models':
+      return t('3D models');
+    case 'decors':
+      return t('Decors');
+    case 'prices':
+      return t('Prices');
+    case 'settings':
+      return t('Settings');
+    case 'bands':
+      return t('Edge bands');
+    case 'recentlyDeleted':
+      return t('Recently deleted items');
+    case 'accountLinks':
+      return t('Account links');
+    case 'gapMarks':
+    case 'researchMarks':
+    case 'researchDocs':
+      return t('Other app data');
+  }
+}
+
+function otherKinds(names: string[]): ImportPlan['others'] {
+  const counts = new Map<string, number>();
+  for (const [table] of BACKUP_TABLES) {
+    if (table === 'designs') continue;
+    const n = names.filter((x) => x.startsWith(`${table}/`)).length;
+    const what = kindName(table);
+    if (n) counts.set(what, (counts.get(what) ?? 0) + n);
+  }
+  return [...counts].map(([what, n]) => ({ what, n }));
+}
+
+/** A valid design whose dates are not both text: the library sorts and stores by them. */
+function badDates(file: BackupFile): boolean {
+  try {
+    const doc = repairTwoFaced(decodeRow(file.text));
+    return (
+      isObj(doc) &&
+      validateDesign(doc).length === 0 &&
+      (typeof doc.createdAt !== 'string' || typeof doc.updatedAt !== 'string')
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function planImport(
@@ -22,11 +89,17 @@ export function planImport(
   bytes: Uint8Array,
   existing: { designs: Design[]; ids: Set<string> },
 ): ImportPlan {
-  const zip = unzipStore(bytes);
+  // Only the pieces are read; the other entries are counted by name.
+  const zip = unzipStore(bytes, (x) => x.startsWith('designs/'));
   const dec = new TextDecoder();
-  const own = zip.files
-    .filter((f) => f.name.startsWith('designs/'))
-    .map((f) => ({ path: f.name, text: dec.decode(f.data) }));
+  const own: BackupFile[] = [];
+  const undated: ImportPlan['skipped'] = [];
+  for (const f of zip.files) {
+    const file = { path: f.name, text: dec.decode(f.data) };
+    if (badDates(file))
+      undated.push({ path: f.name, reason: t('its dates are missing or not text') });
+    else own.push(file);
+  }
   const plan = planRestore(own, {
     designs: existing.designs,
     projects: [],
@@ -34,9 +107,10 @@ export function planImport(
     keys: {},
     ids: { designs: existing.ids },
   });
-  const skipped = [...plan.skipped];
+  const skipped = [...undated, ...plan.skipped];
   skipped.push(
     ...zip.skipped.map((path) => ({ path, reason: t('compressed; not written by this app') })),
+    ...zip.corrupt.map((path) => ({ path, reason: t('damaged in the .zip (wrong checksum)') })),
   );
   // A cut download imports what is there, and never looks complete.
   if (zip.damaged)
@@ -44,7 +118,7 @@ export function planImport(
       path: name,
       reason: t('the .zip is cut short or damaged; items after the damage were not restored'),
     });
-  const backup = zip.files.some((f) => BACKUP_TABLES.some(([x]) => f.name.startsWith(`${x}/`)));
+  const backup = zip.names.some((n) => BACKUP_TABLES.some(([x]) => n.startsWith(`${x}/`)));
   if (!backup && !skipped.length) skipped.push({ path: name, reason: t('not part of a backup') });
   return {
     designs: plan.actions.flatMap((a) =>
@@ -52,6 +126,6 @@ export function planImport(
     ),
     skipped,
     identical: plan.identical,
-    projects: zip.files.filter((f) => f.name.startsWith('projects/')).length,
+    others: otherKinds(zip.names),
   };
 }

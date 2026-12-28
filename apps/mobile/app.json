@@ -10,6 +10,13 @@
       "bundleIdentifier": "io.github.chiriacsergiucsv2.furniturebuilder",
       "supportsTablet": true
     },
-    "android": { "package": "io.github.chiriacsergiucsv2.furniturebuilder.mobile" }
+    "android": {
+      "package": "io.github.chiriacsergiucsv2.furniturebuilder.mobile",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    }
   }
 }

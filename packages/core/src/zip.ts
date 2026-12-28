@@ -21,7 +21,8 @@ const CRC_TABLE = (() => {
 /** CRC-32 as .zip uses it (IEEE 802.3). */
 export function crc32(data: Uint8Array): number {
   let c = 0xffffffff;
-  for (const b of data) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  // An indexed loop: a restore checks every entry it reads, and Hermes iterates a typed array slowly.
+  for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
 
@@ -95,16 +96,25 @@ export function zipStore(files: ZipEntry[], when = new Date(1980, 0, 1)): Uint8A
 
 /**
  * Read a .zip written with stored entries, as `zipStore` writes (ADR-133 restores a backup .zip). Compressed entries
- * are skipped and named in `skipped`; a cut or damaged file gives the entries read so far and says `damaged`. Never
- * throws.
+ * are skipped and named in `skipped`; a cut file gives the entries read so far and says `damaged`. Never throws.
+ *
+ * Only the entries `wanted` names are read; `names` lists every stored entry. A read entry's data is a view into
+ * `bytes`, not a copy. One whose CRC-32 does not match its header is left out of `files` and named in `corrupt`.
  */
-export function unzipStore(bytes: Uint8Array): {
+export function unzipStore(
+  bytes: Uint8Array,
+  wanted: (name: string) => boolean = () => true,
+): {
   files: ZipEntry[];
+  names: string[];
   skipped: string[];
+  corrupt: string[];
   damaged?: true;
 } {
   const files: ZipEntry[] = [];
+  const names: string[] = [];
   const skipped: string[] = [];
+  const corrupt: string[] = [];
   const dec = new TextDecoder();
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let p = 0;
@@ -117,8 +127,14 @@ export function unzipStore(bytes: Uint8Array): {
       const name = dec.decode(bytes.subarray(p + 30, p + 30 + nameLen));
       const start = p + 30 + nameLen + extra;
       if (start + size > bytes.length) break;
-      if (method === 0) files.push({ name, data: bytes.slice(start, start + size) });
-      else skipped.push(name);
+      if (method === 0) {
+        names.push(name);
+        if (wanted(name)) {
+          const data = bytes.subarray(start, start + size);
+          if (crc32(data) === v.getUint32(p + 14, true)) files.push({ name, data });
+          else corrupt.push(name);
+        }
+      } else skipped.push(name);
       p = start + size;
     }
   } catch {
@@ -127,7 +143,8 @@ export function unzipStore(bytes: Uint8Array): {
   // A file that starts as a .zip is whole when the entries lead to the central directory and its end record follows.
   const zip = bytes.length >= 4 && v.getUint32(0, true) === 0x04034b50;
   const whole = p + 4 <= bytes.length && v.getUint32(p, true) === 0x02014b50 && hasEnd(v, p);
-  return zip && !whole ? { files, skipped, damaged: true } : { files, skipped };
+  const read = { files, names, skipped, corrupt };
+  return zip && !whole ? { ...read, damaged: true as const } : read;
 }
 
 /** An end-of-central-directory record at or after `from`, its comment reaching exactly the end of the file. */

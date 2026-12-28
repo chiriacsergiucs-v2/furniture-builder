@@ -19,7 +19,7 @@ import { validateGapMark, type GapMark } from '@furniture-builder/core/gaps';
 import { validateVersion, type ProjectVersion } from '@furniture-builder/core/projectVersion';
 import {
   isDeviceSetting,
-  RECENTLY_DELETED_DAYS,
+  purgeDue,
   type BackupTable,
 } from '@furniture-builder/core/backup';
 import { emitSavedChange, markDirty } from './events';
@@ -538,7 +538,6 @@ export const deleteForever = (key: string, database = db) =>
  * date and document the app can read, and returns how many. A row the app cannot read is kept (ADR-012).
  */
 export async function purgeRecentlyDeleted(now = new Date(), database = db): Promise<number> {
-  const limit = now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
   const readable = (r: RecentlyDeleted): boolean => {
     try {
       if (r.table === 'designs')
@@ -551,10 +550,9 @@ export async function purgeRecentlyDeleted(now = new Date(), database = db): Pro
     }
   };
   const gone = await database.transaction('rw', database.recentlyDeleted, async () => {
-    const old = (await database.recentlyDeleted.toArray()).filter((r) => {
-      const at = typeof r.deletedAt === 'string' ? Date.parse(r.deletedAt) : NaN;
-      return Number.isFinite(at) && at < limit && readable(r);
-    });
+    const old = (await database.recentlyDeleted.toArray()).filter(
+      (r) => purgeDue(r.deletedAt, now) && readable(r),
+    );
     await database.recentlyDeleted.bulkDelete(old.map((r) => r.key));
     return old.map((r) => r.key);
   });

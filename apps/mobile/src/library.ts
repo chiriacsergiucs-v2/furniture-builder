@@ -1,7 +1,7 @@
 // ADR-326: what is saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this app
 // cannot read is counted and left as it is, never deleted (ADR-012). Deleting moves the row to Recently deleted, as in
 // the web app (ADR-305). No screen code and no phone module, so the root tests can cover it; `device.ts` opens it.
-import { RECENTLY_DELETED_DAYS } from '@furniture-builder/core/backup';
+import { purgeDue } from '@furniture-builder/core/backup';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { Design } from '@furniture-builder/core/types';
@@ -94,8 +94,10 @@ export function createLibrary(open: () => Db) {
       }
       const unreadable = rows.length - designs.length;
       const kept = [...unsaved.values(), ...designs.filter((d) => !unsaved.has(d.id))];
+      // A stored date that is not text sorts last; its row is kept.
+      const at = (d: Design) => (typeof d.updatedAt === 'string' ? d.updatedAt : '');
       return {
-        designs: kept.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+        designs: kept.sort((a, b) => at(b).localeCompare(at(a))),
         deleted,
         unreadable,
         failed,
@@ -169,15 +171,13 @@ export function createLibrary(open: () => Db) {
 
     /** At app start: remove rows deleted more than 30 days ago that can be read; the others are kept. */
     purge(now = new Date()): void {
-      const limit = now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
       try {
         const db = database();
         const rows = db.getAllSync<{ id: string; deleted: string; doc: string }>(
           'SELECT id, deleted, doc FROM recently_deleted',
         );
         for (const row of rows) {
-          const at = Date.parse(row.deleted);
-          if (Number.isFinite(at) && at < limit && readDoc(row.doc))
+          if (purgeDue(row.deleted, now) && readDoc(row.doc))
             db.runSync('DELETE FROM recently_deleted WHERE id = ?', row.id);
         }
       } catch {

@@ -46,7 +46,12 @@ export function SizeFields(props: {
               style={[styles.input, failed && styles.invalid]}
             />
             {failed?.map((message) => (
-              <Text key={message} accessibilityRole="alert" style={styles.error}>
+              <Text
+                key={message}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                style={styles.error}
+              >
                 {message}
               </Text>
             ))}

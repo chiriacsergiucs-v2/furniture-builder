@@ -49,7 +49,12 @@ type KeyPath = string | readonly string[];
 /** The largest backup restored or imported (.zip or folder): far above a real library (S11). */
 export const MAX_BACKUP_BYTES = 1_000_000_000;
 /** How long a deleted project or piece stays in Recently deleted before the start-up purge may remove it (ADR-305). */
-export const RECENTLY_DELETED_DAYS = 30;
+const RECENTLY_DELETED_DAYS = 30;
+/** The start-up purge's age test: deleted more than that before `now`. A date that cannot be read is never due. */
+export function purgeDue(deletedAt: unknown, now: Date): boolean {
+  const at = typeof deletedAt === 'string' ? Date.parse(deletedAt) : NaN;
+  return Number.isFinite(at) && at < now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
+}
 export const keyOf = (t: BackupTable): KeyPath => BACKUP_TABLES.find(([n]) => n === t)![1];
 
 /**

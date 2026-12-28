@@ -26,6 +26,12 @@ function checked(design: Design): Edit {
 /** The longest name a design document holds (`validateDesign`). */
 export const MAX_NAME = 499;
 
+/** Whether a typed name cannot be a design's name: empty, or refused by the model. */
+export function badName(design: Design, text: string): boolean {
+  const name = text.trim();
+  return !name || validateDesign({ ...design, name }).length > 0;
+}
+
 /** The design under another name, or undefined when there is nothing to change (as the web app's name field). */
 export function rename(design: Design, text: string): Design | undefined {
   const name = text.trim();

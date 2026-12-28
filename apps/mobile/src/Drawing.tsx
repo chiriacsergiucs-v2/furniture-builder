@@ -14,6 +14,7 @@ import {
 import Svg, { Rect } from 'react-native-svg';
 import { buildModel } from '@furniture-builder/core/build';
 import { findInProduct } from '@furniture-builder/core/design';
+import { spaceWording } from '@furniture-builder/core/spaceNames';
 import type { Design, SpaceOpening } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
@@ -26,16 +27,8 @@ import { themed } from './theme';
 function spaceLabel(design: Design, s: SpaceOpening): string {
   const space = findInProduct(design.product, s.nodeId)?.space;
   const count = space?.kind === 'shelves' || space?.kind === 'drawers' ? space.count : 0;
-  const what =
-    space?.kind === 'empty' && space.infill
-      ? t('Closed panel')
-      : {
-          empty: t('Empty'),
-          shelves: t('{n|# shelf|# shelves}', { n: count }),
-          drawers: t('{n|# drawer|# drawers}', { n: count }),
-          hanging: t('Hanging'),
-          split: t('Divided'),
-        }[s.kind];
+  const closed = space?.kind === 'empty' && !!space.infill;
+  const what = spaceWording(s.kind, count, closed) || t('Divided');
   return t('{what} space, {w} by {h} mm', { what, w: s.box.w, h: s.box.h });
 }
 
@@ -195,12 +188,6 @@ export function Drawing(props: {
             ? t('With fronts: {w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })
             : `${b.w} × ${b.h} × ${b.d} mm`}
         </Text>
-        {!problem?.field &&
-          problem?.messages.map((message) => (
-            <Text key={message} accessibilityRole="alert" style={styles.error}>
-              {message}
-            </Text>
-          ))}
         <Diagnostics model={model} />
         <View style={styles.row}>
           <Button label={t('Undo')} disabled={!props.canUndo} onPress={props.onUndo} />
@@ -223,6 +210,17 @@ export function Drawing(props: {
         ) : (
           <Text style={styles.size}>{t('Tap a space on the drawing to change it')}</Text>
         )}
+        {!problem?.field &&
+          problem?.messages.map((message) => (
+            <Text
+              key={message}
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={styles.error}
+            >
+              {message}
+            </Text>
+          ))}
         <SizeFields
           design={design}
           problem={problem}
