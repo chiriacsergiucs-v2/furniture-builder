@@ -1752,12 +1752,12 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low-medium
 - Necessity: Low
 
-### G-775: Phone app: model textures, plan drag of models, device check
+### G-775: Phone app: model textures, device check
 
 - Status: Open
 - Origin: N653 build
-- Missing: Phone app: imported 3D models are drawn without their own textures, and are not dragged on the 2D plan (3D Move mode, buttons and fields move them). Room, picture and 3D model screens are not checked on a device.
-- Request: Show model textures; drag models on the plan; device check
+- Missing: Phone app: imported 3D models are drawn without their own textures. Room, picture and 3D model screens are not checked on a device.
+- Request: Show model textures; device check
 - Questions: none
 - Suggested pick: Later slice
 - Work: Medium

@@ -1,7 +1,7 @@
 // What a finger on the room plan takes and where a drag puts it (ADR-065, ADR-093, ADR-308), as the web plan does it.
 // The rules of where a piece lands and how a wall moves are the shared model's; this file only reads the gesture.
 // No screen code and no phone module.
-import { floorDrop } from '@furniture-builder/core/drag3d';
+import { floorDrop, modelDrop } from '@furniture-builder/core/drag3d';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
 import {
@@ -15,9 +15,12 @@ import {
 } from '@furniture-builder/core/room';
 import { snapStep } from '@furniture-builder/core/roomEdit';
 
-export type HitKind = 'piece' | 'feature' | 'wall';
+export type HitKind = 'piece' | 'model' | 'feature' | 'wall';
 export type Hit =
-  { kind: 'piece'; id: string } | { kind: 'feature'; id: string } | { kind: 'wall'; index: number };
+  | { kind: 'piece'; id: string }
+  | { kind: 'model'; id: string }
+  | { kind: 'feature'; id: string }
+  | { kind: 'wall'; index: number };
 
 export interface At {
   x: number;
@@ -43,11 +46,18 @@ export function hitTest(
   slop: number,
   allow: readonly HitKind[],
   selected?: string,
+  models: ProjectModel['models'] = [],
 ): Hit | undefined {
   if (allow.includes('piece')) {
     const under = pieces.filter((p) => inside(p.footprint as Pt[], at.x, at.z));
     const piece = under.find((p) => p.item.id === selected) ?? under.at(-1);
     if (piece) return { kind: 'piece', id: piece.item.id };
+  }
+  if (allow.includes('model')) {
+    const m = [...models]
+      .reverse()
+      .find(({ box: b }) => at.x >= b.x && at.x <= b.x + b.w && at.z >= b.z && at.z <= b.z + b.d);
+    if (m) return { kind: 'model', id: m.item.id };
   }
   if (room && allow.includes('feature')) {
     const f = [...room.features].reverse().find((x) => {
@@ -128,6 +138,17 @@ export function dragGhost(
     const piece = model.pieces.find((p) => p.item.id === hit.id);
     const drop = piece && pieceDrop(project, model, hit.id, from, to, snap);
     return drop ? piece!.footprint.map(([x, z]) => [x + drop.dx, z + drop.dz]) : undefined;
+  }
+  if (hit.kind === 'model') {
+    const b = modelDrop(project, model.pieces, hit.id, from, to, snap)?.box;
+    return b
+      ? [
+          [b.x, b.z],
+          [b.x + b.w, b.z],
+          [b.x + b.w, b.z + b.d],
+          [b.x, b.z + b.d],
+        ]
+      : undefined;
   }
   const room = project.room;
   if (!room) return undefined;

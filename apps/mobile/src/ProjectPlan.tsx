@@ -87,7 +87,8 @@ export function ProjectPlan(props: {
   const under = (e: GestureResponderEvent) => {
     const from = tapPoint(frame, size, e.nativeEvent.locationX, e.nativeEvent.locationY);
     // A finger is about 24 points wide on each side of its centre.
-    return { from, hit: hitTest(room, model.pieces, from, 16 / scale, allow, props.selected) };
+    const hit = hitTest(room, model.pieces, from, 16 / scale, allow, props.selected, model.models);
+    return { from, hit };
   };
   const reached = (e: GestureResponderEvent) => {
     const g = gesture.current!;
