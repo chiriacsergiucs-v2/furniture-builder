@@ -2,6 +2,7 @@
   "expo": {
     "name": "Furniture Builder",
     "slug": "furniture-builder",
+    "scheme": "furniturebuilder",
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",

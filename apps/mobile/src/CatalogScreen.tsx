@@ -23,9 +23,12 @@ import {
 import type { Design } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { Button } from './Button';
+import { insertTemplate } from '@furniture-builder/core/insertTemplate';
+import type { Project } from '@furniture-builder/core/projectDoc';
 import {
   draftOf,
   filterFamilies,
+  groupFamilies,
   highlighted,
   matches,
   NO_FILTER,
@@ -33,13 +36,17 @@ import {
   patchVariant,
   variantFacts,
   type Filter,
+  type Grouping,
 } from './catalogData';
 import { confirm, FamilyView } from './CatalogFamily';
 import { phone } from './device';
 import { Choices, Head, Note, Picture, TextField, useForm } from './wizardForm';
 import { leave } from './leaveGuard';
 import { copyOf } from './library';
+import { openedProject, wantProject } from './openProject';
 import type { PlaceProps } from './places';
+import { addPiece as addToPieces, commit, type Change } from './projectEdit';
+import { TvWalls, useTvWalls } from './ReadyMade';
 import { TemplateDesign } from './TemplateDesign';
 import { TemplateFiles } from './TemplateFiles';
 import { SaveTemplateForm, TemplateEditor } from './TemplateForms';
@@ -54,6 +61,7 @@ type Page =
   | { kind: 'design'; variantId: string };
 
 const SAFETY = 'safety-confirmed';
+const GROUPING = 'catalog-group';
 
 /** A template being edited, kept while the app runs so leaving the screen does not lose it. */
 let kept: { draft: LocalTemplate; base: string } | undefined;
@@ -66,7 +74,15 @@ function readTemplates(): { locals: LocalTemplate[]; failed: boolean } {
   }
 }
 
-export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) {
+type ListRow =
+  | { key: string; head: string; count: number; svg: string | undefined }
+  | { key: string; f: ViewFamily; also?: boolean };
+
+export default function CatalogScreen({ design, addPiece, reload, go }: PlaceProps) {
+  const [project, setProject] = useState(openedProject);
+  const [grouping, setGrouping] = useState<Grouping>(() =>
+    phone.setting(GROUPING) === 'type' ? 'type' : 'room',
+  );
   const { colours, styles } = useForm();
   const [saved, setSaved] = useState(readTemplates);
   const [safety, setSafety] = useState(() => {
@@ -75,6 +91,7 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
   });
   const [source, setSource] = useState<Source>('templates');
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
+  const tvWalls = useTvWalls(filter.q.trim().toLowerCase());
   const [page, setPage] = useState<Page>(() => (kept ? { kind: 'edit' } : { kind: 'list' }));
   const [editing, setEditing] = useState(kept);
   const [message, setMessage] = useState('');
@@ -127,6 +144,20 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
 
   const take = (d: Design) => {
     if (!addPiece(d)) setMessage(t('The piece could not be saved on this phone.'));
+  };
+  /** Saves a change to the open project and says what joined it. */
+  const addToProject = (change: Change, name: string) => {
+    if (!change.ok) return setMessage(change.errors.join(' '));
+    phone.saveProject(change.project);
+    setProject(change.project);
+    reload();
+    setMessage(t('“{name}” added to “{project}”.', { name, project: tr(change.project.name) }));
+  };
+  const createFrom = (made: Project) => {
+    phone.saveProject(made);
+    reload();
+    wantProject(made.id);
+    go('projects');
   };
   const toggleSafety = (on: boolean) => {
     setSafetyConfirmed(on);
@@ -189,6 +220,12 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
             f={family}
             onlyHighlights={source === 'highlights'}
             onTake={take}
+            project={
+              project && {
+                name: tr(project.name),
+                add: (d) => addToProject(addToPieces(project, d), tr(d.name)),
+              }
+            }
             onSafety={() => toggleSafety(true)}
             onEdit={() => {
               const draft = draftOf(family, saved.locals);
@@ -333,29 +370,84 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
           <Note>{t('{n|# family|# families}', { n: shown.length })}</Note>
         </>
       )}
-      {source === 'brands' && <Brands design={design} onTake={take} />}
-      {source !== 'brands' && shown.length === 0 && (
-        <Note>
-          {q
-            ? t('Nothing matches “{query}”.', { query: filter.q })
-            : source === 'highlights'
-              ? t('Nothing highlighted yet. Mark a template as a highlight in Edit template.')
-              : t('Nothing matches these filters.')}
-        </Note>
+      {source === 'templates' && (
+        <Choices<Grouping>
+          label={t('Group by')}
+          value={grouping}
+          options={[
+            { value: 'room', label: t('By room') },
+            { value: 'type', label: t('By type') },
+          ]}
+          onChange={(x) => {
+            setGrouping(x);
+            phone.saveSetting(GROUPING, x);
+          }}
+        />
       )}
+      {source === 'highlights' && (
+        <TvWalls
+          walls={tvWalls}
+          onCreate={createFrom}
+          into={
+            project && {
+              name: tr(project.name),
+              add: (tpl) =>
+                addToProject(commit(project, insertTemplate(project, tpl).project), tpl.name),
+            }
+          }
+        />
+      )}
+      {source === 'brands' && <Brands design={design} onTake={take} />}
+      {source !== 'brands' &&
+        shown.length === 0 &&
+        (source !== 'highlights' || !tvWalls.length) && (
+          <Note>
+            {q
+              ? t('Nothing matches “{query}”.', { query: filter.q })
+              : source === 'highlights'
+                ? t('Nothing highlighted yet. Mark a template as a highlight in Edit template.')
+                : t('Nothing matches these filters.')}
+          </Note>
+        )}
     </View>
   );
 
+  const rows: ListRow[] =
+    source === 'templates'
+      ? groupFamilies(shown, grouping).flatMap((g) => {
+          // The heading shows the first piece of the group that can be built.
+          const svg = g.items
+            .map(({ family: f }) => {
+              const v = f.variants.find(insertable);
+              return v ? variantFacts(f, v)?.svg : undefined;
+            })
+            .find(Boolean);
+          return [
+            { key: g.key, head: g.label, count: g.items.length, svg },
+            ...g.items.map(({ family: f, also }) => ({ key: `${g.key}:${f.id}`, f, also })),
+          ];
+        })
+      : shown.map((f) => ({ key: f.id, f }));
+
   return (
     <FlatList
-      data={shown}
+      data={rows}
       extraData={safety}
-      keyExtractor={(f) => f.id}
+      keyExtractor={(x) => x.key}
       style={styles.fill}
       contentContainerStyle={styles.list}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={header}
-      renderItem={({ item: f }) => {
+      renderItem={({ item }) => {
+        if ('head' in item)
+          return (
+            <View style={styles.column}>
+              <Head>{item.head}</Head>
+              <Note>{t('{n|# family|# families}', { n: item.count })}</Note>
+              {!!item.svg && <Picture svg={item.svg} height={64} />}
+            </View>
+          );
+        const { f, also } = item;
         const items = f.variants.filter(
           (v) => matches(f, v, q) && (source !== 'highlights' || v.highlight),
         );
@@ -376,7 +468,7 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
           >
             {facts && <Picture svg={facts.svg} height={110} />}
             <Head>{tr(f.name)}</Head>
-            <Note>{[count, own].filter(Boolean).join(' · ')}</Note>
+            <Note>{[count, own, also ? t('also') : ''].filter(Boolean).join(' · ')}</Note>
           </Pressable>
         );
       }}

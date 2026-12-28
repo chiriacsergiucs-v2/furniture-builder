@@ -2,13 +2,17 @@
 // app's (ADR-011); a project that cannot be read is named and left as it is (ADR-012).
 import { t, tr } from '@furniture-builder/i18n';
 import { useEffect, useState } from 'react';
-import { BackHandler, ScrollView, Text, View } from 'react-native';
+import { BackHandler, ScrollView, Share, Text, View } from 'react-native';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { Button } from './Button';
 import { phone } from './device';
 import { leave } from './leaveGuard';
 import type { PlaceProps } from './places';
-import { createProject, renameProject } from './projectEdit';
+import { designCode } from './codes';
+import { NewRoomFill } from './NewRoomFill';
+import { rememberProject, wantedProject, wantProject } from './openProject';
+import { createProject, duplicateProject, renameProject } from './projectEdit';
+import { RoomPresets, TvWalls, useTvWalls } from './ReadyMade';
 import { confirm, NameForm, useProjectTheme } from './projectFields';
 import { WallFill } from './ProjectFill';
 import { ProjectEditor } from './ProjectEditor';
@@ -17,16 +21,31 @@ import { sessionVersions } from './sessionVersions';
 import { ProjectTemplates } from './ProjectTemplates';
 import { useAnnounce } from './useAnnounce';
 
-type Screen = { kind: 'list' } | { kind: 'wall' } | { kind: 'open'; project: Project };
+type Screen =
+  | { kind: 'list' }
+  | { kind: 'wall' }
+  | { kind: 'room' }
+  | { kind: 'ready' }
+  | { kind: 'open'; project: Project };
 
 export default function Projects({ reload }: PlaceProps) {
   const { styles } = useProjectTheme();
   const [library, setLibrary] = useState(() => phone.load());
-  const [view, setView] = useState<Screen>({ kind: 'list' });
+  const [view, setView] = useState<Screen>(() => {
+    const project = library.projects.find((x) => x.key === wantedProject())?.project;
+    return project ? { kind: 'open', project } : { kind: 'list' };
+  });
+  const opened = view.kind === 'open' ? view.project.id : undefined;
+  useEffect(() => {
+    if (!opened) return;
+    rememberProject(opened);
+    wantProject(undefined);
+  }, [opened]);
   // The project being renamed by its key, or '' while a new one is named.
   const [naming, setNaming] = useState<string>();
   const [notice, setNotice] = useState<string>('');
   const [keep] = useState(() => sessionVersions(phone.saveProjectVersion));
+  const tvWalls = useTvWalls('');
   useAnnounce(notice);
 
   const refresh = () => {
@@ -68,13 +87,22 @@ export default function Projects({ reload }: PlaceProps) {
         onBack={toList}
       />
     );
-  if (view.kind === 'wall')
+  if (view.kind !== 'list')
     return (
       <View style={styles.fill}>
         <View style={styles.bar}>
           <Button label={t('Back to the projects')} onPress={() => leave(toList)} />
         </View>
-        <WallFill onUse={create} />
+        {view.kind === 'wall' ? (
+          <WallFill onUse={create} />
+        ) : view.kind === 'room' ? (
+          <NewRoomFill onUse={create} />
+        ) : (
+          <ScrollView contentContainerStyle={styles.content}>
+            <RoomPresets onCreate={create} />
+            <TvWalls walls={tvWalls} onCreate={create} />
+          </ScrollView>
+        )}
       </View>
     );
 
@@ -83,6 +111,8 @@ export default function Projects({ reload }: PlaceProps) {
       <View style={styles.wrap}>
         <Button label={t('New project')} onPress={() => setNaming('')} />
         <Button label={t('Fill a wall')} onPress={() => setView({ kind: 'wall' })} />
+        <Button label={t('Fill the room')} onPress={() => setView({ kind: 'room' })} />
+        <Button label={t('Ready-made rooms')} onPress={() => setView({ kind: 'ready' })} />
       </View>
       {naming === '' && (
         <NameForm
@@ -143,6 +173,26 @@ export default function Projects({ reload }: PlaceProps) {
                       label={t('Rename')}
                       name={t('Rename {name}', { name })}
                       onPress={() => setNaming(key)}
+                    />
+                    <Button
+                      label={t('Duplicate')}
+                      name={t('Duplicate {name}', { name })}
+                      onPress={() => {
+                        const res = duplicateProject(project, t('{name} (copy)', { name }));
+                        if (!res.ok) return setNotice(res.errors.join(' '));
+                        phone.saveProject(res.project);
+                        setNotice('');
+                        refresh();
+                      }}
+                    />
+                    <Button
+                      label={t('Share code')}
+                      name={`${t('Share code')}: ${name}`}
+                      onPress={() =>
+                        void designCode(project)
+                          .then((message) => Share.share({ message }))
+                          .catch(() => setNotice(t('The code could not be shared.')))
+                      }
                     />
                     <Button
                       label={t('Delete')}

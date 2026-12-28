@@ -1,18 +1,15 @@
 // ADR-326: design codes (ADR-124) on the phone. The format is the web app's own (`shareCode.ts`); Hermes has no
 // CompressionStream, so raw deflate comes from fflate. Pure: nothing is stored here.
-import { newId, validateDesign } from '@furniture-builder/core/design';
-import { isObj } from '@furniture-builder/core/guards';
 import {
   CodeTooLarge,
   decodeCode,
   encodeCode,
   type Codec,
 } from '@furniture-builder/core/shareCode';
-import { sizeProblem } from '@furniture-builder/core/sizeBudget';
-import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { Project } from '@furniture-builder/core/projectDoc';
 import type { Design } from '@furniture-builder/core/types';
-import { t } from '@furniture-builder/i18n';
 import { deflateSync, Inflate } from 'fflate';
+import { readDocument, type Held, type Imported } from './importDoc';
 
 /** How much packed data is unpacked at a time, so the limit is checked before a small code fills the memory. */
 const STEP = 1024;
@@ -39,40 +36,12 @@ export const codec: Codec = {
   },
 };
 
-export const designCode = (design: Design): Promise<string> => encodeCode(design, codec);
+export const designCode = (doc: Design | Project): Promise<string> => encodeCode(doc, codec);
 
-type Read = { ok: true; design: Design } | { ok: false; error: string };
-
-/** The piece in a pasted code or link, validated, as a new copy (ADR-011); else why it was not opened. */
-export async function readCode(text: string, now = new Date()): Promise<Read> {
+/** The piece or project in a pasted code or link, validated, as a new copy (ADR-011); else why it was not opened. */
+export async function readCode(text: string, held?: Held, now = new Date()): Promise<Imported> {
   const decoded = await decodeCode(text, codec);
   if (!decoded.ok) return decoded;
-  try {
-    const doc = repairTwoFaced(decoded.doc);
-    const tooLarge = sizeProblem(doc);
-    if (tooLarge) return { ok: false, error: tooLarge };
-    if (isObj(doc) && ('items' in doc || doc.kind === 'project-template'))
-      return {
-        ok: false,
-        error: t(
-          'That code holds a project, not a single piece. This app holds single pieces only.',
-        ),
-      };
-    const errors = validateDesign(doc);
-    if (errors.length)
-      return {
-        ok: false,
-        error: t(
-          'That file is not a valid design: it is damaged or was made by a newer version of the app. Update the app or save the file again, then import it. Details: {errors}.',
-          { errors: errors.slice(0, 3).join('; ') },
-        ),
-      };
-    const design = doc as Design;
-    const at = now.toISOString();
-    // The library sorts and stores by the dates, so both are text.
-    const createdAt = typeof design.createdAt === 'string' ? design.createdAt : at;
-    return { ok: true, design: { ...design, id: newId(), createdAt, updatedAt: at } };
-  } catch {
-    return { ok: false, error: t('That code could not be opened.') };
-  }
+  const read = readDocument(decoded.doc, held, undefined, now);
+  return read;
 }

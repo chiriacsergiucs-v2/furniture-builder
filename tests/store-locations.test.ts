@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FEATURES } from '../src/ui/info/features';
+import { FEATURES } from '../packages/core/src/features';
 import { useAsk } from '../src/store/confirmStore';
 import { useFastenerList } from '../src/store/fastenerStore';
 import { usePieceList } from '../src/store/pieceListStore';
@@ -29,7 +29,7 @@ describe('module locations (ADR-236)', () => {
     expect(typeof useUi.getState().setNotice).toBe('function');
   });
 
-  it('the feature tree imports from src/ui/info', () => {
+  it('the feature tree imports from the core package', () => {
     expect(FEATURES.length).toBeGreaterThan(0);
     expect(FEATURES.every((d) => typeof d.name === 'string')).toBe(true);
   });

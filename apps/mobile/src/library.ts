@@ -4,6 +4,7 @@
 import { decodeRow, encodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
 import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { imageRowProblems } from '@furniture-builder/core/surface';
 import { isObj } from '@furniture-builder/core/guards';
 import {
   validateBand,
@@ -587,6 +588,58 @@ export function createLibrary(open: () => Db) {
         });
         imported = undefined;
         versions = undefined;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** The stored 3D model rows, as text. */
+    modelRows(): string[] {
+      return database()
+        .getAllSync<{ doc: string }>('SELECT doc FROM backup_items WHERE tbl = ?', 'models')
+        .map((r) => r.doc);
+    },
+
+    /**
+     * The readable pictures no saved row names, as the web app's clean-up finds them: pieces, projects, templates, kept
+     * versions and Recently deleted, unreadable rows too. `keep` holds ids undo can bring back. Throws when unreadable.
+     */
+    unusedImages(keep: Iterable<string> = []): string[] {
+      const db = database();
+      const images = db.getAllSync<{ key: string; doc: string }>(
+        'SELECT key, doc FROM backup_items WHERE tbl = ?',
+        'images',
+      );
+      const docs = [
+        'SELECT doc FROM designs',
+        'SELECT doc FROM recently_deleted',
+        'SELECT doc FROM deleted_projects',
+        "SELECT doc FROM backup_items WHERE tbl != 'images'",
+      ].flatMap((sql) => db.getAllSync<{ doc: string }>(sql).map((r) => r.doc));
+      for (const d of [...unsaved.values(), ...unsavedProjects.values()])
+        docs.push(JSON.stringify(d));
+      const text = docs.join('\n');
+      const kept = new Set(keep);
+      return images
+        .filter((r) => {
+          const row = readRow(r.doc);
+          // A picture this app cannot read is never deleted (ADR-012).
+          return (
+            imageRowProblems(row).length === 0 && !kept.has(r.key) && !text.includes(`"${r.key}"`)
+          );
+        })
+        .map((r) => r.key);
+    },
+
+    /** Only on the person's confirm. All or none. */
+    removeImages(ids: string[]): boolean {
+      try {
+        const db = database();
+        db.withTransactionSync(() => {
+          for (const id of ids)
+            db.runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', 'images', id);
+        });
         return true;
       } catch {
         return false;

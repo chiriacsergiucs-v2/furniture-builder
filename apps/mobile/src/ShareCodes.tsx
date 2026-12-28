@@ -4,14 +4,16 @@ import { Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { designCode, readCode } from './codes';
+import { phone } from './device';
+import { held, type ImportedDoc } from './importDoc';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
 /** Open from code, and share the open piece as a code (ADR-124). Nothing is sent by the app itself (ADR-002). */
 export function ShareCodes(props: {
   design: Design;
-  /** Save and open the piece; false when it could not be saved. */
-  onImport: (design: Design) => boolean;
+  /** Save and open what the code holds; false when it could not be saved. */
+  onImport: (read: ImportedDoc) => boolean;
 }) {
   const { colours, styles } = useTheme();
   // The pasted text; undefined while the field is closed.
@@ -26,11 +28,12 @@ export function ShareCodes(props: {
   const open = async () => {
     setBusy(true);
     setError(undefined);
-    const read = await readCode(text ?? '');
+    const read = await readCode(text ?? '', held(phone));
     setBusy(false);
     if (!read.ok) return setError({ message: read.error });
-    if (!props.onImport(read.design))
-      setError({ message: t('That file could not be saved on this device.') });
+    if (!props.onImport(read))
+      return setError({ message: t('That file could not be saved on this device.') });
+    close();
   };
   const share = async () => {
     setError(undefined);

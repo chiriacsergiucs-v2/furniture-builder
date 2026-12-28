@@ -9,8 +9,14 @@ import { PLACES, type PlaceProps } from './places';
 export function More({
   open,
   onOpen,
+  request,
   ...props
-}: Omit<PlaceProps, 'go'> & { open?: string; onOpen: (id: string | undefined) => void }) {
+}: Omit<PlaceProps, 'go'> & {
+  open?: string;
+  onOpen: (id: string | undefined) => void;
+  /** Changes when the open place is asked for again, so it starts over. */
+  request: number;
+}) {
   const place = PLACES.find((x) => x.id === open);
   if (!place)
     return (
@@ -26,7 +32,7 @@ export function More({
         <Button label={t('Back to More')} onPress={() => leave(() => onOpen(undefined))} />
       </View>
       <Suspense>
-        <place.Screen key={place.id} {...props} go={onOpen} />
+        <place.Screen key={`${place.id}${request}`} {...props} go={onOpen} />
       </Suspense>
     </View>
   );

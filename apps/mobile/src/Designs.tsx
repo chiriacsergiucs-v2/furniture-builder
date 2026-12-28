@@ -44,6 +44,7 @@ const DesignRow = memo(function DesignRow(props: {
   onOpen: (design: Design) => void;
   onRename: (design: Design, name: string) => void;
   onDelete: (design: Design) => void;
+  onDuplicate: (design: Design) => void;
 }) {
   const { colours, styles } = useTheme();
   const { design: d, current } = props;
@@ -112,6 +113,11 @@ const DesignRow = memo(function DesignRow(props: {
             onPress={() => setNaming(name)}
           />
           <Button
+            label={t('Duplicate')}
+            name={t('Duplicate {name}', { name })}
+            onPress={() => props.onDuplicate(d)}
+          />
+          <Button
             label={t('Delete')}
             name={t('Delete {name}', { name })}
             onPress={() =>
@@ -134,6 +140,9 @@ export function Designs(props: {
   /** The backup action that is running. */
   busy: 'import' | 'export' | undefined;
   onImport: () => void;
+  /** Imports one design, project or project template .json. */
+  onImportFile: () => void;
+  onDuplicate: (design: Design) => void;
   onExport: () => void;
   /** Design codes: open one, share the open piece. */
   codes: ReactNode;
@@ -163,6 +172,7 @@ export function Designs(props: {
       onOpen: (d: Design) => latest.current.onOpen(d),
       onRename: (d: Design, name: string) => latest.current.onRename(d, name),
       onDelete: (d: Design) => latest.current.onDelete(d),
+      onDuplicate: (d: Design) => latest.current.onDuplicate(d),
     }),
     [],
   );
@@ -249,6 +259,7 @@ export function Designs(props: {
           disabled={!!props.busy}
           onPress={props.onExport}
         />
+        <Button label={t('Import a file')} disabled={!!props.busy} onPress={props.onImportFile} />
       </View>
       {props.codes}
       <Text accessibilityRole="header" style={styles.head}>
