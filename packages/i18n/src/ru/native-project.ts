@@ -19,7 +19,6 @@ export const ru_native_project = {
   'Shape and sizes': 'Форма и размеры',
   'Split at, mm': 'Разделить на расстоянии, мм',
   'Split wall {n}': 'Разделить стену {n}',
-  'Tap the plan to put the piece there': 'Нажмите на план, чтобы поставить туда изделие',
   'Turn after wall {n}': 'Поворот после стены {n}',
   'Turn left': 'Повернуть влево',
   'Turn right': 'Повернуть вправо',

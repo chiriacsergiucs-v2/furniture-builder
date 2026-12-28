@@ -1,19 +1,22 @@
 // The room from above (ADR-326): walls, doors, windows and zones as the shared room code places them, and the pieces'
-// outlines from the project model. A tap chooses a piece, or gives the point it is put at.
+// outlines from the project model. A tap chooses a piece or gives a room point; a drag moves what `drag` allows. Every
+// drag has buttons or typed fields beside the plan (ADR-093, ADR-308).
 import { t, tr } from '@furniture-builder/i18n';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import Svg, { Circle, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import {
   doorSwing,
   featureBox,
   outlineIssues,
   wallBands,
   wallInward,
+  type Pt,
   type Room,
 } from '@furniture-builder/core/room';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
-import { planFrame, tapPoint } from './projectRoom';
+import { DRAG_THRESHOLD, hitTest, type At, type Hit, type HitKind } from './planDrag';
+import { planFrame, tapPoint, type PlanFrame } from './projectRoom';
 import { useProjectTheme } from './projectFields';
 
 export function ProjectPlan(props: {
@@ -23,11 +26,48 @@ export function ProjectPlan(props: {
   onSelect?: (id: string) => void;
   /** While set, a tap gives its room point. */
   onPoint?: (x: number, z: number) => void;
+  drag?: {
+    allow: readonly HitKind[];
+    ghost: (hit: Hit, from: At, to: At) => Pt[] | undefined;
+    onDrop: (hit: Hit, from: At, to: At) => void;
+  };
+  /** Corners of a room being drawn. */
+  draft?: readonly Pt[];
+  /** The part of the room shown, when it must not follow what is drawn. */
+  frame?: PlanFrame;
 }) {
   const { colours } = useProjectTheme();
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const { room, model } = props;
-  const frame = planFrame([...(room?.outline ?? []), ...model.pieces.flatMap((p) => p.footprint)]);
+  const { room, model, drag, onPoint, onSelect } = props;
+  const frame =
+    props.frame ??
+    planFrame([...(room?.outline ?? []), ...model.pieces.flatMap((p) => p.footprint)]);
+  const gesture = useRef<{
+    hit: Hit | undefined;
+    from: At;
+    px: number;
+    py: number;
+    moved: boolean;
+  } | null>(null);
+  const [ghost, setGhost] = useState<Pt[]>();
+  const scale = Math.min(size.width / frame.w, size.height / frame.d) || 1;
+  const allow: readonly HitKind[] = drag?.allow ?? (onSelect ? ['piece'] : []);
+  const under = (e: GestureResponderEvent) => {
+    const from = tapPoint(frame, size, e.nativeEvent.locationX, e.nativeEvent.locationY);
+    // A finger is about 24 points wide on each side of its centre.
+    return { from, hit: hitTest(room, model.pieces, from, 16 / scale, allow, props.selected) };
+  };
+  const reached = (e: GestureResponderEvent) => {
+    const g = gesture.current!;
+    return {
+      x: Math.round(g.from.x + (e.nativeEvent.pageX - g.px) / scale),
+      z: Math.round(g.from.z + (e.nativeEvent.pageY - g.py) / scale),
+    };
+  };
+  const end = () => {
+    gesture.current = null;
+    setGhost(undefined);
+  };
   const font = Math.max(frame.w, frame.d) / 28;
   const points = (list: readonly (readonly [number, number])[]) =>
     list.map((p) => p.join(',')).join(' ');
@@ -38,7 +78,7 @@ export function ProjectPlan(props: {
     <View
       style={styles.plan}
       onLayout={(e) => setSize(e.nativeEvent.layout)}
-      accessible={!props.onPoint}
+      accessible={!onPoint}
       accessibilityRole="image"
       accessibilityLabel={t('Room plan, seen from above. Pieces: {names}', {
         names: model.pieces.map((p, i) => `${i + 1} ${tr(p.item.design.name)}`).join(', ') || '—',
@@ -49,6 +89,7 @@ export function ProjectPlan(props: {
         height="100%"
         viewBox={`${frame.x} ${frame.z} ${frame.w} ${frame.d}`}
         preserveAspectRatio="xMidYMid meet"
+        pointerEvents="none"
       >
         {room && (
           <Polygon
@@ -102,9 +143,6 @@ export function ProjectPlan(props: {
             fill={p.item.id === props.selected ? colours.accent : colours.board}
             fillOpacity={0.8}
             stroke={colours.ink}
-            onPress={
-              props.onSelect && !props.onPoint ? () => props.onSelect!(p.item.id) : undefined
-            }
             {...line}
           />
         ))}
@@ -137,15 +175,59 @@ export function ProjectPlan(props: {
               </SvgText>
             );
           })}
+        {ghost && (
+          <Polygon
+            points={points(ghost)}
+            fill={colours.accent}
+            fillOpacity={0.2}
+            stroke={colours.accent}
+            {...line}
+          />
+        )}
+        {props.draft && props.draft.length > 0 && (
+          <>
+            <Polyline points={points(props.draft)} fill="none" stroke={colours.accent} {...line} />
+            {props.draft.map(([x, z], i) => (
+              <Circle key={i} cx={x} cy={z} r={font / 3} fill={colours.accent} />
+            ))}
+          </>
+        )}
       </Svg>
-      {props.onPoint && (
-        <Pressable
-          accessibilityLabel={t('Tap the plan to put the piece there')}
+      {(onPoint || onSelect || drag) && (
+        <View
+          accessible={!!onPoint}
+          accessibilityLabel={onPoint ? t('Tap the plan to choose a point') : undefined}
           style={StyleSheet.absoluteFill}
-          onPress={(e) => {
-            const at = tapPoint(frame, size, e.nativeEvent.locationX, e.nativeEvent.locationY);
-            props.onPoint!(at.x, at.z);
+          onStartShouldSetResponder={(e) => !!onPoint || under(e).hit !== undefined}
+          // Only a drag keeps the finger: a tap for a point gives way to scrolling.
+          onResponderTerminationRequest={() => !!onPoint}
+          onResponderGrant={(e) => {
+            const { from, hit } = under(e);
+            gesture.current = {
+              hit: onPoint ? undefined : hit,
+              from,
+              px: e.nativeEvent.pageX,
+              py: e.nativeEvent.pageY,
+              moved: false,
+            };
           }}
+          onResponderMove={(e) => {
+            const g = gesture.current;
+            if (!g) return;
+            g.moved ||=
+              Math.hypot(e.nativeEvent.pageX - g.px, e.nativeEvent.pageY - g.py) > DRAG_THRESHOLD;
+            if (g.moved && g.hit && drag) setGhost(drag.ghost(g.hit, g.from, reached(e)));
+          }}
+          onResponderRelease={(e) => {
+            const g = gesture.current;
+            if (!g) return end();
+            if (!g.moved) {
+              if (onPoint) onPoint(g.from.x, g.from.z);
+              else if (g.hit?.kind === 'piece') onSelect?.(g.hit.id);
+            } else if (g.hit && drag) drag.onDrop(g.hit, g.from, reached(e));
+            end();
+          }}
+          onResponderTerminate={end}
         />
       )}
     </View>

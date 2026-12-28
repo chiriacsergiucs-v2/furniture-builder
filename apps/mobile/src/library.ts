@@ -8,6 +8,11 @@ import { isObj } from '@furniture-builder/core/guards';
 import { validateDecor, type Decor } from '@furniture-builder/core/materials';
 import type { PriceEntry } from '@furniture-builder/core/prices';
 import type { Project } from '@furniture-builder/core/projectDoc';
+import {
+  validateProjectTemplate,
+  type ProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
+import { validateVersion, type ProjectVersion } from '@furniture-builder/core/projectVersion';
 import { validateProject } from '@furniture-builder/core/projectValidate';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { Design } from '@furniture-builder/core/types';
@@ -98,6 +103,39 @@ function readTemplate(text: string): LocalTemplate | undefined {
     : undefined;
 }
 
+/** A stored project template row: `template` when this app can read it. */
+export interface ListedProjectTemplate {
+  key: string;
+  name: string;
+  template?: ProjectTemplate;
+}
+
+/** A row in the web's `projectTemplates` shape; a template that cannot be read keeps its stored name. */
+function listedTemplate(key: string, text: string): ListedProjectTemplate {
+  const row = readRow(text);
+  try {
+    if (
+      isObj(row) &&
+      typeof row.name === 'string' &&
+      typeof row.updatedAt === 'string' &&
+      validateProjectTemplate(row.template).length === 0
+    )
+      return { key, name: row.name, template: row.template as unknown as ProjectTemplate };
+  } catch {
+    // Listed as unreadable.
+  }
+  return { key, name: isObj(row) && typeof row.name === 'string' ? row.name : key };
+}
+
+function readVersion(text: string): ProjectVersion | undefined {
+  const row = readRow(text);
+  try {
+    return validateVersion(row).length === 0 ? (row as ProjectVersion) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const newestFirst = (a: ListedProject, b: ListedProject) =>
   String(b.project?.updatedAt ?? '').localeCompare(String(a.project?.updatedAt ?? ''));
 
@@ -128,6 +166,22 @@ export function createLibrary(open: () => Db) {
         .sort(newestFirst),
       templates: docs('templates').flatMap((r) => readTemplate(r.doc) ?? []),
     });
+
+  const rowsOf = (table: 'projectTemplates' | 'projectVersions') =>
+    database().getAllSync<{ key: string; doc: string }>(
+      'SELECT key, doc FROM backup_items WHERE tbl = ?',
+      table,
+    );
+
+  const rowText = (table: 'projectTemplates' | 'projectVersions', key: string) =>
+    database().getAllSync<{ doc: string }>(
+      'SELECT doc FROM backup_items WHERE tbl = ? AND key = ?',
+      table,
+      key,
+    )[0]?.doc;
+
+  const removeRow = (table: 'projectTemplates' | 'projectVersions', key: string) =>
+    database().runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', table, key);
 
   /** A template row may be written over or removed only when it is absent or readable (ADR-012). */
   function mayChange(id: string): boolean {
@@ -556,6 +610,76 @@ export function createLibrary(open: () => Db) {
         if (!mayChange(id)) return false;
         database().runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', 'templates', id);
         imported = undefined;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** The project templates, newest first; a row that cannot be read is named and kept. Throws when unreadable. */
+    projectTemplates(): ListedProjectTemplate[] {
+      return rowsOf('projectTemplates')
+        .map((r) => listedTemplate(r.key, r.doc))
+        .sort((a, b) => (b.template?.updatedAt ?? '').localeCompare(a.template?.updatedAt ?? ''));
+    },
+
+    /** Add a project template, or replace the readable one of its id, in the web app's row shape. */
+    saveProjectTemplate(template: ProjectTemplate): boolean {
+      try {
+        const { id, name, updatedAt } = template;
+        const old = rowText('projectTemplates', id);
+        if (validateProjectTemplate(template).length) return false;
+        if (old !== undefined && !listedTemplate(id, old).template) return false;
+        database().runSync(
+          "INSERT OR REPLACE INTO backup_items (tbl, key, doc) VALUES ('projectTemplates', ?, ?)",
+          id,
+          encodeRow({ id, name, updatedAt, template }),
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Only on the person's confirm. A row this app cannot read is kept. */
+    removeProjectTemplate(id: string): boolean {
+      try {
+        const old = rowText('projectTemplates', id);
+        if (old === undefined || !listedTemplate(id, old).template) return false;
+        removeRow('projectTemplates', id);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Every readable kept version, newest first; the others stay stored (ADR-012). Throws when unreadable. */
+    projectVersions(): ProjectVersion[] {
+      return rowsOf('projectVersions')
+        .flatMap((r) => readVersion(r.doc) ?? [])
+        .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+    },
+
+    /** A new version row; one already stored is never written over. */
+    saveProjectVersion(version: ProjectVersion): boolean {
+      try {
+        database().runSync(
+          "INSERT INTO backup_items (tbl, key, doc) VALUES ('projectVersions', ?, ?)",
+          version.id,
+          encodeRow(version),
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Only on the person's confirm. */
+    removeProjectVersion(id: string): boolean {
+      try {
+        const old = rowText('projectVersions', id);
+        if (old === undefined || !readVersion(old)) return false;
+        removeRow('projectVersions', id);
         return true;
       } catch {
         return false;

@@ -3,6 +3,7 @@ import { t } from '@furniture-builder/i18n';
 import { useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from './Button';
+import { useUnsaved } from './leaveGuard';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
@@ -80,6 +81,55 @@ export function NumberField(props: {
       {refused && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
           {refused.message}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/**
+ * A typed value that may be empty, saved by its button. `onSave` gets the trimmed text and answers false when it cannot
+ * be saved; `problem` is then shown. Leaving with unsaved text asks first.
+ */
+export function SaveField(props: {
+  label: string;
+  of?: string;
+  value: string;
+  onSave: (text: string) => boolean;
+  problem: string;
+  numeric?: boolean;
+  placeholder?: string;
+}) {
+  const { styles } = useFieldTheme();
+  // The typed text belongs to the value it was typed over: a new value from the model replaces it.
+  const [typed, setTyped] = useState({ over: props.value, text: props.value });
+  const [bad, setBad] = useState<{ message: string }>();
+  const text = typed.over === props.value ? typed.text : props.value;
+  const changed = text.trim() !== props.value;
+  useUnsaved(changed ? t('Discard what you typed?') : undefined);
+  useAnnounce(bad?.message ?? '', bad);
+  const label = props.of ? `${props.of}: ${props.label}` : props.label;
+  return (
+    <View style={styles.wrap}>
+      <Field
+        label={props.label}
+        value={text}
+        placeholder={props.placeholder}
+        numeric={props.numeric}
+        onChange={(v) => {
+          setTyped({ over: props.value, text: v });
+          setBad(undefined);
+        }}
+      />
+      <Button
+        label={t('Save')}
+        name={`${t('Save')}: ${label}`}
+        disabled={!changed}
+        onPress={() => setBad(props.onSave(text.trim()) ? undefined : { message: props.problem })}
+      />
+      {bad && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
+          {bad.message}
         </Text>
       )}
     </View>
