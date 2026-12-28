@@ -1716,50 +1716,38 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: None while the user's rule stands
 - Suggested pick: Keep the code cross-platform; build and check iOS only when the user asks, on macOS
 
-### G-769: Native app, rest of slice 2: moving and turning in 3D, the optimizer, the wizard
+### G-771: Native app: account, share links, assistant and information places not built
 
 - Status: Open
 - Origin: ADR-326 (N652), docs/native/inventory.md
-- Missing: Moving and turning pieces in the 3D view, project sheet layouts, optimizer options, the new-piece wizard
+- Missing: Accounts, share links and the assistant: only `src/online` may make requests (tests/network-boundary.test.ts) and the native app may not import the web app (eslint.config.js), so there is no allowed place for the client. Information: the feature tree lives in `src/ui/info`, which the native app may not import. Google sign-in and password reset would also need the redirect URL `furniturebuilder://auth` in Supabase
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
-- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
-- Work: High
-- Impact: High
-- Necessity: Medium
-
-### G-770: Native app slice 3: catalog, project, room, walls, fills
-
-- Status: Open
-- Origin: ADR-326 (N652), docs/native/inventory.md
-- Missing: Catalog and template pages, project editing, room plans, walls and fills
-- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
-- Questions: none
-- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
-- Work: High
-- Impact: High
-- Necessity: Medium
-
-### G-771: Native app slice 4: print, CSV, shopping, settings, accounts
-
-- Status: Open
-- Origin: ADR-326 (N652), docs/native/inventory.md
-- Missing: Print sheets, parts CSV, shopping, saved data, settings beyond language, info, accounts, share links, assistant
-- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
-- Questions: none
-- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
-- Work: High
+- Suggested pick: Owner: allow a shared backend package (network boundary ADR) and moving the feature tree to a package
+- Work: Medium
 - Impact: Medium-high
 - Necessity: Medium
 
-### G-772: Native app slice 5: AR, renders, mesh editor
+### G-772: Native app: no AR placing or path-traced renders
 
 - Status: Open
 - Origin: ADR-326 (N652), docs/native/inventory.md
-- Missing: AR placing, path-traced renders, the mesh editor
+- Missing: AR placing: the one library found for expo 58, @reactvision/react-viro, sends a usage ping by default, and no dependency with telemetry is allowed (it can be switched off: owner's call). Path-traced renders: not built, and expo-gl support needs a device to check; a soft-shadow picture and the mesh editor are built (N652)
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
-- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
-- Work: High
+- Suggested pick: Owner decides on react-viro with telemetry off
+- Work: Medium
 - Impact: Medium
 - Necessity: Medium
+
+### G-773: Native app: smaller differences from the web app
+
+- Status: Open
+- Origin: ADR-326 (N652)
+- Missing: Dragging and wall drawing on the room plan; run parts editing; budget ceiling; seller catalogs and seller prices; template .json export and import; project templates and versions; template design mode; client and assembly sheets, review pack, Regency xlsx; space labels on the printed front view; leftover editing; drawer, runner, desk and corner settings, decor and band lists; project settings; licences and Gaps pages
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Device run first, then by use
+- Work: High
+- Impact: Medium
+- Necessity: Low-medium

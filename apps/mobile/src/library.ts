@@ -479,7 +479,12 @@ export function createLibrary(open: () => Db) {
     },
 
     /** Add what was imported, all or none; a saved row is never overwritten. */
-    add(designs: Design[], deleted: StoredRows['deleted'] = [], items: BackupItem[] = []): boolean {
+    add(
+      designs: Design[],
+      deleted: StoredRows['deleted'] = [],
+      items: BackupItem[] = [],
+      deletedProjects: NonNullable<StoredRows['deletedProjects']> = [],
+    ): boolean {
       try {
         const db = database();
         db.withTransactionSync(() => {
@@ -498,6 +503,14 @@ export function createLibrary(open: () => Db) {
               d.deletedAt,
               d.doc,
               d.updated,
+            );
+          for (const p of deletedProjects)
+            db.runSync(
+              'INSERT INTO deleted_projects (id, name, deleted, doc) VALUES (?, ?, ?, ?)',
+              p.id,
+              p.name,
+              p.deletedAt,
+              p.doc,
             );
           for (const x of items)
             db.runSync(

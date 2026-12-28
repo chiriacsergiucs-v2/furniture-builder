@@ -203,7 +203,9 @@ export default function ShoppingScreen({ design }: PlaceProps) {
           <Button label={t('Import prices')} onPress={() => void importPrices()} />
         </View>
       )}
-      {!!message && <Text style={styles.error}>{message}</Text>}
+      <View accessibilityLiveRegion="polite">
+        {!!message && <Text style={styles.error}>{message}</Text>}
+      </View>
       {SHOP_SECTIONS.map((section) => {
         const list = lines.filter((l) => l.section === section);
         if (!list.length) return null;

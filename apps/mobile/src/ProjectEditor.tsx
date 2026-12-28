@@ -91,7 +91,13 @@ export function ProjectEditor(props: {
       </View>
       {part === 'view3d' ? (
         <Suspense>
-          <ProjectView3D project={project} onChange={(next) => change(commit(project, next))} />
+          <ProjectView3D
+            project={project}
+            onChange={(next) => {
+              const saved = commit(project, next);
+              return change(saved) && saved.ok ? saved.project : undefined;
+            }}
+          />
         </Suspense>
       ) : part === 'cutlist' ? (
         <ProjectCutList project={project} />

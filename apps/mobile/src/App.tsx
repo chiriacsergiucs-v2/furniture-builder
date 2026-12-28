@@ -26,6 +26,7 @@ import { PLACES } from './places';
 import { Drawing } from './Drawing';
 import { rename, type Edit } from './edit';
 import { exportBackup } from './exportBackup';
+import { leave } from './leaveGuard';
 import { backupNotice, LAST_BACKUP_KEY } from './savedData';
 import { planImport } from './importBackup';
 import { copyOf, type Deleted, type ListedProject } from './library';
@@ -89,7 +90,15 @@ export function App() {
   useEffect(() => {
     void loadLang(phone.lang()).then((loaded) => {
       setShownLang(loaded);
-      const due = backupNotice(phone, library.designs, new Date());
+      const due = backupNotice(
+        phone,
+        [
+          ...library.designs,
+          ...library.projects.flatMap((x) => x.project ?? []),
+          ...library.templates,
+        ],
+        new Date(),
+      );
       if (due) setNotice([due]);
     });
     // Once, at the start.
@@ -101,8 +110,8 @@ export function App() {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (project) setReading(undefined);
       else if (tab === 'drawing' && selected) setSelected(undefined);
-      else if (tab === 'more' && place) setPlace(undefined);
-      else if (tab !== 'designs') setTab('designs');
+      else if (tab === 'more' && place) leave(() => setPlace(undefined));
+      else if (tab !== 'designs') leave(() => setTab('designs'));
       else return false;
       return true;
     });
@@ -208,8 +217,12 @@ export function App() {
       if (picked.kind === 'too-large')
         return setNotice([`${picked.name}: ${t('too large to be a backup of this app')}`]);
       const plan = planImport(picked.name, picked.bytes, phone.stored());
-      const added = plan.designs.length || plan.deleted.length || plan.items.length;
-      if (added && !phone.add(plan.designs, plan.deleted, plan.items))
+      const added =
+        plan.designs.length ||
+        plan.deleted.length ||
+        plan.deletedProjects.length ||
+        plan.items.length;
+      if (added && !phone.add(plan.designs, plan.deleted, plan.items, plan.deletedProjects))
         return setNotice([t('The backup could not be imported. Nothing was changed.')]);
       reload();
       setNotice([
@@ -414,8 +427,11 @@ export function App() {
               accessibilityRole="tab"
               accessibilityState={{ selected: x === tab }}
               onPress={() => {
-                setReading(undefined);
-                setTab(x);
+                if (x === tab) return;
+                leave(() => {
+                  setReading(undefined);
+                  setTab(x);
+                });
               }}
               android_ripple={{ color: colours.line }}
               style={({ pressed }) => [styles.tab, pressed && styles.pressed]}

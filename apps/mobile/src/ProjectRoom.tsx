@@ -90,6 +90,7 @@ export function ProjectRoom(props: {
             <View key={f.id} style={styles.card}>
               <Text style={styles.name}>{tr(f.label)}</Text>
               <Choice
+                of={tr(f.label)}
                 label={t('On')}
                 value={f.wall === null ? 'floor' : String(f.wall)}
                 onChange={(v) =>
@@ -107,11 +108,13 @@ export function ProjectRoom(props: {
                 {f.wall === null ? (
                   <>
                     <NumberField
+                      of={tr(f.label)}
                       label={t('From left')}
                       value={f.x ?? 0}
                       onSet={(x) => feature(f.id, { x })}
                     />
                     <NumberField
+                      of={tr(f.label)}
                       label={t('From back')}
                       value={f.z ?? 0}
                       onSet={(z) => feature(f.id, { z })}
@@ -119,30 +122,35 @@ export function ProjectRoom(props: {
                   </>
                 ) : (
                   <NumberField
+                    of={tr(f.label)}
                     label={t("From the wall's start")}
                     value={f.from}
                     onSet={(from) => feature(f.id, { from })}
                   />
                 )}
                 <NumberField
+                  of={tr(f.label)}
                   label={t('Width')}
                   value={f.width}
                   onSet={(width) => feature(f.id, { width })}
                 />
                 {f.kind !== 'door' && (
                   <NumberField
+                    of={tr(f.label)}
                     label={f.kind === 'window' ? t('Sill height') : t('Bottom above floor')}
                     value={f.sill}
                     onSet={(sill) => feature(f.id, { sill })}
                   />
                 )}
                 <NumberField
+                  of={tr(f.label)}
                   label={t('Height')}
                   value={f.height}
                   onSet={(height) => feature(f.id, { height })}
                 />
                 {f.kind === 'obstacle' && (
                   <NumberField
+                    of={tr(f.label)}
                     label={t('Comes out')}
                     value={f.depth}
                     onSet={(depth) => feature(f.id, { depth })}

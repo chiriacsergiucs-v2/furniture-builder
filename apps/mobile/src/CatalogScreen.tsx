@@ -143,7 +143,7 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
         keyboardShouldPersistTaps="handled"
       >
         {page.kind !== 'edit' && <Button label={t('Back to the catalog')} onPress={toList} />}
-        {!!message && <Note>{message}</Note>}
+        <View accessibilityLiveRegion="polite">{!!message && <Note>{message}</Note>}</View>
         {page.kind === 'family' && family && (
           <FamilyView
             // Safety changes what builds.
@@ -231,7 +231,7 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
         ]}
         onChange={setSource}
       />
-      {!!message && <Note>{message}</Note>}
+      <View accessibilityLiveRegion="polite">{!!message && <Note>{message}</Note>}</View>
       {saved.failed && (
         <Note tone="error">{t('Templates saved on this device could not be read.')}</Note>
       )}

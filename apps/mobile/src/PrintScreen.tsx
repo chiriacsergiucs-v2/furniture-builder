@@ -1,7 +1,7 @@
 // More › Print and parts CSV (ADR-326): the cutting sheet and the parts CSV of the open piece or a saved project.
 import { t } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from './Button';
 import { phone } from './device';
 import { printHtml, shareText } from './deviceOutput';
@@ -69,7 +69,9 @@ export default function PrintScreen({ design }: PlaceProps) {
         onPress={() => void printSheet()}
       />
       <Button label={t('Share parts CSV')} disabled={disabled} onPress={() => void shareCsv()} />
-      {!!message && <Text style={styles.error}>{message}</Text>}
+      <View accessibilityLiveRegion="polite">
+        {!!message && <Text style={styles.error}>{message}</Text>}
+      </View>
     </ScrollView>
   );
 }

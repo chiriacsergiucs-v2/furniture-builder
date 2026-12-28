@@ -1,16 +1,19 @@
-// ADR-326: the backup reminder (ADR-141) and the fastener list (ADR-074) as the phone keeps them, one setting each.
+// ADR-326: the backup reminder (ADR-141) and the fastener list (ADR-074) as the phone keeps them.
 import {
   daysSince,
   DEFAULT_REMINDER_DAYS,
   reminderDue,
 } from '@furniture-builder/core/backupReminder';
+import { decodeRow } from '@furniture-builder/core/backup';
 import {
   validFastenerChoice,
   type FastenerChoice,
   type JointType,
 } from '@furniture-builder/core/fasteners';
-import type { Design } from '@furniture-builder/core/types';
+import { isObj } from '@furniture-builder/core/guards';
+import type { PriceEntry } from '@furniture-builder/core/prices';
 import { t } from '@furniture-builder/i18n';
+import { readPriceRows } from './storedPrices';
 
 export const LAST_BACKUP_KEY = 'last-backup-at';
 export const REMINDER_KEY = 'backup-reminder-days';
@@ -27,9 +30,14 @@ export function reminderDays(store: Settings): number {
 }
 
 /** What to say at the start when a backup is due, else undefined. */
-export function backupNotice(store: Settings, designs: Design[], now: Date): string | undefined {
+export function backupNotice(
+  store: Settings,
+  /** Everything with dates that a backup holds. */
+  saved: { createdAt?: unknown; updatedAt?: unknown }[],
+  now: Date,
+): string | undefined {
   const dates = (key: 'createdAt' | 'updatedAt') =>
-    designs
+    saved
       .map((d) => d[key])
       .filter((x): x is string => typeof x === 'string')
       .sort();
@@ -48,28 +56,51 @@ export function backupNotice(store: Settings, designs: Design[], now: Date): str
     : t('No backup yet.');
 }
 
-const fastenerKey = (joint: JointType) => `fastener:${joint}`;
-
-/** The stored choice for a joint; a value this app cannot read stays stored and is not shown. */
-export function fastenerOf(store: Settings, joint: JointType): FastenerChoice | undefined {
-  try {
-    const value: unknown = JSON.parse(store.setting(fastenerKey(joint)) ?? 'null');
-    return validFastenerChoice(value) && value.joint === joint ? value : undefined;
-  } catch {
-    return undefined;
-  }
+/** The `prices` rows, where the web app keeps fasteners, so the outputs and a backup have them. */
+interface PriceRows {
+  priceRows(): string[];
+  savePrices(entries: PriceEntry[]): boolean;
+  removePrice(id: string): boolean;
 }
+
+export const fastenerOf = (store: PriceRows, joint: JointType): FastenerChoice | undefined =>
+  readPriceRows(store.priceRows()).fasteners.find((c) => c.joint === joint);
 
 /** An empty name removes the choice. False: nothing was saved. */
 export function saveFastener(
-  store: Settings,
+  store: PriceRows,
   joint: JointType,
   name: string,
   per: number,
 ): boolean {
-  const choice = { joint, name: name.trim(), per };
-  if (!choice.name) return store.saveSetting(fastenerKey(joint), null);
-  return validFastenerChoice(choice)
-    ? store.saveSetting(fastenerKey(joint), JSON.stringify(choice))
-    : false;
+  const id = `fastener:${joint}`;
+  const stored = fastenerOf(store, joint);
+  // A row of this id that cannot be read is never written over or removed (ADR-012).
+  const unreadable =
+    !stored &&
+    store.priceRows().some((text) => {
+      try {
+        const row: unknown = decodeRow(text);
+        return isObj(row) && row.id === id;
+      } catch {
+        return false;
+      }
+    });
+  if (unreadable) return false;
+  const text = name.trim();
+  if (!text) return store.removePrice(id);
+  const choice = { ...stored, joint, name: text, per };
+  if (!validFastenerChoice(choice)) return false;
+  const { edge, spacing } = choice;
+  return store.savePrices([
+    {
+      id,
+      unit: 'piece',
+      amount: 0,
+      text,
+      per,
+      ...(edge !== undefined ? { edge } : {}),
+      ...(spacing !== undefined ? { spacing } : {}),
+    } as PriceEntry,
+  ]);
 }

@@ -163,7 +163,8 @@ function around(project: Project) {
 
 export default function ProjectView3D(props: {
   project: Project;
-  onChange: (next: Project) => void;
+  /** The project as saved, or undefined when the change was refused. */
+  onChange: (next: Project) => Project | undefined;
 }) {
   const { project, onChange } = props;
   const { colours, styles } = useTheme();
@@ -196,8 +197,8 @@ export default function ProjectView3D(props: {
   const commit = (change: Change) => {
     setMessage({ text: change.reason ?? '' });
     if (change.project === project) return;
-    setPast([...past, { before: project, after: change.project }].slice(-HISTORY));
-    onChange(change.project);
+    const after = onChange(change.project);
+    if (after) setPast([...past, { before: project, after }].slice(-HISTORY));
   };
   const undo = past.at(-1)?.after === project ? past.at(-1) : undefined;
 

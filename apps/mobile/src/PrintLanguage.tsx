@@ -56,7 +56,7 @@ export function PrintLanguage({ print }: { print: ReturnType<typeof usePrintLang
         ))}
       </View>
       {!!print.failed && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
           {print.failed}
         </Text>
       )}

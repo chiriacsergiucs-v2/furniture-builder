@@ -3,6 +3,7 @@ import { t } from '@furniture-builder/i18n';
 import { Suspense } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from './Button';
+import { leave } from './leaveGuard';
 import { PLACES, type PlaceProps } from './places';
 
 export function More({
@@ -22,7 +23,7 @@ export function More({
   return (
     <View style={styles.fill}>
       <View style={styles.back}>
-        <Button label={t('Back to More')} onPress={() => onOpen(undefined)} />
+        <Button label={t('Back to More')} onPress={() => leave(() => onOpen(undefined))} />
       </View>
       <Suspense>
         <place.Screen key={place.id} {...props} go={onOpen} />

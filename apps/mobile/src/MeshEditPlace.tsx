@@ -7,6 +7,7 @@ import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { latest } from './latest';
+import { leave, useUnsaved } from './leaveGuard';
 import { PanResponder, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   Box3,
@@ -227,7 +228,6 @@ function Editor({ model, onClose }: { model: Model; onClose: () => void }) {
   // Kept from the model as opened, so an edit does not move the camera.
   const [sphere, setSphere] = useState<Sphere>();
   const [orbit, setOrbit] = useState(HOME);
-  const [closing, setClosing] = useState(false);
   const size = useRef({ width: 0, height: 0 });
   useAnnounce(note.text, note);
 
@@ -343,8 +343,9 @@ function Editor({ model, onClose }: { model: Model; onClose: () => void }) {
       setNote({ text: t('The edited model could not be saved.') });
     }
   };
-  // Changes not saved yet: closing asks for a second press.
-  const dirty = ops !== saved && ops.length > 0;
+  // Changes not saved, typed values too: leaving asks first.
+  const dirty = (ops !== saved && ops.length > 0) || JSON.stringify(text) !== JSON.stringify(BLANK);
+  useUnsaved(dirty ? t('Discard the changes to this model?') : undefined);
   const position = node === undefined ? undefined : positionOf(made, node).position;
 
   return (
@@ -372,6 +373,21 @@ function Editor({ model, onClose }: { model: Model; onClose: () => void }) {
           accessibilityLabel={t('3D view of {name}', { name: model.name })}
           style={StyleSheet.absoluteFill}
         />
+      </View>
+      <View style={styles.row}>
+        <Button
+          label="←"
+          name={t('Turn view left')}
+          onPress={() => setOrbit((o) => orbitBy(o, -60, 0))}
+        />
+        <Button
+          label="→"
+          name={t('Turn view right')}
+          onPress={() => setOrbit((o) => orbitBy(o, 60, 0))}
+        />
+        <Button label="+" name={t('Zoom in')} onPress={() => setOrbit((o) => zoomBy(o, 1.25))} />
+        <Button label="−" name={t('Zoom out')} onPress={() => setOrbit((o) => zoomBy(o, 0.8))} />
+        <Button label={t('Reset view')} onPress={() => setOrbit(HOME)} />
       </View>
       <ScrollView style={styles.panel} contentContainerStyle={styles.controls}>
         {!!note.text && (
@@ -514,10 +530,7 @@ function Editor({ model, onClose }: { model: Model; onClose: () => void }) {
         </Text>
         <View style={styles.row}>
           <Button label={t('Save edited .glb')} onPress={() => void save()} />
-          <Button
-            label={closing && dirty ? t('Discard the changes') : t('Close')}
-            onPress={() => (dirty && !closing ? setClosing(true) : onClose())}
-          />
+          <Button label={t('Close')} onPress={() => leave(onClose)} />
         </View>
       </ScrollView>
     </View>

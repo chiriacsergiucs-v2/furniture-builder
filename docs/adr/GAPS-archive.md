@@ -6567,3 +6567,27 @@ highest id in either file.
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-769: Native app, rest of slice 2: moving and turning in 3D, the optimizer, the wizard
+
+- Status: Done (N652: built, unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: Moving and turning pieces in the 3D view, project sheet layouts, optimizer options, the new-piece wizard
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: High
+- Necessity: Medium
+
+### G-770: Native app slice 3: catalog, project, room, walls, fills
+
+- Status: Done (N652: built, unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: Catalog and template pages, project editing, room plans, walls and fills
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: High
+- Necessity: Medium

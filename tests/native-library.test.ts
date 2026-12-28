@@ -6,6 +6,7 @@ import { planRestore } from '@furniture-builder/core/backup';
 import { unzipStore, zipStore } from '@furniture-builder/core/zip';
 import { exportBackup } from '../apps/mobile/src/exportBackup';
 import { planImport } from '../apps/mobile/src/importBackup';
+import { fastenerOf, saveFastener } from '../apps/mobile/src/savedData';
 import { copyOf, createLibrary } from '../apps/mobile/src/library';
 
 // ADR-326: what is saved on the phone, on a real SQLite database behind the same calls expo-sqlite has.
@@ -250,5 +251,24 @@ describe('the phone’s import limits', () => {
     expect(plan.designs).toHaveLength(1);
     expect(plan.items).toEqual([]);
     expect(plan.skipped.map((s) => s.reason)).toContain('too large to import on a phone');
+  });
+});
+
+describe('what More writes survives a backup', () => {
+  it('brings back a deleted project and keeps fasteners as price rows', () => {
+    const one = device();
+    const project = { ...newProject('Kitchen'), items: [] };
+    one.lib.saveProject(project);
+    expect(one.lib.removeProject(project.id)).toBe(true);
+    expect(saveFastener(one.lib, 'carcass-joint', 'Screw', 2)).toBe(true);
+    const backup = exportBackup(one.lib.exportRows());
+
+    const other = device();
+    const plan = planImport(backup.name, backup.bytes, other.lib.stored());
+    expect(other.lib.add(plan.designs, plan.deleted, plan.items, plan.deletedProjects)).toBe(true);
+    expect(other.lib.load().deletedProjects.map((p) => p.id)).toEqual([project.id]);
+    expect(fastenerOf(other.lib, 'carcass-joint')?.name).toBe('Screw');
+    expect(saveFastener(other.lib, 'carcass-joint', '', 2)).toBe(true);
+    expect(fastenerOf(other.lib, 'carcass-joint')).toBeUndefined();
   });
 });

@@ -19,6 +19,7 @@ import { BASICS } from '@furniture-builder/core/wizard/steps';
 import { generatorAt, type Suggestion } from '@furniture-builder/core/wizard/suggest';
 import { t, tr } from '@furniture-builder/i18n';
 import { Button } from './Button';
+import { leave, useUnsaved } from './leaveGuard';
 import { phone } from './device';
 import { Head, Note, Picture, useForm } from './wizardForm';
 import type { PlaceProps } from './places';
@@ -48,6 +49,10 @@ export default function Wizard({ design, update, addPiece }: PlaceProps) {
   const [cardsOpen, setCardsOpen] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   useAnnounce(message);
+  // A new piece's answers are kept as a draft; a reopened piece's are not, so leaving asks.
+  const changed =
+    !!from && JSON.stringify(state.answers) !== JSON.stringify(openWizard(decors, from).answers);
+  useUnsaved(changed ? t('Discard the answers?') : undefined);
   const saving = useRef(false);
   /** The reopened piece was changed in the editor since the wizard made it. */
   const [edited, setEdited] = useState(false);
@@ -146,7 +151,7 @@ export default function Wizard({ design, update, addPiece }: PlaceProps) {
                 ? t(' It was changed in the editor since; those changes will be replaced.')
                 : ''}
             </Note>
-            <Button label={t('Start a new piece')} onPress={() => start(null)} />
+            <Button label={t('Start a new piece')} onPress={() => leave(() => start(null))} />
           </>
         ) : (
           design.wizard && (
@@ -344,7 +349,7 @@ export default function Wizard({ design, update, addPiece }: PlaceProps) {
         {!!a.type && c.errors > 0 && (
           <Note tone="warning">{t('Fix the problems listed under Checks first')}</Note>
         )}
-        {!!message && <Note>{message}</Note>}
+        <View accessibilityLiveRegion="polite">{!!message && <Note>{message}</Note>}</View>
         <Button
           label={from ? t('Update piece') : t('Create piece')}
           disabled={!c.design || c.errors > 0}

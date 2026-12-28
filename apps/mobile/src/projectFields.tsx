@@ -44,7 +44,13 @@ export function Field(props: {
 }
 
 /** A whole number applied when its field is left; anything else is refused with the reason, never rounded. */
-export function NumberField(props: { label: string; value: number; onSet: (v: number) => void }) {
+export function NumberField(props: {
+  label: string;
+  /** What it belongs to, said before the label where the same labels repeat. */
+  of?: string;
+  value: number;
+  onSet: (v: number) => void;
+}) {
   const { styles } = useFieldTheme();
   const [refused, setRefused] = useState<{ message: string }>();
   useAnnounce(refused?.message ?? '', refused);
@@ -54,7 +60,7 @@ export function NumberField(props: { label: string; value: number; onSet: (v: nu
       <TextInput
         // A new value from the model replaces the typed text.
         key={props.value}
-        accessibilityLabel={props.label}
+        accessibilityLabel={props.of ? `${props.of}: ${props.label}` : props.label}
         defaultValue={String(props.value)}
         keyboardType={NUMBERS}
         returnKeyType="done"
@@ -83,6 +89,7 @@ export function NumberField(props: { label: string; value: number; onSet: (v: nu
 /** One of several, as a row of buttons. */
 export function Choice<T extends string>(props: {
   label: string;
+  of?: string;
   value: T;
   options: readonly { value: T; label: string }[];
   onChange: (v: T) => void;
@@ -96,7 +103,7 @@ export function Choice<T extends string>(props: {
           <Button
             key={o.value}
             label={o.label}
-            name={`${props.label}: ${o.label}`}
+            name={`${props.of ? `${props.of}: ` : ''}${props.label}: ${o.label}`}
             on={o.value === props.value}
             onPress={() => props.onChange(o.value)}
           />

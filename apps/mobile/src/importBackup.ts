@@ -15,6 +15,7 @@ import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
 import type { Project } from '@furniture-builder/core/projectDoc';
+import { validateProject } from '@furniture-builder/core/projectValidate';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { Design } from '@furniture-builder/core/types';
 import { unzipStore } from '@furniture-builder/core/zip';
@@ -28,6 +29,7 @@ import type { BackupItem, StoredRows } from './library';
 const MAX_OTHER_BYTES = 100_000_000;
 
 type DeletedPiece = StoredRows['deleted'][number];
+type DeletedProject = NonNullable<StoredRows['deletedProjects']>[number];
 
 interface ImportPlan {
   /** Valid designs not saved yet, each with a new id. */
@@ -38,6 +40,8 @@ interface ImportPlan {
   identical: number;
   /** Recently deleted pieces not on this phone yet, under their own ids: a second import skips them. */
   deleted: DeletedPiece[];
+  /** Recently deleted projects not on this phone yet. */
+  deletedProjects: DeletedProject[];
   /** Everything else to keep, each under a key that is free. */
   items: BackupItem[];
   /** How many of each kind are in `items`. */
@@ -120,6 +124,21 @@ function deletedPiece(row: Record<string, unknown>): DeletedPiece | undefined {
     deletedAt: deletedAt as string,
     updated: doc.updatedAt,
     doc: JSON.stringify(doc),
+  };
+}
+
+/** A restorable deleted project row as the phone keeps it, when its project is valid. */
+function deletedProject(row: Record<string, unknown>): DeletedProject | undefined {
+  const { id, name, deletedAt } = row;
+  const inner = row.row;
+  if (row.table !== 'projects' || !isObj(inner)) return undefined;
+  const doc = inner.project;
+  if (!isObj(doc) || validateProject(doc).length || doc.id !== id) return undefined;
+  return {
+    id: id as string,
+    name: name as string,
+    deletedAt: deletedAt as string,
+    doc: encodeRow(doc),
   };
 }
 
@@ -218,6 +237,9 @@ export function planImport(
   const designs: Design[] = [];
   const deleted: DeletedPiece[] = [];
   const items: BackupItem[] = [];
+  const deletedProjects: DeletedProject[] = [];
+  const usedProjects = new Set(keys.projects);
+  for (const a of plan.actions) if (a.table === 'projects') usedProjects.add(a.project.id);
   const used = new Set(existing.ids);
   for (const a of plan.actions) {
     if (a.table === 'designs') {
@@ -238,12 +260,21 @@ export function planImport(
           reason: t('not a valid recently deleted item; it is only kept for this phone’s backup'),
         });
     }
+    if (a.table === 'recentlyDeleted' && a.row.table === 'projects') {
+      const project = deletedProject(a.row);
+      if (project && !usedProjects.has(project.id)) {
+        usedProjects.add(project.id);
+        deletedProjects.push(project);
+        continue;
+      }
+    }
     const kept = item(a, texts);
     if (kept) items.push(kept);
   }
   return {
     designs,
     deleted,
+    deletedProjects,
     items,
     kept: countKinds(items.map((x) => x.table)),
     skipped,

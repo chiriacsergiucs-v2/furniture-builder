@@ -1,6 +1,7 @@
 // The mesh editor's file side (ADR-326, ADR-309): a glTF read into its JSON and one binary chunk, edited there and
 // written back as a .glb, so what the editor does not touch (textures, animations, extensions) stays as it was.
 // The values and their rules are the shared core's (meshEdit.ts). Pure: no expo or react-native here.
+import { MODEL_LIMITS } from '@furniture-builder/core/model3d';
 import {
   leftOut,
   panelBox,
@@ -88,21 +89,25 @@ export function readGltf(bytes: Uint8Array): Gltf {
     if (at + 8 <= bytes.length && view.getUint32(at + 4, true) === BIN_CHUNK)
       chunk = bytes.subarray(at + 8, at + 8 + view.getUint32(at, true));
   } else json = JSON.parse(dec.decode(bytes)) as Json;
-  const parts = (json.buffers ?? []).map((b) => {
+  const parts = (json.buffers ?? []).map((b, i) => {
     if (b.uri === undefined) {
-      if (!chunk) throw new Error('no data');
+      // Only the first buffer is the file's own data: each further copy of it would cost its size again.
+      if (!chunk || i) throw new Error('no data');
       return chunk.subarray(0, b.byteLength);
     }
     const data = /^data:[^,]*;base64,/i.exec(b.uri);
     if (!data) throw new Error('data');
     return new Uint8Array(base64ToBytes(b.uri.slice(data[0].length)));
   });
+  if (parts.reduce((n, p) => n + p.length, 0) > MODEL_LIMITS.bytes) throw new Error('too large');
   const { bytes: bin, at } = join(parts);
   for (const v of json.bufferViews ?? []) {
     v.byteOffset = (v.byteOffset ?? 0) + at[v.buffer]!;
     v.buffer = 0;
   }
   json.buffers = bin.length ? [{ byteLength: bin.length }] : [];
+  // The tree is walked while drawing, where a throw ends the app: walk it once here, inside the caller's `try`.
+  nodesOf({ json, bin });
   return { json, bin };
 }
 
@@ -136,9 +141,18 @@ export function nodesOf({ json }: Gltf) {
   const out: { id: number; name: string; depth: number; isMesh: boolean }[] = [];
   const parents: (number | null)[] = (json.nodes ?? []).map(() => null);
   const seen = new Set<number>();
-  const walk = (id: number, depth: number, parent: number | null) => {
+  // A stack, not recursion: a file may nest its nodes past the call stack.
+  const next: [id: number, depth: number, parent: number | null][] = [];
+  const push = (ids: unknown, depth: number, parent: number | null) => {
+    if (ids === undefined) return;
+    if (!Array.isArray(ids)) throw new Error('nodes');
+    for (let i = ids.length - 1; i >= 0; i--) next.push([ids[i] as number, depth, parent]);
+  };
+  push(json.scenes?.[json.scene ?? 0]?.nodes, 0, null);
+  for (let item = next.pop(); item; item = next.pop()) {
+    const [id, depth, parent] = item;
     const n = json.nodes?.[id];
-    if (!n || seen.has(id)) return;
+    if (!n || seen.has(id)) continue;
     seen.add(id);
     parents[id] = parent;
     out.push({
@@ -147,9 +161,8 @@ export function nodesOf({ json }: Gltf) {
       depth,
       isMesh: n.mesh !== undefined,
     });
-    for (const c of n.children ?? []) walk(c, depth + 1, id);
-  };
-  for (const id of json.scenes?.[json.scene ?? 0]?.nodes ?? []) walk(id, 0, null);
+    push(n.children, depth + 1, id);
+  }
   return { list: out, parents };
 }
 
