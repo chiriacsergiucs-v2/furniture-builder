@@ -23,21 +23,26 @@ export async function printHtml(html: string): Promise<void> {
 }
 
 /**
- * Writes `text` to a file in the cache and opens the system's share sheet. The file stays: the app it is shared to may
- * read it later, and the system clears the cache. False: this phone cannot share.
+ * Writes the content to a file in the cache and opens the system's share sheet. The file stays: the app it is shared to
+ * may read it later, and the system clears the cache. False: this phone cannot share.
  */
-export async function shareText(name: string, text: string): Promise<boolean> {
+export async function shareFile(
+  name: string,
+  content: string | Uint8Array,
+  mimeType: string,
+  UTI: string,
+): Promise<boolean> {
   if (!(await isAvailableAsync())) return false;
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
-  await file.write(text);
-  await shareAsync(file.uri, {
-    mimeType: 'text/csv',
-    UTI: 'public.comma-separated-values-text',
-    dialogTitle: name,
-  });
+  await file.write(content);
+  await shareAsync(file.uri, { mimeType, UTI, dialogTitle: name });
   return true;
 }
+
+/** A CSV through `shareFile`. */
+export const shareText = (name: string, text: string) =>
+  shareFile(name, text, 'text/csv', 'public.comma-separated-values-text');
 
 /** The web app's limit for an imported file. */
 const MAX_TEXT_BYTES = 20_000_000;

@@ -25,53 +25,8 @@ import {
   pt,
 } from '@furniture-builder/i18n/print';
 import { pieceNamesOf, type OutputData } from './outputData';
+import { block, cell, frontView, htmlPage, note, printSpaceLabel, table } from './printPage';
 import { clipLabel, fitText, textOnColor } from './sheetLayouts';
-
-const CSS = [
-  '@page{size:A4 portrait;margin:12mm}',
-  'body{font:10pt sans-serif;color:#000;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
-  'h1{font-size:16pt;margin:0 0 2mm}p{margin:0 0 1mm}',
-  'h2{font-size:12pt;margin:0 0 2mm;border-bottom:1px solid #000;padding-bottom:1mm}',
-  'h3{font-size:10pt;margin:0 0 1mm}section{margin-top:5mm}',
-  '.note{font-size:8.5pt;color:#333;margin:1mm 0 2mm}',
-  'table{width:100%;border-collapse:collapse;margin-bottom:3mm;font-size:9pt}',
-  'caption{text-align:left;font-weight:600;padding:1mm 0}',
-  'th,td{border:0.5pt solid #555;padding:1mm 1.5mm;text-align:left;vertical-align:top}',
-  'th{background:#eee}td.n{text-align:right}td.drill{font-size:8pt}tr{break-inside:avoid}',
-  'ul{margin:0;padding-left:5mm;font-size:9pt}',
-  '.front svg{display:block;width:100%;height:95mm}',
-  '.template{break-before:page;page-break-before:always}.template svg{display:block;overflow:hidden}',
-  '.plan{break-before:page;page-break-before:always}',
-  '.sheet{break-inside:avoid;page-break-inside:avoid;margin-bottom:4mm}.sheet svg{display:block;width:100%;height:auto;max-height:240mm}',
-].join('');
-
-const cell = (text: string | number, kind?: 'n' | 'drill') =>
-  `<td${kind ? ` class="${kind}"` : ''}>${e(String(text))}</td>`;
-const table = (head: string[], rows: string[], caption?: string) =>
-  `<table>${caption === undefined ? '' : `<caption>${e(caption)}</caption>`}<thead><tr>${head
-    .map((h) => `<th>${e(h)}</th>`)
-    .join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
-const block = (title: string, body: string, kind = '') =>
-  `<section${kind ? ` class="${kind}"` : ''}><h2>${e(title)}</h2>${body}</section>`;
-const note = (text: string) => `<p class="note">${e(text)}</p>`;
-
-/** The front view: the model's panels seen from the front, far ones first, with the outer width and height. */
-function frontView(data: OutputData): string {
-  const b = data.model.bounds;
-  const fs = Math.max(b.w, b.h) / 26;
-  const pad = fs * 2;
-  const panels = [...data.model.panels]
-    .sort((p, q) => p.box.z - q.box.z)
-    .map((p) => {
-      const colour = data.materials.find((m) => m.id === p.materialId)?.color ?? '#ddd';
-      return `<rect x="${p.box.x}" y="${-(p.box.y + p.box.h)}" width="${p.box.w}" height="${p.box.h}" fill="${e(colour)}" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-    })
-    .join('');
-  const bottom = -b.y + fs * 1.4;
-  const left = b.x - fs * 0.6;
-  const middle = -(b.y + b.h / 2);
-  return `<svg viewBox="${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${b.h + 2 * pad}">${panels}<text x="${b.x + b.w / 2}" y="${bottom}" font-size="${fs}" text-anchor="middle">${b.w}</text><text x="${left}" y="${middle}" font-size="${fs}" text-anchor="middle" transform="rotate(-90 ${left} ${middle})">${b.h}</text></svg>`;
-}
 
 /** One sheet of the layout, drawn along its length. */
 function sheetSvg(sheet: SheetLayout, colour: string, labelOf: (key: string) => string): string {
@@ -194,7 +149,10 @@ export function printSheetHtml(
             ),
           ),
         )
-      : block(pt('Vedere frontală'), frontView(data), 'front'),
+      : block(
+          pt('Vedere frontală'),
+          frontView(data.model, data.materials, data.design && printSpaceLabel(data.design)),
+        ),
   );
 
   const parts = [...new Set(rows.map((r) => r.materialId))].map((mid) => {
@@ -300,5 +258,5 @@ export function printSheetHtml(
     ),
   );
 
-  return `<!doctype html><html lang="${getPrintLang()}"><head><meta charset="utf-8"><title>${e(data.title)}</title><style>${CSS}</style></head><body>${sections.join('')}</body></html>`;
+  return htmlPage(data.title, sections);
 }

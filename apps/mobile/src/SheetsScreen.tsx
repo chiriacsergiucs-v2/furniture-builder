@@ -1,17 +1,27 @@
-// More › Sheet layouts (ADR-326): the boards of the open piece or a saved project laid out on sheets.
+// More › Sheet layouts (ADR-326): the boards of the open piece or a saved project laid out on sheets, with their
+// leftover pieces.
 import { t } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
+import {
+  orphanLeftovers,
+  projectLeftoversOf,
+  type Project,
+} from '@furniture-builder/core/projectDoc';
+import type { Leftover } from '@furniture-builder/core/types';
 import { StyleSheet, Text, View } from 'react-native';
 import { phone } from './device';
 import { Diagnostics } from './Diagnostics';
+import { LeftoverEditor, type LeftoverChange } from './LeftoverEditor';
+import { designLeftovers, moveLeftovers, projectLeftovers } from './leftovers';
 import { outputData } from './outputData';
 import type { PlaceProps } from './places';
+import type { Change } from './projectEdit';
 import { Sheets } from './Sheets';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
 
-export default function SheetsScreen({ design }: PlaceProps) {
+export default function SheetsScreen({ design, update, reload }: PlaceProps) {
   const styles = useStyles();
   const picker = useSubject(design);
   const [fasteners] = useState(() => readPriceRows(phone.priceRows()).fasteners);
@@ -20,6 +30,40 @@ export default function SheetsScreen({ design }: PlaceProps) {
     () => (data.blocked ? undefined : { jobs: data.jobs(), rows: data.cutRows }),
     [data],
   );
+  const { project } = data;
+  const laidOut = new Set(input?.jobs.map((j) => j.materialId));
+  const boards = data.materials.filter((m) => laidOut.has(m.id));
+  /** What each change replaced, for Undo; kept with the piece or project it belongs to. */
+  const [past, setPast] = useState<{ id: string; back: () => void }[]>([]);
+  const id = project?.id ?? design.id;
+  const mine = past.filter((x) => x.id === id);
+
+  const saveProject = (next: Project) => {
+    picker.save(next);
+    reload();
+  };
+  const changed = (back: () => void) => setPast((all) => [...all, { id, back }]);
+  const projectChange = (c: Change): LeftoverChange => {
+    if (!c.ok) return c.errors.join(' ');
+    if (project && c.project !== project) {
+      saveProject(c.project);
+      changed(() => saveProject({ ...project, updatedAt: new Date().toISOString() }));
+    }
+  };
+  const save = (materialId: string, list: Leftover[]): LeftoverChange => {
+    if (project) return projectChange(projectLeftovers(project, materialId, list));
+    const next = designLeftovers(design, materialId, list);
+    if (!next.ok) return next.error;
+    update(next.design);
+    changed(() => update(design));
+  };
+  const undo = () => {
+    const last = mine.at(-1);
+    if (!last) return;
+    last.back();
+    setPast((all) => all.filter((x) => x !== last));
+  };
+
   return (
     <Sheets
       input={input}
@@ -33,6 +77,27 @@ export default function SheetsScreen({ design }: PlaceProps) {
             </Text>
           )}
           <Diagnostics model={data.model} />
+          {!data.blocked && (
+            <LeftoverEditor
+              key={id}
+              boards={boards}
+              project={!!project}
+              listOf={(m) => (project ? projectLeftoversOf(project, m.id) : (m.leftovers ?? []))}
+              orphans={
+                project
+                  ? orphanLeftovers(
+                      project,
+                      data.materials.map((m) => m.id),
+                    )
+                  : []
+              }
+              save={save}
+              move={(from, to) =>
+                project ? projectChange(moveLeftovers(project, from, to)) : undefined
+              }
+              undo={mine.length ? undo : undefined}
+            />
+          )}
         </View>
       }
     />

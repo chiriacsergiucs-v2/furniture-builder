@@ -79,7 +79,7 @@ export function Sheets(props: {
       : '';
   useAnnounce(failed);
   return (
-    <ScrollView>
+    <ScrollView keyboardShouldPersistTaps="handled">
       {props.header}
       {input && !done && (
         <View style={styles.section}>

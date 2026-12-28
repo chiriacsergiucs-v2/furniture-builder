@@ -1,17 +1,29 @@
-// More › Print and parts CSV (ADR-326): the cutting sheet and the parts CSV of the open piece or a saved project.
+// More › Print and parts CSV (ADR-326): the cutting sheet, the client and assembly sheets, the parts CSV, the Regency
+// order and the review pack of the open piece or a saved project.
+import { CURRENCY_ID, DEFAULT_CURRENCY, estimate } from '@furniture-builder/core/prices';
+import {
+  regencyOrderXlsx,
+  regencySolidLeftOut,
+  regencyUncarried,
+  regencyUnmapped,
+} from '@furniture-builder/core/regencyOrder';
 import { t } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { assemblySheetHtml } from './assemblySheet';
 import { Button } from './Button';
+import { clientSheetHtml } from './clientSheet';
 import { phone } from './device';
-import { printHtml, shareText } from './deviceOutput';
+import { printHtml, shareFile, shareText } from './deviceOutput';
 import { Diagnostics } from './Diagnostics';
 import { nestAll } from './nestAll';
-import { outputData } from './outputData';
+import { fileName, outputData, pieceNamesOf } from './outputData';
 import { partsCsv } from './partsCsv';
 import type { PlaceProps } from './places';
 import { PrintLanguage, usePrintLang } from './PrintLanguage';
 import { printSheetHtml } from './printSheet';
+import { projectPack } from './reviewPackData';
+import { shoppingLines } from './shoppingOutput';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
@@ -53,6 +65,43 @@ export default function PrintScreen({ design }: PlaceProps) {
       return t('This phone cannot share files.');
     }, t('The parts CSV could not be shared.'));
 
+  const printClient = () =>
+    run(async () => {
+      const lines = shoppingLines(data, await nestAll(data.jobs()));
+      const { prices } = readPriceRows(phone.priceRows());
+      const currency = prices.find((x) => x.id === CURRENCY_ID)?.text ?? DEFAULT_CURRENCY;
+      const html = clientSheetHtml(data, estimate(lines, prices), currency);
+      if (html) await printHtml(html);
+      return '';
+    }, t('The client sheet could not be printed.'));
+  const printAssembly = () =>
+    run(async () => {
+      const html = assemblySheetHtml(data);
+      if (html) await printHtml(html);
+      return '';
+    }, t('The assembly steps could not be printed.'));
+  const shareRegency = () =>
+    run(async () => {
+      if (data.blocked) return '';
+      const sent = await shareFile(
+        `${fileName(data.title)}-regency.xlsx`,
+        regencyOrderXlsx(data.cutRows, data.project ? pieceNamesOf(data) : undefined),
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'org.openxmlformats.spreadsheetml.sheet',
+      );
+      return sent ? '' : t('This phone cannot share files.');
+    }, t('The Regency order could not be shared.'));
+  const sharePack = () =>
+    run(async () => {
+      const pack = projectPack(data, phone.exportRows().items);
+      if (!pack) return '';
+      const sent = await shareFile(pack.name, pack.bytes, 'application/zip', 'public.zip-archive');
+      return sent ? '' : t('This phone cannot share files.');
+    }, t('The review pack could not be shared.'));
+  const noRegencyCode = regencyUnmapped(data.cutRows);
+  const notCarried = regencyUncarried(data.cutRows);
+  const solidLeftOut = regencySolidLeftOut(data.cutRows);
+
   return (
     <ScrollView contentContainerStyle={styles.list}>
       <SubjectPicker picker={picker} />
@@ -69,6 +118,47 @@ export default function PrintScreen({ design }: PlaceProps) {
         onPress={() => void printSheet()}
       />
       <Button label={t('Share parts CSV')} disabled={disabled} onPress={() => void shareCsv()} />
+      <Button label={t('Client sheet')} disabled={disabled} onPress={() => void printClient()} />
+      <Text style={styles.note}>
+        {t('Your own prices only; seller prices are shown in the web app.')}
+      </Text>
+      <Button
+        label={t('Print assembly steps')}
+        disabled={disabled}
+        onPress={() => void printAssembly()}
+      />
+      <Button label={t('Regency order')} disabled={disabled} onPress={() => void shareRegency()} />
+      {!data.blocked && noRegencyCode > 0 && (
+        <Text style={styles.note}>
+          {t(
+            'Regency order: {n|# row has|# rows have} banded edges without a Regency code; those edge cells stay empty.',
+            { n: noRegencyCode },
+          )}
+        </Text>
+      )}
+      {!data.blocked && notCarried > 0 && (
+        <Text style={styles.note}>
+          {t(
+            'Regency order: {n|# row has|# rows have} holes, cut-outs, joints or a shaped outline that the file does not carry.',
+            { n: notCarried },
+          )}
+        </Text>
+      )}
+      {!data.blocked && solidLeftOut > 0 && (
+        <Text style={styles.note}>
+          {t('Regency order: {n|# solid-timber part is|# solid-timber parts are} left out.', {
+            n: solidLeftOut,
+          })}
+        </Text>
+      )}
+      <Button
+        label={t('Hand to a professional')}
+        disabled={disabled || !data.project}
+        onPress={() => void sharePack()}
+      />
+      {!data.project && (
+        <Text style={styles.note}>{t('Pick a saved project above to make the review pack.')}</Text>
+      )}
       <View accessibilityLiveRegion="polite">
         {!!message && <Text style={styles.error}>{message}</Text>}
       </View>
@@ -79,6 +169,7 @@ export default function PrintScreen({ design }: PlaceProps) {
 const useStyles = themed((colours) =>
   StyleSheet.create({
     list: { padding: 16, gap: 10 },
+    note: { fontSize: 12, color: colours.muted },
     error: { fontSize: 14, color: colours.error },
   }),
 );
