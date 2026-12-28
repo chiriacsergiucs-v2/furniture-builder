@@ -26,6 +26,7 @@ import { PLACES } from './places';
 import { Drawing } from './Drawing';
 import { rename, type Edit } from './edit';
 import { exportBackup } from './exportBackup';
+import { backupNotice, LAST_BACKUP_KEY } from './savedData';
 import { planImport } from './importBackup';
 import { copyOf, type Deleted, type ListedProject } from './library';
 import { ShareCodes } from './ShareCodes';
@@ -86,7 +87,13 @@ export function App() {
   const compact = screen.width > screen.height;
 
   useEffect(() => {
-    void loadLang(phone.lang()).then(setShownLang);
+    void loadLang(phone.lang()).then((loaded) => {
+      setShownLang(loaded);
+      const due = backupNotice(phone, library.designs, new Date());
+      if (due) setNotice([due]);
+    });
+    // Once, at the start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Android back: close the project, leave the chosen space, then go to Designs, then leave the app.
@@ -252,8 +259,10 @@ export function App() {
       reload();
       if (!backup.items) return setNotice([t('There is nothing to back up yet.')]);
       const name = await saveBackup(backup.name, backup.bytes);
-      if (name !== null)
+      if (name !== null) {
+        phone.saveSetting(LAST_BACKUP_KEY, new Date().toISOString());
         setNotice([name ? t('Backup saved: {name}', { name }) : t('Backup saved.')]);
+      }
     } catch {
       setNotice([t('The backup could not be saved.')]);
     } finally {
@@ -377,6 +386,9 @@ export function App() {
               }
               addPiece={openImported}
               reload={reload}
+              backUp={() => void saveToFolder()}
+              restore={() => void importBackup()}
+              busy={!!busy}
             />
           )}
         </KeyboardAvoidingView>

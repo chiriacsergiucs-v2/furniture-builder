@@ -98,6 +98,12 @@ export function supabaseBackend(
   appUrl: string,
   /** The Android app: Google refuses to sign in inside a WebView, so the system browser does it (ADR-322). */
   outside?: { returnTo: string; open(url: string): Promise<void> },
+  /** The native app (ADR-326): where the session is kept, as it has no `localStorage`; no address brings one back. */
+  storage?: {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+    removeItem(key: string): void;
+  },
 ): Backend {
   const sb: SupabaseClient = createClient(url, anonKey, {
     global: { fetch: timedFetch },
@@ -106,6 +112,7 @@ export function supabaseBackend(
       autoRefreshToken: true,
       detectSessionInUrl: true,
       flowType: 'pkce',
+      ...(storage ? { storage, detectSessionInUrl: false } : {}),
     },
   });
   // Record bodies by revision: a sync lists metadata first and downloads only the bodies that changed.

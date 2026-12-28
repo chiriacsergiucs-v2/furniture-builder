@@ -9,7 +9,7 @@ export function More({
   open,
   onOpen,
   ...props
-}: PlaceProps & { open?: string; onOpen: (id: string | undefined) => void }) {
+}: Omit<PlaceProps, 'go'> & { open?: string; onOpen: (id: string | undefined) => void }) {
   const place = PLACES.find((x) => x.id === open);
   if (!place)
     return (
@@ -25,7 +25,7 @@ export function More({
         <Button label={t('Back to More')} onPress={() => onOpen(undefined)} />
       </View>
       <Suspense>
-        <place.Screen {...props} />
+        <place.Screen key={place.id} {...props} go={onOpen} />
       </Suspense>
     </View>
   );
