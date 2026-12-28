@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { templates, upgradeDesign } from '@furniture-builder/core/design';
+import type { Selection } from '@furniture-builder/core/selectPath';
 import type { Design } from '@furniture-builder/core/types';
 import { CutList, ProjectCutList } from './CutList';
 import { Button } from './Button';
@@ -23,15 +24,14 @@ import { Designs } from './Designs';
 import { phone, pickBackup, saveBackup } from './device';
 import { More } from './More';
 import { PLACES } from './places';
-import { Drawing } from './Drawing';
-import { rename, type Edit } from './edit';
+import { DesignEditor } from './DesignEditor';
+import { rename } from './edit';
 import { exportBackup } from './exportBackup';
 import { leave } from './leaveGuard';
 import { backupNotice, LAST_BACKUP_KEY } from './savedData';
 import { planImport } from './importBackup';
 import { copyOf, type Deleted, type ListedProject } from './library';
 import { ShareCodes } from './ShareCodes';
-import type { Problem } from './SizeFields';
 import { TabIcon } from './TabIcon';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
@@ -68,16 +68,16 @@ export function App() {
   // One backup action at a time: the ref refuses a second tap, the state shows which is running.
   const working = useRef(false);
   const [busy, setBusy] = useState<'import' | 'export'>();
-  // The open design and the states before it, newest last (undo).
-  const [open, setOpen] = useState<{ design: Design; past: Design[] }>(() => ({
+  // The open design, the states before it, newest last (undo), and those undone (redo).
+  const [open, setOpen] = useState<{ design: Design; past: Design[]; future: Design[] }>(() => ({
     design: library.designs[0] ?? fromTemplate('sideboard'),
     past: [],
+    future: [],
   }));
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<Selection>(undefined);
   const [inside, setInside] = useState(false);
   // The place open under More.
   const [place, setPlace] = useState<string>();
-  const [problem, setProblem] = useState<Problem>();
   // The imported project being read, over the Pieces tab.
   const [reading, setReading] = useState<ListedProject['project']>();
   const project = tab === 'designs' ? reading : undefined;
@@ -109,7 +109,7 @@ export function App() {
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (project) setReading(undefined);
-      else if (tab === 'drawing' && selected) setSelected(undefined);
+      else if (tab === 'drawing' && selected !== undefined) setSelected(undefined);
       else if (tab === 'more' && place) leave(() => setPlace(undefined));
       else if (tab !== 'designs') leave(() => setTab('designs'));
       else return false;
@@ -123,30 +123,33 @@ export function App() {
     : '';
   useAnnounce(failed);
   useAnnounce(notice.join('. '), notice);
-  useAnnounce(problem?.messages.join('. ') ?? '', problem);
 
-  const show = (next: Design, past: Design[]) => {
-    setOpen({ design: next, past });
-    setProblem(undefined);
+  const show = (next: Design, past: Design[], future: Design[] = []) => {
+    setOpen({ design: next, past, future });
   };
   const reload = () => setLibrary(phone.load());
-  const store = (next: Design, past: Design[]) => {
+  const store = (next: Design, past: Design[], future: Design[] = []) => {
     phone.save(next);
     reload();
-    show(next, past);
+    show(next, past, future);
   };
-  const apply = (edit: Edit) => {
-    if (!edit.ok) return setProblem({ field: edit.field, messages: edit.errors });
-    // Nothing changed: nothing to save or to undo.
-    if (JSON.stringify(edit.design.product) === JSON.stringify(design.product))
-      return setProblem(undefined);
-    store({ ...edit.design, updatedAt: new Date().toISOString() }, [...open.past, design]);
+  const undo = () => {
+    const earlier = open.past.at(-1);
+    if (!earlier) return;
+    store({ ...earlier, updatedAt: new Date().toISOString() }, open.past.slice(0, -1), [
+      design,
+      ...open.future,
+    ]);
+  };
+  const redo = () => {
+    const [later, ...rest] = open.future;
+    if (!later) return;
+    store({ ...later, updatedAt: new Date().toISOString() }, [...open.past, design], rest);
   };
 
   // What was said is in the old language, so it goes.
   const chooseLang = async (next: Lang) => {
     setShownLang(await loadLang(next));
-    setProblem(undefined);
     setNotice(phone.saveLang(next) ? [] : [t('The language could not be saved on this phone.')]);
   };
   const renameDesign = (chosen: Design, text: string) => {
@@ -365,22 +368,16 @@ export function App() {
             />
           )}
           {tab === 'drawing' && (
-            <Drawing
+            <DesignEditor
+              key={design.id}
               design={design}
-              selected={selected}
-              inside={inside}
-              problem={problem}
-              onClear={() => setProblem(undefined)}
+              update={(next) => store(next, [...open.past, design])}
+              undo={undo}
+              redo={redo}
               canUndo={open.past.length > 0}
-              onSelect={setSelected}
-              onInside={() => setInside(!inside)}
-              onUndo={() =>
-                store(
-                  { ...open.past.at(-1)!, updatedAt: new Date().toISOString() },
-                  open.past.slice(0, -1),
-                )
-              }
-              apply={apply}
+              canRedo={open.future.length > 0}
+              selection={{ value: selected, set: setSelected }}
+              inside={{ value: inside, set: setInside }}
             />
           )}
           {tab === 'cutlist' && <CutList design={design} />}

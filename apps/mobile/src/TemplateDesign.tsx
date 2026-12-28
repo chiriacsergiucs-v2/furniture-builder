@@ -8,12 +8,10 @@ import { useState } from 'react';
 import { useCommitted } from './commitFirst';
 import { StyleSheet, View } from 'react-native';
 import { Button } from './Button';
-import { Drawing } from './Drawing';
-import type { Edit } from './edit';
+import { DesignEditor } from './DesignEditor';
 import { Choice, Note, Page } from './form';
 import { useUnsaved } from './leaveGuard';
 import { PieceSettings } from './SettingsPlace';
-import type { Problem } from './SizeFields';
 
 export function TemplateDesign({
   template,
@@ -29,10 +27,11 @@ export function TemplateDesign({
 }) {
   const variant = template.family.variants.find((v) => v.id === variantId)!;
   const [start] = useState(() => upgradeDesign(structuredClone(variant.design!)));
-  const [open, setOpen] = useState<{ design: Design; past: Design[] }>({ design: start, past: [] });
-  const [selected, setSelected] = useState<string>();
-  const [inside, setInside] = useState(false);
-  const [problem, setProblem] = useState<Problem>();
+  const [open, setOpen] = useState<{ design: Design; past: Design[]; future: Design[] }>({
+    design: start,
+    past: [],
+    future: [],
+  });
   const [view, setView] = useState<'drawing' | 'settings'>('drawing');
   const { design } = open;
   const changed = JSON.stringify(design) !== JSON.stringify(start);
@@ -45,14 +44,20 @@ export function TemplateDesign({
     setOpen({
       design: { ...next, updatedAt: new Date().toISOString() },
       past: [...open.past, design],
+      future: [],
     });
-    setProblem(undefined);
   };
-  const apply = (edit: Edit) => {
-    if (!edit.ok) return setProblem({ field: edit.field, messages: edit.errors });
-    if (JSON.stringify(edit.design.product) === JSON.stringify(design.product))
-      return setProblem(undefined);
-    store(edit.design);
+  // The editor has already stamped what it hands back.
+  const edited = (next: Design) =>
+    setOpen({ design: next, past: [...open.past, design], future: [] });
+  const undo = () => {
+    const earlier = open.past.at(-1);
+    if (earlier)
+      setOpen({ design: earlier, past: open.past.slice(0, -1), future: [design, ...open.future] });
+  };
+  const redo = () => {
+    const [later, ...future] = open.future;
+    if (later) setOpen({ design: later, past: [...open.past, design], future });
   };
 
   return (
@@ -74,20 +79,13 @@ export function TemplateDesign({
         />
       </View>
       {view === 'drawing' ? (
-        <Drawing
+        <DesignEditor
           design={design}
-          selected={selected}
-          inside={inside}
-          problem={problem}
-          onClear={() => setProblem(undefined)}
+          update={edited}
+          undo={undo}
+          redo={redo}
           canUndo={open.past.length > 0}
-          onSelect={setSelected}
-          onInside={() => setInside(!inside)}
-          onUndo={() => {
-            setOpen({ design: open.past.at(-1)!, past: open.past.slice(0, -1) });
-            setProblem(undefined);
-          }}
-          apply={apply}
+          canRedo={open.future.length > 0}
         />
       ) : (
         <Page>

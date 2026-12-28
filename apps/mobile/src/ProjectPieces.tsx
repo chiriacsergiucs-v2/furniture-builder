@@ -12,7 +12,7 @@ import { leftNeighbour } from '@furniture-builder/core/projectRuns';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { phone } from './device';
-import { Diagnostics } from './Diagnostics';
+import { ProjectProblems, useProblemRepairs } from './ProjectProblems';
 import {
   addPiece,
   copyPiece,
@@ -63,6 +63,7 @@ export function ProjectPieces(props: {
   const [adding, setAdding] = useState(false);
   const [snap, setSnap] = useState(true);
   const item = project.items.find((i) => i.id === selected);
+  const problem = useProblemRepairs(project, model);
   const add = (design: Design, libraryId?: string) => {
     const c = addPiece(project, design, libraryId);
     if (!change(c) || !c.ok) return;
@@ -76,6 +77,7 @@ export function ProjectPieces(props: {
         model={model}
         selected={selected}
         onSelect={setSelected}
+        preview={problem.chosen?.preview}
         drag={{
           allow: ['piece'],
           ghost: (hit, from, to) => dragGhost(project, model, hit, from, to, snap),
@@ -143,7 +145,13 @@ export function ProjectPieces(props: {
           </View>
         );
       })}
-      <Diagnostics model={{ ...model.model, diagnostics: model.diagnostics }} />
+      <ProjectProblems
+        project={project}
+        model={model}
+        problem={problem}
+        change={change}
+        onSelect={setSelected}
+      />
     </>
   );
 }

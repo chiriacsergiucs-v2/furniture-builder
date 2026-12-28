@@ -1,4 +1,4 @@
-import type { Zoom } from '../shared/drawingZoom';
+import type { Zoom } from '@furniture-builder/core/drawingZoom';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 import { flushAutoBackup } from '../persist/backup';
 import { flushAutosave } from '../store/autosave';
