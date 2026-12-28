@@ -720,9 +720,7 @@ async function restoreFrom(root: DirHandle): Promise<RestorePlan> {
 /** Restore a backup .zip (or a set of files picked with their folder names). */
 export async function restoreFromZip(file: File): Promise<RestorePlan> {
   if (file.size > MAX_BACKUP_BYTES) return tooLarge(file.name);
-  const { files, skipped, corrupt, damaged } = unzipStore(
-    new Uint8Array(await file.arrayBuffer()),
-  );
+  const { files, skipped, corrupt, damaged } = unzipStore(new Uint8Array(await file.arrayBuffer()));
   const dec = new TextDecoder();
   const plan = await restoreFiles(files.map((f) => ({ path: f.name, text: dec.decode(f.data) })));
   plan.skipped.push(

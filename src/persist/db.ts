@@ -17,11 +17,7 @@ import {
 } from '@furniture-builder/core/projectTemplate';
 import { validateGapMark, type GapMark } from '@furniture-builder/core/gaps';
 import { validateVersion, type ProjectVersion } from '@furniture-builder/core/projectVersion';
-import {
-  isDeviceSetting,
-  purgeDue,
-  type BackupTable,
-} from '@furniture-builder/core/backup';
+import { isDeviceSetting, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
 import { emitSavedChange, markDirty } from './events';
 import type { AccountLink } from '@furniture-builder/core/sync';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';

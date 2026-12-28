@@ -1,0 +1,133 @@
+import { DatabaseSync } from 'node:sqlite';
+import { describe, expect, it } from 'vitest';
+import { templates } from '@furniture-builder/core/design';
+import { zipStore } from '@furniture-builder/core/zip';
+import { planImport } from '../apps/mobile/src/importBackup';
+import { copyOf, createLibrary } from '../apps/mobile/src/library';
+
+// ADR-326: what is saved on the phone, on a real SQLite database behind the same calls expo-sqlite has.
+function device() {
+  const db = new DatabaseSync(':memory:');
+  const lib = createLibrary(() => ({
+    execSync: (sql: string) => db.exec(sql),
+    runSync: (sql: string, ...p: string[]) => db.prepare(sql).run(...p),
+    getAllSync: <T>(sql: string, ...p: string[]) => db.prepare(sql).all(...p) as T[],
+    withTransactionSync: (task: () => void) => {
+      db.exec('BEGIN');
+      try {
+        task();
+        db.exec('COMMIT');
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+    },
+  }));
+  return { db, lib };
+}
+const piece = () => copyOf(templates.find((x) => x.id === 'sideboard')!.create());
+const DAY = 86_400_000;
+
+describe('the phone library', () => {
+  it('deletes to Recently deleted and restores the same document', () => {
+    const { lib } = device();
+    const d = piece();
+    lib.save(d);
+    expect(lib.remove(d.id)).toBe(true);
+    expect(lib.load().designs).toEqual([]);
+    expect(lib.load().deleted.map((x) => x.id)).toEqual([d.id]);
+    expect(lib.restore(d.id)).toBe('ok');
+    expect(lib.load().designs).toEqual([d]);
+    expect(lib.load().deleted).toEqual([]);
+  });
+
+  it('purges only readable rows deleted more than 30 days ago', () => {
+    const { db, lib } = device();
+    const [old, fresh, broken] = [piece(), piece(), piece()];
+    const now = new Date('2026-12-01T00:00:00Z');
+    for (const [d, days] of [
+      [old, 31],
+      [fresh, 29],
+      [broken, 31],
+    ] as const) {
+      lib.save(d);
+      lib.remove(d.id, new Date(now.getTime() - days * DAY));
+    }
+    db.prepare('UPDATE recently_deleted SET doc = ? WHERE id = ?').run('{}', broken.id);
+    lib.purge(now);
+    expect(
+      lib
+        .load()
+        .deleted.map((x) => x.id)
+        .sort(),
+    ).toEqual([fresh.id, broken.id].sort());
+  });
+
+  it('counts a row it cannot read and keeps it', () => {
+    const { db, lib } = device();
+    lib.save(piece());
+    db.prepare('INSERT INTO designs (id, doc, updated) VALUES (?, ?, ?)').run('x', '{}', '');
+    expect(lib.load().unreadable).toBe(1);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM designs').get()).toEqual({ n: 2 });
+  });
+
+  it('adds all or none, and never over a saved row', () => {
+    const { lib } = device();
+    const d = piece();
+    lib.save(d);
+    expect(lib.add([piece(), { ...d, name: 'other' }])).toBe(false);
+    expect(lib.load().designs).toEqual([d]);
+  });
+});
+
+describe('importing a web backup on the phone', () => {
+  const zip = (...files: [string, unknown][]) =>
+    zipStore(
+      files.map(([name, doc]) => ({ name, data: new TextEncoder().encode(JSON.stringify(doc)) })),
+    );
+  const nothing = { designs: [], ids: new Set<string>() };
+
+  it('takes pieces under new ids with the same product, and counts what it leaves out', () => {
+    const d = piece();
+    const plan = planImport(
+      'b.zip',
+      zip([`designs/${d.id}.json`, d], ['projects/p.json', {}]),
+      nothing,
+    );
+    expect(plan.skipped).toEqual([]);
+    expect(plan.designs.map((x) => x.product)).toEqual([d.product]);
+    expect(plan.designs[0].id).not.toBe(d.id);
+    expect(plan.others).toEqual([{ what: 'Projects', n: 1 }]);
+  });
+
+  it('finds a piece already saved', () => {
+    const d = piece();
+    const plan = planImport('b.zip', zip([`designs/${d.id}.json`, d]), {
+      designs: [d],
+      ids: new Set([d.id]),
+    });
+    expect(plan.designs).toEqual([]);
+    expect(plan.identical).toBe(1);
+  });
+
+  it('leaves out a piece whose date is not text', () => {
+    const d = piece();
+    const plan = planImport(
+      'b.zip',
+      zip([`designs/${d.id}.json`, { ...d, updatedAt: 5 }]),
+      nothing,
+    );
+    expect(plan.designs).toEqual([]);
+    expect(plan.skipped).toHaveLength(1);
+  });
+
+  it('leaves out an entry whose bytes do not match their checksum', () => {
+    const d = piece();
+    const bytes = zip([`designs/${d.id}.json`, d]);
+    const at = new TextDecoder('latin1').decode(bytes).indexOf('"product"');
+    bytes[at + 1] = 'q'.charCodeAt(0);
+    const plan = planImport('b.zip', bytes, nothing);
+    expect(plan.designs).toEqual([]);
+    expect(plan.skipped[0].reason).toMatch(/checksum/);
+  });
+});

@@ -100,11 +100,7 @@ const DesignRow = memo(function DesignRow(props: {
           <Button label={t('Save')} onPress={saveName} />
           <Button label={t('Cancel')} onPress={close} />
           {refused && (
-            <Text
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              style={styles.refused}
-            >
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.refused}>
               {refused.message}
             </Text>
           )}
