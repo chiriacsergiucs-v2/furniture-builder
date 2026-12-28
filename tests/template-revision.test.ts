@@ -1,6 +1,11 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { catalogFamilies, findFamily, insertable, insertVariant } from '@furniture-builder/core/catalog';
+import {
+  catalogFamilies,
+  findFamily,
+  insertable,
+  insertVariant,
+} from '@furniture-builder/core/catalog';
 import {
   localRevision,
   mergeCatalog,
@@ -17,7 +22,11 @@ import {
   type Project,
 } from '@furniture-builder/core/project';
 import { replaceItem } from '@furniture-builder/core/replace';
-import { latestRevision, newerCount, templateStatus } from '@furniture-builder/core/templateRevision';
+import {
+  latestRevision,
+  newerCount,
+  templateStatus,
+} from '@furniture-builder/core/templateRevision';
 import { loadProject, saveProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 

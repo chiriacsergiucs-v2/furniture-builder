@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
-import { splitSpace, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  splitSpace,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import {
   DEFAULT_STAGGER_WIDTHS,
   dividerPositions,

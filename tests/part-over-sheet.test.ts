@@ -5,7 +5,12 @@ import { buildModel } from '@furniture-builder/core/build';
 import { templates } from '@furniture-builder/core/design';
 import { nestingJobs } from '@furniture-builder/core/nesting/fromDesign';
 import { sheetsToBuy } from '@furniture-builder/core/nesting';
-import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import { warningText } from '@furniture-builder/core/ro';
 import { projectEstimate } from '@furniture-builder/core/projectEstimate';
 import type { Design, Diagnostic } from '@furniture-builder/core/types';

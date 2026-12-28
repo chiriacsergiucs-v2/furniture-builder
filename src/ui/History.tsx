@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FinishScope } from '@furniture-builder/core/finish';
 import { t, tr } from '@furniture-builder/i18n';
 import { VERSION_KIND_TEXT, type ProjectVersion } from '@furniture-builder/core/projectVersion';
-import { builtInStyles, HANDLE_NAMES, yourStyles, type Style } from '@furniture-builder/core/styles';
+import {
+  builtInStyles,
+  HANDLE_NAMES,
+  yourStyles,
+  type Style,
+} from '@furniture-builder/core/styles';
 import {
   deleteProjectVersion,
   listOrphanVersions,

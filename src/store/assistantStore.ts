@@ -4,7 +4,11 @@
  * only when a message is sent (ADR-126).
  */
 import { create } from 'zustand';
-import { parseReply, type AssistantRequest, type ChatTurn } from '@furniture-builder/core/assistant';
+import {
+  parseReply,
+  type AssistantRequest,
+  type ChatTurn,
+} from '@furniture-builder/core/assistant';
 import { t } from '@furniture-builder/i18n';
 import { backendConfigured, online, useAccount } from './accountStore';
 import { actionSpecs } from './assistantActions';

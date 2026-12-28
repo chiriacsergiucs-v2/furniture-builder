@@ -11,9 +11,17 @@ import {
   type ProjectItem,
 } from '@furniture-builder/core/project';
 import { projectEstimate } from '@furniture-builder/core/projectEstimate';
-import { projectFromTemplate, validateProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import {
+  projectFromTemplate,
+  validateProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
 import { boxesOverlap, boxInside, shapeOutline, type Room } from '@furniture-builder/core/room';
-import { checkRoom, isRectangle, suggestRoomMixes, type RoomInput } from '@furniture-builder/core/roomfill';
+import {
+  checkRoom,
+  isRectangle,
+  suggestRoomMixes,
+  type RoomInput,
+} from '@furniture-builder/core/roomfill';
 import { builtInStyles } from '@furniture-builder/core/styles';
 import type { Box } from '@furniture-builder/core/types';
 

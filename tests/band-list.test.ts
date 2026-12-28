@@ -8,7 +8,12 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
 import { BACKUP_TABLES } from '@furniture-builder/core/backup';
-import { bandFromList, bandsForBoard, parseBandList, validateBand } from '@furniture-builder/core/materials';
+import {
+  bandFromList,
+  bandsForBoard,
+  parseBandList,
+  validateBand,
+} from '@furniture-builder/core/materials';
 import type { Material } from '@furniture-builder/core/types';
 import { db, listBands, replaceBands } from '../src/persist/db';
 

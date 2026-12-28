@@ -12,9 +12,19 @@ import {
   stepTitle,
 } from '@furniture-builder/core/assembly';
 import { buildModel } from '@furniture-builder/core/build';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import { fastenerCounts } from '@furniture-builder/core/fasteners';
-import { buildProjectModel, newProject, makeItem, validateProject } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  newProject,
+  makeItem,
+  validateProject,
+} from '@furniture-builder/core/project';
 import type { Design } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 

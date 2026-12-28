@@ -5,10 +5,21 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { boxCentre } from '@furniture-builder/core/geometry';
-import { pieceBoxToRoom, rotationOf, type PlacedPiece, type Project } from '@furniture-builder/core/project';
+import {
+  pieceBoxToRoom,
+  rotationOf,
+  type PlacedPiece,
+  type Project,
+} from '@furniture-builder/core/project';
 import { connectionSeams } from '@furniture-builder/core/connections';
 import { selectionBox } from '@furniture-builder/core/selectPath';
-import { wallEnds, wallInward, wallLength, type Room, type WallFinish } from '@furniture-builder/core/room';
+import {
+  wallEnds,
+  wallInward,
+  wallLength,
+  type Room,
+  type WallFinish,
+} from '@furniture-builder/core/room';
 import { snapStep } from '@furniture-builder/core/roomEdit';
 import { useDesign } from '../store/designStore';
 import { turnedFootprint, type TurnGesture } from '../shared/planDrag';

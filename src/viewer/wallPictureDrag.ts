@@ -2,7 +2,12 @@ import { useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Raycaster, Vector2 } from 'three';
 import { setWallFinish, wallFinish, wallLength, type WallRect } from '@furniture-builder/core/room';
-import { dragPicture, pictureRect, wallPlanePoint, type PictureHandle } from '@furniture-builder/core/wallPicture';
+import {
+  dragPicture,
+  pictureRect,
+  wallPlanePoint,
+  type PictureHandle,
+} from '@furniture-builder/core/wallPicture';
 import { createListeners } from '../store/deviceValue';
 import { useDesign } from '../store/designStore';
 import { onRoomModeOff } from '../store/useRoomMode';

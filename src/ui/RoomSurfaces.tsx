@@ -1,8 +1,19 @@
 import { svgId } from './svgId';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { floorRect, wallBands, type FloorFinish, type Room, type WallFinish } from '@furniture-builder/core/room';
-import { newPlanPicture, planPictureRect, planScale, type PlanPicture } from '@furniture-builder/core/planPicture';
+import {
+  floorRect,
+  wallBands,
+  type FloorFinish,
+  type Room,
+  type WallFinish,
+} from '@furniture-builder/core/room';
+import {
+  newPlanPicture,
+  planPictureRect,
+  planScale,
+  type PlanPicture,
+} from '@furniture-builder/core/planPicture';
 import { topBoard } from '@furniture-builder/core/roomSurfaces';
 import type { PlacedPiece } from '@furniture-builder/core/project';
 import type { Material } from '@furniture-builder/core/types';

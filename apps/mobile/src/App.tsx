@@ -142,7 +142,11 @@ export function App() {
       result === 'ok'
         ? []
         : result === 'taken'
-          ? [t('“{name}” could not be restored: an item with the same id is saved again.', { name })]
+          ? [
+              t('“{name}” could not be restored: an item with the same id is saved again.', {
+                name,
+              }),
+            ]
           : [t('“{name}” could not be restored.', { name })],
     );
   };

@@ -2,7 +2,12 @@ import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { buildModel } from '@furniture-builder/core/build';
-import { boardBandText, cutlist, hardwareSummary, type CutRow } from '@furniture-builder/core/cutlist';
+import {
+  boardBandText,
+  cutlist,
+  hardwareSummary,
+  type CutRow,
+} from '@furniture-builder/core/cutlist';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';

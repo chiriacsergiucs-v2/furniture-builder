@@ -8,7 +8,12 @@ import { mirrorDesign, mirrorSpace } from '@furniture-builder/core/arrange';
 import { buildModel } from '@furniture-builder/core/build';
 import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
 import { cutlist } from '@furniture-builder/core/cutlist';
-import { templates, SCHEMA_VERSION, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  templates,
+  SCHEMA_VERSION,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import { distribute, penetration } from '@furniture-builder/core/geometry';
 import { snapWallHeight } from '@furniture-builder/core/height';
 import { setPrintLang } from '@furniture-builder/i18n/print';

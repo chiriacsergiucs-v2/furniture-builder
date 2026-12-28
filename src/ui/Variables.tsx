@@ -1,8 +1,18 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import type { Project, ProjectItem, RequestTarget, RunRequest } from '@furniture-builder/core/project';
+import type {
+  Project,
+  ProjectItem,
+  RequestTarget,
+  RunRequest,
+} from '@furniture-builder/core/project';
 import type { Design, DesignVariable } from '@furniture-builder/core/types';
-import { projectFromSet, setComplete, setProgress, type VariableSet } from '@furniture-builder/core/sets';
+import {
+  projectFromSet,
+  setComplete,
+  setProgress,
+  type VariableSet,
+} from '@furniture-builder/core/sets';
 import {
   bindingOf,
   designScope,

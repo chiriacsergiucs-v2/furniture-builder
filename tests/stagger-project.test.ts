@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { splitSpace, templates } from '@furniture-builder/core/design';
 import { groupSizeFields } from '@furniture-builder/core/groupSize';
-import { makeItem, newProject, resolvePlacements, type Project } from '@furniture-builder/core/project';
+import {
+  makeItem,
+  newProject,
+  resolvePlacements,
+  type Project,
+} from '@furniture-builder/core/project';
 import { groupItems } from '@furniture-builder/core/selection';
 import { DEFAULT_STAGGER_WIDTHS, refreshStagger, rowSpans } from '@furniture-builder/core/stagger';
 import type { Design, Space } from '@furniture-builder/core/types';

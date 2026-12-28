@@ -2,7 +2,13 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { findInProduct, splitSpace, templates } from '@furniture-builder/core/design';
-import { makeItem, newProject, pieceBoxToRoom, placeItem, type Project } from '@furniture-builder/core/project';
+import {
+  makeItem,
+  newProject,
+  pieceBoxToRoom,
+  placeItem,
+  type Project,
+} from '@furniture-builder/core/project';
 import { countSubject } from '@furniture-builder/core/counts';
 import {
   drill,

@@ -4,7 +4,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import { estimate, linePrice, priceSource, type PriceEntry } from '@furniture-builder/core/prices';
 import { makeItem, newProject } from '@furniture-builder/core/project';
 import {

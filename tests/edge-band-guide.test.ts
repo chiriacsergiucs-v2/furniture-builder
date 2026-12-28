@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setPrintLang } from '@furniture-builder/i18n/print';
 import { buildModel } from '@furniture-builder/core/build';
 import { cutlist } from '@furniture-builder/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import { boardBandGuideRo, boardBandRo } from '@furniture-builder/core/ro';
 import type { Design, EdgeBand, Material } from '@furniture-builder/core/types';
 import { loadDesign, saveDesign } from '../src/persist/db';

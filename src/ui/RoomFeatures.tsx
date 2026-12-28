@@ -5,7 +5,12 @@
  */
 import { newId } from '@furniture-builder/core/design';
 import { t, tr } from '@furniture-builder/i18n';
-import { DEFAULT_OUTLET_ZONE, DEFAULT_PIPE_ZONE, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import {
+  DEFAULT_OUTLET_ZONE,
+  DEFAULT_PIPE_ZONE,
+  type Room,
+  type RoomFeature,
+} from '@furniture-builder/core/room';
 import { MmField, Select } from './controls';
 
 /** Default labels of new room features: stored in the project, so kept in English. */

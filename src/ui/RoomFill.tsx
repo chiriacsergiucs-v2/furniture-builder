@@ -15,7 +15,12 @@ import {
   WALL_DEFAULTS,
   type WallField,
 } from '@furniture-builder/core/wallfill';
-import { CURRENCY_ID, DEFAULT_CURRENCY, formatMoney, parseMoney } from '@furniture-builder/core/prices';
+import {
+  CURRENCY_ID,
+  DEFAULT_CURRENCY,
+  formatMoney,
+  parseMoney,
+} from '@furniture-builder/core/prices';
 import { builtInStyles, yourStyles, type Style } from '@furniture-builder/core/styles';
 import { listProjects, saveProject } from '../store/libraryStore';
 import { usePrices } from '../store/priceStore';

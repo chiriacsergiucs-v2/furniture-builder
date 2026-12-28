@@ -1,4 +1,8 @@
-import { followProject, setListSetting, SETTING_LABEL } from '@furniture-builder/core/projectSettings';
+import {
+  followProject,
+  setListSetting,
+  SETTING_LABEL,
+} from '@furniture-builder/core/projectSettings';
 import {
   addList,
   linkItem,

@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUi } from '../store/uiStore';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { kerfOf, newId, sheetOf } from '@furniture-builder/core/design';
-import type { BoardFinish, Material, MaterialKind, MaterialMaker } from '@furniture-builder/core/types';
+import type {
+  BoardFinish,
+  Material,
+  MaterialKind,
+  MaterialMaker,
+} from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { MAX_IMPORT_BYTES } from './shell/importFile';
 import {

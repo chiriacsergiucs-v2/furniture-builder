@@ -19,7 +19,13 @@ import {
 } from '@furniture-builder/core/design';
 import { fitToBack, hasInfill } from '@furniture-builder/core/infill';
 import { explode } from '@furniture-builder/core/explode';
-import { contains, cutDimensions, enclosing, footprintOf, overlaps } from '@furniture-builder/core/geometry';
+import {
+  contains,
+  cutDimensions,
+  enclosing,
+  footprintOf,
+  overlaps,
+} from '@furniture-builder/core/geometry';
 import { cutlist } from '@furniture-builder/core/cutlist';
 import { bandFor } from '@furniture-builder/core/materials';
 import { frameDefaults, solidMaterials } from '@furniture-builder/core/design';
@@ -47,7 +53,12 @@ import {
   type WorktopJoint,
 } from '@furniture-builder/core/project';
 import { mirrorDesign } from '@furniture-builder/core/arrange';
-import { shapeOutline, wallLength, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import {
+  shapeOutline,
+  wallLength,
+  type Room,
+  type RoomFeature,
+} from '@furniture-builder/core/room';
 import { suggestRoomMixes, type RoomInput } from '@furniture-builder/core/roomfill';
 import { applyBindings } from '@furniture-builder/core/variables';
 import { withSettings } from '@furniture-builder/core/projectSettings';

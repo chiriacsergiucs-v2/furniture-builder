@@ -3,7 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { TV_OPENING, TV_WALL, tvWallPresets } from '@furniture-builder/core/catalog/tvWalls';
 import { buildProjectModel, placedBounds, validateProject } from '@furniture-builder/core/project';
-import { projectFromTemplate, validateProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import {
+  projectFromTemplate,
+  validateProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
 import type { Box } from '@furniture-builder/core/types';
 
 /** Whether two boxes share volume (touching faces do not count). */

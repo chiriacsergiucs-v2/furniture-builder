@@ -31,7 +31,13 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { t } from '@furniture-builder/i18n';
-import { leftOut, panelBox, parseColour, tryEdit, type MeshEdit } from '@furniture-builder/core/meshEdit';
+import {
+  leftOut,
+  panelBox,
+  parseColour,
+  tryEdit,
+  type MeshEdit,
+} from '@furniture-builder/core/meshEdit';
 
 /** One node of the model as the list shows it. `index` numbers the nodes from 1 in file order, for unnamed ones. */
 interface EditNode {

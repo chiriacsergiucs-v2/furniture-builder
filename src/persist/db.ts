@@ -6,11 +6,22 @@ import type { Design } from '@furniture-builder/core/types';
 import { validateBand, type Band, type Decor } from '@furniture-builder/core/materials';
 import type { ModelFormat, ModelSize } from '@furniture-builder/core/model3d';
 import { validatePrice, type PriceEntry } from '@furniture-builder/core/prices';
-import { validFastenerChoice, type FastenerChoice, type JointType } from '@furniture-builder/core/fasteners';
-import { validateProjectTemplate, type ProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import {
+  validFastenerChoice,
+  type FastenerChoice,
+  type JointType,
+} from '@furniture-builder/core/fasteners';
+import {
+  validateProjectTemplate,
+  type ProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
 import { validateGapMark, type GapMark } from '@furniture-builder/core/gaps';
 import { validateVersion, type ProjectVersion } from '@furniture-builder/core/projectVersion';
-import { isDeviceSetting, RECENTLY_DELETED_DAYS, type BackupTable } from '@furniture-builder/core/backup';
+import {
+  isDeviceSetting,
+  RECENTLY_DELETED_DAYS,
+  type BackupTable,
+} from '@furniture-builder/core/backup';
 import { emitSavedChange, markDirty } from './events';
 import type { AccountLink } from '@furniture-builder/core/sync';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';

@@ -49,9 +49,7 @@ describe('module locations (ADR-236)', () => {
 
   it('shopping, fasteners and prices do not import each other in a cycle', () => {
     const from = (f: string) =>
-      [...readFileSync(join(CORE, f), 'utf8').matchAll(/from\s+'\.\/([\w-]+)'/g)].map(
-        (m) => m[1],
-      );
+      [...readFileSync(join(CORE, f), 'utf8').matchAll(/from\s+'\.\/([\w-]+)'/g)].map((m) => m[1]);
     expect(from('fasteners.ts')).not.toContain('shopping');
     expect(from('prices.ts')).not.toContain('shopping');
   });

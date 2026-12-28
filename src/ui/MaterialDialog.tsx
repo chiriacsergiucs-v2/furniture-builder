@@ -16,7 +16,13 @@ import {
 } from '@furniture-builder/core/finish';
 import { MATERIAL_ROLES } from '@furniture-builder/core/roles';
 import { t, tr } from '@furniture-builder/i18n';
-import { BAND_KINDS, bandProblems, bandText, parseTenths, type Decor } from '@furniture-builder/core/materials';
+import {
+  BAND_KINDS,
+  bandProblems,
+  bandText,
+  parseTenths,
+  type Decor,
+} from '@furniture-builder/core/materials';
 import {
   bandFromOffer,
   bandOffers,

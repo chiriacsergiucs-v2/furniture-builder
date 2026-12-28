@@ -22,7 +22,13 @@ import {
   type RoomInput,
   type RoomMix,
 } from '@furniture-builder/core/roomfill';
-import { shapeOutline, wallBox, wallLength, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import {
+  shapeOutline,
+  wallBox,
+  wallLength,
+  type Room,
+  type RoomFeature,
+} from '@furniture-builder/core/room';
 import { buildModel } from '@furniture-builder/core/build';
 import { familyPiece, familySize } from '@furniture-builder/core/roomFamilies';
 import { BASE_HEIGHT, MIXES_FIRST, WALL_HEIGHT } from '@furniture-builder/core/wallfill';

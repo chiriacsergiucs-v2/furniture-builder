@@ -4,7 +4,11 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { decodeCatalog, encodeCatalog, type CatalogFile } from '@furniture-builder/core/sellers/codec';
+import {
+  decodeCatalog,
+  encodeCatalog,
+  type CatalogFile,
+} from '@furniture-builder/core/sellers/codec';
 import type { SellerCatalog } from '@furniture-builder/core/sellers/types';
 
 /** A catalog saved before the compact form (no `columns`) reads as it is: the price check compares with such files. */

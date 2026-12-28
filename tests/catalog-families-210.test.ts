@@ -8,7 +8,12 @@ import { decorBrands, usesBrand } from '@furniture-builder/core/catalog/decorBra
 import { fromLocal, templateFromDesign } from '@furniture-builder/core/catalog/local';
 import { evaluate, familyRooms, mountOf } from '@furniture-builder/core/compat';
 import { cutlist } from '@furniture-builder/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import type { Decor } from '@furniture-builder/core/materials';
 import {
   buildProjectModel,

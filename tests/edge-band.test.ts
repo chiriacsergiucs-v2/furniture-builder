@@ -2,7 +2,12 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { boardBandText, cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import { bandText, parseTenths, tenthsText } from '@furniture-builder/core/materials';
 import {
   buildProjectModel,

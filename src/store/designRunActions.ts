@@ -24,7 +24,13 @@ import {
   wallsOf,
 } from '@furniture-builder/core/connections';
 import { applyStyle } from '@furniture-builder/core/styles';
-import { planRuns, requestKey, runPartKey, type Project, type WorktopJoint } from '@furniture-builder/core/project';
+import {
+  planRuns,
+  requestKey,
+  runPartKey,
+  type Project,
+  type WorktopJoint,
+} from '@furniture-builder/core/project';
 import type { Design } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
 import type { State, StoreHelpers } from './designState';

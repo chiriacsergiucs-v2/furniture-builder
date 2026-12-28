@@ -1,7 +1,18 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { newProject, PROJECT_SCHEMA, validateProject, type Project } from '@furniture-builder/core/project';
-import { setWallFinish, shapeOutline, wallFinish, type Pt, type Room } from '@furniture-builder/core/room';
+import {
+  newProject,
+  PROJECT_SCHEMA,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
+import {
+  setWallFinish,
+  shapeOutline,
+  wallFinish,
+  type Pt,
+  type Room,
+} from '@furniture-builder/core/room';
 import { SNAP_RANGE } from '@furniture-builder/core/snap';
 import {
   boxSpan,

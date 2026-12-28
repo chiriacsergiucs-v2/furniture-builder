@@ -4,7 +4,10 @@
  * on this device and returns the template without them. Never throws (ADR-008).
  */
 import { newId } from '@furniture-builder/core/design';
-import { validateProjectTemplate, type ProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import {
+  validateProjectTemplate,
+  type ProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
 import { db } from './db';
 import { encodePicture, takePictures, withPictures, type PictureEncoder } from './images';
 import { takeModels, withModels } from './models';

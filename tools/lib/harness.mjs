@@ -149,5 +149,7 @@ export async function finish(browser, results) {
  * TypeScript app), for scripts that seed saved projects.
  */
 export function projectSchema() {
-  return Number(/PROJECT_SCHEMA = (\d+)/.exec(readFileSync('packages/core/src/projectDoc.ts', 'utf8'))[1]);
+  return Number(
+    /PROJECT_SCHEMA = (\d+)/.exec(readFileSync('packages/core/src/projectDoc.ts', 'utf8'))[1],
+  );
 }

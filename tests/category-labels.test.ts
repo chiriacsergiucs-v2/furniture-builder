@@ -4,7 +4,12 @@ import { loadDictionary, setLang, tr } from '@furniture-builder/i18n';
 import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog';
 import { data_parts } from '@furniture-builder/i18n/ru/data-parts';
 import { data_wizard } from '@furniture-builder/i18n/ru/data-wizard';
-import { categoryLabel, FUNCTION_LABEL, FUNCTIONS, functionLabel } from '@furniture-builder/core/catalog';
+import {
+  categoryLabel,
+  FUNCTION_LABEL,
+  FUNCTIONS,
+  functionLabel,
+} from '@furniture-builder/core/catalog';
 import { upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { toDesign } from '@furniture-builder/core/wizard/engine';
 import { loadDesign, saveDesign } from '../src/persist/db';

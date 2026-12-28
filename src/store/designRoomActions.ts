@@ -1,5 +1,10 @@
 import { modelDrop, moveModelTo } from '@furniture-builder/core/modelPlace';
-import { closeOutline, DEFAULT_ROOM_HEIGHT, keepWallFinishes, snapCorner } from '@furniture-builder/core/room';
+import {
+  closeOutline,
+  DEFAULT_ROOM_HEIGHT,
+  keepWallFinishes,
+  snapCorner,
+} from '@furniture-builder/core/room';
 import { mergeWalls, moveWall, splitWall, walkOutline } from '@furniture-builder/core/roomEdit';
 import { PROJECT_SCHEMA } from '@furniture-builder/core/project';
 import type { State, StoreHelpers } from './designState';

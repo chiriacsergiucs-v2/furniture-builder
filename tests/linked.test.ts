@@ -2,8 +2,18 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { duplicateItem } from '@furniture-builder/core/arrange';
 import { templates } from '@furniture-builder/core/design';
-import { addLinkedCopy, linkCount, propagateLinks, pruneLinks } from '@furniture-builder/core/linked';
-import { makeItem, newProject, validateProject, type Project } from '@furniture-builder/core/project';
+import {
+  addLinkedCopy,
+  linkCount,
+  propagateLinks,
+  pruneLinks,
+} from '@furniture-builder/core/linked';
+import {
+  makeItem,
+  newProject,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,

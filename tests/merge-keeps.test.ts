@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { duplicateItem } from '@furniture-builder/core/arrange';
 import { templates } from '@furniture-builder/core/design';
 import { mergeCandidates, mergeItems } from '@furniture-builder/core/merge';
-import { makeItem, newProject, validateProject, type Project } from '@furniture-builder/core/project';
+import {
+  makeItem,
+  newProject,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,

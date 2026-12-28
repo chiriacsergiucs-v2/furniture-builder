@@ -9,7 +9,12 @@ import {
   resolvePlacements,
   type Project,
 } from '@furniture-builder/core/project';
-import { planSvg, reviewPackFiles, reviewPackZip, summaryHtml } from '@furniture-builder/core/reviewPack';
+import {
+  planSvg,
+  reviewPackFiles,
+  reviewPackZip,
+  summaryHtml,
+} from '@furniture-builder/core/reviewPack';
 import { cutlistCsvRo } from '@furniture-builder/core/ro';
 import { snapshotSvg } from '@furniture-builder/core/snapshot';
 import { crc32, zipStore } from '@furniture-builder/core/zip';

@@ -1,7 +1,12 @@
 // ADR-302: a board's leftover pieces, saved with the design (schemaVersion 15) and filled before full sheets.
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import { nest } from '@furniture-builder/core/nesting';
 import { nestingJobs } from '@furniture-builder/core/nesting/fromDesign';
 import type { Design } from '@furniture-builder/core/types';

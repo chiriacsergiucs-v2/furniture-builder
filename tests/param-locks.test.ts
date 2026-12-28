@@ -17,8 +17,18 @@ import {
   type Project,
 } from '@furniture-builder/core/project';
 import { mirrorItems, turnSelection } from '@furniture-builder/core/selection';
-import { isAxisLocked, lockedAxes, setAxisLocked, sizeLockBlocked } from '@furniture-builder/core/sizeLock';
-import { addVariable, applyBindings, setBinding, variableDiagnostics } from '@furniture-builder/core/variables';
+import {
+  isAxisLocked,
+  lockedAxes,
+  setAxisLocked,
+  sizeLockBlocked,
+} from '@furniture-builder/core/sizeLock';
+import {
+  addVariable,
+  applyBindings,
+  setBinding,
+  variableDiagnostics,
+} from '@furniture-builder/core/variables';
 import type { CabinetParams } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 

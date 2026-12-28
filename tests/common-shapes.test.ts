@@ -4,7 +4,12 @@ import { buildModel } from '@furniture-builder/core/build';
 import { commonDesign, commonPanelCheck } from '@furniture-builder/core/common';
 import { templates } from '@furniture-builder/core/design';
 import { footprint } from '@furniture-builder/core/outline';
-import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import type { Design, Panel } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';
 

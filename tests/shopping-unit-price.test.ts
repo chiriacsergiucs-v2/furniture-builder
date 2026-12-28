@@ -2,7 +2,12 @@
 // have a Unit price column, and every header in the print language (ro, ru, en).
 import { afterEach, describe, expect, it } from 'vitest';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { linePrice, unitPrice, type PriceEntry, type SellerLookup } from '@furniture-builder/core/prices';
+import {
+  linePrice,
+  unitPrice,
+  type PriceEntry,
+  type SellerLookup,
+} from '@furniture-builder/core/prices';
 import {
   shopSectionPrint,
   shoppingCsvRo,

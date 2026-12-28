@@ -12,7 +12,11 @@ import {
   setSafetyConfirmed,
 } from '@furniture-builder/core/catalog';
 import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
-import { CATALOG_BEGIN, CATALOG_END, catalogMarkdown } from '@furniture-builder/core/catalog/markdown';
+import {
+  CATALOG_BEGIN,
+  CATALOG_END,
+  catalogMarkdown,
+} from '@furniture-builder/core/catalog/markdown';
 import { variantSize } from '@furniture-builder/core/catalog/size';
 import { cutlist } from '@furniture-builder/core/cutlist';
 import { templates, validateDesign } from '@furniture-builder/core/design';

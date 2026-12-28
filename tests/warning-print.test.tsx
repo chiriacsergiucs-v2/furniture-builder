@@ -12,7 +12,12 @@ import { PRINT_LANGS, setPrintLang, type PrintLang } from '@furniture-builder/i1
 import { warningText } from '@furniture-builder/core/ro';
 import { PRINT_EN, PRINT_RU } from '@furniture-builder/i18n/print-text';
 import { WARNING_RO } from '@furniture-builder/i18n/print';
-import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import type { Diagnostic } from '@furniture-builder/core/types';
 import { dynamicSites, fileKeys, warningSites } from './helpers/warningKeys';
 

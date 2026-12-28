@@ -44,7 +44,12 @@ import { openLens } from './drawingTools';
 import { DEFAULT_STAGGER_WIDTHS, newSeed } from '@furniture-builder/core/stagger';
 import { boardChoices } from '@furniture-builder/core/boards';
 import type { Decor } from '@furniture-builder/core/materials';
-import { BAR_SPACINGS, materialKey, runHandleFor, type RunHandle } from '@furniture-builder/core/project';
+import {
+  BAR_SPACINGS,
+  materialKey,
+  runHandleFor,
+  type RunHandle,
+} from '@furniture-builder/core/project';
 import { listDecors } from '../store/libraryStore';
 import { type FocusLook, type Selection } from '@furniture-builder/core/selectPath';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';

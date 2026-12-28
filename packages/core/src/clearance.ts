@@ -118,9 +118,7 @@ function comesNearer(
     const len2 = dx * dx + dz * dz;
     if (len2 < EPS * EPS) continue;
     const on = (f: number): Point => [p[0] + f * dx, p[1] + f * dz];
-    points.push(
-      on(Math.min(1, Math.max(0, ((at[0] - p[0]) * dx + (at[1] - p[1]) * dz) / len2))),
-    );
+    points.push(on(Math.min(1, Math.max(0, ((at[0] - p[0]) * dx + (at[1] - p[1]) * dz) / len2))));
     if (!disc) continue;
     const half = (p[0] - disc.at[0]) * dx + (p[1] - disc.at[1]) * dz;
     const under =

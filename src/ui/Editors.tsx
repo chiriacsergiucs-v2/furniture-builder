@@ -11,7 +11,11 @@ import { t, tr } from '@furniture-builder/i18n';
 import { rearInfillAllowed, withInfill } from '@furniture-builder/core/infill';
 import { holdsSomething } from '@furniture-builder/core/design';
 import { askConfirm } from './Confirm';
-import { frontOnEachSection, frontOverWhole, sectionsForFronts } from '@furniture-builder/core/sectionFronts';
+import {
+  frontOnEachSection,
+  frontOverWhole,
+  sectionsForFronts,
+} from '@furniture-builder/core/sectionFronts';
 import { boardLabel } from '@furniture-builder/core/boards';
 import type {
   ApplianceNiche,

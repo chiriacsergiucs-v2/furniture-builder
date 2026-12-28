@@ -20,10 +20,12 @@ const files = (dir: string): string[] =>
     if (statSync(p).isDirectory()) return n === 'i18n' ? [] : files(p);
     return /\.tsx?$/.test(n) && n !== 'diagnosticCodes.ts' ? [p] : [];
   });
-const sources = ['src', 'packages/core/src'].flatMap((d) => files(join(root, d))).map((p) => ({
-  p: p.slice(root.length),
-  text: readFileSync(p, 'utf8'),
-}));
+const sources = ['src', 'packages/core/src']
+  .flatMap((d) => files(join(root, d)))
+  .map((p) => ({
+    p: p.slice(root.length),
+    text: readFileSync(p, 'utf8'),
+  }));
 
 /**
  * Files whose `code` fields are not diagnostics: a template file's problems (`catalog/local.ts`), the board CSV columns

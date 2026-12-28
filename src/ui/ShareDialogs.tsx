@@ -2,7 +2,12 @@
 import { lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { LazyPart } from './LoadBoundary';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
-import { plainError, shareLink, type SharedItem, type ShareLink } from '@furniture-builder/core/account';
+import {
+  plainError,
+  shareLink,
+  type SharedItem,
+  type ShareLink,
+} from '@furniture-builder/core/account';
 import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '@furniture-builder/core/sync';
 import { buildModel, hasErrors } from '@furniture-builder/core/build';

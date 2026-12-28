@@ -17,7 +17,11 @@ import {
   type FunctionGroup,
   type Room,
 } from '@furniture-builder/core/catalog';
-import { mergeCatalog, type LocalTemplate, type ViewFamily } from '@furniture-builder/core/catalog/local';
+import {
+  mergeCatalog,
+  type LocalTemplate,
+  type ViewFamily,
+} from '@furniture-builder/core/catalog/local';
 import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
 import { variantSize } from '@furniture-builder/core/catalog/size';
 import { templates } from '@furniture-builder/core/design';

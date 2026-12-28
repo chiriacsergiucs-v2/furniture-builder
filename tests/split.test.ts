@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { fr, mm, newId, templates } from '@furniture-builder/core/design';
 import { mergeItems } from '@furniture-builder/core/merge';
-import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import { splitIssues, splitItem, splitPoints } from '@furniture-builder/core/split';
 import type { CabinetParams, Design, Space } from '@furniture-builder/core/types';
 

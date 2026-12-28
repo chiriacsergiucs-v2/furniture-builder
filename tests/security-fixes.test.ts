@@ -5,7 +5,12 @@ import { exportFusionPython } from '@furniture-builder/core/fusion';
 import { cutlist } from '@furniture-builder/core/cutlist';
 import { cutlistCsvRo } from '@furniture-builder/core/ro';
 import { csvCell } from '@furniture-builder/core/prices';
-import { decodeCode, encodeCode, MAX_CODE_BYTES, MAX_CODE_CHARS } from '@furniture-builder/core/shareCode';
+import {
+  decodeCode,
+  encodeCode,
+  MAX_CODE_BYTES,
+  MAX_CODE_CHARS,
+} from '@furniture-builder/core/shareCode';
 import { MAX_PROJECT_ITEMS, validateProject } from '@furniture-builder/core/projectValidate';
 import { importFile, MAX_IMPORT_BYTES } from '../src/ui/shell/importFile';
 

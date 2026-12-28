@@ -45,7 +45,13 @@ import { useDrawingZoom } from '../store/touchShell';
 import { useDrawerGroups } from '../store/useDrawerGroups';
 import { useEntered } from '../store/useEntered';
 import { useMediaQuery } from '../store/useMediaQuery';
-import type { Diagnostic, FurnitureModel, Material, Panel, SpaceOpening } from '@furniture-builder/core/types';
+import type {
+  Diagnostic,
+  FurnitureModel,
+  Material,
+  Panel,
+  SpaceOpening,
+} from '@furniture-builder/core/types';
 import { frontOutline } from '@furniture-builder/core/shape';
 import { hingeSide } from '@furniture-builder/core/clearance';
 import { boxIn, cardCorner, CountStepper, useCountsDock } from './CountStepper';

@@ -10,7 +10,13 @@ import {
   type ProjectItem,
 } from '@furniture-builder/core/project';
 import { shapeOutline, type Room } from '@furniture-builder/core/room';
-import { connectorsOf, dropTarget, roomConnectors, SNAP_RANGE, snapDrag } from '@furniture-builder/core/snap';
+import {
+  connectorsOf,
+  dropTarget,
+  roomConnectors,
+  SNAP_RANGE,
+  snapDrag,
+} from '@furniture-builder/core/snap';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

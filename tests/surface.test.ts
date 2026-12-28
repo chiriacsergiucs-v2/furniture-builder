@@ -3,7 +3,12 @@ import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { templates, validateDesign } from '@furniture-builder/core/design';
-import { buildProjectModel, makeItem, materialKey, newProject } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  makeItem,
+  materialKey,
+  newProject,
+} from '@furniture-builder/core/project';
 import {
   BOX_FACES,
   boxUvs,

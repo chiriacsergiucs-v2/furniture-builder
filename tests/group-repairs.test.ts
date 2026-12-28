@@ -15,7 +15,13 @@ import {
   setLocked,
   type Project,
 } from '@furniture-builder/core/project';
-import { applicable, pieceName, repairsFor, settle, type Repair } from '@furniture-builder/core/repairs';
+import {
+  applicable,
+  pieceName,
+  repairsFor,
+  settle,
+  type Repair,
+} from '@furniture-builder/core/repairs';
 import { groupItems } from '@furniture-builder/core/selection';
 import { useDesign } from '../src/store/designStore';
 

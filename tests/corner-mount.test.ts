@@ -12,7 +12,12 @@ import {
 } from '@furniture-builder/core/design';
 import { kitchen } from '@furniture-builder/core/catalog/kitchen';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { buildProjectModel, isWallHung, makeItem, newProject } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  isWallHung,
+  makeItem,
+  newProject,
+} from '@furniture-builder/core/project';
 import { hardwareRo } from '@furniture-builder/core/ro';
 import { shoppingList } from '@furniture-builder/core/shopping';
 import type { CornerParams, Design } from '@furniture-builder/core/types';

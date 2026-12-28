@@ -19,14 +19,23 @@ import {
   validateProject,
   type Project,
 } from '@furniture-builder/core/project';
-import { follows, setListSetting, setProjectSetting } from '@furniture-builder/core/projectSettings';
+import {
+  follows,
+  setListSetting,
+  setProjectSetting,
+} from '@furniture-builder/core/projectSettings';
 import {
   projectFromTemplate,
   TEMPLATE_SCHEMA,
   templateFromProject,
   validateProjectTemplate,
 } from '@furniture-builder/core/projectTemplate';
-import { addVariable, applyBindings, deleteVariable, setBinding } from '@furniture-builder/core/variables';
+import {
+  addVariable,
+  applyBindings,
+  deleteVariable,
+  setBinding,
+} from '@furniture-builder/core/variables';
 import type { CabinetParams, Design } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 

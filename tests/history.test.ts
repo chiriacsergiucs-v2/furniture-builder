@@ -13,7 +13,11 @@ import {
   type ProjectItem,
 } from '@furniture-builder/core/project';
 import { templateFromProject } from '@furniture-builder/core/projectTemplate';
-import { makeVersion, restoredProject, validateVersion } from '@furniture-builder/core/projectVersion';
+import {
+  makeVersion,
+  restoredProject,
+  validateVersion,
+} from '@furniture-builder/core/projectVersion';
 import {
   applyStyle,
   builtInStyles,

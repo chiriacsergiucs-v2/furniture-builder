@@ -12,7 +12,13 @@ import {
   validateProject,
   type Project,
 } from '@furniture-builder/core/project';
-import { addSet, projectFromSet, removeSet, syncSets, updateSet } from '@furniture-builder/core/sets';
+import {
+  addSet,
+  projectFromSet,
+  removeSet,
+  syncSets,
+  updateSet,
+} from '@furniture-builder/core/sets';
 import { splitItem } from '@furniture-builder/core/split';
 import type { Design, Material } from '@furniture-builder/core/types';
 import { addVariable, applyBindings, setBinding } from '@furniture-builder/core/variables';

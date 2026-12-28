@@ -27,8 +27,19 @@ import {
   isTurnLocked,
 } from '@furniture-builder/core/project';
 import { dropTarget, SNAP_RANGE } from '@furniture-builder/core/snap';
-import { dragHeight, heightDraggable, heightLabel, snapWallHeight } from '@furniture-builder/core/height';
-import { groupOf, itemsAt, itemsInBox, itemsInFrontBox, nextUnder } from '@furniture-builder/core/selection';
+import {
+  dragHeight,
+  heightDraggable,
+  heightLabel,
+  snapWallHeight,
+} from '@furniture-builder/core/height';
+import {
+  groupOf,
+  itemsAt,
+  itemsInBox,
+  itemsInFrontBox,
+  nextUnder,
+} from '@furniture-builder/core/selection';
 import { inSelection } from '@furniture-builder/core/selectPath';
 import type { Box } from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';

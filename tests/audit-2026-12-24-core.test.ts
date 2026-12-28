@@ -9,7 +9,12 @@ import { cutlist, drillingOnScreen, type CutRow } from '@furniture-builder/core/
 import { SCHEMA_VERSION, templates, validateDesign } from '@furniture-builder/core/design';
 import { applyOwned, ownedKey, withOwned } from '@furniture-builder/core/owned';
 import { drillingRo } from '@furniture-builder/core/ro';
-import { makeItem, newProject, projectCutlist, type Project } from '@furniture-builder/core/project';
+import {
+  makeItem,
+  newProject,
+  projectCutlist,
+  type Project,
+} from '@furniture-builder/core/project';
 import { familySize } from '@furniture-builder/core/roomFamilies';
 import { suggestRoomMixes } from '@furniture-builder/core/roomfill';
 import { shapeOutline, type Room } from '@furniture-builder/core/room';

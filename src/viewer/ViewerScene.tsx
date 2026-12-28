@@ -48,7 +48,12 @@ import { useUi } from '../store/uiStore';
 import { connectionSeams } from '@furniture-builder/core/connections';
 import { boxCentre } from '@furniture-builder/core/geometry';
 import { t } from '@furniture-builder/i18n';
-import { FOCUS_OPACITY, hitToMm, inSelection, selectionBox } from '@furniture-builder/core/selectPath';
+import {
+  FOCUS_OPACITY,
+  hitToMm,
+  inSelection,
+  selectionBox,
+} from '@furniture-builder/core/selectPath';
 import {
   floorRect,
   roomDisplayBoxes,

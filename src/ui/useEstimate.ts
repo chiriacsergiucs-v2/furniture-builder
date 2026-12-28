@@ -15,7 +15,12 @@ import {
 import { sheetsToBuy } from '@furniture-builder/core/nesting';
 import { sinkList } from '@furniture-builder/core/project';
 import { productIndex, sellerPriceLookup } from '@furniture-builder/core/sellers';
-import { pricedRunPanels, shoppingList, worktopJointList, type ShopLine } from '@furniture-builder/core/shopping';
+import {
+  pricedRunPanels,
+  shoppingList,
+  worktopJointList,
+  type ShopLine,
+} from '@furniture-builder/core/shopping';
 import { useDesign } from '../store/designStore';
 import { useFastenerCounts } from './Fasteners';
 import { useFastenerChoices } from '../store/fastenerStore';

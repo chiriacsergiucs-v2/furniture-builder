@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { findFamily, insertVariant } from '@furniture-builder/core/catalog';
-import { COMPAT_RULES, compatChecks, compatRule, evaluate, mountOf } from '@furniture-builder/core/compat';
+import {
+  COMPAT_RULES,
+  compatChecks,
+  compatRule,
+  evaluate,
+  mountOf,
+} from '@furniture-builder/core/compat';
 import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,

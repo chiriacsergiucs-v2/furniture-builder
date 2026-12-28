@@ -3,7 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { templates } from '@furniture-builder/core/design';
-import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import { sharedSideCheck } from '@furniture-builder/core/shared';
 import type { CabinetParams, Design, Panel, Space } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';

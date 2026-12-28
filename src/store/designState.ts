@@ -1,5 +1,11 @@
 import type { FloorPoint } from '@furniture-builder/core/drag3d';
-import type { RunRole, FinishRole, FinishScope, MaterialRole, MaterialScope } from '@furniture-builder/core/finish';
+import type {
+  RunRole,
+  FinishRole,
+  FinishScope,
+  MaterialRole,
+  MaterialScope,
+} from '@furniture-builder/core/finish';
 import type { ProjectTemplate } from '@furniture-builder/core/projectTemplate';
 import type { Style } from '@furniture-builder/core/styles';
 import type { AlignHow } from '@furniture-builder/core/align';

@@ -6,7 +6,12 @@ import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog'
 import { SCHEMA_VERSION, templates, validateDesign } from '@furniture-builder/core/design';
 import { fitToBack, withoutStrayInfill } from '@furniture-builder/core/infill';
 import { carryEdits } from '@furniture-builder/core/ownEdits';
-import { makeItem, newProject, validateProject, type Project } from '@furniture-builder/core/project';
+import {
+  makeItem,
+  newProject,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { CabinetParams, Design, Space } from '@furniture-builder/core/types';
 import { setWallHung } from '@furniture-builder/core/wallHung';

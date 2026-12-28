@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
 import { templates } from '@furniture-builder/core/design';
-import { estimate, parsePricesCsv, pricesCsv, type PriceEntry } from '@furniture-builder/core/prices';
+import {
+  estimate,
+  parsePricesCsv,
+  pricesCsv,
+  type PriceEntry,
+} from '@furniture-builder/core/prices';
 import {
   buildProjectModel,
   makeItem,

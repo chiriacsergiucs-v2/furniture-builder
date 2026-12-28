@@ -486,15 +486,15 @@ export interface FileCatalog extends BaseFileCatalog {
 
 ### Files Modified: 2
 
-| File                     | Backup Location                                        | Reason                                   | Timestamp            |
-| ------------------------ | ------------------------------------------------------ | ---------------------------------------- | -------------------- |
+| File                              | Backup Location                                                 | Reason                                   | Timestamp            |
+| --------------------------------- | --------------------------------------------------------------- | ---------------------------------------- | -------------------- |
 | packages/core/src/file-catalog.ts | .tmp/current/backups/packages/core/src/file-catalog.ts.rollback | Extended FileCatalog with Stage 3 fields | 2025-10-28T14:31:15Z |
 | packages/core/src/index.ts        | .tmp/current/backups/packages/core/src/index.ts.rollback        | Added new type exports                   | 2025-10-28T14:32:00Z |
 
 ### Files Created: 2
 
-| File                             | Reason                                                     | Timestamp            |
-| -------------------------------- | ---------------------------------------------------------- | -------------------- |
+| File                                      | Reason                                                     | Timestamp            |
+| ----------------------------------------- | ---------------------------------------------------------- | -------------------- |
 | packages/core/src/summarization-job.ts    | Created SummarizationJobData interface and enum            | 2025-10-28T14:30:30Z |
 | packages/core/src/summarization-result.ts | Created SummaryMetadata and SummarizationResult interfaces | 2025-10-28T14:31:00Z |
 

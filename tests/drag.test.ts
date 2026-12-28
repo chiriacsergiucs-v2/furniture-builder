@@ -1,7 +1,12 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { templates } from '@furniture-builder/core/design';
-import { dragPosition, liftOff, newProject, type ProjectItem } from '@furniture-builder/core/project';
+import {
+  dragPosition,
+  liftOff,
+  newProject,
+  type ProjectItem,
+} from '@furniture-builder/core/project';
 import { useDesign } from '../src/store/designStore';
 import {
   arrowMove,

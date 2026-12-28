@@ -3,7 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION, templates } from '@furniture-builder/core/design';
-import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import { projectEstimate } from '@furniture-builder/core/projectEstimate';
 import { projectHardware } from '@furniture-builder/core/projectProfiles';
 import { hardwareRo } from '@furniture-builder/core/ro';

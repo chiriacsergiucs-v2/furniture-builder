@@ -20,7 +20,13 @@ import {
   upgradeDesign,
   validateDesign,
 } from '@furniture-builder/core/design';
-import { duplicateItem, mirrorItem, mirrorRun, setItemRotation, tryTurn } from '@furniture-builder/core/arrange';
+import {
+  duplicateItem,
+  mirrorItem,
+  mirrorRun,
+  setItemRotation,
+  tryTurn,
+} from '@furniture-builder/core/arrange';
 import { floorDrop } from '@furniture-builder/core/drag3d';
 import { withBoard } from '@furniture-builder/core/finish';
 import { pruneCommon } from '@furniture-builder/core/common';
@@ -51,17 +57,32 @@ import {
 import { replaceItem, replaceReport } from '@furniture-builder/core/replace';
 import { catalogFamilies } from '@furniture-builder/core/catalog';
 import { carryEdits, carryText, ownEdits, syncRef } from '@furniture-builder/core/ownEdits';
-import { setProjectSetting, SETTING_LABEL, withSettings } from '@furniture-builder/core/projectSettings';
+import {
+  setProjectSetting,
+  SETTING_LABEL,
+  withSettings,
+} from '@furniture-builder/core/projectSettings';
 import { fitToBack, hasInfill, withoutStrayInfill } from '@furniture-builder/core/infill';
 import { openBothSidesHangBlocked } from '@furniture-builder/core/twoFaced';
 import { setWallHung } from '@furniture-builder/core/wallHung';
 import { countRows, countSubject, stepCount } from '@furniture-builder/core/counts';
-import { deepestAt, drill, drillIn, insidePiece, type Selection } from '@furniture-builder/core/selectPath';
+import {
+  deepestAt,
+  drill,
+  drillIn,
+  insidePiece,
+  type Selection,
+} from '@furniture-builder/core/selectPath';
 import { resizeBed, resizeProduct } from '@furniture-builder/core/pieceSize';
 import { carryGroups, withGroups } from '@furniture-builder/core/groupMove';
 import { keepOutOfWalls, moveUnit } from '@furniture-builder/core/wallStop';
 import { resizeGroup } from '@furniture-builder/core/groupSize';
-import { resizeBlocked, setAxisLocked, setSizeLocked, sizeLockBlocked } from '@furniture-builder/core/sizeLock';
+import {
+  resizeBlocked,
+  setAxisLocked,
+  setSizeLocked,
+  sizeLockBlocked,
+} from '@furniture-builder/core/sizeLock';
 import {
   lockBlocked,
   pieceLocksBlocked,

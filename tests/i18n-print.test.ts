@@ -4,7 +4,13 @@ import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
 import { templates } from '@furniture-builder/core/design';
 import { PRINT_EN, PRINT_RU } from '@furniture-builder/i18n/print-text';
 import { getPrintLang, setPrintLang } from '@furniture-builder/i18n/print';
-import { CSV_HEADERS_RO, cutlistCsvRo, drillingRo, hardwareRo, partRo } from '@furniture-builder/core/ro';
+import {
+  CSV_HEADERS_RO,
+  cutlistCsvRo,
+  drillingRo,
+  hardwareRo,
+  partRo,
+} from '@furniture-builder/core/ro';
 
 const chestCsv = () => {
   const d = templates.find((t) => t.id === 'chest')!.create();

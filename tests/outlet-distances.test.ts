@@ -13,7 +13,12 @@ import {
   validateProject,
   type Project,
 } from '@furniture-builder/core/project';
-import { outletDistanceChecks, shapeOutline, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import {
+  outletDistanceChecks,
+  shapeOutline,
+  type Room,
+  type RoomFeature,
+} from '@furniture-builder/core/room';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const feature = (f: Partial<RoomFeature>): RoomFeature => ({

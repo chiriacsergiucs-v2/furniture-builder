@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '@furniture-builder/core/build';
 import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
 import { templates } from '@furniture-builder/core/design';
-import { CSV_HEADERS_RO, cutlistCsvRo, drillingRo, hardwareRo, partRo } from '@furniture-builder/core/ro';
+import {
+  CSV_HEADERS_RO,
+  cutlistCsvRo,
+  drillingRo,
+  hardwareRo,
+  partRo,
+} from '@furniture-builder/core/ro';
 
 describe('Romanian output for the panel shop (ADR-020)', () => {
   it('CSV: Romanian headers, semicolons, UTF-8 BOM, translated part names', () => {

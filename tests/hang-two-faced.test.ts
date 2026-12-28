@@ -3,7 +3,12 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { templates, validateDesign } from '@furniture-builder/core/design';
-import { makeItem, newProject, validateProject, type Project } from '@furniture-builder/core/project';
+import {
+  makeItem,
+  newProject,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import { makeVersion } from '@furniture-builder/core/projectVersion';
 import { planRestore } from '@furniture-builder/core/backup';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';

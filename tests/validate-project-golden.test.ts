@@ -15,7 +15,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SCHEMA_VERSION } from '@furniture-builder/core/design';
-import { MAX_PROJECT_ITEMS, PROJECT_SCHEMA, validateProject } from '@furniture-builder/core/project';
+import {
+  MAX_PROJECT_ITEMS,
+  PROJECT_SCHEMA,
+  validateProject,
+} from '@furniture-builder/core/project';
 
 const golden = new URL('./fixtures/validate-project-golden.json', import.meta.url);
 

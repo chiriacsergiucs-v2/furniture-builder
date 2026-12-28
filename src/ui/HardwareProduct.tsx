@@ -1,7 +1,12 @@
 import { useCallback, useState } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import type { HardwareItem } from '@furniture-builder/core/types';
-import { hardwareOffers, refOf, type Offer, type SellerCatalog } from '@furniture-builder/core/sellers';
+import {
+  hardwareOffers,
+  refOf,
+  type Offer,
+  type SellerCatalog,
+} from '@furniture-builder/core/sellers';
 import { hardwareProductKey } from '@furniture-builder/core/shopping';
 import { useDesign } from '../store/designStore';
 import { useView } from '../store/useView';

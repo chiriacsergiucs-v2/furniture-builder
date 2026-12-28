@@ -11,7 +11,12 @@ import {
   type Project,
   type ProjectItem,
 } from '@furniture-builder/core/project';
-import { designEdited, replaceItem, replaceOptions, replaceReport } from '@furniture-builder/core/replace';
+import {
+  designEdited,
+  replaceItem,
+  replaceOptions,
+  replaceReport,
+} from '@furniture-builder/core/replace';
 import type { Design, Material } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 

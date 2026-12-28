@@ -127,15 +127,21 @@ describe('layer boundaries (ADR-219)', () => {
     expect(violation('packages/core/src/x/b.ts', 'three/examples/jsm/x.js')).not.toBeNull();
     expect(violation('packages/core/src/a.ts', 'dexie')).not.toBeNull();
     expect(violation('packages/core/src/a.ts', '../../../src/ui/x')).not.toBeNull();
-    expect(violation('packages/core/src/x/y/a.ts', '../../../../../src/store/designStore')).not.toBeNull();
-    expect(violation('packages/core/src/cabinet.ts', '@furniture-builder/i18n/print')).not.toBeNull();
+    expect(
+      violation('packages/core/src/x/y/a.ts', '../../../../../src/store/designStore'),
+    ).not.toBeNull();
+    expect(
+      violation('packages/core/src/cabinet.ts', '@furniture-builder/i18n/print'),
+    ).not.toBeNull();
     expect(violation('packages/core/src/cabinet.ts', '@furniture-builder/i18n')).toBeNull();
     expect(violation('packages/core/src/ro.ts', '@furniture-builder/i18n/print')).toBeNull();
     expect(violation('packages/core/src/cabinet.ts', './project')).not.toBeNull();
     expect(violation('packages/core/src/cabinet.ts', './design')).not.toBeNull();
     expect(violation('packages/core/src/desk.ts', './design')).toBeNull();
     expect(violation('packages/core/src/cabinet.ts', '@furniture-builder/nesting')).not.toBeNull();
-    expect(violation('packages/core/src/projectEstimate.ts', '@furniture-builder/nesting')).toBeNull();
+    expect(
+      violation('packages/core/src/projectEstimate.ts', '@furniture-builder/nesting'),
+    ).toBeNull();
     expect(violation('src/ui/a.tsx', '@furniture-builder/nesting/client')).toBeNull();
     expect(violation('src/ui/a.tsx', '@furniture-builder/nesting/src/place')).not.toBeNull();
     expect(violation('src/ui/a.tsx', '../../packages/nesting/src/place')).not.toBeNull();
@@ -479,7 +485,10 @@ describe('import cycles (G-485, G-530)', () => {
         .filter((f) => typeFiles.includes(f)),
     ).toEqual([]);
     const barrelUsers = [...GRAPH]
-      .filter(([f, to]) => f.startsWith('packages/core/src/') && to.includes('packages/core/src/project.ts'))
+      .filter(
+        ([f, to]) =>
+          f.startsWith('packages/core/src/') && to.includes('packages/core/src/project.ts'),
+      )
       .map(([f]) => f);
     expect(barrelUsers).toEqual([]);
   });
@@ -519,7 +528,9 @@ describe('import cycles (G-485, G-530)', () => {
       { file: 'packages/core/src/variables.ts', text: "import type { Project } from './project';" },
       { file: 'packages/core/src/project.ts', text: '' },
     ]);
-    expect(reach(model, 'packages/core/src/build.ts').has('packages/core/src/project.ts')).toBe(true);
+    expect(reach(model, 'packages/core/src/build.ts').has('packages/core/src/project.ts')).toBe(
+      true,
+    );
     expect(MODEL_UP.test('packages/core/src/project')).toBe(true);
   });
 });

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { applyFinish, finishTargets, projectBoards, roleBoard } from '@furniture-builder/core/finish';
+import {
+  applyFinish,
+  finishTargets,
+  projectBoards,
+  roleBoard,
+} from '@furniture-builder/core/finish';
 import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
