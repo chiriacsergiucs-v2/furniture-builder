@@ -1,6 +1,6 @@
 // ADR-326: the phone's backup .zip, in the web backup's layout (ADR-133), so the web app restores it and the phone
 // imports it. Pure: nothing is read or written here.
-import { backupName, planBackup } from '@furniture-builder/core/backup';
+import { BACKUP_TABLES, backupName, encodeRow, tableFiles } from '@furniture-builder/core/backup';
 import { zipStore } from '@furniture-builder/core/zip';
 import type { StoredRows } from './library';
 
@@ -17,20 +17,25 @@ export function exportBackup(
   rows: StoredRows,
   now = new Date(),
 ): { name: string; bytes: Uint8Array; items: number } {
-  const files = planBackup({
-    designs: rows.designs.map(({ id }) => ({ id })),
-    // The web app's Recently deleted row (ADR-305): its stored design row inside it.
-    recentlyDeleted: rows.deleted.map(({ id, name, deletedAt, updated, doc }) => ({
-      key: `designs:${id}`,
-      table: 'designs',
-      id,
-      name,
-      deletedAt,
-      row: { id, name, updatedAt: updated, design: parsed(doc) },
-    })),
+  // The web app's Recently deleted row (ADR-305): its stored design row inside it.
+  const deleted = rows.deleted.map(({ id, name, deletedAt, updated, doc }) => {
+    const key = `designs:${id}`;
+    const row = { id, name, updatedAt: updated, design: parsed(doc) };
+    return { key, text: encodeRow({ key, table: 'designs', id, name, deletedAt, row }) };
   });
-  // A design's file is its document exactly as stored, readable or not. Designs come first, in the order given.
-  rows.designs.forEach((row, i) => (files[i]!.text = row.doc));
+  // A design's file is its document exactly as stored, readable or not; an imported item's is the text kept at import.
+  // The phone's own rows come first, so of two with one key the web restore takes the phone's.
+  const files = BACKUP_TABLES.flatMap(([table]) =>
+    tableFiles(
+      table,
+      table === 'designs'
+        ? rows.designs.map((r) => ({ key: r.id, text: r.doc }))
+        : [
+            ...(table === 'recentlyDeleted' ? deleted : []),
+            ...rows.items.filter((x) => x.table === table),
+          ],
+    ),
+  );
   const enc = new TextEncoder();
   return {
     name: backupName(now),

@@ -1,8 +1,12 @@
 // ADR-326: what is saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this app
 // cannot read is counted and left as it is, never deleted (ADR-012). Deleting moves the row to Recently deleted, as in
 // the web app (ADR-305). No screen code and no phone module, so the root tests can cover it; `device.ts` opens it.
-import { purgeDue } from '@furniture-builder/core/backup';
+import { decodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
+import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { isObj } from '@furniture-builder/core/guards';
+import type { Project } from '@furniture-builder/core/projectDoc';
+import { validateProject } from '@furniture-builder/core/projectValidate';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { Design } from '@furniture-builder/core/types';
 import { parseLang, type Lang } from '@furniture-builder/i18n';
@@ -21,10 +25,26 @@ export interface Deleted {
   deletedAt: string;
 }
 
+/** One file of a web backup other than a piece, kept as its text so the phone's backup writes it back. */
+export interface BackupItem {
+  table: Exclude<BackupTable, 'designs' | 'accountLinks'>;
+  /** The row's key in its web table (`rowKey`). */
+  key: string;
+  text: string;
+}
+
+/** An imported project: `project` when this app can read it; `name` as stored either way. */
+export interface ListedProject {
+  key: string;
+  name: string;
+  project?: Project;
+}
+
 /** The stored rows as written, for a backup. */
 export interface StoredRows {
   designs: { id: string; doc: string }[];
   deleted: (Deleted & { doc: string; updated: string })[];
+  items: BackupItem[];
 }
 
 // Tables are only ever added here; a shipped one is not changed (ADR-012).
@@ -32,6 +52,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS designs (id TEXT PRIMARY KEY, doc TEXT NOT NULL, updated TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS recently_deleted (id TEXT PRIMARY KEY, name TEXT NOT NULL, deleted TEXT NOT NULL, doc TEXT NOT NULL, updated TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+  // What a web backup holds besides pieces: rows are only added.
+  'CREATE TABLE IF NOT EXISTS backup_items (tbl TEXT NOT NULL, key TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (tbl, key))',
 ];
 
 /** The stored document, as written, when it is a valid design. */
@@ -42,6 +64,33 @@ function readDoc(text: string): Design | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** A stored row's JSON; undefined when it cannot be read. */
+function readRow(text: string): unknown {
+  try {
+    return repairTwoFaced(decodeRow(text));
+  } catch {
+    return undefined;
+  }
+}
+
+function listedProject(key: string, text: string): ListedProject {
+  const doc = readRow(text);
+  if (isObj(doc) && validateProject(doc).length === 0) {
+    const project = doc as unknown as Project;
+    return { key, name: project.name, project };
+  }
+  return { key, name: isObj(doc) && typeof doc.name === 'string' ? doc.name : key };
+}
+
+/** The template of a stored template row, when it is valid. */
+function readTemplate(text: string): LocalTemplate | undefined {
+  const row = readRow(text);
+  const template = isObj(row) && isObj(row.template) ? row.template : row;
+  return template !== undefined && validateLocalTemplate(template).length === 0
+    ? (template as LocalTemplate)
+    : undefined;
 }
 
 export function createLibrary(open: () => Db) {
@@ -55,6 +104,24 @@ export function createLibrary(open: () => Db) {
     }
     return opened;
   }
+
+  const docs = (table: 'projects' | 'templates') =>
+    database().getAllSync<{ key: string; doc: string }>(
+      'SELECT key, doc FROM backup_items WHERE tbl = ?',
+      table,
+    );
+
+  /** The imported projects and templates, read once: only `add` changes them. */
+  let imported: { projects: ListedProject[]; templates: LocalTemplate[] } | undefined;
+  const readImported = () =>
+    (imported ??= {
+      projects: docs('projects')
+        .map((r) => listedProject(r.key, r.doc))
+        .sort((a, b) =>
+          String(b.project?.updatedAt ?? '').localeCompare(String(a.project?.updatedAt ?? '')),
+        ),
+      templates: docs('templates').flatMap((r) => readTemplate(r.doc) ?? []),
+    });
 
   /** Edits the database has not taken yet. They stay in memory and are written again with the next save. */
   const unsaved = new Map<string, Design>();
@@ -78,7 +145,14 @@ export function createLibrary(open: () => Db) {
 
   return {
     /** The saved designs, newest first. `failed`: the database cannot be read, or an edit is not written yet. */
-    load(): { designs: Design[]; deleted: Deleted[]; unreadable: number; failed: boolean } {
+    load(): {
+      designs: Design[];
+      deleted: Deleted[];
+      projects: ListedProject[];
+      templates: LocalTemplate[];
+      unreadable: number;
+      failed: boolean;
+    } {
       let rows: { doc: string }[] = [];
       let deleted: Deleted[] = [];
       let failed = unsaved.size > 0;
@@ -89,6 +163,12 @@ export function createLibrary(open: () => Db) {
         deleted = database().getAllSync<Deleted>(
           'SELECT id, name, deleted AS deletedAt FROM recently_deleted ORDER BY deleted DESC',
         );
+      } catch {
+        failed = true;
+      }
+      let others: ReturnType<typeof readImported> = { projects: [], templates: [] };
+      try {
+        others = readImported();
       } catch {
         failed = true;
       }
@@ -105,6 +185,7 @@ export function createLibrary(open: () => Db) {
       return {
         designs: kept.sort((a, b) => at(b).localeCompare(at(a))),
         deleted,
+        ...others,
         unreadable,
         failed,
       };
@@ -191,14 +272,33 @@ export function createLibrary(open: () => Db) {
       }
     },
 
-    /** What an import compares with: every readable stored document, and every id in use. Throws when unreadable. */
-    stored(): { designs: Design[]; ids: Set<string> } {
+    /**
+     * What an import compares with: every readable stored document, and every id and key in use. Throws when
+     * unreadable.
+     */
+    stored(): {
+      designs: Design[];
+      ids: Set<string>;
+      projects: Project[];
+      templates: LocalTemplate[];
+      keys: Partial<Record<BackupTable, Set<string>>>;
+    } {
       const rows = database().getAllSync<{ id: string; doc: string }>(
         'SELECT id, doc FROM designs',
       );
       const gone = database().getAllSync<{ id: string }>('SELECT id FROM recently_deleted');
       const designs = rows.flatMap((r) => readDoc(r.doc) ?? []);
+      const keys: Partial<Record<BackupTable, Set<string>>> = {
+        recentlyDeleted: new Set(gone.map((r) => `designs:${r.id}`)),
+      };
+      for (const r of database().getAllSync<{ tbl: BackupTable; key: string }>(
+        'SELECT tbl, key FROM backup_items',
+      ))
+        (keys[r.tbl] ??= new Set()).add(r.key);
       return {
+        projects: docs('projects').flatMap((r) => listedProject(r.key, r.doc).project ?? []),
+        templates: docs('templates').flatMap((r) => readTemplate(r.doc) ?? []),
+        keys,
         designs: [...designs, ...unsaved.values()],
         ids: new Set([...rows, ...gone].map((r) => r.id).concat([...unsaved.keys()])),
       };
@@ -219,11 +319,14 @@ export function createLibrary(open: () => Db) {
         deleted: db.getAllSync<StoredRows['deleted'][number]>(
           'SELECT id, name, deleted AS deletedAt, doc, updated FROM recently_deleted',
         ),
+        items: db.getAllSync<BackupItem>(
+          'SELECT tbl AS "table", key, doc AS text FROM backup_items',
+        ),
       };
     },
 
-    /** Add imported designs, all or none; a saved row is never overwritten. */
-    add(designs: Design[], deleted: StoredRows['deleted'] = []): boolean {
+    /** Add what was imported, all or none; a saved row is never overwritten. */
+    add(designs: Design[], deleted: StoredRows['deleted'] = [], items: BackupItem[] = []): boolean {
       try {
         const db = database();
         db.withTransactionSync(() => {
@@ -243,7 +346,15 @@ export function createLibrary(open: () => Db) {
               d.doc,
               d.updated,
             );
+          for (const x of items)
+            db.runSync(
+              'INSERT INTO backup_items (tbl, key, doc) VALUES (?, ?, ?)',
+              x.table,
+              x.key,
+              x.text,
+            );
         });
+        imported = undefined;
         return true;
       } catch {
         return false;

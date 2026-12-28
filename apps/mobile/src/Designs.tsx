@@ -2,11 +2,12 @@ import { dateLocale, getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furnit
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { buildModel } from '@furniture-builder/core/build';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { templates } from '@furniture-builder/core/design';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { badName, MAX_NAME } from './edit';
-import type { Deleted } from './library';
+import type { Deleted, ListedProject } from './library';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
@@ -138,6 +139,11 @@ export function Designs(props: {
   onDelete: (design: Design) => void;
   onRestore: (item: Deleted) => void;
   onForever: (item: Deleted) => void;
+  /** What a web backup brought: its projects, and the piece templates saved there. */
+  projects: ListedProject[];
+  templates: LocalTemplate[];
+  onProject: (project: ListedProject['project']) => void;
+  onFromTemplate: (design: Design) => void;
   onLang: (lang: Lang) => void;
   unreadable: number;
   current: string | undefined;
@@ -159,6 +165,26 @@ export function Designs(props: {
     [],
   );
   const starts = useMemo(() => templates.map((x) => ({ ...x, text: templateText(x) })), []);
+  // One line per variant of an imported template that carries its design.
+  const own = useMemo(
+    () =>
+      props.templates.flatMap((x) =>
+        x.family.variants.flatMap(({ id, name, design }) =>
+          design
+            ? [
+                {
+                  key: `${x.id}/${id}`,
+                  family: x.family.name,
+                  variant: name,
+                  design,
+                  size: sizeText(design),
+                },
+              ]
+            : [],
+        ),
+      ),
+    [props.templates],
+  );
   const unreadable =
     props.unreadable > 0
       ? t(
@@ -181,6 +207,34 @@ export function Designs(props: {
       )}
       {props.saved.map((d) => (
         <DesignRow key={d.id} design={d} current={d.id === props.current} {...row} />
+      ))}
+      {props.projects.length > 0 && (
+        <Text accessibilityRole="header" style={styles.head}>
+          {t('Projects')}
+        </Text>
+      )}
+      {props.projects.map((x) => (
+        <Pressable
+          key={x.key}
+          accessibilityRole={x.project ? 'button' : undefined}
+          disabled={!x.project}
+          onPress={() => props.onProject(x.project)}
+          android_ripple={{ color: colours.line }}
+          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+        >
+          <Text style={styles.name}>{tr(x.name)}</Text>
+          {x.project ? (
+            x.project.items.map((i) => (
+              <Text key={i.id} style={styles.note}>
+                {t('{what}: {n}', { what: tr(i.design.name), n: i.quantity })}
+              </Text>
+            ))
+          ) : (
+            <Text style={styles.note}>
+              {t('This project cannot be opened. It is still on this phone.')}
+            </Text>
+          )}
+        </Pressable>
       ))}
       <View style={styles.section}>
         <Button
@@ -207,6 +261,18 @@ export function Designs(props: {
         >
           <Text style={styles.name}>{tr(x.name)}</Text>
           <Text style={styles.note}>{x.text}</Text>
+        </Pressable>
+      ))}
+      {own.map((x) => (
+        <Pressable
+          key={x.key}
+          accessibilityRole="button"
+          onPress={() => props.onFromTemplate(x.design)}
+          android_ripple={{ color: colours.line }}
+          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+        >
+          <Text style={styles.name}>{tr(x.family)}</Text>
+          <Text style={styles.note}>{`${tr(x.variant)}, ${x.size}`}</Text>
         </Pressable>
       ))}
       {props.deleted.length > 0 && (
