@@ -7,6 +7,7 @@
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android"],
+    "plugins": ["./plugins/keepGlView.cjs"],
     "ios": {
       "bundleIdentifier": "io.github.chiriacsergiucsv2.furniturebuilder",
       "supportsTablet": true
