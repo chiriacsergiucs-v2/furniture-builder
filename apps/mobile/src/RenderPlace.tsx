@@ -1,16 +1,17 @@
 // A picture of the open piece (ADR-326, the web app's Render a picture, ADR-068): soft shadows from several suns and
-// a floor, saved as a PNG on this phone. Not path-traced.
+// a floor, saved as a PNG on this phone. Not path-traced. The project's picture uses the same view.
 import { t, tr } from '@furniture-builder/i18n';
 import { Canvas, type RootState } from '@react-three/fiber/native';
 import { File } from 'expo-file-system';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Object3D } from 'three';
 import { buildModel } from '@furniture-builder/core/build';
 import { BoardMesh, NO_MATERIAL, orbitGestures, Rig } from './boards3d';
 import { Button } from './Button';
 import type { PlaceProps } from './places';
+import { useBoardPictures } from './room3d';
 import { saveFile } from './saveFile';
 import { boards, boundingSphere, FOV, HOME, orbitBy, zoomBy, type Sphere } from './scene3d';
 import { themed } from './theme';
@@ -52,17 +53,46 @@ function Sun({ at, sphere }: { at: [number, number, number]; sphere: Sphere }) {
 }
 
 export default function RenderPlace({ design }: PlaceProps) {
+  const model = useMemo(() => buildModel(design), [design]);
+  const shown = useMemo(() => boards(model.panels, false), [model]);
+  const sphere = useMemo(() => boundingSphere(shown), [shown]);
+  const colours = useMemo(() => new Map(design.materials.map((m) => [m.id, m.color])), [design]);
+  const pictures = useBoardPictures(model.panels, design.materials);
+  return (
+    <RenderView
+      name={tr(design.name)}
+      file={design.name}
+      sphere={sphere}
+      floor={Math.min(0, sphere.centre[1] - sphere.radius)}
+    >
+      {shown.map((b) => (
+        <BoardMesh
+          key={b.id}
+          board={b}
+          colour={colours.get(b.materialId) ?? NO_MATERIAL}
+          picture={pictures.get(b.id)}
+          lit
+        />
+      ))}
+    </RenderView>
+  );
+}
+
+/** The lit scene of `children` with its floor, turned by touch and saved as a PNG named after `file`. */
+export function RenderView(props: {
+  name: string;
+  file: string;
+  sphere: Sphere;
+  floor: number;
+  children: ReactNode;
+}) {
+  const { sphere, floor } = props;
   const { styles } = useTheme();
   const [orbit, setOrbit] = useState(HOME);
   const [touch] = useState(() => orbitGestures(setOrbit));
   const [status, setStatus] = useState<{ text: string }>({ text: '' });
   const [busy, setBusy] = useState(false);
   const three = useRef<RootState | null>(null);
-  const model = useMemo(() => buildModel(design), [design]);
-  const shown = useMemo(() => boards(model.panels, false), [model]);
-  const sphere = useMemo(() => boundingSphere(shown), [shown]);
-  const floor = useMemo(() => Math.min(0, sphere.centre[1] - sphere.radius), [sphere]);
-  const colours = useMemo(() => new Map(design.materials.map((m) => [m.id, m.color])), [design]);
   useAnnounce(status.text, status);
 
   const save = async () => {
@@ -81,7 +111,7 @@ export default function RenderPlace({ design }: PlaceProps) {
       } catch {
         // The system clears its cache itself.
       }
-      const safe = design.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'piece';
+      const safe = props.file.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'piece';
       const name = await saveFile(`${safe}-render.png`, bytes, 'image/png');
       if (name !== null)
         setStatus({ text: name ? t('Picture saved: {name}', { name }) : t('Picture saved.') });
@@ -117,16 +147,14 @@ export default function RenderPlace({ design }: PlaceProps) {
             <planeGeometry args={[sphere.radius * 20, sphere.radius * 20]} />
             <meshStandardMaterial color="#e6e4de" roughness={0.9} />
           </mesh>
-          {shown.map((b) => (
-            <BoardMesh key={b.id} board={b} colour={colours.get(b.materialId) ?? NO_MATERIAL} lit />
-          ))}
+          {props.children}
         </Canvas>
         <View
           {...touch.panHandlers}
           collapsable={false}
           accessible
           accessibilityRole="image"
-          accessibilityLabel={t('3D view of {name}', { name: tr(design.name) })}
+          accessibilityLabel={t('3D view of {name}', { name: props.name })}
           style={StyleSheet.absoluteFill}
         />
       </View>

@@ -588,6 +588,63 @@ export function createLibrary(open: () => Db) {
       }
     },
 
+    /** The rows of the pictures or 3D models kept here (media.ts reads them). Throws when unreadable. */
+    mediaKeys(table: 'images' | 'models'): string[] {
+      return database()
+        .getAllSync<{ key: string }>('SELECT key FROM backup_items WHERE tbl = ?', table)
+        .map((r) => r.key);
+    },
+
+    /** One picture or model row as stored; undefined when there is none or the storage cannot be read. */
+    media(table: 'images' | 'models', key: string): string | undefined {
+      try {
+        return database().getAllSync<{ doc: string }>(
+          'SELECT doc FROM backup_items WHERE tbl = ? AND key = ?',
+          table,
+          key,
+        )[0]?.doc;
+      } catch {
+        return undefined;
+      }
+    },
+
+    /** A new picture or model row; one already stored is never written over. */
+    addMedia(table: 'images' | 'models', key: string, text: string): boolean {
+      try {
+        database().runSync(
+          'INSERT INTO backup_items (tbl, key, doc) VALUES (?, ?, ?)',
+          table,
+          key,
+          text,
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Only on the person's confirm, after `mentions` says nothing uses it. */
+    removeModel(key: string): boolean {
+      try {
+        database().runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', 'models', key);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Whether any saved, deleted or kept document other than a model row holds `id`. Throws when unreadable. */
+    mentions(id: string): boolean {
+      const rows = this.exportRows();
+      const needle = `"${id}"`;
+      return [
+        ...rows.designs.map((r) => r.doc),
+        ...rows.deleted.map((r) => r.doc),
+        ...(rows.deletedProjects ?? []).map((r) => r.doc),
+        ...rows.items.filter((x) => x.table !== 'models').map((x) => x.text),
+      ].some((text) => text.includes(needle));
+    },
+
     /** The templates saved on this phone, made here or imported. Throws when unreadable. */
     templates(): LocalTemplate[] {
       return readImported().templates;

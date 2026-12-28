@@ -386,7 +386,12 @@ export function App() {
           {tab === 'cutlist' && <CutList design={design} />}
           {tab === 'view3d' && (
             <Suspense>
-              <View3D design={design} inside={inside} onInside={() => setInside(!inside)} />
+              <View3D
+                design={design}
+                inside={inside}
+                onInside={() => setInside(!inside)}
+                apply={apply}
+              />
             </Suspense>
           )}
           {tab === 'more' && (

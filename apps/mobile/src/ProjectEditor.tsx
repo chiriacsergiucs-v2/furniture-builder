@@ -1,7 +1,7 @@
 // One open project (ADR-326): its pieces, room, fill and cut list. Every change goes through `commit`, is saved at once
 // and can be undone while the project is open. The model is the shared one (ADR-004).
 import { t, tr } from '@furniture-builder/i18n';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
@@ -10,9 +10,11 @@ import { Button } from './Button';
 import { ProjectCutList } from './CutList';
 import { phone } from './device';
 import { leave } from './leaveGuard';
-import { addMix, commit, type Change } from './projectEdit';
+import { addMix, type Change } from './projectEdit';
 import { useProjectTheme } from './projectFields';
 import { RoomFill } from './ProjectFill';
+import { ProjectFront } from './ProjectFront';
+import { noteModels } from './modelsInUse';
 import { ProjectPieces } from './ProjectPieces';
 import { ProjectRoom } from './ProjectRoom';
 import { ProjectRunParts } from './ProjectRunParts';
@@ -21,11 +23,13 @@ import { useAnnounce } from './useAnnounce';
 
 // Loaded when first shown (ADR-014).
 const ProjectView3D = lazy(() => import('./ProjectView3D'));
+const ProjectRender = lazy(() => import('./ProjectRender'));
 
 /** Undo steps kept while the project is open. */
 const HISTORY = 50;
 
-type Part = 'pieces' | 'runs' | 'room' | 'fill' | 'cutlist' | 'view3d' | 'settings';
+type Part =
+  'pieces' | 'runs' | 'room' | 'front' | 'fill' | 'cutlist' | 'view3d' | 'render' | 'settings';
 
 export function ProjectEditor(props: {
   initial: Project;
@@ -44,6 +48,7 @@ export function ProjectEditor(props: {
   });
   useAnnounce(notice.lines.join(' '), notice);
   const model = useMemo(() => buildProjectModel(project), [project]);
+  useEffect(() => noteModels(project), [project]);
 
   // The project as it was opened is kept as a version at its first change (ADR-123).
   const [kept, setKept] = useState(false);
@@ -78,9 +83,11 @@ export function ProjectEditor(props: {
     ['pieces', t('Pieces')],
     ['runs', t('Run parts')],
     ['room', t('Room')],
+    ['front', t('Front view')],
     ['fill', t('Fill the room')],
     ['cutlist', t('Cut list')],
     ['view3d', t('3D')],
+    ['render', t('Render a picture')],
     ['settings', t('Settings')],
   ];
   return (
@@ -111,13 +118,11 @@ export function ProjectEditor(props: {
       </View>
       {part === 'view3d' ? (
         <Suspense>
-          <ProjectView3D
-            project={project}
-            onChange={(next) => {
-              const saved = commit(project, next);
-              return change(saved) && saved.ok ? saved.project : undefined;
-            }}
-          />
+          <ProjectView3D project={project} change={change} />
+        </Suspense>
+      ) : part === 'render' ? (
+        <Suspense>
+          <ProjectRender project={project} />
         </Suspense>
       ) : part === 'cutlist' ? (
         <ProjectCutList project={project} />
@@ -132,6 +137,8 @@ export function ProjectEditor(props: {
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {part === 'room' ? (
             <ProjectRoom project={project} model={model} change={change} />
+          ) : part === 'front' ? (
+            <ProjectFront project={project} model={model} change={change} />
           ) : part === 'runs' ? (
             <ProjectRunParts project={project} model={model} change={change} />
           ) : part === 'settings' ? (

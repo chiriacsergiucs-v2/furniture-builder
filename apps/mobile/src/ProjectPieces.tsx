@@ -31,12 +31,13 @@ import {
 } from './projectEdit';
 import { dragGhost, pieceDrop } from './planDrag';
 import { Choice, confirm, NameForm, NumberField, useProjectTheme } from './projectFields';
+import { ProjectModels } from './ProjectModels';
 import { ProjectPlan } from './ProjectPlan';
 import { PieceSettingRows } from './ProjectSettingsTab';
 
 type Placed = 'floor' | 'wall' | 'above' | 'free';
 
-const moveToLabel = (a: MoveToAction): string =>
+export const moveToLabel = (a: MoveToAction): string =>
   ({
     wall: t('To wall'),
     left: t('To left piece'),
@@ -143,6 +144,7 @@ export function ProjectPieces(props: {
           </View>
         );
       })}
+      <ProjectModels project={project} model={model} change={change} />
       <Diagnostics model={{ ...model.model, diagnostics: model.diagnostics }} />
     </>
   );

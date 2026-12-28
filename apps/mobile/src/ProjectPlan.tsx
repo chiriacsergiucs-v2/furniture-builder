@@ -2,19 +2,32 @@
 // outlines from the project model. A tap chooses a piece or gives a room point; a drag moves what `drag` allows. Every
 // drag has buttons or typed fields beside the plan (ADR-093, ADR-308).
 import { t, tr } from '@furniture-builder/i18n';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
-import Svg, { Circle, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, {
+  Circle,
+  ClipPath,
+  Defs,
+  Image as SvgImage,
+  Path,
+  Polygon,
+  Polyline,
+  Rect,
+  Text as SvgText,
+} from 'react-native-svg';
 import {
   doorSwing,
   featureBox,
+  floorRect,
   outlineIssues,
   wallBands,
   wallInward,
   type Pt,
   type Room,
 } from '@furniture-builder/core/room';
+import { planPictureRect, type PlanPicture } from '@furniture-builder/core/planPicture';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
+import { pictureKey, pictureSize, pictureUri, usePictureUris } from './pictures';
 import { DRAG_THRESHOLD, hitTest, type At, type Hit, type HitKind } from './planDrag';
 import { planFrame, tapPoint, type PlanFrame } from './projectRoom';
 import { useProjectTheme } from './projectFields';
@@ -33,15 +46,34 @@ export function ProjectPlan(props: {
   };
   /** Corners of a room being drawn. */
   draft?: readonly Pt[];
+  /** A picture of the floor plan, drawn under the plan (ADR-208). */
+  picture?: PlanPicture;
   /** The part of the room shown, when it must not follow what is drawn. */
   frame?: PlanFrame;
 }) {
   const { colours } = useProjectTheme();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const { room, model, drag, onPoint, onSelect } = props;
+  const pp = props.picture && !props.picture.hidden ? props.picture : undefined;
+  const ppUri = pp && pictureUri(pp.id);
+  const ppSize = pp && pictureSize(pp.id);
+  const rect = pp && ppSize && planPictureRect(pp, ppSize.width, ppSize.height);
+  const floor = room?.floor;
+  const uris = usePictureUris([floor?.image]);
+  const floorUri = floor?.image && uris.get(pictureKey(floor.image));
+  const clip = useId();
   const frame =
     props.frame ??
-    planFrame([...(room?.outline ?? []), ...model.pieces.flatMap((p) => p.footprint)]);
+    planFrame([
+      ...(room?.outline ?? []),
+      ...model.pieces.flatMap((p) => p.footprint),
+      ...(rect
+        ? ([
+            [rect.x, rect.z],
+            [rect.x + rect.w, rect.z + rect.d],
+          ] as Pt[])
+        : []),
+    ]);
   const gesture = useRef<{
     hit: Hit | undefined;
     from: At;
@@ -91,13 +123,44 @@ export function ProjectPlan(props: {
         preserveAspectRatio="xMidYMid meet"
         pointerEvents="none"
       >
+        {rect && ppUri && (
+          <SvgImage
+            href={{ uri: ppUri }}
+            x={rect.x}
+            y={rect.z}
+            width={rect.w}
+            height={rect.d}
+            preserveAspectRatio="none"
+            opacity={0.5}
+          />
+        )}
         {room && (
           <Polygon
             points={points(room.outline)}
-            fill={colours.card}
+            fill={floor?.colour ?? colours.card}
+            // Over a plan picture the floor lets it show through (ADR-208).
+            fillOpacity={rect && !floor ? 0.3 : 1}
             stroke={colours.ink}
             {...line}
           />
+        )}
+        {room && floor?.image && floorUri && floorUri !== 'missing' && (
+          <>
+            <Defs>
+              <ClipPath id={clip}>
+                <Polygon points={points(room.outline)} />
+              </ClipPath>
+            </Defs>
+            <SvgImage
+              href={{ uri: floorUri }}
+              x={floorRect(room, floor.image).x}
+              y={floorRect(room, floor.image).z}
+              width={floorRect(room, floor.image).w}
+              height={floorRect(room, floor.image).d}
+              preserveAspectRatio="none"
+              clipPath={`url(#${clip})`}
+            />
+          </>
         )}
         {room &&
           wallBands(room).map((b) => (
@@ -157,6 +220,19 @@ export function ProjectPlan(props: {
           >
             {i + 1}
           </SvgText>
+        ))}
+        {model.models.map(({ item, box }) => (
+          <Rect
+            key={item.id}
+            x={box.x}
+            y={box.z}
+            width={box.w}
+            height={box.d}
+            fill="none"
+            stroke={colours.muted}
+            strokeDasharray="6 4"
+            {...line}
+          />
         ))}
         {sound &&
           room.outline.map((a, i) => {
