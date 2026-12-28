@@ -364,7 +364,7 @@ function withHandle(d: Design, h: Handle): Design {
   };
   const p = d.product;
   // A handle depth (ADR-330) is a schemaVersion 21 field.
-  const base = h.depth ? { ...d, schemaVersion: SCHEMA_VERSION } : d;
+  const base = h.depth ? { ...d, schemaVersion: SCHEMA_VERSION as Design['schemaVersion'] } : d;
   if (p.kind === 'cabinet')
     return {
       ...base,

@@ -2,6 +2,7 @@ import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { boardChoices, projectBands } from '@furniture-builder/core/boards';
 import { bandKey } from '@furniture-builder/core/cutlist';
+import type { CommonPanel } from '@furniture-builder/core/projectDoc';
 import { commonPartRows, partRows } from '@furniture-builder/core/partRows';
 import {
   itemRoles,
@@ -206,7 +207,8 @@ export function MaterialFields() {
     return [...own, ...runs, ...commons];
   }, [target, inProject, project, itemId]);
   const part = parts.find((p) => p.id === partId) ?? parts[0];
-  const common = scope === 'part' && part && 'common' in part ? part.common : undefined;
+  const common =
+    scope === 'part' && part && 'common' in part ? (part.common as CommonPanel) : undefined;
   // Part boards whose part the piece no longer builds (ADR-151): kept and warned about until cleared here.
   const lost = useMemo(
     () => Object.keys(target?.partMaterials ?? {}).filter((id) => !parts.some((p) => p.id === id)),
@@ -497,7 +499,9 @@ export function MaterialFields() {
         </p>
       )}
       {common && (
-        <p className="hint">{t("Its board is the leftmost item's; only its edge band is set here.")}</p>
+        <p className="hint">
+          {t("Its board is the leftmost item's; only its edge band is set here.")}
+        </p>
       )}
       {common?.band && (
         <p className="hint">
@@ -582,43 +586,43 @@ export function MaterialFields() {
       )}
       {!common && (
         <>
-      <Select
-        label={t('Board')}
-        value={chosenKey}
-        options={choices.map((c) => ({ value: c.key, label: c.label }))}
-        onChange={(v) => {
-          setBoardKey(v);
-          setMsg(null);
-        }}
-      />
-      {board && (
-        <div className="seller-row">
-          <button type="button" className="btn sm outline" onClick={() => setSellerOpen(true)}>
-            <Icon name="search" className="sm" />
-            {t('Board from a seller')}
-          </button>
-          {sellerNote && (
-            <p className={sellerNote.busy ? 'hint' : 'alert info'} role="status">
-              {!sellerNote.busy && <Icon name="info" className="sm" />}
-              <span>{sellerNote.text}</span>
-            </p>
-          )}
-          <ProductPicker
-            open={sellerOpen}
-            title={t('Product from a seller for {name}', { name: tr(board.name) })}
-            hint={t(
-              'Boards and worktops, {n} mm first. The pick sets the name, thickness, sheet size, labels and the seller’s picture as the board’s look; grain stays.',
-              { n: board.thickness },
-            )}
-            offers={sellerOffers}
-            onClose={() => setSellerOpen(false)}
-            onPick={(o: Offer) => {
-              setSellerOpen(false);
-              void pickSeller(o);
+          <Select
+            label={t('Board')}
+            value={chosenKey}
+            options={choices.map((c) => ({ value: c.key, label: c.label }))}
+            onChange={(v) => {
+              setBoardKey(v);
+              setMsg(null);
             }}
           />
-        </div>
-      )}
+          {board && (
+            <div className="seller-row">
+              <button type="button" className="btn sm outline" onClick={() => setSellerOpen(true)}>
+                <Icon name="search" className="sm" />
+                {t('Board from a seller')}
+              </button>
+              {sellerNote && (
+                <p className={sellerNote.busy ? 'hint' : 'alert info'} role="status">
+                  {!sellerNote.busy && <Icon name="info" className="sm" />}
+                  <span>{sellerNote.text}</span>
+                </p>
+              )}
+              <ProductPicker
+                open={sellerOpen}
+                title={t('Product from a seller for {name}', { name: tr(board.name) })}
+                hint={t(
+                  'Boards and worktops, {n} mm first. The pick sets the name, thickness, sheet size, labels and the seller’s picture as the board’s look; grain stays.',
+                  { n: board.thickness },
+                )}
+                offers={sellerOffers}
+                onClose={() => setSellerOpen(false)}
+                onPick={(o: Offer) => {
+                  setSellerOpen(false);
+                  void pickSeller(o);
+                }}
+              />
+            </div>
+          )}
         </>
       )}
       <Select

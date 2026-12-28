@@ -1,9 +1,9 @@
+import { cabinetDefaults, defaultDrawers } from './defaults';
 import type {
   CabinetParams,
   CornerParams,
   DeskParams,
   Design,
-  DrawerSettings,
   FrameKind,
   FrameParams,
   Material,
@@ -97,16 +97,6 @@ const baseMaterials = (): Material[] => [
 export const defaultMaterials = (): Material[] =>
   baseMaterials().map((m) => ({ ...m, sheet: defaultSheetFor(m) }));
 
-export const defaultDrawers = (): DrawerSettings => ({
-  sideClearance: 13,
-  verticalClearance: 30,
-  rearClearance: 10,
-  runnerLengths: [250, 300, 350, 400, 450, 500, 550, 600],
-  // One PAL 18 for every part by default (ADR-164); the Material dialog changes any role.
-  boxMaterialId: 'pal18',
-  bottomMaterialId: 'pal18',
-});
-
 export function makeSpace(kind: SpaceKind, id = newId()): Space {
   switch (kind) {
     case 'empty':
@@ -129,26 +119,6 @@ export function makeSpace(kind: SpaceKind, id = newId()): Space {
 }
 export const fr = (value = 1): SplitSize => ({ mode: 'fr', value });
 export const mm = (value: number): SplitSize => ({ mode: 'mm', value });
-
-export const cabinetDefaults = (interior: Space): CabinetParams => ({
-  width: 800,
-  height: 900,
-  depth: 450,
-  bodyMaterialId: 'pal18',
-  frontMaterialId: 'pal18',
-  backMaterialId: 'pal18',
-  top: 'over',
-  back: 'applied',
-  backInset: 15,
-  plinthHeight: 80,
-  plinthSetback: 40,
-  frontGap: 3,
-  shelfSetback: 20,
-  shelfClearance: 1,
-  pinRowSetback: 37,
-  drawers: defaultDrawers(),
-  interior,
-});
 
 export const cornerDefaults = (variant: CornerParams['variant']): CornerParams => ({
   variant,
@@ -1520,7 +1490,10 @@ export function validateDesign(d: unknown): string[] {
       !['overlay', 'half', 'inset'].includes(params.frontStyle as string)
     )
       errs.push(t('Invalid front style'));
-    if (params.mount !== undefined && !['floor', 'wall', 'wall-fixed'].includes(String(params.mount)))
+    if (
+      params.mount !== undefined &&
+      !['floor', 'wall', 'wall-fixed'].includes(String(params.mount))
+    )
       errs.push(t('Invalid mount'));
     if (params.mountHeight !== undefined && !isInt(params.mountHeight))
       errs.push(t('mountHeight must be a whole number of mm'));
@@ -1597,7 +1570,10 @@ export function validateDesign(d: unknown): string[] {
     if (params.topLayers !== undefined && params.topLayers !== 1 && params.topLayers !== 2)
       errs.push(t('topLayers must be 1 or 2'));
     // ADR-177: a corner stands on the floor or hangs on the wall, as a cabinet does (schemaVersion 7).
-    if (params.mount !== undefined && !['floor', 'wall', 'wall-fixed'].includes(String(params.mount)))
+    if (
+      params.mount !== undefined &&
+      !['floor', 'wall', 'wall-fixed'].includes(String(params.mount))
+    )
       errs.push(t('Invalid mount'));
     if (params.mountHeight !== undefined && !isInt(params.mountHeight))
       errs.push(t('mountHeight must be a whole number of mm'));
@@ -1786,3 +1762,5 @@ function validateFrame(
       errs.push(t('Invalid bed settings'));
   }
 }
+
+export { cabinetDefaults, defaultDrawers };

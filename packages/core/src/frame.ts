@@ -2,7 +2,7 @@ import type { DiagnosticCode } from './diagnosticCodes';
 import { t as tx } from '@furniture-builder/i18n';
 import { buildCabinet, type PartialModel } from './cabinet';
 import { mirrorParts, rotatePanel } from './corner';
-import { cabinetDefaults, defaultDrawers } from './design';
+import { cabinetDefaults, defaultDrawers } from './defaults';
 import { box, equalParts, sizeOn } from './geometry';
 import type {
   Axis,
@@ -291,8 +291,7 @@ export function buildFrame(
       innerZ = D - 2 * li - 2 * ld;
     if (which === 'box') {
       member(role, `${name} back`, box(li + lw, y, li, innerX, h, at));
-      if (!openFront)
-        member(role, `${name} front`, box(li + lw, y, D - li - at, innerX, h, at));
+      if (!openFront) member(role, `${name} front`, box(li + lw, y, D - li - at, innerX, h, at));
     }
     member(role, `${name} left`, box(li, y, li + ld, at, h, innerZ));
     member(role, `${name} right`, box(W - li - at, y, li + ld, at, h, innerZ));
@@ -453,7 +452,12 @@ export function buildFrame(
     const unit = drawerUnit(under, W - 2 * li - 2 * lw, id, materials, panelM);
     addUnit(out, id, unit, (part) => ({
       ...part,
-      box: { ...part.box, x: part.box.x + li + lw, y: part.box.y + topY - under.height, z: part.box.z + z },
+      box: {
+        ...part.box,
+        x: part.box.x + li + lw,
+        y: part.box.y + topY - under.height,
+        z: part.box.z + z,
+      },
     }));
   }
   return out;
@@ -509,9 +513,11 @@ function drawerUnit(
     1 + Math.min(under.drawers - 1, Math.floor(((b.x + b.w / 2) * under.drawers) / width));
   return {
     ...unit,
-    panels: unit.panels.map((q) =>
-      q.drawer === undefined ? q : { ...q, drawer: columnOf(q.box) },
-    ),
+    panels: unit.panels.map((q) => {
+      if (q.drawer === undefined) return q;
+      const drawer = columnOf(q.box);
+      return { ...q, drawer, label: q.label.replace(/^Drawer \d+/, `Drawer ${drawer}`) };
+    }),
   };
 }
 

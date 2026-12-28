@@ -186,7 +186,10 @@ export function mirrorDesign(d: Design): MirrorResult {
         // Drawers under the bed (ADR-331) change sides with it.
         if (p.under) {
           const { side, ...rest } = p.under;
-          params = { ...params, under: side === 'left' ? rest : { ...rest, side: 'left' as const } };
+          params = {
+            ...params,
+            under: side === 'left' ? rest : { ...rest, side: 'left' as const },
+          };
         }
         return swapped({ ...prod, params });
       }

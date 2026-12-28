@@ -131,13 +131,13 @@ describe('closed cells (ADR-293)', () => {
   });
 
   it('needs schemaVersion 19; older designs load; an unknown face is refused', () => {
-    expect(SCHEMA_VERSION).toBe(19);
+    expect(SCHEMA_VERSION).toBe(21);
     expect(validateDesign({ ...bookcase('front'), schemaVersion: 18 })).toEqual([
       'Closed panels need schemaVersion 19',
     ]);
     const old = { ...templates[0].create(), schemaVersion: 18 as const };
     expect(validateDesign(old)).toEqual([]);
-    expect(upgradeDesign(old).schemaVersion).toBe(19);
+    expect(upgradeDesign(old).schemaVersion).toBe(21);
     expect(validateDesign(bookcase('top' as InfillFace))).toEqual(['Invalid closed panel']);
   });
 

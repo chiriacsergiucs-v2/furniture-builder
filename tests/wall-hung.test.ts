@@ -120,7 +120,7 @@ describe('wall-hung pieces on a rail (ADR-318)', () => {
   });
 
   it('railGap validates from project schemaVersion 25; older files load; out of range is refused', () => {
-    expect(PROJECT_SCHEMA).toBe(25);
+    expect(PROJECT_SCHEMA).toBe(26);
     expect(RAIL_GAP_SINCE).toBe(25);
     for (const v of [1, 23, 24]) expect(PROJECT_SCHEMAS).toContain(v);
     const p = JSON.parse(JSON.stringify(kitchen())) as Project;

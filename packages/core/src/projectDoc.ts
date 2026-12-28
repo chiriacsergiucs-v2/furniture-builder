@@ -607,5 +607,4 @@ export function newProject(name = 'New project'): Project {
  * unit anchored to a wall cover (ADR-328).
  */
 export const isWallHung = (d: Design) =>
-  (d.product.kind === 'cabinet' || d.product.kind === 'corner') &&
-  offFloor(d.product.params.mount);
+  (d.product.kind === 'cabinet' || d.product.kind === 'corner') && offFloor(d.product.params.mount);

@@ -945,7 +945,7 @@ describe('mirrored copies match to the mm (ADR-205, G-032)', () => {
 
 describe('documents (ADR-011, ADR-205)', () => {
   it('design schemaVersion 9 stores remainderFirst; version 8 without it still loads, with it is refused', () => {
-    expect(SCHEMA_VERSION).toBe(19);
+    expect(SCHEMA_VERSION).toBe(21);
     const d = t('base-door');
     const m = mirrorDesign({
       ...d,
@@ -981,7 +981,7 @@ describe('documents (ADR-011, ADR-205)', () => {
     const v8 = { ...d, schemaVersion: 8 as const };
     expect(validateDesign(v8)).toEqual([]);
     const up = upgradeDesign(v8);
-    expect(up.schemaVersion).toBe(19);
+    expect(up.schemaVersion).toBe(21);
     expect(buildModel(up).panels).toEqual(buildModel(v8).panels);
     // Only `true` is stored.
     const bad = JSON.parse(
@@ -991,7 +991,7 @@ describe('documents (ADR-011, ADR-205)', () => {
   });
 
   it('project schemaVersion 21 stores worktopJoints, hobs and backCuts; version 20 loads and refuses them', () => {
-    expect(PROJECT_SCHEMA).toBe(25);
+    expect(PROJECT_SCHEMA).toBe(26);
     expect(PROJECT_SCHEMAS).toContain(20);
     const p0 = joint(withParts('left'), 'butt', 'a');
     const p: Project = {

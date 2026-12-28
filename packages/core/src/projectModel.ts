@@ -727,7 +727,9 @@ function openingChecks(
       ];
       if (!hits.length) continue;
       const near = hits.reduce((a, b) =>
-        freeBefore(c, c.facing ?? pc.facing, b.box) < freeBefore(c, c.facing ?? pc.facing, a.box) ? b : a,
+        freeBefore(c, c.facing ?? pc.facing, b.box) < freeBefore(c, c.facing ?? pc.facing, a.box)
+          ? b
+          : a,
       );
       blocked.push({ itemId: pc.item.id, box: c.box });
       // At an angle (ADR-205) the space missing is how far the two turned boxes go into each other.

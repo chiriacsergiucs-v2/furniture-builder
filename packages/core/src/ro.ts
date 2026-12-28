@@ -323,7 +323,9 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
     case 'wall-cover-fixing':
       return {
         item: pt('Ancorare prin placarea peretelui: la alegere'),
-        note: pt('alegeți prinderile, câte și unde, după placare și peretele din spate (orientativ)'),
+        note: pt(
+          'alegeți prinderile, câte și unde, după placare și peretele din spate (orientativ)',
+        ),
       };
     case 'corner-hinge':
       return {

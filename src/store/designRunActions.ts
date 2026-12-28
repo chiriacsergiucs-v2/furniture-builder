@@ -53,6 +53,7 @@ type RunActions = Pick<
   | 'setRunSettings'
   | 'applyMaterial'
   | 'setCommon'
+  | 'setCommonBand'
   | 'setShared'
   | 'fillRoom'
   | 'setConnected'

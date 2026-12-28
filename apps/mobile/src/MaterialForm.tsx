@@ -366,20 +366,20 @@ export function MaterialForm(props: Target) {
       )}
       {!common && (
         <>
-      <Choice
-        label={t('Board')}
-        value={chosen?.key ?? ''}
-        options={choices.map((c) => ({ value: c.key, label: c.label }))}
-        onChange={(v) => {
-          setBoardKey(v);
-          setSaid(undefined);
-        }}
-      />
-      <Button
-        label={t('Board from a seller')}
-        disabled={!chosen}
-        onPress={() => setPicking('board')}
-      />
+          <Choice
+            label={t('Board')}
+            value={chosen?.key ?? ''}
+            options={choices.map((c) => ({ value: c.key, label: c.label }))}
+            onChange={(v) => {
+              setBoardKey(v);
+              setSaid(undefined);
+            }}
+          />
+          <Button
+            label={t('Board from a seller')}
+            disabled={!chosen}
+            onPress={() => setPicking('board')}
+          />
         </>
       )}
       <Choice

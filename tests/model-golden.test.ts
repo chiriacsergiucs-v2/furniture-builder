@@ -108,12 +108,12 @@ describe('MU-02 model golden: every panel of every template, catalog variant and
     const variants = catalogFamilies.flatMap((f) => f.variants.map((v) => [f.id, v] as const));
     expect(rows.length).toBe(templates.length + variants.length + sampleProjects.length);
     // A variant that cannot be built yet (`insertable` false: requirements not built or no design) is pinned as
-    // 'not inserted'; at the baseline that is 10 variants (sink false front, blanket chest, beds, bunks and others).
+    // 'not inserted'; that is 9 variants (sink false front, blanket chest, beds, bunks and others).
     const skipped = variants
       .filter(([, v]) => !insertable(v))
       .map(([f, v]) => `catalog:${f}/${v.id}`);
     expect(rows.filter(([, p]) => p[0] === 'not inserted').map(([k]) => k)).toEqual(skipped);
     for (const [k, panels] of rows) expect(panels.length, k).toBeGreaterThan(0);
-    expect(skipped).toHaveLength(10);
+    expect(skipped).toHaveLength(9);
   });
 });

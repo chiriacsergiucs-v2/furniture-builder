@@ -564,16 +564,16 @@ export function PanelEditor({ p, materials }: { p: PanelParams; materials: Mater
       )}
       {(p.purpose === 'dishwasher' || p.purpose === 'fridge') &&
         (p.handle?.kind === 'bar' || p.handle?.kind === 'knob') && (
-        <MmField
-          label={t('Handle depth')}
-          value={p.handle?.depth ?? 0}
-          min={0}
-          max={HANDLE_DEPTH_MAX}
-          step={1}
-          hint={t('How far the handle stands out. 0 = not set.')}
-          onChange={(v) => set({ handle: { ...p.handle!, depth: v || undefined } })}
-        />
-      )}
+          <MmField
+            label={t('Handle depth')}
+            value={p.handle?.depth ?? 0}
+            min={0}
+            max={HANDLE_DEPTH_MAX}
+            step={1}
+            hint={t('How far the handle stands out. 0 = not set.')}
+            onChange={(v) => set({ handle: { ...p.handle!, depth: v || undefined } })}
+          />
+        )}
       <ChecksGroup />
     </div>
   );
@@ -611,7 +611,7 @@ function UnderDrawers({ p }: { p: FrameParams }) {
   return (
     <>
       <Toggle
-        label={t('Drawers under')}
+        label={tr('Drawers under')}
         checked={!!u}
         onChange={(v) => set({ under: v ? underDefaults(p) : undefined })}
       />

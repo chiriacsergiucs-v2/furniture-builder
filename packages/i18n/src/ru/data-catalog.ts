@@ -255,6 +255,7 @@ export const data_catalog: Record<string, string> = {
   'Drawers in the frame': 'Ящики в каркасе',
   'Drawers on the right': 'Ящики справа',
   'Drawers under': 'Ящики внизу',
+  'Bed with drawers': 'Кровать с ящиками',
   Dresser: 'Широкий комод',
   'Dresser 2 × 3': 'Широкий комод 2 × 3',
   'Dresser 2 × 4': 'Широкий комод 2 × 4',

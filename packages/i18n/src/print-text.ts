@@ -238,6 +238,8 @@ export const PRINT_RU = {
   // Assembly steps re-check (ADR-185, ADR-186)
   'Pregătirea pieselor': 'Подготовка деталей',
   'Feroneria pe laterale': 'Фурнитура на боковины',
+  'Fixați corpul cu sertare de cadru: prinderile nu sunt listate.':
+    'Закрепите тумбу с ящиками к раме: крепёж не указан.',
   'Montarea sertarelor și ușilor, reglarea fronturilor':
     'Установка ящиков и дверей, регулировка фасадов',
   'Corp de sertar × {n}': 'Корпус ящика × {n}',
@@ -884,6 +886,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'De asemenea': 'Also',
   'Pregătirea pieselor': 'Prepare the parts',
   'Feroneria pe laterale': 'Fit hardware to the sides',
+  'Fixați corpul cu sertare de cadru: prinderile nu sunt listate.':
+    'Fix the drawer cabinet to the frame: the fixings are not listed.',
   'Montarea sertarelor și ușilor, reglarea fronturilor': 'Fit drawers and doors, adjust the fronts',
   'Corp de sertar × {n}': 'Drawer box × {n}',
   'jumătățile de corp': 'carcass halves',

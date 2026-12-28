@@ -286,7 +286,14 @@ export function localClearances(model: FurnitureModel): Clearance[] {
           label: p.label,
           need: travel,
           facing: { axis: 'x', sign },
-          box: { x: sign > 0 ? b.x + b.w : b.x - travel, y: b.y, z: b.z, w: travel, h: b.h, d: b.d },
+          box: {
+            x: sign > 0 ? b.x + b.w : b.x - travel,
+            y: b.y,
+            z: b.z,
+            w: travel,
+            h: b.h,
+            d: b.d,
+          },
         });
       } else if (travel > 0)
         out.push({

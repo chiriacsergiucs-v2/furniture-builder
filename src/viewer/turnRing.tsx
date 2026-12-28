@@ -41,8 +41,7 @@ export function TurnRing({ id }: { id: string }) {
   const pc = useDesign((s) => s.projectModel?.pieces.find((x) => x.item.id === id));
   // A grouped piece turns only with its group (ADR-148), and several pieces have no ring, as on the Plan.
   const allowed = useDesign(
-    (s) =>
-      s.selectedItemIds.length <= 1 && !s.project?.groups?.some((g) => g.itemIds.includes(id)),
+    (s) => s.selectedItemIds.length <= 1 && !s.project?.groups?.some((g) => g.itemIds.includes(id)),
   );
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
@@ -88,10 +87,7 @@ export function TurnRing({ id }: { id: string }) {
     const r = gl.domElement.getBoundingClientRect();
     let room: PointerAt['room'] = null;
     if (r.width > 0 && r.height > 0) {
-      ndc.set(
-        ((e.clientX - r.left) / r.width) * 2 - 1,
-        -((e.clientY - r.top) / r.height) * 2 + 1,
-      );
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
       const { origin: o, direction: d } = raycaster.ray;
       room = floorPoint({ origin: [o.x / S, o.y / S, o.z / S], dir: [d.x, d.y, d.z] }, y);
