@@ -212,7 +212,7 @@ export function FrameSettings({ design, round, apply }: Props) {
       {(p.kind === 'bed' || p.kind === 'table') && (
         <>
           <Button
-            label={t('Drawers under')}
+            label={tr('Drawers under')}
             toggle
             on={!!p.under}
             onPress={() => set({ under: p.under ? undefined : underDefaults(p) })}
