@@ -26,6 +26,7 @@ import { rename, type Edit } from './edit';
 import { exportBackup } from './exportBackup';
 import { planImport } from './importBackup';
 import { copyOf, type Deleted, type ListedProject } from './library';
+import { ShareCodes } from './ShareCodes';
 import type { Problem } from './SizeFields';
 import { TabIcon } from './TabIcon';
 import { themed } from './theme';
@@ -172,6 +173,15 @@ export function App() {
         : [t('“{name}” could not be deleted from Recently deleted.', { name: tr(item.name) })],
     );
   };
+  /** A piece read from a design code: saved and opened. False: nothing was saved. */
+  const openImported = (next: Design) => {
+    if (!phone.add([next])) return false;
+    reload();
+    show(upgradeDesign(next), []);
+    setSelected(undefined);
+    setTab('drawing');
+    return true;
+  };
   const importBackup = async () => {
     if (working.current) return;
     working.current = true;
@@ -295,6 +305,7 @@ export function App() {
               busy={busy}
               onImport={() => void importBackup()}
               onExport={() => void saveToFolder()}
+              codes={<ShareCodes design={design} onImport={openImported} />}
               onRename={renameDesign}
               onDelete={deleteDesign}
               onRestore={restoreDesign}

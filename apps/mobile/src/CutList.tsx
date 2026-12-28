@@ -15,6 +15,7 @@ import { projectCutlist, projectHardware } from '@furniture-builder/core/project
 import type { Design, FurnitureModel, HardwareItem } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
+import { Sheets } from './Sheets';
 import { themed } from './theme';
 
 /** One row as one sentence, with units, for a screen reader. */
@@ -41,6 +42,7 @@ export function CutList({ design }: { design: Design }) {
   const hardware = useMemo(() => hardwareSummary(model), [model]);
   return (
     <Lists
+      design={design}
       model={model}
       rows={rows}
       hardware={hardware}
@@ -74,12 +76,15 @@ export function ProjectCutList({ project }: { project: Project }) {
 }
 
 function Lists({
+  design,
   model,
   rows,
   hardware,
   blockedText,
   owned = 0,
 }: {
+  /** The piece whose sheets are laid out; a project has no Sheets view yet. */
+  design?: Design;
   model: FurnitureModel;
   rows: CutRow[];
   hardware: HardwareItem[];
@@ -89,7 +94,7 @@ function Lists({
   const styles = useStyles();
   const total = rows.reduce((n, r) => n + r.quantity, 0);
   const blocked = model.diagnostics.some((d) => d.severity === 'error');
-  const [list, setList] = useState<'parts' | 'hardware'>('parts');
+  const [list, setList] = useState<'parts' | 'hardware' | 'sheets'>('parts');
   const top = (
     <View style={styles.notes}>
       <View style={styles.switch}>
@@ -99,6 +104,9 @@ function Lists({
           on={list === 'hardware'}
           onPress={() => setList('hardware')}
         />
+        {design && (
+          <Button label={t('Sheets')} on={list === 'sheets'} onPress={() => setList('sheets')} />
+        )}
       </View>
       {blocked && (
         <Text accessibilityRole="alert" style={styles.blocked}>
@@ -114,6 +122,7 @@ function Lists({
       )}
     </View>
   );
+  if (list === 'sheets' && design) return <Sheets design={design} model={model} header={top} />;
   if (list === 'hardware')
     return (
       <FlatList

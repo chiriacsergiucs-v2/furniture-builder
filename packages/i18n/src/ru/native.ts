@@ -84,4 +84,8 @@ export const ru_native = {
   'Move vertical divider {i} of {n} right': 'Сдвинуть вертикальную перегородку {i} из {n} вправо',
   'Move horizontal divider {i} of {n} up': 'Сдвинуть горизонтальную перегородку {i} из {n} вверх',
   'Move horizontal divider {i} of {n} down': 'Сдвинуть горизонтальную перегородку {i} из {n} вниз',
+  'Share code': 'Поделиться кодом',
+  'The code could not be shared.': 'Не удалось поделиться кодом.',
+  'That code holds a project, not a single piece. This app holds single pieces only.':
+    'В этом коде проект, а не отдельное изделие. Это приложение хранит только отдельные изделия.',
 };

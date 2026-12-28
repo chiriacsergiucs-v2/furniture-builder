@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject } from '@furniture-builder/core/project';
 import { planRestore } from '@furniture-builder/core/backup';
 import { unzipStore, zipStore } from '@furniture-builder/core/zip';
 import { exportBackup } from '../apps/mobile/src/exportBackup';
@@ -96,10 +97,11 @@ describe('importing a web backup on the phone', () => {
       zip([`designs/${d.id}.json`, d], ['projects/p.json', {}]),
       nothing,
     );
-    expect(plan.skipped).toEqual([]);
+    // The invalid project is named; the piece still comes in.
+    expect(plan.skipped.map((x) => x.path)).toEqual(['projects/p.json']);
     expect(plan.designs.map((x) => x.product)).toEqual([d.product]);
     expect(plan.designs[0].id).not.toBe(d.id);
-    expect(plan.others).toEqual([{ what: 'Projects', n: 1 }]);
+    expect(plan.items).toEqual([]);
   });
 
   it('finds a piece already saved', () => {
@@ -186,5 +188,36 @@ describe('saving a backup .zip on the phone', () => {
 
   it('counts nothing on an empty phone', () => {
     expect(exportBackup(device().lib.exportRows()).items).toBe(0);
+  });
+});
+
+describe('the rest of a web backup on the phone', () => {
+  const project = () => {
+    const p = newProject('Hall');
+    p.items = [makeItem(p, piece())];
+    return p;
+  };
+
+  it('keeps projects and other rows and writes them back to the next backup', () => {
+    const p = project();
+    const price = { id: 'x1', note: 'kept as stored' };
+    const bytes = zipStore(
+      [
+        [`projects/${p.id}.json`, p],
+        ['gapMarks/G-1.json', { gapId: 'G-1', decision: 'later', note: '', updatedAt: 'x' }],
+        ['researchMarks/x1.json', price],
+      ].map(([name, doc]) => ({
+        name: name as string,
+        data: new TextEncoder().encode(JSON.stringify(doc)),
+      })),
+    );
+    const plan = planImport('b.zip', bytes, { designs: [], ids: new Set() });
+    const { lib } = device();
+    expect(lib.add(plan.designs, plan.deleted, plan.items)).toBe(true);
+    expect(lib.load().projects.map((x) => x.name)).toEqual(['Hall']);
+    const out = unzipStore(exportBackup(lib.exportRows()).bytes).names;
+    expect(out).toContain(`projects/${p.id}.json`);
+    expect(out).toContain('researchMarks/x1.json');
+    expect(planImport('again.zip', bytes, lib.stored()).items).toEqual([]);
   });
 });
