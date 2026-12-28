@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// ADR-220: `tsc -b` keeps its state between runs (incremental, buildinfo under node_modules/.tmp), and the `checks`
+// ADR-220: `tsc -b` keeps its state between runs (incremental, buildinfo under node_modules/.tmp), and the `verify`
 // job of CI restores that folder and saves it on pushes to main, like the lint cache.
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const job = (yml: string, name: string) => {
@@ -22,9 +22,9 @@ describe('incremental type-checking (ADR-220)', () => {
     });
   }
 
-  it('the checks job restores node_modules/.tmp before typecheck and saves it on pushes only', () => {
-    const checks = job(read('.github/workflows/ci.yml'), 'checks');
-    const all = steps(checks);
+  it('the verify job restores node_modules/.tmp before typecheck and saves it on pushes only', () => {
+    const verify = job(read('.github/workflows/ci.yml'), 'verify');
+    const all = steps(verify);
     const restore = all.findIndex(
       (s) => s.includes('actions/cache/restore@') && s.includes('node_modules/.tmp'),
     );
