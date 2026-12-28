@@ -50,7 +50,7 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
 - `src/store` — Zustand store: design, derived model, selection, undo/redo
 - `src/persist` — IndexedDB (Dexie) storage
 - `src/ui` — React UI; `src/viewer` — lazy three.js preview
-- `src/shared` — code both `src/ui` and `src/viewer` import (`download.ts`, `drawingZoom.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`); imports nothing from the app (ADR-219)
+- `src/shared` — code both `src/ui` and `src/viewer` import (`download.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`); imports nothing from the app (ADR-219)
 - `src/android` — the Android app's touch and device layer, loaded only by `vite build --mode android` (ADR-322);
   `android/` — its Gradle project; `packages/android-bridge` — the only code that knows Capacitor. How to build and check:
   `docs/android/README.md`

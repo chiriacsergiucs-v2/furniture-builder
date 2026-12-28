@@ -85,35 +85,27 @@ export function DividerGrip(props: GripProps) {
 
 /** The same moves without dragging, in the web's arrow-key steps of 10 mm. */
 export function DividerButtons(props: {
-  design: Design;
   dividers: Divider[];
-  apply: (edit: Edit) => void;
+  run: (make: (design: Design) => Edit) => void;
 }) {
   return props.dividers.map((d) => (
-    <DividerRow
-      key={`${d.splitId}-${d.index}`}
-      design={props.design}
-      divider={d}
-      apply={props.apply}
-    />
+    <DividerRow key={`${d.splitId}-${d.index}`} divider={d} run={props.run} />
   ));
 }
 
 function DividerRow({
-  design,
   divider: d,
-  apply,
+  run,
 }: {
-  design: Design;
   divider: Divider;
-  apply: (edit: Edit) => void;
+  run: (make: (design: Design) => Edit) => void;
 }) {
   const styles = useStyles();
   const [presses, setPresses] = useState(0);
   const values = { i: d.index + 1, n: d.count };
   const move = (way: 1 | -1) => {
     setPresses((n) => n + 1);
-    apply(moveDivider(design, d, steppedSize(d, way)));
+    run((design) => moveDivider(design, d, steppedSize(d, way)));
   };
   const across = d.axis === 'x';
   const text = across

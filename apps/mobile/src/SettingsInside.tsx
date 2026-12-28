@@ -11,13 +11,16 @@ import { MAX_SHELVES } from '@furniture-builder/core/limits';
 import { spaceWording } from '@furniture-builder/core/spaceNames';
 import type { Design, Space } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
-import { useState } from 'react';
+import { buildModel } from '@furniture-builder/core/build';
+import { useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { Button } from './Button';
 import { Choice, Commit, Heading, Note } from './form';
 import { setBays, whole } from './pieceSettings';
 import { Fold, type Apply } from './SettingsFields';
 import { SpaceActions } from './SpaceActions';
+import type { Editor } from './editorParts';
+import { useAnnounce } from './useAnnounce';
 
 export function Bays({ design, round, apply }: { design: Design; round: number; apply: Apply }) {
   if (design.product.kind !== 'cabinet') return null;
@@ -98,6 +101,12 @@ export function Insides({ design, apply }: { design: Design; apply: Apply }) {
   ));
 }
 
+/** The drawing editor's space panel, saving through Settings. Nothing is selected on a drawing here. */
+function editorOf(design: Design, apply: Apply, note: (text: string) => void): Editor {
+  const run: Editor['run'] = (make) => apply(make(design));
+  return { design, run, set: run, note, select: () => {} };
+}
+
 function leaves(s: Space): Space[] {
   return s.kind === 'split' ? s.children.flatMap(leaves) : [s];
 }
@@ -105,6 +114,9 @@ function leaves(s: Space): Space[] {
 function Tree(props: { title: string; design: Design; root: Space; apply: Apply }) {
   const { design, root, apply } = props;
   const [chosen, setChosen] = useState<string>();
+  const [said, setSaid] = useState('');
+  useAnnounce(said);
+  const model = useMemo(() => buildModel(design), [design]);
   const list = leaves(root);
   const id = chosen && findInProduct(design.product, chosen) ? chosen : list[0]?.id;
   const label = (s: Space, n: number) => {
@@ -118,7 +130,8 @@ function Tree(props: { title: string; design: Design; root: Space; apply: Apply 
         list.map((s, n) => (
           <Button key={s.id} label={label(s, n)} on={s.id === id} onPress={() => setChosen(s.id)} />
         ))}
-      {id && <SpaceActions design={design} id={id} apply={apply} />}
+      {id && <SpaceActions edit={editorOf(design, apply, setSaid)} model={model} id={id} />}
+      {!!said && <Note>{said}</Note>}
     </>
   );
 }

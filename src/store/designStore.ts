@@ -1,3 +1,4 @@
+import { settleDesign } from '@furniture-builder/core/settleDesign';
 import { hasStagger, refreshStagger } from '@furniture-builder/core/stagger';
 import { kitBlocked, unlockKit } from '@furniture-builder/core/kit';
 import { turnModelItem } from '@furniture-builder/core/model3d';
@@ -125,7 +126,6 @@ import {
 import type { State, StoreHelpers } from './designState';
 
 import { keepLockedPieces } from '@furniture-builder/core/pieceLocks';
-import { settleDesign } from '@furniture-builder/core/settleDesign';
 import { variableActions } from './designVariables';
 
 import { runActions } from './designRunActions';

@@ -54,11 +54,22 @@ export function placed(place: string | null, what: string): string {
 
 /** What a space is, by kind (the crumb text, ADR-267). */
 export const KIND_LABEL: Record<SpaceKind, string> = {
-  empty: t('Empty'),
-  shelves: t('Shelves'),
-  drawers: t('Drawers'),
-  hanging: t('Hanging'),
-  split: t('Divided'),
+  // Read when shown, not when loaded: the native app switches language without a reload.
+  get empty() {
+    return t('Empty');
+  },
+  get shelves() {
+    return t('Shelves');
+  },
+  get drawers() {
+    return t('Drawers');
+  },
+  get hanging() {
+    return t('Hanging');
+  },
+  get split() {
+    return t('Divided');
+  },
 };
 
 /** What one space is, in words: its kind, or a closed cell (ADR-293). */
@@ -67,12 +78,24 @@ export const spaceKindLabel = (s: Space): string =>
 
 /** The whole piece, by product kind. */
 export const WHOLE_LABEL: Record<Product['kind'], string> = {
-  cabinet: t('Whole cabinet'),
-  desk: t('Whole desk'),
-  corner: t('Whole corner unit'),
-  panel: t('Whole panel'),
-  frame: t('Whole frame'),
-  panels: t('Whole panel set'),
+  get cabinet() {
+    return t('Whole cabinet');
+  },
+  get desk() {
+    return t('Whole desk');
+  },
+  get corner() {
+    return t('Whole corner unit');
+  },
+  get panel() {
+    return t('Whole panel');
+  },
+  get frame() {
+    return t('Whole frame');
+  },
+  get panels() {
+    return t('Whole panel set');
+  },
 };
 
 /** The name of a space on the path and in the tree: its place and kind ("Left: Drawers"). */

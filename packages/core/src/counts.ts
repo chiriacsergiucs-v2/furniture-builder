@@ -33,10 +33,10 @@ export const MAX_DIVIDERS = MAX_SPLIT_PARTS - 1;
 import { MAX_DRAWERS, MAX_SHELVES } from './limits';
 export { MAX_DRAWERS, MAX_SHELVES };
 
-const DIV: Record<'x' | 'y', { key: CountKey; label: string }> = {
-  x: { key: 'vdiv', label: t('Vertical dividers') },
-  y: { key: 'hdiv', label: t('Horizontal dividers') },
-};
+const divRow = (axis: 'x' | 'y'): { key: CountKey; label: string } =>
+  axis === 'x'
+    ? { key: 'vdiv', label: t('Vertical dividers') }
+    : { key: 'hdiv', label: t('Horizontal dividers') };
 
 /**
  * The space whose counts the card shows for a selection: the selected space, or for the whole piece (ADR-083 `null`)
@@ -58,7 +58,7 @@ export function countRows(prod: Product, id: string): CountRow[] {
   // Every row changes the selected space only (ADR-086): a bay's dividers divide that bay, never its parent.
   for (const axis of ['x', 'y'] as const)
     rows.push({
-      ...DIV[axis],
+      ...divRow(axis),
       value: s.kind === 'split' && s.axis === axis ? s.children.length - 1 : 0,
       min: 0,
       max: MAX_DIVIDERS,

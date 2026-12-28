@@ -8,7 +8,7 @@ import {
   zoomRect,
   zoomTo,
   type Shown,
-} from '../src/shared/drawingZoom';
+} from '@furniture-builder/core/drawingZoom';
 
 // ADR-322: zoom and pan of the 2D drawings by their viewBox.
 const base = { x: -100, y: -2200, w: 1400, h: 2400 };

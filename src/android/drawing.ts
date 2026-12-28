@@ -1,7 +1,7 @@
 import { tr } from '@furniture-builder/i18n';
 import { pathAt } from '@furniture-builder/core/selectPath';
 import { itemsAt } from '@furniture-builder/core/selection';
-import type { ViewRect } from '../shared/drawingZoom';
+import type { ViewRect } from '@furniture-builder/core/drawingZoom';
 import { selectionLabel } from '../ui/selectionLabel';
 import { useDesign } from '../store/designStore';
 import type { Under } from './away';

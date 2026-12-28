@@ -33,6 +33,8 @@ export function ProjectPlan(props: {
     ghost: (hit: Hit, from: At, to: At) => Pt[] | undefined;
     onDrop: (hit: Hit, from: At, to: At) => void;
   };
+  /** Where a previewed repair puts things (ADR-071), dashed. */
+  preview?: { id: string; box: { x: number; z: number; w: number; d: number } }[];
   /** Corners of a room being drawn. */
   draft?: readonly Pt[];
   /** The part of the room shown, when it must not follow what is drawn. */
@@ -204,6 +206,19 @@ export function ProjectPlan(props: {
               </SvgText>
             );
           })}
+        {props.preview?.map((p) => (
+          <Rect
+            key={`after-${p.id}`}
+            x={p.box.x}
+            y={p.box.z}
+            width={p.box.w}
+            height={p.box.d}
+            fill="none"
+            stroke={colours.warn}
+            strokeDasharray="6 4"
+            {...line}
+          />
+        ))}
         {ghost && (
           <Polygon
             points={points(ghost)}

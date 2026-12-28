@@ -33,10 +33,11 @@ export function ProjectEditor(props: {
   onBack: () => void;
 }) {
   const { styles } = useProjectTheme();
-  const [{ project, past }, setState] = useState<{ project: Project; past: Project[] }>({
-    project: props.initial,
-    past: [],
-  });
+  const [{ project, past, future }, setState] = useState<{
+    project: Project;
+    past: Project[];
+    future: Project[];
+  }>({ project: props.initial, past: [], future: [] });
   const [part, setPart] = useState<Part>('pieces');
   const [notice, setNotice] = useState<{ lines: string[]; error: boolean }>({
     lines: [],
@@ -47,11 +48,11 @@ export function ProjectEditor(props: {
 
   // The project as it was opened is kept as a version at its first change (ADR-123).
   const [keep] = useState(() => sessionVersions(phone.saveProjectVersion));
-  const save = (next: Project, earlier: Project[]) => {
+  const save = (next: Project, earlier: Project[], later: Project[] = []) => {
     if (!keep(props.initial))
       setNotice({ lines: [t('The version could not be saved on this device.')], error: true });
     phone.saveProject(next);
-    setState({ project: next, past: earlier });
+    setState({ project: next, past: earlier, future: later });
     props.onSaved();
   };
   /** False: the change was refused and nothing was saved. */
@@ -66,7 +67,16 @@ export function ProjectEditor(props: {
   };
   const undo = () => {
     setNotice({ lines: [], error: false });
-    save({ ...past.at(-1)!, updatedAt: new Date().toISOString() }, past.slice(0, -1));
+    save({ ...past.at(-1)!, updatedAt: new Date().toISOString() }, past.slice(0, -1), [
+      project,
+      ...future,
+    ]);
+  };
+  const redo = () => {
+    const [later, ...rest] = future;
+    if (!later) return;
+    setNotice({ lines: [], error: false });
+    save({ ...later, updatedAt: new Date().toISOString() }, [...past, project], rest);
   };
 
   const parts: [Part, string][] = [
@@ -83,6 +93,7 @@ export function ProjectEditor(props: {
       <View style={styles.bar}>
         <Button label={t('Back to the projects')} onPress={() => leave(props.onBack)} />
         <Button label={t('Undo')} disabled={!past.length} onPress={undo} />
+        <Button label={t('Redo')} disabled={!future.length} onPress={redo} />
       </View>
       <Text accessibilityRole="header" style={[styles.name, styles.bar]}>
         {tr(project.name)}

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { ViewRect, Zoom } from '../shared/drawingZoom';
-import { limitZoom, viewBoxOf, zoomRect } from '../shared/drawingZoom';
+import type { ViewRect, Zoom } from '@furniture-builder/core/drawingZoom';
+import { limitZoom, viewBoxOf, zoomRect } from '@furniture-builder/core/drawingZoom';
 
 /**
  * The Android app's touch layer (ADR-322) as the screens see it. In a browser `on` stays false and nothing here
