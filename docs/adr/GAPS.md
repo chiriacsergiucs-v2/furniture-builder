@@ -1392,10 +1392,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-309, N460, 2026-11-29
-- Missing: ADR-309 builds move, turn and scale of a picked node and a download of a new .glb; N539 (2026-12-09) adds delete, hide and recolour; N546 (2026-12-09) adds replace with a panel. Not built: store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
+- Missing: Delete, hide, recolour (N539) and replace with a panel (N546) are built. Not built: store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
 - Request: Can the 3d editor edit directly in gbl?
-- Questions: Which of delete/hide and recolour comes first? Should an edited model be stored and reused for a room?
-- Suggested pick: Delete or hide a mesh next (clears clutter from CAD scenes), then recolour; store and room link only on request (needs an ADR and a Dexie version).
+- Questions: Should an edited model be stored and reused for a room?
+- Suggested pick: Store and room link only on request (needs an ADR and a Dexie version).
 - Work: Medium
 - Impact: Medium
 - Necessity: Low-medium
@@ -1623,10 +1623,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-326 (N646)
-- Missing: a run on a device or emulator of anything since N650, including the 3D view, sheet layouts, share codes, import of projects, templates and library rows, and divider dragging (built in N652, covered by unit tests only). Needs an Android device or emulator: ask for a `native.yml` run and open the APK. Unbuilt inventory rows have their own gaps (G-769 to G-772)
+- Missing: A run on a physical device. `native.yml` passed on a branch, emulator steps included (https://github.com/chiriacsergiucs-v2/furniture-builder/actions/runs/52370208696); its one flow (open a design, change drawers and width, restart, cut list) does not use the 3D view, sheet layouts, share codes, import of projects, templates and library rows, or divider dragging (N652, unit tests only). Unbuilt inventory rows have their own gaps (G-769 to G-772)
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
-- Suggested pick: Device run first
+- Suggested pick: Physical device run first
 - Work: High
 - Impact: High
 - Necessity: Medium
