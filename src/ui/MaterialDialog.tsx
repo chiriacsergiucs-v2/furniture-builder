@@ -2,7 +2,7 @@ import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { boardChoices, projectBands } from '@furniture-builder/core/boards';
 import { bandKey } from '@furniture-builder/core/cutlist';
-import { buildModel } from '@furniture-builder/core/build';
+import { partRows } from '@furniture-builder/core/partRows';
 import {
   itemRoles,
   materialTargets,
@@ -68,24 +68,6 @@ const OWN = 'own';
 const PICKED = 'picked';
 /** The board picked from a seller in this dialog (N472); it joins the project when it is applied. */
 const SELLER = 'seller';
-
-/** Parts of a piece for the Part select: "Shelf (2)" when a label repeats. */
-function partRows(d: Design) {
-  const model = buildModel(d);
-  const mats = new Map(d.materials.map((m) => [m.id, m]));
-  const seen = new Map<string, number>();
-  return model.panels.map((p) => {
-    const n = (seen.get(p.label) ?? 0) + 1;
-    seen.set(p.label, n);
-    const m = mats.get(p.materialId);
-    const name = n > 1 ? `${tr(p.label)} (${n})` : tr(p.label);
-    return {
-      id: p.id,
-      label: m ? `${name} — ${t('{name}, {t} mm', { name: tr(m.name), t: m.thickness })}` : name,
-      materialId: p.materialId,
-    };
-  });
-}
 
 /**
  * One Material control (ADR-163), opened from the header bar everywhere: a board on one part, the item, the group

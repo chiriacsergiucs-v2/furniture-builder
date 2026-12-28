@@ -20,6 +20,7 @@ import type { FrontStyle, Handle } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { followSetting, setSetting, type Change } from './projectEdit';
 import { Choice, NumberField, useProjectTheme } from './projectFields';
+import { ProjectRules } from './ProjectRules';
 import { ProjectHistory } from './ProjectHistory';
 import { SaveAsTemplate } from './ProjectTemplates';
 
@@ -148,6 +149,7 @@ export function ProjectSettingsTab(props: { project: Project; change: (c: Change
           {said}
         </Text>
       )}
+      <ProjectRules project={project} change={change} />
       <SaveAsTemplate project={project} />
       <ProjectHistory project={project} change={change} />
     </>

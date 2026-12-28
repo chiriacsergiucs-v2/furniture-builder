@@ -20,6 +20,8 @@ import { planFrame, tapPoint, type PlanFrame } from './projectRoom';
 import { useProjectTheme } from './projectFields';
 
 export function ProjectPlan(props: {
+  /** Draw the clearance zones the model derived (ADR-073). */
+  zones?: boolean;
   room: Room | undefined;
   model: ProjectModel;
   selected?: string;
@@ -146,6 +148,33 @@ export function ProjectPlan(props: {
             {...line}
           />
         ))}
+        {props.zones &&
+          model.zones.map((z, i) => {
+            const fill =
+              z.severity === 'error'
+                ? colours.error
+                : z.severity === 'warning'
+                  ? colours.warn
+                  : colours.muted;
+            // Installation (ADR-205): the floor strip it lies on before it is tipped up.
+            const box = z.tipUp ? z.tipUp.strip : z.box;
+            return (
+              <Rect
+                key={`zone:${i}`}
+                x={box.x}
+                y={box.z}
+                width={box.w}
+                height={box.d}
+                fill={fill}
+                fillOpacity={0.2}
+                stroke={fill}
+                transform={
+                  box.yaw ? `rotate(${-box.yaw.deg} ${box.yaw.cx} ${box.yaw.cz})` : undefined
+                }
+                {...line}
+              />
+            );
+          })}
         {model.pieces.map((p, i) => (
           <SvgText
             key={p.item.id}

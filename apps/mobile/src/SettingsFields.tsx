@@ -1,6 +1,7 @@
 // ADR-326: the fields Settings is built from.
 import { t } from '@furniture-builder/i18n';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Alert } from 'react-native';
 import { Button } from './Button';
 import type { Edit } from './edit';
 import { Commit, Input, Note } from './form';
@@ -17,16 +18,37 @@ export function Mm(props: {
   round: number;
   apply: Apply;
   edit: (v: number) => Edit;
+  /** False for a count or an angle. */
+  mm?: boolean;
 }) {
   return (
     <Commit
       key={`${props.value}:${props.round}`}
-      label={`${props.label}, mm`}
+      label={props.mm === false ? props.label : `${props.label}, mm`}
       value={String(props.value)}
       number
       onCommit={(text) => props.apply(ranged(text, props.min, props.max, props.edit))}
     />
   );
+}
+
+/** A part of a long screen, opened on demand. */
+export function Fold({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button label={title} name={title} toggle on={open} onPress={() => setOpen(!open)} />
+      {open && children}
+    </>
+  );
+}
+
+/** A native confirm before something is removed. */
+export function confirmRemove(message: string, label: string, run: () => void) {
+  Alert.alert(message, undefined, [
+    { text: t('Cancel'), style: 'cancel' },
+    { text: label, style: 'destructive', onPress: run },
+  ]);
 }
 
 /** How many matches are listed; a longer list is narrowed by typing. */

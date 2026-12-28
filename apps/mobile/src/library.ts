@@ -758,6 +758,37 @@ export function createLibrary(open: () => Db) {
       }
     },
 
+    /** A stored picture (the web app's `images` row); undefined when absent or unreadable. */
+    imageRow(id: string): { type: string; bytes: ArrayBuffer } | undefined {
+      try {
+        const [stored] = database().getAllSync<{ doc: string }>(
+          "SELECT doc FROM backup_items WHERE tbl = 'images' AND key = ?",
+          id,
+        );
+        const row = stored && readRow(stored.doc);
+        return isObj(row) && !imageRowProblems(row).length
+          ? (row as unknown as { type: string; bytes: ArrayBuffer })
+          : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+
+    /** A new picture; one already stored is never written over. */
+    saveImageRow(row: { id: string; bytes: ArrayBuffer } & Record<string, unknown>): boolean {
+      try {
+        if (imageRowProblems(row).length) return false;
+        database().runSync(
+          "INSERT INTO backup_items (tbl, key, doc) VALUES ('images', ?, ?)",
+          row.id,
+          encodeRow(row),
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
     /** The decor list a backup brought; rows that cannot be read are left out and kept. */
     decors(): Decor[] {
       try {

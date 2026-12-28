@@ -39,6 +39,7 @@ import { ru_shell } from './shell';
 import { ru_surfaces } from './surfaces';
 import { ru_viewer } from './viewer';
 import { ru_wizard } from './wizard';
+import { ru_native_parity2 } from './native-parity2';
 
 export const ru = {
   ...ru_base,
@@ -57,6 +58,7 @@ export const ru = {
   ...ru_native_project,
   ...ru_native_project2,
   ...ru_native_parity5b,
+  ...ru_native_parity2,
   ...ru_nativeViewer,
   ...ru_catalog,
   ...ru_editors,

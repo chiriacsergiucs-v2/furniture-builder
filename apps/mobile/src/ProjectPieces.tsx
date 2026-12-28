@@ -31,6 +31,7 @@ import {
 } from './projectEdit';
 import { dragGhost, pieceDrop } from './planDrag';
 import { Choice, confirm, NameForm, NumberField, useProjectTheme } from './projectFields';
+import { ProjectPieceExtras } from './ProjectPieceExtras';
 import { ProjectPlan } from './ProjectPlan';
 import { PieceSettingRows } from './ProjectSettingsTab';
 
@@ -62,6 +63,7 @@ export function ProjectPieces(props: {
   const [placing, setPlacing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [snap, setSnap] = useState(true);
+  const [zones, setZones] = useState(false);
   const item = project.items.find((i) => i.id === selected);
   const add = (design: Design, libraryId?: string) => {
     const c = addPiece(project, design, libraryId);
@@ -72,6 +74,7 @@ export function ProjectPieces(props: {
   return (
     <>
       <ProjectPlan
+        zones={zones}
         room={project.room}
         model={model}
         selected={selected}
@@ -103,6 +106,7 @@ export function ProjectPieces(props: {
       <View style={styles.wrap}>
         <Button label={t('Add a piece')} on={adding} onPress={() => setAdding(!adding)} />
         <Button label={t('Snap')} toggle on={snap} onPress={() => setSnap(!snap)} />
+        <Button label={t('Clearances')} toggle on={zones} onPress={() => setZones(!zones)} />
       </View>
       {adding && <AddList onAdd={add} />}
       {!project.items.length && (
@@ -239,6 +243,7 @@ function Piece(props: {
         onSet={(quantity) => change(patchPiece(project, id, { quantity }))}
       />
       <PieceSettingRows project={project} item={item} change={change} />
+      <ProjectPieceExtras project={project} item={item} change={change} />
       <Choice
         label={t('Move by, mm')}
         value={step}

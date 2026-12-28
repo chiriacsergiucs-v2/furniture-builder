@@ -8,6 +8,7 @@ import { useId, useState } from 'react';
 import {
   MAX_ZONE_DEPTH,
   kneeSpan,
+  tidyZones,
   type ClearanceZone,
   type ItemZones,
   type ServiceSide,
@@ -82,20 +83,12 @@ function OptionalMm({
   );
 }
 
-/** Drop unset keys so an item with nothing set has no `zones` at all. */
-function tidy(z: ItemZones): ItemZones | undefined {
-  const out: ItemZones = {};
-  if (z.chairDepth !== undefined) out.chairDepth = z.chairDepth;
-  if (z.service) out.service = z.service.depth === undefined ? { side: z.service.side } : z.service;
-  if (z.lyingDown) out.lyingDown = true;
-  return Object.keys(out).length ? out : undefined;
-}
-
 /** The selected piece's clearance settings: chair space (desks), a service zone, how it is assembled. */
 export function ClearanceFields({ item }: { item: ProjectItem }) {
   const update = useDesign((s) => s.updateItem);
   const z = item.zones ?? {};
-  const set = (patch: Partial<ItemZones>) => update(item.id, { zones: tidy({ ...z, ...patch }) });
+  const set = (patch: Partial<ItemZones>) =>
+    update(item.id, { zones: tidyZones({ ...z, ...patch }) });
   const side: ServiceSide | 'none' = z.service?.side ?? 'none';
   const standsUp = !isWallHung(item.design) && item.placement?.kind !== 'above';
   return (

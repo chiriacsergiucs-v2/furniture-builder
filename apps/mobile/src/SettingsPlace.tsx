@@ -1,20 +1,30 @@
 // ADR-326: Settings of the open piece (ADR-080): construction, drawers, boards, lists and the fastener list.
 import {
   fastenerCounts,
+  fastenerEdgeOk,
   fastenerPerOk,
+  fastenerSpacingOk,
   JOINTS,
   type JointInfo,
 } from '@furniture-builder/core/fasteners';
 import { buildModel } from '@furniture-builder/core/build';
+import { unlockKit } from '@furniture-builder/core/kit';
 import type { CabinetParams } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
+import { Alert } from 'react-native';
+import { Button } from './Button';
+import { MaterialForm } from './MaterialForm';
+import { Bays, Insides } from './SettingsInside';
+import { FrameSettings, PanelSetSettings, PanelSettings } from './SettingsProducts';
+import { WarningLimits } from './SettingsRules';
+import { PieceVariables } from './SettingsVariables';
 import { phone } from './device';
 import type { Edit } from './edit';
-import { Choice, Commit, Heading, Note, Page, Status } from './form';
-import { patchCabinet, whole } from './pieceSettings';
+import { Choice, Commit, Heading, Line, Note, Page, Status } from './form';
+import { checked, hardwareChosen, patchCabinet, whole } from './pieceSettings';
 import { Boards } from './SettingsBoards';
-import { Mm } from './SettingsFields';
+import { Fold, Mm } from './SettingsFields';
 import { CornerSettings, DeskSettings, Drawers, Mounting } from './SettingsKinds';
 import type { PlaceProps } from './places';
 import { fastenerOf, saveFastener } from './savedData';
@@ -54,7 +64,17 @@ export function PieceSettings({ design, update }: Pick<PlaceProps, 'design' | 'u
     if (JSON.stringify(edit.design) !== JSON.stringify(design)) update(edit.design);
   };
   const p = design.product.kind === 'cabinet' ? design.product.params : undefined;
-  const kind = design.product.kind;
+  const kit = design.catalog?.kit;
+  const origin = design.catalog?.origin;
+  const unlock = () =>
+    Alert.alert(
+      t('Unlock this kit? The piece becomes a normal design. You can undo this.'),
+      undefined,
+      [
+        { text: t('Cancel'), style: 'cancel' },
+        { text: t('Unlock'), onPress: () => apply(checked(design, unlockKit(design))) },
+      ],
+    );
 
   const set = (patch: Partial<CabinetParams>) => apply(patchCabinet(design, patch));
   const number = (
@@ -81,6 +101,31 @@ export function PieceSettings({ design, update }: Pick<PlaceProps, 'design' | 'u
   return (
     <>
       <Status text={errors.join('. ') || undefined} error />
+      {origin && (
+        <Note>
+          {t('Based on {name} (catalog revision {revision})', {
+            name: `${origin.brand ? `${origin.brand} ` : ''}${tr(origin.productName)}`,
+            revision: origin.revision,
+          })}
+        </Note>
+      )}
+      {design.catalog?.hardwareToChoose && (
+        <>
+          <Line>
+            {t('To choose from a datasheet: {list}.', {
+              list: tr(design.catalog.hardwareToChoose),
+            })}
+          </Line>
+          <Button label={t('Chosen')} onPress={() => apply(hardwareChosen(design))} />
+        </>
+      )}
+      {kit && (
+        <>
+          <Line>{t('Kit: {name}', { name: tr(origin?.productName ?? design.name) })}</Line>
+          <Note>{t('Size and boards can be changed. Unlock all edits to change the rest.')}</Note>
+          <Button label={t('Unlock all edits')} onPress={unlock} />
+        </>
+      )}
       {p ? (
         <>
           {p.topKind !== 'none' && (
@@ -104,6 +149,17 @@ export function PieceSettings({ design, update }: Pick<PlaceProps, 'design' | 'u
             ]}
             onChange={(topKind) => set({ topKind })}
           />
+          {(p.topKind ?? 'panel') === 'panel' && (
+            <Choice<1 | 2>
+              label={t('Top layers')}
+              value={p.topLayers ?? 1}
+              options={[
+                { value: 1, label: t('Single') },
+                { value: 2, label: t('Doubled') },
+              ]}
+              onChange={(topLayers) => set({ topLayers })}
+            />
+          )}
           {p.topKind === 'rails' &&
             number('railDepth', t('Rail depth'), p.railDepth ?? 100, 30, 300)}
           <Choice<'between' | 'under' | 'none'>
@@ -164,30 +220,45 @@ export function PieceSettings({ design, update }: Pick<PlaceProps, 'design' | 'u
           )}
           {number('pinRowSetback', t('Pin rows from edges'), p.pinRowSetback ?? 37, 20, 100)}
         </>
-      ) : (
-        kind !== 'desk' &&
-        kind !== 'corner' && (
-          <Note>{t('Construction settings of this kind of piece are in the web app.')}</Note>
-        )
-      )}
+      ) : null}
+      <FrameSettings {...fields} />
+      <PanelSettings {...fields} />
+      <PanelSetSettings {...fields} />
+      <Bays {...fields} />
       <Mounting {...fields} />
       <DeskSettings {...fields} />
       <CornerSettings {...fields} />
+      <Insides design={design} apply={apply} />
       <Drawers {...fields} />
       <Boards {...fields} />
+      <Fold title={t('Material by part')}>
+        <MaterialForm design={design} apply={apply} />
+      </Fold>
+      <PieceVariables design={design} apply={apply} />
+      <WarningLimits {...fields} />
     </>
   );
 }
 
 function Fastener({ joint, count }: { joint: JointInfo; count: number }) {
   const [saved, setSaved] = useState(() => fastenerOf(phone, joint.id));
-  const [failed, setFailed] = useState(false);
-  const save = (name: string, per: number) => {
-    const ok = (!name.trim() || fastenerPerOk(per)) && saveFastener(phone, joint.id, name, per);
-    setFailed(!ok);
-    if (ok) setSaved(fastenerOf(phone, joint.id));
+  const [failed, setFailed] = useState<string>();
+  const back = joint.id === 'back-fixing';
+  const drills = joint.id === 'carcass-joint' || back;
+  const save = (name: string, per: number, edge = saved?.edge, spacing = saved?.spacing) => {
+    const bad = !!name.trim() && !fastenerPerOk(per);
+    if (bad) return setFailed(t('Whole number, 1 or more. Not saved until it is.'));
+    if (edge !== undefined && !fastenerEdgeOk(edge))
+      return setFailed(t('Whole number from 0 to 5000. Not saved until it is.'));
+    if (spacing !== undefined && !fastenerSpacingOk(spacing))
+      return setFailed(t('Whole number from 1 to 5000. Not saved until it is.'));
+    if (!saveFastener(phone, joint.id, name, per, { edge, spacing }))
+      return setFailed(t('The fastener could not be saved on this device.'));
+    setFailed(undefined);
+    setSaved(fastenerOf(phone, joint.id));
   };
   const title = tr(joint.title);
+  const distance = (text: string) => (text.trim() ? whole(text) : undefined);
   return (
     <>
       <Note>{`${title}: ${count}`}</Note>
@@ -206,10 +277,43 @@ function Fastener({ joint, count }: { joint: JointInfo; count: number }) {
           onCommit={(text) => save(saved.name, whole(text))}
         />
       )}
-      <Status
-        text={failed ? t('The fastener could not be saved on this device.') : undefined}
-        error
-      />
+      {saved && drills && (
+        <>
+          <Commit
+            key={`edge:${saved.edge}`}
+            label={back ? t('In from each edge (mm)') : t('From each end (mm)')}
+            value={saved.edge === undefined ? '' : String(saved.edge)}
+            number
+            onCommit={(text) => save(saved.name, saved.per, distance(text))}
+          />
+          <Note>
+            {back
+              ? t(
+                  'Guidance: with your fastener named and both distances typed, Parts shows drilling positions round each back from your values. No diameter, depth or screw is given.',
+                )
+              : t(
+                  'Guidance: with your fastener named and this typed, Parts shows drilling positions from your values. No diameter, depth or screw is given.',
+                )}
+          </Note>
+        </>
+      )}
+      {saved && back && (
+        <>
+          <Commit
+            key={`spacing:${saved.spacing}`}
+            label={t('Largest spacing (mm)')}
+            value={saved.spacing === undefined ? '' : String(saved.spacing)}
+            number
+            onCommit={(text) => save(saved.name, saved.per, saved.edge, distance(text))}
+          />
+          <Note>
+            {t(
+              'A fixing at each corner, the ones between no more than this apart. Positions only; your count per back is what the shopping list buys.',
+            )}
+          </Note>
+        </>
+      )}
+      <Status text={failed} error />
     </>
   );
 }

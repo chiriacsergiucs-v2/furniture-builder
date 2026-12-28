@@ -36,8 +36,9 @@ import { Diagnostics } from './Diagnostics';
 import { useUnsaved } from './leaveGuard';
 import { dragGhost, featureDrop, wallDrop } from './planDrag';
 import { editRoom, setRoom, type Change } from './projectEdit';
-import { Choice, confirm, Field, NumberField, useProjectTheme } from './projectFields';
+import { Choice, confirm, Field, NumberField, useProjectTheme, SaveField } from './projectFields';
 import { ProjectPlan } from './ProjectPlan';
+import { Fold } from './SettingsFields';
 import { newFeature, planFrame } from './projectRoom';
 
 export function ProjectRoom(props: {
@@ -284,6 +285,7 @@ export function ProjectRoom(props: {
               />
             ))}
           </View>
+          <OutletDistances room={room} save={save} />
           <Button
             label={t('Remove the room')}
             onPress={() =>
@@ -525,5 +527,45 @@ function ShapeForm(props: {
         </Text>
       ))}
     </>
+  );
+}
+
+/** ADR-100: the person's own outlet distances; an empty field means no check. */
+function OutletDistances({ room, save }: { room: Room; save: (next: Room) => boolean }) {
+  const rows = [
+    ['sink', t('Outlet to a sink')],
+    ['hob', t('Outlet to a hob')],
+    ['pipe', t('Outlet to a pipe')],
+  ] as const;
+  const set = (key: 'sink' | 'hob' | 'pipe', value: number | undefined) => {
+    const next = { ...room.outletDistances, [key]: value };
+    if (value === undefined) delete next[key];
+    const { outletDistances: _old, ...rest } = room;
+    void _old;
+    save(Object.keys(next).length ? { ...rest, outletDistances: next } : rest);
+  };
+  return (
+    <Fold title={t('Outlet distances (your rule)')}>
+      {rows.map(([key, label]) => {
+        const value = room.outletDistances?.[key];
+        return (
+          <SaveField
+            key={key}
+            label={label}
+            of={t('Room')}
+            numeric
+            value={value === undefined ? '' : String(value)}
+            placeholder={t('No check')}
+            problem={t('Whole number, 1 or more. Not saved until it is.')}
+            onSave={(text) => {
+              const n = Number(text);
+              if (text && !(Number.isInteger(n) && n >= 1)) return false;
+              set(key, text ? n : undefined);
+              return true;
+            }}
+          />
+        );
+      })}
+    </Fold>
   );
 }

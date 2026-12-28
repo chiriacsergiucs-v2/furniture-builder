@@ -72,6 +72,8 @@ export function saveFastener(
   joint: JointType,
   name: string,
   per: number,
+  /** Given: the drilling distances (absent ones are cleared). Not given: the stored ones are kept. */
+  distances?: { edge?: number; spacing?: number },
 ): boolean {
   const id = `fastener:${joint}`;
   const stored = fastenerOf(store, joint);
@@ -89,7 +91,7 @@ export function saveFastener(
   if (unreadable) return false;
   const text = name.trim();
   if (!text) return store.removePrice(id);
-  const choice = { ...stored, joint, name: text, per };
+  const choice = { ...stored, joint, name: text, per, ...distances };
   if (!validFastenerChoice(choice)) return false;
   const { edge, spacing } = choice;
   return store.savePrices([
