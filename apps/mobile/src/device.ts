@@ -1,6 +1,6 @@
-// ADR-326: the phone modules behind the pure ones: the SQLite database and the file picker.
+// ADR-326: the phone modules behind the pure ones: the SQLite database and the file and folder pickers.
 import { getDocumentAsync } from 'expo-document-picker';
-import { File } from 'expo-file-system';
+import { Directory, File } from 'expo-file-system';
 import { openDatabaseSync } from 'expo-sqlite';
 import { MAX_BACKUP_BYTES } from '@furniture-builder/core/backup';
 import { createLibrary } from './library';
@@ -29,4 +29,43 @@ export async function pickBackup(): Promise<Picked> {
       // The system clears its cache itself.
     }
   }
+}
+
+/**
+ * Writes the backup as a new file in a folder the person chooses, and gives the file's name; null when they cancel.
+ * Never overwrites: iOS refuses a taken name, so a number is added; Android's folder access adds its own.
+ */
+export async function saveBackup(name: string, bytes: Uint8Array): Promise<string | null> {
+  let folder: Directory;
+  try {
+    folder = await Directory.pickDirectoryAsync();
+  } catch (e) {
+    // Both platforms reject a cancelled picker with a message that says so.
+    if (e instanceof Error && /cancell?ed/i.test(e.message)) return null;
+    throw e;
+  }
+  let wanted = name;
+  let file: File | undefined;
+  for (let n = 2; !file; n++) {
+    try {
+      file = folder.createFile(wanted, 'application/zip');
+    } catch (e) {
+      if (n > 20) throw e;
+      wanted = name.replace(/\.zip$/, `-${n}.zip`);
+    }
+  }
+  try {
+    await file.write(bytes);
+  } catch (e) {
+    // A half-written backup must not look like one. It is the file made just above.
+    try {
+      file.delete();
+    } catch {
+      // The failure is reported anyway.
+    }
+    throw e;
+  }
+  // Android may have renamed it. Its address ends with the name in some folders only, after a `:` at the top.
+  const real = file.name.split(':').at(-1)!;
+  return real.startsWith('furniture-builder-backup-') && real.endsWith('.zip') ? real : wanted;
 }

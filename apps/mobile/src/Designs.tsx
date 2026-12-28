@@ -132,9 +132,10 @@ const DesignRow = memo(function DesignRow(props: {
 export function Designs(props: {
   saved: Design[];
   deleted: Deleted[];
-  /** A backup is being imported. */
-  importing: boolean;
+  /** The backup action that is running. */
+  busy: 'import' | 'export' | undefined;
   onImport: () => void;
+  onExport: () => void;
   onRename: (design: Design, name: string) => void;
   onDelete: (design: Design) => void;
   onRestore: (item: Deleted) => void;
@@ -185,9 +186,14 @@ export function Designs(props: {
       ))}
       <View style={styles.section}>
         <Button
-          label={props.importing ? t('Importing…') : t('Import a backup .zip')}
-          disabled={props.importing}
+          label={props.busy === 'import' ? t('Importing…') : t('Import a backup .zip')}
+          disabled={!!props.busy}
           onPress={props.onImport}
+        />
+        <Button
+          label={props.busy === 'export' ? t('Saving…') : t('Save a backup .zip')}
+          disabled={!!props.busy}
+          onPress={props.onExport}
         />
       </View>
       <Text accessibilityRole="header" style={styles.head}>

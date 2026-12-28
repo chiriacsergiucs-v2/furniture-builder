@@ -20,9 +20,10 @@ import type { Design } from '@furniture-builder/core/types';
 import { CutList } from './CutList';
 import { Button } from './Button';
 import { Designs } from './Designs';
-import { phone, pickBackup } from './device';
+import { phone, pickBackup, saveBackup } from './device';
 import { Drawing } from './Drawing';
 import { rename, type Edit } from './edit';
+import { exportBackup } from './exportBackup';
 import { planImport } from './importBackup';
 import { copyOf, type Deleted } from './library';
 import type { Problem } from './SizeFields';
@@ -56,8 +57,9 @@ export function App() {
   // Nothing is drawn until the stored language's dictionary is loaded.
   const [lang, setShownLang] = useState<Lang>();
   const [notice, setNotice] = useState<string[]>([]);
-  const importing = useRef(false);
-  const [busy, setBusy] = useState(false);
+  // One backup action at a time: the ref refuses a second tap, the state shows which is running.
+  const working = useRef(false);
+  const [busy, setBusy] = useState<'import' | 'export'>();
   // The open design and the states before it, newest last (undo).
   const [open, setOpen] = useState<{ design: Design; past: Design[] }>(() => ({
     design: library.designs[0] ?? fromTemplate('sideboard'),
@@ -167,9 +169,9 @@ export function App() {
     );
   };
   const importBackup = async () => {
-    if (importing.current) return;
-    importing.current = true;
-    setBusy(true);
+    if (working.current) return;
+    working.current = true;
+    setBusy('import');
     setNotice([]);
     try {
       const picked = await pickBackup();
@@ -196,8 +198,25 @@ export function App() {
     } catch {
       setNotice([t('The backup could not be imported. Nothing was changed.')]);
     } finally {
-      importing.current = false;
-      setBusy(false);
+      working.current = false;
+      setBusy(undefined);
+    }
+  };
+  const saveToFolder = async () => {
+    if (working.current) return;
+    working.current = true;
+    setBusy('export');
+    setNotice([]);
+    try {
+      const backup = exportBackup(phone.exportRows());
+      if (!backup.items) return setNotice([t('There is nothing to back up yet.')]);
+      const name = await saveBackup(backup.name, backup.bytes);
+      if (name) setNotice([t('Backup saved: {name}', { name })]);
+    } catch {
+      setNotice([t('The backup could not be saved.')]);
+    } finally {
+      working.current = false;
+      setBusy(undefined);
     }
   };
 
@@ -232,8 +251,9 @@ export function App() {
               deleted={library.deleted}
               unreadable={library.unreadable}
               current={design.id}
-              importing={busy}
+              busy={busy}
               onImport={() => void importBackup()}
+              onExport={() => void saveToFolder()}
               onRename={renameDesign}
               onDelete={deleteDesign}
               onRestore={restoreDesign}
