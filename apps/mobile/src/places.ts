@@ -38,6 +38,7 @@ const ONLINE: Place[] = [
 ];
 
 export const PLACES: Place[] = [
+  { id: 'projects', title: () => t('Projects'), Screen: lazy(() => import('./Projects')) },
   { id: 'wizard', title: () => t('New piece'), Screen: lazy(() => import('./Wizard')) },
   { id: 'catalog', title: () => t('Catalog'), Screen: lazy(() => import('./CatalogScreen')) },
   {

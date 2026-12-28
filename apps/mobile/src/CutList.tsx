@@ -63,7 +63,7 @@ export function CutList({ design }: { design: Design }) {
   );
 }
 
-/** An imported project's combined lists, as the web app's: parts already owned are not cut. Read only. */
+/** A project's combined lists, as the web app's: parts already owned are not cut. */
 export function ProjectCutList({ project }: { project: Project }) {
   const view = useMemo(() => {
     const built = buildProjectModel(project);
@@ -86,12 +86,7 @@ export function ProjectCutList({ project }: { project: Project }) {
       owned: owned.reduce((n, e) => n + e.owned, 0),
     };
   }, [project]);
-  return (
-    <Lists
-      {...view}
-      blockedText={t('This project has errors. Fix them in the web app before cutting.')}
-    />
-  );
+  return <Lists {...view} blockedText={t('This project has errors. Fix them before cutting.')} />;
 }
 
 function Lists({

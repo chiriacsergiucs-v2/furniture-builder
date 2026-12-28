@@ -1,0 +1,414 @@
+// The room of a project (ADR-326): a ready shape or walls typed one by one, each wall's length and place, and doors,
+// windows, obstacles, pipes and outlets. Every wall rule is the shared room code's (ADR-059, ADR-308).
+import { t, tr } from '@furniture-builder/i18n';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import type { Project } from '@furniture-builder/core/projectDoc';
+import type { ProjectModel } from '@furniture-builder/core/projectModel';
+import {
+  checkRoomSizes,
+  DEFAULT_ROOM_HEIGHT,
+  keepWallFinishes,
+  outlineIssues,
+  setWallLength,
+  shapeOutline,
+  suggestRoomSize,
+  wallLength,
+  type Room,
+  type RoomFeature,
+  type RoomShape,
+  type ShapeSizes,
+} from '@furniture-builder/core/room';
+import {
+  canMergeWalls,
+  mergeWalls,
+  moveWall,
+  splitWall,
+  walkOutline,
+} from '@furniture-builder/core/roomEdit';
+import { Button } from './Button';
+import { Diagnostics } from './Diagnostics';
+import { editRoom, setRoom, type Change } from './projectEdit';
+import { Choice, confirm, Field, NumberField, useProjectTheme } from './projectFields';
+import { ProjectPlan } from './ProjectPlan';
+import { newFeature } from './projectRoom';
+
+export function ProjectRoom(props: {
+  project: Project;
+  model: ProjectModel;
+  change: (c: Change) => boolean;
+}) {
+  const { styles } = useProjectTheme();
+  const { project, model, change } = props;
+  const room = project.room;
+  const save = (next: Room) => change(setRoom(project, next));
+  const feature = (id: string, patch: Partial<RoomFeature>) =>
+    save({
+      ...room!,
+      features: room!.features.map((f) => (f.id === id ? { ...f, ...patch } : f)),
+    });
+  const addNames: [RoomFeature['kind'], string][] = [
+    ['door', t('Add door')],
+    ['window', t('Add window')],
+    ['obstacle', t('Add obstacle')],
+    ['pipe', t('Add pipe')],
+    ['outlet', t('Add outlet')],
+  ];
+  const removeNames: Record<RoomFeature['kind'], string> = {
+    door: t('Remove door'),
+    window: t('Remove window'),
+    obstacle: t('Remove obstacle'),
+    pipe: t('Remove pipe'),
+    outlet: t('Remove outlet'),
+  };
+  return (
+    <>
+      <ProjectPlan room={room} model={model} />
+      <ShapeForm project={project} model={model} onSave={save} />
+      {room && (
+        <>
+          <NumberField
+            label={t('Room height')}
+            value={room.height}
+            onSet={(height) => save({ ...room, height })}
+          />
+          {outlineIssues(room.outline).map((m) => (
+            <Text key={m} style={styles.warning}>
+              {m}
+            </Text>
+          ))}
+          <Text accessibilityRole="header" style={styles.head}>
+            {t('Walls')}
+          </Text>
+          {room.outline.map((_, i) => (
+            <Wall key={i} project={project} room={room} index={i} change={change} />
+          ))}
+          <Text accessibilityRole="header" style={styles.head}>
+            {t('Doors, windows, obstacles, pipes and outlets')}
+          </Text>
+          {room.features.map((f) => (
+            <View key={f.id} style={styles.card}>
+              <Text style={styles.name}>{tr(f.label)}</Text>
+              <Choice
+                label={t('On')}
+                value={f.wall === null ? 'floor' : String(f.wall)}
+                onChange={(v) =>
+                  feature(f.id, v === 'floor' ? { wall: null, x: 0, z: 0 } : { wall: Number(v) })
+                }
+                options={[
+                  ...room.outline.map((_, i) => ({
+                    value: String(i),
+                    label: t('Wall {n}', { n: i + 1 }),
+                  })),
+                  ...(f.kind === 'obstacle' ? [{ value: 'floor', label: t('Free-standing') }] : []),
+                ]}
+              />
+              <View style={styles.wrap}>
+                {f.wall === null ? (
+                  <>
+                    <NumberField
+                      label={t('From left')}
+                      value={f.x ?? 0}
+                      onSet={(x) => feature(f.id, { x })}
+                    />
+                    <NumberField
+                      label={t('From back')}
+                      value={f.z ?? 0}
+                      onSet={(z) => feature(f.id, { z })}
+                    />
+                  </>
+                ) : (
+                  <NumberField
+                    label={t("From the wall's start")}
+                    value={f.from}
+                    onSet={(from) => feature(f.id, { from })}
+                  />
+                )}
+                <NumberField
+                  label={t('Width')}
+                  value={f.width}
+                  onSet={(width) => feature(f.id, { width })}
+                />
+                {f.kind !== 'door' && (
+                  <NumberField
+                    label={f.kind === 'window' ? t('Sill height') : t('Bottom above floor')}
+                    value={f.sill}
+                    onSet={(sill) => feature(f.id, { sill })}
+                  />
+                )}
+                <NumberField
+                  label={t('Height')}
+                  value={f.height}
+                  onSet={(height) => feature(f.id, { height })}
+                />
+                {f.kind === 'obstacle' && (
+                  <NumberField
+                    label={t('Comes out')}
+                    value={f.depth}
+                    onSet={(depth) => feature(f.id, { depth })}
+                  />
+                )}
+              </View>
+              <Button
+                label={removeNames[f.kind]}
+                name={`${removeNames[f.kind]}: ${tr(f.label)}`}
+                onPress={() =>
+                  save({ ...room, features: room.features.filter((x) => x.id !== f.id) })
+                }
+              />
+            </View>
+          ))}
+          <View style={styles.wrap}>
+            {addNames.map(([kind, label]) => (
+              <Button
+                key={kind}
+                label={label}
+                onPress={() =>
+                  save({ ...room, features: [...room.features, newFeature(room, kind)] })
+                }
+              />
+            ))}
+          </View>
+          <Button
+            label={t('Remove the room')}
+            onPress={() =>
+              confirm(t('Remove the room? The pieces stay.'), t('Remove'), () =>
+                change(setRoom(project, undefined)),
+              )
+            }
+          />
+        </>
+      )}
+      <Diagnostics model={{ ...model.model, diagnostics: model.diagnostics }} />
+    </>
+  );
+}
+
+function Wall(props: {
+  project: Project;
+  room: Room;
+  index: number;
+  change: (c: Change) => boolean;
+}) {
+  const { styles } = useProjectTheme();
+  const { project, room, index: i, change } = props;
+  const [at, setAt] = useState('');
+  const len = wallLength(room, i);
+  const n = i + 1;
+  const moves: [string, number][] = [
+    [t('In {mm}', { mm: 10 }), 10],
+    [t('Out {mm}', { mm: 10 }), -10],
+    [t('In {mm}', { mm: 100 }), 100],
+    [t('Out {mm}', { mm: 100 }), -100],
+  ];
+  return (
+    <View style={styles.card}>
+      <Text style={styles.name}>{t('Wall {n}, {len} mm', { n, len })}</Text>
+      <NumberField
+        label={t('Wall {n} length', { n })}
+        value={len}
+        onSet={(v) =>
+          v > 0
+            ? change(setRoom(project, setWallLength(room, i, v)))
+            : change({
+                ok: false,
+                errors: [t('Wall {n} must be a whole number of mm above 0.', { n })],
+              })
+        }
+      />
+      <View style={styles.wrap}>
+        {moves.map(([label, delta]) => (
+          <Button
+            key={label}
+            label={label}
+            name={t('Move wall {n}: {how} mm', { n, how: label })}
+            onPress={() => change(editRoom(project, moveWall(room, i, delta)))}
+          />
+        ))}
+      </View>
+      <View style={styles.wrap}>
+        <Field label={t('Split at, mm')} value={at} onChange={setAt} numeric />
+        <Button
+          label={t('Split the wall')}
+          name={t('Split wall {n}', { n })}
+          onPress={() => {
+            if (change(editRoom(project, splitWall(room, i, Number(at.trim()))))) setAt('');
+          }}
+        />
+        {canMergeWalls(room, i) && (
+          <Button
+            label={t('Join with the next wall')}
+            name={t('Join wall {n} with the next wall', { n })}
+            onPress={() => change(editRoom(project, mergeWalls(room, i)))}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** A new outline: a ready shape and its sizes, or walls typed one by one as measured with a tape. */
+function ShapeForm(props: {
+  project: Project;
+  model: ProjectModel;
+  onSave: (room: Room) => boolean;
+}) {
+  const { styles } = useProjectTheme();
+  const room = props.project.room;
+  const [open, setOpen] = useState<'shape' | 'walls'>();
+  const [shape, setShape] = useState<RoomShape>(room?.shape?.kind ?? 'rectangle');
+  const [sizes, setSizes] = useState<Record<keyof ShapeSizes, string>>(() => {
+    const s = room?.shape?.sizes ?? suggestRoomSize(props.model.pieces);
+    return {
+      width: String(s.width),
+      depth: String(s.depth),
+      cutWidth: String(s.cutWidth),
+      cutDepth: String(s.cutDepth),
+      offset: String(s.offset),
+    };
+  });
+  const [steps, setSteps] = useState<{ length: string; turn: 'left' | 'right' }[]>(() =>
+    [1, 2, 3].map(() => ({ length: '', turn: 'right' })),
+  );
+  const [problems, setProblems] = useState<string[]>([]);
+
+  const make = (next: Pick<Room, 'outline' | 'shape'>) => {
+    const ok = props.onSave({
+      height: room?.height ?? DEFAULT_ROOM_HEIGHT,
+      features: room?.features ?? [],
+      ...next,
+      ...keepWallFinishes(room?.walls, next.outline),
+    });
+    if (ok) setOpen(undefined);
+  };
+  const fromShape = () => {
+    const s: ShapeSizes = {
+      width: Number(sizes.width),
+      depth: Number(sizes.depth),
+      cutWidth: Number(sizes.cutWidth),
+      cutDepth: Number(sizes.cutDepth),
+      offset: Number(sizes.offset),
+    };
+    const bad = checkRoomSizes(shape, s, room?.height ?? DEFAULT_ROOM_HEIGHT);
+    setProblems(bad.map((d) => d.message));
+    if (!bad.length) make({ outline: shapeOutline(shape, s), shape: { kind: shape, sizes: s } });
+  };
+  const fromWalls = () => {
+    const { outline, issues } = walkOutline(
+      steps.map((x) => ({ length: Number(x.length.trim()), turn: x.turn })),
+    );
+    setProblems(issues);
+    if (!issues.length) make({ outline });
+  };
+  const keys: [keyof ShapeSizes, string][] = [
+    ['width', t('Width')],
+    ['depth', t('Depth')],
+    ...(shape === 'rectangle'
+      ? []
+      : ([
+          ['cutWidth', t('Cut width')],
+          ['cutDepth', t('Cut depth')],
+        ] as [keyof ShapeSizes, string][])),
+    ...(shape === 'u-shape' || shape === 'alcove'
+      ? ([['offset', t('Cut offset')]] as [keyof ShapeSizes, string][])
+      : []),
+  ];
+  return (
+    <>
+      <View style={styles.wrap}>
+        {(
+          [
+            ['shape', t('Shape and sizes')],
+            ['walls', t('Type the walls')],
+          ] as const
+        ).map(([id, label]) => (
+          <Button
+            key={id}
+            label={label}
+            on={open === id}
+            onPress={() => {
+              setProblems([]);
+              setOpen(open === id ? undefined : id);
+            }}
+          />
+        ))}
+      </View>
+      {open === 'shape' && (
+        <View style={styles.card}>
+          <Choice<RoomShape>
+            label={t('Shape')}
+            value={shape}
+            onChange={setShape}
+            options={[
+              { value: 'rectangle', label: t('Rectangle') },
+              { value: 'l-shape', label: t('L-shape') },
+              { value: 'u-shape', label: t('U-shape') },
+              { value: 'alcove', label: t('Alcove') },
+            ]}
+          />
+          <View style={styles.wrap}>
+            {keys.map(([k, label]) => (
+              <Field
+                key={k}
+                label={label}
+                value={sizes[k]}
+                onChange={(v) => setSizes({ ...sizes, [k]: v })}
+                numeric
+              />
+            ))}
+          </View>
+          <Button label={t('Make the room')} onPress={fromShape} />
+        </View>
+      )}
+      {open === 'walls' && (
+        <View style={styles.card}>
+          <Text style={styles.note}>
+            {t(
+              'Walk the walls in order and type each length, with the turn at its end. The wall that closes the room is worked out.',
+            )}
+          </Text>
+          {steps.map((x, i) => {
+            const set = (patch: Partial<typeof x>) =>
+              setSteps(steps.map((s, k) => (k === i ? { ...s, ...patch } : s)));
+            return (
+              <View key={i} style={styles.wrap}>
+                <Field
+                  label={t('Wall {n} length', { n: i + 1 })}
+                  value={x.length}
+                  onChange={(length) => set({ length })}
+                  numeric
+                />
+                <Choice
+                  label={t('Turn after wall {n}', { n: i + 1 })}
+                  value={x.turn}
+                  onChange={(turn) => set({ turn })}
+                  options={[
+                    { value: 'left', label: t('Left') },
+                    { value: 'right', label: t('Right') },
+                  ]}
+                />
+              </View>
+            );
+          })}
+          <View style={styles.wrap}>
+            <Button
+              label={t('Add a wall')}
+              onPress={() => setSteps([...steps, { length: '', turn: 'right' }])}
+            />
+            <Button
+              label={t('Remove the last wall')}
+              disabled={steps.length <= 3}
+              onPress={() => setSteps(steps.slice(0, -1))}
+            />
+            <Button label={t('Make the room')} onPress={fromWalls} />
+          </View>
+        </View>
+      )}
+      {problems.map((m) => (
+        <Text key={m} accessibilityRole="alert" style={styles.error}>
+          {m}
+        </Text>
+      ))}
+    </>
+  );
+}

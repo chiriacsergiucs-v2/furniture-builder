@@ -1,0 +1,108 @@
+// One open project (ADR-326): its pieces, room, fill and cut list. Every change goes through `commit`, is saved at once
+// and can be undone while the project is open. The model is the shared one (ADR-004).
+import { t, tr } from '@furniture-builder/i18n';
+import { useMemo, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import type { Project } from '@furniture-builder/core/projectDoc';
+import { buildProjectModel } from '@furniture-builder/core/projectModel';
+import { Button } from './Button';
+import { ProjectCutList } from './CutList';
+import { phone } from './device';
+import { addMix, type Change } from './projectEdit';
+import { useProjectTheme } from './projectFields';
+import { RoomFill } from './ProjectFill';
+import { ProjectPieces } from './ProjectPieces';
+import { ProjectRoom } from './ProjectRoom';
+import { useAnnounce } from './useAnnounce';
+
+/** Undo steps kept while the project is open. */
+const HISTORY = 50;
+
+type Part = 'pieces' | 'room' | 'fill' | 'cutlist';
+
+export function ProjectEditor(props: {
+  initial: Project;
+  onSaved: () => void;
+  onBack: () => void;
+}) {
+  const { styles } = useProjectTheme();
+  const [{ project, past }, setState] = useState<{ project: Project; past: Project[] }>({
+    project: props.initial,
+    past: [],
+  });
+  const [part, setPart] = useState<Part>('pieces');
+  const [notice, setNotice] = useState<{ lines: string[]; error: boolean }>({
+    lines: [],
+    error: false,
+  });
+  useAnnounce(notice.lines.join(' '), notice);
+  const model = useMemo(() => buildProjectModel(project), [project]);
+
+  const save = (next: Project, earlier: Project[]) => {
+    phone.saveProject(next);
+    setState({ project: next, past: earlier });
+    props.onSaved();
+  };
+  /** False: the change was refused and nothing was saved. */
+  const change = (c: Change): boolean => {
+    if (!c.ok) {
+      setNotice({ lines: c.errors, error: true });
+      return false;
+    }
+    setNotice({ lines: c.note ? [c.note] : [], error: false });
+    if (c.project !== project) save(c.project, [...past, project].slice(-HISTORY));
+    return true;
+  };
+  const undo = () => {
+    setNotice({ lines: [], error: false });
+    save({ ...past.at(-1)!, updatedAt: new Date().toISOString() }, past.slice(0, -1));
+  };
+
+  const parts: [Part, string][] = [
+    ['pieces', t('Pieces')],
+    ['room', t('Room')],
+    ['fill', t('Fill the room')],
+    ['cutlist', t('Cut list')],
+  ];
+  return (
+    <View style={styles.fill}>
+      <View style={styles.bar}>
+        <Button label={t('Back to the projects')} onPress={props.onBack} />
+        <Button label={t('Undo')} disabled={!past.length} onPress={undo} />
+      </View>
+      <Text accessibilityRole="header" style={[styles.name, styles.bar]}>
+        {tr(project.name)}
+      </Text>
+      <View style={styles.bar}>
+        {parts.map(([id, label]) => (
+          <Button key={id} label={label} on={part === id} onPress={() => setPart(id)} />
+        ))}
+      </View>
+      <View accessibilityLiveRegion="polite" style={styles.bar}>
+        {notice.lines.map((line, i) => (
+          <Text key={i} style={notice.error ? styles.error : styles.warning}>
+            {line}
+          </Text>
+        ))}
+      </View>
+      {part === 'cutlist' ? (
+        <ProjectCutList project={project} />
+      ) : part === 'fill' ? (
+        <RoomFill
+          project={project}
+          onUse={(mix) => {
+            if (change(addMix(project, mix))) setPart('pieces');
+          }}
+        />
+      ) : (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          {part === 'room' ? (
+            <ProjectRoom project={project} model={model} change={change} />
+          ) : (
+            <ProjectPieces project={project} model={model} change={change} />
+          )}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
