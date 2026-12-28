@@ -5,6 +5,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Button } from './Button';
 import { phone } from './device';
 import { themed } from './theme';
+import { useAnnounce } from './useAnnounce';
 
 const KEY = 'hints-done';
 
@@ -27,6 +28,7 @@ export function Hints() {
     ],
   ];
   const at = steps[step];
+  useAnnounce(at ? at.join('. ') : '', step, true);
   if (!at) return null;
   const finish = () => {
     // Not saved: shown again next time.

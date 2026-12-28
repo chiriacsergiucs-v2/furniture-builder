@@ -30,6 +30,12 @@ let lang: Lang = 'en';
  */
 export function setLang(l: Lang): void {
   lang = l;
+  for (const f of onChange) f();
+}
+const onChange: (() => void)[] = [];
+/** For a text kept in a variable: `make` runs again when the language or its dictionary changes. */
+export function onLang(make: () => void): void {
+  onChange.push(make);
 }
 export function getLang(): Lang {
   return lang;
@@ -58,6 +64,7 @@ export async function loadDictionary(l: Lang): Promise<void> {
   RU_ALL = { ...m.ru, ...m.ruData };
   shapes = null;
   namePatterns = undefined;
+  for (const f of onChange) f();
 }
 
 /** Russian plural form: 0 one (1, 21), 1 few (2–4, 22–24), 2 many (5–20, 25…). */

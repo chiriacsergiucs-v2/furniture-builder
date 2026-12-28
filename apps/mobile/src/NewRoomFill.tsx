@@ -12,13 +12,14 @@ import {
 } from '@furniture-builder/core/room';
 import { t } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Button } from './Button';
 import { leave } from './leaveGuard';
 import { createProject } from './projectEdit';
 import { ProjectRoom } from './ProjectRoom';
 import { Choice, Field, useProjectTheme } from './projectFields';
 import { RoomFill } from './ProjectFill';
+import { ErrorText } from './ErrorText';
 
 export function NewRoomFill({ onUse }: { onUse: (project: Project) => void }) {
   const { styles } = useProjectTheme();
@@ -46,9 +47,7 @@ export function NewRoomFill({ onUse }: { onUse: (project: Project) => void }) {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <Button label={t('Fill the room')} onPress={() => leave(() => setFilling(true))} />
         {refused.map((m) => (
-          <Text key={m} accessibilityRole="alert" style={styles.error}>
-            {m}
-          </Text>
+          <ErrorText key={m}>{m}</ErrorText>
         ))}
         <ProjectRoom
           project={made}
@@ -127,9 +126,7 @@ export function NewRoomFill({ onUse }: { onUse: (project: Project) => void }) {
       </View>
       <Button label={t('Make the room')} onPress={make} />
       {problems.map((m) => (
-        <Text key={m} accessibilityRole="alert" style={styles.error}>
-          {m}
-        </Text>
+        <ErrorText key={m}>{m}</ErrorText>
       ))}
     </ScrollView>
   );

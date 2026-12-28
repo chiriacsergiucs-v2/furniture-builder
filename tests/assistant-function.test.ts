@@ -9,6 +9,7 @@ const model = vi.hoisted(() => {
   class RateLimitError extends APIError {}
   return {
     create: vi.fn(),
+    rpcs: [] as string[],
     left: 10 as number,
     capError: null as { message: string } | null,
     APIError,
@@ -25,7 +26,10 @@ vi.mock('npm:@anthropic-ai/sdk@1.25.0', () => ({
 vi.mock('npm:@supabase/supabase-js@2.121.0', () => ({
   createClient: () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
-    rpc: async () => ({ data: model.left, error: model.capError }),
+    rpc: async (name: string) => {
+      model.rpcs.push(name);
+      return { data: model.left, error: model.capError };
+    },
   }),
 }));
 
@@ -59,9 +63,19 @@ beforeEach(() => {
   model.create.mockReset();
   model.left = 10;
   model.capError = null;
+  model.rpcs.length = 0;
 });
 
 describe('assistant function', () => {
+  it('gives the request back when the provider call fails, and keeps it when it answers', async () => {
+    model.create.mockRejectedValueOnce(new model.APIError('down'));
+    expect((await ask(request())).status).toBe(502);
+    expect(model.rpcs).toEqual(['assistant_take', 'assistant_give']);
+    model.rpcs.length = 0;
+    model.create.mockResolvedValue({ stop_reason: 'refusal', content: [] });
+    await ask(request());
+    expect(model.rpcs).toEqual(['assistant_take']);
+  });
   it('returns the plan the model proposes', async () => {
     model.create.mockResolvedValue({ stop_reason: 'tool_use', content: [plan] });
     expect(await ask(request())).toEqual({

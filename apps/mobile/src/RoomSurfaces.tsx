@@ -31,6 +31,7 @@ import { FLOOR_GREY, setFloor, setPlanPicture, setWallFinish, WALL_GREY } from '
 import { setRoom } from './projectEdit';
 import { drawWall, heldScanFor, holdScan, scanRoom, type Scan } from './roomScan';
 import { useAnnounce } from './useAnnounce';
+import { ErrorText } from './ErrorText';
 
 /** Ready paint colours; any other is typed. */
 const SWATCHES = [
@@ -79,7 +80,7 @@ function ColourRow(props: { of: string; value: string; onChange: (colour: string
 function usePick() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ text: string }>({ text: '' });
-  useAnnounce(problem.text, problem);
+  useAnnounce(problem.text, problem, true);
   const pick = async (
     take: (p: Extract<Awaited<ReturnType<typeof pickPicture>>, { ok: true }>) => void,
   ) => {
@@ -170,12 +171,12 @@ export function WallBackground(props: {
         </View>
       )}
       {img && !uri && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           {t(
             'The picture {file} is not on this device. Its average colour is shown; add the picture again to see it.',
             { file: img.name },
           )}
-        </Text>
+        </ErrorText>
       )}
       {held && (
         <Button
@@ -362,9 +363,9 @@ function Straighten(props: {
         ))}
       </View>
       {!ok && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           {t("The corners cross or lie in a line. Put them on the wall's four corners in order.")}
-        </Text>
+        </ErrorText>
       )}
       <View style={styles.wrap}>
         <Button label={t('Apply')} disabled={!ok} onPress={() => props.onApply(q)} />
@@ -424,12 +425,12 @@ export function FloorBackground(props: { project: Project; room: Room; change: C
         </View>
       )}
       {img && !uri && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           {t(
             'The picture {file} is not on this device. Its average colour is shown; add the picture again to see it.',
             { file: img.name },
           )}
-        </Text>
+        </ErrorText>
       )}
       {!!problem && <Text style={styles.error}>{problem}</Text>}
     </View>
@@ -508,7 +509,7 @@ export function RoomFromModel(props: { project: Project; change: CommitChange })
   const { project, change } = props;
   const [busy, setBusy] = useState('');
   const [lines, setLines] = useState<{ all: string[]; error: boolean }>({ all: [], error: false });
-  useAnnounce(lines.all.join(' '), lines);
+  useAnnounce(lines.all.join(' '), lines, true);
   const [found, setFound] = useState<Scan>();
   const room = project.room;
   const held = room && heldScanFor(project.id, room);

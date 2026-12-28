@@ -203,7 +203,7 @@ const useFieldTheme = themed((colours) => ({
   colours,
   styles: StyleSheet.create({
     field: { flexGrow: 1, flexBasis: 140 },
-    label: { fontSize: 12, color: colours.muted, marginBottom: 2 },
+    label: { fontSize: 13, color: colours.muted, marginBottom: 2 },
     input: {
       minHeight: 48,
       borderRadius: 10,

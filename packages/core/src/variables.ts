@@ -107,9 +107,15 @@ export function applyBindings(input: Project): Project {
 
 /** The request fields a variable can drive (ADR-209): worktop overhangs and a crown's or pelmet's height. */
 export const REQUEST_TARGET_LABEL: Record<RequestTarget, string> = {
-  front: t('Front overhang'),
-  side: t('Side overhang'),
-  height: t('Trim height'),
+  get front() {
+    return t('Front overhang');
+  },
+  get side() {
+    return t('Side overhang');
+  },
+  get height() {
+    return t('Trim height');
+  },
 };
 
 /** Whether a request has the field a target names: overhangs on a worktop, a height on a crown or pelmet. */

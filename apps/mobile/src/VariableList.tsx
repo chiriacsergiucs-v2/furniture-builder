@@ -12,7 +12,8 @@ import { useState } from 'react';
 import { Button } from './Button';
 import { Commit, Heading, Input, Line, Note, Status } from './form';
 import { useUnsaved } from './leaveGuard';
-import { confirmRemove, Fold } from './SettingsFields';
+import { Fold } from './SettingsFields';
+import { confirm } from './projectFields';
 
 export function VariableList(props: {
   intro: string;
@@ -76,7 +77,7 @@ export function VariableList(props: {
             <Button
               label={t('Delete {name}', { name: v.name })}
               onPress={() =>
-                confirmRemove(
+                confirm(
                   users.length
                     ? t('Delete “{name}”? Used by: {list}. They keep their current numbers.', {
                         name: v.name,

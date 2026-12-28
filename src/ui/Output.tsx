@@ -1,10 +1,21 @@
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import {
   areaM2,
   bandMetersFromRows,
   boardBands,
   boardBandText,
   lengthsList,
+  boughtMark,
+  boughtRows,
+  toCut,
   drillingOnScreen,
   hasPinNote,
   pinWarning,
@@ -13,6 +24,9 @@ import { t, tr, formatNumber } from '@furniture-builder/i18n';
 import type { FixingPart } from '@furniture-builder/core/fasteners';
 import { useDesign, type Tab } from '../store/designStore';
 import { Sheets } from './Sheets';
+import { useBought } from './useBought';
+import { BoughtList } from './BoughtList';
+import { withoutRunParts } from '@furniture-builder/core/shopping';
 import { FastenerCounts } from './Fasteners';
 import { ShoppingList } from './Shopping';
 import { Assembly } from './Assembly';
@@ -23,6 +37,7 @@ import { GuidanceTip, InfoTip, rovingKeys, rovingTab } from './controls';
 import { Icon } from './icons';
 import { cutlistCsvRo } from '@furniture-builder/core/ro';
 import {
+  regencyBought,
   regencyOrderXlsx,
   regencySolidLeftOut,
   regencyUncarried,
@@ -183,6 +198,8 @@ function Parts() {
   // button by default (mobile review F24, G-707, user pick 2026-12-09 "Show once per list"); a row already marked keeps
   // its "Change owned…".
   const [owning, setOwning] = useState(false);
+  // The parts list is one tab stop across its tables (A-A11Y-13): the row last focused, else the first.
+  const [activeRow, setActiveRow] = useState<string>();
   // One part is marked at once; several ask how many (0 clears the mark).
   const askOwned = async (key: string) => {
     const total = view.owned.totals[key] ?? 0;
@@ -204,7 +221,6 @@ function Parts() {
     }
     setOwned(key, n, view.owned.marks);
   };
-  const bands = useMemo(() => bandMetersFromRows(rows), [rows]);
   const blocked = view.diagnostics.some((d) => d.severity === 'error');
   const byMat = useMemo(() => {
     const m = new Map<string, typeof rows>();
@@ -216,7 +232,17 @@ function Parts() {
     const bs = byMat.map(([, list]) => boardBands(list));
     return bs.some((b) => b.unnamed) && bs.every((b) => !b.bands.length && !b.fronts.length);
   }, [byMat]);
+  const tabRow = rows.some((r) => r.panelIds[0] === activeRow)
+    ? activeRow
+    : byMat[0]?.[1][0]?.panelIds[0];
   const total = rows.reduce((n, r) => n + r.quantity, 0);
+  const { bought, ready, failed } = useBought(
+    view.mode === 'project' && !readOnly ? project : null,
+  );
+  // Totals are of what is cut; the bought parts stay listed.
+  const cut = useMemo(() => toCut(rows, bought), [rows, bought]);
+  const bands = useMemo(() => bandMetersFromRows(cut), [cut]);
+  const boughtInOrder = regencyBought(view.cutRows, bought);
   const noRegencyCode = regencyUnmapped(view.cutRows);
   const notCarried = regencyUncarried(view.cutRows);
   const solidLeftOut = regencySolidLeftOut(view.cutRows);
@@ -251,7 +277,7 @@ function Parts() {
         <button
           type="button"
           className="btn primary"
-          disabled={blocked}
+          disabled={blocked || !ready}
           title={why ?? t('Download the parts list as CSV (in the print language)')}
           onClick={() =>
             download(
@@ -262,6 +288,7 @@ function Parts() {
                 view.mode === 'project' && project
                   ? printPieceNames(project.items.map((i) => i.design))
                   : undefined,
+                bought,
               ),
               'text/csv;charset=utf-8',
             )
@@ -273,7 +300,7 @@ function Parts() {
         <button
           type="button"
           className="btn outline"
-          disabled={blocked}
+          disabled={blocked || !ready}
           title={why ?? t('Print the cutting sheet (in the print language, A4) or save it as PDF')}
           onClick={() => setPrinting(true)}
         >
@@ -284,7 +311,7 @@ function Parts() {
           <button
             type="button"
             className="btn outline"
-            disabled={blocked}
+            disabled={blocked || !ready}
             title={
               why ??
               t('Download the parts as a Regency cutting order (xlsx, Regency template columns)')
@@ -297,6 +324,7 @@ function Parts() {
                   view.mode === 'project' && project
                     ? printPieceNames(project.items.map((i) => i.design))
                     : undefined,
+                  bought,
                 ),
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
               )
@@ -351,6 +379,17 @@ function Parts() {
           {t('Sizes are finished sizes; edges marked for banding.')}
         </InfoTip>
       </p>
+      {failed && <p className="hint warn">{t('Seller products could not be loaded.')}</p>}
+      {!blocked && boughtInOrder > 0 && (
+        <p className="hint warn">
+          {t(
+            'Regency order: {n|# part is|# parts are} bought, not cut; marked in the name column.',
+            {
+              n: boughtInOrder,
+            },
+          )}
+        </p>
+      )}
       {!blocked && noRegencyCode > 0 && (
         <p className="hint warn">
           {t(
@@ -411,7 +450,7 @@ function Parts() {
             <caption>
               <strong>{name}</strong>
               <span>
-                {t('{n} m²', { n: formatNumber(areaM2(rows, mid), 2) })}
+                {t('{n} m²', { n: formatNumber(areaM2(cut, mid), 2) })}
                 {bands.get(mid)
                   ? t(', {n} m edge band', { n: formatNumber(bands.get(mid)!, 1) })
                   : ''}
@@ -441,10 +480,15 @@ function Parts() {
                   <tr
                     key={r.panelIds[0]}
                     className={on ? 'on' : ''}
-                    tabIndex={0}
+                    data-part-row
+                    tabIndex={r.panelIds[0] === tabRow ? 0 : -1}
+                    onKeyDown={partRowKeys}
                     onMouseEnter={() => setHighlight(r.panelIds)}
                     onMouseLeave={() => setHighlight([])}
-                    onFocus={() => setHighlight(r.panelIds)}
+                    onFocus={() => {
+                      setActiveRow(r.panelIds[0]);
+                      setHighlight(r.panelIds);
+                    }}
                     onBlur={() => setHighlight([])}
                   >
                     <td className="num">{r.quantity}</td>
@@ -455,6 +499,11 @@ function Parts() {
                     </td>
                     <td className="labels">
                       {r.labels.map((l) => tr(l)).join(', ')}
+                      {boughtMark(r, bought) && (
+                        <span className="drill">
+                          <strong>{boughtMark(r, bought)}</strong>
+                        </span>
+                      )}
                       {r.drilling && (
                         <span className="drill">
                           {t('Drill: {what}', { what: drillingOnScreen(r.drilling) })}
@@ -471,6 +520,7 @@ function Parts() {
                           <button
                             type="button"
                             className="btn sm ghost own-btn"
+                            tabIndex={r.panelIds[0] === tabRow ? 0 : -1}
                             onClick={() => void askOwned(keyOf.get(r)!)}
                           >
                             {view.owned.marks[keyOf.get(r)!]
@@ -545,19 +595,47 @@ function Parts() {
           </ul>
         </section>
       )}
-      <Lengths />
+      <Lengths bought={bought} />
     </div>
   );
 }
 
+/** ↑/↓ move between the rows of every parts table, Home and End go to the first and last (A-A11Y-13). */
+function partRowKeys(e: KeyboardEvent<HTMLTableRowElement>) {
+  // Keys pressed on a control inside the row stay with that control.
+  if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
+  const list = e.currentTarget.closest('.parts');
+  const all = [...(list?.querySelectorAll<HTMLTableRowElement>('tr[data-part-row]') ?? [])];
+  const at = all.indexOf(e.currentTarget);
+  const to =
+    e.key === 'ArrowUp'
+      ? Math.max(at - 1, 0)
+      : e.key === 'ArrowDown'
+        ? Math.min(at + 1, all.length - 1)
+        : e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? all.length - 1
+            : null;
+  if (to === null || at < 0) return;
+  e.preventDefault();
+  all[to].focus();
+}
+
 /** Solid timber bought in lengths (ADR-038): first-fit packing per section, a heuristic. */
-function Lengths() {
+function Lengths({ bought }: { bought: ReadonlySet<string> }) {
   const view = useView();
   const groups = useMemo(() => {
     const mats = new Map(view.materials.map((m) => [m.id, m]));
-    return lengthsList(view.cutRows, (id) => mats.get(id)?.lengths ?? [2400, 3000], view.kerf);
-  }, [view]);
-  if (!groups.length) return null;
+    // Bought run parts take no length; they are named under the list (G-759).
+    return lengthsList(
+      withoutRunParts(view.cutRows, bought),
+      (id) => mats.get(id)?.lengths ?? [2400, 3000],
+      view.kerf,
+    );
+  }, [view, bought]);
+  const left = boughtRows(view.cutRows, bought).filter((r) => r.solid);
+  if (!groups.length) return <BoughtList rows={left} />;
   return (
     <section className="lengths" aria-label={t('Solid timber lengths')}>
       <div className="info-row">

@@ -78,7 +78,8 @@ for (const width of [360, 390]) {
   check(
     width,
     'the drawing names the shelves',
-    /shel/i.test(await page.locator('figure.elevation').innerText()),
+    // The drawing shows only sizes; the space's accessible name says what it holds (G-763).
+    (await page.locator('figure.elevation').getByRole('button', { name: /shel/i }).count()) > 0,
   );
 
   // ADR-312 removed the canvas editor switch: the picks are always on the phone drawing, so no "flag off" check.

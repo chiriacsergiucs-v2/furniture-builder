@@ -484,13 +484,27 @@ function splitTarget(target: string): { spaceId: string; index: number } | null 
 
 const TARGET_LABEL: Record<'width' | 'height' | 'depth' | 'mountHeight' | 'x' | 'y' | 'z', string> =
   {
-    width: t('Width'),
-    height: t('Height'),
-    depth: t('Depth'),
-    mountHeight: t('Underside above the floor'),
-    x: t('From left'),
-    y: t('Above floor'),
-    z: t('From back'),
+    get width() {
+      return t('Width');
+    },
+    get height() {
+      return t('Height');
+    },
+    get depth() {
+      return t('Depth');
+    },
+    get mountHeight() {
+      return t('Underside above the floor');
+    },
+    get x() {
+      return t('From left');
+    },
+    get y() {
+      return t('Above floor');
+    },
+    get z() {
+      return t('From back');
+    },
   };
 
 export function targetLabel(target: string): string {

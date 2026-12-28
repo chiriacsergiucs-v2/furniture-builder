@@ -4,17 +4,35 @@ import { functionLabel } from './catalog';
 import type { CompatRule } from './compat';
 
 const KIND_LABEL: Record<string, string> = {
-  cabinet: t('cabinets'),
-  corner: t('corner units'),
-  desk: t('desks'),
-  panel: t('panels'),
-  frame: t('frames'),
-  panels: t('panel sets'),
+  get cabinet() {
+    return t('cabinets');
+  },
+  get corner() {
+    return t('corner units');
+  },
+  get desk() {
+    return t('desks');
+  },
+  get panel() {
+    return t('panels');
+  },
+  get frame() {
+    return t('frames');
+  },
+  get panels() {
+    return t('panel sets');
+  },
 };
 const PLACEMENT_LABEL: Record<string, string> = {
-  floor: t('on the floor'),
-  wall: t('on the wall'),
-  above: t('on another piece'),
+  get floor() {
+    return t('on the floor');
+  },
+  get wall() {
+    return t('on the wall');
+  },
+  get above() {
+    return t('on another piece');
+  },
 };
 
 /** "Applies to" in words, from the rule's data. */

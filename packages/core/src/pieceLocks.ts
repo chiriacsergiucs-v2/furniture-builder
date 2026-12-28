@@ -3,12 +3,17 @@
  * boards and edge bands, or its construction choices, until unlocked. Its size and place still change (other locks).
  * Checked wherever the size locks are (`resizeBlocked`, `sizeLockBlocked`). Pure.
  */
-import { t } from '@furniture-builder/i18n';
+import { onLang, t } from '@furniture-builder/i18n';
 import type { Project, ProjectItem } from './projectDoc';
 import type { Design, Product } from './types';
 
-export const BOARDS_LOCKED_HINT = t('Boards locked — unlock to change');
-export const CONSTRUCTION_LOCKED_HINT = t('Construction locked — unlock to change');
+export let BOARDS_LOCKED_HINT = t('Boards locked — unlock to change');
+export let CONSTRUCTION_LOCKED_HINT = t('Construction locked — unlock to change');
+// Made again when the language changes: the phone app sets it after this module has loaded.
+onLang(() => {
+  BOARDS_LOCKED_HINT = t('Boards locked — unlock to change');
+  CONSTRUCTION_LOCKED_HINT = t('Construction locked — unlock to change');
+});
 
 export const isBoardsLocked = (item: Pick<ProjectItem, 'boardsLocked'> | undefined): boolean =>
   !!item?.boardsLocked;

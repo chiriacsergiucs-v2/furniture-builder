@@ -21,7 +21,7 @@ export function SaveAsTemplate({ project }: { project: Project }) {
   const [naming, setNaming] = useState(false);
   const [room, setRoom] = useState(false);
   const [said, setSaid] = useState<{ text: string; error: boolean }>();
-  useAnnounce(said?.text ?? '', said);
+  useAnnounce(said?.text ?? '', said, true);
   useUnsaved(naming ? t('Discard the template name?') : undefined);
   const save = (name: string) => {
     const made = templateFromProject(project, name, { includeRoom: room });
@@ -78,7 +78,7 @@ export function ProjectTemplates({ onCreate }: { onCreate: (project: Project) =>
   // The template being named, for a new project or a new name.
   const [naming, setNaming] = useState<{ key: string; kind: 'create' | 'rename' }>();
   const [error, setError] = useState('');
-  useAnnounce(error);
+  useAnnounce(error, undefined, true);
   const reread = () => setRows(readTemplates());
   if (!rows)
     return (

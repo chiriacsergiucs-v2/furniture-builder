@@ -34,6 +34,7 @@ import { hangPiece, type Change } from './projectEdit';
 import { useProjectTheme } from './projectFields';
 import { countPiece } from './projectMedia';
 import { QuickCounts, selectionName } from './SelectionCounts';
+import { useAnnounce } from './useAnnounce';
 
 export function ProjectFront(props: {
   project: Project;
@@ -67,8 +68,9 @@ export function ProjectFront(props: {
   const span = Math.max(x1 - x0, top, 1000);
   const pad = span * 0.1;
   const view = { x: x0 - pad, y: -top - pad, w: x1 - x0 + pad * 2, h: top + pad * 2 };
-  const font = span / 30;
   const scale = Math.min(size.width / view.w, size.height / view.h) || 1;
+  // 13 screen points, as the drawing of one piece.
+  const font = 13 / scale;
   /** The room x and height under a point of the drawing, in screen points. */
   const at = (px: number, py: number) => ({
     x: view.x + view.w / 2 + (px - size.width / 2) / scale,
@@ -87,6 +89,10 @@ export function ProjectFront(props: {
     : structure;
   const colourOf = new Map(model.materials.map((m) => [m.id, m.color]));
   const piece = model.pieces.find((p) => p.item.id === picked);
+  const chosen = item && sel !== undefined ? selectionName(item.design.product, sel) : '';
+  useAnnounce(chosen, sel, true);
+  const hung = item?.placement?.kind === 'wall' ? heightLabel(item.placement.height) : '';
+  useAnnounce(hung, undefined, true);
   const spaceBox = item && own && sel !== undefined ? selectionBox(own, sel) : undefined;
   const marked = item && own && spaceBox && pieceBoxToRoom(item, own, spaceBox);
   const liftable = !!item && heightDraggable(project, item.id) && item.placement?.kind === 'wall';
@@ -236,7 +242,7 @@ export function ProjectFront(props: {
               <SvgText
                 x={box.x + box.w / 2}
                 y={-(box.y + box.h / 2)}
-                fontSize={font * 0.8}
+                fontSize={font * 0.85}
                 textAnchor="middle"
                 fill={colours.ink}
               >
@@ -399,9 +405,7 @@ export function ProjectFront(props: {
       )}
       {item && own && (
         <>
-          {sel !== undefined && (
-            <Text style={styles.note}>{selectionName(item.design.product, sel)}</Text>
-          )}
+          {!!chosen && <Text style={styles.note}>{chosen}</Text>}
           <View style={styles.wrap}>
             <Button
               label={t('Select the whole piece')}

@@ -6407,6 +6407,19 @@ highest id in either file.
 - Impact: High
 - Necessity: High
 
+### G-732: Cleanup sweep findings that need a decision, consent or another worker
+
+- Status: Done (N657)
+- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
+- Missing: Built (N640): the per-material layout cache. Left: a failed assistant call still spends the allowance
+- Request: cleanup-sweep: full project, apply safe rows
+- Questions: Should a failed assistant call give the allowance back?
+- Suggested pick: Give it back
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+- Note: 2026-12-28: a failed provider call gives the request back (`assistant_give`, migration 20261228000000, SQL test). The owner applies the migration and deploys the function.
+
 ### G-733: Choosing a backup folder overwrites same-named files without asking
 
 - Status: Done (N569)
@@ -6486,6 +6499,20 @@ highest id in either file.
 - Fix: Compare the number of hole heights with the number of adjustable shelves of the space in addPinRows.
 - Conflicts: none
 
+### G-745: Measure, hide and isolate parts in 3D
+
+- Status: Done (N657)
+- Origin: ADR-322
+- Missing: Measuring works on the 2D drawings only; the 3D view cannot hide or isolate a board
+- Request: Snap to box corners in the viewer; a hide and show list
+- Questions: None
+- Suggested pick: 2D measuring built (ADR-322)
+- Work: Medium-high
+- Impact: Medium
+- Necessity: Medium
+- Note: 2026-12-26 (N642): hide and isolate boards and corner measuring built; unit tests only, not seen in a browser.
+- Note: closed on the N642 build (hide, isolate, corner measuring) and its unit tests; not seen in a browser.
+
 ### G-749: Android app: quick-count card covers pieces on small screens
 
 - Status: Done (N628: Android run 51925113839, device find-it 97/97)
@@ -6545,6 +6572,26 @@ highest id in either file.
 - Request: Not a quote: found by the run's audit
 - Questions: Add Dependabot?
 - Suggested pick: Add it for github-actions and gradle
+
+### G-757: Shared pictures have no project-wide download limit
+
+- Status: Done (N657)
+- Origin: Fix-and-clean run 2026-12-26, audit
+- Missing: open_share_pictures has a per-link and per-owner limit but no project-wide limit; the migration is not applied (A-SEC-1)
+- Request: Not a quote: found by the run's audit
+- Questions: What daily download budget for the whole project?
+- Suggested pick: Add a project-wide daily byte budget before applying the migration
+- Note: 2026-12-28: a project daily limit and a per-owner half of it (migration 20261228000100, SQL test). The owner applies the migration.
+
+### G-759: Bought run parts still appear in cut outputs
+
+- Status: Done (N657)
+- Origin: Fix-and-clean run 2026-12-26, audit
+- Missing: Bought run parts are still in Sheets, the parts CSV and the Regency order (A-CORE-6); solid and sheet boards of one name still share one price entry
+- Request: Not a quote: found by the run's audit
+- Questions: Should a bought run part leave the cut outputs?
+- Suggested pick: Mark such rows rather than drop them
+- Note: 2026-12-28: bought parts are marked in every cut output, listed beside layouts, left out of m² and band totals; solid stock has its own price key and still reads the old one.
 
 ### G-765: Native app has no language setting
 

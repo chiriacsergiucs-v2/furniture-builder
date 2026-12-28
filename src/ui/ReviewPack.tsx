@@ -7,6 +7,7 @@ import { withModels } from '../persist/models';
 import { useDesign } from '../store/designStore';
 import { Dialog } from './Dialogs';
 import { InfoTip } from './controls';
+import { useBought } from './useBought';
 import { Icon } from './icons';
 import { saveFile } from '../shared/platform';
 import { fileName } from './shell/files';
@@ -24,8 +25,10 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
     null,
   );
   const [msg, setMsg] = useState<string | null>(null);
+  // Bought run parts are marked in the parts list (G-759).
+  const { bought, ready, failed } = useBought(open ? project : null);
   useEffect(() => {
-    if (!open || !project || !pm) return;
+    if (!open || !project || !pm || !ready) return;
     let live = true;
     void (async () => {
       // Never offer the pack, or show the message, of another project or an earlier state of this one.
@@ -55,6 +58,7 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
         json,
         base,
         new Date().toLocaleDateString(PRINT_DATE_LOCALE[getPrintLang()]),
+        bought,
       );
       if (live)
         setPack({
@@ -66,7 +70,7 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
     return () => {
       live = false;
     };
-  }, [open, project, pm]);
+  }, [open, project, pm, ready, bought]);
   if (!project) return null;
   const file = pack
     ? new File([pack.zip as BlobPart], pack.name, { type: 'application/zip' })
@@ -122,6 +126,7 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
         </>
       }
     >
+      {failed && <p className="hint warn">{t('Seller products could not be loaded.')}</p>}
       <p>{t('The pack holds:')}</p>
       <ul className="pack-files">
         {(pack?.files ?? []).map((f) => (

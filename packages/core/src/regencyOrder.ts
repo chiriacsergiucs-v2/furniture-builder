@@ -5,9 +5,9 @@
  * Regency's column names and band codes are the supplier's file format, written as the template has them in every
  * language; only the part names (column M, for the user) follow the print language.
  */
-import type { CutRow } from './cutlist';
+import { boughtCount, type CutRow } from './cutlist';
 import type { EdgeBand } from './types';
-import { printedPartLabel } from './ro';
+import { boughtNameRo, printedPartLabel } from './ro';
 import { printBoardName, pt } from '@furniture-builder/i18n/print';
 import { xlsxWorkbook, type XlsxCell } from './xlsx';
 
@@ -59,9 +59,15 @@ export const regencyUncarried = (rows: readonly CutRow[]): number =>
 export const regencySolidLeftOut = (rows: readonly CutRow[]): number =>
   rows.reduce((n, r) => n + (r.solid ? r.quantity : 0), 0);
 
+/** How many parts of the order are bought as their product, so must not be cut (G-759). */
+export const regencyBought = (rows: readonly CutRow[], bought?: ReadonlySet<string>): number =>
+  rows.reduce((n, r) => n + (r.solid ? 0 : boughtCount(r, bought)), 0);
+
+/** `bought`: panel ids of run parts bought as their product; their rows are marked in the name column (G-759). */
 export function regencyOrderXlsx(
   rows: CutRow[],
   pieceNames?: ReadonlyMap<string, string>,
+  bought?: ReadonlySet<string>,
 ): Uint8Array {
   const body = rows
     .filter((r) => !r.solid)
@@ -69,7 +75,11 @@ export function regencyOrderXlsx(
       const code = regencyBandCode(r.band);
       // An unmapped band leaves its cells empty and says so in the name column, never a guessed code.
       const edge = (n: number, k: number) => (n >= k ? (code ?? null) : null);
-      const name = [...new Set(r.labels.map((l) => printedPartLabel(l, pieceNames)))].join(' / ');
+      const name = boughtNameRo(
+        [...new Set(r.labels.map((l) => printedPartLabel(l, pieceNames)))].join(' / '),
+        r,
+        bought,
+      );
       return [
         null,
         `${printBoardName(r.materialName)} ${r.thickness} mm`,

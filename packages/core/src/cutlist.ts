@@ -377,6 +377,52 @@ export function hardwareSummary(model: FurnitureModel): HardwareItem[] {
   return [...out.values()];
 }
 
+/** How many of a row's parts are bought as their product, so they are not cut (ADR-206, G-759). */
+export const boughtCount = (r: CutRow, bought: ReadonlySet<string> | undefined): number =>
+  bought?.size ? Math.min(r.quantity, r.panelIds.filter((id) => bought.has(id)).length) : 0;
+
+/** The bought parts of `rows`, one row each with its bought quantity: what a layout lists instead of cutting. */
+export const boughtRows = (rows: CutRow[], bought: ReadonlySet<string> | undefined): CutRow[] =>
+  rows.flatMap((r) => {
+    const quantity = boughtCount(r, bought);
+    return quantity
+      ? [{ ...r, quantity, panelIds: r.panelIds.filter((id) => bought!.has(id)) }]
+      : [];
+  });
+
+/** What is cut of `rows` (G-759): each row without its bought parts, gone when none is left. For totals and layouts. */
+export function toCut(rows: CutRow[], bought: ReadonlySet<string> | undefined): CutRow[] {
+  if (!bought?.size) return rows;
+  return rows.flatMap((r) => {
+    const gone = boughtCount(r, bought);
+    if (!gone) return [r];
+    const quantity = r.quantity - gone;
+    return quantity > 0
+      ? [{ ...r, quantity, panelIds: r.panelIds.filter((id) => !bought.has(id)) }]
+      : [];
+  });
+}
+
+/** A row's bought mark on screen, in the app's language; empty when all of it is cut. */
+export function boughtMark(r: CutRow, bought: ReadonlySet<string> | undefined): string {
+  const n = boughtCount(r, bought);
+  if (!n) return '';
+  return n === r.quantity
+    ? t('bought, not cut')
+    : t('{n} of {total} bought, not cut', { n, total: r.quantity });
+}
+
+/** A bought row as a line of the list under a layout, in the app's language. */
+export const boughtLine = (r: CutRow): string =>
+  t('{n} × {parts}, {l} × {w} × {t} mm, {board}', {
+    n: r.quantity,
+    parts: r.labels.map((l) => tr(l)).join(', '),
+    l: r.length,
+    w: r.width,
+    t: r.thickness,
+    board: tr(r.materialName),
+  });
+
 export const areaM2 = (rows: CutRow[], materialId: string) =>
   rows
     .filter((r) => r.materialId === materialId)

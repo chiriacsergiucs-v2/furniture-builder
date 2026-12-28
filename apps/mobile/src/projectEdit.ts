@@ -17,6 +17,7 @@ import { carryGroups, withGroups } from '@furniture-builder/core/groupMove';
 import { setWallHeight } from '@furniture-builder/core/height';
 import { propagateLinks } from '@furniture-builder/core/linked';
 import { moveTo, type MoveToAction } from '@furniture-builder/core/moveTo';
+import type { Handle } from '@furniture-builder/core/types';
 import { syncRef } from '@furniture-builder/core/ownEdits';
 import { pieceLocksBlocked } from '@furniture-builder/core/pieceLocks';
 import {
@@ -62,6 +63,14 @@ import {
 } from '@furniture-builder/core/variables';
 import { moveUnit } from '@furniture-builder/core/wallStop';
 import type { RoomEdit } from './projectRoom';
+
+/** The handle choices of a project or a definition list; `''` is "not set here". */
+export const HANDLES: Record<string, Handle | null> = {
+  bar: { kind: 'bar' },
+  knob: { kind: 'knob' },
+  push: { kind: 'push' },
+  none: null,
+};
 
 /** `note`: the change was made, but not all of it (a bound field held, a wall that stopped a move). */
 /** A change, or what makes one from the project as it is by then; false: nothing was saved. */

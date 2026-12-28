@@ -24,6 +24,7 @@ import { roomInput, START, wallInput, withUse, type Answers } from './projectFil
 import { Choice, Field, useProjectTheme } from './projectFields';
 import { readPriceRows } from './storedPrices';
 import { useAnnounce } from './useAnnounce';
+import { ErrorText } from './ErrorText';
 
 interface Card {
   key: string;
@@ -70,6 +71,7 @@ function Results(props: {
           t('{n|# suggestion|# suggestions}', { n: result.cards.length })
       : '',
     result,
+    true,
   );
   return (
     <>
@@ -386,9 +388,7 @@ export function RoomFill(props: { project: Project; onUse: (mix: Project) => voi
       />
       <Text style={styles.note}>{t('Mixes whose estimate is above it are hidden.')}</Text>
       {badCeiling && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t('The budget ceiling is not an amount; it is not applied.')}
-        </Text>
+        <ErrorText>{t('The budget ceiling is not an amount; it is not applied.')}</ErrorText>
       )}
       <Choice
         label={t('Style')}

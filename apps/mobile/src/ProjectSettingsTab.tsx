@@ -16,22 +16,15 @@ import {
   type SettingKey,
 } from '@furniture-builder/core/projectSettings';
 import { RAIL_GAP_MAX, railGapOf } from '@furniture-builder/core/railGap';
-import type { FrontStyle, Handle } from '@furniture-builder/core/types';
+import type { FrontStyle } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { MaterialForm } from './MaterialForm';
-import { commit, followSetting, setSetting, type Change } from './projectEdit';
+import { commit, followSetting, setSetting, type Change, HANDLES } from './projectEdit';
 import { Fold } from './SettingsFields';
 import { Choice, NumberField, useProjectTheme } from './projectFields';
 import { ProjectRules } from './ProjectRules';
 import { ProjectHistory } from './ProjectHistory';
 import { SaveAsTemplate } from './ProjectTemplates';
-
-const HANDLES: Record<string, Handle | null> = {
-  bar: { kind: 'bar' },
-  knob: { kind: 'knob' },
-  push: { kind: 'push' },
-  none: null,
-};
 
 export function ProjectSettingsTab(props: { project: Project; change: (c: Change) => boolean }) {
   const { styles } = useProjectTheme();

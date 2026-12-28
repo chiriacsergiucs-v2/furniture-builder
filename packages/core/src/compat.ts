@@ -122,7 +122,9 @@ export const COMPAT_RULES: readonly CompatRule[] = [
     text: 'depth match: floor units side by side should be equally deep',
     messages: {
       snap: '{reason}',
-      checks: t('{a} and {b} stand side by side with different depths ({reason} mm); {text}.'),
+      get checks() {
+        return t('{a} and {b} stand side by side with different depths ({reason} mm); {text}.');
+      },
     },
     repairs: ['match-depth'],
   },
@@ -139,7 +141,9 @@ export const COMPAT_RULES: readonly CompatRule[] = [
     where: ['checks'],
     text: 'height match: base units under one worktop should be equally high',
     messages: {
-      checks: t('{a} and {b} are under one worktop with different heights ({reason} mm); {text}.'),
+      get checks() {
+        return t('{a} and {b} are under one worktop with different heights ({reason} mm); {text}.');
+      },
     },
     repairs: ['match-height'],
   },
@@ -154,7 +158,14 @@ export const COMPAT_RULES: readonly CompatRule[] = [
     severity: 'refuse',
     where: ['snap', 'checks'],
     text: 'family rule: pieces join side by side only when their catalog families share a room',
-    messages: { snap: t('{reason}; {text}'), checks: t('{reason}; {text}.') },
+    messages: {
+      get snap() {
+        return t('{reason}; {text}');
+      },
+      get checks() {
+        return t('{reason}; {text}.');
+      },
+    },
     namedWhenSnapped: true,
     // ADR-210: the later-placed piece (then the other) moves along its wall to where it touches nothing.
     repairs: ['move-apart'],
@@ -164,9 +175,15 @@ export const COMPAT_RULES: readonly CompatRule[] = [
 export const compatRule = (id: CompatRuleId): CompatRule => COMPAT_RULES.find((r) => r.id === id)!;
 
 const MOUNT_NAME: Record<Mount, string> = {
-  floor: t('floor unit'),
-  wall: t('wall unit'),
-  above: t('piece placed on another piece'),
+  get floor() {
+    return t('floor unit');
+  },
+  get wall() {
+    return t('wall unit');
+  },
+  get above() {
+    return t('piece placed on another piece');
+  },
 };
 
 /** A face of a piece in words, for messages. */

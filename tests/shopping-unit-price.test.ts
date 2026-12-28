@@ -5,6 +5,7 @@ import { setPrintLang } from '@furniture-builder/i18n/print';
 import {
   linePrice,
   unitPrice,
+  ownEntry,
   type PriceEntry,
   type SellerLookup,
 } from '@furniture-builder/core/prices';
@@ -189,5 +190,26 @@ describe('Unit price column in the CSV and the print, in ro, ru and en (ADR-181)
     expect(shoppingCsvRo([board], (l) => linePrice(l, prices)).split('\r\n')[0]).toBe(
       '﻿Secțiune;Articol;Cantitate;UM;Detalii;Preț (lei)',
     );
+  });
+});
+
+describe('solid stock and a sheet board of one name (G-759)', () => {
+  const line = {
+    section: 'boards' as const,
+    label: 'Oak',
+    quantity: 3,
+    unit: 'm' as const,
+    detail: '',
+    priceKey: 'board:x|solid',
+    priceKeyOld: 'board:x',
+  };
+  const map = (...e: [string, 'm' | 'sheet', number][]) =>
+    new Map(e.map(([id, unit, amount]) => [id, { id, unit, amount }]));
+
+  it('has its own price, and still reads the metre price saved before', () => {
+    expect(linePrice(line, map(['board:x', 'm', 100]))).toBe(300);
+    expect(linePrice(line, map(['board:x', 'm', 100], ['board:x|solid', 'm', 200]))).toBe(600);
+    expect(linePrice(line, map(['board:x', 'sheet', 100]))).toBeNull();
+    expect(ownEntry(line, map(['board:x', 'sheet', 100]))).toBeUndefined();
   });
 });

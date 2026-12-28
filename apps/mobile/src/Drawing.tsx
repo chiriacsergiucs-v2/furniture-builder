@@ -412,7 +412,8 @@ export function Drawing(props: Props) {
             accessibilityRole="button"
             accessibilityLabel={g.name}
             onPress={() => props.onSize({ key: g.tag, n: g.n })}
-            hitSlop={8}
+            // 24 high and 10 more each way: 44.
+            hitSlop={10}
             style={[
               styles.tag,
               { left: Math.min(Math.max(g.x - 24, 0), Math.max(frame.w - 48, 0)), top: g.y - 12 },
@@ -467,7 +468,7 @@ const useTheme = themed((colours) => ({
       alignItems: 'center',
       justifyContent: 'center',
     },
-    tagText: { fontSize: 12, color: colours.ink },
+    tagText: { fontSize: 13, color: colours.ink },
     pin: {
       position: 'absolute',
       width: 24,

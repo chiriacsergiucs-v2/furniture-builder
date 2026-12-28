@@ -10,6 +10,7 @@ import {
   CURRENCY_ID,
   formatMoney,
   linePrice,
+  ownEntry,
   parseMoney,
   parsePricesCsv,
   priceSource,
@@ -425,7 +426,7 @@ function Line({
   seller?: SellerLookup;
   projectView: boolean;
 }) {
-  const e = l.priceKey ? map.get(l.priceKey) : undefined;
+  const e = ownEntry(l, map);
   const units = unitsFor(l);
   const storedUnit = e?.unit && units.includes(e.unit) ? e.unit : undefined;
   const [unit, setUnit] = useState<ShopUnit>(storedUnit ?? units[0]);
@@ -474,7 +475,7 @@ function Line({
                     setBad(ev.target.value.trim() !== '' && a === null);
                     if (a !== null) onPrice({ id: l.priceKey!, unit, amount: a });
                     // An emptied box removes the price it showed; a unit without a price of its own shows none.
-                    else if (!ev.target.value.trim() && e?.unit === unit) onRemove(l.priceKey!);
+                    else if (!ev.target.value.trim() && e?.unit === unit) onRemove(e.id);
                   }}
                 />
                 {units.length > 1 ? (

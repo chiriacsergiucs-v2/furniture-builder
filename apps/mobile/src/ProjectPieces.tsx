@@ -135,7 +135,12 @@ export function ProjectPieces(props: {
         </Text>
       )}
       <View style={styles.wrap}>
-        <Button label={t('Add a piece')} on={adding} onPress={() => setAdding(!adding)} />
+        <Button
+          label={t('Add a piece')}
+          on={adding}
+          expanded={adding}
+          onPress={() => setAdding(!adding)}
+        />
         <Button label={t('Snap')} toggle on={snap} onPress={() => setSnap(!snap)} />
         <Button label={t('Clearances')} toggle on={zones} onPress={() => setZones(!zones)} />
         {!!project.items.length && (

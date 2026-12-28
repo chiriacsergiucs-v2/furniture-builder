@@ -21,6 +21,7 @@ import { deleteModel, importModel, listModels, type ListedModel } from './modelS
 import { Choice, confirm, NumberField, useProjectTheme } from './projectFields';
 import { addModel, patchModel, removeModel } from './projectMedia';
 import type { Change } from './projectEdit';
+import { ErrorText } from './ErrorText';
 import { useAnnounce } from './useAnnounce';
 
 export function ProjectModels(props: {
@@ -113,11 +114,7 @@ function Library({ onAdd }: { onAdd: (row: ListedModel) => void }) {
           {note.text}
         </Text>
       )}
-      {!rows && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t('The 3D models on this device could not be read.')}
-        </Text>
-      )}
+      {!rows && <ErrorText>{t('The 3D models on this device could not be read.')}</ErrorText>}
       {rows?.map((row) => (
         <View key={row.id} style={styles.card}>
           <Text style={styles.name}>{row.name}</Text>

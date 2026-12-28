@@ -143,10 +143,18 @@ export function itemState(item: LocalItem, link: AccountLink | undefined): ItemS
 }
 
 export const STATE_LABEL: Record<ItemSyncState, string> = {
-  'in-account': t('In your account'),
-  waiting: t('Waiting to upload'),
-  'device-only': t('Only on this device'),
-  conflict: t('Conflict'),
+  get 'in-account'() {
+    return t('In your account');
+  },
+  get waiting() {
+    return t('Waiting to upload');
+  },
+  get 'device-only'() {
+    return t('Only on this device');
+  },
+  get conflict() {
+    return t('Conflict');
+  },
 };
 
 /** What the open editor tells a pull (audit 2026-12-24, P1-06). `rowHash` is the stored row's hash before the pull. */

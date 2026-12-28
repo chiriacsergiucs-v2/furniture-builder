@@ -1,6 +1,7 @@
 // The assistant's server side (ADR-239): a Supabase Edge Function (Deno). It checks the caller's session, takes one
 // request from the account's daily allowance, sends the request to the model provider with the key kept here as a
-// secret, and returns either a question or a plan of catalog calls. It stores no chat and no design.
+// secret, and returns either a question or a plan of catalog calls. It stores no chat and no design. A call the provider
+// did not answer gives the request back (G-732).
 //
 // Deploy: `supabase functions deploy assistant` and `supabase secrets set ANTHROPIC_API_KEY=...`; optional secrets
 // ASSISTANT_MODEL (default claude-opus-5-5), ASSISTANT_DAILY_CAP (default 50) and ASSISTANT_ALLOWED_ORIGIN. The project-wide daily budget is
@@ -91,6 +92,7 @@ async function answer(req: Request): Promise<Response> {
   if (!body) return json(400, { error: 'Not an assistant request.' });
 
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const takenAt = new Date().toISOString();
   const { data: left, error: capError } = await admin.rpc('assistant_take', {
     uid: who.user.id,
     cap: CAP,
@@ -128,6 +130,14 @@ async function answer(req: Request): Promise<Response> {
       params as unknown as Anthropic.Beta.Messages.MessageCreateParamsNonStreaming,
     );
   } catch (e) {
+    // No answer came back, so the request is not spent. An answer of any kind below (a refusal, a cut-off plan, no
+    // usable block) used the model and stays counted. A server without the 20261228000000 migration has no
+    // `assistant_give`: the error is only logged and the request stays counted.
+    const { error: giveError } = await admin.rpc('assistant_give', {
+      uid: who.user.id,
+      taken_at: takenAt,
+    });
+    if (giveError) console.warn('assistant_give failed', giveError.code);
     if (e instanceof Anthropic.RateLimitError)
       return json(503, { error: 'The model is busy. Try again.' });
     if (e instanceof Anthropic.APIError) return json(502, { error: `Model error ${e.status}.` });

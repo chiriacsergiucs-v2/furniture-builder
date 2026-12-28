@@ -18,6 +18,8 @@ export interface ShopLine {
   printDetail?: string;
   /** Price-list key (ADR-062); absent = not priced on its own (run parts use their board's price). */
   priceKey?: string;
+  /** Where an earlier version saved this line's price; read when `priceKey` has none. */
+  priceKeyOld?: string;
   /** Boards: both measures, so a per-sheet or per-m² price can be used. Sheets null until laid out. */
   sheets?: number | null;
   m2?: number;

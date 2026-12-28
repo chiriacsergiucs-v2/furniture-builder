@@ -34,7 +34,7 @@ import {
   setProgress,
   updateSet,
 } from '@furniture-builder/core/sets';
-import type { FrontStyle, Handle, Material } from '@furniture-builder/core/types';
+import type { FrontStyle, Material } from '@furniture-builder/core/types';
 import {
   addVariable,
   deleteVariable,
@@ -51,19 +51,12 @@ import { useState } from 'react';
 import { Button } from './Button';
 import { phone } from './device';
 import { Choice, Commit, Heading, Line, Note, Status } from './form';
-import { commit, type Change } from './projectEdit';
-import { NumberField } from './projectFields';
-import { confirmRemove, Fold } from './SettingsFields';
+import { commit, type Change, HANDLES } from './projectEdit';
+import { confirm, NumberField } from './projectFields';
+import { Fold } from './SettingsFields';
 import { BindField, VariableList } from './VariableList';
 
 type Props = { project: Project; change: (c: Change) => boolean };
-
-const HANDLES: Record<string, Handle | null> = {
-  bar: { kind: 'bar' },
-  knob: { kind: 'knob' },
-  push: { kind: 'push' },
-  none: null,
-};
 
 export function ProjectRules({ project, change }: Props) {
   const save = (next: Project) => change(commit(project, next));
@@ -218,7 +211,7 @@ function ValueSets({ project, change }: Props) {
               label={t('Remove set')}
               name={`${t('Remove set')}: ${set.name}`}
               onPress={() =>
-                confirmRemove(
+                confirm(
                   count
                     ? t('Remove {set} and its {n|# piece|# pieces}?', { set: set.name, n: count })
                     : t('Remove {set}?', { set: set.name }),
@@ -366,7 +359,7 @@ function ListCard({ project, change, list }: Props & { list: DefinitionList }) {
       <Button
         label={t('Delete {name}', { name: list.name })}
         onPress={() =>
-          confirmRemove(
+          confirm(
             users.length
               ? t(
                   'Delete “{name}”? Used by: {list}. Their bound sizes go back to the project’s values.',

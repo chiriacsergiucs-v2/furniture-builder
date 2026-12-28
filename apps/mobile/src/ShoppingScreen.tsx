@@ -8,6 +8,7 @@ import {
   DEFAULT_CURRENCY,
   formatMoney,
   linePrice,
+  ownEntry,
   parseMoney,
   parsePricesCsv,
   pricesCsv,
@@ -34,6 +35,7 @@ import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 import { useEstimate } from './useEstimate';
+import { ErrorText } from './ErrorText';
 
 const sectionTitle = (s: ShopSection) =>
   ({
@@ -169,18 +171,14 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
     <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
       <SubjectPicker picker={picker} />
       <PrintLanguage print={print} />
-      {data.blocked && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t('Fix the errors before printing or exporting.')}
-        </Text>
-      )}
+      {data.blocked && <ErrorText>{t('Fix the errors before printing or exporting.')}</ErrorText>}
       {!!input && !layout && <Text style={styles.note}>{t('Laying out sheets…')}</Text>}
       {!!layout && !layout.results && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           {t(
             'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.',
           )}
-        </Text>
+        </ErrorText>
       )}
       <Text accessibilityLiveRegion="polite" style={styles.total}>
         {t('Estimate: {amount} {currency}', { amount: formatMoney(est.total), currency })}
@@ -208,9 +206,7 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
       )}
       {cats === 'error' && (
         <View style={styles.row}>
-          <Text accessibilityRole="alert" style={styles.error}>
-            {t('Seller products could not be loaded.')}
-          </Text>
+          <ErrorText>{t('Seller products could not be loaded.')}</ErrorText>
           <Button label={t('Retry')} onPress={retry} />
         </View>
       )}
@@ -278,11 +274,7 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
           <Button label={t('Import prices')} onPress={() => void importPrices()} />
         </View>
       )}
-      {unkept && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t('The version could not be saved on this device.')}
-        </Text>
-      )}
+      {unkept && <ErrorText>{t('The version could not be saved on this device.')}</ErrorText>}
       <View accessibilityLiveRegion="polite">
         {!!message && <Text style={styles.error}>{message}</Text>}
       </View>
@@ -299,7 +291,7 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
                 // A field's own text does not follow to another piece's or project's line.
                 key={`${data.project?.id ?? data.design?.id}:${l.label}-${i}`}
                 line={l}
-                entry={l.priceKey ? map.get(l.priceKey) : undefined}
+                entry={ownEntry(l, map)}
                 price={linePrice(l, map, seller)}
                 fromSeller={priceSource(l, map, seller) === 'seller'}
                 currency={currency}
@@ -372,7 +364,7 @@ function Line(props: {
               setBad(!!text && amount === null);
               if (text === shown) return;
               if (amount !== null) props.onPrice({ id: l.priceKey!, unit, amount });
-              else if (!text && e?.unit === unit) props.onRemove(l.priceKey!);
+              else if (!text && e?.unit === unit) props.onRemove(e.id);
             }}
             style={[styles.input, styles.field, bad && styles.invalid]}
           />
@@ -391,11 +383,7 @@ function Line(props: {
           ) : (
             <Text style={styles.note}>{perText(unit, l.worktop)}</Text>
           )}
-          {bad && (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {t('An amount, for example 12.50')}
-            </Text>
-          )}
+          {bad && <ErrorText>{t('An amount, for example 12.50')}</ErrorText>}
         </View>
       )}
       {props.children}
@@ -417,7 +405,7 @@ const useStyles = themed((colours) =>
     },
     total: { fontSize: 17, fontWeight: '700', color: colours.ink },
     name: { fontSize: 15, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     error: { fontSize: 14, color: colours.error },
     field: { flexGrow: 1, minWidth: 120 },
     input: {

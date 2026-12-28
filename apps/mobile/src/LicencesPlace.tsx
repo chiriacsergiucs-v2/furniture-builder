@@ -48,6 +48,6 @@ const useStyles = themed((colours) =>
     },
     names: { minHeight: 48, justifyContent: 'center' },
     name: { fontSize: 14, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
   }),
 );

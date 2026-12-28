@@ -15,6 +15,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from './Button';
 import { ProductPicker } from './ProductPicker';
 import { themed } from './theme';
+import { ErrorText } from './ErrorText';
 
 export function SellerLine(props: {
   line: ShopLine;
@@ -63,9 +64,7 @@ export function SellerLine(props: {
           onPress={() => props.onQuantity(0)}
         />
         {bad && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {t('Whole number from {min} to {max}.', { min: 0, max: 9999 })}
-          </Text>
+          <ErrorText>{t('Whole number from {min} to {max}.', { min: 0, max: 9999 })}</ErrorText>
         )}
       </View>
     );
@@ -102,11 +101,7 @@ export function SellerLine(props: {
             name={`${t('Unlink')}: ${item}`}
             onPress={() => props.onLink(undefined)}
           />
-          {bad && (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {t('A number above 0, for example 1 or 0.5.')}
-            </Text>
-          )}
+          {bad && <ErrorText>{t('A number above 0, for example 1 or 0.5.')}</ErrorText>}
         </>
       )}
       {open && (
@@ -136,7 +131,7 @@ export function SellerLine(props: {
 const useStyles = themed((colours) =>
   StyleSheet.create({
     row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     error: { fontSize: 14, color: colours.error },
     input: {
       minHeight: 48,

@@ -20,13 +20,28 @@ export const MAKERS: { value: MaterialMaker; label: string }[] = [
   { value: 'kastamonu', label: 'Kastamonu' },
   { value: 'fundermax', label: 'Fundermax' },
   { value: 'kronospan', label: 'Kronospan' },
-  { value: 'other', label: t('Other') },
+  {
+    value: 'other',
+    get label() {
+      return t('Other');
+    },
+  },
 ];
 export const KINDS: { value: MaterialKind; label: string }[] = [
   { value: 'pal', label: 'PAL' },
   { value: 'mdf', label: 'MDF' },
-  { value: 'worktop', label: t('Kitchen worktop') },
-  { value: 'other', label: t('Other') },
+  {
+    value: 'worktop',
+    get label() {
+      return t('Kitchen worktop');
+    },
+  },
+  {
+    value: 'other',
+    get label() {
+      return t('Other');
+    },
+  },
 ];
 export const makerName = (v: MaterialMaker | undefined) => MAKERS.find((m) => m.value === v)?.label;
 export const kindName = (v: MaterialKind | undefined) => KINDS.find((k) => k.value === v)?.label;

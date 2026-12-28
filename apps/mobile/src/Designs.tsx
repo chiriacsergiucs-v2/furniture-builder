@@ -1,11 +1,12 @@
 import { dateLocale, getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furniture-builder/i18n';
 import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { buildModel } from '@furniture-builder/core/build';
 import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { templates } from '@furniture-builder/core/design';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
+import { confirm } from './projectFields';
 import { badName, MAX_NAME } from './edit';
 import type { Deleted, ListedProject } from './library';
 import { themed } from './theme';
@@ -16,7 +17,7 @@ function sizeText(design: Design): string {
   const { w, h, d } = model.bounds;
   return model.panels.some((p) => p.role === 'door' || p.role === 'drawer-front')
     ? t('With fronts: {w} × {h} × {d} mm', { w, h, d })
-    : `${w} × ${h} × ${d} mm`;
+    : t('{w} × {h} × {d} mm', { w, h, d });
 }
 
 const date = (iso: unknown) =>
@@ -27,14 +28,6 @@ function templateText(template: (typeof templates)[number]): string {
   if (!template.sizeFromModel) return tr(template.description);
   const { w, h, d } = buildModel(template.create()).bounds;
   return `${w} × ${h} × ${d}, ${tr(template.description)}`;
-}
-
-/** A native confirm; `run` only on the destructive choice. */
-function confirm(message: string, label: string, run: () => void) {
-  Alert.alert(message, undefined, [
-    { text: t('Cancel'), style: 'cancel' },
-    { text: label, style: 'destructive', onPress: run },
-  ]);
 }
 
 /** One saved piece. The typed name lives here, so typing redraws only this row. */

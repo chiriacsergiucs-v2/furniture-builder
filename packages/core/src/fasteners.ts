@@ -4,7 +4,7 @@
  * length, spacing or load (ADR-010). What the user fixes each joint type with, and how many per joint, is the
  * user's own fastener list, saved on this device. Every line is labelled guidance.
  */
-import { t } from '@furniture-builder/i18n';
+import { onLang, t } from '@furniture-builder/i18n';
 import { pt, type PrintKey } from '@furniture-builder/i18n/print';
 import { buildModel } from './build';
 import type { RunPart } from './projectDoc';
@@ -33,53 +33,89 @@ export interface JointInfo {
 export const JOINTS: JointInfo[] = [
   {
     id: 'carcass-joint',
-    title: t('Carcass joint'),
-    line: t('Joint fixings'),
+    get title() {
+      return t('Carcass joint');
+    },
+    get line() {
+      return t('Joint fixings');
+    },
     one: 'joint',
     many: 'joints',
-    how: t(
-      'each place two carcass boards meet: sides, top, bottom, dividers, fixed shelves, rails',
-    ),
+    get how() {
+      return t(
+        'each place two carcass boards meet: sides, top, bottom, dividers, fixed shelves, rails',
+      );
+    },
   },
   {
     id: 'shelf-pin',
-    title: t('Shelf pin'),
-    line: t('Shelf pins'),
+    get title() {
+      return t('Shelf pin');
+    },
+    get line() {
+      return t('Shelf pins');
+    },
     one: 'pin',
     many: 'pins',
-    how: t('the shelf pins and supports in the hardware schedule'),
+    get how() {
+      return t('the shelf pins and supports in the hardware schedule');
+    },
   },
   {
     id: 'back-fixing',
-    title: t('Back fixing'),
-    line: t('Back fixings'),
+    get title() {
+      return t('Back fixing');
+    },
+    get line() {
+      return t('Back fixings');
+    },
     one: 'back',
     many: 'backs',
-    how: t('each back panel, fixed round its perimeter'),
+    get how() {
+      return t('each back panel, fixed round its perimeter');
+    },
   },
   {
     id: 'hanging-point',
-    title: t('Hanging point'),
-    line: t('Hanging point fixings'),
+    get title() {
+      return t('Hanging point');
+    },
+    get line() {
+      return t('Hanging point fixings');
+    },
     one: 'bracket',
     many: 'brackets',
-    how: t('each hanging bracket of a wall-hung piece'),
+    get how() {
+      return t('each hanging bracket of a wall-hung piece');
+    },
   },
   {
     id: 'worktop-fixing',
-    title: t('Worktop fixing'),
-    line: t('Worktop fixings'),
+    get title() {
+      return t('Worktop fixing');
+    },
+    get line() {
+      return t('Worktop fixings');
+    },
     one: 'worktop',
     many: 'worktops',
-    how: t('each worktop, run or desk top'),
+    get how() {
+      return t('each worktop, run or desk top');
+    },
   },
   {
     id: 'foot',
-    title: t('Foot'),
-    line: t('Feet'),
+    get title() {
+      return t('Foot');
+    },
+    get line() {
+      return t('Feet');
+    },
     one: 'piece on a plinth',
     many: 'pieces on a plinth',
-    how: t('each piece standing on a plinth'),
+    get how() {
+      return t('each piece standing on a plinth');
+    },
   },
 ];
 export const JOINT_BY_ID = new Map(JOINTS.map((j) => [j.id, j]));
@@ -265,7 +301,11 @@ const COUNTED: Record<JointType, (n: number) => string> = {
   foot: (n) => t('{n|# piece on a plinth|# pieces on a plinth}', { n }),
 };
 export const plural = (n: number, j: JointInfo) => COUNTED[j.id](n);
-export const GUIDANCE = t('Guidance: counted from the model');
+export let GUIDANCE = t('Guidance: counted from the model');
+// Made again when the language changes: the phone app sets it after this module has loaded.
+onLang(() => {
+  GUIDANCE = t('Guidance: counted from the model');
+});
 
 /** Counted joints of a type in the print language ("4 îmbinări"), for the CSV and printed sheets (ADR-185, ADR-202). */
 export const COUNTED_PT: Record<JointType, PrintKey> = {

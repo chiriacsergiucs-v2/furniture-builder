@@ -37,7 +37,7 @@ export async function scanRoom(
     if (!ok.ok) return { ok: false, problems: [ok.problem] };
     let scene: Object3D;
     try {
-      scene = await parseModel(bytes);
+      scene = await parseModel(bytes, true);
     } catch {
       return {
         ok: false,

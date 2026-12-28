@@ -125,7 +125,7 @@ const useTheme = themed((colours) => ({
   colours,
   styles: StyleSheet.create({
     field: { flexGrow: 1, flexBasis: 100 },
-    label: { fontSize: 12, color: colours.muted, marginBottom: 2 },
+    label: { fontSize: 13, color: colours.muted, marginBottom: 2 },
     input: {
       minHeight: 48,
       borderRadius: 10,
@@ -138,6 +138,6 @@ const useTheme = themed((colours) => ({
     },
     invalid: { borderColor: colours.error },
     off: { opacity: 0.5 },
-    error: { fontSize: 12, color: colours.error, marginTop: 4 },
+    error: { fontSize: 13, color: colours.error, marginTop: 4 },
   }),
 }));

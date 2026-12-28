@@ -10,6 +10,8 @@ export function Button(props: {
   /** An on/off control: announced as checked or not. */
   toggle?: boolean;
   disabled?: boolean;
+  /** A button that opens a part below it: announced as expanded or collapsed. */
+  expanded?: boolean;
 }) {
   const { colours, styles } = useTheme();
   return (
@@ -19,7 +21,11 @@ export function Button(props: {
       accessibilityState={
         props.toggle
           ? { checked: !!props.on, disabled: !!props.disabled }
-          : { selected: !!props.on, disabled: !!props.disabled }
+          : {
+              selected: !!props.on,
+              disabled: !!props.disabled,
+              ...(props.expanded === undefined ? {} : { expanded: props.expanded }),
+            }
       }
       disabled={props.disabled}
       onPress={props.onPress}

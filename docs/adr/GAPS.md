@@ -1472,18 +1472,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-732: Cleanup sweep findings that need a decision, consent or another worker
-
-- Status: Open
-- Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
-- Missing: Built (N640): the per-material layout cache. Left: a failed assistant call still spends the allowance
-- Request: cleanup-sweep: full project, apply safe rows
-- Questions: Should a failed assistant call give the allowance back?
-- Suggested pick: Give it back
-- Work: Low-medium
-- Impact: Medium
-- Necessity: Medium
-
 ### G-735: Phone layout issues seen in the 2026-12-23 screenshots
 
 - Status: Open
@@ -1518,6 +1506,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: run goal-runner on the audit ledger
 - Questions: Set the Anthropic key (it costs money per request)? Add the two repository secrets? Owner 2026-12-24: the 500 active share links cap is kept and the new wording is approved.
 - Suggested pick: Set the key in the Supabase dashboard if the assistant is wanted; repair the migration history before the first `db push`
+- Note: 2026-12-28: the function changed on 2026-12-26 (#543) and in N657; no redeploy is recorded.
 
 ### G-743: Android app: signed release and store listing
 
@@ -1542,19 +1531,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: High
 - Impact: Medium
 - Necessity: Low
-
-### G-745: Measure, hide and isolate parts in 3D
-
-- Status: Open
-- Origin: ADR-322
-- Missing: Measuring works on the 2D drawings only; the 3D view cannot hide or isolate a board
-- Request: Snap to box corners in the viewer; a hide and show list
-- Questions: None
-- Suggested pick: 2D measuring built (ADR-322)
-- Work: Medium-high
-- Impact: Medium
-- Necessity: Medium
-- Note: 2026-12-26 (N642): hide and isolate boards and corner measuring built; unit tests only, not seen in a browser.
 
 ### G-746: Android app: a space inside a project's piece is not selected again after Android ended the app
 
@@ -1613,15 +1589,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: One answer per finding
 - Suggested pick: Decide the Should findings first
 
-### G-757: Shared pictures have no project-wide download limit
-
-- Status: Open
-- Origin: Fix-and-clean run 2026-12-26, audit
-- Missing: open_share_pictures has a per-link and per-owner limit but no project-wide limit; the migration is not applied (A-SEC-1)
-- Request: Not a quote: found by the run's audit
-- Questions: What daily download budget for the whole project?
-- Suggested pick: Add a project-wide daily byte budget before applying the migration
-
 ### G-758: Architecture drift left after the audit
 
 - Status: Open
@@ -1631,20 +1598,11 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Do these refactors?
 - Suggested pick: A-ARCH-5 in its own pull request
 
-### G-759: Bought run parts still appear in cut outputs
-
-- Status: Open
-- Origin: Fix-and-clean run 2026-12-26, audit
-- Missing: Bought run parts are still in Sheets, the parts CSV and the Regency order (A-CORE-6); solid and sheet boards of one name still share one price entry
-- Request: Not a quote: found by the run's audit
-- Questions: Should a bought run part leave the cut outputs?
-- Suggested pick: Mark such rows rather than drop them
-
 ### G-760: Small audit findings not built
 
 - Status: Open
 - Origin: Fix-and-clean run 2026-12-26, audit
-- Missing: Seller-picture workflow converts downloads in the job that pushes (A-SEC-8); every parts row is a tab stop (A-A11Y-13); repeated test helpers and a doubled file-handle type (A-DUP-3 to 6); CLAUDE.md says to read a file too large to read (A-DOC-14)
+- Missing: Repeated test helpers and a doubled file-handle type (A-DUP-3 to 6): a refactor, which ADR-016 allows only when the user asks. The other three findings are built (N657).
 - Request: Not a quote: found by the run's audit
 - Questions: Which of these are wanted?
 - Suggested pick: With the next change to those files
@@ -1677,7 +1635,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: G-751
-- Missing: tools/space-picks/find-it.mjs fails 'the drawing names the shelves' at 360 and 390 px, also without the G-751 change: after the Shelves pick the figure's visible text holds only sizes; the shelves are named by the space's accessible name
+- Missing: tools/space-picks/find-it.mjs fails 'the drawing names the shelves' at 360 and 390 px, also without the G-751 change: after the Shelves pick the figure's visible text holds only sizes; the shelves are named by the space's accessible name. Check rewritten 2026-12-28 to read the space buttons' names; not run (browser scripts excluded), so open until one run passes
 - Request: Not a quote: found while fixing G-751
 - Questions: None
 - Suggested pick: None
@@ -1744,7 +1702,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N653 build
-- Missing: Imported 3D models are drawn without their own textures: React Native cannot make a Blob from an ArrayBuffer, which three's glTF texture loading needs. Device check of these screens is part of G-762
+- Missing: Model textures are built (N657: `apps/mobile/src/modelTextures.ts`), but never drawn on a phone or emulator. Device check is part of G-762
 - Request: Show model textures; device check
 - Questions: none
 - Suggested pick: Later slice

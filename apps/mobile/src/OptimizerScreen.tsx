@@ -18,6 +18,7 @@ import { phone } from './device';
 import { optimizerRows } from './optimizerData';
 import { Board, useLayouts } from './Sheets';
 import { themed } from './theme';
+import { ErrorText } from './ErrorText';
 
 const problemText = (p: OptimizerProblem) =>
   ({
@@ -45,11 +46,7 @@ function Field(props: {
         onChangeText={props.onChange}
         style={[styles.input, props.problem && styles.invalid]}
       />
-      {props.problem && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {problemText(props.problem)}
-        </Text>
-      )}
+      {props.problem && <ErrorText>{problemText(props.problem)}</ErrorText>}
     </View>
   );
 }
@@ -83,11 +80,7 @@ export default function OptimizerScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-      {!kept && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t('This list could not be saved on this phone.')}
-        </Text>
-      )}
+      {!kept && <ErrorText>{t('This list could not be saved on this phone.')}</ErrorText>}
       <Text accessibilityRole="header" style={styles.head}>
         {t('Board')}
       </Text>
@@ -182,11 +175,11 @@ export default function OptimizerScreen() {
           {t('Laying out sheets…')}
         </Text>
       ) : !result ? (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <ErrorText>
           {t(
             'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.',
           )}
-        </Text>
+        </ErrorText>
       ) : (
         wanted && (
           <Board job={wanted.jobs[0]!} result={result} rows={optimizerRows(input)} colour="#ddd" />
@@ -209,7 +202,7 @@ const useStyles = themed((colours) =>
     },
     field: { flex: 1 },
     name: { fontSize: 15, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     error: { fontSize: 13, color: colours.error },
     input: {
       minHeight: 48,

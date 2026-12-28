@@ -28,7 +28,7 @@ ADR-008 (never soften a diagnostic), R2 (no avoidance), R3 (find-it), R4 (outcom
 ## 1. Findings (repo evidence only)
 
 1. **Parity inventory.** Build one matrix of everything the old UI does, from the repo, never from memory:
-   - every line of `src/ui/info/features.ts` (the feature tree, ADR-158), with its domain and ADRs;
+   - every line of `packages/core/src/features.ts` (the feature tree, ADR-158), with its domain and ADRs;
    - every action in `src/store/*.ts`;
    - every shortcut in `src/ui/editorShortcuts.ts` and the `key ===` handlers;
    - the `t()` count of each component the flow renders (coverage of its texts).

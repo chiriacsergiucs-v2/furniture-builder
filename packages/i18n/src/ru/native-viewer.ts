@@ -25,5 +25,4 @@ export const ru_nativeViewer = {
   'A hidden or deleted node draws nothing in the new file; its data stays inside it. The stored model and the original file are not changed.':
     'Скрытый или удалённый узел ничего не рисует в новом файле; его данные остаются внутри файла. Сохранённая модель и исходный файл не меняются.',
   'Save edited .glb': 'Сохранить изменённый .glb',
-  'Discard the changes': 'Отменить изменения',
 };

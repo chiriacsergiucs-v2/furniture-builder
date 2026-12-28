@@ -3,7 +3,7 @@
  * nothing stored changes shape, every result is whole millimetres and quarter turns, and overlaps that result are left
  * to the usual diagnostics (ADR-008).
  */
-import { t } from '@furniture-builder/i18n';
+import { onLang, t } from '@furniture-builder/i18n';
 import { buildModel } from './build';
 import { newId, SCHEMA_VERSION } from './design';
 import { overlaps, sizeOn, startOn } from './geometry';
@@ -91,7 +91,11 @@ export function mirrorSpace(s: Space): Space {
 
 type MirrorResult = { ok: true; design: Design } | { ok: false; design: Design; reason: string };
 
-export const NOTHING_TO_MIRROR = t('Nothing to mirror in this piece');
+export let NOTHING_TO_MIRROR = t('Nothing to mirror in this piece');
+// Made again when the language changes: the phone app sets it after this module has loaded.
+onLang(() => {
+  NOTHING_TO_MIRROR = t('Nothing to mirror in this piece');
+});
 
 /**
  * Swap left and right inside one piece (ADR-069): hinges, pedestal sides, corner side, the order of side-by-side

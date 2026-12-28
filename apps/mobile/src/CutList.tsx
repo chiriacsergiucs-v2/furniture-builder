@@ -7,6 +7,8 @@ import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Rect } from 'react-native-svg';
 import {
   boardBandText,
+  boughtMark,
+  boughtRows,
   drillingOnScreen,
   hasPinNote,
   lengthsList,
@@ -21,9 +23,11 @@ import {
   formatMoney,
   type Estimate,
 } from '@furniture-builder/core/prices';
+import { withoutRunParts } from '@furniture-builder/core/shopping';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import type { Design } from '@furniture-builder/core/types';
 import { AssemblyList } from './AssemblyList';
+import { BoughtList } from './BoughtList';
 import { Button } from './Button';
 import { phone } from './device';
 import { Diagnostics } from './Diagnostics';
@@ -34,7 +38,9 @@ import type { SellerEdit } from './sellerShopping';
 import { Sheets } from './Sheets';
 import { readPriceRows } from './storedPrices';
 import { themed } from './theme';
+import { useBought } from './useBought';
 import { useEstimate } from './useEstimate';
+import { ErrorText } from './ErrorText';
 
 /** One row as one sentence, with units, for a screen reader. */
 function spoken(row: CutRow): string {
@@ -84,9 +90,14 @@ export function PartsLists({
   // app's header chip does.
   const { est, waiting } = useEstimate(data, prices, 1500);
   const [list, setList] = useState<'parts' | 'hardware' | 'sheets' | 'assembly'>('parts');
+  // Bought run parts are marked in the cut list and take no sheet or length (G-759).
+  const { bought, ready, failed } = useBought(data);
   const layout = useMemo(
-    () => (data.blocked ? undefined : { jobs: data.jobs(), rows: data.cutRows }),
-    [data],
+    () =>
+      data.blocked || !ready
+        ? undefined
+        : { jobs: data.jobs(bought), rows: withoutRunParts(data.cutRows, bought) },
+    [data, bought, ready],
   );
   const top = (
     <View>
@@ -107,11 +118,11 @@ export function PartsLists({
           />
         </View>
         {data.blocked && (
-          <Text accessibilityRole="alert" style={styles.blocked}>
+          <ErrorText style={styles.blocked}>
             {data.project
               ? t('This project has errors. Fix them before cutting.')
               : t('Fix these errors on Drawing before cutting.')}
-          </Text>
+          </ErrorText>
         )}
         <Summary
           data={data}
@@ -119,6 +130,8 @@ export function PartsLists({
           currency={prices.find((p) => p.id === CURRENCY_ID)?.text ?? DEFAULT_CURRENCY}
         />
         <Diagnostics model={data.model} />
+        {!ready && <Text style={styles.note}>{t('Loading seller products…')}</Text>}
+        {failed && <Text style={styles.note}>{t('Seller products could not be loaded.')}</Text>}
         {!apply && (
           <Text style={styles.note}>
             {t('To mark owned parts or change the steps, open More, then Parts and assembly.')}
@@ -127,7 +140,15 @@ export function PartsLists({
       </View>
     </View>
   );
-  if (list === 'sheets') return <Sheets input={layout} materials={data.materials} header={top} />;
+  if (list === 'sheets')
+    return (
+      <Sheets
+        input={layout}
+        materials={data.materials}
+        header={top}
+        notCut={boughtRows(data.cutRows, bought)}
+      />
+    );
   if (list === 'hardware')
     return (
       <HardwareList
@@ -153,6 +174,7 @@ export function PartsLists({
   return (
     <Parts
       data={data}
+      bought={bought}
       header={top}
       setOwned={apply && ((key, n) => apply(ownedEdit(subject, key, n, data.owned.marks)))}
     />
@@ -191,8 +213,10 @@ function Parts({
   data,
   header,
   setOwned,
+  bought,
 }: {
   data: OutputData;
+  bought: ReadonlySet<string>;
   header: ReactElement;
   setOwned?: (key: string, count: number) => void;
 }) {
@@ -313,7 +337,7 @@ function Parts({
               ))}
             </View>
           )}
-          <Lengths data={data} />
+          <Lengths data={data} bought={bought} />
         </View>
       }
       renderItem={({ item, index }) => {
@@ -323,11 +347,17 @@ function Parts({
           .map((id) => data.fixings.parts.get(id))
           .find((x) => x !== undefined);
         const marked = key !== undefined && !!data.owned.marks[key];
+        const notCut = boughtMark(item, bought);
         return (
           <View style={styles.item}>
-            <View accessible accessibilityLabel={spoken(item)} style={styles.line}>
+            <View
+              accessible
+              accessibilityLabel={notCut ? `${spoken(item)}, ${notCut}` : spoken(item)}
+              style={styles.line}
+            >
               <View style={styles.main}>
                 <Text style={styles.name}>{item.labels.map((x) => tr(x)).join(', ')}</Text>
+                {!!notCut && <Text style={styles.warn}>{notCut}</Text>}
                 <Text style={styles.note}>
                   {t('{name}, {thickness} mm', {
                     name: tr(item.materialName),
@@ -409,22 +439,28 @@ function OwnedCount(props: {
         <Button label={t('Cancel')} onPress={props.onCancel} />
       </View>
       {bad && (
-        <Text accessibilityRole="alert" style={styles.blocked}>
+        <ErrorText style={styles.blocked}>
           {t('Enter a whole number from 0 to {n}.', { n: props.total })}
-        </Text>
+        </ErrorText>
       )}
     </View>
   );
 }
 
 /** Solid timber bought in lengths (ADR-038): first-fit packing per section, a heuristic. */
-function Lengths({ data }: { data: OutputData }) {
+function Lengths({ data, bought }: { data: OutputData; bought: ReadonlySet<string> }) {
   const styles = useStyles();
   const groups = useMemo(() => {
     const mats = new Map(data.materials.map((m) => [m.id, m]));
-    return lengthsList(data.cutRows, (id) => mats.get(id)?.lengths ?? [2400, 3000], data.kerf);
-  }, [data]);
-  if (!groups.length) return null;
+    // Bought run parts take no length; they are named under the list (G-759).
+    return lengthsList(
+      withoutRunParts(data.cutRows, bought),
+      (id) => mats.get(id)?.lengths ?? [2400, 3000],
+      data.kerf,
+    );
+  }, [data, bought]);
+  const left = boughtRows(data.cutRows, bought).filter((r) => r.solid);
+  if (!groups.length) return <BoughtList rows={left} />;
   return (
     <View style={styles.notes}>
       <Text accessibilityRole="header" style={styles.head}>
@@ -467,6 +503,7 @@ function Lengths({ data }: { data: OutputData }) {
           ))}
         </View>
       ))}
+      <BoughtList rows={left} />
     </View>
   );
 }
@@ -538,7 +575,7 @@ const useStyles = themed((colours) =>
     main: { flex: 1 },
     head: { fontSize: 17, fontWeight: '700', color: colours.ink },
     name: { fontSize: 15, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     size: { fontSize: 15, fontVariant: ['tabular-nums'], color: colours.ink },
     count: { minWidth: 36, textAlign: 'right' },
     bold: { fontWeight: '700' },

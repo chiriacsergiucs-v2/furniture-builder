@@ -37,6 +37,12 @@ MDF 2440 × 1220 (Materials). Hinge, pin and bracket counts are common guidance 
 The same web app is also built as an Android app with Capacitor (ADR-322). How to build and check it:
 [docs/android/README.md](docs/android/README.md).
 
+## Native app
+
+A second app with its own screens, built with Expo (React Native) over the same model, lives in `apps/mobile`. Its
+decision, [ADR-326](docs/adr/ADR-326-native-ios-and-android-app-with-its-own-ui.md), is still Pending; what it
+replaces is listed in [docs/native/inventory.md](docs/native/inventory.md).
+
 ## Features
 
 Built features by area, with the ADRs that built them. Sources: the Information and guides page
@@ -517,6 +523,7 @@ packages      workspace packages: core (pure TypeScript model: geometry, generat
               nesting, projects, rooms, wizard, print output, Fusion export, design document), i18n (t, tr, pt and
               the text tables), nesting (sheet placer and worker) and android-bridge (the only code that knows
               Capacitor)
+apps/mobile   native iOS and Android app (Expo, React Native; ADR-326, Pending), its own screens over packages/core
 android       Gradle project of the Android app
 src/store     Zustand store: design, derived model, selection, undo/redo
 src/persist   IndexedDB (Dexie) storage

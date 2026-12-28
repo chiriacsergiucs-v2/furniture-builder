@@ -316,13 +316,10 @@ Verification run: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` (94 t
 360 / 390 / 1280 / 1600 px in light and dark: 47 screens each, no page errors, no horizontal page scroll; print emulation
 in dark mode renders the light print sheet. Not run: a real phone, a screen reader, the deployed site.
 
-### Open questions (your decision)
+### Decisions
 
 - A17 (done): the styled dialog replaced native `confirm()` (`src/store/confirmStore.ts`).
-- Keep the theme toggle in the title row, or move it to a settings menu once one exists (catalog N14 may add one).
-- The steps rail is a section map today. Should the New dialog become a guided flow (size → inside → boards) for
-  first-time users? It would add steps to the frequent path, so it is not done without approval.
-- Phone top bar still takes three rows; a bottom action bar would free space but changes the layout users know.
+- Answered 2026-10-23 (N18): the theme toggle stays, no guided flow, a phone bottom bar was built.
 
 ## Feature inventory (every original feature accounted for)
 

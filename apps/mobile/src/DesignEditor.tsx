@@ -239,7 +239,7 @@ export function DesignEditor(props: {
           ? (nameOfSpace(design.product, shown) ?? '') +
             (openBox ? `, ${openBox.box.w} × ${openBox.box.h}` : '')
           : '';
-  useAnnounce(name ? t('Selection changed to {name}', { name }) : '', shown);
+  useAnnounce(name ? t('Selection changed to {name}', { name }) : '', shown, true);
 
   const size = (tag: SizeTag) => {
     setFocus({ key: tag.key, n: (focus?.n ?? 0) + 1 });
@@ -255,7 +255,7 @@ export function DesignEditor(props: {
       limitZoom(base, { ...zoom, cx: zoom.cx + (dx * r.w) / 3, cy: zoom.cy + (dy * r.h) / 3 }),
     );
   };
-  useAnnounce(zoom ? t('Zoom {n}×', { n: Math.round(zoom.k * 10) / 10 }) : '');
+  useAnnounce(zoom ? t('Zoom {n}×', { n: Math.round(zoom.k * 10) / 10 }) : '', undefined, true);
   const height = Math.min(
     (Math.max(wrap.w - 32, 0) * base.h) / base.w,
     wrap.h * (keyboard ? 0.25 : 0.5),
@@ -298,7 +298,7 @@ export function DesignEditor(props: {
         <Text style={styles.size}>
           {fronts
             ? t('With fronts: {w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })
-            : `${b.w} × ${b.h} × ${b.d} mm`}
+            : t('{w} × {h} × {d} mm', { w: b.w, h: b.h, d: b.d })}
         </Text>
         {pinDiags.length > 0 && (
           <View style={styles.callout}>
@@ -408,9 +408,19 @@ export function DesignEditor(props: {
             />
           )}
           {productRoots(design.product).length > 0 && (
-            <Button label={t('Structure')} on={tree} onPress={() => setTree(!tree)} />
+            <Button
+              label={t('Structure')}
+              on={tree}
+              expanded={tree}
+              onPress={() => setTree(!tree)}
+            />
           )}
-          <Button label={t('View options')} on={view} onPress={() => setView(!view)} />
+          <Button
+            label={t('View options')}
+            on={view}
+            expanded={view}
+            onPress={() => setView(!view)}
+          />
         </View>
         {view && (
           <View style={styles.row}>

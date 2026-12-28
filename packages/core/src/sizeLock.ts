@@ -4,14 +4,18 @@
  * would resize it — an edit, a linked copy's change (ADR-111), Replace (ADR-098) — is refused with the piece's name.
  * Its boards, insides and place can still change. Pure; sizes come from the built model (ADR-004).
  */
-import { t } from '@furniture-builder/i18n';
+import { onLang, t } from '@furniture-builder/i18n';
 import { buildModel } from './build';
 import { carriedBy, isLocked, isTurnLocked, pieceName } from './projectMove';
 import { SIZE_AXES, type Project, type ProjectItem, type SizeAxis } from './projectDoc';
 import type { Design } from './types';
 
 /** The hint shown where a size-locked piece's size would be changed. */
-export const SIZE_LOCKED_HINT = t('Size locked — unlock to change');
+export let SIZE_LOCKED_HINT = t('Size locked — unlock to change');
+// Made again when the language changes: the phone app sets it after this module has loaded.
+onLang(() => {
+  SIZE_LOCKED_HINT = t('Size locked — unlock to change');
+});
 
 export const isSizeLocked = (item: Pick<ProjectItem, 'sizeLocked'> | undefined): boolean =>
   !!item?.sizeLocked;
@@ -52,9 +56,15 @@ export function setAxisLocked(project: Project, id: string, axis: SizeAxis, on: 
 }
 
 const AXIS_LABEL: Record<SizeAxis, string> = {
-  width: t('width'),
-  height: t('height'),
-  depth: t('depth'),
+  get width() {
+    return t('width');
+  },
+  get height() {
+    return t('height');
+  },
+  get depth() {
+    return t('depth');
+  },
 };
 /** "width", "width and depth", "width, height and depth". */
 export function axesText(axes: readonly SizeAxis[]): string {

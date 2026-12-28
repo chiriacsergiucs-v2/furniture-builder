@@ -266,7 +266,7 @@ const useStyles = themed((colours) =>
     name: { fontSize: 15, fontWeight: '600', color: colours.ink },
     line: { fontSize: 14, color: colours.ink },
     inner: { paddingLeft: 12 },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     input: {
       minHeight: 48,
       minWidth: 160,

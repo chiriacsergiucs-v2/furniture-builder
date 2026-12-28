@@ -31,7 +31,8 @@ import type { Edit } from './edit';
 import { Choice, Commit, Line, Note, Status } from './form';
 import { patchBoard, removeBoard, setBand, setDecor, whole } from './pieceSettings';
 import { ProductPicker } from './ProductPicker';
-import { confirmRemove, Fold, Mm, Picker, type Apply } from './SettingsFields';
+import { Fold, Mm, Picker, type Apply } from './SettingsFields';
+import { confirm } from './projectFields';
 
 const decorText = (d: Decor) =>
   t('{maker} {code} {name}, {n} mm', {
@@ -211,7 +212,7 @@ export function BoardFields(props: {
         label={t('Remove board')}
         name={`${t('Remove board')}: ${name}`}
         onPress={() =>
-          confirmRemove(t('Remove the board “{name}”?', { name }), t('Remove board'), () =>
+          confirm(t('Remove the board “{name}”?', { name }), t('Remove board'), () =>
             apply(removeBoard(design, m.id)),
           )
         }
@@ -379,10 +380,8 @@ function Picture(props: { design: Design; material: Material; round: number; app
           <Button
             label={t('Remove picture')}
             onPress={() =>
-              confirmRemove(
-                t('Remove the picture from {name}?', { name }),
-                t('Remove picture'),
-                () => apply(patchBoard(design, m.id, { image: undefined })),
+              confirm(t('Remove the picture from {name}?', { name }), t('Remove picture'), () =>
+                apply(patchBoard(design, m.id, { image: undefined })),
               )
             }
           />

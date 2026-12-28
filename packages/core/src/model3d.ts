@@ -214,10 +214,18 @@ const JSON_CHUNK = 0x4e4f534a; // 'JSON'
 const BIN_CHUNK = 0x004e4942; // 'BIN'
 /** Extensions that need a decoder fetched from elsewhere: refused, so nothing is ever downloaded (ADR-002). */
 const NEEDS_DECODER: Record<string, string> = {
-  KHR_draco_mesh_compression: t('Draco compression'),
-  EXT_meshopt_compression: t('meshopt compression'),
-  KHR_meshopt_compression: t('meshopt compression'),
-  KHR_texture_basisu: t('Basis Universal textures'),
+  get KHR_draco_mesh_compression() {
+    return t('Draco compression');
+  },
+  get EXT_meshopt_compression() {
+    return t('meshopt compression');
+  },
+  get KHR_meshopt_compression() {
+    return t('meshopt compression');
+  },
+  get KHR_texture_basisu() {
+    return t('Basis Universal textures');
+  },
 };
 
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -316,13 +324,29 @@ function dataUriBytes(uri: unknown): Uint8Array | undefined {
   }
 }
 
-/** Whether an embedded picture's header declares more pixels than may be decoded (`bin` = the GLB's binary chunk). */
-function hasHugeImage(json: Record<string, unknown>, bin: Uint8Array | undefined): boolean {
+/** Most pictures a file may list. An app limit, far past what a furniture model needs; not a glTF rule. */
+const MAX_IMAGES = 1024;
+/** Most picture bytes whose headers are read, so overlapping ranges cannot repeat the work. An app limit too. */
+const MAX_HEADER_SCAN_BYTES = 4 * MODEL_LIMITS.bytes;
+
+/**
+ * What is wrong with the embedded pictures (`bin` = the GLB's binary chunk): `'huge'` when a header declares more
+ * pixels than may be decoded, `'many'` when the file lists more pictures or picture bytes than the limits allow.
+ * Reads views of the bytes, each range once.
+ */
+function imageProblem(
+  json: Record<string, unknown>,
+  bin: Uint8Array | undefined,
+): 'huge' | 'many' | undefined {
+  const images = arr(json.images);
+  if (images.length > MAX_IMAGES) return 'many';
   const views = arr(json.bufferViews);
   const buffers = arr(json.buffers);
   const read = new Map<number, Uint8Array | undefined>();
-  return arr(json.images).some((image) => {
-    if (!isObj(image)) return false;
+  const seen = new Set<string>();
+  let scanned = 0;
+  for (const image of images) {
+    if (!isObj(image)) continue;
     let data = dataUriBytes(image.uri);
     const view = typeof image.bufferView === 'number' ? views[image.bufferView] : undefined;
     if (!data && isObj(view) && typeof view.buffer === 'number') {
@@ -331,13 +355,20 @@ function hasHugeImage(json: Record<string, unknown>, bin: Uint8Array | undefined
       if (!read.has(n))
         read.set(n, isObj(buffer) && buffer.uri !== undefined ? dataUriBytes(buffer.uri) : bin);
       const from = typeof view.byteOffset === 'number' ? view.byteOffset : 0;
-      if (typeof view.byteLength === 'number')
+      if (typeof view.byteLength === 'number') {
+        const range = `${n}:${from}:${view.byteLength}`;
+        if (seen.has(range)) continue;
+        seen.add(range);
         data = read.get(n)?.subarray(from, from + view.byteLength);
+      }
     }
-    if (!data) return false;
-    const size = pictureHeaderSize(data.slice().buffer);
-    return !!size && size.w * size.h > MAX_IMAGE_PIXELS;
-  });
+    if (!data) continue;
+    scanned += data.length;
+    if (scanned > MAX_HEADER_SCAN_BYTES) return 'many';
+    const size = pictureHeaderSize(data);
+    if (size && size.w * size.h > MAX_IMAGE_PIXELS) return 'huge';
+  }
+  return undefined;
 }
 
 /**
@@ -419,7 +450,12 @@ export function checkGltf(
     return no(
       t('{file} declares more data than a model within the limits needs.', { file: fileName }),
     );
-  if (hasHugeImage(json, bin))
+  const pictures = imageProblem(json, bin);
+  if (pictures === 'many')
+    return no(
+      t('{file} declares more data than a model within the limits needs.', { file: fileName }),
+    );
+  if (pictures === 'huge')
     return no(
       t('{name} has too many pixels; the limit is {n} million.', {
         name: fileName,

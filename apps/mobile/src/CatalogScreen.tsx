@@ -38,7 +38,8 @@ import {
   type Filter,
   type Grouping,
 } from './catalogData';
-import { confirm, FamilyView } from './CatalogFamily';
+import { FamilyView } from './CatalogFamily';
+import { confirm } from './projectFields';
 import { phone } from './device';
 import { Choices, Head, Note, Picture, TextField, useForm } from './wizardForm';
 import { leave } from './leaveGuard';

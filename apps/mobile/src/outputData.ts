@@ -70,7 +70,7 @@ export interface OutputData {
   worktopJoints: ReturnType<typeof worktopJointList>;
 }
 
-export interface Fixings {
+interface Fixings {
   parts: Map<string, FixingPart>;
   tooShort: number;
   backsNotDrawn: number;

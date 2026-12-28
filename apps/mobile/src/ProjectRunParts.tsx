@@ -58,6 +58,7 @@ import {
   suggestRunParts,
   wholeMm,
 } from './projectRunParts';
+import { ErrorText } from './ErrorText';
 
 type Apply = (c: Change) => boolean;
 interface Props {
@@ -592,9 +593,7 @@ function Ask({ project, model, change }: Props & { model: ProjectModel }) {
     <>
       {failed.map((x) => (
         <View key={x.key} style={styles.card}>
-          <Text accessibilityRole="alert" style={styles.error}>
-            {x.message}
-          </Text>
+          <ErrorText>{x.message}</ErrorText>
           <Button
             label={t('Remove request')}
             onPress={() => change(removeRunRequest(project, x.key))}
