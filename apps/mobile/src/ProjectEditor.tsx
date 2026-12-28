@@ -5,14 +5,18 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
 import { Button } from './Button';
 import { ProjectCutList } from './CutList';
 import { phone } from './device';
+import { leave } from './leaveGuard';
 import { addMix, commit, type Change } from './projectEdit';
 import { useProjectTheme } from './projectFields';
 import { RoomFill } from './ProjectFill';
 import { ProjectPieces } from './ProjectPieces';
 import { ProjectRoom } from './ProjectRoom';
+import { ProjectRunParts } from './ProjectRunParts';
+import { ProjectSettingsTab } from './ProjectSettingsTab';
 import { useAnnounce } from './useAnnounce';
 
 // Loaded when first shown (ADR-014).
@@ -21,7 +25,7 @@ const ProjectView3D = lazy(() => import('./ProjectView3D'));
 /** Undo steps kept while the project is open. */
 const HISTORY = 50;
 
-type Part = 'pieces' | 'room' | 'fill' | 'cutlist' | 'view3d';
+type Part = 'pieces' | 'runs' | 'room' | 'fill' | 'cutlist' | 'view3d' | 'settings';
 
 export function ProjectEditor(props: {
   initial: Project;
@@ -41,7 +45,12 @@ export function ProjectEditor(props: {
   useAnnounce(notice.lines.join(' '), notice);
   const model = useMemo(() => buildProjectModel(project), [project]);
 
+  // The project as it was opened is kept as a version at its first change (ADR-123).
+  const [kept, setKept] = useState(false);
   const save = (next: Project, earlier: Project[]) => {
+    const base = props.initial;
+    if (!kept && (base.items.length || base.room || base.models?.length))
+      setKept(phone.saveProjectVersion(makeVersion(base, 'session')));
     phone.saveProject(next);
     setState({ project: next, past: earlier });
     props.onSaved();
@@ -63,15 +72,17 @@ export function ProjectEditor(props: {
 
   const parts: [Part, string][] = [
     ['pieces', t('Pieces')],
+    ['runs', t('Run parts')],
     ['room', t('Room')],
     ['fill', t('Fill the room')],
     ['cutlist', t('Cut list')],
     ['view3d', t('3D')],
+    ['settings', t('Settings')],
   ];
   return (
     <View style={styles.fill}>
       <View style={styles.bar}>
-        <Button label={t('Back to the projects')} onPress={props.onBack} />
+        <Button label={t('Back to the projects')} onPress={() => leave(props.onBack)} />
         <Button label={t('Undo')} disabled={!past.length} onPress={undo} />
       </View>
       <Text accessibilityRole="header" style={[styles.name, styles.bar]}>
@@ -79,7 +90,12 @@ export function ProjectEditor(props: {
       </Text>
       <View style={styles.bar}>
         {parts.map(([id, label]) => (
-          <Button key={id} label={label} on={part === id} onPress={() => setPart(id)} />
+          <Button
+            key={id}
+            label={label}
+            on={part === id}
+            onPress={() => id !== part && leave(() => setPart(id))}
+          />
         ))}
       </View>
       <View accessibilityLiveRegion="polite" style={styles.bar}>
@@ -112,6 +128,10 @@ export function ProjectEditor(props: {
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {part === 'room' ? (
             <ProjectRoom project={project} model={model} change={change} />
+          ) : part === 'runs' ? (
+            <ProjectRunParts project={project} model={model} change={change} />
+          ) : part === 'settings' ? (
+            <ProjectSettingsTab project={project} change={change} />
           ) : (
             <ProjectPieces project={project} model={model} change={change} />
           )}

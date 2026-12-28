@@ -1,5 +1,6 @@
 // ADR-326: the answers of Fill a wall and Fill the room as typed, and what they give the shared fills (as
 // src/ui/WallFill.tsx and RoomFill.tsx). A wrong entry goes to the core, which reports it (ADR-008).
+import { parseMoney, type PriceEntry } from '@furniture-builder/core/prices';
 import type { RoomInput, CornerKind } from '@furniture-builder/core/roomfill';
 import { familySize, type RoomUse } from '@furniture-builder/core/roomFamilies';
 import type { Room } from '@furniture-builder/core/room';
@@ -40,6 +41,8 @@ export interface Answers {
   peninsula: boolean;
   walkway: string;
   style: string;
+  /** The budget ceiling of Fill the room, as typed; empty = none. */
+  ceiling: string;
 }
 
 export const START: Answers = {
@@ -68,6 +71,7 @@ export const START: Answers = {
   // No prefilled walkway: the user's own size (ADR-010).
   walkway: '',
   style: '',
+  ceiling: '',
 };
 
 const num = (s: string) => Number(s.trim());
@@ -124,9 +128,19 @@ export function roomInput(
   room: Room,
   walls: number[],
   styles: readonly Style[],
+  prices: readonly PriceEntry[],
 ): RoomInput {
   const style = styles.find((s) => s.id === a.style);
-  const shared = { ...widths(a), room, walls, ...(style ? { style } : {}) };
+  // A ceiling that is not an amount is not applied; the screen says so.
+  const ceiling = a.ceiling.trim() ? parseMoney(a.ceiling) : null;
+  const shared = {
+    ...widths(a),
+    room,
+    walls,
+    prices,
+    ...(style ? { style } : {}),
+    ...(ceiling !== null ? { ceiling } : {}),
+  };
   // Only the answers its use asks for (G-446): a kitchen answer left wrong never blocks a bedroom.
   if (a.use !== 'kitchen') return { ...shared, use: a.use };
   return {

@@ -1,5 +1,6 @@
 // The room of a project (ADR-326): a ready shape or walls typed one by one, each wall's length and place, and doors,
-// windows, obstacles, pipes and outlets. Every wall rule is the shared room code's (ADR-059, ADR-308).
+// windows, obstacles, pipes and outlets. Walls can also be drawn by tapping the plan, and features and walls dragged on
+// it; each has typed fields or buttons too (ADR-093, ADR-308). Every wall rule is the shared room code's (ADR-059).
 import { t, tr } from '@furniture-builder/i18n';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -7,13 +8,16 @@ import type { Project } from '@furniture-builder/core/projectDoc';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
 import {
   checkRoomSizes,
+  closeOutline,
   DEFAULT_ROOM_HEIGHT,
   keepWallFinishes,
   outlineIssues,
   setWallLength,
   shapeOutline,
+  snapCorner,
   suggestRoomSize,
   wallLength,
+  type Pt,
   type Room,
   type RoomFeature,
   type RoomShape,
@@ -28,10 +32,12 @@ import {
 } from '@furniture-builder/core/roomEdit';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
+import { useUnsaved } from './leaveGuard';
+import { dragGhost, featureDrop, wallDrop } from './planDrag';
 import { editRoom, setRoom, type Change } from './projectEdit';
 import { Choice, confirm, Field, NumberField, useProjectTheme } from './projectFields';
 import { ProjectPlan } from './ProjectPlan';
-import { newFeature } from './projectRoom';
+import { newFeature, planFrame } from './projectRoom';
 
 export function ProjectRoom(props: {
   project: Project;
@@ -42,6 +48,28 @@ export function ProjectRoom(props: {
   const { project, model, change } = props;
   const room = project.room;
   const save = (next: Room) => change(setRoom(project, next));
+  // The corners being tapped, while walls are drawn.
+  const [draft, setDraft] = useState<Pt[]>();
+  const [area, setArea] = useState(1);
+  const [movingWalls, setMovingWalls] = useState(false);
+  useUnsaved(draft?.length ? t('Discard the walls being drawn?') : undefined);
+  const addCorner = (x: number, z: number) => {
+    if (!draft) return;
+    const last = draft.at(-1);
+    const next = snapCorner(last, x, z, 10, draft.length >= 2 ? draft[0] : undefined);
+    // A corner equal to the last one adds no wall (ADR-257).
+    if (!last || last[0] !== next[0] || last[1] !== next[1]) setDraft([...draft, next]);
+  };
+  const closeRoom = () => {
+    const outline = closeOutline(draft!);
+    const ok = save({
+      height: room?.height ?? DEFAULT_ROOM_HEIGHT,
+      features: room?.features ?? [],
+      outline,
+      ...keepWallFinishes(room?.walls, outline),
+    });
+    if (ok) setDraft(undefined);
+  };
   const feature = (id: string, patch: Partial<RoomFeature>) =>
     save({
       ...room!,
@@ -63,7 +91,84 @@ export function ProjectRoom(props: {
   };
   return (
     <>
-      <ProjectPlan room={room} model={model} />
+      <ProjectPlan
+        room={room}
+        model={model}
+        draft={draft}
+        frame={
+          draft
+            ? planFrame([
+                [0, 0],
+                [6000 * area, 5000 * area],
+                ...(room?.outline ?? []),
+                ...model.pieces.flatMap((p) => p.footprint),
+              ])
+            : undefined
+        }
+        onPoint={draft ? addCorner : undefined}
+        drag={
+          room && !draft
+            ? {
+                allow: movingWalls ? ['wall'] : ['feature'],
+                ghost: (hit, from, to) => dragGhost(project, model, hit, from, to, false),
+                onDrop: (hit, from, to) => {
+                  if (hit.kind === 'feature') {
+                    const next = featureDrop(room, hit.id, from, to);
+                    if (next) feature(hit.id, next);
+                  } else if (hit.kind === 'wall') {
+                    const delta = wallDrop(room, hit.index, from, to);
+                    if (delta) change(editRoom(project, moveWall(room, hit.index, delta)));
+                  }
+                },
+              }
+            : undefined
+        }
+      />
+      {draft ? (
+        <View style={styles.card}>
+          <Text accessibilityLiveRegion="polite" style={styles.note}>
+            {t(
+              'Tap the corners of the room, going round it ({n} so far). Walls snap along the room.',
+              { n: draft.length },
+            )}
+          </Text>
+          <View style={styles.wrap}>
+            <Button label={t('Close the room')} disabled={draft.length < 3} onPress={closeRoom} />
+            <Button
+              label={t('Remove the last corner')}
+              disabled={!draft.length}
+              onPress={() => setDraft(draft.slice(0, -1))}
+            />
+            <Button label={t('Show a larger area')} onPress={() => setArea(area * 2)} />
+            <Button label={t('Cancel')} onPress={() => setDraft(undefined)} />
+          </View>
+        </View>
+      ) : (
+        <View style={styles.wrap}>
+          <Button
+            label={t('Draw the walls')}
+            onPress={() => {
+              setArea(1);
+              setDraft([]);
+            }}
+          />
+          {room && (
+            <Button
+              label={t('Move walls')}
+              toggle
+              on={movingWalls}
+              onPress={() => setMovingWalls(!movingWalls)}
+            />
+          )}
+        </View>
+      )}
+      {room && !draft && (
+        <Text style={styles.note}>
+          {movingWalls
+            ? t('Drag a wall on the plan, or use the buttons of each wall.')
+            : t('Drag a door, window or zone on the plan, or type its place below.')}
+        </Text>
+      )}
       <ShapeForm project={project} model={model} onSave={save} />
       {room && (
         <>

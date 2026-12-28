@@ -24,7 +24,9 @@ import {
   pruneGroups,
   type Project,
   type ProjectItem,
+  type ProjectSettings,
 } from '@furniture-builder/core/projectDoc';
+import { restoredProject, type ProjectVersion } from '@furniture-builder/core/projectVersion';
 import {
   moveBy,
   removeBlocked,
@@ -37,7 +39,12 @@ import {
 import { makeItem } from '@furniture-builder/core/projectPlace';
 import { pruneWorktopEdges, refreshRunParts } from '@furniture-builder/core/projectProfiles';
 import { pruneRunExtras, trySetGap } from '@furniture-builder/core/projectRuns';
-import { withSettings } from '@furniture-builder/core/projectSettings';
+import {
+  followProject,
+  setProjectSetting,
+  withSettings,
+  type SettingKey,
+} from '@furniture-builder/core/projectSettings';
 import { validateProject } from '@furniture-builder/core/projectValidate';
 import { pruneWorktopJoints, remakeAskedParts } from '@furniture-builder/core/projectWorktops';
 import type { Room } from '@furniture-builder/core/room';
@@ -138,14 +145,20 @@ export function renamePiece(p: Project, id: string, name: string): Change {
 }
 
 /** A move on the plan: groups and connected pieces come along, a piece against a wall slides along it. */
-export function movePiece(p: Project, id: string, dxMm: number, dzMm: number): Change {
+export function movePiece(
+  p: Project,
+  id: string,
+  dxMm: number,
+  dzMm: number,
+  snapped = false,
+): Change {
   const unit = movingSet(p, [id]);
   const { dx, dz } = alongWalls(p, unit, dxMm, dzMm);
   const res = unit.length > 1 ? moveUnit(p, unit, [id], dx, dz, 1) : moveBy(p, id, dx, dz, 1);
   if (res.reason) return refuse(res.reason);
   const stop = 'stop' in res && typeof res.stop === 'string' ? res.stop : undefined;
   if (res.project === p) return { ok: true, project: p, note: stop };
-  return commit(p, settleConnections(res.project, unit, false), stop);
+  return commit(p, settleConnections(res.project, unit, snapped), stop);
 }
 
 /** The piece's left-back corner to a room point, as a tap on the web plan places it. */
@@ -220,3 +233,20 @@ export function editRoom(p: Project, edit: RoomEdit): Change {
 /** Fill the room into the open project: the mix's pieces are added to it (ADR-173). */
 export const addMix = (p: Project, mix: Project): Change =>
   commit(p, { ...p, items: [...p.items, ...mix.items] });
+
+/** A project setting, set or cleared: every piece that followed it takes the new value (ADR-124). */
+export function setSetting(
+  p: Project,
+  key: SettingKey,
+  value: ProjectSettings[SettingKey] | undefined,
+): { change: Change; applied: number } {
+  const res = setProjectSetting(p, key, value);
+  return { change: commit(p, res.project), applied: res.applied.length };
+}
+
+export const followSetting = (p: Project, id: string, key: SettingKey): Change =>
+  commit(p, followProject(p, id, key));
+
+/** A kept version's content put back over the open project (ADR-123). */
+export const restoreVersion = (p: Project, v: ProjectVersion): Change =>
+  commit(p, restoredProject(p, v));

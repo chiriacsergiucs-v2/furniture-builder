@@ -6,11 +6,14 @@ import { BackHandler, ScrollView, Text, View } from 'react-native';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { Button } from './Button';
 import { phone } from './device';
+import { leave } from './leaveGuard';
 import type { PlaceProps } from './places';
 import { createProject, renameProject } from './projectEdit';
 import { confirm, NameForm, useProjectTheme } from './projectFields';
 import { WallFill } from './ProjectFill';
 import { ProjectEditor } from './ProjectEditor';
+import { OrphanVersions } from './ProjectHistory';
+import { ProjectTemplates } from './ProjectTemplates';
 import { useAnnounce } from './useAnnounce';
 
 type Screen = { kind: 'list' } | { kind: 'wall' } | { kind: 'open'; project: Project };
@@ -37,8 +40,10 @@ export default function Projects({ reload }: PlaceProps) {
   useEffect(() => {
     if (view.kind === 'list') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setLibrary(phone.load());
-      setView({ kind: 'list' });
+      leave(() => {
+        setLibrary(phone.load());
+        setView({ kind: 'list' });
+      });
       return true;
     });
     return () => back.remove();
@@ -65,7 +70,7 @@ export default function Projects({ reload }: PlaceProps) {
     return (
       <View style={styles.fill}>
         <View style={styles.bar}>
-          <Button label={t('Back to the projects')} onPress={toList} />
+          <Button label={t('Back to the projects')} onPress={() => leave(toList)} />
         </View>
         <WallFill onUse={create} />
       </View>
@@ -161,6 +166,8 @@ export default function Projects({ reload }: PlaceProps) {
           </View>
         );
       })}
+      <ProjectTemplates onCreate={create} />
+      <OrphanVersions projects={library} onCreate={create} />
       {library.deletedProjects.length > 0 && (
         <Text accessibilityRole="header" style={styles.head}>
           {t('Recently deleted on this device ({n})', { n: library.deletedProjects.length })}

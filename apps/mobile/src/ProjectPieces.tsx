@@ -1,5 +1,5 @@
-// The pieces of a project (ADR-326): the plan, the list, the chosen piece's place in the room and Add a piece. Every
-// drag of the web app has buttons and typed fields here.
+// The pieces of a project (ADR-326): the plan, the list, the chosen piece's place in the room and Add a piece. A piece
+// is dragged on the plan, and every drag has buttons and typed fields here (ADR-093).
 import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -29,8 +29,10 @@ import {
   turnPiece,
   type Change,
 } from './projectEdit';
+import { dragGhost, pieceDrop } from './planDrag';
 import { Choice, confirm, NameForm, NumberField, useProjectTheme } from './projectFields';
 import { ProjectPlan } from './ProjectPlan';
+import { PieceSettingRows } from './ProjectSettingsTab';
 
 type Placed = 'floor' | 'wall' | 'above' | 'free';
 
@@ -59,6 +61,7 @@ export function ProjectPieces(props: {
   const [selected, setSelected] = useState<string>();
   const [placing, setPlacing] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [snap, setSnap] = useState(true);
   const item = project.items.find((i) => i.id === selected);
   const add = (design: Design, libraryId?: string) => {
     const c = addPiece(project, design, libraryId);
@@ -73,6 +76,16 @@ export function ProjectPieces(props: {
         model={model}
         selected={selected}
         onSelect={setSelected}
+        drag={{
+          allow: ['piece'],
+          ghost: (hit, from, to) => dragGhost(project, model, hit, from, to, snap),
+          onDrop: (hit, from, to) => {
+            if (hit.kind !== 'piece') return;
+            setSelected(hit.id);
+            const drop = pieceDrop(project, model, hit.id, from, to, snap);
+            if (drop) change(movePiece(project, hit.id, drop.dx, drop.dz, drop.snapped));
+          },
+        }}
         onPoint={
           placing && item
             ? (x, z) => {
@@ -82,7 +95,15 @@ export function ProjectPieces(props: {
             : undefined
         }
       />
-      <Button label={t('Add a piece')} on={adding} onPress={() => setAdding(!adding)} />
+      {!!project.items.length && (
+        <Text style={styles.note}>
+          {t('Drag a piece on the plan to move it, or choose it and use its buttons.')}
+        </Text>
+      )}
+      <View style={styles.wrap}>
+        <Button label={t('Add a piece')} on={adding} onPress={() => setAdding(!adding)} />
+        <Button label={t('Snap')} toggle on={snap} onPress={() => setSnap(!snap)} />
+      </View>
       {adding && <AddList onAdd={add} />}
       {!project.items.length && (
         <Text style={styles.note}>
@@ -217,6 +238,7 @@ function Piece(props: {
         value={item.quantity}
         onSet={(quantity) => change(patchPiece(project, id, { quantity }))}
       />
+      <PieceSettingRows project={project} item={item} change={change} />
       <Choice
         label={t('Move by, mm')}
         value={step}

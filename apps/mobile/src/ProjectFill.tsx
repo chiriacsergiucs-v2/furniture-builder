@@ -4,6 +4,12 @@ import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
+import {
+  CURRENCY_ID,
+  DEFAULT_CURRENCY,
+  formatMoney,
+  parseMoney,
+} from '@furniture-builder/core/prices';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { wallLength } from '@furniture-builder/core/room';
 import { suggestRoomMixes, type CornerKind } from '@furniture-builder/core/roomfill';
@@ -16,6 +22,7 @@ import { Button } from './Button';
 import { phone } from './device';
 import { roomInput, START, wallInput, withUse, type Answers } from './projectFill';
 import { Choice, Field, useProjectTheme } from './projectFields';
+import { readPriceRows } from './storedPrices';
 import { useAnnounce } from './useAnnounce';
 
 interface Card {
@@ -29,6 +36,8 @@ interface Card {
 interface Result {
   cards: Card[];
   problems: Diagnostic[];
+  /** What the budget ceiling hid. */
+  budget?: string;
 }
 
 /** Shows that the work runs before it starts: a long wall takes a moment. */
@@ -69,6 +78,7 @@ function Results(props: {
         disabled={props.busy}
         onPress={props.onSuggest}
       />
+      {!!result?.budget && <Text style={styles.warning}>{result.budget}</Text>}
       {result?.problems.map((p, i) => (
         <Text key={i} style={p.severity === 'error' ? styles.error : styles.warning}>
           {p.message}
@@ -243,6 +253,11 @@ export function RoomFill(props: { project: Project; onUse: (mix: Project) => voi
   const room = project.room;
   const { answers, set, setAnswers } = useAnswers({ ...START, height: '' });
   const [off, setOff] = useState<number[]>([]);
+  // The user's own prices, as stored when the screen opened (ADR-172); the phone loads no seller catalog.
+  const [prices] = useState(() => readPriceRows(phone.priceRows()).prices);
+  const currency = prices.find((p) => p.id === CURRENCY_ID)?.text ?? DEFAULT_CURRENCY;
+  const badCeiling = answers.ceiling.trim() !== '' && parseMoney(answers.ceiling) === null;
+  const money = (v: number) => `${formatMoney(v)} ${currency}`;
   const looks = useMemo(
     () => [
       ...builtInStyles(),
@@ -253,14 +268,30 @@ export function RoomFill(props: { project: Project; onUse: (mix: Project) => voi
   const { result, busy, suggest } = useSuggest(() => {
     const walls = room!.outline.map((_, i) => i).filter((i) => !off.includes(i));
     const res = suggestRoomMixes({
-      ...roomInput(answers, room!, walls, looks),
+      ...roomInput(answers, room!, walls, looks, prices),
       into: project,
     });
     return {
       problems: res.problems,
+      budget: !res.overBudget
+        ? undefined
+        : res.mixes.length
+          ? t('{n|# mix|# mixes} over the budget hidden', { n: res.overBudget })
+          : t('No mix fits the budget; the cheapest is {total}.', {
+              total: money(res.cheapest ?? 0),
+            }),
       cards: res.mixes.map((m) => ({
         key: m.key,
         lines: [
+          [
+            t('Estimate {total} {currency}', {
+              total: formatMoney(m.estimate.total),
+              currency,
+            }),
+            ...(m.estimate.missing.length
+              ? [t('{n|# line|# lines} without a price', { n: m.estimate.missing.length })]
+              : []),
+          ].join(' · '),
           ...m.walls.map((w) => t('Wall {n}: {w} mm', { n: w.wall + 1, w: w.widths })),
           m.summary,
           ...(m.island ? [t('Island: {summary}', { summary: m.island })] : []),
@@ -345,6 +376,19 @@ export function RoomFill(props: { project: Project; onUse: (mix: Project) => voi
             <Fields answers={answers} set={set} fields={[['walkway', t('Walkway width')]]} />
           )}
         </>
+      )}
+      <Field
+        label={t('Budget ceiling, {currency}', { currency })}
+        value={answers.ceiling}
+        onChange={(ceiling) => set({ ceiling })}
+        placeholder={t('none')}
+        numeric
+      />
+      <Text style={styles.note}>{t('Mixes whose estimate is above it are hidden.')}</Text>
+      {badCeiling && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {t('The budget ceiling is not an amount; it is not applied.')}
+        </Text>
       )}
       <Choice
         label={t('Style')}
