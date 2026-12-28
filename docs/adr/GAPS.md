@@ -686,7 +686,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-332: No turn gizmo in 3D
 
-- Status: Open
+- Status: ADR-332
 - Origin: ADR-169, 2026-11-04; agent scoped it out
 - Missing: Turning by dragging exists on the plan only; 3D Move mode turns by quarter-turn buttons (ADR-093).
 - Request: “Free-angle turn handle” (user 2026-11-04)
@@ -1292,7 +1292,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-612: Door swing check: handle depth and the diagonal corner door
 
-- Status: Open
+- Status: ADR-330
 - Origin: G-011 remainder (N421), 2026-11-27
 - Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); the diagonal corner door still uses the stricter box. Angled pieces use their arcs since N650.
 - Request: Opening clearance for doors, drawers, flaps
@@ -1316,7 +1316,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-621: Drawers built into a frame
 
-- Status: Open
+- Status: ADR-331
 - Origin: G-615 re-check of N28 (N448), 2026-11-27
 - Missing: The catalog's bed item 2 drawers under requires frame:under-storage, which no product provides, so it cannot be made (packages/core/src/catalog/furniture.ts:947); ADR-038 lists it as not built
 - Request: Frame root with drawers under a bed or in a table (N28, ADR-038)
@@ -1726,10 +1726,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-327, 2026-12-28; agent scoped it out
-- Missing: A corner unit has no back oversize; on a back cut around pipes the printed cut template keeps the carcass outline while the cut list states the larger blank
+- Missing: On a back cut around pipes the printed cut template keeps the carcass outline while the cut list states the larger blank (corner units have the oversize since N669)
 - Request: Not a quote: G-722 asked for the oversize on the cabinet
-- Questions: Is an oversize needed on corner units, and how should the template of a shaped back grow?
-- Suggested pick: Add it to corner units when asked; grow the template with the blank (estimate: effort +5%, value +3%)
+- Questions: How should the template of a shaped back grow?
+- Suggested pick: Grow the template with the blank (estimate: effort +4%, value +2%)
 
 ### G-778: Wizard has no wall-cover anchoring choice
 
@@ -1739,3 +1739,30 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not a quote: G-723 asked for the mount
 - Questions: Should the wizard offer it too?
 - Suggested pick: Add it as a fourth base choice when asked (estimate: effort +2%, value +2%)
+
+### G-779: Handle depth: run handles, drawers and flaps
+
+- Status: Open
+- Origin: ADR-330, 2026-12-28; agent scoped it out
+- Missing: Run handles carry no depth, and drawer travel and flaps do not count a handle depth
+- Request: Not a quote: found while building
+- Questions: Should a run handle have a depth, and should drawers and flaps count it?
+- Suggested pick: Add it when asked (estimate: effort +3%, value +2%)
+
+### G-780: Frame drawers: handles, other frames and trundles
+
+- Status: Open
+- Origin: ADR-331, 2026-12-28; agent scoped it out
+- Missing: Drawers held by a frame have no handle setting; only bed and table take them; the trundle variants stay greyed; the generic mirror of an L-corner wing does not flip handle holes
+- Request: Not a quote: found while building
+- Questions: Handles for frame drawers, and which other frames?
+- Suggested pick: Add a handle choice for the unit when asked (estimate: effort +4%, value +3%)
+
+### G-781: Turn ring for groups and models
+
+- Status: Open
+- Origin: ADR-332, 2026-12-28; agent scoped it out
+- Missing: The 3D turn ring is not shown for a group, several pieces or a display-only model
+- Request: Not a quote: found while building
+- Questions: Should the ring turn a group about its centre?
+- Suggested pick: Leave it until asked (estimate: effort +4%, value +2%)

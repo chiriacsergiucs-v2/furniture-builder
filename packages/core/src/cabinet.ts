@@ -167,6 +167,10 @@ export function attachHandle(
   defaultPos?: HandlePosition,
 ): void {
   if (!h || h.kind === 'push') return;
+  // Set with the holes below; a bar that does not fit returns before it and has no handle on the part.
+  const stands = () => {
+    if (h.depth) panel.handleDepth = h.depth;
+  };
   const pos = h.position ?? defaultPos ?? (kind === 'drawer' ? 'top' : 'centre');
   const inset = kind === 'drawer' ? 40 : 100;
   // A run handle's line (ADR-125), where it crosses this front at least 20 mm from its edges.
@@ -183,6 +187,7 @@ export function attachHandle(
     kind === 'drawer' ? lo(w) : openEdge === 'left' ? Math.min(40, lo(w)) : w - Math.min(40, lo(w));
   if (h.kind === 'knob') {
     panel.handleHoles = { at: [[uc, vc]], diameter: 5 };
+    stands();
     return;
   }
   const S = h.holeSpacing ?? 128;
@@ -225,6 +230,7 @@ export function attachHandle(
           ],
     diameter: 5,
   };
+  stands();
 }
 
 /** The schedule line for the handles (or push latches) of `fronts` fronts; null for none. */

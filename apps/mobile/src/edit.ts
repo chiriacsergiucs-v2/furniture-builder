@@ -6,6 +6,7 @@ import {
   mapProductSpace,
   parentOf,
   SCHEMA_VERSION,
+  needsSchema21,
   splitSpace,
   validateDesign,
   MAX_TEXT,
@@ -94,7 +95,8 @@ export function updateSpace(design: Design, id: string, fn: (s: Space) => Space)
   const product = fitToBack(mapped);
   const next = { ...design, product };
   // A closed cell is a newer field (ADR-293); the document states the version that holds it.
-  return checked(design, hasInfill(product) ? { ...next, schemaVersion: SCHEMA_VERSION } : next);
+  const newer = hasInfill(product) || needsSchema21(product);
+  return checked(design, newer ? { ...next, schemaVersion: SCHEMA_VERSION } : next);
 }
 
 /** Whether the edit's rear closed panels are left out because the piece has a back (ADR-293). */

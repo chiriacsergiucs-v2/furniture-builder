@@ -64,6 +64,7 @@ export function buildPanel(
           ? Math.floor(h / 2)
           : h - Math.min(40, Math.floor(h / 2));
     const uc = Math.floor(w / 2);
+    if (handle.depth) panel.handleDepth = handle.depth;
     if (handle.kind === 'knob') panel.handleHoles = { at: [[uc, vc]], diameter: 5 };
     else {
       const S = handle.holeSpacing ?? 128;

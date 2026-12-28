@@ -17,6 +17,7 @@ import {
   productRoots,
   mapProductSpace,
   SCHEMA_VERSION,
+  needsSchema21,
   templates,
   upgradeDesign,
   validateDesign,
@@ -1308,7 +1309,10 @@ export const useDesign = create<State>((rawSet, get) => {
       if (d.product.kind !== kind) return;
       // A corner's mount is a schemaVersion 7 field (ADR-177).
       // Open both sides is a schemaVersion 11 field (ADR-292).
+      // A handle depth (ADR-330) and drawers under a frame (ADR-331) are schemaVersion 21 fields.
       const mounted =
+        needsSchema21(patch) ||
+        (kind === 'corner' && 'backOversize' in patch) ||
         (kind === 'corner' && ('mount' in patch || 'mountHeight' in patch)) ||
         (kind === 'cabinet' && ('twoFaced' in patch || 'backOversize' in patch)) ||
         ('mount' in patch && patch.mount === 'wall-fixed');
@@ -1465,7 +1469,8 @@ export const useDesign = create<State>((rawSet, get) => {
       // A closed cell is a schemaVersion 19 field (ADR-293).
       commit({
         ...d,
-        schemaVersion: hasInfill(product) ? SCHEMA_VERSION : d.schemaVersion,
+        schemaVersion:
+          hasInfill(product) || needsSchema21(product) ? SCHEMA_VERSION : d.schemaVersion,
         product,
       });
     },

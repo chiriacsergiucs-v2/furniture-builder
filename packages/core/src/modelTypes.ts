@@ -66,6 +66,8 @@ export interface Panel {
   pinRows?: PinRows[];
   /** Handle holes on a front, measured from the front's left and bottom edges (ADR-024). */
   handleHoles?: { at: [Mm, Mm][]; diameter: Mm };
+  /** The handle's depth in front of this part (ADR-330), from `Handle.depth`; absent when the user entered none. */
+  handleDepth?: Mm;
   /** Shaped part (ADR-040): `box` stays the whole-mm cut blank; absent = a plain box. */
   shape?: PanelShape;
   /** Cut this much larger than `box` along both in-plane sizes (ADR-327: a nailed-on back). Generated, never saved. */

@@ -18,6 +18,7 @@ export const ru_wizard = {
   'doors on {n|# compartment|# compartments}': 'дверцы на {n|# секции|# секциях|# секциях}',
   'on a plinth': 'на цоколе',
   'no plinth': 'без цоколя',
+  'anchored to a wall cover': 'на стеновой панели',
   'wall-hung': 'навесной',
   'back panel': 'задняя стенка',
   'set-in back': 'вставная задняя стенка',

@@ -555,6 +555,7 @@ export const STEPS: StepDef[] = [
           { value: 'plinth', label: 'Plinth' },
           { value: 'none', label: 'None (on the floor)' },
           { value: 'wall', label: 'Hung on the wall' },
+          { value: 'wall-fixed', label: 'Anchored to a wall cover' },
         ],
       },
       {
@@ -563,14 +564,14 @@ export const STEPS: StepDef[] = [
       },
       {
         ...mmField('mountHeight', 'Underside above the floor', DEFAULT_MOUNT_HEIGHT, 0, 2500),
-        visible: (a) => str(a, 'base') === 'wall',
+        visible: (a) => str(a, 'base').startsWith('wall'),
       },
     ],
     apply: (a, d) =>
       onCabinet(d, (p) => {
         const b = str(a, 'base', 'plinth');
-        if (b === 'wall')
-          return { ...p, mount: 'wall', mountHeight: num(a, 'mountHeight'), plinthHeight: 0 };
+        if (b === 'wall' || b === 'wall-fixed')
+          return { ...p, mount: b, mountHeight: num(a, 'mountHeight'), plinthHeight: 0 };
         return {
           ...p,
           mount: 'floor',
@@ -579,9 +580,12 @@ export const STEPS: StepDef[] = [
         };
       }),
     summary: (a) =>
-      ({ plinth: t('on a plinth'), none: t('no plinth'), wall: t('wall-hung') })[
-        str(a, 'base', 'plinth')
-      ] ?? '',
+      ({
+        plinth: t('on a plinth'),
+        none: t('no plinth'),
+        wall: t('wall-hung'),
+        'wall-fixed': t('anchored to a wall cover'),
+      })[str(a, 'base', 'plinth')] ?? '',
   },
   {
     id: 'carcass',

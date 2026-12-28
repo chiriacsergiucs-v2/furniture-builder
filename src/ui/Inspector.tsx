@@ -3,7 +3,7 @@ import { offFloor } from '@furniture-builder/core/mount';
 import { BACK_OVERSIZE_MAX } from '@furniture-builder/core/backOversize';
 import { sayWithUndo } from './undoNotice';
 import { pieceRailGap } from '@furniture-builder/core/railGap';
-import { POSITION_MAX } from '@furniture-builder/core/limits';
+import { HANDLE_DEPTH_MAX, POSITION_MAX } from '@furniture-builder/core/limits';
 import { sectionsForFronts } from '@furniture-builder/core/sectionFronts';
 import { KitBanner, KitEditor } from './KitPanel';
 import { axesText, isSizeLocked, lockedAxes } from '@furniture-builder/core/sizeLock';
@@ -872,6 +872,15 @@ function HandleEditor({
               onChange={(v) => setH({ holeSpacing: Number(v) })}
             />
           )}
+          <MmField
+            label={t('Handle depth')}
+            value={h.depth ?? 0}
+            min={0}
+            max={HANDLE_DEPTH_MAX}
+            step={1}
+            hint={t('How far the handle stands out. 0 = not set.')}
+            onChange={(v) => setH({ depth: v || undefined })}
+          />
           <Select<'top' | 'centre' | 'bottom'>
             label={t('Position')}
             value={h.position ?? defaultHandlePosition(space.front)}
@@ -1880,6 +1889,17 @@ function CornerEditor({ p, materials }: { p: CornerParams; materials: Material[]
           </div>
         </div>
       </SizeOutsideGroups>
+      {p.back === 'applied' && (
+        <MmField
+          label={t('Back cut larger by')}
+          value={p.backOversize ?? 0}
+          min={0}
+          max={BACK_OVERSIZE_MAX}
+          step={1}
+          onChange={(v) => set({ backOversize: v || undefined })}
+          hint={t('Added to the cut width and height; the drawing keeps the cabinet size.')}
+        />
+      )}
       <StandsOn
         mount={p.mount}
         mountHeight={p.mountHeight}

@@ -5,6 +5,7 @@ import {
   defaultHandlePosition,
 } from '@furniture-builder/core/cabinet';
 import { insideDoors, parentOf } from '@furniture-builder/core/design';
+import { HANDLE_DEPTH_MAX } from '@furniture-builder/core/limits';
 import { BAR_SPACINGS } from '@furniture-builder/core/project';
 import {
   frontKind,
@@ -228,6 +229,19 @@ function Handles(props: { space: Space; behindDoors: boolean; change: SpaceChang
               onChange={(v) => setH({ holeSpacing: Number(v) })}
             />
           )}
+          <SaveField
+            key={`depth:${h.depth ?? ''}`}
+            label={t('Handle depth')}
+            value={h.depth === undefined ? '' : String(h.depth)}
+            numeric
+            problem={t('Whole number from {min} to {max}.', { min: 1, max: HANDLE_DEPTH_MAX })}
+            onSave={(v) => {
+              const n = Number(v);
+              if (v && !(Number.isInteger(n) && n >= 1 && n <= HANDLE_DEPTH_MAX)) return false;
+              setH({ depth: v ? n : undefined });
+              return true;
+            }}
+          />
           <Choice<'top' | 'centre' | 'bottom'>
             label={t('Position')}
             value={h.position ?? defaultHandlePosition(shown.front)}

@@ -905,4 +905,20 @@ export const ru_core2 = {
     'Крепление к стеновой панели',
   'Position only; the hardware list asks you to choose the fixing.':
     'Только положение; в списке фурнитуры нужно выбрать крепёж.',
+  'A handle depth or drawers under a frame need schemaVersion 21':
+    'Для глубины ручки или ящиков под каркасом нужна schemaVersion 21',
+  'Invalid drawers under the frame': 'Недопустимые ящики под каркасом',
+  'Drawers {h} mm high and {d} mm deep do not fit under this top.':
+    'Ящики высотой {h} мм и глубиной {d} мм не помещаются под этой столешницей.',
+  'Drawers {h} mm high and {d} mm deep do not fit under the side rails ({free} mm free).':
+    'Ящики высотой {h} мм и глубиной {d} мм не помещаются под боковыми царгами (свободно {free} мм).',
+  'Fix the drawer cabinet to the frame: the fixings are not listed.':
+    'Прикрепите тумбу с ящиками к каркасу: крепёж не указан в списке.',
+  'Cabinet height': 'Высота тумбы',
+  'Cabinet depth': 'Глубина тумбы',
+  'Opening side': 'Сторона открывания',
+  'Handle depth': 'Глубина ручки',
+  'How far the handle stands out. 0 = not set.': 'Насколько выступает ручка. 0 = не задано.',
+  'A back oversize on a corner unit needs schemaVersion 21':
+    'Для увеличения задней стенки углового шкафа нужна schemaVersion 21',
 } satisfies Record<string, string>;

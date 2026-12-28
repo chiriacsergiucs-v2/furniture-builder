@@ -179,6 +179,8 @@ export const DIAGNOSTIC_CODES = [
   'sink-no-worktop',
   'slat-gap',
   'slats-need-rails',
+  'under-drawers',
+  'under-unit-fixing',
   'sliding-inset',
   'sliding-overlap',
   'sliding-track',

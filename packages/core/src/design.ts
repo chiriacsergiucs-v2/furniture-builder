@@ -14,6 +14,7 @@ import type {
   SplitSize,
 } from './types';
 import { BACK_OVERSIZE_MAX } from './backOversize';
+import { HANDLE_DEPTH_MAX } from './limits';
 import { isFinish, materialImageProblems } from './surface';
 import { bandProblems, materialLabelProblems, productRefProblems } from './materials';
 import { MATERIAL_ROLES } from './roles';
@@ -56,23 +57,23 @@ export const sheetOf = (m: Material) => m.sheet ?? defaultSheetFor(m);
 export const kerfOf = (d: Design) => d.cutting?.kerf ?? DEFAULT_KERF;
 
 /**
- * The document shape this app writes: 20 adds a back oversize (ADR-327) and mount 'wall-fixed' (ADR-328); 19 added closed cells (`infill`, ADR-293); 18 added a cabinet with no top (ADR-321); 17 added a mirrored sink-drawer notch
+ * The document shape this app writes: 21 adds a handle depth (ADR-330) and drawers under a frame (ADR-331); 20 added a back oversize (ADR-327) and mount 'wall-fixed' (ADR-328); 19 added closed cells (`infill`, ADR-293); 18 added a cabinet with no top (ADR-321); 17 added a mirrored sink-drawer notch
  * (ADR-316); 16 added a mirrored sliding set
  * (ADR-315); 15 added a board's leftover pieces (ADR-302); 14 added a band's tolerances and
  * edgebander settings (ADR-301); 13 added merged
  * assembly steps (ADR-300); 12 added a kit lock and the room Custom (ADR-298); 11 added a cabinet's Open
  * both sides (ADR-292); 10 added a split's staggered rows (ADR-282); 9 added the user's assembly steps and the lounger and daybed ends (ADR-207)
  * and a split's `remainderFirst` on mirrored copies (ADR-205); 8 added role and part bands (ADR-188); 7 added corner
- * mount (ADR-177); 6 added role boards (ADR-163); 1 to 19 still load.
+ * mount (ADR-177); 6 added role boards (ADR-163); 1 to 20 still load.
  */
-export const SCHEMA_VERSION = 20;
+export const SCHEMA_VERSION = 21;
 
 /**
- * Older versions → 20 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 20 add only optional fields
+ * Older versions → 21 in memory: version 1 gets stock sheets and cutting settings; 2 → … → 21 add only optional fields
  * (band specs, part boards, seller products, role boards, corner mount, role and part bands, assembly steps and
  * frame ends, a split's remainder order, staggered rows, Open both sides, a kit lock, merged assembly steps, band
  * tolerances and edgebander settings, leftover pieces, mirrored sliding sets and sink-drawer notches, a cabinet with no
- * top, closed cells, a back oversize and mount 'wall-fixed'), so nothing else changes.
+ * top, closed cells, a back oversize and mount 'wall-fixed', a handle depth and drawers under a frame), so nothing else changes.
  * Returns the same object when already current.
  */
 export function upgradeDesign(d: Design): Design {
@@ -1109,6 +1110,16 @@ const validStagger = (r: unknown, rows: number) =>
       r.kept.length <= rows &&
       r.kept.every((i) => isInt(i) && (i as number) < rows)));
 
+/** Most drawers side by side under a frame (ADR-331). */
+export const MAX_UNDER_DRAWERS = 6;
+
+const validHandleDepth = (v: unknown) =>
+  v === undefined || (isInt(v, 1) && (v as number) <= HANDLE_DEPTH_MAX);
+
+/** Whether a product holds a schemaVersion 21 field: a handle depth (ADR-330) or drawers under a frame (ADR-331). */
+export const needsSchema21 = (product: unknown): boolean =>
+  /"handle":\{[^{}]*"depth"|"under":\{/.test(JSON.stringify(product ?? null));
+
 function validateSpace(s: unknown, errs: string[], seen: Set<string>, depth = 0) {
   if (depth > 12) {
     errs.push(t('Space tree is too deep'));
@@ -1129,7 +1140,8 @@ function validateSpace(s: unknown, errs: string[], seen: Set<string>, depth = 0)
       (s.handle.holeSpacing === undefined ||
         (isInt(s.handle.holeSpacing, 16) && (s.handle.holeSpacing as number) <= 2000)) &&
       (s.handle.position === undefined ||
-        ['top', 'centre', 'bottom'].includes(s.handle.position as string))
+        ['top', 'centre', 'bottom'].includes(s.handle.position as string)) &&
+      validHandleDepth(s.handle.depth)
     )
   )
     errs.push(t('Invalid handle'));
@@ -1217,7 +1229,7 @@ export function validateDesign(d: unknown): string[] {
   const errs: string[] = [];
   if (!isObj(d)) return [t('Design must be an object')];
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(
       d.schemaVersion as number,
     )
   )
@@ -1225,6 +1237,9 @@ export function validateDesign(d: unknown): string[] {
   // A band's tolerances and edgebander settings (ADR-301) came with schemaVersion 14.
   if ((d.schemaVersion as number) < 14 && hasBandGuide(d))
     errs.push(t('Band tolerances and edgebander settings need schemaVersion 14'));
+  // A handle depth (ADR-330) and drawers under a frame (ADR-331) came with schemaVersion 21.
+  if ((d.schemaVersion as number) < 21 && needsSchema21(d.product))
+    errs.push(t('A handle depth or drawers under a frame need schemaVersion 21'));
   // A back oversize (ADR-327) and mount 'wall-fixed' (ADR-328) came with schemaVersion 20.
   if (
     (d.schemaVersion as number) < 20 &&
@@ -1433,7 +1448,11 @@ export function validateDesign(d: unknown): string[] {
       errs.push(t('Invalid panel purpose'));
     if (
       params.handle != null &&
-      !(isObj(params.handle) && ['bar', 'knob', 'push'].includes(params.handle.kind as string))
+      !(
+        isObj(params.handle) &&
+        ['bar', 'knob', 'push'].includes(params.handle.kind as string) &&
+        validHandleDepth(params.handle.depth)
+      )
     )
       errs.push(t('Invalid handle'));
     return errs;
@@ -1588,6 +1607,16 @@ export function validateDesign(d: unknown): string[] {
     )
       errs.push(t('Corner mount needs schemaVersion 7'));
     if (!['none', 'applied', 'inset'].includes(params.back as string)) errs.push(t('Invalid back'));
+    if (params.backOversize !== undefined) {
+      if ((d.schemaVersion as number) < 21)
+        errs.push(t('A back oversize on a corner unit needs schemaVersion 21'));
+      if (!isInt(params.backOversize) || (params.backOversize as number) > BACK_OVERSIZE_MAX)
+        errs.push(
+          t('The back oversize must be a whole number of mm from 0 to {n}', {
+            n: BACK_OVERSIZE_MAX,
+          }),
+        );
+    }
     const seen = new Set<string>();
     if (params.back !== 'none' && hasRearInfill([params.interior, params.wingInterior]))
       errs.push(t('A closed panel on the rear needs a piece with no back.'));
@@ -1647,6 +1676,21 @@ function validateFrame(
 ) {
   if (!['table', 'bench', 'stool', 'chair', 'bed'].includes(f.kind as string))
     errs.push(t('Invalid frame kind'));
+  if (f.under !== undefined) {
+    const u = f.under;
+    if (
+      !isObj(u) ||
+      (f.kind !== 'bed' && f.kind !== 'table') ||
+      !isInt(u.drawers, 1) ||
+      (u.drawers as number) > MAX_UNDER_DRAWERS ||
+      !isInt(u.height, 1) ||
+      !isInt(u.depth, 1) ||
+      (u.height as number) > MAX_MM ||
+      (u.depth as number) > MAX_MM ||
+      (u.side !== undefined && u.side !== 'left')
+    )
+      errs.push(t('Invalid drawers under the frame'));
+  }
   ints(['width', 'depth', 'height', 'legInset', 'stretcherHeight'], f);
   matRef('panelMaterialId', f);
   matRef('solidMaterialId', f);

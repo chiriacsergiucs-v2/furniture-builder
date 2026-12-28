@@ -708,3 +708,8 @@ independent pedestals (ADR-026); finished sizes, never band-subtracted (ADR-009)
 | N662 | A nailed-on back can be cut larger than the carcass: "Back cut larger by" (G-722, ADR-327) | Partially done | built; tests, checks and find-it not run yet |
 | N663 | "Anchored to a wall cover" mount: no brackets or rail, one guidance fixing line (G-723, ADR-328) | Partially done | built; tests, checks and find-it not run yet |
 | N664 | A common top or bottom has its own edge band under Material → Part (G-718, ADR-329) | Partially done | built; tests, checks and find-it not run yet |
+| N665 | Door swing counts an optional handle depth; the diagonal corner door swings instead of taking a box (G-612, ADR-330) | Partially done | built; tests, checks and find-it not run yet |
+| N666 | Drawers held by a bed or table frame; "2 drawers under" can be made (G-621, ADR-331) | Partially done | built; tests, checks and find-it not run yet |
+| N667 | Turn ring in 3D Move mode with the plan's snap rules (G-332, ADR-332) | Partially done | built; tests, checks and find-it not run yet |
+| N668 | The new-piece wizard offers "Anchored to a wall cover" (G-778) | Partially done | built; tests, checks and find-it not run yet |
+| N669 | Applied backs of corner units can be cut larger (part of G-777) | Partially done | built; tests, checks and find-it not run yet; the shaped-back template stays open (G-777) |

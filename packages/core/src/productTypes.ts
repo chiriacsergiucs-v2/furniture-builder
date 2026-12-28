@@ -44,6 +44,11 @@ export interface Handle {
   holeSpacing?: Mm;
   position?: 'top' | 'centre' | 'bottom';
   /**
+   * How far the handle stands out from the front face, mm (ADR-330, schemaVersion 21), entered by the user from the
+   * handle bought. Absent = not known: the swing check leaves the handle out, and no value is assumed (ADR-010).
+   */
+  depth?: Mm;
+  /**
    * Height of the handle centre line in the piece's own coordinates, mm (ADR-125). Set only by a run handle when the
    * project model is built (`applyRunHandles`), never saved; a front the line does not cross uses `position`.
    */
@@ -281,6 +286,8 @@ export interface CornerParams {
   join?: { top?: boolean; bottom?: boolean };
   back: 'none' | 'applied' | 'inset';
   backInset: Mm;
+  /** Applied backs are cut this much larger (ADR-327); on a corner unit since schemaVersion 21. Absent = 0. */
+  backOversize?: Mm;
   plinthHeight: Mm;
   plinthSetback: Mm;
   frontGap: Mm;
@@ -309,6 +316,12 @@ export type FrameKind = 'table' | 'bench' | 'stool' | 'chair' | 'bed';
  */
 export interface FrameParams {
   kind: FrameKind;
+  /**
+   * Drawers held by the frame (ADR-331, schemaVersion 21), bed and table only: `drawers` side by side in one cabinet
+   * standing under a bed (opening to the right side, or `side: 'left'`) or hung under a table top (opening to the
+   * front). `height` and `depth` are the cabinet's carcass; its width is the frame's inside length.
+   */
+  under?: { drawers: number; height: Mm; depth: Mm; side?: 'left' };
   /** Outside size. Bed: derived from the mattress (width/depth ignored), height = headboard height. */
   width: Mm;
   depth: Mm;

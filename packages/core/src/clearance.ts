@@ -4,8 +4,10 @@
  * A hinged door needs a box as deep as it is wide (the envelope of its swing); a drawer the depth of its box (full
  * travel); a flap its own height, upwards or downwards. Sliding doors move in their own plane and need none.
  * G-011: a hinged door's box also carries its swing, the quarter circle about its hinge edge (`arc`); the check counts
- * only what reaches into that circle, on angled pieces too (G-612). The handle schedule (ADR-024) holds no handle depth, so no handle projection is
- * added to the radius: none is invented (ADR-010). A shaped door (the diagonal corner door, tilted) keeps the box.
+ * only what reaches into that circle, on angled pieces too (G-612). A handle depth the user entered (ADR-330) widens the
+ * swing: the radius reaches the handle's far point and the box grows past the hinge by the depth; without one nothing
+ * is added (ADR-010). The diagonal corner door swings in a box turned with it (`box.yaw`); other shaped doors keep the
+ * plain box.
  */
 import { footprintOf, yawPoint } from './geometry';
 import type { Box, FurnitureModel, Mm, Yaw } from './types';
@@ -17,6 +19,8 @@ export interface Clearance {
   box: Box;
   /** How far in front of the front it reaches, mm. */
   need: Mm;
+  /** Which way it opens when that is not the piece's front (a drawer facing sideways, ADR-331). */
+  facing?: { axis: 'x' | 'z'; sign: 1 | -1 };
   /**
    * A hinged door's swing (G-011): the quarter circle about `pivot` (plan x, z: the hinge edge on the front face, a
    * corner of `box`) with squared radius `r2`, inside `box`. Absent = the whole box is needed. When `box` is turned
@@ -49,6 +53,40 @@ export function hingeSide(
 }
 
 type Point = [number, number];
+
+/**
+ * A hinged door's opening, in the frame where its front faces +z: the quarter circle about the hinge edge, as wide as
+ * the door, or as far as the far point of a handle of the entered depth (ADR-330), which at 90° also passes the hinge
+ * by that depth.
+ */
+function swing(
+  p: FurnitureModel['panels'][number],
+  hinge: 'left' | 'right' | null,
+): Pick<Clearance, 'box' | 'need' | 'arc'> {
+  const b = p.box;
+  const front = b.z + b.d;
+  const h = p.handleDepth ?? 0;
+  // The handle's holes are measured from the part's left edge; without a hinge, from whichever edge is farther.
+  const reach2 = (h ? (p.handleHoles?.at ?? []) : []).map(([u]) => {
+    const from = hinge === 'left' ? u : hinge === 'right' ? b.w - u : Math.max(u, b.w - u);
+    return from * from + h * h;
+  });
+  const r2 = Math.max(b.w * b.w, ...reach2);
+  const r = Math.ceil(Math.sqrt(r2));
+  const past = hinge ? h : 0;
+  return {
+    need: r,
+    box: {
+      x: hinge === 'left' ? b.x - past : hinge === 'right' ? b.x + b.w - r : b.x,
+      y: b.y,
+      z: front,
+      w: hinge ? r + past : b.w,
+      h: b.h,
+      d: r,
+    },
+    ...(hinge ? { arc: { pivot: [hinge === 'left' ? b.x : b.x + b.w, front], r2 } } : {}),
+  };
+}
 
 /** A hair of tolerance for the square roots and turns, far below the whole millimetres of the model. */
 const EPS = 1e-6;
@@ -201,26 +239,30 @@ export function localClearances(model: FurnitureModel): Clearance[] {
           box: { x: b.x, y: up ? b.y : b.y - b.h, z: front, w: b.w, h: 2 * b.h, d: b.h },
         });
       } else {
-        const hinge = hingeSide(model, p);
-        out.push({
-          panelId: p.id,
-          label: p.label,
-          need: b.w,
-          box: { x: b.x, y: b.y, z: front, w: b.w, h: b.h, d: b.w },
-          ...(hinge
-            ? { arc: { pivot: [hinge === 'left' ? b.x : b.x + b.w, front], r2: b.w * b.w } }
-            : {}),
-        });
+        const s = p.shape;
+        if (s?.kind === 'tilt' && s.axis === 'y' && p.hinge) {
+          // The diagonal corner door (ADR-330): its swing, worked out before the turn, turned about the same pivot.
+          const c = swing(p, p.hinge);
+          const yaw = { deg: s.angleDeg, cx: b.x + s.pivot[0], cz: b.z + s.pivot[2] };
+          out.push({ panelId: p.id, label: p.label, ...c, box: { ...c.box, yaw } });
+        } else out.push({ panelId: p.id, label: p.label, ...swing(p, hingeSide(model, p)) });
       }
     } else if (p.role === 'drawer-front' && p.front !== 'fixed') {
       // A fixed front has no travel.
-      const travel = Math.max(
-        0,
-        ...model.panels
-          .filter((q) => q.role === 'drawer-side' && q.nodeId === p.nodeId)
-          .map((q) => q.box.d),
-      );
-      if (travel > 0)
+      const sides = model.panels.filter((q) => q.role === 'drawer-side' && q.nodeId === p.nodeId);
+      // A front facing sideways (a wing, drawers under a bed, ADR-331) travels along x, away from its box.
+      const across = p.thicknessAxis === 'x';
+      const travel = Math.max(0, ...sides.map((q) => (across ? q.box.w : q.box.d)));
+      if (across && travel > 0) {
+        const sign = sides[0].box.x < b.x ? 1 : -1;
+        out.push({
+          panelId: p.id,
+          label: p.label,
+          need: travel,
+          facing: { axis: 'x', sign },
+          box: { x: sign > 0 ? b.x + b.w : b.x - travel, y: b.y, z: b.z, w: travel, h: b.h, d: b.d },
+        });
+      } else if (travel > 0)
         out.push({
           panelId: p.id,
           label: p.label,

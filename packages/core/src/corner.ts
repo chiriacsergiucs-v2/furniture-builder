@@ -1,3 +1,4 @@
+import { BACK_OVERSIZE_MAX } from './backOversize';
 import type { DiagnosticCode } from './diagnosticCodes';
 import { offFloor } from './mount';
 import { wallCoverFixing } from './wallCover';
@@ -57,6 +58,7 @@ function carcass(
     ...(p.topLayers === 2 ? { topLayers: 2 as const } : {}),
     back: p.back,
     backInset: p.backInset,
+    ...(p.backOversize ? { backOversize: p.backOversize } : {}),
     plinthHeight: plinthOf(p),
     plinthSetback: p.plinthSetback,
     frontGap: p.frontGap,
@@ -88,7 +90,7 @@ function wingBox(b: Box, zEnd: number): Box {
   const turned = rotateBox(b, 90);
   return { ...turned, z: zEnd + turned.z };
 }
-const rotatePanel = (p: Panel, zEnd: number): Panel => ({
+export const rotatePanel = (p: Panel, zEnd: number): Panel => ({
   ...p,
   box: wingBox(p.box, zEnd),
   thicknessAxis: swapXZ(p.thicknessAxis),
@@ -229,6 +231,17 @@ function buildDiagonal(
       'z',
       [],
     );
+    // Cut larger (ADR-327), as a cabinet's applied back: the drawn panels keep their size.
+    const more = p.backOversize ?? 0;
+    if (p.back === 'applied' && (!Number.isInteger(more) || more < 0 || more > BACK_OVERSIZE_MAX))
+      return err(
+        'back-oversize',
+        tx('The back oversize must be a whole number of mm from 0 to {n}.', {
+          n: BACK_OVERSIZE_MAX,
+        }),
+      );
+    if (p.back === 'applied' && more)
+      for (const q of local.panels) if (q.role === 'back') q.oversize = more;
   }
   // In a common top or bottom (ADR-189) the returns stop under the top (stand on the bottom), which covers them.
   const tt0 = p.topLayers === 2 ? 2 * t : t;
@@ -371,6 +384,10 @@ function buildDiagonal(
       );
       // The handle on the opening edge, by the cabinet's rule (ADR-196): the meeting edges of a pair, else the
       // edge away from the hinge. Mirroring for a right-hand corner flips it with the door.
+      // The hinge side (ADR-330), for the swing check: flipped here for a right-hand corner, as `mirrorParts` keeps it.
+      const hingeAt = n === 2 ? (i === 0 ? 'left' : 'right') : (doors.hinge ?? 'left');
+      local.panels[local.panels.length - 1].hinge =
+        p.side === 'left' ? hingeAt : hingeAt === 'left' ? 'right' : 'left';
       attachHandle(
         local.panels[local.panels.length - 1],
         s.handle,

@@ -389,3 +389,6 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-327](ADR-327-applied-back-oversize.md) | Cut an applied back larger than the carcass | ADR-011 | Pending |
 | [ADR-328](ADR-328-wall-unit-anchored-to-a-wall-cover.md) | Mount a wall unit anchored to a wall cover | ADR-011, ADR-177 | Pending |
 | [ADR-329](ADR-329-common-panel-edge-band.md) | Give a common top or bottom its own edge band | ADR-011, ADR-165, ADR-188 | Pending |
+| [ADR-330](ADR-330-door-swing-with-handle-depth-and-the-diagonal-corner-door.md) | Count a handle depth in the door swing and swing the diagonal corner door | ADR-011, ADR-024, ADR-057 | Pending |
+| [ADR-331](ADR-331-drawers-held-by-a-bed-or-table-frame.md) | Hold a cabinet of drawers in a bed or table frame | ADR-007, ADR-011, ADR-038 | Pending |
+| [ADR-332](ADR-332-turn-ring-in-3d-move-mode.md) | Turn a piece with a ring in 3D Move mode | ADR-093, ADR-121, ADR-169 | Pending |

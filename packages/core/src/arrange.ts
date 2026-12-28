@@ -176,10 +176,19 @@ export function mirrorDesign(d: Design): MirrorResult {
         const backrest = end === 'right' ? rest : { ...rest, end: 'right' as const };
         return swapped({ ...prod, params: { ...p, backrest } });
       }
-      if (p.kind === 'bed' && p.bed && p.bed.sidePanelHeight > 0) {
-        const { sidePanelEnd, ...rest } = p.bed;
-        const bed = sidePanelEnd === 'right' ? rest : { ...rest, sidePanelEnd: 'right' as const };
-        return swapped({ ...prod, params: { ...p, bed } });
+      if (p.kind === 'bed' && p.bed && (p.bed.sidePanelHeight > 0 || p.under)) {
+        let params = p;
+        if (p.bed.sidePanelHeight > 0) {
+          const { sidePanelEnd, ...rest } = p.bed;
+          const bed = sidePanelEnd === 'right' ? rest : { ...rest, sidePanelEnd: 'right' as const };
+          params = { ...params, bed };
+        }
+        // Drawers under the bed (ADR-331) change sides with it.
+        if (p.under) {
+          const { side, ...rest } = p.under;
+          params = { ...params, under: side === 'left' ? rest : { ...rest, side: 'left' as const } };
+        }
+        return swapped({ ...prod, params });
       }
       return same(NOTHING_TO_MIRROR);
     }

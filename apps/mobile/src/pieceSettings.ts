@@ -6,6 +6,7 @@ import {
   makeBays,
   newId,
   SCHEMA_VERSION,
+  needsSchema21,
   validateDesign,
 } from '@furniture-builder/core/design';
 import { withBoard } from '@furniture-builder/core/finish';
@@ -52,6 +53,8 @@ function patchParams(design: Design, kind: Product['kind'], patch: object): Edit
   if (p.kind !== kind) return { ok: true, design };
   // A corner's mount is a schemaVersion 7 field (ADR-177); Open both sides a schemaVersion 11 one (ADR-292).
   const newer =
+    needsSchema21(patch) ||
+    (kind === 'corner' && 'backOversize' in patch) ||
     (kind === 'corner' && ('mount' in patch || 'mountHeight' in patch)) ||
     (kind === 'cabinet' && 'twoFaced' in patch);
   const next: Design = {

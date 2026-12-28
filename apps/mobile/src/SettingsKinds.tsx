@@ -1,3 +1,4 @@
+import { BACK_OVERSIZE_MAX } from '@furniture-builder/core/backOversize';
 // ADR-326: the settings of one kind of piece (web Inspector): where it stands, drawers and runners, desk, corner unit.
 import { offFloor, type UnitMount } from '@furniture-builder/core/mount';
 import { DEFAULT_MOUNT_HEIGHT } from '@furniture-builder/core/design';
@@ -273,6 +274,16 @@ export function CornerSettings({ design, round, apply }: Props) {
         ]}
         onChange={(back) => apply(patchCorner(design, { back }))}
       />
+      {p.back === 'applied' && (
+        <Mm
+          {...field}
+          label={t('Back cut larger by')}
+          value={p.backOversize ?? 0}
+          min={0}
+          max={BACK_OVERSIZE_MAX}
+          edit={(v) => patchCorner(design, { backOversize: v || undefined })}
+        />
+      )}
       {!offFloor(p.mount) && (
         <Mm
           {...field}

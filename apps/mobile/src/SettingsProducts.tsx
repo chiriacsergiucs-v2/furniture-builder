@@ -1,9 +1,9 @@
 // ADR-326: the settings of frames (bed, table, chair, bench, stool, daybed), front-only panels and loose panel sets
 // (web src/ui/Editors.tsx and Inspector.tsx).
 import { boardChoices } from '@furniture-builder/core/boards';
-import { MAX_LOOSE } from '@furniture-builder/core/design';
-import { seatingDefaults } from '@furniture-builder/core/frame';
-import { POSITION_MAX } from '@furniture-builder/core/limits';
+import { MAX_LOOSE, MAX_UNDER_DRAWERS } from '@furniture-builder/core/design';
+import { seatingDefaults, underDefaults } from '@furniture-builder/core/frame';
+import { HANDLE_DEPTH_MAX, POSITION_MAX } from '@furniture-builder/core/limits';
 import { materialKey } from '@furniture-builder/core/projectModel';
 import type {
   Design,
@@ -209,6 +209,50 @@ export function FrameSettings({ design, round, apply }: Props) {
         slats: { ...p.slats, thickness },
       }))}
       {mm('slg', t('Slat gap'), p.slats.gap, 0, 200, (gap) => ({ slats: { ...p.slats, gap } }))}
+      {(p.kind === 'bed' || p.kind === 'table') && (
+        <>
+          <Button
+            label={t('Drawers under')}
+            toggle
+            on={!!p.under}
+            onPress={() => set({ under: p.under ? undefined : underDefaults(p) })}
+          />
+          {p.under && (
+            <>
+              {mm(
+                'un',
+                t('Drawers'),
+                p.under.drawers,
+                1,
+                MAX_UNDER_DRAWERS,
+                (drawers) => ({ under: { ...p.under!, drawers } }),
+                false,
+              )}
+              {mm('uh', t('Cabinet height'), p.under.height, 80, 800, (height) => ({
+                under: { ...p.under!, height },
+              }))}
+              {mm('ud', t('Cabinet depth'), p.under.depth, 200, 900, (depth) => ({
+                under: { ...p.under!, depth },
+              }))}
+              {p.kind === 'bed' && (
+                <Choice<'left' | 'right'>
+                  label={t('Opening side')}
+                  value={p.under.side ?? 'right'}
+                  options={[
+                    { value: 'left', label: t('Left') },
+                    { value: 'right', label: t('Right') },
+                  ]}
+                  onChange={(v) => {
+                    const { side: _s, ...rest } = p.under!;
+                    void _s;
+                    set({ under: v === 'left' ? { ...rest, side: 'left' } : rest });
+                  }}
+                />
+              )}
+            </>
+          )}
+        </>
+      )}
     </>
   );
 }
@@ -458,6 +502,21 @@ export function PanelSettings({ design, round, apply }: Props) {
             set({ handle: v === 'none' ? null : { kind: v, holeSpacing: 128, position: 'top' } })
           }
         />
+      )}
+      {(p.purpose === 'dishwasher' || p.purpose === 'fridge') && handle !== 'none' && (
+        <>
+          <Mm
+            key={`${design.id}:hd`}
+            label={t('Handle depth')}
+            value={p.handle?.depth ?? 0}
+            min={0}
+            max={HANDLE_DEPTH_MAX}
+            round={round}
+            apply={apply}
+            edit={(v) => patchPanel(design, { handle: { ...p.handle!, depth: v || undefined } })}
+          />
+          <Note>{t('How far the handle stands out. 0 = not set.')}</Note>
+        </>
       )}
     </>
   );

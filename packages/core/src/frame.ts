@@ -1,8 +1,22 @@
 import type { DiagnosticCode } from './diagnosticCodes';
 import { t as tx } from '@furniture-builder/i18n';
-import type { PartialModel } from './cabinet';
+import { buildCabinet, type PartialModel } from './cabinet';
+import { mirrorParts, rotatePanel } from './corner';
+import { cabinetDefaults, defaultDrawers } from './design';
 import { box, equalParts, sizeOn } from './geometry';
-import type { Axis, Box, Face, FrameParams, Material, Mm, Panel, PanelRole } from './types';
+import type {
+  Axis,
+  Box,
+  CabinetParams,
+  DrawerSettings,
+  Face,
+  FrameParams,
+  Material,
+  Mm,
+  Panel,
+  PanelRole,
+  Space,
+} from './types';
 
 /**
  * Frame furniture (ADR-038): tables, benches, stools, chairs and beds built from legs, rails, stretchers, slats and
@@ -56,6 +70,16 @@ export function seatingDefaults(width: Mm, seatHeight?: Mm, reclinePositions?: r
       at: 2,
     },
   };
+}
+
+/**
+ * The starting sizes when "Drawers under" is switched on (ADR-331): design values the user edits. Under a bed the
+ * cabinet starts as high as the space below the side rails.
+ */
+export function underDefaults(p: FrameParams): NonNullable<FrameParams['under']> {
+  return p.kind === 'bed' && p.bed
+    ? { drawers: 2, height: p.bed.deckHeight + MATTRESS_LIP - p.bed.railHeight, depth: 500 }
+    : { drawers: 1, height: 150, depth: 350 };
 }
 
 const axes: Axis[] = ['x', 'y', 'z'];
@@ -140,7 +164,12 @@ export function buildFrame(
       };
   };
 
-  if (p.kind === 'bed') return buildBed(p, out, err, member, sheet, spread, slatCount, panelM);
+  if (p.kind === 'bed') {
+    buildBed(p, out, err, member, sheet, spread, slatCount, panelM);
+    if (p.under && p.bed && !out.diagnostics.some((d) => d.severity === 'error'))
+      underBed(p, id, materials, panelM, out, err);
+    return out;
+  }
 
   // ---- tables, benches, stools, chairs ---------------------------------------
   const { width: W, depth: D, height: H, leg, legInset: li, apron, slats } = p;
@@ -249,12 +278,21 @@ export function buildFrame(
       });
     }
   }
-  const ring = (role: PanelRole, name: string, y: Mm, h: Mm, which: 'box' | 'h') => {
+  const ring = (
+    role: PanelRole,
+    name: string,
+    y: Mm,
+    h: Mm,
+    which: 'box' | 'h',
+    /** The front member is left out: the drawers under the top stand there (ADR-331). */
+    openFront = false,
+  ) => {
     const innerX = W - 2 * li - 2 * lw,
       innerZ = D - 2 * li - 2 * ld;
     if (which === 'box') {
       member(role, `${name} back`, box(li + lw, y, li, innerX, h, at));
-      member(role, `${name} front`, box(li + lw, y, D - li - at, innerX, h, at));
+      if (!openFront)
+        member(role, `${name} front`, box(li + lw, y, D - li - at, innerX, h, at));
     }
     member(role, `${name} left`, box(li, y, li + ld, at, h, innerZ));
     member(role, `${name} right`, box(W - li - at, y, li + ld, at, h, innerZ));
@@ -265,7 +303,8 @@ export function buildFrame(
         box(li + at, y, Math.floor((D - at) / 2), W - 2 * li - 2 * at, h, at),
       );
   };
-  if (ah > 0) ring('apron', 'Rail', topY - ah, ah, 'box');
+  const under = p.kind === 'table' ? p.under : undefined;
+  if (ah > 0) ring('apron', 'Rail', topY - ah, ah, 'box', !!under);
   if (p.stretchers !== 'none') {
     const sh = Math.max(30, at);
     if (p.stretcherHeight < 50 || p.stretcherHeight + sh > topY - ah - 20)
@@ -399,7 +438,134 @@ export function buildFrame(
         member('rail', `Arm rest ${side}`, box(x, top - at, li + ld, lw, at, D - 2 * li - ld));
       });
   }
+  if (under) {
+    // Hung under the top between the legs, the fronts flush with the front legs.
+    const t = panelM.thickness;
+    const z = D - li - t - under.depth;
+    if (z < li + at || under.height > topY - 50)
+      return err(
+        'under-drawers',
+        tx('Drawers {h} mm high and {d} mm deep do not fit under this top.', {
+          h: under.height,
+          d: under.depth,
+        }),
+      );
+    const unit = drawerUnit(under, W - 2 * li - 2 * lw, id, materials, panelM);
+    addUnit(out, id, unit, (part) => ({
+      ...part,
+      box: { ...part.box, x: part.box.x + li + lw, y: part.box.y + topY - under.height, z: part.box.z + z },
+    }));
+  }
   return out;
+}
+
+/** The cabinet of drawers a frame holds (ADR-331), built by the cabinet generator (ADR-007) as it faces +z. */
+function drawerUnit(
+  under: NonNullable<FrameParams['under']>,
+  width: Mm,
+  id: string,
+  materials: Map<string, Material>,
+  panelM: Material,
+): PartialModel {
+  const column = (i: number): Space => ({ id: `${id}/under/${i}`, kind: 'drawers', count: 1 });
+  const interior: Space =
+    under.drawers < 2
+      ? column(0)
+      : {
+          id: `${id}/under`,
+          kind: 'split',
+          axis: 'x',
+          sizes: Array.from({ length: under.drawers }, () => ({ mode: 'fr' as const, value: 1 })),
+          children: Array.from({ length: under.drawers }, (_, i) => column(i)),
+        };
+  const drawers: DrawerSettings = {
+    ...defaultDrawers(),
+    boxMaterialId: panelM.id,
+    bottomMaterialId: panelM.id,
+  };
+  const params: CabinetParams = {
+    ...cabinetDefaults(interior),
+    width,
+    height: under.height,
+    depth: under.depth,
+    bodyMaterialId: panelM.id,
+    frontMaterialId: panelM.id,
+    backMaterialId: panelM.id,
+    back: 'none',
+    backInset: 0,
+    plinthHeight: 0,
+    plinthSetback: 0,
+    shelfSetback: 0,
+    drawers,
+  };
+  const unit = buildCabinet(params, materials, {
+    idPrefix: `${id}/under:`,
+    productNodeId: id,
+    // Its spaces are not edited on their own: every part belongs to the frame.
+    mapNodeId: () => id,
+  });
+  // One column is one drawer: numbered along the row, so the assembly list and drawings keep them apart.
+  const columnOf = (b: Box) =>
+    1 + Math.min(under.drawers - 1, Math.floor(((b.x + b.w / 2) * under.drawers) / width));
+  return {
+    ...unit,
+    panels: unit.panels.map((q) =>
+      q.drawer === undefined ? q : { ...q, drawer: columnOf(q.box) },
+    ),
+  };
+}
+
+/** Put a built drawer unit into the frame's model, each part moved by `place`. */
+function addUnit(out: PartialModel, id: string, unit: PartialModel, place: (p: Panel) => Panel) {
+  out.panels.push(...unit.panels.map(place));
+  out.hardware.push(...unit.hardware);
+  out.diagnostics.push(...unit.diagnostics);
+  out.diagnostics.push({
+    severity: 'warning',
+    code: 'under-unit-fixing',
+    message: tx('Fix the drawer cabinet to the frame: the fixings are not listed.'),
+    nodeId: id,
+  });
+}
+
+/** Drawers under a bed (ADR-331): along the slats' length between head and foot boards, opening to one side. */
+function underBed(
+  p: FrameParams,
+  id: string,
+  materials: Map<string, Material>,
+  panelM: Material,
+  out: PartialModel,
+  err: Err,
+) {
+  const under = p.under!;
+  const headboard = out.panels.find((q) => q.role === 'headboard');
+  const footboard = out.panels.find((q) => q.role === 'footboard');
+  if (!headboard || !footboard) return;
+  const W = headboard.box.w,
+    from = headboard.box.d,
+    length = footboard.box.z - from;
+  const x = W - panelM.thickness - under.depth;
+  const rails = p.bed!.deckHeight + MATTRESS_LIP - p.bed!.railHeight;
+  if (x < 0 || under.height > rails)
+    return err(
+      'under-drawers',
+      tx('Drawers {h} mm high and {d} mm deep do not fit under the side rails ({free} mm free).', {
+        h: under.height,
+        d: under.depth,
+        free: rails,
+      }),
+    );
+  const unit = drawerUnit(under, length, id, materials, panelM);
+  // Turned to face the right side, then mirrored for the left.
+  let turned: PartialModel = {
+    ...unit,
+    panels: unit.panels.map((q) => {
+      const r = rotatePanel(q, from + length);
+      return { ...r, box: { ...r.box, x: r.box.x + x } };
+    }),
+  };
+  if (under.side === 'left') turned = mirrorParts(turned, W);
+  addUnit(out, id, turned, (q) => q);
 }
 
 type Err = (code: DiagnosticCode, message: string) => PartialModel;
