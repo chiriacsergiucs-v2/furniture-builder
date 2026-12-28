@@ -97,4 +97,5 @@ export const ru_native = {
   'too large to import on a phone': 'слишком большой для импорта на телефоне',
   'Turn view left': 'Повернуть вид влево',
   'Turn view right': 'Повернуть вид вправо',
+  'Back to More': 'Назад к «Ещё»',
 };

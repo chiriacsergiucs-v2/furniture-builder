@@ -21,6 +21,8 @@ import { CutList, ProjectCutList } from './CutList';
 import { Button } from './Button';
 import { Designs } from './Designs';
 import { phone, pickBackup, saveBackup } from './device';
+import { More } from './More';
+import { PLACES } from './places';
 import { Drawing } from './Drawing';
 import { rename, type Edit } from './edit';
 import { exportBackup } from './exportBackup';
@@ -35,7 +37,7 @@ import { useAnnounce } from './useAnnounce';
 // Loaded when first shown (ADR-014).
 const View3D = lazy(() => import('./View3D'));
 
-const TABS = ['designs', 'drawing', 'cutlist', 'view3d'] as const;
+const TABS = ['designs', 'drawing', 'cutlist', 'view3d', 'more'] as const;
 type Tab = (typeof TABS)[number];
 
 const fromTemplate = (id: string): Design =>
@@ -71,6 +73,8 @@ export function App() {
   }));
   const [selected, setSelected] = useState<string>();
   const [inside, setInside] = useState(false);
+  // The place open under More.
+  const [place, setPlace] = useState<string>();
   const [problem, setProblem] = useState<Problem>();
   // The imported project being read, over the Pieces tab.
   const [reading, setReading] = useState<ListedProject['project']>();
@@ -90,12 +94,13 @@ export function App() {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (project) setReading(undefined);
       else if (tab === 'drawing' && selected) setSelected(undefined);
+      else if (tab === 'more' && place) setPlace(undefined);
       else if (tab !== 'designs') setTab('designs');
       else return false;
       return true;
     });
     return () => back.remove();
-  }, [tab, selected, project]);
+  }, [tab, selected, project, place]);
 
   const failed = library.failed
     ? t('Not saved. Phone storage failed; changes are lost if the app is closed.')
@@ -264,6 +269,7 @@ export function App() {
     drawing: t('Drawing'),
     cutlist: t('Cut list'),
     view3d: t('3D'),
+    more: t('More'),
   };
 
   return (
@@ -272,7 +278,13 @@ export function App() {
       {/* Remounted on a language switch, so every text and every memoised model message is made again. */}
       <SafeAreaView key={lang} style={styles.page}>
         <Text accessibilityRole="header" style={[styles.title, compact && styles.compact]}>
-          {project ? tr(project.name) : tab === 'designs' ? names.designs : tr(design.name)}
+          {project
+            ? tr(project.name)
+            : tab === 'designs'
+              ? names.designs
+              : tab === 'more'
+                ? (PLACES.find((x) => x.id === place)?.title() ?? names.more)
+                : tr(design.name)}
         </Text>
         {!!failed && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failed}>
@@ -354,6 +366,18 @@ export function App() {
             <Suspense>
               <View3D design={design} inside={inside} onInside={() => setInside(!inside)} />
             </Suspense>
+          )}
+          {tab === 'more' && (
+            <More
+              open={place}
+              onOpen={setPlace}
+              design={design}
+              update={(next) =>
+                store({ ...next, updatedAt: new Date().toISOString() }, [...open.past, design])
+              }
+              addPiece={openImported}
+              reload={reload}
+            />
           )}
         </KeyboardAvoidingView>
         {/* Always mounted, so Android reads what appears in it. */}
