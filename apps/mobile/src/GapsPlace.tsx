@@ -319,7 +319,7 @@ const useTheme = themed((colours) => ({
     },
     title: { fontSize: 15, fontWeight: '700', color: colours.ink },
     text: { fontSize: 14, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     input: {
       minHeight: 48,
       borderRadius: 10,

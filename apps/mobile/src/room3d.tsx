@@ -40,7 +40,7 @@ import type { BoardUv } from './boards3d';
 import { boardUv, onWall, wallTurn } from './view3d';
 
 /** One texture per picture file, freed when no view shows it. */
-export function useTextures(uris: Uris, repeat: boolean): Map<string, Texture> {
+function useTextures(uris: Uris, repeat: boolean): Map<string, Texture> {
   const textures = useMemo(() => {
     const out = new Map<string, Texture>();
     const loader = new TextureLoader();

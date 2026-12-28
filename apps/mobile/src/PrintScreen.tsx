@@ -41,6 +41,7 @@ import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 import { useSellerCatalogs } from './useSellerCatalogs';
+import { ErrorText } from './ErrorText';
 
 export default function PrintScreen({ design }: PlaceProps) {
   const styles = useStyles();
@@ -78,7 +79,9 @@ export default function PrintScreen({ design }: PlaceProps) {
   const printSheet = () =>
     run(async () => {
       const jobs = data.jobs(bought);
-      const html = printSheetHtml(data, jobs, await nestAll(jobs), new Date(), bought);
+      const results = await nestAll(jobs);
+      const failed = !!data.runProducts && cats === 'error';
+      const html = printSheetHtml(data, jobs, results, new Date(), bought, failed);
       if (html) await printHtml(html);
       return '';
     }, t('The cutting sheet could not be printed.'));
@@ -174,11 +177,7 @@ export default function PrintScreen({ design }: PlaceProps) {
     <ScrollView contentContainerStyle={styles.list}>
       <SubjectPicker picker={picker} />
       <PrintLanguage print={print} />
-      {data.blocked && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {t('Fix the errors before printing or exporting.')}
-        </Text>
-      )}
+      {data.blocked && <ErrorText>{t('Fix the errors before printing or exporting.')}</ErrorText>}
       <Diagnostics model={data.model} />
       <Button
         label={busy ? t('Working…') : t('Print cutting sheet')}
@@ -191,11 +190,12 @@ export default function PrintScreen({ design }: PlaceProps) {
         disabled={disabled || (needsCats && cats === null)}
         onPress={() => void printClient()}
       />
+      {(needsCats || !!data.runProducts) && cats === null && (
+        <Text style={styles.note}>{t('Loading seller products…')}</Text>
+      )}
       {cats === 'error' && (
         <>
-          <Text accessibilityRole="alert" style={styles.error}>
-            {t('Seller products could not be loaded.')}
-          </Text>
+          <ErrorText>{t('Seller products could not be loaded.')}</ErrorText>
           <Button label={t('Retry')} onPress={retry} />
         </>
       )}
@@ -281,7 +281,7 @@ const useStyles = themed((colours) =>
   StyleSheet.create({
     list: { padding: 16, gap: 10 },
     head: { fontSize: 15, color: colours.muted },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     error: { fontSize: 14, color: colours.error },
   }),
 );

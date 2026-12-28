@@ -24,9 +24,24 @@ export const MAX_TILE: Mm = 10_000;
 
 /** Board finishes (ADR-067), in the order the Materials dialog shows them. */
 export const FINISHES: { value: BoardFinish; label: string }[] = [
-  { value: 'matte', label: t('Matte') },
-  { value: 'satin', label: t('Satin') },
-  { value: 'gloss', label: t('Gloss') },
+  {
+    value: 'matte',
+    get label() {
+      return t('Matte');
+    },
+  },
+  {
+    value: 'satin',
+    get label() {
+      return t('Satin');
+    },
+  },
+  {
+    value: 'gloss',
+    get label() {
+      return t('Gloss');
+    },
+  },
 ];
 export const isFinish = (v: unknown): v is BoardFinish => FINISHES.some((f) => f.value === v);
 
@@ -216,9 +231,13 @@ export function pictureFileProblems(x: unknown): string[] {
   return errs;
 }
 
+/** A view of the bytes, never a copy. */
+const asBytes = (b: ArrayBuffer | Uint8Array): Uint8Array =>
+  'byteOffset' in b ? b : new Uint8Array(b);
+
 /** The picture type the bytes start with (PNG, JPEG or WebP signature), or undefined (G-565). Never throws. */
-export function sniffPictureType(bytes: ArrayBuffer): ImageType | undefined {
-  const u = new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 12));
+export function sniffPictureType(bytes: ArrayBuffer | Uint8Array): ImageType | undefined {
+  const u = asBytes(bytes).subarray(0, 12);
   const at = (sig: number[], from = 0) => sig.every((b, i) => u[from + i] === b);
   if (at([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
   if (at([0xff, 0xd8, 0xff])) return 'image/jpeg';
@@ -230,9 +249,11 @@ export function sniffPictureType(bytes: ArrayBuffer): ImageType | undefined {
 export const MAX_IMAGE_PIXELS = 100_000_000;
 
 /** Pixel size written in a PNG, JPEG or WebP header, or undefined when it cannot be read. Never throws. */
-export function pictureHeaderSize(bytes: ArrayBuffer): { w: number; h: number } | undefined {
+export function pictureHeaderSize(
+  bytes: ArrayBuffer | Uint8Array,
+): { w: number; h: number } | undefined {
   const type = sniffPictureType(bytes);
-  const u = new Uint8Array(bytes);
+  const u = asBytes(bytes);
   const be = (at: number, n: number) => u.slice(at, at + n).reduce((a, b) => a * 256 + b, 0);
   const le = (at: number, n: number) => u.slice(at, at + n).reduceRight((a, b) => a * 256 + b, 0);
   if (type === 'image/png') return u.length >= 24 ? { w: be(16, 4), h: be(20, 4) } : undefined;

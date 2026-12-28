@@ -14,6 +14,7 @@ import {
   parseColours,
   parseTheme,
   THEME_KEY,
+  themed,
   type ColourName,
   type ColourSet,
   type Custom,
@@ -21,11 +22,23 @@ import {
 } from './theme';
 
 const SWATCHES = ['#2d5b4c', '#1f5f99', '#6a4c93', '#a23b3b', '#9a5b00', '#3f4a50'];
+const swatchName = (c: string): string =>
+  ({
+    '#2d5b4c': t('Green'),
+    '#1f5f99': t('Blue'),
+    '#6a4c93': t('Purple'),
+    '#a23b3b': t('Red'),
+    '#9a5b00': t('Brown'),
+    '#3f4a50': t('Slate grey'),
+  })[c] ?? c;
+
+const useInk = themed((colours) => colours.ink);
 
 export default function AppearancePlace() {
   const [theme, setTheme] = useState(() => parseTheme(phone.setting(THEME_KEY)));
   const [colours, setColours] = useState(() => parseColours(phone.setting(COLOURS_KEY)));
   const [error, setError] = useState('');
+  const ink = useInk();
 
   const save = (next: Custom) => {
     setColours(next);
@@ -87,18 +100,21 @@ export default function AppearancePlace() {
                     <Pressable
                       key={c}
                       accessibilityRole="button"
-                      accessibilityLabel={`${label} ${c}`}
+                      accessibilityLabel={`${label}: ${swatchName(c)}`}
                       accessibilityState={{ selected: c === value }}
                       onPress={() => set(s, name, c)}
+                      // The chosen one has a ring in the text colour with a gap inside: clear on either theme.
                       style={{
                         width: 48,
                         height: 48,
                         borderRadius: 24,
-                        backgroundColor: c,
-                        borderWidth: c === value ? 4 : 0,
-                        borderColor: '#f2c230',
+                        padding: 4,
+                        borderWidth: 3,
+                        borderColor: c === value ? ink : 'transparent',
                       }}
-                    />
+                    >
+                      <View style={{ flex: 1, borderRadius: 24, backgroundColor: c }} />
+                    </Pressable>
                   ))}
                   <Button
                     label={t('Reset')}

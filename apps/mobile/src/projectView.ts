@@ -179,7 +179,7 @@ function settle(before: Project, next: Project, now: Date): Change {
 }
 
 /** A piece moved on the plan with its group and its connected neighbours (ADR-148, ADR-168, ADR-207). */
-export function movePiece(
+function movePiece(
   project: Project,
   id: string,
   dx: number,

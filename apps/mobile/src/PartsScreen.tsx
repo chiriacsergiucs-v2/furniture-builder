@@ -18,7 +18,7 @@ export default function PartsScreen({ design, update, reload }: PlaceProps) {
   /** A project as it was before each change here, for Undo. A piece has the app's undo. */
   const [past, setPast] = useState<Project[]>([]);
   const [message, setMessage] = useState('');
-  useAnnounce(message);
+  useAnnounce(message, undefined, true);
   const before = picker.subject.kind === 'project' ? picker.subject.project : undefined;
   const last = past.filter((p) => p.id === before?.id).at(-1);
   const save = (next: Project) => {

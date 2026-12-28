@@ -122,7 +122,7 @@ export function unitPrice(
 ): UnitPrice | null {
   const board = l.section === 'boards' && l.unit !== 'm';
   if (ownLinePrice(l, prices) !== null) {
-    const e = prices.get(l.priceKey!)!;
+    const e = ownEntry(l, prices)!;
     return { amount: e.amount, per: board && e.unit === 'piece' ? 'worktop' : e.unit };
   }
   if (sellerLinePrice(l, seller) === null) return null;
@@ -135,9 +135,17 @@ export function unitPrice(
   };
 }
 
+/** The user's saved price for a line, also where an earlier version saved it. */
+export function ownEntry(l: ShopLine, prices: Map<string, PriceEntry>): PriceEntry | undefined {
+  if (!l.priceKey) return undefined;
+  const own = prices.get(l.priceKey);
+  if (own || !l.priceKeyOld) return own;
+  const old = prices.get(l.priceKeyOld);
+  return old && unitsFor(l).includes(old.unit) ? old : undefined;
+}
+
 function ownLinePrice(l: ShopLine, prices: Map<string, PriceEntry>): number | null {
-  if (!l.priceKey) return null;
-  const e = prices.get(l.priceKey);
+  const e = ownEntry(l, prices);
   if (!e || !unitsFor(l).includes(e.unit)) return null;
   if (l.section === 'boards' && l.unit !== 'm') {
     // Per sheet, or per worktop board bought: both are the board count from the layout.
@@ -273,8 +281,14 @@ export function parsePricesCsv(text: string): { prices: PriceEntry[]; problems: 
     problems: string[] = [];
   const lines = csvLines(text);
   let four: boolean | null = null;
-  // A spreadsheet may save the file with commas.
-  const sep = csvSeparator(lines[0] ?? '');
+  // A spreadsheet may save the file with commas. Without a header the first line is data, whose name may hold more
+  // commas than it has semicolons: three or four cells between semicolons make it a `;` file.
+  const first = lines[0] ?? '';
+  const cellsBySemicolon = splitRow(first, ';').length;
+  const sep =
+    !/^"?(kind|key)"?[;,]/i.test(first) && (cellsBySemicolon === 3 || cellsBySemicolon === 4)
+      ? ';'
+      : csvSeparator(first);
   lines.forEach((line, i) => {
     const cells = splitRow(line, sep);
     const head = i === 0 ? cells.join(';').toLowerCase() : '';

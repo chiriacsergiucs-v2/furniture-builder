@@ -15,6 +15,7 @@ import {
   lengthsList,
   boughtMark,
   boughtRows,
+  toCut,
   drillingOnScreen,
   hasPinNote,
   pinWarning,
@@ -220,7 +221,6 @@ function Parts() {
     }
     setOwned(key, n, view.owned.marks);
   };
-  const bands = useMemo(() => bandMetersFromRows(rows), [rows]);
   const blocked = view.diagnostics.some((d) => d.severity === 'error');
   const byMat = useMemo(() => {
     const m = new Map<string, typeof rows>();
@@ -239,6 +239,9 @@ function Parts() {
   const { bought, ready, failed } = useBought(
     view.mode === 'project' && !readOnly ? project : null,
   );
+  // Totals are of what is cut; the bought parts stay listed.
+  const cut = useMemo(() => toCut(rows, bought), [rows, bought]);
+  const bands = useMemo(() => bandMetersFromRows(cut), [cut]);
   const boughtInOrder = regencyBought(view.cutRows, bought);
   const noRegencyCode = regencyUnmapped(view.cutRows);
   const notCarried = regencyUncarried(view.cutRows);
@@ -447,7 +450,7 @@ function Parts() {
             <caption>
               <strong>{name}</strong>
               <span>
-                {t('{n} m²', { n: formatNumber(areaM2(rows, mid), 2) })}
+                {t('{n} m²', { n: formatNumber(areaM2(cut, mid), 2) })}
                 {bands.get(mid)
                   ? t(', {n} m edge band', { n: formatNumber(bands.get(mid)!, 1) })
                   : ''}

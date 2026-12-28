@@ -44,6 +44,7 @@ import { Fold } from './SettingsFields';
 import { setPlanPicture } from './projectMedia';
 import { FloorBackground, PlanPictureSection, RoomFromModel, WallBackground } from './RoomSurfaces';
 import { newFeature, planFrame } from './projectRoom';
+import { ErrorText } from './ErrorText';
 
 export function ProjectRoom(props: {
   project: Project;
@@ -545,9 +546,7 @@ function ShapeForm(props: {
         </View>
       )}
       {problems.map((m) => (
-        <Text key={m} accessibilityRole="alert" style={styles.error}>
-          {m}
-        </Text>
+        <ErrorText key={m}>{m}</ErrorText>
       ))}
     </>
   );

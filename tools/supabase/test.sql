@@ -332,7 +332,6 @@ do $$ begin
   end if;
 end $$;
 reset role;
-select 'ALL SERVER CHECKS PASSED' as result;
 
 -- 10. A failed assistant call gives its unit back, to the account and the project, never below zero (G-732).
 reset role;
@@ -360,21 +359,35 @@ end $$;
 set role authenticated;
 select pg_temp.expect_error($q$select public.assistant_give('00000000-0000-0000-0000-0000000000f2', now())$q$, '42501');
 
--- 11. A project-wide daily limit on picture requests across all links (G-757).
+-- 11. Daily limits on picture requests: one per owner and one for the project (G-757).
 reset role;
 insert into auth.users values ('00000000-0000-0000-0000-0000000000f3', 'f3@example.com');
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
-insert into t_ids select 'budget-item', (public.save_record(null, 'design', 'budget', '{}', 3, null)).id;
+select public.save_record(null, 'image', 'b1', '{"id":"b1"}', 1, null);
+insert into t_ids select 'budget-item', (public.save_record(null, 'design', 'budget', '{"image":{"id":"b1"}}', 3, null)).id;
+insert into t_ids select 'bare-item', (public.save_record(null, 'design', 'bare', '{}', 3, null)).id;
 select public.create_share((select id from t_ids where k = 'budget-item'), 'budget-link-00000000001');
+select public.create_share((select id from t_ids where k = 'bare-item'), 'bare-link-000000000001');
 reset role;
 update public.share_picture_budget
-  set daily_cap = coalesce((select count from public.share_picture_days where day = current_date), 0) + 1;
+  set daily_cap = coalesce((select count from public.share_picture_days where day = current_date), 0) + 1,
+      owner_daily_cap = 5;
 set role anon;
 select pg_temp.as_user(null);
+-- A link without pictures costs nothing from the daily budgets.
+select count(*) from public.open_share_pictures('bare-link-000000000001');
 select count(*) from public.open_share_pictures('budget-link-00000000001');
 select pg_temp.expect_error($q$select * from public.open_share_pictures('budget-link-00000000001')$q$, '53400');
 select pg_temp.expect_error('select * from public.share_picture_days', '42501');
+select pg_temp.expect_error('select * from public.share_picture_owner_days', '42501');
 select pg_temp.expect_error('select * from public.share_picture_budget', '42501');
+-- One owner stops at their own limit while the project still has room.
 reset role;
-update public.share_picture_budget set daily_cap = 200;
+update public.share_picture_budget set daily_cap = 200, owner_daily_cap = 1;
+set role anon;
+select pg_temp.expect_error($q$select * from public.open_share_pictures('budget-link-00000000001')$q$, '53400');
+reset role;
+update public.share_picture_budget set daily_cap = 200, owner_daily_cap = null;
+
+select 'ALL SERVER CHECKS PASSED' as result;

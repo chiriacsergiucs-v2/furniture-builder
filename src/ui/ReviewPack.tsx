@@ -26,7 +26,7 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
   );
   const [msg, setMsg] = useState<string | null>(null);
   // Bought run parts are marked in the parts list (G-759).
-  const { bought, ready } = useBought(open ? project : null);
+  const { bought, ready, failed } = useBought(open ? project : null);
   useEffect(() => {
     if (!open || !project || !pm || !ready) return;
     let live = true;
@@ -126,6 +126,7 @@ export function ReviewPackDialog({ open, onClose }: { open: boolean; onClose: ()
         </>
       }
     >
+      {failed && <p className="hint warn">{t('Seller products could not be loaded.')}</p>}
       <p>{t('The pack holds:')}</p>
       <ul className="pack-files">
         {(pack?.files ?? []).map((f) => (

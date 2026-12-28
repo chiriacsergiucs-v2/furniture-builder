@@ -40,6 +40,7 @@ import { readPriceRows } from './storedPrices';
 import { themed } from './theme';
 import { useBought } from './useBought';
 import { useEstimate } from './useEstimate';
+import { ErrorText } from './ErrorText';
 
 /** One row as one sentence, with units, for a screen reader. */
 function spoken(row: CutRow): string {
@@ -117,11 +118,11 @@ export function PartsLists({
           />
         </View>
         {data.blocked && (
-          <Text accessibilityRole="alert" style={styles.blocked}>
+          <ErrorText style={styles.blocked}>
             {data.project
               ? t('This project has errors. Fix them before cutting.')
               : t('Fix these errors on Drawing before cutting.')}
-          </Text>
+          </ErrorText>
         )}
         <Summary
           data={data}
@@ -129,6 +130,7 @@ export function PartsLists({
           currency={prices.find((p) => p.id === CURRENCY_ID)?.text ?? DEFAULT_CURRENCY}
         />
         <Diagnostics model={data.model} />
+        {!ready && <Text style={styles.note}>{t('Loading seller products…')}</Text>}
         {failed && <Text style={styles.note}>{t('Seller products could not be loaded.')}</Text>}
         {!apply && (
           <Text style={styles.note}>
@@ -437,9 +439,9 @@ function OwnedCount(props: {
         <Button label={t('Cancel')} onPress={props.onCancel} />
       </View>
       {bad && (
-        <Text accessibilityRole="alert" style={styles.blocked}>
+        <ErrorText style={styles.blocked}>
           {t('Enter a whole number from 0 to {n}.', { n: props.total })}
-        </Text>
+        </ErrorText>
       )}
     </View>
   );
@@ -573,7 +575,7 @@ const useStyles = themed((colours) =>
     main: { flex: 1 },
     head: { fontSize: 17, fontWeight: '700', color: colours.ink },
     name: { fontSize: 15, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     size: { fontSize: 15, fontVariant: ['tabular-nums'], color: colours.ink },
     count: { minWidth: 36, textAlign: 'right' },
     bold: { fontWeight: '700' },

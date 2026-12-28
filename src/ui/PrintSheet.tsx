@@ -4,9 +4,9 @@ import {
   areaM2,
   bandMetersFromRows,
   boughtRows,
+  toCut,
   hasPinNote,
 } from '@furniture-builder/core/cutlist';
-import { withoutRunParts } from '@furniture-builder/core/shopping';
 import { sheetOf } from '@furniture-builder/core/design';
 import { nest } from '@furniture-builder/core/nesting';
 import { t } from '@furniture-builder/i18n';
@@ -52,18 +52,19 @@ export function PrintSheet({ onReady }: { onReady?: () => void }) {
   const design = useDesign((s) => s.design);
   const warnNames = useMemo(() => pieceNames ?? printPieceNames([design]), [pieceNames, design]);
   const rows = view.cutRows;
-  const bands = useMemo(() => bandMetersFromRows(rows), [rows]);
   const hw = view.hardware;
   // Bought run parts are marked in the parts list and take no sheet (G-759).
-  const { bought, ready } = useBought(view.mode === 'project' ? project : null);
+  const { bought, ready, failed } = useBought(view.mode === 'project' ? project : null);
   useEffect(() => {
     if (ready) onReady?.();
   }, [ready, onReady]);
+  // Totals are of what is cut; the bought parts stay listed.
+  const cut = useMemo(() => toCut(rows, bought), [rows, bought]);
+  const bands = useMemo(() => bandMetersFromRows(cut), [cut]);
   const layouts = useMemo(() => {
-    const toCut = withoutRunParts(rows, bought);
-    const jobs = view.jobs(toCut);
-    return { jobs, rows: toCut, results: jobs.map((j) => nest(j)) };
-  }, [view, rows, bought]);
+    const jobs = view.jobs(cut);
+    return { jobs, rows: cut, results: jobs.map((j) => nest(j)) };
+  }, [view, cut]);
   const left = boughtRows(rows, bought);
   const b = view.model.bounds;
   const byMat = [...new Set(rows.map((r) => r.materialId))];
@@ -129,13 +130,16 @@ export function PrintSheet({ onReady }: { onReady?: () => void }) {
 
       <section className="pr-block">
         <h2>{pt('Listă de piese')}</h2>
+        {failed && (
+          <p className="pr-note">{pt('Produsele vânzătorilor nu au putut fi încărcate.')}</p>
+        )}
         {rows.some((r) => hasPinNote(r.drilling)) && <p className="pr-note">{pinWarningRo()}</p>}
         {byMat.map((mid) => {
           const list = rows.filter((r) => r.materialId === mid);
           return (
             <table key={mid} className="pr-table">
               <caption>
-                {printBoardName(list[0].materialName)} — {printNumber(areaM2(rows, mid), 2)} m²
+                {printBoardName(list[0].materialName)} — {printNumber(areaM2(cut, mid), 2)} m²
                 {bands.get(mid)
                   ? `, ${pt('cant {m} m', { m: printNumber(bands.get(mid)!, 1) })}`
                   : ''}

@@ -1,7 +1,6 @@
 // ADR-326: the fields Settings is built from.
 import { t } from '@furniture-builder/i18n';
 import { useState, type ReactNode } from 'react';
-import { Alert } from 'react-native';
 import { Button } from './Button';
 import type { Edit } from './edit';
 import { Commit, Input, Note } from './form';
@@ -24,7 +23,7 @@ export function Mm(props: {
   return (
     <Commit
       key={`${props.value}:${props.round}`}
-      label={props.mm === false ? props.label : `${props.label}, mm`}
+      label={props.mm === false ? props.label : t('{label}, mm', { label: props.label })}
       value={String(props.value)}
       number
       onCommit={(text) => props.apply(ranged(text, props.min, props.max, props.edit))}
@@ -41,14 +40,6 @@ export function Fold({ title, children }: { title: string; children: ReactNode }
       {open && children}
     </>
   );
-}
-
-/** A native confirm before something is removed. */
-export function confirmRemove(message: string, label: string, run: () => void) {
-  Alert.alert(message, undefined, [
-    { text: t('Cancel'), style: 'cancel' },
-    { text: label, style: 'destructive', onPress: run },
-  ]);
 }
 
 /** How many matches are listed; a longer list is narrowed by typing. */

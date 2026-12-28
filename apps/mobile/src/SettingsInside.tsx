@@ -115,7 +115,7 @@ function Tree(props: { title: string; design: Design; root: Space; apply: Apply 
   const { design, root, apply } = props;
   const [chosen, setChosen] = useState<string>();
   const [said, setSaid] = useState('');
-  useAnnounce(said);
+  useAnnounce(said, undefined, true);
   const model = useMemo(() => buildModel(design), [design]);
   const list = leaves(root);
   const id = chosen && findInProduct(design.product, chosen) ? chosen : list[0]?.id;

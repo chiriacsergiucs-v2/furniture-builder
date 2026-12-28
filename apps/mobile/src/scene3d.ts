@@ -171,7 +171,7 @@ export const zoomBy = (o: Orbit, ratio: number): Orbit =>
   ratio > 0 ? { ...o, zoom: within(o.zoom / ratio, 0.25, 3) } : o;
 
 /** How far the camera is when the whole sphere just fits a view of this width over height. */
-export function fitDistance(radius: number, aspect: number): number {
+function fitDistance(radius: number, aspect: number): number {
   const half = (FOV * Math.PI) / 360;
   return radius / Math.sin(Math.min(half, Math.atan(Math.tan(half) * aspect)));
 }

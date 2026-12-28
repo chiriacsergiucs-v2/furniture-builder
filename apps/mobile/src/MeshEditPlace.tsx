@@ -39,6 +39,7 @@ import {
 import { loadGltf, sceneTextures } from './modelTextures';
 import { saveFile } from './saveFile';
 import { cameraAt, FOV, HOME, orbitBy, zoomBy, type Orbit, type Sphere } from './scene3d';
+import { ErrorText } from './ErrorText';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
@@ -99,7 +100,7 @@ export default function MeshEditPlace() {
   const [model, setModel] = useState<Model>();
   const [problem, setProblem] = useState<{ text: string }>({ text: '' });
   const [stored] = useState(storedModels);
-  useAnnounce(problem.text, problem);
+  useAnnounce(problem.text, problem, true);
 
   const open = (file: string, name: string, bytes: Uint8Array) => {
     const check = checkGltf(file, bytes);
@@ -430,11 +431,7 @@ function Editor({ model, onClose }: { model: Model; onClose: () => void }) {
                     onSubmitEditing={apply}
                     style={styles.input}
                   />
-                  {!!wrong && (
-                    <Text accessibilityRole="alert" style={styles.error}>
-                      {wrong}
-                    </Text>
-                  )}
+                  {!!wrong && <ErrorText>{wrong}</ErrorText>}
                 </View>
               );
             })}

@@ -14,6 +14,7 @@ import { BoughtList } from './BoughtList';
 import { clipLabel, fitText, sheetInput, textOnColor, unplacedOf } from './sheetLayouts';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
+import { ErrorText } from './ErrorText';
 
 type Input = ReturnType<typeof sheetInput>;
 /** What the drawing needs of a row: which part it is and what it is called. */
@@ -81,7 +82,7 @@ export function Sheets(props: {
           'The sheet layout failed. Check the sheet and part sizes, then change one to run it again.',
         )
       : '';
-  useAnnounce(failed);
+  useAnnounce(failed, undefined, true);
   return (
     <ScrollView keyboardShouldPersistTaps="handled">
       {props.header}
@@ -173,11 +174,11 @@ export function Board(props: {
       </Text>
       {!result.valid ? (
         <>
-          <Text accessibilityRole="alert" style={styles.error}>
+          <ErrorText>
             {t(
               'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.',
             )}
-          </Text>
+          </ErrorText>
           <Text style={styles.note}>
             {`${t('Technical details')}: ${result.errors.slice(0, 3).join('; ')}`}
           </Text>
@@ -194,13 +195,13 @@ export function Board(props: {
             {job.grain ? t(', grain along the length') : ''}
           </Text>
           {unplacedOf(result).map((u) => (
-            <Text key={`${u.key}|${u.reason}`} accessibilityRole="alert" style={styles.error}>
+            <ErrorText key={`${u.key}|${u.reason}`}>
               {t('{q} × {parts} not placed: {reason}.', {
                 q: u.n,
                 parts: labelsOf(rows, u.key) ?? u.key,
                 reason: reasonText(u.reason),
               })}
-            </Text>
+            </ErrorText>
           ))}
           {result.sheets.map((s) => (
             <Sheet key={s.index} sheet={s} rows={rows} colour={colour} />
@@ -317,7 +318,7 @@ const useTheme = themed((colours) => ({
     buy: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     grow: { flex: 1 },
     name: { fontSize: 15, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     error: { fontSize: 14, color: colours.error },
     sheet: { gap: 4, paddingBottom: 8 },
   }),

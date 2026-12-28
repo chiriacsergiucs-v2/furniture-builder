@@ -35,9 +35,15 @@ interface GroupResizeResult {
 }
 
 const LABEL: Record<SizeField['key'], string> = {
-  width: t('Width'),
-  height: t('Height'),
-  depth: t('Depth'),
+  get width() {
+    return t('Width');
+  },
+  get height() {
+    return t('Height');
+  },
+  get depth() {
+    return t('Depth');
+  },
 };
 
 const field = (it: ProjectItem, key: SizeField['key']) =>

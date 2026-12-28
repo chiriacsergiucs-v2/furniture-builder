@@ -11,6 +11,7 @@ import { Button } from './Button';
 import { offerKinds } from './sellerShopping';
 import { themed } from './theme';
 import { useSellerCatalogs } from './useSellerCatalogs';
+import { ErrorText } from './ErrorText';
 
 const perText = (u: SellerProduct['u']) =>
   ({
@@ -124,9 +125,7 @@ export function ProductPicker(props: {
               {cats === null && <Text style={styles.note}>{t('Loading seller products…')}</Text>}
               {cats === 'error' && (
                 <>
-                  <Text accessibilityRole="alert" style={styles.error}>
-                    {t('Seller products could not be loaded.')}
-                  </Text>
+                  <ErrorText>{t('Seller products could not be loaded.')}</ErrorText>
                   <Button label={t('Retry')} onPress={retry} />
                 </>
               )}
@@ -181,7 +180,7 @@ const useTheme = themed((colours) => ({
     },
     title: { fontSize: 17, fontWeight: '700', color: colours.ink },
     name: { fontSize: 15, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     error: { fontSize: 14, color: colours.error },
     input: {
       minHeight: 48,

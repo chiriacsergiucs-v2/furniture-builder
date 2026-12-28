@@ -10,4 +10,5 @@ export const ru_native_settings = {
   'In Recently deleted: {n}': 'В недавно удалённых: {n}',
   'Last backup from this phone: {when}': 'Последняя резервная копия с этого телефона: {when}',
   'Enter a whole number from {min} to {max}.': 'Введите целое число от {min} до {max}.',
+  '{label}, mm': '{label}, мм',
 };

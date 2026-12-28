@@ -20,9 +20,15 @@ export interface ProjectVersion {
 }
 
 export const VERSION_KIND_TEXT: Record<VersionKind, string> = {
-  session: t('When opened'),
-  manual: t('Saved by you'),
-  'before-restore': t('Before a restore'),
+  get session() {
+    return t('When opened');
+  },
+  get manual() {
+    return t('Saved by you');
+  },
+  get 'before-restore'() {
+    return t('Before a restore');
+  },
 };
 
 export function makeVersion(project: Project, kind: VersionKind, now = new Date()): ProjectVersion {

@@ -6,10 +6,10 @@ import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import {
   areaM2,
   bandMetersFromRows,
+  toCut,
   boughtRows,
   hasPinNote,
 } from '@furniture-builder/core/cutlist';
-import { withoutRunParts } from '@furniture-builder/core/shopping';
 import { sheetOf } from '@furniture-builder/core/design';
 import { escapeHtml as e } from '@furniture-builder/core/escapeHtml';
 import type { NestJob, NestResult, SheetLayout } from '@furniture-builder/core/nesting';
@@ -130,6 +130,8 @@ export function printSheetHtml(
   now = new Date(),
   /** Panel ids of run parts bought as their product: marked in the parts list; `jobs` leaves them out (G-759). */
   bought?: ReadonlySet<string>,
+  /** The seller catalogs could not be read, so no part could be marked as bought: said on the sheet. */
+  sellersFailed?: boolean,
 ): string | null {
   if (data.blocked) return null;
   const { cutRows: rows, project } = data;
@@ -137,7 +139,9 @@ export function printSheetHtml(
   const mm = pt('mm');
   const pieceNames = pieceNamesOf(data);
   const partNames = project ? pieceNames : undefined;
-  const bands = bandMetersFromRows(rows);
+  // Totals are of what is cut; the bought parts stay listed.
+  const cut = toCut(rows, bought);
+  const bands = bandMetersFromRows(cut);
   const sections: string[] = [];
 
   sections.push(
@@ -174,7 +178,7 @@ export function printSheetHtml(
     const first = list[0]!;
     const band = boardBandRo(list);
     const guide = boardBandGuideRo(list);
-    const caption = `${printBoardName(first.materialName)} — ${printNumber(areaM2(rows, mid), 2)} m²${
+    const caption = `${printBoardName(first.materialName)} — ${printNumber(areaM2(cut, mid), 2)} m²${
       bands.get(mid) ? `, ${pt('cant {m} m', { m: printNumber(bands.get(mid)!, 1) })}` : ''
     }${first.grain ? `, ${pt('fibră pe lungime')}` : ''}${band ? `; ${band}` : ''}${guide ? `; ${guide}` : ''}`;
     return table(
@@ -207,7 +211,9 @@ export function printSheetHtml(
   sections.push(
     block(
       pt('Listă de piese'),
-      (rows.some((r) => hasPinNote(r.drilling)) ? note(pinWarningRo()) : '') + parts.join(''),
+      (sellersFailed ? note(pt('Produsele vânzătorilor nu au putut fi încărcate.')) : '') +
+        (rows.some((r) => hasPinNote(r.drilling)) ? note(pinWarningRo()) : '') +
+        parts.join(''),
     ),
   );
 
@@ -248,14 +254,13 @@ export function printSheetHtml(
     const m = material(r.materialId);
     return `<tr>${cell(!r.valid ? '—' : r.unplaced.length ? pt('{n} (incomplet)', { n }) : n, 'n')}${cell(printBoardName(job.materialName))}${cell(`${job.sheet.length} × ${job.sheet.width}`, 'n')}${cell(`${m ? sheetOf(m).trim : job.trim} ${mm}`, 'n')}${cell(r.valid ? `${Math.round(r.stats.utilisation * 100)}%` : pt('invalid'), 'n')}</tr>`;
   });
-  // The layout's parts are the rows without the bought ones, so their keys are looked up there.
-  const laidOut = withoutRunParts(rows, bought ?? new Set<string>());
+  // The layout's parts are the rows without the bought ones (`cut`), so their keys are looked up there.
   const left = boughtRows(rows, bought);
   const notCut = left.length
     ? `<h3>${e(pt('Cumpărate, nu se debitează'))}</h3><ul>${left.map((r) => `<li>${e(boughtLineRo(r, partNames))}</li>`).join('')}</ul>`
     : '';
   const labelOf = (key: string) => {
-    const label = laidOut.find((r) => r.panelIds[0] === key)?.labels[0];
+    const label = cut.find((r) => r.panelIds[0] === key)?.labels[0];
     return label ? partRo(label) : '';
   };
   const drawings = results.flatMap((r, i) =>

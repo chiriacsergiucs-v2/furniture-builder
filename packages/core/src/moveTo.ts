@@ -40,33 +40,92 @@ export type MoveToAction = (typeof MOVE_TO_ACTIONS)[number];
 /** Button text and what each action does, for the panel and the 3D toolbar. */
 export const MOVE_TO_LABELS: Record<MoveToAction, { label: string; title: string }> = {
   wall: {
-    label: t('To wall'),
-    title: t('Slide back until it touches the wall or a piece behind it'),
+    get label() {
+      return t('To wall');
+    },
+    get title() {
+      return t('Slide back until it touches the wall or a piece behind it');
+    },
   },
   left: {
-    label: t('To left piece'),
-    title: t('Slide left until it touches the first piece or wall'),
+    get label() {
+      return t('To left piece');
+    },
+    get title() {
+      return t('Slide left until it touches the first piece or wall');
+    },
   },
   right: {
-    label: t('To right piece'),
-    title: t('Slide right until it touches the first piece or wall'),
+    get label() {
+      return t('To right piece');
+    },
+    get title() {
+      return t('Slide right until it touches the first piece or wall');
+    },
   },
   corner: {
-    label: t('Into corner'),
-    title: t('Back to the wall, then sideways to the nearer side'),
+    get label() {
+      return t('Into corner');
+    },
+    get title() {
+      return t('Back to the wall, then sideways to the nearer side');
+    },
   },
-  centre: { label: t('Centre'), title: t('Centre it between what is on its left and right') },
-  ceiling: { label: t('To ceiling'), title: t('Raise it until its top touches the ceiling') },
-  down: { label: t('Down'), title: t('Lower it onto the piece under it or the floor') },
-  alignTopLeft: { label: t('Align top ←'), title: t('Match the top of the piece on its left') },
-  alignTopRight: { label: t('Align top →'), title: t('Match the top of the piece on its right') },
+  centre: {
+    get label() {
+      return t('Centre');
+    },
+    get title() {
+      return t('Centre it between what is on its left and right');
+    },
+  },
+  ceiling: {
+    get label() {
+      return t('To ceiling');
+    },
+    get title() {
+      return t('Raise it until its top touches the ceiling');
+    },
+  },
+  down: {
+    get label() {
+      return t('Down');
+    },
+    get title() {
+      return t('Lower it onto the piece under it or the floor');
+    },
+  },
+  alignTopLeft: {
+    get label() {
+      return t('Align top ←');
+    },
+    get title() {
+      return t('Match the top of the piece on its left');
+    },
+  },
+  alignTopRight: {
+    get label() {
+      return t('Align top →');
+    },
+    get title() {
+      return t('Match the top of the piece on its right');
+    },
+  },
   alignFrontLeft: {
-    label: t('Align front ←'),
-    title: t('Match the front of the piece on its left'),
+    get label() {
+      return t('Align front ←');
+    },
+    get title() {
+      return t('Match the front of the piece on its left');
+    },
   },
   alignFrontRight: {
-    label: t('Align front →'),
-    title: t('Match the front of the piece on its right'),
+    get label() {
+      return t('Align front →');
+    },
+    get title() {
+      return t('Match the front of the piece on its right');
+    },
   },
 };
 
@@ -194,9 +253,15 @@ function withPlacement(it: ProjectItem, placement: Placement | undefined): Proje
 }
 
 const DIR_WORD: Record<Dir, string> = {
-  left: t('on its left'),
-  right: t('on its right'),
-  back: t('behind it'),
+  get left() {
+    return t('on its left');
+  },
+  get right() {
+    return t('on its right');
+  },
+  get back() {
+    return t('behind it');
+  },
 };
 
 /** Plan for one action: the moved item, or why it cannot move. */

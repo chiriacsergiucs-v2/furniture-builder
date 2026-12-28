@@ -390,6 +390,19 @@ export const boughtRows = (rows: CutRow[], bought: ReadonlySet<string> | undefin
       : [];
   });
 
+/** What is cut of `rows` (G-759): each row without its bought parts, gone when none is left. For totals and layouts. */
+export function toCut(rows: CutRow[], bought: ReadonlySet<string> | undefined): CutRow[] {
+  if (!bought?.size) return rows;
+  return rows.flatMap((r) => {
+    const gone = boughtCount(r, bought);
+    if (!gone) return [r];
+    const quantity = r.quantity - gone;
+    return quantity > 0
+      ? [{ ...r, quantity, panelIds: r.panelIds.filter((id) => !bought.has(id)) }]
+      : [];
+  });
+}
+
 /** A row's bought mark on screen, in the app's language; empty when all of it is cut. */
 export function boughtMark(r: CutRow, bought: ReadonlySet<string> | undefined): string {
   const n = boughtCount(r, bought);

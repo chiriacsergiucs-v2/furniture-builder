@@ -209,6 +209,13 @@ describe('A-SEC-4: pictures inside a glTF', () => {
     }
   });
 
+  it('refuses a file listing more pictures than the limit, even of one small range', () => {
+    const images = Array.from({ length: 1025 }, () => ({ uri: uri(png(1, 1)) }));
+    const r = checkGltf('many.gltf', gltf({ images }));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problem).toMatch(/more data than a model/);
+  });
+
   it('passes a picture of a normal size', () => {
     expect(checkGltf('ok.gltf', gltf({ images: [{ uri: uri(png(512, 512)) }] })).ok).toBe(true);
     expect(checkGltf('ok.glb', glb(png(512, 512))).ok).toBe(true);

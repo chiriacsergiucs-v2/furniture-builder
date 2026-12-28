@@ -22,7 +22,7 @@ import {
   type JointType,
 } from './fasteners';
 import { cutDimensions } from './geometry';
-import { t, tr } from '@furniture-builder/i18n';
+import { onLang, t, tr } from '@furniture-builder/i18n';
 import { pt, type PrintKey } from '@furniture-builder/i18n/print';
 import { hardwareRo, partRo, pinWarningRo } from './ro';
 import { pinWarning } from './cutlist';
@@ -141,22 +141,54 @@ export const STEP_ORDER: StepId[] = [
 
 /** Step titles: the `t()` keys shown on the tab; the printed sheet uses `pt()` with the same meaning. */
 const STEP_TITLE: Record<StepId, string> = {
-  prepare: t('Prepare the parts'),
-  'fit-hardware': t('Fit hardware to the sides'),
-  bottom: t('Bottom'),
-  sides: t('Sides to the bottom'),
-  fixed: t('Fixed dividers and shelves'),
-  top: t('Top'),
-  back: t('Back'),
-  plinth: t('Plinth'),
-  adjustable: t('Adjustable shelves'),
-  drawers: t('Drawer boxes'),
-  fronts: t('Doors and fronts'),
-  handles: t('Handles'),
-  hang: t('Hanging and fixing'),
-  fit: t('Fit drawers and doors, adjust the fronts'),
-  loose: t('Loose parts'),
-  also: t('Also'),
+  get prepare() {
+    return t('Prepare the parts');
+  },
+  get 'fit-hardware'() {
+    return t('Fit hardware to the sides');
+  },
+  get bottom() {
+    return t('Bottom');
+  },
+  get sides() {
+    return t('Sides to the bottom');
+  },
+  get fixed() {
+    return t('Fixed dividers and shelves');
+  },
+  get top() {
+    return t('Top');
+  },
+  get back() {
+    return t('Back');
+  },
+  get plinth() {
+    return t('Plinth');
+  },
+  get adjustable() {
+    return t('Adjustable shelves');
+  },
+  get drawers() {
+    return t('Drawer boxes');
+  },
+  get fronts() {
+    return t('Doors and fronts');
+  },
+  get handles() {
+    return t('Handles');
+  },
+  get hang() {
+    return t('Hanging and fixing');
+  },
+  get fit() {
+    return t('Fit drawers and doors, adjust the fronts');
+  },
+  get loose() {
+    return t('Loose parts');
+  },
+  get also() {
+    return t('Also');
+  },
 };
 
 /** Step titles as print text keys (Romanian, ADR-020/157). */
@@ -180,9 +212,15 @@ const STEP_PT: Record<StepId, PrintKey> = {
 };
 
 /** The line every list and sheet carries (ADR-010). */
-export const ASSEMBLY_GUIDANCE = t(
+export let ASSEMBLY_GUIDANCE = t(
   "Guidance: order from the parts' positions; your joints, fasteners and drilling decide.",
 );
+// Made again when the language changes: the phone app sets it after this module has loaded.
+onLang(() => {
+  ASSEMBLY_GUIDANCE = t(
+    "Guidance: order from the parts' positions; your joints, fasteners and drilling decide.",
+  );
+});
 
 /** Fronts that are hung and adjusted at the end (ADR-185). */
 const HUNG = new Set<PanelRole>(['door', 'drawer-front']);
@@ -596,10 +634,18 @@ export const boxTitle = (b: StepBox, w: Words): string =>
     : t('Drawer box × {n}', { n: b.times });
 
 const HALF_APP: Record<HardwareHalf, string> = {
-  carcass: t('carcass halves'),
-  drawer: t('drawer halves'),
-  plate: t('mounting plates'),
-  door: t('cups and arms, on the doors'),
+  get carcass() {
+    return t('carcass halves');
+  },
+  get drawer() {
+    return t('drawer halves');
+  },
+  get plate() {
+    return t('mounting plates');
+  },
+  get door() {
+    return t('cups and arms, on the doors');
+  },
 };
 const HALF_PT: Record<HardwareHalf, PrintKey> = {
   carcass: 'jumătățile de corp',
@@ -894,10 +940,18 @@ export const PROJECT_STAGE_ORDER: ProjectStageId[] = ['corners', 'base', 'wall',
 
 /** Stage titles: the `t()` keys shown on the tab; the printed sheet uses `pt()` with the same meaning. */
 const PROJECT_STAGE_TITLE: Record<ProjectStageId, string> = {
-  corners: t('Corner cabinets'),
-  base: t('Base pieces'),
-  wall: t('Wall pieces'),
-  run: t('Run parts'),
+  get corners() {
+    return t('Corner cabinets');
+  },
+  get base() {
+    return t('Base pieces');
+  },
+  get wall() {
+    return t('Wall pieces');
+  },
+  get run() {
+    return t('Run parts');
+  },
 };
 
 /** One line of a stage: a piece (linked copies once), run parts, a common top or bottom, or a sink cut-out. */

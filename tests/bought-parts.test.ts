@@ -4,6 +4,7 @@ import {
   boughtMark,
   boughtRows,
   cutlist,
+  toCut,
   type CutRow,
 } from '@furniture-builder/core/cutlist';
 import { regencyBought, regencyOrderXlsx } from '@furniture-builder/core/regencyOrder';
@@ -41,5 +42,14 @@ describe('bought run parts in the cut outputs', () => {
     expect(regencyOrderXlsx(rows, undefined, bought).length).toBeGreaterThan(
       regencyOrderXlsx(rows).length,
     );
+  });
+});
+
+describe('totals leave bought parts out', () => {
+  it('counts only what is cut', () => {
+    expect(toCut(rows, undefined)).toEqual(rows);
+    const left = toCut(rows, bought).find((r) => r.panelIds.includes(row.panelIds[1] ?? ''));
+    if (row.quantity > 1) expect(left?.quantity).toBe(row.quantity - 1);
+    expect(toCut(rows, new Set(rows.flatMap((r) => r.panelIds)))).toEqual([]);
   });
 });

@@ -23,7 +23,8 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
           runtime: node@24
-          cache: true
+          # No shared cache: this job handles downloaded files and must not write what later runs restore.
+          cache: false
           require-lockfile: true
 
       # Full pictures of boards and worktops not yet in the app (ADR-162); the seller's thumbnails are too small.

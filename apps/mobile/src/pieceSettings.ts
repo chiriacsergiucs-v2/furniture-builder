@@ -3,17 +3,14 @@ import { keptOfBand } from '@furniture-builder/core/bandDraft';
 import {
   DEFAULT_MOUNT_HEIGHT,
   makeBays,
-  MAX_TEXT,
   newId,
   SCHEMA_VERSION,
   validateDesign,
 } from '@furniture-builder/core/design';
 import { withBoard } from '@furniture-builder/core/finish';
 import { fitToBack } from '@furniture-builder/core/infill';
-import { kitBlocked } from '@furniture-builder/core/kit';
 import { bandFromList, decorPatch, type Band, type Decor } from '@furniture-builder/core/materials';
 import { pieceRailGap } from '@furniture-builder/core/railGap';
-import { settleDesign } from '@furniture-builder/core/settleDesign';
 import { openBothSidesHangBlocked } from '@furniture-builder/core/twoFaced';
 import type {
   CabinetParams,
@@ -30,18 +27,9 @@ import type {
   RuleSettings,
 } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
-import type { Edit } from './edit';
+import { checked, type Edit } from './edit';
 
-export { MAX_TEXT };
-
-/** A kit refuses its locked parts; bindings and staggered rows are settled; then the document is checked. */
-export function checked(prev: Design, edited: Design): Edit {
-  const locked = kitBlocked(prev, edited);
-  if (locked) return { ok: false, errors: [locked] };
-  const next = settleDesign(edited);
-  const errors = validateDesign(next);
-  return errors.length ? { ok: false, errors } : { ok: true, design: next };
-}
+export { checked };
 
 /** A typed whole number; NaN for anything else. */
 export const whole = (text: string) => (/^\s*\d+\s*$/.test(text) ? Number(text) : NaN);

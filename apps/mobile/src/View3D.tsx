@@ -63,7 +63,7 @@ export default function View3D(props: {
     : box
       ? selectionName(design.product, selected ?? null)
       : '';
-  useAnnounce(said);
+  useAnnounce(said, undefined, true);
 
   const [tap] = useState(() => latest<(x: number, y: number) => void>());
   useEffect(() => {

@@ -190,7 +190,7 @@ const useStyles = themed((colours) =>
     fastener: { gap: 2, paddingVertical: 6 },
     head: { fontSize: 17, fontWeight: '700', color: colours.ink },
     name: { fontSize: 15, color: colours.ink },
-    note: { fontSize: 12, color: colours.muted },
+    note: { fontSize: 13, color: colours.muted },
     count: {
       minWidth: 36,
       textAlign: 'right',

@@ -25,13 +25,27 @@ export const SETTING_KEYS: SettingKey[] = [
   'railGap',
 ];
 export const SETTING_LABEL: Record<SettingKey, string> = {
-  body: t('Carcass board'),
-  front: t('Front board'),
-  back: t('Back board'),
-  handle: t('Handle'),
-  frontStyle: t('Front overlay'),
-  plinthHeight: t('Plinth height'),
-  railGap: t('Rail gap behind the back'),
+  get body() {
+    return t('Carcass board');
+  },
+  get front() {
+    return t('Front board');
+  },
+  get back() {
+    return t('Back board');
+  },
+  get handle() {
+    return t('Handle');
+  },
+  get frontStyle() {
+    return t('Front overlay');
+  },
+  get plinthHeight() {
+    return t('Plinth height');
+  },
+  get railGap() {
+    return t('Rail gap behind the back');
+  },
 };
 
 /** A board as one value: name, thickness, grain, picture and banding (its id does not count). */

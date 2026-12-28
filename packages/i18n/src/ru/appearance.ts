@@ -45,4 +45,10 @@ export const ru_appearance = {
   Accent: 'Акцент',
   Primary: 'Основной',
   '{set}: {colour}': '{set}: {colour}',
+  Green: 'Зелёный',
+  Blue: 'Синий',
+  Purple: 'Фиолетовый',
+  Red: 'Красный',
+  Brown: 'Коричневый',
+  'Slate grey': 'Грифельно-серый',
 };

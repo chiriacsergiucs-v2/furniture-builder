@@ -42,8 +42,7 @@ export function listModels(): ListedModel[] {
   });
 }
 
-export const loadModel = (id: string): StoredModel | undefined =>
-  readModel(phone.media('models', id));
+const loadModel = (id: string): StoredModel | undefined => readModel(phone.media('models', id));
 
 /** The model read with three's loader, without animations; its pictures only when it is to be drawn. */
 export async function parseModel(bytes: Uint8Array, textured = false): Promise<Object3D> {

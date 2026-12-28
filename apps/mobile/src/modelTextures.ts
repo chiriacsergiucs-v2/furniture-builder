@@ -1,6 +1,7 @@
 // ADR-326: an imported model read with its own pictures (G-775). Each picture is drawn again into a cache file of at
 // most the texture size, as other pictures that come in a file are (G-542), and expo-gl reads that file. A picture
-// that cannot be drawn leaves its surface in the material's plain colour. Nothing leaves the phone.
+// that cannot be drawn, or is over the model's texture budget, leaves its surface in the material's plain colour.
+// Nothing leaves the phone.
 import '@react-three/fiber/native';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -16,6 +17,7 @@ import {
   texturedGlb,
   textureOf,
   type EmbeddedImage,
+  type GltfSampler,
 } from './gltfTextures';
 import { cacheFile } from './pictures';
 
@@ -61,21 +63,75 @@ async function draw(image: EmbeddedImage): Promise<Drawn> {
   }
 }
 
-/** Texture `index` of the file, or null when its picture cannot be shown. Never rejects. */
-async function load(gltf: Gltf, index: number): Promise<Texture | null> {
-  try {
-    const { image, sampler } = textureOf(gltf, index);
-    if (image === undefined) return null;
-    const wait = queue.then(() => {
-      const found = embeddedImage(gltf, image);
-      return found ? draw(found) : null;
-    });
-    queue = wait.catch(() => null);
-    const made = await wait;
-    return made && fileTexture(made.uri, made.width, made.height, sampler);
-  } catch {
-    return null;
-  }
+/** One model's budget, so a file with many pictures cannot exhaust the phone. App limits, not specs. */
+const MAX_MODEL_TEXTURES = 64;
+/** Pixels of the pictures decoded, each picture once. */
+const MAX_MODEL_PIXELS = 256_000_000;
+/** Pixels of the drawn textures kept in memory, four bytes each plus mipmaps. */
+const MAX_MODEL_TEXTURE_PIXELS = 64_000_000;
+
+/** Where picture `index` is read from: images that name the same bytes are one picture. */
+function pictureKey({ json }: Gltf, index: number): string {
+  const image = (json.images as { bufferView?: number }[] | undefined)?.[index];
+  const view = image?.bufferView === undefined ? undefined : json.bufferViews?.[image.bufferView];
+  return view ? `view:${view.byteOffset ?? 0}:${view.byteLength}` : `image:${index}`;
+}
+
+/**
+ * The texture loader of one model: each picture is read and drawn once, and textures with the same picture and
+ * sampler are one. A texture is null when its picture cannot be shown or is over the budget. Never rejects.
+ */
+function textureLoader(gltf: Gltf) {
+  const pictures = new Map<string, Promise<Drawn | null>>();
+  const textures = new Map<string, Promise<Texture | null>>();
+  let pixels = 0;
+  let kept = 0;
+
+  const picture = (key: string, index: number) => {
+    let known = pictures.get(key);
+    if (!known) {
+      const wait = queue.then(() => {
+        const found = embeddedImage(gltf, index);
+        if (!found || pixels + found.width * found.height > MAX_MODEL_PIXELS) return null;
+        pixels += found.width * found.height;
+        return draw(found);
+      });
+      queue = wait.catch(() => null);
+      known = wait.catch(() => null);
+      pictures.set(key, known);
+    }
+    return known;
+  };
+
+  const make = async (key: string, index: number, sampler: GltfSampler) => {
+    try {
+      const made = await picture(key, index);
+      if (!made || kept + made.width * made.height > MAX_MODEL_TEXTURE_PIXELS) return null;
+      kept += made.width * made.height;
+      return fileTexture(made.uri, made.width, made.height, sampler);
+    } catch {
+      return null;
+    }
+  };
+
+  return (index: number): Promise<Texture | null> => {
+    try {
+      const { image, sampler } = textureOf(gltf, index);
+      if (image === undefined) return Promise.resolve(null);
+      const source = pictureKey(gltf, image);
+      const { magFilter, minFilter, wrapS, wrapT } = sampler;
+      const key = [source, magFilter, minFilter, wrapS, wrapT].join('|');
+      let known = textures.get(key);
+      if (!known) {
+        if (textures.size >= MAX_MODEL_TEXTURES) return Promise.resolve(null);
+        known = make(source, image, sampler);
+        textures.set(key, known);
+      }
+      return known;
+    } catch {
+      return Promise.resolve(null);
+    }
+  };
 }
 
 /** Every texture of the scene, the copies three made of them included. */
@@ -94,11 +150,12 @@ export async function loadGltf(gltf: Gltf): Promise<GLTF> {
   const read = (loader: GLTFLoader, glb: Uint8Array) =>
     loader.parseAsync(glb.buffer as ArrayBuffer, '');
   try {
+    const load = textureLoader(gltf);
     const loader = new GLTFLoader().register((parser) => ({
       name: 'FB_phone_textures',
       // Null is what three itself gives for a picture it cannot load.
       loadTexture: (index: number) =>
-        load(gltf, index).then((texture) => {
+        load(index).then((texture) => {
           if (texture) parser.associations.set(texture, { textures: index });
           return texture as Texture;
         }),

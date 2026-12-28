@@ -1,6 +1,6 @@
 // One catalog family: what it is, then each of its items with picture, size, checks and the button that adds it.
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import {
   CAPABILITY_WAITS,
   catalogFamilies,
@@ -14,16 +14,9 @@ import { withClosedPattern, type ClosedPattern } from '@furniture-builder/core/i
 import type { Design } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { Button } from './Button';
+import { confirm } from './projectFields';
 import { variantFacts } from './catalogData';
 import { Choices, Head, Note, Picture, useForm } from './wizardForm';
-
-/** A native confirm; `run` only on the destructive choice. */
-export function confirm(message: string, label: string, run: () => void) {
-  Alert.alert(message, undefined, [
-    { text: t('Cancel'), style: 'cancel' },
-    { text: label, style: 'destructive', onPress: run },
-  ]);
-}
 
 /** The project the items can also be added to. */
 export interface OpenProject {

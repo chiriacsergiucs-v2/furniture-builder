@@ -3,8 +3,8 @@
  * layout, or m² / metres), edge banding, scheduled hardware, run parts — plus what is still to choose before buying.
  * Screws, dowels and cams are counted only as joints of the model, as guidance; the fastener is the user's (ADR-074).
  */
-import { t } from '@furniture-builder/i18n';
-import { areaM2, bandKey, rowBandMetres, type CutRow } from './cutlist';
+import { onLang, t } from '@furniture-builder/i18n';
+import { areaM2, bandKey, rowBandMetres, toCut, type CutRow } from './cutlist';
 import { bandText } from './materials';
 import { bandRo, hardwareRo } from './ro';
 import type { Project, RunPart } from './projectDoc';
@@ -49,17 +49,8 @@ export { runPartKey };
  * The rows without the parts of run parts priced by their own product (ADR-206), so they are not bought twice: a row
  * loses those parts and goes when none is left.
  */
-export function withoutRunParts(rows: CutRow[], panelIds: ReadonlySet<string>): CutRow[] {
-  if (!panelIds.size) return rows;
-  return rows.flatMap((r) => {
-    const gone = r.panelIds.filter((id) => panelIds.has(id)).length;
-    if (!gone) return [r];
-    const quantity = r.quantity - gone;
-    return quantity > 0
-      ? [{ ...r, quantity, panelIds: r.panelIds.filter((id) => !panelIds.has(id)) }]
-      : [];
-  });
-}
+export const withoutRunParts = (rows: CutRow[], panelIds: ReadonlySet<string>): CutRow[] =>
+  toCut(rows, panelIds);
 
 /** The panel ids of the run parts that are bought as their product, so they take no sheet (ADR-206). */
 export function pricedRunPanels(
@@ -81,9 +72,15 @@ export const boughtRunPanels = (
   seller: SellerLookup | undefined,
 ): Set<string> => pricedRunPanels(runParts, runProducts, runPricedKeys(runProducts, seller));
 
-export const NOT_COUNTED = t(
+export let NOT_COUNTED = t(
   'Screws, dowels and cams are counted only as joints, as guidance; the fastener is yours (Settings › Fasteners). Glue is not counted.',
 );
+// Made again when the language changes: the phone app sets it after this module has loaded.
+onLang(() => {
+  NOT_COUNTED = t(
+    'Screws, dowels and cams are counted only as joints, as guidance; the fastener is yours (Settings › Fasteners). Glue is not counted.',
+  );
+});
 
 /** Checks that leave a purchase or a safety value to the user (rules registry, ADR-035). */
 const CHOOSE_CODES = new Set(['hardware-to-choose', 'anti-tip', 'safety-not-checked']);
@@ -264,7 +261,9 @@ export function shoppingList(input: {
             n: list.reduce((n, r) => n + r.quantity, 0),
           });
         },
-        priceKey: key,
+        // Its own price: a sheet board of the same name is priced per sheet or m², this one per metre.
+        priceKey: `${key}|solid`,
+        priceKeyOld: key,
         ...(m?.product ? { product: m.product } : {}),
       });
       continue;

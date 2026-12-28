@@ -5,7 +5,7 @@ import { pruneConnections } from './connections';
 import { pruneShared } from './shared';
 import { type ModelItem, type ModelPlacement } from './model3d';
 import type { Box, CatalogMeta, Diagnostic, Mm } from './types';
-import { t, tr } from '@furniture-builder/i18n';
+import { onLang, t, tr } from '@furniture-builder/i18n';
 import {
   type Project,
   type ProjectItem,
@@ -174,9 +174,14 @@ export function mirroredRotation(item: Pick<ProjectItem, 'rotationY' | 'angle'>)
 export const isLocked = (item: Pick<ProjectItem, 'locked'> | undefined): boolean => !!item?.locked;
 
 /** The hint shown when a locked piece is dragged, turned or mirrored (ADR-095). */
-export const LOCKED_HINT = t('Locked — unlock to move');
+export let LOCKED_HINT = t('Locked — unlock to move');
 /** The hint shown where a turn-locked piece would be turned (ADR-171). */
-export const TURN_LOCKED_HINT = t('Turn locked — unlock to turn');
+export let TURN_LOCKED_HINT = t('Turn locked — unlock to turn');
+// Made again when the language changes: the phone app sets it after this module has loaded.
+onLang(() => {
+  LOCKED_HINT = t('Locked — unlock to move');
+  TURN_LOCKED_HINT = t('Turn locked — unlock to turn');
+});
 export const isTurnLocked = (item: Pick<ProjectItem, 'turnLocked'> | undefined): boolean =>
   !!item?.turnLocked;
 

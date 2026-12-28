@@ -26,7 +26,8 @@ import {
   removeLoosePanel,
   setLoosePanelBoard,
 } from './pieceSettings';
-import { confirmRemove, Fold, Mm, Picker, type Apply } from './SettingsFields';
+import { Fold, Mm, Picker, type Apply } from './SettingsFields';
+import { confirm } from './projectFields';
 
 type Props = { design: Design; round: number; apply: Apply };
 
@@ -560,7 +561,7 @@ export function PanelSetSettings({ design, round, apply }: Props) {
           name={`${t('Remove panel')}: ${name}`}
           disabled={p.panels.length < 2}
           onPress={() =>
-            confirmRemove(t('Remove the panel “{name}”?', { name }), t('Remove panel'), () =>
+            confirm(t('Remove the panel “{name}”?', { name }), t('Remove panel'), () =>
               apply(removeLoosePanel(design, lp.id)),
             )
           }
@@ -616,7 +617,7 @@ function Joints({ design, apply }: Props) {
           key={`${j.a}-${j.b}-${i}`}
           label={t('Remove joint: {a} to {b}', { a: name(j.a), b: name(j.b) })}
           onPress={() =>
-            confirmRemove(
+            confirm(
               t('Remove the joint of {a} and {b}?', { a: name(j.a), b: name(j.b) }),
               t('Remove'),
               () => apply(patchPanelSet(design, { joints: joints.filter((_, k) => k !== i) })),

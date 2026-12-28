@@ -31,7 +31,7 @@ export type SizeKey = (typeof SIZE_KEYS)[number];
 export type Edit = { ok: true; design: Design } | { ok: false; errors: string[]; field?: SizeKey };
 
 /** `next` as it is stored after an edit of `prev`: what a kit keeps fixed is refused, then bindings and stagger. */
-function checked(prev: Design, next: Design): Edit {
+export function checked(prev: Design, next: Design): Edit {
   const locked = kitBlocked(prev, next);
   if (locked) return { ok: false, errors: [locked] };
   const design = settleDesign(next);

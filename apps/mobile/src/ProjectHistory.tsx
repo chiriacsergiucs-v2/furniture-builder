@@ -30,7 +30,7 @@ const when = (v: ProjectVersion) => new Date(v.savedAt).toLocaleString();
 function useVersions() {
   const [rows, setRows] = useState(readVersions);
   const [said, setSaid] = useState<{ text: string; error: boolean }>();
-  useAnnounce(said?.text ?? '', said);
+  useAnnounce(said?.text ?? '', said, true);
   const reread = () => setRows(readVersions());
   const remove = (v: ProjectVersion) =>
     confirm(
