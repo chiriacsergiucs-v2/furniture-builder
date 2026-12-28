@@ -14,7 +14,8 @@ class PullRequestTestsTest(unittest.TestCase):
     def test_pull_requests_run_changed_and_main_runs_all(self):
         text = CI.read_text()
         self.assertRegex(text, r"--changed[^\n]*--passWithNoTests")
-        self.assertIn("pnpm test --shard=${{ matrix.shard }}/3", text)
+        self.assertRegex(text, r"run: pnpm test\n")
+        self.assertNotIn("--shard", text)
 
     def test_source_scan_tests_run_beside_changed(self):
         # A24-015: `--changed` follows imports only, so the scans are selected by what they read.
