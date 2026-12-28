@@ -94,7 +94,7 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
   };
 
   // Android back leaves the page inside the catalog first.
-  const back = useRef(() => false);
+  const back = useRef<() => boolean>(() => false);
   useLayoutEffect(() => {
     back.current = () => {
       if (page.kind === 'list') return false;

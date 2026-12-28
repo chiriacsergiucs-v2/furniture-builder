@@ -24,4 +24,24 @@ export type Place = {
 export const PLACES: Place[] = [
   { id: 'wizard', title: () => t('New piece'), Screen: lazy(() => import('./Wizard')) },
   { id: 'catalog', title: () => t('Catalog'), Screen: lazy(() => import('./CatalogScreen')) },
+  {
+    id: 'print',
+    title: () => t('Print and parts CSV'),
+    Screen: lazy(() => import('./PrintScreen')),
+  },
+  {
+    id: 'shopping',
+    title: () => t('Shopping list'),
+    Screen: lazy(() => import('./ShoppingScreen')),
+  },
+  {
+    id: 'sheets',
+    title: () => t('Sheet layouts'),
+    Screen: lazy(() => import('./SheetsScreen')),
+  },
+  {
+    id: 'optimizer',
+    title: () => t('Cut list optimizer'),
+    Screen: lazy(() => import('./OptimizerScreen')),
+  },
 ];

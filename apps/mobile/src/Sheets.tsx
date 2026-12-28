@@ -1,30 +1,33 @@
 import { t, tr } from '@furniture-builder/i18n';
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Rect, Text as SvgText } from 'react-native-svg';
-import { hasErrors } from '@furniture-builder/core/build';
-import type { CutRow } from '@furniture-builder/core/cutlist';
 import {
   nest,
   type NestJob,
   type NestResult,
   type SheetLayout,
 } from '@furniture-builder/core/nesting';
-import type { Design, FurnitureModel } from '@furniture-builder/core/types';
+import type { Material } from '@furniture-builder/core/types';
 import { clipLabel, fitText, sheetInput, textOnColor, unplacedOf } from './sheetLayouts';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
 type Input = ReturnType<typeof sheetInput>;
+/** What the drawing needs of a row: which part it is and what it is called. */
+type Labelled = { panelIds: string[]; labels: string[] };
 /** `results` absent: the layout failed. */
-type Done = { input: Input; results?: NestResult[] };
+type Done<T> = { input: T; results?: NestResult[] };
 
 /**
  * Lays out one board at a time after the screen has drawn, as there is no worker here. `nest` keeps its own attempt
  * bound, so the layout is the web app's. Undefined until the layout of this input is ready.
  */
-function useLayouts(input: Input | undefined): Done | undefined {
-  const [done, setDone] = useState<Done>();
+export function useLayouts<T extends { jobs: NestJob[] }>(
+  input: T | undefined,
+  delay = 50,
+): Done<T> | undefined {
+  const [done, setDone] = useState<Done<T>>();
   useEffect(() => {
     if (!input) return;
     const results: NestResult[] = [];
@@ -40,9 +43,9 @@ function useLayouts(input: Input | undefined): Done | undefined {
       timer = setTimeout(step, 0);
     };
     // A short wait, so the working state is on the screen first.
-    timer = setTimeout(step, 50);
+    timer = setTimeout(step, delay);
     return () => clearTimeout(timer);
-  }, [input]);
+  }, [input, delay]);
   return done && done.input === input ? done : undefined;
 }
 
@@ -53,21 +56,20 @@ const reasonText = (reason: string) =>
       ? t('no sheets left in stock')
       : t('sheet settings are invalid; check the sheet size, trim and saw cut');
 
-const labelsOf = (rows: CutRow[], key: string) =>
+const labelsOf = (rows: Labelled[], key: string) =>
   rows
     .find((r) => r.panelIds[0] === key)
     ?.labels.map((x) => tr(x))
     .join(', ');
 
-/** The sheet layouts of the piece. A design with errors is not laid out (ADR-008). */
-export function Sheets(props: { design: Design; model: FurnitureModel; header: ReactElement }) {
-  const { design, model } = props;
+/** The sheet layouts. `input` is absent for a design with errors, which is not laid out (ADR-008). */
+export function Sheets(props: {
+  input: Input | undefined;
+  materials: Material[];
+  header: ReactElement;
+}) {
+  const { input, materials } = props;
   const { colours, styles } = useTheme();
-  const blocked = hasErrors(model);
-  const input = useMemo(
-    () => (blocked ? undefined : sheetInput(design, model)),
-    [design, model, blocked],
-  );
   const done = useLayouts(input);
   const failed =
     done && !done.results
@@ -113,7 +115,7 @@ export function Sheets(props: { design: Design; model: FurnitureModel; header: R
               job={input.jobs[i]!}
               result={r}
               rows={input.rows}
-              colour={design.materials.find((m) => m.id === r.materialId)?.color ?? '#ddd'}
+              colour={materials.find((m) => m.id === r.materialId)?.color ?? '#ddd'}
             />
           ))}
         </>
@@ -151,7 +153,12 @@ function BuyList({ jobs, results }: { jobs: NestJob[]; results: NestResult[] }) 
   );
 }
 
-function Board(props: { job: NestJob; result: NestResult; rows: CutRow[]; colour: string }) {
+export function Board(props: {
+  job: NestJob;
+  result: NestResult;
+  rows: Labelled[];
+  colour: string;
+}) {
   const { job, result, rows, colour } = props;
   const styles = useTheme().styles;
   return (
@@ -200,7 +207,7 @@ function Board(props: { job: NestJob; result: NestResult; rows: CutRow[]; colour
 }
 
 /** One sheet, drawn along its length. A tap names a part; the list under it names every part in words. */
-function Sheet({ sheet, rows, colour }: { sheet: SheetLayout; rows: CutRow[]; colour: string }) {
+function Sheet({ sheet, rows, colour }: { sheet: SheetLayout; rows: Labelled[]; colour: string }) {
   const { colours, styles } = useTheme();
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState<string>();

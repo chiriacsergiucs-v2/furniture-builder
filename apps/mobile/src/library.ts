@@ -6,6 +6,7 @@ import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/co
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
 import { validateDecor, type Decor } from '@furniture-builder/core/materials';
+import type { PriceEntry } from '@furniture-builder/core/prices';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { validateProject } from '@furniture-builder/core/projectValidate';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
@@ -458,6 +459,46 @@ export function createLibrary(open: () => Db) {
         return parseLang(row?.value);
       } catch {
         return 'en';
+      }
+    },
+
+    /** The stored price and fastener rows, as text (`readPriceRows`). */
+    priceRows(): string[] {
+      try {
+        return database()
+          .getAllSync<{ doc: string }>('SELECT doc FROM backup_items WHERE tbl = ?', 'prices')
+          .map((r) => r.doc);
+      } catch {
+        return [];
+      }
+    },
+
+    /** The person's own edit, so the row of the same id is replaced; all or none. */
+    savePrices(entries: PriceEntry[]): boolean {
+      try {
+        const db = database();
+        db.withTransactionSync(() => {
+          for (const e of entries)
+            db.runSync(
+              'INSERT OR REPLACE INTO backup_items (tbl, key, doc) VALUES (?, ?, ?)',
+              'prices',
+              e.id,
+              encodeRow(e),
+            );
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Only when the person empties a price. */
+    removePrice(id: string): boolean {
+      try {
+        database().runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', 'prices', id);
+        return true;
+      } catch {
+        return false;
       }
     },
 

@@ -21,6 +21,7 @@ import { ru_kitchen } from './kitchen';
 import { ru_material } from './material';
 import { ru_native } from './native';
 import { ru_native_catalog } from './native-catalog';
+import { ru_native_output } from './native-output';
 import { ru_project } from './project';
 import { ru_prints } from './prints';
 import { ru_sellers } from './sellers';
@@ -38,6 +39,7 @@ export const ru = {
   ...ru_viewer,
   ...ru_native,
   ...ru_native_catalog,
+  ...ru_native_output,
   ...ru_catalog,
   ...ru_editors,
   ...ru_account,
