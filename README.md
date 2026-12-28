@@ -40,7 +40,7 @@ The same web app is also built as an Android app with Capacitor (ADR-322). How t
 ## Features
 
 Built features by area, with the ADRs that built them. Sources: the Information and guides page
-(`src/ui/info/features.ts`, ADR-158), which has no lines for the assistant or for the behaviour rules of ADR-241 to
+(`packages/core/src/features.ts`, ADR-158), which has no lines for the assistant or for the behaviour rules of ADR-241 to
 ADR-266, so those are added from the implemented ADRs. Lines for ADR-241 to ADR-266 are written from the decision text of the implemented ADRs; they were not re-checked in the code or the app. Not listed: pending or deferred ADRs and
 rejected ones (ADR-063).
 

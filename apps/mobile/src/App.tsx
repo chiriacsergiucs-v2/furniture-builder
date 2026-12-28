@@ -1,9 +1,12 @@
 // ADR-326: the native app's screens. Sizes and parts come from the shared model, never from this code.
 import { loadDictionary, setLang, t, tr, type Lang } from '@furniture-builder/i18n';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  Alert,
+  AppState,
   BackHandler,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -16,11 +19,17 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { templates, upgradeDesign } from '@furniture-builder/core/design';
+import { LINK_KEY } from '@furniture-builder/core/shareCode';
 import type { Design } from '@furniture-builder/core/types';
 import { CutList, ProjectCutList } from './CutList';
 import { Button } from './Button';
 import { Designs } from './Designs';
-import { phone, pickBackup, saveBackup } from './device';
+import { runAutoBackup } from './autoBackup';
+import { readCode } from './codes';
+import { phone, pickBackup, pickText, saveBackup } from './device';
+import { Hints } from './Hints';
+import { held, readDocumentFile, saveImported, type ImportedDoc } from './importDoc';
+import { wantProject } from './openProject';
 import { More } from './More';
 import { PLACES } from './places';
 import { Drawing } from './Drawing';
@@ -33,7 +42,15 @@ import { copyOf, type Deleted, type ListedProject } from './library';
 import { ShareCodes } from './ShareCodes';
 import type { Problem } from './SizeFields';
 import { TabIcon } from './TabIcon';
-import { themed } from './theme';
+import {
+  applyColours,
+  applyTheme,
+  COLOURS_KEY,
+  parseColours,
+  parseTheme,
+  THEME_KEY,
+  themed,
+} from './theme';
 import { useAnnounce } from './useAnnounce';
 
 // Loaded when first shown (ADR-014).
@@ -59,6 +76,8 @@ async function loadLang(next: Lang): Promise<Lang> {
 export function App() {
   const [tab, setTab] = useState<Tab>('designs');
   const [library, setLibrary] = useState(() => {
+    applyTheme(parseTheme(phone.setting(THEME_KEY)));
+    applyColours(parseColours(phone.setting(COLOURS_KEY)));
     phone.purge();
     return phone.load();
   });
@@ -78,6 +97,8 @@ export function App() {
   // The place open under More.
   const [place, setPlace] = useState<string>();
   const [problem, setProblem] = useState<Problem>();
+  // Counts the times Projects was asked to show a project.
+  const [request, setRequest] = useState(0);
   // The imported project being read, over the Pieces tab.
   const [reading, setReading] = useState<ListedProject['project']>();
   const project = tab === 'designs' ? reading : undefined;
@@ -197,7 +218,7 @@ export function App() {
         : [t('“{name}” could not be deleted from Recently deleted.', { name: tr(item.name) })],
     );
   };
-  /** A piece read from a design code: saved and opened. False: nothing was saved. */
+  /** A piece made or read on this phone: saved and opened. False: nothing was saved. */
   const openImported = (next: Design) => {
     if (!phone.add([next])) return false;
     reload();
@@ -206,6 +227,110 @@ export function App() {
     setTab('drawing');
     return true;
   };
+  const duplicateDesign = (from: Design) => {
+    const copy = { ...copyOf(from), name: t('{name} (copy)', { name: tr(from.name) }) };
+    const done = phone.add([copy]);
+    reload();
+    setNotice(done ? [] : [t('The piece could not be saved on this phone.')]);
+  };
+  /** What a file, a code or a link held: saved, then shown where it belongs. False: nothing was saved. */
+  const takeImported = (read: ImportedDoc) => {
+    if (!saveImported(phone, read)) return false;
+    reload();
+    const problems = read.problems.length
+      ? [t('Opened, but {problems}', { problems: read.problems.slice(0, 3).join(' ') })]
+      : [];
+    if (read.kind === 'template') {
+      setNotice([
+        t('Project template “{name}” imported. It is listed under Projects.', {
+          name: read.template.name,
+        }),
+        ...read.problems.slice(0, 3),
+      ]);
+      return true;
+    }
+    setNotice(problems);
+    setReading(undefined);
+    if (read.kind === 'design') {
+      show(upgradeDesign(read.design), []);
+      setSelected(undefined);
+      setTab('drawing');
+    } else {
+      wantProject(read.project.id);
+      setRequest((n) => n + 1);
+      setPlace('projects');
+      setTab('more');
+    }
+    return true;
+  };
+  const importFile = async () => {
+    if (working.current) return;
+    working.current = true;
+    setBusy('import');
+    setNotice([]);
+    try {
+      const picked = await pickText();
+      if (picked.kind === 'cancelled') return;
+      if (picked.kind === 'too-large')
+        return setNotice([t('That file is too large to import (over 20 MB).')]);
+      const read = readDocumentFile(picked.text, held(phone), picked.name);
+      if (!read.ok) return setNotice([read.error]);
+      if (!takeImported(read)) setNotice([t('That file could not be saved on this device.')]);
+    } catch {
+      setNotice([t('That file could not be saved on this device.')]);
+    } finally {
+      working.current = false;
+      setBusy(undefined);
+    }
+  };
+  /** A link of the app's own scheme holding a code (ADR-124): asks, then opens it as a new copy. */
+  const openLink = (url: string | null | undefined) => {
+    if (!url?.includes(LINK_KEY)) return;
+    Alert.alert(
+      t('Open the design from this link? It is saved on this device as a new copy.'),
+      undefined,
+      [
+        { text: t('Cancel'), style: 'cancel' },
+        {
+          text: t('Open'),
+          onPress: () =>
+            leave(() => {
+              void readCode(url, held(phone)).then((read) => {
+                if (!read.ok) return setNotice([read.error]);
+                if (!takeImported(read))
+                  setNotice([t('That file could not be saved on this device.')]);
+              });
+            }),
+        },
+      ],
+    );
+  };
+  // The listeners are added once and call the newest handlers.
+  const links = useRef(openLink);
+  useLayoutEffect(() => {
+    links.current = openLink;
+  });
+  const ready = !!lang;
+  useEffect(() => {
+    if (!ready) return;
+    void Linking.getInitialURL().then((url) => links.current(url));
+    const sub = Linking.addEventListener('url', (e) => links.current(e.url));
+    return () => sub.remove();
+  }, [ready]);
+  useEffect(() => {
+    if (!ready) return;
+    const run = () => {
+      void runAutoBackup().then((done) => {
+        if (done === 'failed')
+          setNotice([t('The automatic backup could not be written to the chosen folder.')]);
+      });
+    };
+    run();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') run();
+    });
+    return () => sub.remove();
+  }, [ready]);
   const importBackup = async () => {
     if (working.current) return;
     working.current = true;
@@ -343,7 +468,9 @@ export function App() {
               busy={busy}
               onImport={() => void importBackup()}
               onExport={() => void saveToFolder()}
-              codes={<ShareCodes design={design} onImport={openImported} />}
+              codes={<ShareCodes design={design} onImport={takeImported} />}
+              onImportFile={() => void importFile()}
+              onDuplicate={duplicateDesign}
               onRename={renameDesign}
               onDelete={deleteDesign}
               onRestore={restoreDesign}
@@ -393,6 +520,8 @@ export function App() {
             <More
               open={place}
               onOpen={setPlace}
+              request={request}
+              past={open.past}
               design={design}
               update={(next) =>
                 store({ ...next, updatedAt: new Date().toISOString() }, [...open.past, design])
@@ -420,6 +549,7 @@ export function App() {
             </View>
           )}
         </View>
+        <Hints />
         <View style={styles.tabs}>
           {TABS.map((x) => (
             <Pressable

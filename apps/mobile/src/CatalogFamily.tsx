@@ -25,20 +25,28 @@ export function confirm(message: string, label: string, run: () => void) {
   ]);
 }
 
+/** The project the items can also be added to. */
+export interface OpenProject {
+  name: string;
+  add: (d: Design) => void;
+}
+
 /** One item. One with closed panels asks which side they face before it is added (ADR-294). */
 function Item({
   f,
   v,
   onTake,
+  project,
   onSafety,
 }: {
   f: ViewFamily;
   v: CatalogVariant;
   onTake: (d: Design) => void;
+  project: OpenProject | undefined;
   onSafety: () => void;
 }) {
   const { styles } = useForm();
-  const [asking, setAsking] = useState<Design>();
+  const [asking, setAsking] = useState<{ design: Design; to: (d: Design) => void }>();
   const facts = variantFacts(f, v);
   const name = tr(v.name);
   const missing = missingCapabilities(v);
@@ -53,11 +61,11 @@ function Item({
             : ''
       }`
     : '';
-  const take = () => {
-    const d = insertVariant(f, v);
-    if (!d) return;
-    if (v.closedPanels) setAsking(d);
-    else onTake(d);
+  const take = (to: (d: Design) => void) => {
+    const design = insertVariant(f, v);
+    if (!design) return;
+    if (v.closedPanels) setAsking({ design, to });
+    else to(design);
   };
   return (
     <View style={styles.card}>
@@ -87,21 +95,31 @@ function Item({
               ]}
               onChange={(p) => {
                 setAsking(undefined);
-                onTake({ ...asking, product: withClosedPattern(asking.product, p) });
+                const { design, to } = asking;
+                to({ ...design, product: withClosedPattern(design.product, p) });
               }}
             />
             <Button label={t('Cancel')} onPress={() => setAsking(undefined)} />
           </>
         ) : (
-          <Button
-            label={v.kit ? t('Add kit') : t('Add')}
-            name={
-              v.kit
-                ? t('Add kit {name}', { name: `${name} ${size}` })
-                : t('Add {name}', { name: `${name} ${size}` })
-            }
-            onPress={take}
-          />
+          <>
+            <Button
+              label={v.kit ? t('Add kit') : t('Add')}
+              name={
+                v.kit
+                  ? t('Add kit {name}', { name: `${name} ${size}` })
+                  : t('Add {name}', { name: `${name} ${size}` })
+              }
+              onPress={() => take(onTake)}
+            />
+            {project && (
+              <Button
+                label={t('Add to “{name}”', { name: project.name })}
+                name={t('Add {name} to the open project', { name: `${name} ${size}` })}
+                onPress={() => take(project.add)}
+              />
+            )}
+          </>
         )
       ) : safetyOnly ? (
         <>
@@ -123,6 +141,7 @@ export function FamilyView({
   f,
   onlyHighlights,
   onTake,
+  project,
   onSafety,
   onEdit,
   onKeepMine,
@@ -131,6 +150,7 @@ export function FamilyView({
   f: ViewFamily;
   onlyHighlights: boolean;
   onTake: (d: Design) => void;
+  project: OpenProject | undefined;
   onSafety: () => void;
   onEdit: () => void;
   onKeepMine: (shippedVersion: number) => void;
@@ -188,7 +208,7 @@ export function FamilyView({
       {f.variants
         .filter((v) => !onlyHighlights || v.highlight)
         .map((v) => (
-          <Item key={v.id} f={f} v={v} onTake={onTake} onSafety={onSafety} />
+          <Item key={v.id} f={f} v={v} onTake={onTake} project={project} onSafety={onSafety} />
         ))}
     </>
   );

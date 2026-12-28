@@ -3,9 +3,13 @@
 import { buildModel } from '@furniture-builder/core/build';
 import {
   catalogFamilies,
+  functionLabel,
+  FUNCTIONS,
   insertable,
   insertVariant,
   type CatalogVariant,
+  ROOM_LABEL,
+  ROOMS,
   type FunctionGroup,
   type Room,
 } from '@furniture-builder/core/catalog';
@@ -56,6 +60,36 @@ export function filterFamilies(families: ViewFamily[], f: Filter): ViewFamily[] 
       (!f.fn || x.function === f.fn) &&
       x.variants.some((v) => matches(x, v, q) && (!f.ready || insertable(v))),
   );
+}
+
+export type Grouping = 'room' | 'type';
+
+export interface Group {
+  key: string;
+  label: string;
+  items: { family: ViewFamily; also?: boolean }[];
+}
+
+/** By room a family is listed under every room it carries, its own rooms' families first; by type once (web). */
+export function groupFamilies(families: ViewFamily[], by: Grouping): Group[] {
+  if (by === 'type')
+    return FUNCTIONS.map((fn) => ({
+      key: fn,
+      label: functionLabel(fn),
+      items: families.filter((f) => f.function === fn).map((family) => ({ family })),
+    })).filter((g) => g.items.length);
+  const groups: Group[] = ROOMS.map((r) => ({
+    key: r,
+    label: tr(ROOM_LABEL[r]),
+    items: families
+      .filter((f) => f.rooms.includes(r))
+      .map((family) => ({ family, also: family.rooms[0] !== r }))
+      .sort((a, b) => Number(a.also) - Number(b.also)),
+  }));
+  const other = families.filter((f) => !f.rooms.length);
+  if (other.length)
+    groups.find((g) => g.key === 'other')!.items.push(...other.map((family) => ({ family })));
+  return groups.filter((g) => g.items.length);
 }
 
 export const highlighted = (families: ViewFamily[], query: string): ViewFamily[] => {

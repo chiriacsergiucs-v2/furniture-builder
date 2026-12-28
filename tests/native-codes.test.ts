@@ -20,7 +20,7 @@ describe('design codes on the phone (ADR-326)', () => {
   it('gives a new id and refuses a project or rubbish', async () => {
     const d = piece();
     const read = await readCode(await designCode(d));
-    expect(read.ok && read.design.id).not.toBe(d.id);
+    expect(read.ok && read.kind === 'design' && read.design.id).not.toBe(d.id);
     expect((await readCode(await encodeCode({ items: [] }))).ok).toBe(false);
     expect((await readCode('not a code')).ok).toBe(false);
   });

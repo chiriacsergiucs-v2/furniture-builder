@@ -18,6 +18,8 @@ export type PlaceProps = {
   restore: () => void;
   /** A backup or a restore is running. */
   busy: boolean;
+  /** The states of the open piece before this one, which undo can bring back. */
+  past: Design[];
   /** Opens another place. */
   go: (id: string) => void;
 };
@@ -64,6 +66,16 @@ export const PLACES: Place[] = [
     id: 'mesh',
     title: () => t('Edit meshes'),
     Screen: lazy(() => import('./MeshEditPlace')),
+  },
+  {
+    id: 'appearance',
+    title: () => t('Appearance'),
+    Screen: lazy(() => import('./AppearancePlace')),
+  },
+  {
+    id: 'info',
+    title: () => t('Information and guides'),
+    Screen: lazy(() => import('./InfoPlace')),
   },
   // The ledger is not translated (user 2026-10-29).
   { id: 'gaps', title: () => 'Gaps', Screen: lazy(() => import('./GapsPlace')) },

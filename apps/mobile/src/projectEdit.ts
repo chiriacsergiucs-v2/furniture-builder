@@ -5,6 +5,7 @@ import { buildModel } from '@furniture-builder/core/build';
 import { catalogFamilies } from '@furniture-builder/core/catalog';
 import { duplicateItem, setItemRotation, tryTurn } from '@furniture-builder/core/arrange';
 import { pruneCommon } from '@furniture-builder/core/common';
+import { newId } from '@furniture-builder/core/design';
 import {
   alongWalls,
   carryUnits,
@@ -120,6 +121,21 @@ export const createProject = (name: string): Project => newProject(name.trim());
 export function renameProject(p: Project, name: string): Change {
   const v = name.trim();
   return v ? commit(p, v === p.name ? p : { ...p, name: v }) : refuse('');
+}
+
+/** A copy of a saved project under a new id (ADR-227), validated first. */
+export function duplicateProject(p: Project, name: string): Change {
+  const at = new Date().toISOString();
+  const project: Project = {
+    ...structuredClone(p),
+    schemaVersion: PROJECT_SCHEMA,
+    id: newId(),
+    name,
+    createdAt: at,
+    updatedAt: at,
+  };
+  const errors = validateProject(project);
+  return errors.length ? { ok: false, errors } : { ok: true, project };
 }
 
 export function addPiece(p: Project, design: Design, libraryId?: string): Change {
