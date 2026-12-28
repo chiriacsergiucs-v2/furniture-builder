@@ -1,5 +1,5 @@
 // ADR-326: the shopping list's lines, its CSV and its printed page, as the web app's `src/ui/Shopping.tsx` makes them.
-// The phone loads no seller catalog, so prices are the user's own only. No screen code.
+// Seller prices come from the bundled catalogs (ADR-161); the user's own prices win. No screen code.
 import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { escapeHtml } from '@furniture-builder/core/escapeHtml';
 import { notCountedPrint } from '@furniture-builder/core/fasteners';
@@ -10,6 +10,7 @@ import {
   unitPrice,
   type Estimate,
   type PriceEntry,
+  type SellerLookup,
 } from '@furniture-builder/core/prices';
 import {
   shoppingCsvRo,
@@ -27,7 +28,11 @@ import { fileName, type OutputData } from './outputData';
 export const SHOP_SECTIONS: ShopSection[] = ['boards', 'banding', 'hardware', 'run', 'choose'];
 
 /** `results` absent (not laid out yet, or the design has errors): boards are listed in m². */
-export function shoppingLines(data: OutputData, results?: NestResult[]): ShopLine[] {
+export function shoppingLines(
+  data: OutputData,
+  results?: NestResult[],
+  runPriced?: ReadonlySet<string>,
+): ShopLine[] {
   return shoppingList({
     rows: data.rows,
     materials: data.materials,
@@ -41,6 +46,7 @@ export function shoppingLines(data: OutputData, results?: NestResult[]): ShopLin
     hardwareProducts: data.hardwareProducts,
     sellerItems: data.sellerItems,
     runProducts: data.runProducts,
+    runPriced,
   });
 }
 
@@ -50,6 +56,7 @@ export function shoppingCsv(
   lines: ShopLine[],
   prices: PriceEntry[],
   currency: string,
+  seller?: SellerLookup,
 ): { name: string; text: string } | null {
   if (data.blocked) return null;
   const map = new Map(prices.map((p) => [p.id, p]));
@@ -57,9 +64,9 @@ export function shoppingCsv(
     name: `${fileName(data.title)}-shopping.csv`,
     text: shoppingCsvRo(
       lines,
-      (l) => linePrice(l, map),
+      (l) => linePrice(l, map, seller),
       currency,
-      (l) => unitPrice(l, map),
+      (l) => unitPrice(l, map, seller),
     ),
   };
 }
@@ -71,6 +78,7 @@ export function shoppingHtml(
   prices: PriceEntry[],
   currency: string,
   est: Estimate,
+  seller?: SellerLookup,
 ): string | null {
   if (data.blocked) return null;
   const e = escapeHtml;
@@ -80,8 +88,8 @@ export function shoppingHtml(
     if (!list.length) return '';
     const head = ['Cantitate', 'Articol', 'Detalii', 'Preț', 'Preț unitar'] as const;
     const rows = list.map((l) => {
-      const p = linePrice(l, map);
-      const u = unitPrice(l, map);
+      const p = linePrice(l, map, seller);
+      const u = unitPrice(l, map, seller);
       const cells = [
         `${String(l.quantity).replace('.', ',')} ${pt(UNIT_PRINT[l.unit])}`,
         l.printLabel ?? tr(l.label),
@@ -103,7 +111,12 @@ export function shoppingHtml(
       (est.missing.length
         ? pt(' — {n|# preț lipsă|# prețuri lipsă}', { n: est.missing.length })
         : '') +
-      pt(' (prețurile tale)'),
+      (est.fromSeller
+        ? pt(' (prețurile tale; {n|# linie|# linii} la prețuri de vânzător: {sellers})', {
+            n: est.fromSeller,
+            sellers: est.sellers.join('; '),
+          })
+        : pt(' (prețurile tale)')),
   );
   return `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>@page{size:A4;margin:12mm}body{font:12px sans-serif;margin:0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 6px;text-align:left}h2{font-size:14px;margin:14px 0 4px}tr{break-inside:avoid}</style></head><body><h1>${title}</h1>${sections}<p>${e(notCountedPrint())}</p><p>${total}</p></body></html>`;
 }

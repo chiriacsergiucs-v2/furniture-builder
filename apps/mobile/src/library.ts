@@ -6,6 +6,7 @@ import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/co
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
 import { validateDecor, type Decor } from '@furniture-builder/core/materials';
+import type { GapMark } from '@furniture-builder/core/gaps';
 import type { PriceEntry } from '@furniture-builder/core/prices';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { validateProject } from '@furniture-builder/core/projectValidate';
@@ -652,6 +653,32 @@ export function createLibrary(open: () => Db) {
     removePrice(id: string): boolean {
       try {
         database().runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', 'prices', id);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** The Gaps page's marks as stored (ADR-101), the web app's `gapMarks` rows, so a backup carries them. */
+    gapMarkRows(): string[] {
+      return database()
+        .getAllSync<{ doc: string }>('SELECT doc FROM backup_items WHERE tbl = ?', 'gapMarks')
+        .map((r) => r.doc);
+    },
+
+    /** All or none. */
+    saveGapMarks(marks: GapMark[]): boolean {
+      try {
+        const db = database();
+        db.withTransactionSync(() => {
+          for (const m of marks)
+            db.runSync(
+              'INSERT OR REPLACE INTO backup_items (tbl, key, doc) VALUES (?, ?, ?)',
+              'gapMarks',
+              m.gapId,
+              encodeRow(m),
+            );
+        });
         return true;
       } catch {
         return false;

@@ -1,6 +1,6 @@
 // ADR-326: the client sheet (ADR-206) as one HTML page, following `src/ui/PrintClient.tsx`: the name and date, the
-// front view, the piece list and the estimate, in the print language (ADR-157). The phone has no 3D still and no seller
-// catalog, so the picture is the front view and the prices are the user's own. No screen code.
+// front view, the piece list and the estimate, in the print language (ADR-157). The phone has no 3D still, so
+// the picture is the front view. No screen code.
 import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { escapeHtml as e } from '@furniture-builder/core/escapeHtml';
 import { formatMoney, type Estimate } from '@furniture-builder/core/prices';

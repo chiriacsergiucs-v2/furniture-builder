@@ -1,6 +1,13 @@
 // More › Print and parts CSV (ADR-326): the cutting sheet, the client and assembly sheets, the parts CSV, the Regency
 // order and the review pack of the open piece or a saved project.
-import { CURRENCY_ID, DEFAULT_CURRENCY, estimate } from '@furniture-builder/core/prices';
+import {
+  CURRENCY_ID,
+  DEFAULT_CURRENCY,
+  estimate,
+  runPricedKeys,
+} from '@furniture-builder/core/prices';
+import { productIndex, sellerPriceLookup } from '@furniture-builder/core/sellers';
+import { pricedRunPanels } from '@furniture-builder/core/shopping';
 import {
   regencyOrderXlsx,
   regencySolidLeftOut,
@@ -22,12 +29,14 @@ import { partsCsv } from './partsCsv';
 import type { PlaceProps } from './places';
 import { PrintLanguage, usePrintLang } from './PrintLanguage';
 import { printSheetHtml } from './printSheet';
+import { needsCatalogs } from './sellerShopping';
 import { projectPack } from './reviewPackData';
 import { shoppingLines } from './shoppingOutput';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
+import { useSellerCatalogs } from './useSellerCatalogs';
 
 export default function PrintScreen({ design }: PlaceProps) {
   const styles = useStyles();
@@ -38,6 +47,8 @@ export default function PrintScreen({ design }: PlaceProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   useAnnounce(message);
+  const needsCats = needsCatalogs(data);
+  const { cats, retry } = useSellerCatalogs(needsCats);
   const disabled = busy || !print.ready || data.blocked;
 
   const run = async (action: () => Promise<string>, failed: string) => {
@@ -67,10 +78,14 @@ export default function PrintScreen({ design }: PlaceProps) {
 
   const printClient = () =>
     run(async () => {
-      const lines = shoppingLines(data, await nestAll(data.jobs()));
+      const seller = cats && cats !== 'error' ? sellerPriceLookup(productIndex(cats)) : undefined;
+      // Run parts priced by their product leave their board's line, as in the shopping list (ADR-206).
+      const priced = runPricedKeys(data.runProducts, seller);
+      const jobs = data.jobs(pricedRunPanels(data.runParts, data.runProducts, priced));
+      const lines = shoppingLines(data, await nestAll(jobs), priced);
       const { prices } = readPriceRows(phone.priceRows());
       const currency = prices.find((x) => x.id === CURRENCY_ID)?.text ?? DEFAULT_CURRENCY;
-      const html = clientSheetHtml(data, estimate(lines, prices), currency);
+      const html = clientSheetHtml(data, estimate(lines, prices, seller), currency);
       if (html) await printHtml(html);
       return '';
     }, t('The client sheet could not be printed.'));
@@ -118,10 +133,12 @@ export default function PrintScreen({ design }: PlaceProps) {
         onPress={() => void printSheet()}
       />
       <Button label={t('Share parts CSV')} disabled={disabled} onPress={() => void shareCsv()} />
-      <Button label={t('Client sheet')} disabled={disabled} onPress={() => void printClient()} />
-      <Text style={styles.note}>
-        {t('Your own prices only; seller prices are shown in the web app.')}
-      </Text>
+      <Button
+        label={t('Client sheet')}
+        disabled={disabled || (needsCats && cats === null)}
+        onPress={() => void printClient()}
+      />
+      {cats === 'error' && <Button label={t('Retry')} onPress={retry} />}
       <Button
         label={t('Print assembly steps')}
         disabled={disabled}

@@ -65,4 +65,11 @@ export const PLACES: Place[] = [
     title: () => t('Edit meshes'),
     Screen: lazy(() => import('./MeshEditPlace')),
   },
+  // The ledger is not translated (user 2026-10-29).
+  { id: 'gaps', title: () => 'Gaps', Screen: lazy(() => import('./GapsPlace')) },
+  {
+    id: 'licences',
+    title: () => t('Third-party licences'),
+    Screen: lazy(() => import('./LicencesPlace')),
+  },
 ];

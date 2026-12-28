@@ -15,8 +15,6 @@ export const ru_native_output = {
   'The shopping list could not be printed.': 'Не удалось напечатать список покупок.',
   'The shopping list could not be shared.': 'Не удалось поделиться списком покупок.',
   'The prices could not be shared.': 'Не удалось поделиться ценами.',
-  'Your own prices only; seller prices are shown in the web app.':
-    'Только ваши цены; цены продавцов показываются в веб-приложении.',
   'Screws, dowels and cams are counted only as joints, as guidance; the fastener is yours. Glue is not counted.':
     'Саморезы, шканты и эксцентрики считаются только как соединения, ориентировочно; крепёж выбираете вы. Клей не считается.',
   'Fix the errors before sheets can be laid out.': 'Чтобы разложить листы, исправьте ошибки.',

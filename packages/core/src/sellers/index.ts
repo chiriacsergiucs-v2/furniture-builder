@@ -12,23 +12,17 @@ import type {
   ProductRef,
 } from '../types';
 import { MAKER_WORDS } from '../materials';
-import { decodeCatalog, type CatalogFile } from './codec';
+import { decodeCatalog } from './codec';
+import { SOURCES } from './sources';
 import type { ProductKind, SellerCatalog, SellerProduct } from './types';
 
 export type { SellerCatalog, SellerProduct } from './types';
-
-/** Every bundled seller. A new seller adds its converted file and one line here. */
-const SOURCES: { id: string; load: () => Promise<string> }[] = [
-  { id: 'regency', load: () => import('./regency.json?raw').then((m) => m.default) },
-];
 
 let loading: Promise<SellerCatalog[]> | null = null;
 
 /** Loads (once) and returns every seller catalog. */
 export function loadSellerCatalogs(): Promise<SellerCatalog[]> {
-  loading ??= Promise.all(
-    SOURCES.map((s) => s.load().then((t) => decodeCatalog(JSON.parse(t) as CatalogFile))),
-  ).catch((e) => {
+  loading ??= Promise.all(SOURCES.map((s) => s.load().then(decodeCatalog))).catch((e) => {
     loading = null;
     throw e;
   });

@@ -22,6 +22,14 @@ export async function printHtml(html: string): Promise<void> {
   }
 }
 
+/** How the share sheet is told what the file is. */
+const typeOf = (name: string) =>
+  name.endsWith('.json')
+    ? { mimeType: 'application/json', UTI: 'public.json' }
+    : name.endsWith('.txt')
+      ? { mimeType: 'text/plain', UTI: 'public.plain-text' }
+      : { mimeType: 'text/csv', UTI: 'public.comma-separated-values-text' };
+
 /**
  * Writes the content to a file in the cache and opens the system's share sheet. The file stays: the app it is shared to
  * may read it later, and the system clears the cache. False: this phone cannot share.
@@ -40,9 +48,11 @@ export async function shareFile(
   return true;
 }
 
-/** A CSV through `shareFile`. */
-export const shareText = (name: string, text: string) =>
-  shareFile(name, text, 'text/csv', 'public.comma-separated-values-text');
+/** A text file through `shareFile`: a CSV, or by its ending JSON or plain text. */
+export function shareText(name: string, text: string) {
+  const { mimeType, UTI } = typeOf(name);
+  return shareFile(name, text, mimeType, UTI);
+}
 
 /** The web app's limit for an imported file. */
 const MAX_TEXT_BYTES = 20_000_000;
