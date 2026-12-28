@@ -1506,7 +1506,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: run goal-runner on the audit ledger
 - Questions: Set the Anthropic key (it costs money per request)? Add the two repository secrets? Owner 2026-12-24: the 500 active share links cap is kept and the new wording is approved.
 - Suggested pick: Set the key in the Supabase dashboard if the assistant is wanted; repair the migration history before the first `db push`
-- Note: 2026-12-28: the function changed on 2026-12-26 (#543) and in N656; no redeploy is recorded.
+- Note: 2026-12-28: the function changed on 2026-12-26 (#543) and in N657; no redeploy is recorded.
 
 ### G-743: Android app: signed release and store listing
 
@@ -1602,7 +1602,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Fix-and-clean run 2026-12-26, audit
-- Missing: Repeated test helpers and a doubled file-handle type (A-DUP-3 to 6): a refactor, which ADR-016 allows only when the user asks. The other three findings are built (N656).
+- Missing: Repeated test helpers and a doubled file-handle type (A-DUP-3 to 6): a refactor, which ADR-016 allows only when the user asks. The other three findings are built (N657).
 - Request: Not a quote: found by the run's audit
 - Questions: Which of these are wanted?
 - Suggested pick: With the next change to those files
@@ -1702,7 +1702,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N653 build
-- Missing: Model textures are built (N656: `apps/mobile/src/modelTextures.ts`), but never drawn on a phone or emulator. Device check is part of G-762
+- Missing: Model textures are built (N657: `apps/mobile/src/modelTextures.ts`), but never drawn on a phone or emulator. Device check is part of G-762
 - Request: Show model textures; device check
 - Questions: none
 - Suggested pick: Later slice

@@ -6409,7 +6409,7 @@ highest id in either file.
 
 ### G-732: Cleanup sweep findings that need a decision, consent or another worker
 
-- Status: Done (N656)
+- Status: Done (N657)
 - Origin: Cleanup sweep 2026-12-23 (docs/research/2026-12-23-cleanup-sweep.md)
 - Missing: Built (N640): the per-material layout cache. Left: a failed assistant call still spends the allowance
 - Request: cleanup-sweep: full project, apply safe rows
@@ -6501,7 +6501,7 @@ highest id in either file.
 
 ### G-745: Measure, hide and isolate parts in 3D
 
-- Status: Done (N656)
+- Status: Done (N657)
 - Origin: ADR-322
 - Missing: Measuring works on the 2D drawings only; the 3D view cannot hide or isolate a board
 - Request: Snap to box corners in the viewer; a hide and show list
@@ -6575,7 +6575,7 @@ highest id in either file.
 
 ### G-757: Shared pictures have no project-wide download limit
 
-- Status: Done (N656)
+- Status: Done (N657)
 - Origin: Fix-and-clean run 2026-12-26, audit
 - Missing: open_share_pictures has a per-link and per-owner limit but no project-wide limit; the migration is not applied (A-SEC-1)
 - Request: Not a quote: found by the run's audit
@@ -6585,7 +6585,7 @@ highest id in either file.
 
 ### G-759: Bought run parts still appear in cut outputs
 
-- Status: Done (N656)
+- Status: Done (N657)
 - Origin: Fix-and-clean run 2026-12-26, audit
 - Missing: Bought run parts are still in Sheets, the parts CSV and the Regency order (A-CORE-6); solid and sheet boards of one name still share one price entry
 - Request: Not a quote: found by the run's audit
