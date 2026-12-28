@@ -6555,3 +6555,15 @@ highest id in either file.
 - Questions: none
 - Suggested pick: Add the language setting with the next native slice
 - Work: Low-medium
+
+### G-767: Native app: advisories under react-native-svg
+
+- Status: Done (obsolete: pnpm-workspace.yaml overrides react-native-svg>css-select to 7; `pnpm audit` found no known vulnerabilities 2026-12-28)
+- Origin: Repository pass 2026-12-28 audit
+- Missing: pnpm audit reports 9 advisories (2 high) under react-native-svg 15.16.0 > css-select > domutils and css-what; the app draws only Svg, Rect and Path
+- Request: Not a quote: found by the audit
+- Questions: Override to new majors, or wait for react-native-svg?
+- Suggested pick: Wait for react-native-svg
+- Work: Low
+- Impact: Low
+- Necessity: Low

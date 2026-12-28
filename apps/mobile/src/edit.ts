@@ -7,6 +7,7 @@ import {
   SCHEMA_VERSION,
   splitSpace,
   validateDesign,
+  MAX_TEXT,
 } from '@furniture-builder/core/design';
 import { countRows, stepCount, type CountKey } from '@furniture-builder/core/counts';
 import { fitToBack, hasInfill, withoutStrayInfill } from '@furniture-builder/core/infill';
@@ -23,8 +24,7 @@ function checked(design: Design): Edit {
   return errors.length ? { ok: false, errors } : { ok: true, design };
 }
 
-/** The longest name a design document holds (`validateDesign`). */
-export const MAX_NAME = 499;
+export { MAX_TEXT as MAX_NAME };
 
 /** Whether a typed name cannot be a design's name: empty, or refused by the model. */
 export function badName(design: Design, text: string): boolean {

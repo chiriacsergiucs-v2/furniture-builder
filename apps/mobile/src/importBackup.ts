@@ -14,6 +14,17 @@ import type { Design } from '@furniture-builder/core/types';
 import { unzipStore } from '@furniture-builder/core/zip';
 import { t } from '@furniture-builder/i18n';
 
+export interface DeletedPiece {
+  id: string;
+  name: string;
+  deletedAt: string;
+  updated: string;
+  doc: string;
+}
+
+/** The backup files of deleted pieces; deleted projects stay with what is not imported. */
+const DELETED_PIECES = 'recentlyDeleted/designs_';
+
 interface ImportPlan {
   /** Valid designs not saved yet, each with a new id. */
   designs: Design[];
@@ -21,6 +32,8 @@ interface ImportPlan {
   skipped: { path: string; reason: string }[];
   /** Pieces already saved exactly as in the backup. */
   identical: number;
+  /** Recently deleted pieces not on this phone yet, under their own ids: a second import skips them. */
+  deleted: DeletedPiece[];
   /** What else the backup holds, which the phone app does not import: how many of each kind. */
   others: { what: string; n: number }[];
 }
@@ -63,11 +76,30 @@ function otherKinds(names: string[]): ImportPlan['others'] {
   const counts = new Map<string, number>();
   for (const [table] of BACKUP_TABLES) {
     if (table === 'designs') continue;
-    const n = names.filter((x) => x.startsWith(`${table}/`)).length;
+    const n = names.filter(
+      (x) => x.startsWith(`${table}/`) && !x.startsWith(DELETED_PIECES),
+    ).length;
     const what = kindName(table);
     if (n) counts.set(what, (counts.get(what) ?? 0) + n);
   }
   return [...counts].map(([what, n]) => ({ what, n }));
+}
+
+/** A restorable deleted row as the phone keeps it, when its piece is valid. */
+function deletedPiece(row: Record<string, unknown>): DeletedPiece | undefined {
+  const { id, name, deletedAt } = row;
+  const inner = row.row;
+  if (row.table !== 'designs' || !isObj(inner)) return undefined;
+  const doc = repairTwoFaced(inner.design);
+  if (!isObj(doc) || validateDesign(doc).length || typeof doc.updatedAt !== 'string')
+    return undefined;
+  return {
+    id: id as string,
+    name: name as string,
+    deletedAt: deletedAt as string,
+    updated: doc.updatedAt,
+    doc: JSON.stringify(doc),
+  };
 }
 
 /** A valid design whose dates are not both text: the library sorts and stores by them. */
@@ -90,7 +122,7 @@ export function planImport(
   existing: { designs: Design[]; ids: Set<string> },
 ): ImportPlan {
   // Only the pieces are read; the other entries are counted by name.
-  const zip = unzipStore(bytes, (x) => x.startsWith('designs/'));
+  const zip = unzipStore(bytes, (x) => x.startsWith('designs/') || x.startsWith(DELETED_PIECES));
   const dec = new TextDecoder();
   const own: BackupFile[] = [];
   const undated: ImportPlan['skipped'] = [];
@@ -120,10 +152,22 @@ export function planImport(
     });
   const backup = zip.names.some((n) => BACKUP_TABLES.some(([x]) => n.startsWith(`${x}/`)));
   if (!backup && !skipped.length) skipped.push({ path: name, reason: t('not part of a backup') });
+  const deleted: DeletedPiece[] = [];
+  const used = new Set(existing.ids);
+  for (const a of plan.actions) {
+    if (a.table !== 'recentlyDeleted') continue;
+    const piece = deletedPiece(a.row);
+    if (!piece) skipped.push({ path: a.path, reason: t('not a valid recently deleted item') });
+    else if (!used.has(piece.id)) {
+      used.add(piece.id);
+      deleted.push(piece);
+    }
+  }
   return {
     designs: plan.actions.flatMap((a) =>
       a.table === 'designs' ? [{ ...a.design, id: newId() }] : [],
     ),
+    deleted,
     skipped,
     identical: plan.identical,
     others: otherKinds(zip.names),

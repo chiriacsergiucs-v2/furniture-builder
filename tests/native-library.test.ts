@@ -1,7 +1,9 @@
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { templates } from '@furniture-builder/core/design';
-import { zipStore } from '@furniture-builder/core/zip';
+import { planRestore } from '@furniture-builder/core/backup';
+import { unzipStore, zipStore } from '@furniture-builder/core/zip';
+import { exportBackup } from '../apps/mobile/src/exportBackup';
 import { planImport } from '../apps/mobile/src/importBackup';
 import { copyOf, createLibrary } from '../apps/mobile/src/library';
 
@@ -129,5 +131,48 @@ describe('importing a web backup on the phone', () => {
     const plan = planImport('b.zip', bytes, nothing);
     expect(plan.designs).toEqual([]);
     expect(plan.skipped[0].reason).toMatch(/checksum/);
+  });
+});
+
+describe('saving a backup .zip on the phone', () => {
+  const read = (bytes: Uint8Array) =>
+    unzipStore(bytes).files.map((f) => ({ path: f.name, text: new TextDecoder().decode(f.data) }));
+  const empty = { designs: [], projects: [], templates: [], keys: {} };
+
+  it('writes pieces and recently deleted ones that the web restore and the phone import take', () => {
+    const { lib } = device();
+    const [kept, gone] = [piece(), piece()];
+    lib.save(kept);
+    lib.save(gone);
+    lib.remove(gone.id);
+    const backup = exportBackup(lib.exportRows(), new Date('2026-12-28T10:00:00Z'));
+    expect(backup.name).toBe('furniture-builder-backup-2026-12-28.zip');
+    expect(backup.items).toBe(2);
+    const plan = planRestore(read(backup.bytes), empty);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.actions.map((a) => a.table).sort()).toEqual(['designs', 'recentlyDeleted']);
+    const there = planImport(backup.name, backup.bytes, { designs: [], ids: new Set() });
+    expect(there.designs.map((d) => d.product)).toEqual([kept.product]);
+    expect(there.skipped).toEqual([]);
+    expect(there.others).toEqual([]);
+    expect(there.deleted.map((x) => x.id)).toEqual([gone.id]);
+
+    const other = device().lib;
+    expect(other.add(there.designs, there.deleted)).toBe(true);
+    expect(other.restore(gone.id)).toBe('ok');
+    const again = planImport(backup.name, backup.bytes, other.stored());
+    expect(again.deleted).toEqual([]);
+  });
+
+  it('copies a row it cannot read as it is stored', () => {
+    const { db, lib } = device();
+    lib.save(piece());
+    db.prepare('INSERT INTO designs (id, doc, updated) VALUES (?, ?, ?)').run('x', 'not json', '');
+    const files = read(exportBackup(lib.exportRows()).bytes);
+    expect(files.find((f) => f.path === 'designs/x.json')?.text).toBe('not json');
+  });
+
+  it('counts nothing on an empty phone', () => {
+    expect(exportBackup(device().lib.exportRows()).items).toBe(0);
   });
 });

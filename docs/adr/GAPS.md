@@ -1644,7 +1644,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Fix-and-clean run 2026-12-26, audit
-- Missing: Seller-picture workflow converts downloads in the job that pushes (A-SEC-8); every parts row is a tab stop (A-A11Y-13); repeated test helpers and a doubled file-handle type (A-DUP-3 to 6); CLAUDE.md says to read a file too large to read (A-DOC-14); a comment in supabase/functions/assistant/prompt.ts still names src/core (changing it redeploys the function); the two-swing test in packages/core/src/clearance.ts has two paths
+- Missing: Seller-picture workflow converts downloads in the job that pushes (A-SEC-8); every parts row is a tab stop (A-A11Y-13); repeated test helpers and a doubled file-handle type (A-DUP-3 to 6); CLAUDE.md says to read a file too large to read (A-DOC-14)
 - Request: Not a quote: found by the run's audit
 - Questions: Which of these are wanted?
 - Suggested pick: With the next change to those files
@@ -1665,7 +1665,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-326 (N646)
-- Missing: 3D, nesting and share code proofs; import of projects, templates and other library items from a web backup; writing a backup .zip on the phone (ADR-326 point 5), so pieces made on the phone cannot leave it; dragging of dividers; nothing here has run on a device since N650
+- Missing: 3D, nesting and share code proofs; import of projects, templates and other library items from a web backup; dragging of dividers; nothing here has run on a device since N650
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
 - Suggested pick: Proofs next, then editing
@@ -1706,18 +1706,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Show it only when the Regency order is used?
 - Suggested pick: Keep until the user decides
 - Work: Low
-
-### G-767: Native app: advisories under react-native-svg
-
-- Status: Open
-- Origin: Repository pass 2026-12-28 audit
-- Missing: pnpm audit reports 9 advisories (2 high) under react-native-svg 15.16.0 > css-select > domutils and css-what; the app draws only Svg, Rect and Path
-- Request: Not a quote: found by the audit
-- Questions: Override to new majors, or wait for react-native-svg?
-- Suggested pick: Wait for react-native-svg
-- Work: Low
-- Impact: Low
-- Necessity: Low
 
 ### G-768: Native app: iOS is no longer built
 

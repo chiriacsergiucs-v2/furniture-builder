@@ -31,6 +31,9 @@ export const ru_native = {
   'Import a backup .zip': 'Импортировать копию .zip',
   'Save a backup .zip': 'Сохранить копию .zip',
   'Backup saved: {name}': 'Копия сохранена: {name}',
+  'Backup saved.': 'Копия сохранена.',
+  '{n|# piece added to Recently deleted|# pieces added to Recently deleted}':
+    '{n|В недавно удалённые добавлено: # изделие|В недавно удалённые добавлено: # изделия|В недавно удалённые добавлено: # изделий}',
   'The backup could not be saved.': 'Не удалось сохранить копию.',
   'There is nothing to back up yet.': 'Пока нечего сохранять в копию.',
   '{n|# piece imported|# pieces imported}':

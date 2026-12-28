@@ -32,7 +32,8 @@ export async function pickBackup(): Promise<Picked> {
 }
 
 /**
- * Writes the backup as a new file in a folder the person chooses, and gives the file's name; null when they cancel.
+ * Writes the backup as a new file in a folder the person chooses, and gives the file's name ('' when the folder does not say it);
+ * null when they cancel.
  * Never overwrites: iOS refuses a taken name, so a number is added; Android's folder access adds its own.
  */
 export async function saveBackup(name: string, bytes: Uint8Array): Promise<string | null> {
@@ -67,5 +68,5 @@ export async function saveBackup(name: string, bytes: Uint8Array): Promise<strin
   }
   // Android may have renamed it. Its address ends with the name in some folders only, after a `:` at the top.
   const real = file.name.split(':').at(-1)!;
-  return real.startsWith('furniture-builder-backup-') && real.endsWith('.zip') ? real : wanted;
+  return real.startsWith('furniture-builder-backup-') && real.endsWith('.zip') ? real : '';
 }

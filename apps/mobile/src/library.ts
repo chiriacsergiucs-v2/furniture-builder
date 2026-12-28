@@ -223,7 +223,7 @@ export function createLibrary(open: () => Db) {
     },
 
     /** Add imported designs, all or none; a saved row is never overwritten. */
-    add(designs: Design[]): boolean {
+    add(designs: Design[], deleted: StoredRows['deleted'] = []): boolean {
       try {
         const db = database();
         db.withTransactionSync(() => {
@@ -233,6 +233,15 @@ export function createLibrary(open: () => Db) {
               d.id,
               JSON.stringify(d),
               d.updatedAt,
+            );
+          for (const d of deleted)
+            db.runSync(
+              'INSERT INTO recently_deleted (id, name, deleted, doc, updated) VALUES (?, ?, ?, ?, ?)',
+              d.id,
+              d.name,
+              d.deletedAt,
+              d.doc,
+              d.updated,
             );
         });
         return true;

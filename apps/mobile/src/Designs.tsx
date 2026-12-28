@@ -1,4 +1,4 @@
-import { getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furniture-builder/i18n';
+import { dateLocale, getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furniture-builder/i18n';
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { buildModel } from '@furniture-builder/core/build';
@@ -19,9 +19,7 @@ function sizeText(design: Design): string {
 }
 
 const date = (iso: unknown) =>
-  typeof iso === 'string'
-    ? new Date(iso).toLocaleDateString(getLang() === 'ru' ? 'ru-RU' : 'en-GB')
-    : '—';
+  typeof iso === 'string' ? new Date(iso).toLocaleDateString(dateLocale()) : '—';
 
 /** A template's line, with the size it builds where its description leaves the size out (as the web app). */
 function templateText(template: (typeof templates)[number]): string {

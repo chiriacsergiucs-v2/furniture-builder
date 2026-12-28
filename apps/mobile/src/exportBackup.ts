@@ -1,6 +1,6 @@
 // ADR-326: the phone's backup .zip, in the web backup's layout (ADR-133), so the web app restores it and the phone
 // imports it. Pure: nothing is read or written here.
-import { planBackup } from '@furniture-builder/core/backup';
+import { backupName, planBackup } from '@furniture-builder/core/backup';
 import { zipStore } from '@furniture-builder/core/zip';
 import type { StoredRows } from './library';
 
@@ -33,7 +33,7 @@ export function exportBackup(
   rows.designs.forEach((row, i) => (files[i]!.text = row.doc));
   const enc = new TextEncoder();
   return {
-    name: `furniture-builder-backup-${now.toISOString().slice(0, 10)}.zip`,
+    name: backupName(now),
     bytes: zipStore(
       files.map((f) => ({ name: f.path, data: enc.encode(f.text) })),
       now,

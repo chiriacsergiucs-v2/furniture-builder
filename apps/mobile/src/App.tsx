@@ -179,11 +179,18 @@ export function App() {
       if (picked.kind === 'too-large')
         return setNotice([`${picked.name}: ${t('too large to be a backup of this app')}`]);
       const plan = planImport(picked.name, picked.bytes, phone.stored());
-      if (plan.designs.length && !phone.add(plan.designs))
+      if ((plan.designs.length || plan.deleted.length) && !phone.add(plan.designs, plan.deleted))
         return setNotice([t('The backup could not be imported. Nothing was changed.')]);
       reload();
       setNotice([
         t('{n|# piece imported|# pieces imported}', { n: plan.designs.length }),
+        ...(plan.deleted.length
+          ? [
+              t('{n|# piece added to Recently deleted|# pieces added to Recently deleted}', {
+                n: plan.deleted.length,
+              }),
+            ]
+          : []),
         ...(plan.identical
           ? [t('{n|# piece was already saved|# pieces were already saved}', { n: plan.identical })]
           : []),
@@ -211,7 +218,8 @@ export function App() {
       const backup = exportBackup(phone.exportRows());
       if (!backup.items) return setNotice([t('There is nothing to back up yet.')]);
       const name = await saveBackup(backup.name, backup.bytes);
-      if (name) setNotice([t('Backup saved: {name}', { name })]);
+      if (name !== null)
+        setNotice([name ? t('Backup saved: {name}', { name }) : t('Backup saved.')]);
     } catch {
       setNotice([t('The backup could not be saved.')]);
     } finally {
@@ -260,8 +268,11 @@ export function App() {
               onForever={deleteForever}
               onLang={(next) => void chooseLang(next)}
               onOpen={(next) => {
-                show(next, []);
-                setSelected(undefined);
+                // The open piece keeps its undo history.
+                if (next.id !== design.id) {
+                  show(next, []);
+                  setSelected(undefined);
+                }
                 setTab('drawing');
               }}
               onNew={(id) => {
