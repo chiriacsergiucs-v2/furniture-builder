@@ -1,0 +1,137 @@
+// ADR-326: moving a split's dividers, by dragging on the drawing or in 10 mm steps with buttons.
+import { t } from '@furniture-builder/i18n';
+import { useEffect, useRef, useState } from 'react';
+import { PanResponder, StyleSheet, Text, View } from 'react-native';
+import type { Design } from '@furniture-builder/core/types';
+import { Button } from './Button';
+import { draggedSize, moveDivider, steppedSize, type Divider, type Edit } from './edit';
+import { themed } from './theme';
+
+/** The side of a divider's touch target. */
+const GRIP = 44;
+/** Screen points a finger moves before it is a drag, as on the web; less changes nothing. */
+const THRESHOLD = 4;
+
+/** The handle on a divider. Hidden from screen readers, which use `DividerButtons`. */
+export function DividerGrip(props: {
+  divider: Divider;
+  /** The handle's centre on the screen, and screen points per mm. */
+  x: number;
+  y: number;
+  scale: number;
+  onDrag: (size: number | undefined) => void;
+  onDrop: (divider: Divider, size: number) => void;
+}) {
+  const styles = useStyles();
+  // The responder is made once, as it holds the gesture's state; it reads the latest props here.
+  const latest = useRef(props);
+  useEffect(() => {
+    latest.current = props;
+  });
+  const [responder] = useState(() => {
+    let start: { divider: Divider; scale: number; moved: boolean } | undefined;
+    const sizeAt = (dx: number, dy: number) => {
+      if (!start) return undefined;
+      const along = start.divider.axis === 'x' ? dx : -dy;
+      start.moved ||= Math.abs(along) > THRESHOLD;
+      return start.moved ? draggedSize(start.divider, along / start.scale) : undefined;
+    };
+    const end = () => {
+      start = undefined;
+      latest.current.onDrag(undefined);
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => {
+        const { divider, scale } = latest.current;
+        start = { divider, scale, moved: false };
+      },
+      onPanResponderMove: (_, g) => {
+        const size = sizeAt(g.dx, g.dy);
+        if (size !== undefined) latest.current.onDrag(size);
+      },
+      // One edit, so one undo step, per drag.
+      onPanResponderRelease: (_, g) => {
+        const size = sizeAt(g.dx, g.dy);
+        const from = start?.divider;
+        end();
+        if (from && size !== undefined) latest.current.onDrop(from, size);
+      },
+      onPanResponderTerminate: end,
+    });
+  });
+  return (
+    <View
+      {...responder.panHandlers}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.grip, { left: props.x - GRIP / 2, top: props.y - GRIP / 2 }]}
+    >
+      <View style={[styles.knob, props.divider.axis === 'x' ? styles.upright : styles.level]} />
+    </View>
+  );
+}
+
+/** The same moves without dragging, in the web's arrow-key steps of 10 mm. */
+export function DividerButtons(props: {
+  design: Design;
+  dividers: Divider[];
+  apply: (edit: Edit) => void;
+}) {
+  const styles = useStyles();
+  return props.dividers.map((d) => {
+    const values = { i: d.index + 1, n: d.count };
+    const move = (way: 1 | -1) => props.apply(moveDivider(props.design, d, steppedSize(d, way)));
+    const across = d.axis === 'x';
+    return (
+      <View key={`${d.splitId}-${d.index}`} style={styles.row}>
+        <Text style={styles.name}>
+          {across
+            ? t('Vertical divider {i} of {n}: {size} mm on its left', { ...values, size: d.size })
+            : t('Horizontal divider {i} of {n}: {size} mm above it', { ...values, size: d.size })}
+        </Text>
+        <Button
+          label={across ? '←' : '↑'}
+          name={
+            across
+              ? t('Move vertical divider {i} of {n} left', values)
+              : t('Move horizontal divider {i} of {n} up', values)
+          }
+          onPress={() => move(across ? -1 : 1)}
+        />
+        <Button
+          label={across ? '→' : '↓'}
+          name={
+            across
+              ? t('Move vertical divider {i} of {n} right', values)
+              : t('Move horizontal divider {i} of {n} down', values)
+          }
+          onPress={() => move(across ? 1 : -1)}
+        />
+      </View>
+    );
+  });
+}
+
+const useStyles = themed((colours) =>
+  StyleSheet.create({
+    grip: {
+      position: 'absolute',
+      width: GRIP,
+      height: GRIP,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    knob: {
+      borderRadius: 4,
+      borderWidth: 1,
+      borderColor: colours.card,
+      backgroundColor: colours.accent,
+    },
+    upright: { width: 8, height: 28 },
+    level: { width: 28, height: 8 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    name: { flex: 1, fontSize: 15, color: colours.ink },
+  }),
+);
