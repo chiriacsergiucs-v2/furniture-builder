@@ -38,8 +38,9 @@ export default function SheetsScreen({ design, update, reload }: PlaceProps) {
   const id = project?.id ?? design.id;
   const mine = past.filter((x) => x.id === id);
 
+  const [unkept, setUnkept] = useState(false);
   const saveProject = (next: Project) => {
-    picker.save(next);
+    setUnkept(!picker.save(next));
     reload();
   };
   const changed = (back: () => void) => setPast((all) => [...all, { id, back }]);
@@ -79,6 +80,11 @@ export default function SheetsScreen({ design, update, reload }: PlaceProps) {
             </Text>
           )}
           <Diagnostics model={data.model} />
+          {unkept && (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {t('The version could not be saved on this device.')}
+            </Text>
+          )}
           {!data.blocked && (
             <LeftoverEditor
               key={id}

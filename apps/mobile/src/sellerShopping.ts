@@ -34,14 +34,14 @@ export const needsCatalogs = (data: OutputData): boolean =>
   );
 
 /** A piece that would not load again is not saved (ADR-011). */
-function piece(design: Design): SellerEdit {
+export function pieceEdit(design: Design): SellerEdit {
   const problems = validateDesign(design);
   return problems.length
     ? { kind: 'refused', errors: problems.map((p) => tr(p)) }
     : { kind: 'piece', design };
 }
 
-function project(base: Project, next: Project): SellerEdit {
+export function projectDocEdit(base: Project, next: Project): SellerEdit {
   const change = commit(base, next);
   return change.ok
     ? { kind: 'project', project: change.project }
@@ -50,8 +50,8 @@ function project(base: Project, next: Project): SellerEdit {
 
 export const addProduct = (subject: Subject, item: SellerItem): SellerEdit =>
   subject.kind === 'piece'
-    ? piece(withSellerItem(subject.design, item))
-    : project(subject.project, projectWithSellerItem(subject.project, item));
+    ? pieceEdit(withSellerItem(subject.design, item))
+    : projectDocEdit(subject.project, projectWithSellerItem(subject.project, item));
 
 /** Links a hardware or run part line to a product; undefined unlinks. */
 export function linkProduct(
@@ -64,15 +64,18 @@ export function linkProduct(
     const next = { ...subject.project.runProducts };
     if (hp) next[line.runKey] = hp;
     else delete next[line.runKey];
-    return project(subject.project, {
+    return projectDocEdit(subject.project, {
       ...subject.project,
       runProducts: Object.keys(next).length ? next : undefined,
     });
   }
   if (!line.productKey) return null;
   return subject.kind === 'piece'
-    ? piece(withHardwareProduct(subject.design, line.productKey, hp))
-    : project(subject.project, projectWithHardwareProduct(subject.project, line.productKey, hp));
+    ? pieceEdit(withHardwareProduct(subject.design, line.productKey, hp))
+    : projectDocEdit(
+        subject.project,
+        projectWithHardwareProduct(subject.project, line.productKey, hp),
+      );
 }
 
 /**
@@ -95,9 +98,12 @@ export function ownsItem(subject: Subject, line: ShopLine): boolean {
 export function setQuantity(subject: Subject, line: ShopLine, quantity: number): SellerEdit | null {
   if (!ownsItem(subject, line)) return null;
   if (subject.kind === 'piece')
-    return piece(withSellerItemQuantity(subject.design, line.itemIndex!, quantity));
+    return pieceEdit(withSellerItemQuantity(subject.design, line.itemIndex!, quantity));
   const { seller, id } = line.product!;
-  return project(subject.project, projectSellerItemQuantity(subject.project, seller, id, quantity));
+  return projectDocEdit(
+    subject.project,
+    projectSellerItemQuantity(subject.project, seller, id, quantity),
+  );
 }
 
 /** The product kinds in a list, in the order they first appear. */

@@ -1,13 +1,14 @@
 // ADR-326: the client sheet (ADR-206) as one HTML page, following `src/ui/PrintClient.tsx`: the name and date, the
-// front view, the piece list and the estimate, in the print language (ADR-157). The phone has no 3D still, so
-// the picture is the front view. No screen code.
+// 3D picture, the piece list and the estimate, in the print language (ADR-157). The picture is the model's still view
+// (ADR-042). No screen code.
 import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { escapeHtml as e } from '@furniture-builder/core/escapeHtml';
 import { formatMoney, type Estimate } from '@furniture-builder/core/prices';
+import { snapshotSvg } from '@furniture-builder/core/snapshot';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
 import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/print';
 import type { OutputData } from './outputData';
-import { block, cell, frontView, htmlPage, note, table } from './printPage';
+import { block, cell, htmlPage, note, table } from './printPage';
 
 /** Null when the design has errors: nothing is printed (ADR-008). */
 export function clientSheetHtml(
@@ -29,7 +30,7 @@ export function clientSheetHtml(
     `<header><h1>${e(data.title)}</h1><p>${e(
       `${pt('Fișă pentru client')} · ${now.toLocaleDateString(PRINT_DATE_LOCALE[getPrintLang()])}`,
     )}</p></header>`,
-    `<section>${frontView(data.model, data.materials)}</section>`,
+    `<section class="front">${snapshotSvg(data.model, data.materials, 800)}</section>`,
     `<section>${table(
       [pt('Piesă'), pt('Dimensiuni L × Î × A, mm'), pt('Buc.')],
       list.map(

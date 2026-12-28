@@ -174,6 +174,10 @@ export function createLibrary(open: () => Db) {
       templates: docs('templates').flatMap((r) => readTemplate(r.doc) ?? []),
     });
 
+  /** The readable versions, newest first, read once (ADR-123); every write here updates or drops it. */
+  let versions: ProjectVersion[] | undefined;
+  const byDate = (a: ProjectVersion, b: ProjectVersion) => b.savedAt.localeCompare(a.savedAt);
+
   const rowsOf = (table: 'projectTemplates' | 'projectVersions') =>
     database().getAllSync<{ key: string; doc: string }>(
       'SELECT key, doc FROM backup_items WHERE tbl = ?',
@@ -582,6 +586,7 @@ export function createLibrary(open: () => Db) {
             );
         });
         imported = undefined;
+        versions = undefined;
         return true;
       } catch {
         return false;
@@ -665,9 +670,10 @@ export function createLibrary(open: () => Db) {
 
     /** Every readable kept version, newest first; the others stay stored (ADR-012). Throws when unreadable. */
     projectVersions(): ProjectVersion[] {
-      return rowsOf('projectVersions')
+      versions ??= rowsOf('projectVersions')
         .flatMap((r) => readVersion(r.doc) ?? [])
-        .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+        .sort(byDate);
+      return [...versions];
     },
 
     /** A new version row; one already stored is never written over. */
@@ -678,6 +684,8 @@ export function createLibrary(open: () => Db) {
           version.id,
           encodeRow(version),
         );
+        const saved = readVersion(encodeRow(version));
+        if (versions && saved) versions = [saved, ...versions].sort(byDate);
         return true;
       } catch {
         return false;
@@ -690,6 +698,7 @@ export function createLibrary(open: () => Db) {
         const old = rowText('projectVersions', id);
         if (old === undefined || !readVersion(old)) return false;
         removeRow('projectVersions', id);
+        versions = versions?.filter((v) => v.id !== id);
         return true;
       } catch {
         return false;

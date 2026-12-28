@@ -7,6 +7,7 @@ import { boxCentre } from '@furniture-builder/core/geometry';
 import { DRAWER_BOX_ROLES, FRONT_ROLES } from '@furniture-builder/core/panelRoles';
 import { farInfills } from '@furniture-builder/core/rearView';
 import { frontOutline } from '@furniture-builder/core/shape';
+import { faceMapping } from '@furniture-builder/core/surface';
 import type {
   Design,
   FurnitureModel,
@@ -30,6 +31,7 @@ const CSS = [
   'th{background:#eee}td.n{text-align:right}td.drill{font-size:8pt}tr{break-inside:avoid}',
   'ul{margin:0;padding-left:5mm;font-size:9pt}',
   '.front svg{display:block;width:100%;height:95mm}.piece .front svg{height:60mm}',
+  '.pic svg{display:block;width:100%;height:auto;max-height:55mm;margin-top:1mm}',
   '.do{font-style:italic;margin-top:1mm}ol{margin:0;padding-left:5mm;font-size:9pt}',
   '.template{break-before:page;page-break-before:always}.template svg{display:block;overflow:hidden}',
   '.plan{break-before:page;page-break-before:always}',
@@ -113,6 +115,30 @@ export function frontView(
   materials: Material[],
   label?: (s: SpaceOpening) => string,
 ): string {
+  const { viewBox, body } = frontParts(model, materials, label);
+  return `<div class="front"><svg viewBox="${viewBox}">${body}</svg></div>`;
+}
+
+/**
+ * The front view as a file of its own (ADR-206): board pictures travel inside it; a board whose picture is not on this
+ * phone keeps its plain colour.
+ */
+export function frontViewFile(
+  model: FurnitureModel,
+  materials: Material[],
+  pictures: ReadonlyMap<string, string>,
+): string {
+  const { viewBox, body } = frontParts(model, materials, undefined, pictures);
+  const [, , w, h] = viewBox.split(' ');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${w}" height="${h}" font-family="sans-serif">${body}</svg>\n`;
+}
+
+function frontParts(
+  model: FurnitureModel,
+  materials: Material[],
+  label?: (s: SpaceOpening) => string,
+  pictures?: ReadonlyMap<string, string>,
+): { viewBox: string; body: string } {
   const b = model.bounds;
   const pad = Math.max(b.w, b.h) * 0.09;
   const fs = Math.max(b.w, b.h) / 26;
@@ -120,6 +146,22 @@ export function frontView(
   const colour = (p: Panel) => {
     const c = materials.find((m) => m.id === p.materialId)?.color;
     return c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#ddd';
+  };
+  // One pattern per board and direction, made only for those drawn.
+  const patterns = new Map<string, string>();
+  const picture = (p: Panel) => {
+    const at = materials.findIndex((m) => m.id === p.materialId);
+    const image = materials[at]?.image;
+    const url = image && pictures?.get(image.id);
+    if (!image || !url) return undefined;
+    const turned = faceMapping(p, image, 'x', 'y').u[0] === 0;
+    const id = `pic-${at}-${turned ? 1 : 0}`;
+    const { tileLength: l, tileWidth: w } = image;
+    patterns.set(
+      id,
+      `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${l}" height="${w}"${turned ? ' patternTransform="rotate(90)"' : ''}><image href="${e(url)}" width="${l}" height="${w}" preserveAspectRatio="none"/></pattern>`,
+    );
+    return `url(#${id})`;
   };
   const far = farInfills(model, false);
   const polygon = (p: Panel, paint: string) => `<polygon points="${points(p)}" ${paint}/>`;
@@ -135,7 +177,7 @@ export function frontView(
         !far.dashed.includes(p) &&
         !far.hidden.includes(p),
     )
-    .map((p) => polygon(p, `fill="${colour(p)}" ${LINE}`));
+    .map((p) => polygon(p, `fill="${picture(p) ?? colour(p)}" ${LINE}`));
   const behind = far.dashed.map((p) => {
     const at = points(p).split(' ');
     return `${polygon(p, DASH)}<polyline points="${at[0]} ${at[2]}" ${DASH}/><polyline points="${at[1]} ${at[3]}" ${DASH}/>`;
@@ -165,11 +207,18 @@ export function frontView(
     ...backs,
     ...structure,
     ...behind,
-    ...fronts.map((p) => polygon(p, DASH)),
+    ...fronts.map((p) => {
+      const fill = picture(p);
+      return polygon(p, fill ? DASH.replace('fill="none"', `fill="${fill}"`) : DASH);
+    }),
     ...handles,
     ...labels,
     dimension(b.x, pad * 0.75, b.x + b.w, pad * 0.75, String(b.w), fs),
     dimension(b.x - pad * 0.55, 0, b.x - pad * 0.55, -(b.y + b.h), String(b.h), fs),
   ];
-  return `<div class="front"><svg viewBox="${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${b.h + 2 * pad * 1.4}">${drawn.join('')}</svg></div>`;
+  const defs = patterns.size ? `<defs>${[...patterns.values()].join('')}</defs>` : '';
+  return {
+    viewBox: `${b.x - pad} ${-(b.y + b.h) - pad} ${b.w + 2 * pad} ${b.h + 2 * pad * 1.4}`,
+    body: defs + drawn.join(''),
+  };
 }

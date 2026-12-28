@@ -5,7 +5,6 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
-import { makeVersion } from '@furniture-builder/core/projectVersion';
 import { Button } from './Button';
 import { ProjectCutList } from './CutList';
 import { phone } from './device';
@@ -17,6 +16,7 @@ import { ProjectPieces } from './ProjectPieces';
 import { ProjectRoom } from './ProjectRoom';
 import { ProjectRunParts } from './ProjectRunParts';
 import { ProjectSettingsTab } from './ProjectSettingsTab';
+import { sessionVersions } from './sessionVersions';
 import { useAnnounce } from './useAnnounce';
 
 // Loaded when first shown (ADR-014).
@@ -46,15 +46,10 @@ export function ProjectEditor(props: {
   const model = useMemo(() => buildProjectModel(project), [project]);
 
   // The project as it was opened is kept as a version at its first change (ADR-123).
-  const [kept, setKept] = useState(false);
+  const [keep] = useState(() => sessionVersions(phone.saveProjectVersion));
   const save = (next: Project, earlier: Project[]) => {
-    const base = props.initial;
-    if (!kept && (base.items.length || base.room || base.models?.length)) {
-      const saved = phone.saveProjectVersion(makeVersion(base, 'session'));
-      setKept(saved);
-      if (!saved)
-        setNotice({ lines: [t('The version could not be saved on this device.')], error: true });
-    }
+    if (!keep(props.initial))
+      setNotice({ lines: [t('The version could not be saved on this device.')], error: true });
     phone.saveProject(next);
     setState({ project: next, past: earlier });
     props.onSaved();
@@ -120,7 +115,13 @@ export function ProjectEditor(props: {
           />
         </Suspense>
       ) : part === 'cutlist' ? (
-        <ProjectCutList project={project} />
+        <ProjectCutList
+          project={project}
+          apply={(edit) => {
+            if (edit.kind === 'refused') change({ ok: false, errors: edit.errors });
+            else if (edit.kind === 'project') change({ ok: true, project: edit.project });
+          }}
+        />
       ) : part === 'fill' ? (
         <RoomFill
           project={project}

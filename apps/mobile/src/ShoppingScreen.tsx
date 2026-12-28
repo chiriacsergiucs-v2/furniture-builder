@@ -6,24 +6,17 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   CURRENCY_ID,
   DEFAULT_CURRENCY,
-  estimate,
   formatMoney,
   linePrice,
   parseMoney,
   parsePricesCsv,
   pricesCsv,
   priceSource,
-  runPricedKeys,
   unitsFor,
   type PriceEntry,
 } from '@furniture-builder/core/prices';
-import { anyOffers, productIndex, refOf, sellerPriceLookup } from '@furniture-builder/core/sellers';
-import {
-  pricedRunPanels,
-  type ShopLine,
-  type ShopSection,
-  type ShopUnit,
-} from '@furniture-builder/core/shopping';
+import { anyOffers, refOf } from '@furniture-builder/core/sellers';
+import { type ShopLine, type ShopSection, type ShopUnit } from '@furniture-builder/core/shopping';
 import { Button } from './Button';
 import { phone } from './device';
 import { pickText, printHtml, shareText } from './deviceOutput';
@@ -32,23 +25,15 @@ import type { PlaceProps } from './places';
 import { PrintLanguage, usePrintLang } from './PrintLanguage';
 import { ProductPicker } from './ProductPicker';
 import { SellerLine } from './SellerLine';
-import {
-  addProduct,
-  linkProduct,
-  needsCatalogs,
-  ownsItem,
-  setQuantity,
-  type SellerEdit,
-} from './sellerShopping';
-import { useLayouts } from './Sheets';
+import { addProduct, linkProduct, ownsItem, setQuantity, type SellerEdit } from './sellerShopping';
 import { useCommitted } from './commitFirst';
 import type { Project } from '@furniture-builder/core/projectDoc';
-import { SHOP_SECTIONS, shoppingCsv, shoppingHtml, shoppingLines } from './shoppingOutput';
+import { SHOP_SECTIONS, shoppingCsv, shoppingHtml } from './shoppingOutput';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
-import { useSellerCatalogs } from './useSellerCatalogs';
+import { useEstimate } from './useEstimate';
 
 const sectionTitle = (s: ShopSection) =>
   ({
@@ -78,31 +63,10 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
   const [stored, setStored] = useState(() => readPriceRows(phone.priceRows()));
   const { prices, fasteners } = stored;
   const data = useMemo(() => outputData(picker.subject, fasteners), [picker.subject, fasteners]);
-  const needsCats = needsCatalogs(data);
-  const { cats, retry } = useSellerCatalogs(needsCats);
-  const seller = useMemo(
-    () => (cats && cats !== 'error' ? sellerPriceLookup(productIndex(cats)) : undefined),
-    [cats],
+  const { lines, est, seller, input, layout, needsCats, cats, retry, waiting } = useEstimate(
+    data,
+    prices,
   );
-  // Run parts whose product's unit fits are priced by it and leave their board's line and the layout (ADR-206).
-  const runPriced = useMemo(
-    () => runPricedKeys(data.runProducts, seller),
-    [data.runProducts, seller],
-  );
-  // Designs with errors are not laid out (ADR-018): boards show in m².
-  const input = useMemo(
-    () =>
-      data.blocked
-        ? undefined
-        : { jobs: data.jobs(pricedRunPanels(data.runParts, data.runProducts, runPriced)) },
-    [data, runPriced],
-  );
-  const layout = useLayouts(input);
-  const lines = useMemo(
-    () => shoppingLines(data, layout?.results, runPriced),
-    [data, layout, runPriced],
-  );
-  const est = useMemo(() => estimate(lines, prices, seller), [lines, prices, seller]);
   const [adding, setAdding] = useState(false);
   const map = useMemo(() => new Map(prices.map((p) => [p.id, p])), [prices]);
   const currency = map.get(CURRENCY_ID)?.text ?? DEFAULT_CURRENCY;
@@ -110,16 +74,16 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
   const [message, setMessage] = useState('');
   useAnnounce(message);
   // Nothing is exported while the sheets are still being counted or the seller prices are still being read.
-  const disabled =
-    !print.ready || data.blocked || (!!input && !layout) || (needsCats && cats === null);
+  const disabled = !print.ready || data.blocked || waiting;
 
   /** The project as it was before each change here, for Undo. A piece has the app's undo. */
   const [past, setPast] = useState<Project[]>([]);
+  const [unkept, setUnkept] = useState(false);
   const before = picker.subject.kind === 'project' ? picker.subject.project : undefined;
   const last = past.filter((p) => p.id === before?.id).at(-1);
   const undo = () => {
     if (!last) return;
-    picker.save({ ...last, updatedAt: new Date().toISOString() });
+    setUnkept(!picker.save({ ...last, updatedAt: new Date().toISOString() }));
     setPast((all) => all.filter((p) => p !== last));
     reload();
   };
@@ -130,7 +94,7 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
     if (edit.kind === 'piece') update(edit.design);
     else {
       if (before) setPast((all) => [...all, before]);
-      picker.save(edit.project);
+      setUnkept(!picker.save(edit.project));
       reload();
     }
   };
@@ -313,6 +277,11 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
           />
           <Button label={t('Import prices')} onPress={() => void importPrices()} />
         </View>
+      )}
+      {unkept && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {t('The version could not be saved on this device.')}
+        </Text>
       )}
       <View accessibilityLiveRegion="polite">
         {!!message && <Text style={styles.error}>{message}</Text>}

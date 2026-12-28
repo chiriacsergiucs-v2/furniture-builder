@@ -13,6 +13,7 @@ import { confirm, NameForm, useProjectTheme } from './projectFields';
 import { WallFill } from './ProjectFill';
 import { ProjectEditor } from './ProjectEditor';
 import { OrphanVersions } from './ProjectHistory';
+import { sessionVersions } from './sessionVersions';
 import { ProjectTemplates } from './ProjectTemplates';
 import { useAnnounce } from './useAnnounce';
 
@@ -25,6 +26,7 @@ export default function Projects({ reload }: PlaceProps) {
   // The project being renamed by its key, or '' while a new one is named.
   const [naming, setNaming] = useState<string>();
   const [notice, setNotice] = useState<string>('');
+  const [keep] = useState(() => sessionVersions(phone.saveProjectVersion));
   useAnnounce(notice);
 
   const refresh = () => {
@@ -122,8 +124,9 @@ export default function Projects({ reload }: PlaceProps) {
                     onSave={(next) => {
                       const res = renameProject(project, next);
                       if (!res.ok) return setNotice(res.errors.join(' '));
+                      const kept = res.project === project || keep(project);
                       phone.saveProject(res.project);
-                      setNotice('');
+                      setNotice(kept ? '' : t('The version could not be saved on this device.'));
                       setNaming(undefined);
                       refresh();
                     }}

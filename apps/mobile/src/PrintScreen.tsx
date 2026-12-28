@@ -14,6 +14,8 @@ import {
   regencyUncarried,
   regencyUnmapped,
 } from '@furniture-builder/core/regencyOrder';
+import { exportFusionPython } from '@furniture-builder/core/fusion';
+import { imageIdsOf } from '@furniture-builder/core/surface';
 import { t } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -26,11 +28,12 @@ import { Diagnostics } from './Diagnostics';
 import { nestAll } from './nestAll';
 import { fileName, outputData, pieceNamesOf } from './outputData';
 import { partsCsv } from './partsCsv';
+import { frontViewFile } from './printPage';
 import type { PlaceProps } from './places';
 import { PrintLanguage, usePrintLang } from './PrintLanguage';
 import { printSheetHtml } from './printSheet';
 import { needsCatalogs } from './sellerShopping';
-import { projectPack } from './reviewPackData';
+import { designJson, pictureUrls, projectJson, projectPack } from './reviewPackData';
 import { shoppingLines } from './shoppingOutput';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
@@ -113,6 +116,46 @@ export default function PrintScreen({ design }: PlaceProps) {
       const sent = await shareFile(pack.name, pack.bytes, 'application/zip', 'public.zip-archive');
       return sent ? '' : t('This phone cannot share files.');
     }, t('The review pack could not be shared.'));
+  const shareFileOf = (file: () => [string, string, string, string]) =>
+    run(async () => {
+      const [name, text, mime, uti] = file();
+      return (await shareFile(name, text, mime, uti)) ? '' : t('This phone cannot share files.');
+    }, t('The file could not be made.'));
+  const shareDocument = () =>
+    shareFileOf(() => {
+      const items = phone.exportRows().items;
+      return data.project
+        ? [
+            `${fileName(data.title)}-project.json`,
+            projectJson(data.project, items),
+            'application/json',
+            'public.json',
+          ]
+        : [
+            `${fileName(data.title)}.json`,
+            designJson(data.design!, items),
+            'application/json',
+            'public.json',
+          ];
+    });
+  const shareDrawing = () =>
+    shareFileOf(() => [
+      `${fileName(data.title)}-front.svg`,
+      frontViewFile(
+        data.model,
+        data.materials,
+        pictureUrls(phone.exportRows().items, imageIdsOf([data.design!])),
+      ),
+      'image/svg+xml',
+      'public.svg-image',
+    ]);
+  const shareFusion = () =>
+    shareFileOf(() => [
+      `${fileName(data.title)}-fusion.py`,
+      exportFusionPython(data.design!, data.model),
+      'text/x-python',
+      'public.python-script',
+    ]);
   const noRegencyCode = regencyUnmapped(data.cutRows);
   const notCarried = regencyUncarried(data.cutRows);
   const solidLeftOut = regencySolidLeftOut(data.cutRows);
@@ -183,6 +226,30 @@ export default function PrintScreen({ design }: PlaceProps) {
       {!data.project && (
         <Text style={styles.note}>{t('Pick a saved project above to make the review pack.')}</Text>
       )}
+      <Text accessibilityRole="header" style={styles.head}>
+        {t('Files')}
+      </Text>
+      {/* The design and project files move the work to another device; errors do not hold them back, as on the web. */}
+      <Button
+        label={data.project ? t('Project file') : t('Design file')}
+        disabled={busy}
+        onPress={() => void shareDocument()}
+      />
+      {data.design && (
+        <>
+          <Button
+            label={t('Front view drawing')}
+            disabled={busy || data.blocked}
+            onPress={() => void shareDrawing()}
+          />
+          <Button
+            label={t('Fusion 360 script')}
+            disabled={busy || data.blocked}
+            onPress={() => void shareFusion()}
+          />
+          <Text style={styles.note}>{t('not yet tested in Fusion')}</Text>
+        </>
+      )}
       <View accessibilityLiveRegion="polite">
         {!!message && <Text style={styles.error}>{message}</Text>}
       </View>
@@ -193,6 +260,7 @@ export default function PrintScreen({ design }: PlaceProps) {
 const useStyles = themed((colours) =>
   StyleSheet.create({
     list: { padding: 16, gap: 10 },
+    head: { fontSize: 15, color: colours.muted },
     note: { fontSize: 12, color: colours.muted },
     error: { fontSize: 14, color: colours.error },
   }),

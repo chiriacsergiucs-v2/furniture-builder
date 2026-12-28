@@ -7,6 +7,7 @@ import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { phone } from './device';
 import type { Subject } from './outputData';
+import { sessionVersions } from './sessionVersions';
 import { themed } from './theme';
 
 export function useSubject(design: Design) {
@@ -18,10 +19,14 @@ export function useSubject(design: Design) {
     () => (project ? { kind: 'project', project } : { kind: 'piece', design }),
     [project, design],
   );
-  /** Saves a changed project and shows it. */
+  const [keep] = useState(() => sessionVersions(phone.saveProjectVersion));
+  /** Saves a changed project and shows it. False: it was saved, but its earlier version could not be kept. */
   const save = (next: Project) => {
+    const before = projects.find((p) => p.id === next.id);
+    const kept = !before || keep(before);
     phone.saveProject(next);
     setProjects(read());
+    return kept;
   };
   return { subject, projects, choose: setChosen, design, save };
 }

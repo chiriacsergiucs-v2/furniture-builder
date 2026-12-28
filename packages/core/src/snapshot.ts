@@ -3,6 +3,7 @@
  * panel drawn as its three visible faces in the board's colour. Pure and deterministic, so the catalog pictures are
  * made once before the app runs (`pnpm catalog:snapshots`) and shipped as files; nothing renders in the browser.
  */
+import { explode } from './explode';
 import { FRONT_ROLES } from './panelRoles';
 import { boxCentre, inPlaneAxes } from './geometry';
 import { aabbOf, area2, profileWorld, rotateAbout, type V3 } from './shape';
@@ -273,6 +274,9 @@ function tint(c: string, f: number): string {
 const DOOR_ROLES: ReadonlySet<string> = new Set(['door']);
 /** Fill opacity of a see-through front in a suggestion picture. */
 const CLEAR_FRONT = 0.28;
+/** The panels of an assembly step, and the fill opacity of the others. */
+const LIT = '#e8930c';
+const FADED = 0.3;
 
 /** An SVG string as an `<img src>` data URL. */
 export const svgDataUrl = (svg: string) =>
@@ -282,7 +286,8 @@ export const svgDataUrl = (svg: string) =>
  * SVG picture of a model, `size` px on its longer side. Empty models give an empty picture. `clearFronts`: doors and
  * drawer fronts are drawn see-through so the shelves, dividers and drawers behind them show (suggestion cards).
  * `hideDoors`: doors are left out and the picture is fitted to what remains, so every variant shows its inside (catalog
- * tiles); a model made only of doors keeps them.
+ * tiles); a model made only of doors keeps them. `lit`: these panels are drawn in the highlight colour and every other
+ * one faded (an assembly step).
  */
 export function snapshotSvg(
   model: FurnitureModel,
@@ -290,6 +295,7 @@ export function snapshotSvg(
   size = 240,
   clearFronts = false,
   hideDoors = false,
+  lit?: ReadonlySet<string>,
 ): string {
   const colour = new Map(materials.map((m) => [m.id, m.color]));
   const open = hideDoors ? model.panels.filter((p) => !DOOR_ROLES.has(p.role)) : model.panels;
@@ -317,15 +323,27 @@ export function snapshotSvg(
   for (const i of paintOrder(panels.map(aabbOf))) {
     const p = panels[i];
     const c = colour.get(p.materialId) ?? '#c8c4bb';
-    const edge = tint(c, 0.55);
+    const on = lit?.has(p.id);
+    const base = on ? LIT : c;
+    const edge = tint(base, 0.55);
     const clear = clearFronts && FRONT_ROLES.has(p.role);
+    const opacity = lit && !on ? FADED : clear ? CLEAR_FRONT : undefined;
     for (const fc of p.shape || p.box.yaw ? shapedFaces(p) : faces(p.box))
       out.push(
-        `<path d="M${fc.pts.map(pt).join('L')}Z" fill="${tint(c, fc.shade)}"${clear ? ` fill-opacity="${CLEAR_FRONT}"` : ''} stroke="${edge}"/>`,
+        `<path d="M${fc.pts.map(pt).join('L')}Z" fill="${tint(base, fc.shade)}"${opacity === undefined ? '' : ` fill-opacity="${opacity}"`} stroke="${edge}"/>`,
       );
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" stroke-width="0.5" stroke-linejoin="round">${out.join('')}</svg>\n`;
 }
+
+/** An assembly step's picture: the piece pushed apart (ADR-014) with the step's panels highlighted. */
+export const stepPictureSvg = (
+  model: FurnitureModel,
+  materials: Material[],
+  lit: ReadonlySet<string>,
+  size = 240,
+): string =>
+  snapshotSvg({ ...model, panels: explode([model.panels]) }, materials, size, false, false, lit);
 
 /**
  * A front view of a built model as SVG (ADR-143): each panel's width × height rectangle in its board's colour, back

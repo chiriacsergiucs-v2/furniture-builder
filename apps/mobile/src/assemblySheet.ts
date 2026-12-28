@@ -1,6 +1,6 @@
 // ADR-326: the assembly sheet (ADR-174) as one HTML page, following `PrintAssembly` in `src/ui/Assembly.tsx`: the
-// project's order of pieces (ADR-178), then each piece's front view and steps, in the print language (ADR-157). The
-// phone takes no step pictures. No screen code.
+// project's order of pieces (ADR-178), then each piece's front view and steps with a picture per step (ADR-206), in the
+// print language (ADR-157). No screen code.
 import {
   assemblySteps,
   boxTitle,
@@ -10,19 +10,24 @@ import {
   prepLines,
   projectAssemblyOrder,
   projectOrderPrint,
+  type ProjectStage,
   stepInstruction,
+  stepLitIds,
   stepTitle,
   type StepPart,
 } from '@furniture-builder/core/assembly';
 import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { escapeHtml as e } from '@furniture-builder/core/escapeHtml';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
+import { stepPictureSvg } from '@furniture-builder/core/snapshot';
 import type { Design, FurnitureModel, Material } from '@furniture-builder/core/types';
 import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/print';
 import type { OutputData } from './outputData';
 import { block, frontView, htmlPage, note } from './printPage';
 
-interface Piece {
+export interface Piece {
+  /** The project item whose steps these are; null for the open piece (ADR-207: where an edit goes). */
+  itemId: string | null;
   design: Design;
   model: FurnitureModel;
   materials: Material[];
@@ -30,12 +35,15 @@ interface Piece {
   times: number;
 }
 
-function piecesOf(data: OutputData): { pieces: Piece[]; order: string } {
+/** The pieces with their steps, linked copies once, and the project's order of pieces (ADR-178). */
+export function piecesOf(data: OutputData): { pieces: Piece[]; stages: ProjectStage[] } {
   const { project, design } = data;
   if (!project)
     return {
-      pieces: design ? [{ design, model: data.model, materials: data.materials, times: 1 }] : [],
-      order: '',
+      pieces: design
+        ? [{ itemId: null, design, model: data.model, materials: data.materials, times: 1 }]
+        : [],
+      stages: [],
     };
   const built = buildProjectModel(project);
   const pieces: Piece[] = [];
@@ -48,6 +56,7 @@ function piecesOf(data: OutputData): { pieces: Piece[]; order: string } {
       continue;
     }
     const piece = {
+      itemId: pc.item.id,
       design: pc.item.design,
       model: pc.model,
       materials: pc.item.design.materials,
@@ -56,13 +65,16 @@ function piecesOf(data: OutputData): { pieces: Piece[]; order: string } {
     if (link) linked.set(link, piece);
     pieces.push(piece);
   }
-  const stages = projectAssemblyOrder(project, built);
-  if (!stages.length) return { pieces, order: '' };
+  return { pieces, stages: projectAssemblyOrder(project, built) };
+}
+
+function orderBlock(stages: ProjectStage[]): string {
+  if (!stages.length) return '';
   const sheet = projectOrderPrint(stages);
   const items = sheet.stages.map(
     (s) => `<li><strong>${e(s.title)}</strong>: ${e(s.lines.join(', '))}</li>`,
   );
-  return { pieces, order: block(sheet.heading, `<ol>${items.join('')}</ol>`) };
+  return block(sheet.heading, `<ol>${items.join('')}</ol>`);
 }
 
 const lines = (list: string[]) => list.map((x) => `<div>${e(x)}</div>`).join('');
@@ -73,7 +85,7 @@ export function assemblySheetHtml(data: OutputData, now = new Date()): string | 
   const mm = pt('mm');
   const row = (p: StepPart) =>
     `${p.quantity} × ${partName(p.label, 'print')} — ${p.size[0]} × ${p.size[1]} × ${p.size[2]} ${mm}`;
-  const { pieces, order } = piecesOf(data);
+  const { pieces, stages } = piecesOf(data);
   const sections = [
     `<header><h1>${e(data.title)}</h1><p>${e(
       `${pt('Fișă de asamblare')}${data.project ? ` · ${pt('proiect')}` : ''} · ${now.toLocaleDateString(PRINT_DATE_LOCALE[getPrintLang()])}`,
@@ -82,7 +94,7 @@ export function assemblySheetHtml(data: OutputData, now = new Date()): string | 
         'Îndrumare: ordinea rezultă din pozițiile pieselor; îmbinările, elementele de fixare și găurirea sunt alegerea dumneavoastră.',
       ),
     )}</header>`,
-    order,
+    orderBlock(stages),
   ];
   for (const piece of pieces) {
     const rows = assemblySteps(piece.model, piece.design.assembly).map((s) => {
@@ -98,7 +110,11 @@ export function assemblySheetHtml(data: OutputData, now = new Date()): string | 
         ...fastenerLines(s, data.fasteners.choices, 'print'),
         ...s.hardware.map((h) => hardwareLine(h, 'print')),
       ];
-      return `<tr><td><strong>${e(`${s.n}. ${stepTitle(s, 'print')}`)}</strong><div class="do">${e(stepInstruction(s, 'print'))}</div></td><td>${parts.join('')}</td><td>${lines(fixings)}</td></tr>`;
+      const lit = stepLitIds(s);
+      const picture = lit.length
+        ? `<div class="pic">${stepPictureSvg(piece.model, piece.materials, new Set(lit), 400)}</div>`
+        : '';
+      return `<tr><td><strong>${e(`${s.n}. ${stepTitle(s, 'print')}`)}</strong><div class="do">${e(stepInstruction(s, 'print'))}</div>${picture}</td><td>${parts.join('')}</td><td>${lines(fixings)}</td></tr>`;
     });
     const head = [pt('Pas'), pt('Părți'), pt('Îmbinări și feronerie')]
       .map((h) => `<th>${e(h)}</th>`)

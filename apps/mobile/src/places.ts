@@ -34,6 +34,11 @@ export const PLACES: Place[] = [
   { id: 'wizard', title: () => t('New piece'), Screen: lazy(() => import('./Wizard')) },
   { id: 'catalog', title: () => t('Catalog'), Screen: lazy(() => import('./CatalogScreen')) },
   {
+    id: 'parts',
+    title: () => t('Parts and assembly'),
+    Screen: lazy(() => import('./PartsScreen')),
+  },
+  {
     id: 'print',
     title: () => t('Print and parts CSV'),
     Screen: lazy(() => import('./PrintScreen')),
