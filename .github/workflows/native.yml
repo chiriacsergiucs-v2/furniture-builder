@@ -75,6 +75,10 @@ jobs:
             [ "$i" = 200 ] && { echo 'The emulator did not start in time:'; tail -40 emulator.log; exit 1; }
             sleep 2
           done
+          # A slow runner makes the system image report its own processes as not responding, and that dialog covers
+          # the app. Crashes are still in logcat.
+          adb shell settings put global hide_error_dialogs 1
+          sleep 60
           app=io.github.chiriacsergiucsv2.furniturebuilder.mobile
           adb install apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           adb logcat -c
