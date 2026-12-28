@@ -1,7 +1,7 @@
 import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { buildModel } from '@furniture-builder/core/build';
+import { buildModel, hasErrors } from '@furniture-builder/core/build';
 import {
   boardBandText,
   cutlist,
@@ -11,11 +11,16 @@ import {
 import { applyOwned } from '@furniture-builder/core/owned';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
-import { projectCutlist, projectHardware } from '@furniture-builder/core/projectProfiles';
-import type { Design, FurnitureModel, HardwareItem } from '@furniture-builder/core/types';
+import {
+  projectCutlist,
+  projectHardware,
+  projectNestingJobs,
+} from '@furniture-builder/core/projectProfiles';
+import type { Design, FurnitureModel, HardwareItem, Material } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
 import { Sheets } from './Sheets';
+import { sheetInput } from './sheetLayouts';
 import { themed } from './theme';
 
 /** One row as one sentence, with units, for a screen reader. */
@@ -40,9 +45,16 @@ export function CutList({ design }: { design: Design }) {
   const model = useMemo(() => buildModel(design), [design]);
   const rows = useMemo(() => cutlist(model, design.materials), [model, design.materials]);
   const hardware = useMemo(() => hardwareSummary(model), [model]);
+  const layout = useMemo(
+    () => ({
+      input: hasErrors(model) ? undefined : sheetInput(design, model),
+      materials: design.materials,
+    }),
+    [design, model],
+  );
   return (
     <Lists
-      design={design}
+      layout={layout}
       model={model}
       rows={rows}
       hardware={hardware}
@@ -60,8 +72,15 @@ export function ProjectCutList({ project }: { project: Project }) {
       project.ownedParts,
       built.materials,
     );
+    const model = { ...built.model, diagnostics: built.diagnostics };
     return {
-      model: { ...built.model, diagnostics: built.diagnostics },
+      model,
+      layout: {
+        input: hasErrors(model)
+          ? undefined
+          : { jobs: projectNestingJobs(project, cut, built.materials), rows: cut },
+        materials: built.materials,
+      },
       rows: cut,
       hardware: projectHardware(project, built),
       owned: owned.reduce((n, e) => n + e.owned, 0),
@@ -76,15 +95,15 @@ export function ProjectCutList({ project }: { project: Project }) {
 }
 
 function Lists({
-  design,
+  layout,
   model,
   rows,
   hardware,
   blockedText,
   owned = 0,
 }: {
-  /** The piece whose sheets are laid out; a project has no Sheets view yet. */
-  design?: Design;
+  /** What the Sheets view lays out. */
+  layout: { input: ReturnType<typeof sheetInput> | undefined; materials: Material[] };
   model: FurnitureModel;
   rows: CutRow[];
   hardware: HardwareItem[];
@@ -104,9 +123,7 @@ function Lists({
           on={list === 'hardware'}
           onPress={() => setList('hardware')}
         />
-        {design && (
-          <Button label={t('Sheets')} on={list === 'sheets'} onPress={() => setList('sheets')} />
-        )}
+        <Button label={t('Sheets')} on={list === 'sheets'} onPress={() => setList('sheets')} />
       </View>
       {blocked && (
         <Text accessibilityRole="alert" style={styles.blocked}>
@@ -122,7 +139,7 @@ function Lists({
       )}
     </View>
   );
-  if (list === 'sheets' && design) return <Sheets design={design} model={model} header={top} />;
+  if (list === 'sheets') return <Sheets {...layout} header={top} />;
   if (list === 'hardware')
     return (
       <FlatList

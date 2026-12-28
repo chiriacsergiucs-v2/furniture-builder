@@ -1,10 +1,11 @@
 // ADR-326: what is saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this app
 // cannot read is counted and left as it is, never deleted (ADR-012). Deleting moves the row to Recently deleted, as in
 // the web app (ADR-305). No screen code and no phone module, so the root tests can cover it; `device.ts` opens it.
-import { decodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
+import { decodeRow, encodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
 import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
+import type { PriceEntry } from '@furniture-builder/core/prices';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { validateProject } from '@furniture-builder/core/projectValidate';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
@@ -371,6 +372,71 @@ export function createLibrary(open: () => Db) {
         return parseLang(row?.value);
       } catch {
         return 'en';
+      }
+    },
+
+    /** A setting of this phone; undefined when it is not stored or cannot be read. */
+    setting(key: string): string | undefined {
+      try {
+        return database().getAllSync<{ value: string }>(
+          'SELECT value FROM settings WHERE key = ?',
+          key,
+        )[0]?.value;
+      } catch {
+        return undefined;
+      }
+    },
+
+    saveSetting(key: string, value: string): boolean {
+      try {
+        database().runSync(
+          'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+          key,
+          value,
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** The stored price and fastener rows, as text (`readPriceRows`). */
+    priceRows(): string[] {
+      try {
+        return database()
+          .getAllSync<{ doc: string }>('SELECT doc FROM backup_items WHERE tbl = ?', 'prices')
+          .map((r) => r.doc);
+      } catch {
+        return [];
+      }
+    },
+
+    /** The person's own edit, so the row of the same id is replaced; all or none. */
+    savePrices(entries: PriceEntry[]): boolean {
+      try {
+        const db = database();
+        db.withTransactionSync(() => {
+          for (const e of entries)
+            db.runSync(
+              'INSERT OR REPLACE INTO backup_items (tbl, key, doc) VALUES (?, ?, ?)',
+              'prices',
+              e.id,
+              encodeRow(e),
+            );
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Only when the person empties a price. */
+    removePrice(id: string): boolean {
+      try {
+        database().runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', 'prices', id);
+        return true;
+      } catch {
+        return false;
       }
     },
 
