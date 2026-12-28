@@ -77,10 +77,11 @@ export interface Design {
    * (`roleMaterials`, ADR-163); 7 adds a corner's mount (ADR-177); 8 adds an edge band per part role and per part
    * (`roleBands`, `partBands`, ADR-188); 9 adds the user's assembly steps and the lounger and daybed ends (ADR-207),
    * a split's `remainderFirst` (ADR-205), and the piece's own variables and bindings and an origin's rooms (ADR-210);
-   * 13 adds merged assembly steps (ADR-300); 15 adds a board's leftover pieces (ADR-302). Older files are upgraded in memory on load.
+   * 13 adds merged assembly steps (ADR-300); 15 adds a board's leftover pieces (ADR-302); 20 adds a back oversize (ADR-327) and mount 'wall-fixed'
+   * (ADR-328). Older files are upgraded in memory on load.
    */
   schemaVersion:
-    1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
+    1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
   id: string;
   name: string;
   createdAt: string;

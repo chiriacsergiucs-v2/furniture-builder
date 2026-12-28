@@ -80,5 +80,6 @@ export function projectBands(
     for (const b of Object.values(d.partBands ?? {})) put(b);
   }
   for (const rp of project?.runParts ?? []) put(rp.material.band);
+  for (const c of project?.common ?? []) put(c.band);
   return [...out.values()];
 }

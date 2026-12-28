@@ -4,11 +4,12 @@
  * kept; the common panel takes the leftmost member's top (bottom) board. A link that no longer fits is not built and
  * warned about, and the members get their own panels back.
  */
+import { offFloor } from './mount';
 import { t, tr } from '@furniture-builder/i18n';
 import { bounds2, footprint, isRect, rectOf, sharedLength, unionOutline, type Pt } from './outline';
 import { placeItem } from './projectPlace';
 import { type CommonPanel, type Project } from './projectDoc';
-import type { Design, Diagnostic, Face, Panel } from './types';
+import type { Design, Diagnostic, EdgeBand, Face, Panel } from './types';
 
 type CommonKind = CommonPanel['kind'];
 
@@ -92,7 +93,7 @@ const plinthOf = (d: Design): number | null => {
   const p = d.product;
   // A hung cabinet or corner (ADR-177) has no plinth, whatever its stored plinth height.
   if (p.kind === 'cabinet' || p.kind === 'corner')
-    return p.params.mount === 'wall' ? 0 : p.params.plinthHeight;
+    return offFloor(p.params.mount) ? 0 : p.params.plinthHeight;
   return null;
 };
 const backOf = (d: Design): string | null => {
@@ -377,6 +378,7 @@ export function commonPanels(
         thicknessAxis: 'y',
         grainAxis: first.p.grainAxis,
         banded,
+        ...(c.band ? { band: c.band } : {}),
         ...(isRect(outline)
           ? {}
           : {
@@ -389,4 +391,17 @@ export function commonPanels(
     }
   }
   return out;
+}
+
+/** The project with a common panel's own edge band set, or cleared with no band (ADR-329). */
+export function withCommonBand(project: Project, commonId: string, band?: EdgeBand): Project {
+  return {
+    ...project,
+    common: project.common?.map((c) => {
+      if (c.id !== commonId) return c;
+      const { band: _was, ...rest } = c;
+      void _was;
+      return band ? { ...rest, band } : rest;
+    }),
+  };
 }

@@ -2,7 +2,7 @@ import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { boardChoices, projectBands } from '@furniture-builder/core/boards';
 import { bandKey } from '@furniture-builder/core/cutlist';
-import { partRows } from '@furniture-builder/core/partRows';
+import { commonPartRows, partRows } from '@furniture-builder/core/partRows';
 import {
   itemRoles,
   materialTargets,
@@ -106,6 +106,7 @@ export function MaterialFields() {
   const highlight = useDesign((s) => s.highlight);
   const apply = useDesign((s) => s.applyMaterial);
   const clearPart = useDesign((s) => s.clearPartBoard);
+  const setCommonBand = useDesign((s) => s.setCommonBand);
   const inProject = !!project && !editingItemId;
   const itemId = inProject ? selectedItemId : null;
   const item = inProject ? project.items.find((i) => i.id === itemId) : null;
@@ -117,6 +118,7 @@ export function MaterialFields() {
   // The part selected in the parts list or 3D view is preset when the dialog opens (project ids carry the item id).
   const [partId, setPartId] = useState(() => {
     const h = highlight[0] ?? '';
+    if (h.startsWith('common:')) return h.split('/')[0];
     return itemId && h.startsWith(`${itemId}:`) ? h.slice(itemId.length + 1) : h;
   });
   const [boardKey, setBoardKey] = useState('');
@@ -187,7 +189,10 @@ export function MaterialFields() {
   }, [scope, available]);
   const parts = useMemo(() => {
     const own = target ? partRows(target) : [];
-    if (!inProject || !itemId) return own;
+    if (!inProject) return own;
+    // Common tops and bottoms (ADR-329) follow; they belong to the project, not to one item.
+    const commons = commonPartRows(project);
+    if (!itemId) return [...own, ...commons];
     // The item's run parts follow its own parts in the Part list.
     const runs = runPartsOf(project, new Set([itemId])).map((rp) => ({
       id: `run:${rp.id}`,
@@ -198,9 +203,10 @@ export function MaterialFields() {
       materialId: '',
       material: rp.material,
     }));
-    return [...own, ...runs];
+    return [...own, ...runs, ...commons];
   }, [target, inProject, project, itemId]);
   const part = parts.find((p) => p.id === partId) ?? parts[0];
+  const common = scope === 'part' && part && 'common' in part ? part.common : undefined;
   // Part boards whose part the piece no longer builds (ADR-151): kept and warned about until cleared here.
   const lost = useMemo(
     () => Object.keys(target?.partMaterials ?? {}).filter((id) => !parts.some((p) => p.id === id)),
@@ -293,17 +299,23 @@ export function MaterialFields() {
     setSellerBoard((b) => (b && b.product?.id === picked.product?.id ? { ...b, ...r } : b));
     setSellerNote(null);
   };
-  const needsItem = scope !== 'project' && inProject && !item;
+  const needsItem = scope !== 'project' && inProject && !item && !common;
   const canApply =
     !!chosen &&
     !sellerNote?.busy &&
     band !== null &&
     !needsItem &&
     (scope === 'part' ? !!part : roles.length > 0) &&
-    (targets.length > 0 || reachedRuns.length > 0);
+    (common ? !!band : targets.length > 0 || reachedRuns.length > 0);
 
   const go = () => {
     if (!chosen) return;
+    if (common) {
+      if (!band) return;
+      setCommonBand(common.id, band);
+      setMsg(t('{part}: edge band set.', { part: tr(part.label.split(' — ')[0]) }));
+      return;
+    }
     const id = inProject ? (itemId ?? project.items[0]?.id ?? null) : null;
     const r = apply(
       id,
@@ -476,6 +488,23 @@ export function MaterialFields() {
           </button>
         </p>
       )}
+      {common && (
+        <p className="hint">{t("Its board is the leftmost item's; only its edge band is set here.")}</p>
+      )}
+      {common?.band && (
+        <p className="hint">
+          <button
+            type="button"
+            className="btn outline sm"
+            onClick={() => {
+              setCommonBand(common.id);
+              setMsg(null);
+            }}
+          >
+            {t("Use the board's band again")}
+          </button>
+        </p>
+      )}
       {/* Parts the piece no longer builds: no internal id is shown (ADR-255). */}
       {scope === 'part' &&
         lost.map((id, i) => (
@@ -543,6 +572,8 @@ export function MaterialFields() {
           {t('Replace parts with their own board too')}
         </label>
       )}
+      {!common && (
+        <>
       <Select
         label={t('Board')}
         value={chosenKey}
@@ -579,6 +610,8 @@ export function MaterialFields() {
             }}
           />
         </div>
+      )}
+        </>
       )}
       <Select
         label={t('Edge band')}

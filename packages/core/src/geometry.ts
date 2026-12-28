@@ -230,8 +230,8 @@ export function cutDimensions(p: Panel, materialHasGrain: boolean) {
     else edgesW++;
   }
   return {
-    length: sizeOn(p.box, lengthAxis),
-    width: sizeOn(p.box, widthAxis),
+    length: sizeOn(p.box, lengthAxis) + (p.oversize ?? 0),
+    width: sizeOn(p.box, widthAxis) + (p.oversize ?? 0),
     thickness: sizeOn(p.box, p.thicknessAxis),
     edgesL,
     edgesW,

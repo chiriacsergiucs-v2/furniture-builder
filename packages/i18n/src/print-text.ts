@@ -128,6 +128,9 @@ export const PRINT_RU = {
   'Set balama de colț (leagă cele două uși)': 'Комплект угловой петли (соединяет две дверцы)',
   'verificați setul și balamalele înlocuite în fișa tehnică':
     'сверьте комплект и заменяемые петли с техпаспортом',
+  'Ancorare prin placarea peretelui: la alegere': 'Крепление через стеновую панель: на выбор',
+  'alegeți prinderile, câte și unde, după placare și peretele din spate (orientativ)':
+    'выберите крепёж, его количество и места по стеновой панели и стене за ней (ориентировочно)',
   'Prindere anti-răsturnare în perete': 'Крепление к стене от опрокидывания',
   'Prindere panou de închidere: la alegere': 'Крепление глухой панели: на выбор',
   'alegeți dibluri de lemn, șuruburi sau adeziv': 'выберите шканты, шурупы или клей',
@@ -777,6 +780,9 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'Set balama de colț (leagă cele două uși)': 'Corner hinge set (joins the two doors)',
   'verificați setul și balamalele înlocuite în fișa tehnică':
     'check the set and the hinges it replaces in the data sheet',
+  'Ancorare prin placarea peretelui: la alegere': 'Fixing through the wall cover: choose',
+  'alegeți prinderile, câte și unde, după placare și peretele din spate (orientativ)':
+    'choose the fixings, how many and where, for the wall cover and the wall behind it (guidance)',
   'Prindere anti-răsturnare în perete': 'Anti-tip wall fixing',
   'Prindere panou de închidere: la alegere': 'Infill fixing: choose',
   'alegeți dibluri de lemn, șuruburi sau adeziv': 'choose dowels, screws or glue',

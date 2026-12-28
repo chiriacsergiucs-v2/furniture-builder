@@ -1,4 +1,5 @@
 // ADR-326: the settings of one kind of piece (web Inspector): where it stands, drawers and runners, desk, corner unit.
+import { offFloor, type UnitMount } from '@furniture-builder/core/mount';
 import { DEFAULT_MOUNT_HEIGHT } from '@furniture-builder/core/design';
 import type { CornerParams, Design, DeskSupport } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
@@ -29,16 +30,17 @@ export function Mounting({ design, round, apply }: Props) {
   const bound = design.bindings?.some((b) => b.target === 'mountHeight');
   return (
     <>
-      <Choice<'floor' | 'wall'>
+      <Choice<UnitMount>
         label={t('Stands on')}
         value={mount}
         options={[
           { value: 'floor', label: t('The floor') },
           { value: 'wall', label: t('Wall brackets') },
+          { value: 'wall-fixed', label: t('Anchored to a wall cover') },
         ]}
         onChange={(v) => apply(setMount(design, v))}
       />
-      {mount === 'wall' &&
+      {offFloor(mount) &&
         (bound ? (
           <Note>
             {t('The height above the floor follows a variable. Change it in the web app.')}
@@ -271,7 +273,7 @@ export function CornerSettings({ design, round, apply }: Props) {
         ]}
         onChange={(back) => apply(patchCorner(design, { back }))}
       />
-      {p.mount !== 'wall' && (
+      {!offFloor(p.mount) && (
         <Mm
           {...field}
           label={t('Plinth height')}

@@ -1,4 +1,5 @@
 /** The products a design builds (G-548, ADR-306): cabinets and their spaces, desks, corners, panels, frames, panel sets. */
+import type { UnitMount } from './mount';
 import type { Mm } from './kernelTypes';
 
 /** Size of one part of a split: fixed millimetres or a share of the remainder. */
@@ -160,8 +161,11 @@ export interface CabinetParams {
   width: Mm;
   height: Mm;
   depth: Mm;
-  /** Wall cabinets hang on brackets: no plinth, hanging hardware scheduled (ADR-025). Absent = floor. */
-  mount?: 'floor' | 'wall';
+  /**
+   * Wall cabinets hang on brackets: no plinth, hanging hardware scheduled (ADR-025). 'wall-fixed' (ADR-328,
+   * schemaVersion 20): anchored to a wall cover, no brackets or rail. Absent = floor.
+   */
+  mount?: UnitMount;
   /** Height of the cabinet's underside above the floor when wall-mounted (position only). */
   mountHeight?: Mm;
   bodyMaterialId: string;
@@ -192,6 +196,11 @@ export interface CabinetParams {
   twoFaced?: true;
   /** Distance of an inset back from the rear edge of the carcass. */
   backInset: Mm;
+  /**
+   * An applied back is cut this much larger on its width and its height (ADR-327, schemaVersion 20). The drawn panel
+   * keeps the carcass size. Absent = 0.
+   */
+  backOversize?: Mm;
   plinthHeight: Mm;
   plinthSetback: Mm;
   /** Gap between adjacent fronts; outer reveal is half of it (overlay) or the full gap (inset). */
@@ -256,7 +265,7 @@ export interface CornerParams {
    * 'wall': hung on the wall (ADR-177, schemaVersion 7): no plinth, and one hardware line asking the user to choose
    * the hanging brackets (none are scheduled automatically). Absent = floor.
    */
-  mount?: 'floor' | 'wall';
+  mount?: UnitMount;
   /** Height of the unit's underside above the floor when wall-mounted (position only). */
   mountHeight?: Mm;
   bodyMaterialId: string;

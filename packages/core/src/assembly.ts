@@ -225,7 +225,12 @@ onLang(() => {
 /** Fronts that are hung and adjusted at the end (ADR-185). */
 const HUNG = new Set<PanelRole>(['door', 'drawer-front']);
 /** Hanging hardware: what a wall piece hangs on. */
-const HANGING = new Set<HardwareKind>(['wall-bracket', 'wall-rail', 'wall-hanging']);
+const HANGING = new Set<HardwareKind>([
+  'wall-bracket',
+  'wall-rail',
+  'wall-hanging',
+  'wall-cover-fixing',
+]);
 
 /** Hardware kinds by the step that fits them; the rest goes to "Hanging and fixing". */
 const HW_STEP: Partial<Record<HardwareKind, StepId>> = {

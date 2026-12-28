@@ -4,6 +4,7 @@
  * every following piece and no other. Pieces stay full copies (ADR-022): following is read from their values, so a
  * piece edited on its own simply stops following, and "Follow project" puts the project's value back.
  */
+import { offFloor } from './mount';
 import { t } from '@furniture-builder/i18n';
 import { newId } from './design';
 import { roleBoard } from './finish';
@@ -89,7 +90,7 @@ function settingOf(d: Design, key: SettingKey): unknown {
     case 'frontStyle':
       return p.kind === 'cabinet' ? (p.params.frontStyle ?? 'overlay') : undefined;
     case 'plinthHeight':
-      return (p.kind === 'cabinet' || p.kind === 'corner') && p.params.mount !== 'wall'
+      return (p.kind === 'cabinet' || p.kind === 'corner') && !offFloor(p.params.mount)
         ? p.params.plinthHeight
         : undefined;
     case 'railGap':

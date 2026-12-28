@@ -1310,7 +1310,8 @@ export const useDesign = create<State>((rawSet, get) => {
       // Open both sides is a schemaVersion 11 field (ADR-292).
       const mounted =
         (kind === 'corner' && ('mount' in patch || 'mountHeight' in patch)) ||
-        (kind === 'cabinet' && 'twoFaced' in patch);
+        (kind === 'cabinet' && ('twoFaced' in patch || 'backOversize' in patch)) ||
+        ('mount' in patch && patch.mount === 'wall-fixed');
       const next: Design = {
         ...d,
         schemaVersion: mounted ? SCHEMA_VERSION : d.schemaVersion,

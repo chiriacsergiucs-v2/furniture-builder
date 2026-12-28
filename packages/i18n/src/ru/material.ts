@@ -207,4 +207,10 @@ export const ru_material = {
     'Не в ряду: выберите два или больше изделий, чтобы получить группу',
   'No pieces yet. Add a piece to choose its board.':
     'Изделий пока нет. Добавьте изделие, чтобы выбрать плиту.',
+  '{part}: edge band set.':
+    '{part}: кромка задана.',
+  "Its board is the leftmost item's; only its edge band is set here.":
+    'Плита берётся от крайнего левого изделия; здесь задаётся только кромка.',
+  "Use the board's band again":
+    'Вернуть кромку плиты',
 } as const;

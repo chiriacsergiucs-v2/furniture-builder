@@ -56,6 +56,7 @@ const LABEL: Partial<Record<keyof CabinetParams, string>> = {
   bottom: tx('bottom joint'),
   back: tx('back'),
   backInset: tx('back inset'),
+  backOversize: tx('back oversize'),
   plinthHeight: tx('plinth height'),
   plinthSetback: tx('plinth setback'),
   frontGap: tx('front gap'),

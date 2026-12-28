@@ -10,6 +10,7 @@
  * G-421 adds a desk's drawer unit, whose outer side is left out in the same way, and both wing ends of an L-shape, so a
  * row may run round the corner. Diagonal corners are refused.
  */
+import { offFloor } from './mount';
 import { t, tr } from '@furniture-builder/i18n';
 import type { CommonBuild } from './common';
 import { placeItem, widthAxis } from './projectPlace';
@@ -76,7 +77,7 @@ function memberOf(it: ProjectItem): Member | string {
       kind: 'cabinet',
       height: q.height,
       depth: q.depth,
-      plinth: q.mount === 'wall' ? 0 : q.plinthHeight,
+      plinth: offFloor(q.mount) ? 0 : q.plinthHeight,
       back: q.back,
       bodyMaterialId: q.bodyMaterialId,
     };
@@ -89,7 +90,7 @@ function memberOf(it: ProjectItem): Member | string {
       kind: 'corner',
       height: q.height,
       depth: q.depth,
-      plinth: q.mount === 'wall' ? 0 : q.plinthHeight,
+      plinth: offFloor(q.mount) ? 0 : q.plinthHeight,
       back: q.back,
       bodyMaterialId: q.bodyMaterialId,
       ...(q.variant === 'blind' ? { blindAt: q.side } : {}),

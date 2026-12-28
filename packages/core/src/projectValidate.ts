@@ -38,6 +38,7 @@ import {
   KITCHEN_SINCE,
   LEFTOVERS_SINCE,
   RAIL_GAP_SINCE,
+  COMMON_BAND_SINCE,
   LINKS_SINCE,
   LOCKS_SINCE,
   MAX_LEFTOVER_BOARDS,
@@ -552,6 +553,13 @@ export function validateProject(p: unknown): string[] {
         ) {
           errs.push(t('Invalid common top or bottom'));
           continue;
+        }
+        if (c.band !== undefined) {
+          if ((p.schemaVersion as number) < COMMON_BAND_SINCE)
+            errs.push(
+              t('A common panel band needs project schemaVersion {v}', { v: COMMON_BAND_SINCE }),
+            );
+          if (bandProblems(c.band).length) errs.push(t('Invalid common top or bottom'));
         }
         seen.add(c.id);
         for (const x of c.itemIds) inKind[c.kind as 'top' | 'bottom'].add(x as string);

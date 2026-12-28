@@ -386,3 +386,6 @@ The **last column is the status**: the `ship-adr` skill rewrites it to
 | [ADR-324](../adr-done/ADR-324-templates-keep-worktop-edges-groups-run-products.md) | Project templates keep worktop edges, groups and run-part products | ADR-011, ADR-060, ADR-073, ADR-097, ADR-123, ADR-206, ADR-209, ADR-210, ADR-307, ADR-323 | ✅ Implemented |
 | [ADR-325](ADR-325-share-links-carry-board-pictures.md) | Share links carry board pictures | ADR-126, ADR-128, ADR-132, ADR-138 | Pending |
 | [ADR-326](ADR-326-native-ios-and-android-app-with-its-own-ui.md) | Native iOS and Android app with its own UI | ADR-002, ADR-011, ADR-012, ADR-279 | Pending |
+| [ADR-327](ADR-327-applied-back-oversize.md) | Cut an applied back larger than the carcass | ADR-011 | Pending |
+| [ADR-328](ADR-328-wall-unit-anchored-to-a-wall-cover.md) | Mount a wall unit anchored to a wall cover | ADR-011, ADR-177 | Pending |
+| [ADR-329](ADR-329-common-panel-edge-band.md) | Give a common top or bottom its own edge band | ADR-011, ADR-165, ADR-188 | Pending |

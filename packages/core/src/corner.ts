@@ -1,4 +1,6 @@
 import type { DiagnosticCode } from './diagnosticCodes';
+import { offFloor } from './mount';
+import { wallCoverFixing } from './wallCover';
 import { t as tx } from '@furniture-builder/i18n';
 import {
   attachHandle,
@@ -34,7 +36,7 @@ import type {
 const lo = halfLo;
 
 /** A hung corner (ADR-177) has no plinth; its stored plinth height is kept for when it stands again. */
-const plinthOf = (p: CornerParams) => (p.mount === 'wall' ? 0 : p.plinthHeight);
+const plinthOf = (p: CornerParams) => (offFloor(p.mount) ? 0 : p.plinthHeight);
 
 function carcass(
   p: CornerParams,
@@ -456,6 +458,7 @@ export function buildCorner(
   taken?: readonly Mm[],
 ): PartialModel {
   const out = buildCornerUnit(p, id, materials, keepRight, taken);
+  if (p.mount === 'wall-fixed') out.hardware.push(wallCoverFixing(id));
   if (p.mount === 'wall')
     out.hardware.push({
       nodeId: id,

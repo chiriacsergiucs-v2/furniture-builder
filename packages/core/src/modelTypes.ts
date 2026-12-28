@@ -68,6 +68,8 @@ export interface Panel {
   handleHoles?: { at: [Mm, Mm][]; diameter: Mm };
   /** Shaped part (ADR-040): `box` stays the whole-mm cut blank; absent = a plain box. */
   shape?: PanelShape;
+  /** Cut this much larger than `box` along both in-plane sizes (ADR-327: a nailed-on back). Generated, never saved. */
+  oversize?: Mm;
   /** The edge band chosen for this part or its role (ADR-188); absent = its board's band. */
   band?: EdgeBand;
   /**
@@ -130,6 +132,8 @@ export type HardwareKind =
   | 'wall-rail'
   /** ADR-177: a hung corner unit's hanging brackets, chosen by the user (no count or size scheduled). */
   | 'wall-hanging'
+  /** ADR-328: a unit anchored to a wall cover; the fixing is the user's choice. */
+  | 'wall-cover-fixing'
   | 'corner-hinge'
   /** ADR-035 anti-tip fixing, ADR-036 appliance and front fixing, ADR-037 sliding track and flap stay, ADR-038/039 purchased items. */
   | 'wall-fixing'

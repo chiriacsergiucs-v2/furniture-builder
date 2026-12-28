@@ -885,4 +885,24 @@ export const ru_core2 = {
   ', at {at} mm from bottom edge': ', на высоте {at} мм от нижнего края',
   ', at {at} mm from bottom edge, every {pitch} mm':
     ', на высоте {at} мм от нижнего края, шаг {pitch} мм',
+  'The back oversize must be a whole number of mm from 0 to {n}.':
+    'Припуск задней стенки должен быть целым числом мм от 0 до {n}.',
+  'The back oversize must be a whole number of mm from 0 to {n}':
+    'Припуск задней стенки должен быть целым числом мм от 0 до {n}',
+  'A back oversize needs schemaVersion 20':
+    'Для припуска задней стенки нужна schemaVersion 20',
+  'Anchoring to a wall cover needs schemaVersion 20':
+    'Для крепления к стеновой панели нужна schemaVersion 20',
+  'A common panel band needs project schemaVersion {v}':
+    'Для кромки общей детали нужна schemaVersion проекта {v}',
+  'back oversize':
+    'припуск задней стенки',
+  'Back cut larger by':
+    'Припуск задней стенки',
+  'Added to the cut width and height; the drawing keeps the cabinet size.':
+    'Добавляется к ширине и высоте распила; на чертеже размер шкафа не меняется.',
+  'Anchored to a wall cover':
+    'Крепление к стеновой панели',
+  'Position only; the hardware list asks you to choose the fixing.':
+    'Только положение; в списке фурнитуры нужно выбрать крепёж.',
 } satisfies Record<string, string>;

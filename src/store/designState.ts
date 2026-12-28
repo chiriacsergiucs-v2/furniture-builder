@@ -470,6 +470,8 @@ export interface State {
     board: Material,
     scope: FinishScope,
   ) => { applied: string[]; skipped: string[] };
+  /** A common panel's own edge band (ADR-329); no band goes back to its board's. */
+  setCommonBand: (commonId: string, band?: EdgeBand) => void;
   /**
    * One Material control (ADR-163): `board` on `roles` of the selected item, its group or the whole project (a
    * project), or of the open piece (`id` null); scope Part puts it on one generated part. One undo step.

@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { DEFAULT_MOUNT_HEIGHT } from '@furniture-builder/core/design';
 import { t } from '@furniture-builder/i18n';
 import type { Mm } from '@furniture-builder/core/types';
+import { offFloor, type UnitMount } from '@furniture-builder/core/mount';
 import { MmField, Segmented } from './controls';
 
 interface Mounting {
-  mount: 'floor' | 'wall';
+  mount: UnitMount;
   mountHeight?: Mm;
   back?: 'inset';
   backInset?: Mm;
@@ -21,7 +22,7 @@ export function StandsOn({
   disabled,
   trailing,
 }: {
-  mount: 'floor' | 'wall' | undefined;
+  mount: UnitMount | undefined;
   mountHeight: Mm | undefined;
   railGap: Mm;
   hint: string;
@@ -31,12 +32,13 @@ export function StandsOn({
 }) {
   return (
     <>
-      <Segmented<'floor' | 'wall'>
+      <Segmented<UnitMount>
         label={t('Stands on')}
         value={mount ?? 'floor'}
         options={[
           { value: 'floor', label: t('The floor') },
           { value: 'wall', label: t('Wall brackets') },
+          { value: 'wall-fixed', label: t('Anchored to a wall cover') },
         ]}
         onChange={(v) =>
           // Wall brackets hang the piece on the rail with its back set in by the rail gap (ADR-318).
@@ -48,11 +50,13 @@ export function StandsOn({
                   back: 'inset',
                   backInset: railGap,
                 }
-              : { mount: v },
+              : v === 'wall-fixed'
+                ? { mount: v, mountHeight: mountHeight ?? DEFAULT_MOUNT_HEIGHT }
+                : { mount: v },
           )
         }
       />
-      {mount === 'wall' && (
+      {offFloor(mount) && (
         <MmField
           label={t('Underside above the floor')}
           value={mountHeight ?? DEFAULT_MOUNT_HEIGHT}
@@ -60,7 +64,11 @@ export function StandsOn({
           max={2500}
           onChange={(v) => onChange({ mountHeight: v })}
           disabled={disabled}
-          hint={hint}
+          hint={
+            mount === 'wall-fixed'
+              ? t('Position only; the hardware list asks you to choose the fixing.')
+              : hint
+          }
           trailing={trailing}
         />
       )}

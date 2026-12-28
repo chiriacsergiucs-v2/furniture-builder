@@ -33,6 +33,7 @@ export const DIAGNOSTIC_CODES = [
   'arms-need-back',
   'back-height',
   'back-inset',
+  'back-oversize',
   'back-slats-crowded',
   'backrest-length',
   'band-narrow',

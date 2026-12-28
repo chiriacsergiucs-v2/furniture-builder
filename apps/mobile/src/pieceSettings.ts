@@ -1,4 +1,5 @@
 // ADR-326: the Settings place's edits, without screen code. Every rule is the model's own; nothing is clamped.
+import type { UnitMount } from '@furniture-builder/core/mount';
 import { keptOfBand } from '@furniture-builder/core/bandDraft';
 import {
   DEFAULT_MOUNT_HEIGHT,
@@ -187,7 +188,7 @@ export function setCornerVariant(design: Design, variant: CornerParams['variant'
 }
 
 /** Stands on the floor or on wall brackets; hung, the back is set in by the rail gap (ADR-318). */
-export function setMount(design: Design, mount: 'floor' | 'wall'): Edit {
+export function setMount(design: Design, mount: UnitMount): Edit {
   const p = design.product;
   if (p.kind !== 'cabinet' && p.kind !== 'corner') return { ok: true, design };
   const patch =
@@ -198,7 +199,9 @@ export function setMount(design: Design, mount: 'floor' | 'wall'): Edit {
           back: 'inset' as const,
           backInset: pieceRailGap(null, null),
         }
-      : { mount };
+      : mount === 'wall-fixed'
+        ? { mount, mountHeight: p.params.mountHeight ?? DEFAULT_MOUNT_HEIGHT }
+        : { mount };
   return patchParams(design, p.kind, patch);
 }
 

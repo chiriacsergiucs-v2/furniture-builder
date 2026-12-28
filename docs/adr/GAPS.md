@@ -1414,7 +1414,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-718: Common top/bottom cannot take its own edge band
 
-- Status: Open
+- Status: ADR-329
 - Origin: Project-file review session 2026-12-15 (mobila living)
 - Missing: A common top or bottom (ADR-165) takes only its board's band; commonPanels copies no per-part band (packages/core/src/common.ts:370-380), so a 2 mm band on its exposed front edge and end cannot be stored.
 - Request: Update banded edges to have all banded as required
@@ -1438,7 +1438,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-722: Applied back cannot be cut larger than the carcass
 
-- Status: Open
+- Status: ADR-327
 - Origin: Living project-file review 2026-12-16 (v12 order)
 - Missing: An applied (nailed-on) back is always cut to the carcass width and height; there is no oversize, so the original orders' backs at body width + 2 mm (1060 for 1058, 570 for 568) must be edited by hand in the order file.
 - Request: User 2026-12-16: 'Update the pfl backs to match', picked 'All nailed-on, body +2 mm'.
@@ -1450,7 +1450,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-723: No mount for a wall unit anchored through a wall cover
 
-- Status: Open
+- Status: ADR-328
 - Origin: Living project-file review 2026-12-16 (v14)
 - Missing: A cabinet off the floor either hangs on brackets and a rail (mount wall, both scheduled as hardware) or stands; a unit fixed through a wall cover has no mount, so it keeps the placement-not-hung warning and no fixing line in the hardware.
 - Request: User 2026-12-16: 'Also remove the rails and brackets from the hardware, mounting will be done via wall cover anchoring'.
@@ -1721,3 +1721,21 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
+
+### G-777: Back oversize: corner units and shaped-back templates
+
+- Status: Open
+- Origin: ADR-327, 2026-12-28; agent scoped it out
+- Missing: A corner unit has no back oversize; on a back cut around pipes the printed cut template keeps the carcass outline while the cut list states the larger blank
+- Request: Not a quote: G-722 asked for the oversize on the cabinet
+- Questions: Is an oversize needed on corner units, and how should the template of a shaped back grow?
+- Suggested pick: Add it to corner units when asked; grow the template with the blank (estimate: effort +5%, value +3%)
+
+### G-778: Wizard has no wall-cover anchoring choice
+
+- Status: Open
+- Origin: ADR-328, 2026-12-28; agent scoped it out
+- Missing: The new-piece wizard offers plinth, floor or wall-hung only; a unit anchored to a wall cover is chosen afterwards under Stands on
+- Request: Not a quote: G-723 asked for the mount
+- Questions: Should the wizard offer it too?
+- Suggested pick: Add it as a fourth base choice when asked (estimate: effort +2%, value +2%)

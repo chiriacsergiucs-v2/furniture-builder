@@ -20,11 +20,12 @@ import {
 } from '@furniture-builder/core/finish';
 import { BAND_KINDS, bandProblems, bandText, parseTenths } from '@furniture-builder/core/materials';
 import { SCHEMA_VERSION } from '@furniture-builder/core/design';
-import { partRows } from '@furniture-builder/core/partRows';
+import { commonPartRows, partRows } from '@furniture-builder/core/partRows';
 import { keepLockedPieces } from '@furniture-builder/core/pieceLocks';
+import { withCommonBand } from '@furniture-builder/core/common';
 import { materialKey } from '@furniture-builder/core/projectModel';
 import { runOf } from '@furniture-builder/core/projectRuns';
-import type { Project } from '@furniture-builder/core/projectDoc';
+import type { CommonPanel, Project } from '@furniture-builder/core/projectDoc';
 import { MATERIAL_ROLES } from '@furniture-builder/core/roles';
 import {
   bandFromOffer,
@@ -120,7 +121,7 @@ export function MaterialForm(props: Target) {
     ...runs.map(runRoleOf),
   ]);
   const available = [...MATERIAL_ROLES, ...RUN_ROLES].filter((r) => has.has(r));
-  const parts: { id: string; label: string; board?: Material }[] = [
+  const parts: { id: string; label: string; board?: Material; common?: CommonPanel }[] = [
     ...partRows(design).map((p) => ({
       id: p.id,
       label: p.label,
@@ -134,9 +135,17 @@ export function MaterialForm(props: Target) {
       })}`,
       board: rp.material,
     })),
+    // Common tops and bottoms (ADR-329): only their edge band is set.
+    ...(project ? commonPartRows(project) : []).map((c) => ({
+      id: c.id,
+      label: c.label,
+      board: c.material,
+      common: c.common,
+    })),
   ];
   const part = parts.find((p) => p.id === partId) ?? parts[0];
   const current = part?.board;
+  const common = scope === 'part' ? part?.common : undefined;
   const listed = boardChoices(project, design, decors, current);
   const choices = sellerBoard
     ? [
@@ -177,7 +186,11 @@ export function MaterialForm(props: Target) {
   const lost = Object.keys(design.partMaterials ?? {}).filter(
     (id) => !parts.some((p) => p.id === id),
   );
-  const canApply = !!chosen && !bandMissing && (scope === 'part' ? !!part : roles.length > 0);
+  const canApply =
+    !!chosen &&
+    !bandMissing &&
+    (!common || !!band) &&
+    (scope === 'part' ? !!part : roles.length > 0);
 
   const report = (applied: number, skipped: string[]) =>
     setSaid(
@@ -211,6 +224,11 @@ export function MaterialForm(props: Target) {
       return;
     }
     const p = props.project;
+    if (common) {
+      if (band && props.change(commit(p, withCommonBand(p, common.id, band))))
+        setSaid(t('{part}: edge band set.', { part: tr(part!.label.split(' — ')[0]!) }));
+      return;
+    }
     if (scope === 'part') {
       const put = putProjectPartBoard(p, props.itemId, part!.id, board, band);
       if (put && props.change(commit(p, put.project))) setSaid(partSet());
@@ -305,6 +323,19 @@ export function MaterialForm(props: Target) {
           {part && design.partMaterials?.[part.id] && (
             <Button label={t("Use its group's board again")} onPress={() => clearPart(part.id)} />
           )}
+          {common && (
+            <Note>{t("Its board is the leftmost item's; only its edge band is set here.")}</Note>
+          )}
+          {common?.band && props.project && (
+            <Button
+              label={t("Use the board's band again")}
+              onPress={() => {
+                const p = props.project!;
+                setSaid(undefined);
+                props.change(commit(p, withCommonBand(p, common.id)));
+              }}
+            />
+          )}
           {lost.map((id, i) => (
             <Button
               key={id}
@@ -333,6 +364,8 @@ export function MaterialForm(props: Target) {
           />
         </>
       )}
+      {!common && (
+        <>
       <Choice
         label={t('Board')}
         value={chosen?.key ?? ''}
@@ -347,6 +380,8 @@ export function MaterialForm(props: Target) {
         disabled={!chosen}
         onPress={() => setPicking('board')}
       />
+        </>
+      )}
       <Choice
         label={t('Edge band')}
         value={bandChoice}
