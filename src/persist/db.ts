@@ -10,7 +10,7 @@ import { validFastenerChoice, type FastenerChoice, type JointType } from '../cor
 import { validateProjectTemplate, type ProjectTemplate } from '../core/projectTemplate';
 import { validateGapMark, type GapMark } from '../core/gaps';
 import { validateVersion, type ProjectVersion } from '../core/projectVersion';
-import { isDeviceSetting, type BackupTable } from '../core/backup';
+import { isDeviceSetting, RECENTLY_DELETED_DAYS, type BackupTable } from '../core/backup';
 import { emitSavedChange, markDirty } from './events';
 import type { AccountLink } from '../core/sync';
 import { repairTwoFaced } from '../core/twoFaced';
@@ -448,9 +448,6 @@ export const deleteProject = (id: string, database = db) =>
   database.projects.delete(id).then(saved('projects', [id], true));
 
 // ---- Recently deleted (ADR-305, G-014) -------------------------------------------------------------------------------
-
-/** How long a deleted project or piece stays in Recently deleted before the start-up purge may remove it. */
-const RECENTLY_DELETED_DAYS = 30;
 
 /**
  * Delete on the Projects page (ADR-305): the stored row, as it is, moves to Recently deleted in one transaction, and

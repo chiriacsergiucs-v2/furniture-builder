@@ -1,5 +1,5 @@
 // ADR-326: edits to a design, without any screen code, so the root tests cover them. Every rule is the model's own.
-import { t } from '@furniture-builder/i18n';
+import { t, tr } from '@furniture-builder/i18n';
 import {
   changeKind,
   findInProduct,
@@ -21,6 +21,17 @@ export type Edit = { ok: true; design: Design } | { ok: false; errors: string[];
 function checked(design: Design): Edit {
   const errors = validateDesign(design);
   return errors.length ? { ok: false, errors } : { ok: true, design };
+}
+
+/** The longest name a design document holds (`validateDesign`). */
+export const MAX_NAME = 499;
+
+/** The design under another name, or undefined when there is nothing to change (as the web app's name field). */
+export function rename(design: Design, text: string): Design | undefined {
+  const name = text.trim();
+  if (!name || name === design.name || name === tr(design.name)) return undefined;
+  const next = { ...design, name };
+  return validateDesign(next).length ? undefined : next;
 }
 
 export function sizeOf(design: Design, key: SizeKey): number | undefined {

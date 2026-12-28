@@ -1,69 +1,248 @@
-// ADR-326: the designs saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this
-// app cannot read is counted and left as it is, never deleted (ADR-012).
-import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
+// ADR-326: what is saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this app
+// cannot read is counted and left as it is, never deleted (ADR-012). Deleting moves the row to Recently deleted, as in
+// the web app (ADR-305). No screen code and no phone module, so the root tests can cover it; `device.ts` opens it.
+import { RECENTLY_DELETED_DAYS } from '../../../src/core/backup';
 import { newId, upgradeDesign, validateDesign } from '../../../src/core/design';
+import { repairTwoFaced } from '../../../src/core/twoFaced';
 import type { Design } from '../../../src/core/types';
+import { parseLang, type Lang } from '@furniture-builder/i18n';
 
-let opened: SQLiteDatabase | undefined;
-
-/** The database, opened on first use; a failed open is tried again next time. */
-function database(): SQLiteDatabase {
-  if (!opened) {
-    const db = openDatabaseSync('designs.db');
-    db.execSync(
-      'CREATE TABLE IF NOT EXISTS designs (id TEXT PRIMARY KEY, doc TEXT NOT NULL, updated TEXT NOT NULL)',
-    );
-    opened = db;
-  }
-  return opened;
+/** The part of expo-sqlite's database that is used here. */
+interface Db {
+  execSync(sql: string): void;
+  runSync(sql: string, ...params: string[]): unknown;
+  getAllSync<T>(sql: string, ...params: string[]): T[];
+  withTransactionSync(task: () => void): void;
 }
 
-/** Edits the database has not taken yet. They stay in memory and are written again with the next save. */
-const unsaved = new Map<string, Design>();
+export interface Deleted {
+  id: string;
+  name: string;
+  deletedAt: string;
+}
 
-/** The saved designs, newest first. `failed`: the database cannot be read, or an edit is not written yet. */
-export function loadDesigns(): { designs: Design[]; unreadable: number; failed: boolean } {
-  let rows: { doc: string }[] = [];
-  let failed = unsaved.size > 0;
+// Tables are only ever added here; a shipped one is not changed (ADR-012).
+const SCHEMA = [
+  'CREATE TABLE IF NOT EXISTS designs (id TEXT PRIMARY KEY, doc TEXT NOT NULL, updated TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS recently_deleted (id TEXT PRIMARY KEY, name TEXT NOT NULL, deleted TEXT NOT NULL, doc TEXT NOT NULL, updated TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+];
+
+/** The stored document, as written, when it is a valid design. */
+function readDoc(text: string): Design | undefined {
   try {
-    rows = database().getAllSync<{ doc: string }>('SELECT doc FROM designs ORDER BY updated DESC');
+    const doc: unknown = repairTwoFaced(JSON.parse(text));
+    return validateDesign(doc).length === 0 ? (doc as Design) : undefined;
   } catch {
-    failed = true;
+    return undefined;
   }
-  const designs: Design[] = [];
-  for (const row of rows) {
+}
+
+export function createLibrary(open: () => Db) {
+  let opened: Db | undefined;
+  /** The database, opened on first use; a failed open is tried again next time. */
+  function database(): Db {
+    if (!opened) {
+      const db = open();
+      for (const sql of SCHEMA) db.execSync(sql);
+      opened = db;
+    }
+    return opened;
+  }
+
+  /** Edits the database has not taken yet. They stay in memory and are written again with the next save. */
+  const unsaved = new Map<string, Design>();
+
+  /** Never throws: what cannot be written stays in `unsaved`. */
+  function flush(): void {
     try {
-      const doc: unknown = JSON.parse(row.doc);
-      if (validateDesign(doc).length === 0) designs.push(upgradeDesign(doc as Design));
+      for (const [id, d] of unsaved) {
+        database().runSync(
+          'INSERT OR REPLACE INTO designs (id, doc, updated) VALUES (?, ?, ?)',
+          id,
+          JSON.stringify(d),
+          d.updatedAt,
+        );
+        unsaved.delete(id);
+      }
     } catch {
-      // Counted below; the row stays.
+      // Still in `unsaved`.
     }
   }
-  const unreadable = rows.length - designs.length;
-  const kept = [...unsaved.values(), ...designs.filter((d) => !unsaved.has(d.id))];
-  return {
-    designs: kept.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
-    unreadable,
-    failed,
-  };
-}
 
-/** Never throws: what cannot be written is kept in memory and reported by `loadDesigns`. */
-export function saveDesign(design: Design): void {
-  unsaved.set(design.id, design);
-  try {
-    for (const [id, d] of unsaved) {
-      database().runSync(
-        'INSERT OR REPLACE INTO designs (id, doc, updated) VALUES (?, ?, ?)',
-        id,
-        JSON.stringify(d),
-        d.updatedAt,
+  return {
+    /** The saved designs, newest first. `failed`: the database cannot be read, or an edit is not written yet. */
+    load(): { designs: Design[]; deleted: Deleted[]; unreadable: number; failed: boolean } {
+      let rows: { doc: string }[] = [];
+      let deleted: Deleted[] = [];
+      let failed = unsaved.size > 0;
+      try {
+        rows = database().getAllSync<{ doc: string }>(
+          'SELECT doc FROM designs ORDER BY updated DESC',
+        );
+        deleted = database().getAllSync<Deleted>(
+          'SELECT id, name, deleted AS deletedAt FROM recently_deleted ORDER BY deleted DESC',
+        );
+      } catch {
+        failed = true;
+      }
+      const designs: Design[] = [];
+      for (const row of rows) {
+        const doc = readDoc(row.doc);
+        // Unreadable ones are counted below; the row stays.
+        if (doc) designs.push(upgradeDesign(doc));
+      }
+      const unreadable = rows.length - designs.length;
+      const kept = [...unsaved.values(), ...designs.filter((d) => !unsaved.has(d.id))];
+      return {
+        designs: kept.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+        deleted,
+        unreadable,
+        failed,
+      };
+    },
+
+    /** Never throws: what cannot be written is kept in memory and reported by `load`. */
+    save(design: Design): void {
+      unsaved.set(design.id, design);
+      flush();
+    },
+
+    /** Move a saved design to Recently deleted. False: nothing was moved. */
+    remove(id: string, now = new Date()): boolean {
+      flush();
+      // A row that lacks the latest edits is not moved over them.
+      if (unsaved.has(id)) return false;
+      try {
+        const db = database();
+        db.withTransactionSync(() => {
+          const [row] = db.getAllSync<{ doc: string; updated: string }>(
+            'SELECT doc, updated FROM designs WHERE id = ?',
+            id,
+          );
+          if (!row) throw new Error('missing');
+          // A plain INSERT: a row already in Recently deleted is never overwritten.
+          db.runSync(
+            'INSERT INTO recently_deleted (id, name, deleted, doc, updated) VALUES (?, ?, ?, ?, ?)',
+            id,
+            readDoc(row.doc)?.name ?? '',
+            now.toISOString(),
+            row.doc,
+            row.updated,
+          );
+          db.runSync('DELETE FROM designs WHERE id = ?', id);
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Put a deleted row back under its own id, unchanged; refused when the id is saved again. */
+    restore(id: string): 'ok' | 'taken' | 'failed' {
+      try {
+        const db = database();
+        if (unsaved.has(id) || db.getAllSync('SELECT id FROM designs WHERE id = ?', id).length)
+          return 'taken';
+        db.withTransactionSync(() => {
+          db.runSync(
+            'INSERT INTO designs (id, doc, updated) SELECT id, doc, updated FROM recently_deleted WHERE id = ?',
+            id,
+          );
+          db.runSync('DELETE FROM recently_deleted WHERE id = ?', id);
+        });
+        return 'ok';
+      } catch {
+        return 'failed';
+      }
+    },
+
+    /** Only on the person's confirm. */
+    deleteForever(id: string): boolean {
+      try {
+        database().runSync('DELETE FROM recently_deleted WHERE id = ?', id);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** At app start: remove rows deleted more than 30 days ago that can be read; the others are kept. */
+    purge(now = new Date()): void {
+      const limit = now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
+      try {
+        const db = database();
+        const rows = db.getAllSync<{ id: string; deleted: string; doc: string }>(
+          'SELECT id, deleted, doc FROM recently_deleted',
+        );
+        for (const row of rows) {
+          const at = Date.parse(row.deleted);
+          if (Number.isFinite(at) && at < limit && readDoc(row.doc))
+            db.runSync('DELETE FROM recently_deleted WHERE id = ?', row.id);
+        }
+      } catch {
+        // Tried again at the next start.
+      }
+    },
+
+    /** What an import compares with: every readable stored document, and every id in use. Throws when unreadable. */
+    stored(): { designs: Design[]; ids: Set<string> } {
+      const rows = database().getAllSync<{ id: string; doc: string }>(
+        'SELECT id, doc FROM designs',
       );
-      unsaved.delete(id);
-    }
-  } catch {
-    // Still in `unsaved`.
-  }
+      const gone = database().getAllSync<{ id: string }>('SELECT id FROM recently_deleted');
+      const designs = rows.flatMap((r) => readDoc(r.doc) ?? []);
+      return {
+        designs: [...designs, ...unsaved.values()],
+        ids: new Set([...rows, ...gone].map((r) => r.id).concat([...unsaved.keys()])),
+      };
+    },
+
+    /** Add imported designs, all or none; a saved row is never overwritten. */
+    add(designs: Design[]): boolean {
+      try {
+        const db = database();
+        db.withTransactionSync(() => {
+          for (const d of designs)
+            db.runSync(
+              'INSERT INTO designs (id, doc, updated) VALUES (?, ?, ?)',
+              d.id,
+              JSON.stringify(d),
+              d.updatedAt,
+            );
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** The chosen language; English until one is stored. */
+    lang(): Lang {
+      try {
+        const [row] = database().getAllSync<{ value: string }>(
+          'SELECT value FROM settings WHERE key = ?',
+          'lang',
+        );
+        return parseLang(row?.value);
+      } catch {
+        return 'en';
+      }
+    },
+
+    saveLang(lang: Lang): boolean {
+      try {
+        database().runSync(
+          'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+          'lang',
+          lang,
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
 }
 
 /** A new saved design from a template. */

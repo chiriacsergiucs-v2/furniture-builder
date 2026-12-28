@@ -1,6 +1,6 @@
 // ADR-326: the native app's screens. Sizes and parts come from the shared model, never from this code.
-import { t, tr } from '@furniture-builder/i18n';
-import { useEffect, useState } from 'react';
+import { loadDictionary, setLang, t, tr, type Lang } from '@furniture-builder/i18n';
+import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   BackHandler,
@@ -19,9 +19,11 @@ import { templates } from '../../../src/core/design';
 import type { Design } from '../../../src/core/types';
 import { CutList } from './CutList';
 import { Designs } from './Designs';
+import { phone, pickBackup } from './device';
 import { Drawing } from './Drawing';
-import type { Edit } from './edit';
-import { copyOf, loadDesigns, saveDesign } from './library';
+import { rename, type Edit } from './edit';
+import { planImport } from './importBackup';
+import { copyOf, type Deleted } from './library';
 import type { Problem } from './SizeFields';
 import { TabIcon } from './TabIcon';
 import { themed } from './theme';
@@ -32,9 +34,27 @@ type Tab = (typeof TABS)[number];
 const fromTemplate = (id: string): Design =>
   (templates.find((x) => x.id === id) ?? templates[0]!).create();
 
+/** Makes `next` the language of `t` and `tr`, its dictionary loaded first. */
+async function loadLang(next: Lang): Promise<Lang> {
+  try {
+    await loadDictionary(next);
+  } catch {
+    // `t` gives English until the dictionary loads.
+  }
+  setLang(next);
+  return next;
+}
+
 export function App() {
   const [tab, setTab] = useState<Tab>('designs');
-  const [library, setLibrary] = useState(loadDesigns);
+  const [library, setLibrary] = useState(() => {
+    phone.purge();
+    return phone.load();
+  });
+  // Nothing is drawn until the stored language's dictionary is loaded.
+  const [lang, setShownLang] = useState<Lang>();
+  const [notice, setNotice] = useState<string[]>([]);
+  const importing = useRef(false);
   // The open design and the states before it, newest last (undo).
   const [open, setOpen] = useState<{ design: Design; past: Design[] }>(() => ({
     design: library.designs[0] ?? fromTemplate('sideboard'),
@@ -48,6 +68,10 @@ export function App() {
   const dark = useColorScheme() === 'dark';
   const screen = useWindowDimensions();
   const compact = screen.width > screen.height;
+
+  useEffect(() => {
+    void loadLang(phone.lang()).then(setShownLang);
+  }, []);
 
   // Android back: leave the chosen space, then go to Designs, then leave the app.
   useEffect(() => {
@@ -64,9 +88,10 @@ export function App() {
     setOpen({ design: next, past });
     setProblem(undefined);
   };
+  const reload = () => setLibrary(phone.load());
   const store = (next: Design, past: Design[]) => {
-    saveDesign(next);
-    setLibrary(loadDesigns());
+    phone.save(next);
+    reload();
     show(next, past);
   };
   const apply = (edit: Edit) => {
@@ -80,6 +105,93 @@ export function App() {
     store({ ...edit.design, updatedAt: new Date().toISOString() }, [...open.past, design]);
   };
 
+  // What was said is in the old language, so it goes.
+  const chooseLang = async (next: Lang) => {
+    setShownLang(await loadLang(next));
+    setProblem(undefined);
+    setNotice(phone.saveLang(next) ? [] : [t('The language could not be saved on this phone.')]);
+  };
+  const renameDesign = (chosen: Design, text: string) => {
+    const current = chosen.id === design.id;
+    const renamed = rename(current ? design : chosen, text);
+    if (!renamed) return;
+    const next = { ...renamed, updatedAt: new Date().toISOString() };
+    setNotice([]);
+    if (current) return store(next, [...open.past, design]);
+    phone.save(next);
+    reload();
+  };
+  const deleteDesign = (gone: Design) => {
+    const done = phone.remove(gone.id);
+    const next = phone.load();
+    setLibrary(next);
+    setNotice(
+      done ? [] : [t('“{name}” could not be deleted. It is still saved.', { name: tr(gone.name) })],
+    );
+    // A deleted design does not stay open: an edit would save it again.
+    if (done && gone.id === design.id) {
+      show(next.designs[0] ?? fromTemplate('sideboard'), []);
+      setSelected(undefined);
+    }
+  };
+  const restoreDesign = (item: Deleted) => {
+    const result = phone.restore(item.id);
+    reload();
+    const name = tr(item.name);
+    setNotice(
+      result === 'ok'
+        ? []
+        : result === 'taken'
+          ? [t('“{name}” could not be restored: an item with the same id is saved again.', { name })]
+          : [t('“{name}” could not be restored.', { name })],
+    );
+  };
+  const deleteForever = (item: Deleted) => {
+    const done = phone.deleteForever(item.id);
+    reload();
+    setNotice(
+      done
+        ? []
+        : [t('“{name}” could not be deleted from Recently deleted.', { name: tr(item.name) })],
+    );
+  };
+  const importBackup = async () => {
+    if (importing.current) return;
+    importing.current = true;
+    setNotice([]);
+    try {
+      const picked = await pickBackup();
+      if (picked.kind === 'cancelled') return;
+      if (picked.kind === 'too-large')
+        return setNotice([`${picked.name}: ${t('too large to be a backup of this app')}`]);
+      const plan = planImport(picked.name, picked.bytes, phone.stored());
+      if (plan.designs.length && !phone.add(plan.designs))
+        return setNotice([t('The backup could not be imported. Nothing was changed.')]);
+      reload();
+      setNotice([
+        t('{n|# piece imported|# pieces imported}', { n: plan.designs.length }),
+        ...(plan.identical
+          ? [t('{n|# piece was already saved|# pieces were already saved}', { n: plan.identical })]
+          : []),
+        ...(plan.projects
+          ? [
+              t(
+                '{n|# project in the backup was not imported. This app holds single pieces only.|# projects in the backup were not imported. This app holds single pieces only.}',
+                { n: plan.projects },
+              ),
+            ]
+          : []),
+        ...plan.skipped.map((x) => `${x.path}: ${x.reason}`),
+      ]);
+    } catch {
+      setNotice([t('The backup could not be imported. Nothing was changed.')]);
+    } finally {
+      importing.current = false;
+    }
+  };
+
+  if (!lang) return null;
+
   const names: Record<Tab, string> = {
     designs: t('Designs'),
     drawing: t('Drawing'),
@@ -89,7 +201,8 @@ export function App() {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      <SafeAreaView style={styles.page}>
+      {/* Remounted on a language switch, so every text and every memoised model message is made again. */}
+      <SafeAreaView key={lang} style={styles.page}>
         <Text accessibilityRole="header" style={[styles.title, compact && styles.compact]}>
           {tab === 'designs' ? names.designs : tr(design.name)}
         </Text>
@@ -105,8 +218,16 @@ export function App() {
           {tab === 'designs' && (
             <Designs
               saved={library.designs}
+              deleted={library.deleted}
               unreadable={library.unreadable}
               current={design.id}
+              notice={notice}
+              onImport={() => void importBackup()}
+              onRename={renameDesign}
+              onDelete={deleteDesign}
+              onRestore={restoreDesign}
+              onForever={deleteForever}
+              onLang={(next) => void chooseLang(next)}
               onOpen={(next) => {
                 show(next, []);
                 setSelected(undefined);

@@ -29,4 +29,19 @@ export const ru_native = {
   'Updated {date}': 'Изменён {date}',
   'Not saved. Phone storage failed; changes are lost if the app is closed.':
     'Не сохранено. Память телефона недоступна; при закрытии приложения изменения пропадут.',
+  'Import a backup .zip': 'Импортировать копию .zip',
+  '{n|# piece imported|# pieces imported}':
+    '{n|Импортировано: # изделие|Импортировано: # изделия|Импортировано: # изделий}',
+  '{n|# piece was already saved|# pieces were already saved}':
+    '{n|Уже сохранено: # изделие|Уже сохранено: # изделия|Уже сохранено: # изделий}',
+  '{n|# project in the backup was not imported. This app holds single pieces only.|# projects in the backup were not imported. This app holds single pieces only.}':
+    '{n|# проект из копии не импортирован. Это приложение хранит только отдельные изделия.|# проекта из копии не импортированы. Это приложение хранит только отдельные изделия.|# проектов из копии не импортированы. Это приложение хранит только отдельные изделия.}',
+  'The backup could not be imported. Nothing was changed.':
+    'Не удалось импортировать копию. Ничего не изменено.',
+  'Rename {name}': 'Переименовать {name}',
+  '“{name}” could not be deleted. It is still saved.':
+    'Не удалось удалить «{name}». Он остаётся сохранённым.',
+  '“{name}” could not be deleted from Recently deleted.':
+    'Не удалось удалить «{name}» из недавно удалённых.',
+  'The language could not be saved on this phone.': 'Не удалось сохранить язык на этом телефоне.',
 };

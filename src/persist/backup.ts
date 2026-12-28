@@ -11,6 +11,7 @@ import {
   type BackupStatus,
   type BackupTable,
   type RestorePlan,
+  MAX_BACKUP_BYTES,
 } from '../core/backup';
 import { validateDesign } from '../core/design';
 import { validateProject } from '../core/project';
@@ -54,8 +55,8 @@ interface FileHandleLike {
   }>;
 }
 
-/** The largest backup restored (.zip or folder), and the largest single file in one: far above a real library (S11). */
-export const MAX_BACKUP_BYTES = 1_000_000_000;
+export { MAX_BACKUP_BYTES };
+/** The largest single file in a backup (`MAX_BACKUP_BYTES` limits the whole). */
 const MAX_BACKUP_FILE_BYTES = 100_000_000;
 
 /** A restore refused unread, said like any other skipped file. */

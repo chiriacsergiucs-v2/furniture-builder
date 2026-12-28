@@ -45,6 +45,11 @@ export const BACKUP_TABLES = [
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number][0];
 type KeyPath = string | readonly string[];
+
+/** The largest backup restored or imported (.zip or folder): far above a real library (S11). */
+export const MAX_BACKUP_BYTES = 1_000_000_000;
+/** How long a deleted project or piece stays in Recently deleted before the start-up purge may remove it (ADR-305). */
+export const RECENTLY_DELETED_DAYS = 30;
 export const keyOf = (t: BackupTable): KeyPath => BACKUP_TABLES.find(([n]) => n === t)![1];
 
 /**
