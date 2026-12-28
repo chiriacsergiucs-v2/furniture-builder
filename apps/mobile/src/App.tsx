@@ -15,9 +15,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { templates } from '@furniture-builder/core/design';
+import { templates, upgradeDesign } from '@furniture-builder/core/design';
 import type { Design } from '@furniture-builder/core/types';
-import { CutList } from './CutList';
+import { CutList, ProjectCutList } from './CutList';
 import { Button } from './Button';
 import { Designs } from './Designs';
 import { phone, pickBackup, saveBackup } from './device';
@@ -25,7 +25,7 @@ import { Drawing } from './Drawing';
 import { rename, type Edit } from './edit';
 import { exportBackup } from './exportBackup';
 import { planImport } from './importBackup';
-import { copyOf, type Deleted } from './library';
+import { copyOf, type Deleted, type ListedProject } from './library';
 import type { Problem } from './SizeFields';
 import { TabIcon } from './TabIcon';
 import { themed } from './theme';
@@ -68,6 +68,9 @@ export function App() {
   const [selected, setSelected] = useState<string>();
   const [inside, setInside] = useState(false);
   const [problem, setProblem] = useState<Problem>();
+  // The imported project being read, over the Pieces tab.
+  const [reading, setReading] = useState<ListedProject['project']>();
+  const project = tab === 'designs' ? reading : undefined;
   const design = open.design;
   const { colours, styles } = useTheme();
   const dark = useColorScheme() === 'dark';
@@ -78,16 +81,17 @@ export function App() {
     void loadLang(phone.lang()).then(setShownLang);
   }, []);
 
-  // Android back: leave the chosen space, then go to Designs, then leave the app.
+  // Android back: close the project, leave the chosen space, then go to Designs, then leave the app.
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (tab === 'drawing' && selected) setSelected(undefined);
+      if (project) setReading(undefined);
+      else if (tab === 'drawing' && selected) setSelected(undefined);
       else if (tab !== 'designs') setTab('designs');
       else return false;
       return true;
     });
     return () => back.remove();
-  }, [tab, selected]);
+  }, [tab, selected, project]);
 
   const failed = library.failed
     ? t('Not saved. Phone storage failed; changes are lost if the app is closed.')
@@ -179,7 +183,8 @@ export function App() {
       if (picked.kind === 'too-large')
         return setNotice([`${picked.name}: ${t('too large to be a backup of this app')}`]);
       const plan = planImport(picked.name, picked.bytes, phone.stored());
-      if ((plan.designs.length || plan.deleted.length) && !phone.add(plan.designs, plan.deleted))
+      const added = plan.designs.length || plan.deleted.length || plan.items.length;
+      if (added && !phone.add(plan.designs, plan.deleted, plan.items))
         return setNotice([t('The backup could not be imported. Nothing was changed.')]);
       reload();
       setNotice([
@@ -192,11 +197,20 @@ export function App() {
             ]
           : []),
         ...(plan.identical
-          ? [t('{n|# piece was already saved|# pieces were already saved}', { n: plan.identical })]
+          ? [t('{n|# item was already saved|# items were already saved}', { n: plan.identical })]
+          : []),
+        ...(plan.kept.length
+          ? [
+              t('Also imported:'),
+              ...plan.kept.map((x) => t('{what}: {n}', x)),
+              t(
+                'Projects and piece templates can be used on Pieces. The rest is only kept for this phone’s backup.',
+              ),
+            ]
           : []),
         ...(plan.others.length
           ? [
-              t('Not imported, as this app holds single pieces only:'),
+              t('Not imported, as they belong to the signed-in web device:'),
               ...plan.others.map((x) => t('{what}: {n}', x)),
             ]
           : []),
@@ -244,7 +258,7 @@ export function App() {
       {/* Remounted on a language switch, so every text and every memoised model message is made again. */}
       <SafeAreaView key={lang} style={styles.page}>
         <Text accessibilityRole="header" style={[styles.title, compact && styles.compact]}>
-          {tab === 'designs' ? names.designs : tr(design.name)}
+          {project ? tr(project.name) : tab === 'designs' ? names.designs : tr(design.name)}
         </Text>
         {!!failed && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failed}>
@@ -255,11 +269,28 @@ export function App() {
           style={styles.body}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          {tab === 'designs' && (
+          {project && (
+            <>
+              <View style={styles.back}>
+                <Button label={t('Back to Pieces')} onPress={() => setReading(undefined)} />
+                <Text style={styles.notice}>{t('Read only')}</Text>
+              </View>
+              <ProjectCutList key={project.id} project={project} />
+            </>
+          )}
+          {tab === 'designs' && !project && (
             <Designs
               saved={library.designs}
               deleted={library.deleted}
               unreadable={library.unreadable}
+              projects={library.projects}
+              templates={library.templates}
+              onProject={setReading}
+              onFromTemplate={(template) => {
+                store(copyOf(upgradeDesign(template)), []);
+                setSelected(undefined);
+                setTab('drawing');
+              }}
               current={design.id}
               busy={busy}
               onImport={() => void importBackup()}
@@ -326,7 +357,10 @@ export function App() {
               key={x}
               accessibilityRole="tab"
               accessibilityState={{ selected: x === tab }}
-              onPress={() => setTab(x)}
+              onPress={() => {
+                setReading(undefined);
+                setTab(x);
+              }}
               android_ripple={{ color: colours.line }}
               style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
             >
@@ -349,6 +383,13 @@ const useTheme = themed((colours) => ({
     compact: { fontSize: 18, paddingVertical: 4 },
     failed: { fontSize: 14, color: colours.error, paddingHorizontal: 16, paddingBottom: 8 },
     body: { flex: 1 },
+    back: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingBottom: 8,
+    },
     banner: {
       flexDirection: 'row',
       alignItems: 'center',

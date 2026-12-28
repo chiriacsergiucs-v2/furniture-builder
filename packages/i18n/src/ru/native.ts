@@ -38,10 +38,21 @@ export const ru_native = {
   'There is nothing to back up yet.': 'Пока нечего сохранять в копию.',
   '{n|# piece imported|# pieces imported}':
     '{n|Импортировано: # изделие|Импортировано: # изделия|Импортировано: # изделий}',
-  '{n|# piece was already saved|# pieces were already saved}':
-    '{n|Уже сохранено: # изделие|Уже сохранено: # изделия|Уже сохранено: # изделий}',
-  'Not imported, as this app holds single pieces only:':
-    'Не импортировано, так как это приложение хранит только отдельные изделия:',
+  '{n|# item was already saved|# items were already saved}':
+    '{n|Уже сохранено: # элемент|Уже сохранено: # элемента|Уже сохранено: # элементов}',
+  'Also imported:': 'Также импортировано:',
+  'Projects and piece templates can be used on Pieces. The rest is only kept for this phone’s backup.':
+    'Проекты и шаблоны изделий доступны на вкладке «Изделия». Остальное только хранится для резервной копии этого телефона.',
+  'Not imported, as they belong to the signed-in web device:':
+    'Не импортировано, так как относится к веб-устройству со входом в учётную запись:',
+  'not a valid recently deleted item; it is only kept for this phone’s backup':
+    'недопустимый удалённый элемент; он только хранится для резервной копии этого телефона',
+  'Back to Pieces': 'Назад к изделиям',
+  'Read only': 'Только просмотр',
+  'This project cannot be opened. It is still on this phone.':
+    'Этот проект не открывается. Он остаётся на этом телефоне.',
+  'This project has errors. Fix them in the web app before cutting.':
+    'В проекте есть ошибки. Исправьте их в веб-приложении перед распилом.',
   '{what}: {n}': '{what}: {n}',
   'Piece templates': 'Шаблоны изделий',
   Pictures: 'Картинки',

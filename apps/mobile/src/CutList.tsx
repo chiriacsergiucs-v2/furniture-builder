@@ -8,7 +8,11 @@ import {
   hardwareSummary,
   type CutRow,
 } from '@furniture-builder/core/cutlist';
-import type { Design } from '@furniture-builder/core/types';
+import { applyOwned } from '@furniture-builder/core/owned';
+import type { Project } from '@furniture-builder/core/projectDoc';
+import { buildProjectModel } from '@furniture-builder/core/projectModel';
+import { projectCutlist, projectHardware } from '@furniture-builder/core/projectProfiles';
+import type { Design, FurnitureModel, HardwareItem } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
 import { themed } from './theme';
@@ -32,12 +36,59 @@ function spoken(row: CutRow): string {
 }
 
 export function CutList({ design }: { design: Design }) {
-  const styles = useStyles();
   const model = useMemo(() => buildModel(design), [design]);
   const rows = useMemo(() => cutlist(model, design.materials), [model, design.materials]);
+  const hardware = useMemo(() => hardwareSummary(model), [model]);
+  return (
+    <Lists
+      model={model}
+      rows={rows}
+      hardware={hardware}
+      blockedText={t('Fix these errors on Drawing before cutting.')}
+    />
+  );
+}
+
+/** An imported project's combined lists, as the web app's: parts already owned are not cut. Read only. */
+export function ProjectCutList({ project }: { project: Project }) {
+  const view = useMemo(() => {
+    const built = buildProjectModel(project);
+    const { cut, owned } = applyOwned(
+      projectCutlist(project, built),
+      project.ownedParts,
+      built.materials,
+    );
+    return {
+      model: { ...built.model, diagnostics: built.diagnostics },
+      rows: cut,
+      hardware: projectHardware(project, built),
+      owned: owned.reduce((n, e) => n + e.owned, 0),
+    };
+  }, [project]);
+  return (
+    <Lists
+      {...view}
+      blockedText={t('This project has errors. Fix them in the web app before cutting.')}
+    />
+  );
+}
+
+function Lists({
+  model,
+  rows,
+  hardware,
+  blockedText,
+  owned = 0,
+}: {
+  model: FurnitureModel;
+  rows: CutRow[];
+  hardware: HardwareItem[];
+  blockedText: string;
+  owned?: number;
+}) {
+  const styles = useStyles();
   const total = rows.reduce((n, r) => n + r.quantity, 0);
   const blocked = model.diagnostics.some((d) => d.severity === 'error');
-  const hardware = useMemo(() => hardwareSummary(model), [model]);
   const [list, setList] = useState<'parts' | 'hardware'>('parts');
   const top = (
     <View style={styles.notes}>
@@ -51,12 +102,15 @@ export function CutList({ design }: { design: Design }) {
       </View>
       {blocked && (
         <Text accessibilityRole="alert" style={styles.blocked}>
-          {t('Fix these errors on Drawing before cutting.')}
+          {blockedText}
         </Text>
       )}
       <Diagnostics model={model} />
       {list === 'parts' && (
-        <Text style={styles.note}>{t('{n|# part|# parts} in the cut list', { n: total })}</Text>
+        <Text style={styles.note}>
+          {t('{n|# part|# parts} in the cut list', { n: total })}
+          {owned > 0 && ` ${t('{n} owned, not cut.', { n: owned })}`}
+        </Text>
       )}
     </View>
   );

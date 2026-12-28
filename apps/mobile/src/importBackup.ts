@@ -1,24 +1,27 @@
-// ADR-326: what a web backup .zip (ADR-133) brings to the phone. Every rule is the web restore's own (`planRestore`);
-// only single pieces are taken, as the phone app holds nothing else yet. Pure: nothing is written here.
+// ADR-326: what a web backup .zip (ADR-133) brings to the phone. Every rule is the web restore's own (`planRestore`).
+// Account links stay out: they belong to the signed-in web device, as do the device settings `planRestore` refuses.
+// Pure: nothing is written here.
 import {
   BACKUP_TABLES,
   decodeRow,
+  encodeRow,
   planRestore,
+  rowKey,
   type BackupFile,
   type BackupTable,
+  type RestorePlan,
 } from '@furniture-builder/core/backup';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
+import type { Project } from '@furniture-builder/core/projectDoc';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { Design } from '@furniture-builder/core/types';
 import { unzipStore } from '@furniture-builder/core/zip';
 import { t } from '@furniture-builder/i18n';
-import type { StoredRows } from './library';
+import type { BackupItem, StoredRows } from './library';
 
 type DeletedPiece = StoredRows['deleted'][number];
-
-/** The backup files of deleted pieces; deleted projects stay with what is not imported. */
-const DELETED_PIECES = 'recentlyDeleted/designs_';
 
 interface ImportPlan {
   /** Valid designs not saved yet, each with a new id. */
@@ -29,11 +32,25 @@ interface ImportPlan {
   identical: number;
   /** Recently deleted pieces not on this phone yet, under their own ids: a second import skips them. */
   deleted: DeletedPiece[];
-  /** What else the backup holds, which the phone app does not import: how many of each kind. */
+  /** Everything else to keep, each under a key that is free. */
+  items: BackupItem[];
+  /** How many of each kind are in `items`. */
+  kept: { what: string; n: number }[];
+  /** What the backup holds that is not imported: how many of each kind. */
   others: { what: string; n: number }[];
 }
 
-/** The name of what a backup table holds; designs are what is imported. */
+/** What the phone holds already; what is left out counts as nothing saved. */
+interface Existing {
+  designs: Design[];
+  ids: Set<string>;
+  projects?: Project[];
+  templates?: LocalTemplate[];
+  /** Keys in use by table, unreadable rows included. */
+  keys?: Partial<Record<BackupTable, Set<string>>>;
+}
+
+/** The name of what a backup table holds; designs are reported as pieces. */
 function kindName(table: Exclude<BackupTable, 'designs'>): string {
   switch (table) {
     case 'projects':
@@ -67,15 +84,11 @@ function kindName(table: Exclude<BackupTable, 'designs'>): string {
   }
 }
 
-function otherKinds(names: string[]): ImportPlan['others'] {
+function countKinds(tables: Exclude<BackupTable, 'designs'>[]): ImportPlan['kept'] {
   const counts = new Map<string, number>();
-  for (const [table] of BACKUP_TABLES) {
-    if (table === 'designs') continue;
-    const n = names.filter(
-      (x) => x.startsWith(`${table}/`) && !x.startsWith(DELETED_PIECES),
-    ).length;
+  for (const table of tables) {
     const what = kindName(table);
-    if (n) counts.set(what, (counts.get(what) ?? 0) + n);
+    counts.set(what, (counts.get(what) ?? 0) + 1);
   }
   return [...counts].map(([what, n]) => ({ what, n }));
 }
@@ -118,28 +131,50 @@ function badDates(file: BackupFile): boolean {
   }
 }
 
-export function planImport(
-  name: string,
-  bytes: Uint8Array,
-  existing: { designs: Design[]; ids: Set<string> },
-): ImportPlan {
-  // Only the pieces are read; the other entries are counted by name.
-  const zip = unzipStore(bytes, (x) => x.startsWith('designs/') || x.startsWith(DELETED_PIECES));
+/** An action of the web restore as the row to keep; `texts`: each file's text by path. */
+function item(
+  a: Exclude<RestorePlan['actions'][number], { table: 'designs' }>,
+  texts: Map<string, string>,
+): BackupItem | undefined {
+  // Projects and templates are written as the web restore would store them, under the id it gave them.
+  if (a.table === 'projects')
+    return { table: a.table, key: a.project.id, text: encodeRow(a.project) };
+  if (a.table === 'templates') {
+    const { id, updatedAt } = a.template;
+    return { table: a.table, key: id, text: encodeRow({ id, updatedAt, template: a.template }) };
+  }
+  // Account links are not given to `planRestore`.
+  if (a.table === 'accountLinks') return undefined;
+  return { table: a.table, key: rowKey(a.table, a.row)!, text: texts.get(a.path)! };
+}
+
+export function planImport(name: string, bytes: Uint8Array, existing: Existing): ImportPlan {
+  const zip = unzipStore(bytes);
   const dec = new TextDecoder();
   const own: BackupFile[] = [];
+  const texts = new Map<string, string>();
   const undated: ImportPlan['skipped'] = [];
+  let links = 0;
   for (const f of zip.files) {
+    if (f.name.startsWith('accountLinks/')) {
+      links++;
+      continue;
+    }
     const file = { path: f.name, text: dec.decode(f.data) };
-    if (badDates(file))
+    if (f.name.startsWith('designs/') && badDates(file))
       undated.push({ path: f.name, reason: t('its dates are missing or not text') });
-    else own.push(file);
+    else {
+      own.push(file);
+      texts.set(file.path, file.text);
+    }
   }
+  const { projects = [], templates = [], keys = {} } = existing;
   const plan = planRestore(own, {
     designs: existing.designs,
-    projects: [],
-    templates: [],
-    keys: {},
-    ids: { designs: existing.ids },
+    projects,
+    templates,
+    keys,
+    ids: { designs: existing.ids, projects: keys.projects, templates: keys.templates },
   });
   const skipped = [...undated, ...plan.skipped];
   skipped.push(
@@ -154,24 +189,39 @@ export function planImport(
     });
   const backup = zip.names.some((n) => BACKUP_TABLES.some(([x]) => n.startsWith(`${x}/`)));
   if (!backup && !skipped.length) skipped.push({ path: name, reason: t('not part of a backup') });
+  const designs: Design[] = [];
   const deleted: DeletedPiece[] = [];
+  const items: BackupItem[] = [];
   const used = new Set(existing.ids);
   for (const a of plan.actions) {
-    if (a.table !== 'recentlyDeleted') continue;
-    const piece = deletedPiece(a.row);
-    if (!piece) skipped.push({ path: a.path, reason: t('not a valid recently deleted item') });
-    else if (!used.has(piece.id)) {
-      used.add(piece.id);
-      deleted.push(piece);
+    if (a.table === 'designs') {
+      designs.push({ ...a.design, id: newId() });
+      continue;
     }
+    if (a.table === 'recentlyDeleted' && a.row.table === 'designs') {
+      const piece = deletedPiece(a.row);
+      if (piece && !used.has(piece.id)) {
+        used.add(piece.id);
+        deleted.push(piece);
+        continue;
+      }
+      // Not shown here, but kept, so the next backup still holds it.
+      if (!piece)
+        skipped.push({
+          path: a.path,
+          reason: t('not a valid recently deleted item; it is only kept for this phone’s backup'),
+        });
+    }
+    const kept = item(a, texts);
+    if (kept) items.push(kept);
   }
   return {
-    designs: plan.actions.flatMap((a) =>
-      a.table === 'designs' ? [{ ...a.design, id: newId() }] : [],
-    ),
+    designs,
     deleted,
+    items,
+    kept: countKinds(items.map((x) => x.table)),
     skipped,
     identical: plan.identical,
-    others: otherKinds(zip.names),
+    others: countKinds(Array<'accountLinks'>(links).fill('accountLinks')),
   };
 }
