@@ -415,6 +415,8 @@ export const ru_shell = {
     'Не удалось удалить проект из хранилища этого браузера.',
   'The project was deleted; its kept versions could not be deleted.':
     'Проект удалён; его сохранённые версии удалить не удалось.',
+  '“{name}” cannot be deleted while you edit a template: you return to it afterwards. Leave the template first.':
+    'Нельзя удалить «{name}», пока вы редактируете шаблон: после этого вы вернётесь к нему. Сначала выйдите из шаблона.',
   'The piece could not be deleted from this browser’s storage.':
     'Не удалось удалить изделие из хранилища этого браузера.',
   'The restore stopped: this browser’s storage refused a save. {n|# item was|# items were} restored before it.':

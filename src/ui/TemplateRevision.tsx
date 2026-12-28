@@ -1,15 +1,15 @@
 import { useMemo } from 'react';
-import { catalogFamilies, insertable, insertVariant } from '../core/catalog';
-import type { ViewFamily } from '../core/catalog/local';
-import type { ProjectItem } from '../core/project';
-import { designEdited } from '../core/replace';
+import { catalogFamilies, insertable, insertVariant } from '@furniture-builder/core/catalog';
+import type { ViewFamily } from '@furniture-builder/core/catalog/local';
+import type { ProjectItem } from '@furniture-builder/core/project';
+import { designEdited } from '@furniture-builder/core/replace';
 import {
   newerCount,
   newerText,
   templateStatus,
   type TemplateStatus,
-} from '../core/templateRevision';
-import type { Design } from '../core/types';
+} from '@furniture-builder/core/templateRevision';
+import type { Design } from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';
 import { useCatalog, useLocalTemplates } from './Catalog';
 import { askConfirm } from './Confirm';

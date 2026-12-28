@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { findFamily, insertVariant } from '../src/core/catalog';
-import { compatRule } from '../src/core/compat';
+import { templates } from '@furniture-builder/core/design';
+import { findFamily, insertVariant } from '@furniture-builder/core/catalog';
+import { compatRule } from '@furniture-builder/core/compat';
 import {
   buildProjectModel,
   makeItem,
@@ -10,8 +10,8 @@ import {
   suggestRunParts,
   type Project,
   type QuarterTurn,
-} from '../src/core/project';
-import { addVariable, applyBindings, setBinding } from '../src/core/variables';
+} from '@furniture-builder/core/project';
+import { addVariable, applyBindings, setBinding } from '@furniture-builder/core/variables';
 import {
   mayRepair,
   moveItem,
@@ -19,9 +19,9 @@ import {
   repairsFor,
   sameProblem,
   settle,
-} from '../src/core/repairs';
-import { shapeOutline, type Room } from '../src/core/room';
-import type { Design, Diagnostic } from '../src/core/types';
+} from '@furniture-builder/core/repairs';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
+import type { Design, Diagnostic } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

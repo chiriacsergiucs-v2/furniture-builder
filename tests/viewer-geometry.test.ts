@@ -10,7 +10,7 @@ import {
   Vector3,
 } from 'three';
 import { describe, expect, it } from 'vitest';
-import type { Panel } from '../src/core/types';
+import type { Panel } from '@furniture-builder/core/types';
 import { followUpGeometry, profileGeometry } from '../src/viewer/sceneGeometry';
 
 const panel = (more: Partial<Panel>): Panel =>

@@ -5,7 +5,7 @@
 export const PRINT_RU = {
   'Un despărțitor din rândul {i} este aliniat cu unul din rândul de deasupra.':
     'Перегородка в ряду {i} совпадает с перегородкой в ряду выше.',
-  // Units and the parts CSV (src/core/ro.ts)
+  // Units and the parts CSV (packages/core/src/ro.ts)
   mm: 'мм',
   // Shopping list print texts (G-693 follow-up)
   'pentru {boards}': 'для {boards}',
@@ -187,7 +187,7 @@ export const PRINT_RU = {
   '{n} (incomplet)': '{n} (неполно)',
   invalid: 'ошибка',
   'placa {i} din {n}': 'лист {i} из {n}',
-  // Review pack (src/core/reviewPack.ts)
+  // Review pack (packages/core/src/reviewPack.ts)
   '{w} × {d} mm, văzut de sus; linia portocalie = fața':
     '{w} × {d} мм, вид сверху; оранжевая линия — фасад',
   Eroare: 'Ошибка',
@@ -204,7 +204,7 @@ export const PRINT_RU = {
   Fișiere: 'Файлы',
   'Lista de piese (CSV), planul văzut de sus și vederea 3D (SVG), fișierul proiectului (JSON, se deschide în aplicație).':
     'Список деталей (CSV), план сверху и 3D-вид (SVG), файл проекта (JSON, открывается в приложении).',
-  // Review pack file names (src/core/reviewPack.ts, src/ui/ReviewPack.tsx)
+  // Review pack file names (packages/core/src/reviewPack.ts, src/ui/ReviewPack.tsx)
   rezumat: 'сводка',
   piese: 'детали',
   'de-verificat': 'на-проверку',
@@ -369,7 +369,7 @@ export const PRINT_RU = {
   'Dimensiuni L × Î × A, mm': 'Размеры Ш × В × Г, мм',
   'Prețuri de vânzător: {sellers}': 'Цены продавца: {sellers}',
   'Imaginile pașilor cer vizualizarea 3D': 'Для картинок шагов нужен 3D-вид',
-  // Warnings on the cut sheet (ADR-265, src/core/i18n/warning-text.ts)
+  // Warnings on the cut sheet (ADR-265, packages/core/src/i18n/warning-text.ts)
   '{n|O piesă cu cant propriu nu mai există|# piese cu cant propriu nu mai există} (piesa s-a schimbat); cantul nu este folosit. Ștergeți-l la „Material” → „Part”.':
     '{n|Деталь|# детали|# деталей} со своей кромкой больше не {n|существует|существуют|существуют} (изделие изменилось); кромка не используется. Сбросьте её в окне «Материал» → «Деталь».',
   'O piesă cu placă proprie nu mai există (piesa s-a schimbat); placa aleasă nu este folosită. Ștergeți alegerea la „Material” → „Part”.':

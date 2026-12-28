@@ -14,6 +14,9 @@ import { base64ToBytes, MAX_IMAGE_PIXELS, pictureHeaderSize, sniffPictureType } 
 /** Default limits (ADR-076, open question: the user may change them). */
 export const MODEL_LIMITS = { bytes: 30 * 1024 * 1024, triangles: 500_000 } as const;
 
+/** The most elements (vertices, indices, accessor entries) a model within the triangle limit may hold or draw. */
+export const elementLimitOf = (triangles: number): number => triangles * 40;
+
 export type ModelFormat = 'glb' | 'gltf';
 export type ModelTurn = 0 | 90 | 180 | 270;
 /** The side of the model, as it is in the file, that is its front. */
@@ -408,7 +411,7 @@ export function checkGltf(
   // A declared count the file cannot back (a sparse accessor, say) would make the parser allocate it all: refuse
   // anything far past what the triangle limit needs, so a crafted file cannot exhaust the tab's memory.
   const declared = arr(json.accessors).reduce<number>((n, a) => n + count(a), 0);
-  const elementLimit = limits.triangles * 40;
+  const elementLimit = elementLimitOf(limits.triangles);
   if (declared > elementLimit)
     return no(
       t('{file} declares more data than a model within the limits needs.', { file: fileName }),

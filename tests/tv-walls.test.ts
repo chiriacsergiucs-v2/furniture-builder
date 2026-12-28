@@ -1,10 +1,13 @@
 // N476: the four shipped wardrobe walls with a TV (L, C, G, U) — valid project templates of separate pieces, built
 // with no error, no overlap, and an open TV area of the default size.
 import { describe, expect, it } from 'vitest';
-import { TV_OPENING, TV_WALL, tvWallPresets } from '../src/core/catalog/tvWalls';
-import { buildProjectModel, placedBounds, validateProject } from '../src/core/project';
-import { projectFromTemplate, validateProjectTemplate } from '../src/core/projectTemplate';
-import type { Box } from '../src/core/types';
+import { TV_OPENING, TV_WALL, tvWallPresets } from '@furniture-builder/core/catalog/tvWalls';
+import { buildProjectModel, placedBounds, validateProject } from '@furniture-builder/core/project';
+import {
+  projectFromTemplate,
+  validateProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
+import type { Box } from '@furniture-builder/core/types';
 
 /** Whether two boxes share volume (touching faces do not count). */
 const overlap = (a: Box, b: Box) =>

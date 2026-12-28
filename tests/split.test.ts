@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { fr, mm, newId, templates } from '../src/core/design';
-import { mergeItems } from '../src/core/merge';
-import { buildProjectModel, makeItem, newProject, type Project } from '../src/core/project';
-import { splitIssues, splitItem, splitPoints } from '../src/core/split';
-import type { CabinetParams, Design, Space } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { fr, mm, newId, templates } from '@furniture-builder/core/design';
+import { mergeItems } from '@furniture-builder/core/merge';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
+import { splitIssues, splitItem, splitPoints } from '@furniture-builder/core/split';
+import type { CabinetParams, Design, Space } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const leaf = (): Space => ({ id: newId(), kind: 'shelves', count: 1, front: null }) as Space;

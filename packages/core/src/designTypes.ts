@@ -105,7 +105,7 @@ export interface Design {
   roleMaterials?: Partial<Record<RoleBoardRole, string>>;
   /**
    * An edge band for every part of a role instead of its board's band (schemaVersion 8, ADR-188), keyed by the
-   * Material dialog's roles (`src/core/roles.ts`): a role's own entry wins over `body`. Absent = the board's band.
+   * Material dialog's roles (`packages/core/src/roles.ts`): a role's own entry wins over `body`. Absent = the board's band.
    */
   roleBands?: Partial<Record<string, EdgeBand>>;
   /** An edge band for one part (schemaVersion 8, ADR-188): panel id → band; wins over `roleBands`. Kept when lost. */
@@ -177,7 +177,7 @@ export interface AssemblyEdit {
   merged?: StepId[];
 }
 
-/** Wizard answers as stored: text, numbers, or a list of those or of compartments (`src/core/wizard/types.ts`). */
+/** Wizard answers as stored: text, numbers, or a list of those or of compartments (`packages/core/src/wizard/types.ts`). */
 export type WizardAnswers = Record<
   string,
   string | number | (string | number | { kind: string; shelves: number; drawers: number })[]

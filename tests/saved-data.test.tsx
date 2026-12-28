@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { db, saveDesign, setSetting } from '../src/persist/db';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import { BackupReminder, DeviceOnlyNotice, SavedDataPanel } from '../src/ui/SavedData';
 
 // ADR-133, ADR-140, ADR-141: the Saved data panel, the device-only notice and the reminder, with the browser's storage

@@ -6,7 +6,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp, WIDTHS } from './setup';
-import type { Space } from '../../src/core/types';
+import type { Space } from '@furniture-builder/core/types';
 
 async function settings(width: number) {
   const app = await renderApp(width);

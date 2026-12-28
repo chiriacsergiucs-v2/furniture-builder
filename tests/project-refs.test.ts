@@ -1,21 +1,27 @@
 // Id references on a project stay valid through save-set-as-project and removal; carried edits keep their boards.
 import { describe, expect, it } from 'vitest';
-import { templates, validateDesign } from '../src/core/design';
-import { mergeItems } from '../src/core/merge';
-import type { ModelItem } from '../src/core/model3d';
-import { carryEdits } from '../src/core/ownEdits';
-import { planRuns } from '../src/core/projectWorktops';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import { mergeItems } from '@furniture-builder/core/merge';
+import type { ModelItem } from '@furniture-builder/core/model3d';
+import { carryEdits } from '@furniture-builder/core/ownEdits';
+import { planRuns } from '@furniture-builder/core/projectWorktops';
 import {
   makeItem,
   newProject,
   removeProjectItem,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { addSet, projectFromSet, removeSet, syncSets, updateSet } from '../src/core/sets';
-import { splitItem } from '../src/core/split';
-import type { Design, Material } from '../src/core/types';
-import { addVariable, applyBindings, setBinding } from '../src/core/variables';
+} from '@furniture-builder/core/project';
+import {
+  addSet,
+  projectFromSet,
+  removeSet,
+  syncSets,
+  updateSet,
+} from '@furniture-builder/core/sets';
+import { splitItem } from '@furniture-builder/core/split';
+import type { Design, Material } from '@furniture-builder/core/types';
+import { addVariable, applyBindings, setBinding } from '@furniture-builder/core/variables';
 
 const tpl = (id: string) => templates.find((x) => x.id === id)!.create();
 const model = (id: string, baseId: string): ModelItem => ({

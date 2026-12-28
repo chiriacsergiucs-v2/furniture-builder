@@ -1,12 +1,17 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { splitSpace, templates } from '../src/core/design';
-import { groupSizeFields } from '../src/core/groupSize';
-import { makeItem, newProject, resolvePlacements, type Project } from '../src/core/project';
-import { groupItems } from '../src/core/selection';
-import { DEFAULT_STAGGER_WIDTHS, refreshStagger, rowSpans } from '../src/core/stagger';
-import type { Design, Space } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { splitSpace, templates } from '@furniture-builder/core/design';
+import { groupSizeFields } from '@furniture-builder/core/groupSize';
+import {
+  makeItem,
+  newProject,
+  resolvePlacements,
+  type Project,
+} from '@furniture-builder/core/project';
+import { groupItems } from '@furniture-builder/core/selection';
+import { DEFAULT_STAGGER_WIDTHS, refreshStagger, rowSpans } from '@furniture-builder/core/stagger';
+import type { Design, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const st = () => useDesign.getState();

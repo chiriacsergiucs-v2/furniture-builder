@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { clamp } from '../core/clamp';
+import { clamp } from '@furniture-builder/core/clamp';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 import { createListeners } from './deviceValue';
 

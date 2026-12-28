@@ -7,8 +7,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ProblemBanner } from '../src/ui/ProblemBanner';
 import { useProblem } from '../src/store/problemStore';
-import { newProject } from '../src/core/project';
-import type { Diagnostic } from '../src/core/types';
+import { newProject } from '@furniture-builder/core/project';
+import type { Diagnostic } from '@furniture-builder/core/types';
 
 afterEach(() => cleanup());
 
@@ -68,7 +68,7 @@ describe('Lock menu (ADR-253)', () => {
     const { renderApp } = await import('./find-it/setup');
     const { user } = await renderApp(1280);
     const { useDesign } = await import('../src/store/designStore');
-    const { catalogFamilies, insertVariant } = await import('../src/core/catalog');
+    const { catalogFamilies, insertVariant } = await import('@furniture-builder/core/catalog');
     const fam = catalogFamilies.find((f) => f.id === 'bed')!;
     const bed = insertVariant(fam, fam.variants[0])!;
     const { projectWithTwoPieces } = await import('./find-it/setup');
@@ -89,7 +89,7 @@ describe('Lock menu (ADR-253)', () => {
     const { renderApp, projectWithTwoPieces } = await import('./find-it/setup');
     const { user } = await renderApp(1280);
     const { useDesign } = await import('../src/store/designStore');
-    const { catalogFamilies, insertVariant } = await import('../src/core/catalog');
+    const { catalogFamilies, insertVariant } = await import('@furniture-builder/core/catalog');
     const panel = catalogFamilies
       .flatMap((f) => f.variants.map((v) => insertVariant(f, v)))
       .find((d) => d?.product.kind === 'panel')!;

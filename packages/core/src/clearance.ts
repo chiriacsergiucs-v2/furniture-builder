@@ -4,10 +4,11 @@
  * A hinged door needs a box as deep as it is wide (the envelope of its swing); a drawer the depth of its box (full
  * travel); a flap its own height, upwards or downwards. Sliding doors move in their own plane and need none.
  * G-011: a hinged door's box also carries its swing, the quarter circle about its hinge edge (`arc`); the check counts
- * only what reaches into that circle. The handle schedule (ADR-024) holds no handle depth, so no handle projection is
+ * only what reaches into that circle, on angled pieces too (G-612). The handle schedule (ADR-024) holds no handle depth, so no handle projection is
  * added to the radius: none is invented (ADR-010). A shaped door (the diagonal corner door, tilted) keeps the box.
  */
-import type { Box, FurnitureModel, Mm } from './types';
+import { footprintOf, yawPoint } from './geometry';
+import type { Box, FurnitureModel, Mm, Yaw } from './types';
 
 export interface Clearance {
   /** Panel id of the front that opens. */
@@ -18,7 +19,8 @@ export interface Clearance {
   need: Mm;
   /**
    * A hinged door's swing (G-011): the quarter circle about `pivot` (plan x, z: the hinge edge on the front face, a
-   * corner of `box`) with squared radius `r2`, inside `box`. Absent = the whole box is needed.
+   * corner of `box`) with squared radius `r2`, inside `box`. Absent = the whole box is needed. When `box` is turned
+   * (`box.yaw`, ADR-121), `pivot` is given before that turn, in the same frame as `box.x` and `box.z`.
    */
   arc?: { pivot: [Mm, Mm]; r2: number };
 }
@@ -46,14 +48,115 @@ export function hingeSide(
   return left ? 'left' : right ? 'right' : null;
 }
 
+type Point = [number, number];
+
+/** A hair of tolerance for the square roots and turns, far below the whole millimetres of the model. */
+const EPS = 1e-6;
+
+/** Floor points moved into the frame of a box turned by `yaw`, before that turn; unchanged without one. */
+const unturn = (points: Point[], yaw: Yaw | undefined): Point[] =>
+  yaw ? points.map(([x, z]) => yawPoint({ ...yaw, deg: -yaw.deg }, x, z)) : points;
+
+/** The part of the convex floor outline `poly` inside the floor rectangle of `b`, taken without its yaw. */
+function clipToRect(poly: Point[], b: Box): Point[] {
+  const sides: [0 | 1, 1 | -1, number][] = [
+    [0, 1, b.x],
+    [0, -1, b.x + b.w],
+    [1, 1, b.z],
+    [1, -1, b.z + b.d],
+  ];
+  let out = poly;
+  for (const [k, sign, at] of sides) {
+    const input = out;
+    out = [];
+    input.forEach((p, i) => {
+      const q = input[(i + 1) % input.length];
+      const dp = sign * (p[k] - at),
+        dq = sign * (q[k] - at);
+      if (dp >= 0) out.push(p);
+      if ((dp > 0 && dq < 0) || (dp < 0 && dq > 0)) {
+        const f = dp / (dp - dq);
+        out.push([p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])]);
+      }
+    });
+  }
+  return out;
+}
+
+/**
+ * Whether the convex outline `poly`, cut by the circle `disc` when one is given, comes nearer `at` than `r`. The nearest
+ * point is `at` itself, lies on an edge or a corner of the outline, on the circle straight towards `at`, or where the
+ * circle crosses an edge.
+ */
+function comesNearer(
+  poly: Point[],
+  at: Point,
+  r: number,
+  disc?: { at: Point; r: number },
+): boolean {
+  if (!poly.length) return false;
+  const edges = poly.map((p, i): [Point, Point] => [p, poly[(i + 1) % poly.length]]);
+  const area = Math.abs(edges.reduce((s, [p, q]) => s + p[0] * q[1] - q[0] * p[1], 0)) / 2;
+  const inside = ([x, z]: Point) => {
+    if (area <= EPS) return false;
+    let left = false,
+      right = false;
+    for (const [p, q] of edges) {
+      const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (len < EPS) continue;
+      const side = ((q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0])) / len;
+      if (side > EPS) left = true;
+      else if (side < -EPS) right = true;
+    }
+    return !(left && right);
+  };
+  const points: Point[] = [...poly];
+  if (inside(at)) points.push(at);
+  for (const [p, q] of edges) {
+    const dx = q[0] - p[0],
+      dz = q[1] - p[1];
+    const len2 = dx * dx + dz * dz;
+    if (len2 < EPS * EPS) continue;
+    const on = (f: number): Point => [p[0] + f * dx, p[1] + f * dz];
+    points.push(on(Math.min(1, Math.max(0, ((at[0] - p[0]) * dx + (at[1] - p[1]) * dz) / len2))));
+    if (!disc) continue;
+    const half = (p[0] - disc.at[0]) * dx + (p[1] - disc.at[1]) * dz;
+    const under =
+      half * half - len2 * ((p[0] - disc.at[0]) ** 2 + (p[1] - disc.at[1]) ** 2 - disc.r ** 2);
+    if (under < 0) continue;
+    for (const f of [(-half - Math.sqrt(under)) / len2, (-half + Math.sqrt(under)) / len2])
+      if (f >= 0 && f <= 1) points.push(on(f));
+  }
+  if (disc) {
+    const between = Math.hypot(at[0] - disc.at[0], at[1] - disc.at[1]);
+    const towards: Point = [
+      disc.at[0] + (disc.r * (at[0] - disc.at[0])) / between,
+      disc.at[1] + (disc.r * (at[1] - disc.at[1])) / between,
+    ];
+    if (between > 0 && inside(towards)) points.push(towards);
+  }
+  return points.some(
+    ([x, z]) =>
+      (!disc || Math.hypot(x - disc.at[0], z - disc.at[1]) <= disc.r + EPS) &&
+      Math.hypot(x - at[0], z - at[1]) < r - EPS,
+  );
+}
+
 /**
  * Whether box `hit` reaches into clearance `c` (G-011): for a door swing, whether the part of `hit` inside the box comes
  * nearer the hinge than the door's width (squared distances, exact for whole millimetres); touching is not reaching.
- * Callers have already found that the boxes overlap; a turned box (ADR-121) keeps the box test.
+ * Callers have already found that the boxes overlap. A turned box (ADR-121) is compared on the floor in the swing's
+ * own frame.
  */
 export function reachesArc(c: Clearance, hit: Box): boolean {
-  if (!c.arc || c.box.yaw || hit.yaw) return true;
+  if (!c.arc) return true;
   const b = c.box;
+  if (b.yaw || hit.yaw)
+    return comesNearer(
+      clipToRect(unturn(footprintOf(hit), b.yaw), b),
+      c.arc.pivot,
+      Math.sqrt(c.arc.r2),
+    );
   const x0 = Math.max(hit.x, b.x),
     x1 = Math.min(hit.x + hit.w, b.x + b.w),
     z0 = Math.max(hit.z, b.z),
@@ -66,12 +169,21 @@ export function reachesArc(c: Clearance, hit: Box): boolean {
 
 /**
  * Whether two openings, whose boxes overlap, take the same floor (G-612): two door swings only where their quarter
- * circles meet, a swing and a box (a drawer, a flap) as `reachesArc`; touching is not meeting. A turned box (ADR-121)
- * keeps the box test. Two swings: the point of the first, within both boxes, that is nearest the second's hinge.
+ * circles meet, a swing and a box (a drawer, a flap) as `reachesArc`; touching is not meeting. Two swings: the point of
+ * the first, within both boxes, that is nearest the second's hinge; when either is turned (ADR-121), in the first's own
+ * frame.
  */
 export function openingsMeet(a: Clearance, b: Clearance): boolean {
-  if (a.box.yaw || b.box.yaw) return true;
   if (!a.arc || !b.arc) return a.arc ? reachesArc(a, b.box) : reachesArc(b, a.box);
+  if (a.box.yaw || b.box.yaw) {
+    const turned = b.box.yaw ? yawPoint(b.box.yaw, ...b.arc.pivot) : b.arc.pivot;
+    return comesNearer(
+      clipToRect(unturn(footprintOf(b.box), a.box.yaw), a.box),
+      unturn([turned], a.box.yaw)[0],
+      Math.sqrt(b.arc.r2),
+      { at: a.arc.pivot, r: Math.sqrt(a.arc.r2) },
+    );
+  }
   const x0 = Math.max(a.box.x, b.box.x),
     x1 = Math.min(a.box.x + a.box.w, b.box.x + b.box.w),
     z0 = Math.max(a.box.z, b.box.z),
@@ -94,8 +206,7 @@ export function openingsMeet(a: Clearance, b: Clearance): boolean {
     const h2 = a.arc.r2 - (z - az) ** 2;
     if (h2 >= 0) points.push([ax - Math.sqrt(h2), z], [ax + Math.sqrt(h2), z]);
   }
-  // A hair of tolerance for the square roots, far below the whole millimetres of the model.
-  const e = 1e-6;
+  const e = EPS;
   return points.some(
     ([x, z]) =>
       x >= x0 - e &&

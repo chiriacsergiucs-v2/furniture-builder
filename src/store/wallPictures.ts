@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { WallFinish, WallImage } from '../core/room';
-import { fitWithin } from '../core/surface';
-import { project, straightenMap } from '../core/wallPicture';
+import type { WallFinish, WallImage } from '@furniture-builder/core/room';
+import { fitWithin } from '@furniture-builder/core/surface';
+import { project, straightenMap } from '@furniture-builder/core/wallPicture';
 import { refCountedUrls } from './refCountedUrls';
 import { imageKey, useImageUrls, type ImageUrl } from './useImageUrls';
 

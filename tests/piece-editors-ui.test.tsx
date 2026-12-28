@@ -6,8 +6,8 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, useState } from 'react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { findFamily, insertVariant } from '../src/core/catalog';
-import type { Front, Space } from '../src/core/types';
+import { findFamily, insertVariant } from '@furniture-builder/core/catalog';
+import type { Front, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 import { FrameEditor, FrontEditor, PanelEditor } from '../src/ui/Editors';
 

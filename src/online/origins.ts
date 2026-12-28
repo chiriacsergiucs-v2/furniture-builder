@@ -1,4 +1,4 @@
-import { isHttpsOrigin } from '../core/origin';
+import { isHttpsOrigin } from '@furniture-builder/core/origin';
 
 /**
  * The only runtime third-party origins the app may contact (ADR-126). Everything online lives in `src/online` and

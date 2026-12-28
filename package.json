@@ -43,6 +43,7 @@
     "@fontsource/fira-sans": "5.3.1",
     "@fontsource/fira-sans-condensed": "5.3.1",
     "@furniture-builder/android-bridge": "workspace:*",
+    "@furniture-builder/core": "workspace:*",
     "@furniture-builder/i18n": "workspace:*",
     "@furniture-builder/nesting": "workspace:*",
     "@react-three/drei": "10.7.9",

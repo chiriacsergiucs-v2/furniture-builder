@@ -3,6 +3,26 @@ import { findInProduct, parentOf } from './design';
 import type { Product, Space, SpaceKind } from './types';
 
 /**
+ * What a space holds, in the screen's language: its kind and count. A closed cell (ADR-293) says so instead of Empty;
+ * a divided space has no words of its own.
+ */
+export function spaceWording(kind: SpaceKind, count: number, closed: boolean): string {
+  if (closed) return t('Closed panel');
+  switch (kind) {
+    case 'empty':
+      return t('Empty');
+    case 'shelves':
+      return t('{n|# shelf|# shelves}', { n: count });
+    case 'drawers':
+      return t('{n|# drawer|# drawers}', { n: count });
+    case 'hanging':
+      return t('Hanging');
+    case 'split':
+      return '';
+  }
+}
+
+/**
  * Where a space sits among its siblings, in words (ADR-267): `Left`/`Right` for two children of a vertical split,
  * `Left`/`Middle`/`Right` for three, `Bay i of n` for more; `Top`/`Bottom`, `Top`/`Middle`/`Bottom` and `Row i of n`
  * for a horizontal split. `null` for a space with no divided parent (the first level of a piece).

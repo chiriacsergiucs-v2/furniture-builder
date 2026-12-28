@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { CutRow } from '../src/core/cutlist';
-import { regencyBandCode, regencyOrderXlsx, regencyUnmapped } from '../src/core/regencyOrder';
-import { columnName } from '../src/core/xlsx';
-import { unzipStore } from '../src/core/zip';
+import type { CutRow } from '@furniture-builder/core/cutlist';
+import {
+  regencyBandCode,
+  regencyOrderXlsx,
+  regencyUnmapped,
+} from '@furniture-builder/core/regencyOrder';
+import { columnName } from '@furniture-builder/core/xlsx';
+import { unzipStore } from '@furniture-builder/core/zip';
 
 const row = (over: Partial<CutRow>): CutRow => ({
   materialId: 'm',

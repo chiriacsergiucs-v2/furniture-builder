@@ -4,8 +4,8 @@
 // 2000 mm each way, so 1 px is 4 mm. The feel on a phone is checked by tools/android/find-it.mjs.
 import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeItem, newProject } from '../src/core/project';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject } from '@furniture-builder/core/project';
 import { useAway } from '../src/android/away';
 import { drawingAt, edges, shownDrawing, under } from '../src/android/drawing';
 import { panBy, startGestures, zoomBy } from '../src/android/gestures';

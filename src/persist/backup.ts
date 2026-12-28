@@ -11,15 +11,16 @@ import {
   type BackupStatus,
   type BackupTable,
   type RestorePlan,
-} from '../core/backup';
-import { validateDesign } from '../core/design';
-import { validateProject } from '../core/project';
-import { validateLocalTemplate } from '../core/catalog/local';
-import { unzipStore, zipStore } from '../core/zip';
-import { repairTwoFaced } from '../core/twoFaced';
-import type { Design } from '../core/types';
-import type { Project } from '../core/project';
-import type { LocalTemplate } from '../core/catalog/local';
+  MAX_BACKUP_BYTES,
+} from '@furniture-builder/core/backup';
+import { validateDesign } from '@furniture-builder/core/design';
+import { validateProject } from '@furniture-builder/core/project';
+import { validateLocalTemplate } from '@furniture-builder/core/catalog/local';
+import { unzipStore, zipStore } from '@furniture-builder/core/zip';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { Design } from '@furniture-builder/core/types';
+import type { Project } from '@furniture-builder/core/project';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { db, getSetting, savedRows, setSetting } from './db';
 import { encodePicture, type PictureEncoder } from './images';
 import { readLocal, writeLocal } from './localPrefs';
@@ -29,7 +30,7 @@ import { platform } from '../shared/platform';
 
 /**
  * Persistent storage and the folder backup (ADR-133). Browser APIs only: what to write and what to restore is decided
- * in `src/core/backup.ts`.
+ * in `packages/core/src/backup.ts`.
  */
 
 // File System Access types this app uses (not all are in TypeScript's DOM library yet).
@@ -54,8 +55,8 @@ interface FileHandleLike {
   }>;
 }
 
-/** The largest backup restored (.zip or folder), and the largest single file in one: far above a real library (S11). */
-export const MAX_BACKUP_BYTES = 1_000_000_000;
+export { MAX_BACKUP_BYTES };
+/** The largest single file in a backup (`MAX_BACKUP_BYTES` limits the whole). */
 const MAX_BACKUP_FILE_BYTES = 100_000_000;
 
 /** A restore refused unread, said like any other skipped file. */
@@ -719,11 +720,12 @@ async function restoreFrom(root: DirHandle): Promise<RestorePlan> {
 /** Restore a backup .zip (or a set of files picked with their folder names). */
 export async function restoreFromZip(file: File): Promise<RestorePlan> {
   if (file.size > MAX_BACKUP_BYTES) return tooLarge(file.name);
-  const { files, skipped, damaged } = unzipStore(new Uint8Array(await file.arrayBuffer()));
+  const { files, skipped, corrupt, damaged } = unzipStore(new Uint8Array(await file.arrayBuffer()));
   const dec = new TextDecoder();
   const plan = await restoreFiles(files.map((f) => ({ path: f.name, text: dec.decode(f.data) })));
   plan.skipped.push(
     ...skipped.map((path) => ({ path, reason: t('compressed; not written by this app') })),
+    ...corrupt.map((path) => ({ path, reason: t('damaged in the .zip (wrong checksum)') })),
   );
   // A cut download restores what is there, and never looks complete.
   if (damaged)

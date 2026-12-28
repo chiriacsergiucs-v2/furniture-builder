@@ -4,7 +4,7 @@
 // redraw of a picture keeps its bytes.
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Design } from '../../src/core/types';
+import type { Design } from '@furniture-builder/core/types';
 import { renderApp, WIDTHS } from './setup';
 
 vi.mock('../../src/persist/images', async (real) => ({
@@ -40,7 +40,7 @@ const picture = (bytes: Uint8Array) => ({
 
 /** The first sideboard, its first board with the picture. */
 async function pictured(): Promise<Design> {
-  const { templates } = await import('../../src/core/design');
+  const { templates } = await import('@furniture-builder/core/design');
   const d = templates[0].create();
   const image = { id: 'img-oak', name: 'oak.png', tileLength: 1000, tileWidth: 1000 };
   return { ...d, materials: d.materials.map((m, i) => (i ? m : { ...m, image })) };
@@ -60,8 +60,8 @@ async function account() {
 /** A link made on another device: the account holds the item and its picture; this device holds neither. */
 async function linkFrom(kind: 'design' | 'template', bytes: Uint8Array) {
   const a = await account();
-  const { encodeRow } = await import('../../src/core/backup');
-  const { templateFromDesign } = await import('../../src/core/catalog/local');
+  const { encodeRow } = await import('@furniture-builder/core/backup');
+  const { templateFromDesign } = await import('@furniture-builder/core/catalog/local');
   const d = await pictured();
   const body =
     kind === 'design'

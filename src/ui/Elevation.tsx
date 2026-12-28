@@ -16,13 +16,13 @@ import {
   parentOf as spaceParent,
   productRoots,
   splitSpace,
-} from '../core/design';
+} from '@furniture-builder/core/design';
 import { snapIsOn } from '../store/useSnap';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
-import { boxCentre } from '../core/geometry';
-import { sizesAfterResize } from '../core/partSize';
-import { DRAWER_BOX_ROLES, FRONT_ROLES } from '../core/panelRoles';
-import { farInfills, hasRearView, rearView, rearX } from '../core/rearView';
+import { boxCentre } from '@furniture-builder/core/geometry';
+import { sizesAfterResize } from '@furniture-builder/core/partSize';
+import { DRAWER_BOX_ROLES, FRONT_ROLES } from '@furniture-builder/core/panelRoles';
+import { farInfills, hasRearView, rearView, rearX } from '@furniture-builder/core/rearView';
 import { pt } from '@furniture-builder/i18n/print';
 import { t } from '@furniture-builder/i18n';
 import {
@@ -34,20 +34,31 @@ import {
   pathAt,
   selectionBox,
   type Selection,
-} from '../core/selectPath';
-import { KIND_LABEL, WHOLE_LABEL, nameOfSpace } from '../core/spaceNames';
-import { faceMapping } from '../core/surface';
+} from '@furniture-builder/core/selectPath';
+import {
+  KIND_LABEL,
+  WHOLE_LABEL,
+  nameOfSpace,
+  spaceWording,
+} from '@furniture-builder/core/spaceNames';
+import { faceMapping } from '@furniture-builder/core/surface';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
-import { bindingOf } from '../core/variables';
+import { bindingOf } from '@furniture-builder/core/variables';
 import { useDrawingZoom } from '../store/touchShell';
 import { useDrawerGroups } from '../store/useDrawerGroups';
 import { useEntered } from '../store/useEntered';
 import { useMediaQuery } from '../store/useMediaQuery';
-import type { Diagnostic, FurnitureModel, Material, Panel, SpaceOpening } from '../core/types';
-import { frontOutline } from '../core/shape';
-import { hingeSide } from '../core/clearance';
+import type {
+  Diagnostic,
+  FurnitureModel,
+  Material,
+  Panel,
+  SpaceOpening,
+} from '@furniture-builder/core/types';
+import { frontOutline } from '@furniture-builder/core/shape';
+import { hingeSide } from '@furniture-builder/core/clearance';
 import { boxIn, cardCorner, CountStepper, useCountsDock } from './CountStepper';
 import { WallBehind } from './WallBehind';
 import { controlByLabel, openLens, OVERVIEW, useOutLens, usePhoneEditor } from './drawingTools';
@@ -63,10 +74,10 @@ export const outlinePoints = (p: Panel) =>
 const MIN_LABEL_PX = 11;
 
 function describe(s: SpaceOpening, count?: number, print = false, closed = false): string {
-  // A closed cell (ADR-293) says so instead of Empty.
-  if (closed) return print ? pt('Panou închis') : t('Closed panel');
   // On a printed sheet the labels follow the print language (ADR-157, ADR-265).
-  if (print)
+  if (print) {
+    // A closed cell (ADR-293) says so instead of Empty.
+    if (closed) return pt('Panou închis');
     switch (s.kind) {
       case 'empty':
         return pt('Gol');
@@ -79,18 +90,8 @@ function describe(s: SpaceOpening, count?: number, print = false, closed = false
       case 'split':
         return '';
     }
-  switch (s.kind) {
-    case 'empty':
-      return t('Empty');
-    case 'shelves':
-      return t('{n|# shelf|# shelves}', { n: count ?? 0 });
-    case 'drawers':
-      return t('{n|# drawer|# drawers}', { n: count ?? 0 });
-    case 'hanging':
-      return t('Hanging');
-    case 'split':
-      return '';
   }
+  return spaceWording(s.kind, count ?? 0, closed);
 }
 
 /**
@@ -143,7 +144,7 @@ export function Elevation({ print = false }: { print?: boolean } = {}) {
   const { counts, closedIds } = useMemo(() => {
     const m = new Map<string, number>();
     const closed = new Set<string>();
-    const walk = (s: import('../core/types').Space) => {
+    const walk = (s: import('@furniture-builder/core/types').Space) => {
       if (s.kind === 'shelves' || s.kind === 'drawers') m.set(s.id, s.count);
       if (s.kind === 'empty' && s.infill) closed.add(s.id);
       if (s.kind === 'split') s.children.forEach(walk);

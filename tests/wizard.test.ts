@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildModel, hasErrors } from '../src/core/build';
-import { validateDesign } from '../src/core/design';
-import type { Space } from '../src/core/types';
+import { buildModel, hasErrors } from '@furniture-builder/core/build';
+import { validateDesign } from '@furniture-builder/core/design';
+import type { Space } from '@furniture-builder/core/types';
 import {
   check,
   createPiece,
@@ -17,11 +17,11 @@ import {
   visibleFields,
   visibleSteps,
   withType,
-} from '../src/core/wizard/engine';
-import { CONSTRUCTION_TYPES } from '../src/core/wizard/registry';
-import { STEPS, stepById } from '../src/core/wizard/steps';
-import { candidatePicks, rankByVariety, suggestions } from '../src/core/wizard/suggest';
-import type { Answers } from '../src/core/wizard/types';
+} from '@furniture-builder/core/wizard/engine';
+import { CONSTRUCTION_TYPES } from '@furniture-builder/core/wizard/registry';
+import { STEPS, stepById } from '@furniture-builder/core/wizard/steps';
+import { candidatePicks, rankByVariety, suggestions } from '@furniture-builder/core/wizard/suggest';
+import type { Answers } from '@furniture-builder/core/wizard/types';
 import { listDesigns, loadDesign, saveDesign } from '../src/persist/db';
 
 const leaves = (s: Space): Space[] => (s.kind === 'split' ? s.children.flatMap(leaves) : [s]);
@@ -372,8 +372,8 @@ describe('suggestions', () => {
 describe('universal: engine and UI know no construction type', () => {
   it('neither the engine, the suggestion engine nor the wizard UI names a type id', () => {
     const files = [
-      'src/core/wizard/engine.ts',
-      'src/core/wizard/suggest.ts',
+      'packages/core/src/wizard/engine.ts',
+      'packages/core/src/wizard/suggest.ts',
       'src/ui/Wizard.tsx',
     ].map((f) => readFileSync(f, 'utf8'));
     for (const t of CONSTRUCTION_TYPES)

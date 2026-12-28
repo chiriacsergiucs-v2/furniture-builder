@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { ancestorIds, structureRows } from '../core/spaceTree';
-import { productRoots } from '../core/design';
+import { ancestorIds, structureRows } from '@furniture-builder/core/spaceTree';
+import { productRoots } from '@furniture-builder/core/design';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 import { useMediaQuery } from '../store/useMediaQuery';

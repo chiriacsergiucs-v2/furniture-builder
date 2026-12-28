@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertable, setSafetyConfirmed } from '../src/core/catalog';
-import { VARIANT_RO } from '../src/core/catalog/ro';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertable, setSafetyConfirmed } from '@furniture-builder/core/catalog';
+import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
 
 /** ADR-281: six new variants in each of six families, each a different design, none with an error diagnostic. */
 const GROWN = {

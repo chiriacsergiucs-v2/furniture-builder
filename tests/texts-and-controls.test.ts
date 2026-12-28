@@ -1,18 +1,18 @@
 // ADR-202: whole-sentence hardware notes in Russian, catalog piece names on prints, fastener lines in the print
 // language, and the short Review label of the compartment widths.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import * as cabinet from '../src/core/cabinet';
-import { cornerHingeNote, hingeNote } from '../src/core/cabinet';
+import { buildModel } from '@furniture-builder/core/build';
+import * as cabinet from '@furniture-builder/core/cabinet';
+import { cornerHingeNote, hingeNote } from '@furniture-builder/core/cabinet';
 import {
   catalogFamilies,
   insertVariant,
   isSafetyConfirmed,
   setSafetyConfirmed,
-} from '../src/core/catalog';
-import { printPieceName } from '../src/core/catalog/printName';
-import { VARIANT_RO } from '../src/core/catalog/ro';
-import { templates } from '../src/core/design';
+} from '@furniture-builder/core/catalog';
+import { printPieceName } from '@furniture-builder/core/catalog/printName';
+import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
+import { templates } from '@furniture-builder/core/design';
 import {
   COUNTED_PT,
   fastenerCounts,
@@ -20,13 +20,13 @@ import {
   JOINTS,
   notCountedPrint,
   type FastenerCount,
-} from '../src/core/fasteners';
+} from '@furniture-builder/core/fasteners';
 import { loadDictionary, setLang, tr } from '@furniture-builder/i18n';
 import { pt, setPrintLang, type PrintLang } from '@furniture-builder/i18n/print';
 import { PRINT_EN, PRINT_RU } from '@furniture-builder/i18n/print-text';
 import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog';
-import { shoppingCsvRo, shoppingList } from '../src/core/shopping';
-import { STEPS } from '../src/core/wizard/steps';
+import { shoppingCsvRo, shoppingList } from '@furniture-builder/core/shopping';
+import { STEPS } from '@furniture-builder/core/wizard/steps';
 
 // The Russian dictionary is a lazy chunk (ADR-229): loaded before the cases that switch to Russian.
 beforeAll(() => loadDictionary('ru'));

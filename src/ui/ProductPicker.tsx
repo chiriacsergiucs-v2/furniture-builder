@@ -1,21 +1,21 @@
 import { lazy, useEffect, useMemo, useState } from 'react';
 import { LazyPart } from './LoadBoundary';
 import { t } from '@furniture-builder/i18n';
-import { formatMoney } from '../core/prices';
+import { formatMoney } from '@furniture-builder/core/prices';
 import {
   hostedPicture,
   loadSellerCatalogs,
   thumbUrl,
   type Offer,
   type SellerCatalog,
-} from '../core/sellers';
-import type { SellerProduct } from '../core/sellers/types';
+} from '@furniture-builder/core/sellers';
+import type { SellerProduct } from '@furniture-builder/core/sellers/types';
 import { Dialog } from './Dialog';
 import { Toggle } from './controls';
 import { Icon } from './icons';
 import { useCatalogFinder } from '../store/useCatalogFinder';
 import { offerKinds, offersOfKind } from './catalogFinder';
-import type { ProductKind } from '../core/sellers/types';
+import type { ProductKind } from '@furniture-builder/core/sellers/types';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 // Seller pictures come from the seller's site, the user's exception to ADR-126 (ADR-161): off until switched on for this

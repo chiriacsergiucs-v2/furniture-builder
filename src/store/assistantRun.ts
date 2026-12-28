@@ -10,10 +10,10 @@ import {
   positional,
   type Change,
   type PlanCall,
-} from '../core/assistant';
-import { validateDesign } from '../core/design';
-import { validateProject } from '../core/projectValidate';
-import type { Diagnostic } from '../core/types';
+} from '@furniture-builder/core/assistant';
+import { validateDesign } from '@furniture-builder/core/design';
+import { validateProject } from '@furniture-builder/core/projectValidate';
+import type { Diagnostic } from '@furniture-builder/core/types';
 import { actionSpecs, CATALOG } from './assistantActions';
 import { useDesign } from './designStore';
 

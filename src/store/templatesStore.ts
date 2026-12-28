@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { validateLocalTemplate, type LocalTemplate } from '../core/catalog/local';
+import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { deleteTemplate, listTemplates, saveTemplate } from '../persist/db';
 import { onSavedTable } from './onSavedTable';
 import { t } from '@furniture-builder/i18n';

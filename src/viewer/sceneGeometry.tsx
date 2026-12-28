@@ -19,11 +19,11 @@ import {
 } from 'three';
 import { invalidate } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FRONT_ROLES } from '../core/panelRoles';
-import { inPlaneAxes } from '../core/geometry';
-import { boxUvs, planeUvs } from '../core/surface';
+import { FRONT_ROLES } from '@furniture-builder/core/panelRoles';
+import { inPlaneAxes } from '@furniture-builder/core/geometry';
+import { boxUvs, planeUvs } from '@furniture-builder/core/surface';
 import { S } from './pieceDrag';
-import type { MaterialImage, Panel } from '../core/types';
+import type { MaterialImage, Panel } from '@furniture-builder/core/types';
 
 export const FRONT = FRONT_ROLES;
 export const HIGHLIGHT = '#f2c230';

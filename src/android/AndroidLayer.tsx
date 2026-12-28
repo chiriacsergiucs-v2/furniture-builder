@@ -1,15 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '@furniture-builder/i18n';
-import { codeLink, encodeCode } from '../core/shareCode';
+import { codeLink, encodeCode } from '@furniture-builder/core/shareCode';
 import { useDesign } from '../store/designStore';
 import { useEntered } from '../store/useEntered';
 import { useProblem } from '../store/problemStore';
 import { SIDEWAYS, useTouchShell } from '../store/touchShell';
 import { useMediaQuery } from '../store/useMediaQuery';
 import { useUi } from '../store/uiStore';
-import { findInProduct } from '../core/design';
-import { selectionBox } from '../core/selectPath';
+import { findInProduct } from '@furniture-builder/core/design';
+import { selectionBox } from '@furniture-builder/core/selectPath';
 import type { ViewRect } from '../shared/drawingZoom';
 import { revealBox } from '../shared/drawingZoom';
 import { Dialog } from '../ui/Dialogs';

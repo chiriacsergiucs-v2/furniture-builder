@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { envelopesOf, kneeSpan } from '../src/core/envelopes';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { envelopesOf, kneeSpan } from '@furniture-builder/core/envelopes';
 import {
   buildProjectModel,
   makeItem,
@@ -11,9 +11,9 @@ import {
   validateProject,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import { shapeOutline, type Room } from '../src/core/room';
-import type { Box } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
+import type { Box } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const room = (width: number, depth: number, height: number): Room => ({

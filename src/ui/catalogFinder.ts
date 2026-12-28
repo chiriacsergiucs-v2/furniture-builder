@@ -8,11 +8,11 @@ import {
   type CatalogVariant,
   type FunctionGroup,
   type Room,
-} from '../core/catalog';
-import type { ViewFamily } from '../core/catalog/local';
-import { VARIANT_RO } from '../core/catalog/ro';
-import type { Offer } from '../core/sellers';
-import type { ProductKind } from '../core/sellers/types';
+} from '@furniture-builder/core/catalog';
+import type { ViewFamily } from '@furniture-builder/core/catalog/local';
+import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
+import type { Offer } from '@furniture-builder/core/sellers';
+import type { ProductKind } from '@furniture-builder/core/sellers/types';
 
 /** An item matches the search when its family or item name, Romanian name or an alias holds the text. */
 export const matches = (f: ViewFamily, v: CatalogVariant, q: string) =>

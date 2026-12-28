@@ -424,7 +424,7 @@ export function boardBands(rows: CutRow[]): {
   return { bands: [...bands.values()], fronts: [...fronts.values()], unnamed };
 }
 
-/** Words of a board's band header: English on screen, Romanian on printed sheets (ADR-020). */
+/** Words of a board's band header: the app's language on screen, the print language on printed sheets (ADR-020). */
 interface BandWords {
   prefix: string;
   band: (b: EdgeBand) => string;
@@ -432,16 +432,17 @@ interface BandWords {
   unnamed: string;
   someUnnamed: string;
 }
-const BAND_WORDS_EN: BandWords = {
-  prefix: 'Edge band: ',
+/** The words in the app's language, read when the text is asked for. */
+const screenBandWords = (): BandWords => ({
+  prefix: t('Edge band: '),
   band: bandText,
-  fronts: 'fronts',
-  unnamed: 'not named yet',
-  someUnnamed: 'some parts not named yet',
-};
+  fronts: t('fronts@@band'),
+  unnamed: t('not named yet'),
+  someUnnamed: t('some parts not named yet'),
+});
 
 /** "Edge band: ABS 0.8 × 22 mm · fronts ABS 2 × 22 mm"; null when no part of the board is banded. */
-export function boardBandText(rows: CutRow[], w: BandWords = BAND_WORDS_EN): string | null {
+export function boardBandText(rows: CutRow[], w: BandWords = screenBandWords()): string | null {
   const b = boardBands(rows);
   const named = b.bands.length + b.fronts.length > 0;
   if (!named && !b.unnamed) return null;

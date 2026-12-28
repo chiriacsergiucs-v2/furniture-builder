@@ -11,7 +11,7 @@ import {
   type RemoteRecord,
   type SaveResult,
   type ShareLink,
-} from '../core/account';
+} from '@furniture-builder/core/account';
 import { t } from '@furniture-builder/i18n';
 
 /**

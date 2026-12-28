@@ -1,5 +1,5 @@
 import { t } from '@furniture-builder/i18n';
-import { nest } from '../core/nesting';
+import { nest } from '@furniture-builder/core/nesting';
 import type { NestJob } from '@furniture-builder/nesting';
 import type { NestResponse } from '@furniture-builder/nesting/client';
 

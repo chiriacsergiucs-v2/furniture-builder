@@ -93,8 +93,9 @@ describe.each(WIDTHS)('moving at %ipx (find-it, ADR-250)', (width) => {
 describe('3D Move mode with several selected (ADR-250, user 2026-11-10)', () => {
   it('moveSelectionBy moves every selected piece by the same amount in one undo step', async () => {
     await renderApp(1280);
-    const { makeItem, newProject, resolvePlacements } = await import('../../src/core/project');
-    const { templates } = await import('../../src/core/design');
+    const { makeItem, newProject, resolvePlacements } =
+      await import('@furniture-builder/core/project');
+    const { templates } = await import('@furniture-builder/core/design');
     const { useDesign } = await import('../../src/store/designStore');
     const make = () => templates.find((x) => x.id === 'base-door')!.create();
     let p = newProject('Two');

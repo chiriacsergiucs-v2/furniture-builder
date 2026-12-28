@@ -7,10 +7,10 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { useMemo } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeModelItem } from '../src/core/model3d';
-import { makeItem, newProject } from '../src/core/project';
-import { buildProjectModel } from '../src/core/projectModel';
+import { templates } from '@furniture-builder/core/design';
+import { makeModelItem } from '@furniture-builder/core/model3d';
+import { makeItem, newProject } from '@furniture-builder/core/project';
+import { buildProjectModel } from '@furniture-builder/core/projectModel';
 
 const row = {
   id: 'm-sink',

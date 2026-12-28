@@ -1,7 +1,12 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { dragPosition, liftOff, newProject, type ProjectItem } from '../src/core/project';
+import { templates } from '@furniture-builder/core/design';
+import {
+  dragPosition,
+  liftOff,
+  newProject,
+  type ProjectItem,
+} from '@furniture-builder/core/project';
 import { useDesign } from '../src/store/designStore';
 import {
   arrowMove,
@@ -179,8 +184,8 @@ import {
   turnAngle,
   turnedFootprint,
 } from '../src/shared/planDrag';
-import { makeItem, placeItem, rotationOf } from '../src/core/project';
-import { describeChange } from '../src/core/history';
+import { makeItem, placeItem, rotationOf } from '@furniture-builder/core/project';
+import { describeChange } from '@furniture-builder/core/history';
 
 describe('the turn handle (ADR-169)', () => {
   it('turnAngle: whole degrees from the pointer; snaps to a quarter turn within 5°; Shift steps by 15°', () => {

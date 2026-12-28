@@ -1,11 +1,22 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { RemoteRecord } from '../src/core/account';
-import { newShareId, shareIdFrom, shareLink, trashDaysLeft, trashList } from '../src/core/account';
-import { templates } from '../src/core/design';
-import { contentHash, planSync, type AccountLink, type LocalItem } from '../src/core/sync';
+import type { RemoteRecord } from '@furniture-builder/core/account';
+import {
+  newShareId,
+  shareIdFrom,
+  shareLink,
+  trashDaysLeft,
+  trashList,
+} from '@furniture-builder/core/account';
+import { templates } from '@furniture-builder/core/design';
+import {
+  contentHash,
+  planSync,
+  type AccountLink,
+  type LocalItem,
+} from '@furniture-builder/core/sync';
 import { db, saveDesign, saveImage, saveTemplate } from '../src/persist/db';
-import { templateFromDesign } from '../src/core/catalog/local';
+import { templateFromDesign } from '@furniture-builder/core/catalog/local';
 import { fakeBackend, fakeServer } from '../src/online/fake';
 import * as client from '../src/online/client';
 

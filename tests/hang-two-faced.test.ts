@@ -2,13 +2,18 @@
 // it could still opens.
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { templates, validateDesign } from '../src/core/design';
-import { makeItem, newProject, validateProject, type Project } from '../src/core/project';
-import { makeVersion } from '../src/core/projectVersion';
-import { planRestore } from '../src/core/backup';
-import { repairTwoFaced } from '../src/core/twoFaced';
-import type { CabinetParams, Design } from '../src/core/types';
-import { setWallHung } from '../src/core/wallHung';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import {
+  makeItem,
+  newProject,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
+import { planRestore } from '@furniture-builder/core/backup';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
+import { setWallHung } from '@furniture-builder/core/wallHung';
 import {
   copyDesign,
   copyProject,

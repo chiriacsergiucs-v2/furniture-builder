@@ -7,7 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { AdjustBar } from '../src/android/AdjustBar';
 import { AndroidLayer } from '../src/android/AndroidLayer';
 import { useAway } from '../src/android/away';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import { useDesign } from '../src/store/designStore';
 import { useTouchShell } from '../src/store/touchShell';
 import { useUi } from '../src/store/uiStore';

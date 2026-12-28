@@ -4,10 +4,10 @@ import 'fake-indexeddb/auto';
 import { cleanup, configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { findFamily } from '../src/core/catalog';
-import { shadowOf, type LocalTemplate } from '../src/core/catalog/local';
-import { templates } from '../src/core/design';
-import { makeItem, newProject } from '../src/core/project';
+import { findFamily } from '@furniture-builder/core/catalog';
+import { shadowOf, type LocalTemplate } from '@furniture-builder/core/catalog/local';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject } from '@furniture-builder/core/project';
 import * as client from '../src/online/client';
 import { fakeBackend, fakeServer, type FakeServer } from '../src/online/fake';
 import {

@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { validateProject } from '../src/core/project';
+import { validateProject } from '@furniture-builder/core/project';
 import { sampleProjects } from './fixtures/mobila';
 
 /**

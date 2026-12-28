@@ -1,15 +1,25 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { duplicateItem } from '../src/core/arrange';
-import { templates } from '../src/core/design';
-import { addLinkedCopy, linkCount, propagateLinks, pruneLinks } from '../src/core/linked';
-import { makeItem, newProject, validateProject, type Project } from '../src/core/project';
+import { duplicateItem } from '@furniture-builder/core/arrange';
+import { templates } from '@furniture-builder/core/design';
+import {
+  addLinkedCopy,
+  linkCount,
+  propagateLinks,
+  pruneLinks,
+} from '@furniture-builder/core/linked';
+import {
+  makeItem,
+  newProject,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import type { CabinetParams, Design, Space } from '../src/core/types';
+} from '@furniture-builder/core/projectTemplate';
+import type { CabinetParams, Design, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const byTemplate = (id: string) => templates.find((t) => t.id === id)!.create();

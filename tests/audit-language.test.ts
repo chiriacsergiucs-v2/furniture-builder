@@ -3,8 +3,8 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadDictionary, setLang, tr } from '@furniture-builder/i18n';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, pieceName } from '../src/core/project';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, pieceName } from '@furniture-builder/core/project';
 
 beforeAll(() => loadDictionary('ru'));
 afterEach(() => setLang('en'));

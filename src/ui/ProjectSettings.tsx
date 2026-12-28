@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ProjectItem } from '../core/project';
+import type { ProjectItem } from '@furniture-builder/core/project';
 import {
   follows,
   settingSource,
@@ -7,14 +7,14 @@ import {
   SETTING_LABEL,
   settingText,
   type SettingKey,
-} from '../core/projectSettings';
-import type { FrontStyle } from '../core/types';
+} from '@furniture-builder/core/projectSettings';
+import type { FrontStyle } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
 import { clearNotice, useDesign } from '../store/designStore';
 import { HANDLES, handleValue } from './handleChoices';
 import { InfoTip, MmField, Select, Toggle } from './controls';
 import { Icon } from './icons';
-import { RAIL_GAP_MAX, railGapOf } from '../core/railGap';
+import { RAIL_GAP_MAX, railGapOf } from '@furniture-builder/core/railGap';
 
 const NOT_SET = '';
 

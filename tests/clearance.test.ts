@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { localClearances, openingsMeet, type Clearance } from '../src/core/clearance';
-import { templates } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { localClearances, openingsMeet, type Clearance } from '@furniture-builder/core/clearance';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -9,8 +9,8 @@ import {
   placeItem,
   type Project,
   type QuarterTurn,
-} from '../src/core/project';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 function facing(gap: number, other = t('wardrobe'), turn: QuarterTurn = 180): Project {

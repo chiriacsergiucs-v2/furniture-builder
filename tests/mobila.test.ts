@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { bayLayoutOf, makeBays, templates, validateDesign } from '../src/core/design';
-import { overlaps } from '../src/core/geometry';
-import { nest } from '../src/core/nesting';
+import { buildModel } from '@furniture-builder/core/build';
+import { bayLayoutOf, makeBays, templates, validateDesign } from '@furniture-builder/core/design';
+import { overlaps } from '@furniture-builder/core/geometry';
+import { nest } from '@furniture-builder/core/nesting';
 import {
   buildProjectModel,
   makeItem,
@@ -16,9 +16,9 @@ import {
   trySetGap,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import { mobilaDormitor, mobilaLiving, sampleProjects } from './fixtures/mobila';
-import type { CabinetParams, Design } from '../src/core/types';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const cab = (d: Design) => (d.product as { params: CabinetParams }).params;

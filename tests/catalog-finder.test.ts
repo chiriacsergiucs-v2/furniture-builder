@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { catalogFamilies, insertable } from '../src/core/catalog';
-import { mergeCatalog } from '../src/core/catalog/local';
-import type { Offer } from '../src/core/sellers';
+import { catalogFamilies, insertable } from '@furniture-builder/core/catalog';
+import { mergeCatalog } from '@furniture-builder/core/catalog/local';
+import type { Offer } from '@furniture-builder/core/sellers';
 import {
   finderFamilies,
   finderRooms,

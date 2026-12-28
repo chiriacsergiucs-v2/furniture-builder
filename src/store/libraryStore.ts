@@ -8,14 +8,14 @@
  * Actions call the persist function (imported as `stored_<name>`) when they run, not a copy taken at load, so a test
  * that mocks or spies on `src/persist/db` sees the ui's calls.
  */
-import type { Band, Decor } from '../core/materials';
-import type { Design } from '../core/types';
-import type { Project } from '../core/project';
-import type { ProjectTemplate } from '../core/projectTemplate';
-import type { ProjectVersion } from '../core/projectVersion';
-import type { LocalTemplate } from '../core/catalog/local';
-import type { GapMark } from '../core/gaps';
-import type { PriceEntry } from '../core/prices';
+import type { Band, Decor } from '@furniture-builder/core/materials';
+import type { Design } from '@furniture-builder/core/types';
+import type { Project } from '@furniture-builder/core/project';
+import type { ProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import type { ProjectVersion } from '@furniture-builder/core/projectVersion';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
+import type { GapMark } from '@furniture-builder/core/gaps';
+import type { PriceEntry } from '@furniture-builder/core/prices';
 import {
   clearDecors as stored_clearDecors,
   copyDesign as stored_copyDesign,

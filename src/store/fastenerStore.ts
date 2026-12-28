@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import type { FastenerChoice, JointType } from '../core/fasteners';
+import type { FastenerChoice, JointType } from '@furniture-builder/core/fasteners';
 import { t } from '@furniture-builder/i18n';
 import { deleteFastener, listFasteners, saveFastener } from '../persist/db';
 import { onSavedTable } from './onSavedTable';

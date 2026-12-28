@@ -25,7 +25,7 @@ describe('ADR-261 projects', () => {
   it('a delete the storage refuses is said', async () => {
     const { user } = await renderApp(1280);
     const db = await import('../src/persist/db');
-    const { newProject } = await import('../src/core/project');
+    const { newProject } = await import('@furniture-builder/core/project');
     await db.saveProject(newProject('Old kitchen'));
     await newProjectNamed(user, 'Open one');
     await toProjects(user);
@@ -79,8 +79,8 @@ describe('ADR-261 projects', () => {
   it('Update from saved piece on a size-locked piece says why, not Updated', async () => {
     const { user } = await renderApp(1280);
     const db = await import('../src/persist/db');
-    const { templates } = await import('../src/core/design');
-    const { resizeProduct } = await import('../src/core/pieceSize');
+    const { templates } = await import('@furniture-builder/core/design');
+    const { resizeProduct } = await import('@furniture-builder/core/pieceSize');
     const { useDesign } = await import('../src/store/designStore');
     await newProjectNamed(user, 'Locked');
     const saved = { ...templates[0].create(), name: 'Saved base' };
@@ -106,7 +106,7 @@ describe('ADR-261 projects', () => {
   it('after 100 steps the first history row is the earliest kept step', async () => {
     await renderApp(1280);
     const { useDesign } = await import('../src/store/designStore');
-    const { newProject } = await import('../src/core/project');
+    const { newProject } = await import('@furniture-builder/core/project');
     const s = useDesign.getState;
     s().openProject(newProject('Steps'));
     expect(s().projectHistoryTrimmed).toBe(false);

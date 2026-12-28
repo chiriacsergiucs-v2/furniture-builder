@@ -9,10 +9,10 @@ import {
   step,
   toggleDoor,
 } from '../apps/mobile/src/edit';
-import { buildModel } from '../src/core/build';
-import { templates, validateDesign } from '../src/core/design';
-import { countRows } from '../src/core/counts';
-import type { Design } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import { countRows } from '@furniture-builder/core/counts';
+import type { Design } from '@furniture-builder/core/types';
 
 const sideboard = () => templates.find((x) => x.id === 'sideboard')!.create();
 const spaceOf = (d: Design, kind: string) =>

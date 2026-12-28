@@ -1,9 +1,9 @@
-import { repairTwoFaced } from '../../core/twoFaced';
-import { newId, validateDesign } from '../../core/design';
-import { sizeProblem } from '../../core/sizeBudget';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import { newId, validateDesign } from '@furniture-builder/core/design';
+import { sizeProblem } from '@furniture-builder/core/sizeBudget';
 import { t } from '@furniture-builder/i18n';
-import type { Design } from '../../core/types';
-import { validateProject, type Project } from '../../core/project';
+import type { Design } from '@furniture-builder/core/types';
+import { validateProject, type Project } from '@furniture-builder/core/project';
 import { saveDesign, saveProject, saveProjectTemplate } from '../../store/libraryStore';
 import { readProjectTemplateFile } from '../../persist/projectTemplateFile';
 import { takePictures } from '../../persist/images';

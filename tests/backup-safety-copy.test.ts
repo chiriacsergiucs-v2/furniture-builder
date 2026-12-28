@@ -3,7 +3,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { createDevice, SAFETY_COPY, type DevicePlugin } from '@furniture-builder/android-bridge';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   backupNow,
   backupZip,

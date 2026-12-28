@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cutlist, lengthsList } from '../src/core/cutlist';
-import { defaultHandlePosition } from '../src/core/cabinet';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist, lengthsList } from '@furniture-builder/core/cutlist';
+import { defaultHandlePosition } from '@furniture-builder/core/cabinet';
 import {
   cabinet,
   cabinetDefaults,
@@ -14,10 +14,10 @@ import {
   templates,
   validateDesign,
   wrap,
-} from '../src/core/design';
+} from '@furniture-builder/core/design';
 import { loadDictionary, setLang } from '@furniture-builder/i18n';
-import { nestingJobs } from '../src/core/nesting/fromDesign';
-import { overlaps } from '../src/core/geometry';
+import { nestingJobs } from '@furniture-builder/core/nesting/fromDesign';
+import { overlaps } from '@furniture-builder/core/geometry';
 import type {
   CabinetParams,
   CornerParams,
@@ -25,7 +25,7 @@ import type {
   FrameParams,
   Space,
   SplitSize,
-} from '../src/core/types';
+} from '@furniture-builder/core/types';
 
 // The Russian dictionary is a lazy chunk (ADR-229): loaded before the cases that switch to Russian.
 beforeAll(() => loadDictionary('ru'));

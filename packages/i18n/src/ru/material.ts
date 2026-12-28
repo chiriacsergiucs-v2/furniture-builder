@@ -26,6 +26,11 @@ export const ru_material = {
   'not in a run': 'не в ряду',
   '{name} has no {parts}': 'У {name} нет: {parts}',
   fronts: 'фасадов',
+  // A board's band header on the cut list.
+  'Edge band: ': 'Кромка: ',
+  'fronts@@band': 'фасады',
+  'not named yet': 'не указана',
+  'some parts not named yet': 'для некоторых деталей не указана',
   carcass: 'корпуса',
   'top@@role': 'крышки',
   'bottom@@role': 'дна',

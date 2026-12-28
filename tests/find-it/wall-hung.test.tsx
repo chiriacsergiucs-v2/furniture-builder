@@ -4,7 +4,7 @@
 // moves the hung pieces to the new gap, saved on the project (schemaVersion 25).
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { PROJECT_SCHEMA } from '../../src/core/project';
+import { PROJECT_SCHEMA } from '@furniture-builder/core/project';
 import { composePanel, projectWithTwoPieces, renderApp, selectRows, WIDTHS } from './setup';
 
 describe.each(WIDTHS)('wall-hung pieces on a rail at %ipx (find-it, ADR-318)', (width) => {

@@ -3,8 +3,11 @@
  * every picture the pieces' materials use into the file; import checks the template first, then stores the pictures
  * on this device and returns the template without them. Never throws (ADR-008).
  */
-import { newId } from '../core/design';
-import { validateProjectTemplate, type ProjectTemplate } from '../core/projectTemplate';
+import { newId } from '@furniture-builder/core/design';
+import {
+  validateProjectTemplate,
+  type ProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
 import { db } from './db';
 import { encodePicture, takePictures, withPictures, type PictureEncoder } from './images';
 import { takeModels, withModels } from './models';

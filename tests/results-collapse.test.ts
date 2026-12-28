@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import { useDesign } from '../src/store/designStore';
 
 describe('results tabs collapsed until tapped (ADR-091)', () => {

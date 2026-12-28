@@ -2,7 +2,7 @@
 // distance the user entered is a warning labelled as their rule; an empty distance is no check; nothing is built in
 // (ADR-010). The room's `outletDistances` needs project schemaVersion 22 and older files still load (ADR-011).
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -12,8 +12,13 @@ import {
   PROJECT_SCHEMAS,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { outletDistanceChecks, shapeOutline, type Room, type RoomFeature } from '../src/core/room';
+} from '@furniture-builder/core/project';
+import {
+  outletDistanceChecks,
+  shapeOutline,
+  type Room,
+  type RoomFeature,
+} from '@furniture-builder/core/room';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const feature = (f: Partial<RoomFeature>): RoomFeature => ({

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { t } from '@furniture-builder/i18n';
-import type { SizeAxis } from '../core/project';
-import { axesText, isAxisLocked } from '../core/sizeLock';
+import type { SizeAxis } from '@furniture-builder/core/project';
+import { axesText, isAxisLocked } from '@furniture-builder/core/sizeLock';
 import { useDesign } from '../store/designStore';
 import { MmField } from './controls';
 import { DesignBindButton, designBindingHint } from './Variables';

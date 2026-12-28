@@ -8,8 +8,8 @@ async function setup() {
   const app = await renderApp(1280);
   cleanup();
   const { useDesign } = await import('../src/store/designStore');
-  const { newProject, makeItem } = await import('../src/core/project');
-  const { templates } = await import('../src/core/design');
+  const { newProject, makeItem } = await import('@furniture-builder/core/project');
+  const { templates } = await import('@furniture-builder/core/design');
   const p = newProject('Audit');
   const project = {
     ...p,
@@ -32,7 +32,7 @@ async function setup() {
 
 async function history() {
   const ctx = await setup();
-  const { makeVersion } = await import('../src/core/projectVersion');
+  const { makeVersion } = await import('@furniture-builder/core/projectVersion');
   const version = makeVersion(ctx.project, 'manual');
   const read = vi.spyOn(ctx.persistence, 'listProjectVersions').mockResolvedValue([version]);
   const { ProjectHistory } = await import('../src/ui/History');
@@ -116,7 +116,7 @@ describe('project version failures (ADR-200)', () => {
     'a restore cannot overwrite a project changed during its backup write: %s',
     async (kind) => {
       const ctx = await setup();
-      const { makeVersion } = await import('../src/core/projectVersion');
+      const { makeVersion } = await import('@furniture-builder/core/projectVersion');
       const v = makeVersion(ctx.project, 'manual');
       let done!: () => void;
       vi.spyOn(ctx.persistence, 'saveProjectVersion').mockImplementation(
@@ -179,7 +179,7 @@ describe('project templates (ADR-200)', () => {
   });
   it('Create/Rename failures keep input; Create opens only after saving, reusing the same new id on retry', async () => {
     const ctx = await setup();
-    const { templateFromProject } = await import('../src/core/projectTemplate');
+    const { templateFromProject } = await import('@furniture-builder/core/projectTemplate');
     const template = templateFromProject(ctx.project, 'Template');
     vi.spyOn(ctx.persistence, 'listProjectTemplates').mockResolvedValue([template]);
     const write = vi
@@ -220,7 +220,7 @@ describe('project templates (ADR-200)', () => {
   });
   it('Export/Delete errors retain the row and expose Retry', async () => {
     const ctx = await setup();
-    const { templateFromProject } = await import('../src/core/projectTemplate');
+    const { templateFromProject } = await import('@furniture-builder/core/projectTemplate');
     const template = templateFromProject(ctx.project, 'Template');
     const read = vi.spyOn(ctx.persistence, 'listProjectTemplates').mockResolvedValue([template]);
     const file = await import('../src/persist/projectTemplateFile');
@@ -253,7 +253,7 @@ describe('project templates (ADR-200)', () => {
 it('wall finishes merge into the latest room and reject changed targets (ADR-200)', async () => {
   const ctx = await setup();
   const { applyWallFinish } = await import('../src/ui/wallFinishTarget');
-  const { setWallFinish } = await import('../src/core/room');
+  const { setWallFinish } = await import('@furniture-builder/core/room');
   const source = ctx.useDesign.getState().project!.room!;
   act(() =>
     ctx.useDesign.getState().setRoom({
@@ -401,7 +401,7 @@ it('switching the wall to None during an upload, or leaving the page, raises no 
 
 it('a refresh asked for while a template read is in flight runs after it, so the list is not left stale (G-375)', async () => {
   const ctx = await setup();
-  const { templateFromProject } = await import('../src/core/projectTemplate');
+  const { templateFromProject } = await import('@furniture-builder/core/projectTemplate');
   const oldRow = templateFromProject(ctx.project, 'Old name');
   const newRow = { ...oldRow, name: 'New name' };
   const resolvers: Array<(r: (typeof oldRow)[]) => void> = [];

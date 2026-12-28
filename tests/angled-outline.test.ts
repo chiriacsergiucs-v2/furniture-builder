@@ -3,9 +3,9 @@
 // the viewer's YawGroup turns it with them; unturned, it encloses the selected space's panels as in the piece itself.
 // The Move ghost turns each board by its own panel yaw. The drawing itself is checked in tools/piece-safety/find-it.mjs.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { inSelection, selectionBox } from '../src/core/selectPath';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { inSelection, selectionBox } from '@furniture-builder/core/selectPath';
 import {
   buildProjectModel,
   makeItem,
@@ -13,8 +13,8 @@ import {
   pieceBoxToRoom,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import type { Box } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { Box } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 

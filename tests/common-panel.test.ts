@@ -1,7 +1,7 @@
 // A common top or bottom across touching items in a row (ADR-165).
 import { describe, expect, it } from 'vitest';
-import { commonPanelCheck, pruneCommon } from '../src/core/common';
-import { templates } from '../src/core/design';
+import { commonPanelCheck, pruneCommon } from '@furniture-builder/core/common';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -10,9 +10,9 @@ import {
   projectCutlist,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { cutlist } from '../src/core/cutlist';
-import type { CabinetParams, Panel } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import type { CabinetParams, Panel } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

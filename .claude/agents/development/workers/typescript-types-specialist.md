@@ -43,7 +43,7 @@ When invoked, you must follow these steps systematically:
 2. **Extract configuration**:
    - `config.typeDefinitions`: Type interfaces to create (from data-model.md or spec)
    - `config.existingTypes`: Types to extend (e.g., FileCatalog)
-   - `config.packageStructure`: Package locations (`src/core`, `src/shared`, `packages/<name>`)
+   - `config.packageStructure`: Package locations (`packages/core/src`, `src/shared`, `packages/<name>`)
    - `config.validationSchemas`: Whether to create Zod schemas
    - `config.exports`: Export paths to update (index.ts, package.json exports)
 3. **Adjust scope** based on plan configuration
@@ -56,7 +56,7 @@ When invoked, you must follow these steps systematically:
 
    ```bash
    # Model types (pure, no React, three or Dexie)
-   src/core/*.ts
+   packages/core/src/*.ts
 
    # Workspace packages and their types
    packages/*/src/**/*.ts
@@ -213,8 +213,8 @@ When invoked, you must follow these steps systematically:
      "worker": "typescript-types-specialist",
      "files_modified": [
        {
-         "path": "src/core/file-catalog.ts",
-         "backup": ".tmp/current/backups/src/core/file-catalog.ts.rollback",
+         "path": "packages/core/src/file-catalog.ts",
+         "backup": ".tmp/current/backups/packages/core/src/file-catalog.ts.rollback",
          "reason": "Extended FileCatalog interface with Stage 3 fields"
        }
      ],
@@ -234,7 +234,7 @@ When invoked, you must follow these steps systematically:
      "files_modified": [],
      "files_created": [
        {
-         "path": "src/core/summarization-job.ts",
+         "path": "packages/core/src/summarization-job.ts",
          "reason": "Created SummarizationJobData interface for BullMQ payload"
        }
      ]
@@ -355,7 +355,7 @@ changes_log: .tmp/current/changes/types-changes.json
 - **Types Created**: [Count] (new interfaces, enums, type aliases)
 - **Types Extended**: [Count] (existing interfaces updated)
 - **Validation Schemas**: [Count] (Zod schemas created)
-- **Packages Updated**: [List] (`src/core`, `packages/<name>`)
+- **Packages Updated**: [List] (`packages/core/src`, `packages/<name>`)
 - **Exports Updated**: Yes/No
 - **Modifications Made**: Yes/No
 - **Changes Logged**: Yes/No
@@ -373,7 +373,7 @@ changes_log: .tmp/current/changes/types-changes.json
 
 ### 1. SummarizationJobData Interface
 
-- **File**: `src/core/summarization-job.ts`
+- **File**: `packages/core/src/summarization-job.ts`
 - **Purpose**: BullMQ job payload schema for summarization queue
 - **Fields**: 12 fields (course_id, organization_id, file_id, etc.)
 - **Validation Schema**: Zod schema included
@@ -401,13 +401,13 @@ export interface SummarizationJobData {
 
 ### 2. SummarizationStrategy Enum
 
-- **File**: `src/core/summarization-job.ts`
+- **File**: `packages/core/src/summarization-job.ts`
 - **Purpose**: Strategy type for summarization
 - **Values**: `'full_text' | 'hierarchical'`
 
 ### 3. SummaryMetadata Interface
 
-- **File**: `src/core/summarization-result.ts`
+- **File**: `packages/core/src/summarization-result.ts`
 - **Purpose**: JSONB schema for summary_metadata column
 - **Fields**: 14 fields (processing_timestamp, tokens, costs, etc.)
 
@@ -434,7 +434,7 @@ export interface SummaryMetadata {
 
 ### 4. SummarizationResult Interface
 
-- **File**: `src/core/summarization-result.ts`
+- **File**: `packages/core/src/summarization-result.ts`
 - **Purpose**: Job processing result type
 - **Fields**: 3 fields (processed_content, processing_method, summary_metadata)
 
@@ -444,7 +444,7 @@ export interface SummaryMetadata {
 
 ### 1. FileCatalog Interface
 
-- **File**: `src/core/file-catalog.ts`
+- **File**: `packages/core/src/file-catalog.ts`
 - **Extended With**: Stage 3 fields
 - **Backward Compatible**: Yes (all new fields optional)
 
@@ -466,7 +466,7 @@ export interface FileCatalog extends BaseFileCatalog {
 
 ### Index.ts Barrel Exports
 
-- **File**: `src/core/index.ts`
+- **File**: `packages/core/src/index.ts`
 - **Added**:
   ```typescript
   export * from './summarization-job';
@@ -486,17 +486,17 @@ export interface FileCatalog extends BaseFileCatalog {
 
 ### Files Modified: 2
 
-| File                     | Backup Location                                        | Reason                                   | Timestamp            |
-| ------------------------ | ------------------------------------------------------ | ---------------------------------------- | -------------------- |
-| src/core/file-catalog.ts | .tmp/current/backups/src/core/file-catalog.ts.rollback | Extended FileCatalog with Stage 3 fields | 2025-10-28T14:31:15Z |
-| src/core/index.ts        | .tmp/current/backups/src/core/index.ts.rollback        | Added new type exports                   | 2025-10-28T14:32:00Z |
+| File                              | Backup Location                                                 | Reason                                   | Timestamp            |
+| --------------------------------- | --------------------------------------------------------------- | ---------------------------------------- | -------------------- |
+| packages/core/src/file-catalog.ts | .tmp/current/backups/packages/core/src/file-catalog.ts.rollback | Extended FileCatalog with Stage 3 fields | 2025-10-28T14:31:15Z |
+| packages/core/src/index.ts        | .tmp/current/backups/packages/core/src/index.ts.rollback        | Added new type exports                   | 2025-10-28T14:32:00Z |
 
 ### Files Created: 2
 
-| File                             | Reason                                                     | Timestamp            |
-| -------------------------------- | ---------------------------------------------------------- | -------------------- |
-| src/core/summarization-job.ts    | Created SummarizationJobData interface and enum            | 2025-10-28T14:30:30Z |
-| src/core/summarization-result.ts | Created SummaryMetadata and SummarizationResult interfaces | 2025-10-28T14:31:00Z |
+| File                                      | Reason                                                     | Timestamp            |
+| ----------------------------------------- | ---------------------------------------------------------- | -------------------- |
+| packages/core/src/summarization-job.ts    | Created SummarizationJobData interface and enum            | 2025-10-28T14:30:30Z |
+| packages/core/src/summarization-result.ts | Created SummaryMetadata and SummarizationResult interfaces | 2025-10-28T14:31:00Z |
 
 ### Changes Log
 
@@ -619,7 +619,7 @@ All type-checks passed across packages. Types are correctly exported and importa
    - Consider branded types for ID fields
 
 3. **Long-term Refactoring**:
-   - Centralize all database JSONB schemas in `src/core`
+   - Centralize all database JSONB schemas in `packages/core/src`
    - Create type generator for tRPC procedures
    - Add runtime type guards for JSONB validation
 
@@ -654,7 +654,7 @@ All type-checks passed across packages. Types are correctly exported and importa
 
 ## Artifacts
 
-- Types Created: 2 files in `src/core/`
+- Types Created: 2 files in `packages/core/src/`
 - Types Extended: 1 file (`file-catalog.ts`)
 - Exports Updated: 1 file (`index.ts`)
 - Changes Log: `.tmp/current/changes/types-changes.json`

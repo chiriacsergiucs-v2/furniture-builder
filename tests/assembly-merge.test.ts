@@ -10,12 +10,22 @@ import {
   stepInstruction,
   stepPanelIds,
   stepTitle,
-} from '../src/core/assembly';
-import { buildModel } from '../src/core/build';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '../src/core/design';
-import { fastenerCounts } from '../src/core/fasteners';
-import { buildProjectModel, newProject, makeItem, validateProject } from '../src/core/project';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/assembly';
+import { buildModel } from '@furniture-builder/core/build';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
+import { fastenerCounts } from '@furniture-builder/core/fasteners';
+import {
+  buildProjectModel,
+  newProject,
+  makeItem,
+  validateProject,
+} from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

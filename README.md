@@ -513,11 +513,11 @@ request and is not part of CI.
 ## Layout
 
 ```
-packages      workspace packages: i18n (t, tr, pt and the text tables), nesting (sheet placer and worker) and
-              android-bridge (the only code that knows Capacitor)
+packages      workspace packages: core (pure TypeScript model: geometry, generators, checks, cut list, the bridge to
+              nesting, projects, rooms, wizard, print output, Fusion export, design document), i18n (t, tr, pt and
+              the text tables), nesting (sheet placer and worker) and android-bridge (the only code that knows
+              Capacitor)
 android       Gradle project of the Android app
-src/core      pure TypeScript model: geometry, generators, checks, cut list, the bridge to nesting, projects, rooms,
-              wizard, print output, Fusion export, design document
 src/store     Zustand store: design, derived model, selection, undo/redo
 src/persist   IndexedDB (Dexie) storage
 src/online    opt-in accounts, account storage, share links, assistant client (dynamic imports only)

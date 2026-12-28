@@ -1,7 +1,7 @@
 // ADR-166: project variables, formulas and bindings.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -9,8 +9,8 @@ import {
   PROJECT_SCHEMA,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { moveTo } from '../src/core/moveTo';
+} from '@furniture-builder/core/project';
+import { moveTo } from '@furniture-builder/core/moveTo';
 import {
   addVariable,
   applyBindings,
@@ -25,8 +25,8 @@ import {
   updateVariable,
   variableDiagnostics,
   variableUsers,
-} from '../src/core/variables';
-import type { CabinetParams } from '../src/core/types';
+} from '@furniture-builder/core/variables';
+import type { CabinetParams } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const tpl = (id: string) => templates.find((x) => x.id === id)!.create();

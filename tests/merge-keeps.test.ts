@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { duplicateItem } from '../src/core/arrange';
-import { templates } from '../src/core/design';
-import { mergeCandidates, mergeItems } from '../src/core/merge';
-import { makeItem, newProject, validateProject, type Project } from '../src/core/project';
+import { duplicateItem } from '@furniture-builder/core/arrange';
+import { templates } from '@furniture-builder/core/design';
+import { mergeCandidates, mergeItems } from '@furniture-builder/core/merge';
+import {
+  makeItem,
+  newProject,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import type { Room } from '../src/core/room';
-import { repairTwoFaced } from '../src/core/twoFaced';
-import type { CabinetParams, Space } from '../src/core/types';
+} from '@furniture-builder/core/projectTemplate';
+import type { Room } from '@furniture-builder/core/room';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { CabinetParams, Space } from '@furniture-builder/core/types';
 
 const twins = (): Project => {
   const p = newProject('Run');

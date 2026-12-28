@@ -3,7 +3,7 @@
  * with its close guard and draft.
  */
 import { useRef } from 'react';
-import type { Design } from '../core/types';
+import type { Design } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
 import { askConfirm } from './Confirm';
 import { Dialog } from './Dialogs';

@@ -5,15 +5,20 @@
 import fs from 'node:fs';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { COMPAT_RULES } from '../src/core/compat';
-import { templates } from '../src/core/design';
+import { COMPAT_RULES } from '@furniture-builder/core/compat';
+import { templates } from '@furniture-builder/core/design';
 import { loadDictionary, setLang, t as tt, tr } from '@furniture-builder/i18n';
 import { PRINT_LANGS, setPrintLang, type PrintLang } from '@furniture-builder/i18n/print';
-import { warningText } from '../src/core/ro';
+import { warningText } from '@furniture-builder/core/ro';
 import { PRINT_EN, PRINT_RU } from '@furniture-builder/i18n/print-text';
 import { WARNING_RO } from '@furniture-builder/i18n/print';
-import { buildProjectModel, makeItem, newProject, type Project } from '../src/core/project';
-import type { Diagnostic } from '../src/core/types';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
+import type { Diagnostic } from '@furniture-builder/core/types';
 import { dynamicSites, fileKeys, warningSites } from './helpers/warningKeys';
 
 const shown = vi.hoisted(() => ({ diagnostics: [] as Diagnostic[] }));
@@ -34,21 +39,21 @@ const placeholders = (s: string) =>
   [...new Set([...s.matchAll(/\{(\w+)/g)].map((m) => m[1]))].sort();
 const english = (k: string) => (k.includes('@@') ? k.slice(0, k.indexOf('@@')) : k);
 
-/** Every text key of a warning in src/core: found in the code, plus the texts chosen at run time. */
+/** Every text key of a warning in packages/core/src: found in the code, plus the texts chosen at run time. */
 function keysOfWarnings(): string[] {
   // The wizard's hints (wallfill, roomfill) never reach the sheet.
   const found = warningSites()
     .filter((s) => !/(wallfill|roomfill)\.ts$/.test(s.file))
     .flatMap((s) => s.keys ?? []);
   // The sink and hob texts are picked by kind (projectRuns.ts CUTOUT_TEXT, CUTOUT_AT_TEXT): the `none` and `wide` ones warn.
-  const src = fs.readFileSync('src/core/projectRuns.ts', 'utf8');
+  const src = fs.readFileSync('packages/core/src/projectRuns.ts', 'utf8');
   const cutouts = [...src.matchAll(/\b(?:none|wide): '([^']+)'/g)].map((m) => m[1]);
   // The compat rules that warn: their rule text and their Checks message.
   const rules = COMPAT_RULES.filter((r) => r.severity === 'warning' && r.where.includes('checks'));
   const compat = rules.map((r) => r.text);
   // Where each reason of a warning comes from: every text of the files that make `{reason}` and `{kind}` params.
   const reasons = ['common', 'shared', 'connections', 'compat'].flatMap((f) =>
-    fileKeys(`src/core/${f}.ts`),
+    fileKeys(`packages/core/src/${f}.ts`),
   );
   return [...new Set([...found, ...cutouts, ...compat, ...reasons])];
 }
@@ -56,9 +61,9 @@ function keysOfWarnings(): string[] {
 describe('warning texts have a print entry (ADR-265)', () => {
   it('the only texts chosen at run time are the sink and hob ones, covered by name', () => {
     expect(dynamicSites().map((s) => s.file)).toEqual([
-      'src/core/projectRuns.ts',
-      'src/core/projectRuns.ts',
-      'src/core/projectRuns.ts',
+      'packages/core/src/projectRuns.ts',
+      'packages/core/src/projectRuns.ts',
+      'packages/core/src/projectRuns.ts',
     ]);
   });
 

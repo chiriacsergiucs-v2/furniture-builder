@@ -2,7 +2,7 @@
 // size where the piece is selected (G-126) and the wizard's session draft (G-356).
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { frameDefaults, newId, templates, wrap } from '../src/core/design';
+import { frameDefaults, newId, templates, wrap } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
@@ -10,7 +10,7 @@ import {
   PROJECT_SCHEMA,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   BOARDS_LOCKED_HINT,
   boardsChanged,
@@ -23,11 +23,11 @@ import {
   pieceLocksBlocked,
   setBoardsLocked,
   setConstructionLocked,
-} from '../src/core/pieceLocks';
-import { bedSizeFields, resizeBed, sizeFields } from '../src/core/pieceSize';
-import { itemsInFrontBox } from '../src/core/selection';
-import { hasAnyLock } from '../src/core/sizeLock';
-import type { CabinetParams, Design, FrameParams } from '../src/core/types';
+} from '@furniture-builder/core/pieceLocks';
+import { bedSizeFields, resizeBed, sizeFields } from '@furniture-builder/core/pieceSize';
+import { itemsInFrontBox } from '@furniture-builder/core/selection';
+import { hasAnyLock } from '@furniture-builder/core/sizeLock';
+import type { CabinetParams, Design, FrameParams } from '@furniture-builder/core/types';
 import { db, loadProject, saveProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { useUi } from '../src/store/uiStore';

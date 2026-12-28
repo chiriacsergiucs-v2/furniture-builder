@@ -16,7 +16,7 @@ describe.each(WIDTHS)('a failed share link at %ipx (find-it, F-28)', (width) => 
     const { user } = await renderApp(width);
     const { fakeBackend, fakeServer } = await import('../../src/online/fake');
     const client = await import('../../src/online/client');
-    const { templates } = await import('../../src/core/design');
+    const { templates } = await import('@furniture-builder/core/design');
     const server = fakeServer();
     const backend = fakeBackend(server);
     client.setBackend(backend);

@@ -1,7 +1,7 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import type { Design } from '../core/types';
-import { makeItem, placeItem } from '../core/project';
-import { dropNewPiece } from '../core/snap';
+import type { Design } from '@furniture-builder/core/types';
+import { makeItem, placeItem } from '@furniture-builder/core/project';
+import { dropNewPiece } from '@furniture-builder/core/snap';
 import { useDesign } from '../store/designStore';
 import { usePieceList, viewDropHit, type NewPieceDrag } from '../store/pieceListStore';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';

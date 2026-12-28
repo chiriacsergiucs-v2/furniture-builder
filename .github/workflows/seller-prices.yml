@@ -46,29 +46,29 @@ jobs:
       # The previous catalog keeps its thumbnail paths and picture marks per product (ADR-162).
       - name: Convert the export, keeping the shipped pictures
         run: |
-          cp src/core/sellers/regency.json .export/previous.json
-          node tools/sellers/regency.mjs .export/regency.json src/core/sellers/regency.json - .export/previous.json
-          node tools/sellers/regency-pictures.ts mark src/core/sellers/regency.json public/sellers/regency
+          cp packages/core/src/sellers/regency.json .export/previous.json
+          node tools/sellers/regency.mjs .export/regency.json packages/core/src/sellers/regency.json - .export/previous.json
+          node tools/sellers/regency-pictures.ts mark packages/core/src/sellers/regency.json public/sellers/regency
 
       # ADR-206: what changed since the shipped catalog, for the pull request body.
       - name: Summarise the price changes
-        run: node tools/sellers/price-changes.mjs .export/previous.json src/core/sellers/regency.json .export/changes.md
+        run: node tools/sellers/price-changes.mjs .export/previous.json packages/core/src/sellers/regency.json .export/changes.md
 
       - name: Push a branch with the catalog and open a pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- src/core/sellers/regency.json; then
+          if git diff --quiet -- packages/core/src/sellers/regency.json; then
             echo "No change in the catalog."
             exit 0
           fi
-          date="$(node -e "console.log(JSON.parse(require('fs').readFileSync('src/core/sellers/regency.json','utf8')).extracted)")"
-          count="$(node -e "console.log(JSON.parse(require('fs').readFileSync('src/core/sellers/regency.json','utf8')).count)")"
+          date="$(node -e "console.log(JSON.parse(require('fs').readFileSync('packages/core/src/sellers/regency.json','utf8')).extracted)")"
+          count="$(node -e "console.log(JSON.parse(require('fs').readFileSync('packages/core/src/sellers/regency.json','utf8')).count)")"
           branch="seller-prices-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add src/core/sellers/regency.json
+          git add packages/core/src/sellers/regency.json
           git commit -m "ADR-172: Regency catalog refreshed from the export of $date ($count products)"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
           # A pull request opened with the workflow token starts no CI run, a dispatch does (audit A24 P1-61).

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -13,10 +13,10 @@ import {
   validateProject,
   type Project,
   type RunRequest,
-} from '../src/core/project';
-import { shapeOutline } from '../src/core/room';
-import { partRo } from '../src/core/ro';
-import type { Material } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { shapeOutline } from '@furniture-builder/core/room';
+import { partRo } from '@furniture-builder/core/ro';
+import type { Material } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 import { withCab as cab } from './helpers/cabinet';
 

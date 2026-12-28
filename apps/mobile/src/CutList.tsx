@@ -1,9 +1,15 @@
 import { t, tr } from '@furniture-builder/i18n';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { buildModel } from '../../../src/core/build';
-import { boardBandText, cutlist, type CutRow } from '../../../src/core/cutlist';
-import type { Design } from '../../../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import {
+  boardBandText,
+  cutlist,
+  hardwareSummary,
+  type CutRow,
+} from '@furniture-builder/core/cutlist';
+import type { Design } from '@furniture-builder/core/types';
+import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
 import { themed } from './theme';
 
@@ -31,21 +37,63 @@ export function CutList({ design }: { design: Design }) {
   const rows = useMemo(() => cutlist(model, design.materials), [model, design.materials]);
   const total = rows.reduce((n, r) => n + r.quantity, 0);
   const blocked = model.diagnostics.some((d) => d.severity === 'error');
+  const hardware = useMemo(() => hardwareSummary(model), [model]);
+  const [list, setList] = useState<'parts' | 'hardware'>('parts');
+  const top = (
+    <View style={styles.notes}>
+      <View style={styles.switch}>
+        <Button label={t('Cut list')} on={list === 'parts'} onPress={() => setList('parts')} />
+        <Button
+          label={t('Hardware')}
+          on={list === 'hardware'}
+          onPress={() => setList('hardware')}
+        />
+      </View>
+      {blocked && (
+        <Text accessibilityRole="alert" style={styles.blocked}>
+          {t('Fix these errors on Drawing before cutting.')}
+        </Text>
+      )}
+      <Diagnostics model={model} />
+      {list === 'parts' && (
+        <Text style={styles.note}>{t('{n|# part|# parts} in the cut list', { n: total })}</Text>
+      )}
+    </View>
+  );
+  if (list === 'hardware')
+    return (
+      <FlatList
+        key="hardware"
+        data={hardware}
+        keyExtractor={(_, i) => String(i)}
+        ListHeaderComponent={top}
+        ListEmptyComponent={
+          <Text style={[styles.note, styles.empty]}>
+            {t('No hardware needed yet. Add drawers, doors or a hanging rail.')}
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <View accessible style={styles.row}>
+            <View style={styles.main}>
+              <Text style={styles.name}>{tr(item.label)}</Text>
+              {item.sizeMm ? (
+                <Text style={styles.note}>{t('{n} mm', { n: item.sizeMm })}</Text>
+              ) : null}
+              {item.note ? <Text style={styles.note}>{tr(item.note)}</Text> : null}
+            </View>
+            <Text style={[styles.size, styles.count, styles.bold]}>{item.quantity}</Text>
+          </View>
+        )}
+      />
+    );
   return (
     <FlatList
+      key="parts"
       data={rows}
       keyExtractor={(_, i) => String(i)}
       ListHeaderComponent={
         <View>
-          <View style={styles.notes}>
-            {blocked && (
-              <Text accessibilityRole="alert" style={styles.blocked}>
-                {t('Fix these errors on Drawing before cutting.')}
-              </Text>
-            )}
-            <Diagnostics model={model} />
-            <Text style={styles.note}>{t('{n|# part|# parts} in the cut list', { n: total })}</Text>
-          </View>
+          {top}
           <View style={styles.row}>
             <View style={styles.main} />
             <Text style={styles.note}>{t('Length × width, mm')}</Text>
@@ -83,6 +131,8 @@ export function CutList({ design }: { design: Design }) {
 const useStyles = themed((colours) =>
   StyleSheet.create({
     notes: { paddingHorizontal: 16, paddingBottom: 8, gap: 6 },
+    switch: { flexDirection: 'row', gap: 8 },
+    empty: { paddingHorizontal: 16 },
     blocked: { fontSize: 15, fontWeight: '700', color: colours.error },
     row: {
       flexDirection: 'row',

@@ -1,7 +1,7 @@
 // ADR-194: a card keeps only the answers its axes write (1); a reopened decor-board piece neither warns nor blocks (2).
 import { afterEach, describe, expect, it } from 'vitest';
-import { boardChoices } from '../src/core/boards';
-import type { Decor } from '../src/core/materials';
+import { boardChoices } from '@furniture-builder/core/boards';
+import type { Decor } from '@furniture-builder/core/materials';
 import {
   check,
   createPiece,
@@ -11,10 +11,10 @@ import {
   reopenAnswers,
   resolve,
   withType,
-} from '../src/core/wizard/engine';
-import { CONSTRUCTION_TYPES } from '../src/core/wizard/registry';
-import { setWizardBoards, STEPS } from '../src/core/wizard/steps';
-import { generatorAt, suggestions } from '../src/core/wizard/suggest';
+} from '@furniture-builder/core/wizard/engine';
+import { CONSTRUCTION_TYPES } from '@furniture-builder/core/wizard/registry';
+import { setWizardBoards, STEPS } from '@furniture-builder/core/wizard/steps';
+import { generatorAt, suggestions } from '@furniture-builder/core/wizard/suggest';
 
 const decor: Decor = {
   id: 'd1',

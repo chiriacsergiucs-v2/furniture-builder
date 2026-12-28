@@ -2,17 +2,21 @@ import { sayWithUndo } from './undoNotice';
 import { SizeOutsideGroups, useGroupsOn } from './DrawerGroups';
 import { useMemo } from 'react';
 import { DiffersFromOriginal } from './DiffersFromOriginal';
-import { catalogFamilies } from '../core/catalog';
-import { applyLayout, layoutPresets } from '../core/catalog/presets';
-import { DEFAULT_SLIDING_OVERLAP, DEFAULT_SLIDING_TRACK } from '../core/cabinet';
-import { RULE_DEFAULTS } from '../core/rules';
-import { seatingDefaults } from '../core/frame';
+import { catalogFamilies } from '@furniture-builder/core/catalog';
+import { applyLayout, layoutPresets } from '@furniture-builder/core/catalog/presets';
+import { DEFAULT_SLIDING_OVERLAP, DEFAULT_SLIDING_TRACK } from '@furniture-builder/core/cabinet';
+import { RULE_DEFAULTS } from '@furniture-builder/core/rules';
+import { seatingDefaults } from '@furniture-builder/core/frame';
 import { t, tr } from '@furniture-builder/i18n';
-import { rearInfillAllowed, withInfill } from '../core/infill';
-import { holdsSomething } from '../core/design';
+import { rearInfillAllowed, withInfill } from '@furniture-builder/core/infill';
+import { holdsSomething } from '@furniture-builder/core/design';
 import { askConfirm } from './Confirm';
-import { frontOnEachSection, frontOverWhole, sectionsForFronts } from '../core/sectionFronts';
-import { boardLabel } from '../core/boards';
+import {
+  frontOnEachSection,
+  frontOverWhole,
+  sectionsForFronts,
+} from '@furniture-builder/core/sectionFronts';
+import { boardLabel } from '@furniture-builder/core/boards';
 import type {
   ApplianceNiche,
   FrameParams,
@@ -22,7 +26,7 @@ import type {
   PanelParams,
   RuleSettings,
   Space,
-} from '../core/types';
+} from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';
 import {
   Counter,

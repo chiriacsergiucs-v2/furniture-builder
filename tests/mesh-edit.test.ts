@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyEdit,
   leftOut,
   panelBox,
   parseColour,
@@ -10,7 +9,7 @@ import {
   parseEdit,
   type EditField,
   type MeshEdit,
-} from '../src/core/meshEdit';
+} from '@furniture-builder/core/meshEdit';
 
 const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const edit = (p: Partial<MeshEdit>): MeshEdit => ({ ...NEUTRAL_EDIT, ...p });
@@ -34,46 +33,53 @@ const rotY = (deg: number) => {
 const trans = (x: number, y: number, z: number) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
 const diag = (x: number, y: number, z: number) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
 
-describe('applyEdit', () => {
+/** The edited matrix; the test fails on a problem. */
+const edited = (m: number[], e: MeshEdit): number[] => {
+  const r = tryEdit(m, e);
+  if (!r.ok) throw new Error(r.problem);
+  return r.matrix;
+};
+
+describe('tryEdit', () => {
   it('a neutral edit leaves the matrix unchanged', () => {
     const m = mul(trans(1, 2, 3), rotY(30));
-    close(applyEdit(m, NEUTRAL_EDIT), m);
+    close(edited(m, NEUTRAL_EDIT), m);
     expect(isNeutral(NEUTRAL_EDIT)).toBe(true);
     expect(isNeutral(edit({ turnDeg: 1 }))).toBe(false);
   });
 
   it('moves 500 mm along x as 0.5 m in the parent frame, even when the node is rotated', () => {
     const m = rotY(90);
-    const r = applyEdit(m, edit({ move: [500, 0, 0] }));
+    const r = edited(m, edit({ move: [500, 0, 0] }));
     close(r, [...m.slice(0, 12), 0.5, 0, 0, 1]);
   });
 
   it('turn 90 maps +x to -z (positive angle counter-clockwise seen from +y, three rotation.y)', () => {
-    const r = applyEdit(I, edit({ turnDeg: 90 }));
+    const r = edited(I, edit({ turnDeg: 90 }));
     expect(r.slice(0, 3)).toEqual([0, 0, -1]); // +x axis column
     expect(r.slice(8, 11)).toEqual([1, 0, 0]); // +z axis column goes to +x
     expect(r.slice(4, 7)).toEqual([0, 1, 0]);
   });
 
   it('scales per axis and uniformly along the node own axes', () => {
-    close(applyEdit(I, edit({ scale: [2, 3, 4] })), diag(2, 3, 4));
-    close(applyEdit(I, edit({ scale: [2, 2, 2] })), diag(2, 2, 2));
+    close(edited(I, edit({ scale: [2, 3, 4] })), diag(2, 3, 4));
+    close(edited(I, edit({ scale: [2, 2, 2] })), diag(2, 2, 2));
     const m = mul(trans(1, 0, 0), rotY(90));
-    close(applyEdit(m, edit({ scale: [2, 1, 1] })), mul(m, diag(2, 1, 1)));
+    close(edited(m, edit({ scale: [2, 1, 1] })), mul(m, diag(2, 1, 1)));
   });
 
   it('composes T(move, parent) · local · R(turn, own) · S(scale, own) on a translated, 30 degree node (unscaled)', () => {
     const local = mul(trans(1, 2, 3), rotY(30));
     const e = edit({ move: [500, -250, 100], turnDeg: 45, scale: [2, 1, 0.5] });
     const expected = mul(mul(mul(trans(0.5, -0.25, 0.1), local), rotY(45)), diag(2, 1, 0.5));
-    close(applyEdit(local, e), expected);
+    close(edited(local, e), expected);
     // the node's own origin only moves by the parent-frame offset; turn and scale leave it in place
-    const r = applyEdit(local, e);
+    const r = edited(local, e);
     expect(r.slice(12, 15)).toEqual([1.5, 1.75, 3.1]);
   });
 
   it('a node with non-uniform scale then a turn stays a scale and a rotation: no shear', () => {
-    const r = applyEdit(diag(2, 1, 1), edit({ turnDeg: 45 }));
+    const r = edited(diag(2, 1, 1), edit({ turnDeg: 45 }));
     const col = (o: number) => r.slice(o, o + 3);
     expect(Math.hypot(...col(0))).toBeCloseTo(2, 12);
     expect(Math.hypot(...col(4))).toBeCloseTo(1, 12);
@@ -81,36 +87,31 @@ describe('applyEdit', () => {
     const n0 = col(0).map((v) => v / 2);
     close([...n0, 0, ...col(4), 0, ...col(8), 0, 0, 0, 0, 1], rotY(45));
     // scaling a scaled node multiplies the scale, along its own axes
-    close(applyEdit(diag(2, 1, 1), edit({ scale: [3, 1, 1] })), diag(6, 1, 1));
+    close(edited(diag(2, 1, 1), edit({ scale: [3, 1, 1] })), diag(6, 1, 1));
     // and a mirrored node stays mirrored
-    close(applyEdit(diag(-2, 1, 1), edit({ scale: [3, 1, 1] })), diag(-6, 1, 1));
+    close(edited(diag(-2, 1, 1), edit({ scale: [3, 1, 1] })), diag(-6, 1, 1));
   });
 
-  it('a singular or sheared matrix is a problem and comes back unchanged', () => {
+  it('a singular or sheared matrix is a problem', () => {
     const singular = diag(0, 1, 1);
     const a = tryEdit(singular, edit({ move: [1, 0, 0] }));
     expect(a.ok).toBe(false);
     if (!a.ok) expect(a.problem.length).toBeGreaterThan(0);
-    expect(applyEdit(singular, edit({ move: [1, 0, 0] }))).toEqual(singular);
     const shear = [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
     expect(tryEdit(shear, edit({ turnDeg: 90 })).ok).toBe(false);
-    expect(applyEdit(shear, edit({ turnDeg: 90 }))).toEqual(shear);
     const nan = I.slice();
     nan[0] = NaN;
     expect(tryEdit(nan, NEUTRAL_EDIT).ok).toBe(false);
     expect(tryEdit(I, NEUTRAL_EDIT).ok).toBe(true);
   });
 
-  it('a bad matrix comes back as an unchanged copy and never throws', () => {
-    const short = [1, 2, 3];
-    const out = applyEdit(short, edit({ turnDeg: 90 }));
-    expect(out).toEqual(short);
-    expect(out).not.toBe(short);
+  it('a bad matrix is a problem and never throws', () => {
+    expect(tryEdit([1, 2, 3], edit({ turnDeg: 90 })).ok).toBe(false);
     const nan = I.slice();
     nan[5] = NaN;
-    expect(applyEdit(nan, edit({ move: [1, 0, 0] }))).toEqual(nan);
-    expect(() => applyEdit(null as unknown as number[], NEUTRAL_EDIT)).not.toThrow();
-    expect(applyEdit(I, edit({ scale: [NaN, 1, 1] }))).toEqual(I);
+    expect(tryEdit(nan, edit({ move: [1, 0, 0] })).ok).toBe(false);
+    expect(tryEdit(null as unknown as number[], NEUTRAL_EDIT).ok).toBe(false);
+    expect(tryEdit(I, edit({ scale: [NaN, 1, 1] })).ok).toBe(false);
   });
 });
 

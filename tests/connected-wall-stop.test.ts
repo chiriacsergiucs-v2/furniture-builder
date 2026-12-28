@@ -3,8 +3,8 @@
 // move together, but the whole unit stops at the first wall any of its pieces meets (as Move to slides, ADR-147).
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isConnected } from '../src/core/connections';
-import { placedBounds, type Project } from '../src/core/project';
+import { isConnected } from '@furniture-builder/core/connections';
+import { placedBounds, type Project } from '@furniture-builder/core/project';
 import { useDesign } from '../src/store/designStore';
 import { moveToProject } from './fixtures/moveToProject';
 

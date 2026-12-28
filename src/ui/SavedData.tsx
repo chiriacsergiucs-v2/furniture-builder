@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BackupStatus, RestorePlan } from '../core/backup';
+import type { BackupStatus, RestorePlan } from '@furniture-builder/core/backup';
 import {
   DEFAULT_REMINDER_DAYS,
   REMINDER_DAYS,
   daysSince,
   deviceNoticeShown,
   reminderDue,
-} from '../core/backupReminder';
+} from '@furniture-builder/core/backupReminder';
 import {
   allowFolder,
   askPersist,

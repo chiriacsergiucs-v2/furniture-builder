@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { PlacedPiece } from '../core/project';
-import type { Design } from '../core/types';
+import type { PlacedPiece } from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 
 /** A catalog item being dragged from the list. */
 export interface NewPieceDrag {

@@ -7,11 +7,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cutlist, hardwareSummary } from '../src/core/cutlist';
-import { templates, upgradeDesign, validateDesign } from '../src/core/design';
-import { fastenerCounts, fastenerProductKey } from '../src/core/fasteners';
-import { estimate, linePrice, runUnitFits } from '../src/core/prices';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
+import { templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { fastenerCounts, fastenerProductKey } from '@furniture-builder/core/fasteners';
+import { estimate, linePrice, runUnitFits } from '@furniture-builder/core/prices';
 import {
   makeItem,
   newProject,
@@ -21,7 +21,7 @@ import {
   projectCutlist,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   productIndex,
   refOf,
@@ -29,10 +29,10 @@ import {
   sellerPriceLookup,
   type SellerCatalog,
   type SellerProduct,
-} from '../src/core/sellers';
-import { withHardwareProduct } from '../src/core/sellers/choices';
-import { runPartKey, shoppingList, type ShopLine } from '../src/core/shopping';
-import type { Design, HardwareProduct } from '../src/core/types';
+} from '@furniture-builder/core/sellers';
+import { withHardwareProduct } from '@furniture-builder/core/sellers/choices';
+import { runPartKey, shoppingList, type ShopLine } from '@furniture-builder/core/shopping';
+import type { Design, HardwareProduct } from '@furniture-builder/core/types';
 import {
   addVariable,
   evaluateExpr,
@@ -42,7 +42,7 @@ import {
   nameProblem,
   tokenize,
   updateVariable,
-} from '../src/core/variables';
+} from '@furniture-builder/core/variables';
 import { db, loadDesign, loadProject, saveDesign, saveProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { MAX_LINES, priceChanges } from '../tools/sellers/price-changes.mjs';

@@ -3,8 +3,12 @@
  * current state as a version first, then puts the chosen version's content in place (one undo step); no version is
  * rewritten or deleted here (G-156).
  */
-import { makeVersion, restoredProject, type ProjectVersion } from '../core/projectVersion';
-import type { Project } from '../core/project';
+import {
+  makeVersion,
+  restoredProject,
+  type ProjectVersion,
+} from '@furniture-builder/core/projectVersion';
+import type { Project } from '@furniture-builder/core/project';
 import { saveProjectVersion, type Database } from '../persist/db';
 import { useDesign } from './designStore';
 

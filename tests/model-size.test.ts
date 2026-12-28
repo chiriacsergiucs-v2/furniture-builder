@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { axisPoint } from '../src/core/drag3d';
+import { axisPoint } from '@furniture-builder/core/drag3d';
 import {
   dragResize,
   makeModelItem,
@@ -7,7 +7,7 @@ import {
   MODEL_SIDE_MAX,
   resizeModel,
   roomSide,
-} from '../src/core/model3d';
+} from '@furniture-builder/core/model3d';
 
 /** Width, height and depth of an imported 3D model, each on its own (ADR-102). */
 const fridge = { w: 600, h: 1800, d: 650 };

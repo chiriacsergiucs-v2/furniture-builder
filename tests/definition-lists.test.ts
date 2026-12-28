@@ -1,7 +1,7 @@
 // ADR-307: definition lists of variables and settings a piece links to.
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { defaultMaterials, templates } from '../src/core/design';
+import { defaultMaterials, templates } from '@furniture-builder/core/design';
 import {
   addList,
   linkItem,
@@ -10,7 +10,7 @@ import {
   setItemOverride,
   setListValue,
   valueSource,
-} from '../src/core/defLists';
+} from '@furniture-builder/core/defLists';
 import {
   buildProjectModel,
   makeItem,
@@ -18,16 +18,25 @@ import {
   PROJECT_SCHEMA,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { follows, setListSetting, setProjectSetting } from '../src/core/projectSettings';
+} from '@furniture-builder/core/project';
+import {
+  follows,
+  setListSetting,
+  setProjectSetting,
+} from '@furniture-builder/core/projectSettings';
 import {
   projectFromTemplate,
   TEMPLATE_SCHEMA,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import { addVariable, applyBindings, deleteVariable, setBinding } from '../src/core/variables';
-import type { CabinetParams, Design } from '../src/core/types';
+} from '@furniture-builder/core/projectTemplate';
+import {
+  addVariable,
+  applyBindings,
+  deleteVariable,
+  setBinding,
+} from '@furniture-builder/core/variables';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const tpl = (id: string) => templates.find((x) => x.id === id)!.create();

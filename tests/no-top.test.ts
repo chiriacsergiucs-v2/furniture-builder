@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cabinet, SCHEMA_VERSION, validateDesign } from '../src/core/design';
-import { overlaps } from '../src/core/geometry';
-import type { CabinetParams, Design } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { cabinet, SCHEMA_VERSION, validateDesign } from '@furniture-builder/core/design';
+import { overlaps } from '@furniture-builder/core/geometry';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 
 // ADR-321: a cabinet with no top under a separate worktop (topKind 'none', design schemaVersion 18).
 const cab = (over: Partial<CabinetParams>) =>

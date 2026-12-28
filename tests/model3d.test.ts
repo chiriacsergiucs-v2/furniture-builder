@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   checkGltf,
   countTriangles,
@@ -9,7 +9,7 @@ import {
   modelBox,
   resizeModel,
   type ModelItem,
-} from '../src/core/model3d';
+} from '@furniture-builder/core/model3d';
 import {
   buildProjectModel,
   makeItem,
@@ -21,9 +21,9 @@ import {
   projectNestingJobs,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { shoppingList } from '../src/core/shopping';
-import { shapeOutline } from '../src/core/room';
+} from '@furniture-builder/core/project';
+import { shoppingList } from '@furniture-builder/core/shopping';
+import { shapeOutline } from '@furniture-builder/core/room';
 import {
   db,
   deleteModelIfUnused,
@@ -32,7 +32,7 @@ import {
   saveModel,
   saveProject,
 } from '../src/persist/db';
-import { makeVersion } from '../src/core/projectVersion';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
 import { takeModels, withModels } from '../src/persist/models';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

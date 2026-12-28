@@ -1,4 +1,4 @@
-import type { Diagnostic } from '../../core/types';
+import type { Diagnostic } from '@furniture-builder/core/types';
 import { useDesign } from '../../store/designStore';
 import type { State as DesignState } from '../../store/designState';
 

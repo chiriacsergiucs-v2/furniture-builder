@@ -1,6 +1,6 @@
 /**
  * A GLB as the room (glue only, loaded only when a room model is imported): the file is checked, read with three's
- * loader (src/persist/gltf.ts), walked into world space and handed to the pure core (src/core/roomScan.ts), which
+ * loader (src/persist/gltf.ts), walked into world space and handed to the pure core (packages/core/src/roomScan.ts), which
  * decides the outline and height. `drawWall` draws one wall of the same model as a flat picture for the wall
  * background (ADR-145, ADR-146). Nothing here is stored; nothing is requested from the network (ADR-002).
  */
@@ -8,21 +8,23 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  Matrix4,
   Mesh,
   OrthographicCamera,
   Scene,
   Vector3,
   WebGLRenderer,
+  type InstancedMesh,
   type Object3D,
 } from 'three';
 import { t } from '@furniture-builder/i18n';
-import { newId } from '../core/design';
-import { checkGltf } from '../core/model3d';
-import type { Pt } from '../core/outline';
-import { validateRoom, type Room, type RoomFeature } from '../core/room';
-import { openingsFromTriangles, type OpeningsResult } from '../core/roomOpenings';
-import { footprintFromFloor } from '../core/roomFloor';
-import { ringMatchesFloor, roomWallLoop } from '../core/roomWalls';
+import { newId } from '@furniture-builder/core/design';
+import { checkGltf, elementLimitOf, MODEL_LIMITS } from '@furniture-builder/core/model3d';
+import type { Pt } from '@furniture-builder/core/outline';
+import { validateRoom, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import { openingsFromTriangles, type OpeningsResult } from '@furniture-builder/core/roomOpenings';
+import { footprintFromFloor } from '@furniture-builder/core/roomFloor';
+import { ringMatchesFloor, roomWallLoop } from '@furniture-builder/core/roomWalls';
 import {
   degenerateSegments,
   footprintFromSegments,
@@ -30,8 +32,8 @@ import {
   roomFromScan,
   sliceTriangles,
   type Segment,
-} from '../core/roomScan';
-import { scanOrigin, wallView, type ScanFrame } from '../core/roomScanFrame';
+} from '@furniture-builder/core/roomScan';
+import { scanOrigin, wallView, type ScanFrame } from '@furniture-builder/core/roomScanFrame';
 import { parseGltf } from './gltf';
 
 export type ScanResult =
@@ -165,11 +167,56 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
       };
     }
     scene.updateMatrixWorld(true);
-    let unsupported = false;
+    // The visible meshes and how many copies of each are drawn: 1, or an instanced mesh's instances.
+    const meshes: { o: Mesh; copies: number }[] = [];
+    let skinned = false;
+    // Totals with every instance expanded, held to the model limits before anything is allocated.
+    let vertexTotal = 0,
+      triangleTotal = 0;
+    scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      // A hidden mesh (or one under a hidden node) is not part of the room.
+      for (let a: Object3D | null = o; a; a = a.parent) if (!a.visible) return;
+      if ((o as { isSkinnedMesh?: boolean }).isSkinnedMesh) {
+        skinned = true;
+        return;
+      }
+      const g = o.geometry;
+      const p = g.attributes.position;
+      if (!p || !p.count) return;
+      const copies = (o as InstancedMesh).isInstancedMesh ? (o as InstancedMesh).count : 1;
+      meshes.push({ o, copies });
+      vertexTotal += p.count * copies;
+      triangleTotal += Math.floor((g.index ? g.index.count : p.count) / 3) * copies;
+    });
+    if (skinned)
+      return {
+        ok: false,
+        problems: [t('The model uses skinned meshes, which a room import does not support.')],
+      };
+    if (triangleTotal > MODEL_LIMITS.triangles)
+      return {
+        ok: false,
+        problems: [
+          t('{file} has {n} triangles; the limit is {limit}.', {
+            file: fileName,
+            n: triangleTotal.toLocaleString('en'),
+            limit: MODEL_LIMITS.triangles.toLocaleString('en'),
+          }),
+        ],
+      };
+    if (vertexTotal > elementLimitOf(MODEL_LIMITS.triangles))
+      return {
+        ok: false,
+        problems: [
+          t('{file} declares more data than a model within the limits needs.', { file: fileName }),
+        ],
+      };
     // World-space vertices of every mesh, one triangle list.
-    const pos: number[] = [];
+    const positions = new Float32Array(vertexTotal * 3);
+    let used = 0;
     const idx: number[] = [];
-    // Each mesh's triangles, [from, to) in `idx`, so a mesh can be sliced alone.
+    // Each mesh's triangles, [from, to) in `idx`, so a mesh (each instance on its own) can be sliced alone.
     const ranges: [number, number][] = [];
     // Each mesh's lowest and highest vertex (metres), so a height outside it is not sliced at all (G-635).
     const yRanges: [number, number][] = [];
@@ -177,58 +224,53 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
     let badVertices = 0,
       badTriangles = 0;
     const v = new Vector3();
-    scene.traverse((o) => {
-      if (!(o instanceof Mesh)) return;
-      // A hidden mesh (or one under a hidden node) is not part of the room.
-      for (let a: Object3D | null = o; a; a = a.parent) if (!a.visible) return;
-      if (
-        (o as { isInstancedMesh?: boolean }).isInstancedMesh ||
-        (o as { isSkinnedMesh?: boolean }).isSkinnedMesh
-      ) {
-        unsupported = true;
-        return;
-      }
+    const world = new Matrix4();
+    const instance = new Matrix4();
+    for (const { o, copies } of meshes) {
       const g = o.geometry;
       const p = g.attributes.position;
-      if (!p) return;
-      const base = pos.length / 3;
-      let lo = Infinity,
-        hi = -Infinity;
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
-        pos.push(v.x, v.y, v.z);
-        if (Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z)) {
-          if (v.y < lo) lo = v.y;
-          if (v.y > hi) hi = v.y;
-        } else badVertices++;
-      }
-      // A mirrored node turns every triangle inside out: swap two corners so up-facing means up in the world.
-      const flip = o.matrixWorld.determinant() < 0;
       const count = g.index ? g.index.count : p.count;
-      const from = idx.length / 3;
       // An index outside this mesh's own vertices would reach into another mesh: the triangle is left out and counted.
       const at = (i: number) => (g.index ? g.index.getX(i) : i);
       const fits = (k: number) => Number.isInteger(k) && k >= 0 && k < p.count;
-      for (let i = 0; i + 2 < count; i += 3) {
-        const [a, b, c] = [at(i), at(i + 1), at(i + 2)];
-        if (!fits(a) || !fits(b) || !fits(c)) {
-          badTriangles++;
-          continue;
+      for (let n = 0; n < copies; n++) {
+        world.copy(o.matrixWorld);
+        if ((o as InstancedMesh).isInstancedMesh) {
+          (o as InstancedMesh).getMatrixAt(n, instance);
+          world.multiply(instance);
         }
-        if (flip) idx.push(base + a, base + c, base + b);
-        else idx.push(base + a, base + b, base + c);
+        const base = used / 3;
+        let lo = Infinity,
+          hi = -Infinity;
+        for (let i = 0; i < p.count; i++) {
+          v.fromBufferAttribute(p, i).applyMatrix4(world);
+          positions[used++] = v.x;
+          positions[used++] = v.y;
+          positions[used++] = v.z;
+          if (Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z)) {
+            if (v.y < lo) lo = v.y;
+            if (v.y > hi) hi = v.y;
+          } else badVertices++;
+        }
+        // A mirrored node or instance turns every triangle inside out: swap two corners so up-facing means up in the
+        // world.
+        const flip = world.determinant() < 0;
+        const from = idx.length / 3;
+        for (let i = 0; i + 2 < count; i += 3) {
+          const [a, b, c] = [at(i), at(i + 1), at(i + 2)];
+          if (!fits(a) || !fits(b) || !fits(c)) {
+            badTriangles++;
+            continue;
+          }
+          if (flip) idx.push(base + a, base + c, base + b);
+          else idx.push(base + a, base + b, base + c);
+        }
+        // Nothing to slice without triangles.
+        if (idx.length / 3 === from) continue;
+        ranges.push([from, idx.length / 3]);
+        yRanges.push([lo, hi]);
       }
-      ranges.push([from, idx.length / 3]);
-      yRanges.push([lo, hi]);
-    });
-    if (unsupported)
-      return {
-        ok: false,
-        problems: [
-          t('The model uses instanced or skinned meshes, which a room import does not support.'),
-        ],
-      };
-    const positions = Float32Array.from(pos);
+    }
     const ys = new Float32Array(positions.length / 3);
     for (let i = 0; i < ys.length; i++) ys[i] = positions[i * 3 + 1];
     const h = heightFromVertices(ys);

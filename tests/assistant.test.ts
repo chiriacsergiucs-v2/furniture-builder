@@ -2,10 +2,10 @@
 // leave the open document untouched, Apply is one undo step, and the request flow sends nothing unless switched on,
 // accepted and signed in. The backend is the in-memory one (`src/online/fake.ts`); nothing leaves the test.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changesBetween, parseReply, planProblems } from '../src/core/assistant';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import type { CabinetParams, Design } from '../src/core/types';
+import { changesBetween, parseReply, planProblems } from '@furniture-builder/core/assistant';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 import { rememberAccount } from '../src/store/accountStore';
 import { actionSpecs, CATALOG, EXCLUDED } from '../src/store/assistantActions';
 import { applyPlan, previewPlan } from '../src/store/assistantRun';

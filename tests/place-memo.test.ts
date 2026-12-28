@@ -1,8 +1,8 @@
 // ADR-221: placed pieces are memoised and the project cut list and hardware read the project model.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as build from '../src/core/build';
-import { templates } from '../src/core/design';
+import * as build from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
@@ -10,11 +10,11 @@ import {
   projectCutlist,
   projectHardware,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import { useDesign } from '../src/store/designStore';
 
 // Spy on every export, keeping its implementation (a mock factory would leave the modules it imports unmocked).
-vi.mock('../src/core/build', { spy: true });
+vi.mock('@furniture-builder/core/build', { spy: true });
 
 const calls = () => vi.mocked(build.buildModel).mock.calls.length;
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

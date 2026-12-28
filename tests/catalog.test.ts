@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   catalogFamilies,
   FUNCTIONS,
@@ -10,14 +10,18 @@ import {
   startFamilies,
   BUILT_CAPABILITIES,
   setSafetyConfirmed,
-} from '../src/core/catalog';
-import { VARIANT_RO } from '../src/core/catalog/ro';
-import { CATALOG_BEGIN, CATALOG_END, catalogMarkdown } from '../src/core/catalog/markdown';
-import { variantSize } from '../src/core/catalog/size';
-import { cutlist } from '../src/core/cutlist';
-import { templates, validateDesign } from '../src/core/design';
-import { withClosedPattern, withInfill, type ClosedPattern } from '../src/core/infill';
-import type { Design, Space } from '../src/core/types';
+} from '@furniture-builder/core/catalog';
+import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
+import {
+  CATALOG_BEGIN,
+  CATALOG_END,
+  catalogMarkdown,
+} from '@furniture-builder/core/catalog/markdown';
+import { variantSize } from '@furniture-builder/core/catalog/size';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import { withClosedPattern, withInfill, type ClosedPattern } from '@furniture-builder/core/infill';
+import type { Design, Space } from '@furniture-builder/core/types';
 import { finderFamilies, NO_FILTER } from '../src/ui/catalogFinder';
 
 /** Warnings a shipped variant may carry at its default size, each by design (ADR-035 compliance). */
@@ -158,7 +162,7 @@ describe('template catalog (ADR-032, ADR-033, ADR-039)', () => {
 
 describe('brand entries from the catalog feed (ADR-027, ADR-029)', () => {
   it('a brand entry opens as a copy with its origin; the shipped entry is unchanged', async () => {
-    const { brandEntries, copyBrandEntry } = await import('../src/core/catalog/brands');
+    const { brandEntries, copyBrandEntry } = await import('@furniture-builder/core/catalog/brands');
     expect(Array.isArray(brandEntries)).toBe(true);
     const design = {
       ...templates[1].create(),

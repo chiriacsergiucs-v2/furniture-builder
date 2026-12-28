@@ -10,9 +10,9 @@ import { SaveStatus } from '../src/ui/shell/SaveStatus';
 import { flushAutosave, startAutosave } from '../src/store/autosave';
 import { useDesign } from '../src/store/designStore';
 import { previewPlan } from '../src/store/assistantRun';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import type { CabinetParams, Design } from '../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 
 const lib = vi.hoisted(() => ({
   lastDesignId: vi.fn<() => string | null>(() => null),

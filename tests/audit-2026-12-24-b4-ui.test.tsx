@@ -3,7 +3,7 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import { listBands, listDecors } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { useUi } from '../src/store/uiStore';
@@ -16,8 +16,8 @@ import { sayWithUndo } from '../src/ui/undoNotice';
 import { useNesting } from '../src/ui/useNesting';
 
 let calls = 0;
-vi.mock('../src/core/nesting', async (real) => {
-  const m = await real<typeof import('../src/core/nesting')>();
+vi.mock('@furniture-builder/core/nesting', async (real) => {
+  const m = await real<typeof import('@furniture-builder/core/nesting')>();
   return {
     ...m,
     nest: (job: Parameters<typeof m.nest>[0]) =>

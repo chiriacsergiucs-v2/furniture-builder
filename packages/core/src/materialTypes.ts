@@ -38,7 +38,7 @@ export interface Material {
 }
 
 /**
- * ADR-161. A product of a bundled seller catalog (`src/core/sellers`): the seller's id, the product's id there, and
+ * ADR-161. A product of a bundled seller catalog (`packages/core/src/sellers`): the seller's id, the product's id there, and
  * its name when it was picked, shown when the product is no longer in the catalog.
  */
 export interface ProductRef {

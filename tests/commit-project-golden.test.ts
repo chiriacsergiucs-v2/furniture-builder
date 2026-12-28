@@ -19,9 +19,9 @@
 // its input is empty.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import type { CabinetParams, Design } from '../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');

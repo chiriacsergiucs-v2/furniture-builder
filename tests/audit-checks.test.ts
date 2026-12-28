@@ -1,11 +1,11 @@
 // ADR-258 (UI audit, Checks and problems): a piece's own warnings reach the project's diagnostics, named by the piece,
 // with the item and its panel ids, and never block (they stay warnings).
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { buildModel } from '../src/core/build';
-import { resizeProduct } from '../src/core/pieceSize';
-import { buildProjectModel, makeItem, newProject } from '../src/core/project';
-import type { Design } from '../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { resizeProduct } from '@furniture-builder/core/pieceSize';
+import { buildProjectModel, makeItem, newProject } from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 
 /** The first built-in piece (widened if needed) that has a warning of its own. */
 function pieceWithWarning(): Design {

@@ -1,5 +1,5 @@
-import { newId, SCHEMA_VERSION } from '../core/design';
-import { withOwned } from '../core/owned';
+import { newId, SCHEMA_VERSION } from '@furniture-builder/core/design';
+import { withOwned } from '@furniture-builder/core/owned';
 import {
   applyFinish,
   applyMaterial,
@@ -10,9 +10,9 @@ import {
   type RunRole,
   roleName,
   type MaterialRole,
-} from '../core/finish';
-import { commonPanelCheck } from '../core/common';
-import { sharedSideCheck } from '../core/shared';
+} from '@furniture-builder/core/finish';
+import { commonPanelCheck } from '@furniture-builder/core/common';
+import { sharedSideCheck } from '@furniture-builder/core/shared';
 import {
   connect,
   connectionCheck,
@@ -22,10 +22,16 @@ import {
   isConnected,
   wallAgainst,
   wallsOf,
-} from '../core/connections';
-import { applyStyle } from '../core/styles';
-import { planRuns, requestKey, runPartKey, type Project, type WorktopJoint } from '../core/project';
-import type { Design } from '../core/types';
+} from '@furniture-builder/core/connections';
+import { applyStyle } from '@furniture-builder/core/styles';
+import {
+  planRuns,
+  requestKey,
+  runPartKey,
+  type Project,
+  type WorktopJoint,
+} from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
 import type { State, StoreHelpers } from './designState';
 

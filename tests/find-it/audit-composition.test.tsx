@@ -5,7 +5,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { projectWithTwoPieces, renderApp, WIDTHS } from './setup';
-import type { Space } from '../../src/core/types';
+import type { Space } from '@furniture-builder/core/types';
 
 const kinds = (s: Space): string[] =>
   s.kind === 'split'

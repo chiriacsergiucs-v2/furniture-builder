@@ -1,6 +1,6 @@
 import { tr } from '@furniture-builder/i18n';
-import { pathAt } from '../core/selectPath';
-import { itemsAt } from '../core/selection';
+import { pathAt } from '@furniture-builder/core/selectPath';
+import { itemsAt } from '@furniture-builder/core/selection';
 import type { ViewRect } from '../shared/drawingZoom';
 import { selectionLabel } from '../ui/selectionLabel';
 import { useDesign } from '../store/designStore';

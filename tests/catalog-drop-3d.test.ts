@@ -2,9 +2,9 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PerspectiveCamera } from 'three';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, placeItem, tapPosition } from '../src/core/project';
-import { dropNewPiece } from '../src/core/snap';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, placeItem, tapPosition } from '@furniture-builder/core/project';
+import { dropNewPiece } from '@furniture-builder/core/snap';
 import { useDesign } from '../src/store/designStore';
 import { registerViewHit, usePieceList } from '../src/store/pieceListStore';
 import { dragSource, endPieceDrag } from '../src/ui/pieceDrag';

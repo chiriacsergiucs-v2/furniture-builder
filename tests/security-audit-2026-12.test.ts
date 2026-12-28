@@ -2,9 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { ACTION_NAMES, checkedRequest } from '../supabase/functions/assistant/validate';
 import { CATALOG, actionSpecs } from '../src/store/assistantActions';
-import { makeSpace, splitSpace, templates } from '../src/core/design';
-import { MAX_SPLIT_CHILDREN, sizeProblem } from '../src/core/sizeBudget';
-import { planSync, type AccountLink, type LocalItem } from '../src/core/sync';
+import { makeSpace, splitSpace, templates } from '@furniture-builder/core/design';
+import { MAX_SPLIT_CHILDREN, sizeProblem } from '@furniture-builder/core/sizeBudget';
+import { planSync, type AccountLink, type LocalItem } from '@furniture-builder/core/sync';
 import { MAX_BACKUP_BYTES, restoreFromZip } from '../src/persist/backup';
 import { isFramed } from '../src/ui/framed';
 

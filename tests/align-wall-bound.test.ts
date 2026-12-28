@@ -3,8 +3,8 @@
 // went through that wall. A piece Align would push through a wall now stays and is named.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { placedBounds, type Project } from '../src/core/project';
-import { intoWalls } from '../src/core/wallStop';
+import { placedBounds, type Project } from '@furniture-builder/core/project';
+import { intoWalls } from '@furniture-builder/core/wallStop';
 import { useDesign } from '../src/store/designStore';
 import { moveToProject } from './fixtures/moveToProject';
 

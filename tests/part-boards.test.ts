@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates, validateDesign } from '../src/core/design';
-import type { Design } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
 
 const chest = () => templates.find((t) => t.id === 'chest')!.create();
 

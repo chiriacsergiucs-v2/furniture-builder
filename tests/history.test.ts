@@ -1,28 +1,32 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { defaultMaterials, templates } from '../src/core/design';
-import { describeChange } from '../src/core/history';
-import { insertTemplate } from '../src/core/insertTemplate';
-import { addLinkedCopy } from '../src/core/linked';
+import { defaultMaterials, templates } from '@furniture-builder/core/design';
+import { describeChange } from '@furniture-builder/core/history';
+import { insertTemplate } from '@furniture-builder/core/insertTemplate';
+import { addLinkedCopy } from '@furniture-builder/core/linked';
 import {
   makeItem,
   newProject,
   validateProject,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import { templateFromProject } from '../src/core/projectTemplate';
-import { makeVersion, restoredProject, validateVersion } from '../src/core/projectVersion';
+} from '@furniture-builder/core/project';
+import { templateFromProject } from '@furniture-builder/core/projectTemplate';
+import {
+  makeVersion,
+  restoredProject,
+  validateVersion,
+} from '@furniture-builder/core/projectVersion';
 import {
   applyStyle,
   builtInStyles,
   handleKindOf,
   withHandleKind,
   yourStyles,
-} from '../src/core/styles';
-import { roleBoard } from '../src/core/finish';
-import type { CabinetParams } from '../src/core/types';
+} from '@furniture-builder/core/styles';
+import { roleBoard } from '@furniture-builder/core/finish';
+import type { CabinetParams } from '@furniture-builder/core/types';
 import {
   db,
   deleteProjectVersion,

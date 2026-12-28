@@ -2,8 +2,8 @@
 // Owned parts in the view (ADR-271): the cut list, its CSV and the sheet jobs leave them out; the estimate rows keep them.
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { cutlistCsvRo } from '../src/core/ro';
-import { templates } from '../src/core/design';
+import { cutlistCsvRo } from '@furniture-builder/core/ro';
+import { templates } from '@furniture-builder/core/design';
 import { useDesign } from '../src/store/designStore';
 import { useView } from '../src/store/useView';
 

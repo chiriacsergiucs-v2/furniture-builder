@@ -61,7 +61,7 @@ describe.each(WIDTHS)('UI audit, the rest, at %ipx (find-it)', (width) => {
     const { user } = await renderApp(width);
     await projectWithTwoPieces(user);
     const { useDesign } = await import('../../src/store/designStore');
-    const { resizeProduct } = await import('../../src/core/pieceSize');
+    const { resizeProduct } = await import('@furniture-builder/core/pieceSize');
     const st = () => useDesign.getState();
     act(() => {
       const p = st().project!;
@@ -106,7 +106,7 @@ describe.each(WIDTHS)('UI audit, the rest, at %ipx (find-it)', (width) => {
     const { user } = await renderApp(width);
     await projectWithTwoPieces(user);
     const { useDesign } = await import('../../src/store/designStore');
-    const { newPlanPicture } = await import('../../src/core/planPicture');
+    const { newPlanPicture } = await import('@furniture-builder/core/planPicture');
     act(() => {
       const st = useDesign.getState();
       st.openProject({ ...st.project!, planPicture: newPlanPicture('img-x', 'plan.png', 800) });

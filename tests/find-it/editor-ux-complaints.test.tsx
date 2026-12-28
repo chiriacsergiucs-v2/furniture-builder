@@ -13,7 +13,7 @@
 // - the drawing re-framing above the half-open sheet (`--lens-h`, a ResizeObserver) and the pixel heights of the rows;
 // - the in-space picks "Fill this space" over an empty space (placed from getBoundingClientRect, so never drawn here);
 // - the sheet handle's drag;
-// - the drag and align bugs (owned elsewhere: src/core/align.ts), not reproduced here.
+// - the drag and align bugs (owned elsewhere: packages/core/src/align.ts), not reproduced here.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { composePanel, PHONE_WIDTH, projectWithTwoPieces, renderApp } from './setup';

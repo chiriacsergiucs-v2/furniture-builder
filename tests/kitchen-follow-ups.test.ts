@@ -3,17 +3,17 @@
 // filler repair as a run request kept by automatic refresh, fastener edge distances and drilling positions, documents.
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
 import {
   fixingNote,
   fixingPositions,
   fixingSpots,
   validFastenerChoice,
   type FastenerChoice,
-} from '../src/core/fasteners';
+} from '@furniture-builder/core/fasteners';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { insertTemplate } from '../src/core/insertTemplate';
+import { insertTemplate } from '@furniture-builder/core/insertTemplate';
 import {
   buildProjectModel,
   cutoutOutlines,
@@ -37,17 +37,17 @@ import {
   type Project,
   type RunPart,
   type RunRequest,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   remapRunRequests,
   TEMPLATE_RUN_EXTRAS,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import { repairsFor, settle } from '../src/core/repairs';
-import { drillingRo } from '../src/core/ro';
-import type { Material, Panel } from '../src/core/types';
+} from '@furniture-builder/core/projectTemplate';
+import { repairsFor, settle } from '@furniture-builder/core/repairs';
+import { drillingRo } from '@furniture-builder/core/ro';
+import type { Material, Panel } from '@furniture-builder/core/types';
 import {
   addVariable,
   applyBindings,
@@ -56,7 +56,7 @@ import {
   nameProblem,
   updateVariable,
   variableDiagnostics,
-} from '../src/core/variables';
+} from '@furniture-builder/core/variables';
 import { db, deleteFastener, listFasteners, saveFastener } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 

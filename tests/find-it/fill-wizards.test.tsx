@@ -136,8 +136,8 @@ describe.each(WIDTHS)('Fill a wall and Fill the room at %ipx (find-it, ADR-204)'
 
     // The opened project's room has the door, and no floor piece stands in its opening.
     const { useDesign } = await import('../../src/store/designStore');
-    const { buildProjectModel } = await import('../../src/core/project');
-    const { wallBox } = await import('../../src/core/room');
+    const { buildProjectModel } = await import('@furniture-builder/core/project');
+    const { wallBox } = await import('@furniture-builder/core/room');
     const p = useDesign.getState().project!;
     const f = p.room!.features;
     expect(f.map((x) => [x.kind, x.label, x.wall, x.from])).toEqual([['door', 'Door 1', 3, 1000]]);

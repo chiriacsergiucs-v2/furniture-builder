@@ -2,20 +2,25 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getLang, loadDictionary, setLang } from '@furniture-builder/i18n';
 import { getPrintLang, setPrintLang } from '@furniture-builder/i18n/print';
-import { buildModel } from '../src/core/build';
-import { layoutPresets, applyLayout } from '../src/core/catalog/presets';
-import { catalogFamilies } from '../src/core/catalog/index';
-import { cutlist, drillingOnScreen, type CutRow } from '../src/core/cutlist';
-import { SCHEMA_VERSION, templates, validateDesign } from '../src/core/design';
-import { applyOwned, ownedKey, withOwned } from '../src/core/owned';
-import { drillingRo } from '../src/core/ro';
-import { makeItem, newProject, projectCutlist, type Project } from '../src/core/project';
-import { familySize } from '../src/core/roomFamilies';
-import { suggestRoomMixes } from '../src/core/roomfill';
-import { shapeOutline, type Room } from '../src/core/room';
-import { repairTwoFaced } from '../src/core/twoFaced';
+import { buildModel } from '@furniture-builder/core/build';
+import { layoutPresets, applyLayout } from '@furniture-builder/core/catalog/presets';
+import { catalogFamilies } from '@furniture-builder/core/catalog/index';
+import { cutlist, drillingOnScreen, type CutRow } from '@furniture-builder/core/cutlist';
+import { SCHEMA_VERSION, templates, validateDesign } from '@furniture-builder/core/design';
+import { applyOwned, ownedKey, withOwned } from '@furniture-builder/core/owned';
+import { drillingRo } from '@furniture-builder/core/ro';
+import {
+  makeItem,
+  newProject,
+  projectCutlist,
+  type Project,
+} from '@furniture-builder/core/project';
+import { familySize } from '@furniture-builder/core/roomFamilies';
+import { suggestRoomMixes } from '@furniture-builder/core/roomfill';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import { useDesign } from '../src/store/designStore';
-import type { Design } from '../src/core/types';
+import type { Design } from '@furniture-builder/core/types';
 
 const lang = getLang();
 const printLang = getPrintLang();

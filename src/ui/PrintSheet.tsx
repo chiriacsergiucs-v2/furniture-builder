@@ -1,8 +1,8 @@
-import { printPieceName, printPieceNames } from '../core/catalog/printName';
+import { printPieceName, printPieceNames } from '@furniture-builder/core/catalog/printName';
 import { useMemo } from 'react';
-import { areaM2, bandMetersFromRows, hasPinNote } from '../core/cutlist';
-import { sheetOf } from '../core/design';
-import { nest } from '../core/nesting';
+import { areaM2, bandMetersFromRows, hasPinNote } from '@furniture-builder/core/cutlist';
+import { sheetOf } from '@furniture-builder/core/design';
+import { nest } from '@furniture-builder/core/nesting';
 import { t } from '@furniture-builder/i18n';
 import {
   getPrintLang,
@@ -11,7 +11,7 @@ import {
   printNumber,
   pt,
 } from '@furniture-builder/i18n/print';
-import { warningText } from '../core/ro';
+import { warningText } from '@furniture-builder/core/ro';
 import {
   boardBandGuideRo,
   boardBandRo,
@@ -20,12 +20,12 @@ import {
   hardwareRo,
   partRo,
   printedPartLabel,
-} from '../core/ro';
+} from '@furniture-builder/core/ro';
 import { useDesign } from '../store/designStore';
 import { Elevation } from './Elevation';
 import { SheetSvg } from './Sheets';
 import { useView } from '../store/useView';
-import { OVERLAP, PAGE, profileTemplates } from '../core/template';
+import { OVERLAP, PAGE, profileTemplates } from '@furniture-builder/core/template';
 
 /**
  * Printable cutting sheet for the panel shop, A4 portrait (ADR-020), in the print language (ADR-157). Rendered only while printing;

@@ -1,18 +1,24 @@
-import type { FloorPoint } from '../core/drag3d';
-import type { RunRole, FinishRole, FinishScope, MaterialRole, MaterialScope } from '../core/finish';
-import type { ProjectTemplate } from '../core/projectTemplate';
-import type { Style } from '../core/styles';
-import type { AlignHow } from '../core/align';
-import type { ReplaceReport } from '../core/replace';
-import type { CatalogFamily } from '../core/catalog/types';
-import type { SettingKey } from '../core/projectSettings';
-import type { CountKey } from '../core/counts';
-import type { Selection } from '../core/selectPath';
-import type { SizeField } from '../core/pieceSize';
-import type { WidthSplit } from '../core/groupSize';
-import type { MoveToAction } from '../core/moveTo';
-import type { Pt, Room } from '../core/room';
-import type { WalkStep } from '../core/roomEdit';
+import type { FloorPoint } from '@furniture-builder/core/drag3d';
+import type {
+  RunRole,
+  FinishRole,
+  FinishScope,
+  MaterialRole,
+  MaterialScope,
+} from '@furniture-builder/core/finish';
+import type { ProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import type { Style } from '@furniture-builder/core/styles';
+import type { AlignHow } from '@furniture-builder/core/align';
+import type { ReplaceReport } from '@furniture-builder/core/replace';
+import type { CatalogFamily } from '@furniture-builder/core/catalog/types';
+import type { SettingKey } from '@furniture-builder/core/projectSettings';
+import type { CountKey } from '@furniture-builder/core/counts';
+import type { Selection } from '@furniture-builder/core/selectPath';
+import type { SizeField } from '@furniture-builder/core/pieceSize';
+import type { WidthSplit } from '@furniture-builder/core/groupSize';
+import type { MoveToAction } from '@furniture-builder/core/moveTo';
+import type { Pt, Room } from '@furniture-builder/core/room';
+import type { WalkStep } from '@furniture-builder/core/roomEdit';
 import type {
   Project,
   ProjectItem,
@@ -27,7 +33,7 @@ import type {
   WorktopEdge,
   RequestTarget,
   SizeAxis,
-} from '../core/project';
+} from '@furniture-builder/core/project';
 import type {
   CabinetParams,
   CatalogMeta,
@@ -46,9 +52,9 @@ import type {
   Product,
   SellerItem,
   Space,
-} from '../core/types';
-import type { LocalTemplate } from '../core/catalog/local';
-import type { VariableSet } from '../core/sets';
+} from '@furniture-builder/core/types';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
+import type { VariableSet } from '@furniture-builder/core/sets';
 
 export type Tab = 'parts' | 'sheets' | 'hardware' | 'assembly' | 'shopping' | 'checks';
 

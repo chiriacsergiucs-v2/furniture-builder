@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import type { AccountUser, KnownAccount } from '../core/account';
-import { isHttpsOrigin } from '../core/origin';
-import type { LocalTable } from '../core/sync';
+import type { AccountUser, KnownAccount } from '@furniture-builder/core/account';
+import { isHttpsOrigin } from '@furniture-builder/core/origin';
+import type { LocalTable } from '@furniture-builder/core/sync';
 // Type only: the online chunk is loaded on use (`online`, below).
-import type { SyncStatus } from '../core/sync';
+import type { SyncStatus } from '@furniture-builder/core/sync';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
 /**

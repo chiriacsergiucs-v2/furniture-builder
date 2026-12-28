@@ -37,14 +37,16 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
 
 ## Repository layout
 
-- `src/core` — pure TypeScript model: geometry, generators, checks, cut list, the cut-list bridge to nesting
+- `packages/core/src` (`@furniture-builder/core`, ADR-326) — pure TypeScript model: geometry, generators, checks, cut list, the cut-list bridge to nesting
   (`core/nesting`), projects, Romanian output, Fusion export, the design document. Imports nothing from React,
   three or Dexie.
 - `packages/<name>` — workspace packages `@furniture-builder/<name>` (ADR-279): private, consumed as TypeScript
-  source through their `exports`, each with its own `tests/`, `test` and `typecheck` scripts. A package imports
+  source through their `exports`, each with its own `tests/`, `test` and `typecheck` scripts (`core`'s tests are in the root
+  `tests/`). A package imports
   only its own files and the packages its `package.json` declares; nobody imports a package's files
-  (`tests/core-boundary.test.ts`, `pnpm lint`). Today: `android-bridge`, `i18n` (the bottom package: `t`, `tr`, `pt` and the text tables, ADR-280) and `nesting` (the sheet
+  (`tests/core-boundary.test.ts`, `pnpm lint`). Today: `android-bridge`, `core` (the model, ADR-326), `i18n` (the bottom package: `t`, `tr`, `pt` and the text tables, ADR-280) and `nesting` (the sheet
   placer, validator and worker).
+- `apps/mobile` — the native iOS and Android app (Expo, React Native; ADR-326): its own screens over `packages/core`
 - `src/store` — Zustand store: design, derived model, selection, undo/redo
 - `src/persist` — IndexedDB (Dexie) storage
 - `src/ui` — React UI; `src/viewer` — lazy three.js preview
@@ -92,19 +94,22 @@ CI is the source of truth (`.github/workflows/ci.yml`; scripts in `package.json`
 each check runs (_Verify before done_); the full table runs on request (`verify` skill) and in CI.
 `pnpm format` fixes formatting.
 
-| Check         | Command                                          | Runs in |
-| ------------- | ------------------------------------------------ | ------- |
-| Install       | `pnpm install --frozen-lockfile`                 | Sandbox |
-| Lint          | `pnpm lint`                                      | Sandbox |
-| Format        | `pnpm format:check`                              | Sandbox |
-| Type-check    | `pnpm typecheck`                                 | Sandbox |
-| Related tests | `pnpm exec vitest related --run <changed files>` | Sandbox |
-| Test          | `pnpm test` (the full suite)                     | CI      |
-| Build         | `pnpm build`                                     | Sandbox |
-| Docs check    | `pnpm docs:check`                                | Sandbox |
+| Check         | Command                                                 | Runs in |
+| ------------- | ------------------------------------------------------- | ------- |
+| Install       | `pnpm install --frozen-lockfile`                        | Sandbox |
+| Lint          | `pnpm lint`                                             | Sandbox |
+| Format        | `pnpm format:check`                                     | Sandbox |
+| Type-check    | `pnpm typecheck`                                        | Sandbox |
+| Mobile types  | `pnpm --filter @furniture-builder/mobile run typecheck` | Sandbox |
+| Related tests | `pnpm exec vitest related --run <changed files>`        | Sandbox |
+| Test          | `pnpm test` (the full suite)                            | CI      |
+| Build         | `pnpm build`                                            | Sandbox |
+| Docs check    | `pnpm docs:check`                                       | Sandbox |
 
 After a change to `src/android`, `android/` or `packages/android-bridge` (CI: `android.yml`): `pnpm android:web`,
 `pnpm android:find-it`, `pnpm android:test`.
+
+Run _Mobile types_ after a change to `apps/mobile` or `packages/core` (CI: `ci.yml`).
 
 Not in CI, run when relevant: `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` after any geometry change;
 `pnpm catalog:docs` and `pnpm catalog:snapshots` after catalog changes; the matching
@@ -121,7 +126,7 @@ reuses `dist/`, `--list` lists them; each failing check prints as it is found; l
 Run these before saying work is done: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`,
 `pnpm exec vitest related --run <changed files>`, `pnpm build`, `pnpm docs:check` in the sandbox; the full suite runs in
 CI on every push to `main` and on most pull requests. Not on three kinds (audit 2026-12-24, A24-035), so do not report
-the full suite as passed for them: a docs-only pull request runs no tests; a core-only one (`src/core` and docs) runs
+the full suite as passed for them: a docs-only pull request runs no tests; a core-only one (`packages/core/src` and docs) runs
 `vitest --changed` and the tests that read files; a "Ship ADR-" pull request that changes only docs runs `docs:check`
 alone. `pnpm lint` and `pnpm format` run before every push in every mode, burst included (retro 2026-11-20, P2: 10 lint and
 10 format fix-up commits came from skipping them). Healthy output: every command exits 0. Read a result
@@ -222,7 +227,7 @@ Default flow for every request (`build` skill):
 
 ### ADRs — only for model, data and network changes
 
-An ADR is required only for a change to `src/core/types.ts`, the design document or model shape (ADR-011), the Dexie
+An ADR is required only for a change to `packages/core/src/types.ts`, the design document or model shape (ADR-011), the Dexie
 schema (ADR-012) or the network boundary (ADR-002), or when the user asks for one. Then:
 
 - File name `ADR-NNN-short-kebab-title.md`; Status `Pending`, `Deferred (<reason>)`, `Rejected` or `Implemented`.
@@ -284,7 +289,7 @@ while `burst` is off. Every `auto` stop condition and hard rule still applies.
 - Never invent hardware specs, loads, drilling depths, screw specs or supplier values; label guidance as
   guidance (ADR-010). An unknown physical fact goes under _Open questions_ in `docs/backlog.md`; ask the user.
 - Validate designs before load or import; imported designs get new ids; never persist generated geometry. A
-  change to `src/core/types.ts`, the design document or the model shape cites or creates an ADR, and a new
+  change to `packages/core/src/types.ts`, the design document or the model shape cites or creates an ADR, and a new
   document shape bumps `schemaVersion` and keeps old readers (ADR-011).
 - Storage: never edit a shipped Dexie version; never delete rows the app cannot read (ADR-012). Use the
   `add-storage-version` skill. Nothing may delete or rewrite saved designs without the user's explicit decision.

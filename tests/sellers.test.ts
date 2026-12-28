@@ -2,11 +2,16 @@
 // seller prices in the estimate.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cutlist, hardwareSummary } from '../src/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '../src/core/design';
-import { estimate, linePrice, priceSource, type PriceEntry } from '../src/core/prices';
-import { makeItem, newProject } from '../src/core/project';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
+import { estimate, linePrice, priceSource, type PriceEntry } from '@furniture-builder/core/prices';
+import { makeItem, newProject } from '@furniture-builder/core/project';
 import {
   bandFromOffer,
   bandOffers,
@@ -20,17 +25,17 @@ import {
   shortName,
   type SellerCatalog,
   type SellerProduct,
-} from '../src/core/sellers';
-import { decodeCatalog, type CatalogFile } from '../src/core/sellers/codec';
+} from '@furniture-builder/core/sellers';
+import { decodeCatalog, type CatalogFile } from '@furniture-builder/core/sellers/codec';
 import {
   projectSellerChoices,
   projectWithHardwareProduct,
   withHardwareProduct,
   withSellerItem,
   withSellerItemQuantity,
-} from '../src/core/sellers/choices';
-import { shoppingList, type ShopLine } from '../src/core/shopping';
-import type { Design, Material } from '../src/core/types';
+} from '@furniture-builder/core/sellers/choices';
+import { shoppingList, type ShopLine } from '@furniture-builder/core/shopping';
+import type { Design, Material } from '@furniture-builder/core/types';
 
 const KINDS = new Set([
   'board',
@@ -145,7 +150,7 @@ const CATS = [
 
 describe('bundled Regency catalog (converter output)', () => {
   const data = decodeCatalog(
-    JSON.parse(readFileSync('src/core/sellers/regency.json', 'utf8')) as CatalogFile,
+    JSON.parse(readFileSync('packages/core/src/sellers/regency.json', 'utf8')) as CatalogFile,
   );
   it('keeps every product of the export with a kind, a unit and a whole price', () => {
     expect(data.products).toHaveLength(7495);

@@ -1,6 +1,6 @@
 import { t } from '@furniture-builder/i18n';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import type { Design } from '../../../src/core/types';
+import type { Design } from '@furniture-builder/core/types';
 import { SIZE_KEYS, sizeOf, type SizeKey } from './edit';
 import { themed } from './theme';
 
@@ -46,7 +46,12 @@ export function SizeFields(props: {
               style={[styles.input, failed && styles.invalid]}
             />
             {failed?.map((message) => (
-              <Text key={message} accessibilityRole="alert" style={styles.error}>
+              <Text
+                key={message}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                style={styles.error}
+              >
                 {message}
               </Text>
             ))}

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * ADR-206 (G-340): a price change summary between two seller catalogs in the app's shape (`SellerCatalog`,
- * `src/core/sellers/types.ts`), as Markdown for the Seller prices workflow's pull request body: counts of changed
+ * `packages/core/src/sellers/types.ts`), as Markdown for the Seller prices workflow's pull request body: counts of changed
  * prices, new and dropped products, then up to 50 changed lines (old → new, %), "… and N more". Pure apart from the
  * command line; the app makes no request (ADR-002).
  *

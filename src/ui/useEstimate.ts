@@ -11,11 +11,16 @@ import {
   type PriceEntry,
   runPricedKeys,
   type SellerLookup,
-} from '../core/prices';
-import { sheetsToBuy } from '../core/nesting';
-import { sinkList } from '../core/project';
-import { productIndex, sellerPriceLookup } from '../core/sellers';
-import { pricedRunPanels, shoppingList, worktopJointList, type ShopLine } from '../core/shopping';
+} from '@furniture-builder/core/prices';
+import { sheetsToBuy } from '@furniture-builder/core/nesting';
+import { sinkList } from '@furniture-builder/core/project';
+import { productIndex, sellerPriceLookup } from '@furniture-builder/core/sellers';
+import {
+  pricedRunPanels,
+  shoppingList,
+  worktopJointList,
+  type ShopLine,
+} from '@furniture-builder/core/shopping';
 import { useDesign } from '../store/designStore';
 import { useFastenerCounts } from './Fasteners';
 import { useFastenerChoices } from '../store/fastenerStore';

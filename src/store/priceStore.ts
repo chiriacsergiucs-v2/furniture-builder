@@ -3,7 +3,7 @@
  * chip (ADR-172), so a price saved on the list reaches the chip at once. Nothing here leaves the device.
  */
 import { create } from 'zustand';
-import type { PriceEntry } from '../core/prices';
+import type { PriceEntry } from '@furniture-builder/core/prices';
 import { deletePrice, listPrices, savePrice } from '../persist/db';
 import { onSavedTable } from './onSavedTable';
 

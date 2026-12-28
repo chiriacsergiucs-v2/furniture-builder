@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { decodeCode, encodeCode } from '../src/core/shareCode';
+import { templates } from '@furniture-builder/core/design';
+import { decodeCode, encodeCode } from '@furniture-builder/core/shareCode';
 
 // G-201 (user pick "Document-only"): a design code carries the document only. A board picture travels as its id
 // reference; the picture itself (and any 3D model) stays on the device, and a project file carries it.

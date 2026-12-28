@@ -62,7 +62,7 @@ describe.each(WIDTHS)('piece editor inputs at %ipx (ADR-199)', (width) => {
   });
   it('Settings explains per-axis locks and disables only those dimensions', async () => {
     const { user, useDesign } = await piece(width);
-    const { newProject, makeItem } = await import('../../src/core/project');
+    const { newProject, makeItem } = await import('@furniture-builder/core/project');
     const p = newProject('Locked');
     const item = { ...makeItem(p, useDesign.getState().design), sizeLocks: ['width' as const] };
     act(() => {
@@ -87,7 +87,7 @@ it('Door/Pair changes preserve the explicit hinge (ADR-199)', async () => {
   const { user } = await renderApp(1280);
   cleanup();
   const { FrontEditor } = await import('../../src/ui/Editors');
-  type Space = import('../../src/core/types').Space;
+  type Space = import('@furniture-builder/core/types').Space;
   let saved: Space = { id: 's', kind: 'empty', front: { kind: 'doors', count: 1, hinge: 'right' } };
   function Front() {
     const [space, setSpace] = useState(saved);

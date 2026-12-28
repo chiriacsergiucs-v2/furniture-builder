@@ -6,10 +6,10 @@ import {
   pricesCsv,
   unitsFor,
   type PriceEntry,
-} from '../src/core/prices';
-import { worktopMaterial } from '../src/core/project';
-import { shoppingCsvRo, shoppingList, type ShopLine } from '../src/core/shopping';
-import type { CutRow } from '../src/core/cutlist';
+} from '@furniture-builder/core/prices';
+import { worktopMaterial } from '@furniture-builder/core/project';
+import { shoppingCsvRo, shoppingList, type ShopLine } from '@furniture-builder/core/shopping';
+import type { CutRow } from '@furniture-builder/core/cutlist';
 import { setPrintLang } from '@furniture-builder/i18n/print';
 
 const line = (label: string, detail = ''): ShopLine => ({

@@ -1,8 +1,8 @@
 // The Catalog page (ADR-027, ADR-032), split from Catalog.tsx so it loads on first use (ADR-222).
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { repairTwoFaced } from '../core/twoFaced';
-import { sizeProblem } from '../core/sizeBudget';
-import { buildModel } from '../core/build';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import { sizeProblem } from '@furniture-builder/core/sizeBudget';
+import { buildModel } from '@furniture-builder/core/build';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import {
   catalogFamilies,
@@ -18,7 +18,7 @@ import {
   type CatalogVariant,
   type FunctionGroup,
   type Room,
-} from '../core/catalog';
+} from '@furniture-builder/core/catalog';
 import {
   MAX_VARIANTS,
   shadowOf,
@@ -26,10 +26,10 @@ import {
   validateLocalTemplate,
   type LocalTemplate,
   type ViewFamily,
-} from '../core/catalog/local';
-import { brandEntries, copyBrandEntry } from '../core/catalog/brands';
-import { newId } from '../core/design';
-import type { Design } from '../core/types';
+} from '@furniture-builder/core/catalog/local';
+import { brandEntries, copyBrandEntry } from '@furniture-builder/core/catalog/brands';
+import { newId } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
 import {
   listDecors,
   listDesigns,
@@ -37,8 +37,8 @@ import {
   type DesignListing,
   templateRows,
 } from '../store/libraryStore';
-import { decorBrands, usesBrand } from '../core/catalog/decorBrands';
-import { kindName, type Decor } from '../core/materials';
+import { decorBrands, usesBrand } from '@furniture-builder/core/catalog/decorBrands';
+import { kindName, type Decor } from '@furniture-builder/core/materials';
 import { useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';

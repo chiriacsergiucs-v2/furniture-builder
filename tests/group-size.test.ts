@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { carryGroups, withGroups } from '../src/core/groupMove';
-import { groupSizeFields, resizeGroup } from '../src/core/groupSize';
-import { setWallHeight } from '../src/core/height';
+import { templates } from '@furniture-builder/core/design';
+import { carryGroups, withGroups } from '@furniture-builder/core/groupMove';
+import { groupSizeFields, resizeGroup } from '@furniture-builder/core/groupSize';
+import { setWallHeight } from '@furniture-builder/core/height';
 import {
   makeItem,
   newProject,
@@ -11,9 +11,9 @@ import {
   resolvePlacements,
   setLocked,
   type Project,
-} from '../src/core/project';
-import { groupItems } from '../src/core/selection';
-import { setSizeLocked } from '../src/core/sizeLock';
+} from '@furniture-builder/core/project';
+import { groupItems } from '@furniture-builder/core/selection';
+import { setSizeLocked } from '@furniture-builder/core/sizeLock';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

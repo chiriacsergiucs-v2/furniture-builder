@@ -1,14 +1,19 @@
 // N572: a part no sheet can hold is a warning, and a board with a part not placed has no sheet count to buy.
 import { describe, expect, it } from 'vitest';
 import { nest, partFitsStock, type NestJob } from '@furniture-builder/nesting';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { nestingJobs } from '../src/core/nesting/fromDesign';
-import { sheetsToBuy } from '../src/core/nesting';
-import { buildProjectModel, makeItem, newProject, type Project } from '../src/core/project';
-import { warningText } from '../src/core/ro';
-import { projectEstimate } from '../src/core/projectEstimate';
-import type { Design, Diagnostic } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { nestingJobs } from '@furniture-builder/core/nesting/fromDesign';
+import { sheetsToBuy } from '@furniture-builder/core/nesting';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
+import { warningText } from '@furniture-builder/core/ro';
+import { projectEstimate } from '@furniture-builder/core/projectEstimate';
+import type { Design, Diagnostic } from '@furniture-builder/core/types';
 
 const cabinet = (width: number, sheetLength = 2800): Design => {
   const d = templates.find((x) => x.id === 'base-door')!.create();

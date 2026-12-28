@@ -196,8 +196,8 @@ describe.each(WIDTHS)('editor and navigation follow-ups at %ipx (find-it, ADR-21
     const { user } = await renderApp(width);
     // A saved project with two kept versions.
     const dbm = await import('../../src/persist/db');
-    const { makeVersion } = await import('../../src/core/projectVersion');
-    const { newProject: blank } = await import('../../src/core/project');
+    const { makeVersion } = await import('@furniture-builder/core/projectVersion');
+    const { newProject: blank } = await import('@furniture-builder/core/project');
     // Dexie keeps the first IndexedDB of the file: start from no kept versions.
     await dbm.db.projectVersions.clear();
     const gone = { ...blank(`Old hallway ${width}`), id: `gone-${width}` };

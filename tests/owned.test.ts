@@ -1,18 +1,18 @@
 // Parts the user already owns (ADR-271): taken off the cut list and the sheets only, across a project.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cutlist } from '../src/core/cutlist';
-import { templates, validateDesign } from '../src/core/design';
-import { nestingJobs } from '../src/core/nesting/fromDesign';
-import { applyOwned, ownedKey, validOwned, withOwned } from '../src/core/owned';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import { nestingJobs } from '@furniture-builder/core/nesting/fromDesign';
+import { applyOwned, ownedKey, validOwned, withOwned } from '@furniture-builder/core/owned';
 import {
   makeItem,
   newProject,
   projectCutlist,
   buildProjectModel,
   validateProject,
-} from '../src/core/project';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 
 const make = (id: string): Design => templates.find((x) => x.id === id)!.create();
 const parts = (rows: { quantity: number }[]) => rows.reduce((n, r) => n + r.quantity, 0);

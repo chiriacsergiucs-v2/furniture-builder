@@ -4,9 +4,14 @@
 // G-668, user pick 2026-12-08 "Add beside Create").
 import { useMemo, useRef, useState } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import { TV_OPENING, TV_WALL, tvWallPresets, type TvWallPreset } from '../core/catalog/tvWalls';
-import { projectFromTemplate } from '../core/projectTemplate';
-import type { Project } from '../core/projectDoc';
+import {
+  TV_OPENING,
+  TV_WALL,
+  tvWallPresets,
+  type TvWallPreset,
+} from '@furniture-builder/core/catalog/tvWalls';
+import { projectFromTemplate } from '@furniture-builder/core/projectTemplate';
+import type { Project } from '@furniture-builder/core/projectDoc';
 import { useDesign } from '../store/designStore';
 import { saveProject } from '../store/libraryStore';
 import { RowButton } from './controls';

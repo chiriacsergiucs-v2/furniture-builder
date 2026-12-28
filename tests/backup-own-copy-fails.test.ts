@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { expect, it, vi } from 'vitest';
 import { createDevice, SAFETY_COPY, type DevicePlugin } from '@furniture-builder/android-bridge';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import { backupNow } from '../src/persist/backup';
 import { db, saveDesign } from '../src/persist/db';
 import { browserPlatform, setPlatform } from '../src/shared/platform';

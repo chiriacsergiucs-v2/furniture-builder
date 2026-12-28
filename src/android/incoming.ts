@@ -1,7 +1,7 @@
 import type { Incoming } from '@furniture-builder/android-bridge';
 import { t } from '@furniture-builder/i18n';
-import { SHARE_KEY } from '../core/account';
-import { LINK_KEY } from '../core/shareCode';
+import { SHARE_KEY } from '@furniture-builder/core/account';
+import { LINK_KEY } from '@furniture-builder/core/shareCode';
 import { lostWork, releaseSafetyCopy, restoreFromZip, restoreSafetyCopy } from '../persist/backup';
 import { finishSignIn } from '../store/accountActions';
 import { flushAutosave } from '../store/autosave';

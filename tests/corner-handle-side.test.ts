@@ -2,9 +2,9 @@
 // a quarter onto the side wall (mirrored for a corner on the right). In room coordinates its handle holes must sit on
 // the door edge away from its hinge edge, for both corner sides and both hinges.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cornerDefaults, wrap } from '../src/core/design';
-import type { CornerParams, Design, Handle, Panel } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { cornerDefaults, wrap } from '@furniture-builder/core/design';
+import type { CornerParams, Design, Handle, Panel } from '@furniture-builder/core/types';
 
 function lCorner(side: CornerParams['side'], hinge: 'left' | 'right', handle: Handle): Design {
   const p = cornerDefaults('l-shape');

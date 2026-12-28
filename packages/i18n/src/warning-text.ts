@@ -3,8 +3,8 @@
  * English text, with its `@@context` when it has one); value: the Romanian print text, a key of `PRINT_RU` and
  * `PRINT_EN` (ADR-157). `t()` records the message and params of each key listed here (`recordedMessage`), so the
  * sheet can print the warning again in the print language instead of the app language. A warning text added in the
- * core needs its line here: `tests/warning-print.test.tsx` finds every warning text in `src/core` and fails for a
- * missing one. Wizard hints (src/core/wallfill.ts, roomfill.ts) never reach the sheet and are not listed. Pure data,
+ * core needs its line here: `tests/warning-print.test.tsx` finds every warning text in `packages/core/src` and fails for a
+ * missing one. Wizard hints (packages/core/src/wallfill.ts, roomfill.ts) never reach the sheet and are not listed. Pure data,
  * runtime imports: `i18n/index.ts` reads it.
  */
 import type { PrintKey } from './print';

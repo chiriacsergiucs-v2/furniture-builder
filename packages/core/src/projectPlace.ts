@@ -291,8 +291,9 @@ function placeItemOnce(item: ProjectItem, opts: PlaceOptions | undefined): Place
   const clearances = localClearances(model).map((c): Clearance => {
     const rc = rotateBox(c.box, r);
     const { arc, ...rest } = c;
-    // The swing's hinge turns and moves with the piece (G-011); a piece typed at an angle keeps the box.
-    const pivot = arc && !item.angle ? rotatePoint(arc.pivot, r) : null;
+    // The swing's hinge turns and moves with the piece (G-011); at a typed angle it stays in the box's own frame and
+    // the box's yaw turns it (G-612).
+    const pivot = arc ? rotatePoint(arc.pivot, r) : null;
     return {
       ...rest,
       panelId: `${item.id}:${c.panelId}`,

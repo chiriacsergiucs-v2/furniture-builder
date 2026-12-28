@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { hasRu, loadDictionary } from '@furniture-builder/i18n';
-import { CONSTRUCTION_TYPES } from '../src/core/wizard/registry';
-import { STEPS } from '../src/core/wizard/steps';
+import { CONSTRUCTION_TYPES } from '@furniture-builder/core/wizard/registry';
+import { STEPS } from '@furniture-builder/core/wizard/steps';
 
 // The Russian dictionary is a lazy chunk (ADR-229): loaded before the cases that switch to Russian.
 beforeAll(() => loadDictionary('ru'));

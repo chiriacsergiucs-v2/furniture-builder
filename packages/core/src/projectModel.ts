@@ -703,7 +703,13 @@ function openingChecks(
         ...groups
           .flatMap((g) => (mayMeet(g.box, reach) ? g.panels : []))
           // A door's swing (G-011): only what reaches into the quarter circle about its hinge.
-          .filter((q) => !q.id.startsWith(own) && overlapsBox(q, c.box) && reachesArc(c, aabbOf(q)))
+          .filter(
+            (q) =>
+              !q.id.startsWith(own) &&
+              overlapsBox(q, c.box) &&
+              // A plain panel keeps its turn, so a swing is compared with its real outline (G-612).
+              reachesArc(c, q.shape ? aabbOf(q) : q.box),
+          )
           .map((q) => ({
             box: aabbOf(q),
             exact: q.shape ? aabbOf(q) : q.box,

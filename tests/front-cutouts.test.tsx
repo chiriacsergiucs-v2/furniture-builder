@@ -3,7 +3,7 @@
 // core (`cutoutFrontLines`, over `cutoutOutlines`); the front view draws it as a dashed line with a title.
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   cutoutFrontLines,
   cutoutOutlines,
@@ -13,7 +13,7 @@ import {
   resolvePlacements,
   suggestRunParts,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import { FrontCutoutMarks } from '../src/ui/RunRequests';
 
 function kitchen(): Project {

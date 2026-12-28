@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -8,9 +8,9 @@ import {
   PROJECT_SCHEMAS,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { findFamily } from '../src/core/catalog';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { findFamily } from '@furniture-builder/core/catalog';
+import type { Design } from '@furniture-builder/core/types';
 import {
   checkRoomSizes,
   closeOutline,
@@ -26,7 +26,7 @@ import {
   snapCorner,
   type Room,
   type RoomFeature,
-} from '../src/core/room';
+} from '@furniture-builder/core/room';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const rect = (w = 3000, d = 3000): Room => ({

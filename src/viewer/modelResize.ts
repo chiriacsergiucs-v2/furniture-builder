@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { dragResize, type ModelItem, type ModelSize } from '../core/model3d';
+import { dragResize, type ModelItem, type ModelSize } from '@furniture-builder/core/model3d';
 import { useDesign } from '../store/designStore';
 import { keepProportionsNow } from '../store/keepProportions';
 import { previewStore, useAxisDrag, type Axis } from './axisDrag';

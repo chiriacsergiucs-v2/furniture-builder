@@ -18,10 +18,10 @@ import { OK } from './colors';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
-import { boxCentre } from '../core/geometry';
-import { FOCUS_OPACITY } from '../core/selectPath';
-import { finishLook } from '../core/surface';
-import type { BoardFinish, Panel } from '../core/types';
+import { boxCentre } from '@furniture-builder/core/geometry';
+import { FOCUS_OPACITY } from '@furniture-builder/core/selectPath';
+import { finishLook } from '@furniture-builder/core/surface';
+import type { BoardFinish, Panel } from '@furniture-builder/core/types';
 import { S } from './pieceDrag';
 
 /**

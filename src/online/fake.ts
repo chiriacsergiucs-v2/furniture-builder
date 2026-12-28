@@ -6,7 +6,7 @@ import {
   type RemoteRecord,
   type ShareLink,
   type SharedItem,
-} from '../core/account';
+} from '@furniture-builder/core/account';
 import { t } from '@furniture-builder/i18n';
 
 /**

@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import { MOVE_TO_ACTIONS, MOVE_TO_LABELS, moveToOptions, type MoveToAction } from '../core/moveTo';
-import { movingSet } from '../core/connections';
+import {
+  MOVE_TO_ACTIONS,
+  MOVE_TO_LABELS,
+  moveToOptions,
+  type MoveToAction,
+} from '@furniture-builder/core/moveTo';
+import { movingSet } from '@furniture-builder/core/connections';
 import { useDesign } from '../store/designStore';
 import { takeMoveAlone, useMoveAlone } from '../store/useMoveAlone';
 import { Toggle } from './controls';

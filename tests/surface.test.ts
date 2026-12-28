@@ -1,9 +1,14 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates, validateDesign } from '../src/core/design';
-import { buildProjectModel, makeItem, materialKey, newProject } from '../src/core/project';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import {
+  buildProjectModel,
+  makeItem,
+  materialKey,
+  newProject,
+} from '@furniture-builder/core/project';
 import {
   BOX_FACES,
   boxUvs,
@@ -14,8 +19,8 @@ import {
   imageRunAxis,
   MAX_IMAGE_BYTES,
   planeUvs,
-} from '../src/core/surface';
-import type { Design, MaterialImage, Panel } from '../src/core/types';
+} from '@furniture-builder/core/surface';
+import type { Design, MaterialImage, Panel } from '@furniture-builder/core/types';
 import { db, loadImage, saveImage } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 

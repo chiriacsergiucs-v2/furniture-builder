@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   CAPABILITY_WAITS,
   catalogFamilies,
@@ -7,16 +7,16 @@ import {
   isSafetyConfirmed,
   ROOM_LABEL,
   setSafetyConfirmed,
-} from '../src/core/catalog';
-import { COMPAT_RULES } from '../src/core/compat';
-import { baseLabel } from '../src/core/cutlist';
-import { defaultMaterials, templates } from '../src/core/design';
-import { JOINTS } from '../src/core/fasteners';
+} from '@furniture-builder/core/catalog';
+import { COMPAT_RULES } from '@furniture-builder/core/compat';
+import { baseLabel } from '@furniture-builder/core/cutlist';
+import { defaultMaterials, templates } from '@furniture-builder/core/design';
+import { JOINTS } from '@furniture-builder/core/fasteners';
 import { hasRu, loadDictionary, setLang, tr } from '@furniture-builder/i18n';
-import { BAND_KINDS, KINDS, MAKERS } from '../src/core/materials';
+import { BAND_KINDS, KINDS, MAKERS } from '@furniture-builder/core/materials';
 import { sampleProjects } from './fixtures/mobila';
-import { builtInStyles, HANDLE_NAMES } from '../src/core/styles';
-import type { Design } from '../src/core/types';
+import { builtInStyles, HANDLE_NAMES } from '@furniture-builder/core/styles';
+import type { Design } from '@furniture-builder/core/types';
 
 // The Russian dictionary is a lazy chunk (ADR-229): loaded before the cases that switch to Russian.
 beforeAll(() => loadDictionary('ru'));

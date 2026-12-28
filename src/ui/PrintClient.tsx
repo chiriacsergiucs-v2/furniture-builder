@@ -1,8 +1,8 @@
-import { printPieceName } from '../core/catalog/printName';
+import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { useEffect, useMemo } from 'react';
 import { t } from '@furniture-builder/i18n';
 import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/print';
-import { formatMoney } from '../core/prices';
+import { formatMoney } from '@furniture-builder/core/prices';
 import { useDesign } from '../store/designStore';
 import { PieceElevation } from './Elevation';
 import { useUi } from '../store/uiStore';

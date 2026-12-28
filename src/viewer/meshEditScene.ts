@@ -2,7 +2,7 @@
  * The mesh editor's three.js side (ADR-309), loaded only when the tool opens: its own session over a parsed copy of a
  * stored model and its own small canvas, never the project's 3D view (ADR-014). The session reads the file with three's
  * loader (src/persist/gltf.ts), keeps every node's original matrix, applies edits computed by the pure core
- * (src/core/meshEdit.ts) and writes a new binary glTF with GLTFExporter. Nothing is stored and nothing is requested
+ * (packages/core/src/meshEdit.ts) and writes a new binary glTF with GLTFExporter. Nothing is stored and nothing is requested
  * from the network (ADR-002); the stored model's bytes are only read.
  */
 import {
@@ -31,7 +31,13 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { t } from '@furniture-builder/i18n';
-import { leftOut, panelBox, parseColour, tryEdit, type MeshEdit } from '../core/meshEdit';
+import {
+  leftOut,
+  panelBox,
+  parseColour,
+  tryEdit,
+  type MeshEdit,
+} from '@furniture-builder/core/meshEdit';
 
 /** One node of the model as the list shows it. `index` numbers the nodes from 1 in file order, for unnamed ones. */
 interface EditNode {
@@ -79,12 +85,12 @@ interface MeshSession {
   remove(id: number): ApplyResult;
   /** Sets the base colour of a mesh node's materials (copies, so other meshes sharing them keep theirs). */
   recolour(id: number, colour: string): ApplyResult;
-  /** Replaces a mesh's shape with a panel: a box of the mesh's own bounding box (see `panelBox` in src/core/meshEdit.ts). */
+  /** Replaces a mesh's shape with a panel: a box of the mesh's own bounding box (see `panelBox` in packages/core/src/meshEdit.ts). */
   replaceWithPanel(id: number): ApplyResult;
   /** Whether the mesh node's shape is a panel made by `replaceWithPanel`. */
   isPanel(id: number): boolean;
   isHidden(id: number): boolean;
-  /** The nodes left out of the new file and the view (see `leftOut` in src/core/meshEdit.ts). */
+  /** The nodes left out of the new file and the view (see `leftOut` in packages/core/src/meshEdit.ts). */
   leftOut(): { deleted: number[]; hidden: number[] };
   /** A mesh node's base colour as `#rrggbb`, or null when the node has no material with a colour. */
   colourOf(id: number): string | null;

@@ -1,14 +1,19 @@
 // G-716 and G-717 (N553): one rail per run of hung cabinets, rails for hung corner units, and a warning when a hung
 // piece's back is set in less than its rail gap. Also: hanging a piece lifts it to its mount height (ADR-318 follow-up).
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION, templates } from '../src/core/design';
-import { buildProjectModel, makeItem, newProject, type Project } from '../src/core/project';
-import { projectEstimate } from '../src/core/projectEstimate';
-import { projectHardware } from '../src/core/projectProfiles';
-import { hardwareRo } from '../src/core/ro';
-import { setWallHung } from '../src/core/wallHung';
-import type { Design } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION, templates } from '@furniture-builder/core/design';
+import {
+  buildProjectModel,
+  makeItem,
+  newProject,
+  type Project,
+} from '@furniture-builder/core/project';
+import { projectEstimate } from '@furniture-builder/core/projectEstimate';
+import { projectHardware } from '@furniture-builder/core/projectProfiles';
+import { hardwareRo } from '@furniture-builder/core/ro';
+import { setWallHung } from '@furniture-builder/core/wallHung';
+import type { Design } from '@furniture-builder/core/types';
 
 const make = (id: string) => templates.find((x) => x.id === id)!.create();
 

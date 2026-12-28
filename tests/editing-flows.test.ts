@@ -2,10 +2,10 @@
 // item editing flows.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mirrorRun } from '../src/core/arrange';
-import { holdsSomething, splitSpace, templates, unsplit } from '../src/core/design';
-import { mergeItems } from '../src/core/merge';
-import { setBoardsLocked } from '../src/core/pieceLocks';
+import { mirrorRun } from '@furniture-builder/core/arrange';
+import { holdsSomething, splitSpace, templates, unsplit } from '@furniture-builder/core/design';
+import { mergeItems } from '@furniture-builder/core/merge';
+import { setBoardsLocked } from '@furniture-builder/core/pieceLocks';
 import {
   makeItem,
   newProject,
@@ -13,9 +13,9 @@ import {
   setLocked,
   setTurnLocked,
   type Project,
-} from '../src/core/project';
-import { setAxisLocked } from '../src/core/sizeLock';
-import type { CabinetParams, Material, Space } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { setAxisLocked } from '@furniture-builder/core/sizeLock';
+import type { CabinetParams, Material, Space } from '@furniture-builder/core/types';
 import { CATALOG } from '../src/store/assistantActions';
 import { useDesign } from '../src/store/designStore';
 

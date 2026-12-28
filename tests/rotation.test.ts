@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mirrorRun, setItemRotation } from '../src/core/arrange';
-import { templates } from '../src/core/design';
-import { box, enclosing, footprintOf, overlaps } from '../src/core/geometry';
+import { mirrorRun, setItemRotation } from '@furniture-builder/core/arrange';
+import { templates } from '@furniture-builder/core/design';
+import { box, enclosing, footprintOf, overlaps } from '@furniture-builder/core/geometry';
 import {
   buildProjectModel,
   makeItem,
@@ -21,15 +21,15 @@ import {
   splitRotation,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { projectFromTemplate, templateFromProject } from '../src/core/projectTemplate';
-import { mirrorItems } from '../src/core/selection';
-import { setWallHeight } from '../src/core/height';
-import { setSizeLocked } from '../src/core/sizeLock';
-import { catalogFamilies } from '../src/core/catalog';
-import { resolveItem, syncRef } from '../src/core/ownEdits';
-import { followProject, setProjectSetting } from '../src/core/projectSettings';
-import { decodeCode, encodeCode } from '../src/core/shareCode';
+} from '@furniture-builder/core/project';
+import { projectFromTemplate, templateFromProject } from '@furniture-builder/core/projectTemplate';
+import { mirrorItems } from '@furniture-builder/core/selection';
+import { setWallHeight } from '@furniture-builder/core/height';
+import { setSizeLocked } from '@furniture-builder/core/sizeLock';
+import { catalogFamilies } from '@furniture-builder/core/catalog';
+import { resolveItem, syncRef } from '@furniture-builder/core/ownEdits';
+import { followProject, setProjectSetting } from '@furniture-builder/core/projectSettings';
+import { decodeCode, encodeCode } from '@furniture-builder/core/shareCode';
 import { importDocument } from '../src/ui/shell/importFile';
 import { loadProject, saveProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';

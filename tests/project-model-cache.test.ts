@@ -3,7 +3,7 @@
 // clone, whose new object identities defeat any identity-keyed reuse of earlier piece results.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -12,10 +12,10 @@ import {
   projectHardware,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import type { CabinetParams } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { CabinetParams } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
-import { addVariable, setBinding } from '../src/core/variables';
+import { addVariable, setBinding } from '@furniture-builder/core/variables';
 import { withCab } from './helpers/cabinet';
 
 const IDS = ['base-door', 'wall-cabinet', 'chest', 'bookcase', 'sideboard', 'wardrobe'];

@@ -1,9 +1,9 @@
-import { hasErrors } from '../../core/build';
+import { hasErrors } from '@furniture-builder/core/build';
 import { lazy, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { exportFusionPython } from '../../core/fusion';
-import { pictureHolders } from '../../core/project';
-import { imageIdsOf } from '../../core/surface';
+import { exportFusionPython } from '@furniture-builder/core/fusion';
+import { pictureHolders } from '@furniture-builder/core/project';
+import { imageIdsOf } from '@furniture-builder/core/surface';
 import { deleteImages, unusedImageIds } from '../../store/libraryStore';
 import { withPictures } from '../../persist/images';
 import { withModels } from '../../persist/models';

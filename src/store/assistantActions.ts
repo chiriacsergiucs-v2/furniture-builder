@@ -5,14 +5,14 @@
  *
  * Descriptions are for the model only (never shown in the app), so they are not translated.
  */
-import { templates } from '../core/design';
-import { MOVE_TO_ACTIONS } from '../core/moveTo';
-import { MATERIAL_ROLES } from '../core/roles';
-import type { CountKey } from '../core/counts';
-import type { ActionSpec, ArgSpec } from '../core/assistant';
-import { sizeFields } from '../core/pieceSize';
-import { nameProblem } from '../core/variables';
-import type { Space } from '../core/types';
+import { templates } from '@furniture-builder/core/design';
+import { MOVE_TO_ACTIONS } from '@furniture-builder/core/moveTo';
+import { MATERIAL_ROLES } from '@furniture-builder/core/roles';
+import type { CountKey } from '@furniture-builder/core/counts';
+import type { ActionSpec, ArgSpec } from '@furniture-builder/core/assistant';
+import { sizeFields } from '@furniture-builder/core/pieceSize';
+import { nameProblem } from '@furniture-builder/core/variables';
+import type { Space } from '@furniture-builder/core/types';
 import { useDesign } from './designStore';
 
 /**

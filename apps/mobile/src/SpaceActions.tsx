@@ -1,8 +1,8 @@
 import { t } from '@furniture-builder/i18n';
 import { StyleSheet, Text, View } from 'react-native';
-import { countRows } from '../../../src/core/counts';
-import { findInProduct } from '../../../src/core/design';
-import type { Design, SpaceKind } from '../../../src/core/types';
+import { countRows } from '@furniture-builder/core/counts';
+import { findInProduct } from '@furniture-builder/core/design';
+import type { Design, SpaceKind } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { countOf, hasDoor, setKind, split, step, toggleDoor, type Edit } from './edit';
 import { themed } from './theme';
@@ -40,7 +40,16 @@ export function SpaceActions(props: { design: Design; id: string; apply: (edit: 
             disabled={count.value <= limits.min}
             onPress={() => apply(step(design, id, -1))}
           />
-          <Text style={styles.count}>{count.value}</Text>
+          <Text
+            accessibilityLabel={t('{what}: {n}', {
+              what: drawers ? t('Drawers') : t('Shelves'),
+              n: count.value,
+            })}
+            accessibilityLiveRegion="polite"
+            style={styles.count}
+          >
+            {count.value}
+          </Text>
           <Button
             label="+"
             name={drawers ? t('More drawers') : t('More shelves')}

@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { frameDefaults, templates } from '../src/core/design';
-import { resizeProduct, sizeFields } from '../src/core/pieceSize';
-import { makeItem, newProject } from '../src/core/project';
-import type { Design, Product } from '../src/core/types';
+import { frameDefaults, templates } from '@furniture-builder/core/design';
+import { resizeProduct, sizeFields } from '@furniture-builder/core/pieceSize';
+import { makeItem, newProject } from '@furniture-builder/core/project';
+import type { Design, Product } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const byTemplate = (id: string) => templates.find((t) => t.id === id)!.create();

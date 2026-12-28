@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import { differsFromOriginal } from '../core/ownEdits';
-import type { ProjectItem } from '../core/projectDoc';
+import { differsFromOriginal } from '@furniture-builder/core/ownEdits';
+import type { ProjectItem } from '@furniture-builder/core/projectDoc';
 import { useCatalog } from './Catalog';
 
 /**

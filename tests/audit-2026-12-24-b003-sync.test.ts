@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { encodeRow } from '../src/core/backup';
-import { templates } from '../src/core/design';
-import type { Design } from '../src/core/types';
+import { encodeRow } from '@furniture-builder/core/backup';
+import { templates } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
 import * as client from '../src/online/client';
 import { fakeBackend, fakeServer } from '../src/online/fake';
 import { db, saveDesign, saveImage } from '../src/persist/db';

@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { SellerCatalog } from '../../src/core/sellers/types.ts';
+import type { SellerCatalog } from '@furniture-builder/core/sellers/types';
 import { readCatalog, writeCatalog } from './catalog-file.ts';
 
 interface Product {
@@ -150,7 +150,7 @@ export function mark(catalogPath: string, dir: string): string {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [cmd, catalogPath = 'src/core/sellers/regency.json', a, b] = process.argv.slice(2);
+  const [cmd, catalogPath = 'packages/core/src/sellers/regency.json', a, b] = process.argv.slice(2);
   const done =
     cmd === 'download'
       ? downloadNew(catalogPath, a ?? '.pictures-new', b ?? 'public/sellers/regency', (url) =>

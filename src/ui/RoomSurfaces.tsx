@@ -1,11 +1,22 @@
 import { svgId } from './svgId';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { floorRect, wallBands, type FloorFinish, type Room, type WallFinish } from '../core/room';
-import { newPlanPicture, planPictureRect, planScale, type PlanPicture } from '../core/planPicture';
-import { topBoard } from '../core/roomSurfaces';
-import type { PlacedPiece } from '../core/project';
-import type { Material } from '../core/types';
+import {
+  floorRect,
+  wallBands,
+  type FloorFinish,
+  type Room,
+  type WallFinish,
+} from '@furniture-builder/core/room';
+import {
+  newPlanPicture,
+  planPictureRect,
+  planScale,
+  type PlanPicture,
+} from '@furniture-builder/core/planPicture';
+import { topBoard } from '@furniture-builder/core/roomSurfaces';
+import type { PlacedPiece } from '@furniture-builder/core/project';
+import type { Material } from '@furniture-builder/core/types';
 import { loadImage } from '../store/libraryStore';
 import { importImage } from '../persist/images';
 import { imageKey, useImageUrls } from '../store/useImageUrls';

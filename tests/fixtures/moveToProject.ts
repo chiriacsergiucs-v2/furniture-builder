@@ -1,5 +1,5 @@
 // The project builder shared by the Move to tests (ADR-147, ADR-182; cleanup audit 2026-11-09, item 9).
-import { templates } from '../../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
@@ -7,8 +7,8 @@ import {
   type Placement,
   type Project,
   type ProjectItem,
-} from '../../src/core/project';
-import { shapeOutline, type Room } from '../../src/core/room';
+} from '@furniture-builder/core/project';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 

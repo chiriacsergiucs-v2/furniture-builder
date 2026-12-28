@@ -10,8 +10,8 @@ describe.each(WIDTHS)('Import templates that shadow a built-in, at %ipx', (width
     const { user } = await renderApp(width);
     const { db } = await import('../src/persist/db');
     await db.templates.clear();
-    const { findFamily } = await import('../src/core/catalog');
-    const { shadowOf } = await import('../src/core/catalog/local');
+    const { findFamily } = await import('@furniture-builder/core/catalog');
+    const { shadowOf } = await import('@furniture-builder/core/catalog/local');
     const imported = shadowOf(findFamily('sideboard')!);
     imported.family.name = 'Their sideboard';
     const file = () =>

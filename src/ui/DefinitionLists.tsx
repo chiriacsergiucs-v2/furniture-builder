@@ -1,11 +1,20 @@
 import { useState } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import { boardChoices } from '../core/boards';
-import { listNameProblem, listUsers, listValues, valueSource } from '../core/defLists';
-import { materialKey, type DefinitionList, type ProjectItem } from '../core/project';
-import { SETTING_LABEL, type SettingKey } from '../core/projectSettings';
-import type { FrontStyle, Material } from '../core/types';
-import { evaluatedText, evaluateVariables } from '../core/variables';
+import { boardChoices } from '@furniture-builder/core/boards';
+import {
+  listNameProblem,
+  listUsers,
+  listValues,
+  valueSource,
+} from '@furniture-builder/core/defLists';
+import {
+  materialKey,
+  type DefinitionList,
+  type ProjectItem,
+} from '@furniture-builder/core/project';
+import { SETTING_LABEL, type SettingKey } from '@furniture-builder/core/projectSettings';
+import type { FrontStyle, Material } from '@furniture-builder/core/types';
+import { evaluatedText, evaluateVariables } from '@furniture-builder/core/variables';
 import { clearNotice, useDesign } from '../store/designStore';
 import { askConfirm } from './Confirm';
 import { HANDLES, handleValue } from './handleChoices';

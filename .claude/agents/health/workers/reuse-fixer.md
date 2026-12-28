@@ -104,8 +104,8 @@ When invoked, you must follow these steps:
 6. **Consolidation Strategy**
 
    **For Types/Interfaces, Constants and Validation:**
-   - Pure model code: move to `src/core/{domain}.ts` (imports nothing from React, three or Dexie). A change to
-     `src/core/types.ts` or the model shape needs an ADR (ADR-011): report it, do not make it.
+   - Pure model code: move to `packages/core/src/{domain}.ts` (imports nothing from React, three or Dexie). A change to
+     `packages/core/src/types.ts` or the model shape needs an ADR (ADR-011): report it, do not make it.
    - Code both `src/ui` and `src/viewer` use: move to `src/shared/{name}.ts` (imports nothing from the app)
    - Replace duplicates with imports, or `export type { TypeName } from '{relative path}'`
 
@@ -146,7 +146,7 @@ When invoked, you must follow these steps:
           {
             "name": "FILE_UPLOAD",
             "type": "constants",
-            "canonical": "src/core/file-upload-constants.ts",
+            "canonical": "packages/core/src/file-upload-constants.ts",
             "replaced": ["src/ui/constants.ts", "src/viewer/config.ts"],
             "status": "success",
             "timestamp": "2025-10-18T12:05:30.000Z"
@@ -175,7 +175,7 @@ When invoked, you must follow these steps:
       {
         "files_created": [
           {
-            "path": "src/core/file-upload-constants.ts",
+            "path": "packages/core/src/file-upload-constants.ts",
             "timestamp": "2025-10-18T12:10:00.000Z",
             "consolidation_name": "FILE_UPLOAD",
             "reason": "Create canonical location for file upload constants"
@@ -209,8 +209,8 @@ When invoked, you must follow these steps:
       export * from './{new-module}';
       ```
    6. **Replace each duplicate** with re-export/import:
-      - For types: `export type { X } from '../core/{module}'`
-      - For values: `export { X } from '../core/{module}'`
+      - For types: `export type { X } from '@furniture-builder/core/{module}'`
+      - For values: `export { X } from '@furniture-builder/core/{module}'`
       - Or remove duplicate entirely and update imports elsewhere
    7. **Log change** to `.tmp/current/changes/reuse-changes.json`
    8. **Run type-check** after this consolidation:
@@ -318,8 +318,8 @@ export interface User {
   name: string;
 }
 
-// After (re-export from src/core)
-export type { User } from '../core/{module}';
+// After (re-export from packages/core/src)
+export type { User } from '@furniture-builder/core/{module}';
 ```
 
 **Zod Schema Consolidation:**
@@ -331,8 +331,8 @@ export const UserSchema = z.object({
   name: z.string(),
 });
 
-// After (re-export from src/core)
-export { UserSchema, type User } from '../core/{module}';
+// After (re-export from packages/core/src)
+export { UserSchema, type User } from '@furniture-builder/core/{module}';
 ```
 
 **Constants Consolidation:**
@@ -341,8 +341,8 @@ export { UserSchema, type User } from '../core/{module}';
 // Before (duplicate in src/ui/config.ts)
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-// After (import from src/core)
-export { MAX_FILE_SIZE } from '../core/{module}';
+// After (import from packages/core/src)
+export { MAX_FILE_SIZE } from '@furniture-builder/core/{module}';
 ```
 
 **Handling Package-Specific Code:**

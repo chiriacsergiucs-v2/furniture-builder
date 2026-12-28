@@ -122,7 +122,7 @@ describe.each(WIDTHS)('accounts, backup and share links at %ipx (find-it, N130â€
     // N138 (ADR-137): a record only in the account is listed under In your account.
     const b = (await import('../../src/online/client')).getBackend;
     const backend = await b();
-    const { templates } = await import('../../src/core/design');
+    const { templates } = await import('@furniture-builder/core/design');
     await backend.saveRecord({
       kind: 'design',
       name: 'From my other phone',

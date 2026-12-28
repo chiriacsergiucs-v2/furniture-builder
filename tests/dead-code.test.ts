@@ -50,7 +50,9 @@ describe('dead code guards (cleanup audit 2026-11-09)', () => {
 
   it('every CSS class in src/styles.css is produced by some code', () => {
     const css = read('src/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    const code = SRC.map((f) => text.get(f)!).join('\n');
+    const code = [...SRC, ...PACKAGES.filter((f) => f.startsWith('packages/core/'))]
+      .map((f) => text.get(f)!)
+      .join('\n');
     // Class names built at run time (`page-${page}`, `support-${f.support}`, `mode-${mode}` …): every literal prefix
     // before a `${` in a template string counts, so a class starting with one is kept. Found from the code, not listed.
     const DYNAMIC = [

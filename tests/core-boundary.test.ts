@@ -34,15 +34,15 @@ const MODEL = [
   'clearance',
   'cutlist',
   'materials',
-].map((m) => `src/core/${m}.ts`);
+].map((m) => `packages/core/src/${m}.ts`);
 const CORE_PACKAGE = /^(react|react-dom|three|dexie|zustand)(\/|$)|^@react-three\/|^@supabase\//;
 const APP = /^src\/(store|ui|persist|viewer|online|android)(\/|$)/;
 const MODEL_UP =
-  /^src\/core\/(project\w*|room|design)$|^src\/core\/(catalog|nesting|wizard|sellers)(\/|$)|^@furniture-builder\/(nesting(\/|$)|i18n\/print$)/;
+  /^packages\/core\/src\/(project\w*|room|design)$|^packages\/core\/src\/(catalog|nesting|wizard|sellers)(\/|$)|^@furniture-builder\/(nesting(\/|$)|i18n\/print$)/;
 // ADR-279: a workspace package is reached by its name and exports, never by its files.
 const DEEP = /^@furniture-builder\/[^/]+\/(src|tests)(\/|$)|(^|\/)packages\//;
 // Allowance: src/ui/Gaps.tsx reads the gaps ledger as text (G-503).
-const RAW_ALLOWED = /^src\/core\/(catalog\/brands|sellers)\/|^src\/ui\/Gaps\.tsx$/;
+const RAW_ALLOWED = /^packages\/core\/src\/(catalog\/brands|sellers)\/|^src\/ui\/Gaps\.tsx$/;
 const RAW = /\?raw$/;
 const GLOB = /\bimport\.meta\.glob\b/;
 
@@ -53,19 +53,23 @@ function violation(file: string, spec: string): string | null {
     : spec;
   const bare = !spec.startsWith('.');
   if (RAW.test(spec) && !RAW_ALLOWED.test(file)) return '?raw outside the data loaders';
-  if (file.startsWith('src/core/')) {
+  if (file.startsWith('packages/core/src/')) {
     if (bare && CORE_PACKAGE.test(spec)) return 'core imports a framework package';
     if (APP.test(target)) return 'core imports an app layer';
     if (MODEL.includes(file) && MODEL_UP.test(target)) {
-      if (!(file === 'src/core/desk.ts' && target === 'src/core/design'))
+      if (!(file === 'packages/core/src/desk.ts' && target === 'packages/core/src/design'))
         return 'model imports upward';
     }
   }
-  if (DEEP.test(spec) || target.startsWith('packages/'))
+  const ownCore = file.startsWith('packages/core/src/') && target.startsWith('packages/core/src/');
+  if (DEEP.test(spec) || (target.startsWith('packages/') && !ownCore))
     return 'deep import into a workspace package';
   // ADR-230: the viewer imports nothing from src/ui (no allowance).
   if (file.startsWith('src/viewer/') && /^src\/ui(\/|$)/.test(target)) return 'viewer imports ui';
-  if (file.startsWith('src/shared/') && !bare && !target.startsWith('src/shared/'))
+  if (
+    file.startsWith('src/shared/') &&
+    (bare ? /^@furniture-builder\/core(\/|$)/.test(spec) : !target.startsWith('src/shared/'))
+  )
     return 'shared imports the app';
   if (file.startsWith('src/persist/') && /^src\/(store|ui|viewer)(\/|$)/.test(target))
     return 'persist imports a layer above it';
@@ -77,7 +81,7 @@ function violation(file: string, spec: string): string | null {
 const SOURCES = sourceTexts(ROOT);
 
 describe('layer boundaries (ADR-219)', () => {
-  it('no module in src/ imports across a layer boundary', () => {
+  it('no module in src/ or packages/core/src/ imports across a layer boundary', () => {
     const hits = SOURCES.flatMap(({ file, text }) =>
       specifiers(text).flatMap((s) => {
         const why = violation(file, s);
@@ -118,29 +122,38 @@ describe('layer boundaries (ADR-219)', () => {
     expect(
       specifiers("export { x } from './y';\nimport './z.css';\nawait import('dexie');"),
     ).toEqual(['./y', './z.css', 'dexie']);
-    expect(violation('src/core/a.ts', 'react')).not.toBeNull();
-    expect(violation('src/core/a.ts', 'three')).not.toBeNull();
-    expect(violation('src/core/x/b.ts', 'three/examples/jsm/x.js')).not.toBeNull();
-    expect(violation('src/core/a.ts', 'dexie')).not.toBeNull();
-    expect(violation('src/core/a.ts', '../ui/x')).not.toBeNull();
-    expect(violation('src/core/x/y/a.ts', '../../../store/designStore')).not.toBeNull();
-    expect(violation('src/core/cabinet.ts', '@furniture-builder/i18n/print')).not.toBeNull();
-    expect(violation('src/core/cabinet.ts', '@furniture-builder/i18n')).toBeNull();
-    expect(violation('src/core/ro.ts', '@furniture-builder/i18n/print')).toBeNull();
-    expect(violation('src/core/cabinet.ts', './project')).not.toBeNull();
-    expect(violation('src/core/cabinet.ts', './design')).not.toBeNull();
-    expect(violation('src/core/desk.ts', './design')).toBeNull();
-    expect(violation('src/core/cabinet.ts', '@furniture-builder/nesting')).not.toBeNull();
-    expect(violation('src/core/projectEstimate.ts', '@furniture-builder/nesting')).toBeNull();
+    expect(violation('packages/core/src/a.ts', 'react')).not.toBeNull();
+    expect(violation('packages/core/src/a.ts', 'three')).not.toBeNull();
+    expect(violation('packages/core/src/x/b.ts', 'three/examples/jsm/x.js')).not.toBeNull();
+    expect(violation('packages/core/src/a.ts', 'dexie')).not.toBeNull();
+    expect(violation('packages/core/src/a.ts', '../../../src/ui/x')).not.toBeNull();
+    expect(
+      violation('packages/core/src/x/y/a.ts', '../../../../../src/store/designStore'),
+    ).not.toBeNull();
+    expect(
+      violation('packages/core/src/cabinet.ts', '@furniture-builder/i18n/print'),
+    ).not.toBeNull();
+    expect(violation('packages/core/src/cabinet.ts', '@furniture-builder/i18n')).toBeNull();
+    expect(violation('packages/core/src/ro.ts', '@furniture-builder/i18n/print')).toBeNull();
+    expect(violation('packages/core/src/cabinet.ts', './project')).not.toBeNull();
+    expect(violation('packages/core/src/cabinet.ts', './design')).not.toBeNull();
+    expect(violation('packages/core/src/desk.ts', './design')).toBeNull();
+    expect(violation('packages/core/src/cabinet.ts', '@furniture-builder/nesting')).not.toBeNull();
+    expect(
+      violation('packages/core/src/projectEstimate.ts', '@furniture-builder/nesting'),
+    ).toBeNull();
     expect(violation('src/ui/a.tsx', '@furniture-builder/nesting/client')).toBeNull();
     expect(violation('src/ui/a.tsx', '@furniture-builder/nesting/src/place')).not.toBeNull();
     expect(violation('src/ui/a.tsx', '../../packages/nesting/src/place')).not.toBeNull();
+    expect(violation('src/ui/a.tsx', '@furniture-builder/core/types')).toBeNull();
+    expect(violation('src/ui/a.tsx', '@furniture-builder/core/src/types')).not.toBeNull();
+    expect(violation('src/ui/a.tsx', '../../packages/core/src/types')).not.toBeNull();
     expect(violation('src/viewer/a.tsx', '../ui/x')).not.toBeNull();
-    expect(violation('src/shared/a.ts', '../core/types')).not.toBeNull();
+    expect(violation('src/shared/a.ts', '@furniture-builder/core/types')).not.toBeNull();
     expect(violation('src/shared/a.ts', './planDrag')).toBeNull();
     expect(violation('src/persist/a.ts', '../store/useView')).not.toBeNull();
     expect(violation('src/persist/a.ts', '../ui/x')).not.toBeNull();
-    expect(violation('src/persist/a.ts', '../core/types')).toBeNull();
+    expect(violation('src/persist/a.ts', '@furniture-builder/core/types')).toBeNull();
     expect(violation('src/store/a.ts', '../ui/x')).not.toBeNull();
     expect(violation('src/store/a.ts', '../viewer/x')).not.toBeNull();
     expect(violation('src/store/a.ts', '../persist/db')).toBeNull();
@@ -149,10 +162,10 @@ describe('layer boundaries (ADR-219)', () => {
     expect(violation('src/viewer/a.tsx', '../store/useView')).toBeNull();
     expect(violation('src/viewer/a.tsx', '../shared/planDrag')).toBeNull();
     expect(violation('src/ui/a.tsx', './x.md?raw')).not.toBeNull();
-    expect(violation('src/core/sellers/index.ts', './regency.json?raw')).toBeNull();
+    expect(violation('packages/core/src/sellers/index.ts', './regency.json?raw')).toBeNull();
     expect(GLOB.test("const f = import.meta.glob('./*.json');")).toBe(true);
     expect(violation('src/ui/a.tsx', 'react')).toBeNull();
-    expect(violation('src/core/a.ts', './types')).toBeNull();
+    expect(violation('packages/core/src/a.ts', './types')).toBeNull();
   });
 });
 
@@ -224,7 +237,7 @@ describe('workspace packages (ADR-279)', () => {
     const f = `${d}/src/place.ts`;
     expect(packageViolation(d, f, './validate', [])).toBeNull();
     expect(packageViolation(d, f, '../tests/nesting.test', [])).not.toBeNull();
-    expect(packageViolation(d, f, '../../../src/core/types', [])).not.toBeNull();
+    expect(packageViolation(d, f, '../../../packages/core/src/types', [])).not.toBeNull();
     expect(packageViolation(d, f, 'react', [])).toBe('undeclared package react');
     expect(packageViolation(d, f, '@furniture-builder/i18n', [])).not.toBeNull();
     expect(
@@ -250,7 +263,7 @@ describe('workspace packages (ADR-279)', () => {
       expect(await errors(file, "import { a } from './validate';\nexport const b = a;\n")).toBe(0);
       for (const spec of [
         '../tests/x',
-        '../../../src/core/types',
+        '../../../packages/core/src/types',
         'react',
         '@furniture-builder/i18n',
       ])
@@ -265,7 +278,7 @@ describe('workspace packages (ADR-279)', () => {
       expect(await errors(file, "import { a } from './x';\nexport const b = a;\n")).toBe(0);
       for (const spec of [
         '../tests/x',
-        '../../../src/core/ro',
+        '../../../packages/core/src/ro',
         'react',
         '@furniture-builder/nesting',
       ])
@@ -277,7 +290,7 @@ describe('workspace packages (ADR-279)', () => {
       'src/ui/a.tsx',
       'src/store/a.ts',
       'src/main.tsx',
-      'src/core/projectEstimate.ts',
+      'packages/core/src/projectEstimate.ts',
     ]) {
       const ok = ['@furniture-builder/nesting', '@furniture-builder/nesting/client'];
       for (const spec of ok)
@@ -292,22 +305,37 @@ describe('workspace packages (ADR-279)', () => {
     }
     expect(
       await errors(
-        'src/core/cabinet.ts',
+        'packages/core/src/cabinet.ts',
         "import { nest } from '@furniture-builder/nesting';\nexport const b = nest;\n",
       ),
     ).toBeGreaterThan(0);
     expect(
       await errors(
-        'src/core/cabinet.ts',
+        'packages/core/src/cabinet.ts',
         "import { pt } from '@furniture-builder/i18n/print';\nexport const b = pt;\n",
       ),
     ).toBeGreaterThan(0);
     expect(
       await errors(
-        'src/core/cabinet.ts',
+        'packages/core/src/cabinet.ts',
         "import { t } from '@furniture-builder/i18n';\nexport const b = t;\n",
       ),
     ).toBe(0);
+    // ADR-326: core reaches its own files, i18n and nesting only; src/shared does not reach core.
+    for (const [file, spec, ok] of [
+      ['packages/core/src/catalog/brands/index.ts', '../../design', true],
+      ['packages/core/src/a.ts', '../../../src/ui/x', false],
+      ['packages/core/src/a.ts', 'react', false],
+      ['packages/core/src/a.ts', 'dexie', false],
+      ['packages/core/src/a.ts', '@furniture-builder/core/types', false],
+      ['src/shared/a.ts', '@furniture-builder/core/types', false],
+      ['src/ui/a.tsx', '@furniture-builder/core/types', true],
+      ['src/ui/a.tsx', '../../packages/core/src/types', false],
+    ] as const)
+      expect(
+        (await errors(file, `import { a } from '${spec}';\nexport const b = a;\n`)) === 0,
+        `${file} → ${spec}`,
+      ).toBe(ok);
     // ADR-230: the viewer imports nothing from src/ui.
     for (const [spec, n] of [
       ['../ui/CountStepper', 1],
@@ -349,12 +377,12 @@ const ALLOWED_CYCLES: { files: string[]; why: string }[] = [
       'shared',
       'sizeLock',
       'variables',
-    ].map((m) => `src/core/${m}.ts`),
+    ].map((m) => `packages/core/src/${m}.ts`),
   },
 ];
 // Allowances for the transitive model rule: desk.ts reads ./design (G-491), and design.ts reads the catalog's room list
 // (`ROOMS`). The document types name no catalog file any more (G-613).
-const MODEL_REACH_ALLOWED = ['src/core/design.ts', 'src/core/catalog/types.ts'];
+const MODEL_REACH_ALLOWED = ['packages/core/src/design.ts', 'packages/core/src/catalog/types.ts'];
 
 /** Static import edges between the given files, resolved like Vite does (`.ts`, `.tsx`, `/index`). */
 function importGraph(sources: { file: string; text: string }[]): Map<string, string[]> {
@@ -434,7 +462,7 @@ function reach(graph: Map<string, string[]>, from: string): Map<string, string[]
 const GRAPH = importGraph(SOURCES);
 
 describe('import cycles (G-485, G-530)', () => {
-  it('every import cycle in src/ is one of the allowed groups, exactly', () => {
+  it('every import cycle in src/ and packages/core/src/ is one of the allowed groups, exactly', () => {
     const allowed = new Set(ALLOWED_CYCLES.map((c) => [...c.files].sort().join(' ')));
     const found = cycles(GRAPH).map((c) => c.join(' '));
     expect(found.filter((c) => !allowed.has(c))).toEqual([]);
@@ -450,14 +478,17 @@ describe('import cycles (G-485, G-530)', () => {
       'designTypes',
       'diagnosticCodes',
       'catalog/types',
-    ].map((m) => `src/core/${m}.ts`);
+    ].map((m) => `packages/core/src/${m}.ts`);
     expect(
       cycles(GRAPH)
         .flat()
         .filter((f) => typeFiles.includes(f)),
     ).toEqual([]);
     const barrelUsers = [...GRAPH]
-      .filter(([f, to]) => f.startsWith('src/core/') && to.includes('src/core/project.ts'))
+      .filter(
+        ([f, to]) =>
+          f.startsWith('packages/core/src/') && to.includes('packages/core/src/project.ts'),
+      )
       .map(([f]) => f);
     expect(barrelUsers).toEqual([]);
   });
@@ -493,11 +524,13 @@ describe('import cycles (G-485, G-530)', () => {
     ]);
     expect(cycles(importGraph([{ file: 'src/x.ts', text: "await import('./y');" }]))).toEqual([]);
     const model = importGraph([
-      { file: 'src/core/build.ts', text: "import { v } from './variables';" },
-      { file: 'src/core/variables.ts', text: "import type { Project } from './project';" },
-      { file: 'src/core/project.ts', text: '' },
+      { file: 'packages/core/src/build.ts', text: "import { v } from './variables';" },
+      { file: 'packages/core/src/variables.ts', text: "import type { Project } from './project';" },
+      { file: 'packages/core/src/project.ts', text: '' },
     ]);
-    expect(reach(model, 'src/core/build.ts').has('src/core/project.ts')).toBe(true);
-    expect(MODEL_UP.test('src/core/project')).toBe(true);
+    expect(reach(model, 'packages/core/src/build.ts').has('packages/core/src/project.ts')).toBe(
+      true,
+    );
+    expect(MODEL_UP.test('packages/core/src/project')).toBe(true);
   });
 });

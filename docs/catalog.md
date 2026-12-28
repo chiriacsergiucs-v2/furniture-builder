@@ -1,7 +1,7 @@
 # Template catalog — families, default structure, configurations and default variants
 
 The shipped template catalog (ADR-032, ADR-033, ADR-039). The tables below are generated from
-`src/core/catalog/` and a test fails when they differ, so the code and this file always list the same families and
+`packages/core/src/catalog/` and a test fails when they differ, so the code and this file always list the same families and
 variants. **Every dimension is a typical value from retail catalogs and planners as known to the model on
 2026-10-22 — not checked against live sources (the web was blocked) and not a standards check. Confirm before relying
 on them.**
@@ -19,7 +19,7 @@ room it lists; the first is its primary room. Kitchen defaults (ADR-036 open que
 plinth, 560 deep; wall units 320 deep; width grid 150 · 200 · 300 · 400 · 450 · 500 · 600 · 800 · 900 · 1000 · 1200
 (free sizes allowed). Run parts — worktop, fillers, cover panels — are added to projects (ADR-036).
 
-<!-- catalog:begin (generated from src/core/catalog by `pnpm catalog:docs`; do not edit by hand) -->
+<!-- catalog:begin (generated from packages/core/src/catalog by `pnpm catalog:docs`; do not edit by hand) -->
 ### Kitchen cabinets (10 families, 62 variants)
 
 | Family | Rooms | Root · support | Default size | Structure | Configurations | Variants (≤ 5) |

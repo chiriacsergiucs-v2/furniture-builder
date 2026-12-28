@@ -1,8 +1,8 @@
 import { lazy, useEffect, useRef, useState } from 'react';
 import { LazyPart } from './LoadBoundary';
-import type { RemoteRecord } from '../core/account';
+import type { RemoteRecord } from '@furniture-builder/core/account';
 import { t } from '@furniture-builder/i18n';
-import { STATE_LABEL, type LocalTable } from '../core/sync';
+import { STATE_LABEL, type LocalTable } from '@furniture-builder/core/sync';
 import { setDeviceOnly, syncNow } from '../store/accountActions';
 import { online, useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';

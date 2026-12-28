@@ -4,23 +4,23 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadDictionary, setLang, t, tr } from '@furniture-builder/i18n';
-import { makeSpace, splitSpace, templates } from '../src/core/design';
-import { stepDrops } from '../src/core/counts';
+import { makeSpace, splitSpace, templates } from '@furniture-builder/core/design';
+import { stepDrops } from '@furniture-builder/core/counts';
 import {
   makeItem,
   newProject,
   placedBounds,
   resolvePlacements,
   type Project,
-} from '../src/core/project';
-import { alignItems } from '../src/core/align';
-import { itemsInFrontBox } from '../src/core/selection';
-import { makeModelItem } from '../src/core/model3d';
-import { mayRepair } from '../src/core/repairs';
+} from '@furniture-builder/core/project';
+import { alignItems } from '@furniture-builder/core/align';
+import { itemsInFrontBox } from '@furniture-builder/core/selection';
+import { makeModelItem } from '@furniture-builder/core/model3d';
+import { mayRepair } from '@furniture-builder/core/repairs';
 import { useDesign } from '../src/store/designStore';
-import { buildModel } from '../src/core/build';
-import { resizeProduct } from '../src/core/pieceSize';
-import type { Space } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { resizeProduct } from '@furniture-builder/core/pieceSize';
+import type { Space } from '@furniture-builder/core/types';
 
 beforeAll(() => loadDictionary('ru'));
 afterEach(() => setLang('en'));

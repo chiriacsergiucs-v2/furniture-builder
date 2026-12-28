@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import type { CabinetParams, Design } from '../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 type State = ReturnType<typeof useDesign.getState>;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { DEFAULT_MOUNT_HEIGHT } from '../core/design';
+import { DEFAULT_MOUNT_HEIGHT } from '@furniture-builder/core/design';
 import { t } from '@furniture-builder/i18n';
-import type { Mm } from '../core/types';
+import type { Mm } from '@furniture-builder/core/types';
 import { MmField, Segmented } from './controls';
 
 interface Mounting {

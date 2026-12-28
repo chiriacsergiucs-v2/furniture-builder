@@ -61,7 +61,7 @@ export interface ProjectItem {
   templateSeen?: number;
   /**
    * Linked copies (ADR-111): items of one project with the same `linkId` share their design; a change to one reaches
-   * the others (`src/core/linked.ts`). Absent = not linked. Saved from project schemaVersion 9.
+   * the others (`packages/core/src/linked.ts`). Absent = not linked. Saved from project schemaVersion 9.
    */
   linkId?: string;
   /**
@@ -86,7 +86,7 @@ export interface ProjectItem {
    */
   sizeLocks?: SizeAxis[];
   /**
-   * Boards locked (ADR-211): its boards and edge bands do not change until it is unlocked (`src/core/pieceLocks.ts`).
+   * Boards locked (ADR-211): its boards and edge bands do not change until it is unlocked (`packages/core/src/pieceLocks.ts`).
    * Absent = not locked. Saved from project schemaVersion 21.
    */
   boardsLocked?: true;
@@ -97,14 +97,14 @@ export interface ProjectItem {
   constructionLocked?: true;
   /**
    * Template reference (ADR-124): the piece refers to its catalog origin (`design.catalog.origin`: template, variant,
-   * revision) and `overrides` are the settings it changed against it (`src/core/ownEdits.ts`), kept up to date while
+   * revision) and `overrides` are the settings it changed against it (`packages/core/src/ownEdits.ts`), kept up to date while
    * that revision is the catalog's. `design` stays the full copy, the fallback (G-161). Absent = a plain copy.
    * Saved from project schemaVersion 12.
    */
   ref?: { overrides: Record<string, unknown> };
   /**
    * Bindings (ADR-166): sizes and positions that follow a project variable or a formula, evaluated on every commit
-   * (`src/core/variables.ts`). Absent = none. Saved from project schemaVersion 16.
+   * (`packages/core/src/variables.ts`). Absent = none. Saved from project schemaVersion 16.
    */
   bindings?: Binding[];
   /**
@@ -138,7 +138,7 @@ export interface DefinitionList {
 
 /**
  * Project-wide settings (ADR-124): choices every piece follows while its own value equals the project's
- * (`src/core/projectSettings.ts`). Each is optional; absent = not set. Saved from project schemaVersion 12.
+ * (`packages/core/src/projectSettings.ts`). Each is optional; absent = not set. Saved from project schemaVersion 12.
  */
 export interface ProjectSettings {
   body?: Material;

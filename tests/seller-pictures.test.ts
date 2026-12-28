@@ -3,7 +3,11 @@ import { mkdirSync, mkdtempSync, readdirSync, renameSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { pictureExt as appExt, thumbUrl, type SellerCatalog } from '../src/core/sellers';
+import {
+  pictureExt as appExt,
+  thumbUrl,
+  type SellerCatalog,
+} from '@furniture-builder/core/sellers';
 import { readCatalog } from '../tools/sellers/catalog-file';
 import {
   download,

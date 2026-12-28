@@ -3,10 +3,10 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { exportFusionPython, fusionGroups } from '../src/core/fusion';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { exportFusionPython, fusionGroups } from '@furniture-builder/core/fusion';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
 
 const python = (() => {
   try {

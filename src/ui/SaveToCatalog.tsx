@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { functionLabel, FUNCTIONS, ROOM_LABEL, ROOMS } from '../core/catalog';
-import type { FunctionGroup, Room } from '../core/catalog/types';
-import type { LocalTemplate } from '../core/catalog/local';
-import type { ProjectItem } from '../core/project';
-import type { Design } from '../core/types';
+import { functionLabel, FUNCTIONS, ROOM_LABEL, ROOMS } from '@furniture-builder/core/catalog';
+import type { FunctionGroup, Room } from '@furniture-builder/core/catalog/types';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
+import type { ProjectItem } from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 import { saveItemToCatalog, type CatalogMetaInput, type SaveResult } from '../store/saveToCatalog';
 import { useCatalog } from './Catalog';
 import { Select } from './controls';

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Diagnostic } from '../core/types';
+import type { Diagnostic } from '@furniture-builder/core/types';
 
 /**
  * The project problem picked from Checks (ADR-071) and the repair being previewed. UI-only: the diagnostic is

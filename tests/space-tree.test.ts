@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { cabinet, deskDefaults, newId, splitSpace, wrap } from '../src/core/design';
-import { ancestorIds, structureRows } from '../src/core/spaceTree';
-import type { Space } from '../src/core/types';
+import { cabinet, deskDefaults, newId, splitSpace, wrap } from '@furniture-builder/core/design';
+import { ancestorIds, structureRows } from '@furniture-builder/core/spaceTree';
+import type { Space } from '@furniture-builder/core/types';
 
 const empty = (id: string): Space => ({ id, kind: 'empty' }) as Space;
 const nested = (): Space => {

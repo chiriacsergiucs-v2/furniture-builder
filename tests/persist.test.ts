@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SCHEMA_VERSION, templates } from '../src/core/design';
-import { newProject, PROJECT_SCHEMA } from '../src/core/project';
+import { SCHEMA_VERSION, templates } from '@furniture-builder/core/design';
+import { newProject, PROJECT_SCHEMA } from '@furniture-builder/core/project';
 import {
   copyDesign,
   copyProject,
@@ -15,7 +15,7 @@ import {
 import * as dbm from '../src/persist/db';
 import { restoreFiles } from '../src/persist/backup';
 import { onSavedChange } from '../src/persist/events';
-import { makeVersion } from '../src/core/projectVersion';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
 
 // ADR-237: every test starts from an empty database so the tests pass in any order. The module is shared (ADR-235's
 // tests read its exports directly), so the rows are cleared instead of swapping the IndexedDB factory.

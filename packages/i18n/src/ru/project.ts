@@ -27,8 +27,8 @@ export const ru_project = {
     'Изображения стен рисуются по формам и цветам модели, потому что 3D-файл не содержит изображений.',
   '{n} of {m} wall pictures drawn.': 'Нарисовано изображений стен: {n} из {m}.',
   'Drawing wall {n} of {m}': 'Рисование стены {n} из {m}',
-  'The model uses instanced or skinned meshes, which a room import does not support.':
-    'Модель использует инстансированные или скиннинговые меши; импорт комнаты их не поддерживает.',
+  'The model uses skinned meshes, which a room import does not support.':
+    'Модель использует скиннинговые меши; импорт комнаты их не поддерживает.',
   'Wall {n} turned {a}° onto its axis.': 'Стена {n} повёрнута на {a}° на свою ось.',
   'The floor and ceiling of the model are not clearly separate levels, so the height of {h} mm may be wrong. Check it before you use the room.':
     'Пол и потолок модели не являются чётко разделёнными уровнями, поэтому высота {h} мм может быть неверной. Проверьте её, прежде чем использовать комнату.',

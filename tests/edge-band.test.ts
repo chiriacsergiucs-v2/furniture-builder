@@ -1,19 +1,24 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { boardBandText, cutlist, hardwareSummary } from '../src/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '../src/core/design';
-import { bandText, parseTenths, tenthsText } from '../src/core/materials';
+import { buildModel } from '@furniture-builder/core/build';
+import { boardBandText, cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
+import { bandText, parseTenths, tenthsText } from '@furniture-builder/core/materials';
 import {
   buildProjectModel,
   makeItem,
   newProject,
   projectCutlist,
   suggestRunParts,
-} from '../src/core/project';
-import { boardBandRo, CSV_HEADERS_RO, cutlistCsvRo } from '../src/core/ro';
-import { shoppingList } from '../src/core/shopping';
-import type { Design, EdgeBand, Material } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { boardBandRo, CSV_HEADERS_RO, cutlistCsvRo } from '@furniture-builder/core/ro';
+import { shoppingList } from '@furniture-builder/core/shopping';
+import type { Design, EdgeBand, Material } from '@furniture-builder/core/types';
 import { loadDesign, saveDesign } from '../src/persist/db';
 
 /** A chest with its fronts on another board than its carcass (every part is PAL 18 by default, ADR-164). */

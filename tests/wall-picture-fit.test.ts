@@ -1,8 +1,19 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { newProject, PROJECT_SCHEMA, validateProject, type Project } from '../src/core/project';
-import { setWallFinish, shapeOutline, wallFinish, type Pt, type Room } from '../src/core/room';
-import { SNAP_RANGE } from '../src/core/snap';
+import {
+  newProject,
+  PROJECT_SCHEMA,
+  validateProject,
+  type Project,
+} from '@furniture-builder/core/project';
+import {
+  setWallFinish,
+  shapeOutline,
+  wallFinish,
+  type Pt,
+  type Room,
+} from '@furniture-builder/core/room';
+import { SNAP_RANGE } from '@furniture-builder/core/snap';
 import {
   boxSpan,
   dragPicture,
@@ -15,11 +26,11 @@ import {
   wallAxes,
   wallPlanePoint,
   wholeWall,
-} from '../src/core/wallPicture';
-import { roomDisplayBoxes } from '../src/core/room';
+} from '@furniture-builder/core/wallPicture';
+import { roomDisplayBoxes } from '@furniture-builder/core/room';
 import { db, loadProject, saveProject } from '../src/persist/db';
 import { takePictures, withPictures } from '../src/persist/images';
-import { pictureHolders } from '../src/core/project';
+import { pictureHolders } from '@furniture-builder/core/project';
 
 const sizes = { width: 3000, depth: 2000, cutWidth: 0, cutDepth: 0, offset: 0 };
 const room = (): Room => ({

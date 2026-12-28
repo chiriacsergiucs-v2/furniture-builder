@@ -74,9 +74,9 @@ async function tab() {
   return {
     dbm: await import('../src/persist/db'),
     backup: await import('../src/persist/backup'),
-    core: await import('../src/core/backup'),
-    zip: await import('../src/core/zip'),
-    templates: (await import('../src/core/design')).templates,
+    core: await import('@furniture-builder/core/backup'),
+    zip: await import('@furniture-builder/core/zip'),
+    templates: (await import('@furniture-builder/core/design')).templates,
   };
 }
 async function freshVisit() {
@@ -106,7 +106,7 @@ afterEach(() => {
 describe('P1-01 piece templates restore from a backup', () => {
   it('a stored (wrapped) template row comes back', async () => {
     const v = await freshVisit();
-    const { templateFromDesign } = await import('../src/core/catalog/local');
+    const { templateFromDesign } = await import('@furniture-builder/core/catalog/local');
     const t = templateFromDesign(v.templates[0].create(), {
       name: 'My chest',
       function: 'storage',

@@ -1,9 +1,9 @@
 // Highlights and the room Custom (ADR-298): highlighted versions, the two custom families and the stand-outs.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { validateDesign } from '../src/core/design';
-import { hasStagger } from '../src/core/stagger';
-import { validateLocalTemplate } from '../src/core/catalog/local';
+import { buildModel } from '@furniture-builder/core/build';
+import { validateDesign } from '@furniture-builder/core/design';
+import { hasStagger } from '@furniture-builder/core/stagger';
+import { validateLocalTemplate } from '@furniture-builder/core/catalog/local';
 import {
   catalogFamilies,
   FUNCTIONS,
@@ -11,7 +11,7 @@ import {
   insertVariant,
   ROOM_LABEL,
   ROOMS,
-} from '../src/core/catalog';
+} from '@furniture-builder/core/catalog';
 
 const highlighted = catalogFamilies.flatMap((f) =>
   f.variants.filter((v) => v.highlight).map((v) => ({ f, v })),

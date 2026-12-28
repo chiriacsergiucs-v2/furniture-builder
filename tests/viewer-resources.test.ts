@@ -1,8 +1,8 @@
 import { FrontSide, Group, Mesh, type BufferGeometry, type Material, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import type { Panel } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import type { Panel } from '@furniture-builder/core/types';
 import {
   boxOf,
   edgePositions,

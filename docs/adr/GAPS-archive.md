@@ -6545,3 +6545,13 @@ highest id in either file.
 - Request: Not a quote: found by the run's audit
 - Questions: Add Dependabot?
 - Suggested pick: Add it for github-actions and gradle
+
+### G-765: Native app has no language setting
+
+- Status: Done (N650)
+- Origin: ADR-326 UI audits 2026-12-27
+- Missing: The native app shows English only; no Russian switch
+- Request: UI and design audits (user 2026-12-27)
+- Questions: none
+- Suggested pick: Add the language setting with the next native slice
+- Work: Low-medium

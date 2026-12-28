@@ -1,9 +1,9 @@
 // Diagonal corner doors are an exact split (ADR-003, G-616): the leaves share the diagonal opening less the end and
 // meeting gaps to the millimetre, the leftover spread one millimetre per leaf from the left, as every other split.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cornerDefaults, wrap } from '../src/core/design';
-import type { Design } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { cornerDefaults, wrap } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
 
 function diagonal(width: number, count: 1 | 2): Design {
   const p = cornerDefaults('diagonal');

@@ -13,9 +13,9 @@ import {
   movingSet,
   pruneConnections,
   settleConnections,
-} from '../src/core/connections';
-import { templates } from '../src/core/design';
-import { describeChange } from '../src/core/history';
+} from '@furniture-builder/core/connections';
+import { templates } from '@furniture-builder/core/design';
+import { describeChange } from '@furniture-builder/core/history';
 import {
   buildProjectModel,
   makeItem,
@@ -25,11 +25,11 @@ import {
   removeProjectItem,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { moveItems } from '../src/core/selection';
-import { addSet, syncSets, updateSet } from '../src/core/sets';
-import { tryTurn } from '../src/core/arrange';
-import { addVariable, applyBindings, setBinding } from '../src/core/variables';
+} from '@furniture-builder/core/project';
+import { moveItems } from '@furniture-builder/core/selection';
+import { addSet, syncSets, updateSet } from '@furniture-builder/core/sets';
+import { tryTurn } from '@furniture-builder/core/arrange';
+import { addVariable, applyBindings, setBinding } from '@furniture-builder/core/variables';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

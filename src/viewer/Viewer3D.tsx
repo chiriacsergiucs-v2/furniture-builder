@@ -38,14 +38,14 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { explode } from '../core/explode';
+import { explode } from '@furniture-builder/core/explode';
 import { t } from '@furniture-builder/i18n';
 import { useViewStore, type ViewStep } from '../store/viewStore';
 import { useUi } from '../store/uiStore';
 import { setPictureFit, useAdjustMode, useAdjustWall } from './wallPictureDrag';
 import { useMoveWalls } from './wallDrag';
-import { union } from '../core/geometry';
-import { aabbOf } from '../core/shape';
+import { union } from '@furniture-builder/core/geometry';
+import { aabbOf } from '@furniture-builder/core/shape';
 import { useDesign } from '../store/designStore';
 import { useView, ViewOverride } from '../store/useView';
 import { useTheme } from '../store/useTheme';
@@ -57,13 +57,13 @@ import { useClearances } from '../store/clearances';
 import { useSnap } from '../store/useSnap';
 import { useMoveAlone } from '../store/useMoveAlone';
 import { SELECT } from './panelResources';
-import { SNAP_RANGE } from '../core/snap';
+import { SNAP_RANGE } from '@furniture-builder/core/snap';
 import { S, useMoveMode } from './pieceDrag';
 import { ExplodedWhy } from './ExplodedWhy';
 import { ARBridge, useARState } from './AR';
 import { BoardButtons } from './boardView';
 import { MeasureMarks, MeasureNote } from './measure';
-import type { V3 } from '../core/shape';
+import type { V3 } from '@furniture-builder/core/shape';
 
 /**
  * Non-authoritative preview: renders the model's panels exactly as built, never edits them.

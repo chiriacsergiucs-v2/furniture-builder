@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applyFinish, finishTargets, projectBoards, roleBoard } from '../src/core/finish';
-import { templates } from '../src/core/design';
+import {
+  applyFinish,
+  finishTargets,
+  projectBoards,
+  roleBoard,
+} from '@furniture-builder/core/finish';
+import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   materialKey,
@@ -8,8 +13,8 @@ import {
   projectCutlist,
   suggestRunParts,
   type Project,
-} from '../src/core/project';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
+} from '@furniture-builder/core/project';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const bed = () => {

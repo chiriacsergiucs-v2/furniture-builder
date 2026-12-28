@@ -3,11 +3,11 @@
 // print language on the parts CSV, the printed sheet and the shopping list; a name the user typed prints as typed.
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { defaultMaterials, solidMaterials } from '../src/core/design';
-import { worktopMaterial } from '../src/core/project';
-import type { CutRow } from '../src/core/cutlist';
-import { cutlistCsvRo } from '../src/core/ro';
-import { shoppingCsvRo, shoppingList } from '../src/core/shopping';
+import { defaultMaterials, solidMaterials } from '@furniture-builder/core/design';
+import { worktopMaterial } from '@furniture-builder/core/project';
+import type { CutRow } from '@furniture-builder/core/cutlist';
+import { cutlistCsvRo } from '@furniture-builder/core/ro';
+import { shoppingCsvRo, shoppingList } from '@furniture-builder/core/shopping';
 import {
   getPrintLang,
   printBoardName,

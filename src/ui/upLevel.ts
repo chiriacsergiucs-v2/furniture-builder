@@ -1,4 +1,4 @@
-import { parentOf } from '../core/selectPath';
+import { parentOf } from '@furniture-builder/core/selectPath';
 import { useDesign } from '../store/designStore';
 import { useUi } from '../store/uiStore';
 

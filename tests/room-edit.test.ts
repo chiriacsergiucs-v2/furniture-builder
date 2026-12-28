@@ -7,7 +7,7 @@ import {
   wallLength,
   type Room,
   type RoomFeature,
-} from '../src/core/room';
+} from '@furniture-builder/core/room';
 import {
   canMergeWalls,
   mergeWalls,
@@ -15,7 +15,7 @@ import {
   snapStep,
   splitWall,
   walkOutline,
-} from '../src/core/roomEdit';
+} from '@furniture-builder/core/roomEdit';
 
 const rect = (w = 4000, d = 3000): Room => ({
   height: 2600,

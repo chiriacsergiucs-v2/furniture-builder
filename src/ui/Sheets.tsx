@@ -1,13 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { MAX_LEFTOVERS, sheetOf } from '../core/design';
+import { MAX_LEFTOVERS, sheetOf } from '@furniture-builder/core/design';
 import {
   leftoverKeyLabel,
   moveProjectLeftovers,
   orphanLeftovers,
   projectLeftoversOf,
   withProjectLeftovers,
-} from '../core/project';
-import type { Leftover, Material } from '../core/types';
+} from '@furniture-builder/core/project';
+import type { Leftover, Material } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import type { NestJob, NestResult, SheetLayout } from '@furniture-builder/nesting';
 import { useDesign } from '../store/designStore';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { box, endOn, sizeOn, startOn } from '../src/core/geometry';
-import { isHexColour, isInt } from '../src/core/guards';
-import { isTile, MAX_TILE } from '../src/core/surface';
+import { box, endOn, sizeOn, startOn } from '@furniture-builder/core/geometry';
+import { isHexColour, isInt } from '@furniture-builder/core/guards';
+import { isTile, MAX_TILE } from '@furniture-builder/core/surface';
 
 describe('shared input guards (G-570 M4)', () => {
   it('isHexColour takes #rrggbb in either case and nothing else', () => {

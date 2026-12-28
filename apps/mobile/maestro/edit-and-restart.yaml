@@ -14,7 +14,7 @@ appId: ${APP_ID}
 - tapOn: '3 drawers space.*'
 - assertVisible: 'Split top and bottom'
 - tapOn: 'More drawers'
-- assertVisible: '4'
+- assertVisible: '(Drawers: )?4'
 
 - scrollUntilVisible:
     element:
@@ -43,12 +43,12 @@ appId: ${APP_ID}
 
 - stopApp
 - launchApp
-- assertVisible: 'My designs'
+- assertVisible: 'My pieces'
 - takeScreenshot: ${SHOTS}-4-after-restart
 - tapOn: 'Drawing'
 - assertVisible: '.*1800 × 800 × .*'
 - tapOn: '4 drawers space.*'
-- assertVisible: '4'
+- assertVisible: '(Drawers: )?4'
 - takeScreenshot: ${SHOTS}-5-kept
 - tapOn: 'Cut list'
 - assertVisible: '.*parts in the cut list'

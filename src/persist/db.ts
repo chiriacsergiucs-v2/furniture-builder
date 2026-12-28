@@ -1,19 +1,26 @@
 import Dexie, { type Table } from 'dexie';
-import { newId, upgradeDesign, validateDesign } from '../core/design';
-import { PROJECT_SCHEMA, validateProject, type Project } from '../core/project';
-import { validateLocalTemplate, type LocalTemplate } from '../core/catalog/local';
-import type { Design } from '../core/types';
-import { validateBand, type Band, type Decor } from '../core/materials';
-import type { ModelFormat, ModelSize } from '../core/model3d';
-import { validatePrice, type PriceEntry } from '../core/prices';
-import { validFastenerChoice, type FastenerChoice, type JointType } from '../core/fasteners';
-import { validateProjectTemplate, type ProjectTemplate } from '../core/projectTemplate';
-import { validateGapMark, type GapMark } from '../core/gaps';
-import { validateVersion, type ProjectVersion } from '../core/projectVersion';
-import { isDeviceSetting, type BackupTable } from '../core/backup';
+import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { PROJECT_SCHEMA, validateProject, type Project } from '@furniture-builder/core/project';
+import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
+import type { Design } from '@furniture-builder/core/types';
+import { validateBand, type Band, type Decor } from '@furniture-builder/core/materials';
+import type { ModelFormat, ModelSize } from '@furniture-builder/core/model3d';
+import { validatePrice, type PriceEntry } from '@furniture-builder/core/prices';
+import {
+  validFastenerChoice,
+  type FastenerChoice,
+  type JointType,
+} from '@furniture-builder/core/fasteners';
+import {
+  validateProjectTemplate,
+  type ProjectTemplate,
+} from '@furniture-builder/core/projectTemplate';
+import { validateGapMark, type GapMark } from '@furniture-builder/core/gaps';
+import { validateVersion, type ProjectVersion } from '@furniture-builder/core/projectVersion';
+import { isDeviceSetting, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
 import { emitSavedChange, markDirty } from './events';
-import type { AccountLink } from '../core/sync';
-import { repairTwoFaced } from '../core/twoFaced';
+import type { AccountLink } from '@furniture-builder/core/sync';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import { t } from '@furniture-builder/i18n';
 import { readLocal, writeLocal } from './localPrefs';
 
@@ -449,9 +456,6 @@ export const deleteProject = (id: string, database = db) =>
 
 // ---- Recently deleted (ADR-305, G-014) -------------------------------------------------------------------------------
 
-/** How long a deleted project or piece stays in Recently deleted before the start-up purge may remove it. */
-const RECENTLY_DELETED_DAYS = 30;
-
 /**
  * Delete on the Projects page (ADR-305): the stored row, as it is, moves to Recently deleted in one transaction, and
  * the design or project is reported deleted as `deleteDesign`/`deleteProject` report it (ADR-235). A missing row moves
@@ -530,7 +534,6 @@ export const deleteForever = (key: string, database = db) =>
  * date and document the app can read, and returns how many. A row the app cannot read is kept (ADR-012).
  */
 export async function purgeRecentlyDeleted(now = new Date(), database = db): Promise<number> {
-  const limit = now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
   const readable = (r: RecentlyDeleted): boolean => {
     try {
       if (r.table === 'designs')
@@ -543,10 +546,9 @@ export async function purgeRecentlyDeleted(now = new Date(), database = db): Pro
     }
   };
   const gone = await database.transaction('rw', database.recentlyDeleted, async () => {
-    const old = (await database.recentlyDeleted.toArray()).filter((r) => {
-      const at = typeof r.deletedAt === 'string' ? Date.parse(r.deletedAt) : NaN;
-      return Number.isFinite(at) && at < limit && readable(r);
-    });
+    const old = (await database.recentlyDeleted.toArray()).filter(
+      (r) => purgeDue(r.deletedAt, now) && readable(r),
+    );
     await database.recentlyDeleted.bulkDelete(old.map((r) => r.key));
     return old.map((r) => r.key);
   });

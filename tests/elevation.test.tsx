@@ -4,10 +4,10 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { findFamily, insertVariant } from '../src/core/catalog';
-import { withClosedPattern, type ClosedPattern } from '../src/core/infill';
-import { hasRearView, rearView, rearX } from '../src/core/rearView';
+import { buildModel } from '@furniture-builder/core/build';
+import { findFamily, insertVariant } from '@furniture-builder/core/catalog';
+import { withClosedPattern, type ClosedPattern } from '@furniture-builder/core/infill';
+import { hasRearView, rearView, rearX } from '@furniture-builder/core/rearView';
 import { outlinePoints, Elevation } from '../src/ui/Elevation';
 import { useDesign } from '../src/store/designStore';
 import { useUi } from '../src/store/uiStore';

@@ -15,7 +15,7 @@ plugins for what the WebView cannot do.** The working hypothesis holds, with thr
 3. **IndexedDB cannot be the only copy of a user's designs.** WebView refuses persistent storage. Write native backups too.
 
 The deciding reason is migration cost. The repo has about 116,000 lines of TypeScript in `src` and `packages`: 47,800 in
-`src/core`, 39,800 in `src/ui` and 7,000 in `src/viewer`. A native editor would rewrite or bridge most of that.
+`packages/core/src`, 39,800 in `src/ui` and 7,000 in `src/viewer`. A native editor would rewrite or bridge most of that.
 
 What would change this decision: a measured, unacceptable frame rate in WebView on a mid-range phone after reducing pixel
 ratio, shadows and ambient occlusion. We found no recent controlled benchmark, so measure early.

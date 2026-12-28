@@ -1,8 +1,8 @@
-// The room outline from the scan's floor (src/core/roomFloor.ts): boards with gaps, an L-shaped floor, a turned floor,
+// The room outline from the scan's floor (packages/core/src/roomFloor.ts): boards with gaps, an L-shaped floor, a turned floor,
 // and the refusals (slanted edge, two floors, nothing usable). The wall-slice path needs a closed wall ring; this one
 // does not (user 2026-11-29: a CAD living room with open wall gaps).
 import { describe, expect, it } from 'vitest';
-import { footprintFromFloor } from '../src/core/roomFloor';
+import { footprintFromFloor } from '@furniture-builder/core/roomFloor';
 
 type Rect = [number, number, number, number]; // x0, z0, x1, z1 in metres
 

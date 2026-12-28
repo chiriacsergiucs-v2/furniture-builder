@@ -61,10 +61,10 @@ async function freshVisit() {
   vi.resetModules();
   const dbm = await import('../src/persist/db');
   const backup = await import('../src/persist/backup');
-  const core = await import('../src/core/backup');
+  const core = await import('@furniture-builder/core/backup');
   const events = await import('../src/persist/events');
-  const { templates } = await import('../src/core/design');
-  const { parseBandList } = await import('../src/core/materials');
+  const { templates } = await import('@furniture-builder/core/design');
+  const { parseBandList } = await import('@furniture-builder/core/materials');
   await dbm.db.delete();
   await dbm.db.open();
   const band = (code: string, list = 'bands.csv') =>

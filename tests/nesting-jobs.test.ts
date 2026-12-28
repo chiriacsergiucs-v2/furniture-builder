@@ -3,8 +3,8 @@
  * itself is tested in packages/nesting/tests.
  */
 import { describe, it, expect } from 'vitest';
-import type { CutRow } from '../src/core/cutlist';
-import { jobsFromCutlist, nest } from '../src/core/nesting';
+import type { CutRow } from '@furniture-builder/core/cutlist';
+import { jobsFromCutlist, nest } from '@furniture-builder/core/nesting';
 
 const KERF = 4,
   TRIM = 10;

@@ -12,7 +12,7 @@ import {
   type FastenerChoice,
   type FastenerCount,
   type JointInfo,
-} from '../core/fasteners';
+} from '@furniture-builder/core/fasteners';
 import { t, tr } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { useFastenerChoices, useFastenerList } from '../store/fastenerStore';

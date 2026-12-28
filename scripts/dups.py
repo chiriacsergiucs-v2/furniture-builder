@@ -1,6 +1,6 @@
 """Report duplicated blocks of code (cleanup audit 2026-11-09, item 15). Report only: it never fails a build.
 
-    pnpm dups            # the 25 largest groups in src/
+    pnpm dups            # the 25 largest groups in src/ and packages/core/src/
     pnpm dups -- tests   # another folder, or several
 
 A block is `WINDOW` consecutive non-blank, non-comment lines, compared after collapsing whitespace. Blocks found in
@@ -52,7 +52,7 @@ def groups(roots, window=WINDOW):
 
 
 def main(argv):
-    roots = argv or ["src"]
+    roots = argv or ["src", "packages/core/src"]
     by_files, first = groups(roots)
     total = sum(by_files.values())
     print(f"{total} duplicated {WINDOW}-line blocks in {', '.join(roots)}; largest groups:")

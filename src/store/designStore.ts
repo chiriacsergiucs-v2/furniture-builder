@@ -1,8 +1,8 @@
-import { hasStagger, refreshStagger } from '../core/stagger';
-import { kitBlocked, unlockKit } from '../core/kit';
-import { turnModelItem } from '../core/model3d';
+import { hasStagger, refreshStagger } from '@furniture-builder/core/stagger';
+import { kitBlocked, unlockKit } from '@furniture-builder/core/kit';
+import { turnModelItem } from '@furniture-builder/core/model3d';
 import { create } from 'zustand';
-import { buildModel } from '../core/build';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   projectSellerItemQuantity,
   projectWithHardwareProduct,
@@ -10,7 +10,7 @@ import {
   withHardwareProduct,
   withSellerItem,
   withSellerItemQuantity,
-} from '../core/sellers/choices';
+} from '@furniture-builder/core/sellers/choices';
 import {
   findInProduct,
   productRoots,
@@ -19,25 +19,31 @@ import {
   templates,
   upgradeDesign,
   validateDesign,
-} from '../core/design';
-import { duplicateItem, mirrorItem, mirrorRun, setItemRotation, tryTurn } from '../core/arrange';
-import { floorDrop } from '../core/drag3d';
-import { withBoard } from '../core/finish';
-import { pruneCommon } from '../core/common';
-import { pruneShared } from '../core/shared';
+} from '@furniture-builder/core/design';
+import {
+  duplicateItem,
+  mirrorItem,
+  mirrorRun,
+  setItemRotation,
+  tryTurn,
+} from '@furniture-builder/core/arrange';
+import { floorDrop } from '@furniture-builder/core/drag3d';
+import { withBoard } from '@furniture-builder/core/finish';
+import { pruneCommon } from '@furniture-builder/core/common';
+import { pruneShared } from '@furniture-builder/core/shared';
 import {
   alongWalls,
   carryUnits,
   movingSet,
   pruneConnections,
   settleConnections,
-} from '../core/connections';
-import { mergeItems } from '../core/merge';
-import { splitItem } from '../core/split';
-import { describeChange } from '../core/history';
-import { insertTemplate } from '../core/insertTemplate';
-import { addLinkedCopy, linkIdentical, propagateLinks } from '../core/linked';
-import { alignItems, distributeItems, skippedText } from '../core/align';
+} from '@furniture-builder/core/connections';
+import { mergeItems } from '@furniture-builder/core/merge';
+import { splitItem } from '@furniture-builder/core/split';
+import { describeChange } from '@furniture-builder/core/history';
+import { insertTemplate } from '@furniture-builder/core/insertTemplate';
+import { addLinkedCopy, linkIdentical, propagateLinks } from '@furniture-builder/core/linked';
+import { alignItems, distributeItems, skippedText } from '@furniture-builder/core/align';
 import {
   duplicateItems,
   groupItems,
@@ -47,29 +53,44 @@ import {
   turnSelection,
   ungroup,
   renameGroup,
-} from '../core/selection';
-import { replaceItem, replaceReport } from '../core/replace';
-import { catalogFamilies } from '../core/catalog';
-import { carryEdits, carryText, ownEdits, syncRef } from '../core/ownEdits';
-import { setProjectSetting, SETTING_LABEL, withSettings } from '../core/projectSettings';
-import { fitToBack, hasInfill, withoutStrayInfill } from '../core/infill';
-import { openBothSidesHangBlocked } from '../core/twoFaced';
-import { setWallHung } from '../core/wallHung';
-import { countRows, countSubject, stepCount } from '../core/counts';
-import { deepestAt, drill, drillIn, insidePiece, type Selection } from '../core/selectPath';
-import { resizeBed, resizeProduct } from '../core/pieceSize';
-import { carryGroups, withGroups } from '../core/groupMove';
-import { keepOutOfWalls, moveUnit } from '../core/wallStop';
-import { resizeGroup } from '../core/groupSize';
-import { resizeBlocked, setAxisLocked, setSizeLocked, sizeLockBlocked } from '../core/sizeLock';
+} from '@furniture-builder/core/selection';
+import { replaceItem, replaceReport } from '@furniture-builder/core/replace';
+import { catalogFamilies } from '@furniture-builder/core/catalog';
+import { carryEdits, carryText, ownEdits, syncRef } from '@furniture-builder/core/ownEdits';
+import {
+  setProjectSetting,
+  SETTING_LABEL,
+  withSettings,
+} from '@furniture-builder/core/projectSettings';
+import { fitToBack, hasInfill, withoutStrayInfill } from '@furniture-builder/core/infill';
+import { openBothSidesHangBlocked } from '@furniture-builder/core/twoFaced';
+import { setWallHung } from '@furniture-builder/core/wallHung';
+import { countRows, countSubject, stepCount } from '@furniture-builder/core/counts';
+import {
+  deepestAt,
+  drill,
+  drillIn,
+  insidePiece,
+  type Selection,
+} from '@furniture-builder/core/selectPath';
+import { resizeBed, resizeProduct } from '@furniture-builder/core/pieceSize';
+import { carryGroups, withGroups } from '@furniture-builder/core/groupMove';
+import { keepOutOfWalls, moveUnit } from '@furniture-builder/core/wallStop';
+import { resizeGroup } from '@furniture-builder/core/groupSize';
+import {
+  resizeBlocked,
+  setAxisLocked,
+  setSizeLocked,
+  sizeLockBlocked,
+} from '@furniture-builder/core/sizeLock';
 import {
   lockBlocked,
   pieceLocksBlocked,
   setBoardsLocked,
   setConstructionLocked,
-} from '../core/pieceLocks';
-import { setWallHeight } from '../core/height';
-import { moveTo } from '../core/moveTo';
+} from '@furniture-builder/core/pieceLocks';
+import { setWallHeight } from '@furniture-builder/core/height';
+import { moveTo } from '@furniture-builder/core/moveTo';
 import {
   buildProjectModel,
   makeItem,
@@ -92,16 +113,16 @@ import {
   pruneWorktopEdges,
   remakeAskedParts,
   setTurnLocked,
-} from '../core/project';
-import type { Design, Product } from '../core/types';
+} from '@furniture-builder/core/project';
+import type { Design, Product } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
-import { syncSets } from '../core/sets';
+import { syncSets } from '@furniture-builder/core/sets';
 import {
   applyBindings,
   applyDesignBindings,
   applyPieceBindings,
   heldByBinding,
-} from '../core/variables';
+} from '@furniture-builder/core/variables';
 import type { State, StoreHelpers } from './designState';
 
 import { variableActions } from './designVariables';

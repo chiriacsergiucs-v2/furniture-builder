@@ -1,5 +1,5 @@
 import { t } from '@furniture-builder/i18n';
-import type { Room, WallFinish } from '../core/room';
+import type { Room, WallFinish } from '@furniture-builder/core/room';
 import { importImage } from '../persist/images';
 import { useDesign } from '../store/designStore';
 import { deleteImages } from '../store/libraryStore';

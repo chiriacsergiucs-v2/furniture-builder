@@ -2,8 +2,8 @@
 // `cutlistCsvRo(rows, pieceNames)` and `printPieceNames`; renamed pieces and project names print as typed (G-304).
 // The Output tab and the review pack both pass the map.
 import { afterEach, describe, expect, it } from 'vitest';
-import { findFamily, insertVariant } from '../src/core/catalog';
-import { printPieceName, printPieceNames } from '../src/core/catalog/printName';
+import { findFamily, insertVariant } from '@furniture-builder/core/catalog';
+import { printPieceName, printPieceNames } from '@furniture-builder/core/catalog/printName';
 import { setPrintLang, type PrintLang } from '@furniture-builder/i18n/print';
 import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog';
 import {
@@ -12,10 +12,10 @@ import {
   newProject,
   projectCutlist,
   resolvePlacements,
-} from '../src/core/project';
-import { reviewPackFiles } from '../src/core/reviewPack';
-import { cutlistCsvRo } from '../src/core/ro';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { reviewPackFiles } from '@furniture-builder/core/reviewPack';
+import { cutlistCsvRo } from '@furniture-builder/core/ro';
+import type { Design } from '@furniture-builder/core/types';
 
 afterEach(() => setPrintLang('ro'));
 

@@ -22,7 +22,7 @@ describe.each(WIDTHS)('boards and edges at %ipx (find-it, ADR-255)', (width) => 
     const { user } = await renderApp(width);
     await projectWithTwoPieces(user);
     const { useDesign } = await import('../../src/store/designStore');
-    const { buildModel } = await import('../../src/core/build');
+    const { buildModel } = await import('@furniture-builder/core/build');
     const it0 = useDesign.getState().project!.items[0];
     const panel = buildModel(it0.design).panels[0];
     const oak = { ...it0.design.materials[0], id: 'oak', name: 'PAL 18 oak', color: '#a07850' };

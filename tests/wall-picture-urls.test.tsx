@@ -4,7 +4,7 @@
 // The picture store, the image element and the canvas are stubbed: jsdom draws nothing.
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { WallFinish, WallImage } from '../src/core/room';
+import type { WallFinish, WallImage } from '@furniture-builder/core/room';
 
 const stored = new Map<string, { bytes: ArrayBuffer; type: string }>();
 vi.mock('../src/store/libraryStore', () => ({

@@ -1,8 +1,8 @@
 // Closed cells (ADR-293): the infill panels, their fixing, the checks, the stagger carry-over and the printed names.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { buildModel } from '../src/core/build';
-import { cutlist } from '../src/core/cutlist';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist } from '@furniture-builder/core/cutlist';
 import {
   cornerDefaults,
   deskDefaults,
@@ -12,13 +12,13 @@ import {
   upgradeDesign,
   validateDesign,
   wrap,
-} from '../src/core/design';
-import { withInfill } from '../src/core/infill';
-import { cutlistCsvRo, hardwareRo } from '../src/core/ro';
-import { shoppingList } from '../src/core/shopping';
-import { refreshStagger, rowSpans } from '../src/core/stagger';
-import type { CabinetParams, Design, InfillFace, Space } from '../src/core/types';
-import { withWallHung } from '../src/core/wallHung';
+} from '@furniture-builder/core/design';
+import { withInfill } from '@furniture-builder/core/infill';
+import { cutlistCsvRo, hardwareRo } from '@furniture-builder/core/ro';
+import { shoppingList } from '@furniture-builder/core/shopping';
+import { refreshStagger, rowSpans } from '@furniture-builder/core/stagger';
+import type { CabinetParams, Design, InfillFace, Space } from '@furniture-builder/core/types';
+import { withWallHung } from '@furniture-builder/core/wallHung';
 import { useDesign } from '../src/store/designStore';
 
 type Empty = Extract<Space, { kind: 'empty' }>;

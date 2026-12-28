@@ -1,8 +1,8 @@
 // G-745: hiding, isolating and measuring boards in the 3D view. View state and pure geometry; the design is not changed.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { measureBetween, nearestCorner } from '../src/core/measure3d';
-import { templates } from '../src/core/design';
-import { buildModel } from '../src/core/build';
+import { measureBetween, nearestCorner } from '@furniture-builder/core/measure3d';
+import { templates } from '@furniture-builder/core/design';
+import { buildModel } from '@furniture-builder/core/build';
 import { useViewStore } from '../src/store/viewStore';
 
 const view = () => useViewStore.getState();

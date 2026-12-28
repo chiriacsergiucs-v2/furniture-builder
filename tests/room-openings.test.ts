@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Pt } from '../src/core/outline';
-import { openingsFromTriangles } from '../src/core/roomOpenings';
-import type { ScanFrame } from '../src/core/roomScanFrame';
+import type { Pt } from '@furniture-builder/core/outline';
+import { openingsFromTriangles } from '@furniture-builder/core/roomOpenings';
+import type { ScanFrame } from '@furniture-builder/core/roomScanFrame';
 
 // A 4000 x 3000 x 2600 mm room. Plan mm, x along the back wall, z away from it; wall i runs outline[i] -> outline[i+1].
 const OUTLINE: Pt[] = [

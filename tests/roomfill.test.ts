@@ -4,7 +4,7 @@
 // ADR-177: a wall corner cabinet above each corner cabinet (blind → wall blind, L and diagonal → wall L), the wall
 // rows meeting it; a window splits the wall row into rows on both sides that stop at its edges.
 import { describe, expect, it } from 'vitest';
-import { placedBounds, validateProject, type ProjectItem } from '../src/core/project';
+import { placedBounds, validateProject, type ProjectItem } from '@furniture-builder/core/project';
 import {
   compareMixes,
   cornerPlans,
@@ -21,11 +21,17 @@ import {
   wallRowParts,
   type RoomInput,
   type RoomMix,
-} from '../src/core/roomfill';
-import { shapeOutline, wallBox, wallLength, type Room, type RoomFeature } from '../src/core/room';
-import { buildModel } from '../src/core/build';
-import { familyPiece, familySize } from '../src/core/roomFamilies';
-import { BASE_HEIGHT, MIXES_FIRST, WALL_HEIGHT } from '../src/core/wallfill';
+} from '@furniture-builder/core/roomfill';
+import {
+  shapeOutline,
+  wallBox,
+  wallLength,
+  type Room,
+  type RoomFeature,
+} from '@furniture-builder/core/room';
+import { buildModel } from '@furniture-builder/core/build';
+import { familyPiece, familySize } from '@furniture-builder/core/roomFamilies';
+import { BASE_HEIGHT, MIXES_FIRST, WALL_HEIGHT } from '@furniture-builder/core/wallfill';
 
 const rect = (features: RoomFeature[] = []): Room => ({
   height: 2500,

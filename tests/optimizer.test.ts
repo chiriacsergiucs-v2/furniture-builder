@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { nest } from '../src/core/nesting';
+import { nest } from '@furniture-builder/core/nesting';
 import {
   defaultOptimizerInput,
   optimizerJob,
   parseOptimizerInput,
   type OptimizerInput,
-} from '../src/core/optimizer';
+} from '@furniture-builder/core/optimizer';
 
 const input = (over: Partial<OptimizerInput> = {}): OptimizerInput => ({
   ...defaultOptimizerInput(),

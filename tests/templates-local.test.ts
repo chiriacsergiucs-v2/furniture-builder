@@ -1,16 +1,16 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { catalogFamilies, findFamily, insertVariant } from '../src/core/catalog';
+import { catalogFamilies, findFamily, insertVariant } from '@furniture-builder/core/catalog';
 import {
   mergeCatalog,
   shadowOf,
   templateFromDesign,
   validateLocalTemplate,
-} from '../src/core/catalog/local';
-import { applyLayout, layoutPresets } from '../src/core/catalog/presets';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
+} from '@furniture-builder/core/catalog/local';
+import { applyLayout, layoutPresets } from '@furniture-builder/core/catalog/presets';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
 import { deleteTemplate, listTemplates, saveTemplate } from '../src/persist/db';
 
 describe('editable templates on this device (ADR-034)', () => {

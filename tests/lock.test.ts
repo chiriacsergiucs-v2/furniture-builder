@@ -6,9 +6,9 @@ import {
   mirrorRun,
   tryTurn,
   turnAboutCentre,
-} from '../src/core/arrange';
-import { templates } from '../src/core/design';
-import { mergeItems } from '../src/core/merge';
+} from '@furniture-builder/core/arrange';
+import { templates } from '@furniture-builder/core/design';
+import { mergeItems } from '@furniture-builder/core/merge';
 import {
   buildProjectModel,
   isLocked,
@@ -22,11 +22,11 @@ import {
   trySetGap,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { repairsFor, settle } from '../src/core/repairs';
-import { resizeProduct, type SizeField } from '../src/core/pieceSize';
-import { outerSize, resizeBlocked, sizeLockBlocked } from '../src/core/sizeLock';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { repairsFor, settle } from '@furniture-builder/core/repairs';
+import { resizeProduct, type SizeField } from '@furniture-builder/core/pieceSize';
+import { outerSize, resizeBlocked, sizeLockBlocked } from '@furniture-builder/core/sizeLock';
+import type { Design } from '@furniture-builder/core/types';
 import { loadProject, saveProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 

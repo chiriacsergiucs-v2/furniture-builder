@@ -1,7 +1,7 @@
 // ADR-317: a project's own leftover pieces per merged board (project schemaVersion 24), filled before full sheets.
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { nest } from '../src/core/nesting';
+import { templates } from '@furniture-builder/core/design';
+import { nest } from '@furniture-builder/core/nesting';
 import {
   buildProjectModel,
   LEFTOVERS_SINCE,
@@ -17,8 +17,8 @@ import {
   validateProject,
   withProjectLeftovers,
   type Project,
-} from '../src/core/project';
-import { projectEstimate } from '../src/core/projectEstimate';
+} from '@furniture-builder/core/project';
+import { projectEstimate } from '@furniture-builder/core/projectEstimate';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 

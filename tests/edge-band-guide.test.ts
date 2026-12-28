@@ -1,11 +1,16 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { buildModel } from '../src/core/build';
-import { cutlist } from '../src/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '../src/core/design';
-import { boardBandGuideRo, boardBandRo } from '../src/core/ro';
-import type { Design, EdgeBand, Material } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import {
+  SCHEMA_VERSION,
+  templates,
+  upgradeDesign,
+  validateDesign,
+} from '@furniture-builder/core/design';
+import { boardBandGuideRo, boardBandRo } from '@furniture-builder/core/ro';
+import type { Design, EdgeBand, Material } from '@furniture-builder/core/types';
 import { loadDesign, saveDesign } from '../src/persist/db';
 
 // ADR-301 (G-460): a band's tolerances and edgebander settings, typed by the user, never filled in (ADR-010).

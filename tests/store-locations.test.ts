@@ -12,6 +12,7 @@ import { files } from './helpers/sourceFiles';
 
 // ADR-236: the Zustand stores live in src/store, the feature tree beside the Info page, the Mobila sample in tests.
 const SRC = new URL('../src', import.meta.url).pathname;
+const CORE = new URL('../packages/core/src', import.meta.url).pathname;
 
 describe('module locations (ADR-236)', () => {
   it('the six stores import from src/store with their state and actions', () => {
@@ -40,16 +41,15 @@ describe('module locations (ADR-236)', () => {
     expect(hits.map((f) => relative(SRC, f))).toEqual([]);
   });
 
-  it('no sample generator and no wallCount under src', () => {
-    expect(files(SRC).filter((f) => relative(SRC, f).includes('samples/'))).toEqual([]);
-    expect(files(SRC).filter((f) => /\bwallCount\b/.test(readFileSync(f, 'utf8')))).toEqual([]);
+  it('no sample generator and no wallCount under src or packages/core/src', () => {
+    const all = [...files(SRC), ...files(CORE)];
+    expect(all.filter((f) => relative(SRC, f).includes('samples/'))).toEqual([]);
+    expect(all.filter((f) => /\bwallCount\b/.test(readFileSync(f, 'utf8')))).toEqual([]);
   });
 
   it('shopping, fasteners and prices do not import each other in a cycle', () => {
     const from = (f: string) =>
-      [...readFileSync(join(SRC, 'core', f), 'utf8').matchAll(/from\s+'\.\/([\w-]+)'/g)].map(
-        (m) => m[1],
-      );
+      [...readFileSync(join(CORE, f), 'utf8').matchAll(/from\s+'\.\/([\w-]+)'/g)].map((m) => m[1]);
     expect(from('fasteners.ts')).not.toContain('shopping');
     expect(from('prices.ts')).not.toContain('shopping');
   });

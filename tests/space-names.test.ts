@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { placed, spacePlace } from '../src/core/spaceNames';
-import type { Space } from '../src/core/types';
+import { placed, spacePlace } from '@furniture-builder/core/spaceNames';
+import type { Space } from '@furniture-builder/core/types';
 
 const leaf = (id: string): Space => ({ id, kind: 'empty' }) as Space;
 const split = (axis: 'x' | 'y', n: number): Space =>
