@@ -22,7 +22,11 @@ import type { ViewFamily } from '@furniture-builder/core/catalog/local';
 import { newId } from '@furniture-builder/core/design';
 import { carryGroups, withGroups } from '@furniture-builder/core/groupMove';
 import { resizeGroup, type WidthSplit } from '@furniture-builder/core/groupSize';
-import { insertTemplate } from '@furniture-builder/core/insertTemplate';
+import {
+  droppedWallConnections,
+  insertTemplate,
+  keptVariables,
+} from '@furniture-builder/core/insertTemplate';
 import { kitBlocked } from '@furniture-builder/core/kit';
 import { mergeItems } from '@furniture-builder/core/merge';
 import { moveTo, type MoveToAction } from '@furniture-builder/core/moveTo';
@@ -285,6 +289,27 @@ export function replacePiece(
 }
 
 export function insertInto(p: Project, template: ProjectTemplate): Change {
+  // A variable the project already has keeps its value (ADR-170); a connection to a missing wall is dropped (ADR-207).
+  const kept = keptVariables(p, template);
+  const dropped = droppedWallConnections(p, template);
   const res = insertTemplate(p, template);
-  return res.ids.length ? commit(p, res.project) : same(p);
+  if (!res.ids.length) return same(p);
+  const notes = [
+    ...(kept.length
+      ? [
+          t('Kept the project’s {names}; the inserted pieces follow it.', {
+            names: kept.map((n) => `“${n}”`).join(', '),
+          }),
+        ]
+      : []),
+    ...(dropped
+      ? [
+          t(
+            '{n|# wall connection was|# wall connections were} left out: this room has no such wall.',
+            { n: dropped },
+          ),
+        ]
+      : []),
+  ];
+  return commit(p, res.project, notes.join(' ') || undefined);
 }
