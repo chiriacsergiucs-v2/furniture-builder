@@ -1,0 +1,211 @@
+// The Projects place (ADR-326): the saved projects, imported ones too, and Recently deleted. The documents are the web
+// app's (ADR-011); a project that cannot be read is named and left as it is (ADR-012).
+import { t, tr } from '@furniture-builder/i18n';
+import { useEffect, useState } from 'react';
+import { BackHandler, ScrollView, Text, View } from 'react-native';
+import type { Project } from '@furniture-builder/core/projectDoc';
+import { Button } from './Button';
+import { phone } from './device';
+import type { PlaceProps } from './places';
+import { createProject, renameProject } from './projectEdit';
+import { confirm, NameForm, useProjectTheme } from './projectFields';
+import { WallFill } from './ProjectFill';
+import { ProjectEditor } from './ProjectEditor';
+import { useAnnounce } from './useAnnounce';
+
+type Screen = { kind: 'list' } | { kind: 'wall' } | { kind: 'open'; project: Project };
+
+export default function Projects({ reload }: PlaceProps) {
+  const { styles } = useProjectTheme();
+  const [library, setLibrary] = useState(() => phone.load());
+  const [view, setView] = useState<Screen>({ kind: 'list' });
+  // The project being renamed by its key, or '' while a new one is named.
+  const [naming, setNaming] = useState<string>();
+  const [notice, setNotice] = useState<string>('');
+  useAnnounce(notice);
+
+  const refresh = () => {
+    setLibrary(phone.load());
+    reload();
+  };
+  const toList = () => {
+    refresh();
+    setView({ kind: 'list' });
+  };
+
+  // Registered after the app's own, so Android back leaves the project before it leaves the place.
+  useEffect(() => {
+    if (view.kind === 'list') return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      setLibrary(phone.load());
+      setView({ kind: 'list' });
+      return true;
+    });
+    return () => back.remove();
+  }, [view.kind]);
+
+  /** Saves a new project and opens it. */
+  const create = (project: Project) => {
+    phone.saveProject(project);
+    refresh();
+    setNotice('');
+    setView({ kind: 'open', project });
+  };
+
+  if (view.kind === 'open')
+    return (
+      <ProjectEditor
+        key={view.project.id}
+        initial={view.project}
+        onSaved={refresh}
+        onBack={toList}
+      />
+    );
+  if (view.kind === 'wall')
+    return (
+      <View style={styles.fill}>
+        <View style={styles.bar}>
+          <Button label={t('Back to the projects')} onPress={toList} />
+        </View>
+        <WallFill onUse={create} />
+      </View>
+    );
+
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <View style={styles.wrap}>
+        <Button label={t('New project')} onPress={() => setNaming('')} />
+        <Button label={t('Fill a wall')} onPress={() => setView({ kind: 'wall' })} />
+      </View>
+      {naming === '' && (
+        <NameForm
+          label={t('Project name')}
+          initial={t('New project')}
+          save={t('Create')}
+          onSave={(name) => {
+            setNaming(undefined);
+            create(createProject(name));
+          }}
+          onCancel={() => setNaming(undefined)}
+        />
+      )}
+      {!!notice && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
+          {notice}
+        </Text>
+      )}
+      {!library.projects.length && <Text style={styles.note}>{t('No projects yet.')}</Text>}
+      {library.projects.map(({ key, name: stored, project }) => {
+        const name = tr(stored);
+        return (
+          <View key={key} style={styles.card}>
+            <Text style={styles.name}>{name}</Text>
+            {!project ? (
+              <Text style={styles.note}>
+                {t('This project cannot be opened. It is still on this phone.')}
+              </Text>
+            ) : (
+              <>
+                <Text style={styles.note}>
+                  {t('{n|# piece|# pieces}', { n: project.items.length })}
+                </Text>
+                {naming === key ? (
+                  <NameForm
+                    label={t('Project name')}
+                    initial={name}
+                    save={t('Save')}
+                    onSave={(next) => {
+                      const res = renameProject(project, next);
+                      if (!res.ok) return setNotice(res.errors.join(' '));
+                      phone.saveProject(res.project);
+                      setNotice('');
+                      setNaming(undefined);
+                      refresh();
+                    }}
+                    onCancel={() => setNaming(undefined)}
+                  />
+                ) : (
+                  <View style={styles.wrap}>
+                    <Button
+                      label={t('Open')}
+                      name={t('Open {name}', { name })}
+                      onPress={() => setView({ kind: 'open', project })}
+                    />
+                    <Button
+                      label={t('Rename')}
+                      name={t('Rename {name}', { name })}
+                      onPress={() => setNaming(key)}
+                    />
+                    <Button
+                      label={t('Delete')}
+                      name={t('Delete {name}', { name })}
+                      onPress={() =>
+                        confirm(
+                          t('Delete “{name}”? It stays in Recently deleted for 30 days.', { name }),
+                          t('Delete'),
+                          () => {
+                            setNotice(
+                              phone.removeProject(key)
+                                ? ''
+                                : t('“{name}” could not be deleted. It is still saved.', { name }),
+                            );
+                            refresh();
+                          },
+                        )
+                      }
+                    />
+                  </View>
+                )}
+              </>
+            )}
+          </View>
+        );
+      })}
+      {library.deletedProjects.length > 0 && (
+        <Text accessibilityRole="header" style={styles.head}>
+          {t('Recently deleted on this device ({n})', { n: library.deletedProjects.length })}
+        </Text>
+      )}
+      {library.deletedProjects.map((x) => {
+        const name = tr(x.name) || '—';
+        return (
+          <View key={x.id} style={styles.card}>
+            <Text style={styles.name}>{name}</Text>
+            <View style={styles.wrap}>
+              <Button
+                label={t('Restore')}
+                name={t('Restore {name}', { name })}
+                onPress={() => {
+                  setNotice(
+                    phone.restoreProject(x.id) === 'ok'
+                      ? ''
+                      : t('“{name}” could not be restored.', { name }),
+                  );
+                  refresh();
+                }}
+              />
+              <Button
+                label={t('Delete forever')}
+                name={t('Delete forever: {name}', { name })}
+                onPress={() =>
+                  confirm(
+                    t('Delete “{name}” forever? This cannot be undone.', { name }),
+                    t('Delete forever'),
+                    () => {
+                      setNotice(
+                        phone.deleteProjectForever(x.id)
+                          ? ''
+                          : t('“{name}” could not be deleted from Recently deleted.', { name }),
+                      );
+                      refresh();
+                    },
+                  )
+                }
+              />
+            </View>
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+}

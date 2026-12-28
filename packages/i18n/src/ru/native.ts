@@ -55,8 +55,8 @@ export const ru_native = {
   'Read only': 'Только просмотр',
   'This project cannot be opened. It is still on this phone.':
     'Этот проект не открывается. Он остаётся на этом телефоне.',
-  'This project has errors. Fix them in the web app before cutting.':
-    'В проекте есть ошибки. Исправьте их в веб-приложении перед распилом.',
+  'This project has errors. Fix them before cutting.':
+    'В проекте есть ошибки. Исправьте их перед распилом.',
   '{what}: {n}': '{what}: {n}',
   'Piece templates': 'Шаблоны изделий',
   Pictures: 'Картинки',

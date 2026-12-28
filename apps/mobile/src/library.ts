@@ -1,7 +1,7 @@
 // ADR-326: what is saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this app
 // cannot read is counted and left as it is, never deleted (ADR-012). Deleting moves the row to Recently deleted, as in
 // the web app (ADR-305). No screen code and no phone module, so the root tests can cover it; `device.ts` opens it.
-import { decodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
+import { decodeRow, encodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
 import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
@@ -45,6 +45,7 @@ export interface StoredRows {
   designs: { id: string; doc: string }[];
   deleted: (Deleted & { doc: string; updated: string })[];
   items: BackupItem[];
+  deletedProjects?: (Deleted & { doc: string })[];
 }
 
 // Tables are only ever added here; a shipped one is not changed (ADR-012).
@@ -54,6 +55,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   // What a web backup holds besides pieces: rows are only added.
   'CREATE TABLE IF NOT EXISTS backup_items (tbl TEXT NOT NULL, key TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (tbl, key))',
+  // Recently deleted projects (the projects themselves stay rows of `backup_items`, so a backup takes them as before).
+  'CREATE TABLE IF NOT EXISTS deleted_projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, deleted TEXT NOT NULL, doc TEXT NOT NULL)',
 ];
 
 /** The stored document, as written, when it is a valid design. */
@@ -93,6 +96,9 @@ function readTemplate(text: string): LocalTemplate | undefined {
     : undefined;
 }
 
+const newestFirst = (a: ListedProject, b: ListedProject) =>
+  String(b.project?.updatedAt ?? '').localeCompare(String(a.project?.updatedAt ?? ''));
+
 export function createLibrary(open: () => Db) {
   let opened: Db | undefined;
   /** The database, opened on first use; a failed open is tried again next time. */
@@ -111,15 +117,13 @@ export function createLibrary(open: () => Db) {
       table,
     );
 
-  /** The imported projects and templates, read once: only `add` changes them. */
+  /** The projects and templates, read once; every write here updates or drops it. */
   let imported: { projects: ListedProject[]; templates: LocalTemplate[] } | undefined;
   const readImported = () =>
     (imported ??= {
       projects: docs('projects')
         .map((r) => listedProject(r.key, r.doc))
-        .sort((a, b) =>
-          String(b.project?.updatedAt ?? '').localeCompare(String(a.project?.updatedAt ?? '')),
-        ),
+        .sort(newestFirst),
       templates: docs('templates').flatMap((r) => readTemplate(r.doc) ?? []),
     });
 
@@ -143,25 +147,134 @@ export function createLibrary(open: () => Db) {
     }
   }
 
+  /** Project edits not written yet, as `unsaved`. */
+  const unsavedProjects = new Map<string, Project>();
+
+  const projectRow = (id: string) =>
+    database().getAllSync<{ doc: string }>(
+      "SELECT doc FROM backup_items WHERE tbl = 'projects' AND key = ?",
+      id,
+    )[0];
+
+  /** `list` with the edits not written yet. */
+  const withUnsaved = (list: ListedProject[]): ListedProject[] =>
+    unsavedProjects.size
+      ? [
+          ...[...unsavedProjects.values()].map((project) => ({
+            key: project.id,
+            name: project.name,
+            project,
+          })),
+          ...list.filter((x) => !unsavedProjects.has(x.key)),
+        ].sort(newestFirst)
+      : list;
+
+  function flushProjects(): void {
+    try {
+      for (const [id, project] of unsavedProjects) {
+        const row = projectRow(id);
+        // A row this app cannot read is never written over (ADR-012).
+        if (row && !listedProject(id, row.doc).project) continue;
+        database().runSync(
+          "INSERT OR REPLACE INTO backup_items (tbl, key, doc) VALUES ('projects', ?, ?)",
+          id,
+          encodeRow(project),
+        );
+        unsavedProjects.delete(id);
+        if (imported)
+          imported.projects = [
+            { key: id, name: project.name, project },
+            ...imported.projects.filter((x) => x.key !== id),
+          ].sort(newestFirst);
+      }
+    } catch {
+      // Still in `unsavedProjects`.
+    }
+  }
+
   return {
+    /** Save a new or edited project; the caller has validated it. Never throws, as `save`. */
+    saveProject(project: Project): void {
+      unsavedProjects.set(project.id, project);
+      flushProjects();
+    },
+
+    /** Move a project to Recently deleted. False: nothing was moved. */
+    removeProject(id: string, now = new Date()): boolean {
+      flushProjects();
+      if (unsavedProjects.has(id)) return false;
+      try {
+        const db = database();
+        db.withTransactionSync(() => {
+          const row = projectRow(id);
+          if (!row) throw new Error('missing');
+          db.runSync(
+            'INSERT INTO deleted_projects (id, name, deleted, doc) VALUES (?, ?, ?, ?)',
+            id,
+            listedProject(id, row.doc).name,
+            now.toISOString(),
+            row.doc,
+          );
+          db.runSync("DELETE FROM backup_items WHERE tbl = 'projects' AND key = ?", id);
+        });
+        imported = undefined;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    restoreProject(id: string): 'ok' | 'taken' | 'failed' {
+      try {
+        const db = database();
+        if (unsavedProjects.has(id) || projectRow(id)) return 'taken';
+        db.withTransactionSync(() => {
+          db.runSync(
+            "INSERT INTO backup_items (tbl, key, doc) SELECT 'projects', id, doc FROM deleted_projects WHERE id = ?",
+            id,
+          );
+          db.runSync('DELETE FROM deleted_projects WHERE id = ?', id);
+        });
+        imported = undefined;
+        return 'ok';
+      } catch {
+        return 'failed';
+      }
+    },
+
+    /** Only on the person's confirm. */
+    deleteProjectForever(id: string): boolean {
+      try {
+        database().runSync('DELETE FROM deleted_projects WHERE id = ?', id);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
     /** The saved designs, newest first. `failed`: the database cannot be read, or an edit is not written yet. */
     load(): {
       designs: Design[];
       deleted: Deleted[];
       projects: ListedProject[];
       templates: LocalTemplate[];
+      deletedProjects: Deleted[];
       unreadable: number;
       failed: boolean;
     } {
       let rows: { doc: string }[] = [];
       let deleted: Deleted[] = [];
-      let failed = unsaved.size > 0;
+      let failed = unsaved.size > 0 || unsavedProjects.size > 0;
+      let deletedProjects: Deleted[] = [];
       try {
         rows = database().getAllSync<{ doc: string }>(
           'SELECT doc FROM designs ORDER BY updated DESC',
         );
         deleted = database().getAllSync<Deleted>(
           'SELECT id, name, deleted AS deletedAt FROM recently_deleted ORDER BY deleted DESC',
+        );
+        deletedProjects = database().getAllSync<Deleted>(
+          'SELECT id, name, deleted AS deletedAt FROM deleted_projects ORDER BY deleted DESC',
         );
       } catch {
         failed = true;
@@ -186,6 +299,8 @@ export function createLibrary(open: () => Db) {
         designs: kept.sort((a, b) => at(b).localeCompare(at(a))),
         deleted,
         ...others,
+        projects: withUnsaved(others.projects),
+        deletedProjects,
         unreadable,
         failed,
       };
@@ -267,6 +382,12 @@ export function createLibrary(open: () => Db) {
           if (purgeDue(row.deleted, now) && readDoc(row.doc))
             db.runSync('DELETE FROM recently_deleted WHERE id = ?', row.id);
         }
+        for (const row of db.getAllSync<{ id: string; deleted: string; doc: string }>(
+          'SELECT id, deleted, doc FROM deleted_projects',
+        )) {
+          if (purgeDue(row.deleted, now) && listedProject(row.id, row.doc).project)
+            db.runSync('DELETE FROM deleted_projects WHERE id = ?', row.id);
+        }
       } catch {
         // Tried again at the next start.
       }
@@ -295,8 +416,16 @@ export function createLibrary(open: () => Db) {
         'SELECT tbl, key FROM backup_items',
       ))
         (keys[r.tbl] ??= new Set()).add(r.key);
+      // A deleted project keeps its id and its Recently deleted key, so an import takes neither.
+      for (const r of database().getAllSync<{ id: string }>('SELECT id FROM deleted_projects')) {
+        (keys.projects ??= new Set()).add(r.id);
+        keys.recentlyDeleted!.add(`projects:${r.id}`);
+      }
+      for (const id of unsavedProjects.keys()) (keys.projects ??= new Set()).add(id);
       return {
-        projects: docs('projects').flatMap((r) => listedProject(r.key, r.doc).project ?? []),
+        projects: withUnsaved(
+          docs('projects').map((r) => listedProject(r.key, r.doc)),
+        ).flatMap((x) => x.project ?? []),
         templates: docs('templates').flatMap((r) => readTemplate(r.doc) ?? []),
         keys,
         designs: [...designs, ...unsaved.values()],
@@ -307,6 +436,7 @@ export function createLibrary(open: () => Db) {
     /** Every stored row, unreadable ones too; an edit not written yet wins over its row. Throws when unreadable. */
     exportRows(): StoredRows {
       flush();
+      flushProjects();
       const db = database();
       const designs = new Map(
         db
@@ -319,8 +449,18 @@ export function createLibrary(open: () => Db) {
         deleted: db.getAllSync<StoredRows['deleted'][number]>(
           'SELECT id, name, deleted AS deletedAt, doc, updated FROM recently_deleted',
         ),
-        items: db.getAllSync<BackupItem>(
-          'SELECT tbl AS "table", key, doc AS text FROM backup_items',
+        items: [
+          ...db
+            .getAllSync<BackupItem>('SELECT tbl AS "table", key, doc AS text FROM backup_items')
+            .filter((x) => x.table !== 'projects' || !unsavedProjects.has(x.key)),
+          ...[...unsavedProjects].map(([key, p]) => ({
+            table: 'projects' as const,
+            key,
+            text: encodeRow(p),
+          })),
+        ],
+        deletedProjects: db.getAllSync<Deleted & { doc: string }>(
+          'SELECT id, name, deleted AS deletedAt, doc FROM deleted_projects',
         ),
       };
     },

@@ -23,6 +23,13 @@ export function exportBackup(
     const row = { id, name, updatedAt: updated, design: parsed(doc) };
     return { key, text: encodeRow({ key, table: 'designs', id, name, deletedAt, row }) };
   });
+  const gone = (rows.deletedProjects ?? []).map(({ id, name, deletedAt, doc }) => {
+    const key = `projects:${id}`;
+    const project = parsed(doc);
+    const updatedAt = (project as { updatedAt?: unknown } | null)?.updatedAt;
+    const row = { id, name, updatedAt, project };
+    return { key, text: encodeRow({ key, table: 'projects', id, name, deletedAt, row }) };
+  });
   // A design's file is its document exactly as stored, readable or not; an imported item's is the text kept at import.
   // The phone's own rows come first, so of two with one key the web restore takes the phone's.
   const files = BACKUP_TABLES.flatMap(([table]) =>
@@ -31,7 +38,7 @@ export function exportBackup(
       table === 'designs'
         ? rows.designs.map((r) => ({ key: r.id, text: r.doc }))
         : [
-            ...(table === 'recentlyDeleted' ? deleted : []),
+            ...(table === 'recentlyDeleted' ? [...deleted, ...gone] : []),
             ...rows.items.filter((x) => x.table === table),
           ],
     ),
