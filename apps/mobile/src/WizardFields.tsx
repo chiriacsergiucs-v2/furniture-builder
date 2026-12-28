@@ -14,7 +14,7 @@ import type {
 } from '@furniture-builder/core/wizard/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { Button } from './Button';
-import { Choices, Head, Note, NumberField, Picture, Stepper, TextField, useForm } from './Form';
+import { Choices, Head, Note, NumberField, Picture, Stepper, TextField, useForm } from './wizardForm';
 import { numberAnswer } from './wizardState';
 
 export function WizardField({

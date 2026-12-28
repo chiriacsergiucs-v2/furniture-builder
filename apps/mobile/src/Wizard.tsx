@@ -20,7 +20,7 @@ import { generatorAt, type Suggestion } from '@furniture-builder/core/wizard/sug
 import { t, tr } from '@furniture-builder/i18n';
 import { Button } from './Button';
 import { phone } from './device';
-import { Head, Note, Picture, useForm } from './Form';
+import { Head, Note, Picture, useForm } from './wizardForm';
 import type { PlaceProps } from './places';
 import { useAnnounce } from './useAnnounce';
 import { Suggestions, WizardField } from './WizardFields';

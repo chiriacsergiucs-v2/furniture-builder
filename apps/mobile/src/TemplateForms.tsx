@@ -30,7 +30,7 @@ import {
   removeVariant,
   type TemplateMeta,
 } from './catalogData';
-import { Choices, Head, Note, TextField, useForm } from './Form';
+import { Choices, Head, Note, TextField, useForm } from './wizardForm';
 
 const typeOptions = () => FUNCTIONS.map((x) => ({ value: x, label: functionLabel(x) }));
 

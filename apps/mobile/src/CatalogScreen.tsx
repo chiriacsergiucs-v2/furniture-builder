@@ -35,7 +35,7 @@ import {
 } from './catalogData';
 import { confirm, FamilyView } from './CatalogFamily';
 import { phone } from './device';
-import { Choices, Head, Note, Picture, TextField, useForm } from './Form';
+import { Choices, Head, Note, Picture, TextField, useForm } from './wizardForm';
 import { copyOf } from './library';
 import type { PlaceProps } from './places';
 import { SaveTemplateForm, TemplateEditor } from './TemplateForms';

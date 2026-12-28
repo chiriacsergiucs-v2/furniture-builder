@@ -2,6 +2,7 @@
 import { lazy, type ComponentType } from 'react';
 import type { Design } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
+import { onlineConfigured } from './onlineConfig';
 
 export type PlaceProps = {
   /** The open piece. */
@@ -12,6 +13,14 @@ export type PlaceProps = {
   addPiece: (next: Design) => boolean;
   /** Rereads what is saved, after a screen wrote to the phone. */
   reload: () => void;
+  /** Saves the backup .zip to a chosen folder. */
+  backUp: () => void;
+  /** Imports a chosen backup .zip. */
+  restore: () => void;
+  /** A backup or a restore is running. */
+  busy: boolean;
+  /** Opens another place. */
+  go: (id: string) => void;
 };
 
 export type Place = {
@@ -20,6 +29,13 @@ export type Place = {
   title: () => string;
   Screen: ComponentType<PlaceProps>;
 };
+
+// The online places are listed only in a build that has a backend; nothing is sent until one is used (ADR-126).
+const ONLINE: Place[] = [
+  { id: 'account', title: () => t('Account'), Screen: lazy(() => import('./AccountPlace')) },
+  { id: 'share', title: () => t('Share links'), Screen: lazy(() => import('./SharePlace')) },
+  { id: 'assistant', title: () => t('Assistant'), Screen: lazy(() => import('./AssistantPlace')) },
+];
 
 export const PLACES: Place[] = [
   { id: 'wizard', title: () => t('New piece'), Screen: lazy(() => import('./Wizard')) },
@@ -43,5 +59,13 @@ export const PLACES: Place[] = [
     id: 'optimizer',
     title: () => t('Cut list optimizer'),
     Screen: lazy(() => import('./OptimizerScreen')),
+  },
+  { id: 'settings', title: () => t('Settings'), Screen: lazy(() => import('./SettingsPlace')) },
+  { id: 'saved', title: () => t('Saved data'), Screen: lazy(() => import('./SavedDataPlace')) },
+  ...(onlineConfigured ? ONLINE : []),
+  {
+    id: 'info',
+    title: () => t('Information and guides'),
+    Screen: lazy(() => import('./InfoPlace')),
   },
 ];

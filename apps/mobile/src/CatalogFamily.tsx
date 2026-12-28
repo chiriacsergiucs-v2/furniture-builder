@@ -15,7 +15,7 @@ import type { Design } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { Button } from './Button';
 import { variantFacts } from './catalogData';
-import { Choices, Head, Note, Picture, useForm } from './Form';
+import { Choices, Head, Note, Picture, useForm } from './wizardForm';
 
 /** A native confirm; `run` only on the destructive choice. */
 export function confirm(message: string, label: string, run: () => void) {
