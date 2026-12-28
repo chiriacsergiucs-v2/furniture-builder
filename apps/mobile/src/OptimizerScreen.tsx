@@ -71,7 +71,10 @@ export default function OptimizerScreen() {
   // By the job's text: the same values do not lay out again.
   const key = check.job ? JSON.stringify(check.job) : '';
   const wanted = useMemo(
-    () => (key ? { jobs: [JSON.parse(key) as NonNullable<typeof check.job>] } : undefined),
+    () =>
+      key
+        ? { jobs: [JSON.parse(key) as NonNullable<ReturnType<typeof optimizerJob>['job']>] }
+        : undefined,
     [key],
   );
   // A longer wait than on a piece: the layout runs on the screen's own thread, so it must not start mid-typing.

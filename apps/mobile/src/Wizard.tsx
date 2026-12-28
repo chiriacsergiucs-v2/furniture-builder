@@ -1,5 +1,5 @@
 // The New-piece wizard as one form (ADR-310): the type and its cards, every section, the Checks, then the commit.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { cutlist } from '@furniture-builder/core/cutlist';
 import { snapshotSvg } from '@furniture-builder/core/snapshot';
@@ -56,17 +56,11 @@ export default function Wizard({ design, update, addPiece }: PlaceProps) {
   const sections = sectionsOf(a);
   const review = visibleSteps(a).find((s) => s.id === REVIEW);
   const hint = depthHint(a, c);
-  const rows = useMemo(
-    () => (c.model && c.design ? cutlist(c.model, c.design.materials) : []),
-    [c.model, c.design],
-  );
-  const svg = useMemo(
-    () =>
-      c.model && c.design && c.model.panels.length
-        ? snapshotSvg(c.model, c.design.materials, 260, true)
-        : '',
-    [c.model, c.design],
-  );
+  const rows = c.model && c.design ? cutlist(c.model, c.design.materials) : [];
+  const svg =
+    c.model && c.design && c.model.panels.length
+      ? snapshotSvg(c.model, c.design.materials, 260, true)
+      : '';
   const sizeLine = c.model
     ? `${c.model.bounds.w} × ${c.model.bounds.h} × ${c.model.bounds.d} ${t('mm')} · ${t(
         '{n|# part|# parts}',

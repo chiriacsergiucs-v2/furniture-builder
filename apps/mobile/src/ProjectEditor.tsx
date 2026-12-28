@@ -1,24 +1,27 @@
 // One open project (ADR-326): its pieces, room, fill and cut list. Every change goes through `commit`, is saved at once
 // and can be undone while the project is open. The model is the shared one (ADR-004).
 import { t, tr } from '@furniture-builder/i18n';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
 import { Button } from './Button';
 import { ProjectCutList } from './CutList';
 import { phone } from './device';
-import { addMix, type Change } from './projectEdit';
+import { addMix, commit, type Change } from './projectEdit';
 import { useProjectTheme } from './projectFields';
 import { RoomFill } from './ProjectFill';
 import { ProjectPieces } from './ProjectPieces';
 import { ProjectRoom } from './ProjectRoom';
 import { useAnnounce } from './useAnnounce';
 
+// Loaded when first shown (ADR-014).
+const ProjectView3D = lazy(() => import('./ProjectView3D'));
+
 /** Undo steps kept while the project is open. */
 const HISTORY = 50;
 
-type Part = 'pieces' | 'room' | 'fill' | 'cutlist';
+type Part = 'pieces' | 'room' | 'fill' | 'cutlist' | 'view3d';
 
 export function ProjectEditor(props: {
   initial: Project;
@@ -63,6 +66,7 @@ export function ProjectEditor(props: {
     ['room', t('Room')],
     ['fill', t('Fill the room')],
     ['cutlist', t('Cut list')],
+    ['view3d', t('3D')],
   ];
   return (
     <View style={styles.fill}>
@@ -85,7 +89,11 @@ export function ProjectEditor(props: {
           </Text>
         ))}
       </View>
-      {part === 'cutlist' ? (
+      {part === 'view3d' ? (
+        <Suspense>
+          <ProjectView3D project={project} onChange={(next) => change(commit(project, next))} />
+        </Suspense>
+      ) : part === 'cutlist' ? (
         <ProjectCutList project={project} />
       ) : part === 'fill' ? (
         <RoomFill

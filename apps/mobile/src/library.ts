@@ -57,8 +57,6 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
   // What a web backup holds besides pieces. Only a readable template row is ever changed or removed (own templates).
   'CREATE TABLE IF NOT EXISTS backup_items (tbl TEXT NOT NULL, key TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (tbl, key))',
-  // Which record of which account a piece was saved to or opened from (ADR-326).
-  'CREATE TABLE IF NOT EXISTS account_links (account TEXT NOT NULL, id TEXT NOT NULL, remote TEXT NOT NULL, revision TEXT NOT NULL, PRIMARY KEY (account, id))',
   // Recently deleted projects (the projects themselves stay rows of `backup_items`, so a backup takes them as before).
   'CREATE TABLE IF NOT EXISTS deleted_projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, deleted TEXT NOT NULL, doc TEXT NOT NULL)',
 ];
@@ -591,48 +589,6 @@ export function createLibrary(open: () => Db) {
         return true;
       } catch {
         return false;
-      }
-    },
-
-    /** The account record of a piece. */
-    accountLink(account: string, id: string): { remoteId: string; revision: number } | undefined {
-      try {
-        const [row] = database().getAllSync<{ remote: string; revision: string }>(
-          'SELECT remote, revision FROM account_links WHERE account = ? AND id = ?',
-          account,
-          id,
-        );
-        return row && { remoteId: row.remote, revision: Number(row.revision) };
-      } catch {
-        return undefined;
-      }
-    },
-
-    saveAccountLink(account: string, id: string, remoteId: string, revision: number): boolean {
-      try {
-        database().runSync(
-          'INSERT OR REPLACE INTO account_links (account, id, remote, revision) VALUES (?, ?, ?, ?)',
-          account,
-          id,
-          remoteId,
-          String(revision),
-        );
-        return true;
-      } catch {
-        return false;
-      }
-    },
-
-    /** The account's records that a piece saved on this phone belongs to. */
-    linkedRecords(account: string): Set<string> {
-      try {
-        const rows = database().getAllSync<{ remote: string }>(
-          'SELECT remote FROM account_links WHERE account = ? AND id IN (SELECT id FROM designs)',
-          account,
-        );
-        return new Set(rows.map((r) => r.remote));
-      } catch {
-        return new Set();
       }
     },
 

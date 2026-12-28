@@ -1,8 +1,7 @@
 // The screens behind the More tab (ADR-326). One entry per place; each screen is loaded when first opened.
 import { lazy, type ComponentType } from 'react';
-import type { Design } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
-import { onlineConfigured } from './onlineConfig';
+import type { Design } from '@furniture-builder/core/types';
 
 export type PlaceProps = {
   /** The open piece. */
@@ -30,13 +29,6 @@ export type Place = {
   Screen: ComponentType<PlaceProps>;
 };
 
-// The online places are listed only in a build that has a backend; nothing is sent until one is used (ADR-126).
-const ONLINE: Place[] = [
-  { id: 'account', title: () => t('Account'), Screen: lazy(() => import('./AccountPlace')) },
-  { id: 'share', title: () => t('Share links'), Screen: lazy(() => import('./SharePlace')) },
-  { id: 'assistant', title: () => t('Assistant'), Screen: lazy(() => import('./AssistantPlace')) },
-];
-
 export const PLACES: Place[] = [
   { id: 'projects', title: () => t('Projects'), Screen: lazy(() => import('./Projects')) },
   { id: 'wizard', title: () => t('New piece'), Screen: lazy(() => import('./Wizard')) },
@@ -63,10 +55,14 @@ export const PLACES: Place[] = [
   },
   { id: 'settings', title: () => t('Settings'), Screen: lazy(() => import('./SettingsPlace')) },
   { id: 'saved', title: () => t('Saved data'), Screen: lazy(() => import('./SavedDataPlace')) },
-  ...(onlineConfigured ? ONLINE : []),
   {
-    id: 'info',
-    title: () => t('Information and guides'),
-    Screen: lazy(() => import('./InfoPlace')),
+    id: 'render',
+    title: () => t('Render a picture'),
+    Screen: lazy(() => import('./RenderPlace')),
+  },
+  {
+    id: 'mesh',
+    title: () => t('Edit meshes'),
+    Screen: lazy(() => import('./MeshEditPlace')),
   },
 ];
