@@ -290,15 +290,44 @@ function placeItemOnce(item: ProjectItem, opts: PlaceOptions | undefined): Place
   const full = { x: rb.x + dx, y: rb.y + dy, z: rb.z + dz, w: rb.w, h: rb.h, d: rb.d };
   const clearances = localClearances(model).map((c): Clearance => {
     const rc = rotateBox(c.box, r);
-    const { arc, ...rest } = c;
+    const { arc, facing: own, ...rest } = c;
+    let moved: Box = { ...rc, x: rc.x + dx, y: rc.y + dy, z: rc.z + dz };
     // The swing's hinge turns and moves with the piece (G-011); at a typed angle it stays in the box's own frame and
     // the box's yaw turns it (G-612).
-    const pivot = arc ? rotatePoint(arc.pivot, r) : null;
+    let pivot: [Mm, Mm] | null = null;
+    if (arc) {
+      const [px, pz] = rotatePoint(arc.pivot, r);
+      pivot = [px + dx, pz + dz];
+    }
+    const yaw = c.box.yaw;
+    if (yaw) {
+      // A box already turned (the diagonal door, ADR-330): its centre turns with the piece, and a typed angle adds to
+      // the turn. The box shifts so that both turns are one about the same point, to the nearest mm.
+      const [cx, cz] = rotatePoint([yaw.cx, yaw.cz], r);
+      const at: [number, number] = [cx + dx, cz + dz];
+      const whole = yawOf(item, rb);
+      const to = whole ? yawPoint(whole, ...at) : at;
+      const sx = Math.round(to[0] - at[0]),
+        sz = Math.round(to[1] - at[1]);
+      moved = {
+        ...moved,
+        x: moved.x + sx,
+        z: moved.z + sz,
+        yaw: { deg: yaw.deg + (item.angle ?? 0), cx: at[0] + sx, cz: at[1] + sz },
+      };
+      if (pivot) pivot = [pivot[0] + sx, pivot[1] + sz];
+    } else moved = withYaw(item, rb, moved);
+    let facing: Clearance['facing'];
+    if (own) {
+      const [fx, fz] = rotatePoint(own.axis === 'x' ? [own.sign, 0] : [0, own.sign], r);
+      facing = fx ? { axis: 'x', sign: fx > 0 ? 1 : -1 } : { axis: 'z', sign: fz > 0 ? 1 : -1 };
+    }
     return {
       ...rest,
       panelId: `${item.id}:${c.panelId}`,
-      box: withYaw(item, rb, { ...rc, x: rc.x + dx, y: rc.y + dy, z: rc.z + dz }),
-      ...(arc && pivot ? { arc: { pivot: [pivot[0] + dx, pivot[1] + dz], r2: arc.r2 } } : {}),
+      box: moved,
+      ...(pivot && arc ? { arc: { pivot, r2: arc.r2 } } : {}),
+      ...(facing ? { facing } : {}),
     };
   });
   const facing = FACING[r];

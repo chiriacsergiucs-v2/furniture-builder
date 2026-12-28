@@ -195,6 +195,7 @@ const FIELD_LABELS: Record<string, () => string> = {
   thickness: () => t('Thickness'),
   back: () => t('Back panel'),
   backInset: () => t('Back inset'),
+  backOversize: () => t('Back cut larger by'),
   backMaterialId: () => t('Back board'),
   bodyMaterialId: () => t('Body board'),
   frontMaterialId: () => t('Front board'),

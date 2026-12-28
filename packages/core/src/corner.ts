@@ -1,4 +1,7 @@
+import { BACK_OVERSIZE_MAX } from './backOversize';
 import type { DiagnosticCode } from './diagnosticCodes';
+import { offFloor } from './mount';
+import { wallCoverFixing } from './wallCover';
 import { t as tx } from '@furniture-builder/i18n';
 import {
   attachHandle,
@@ -34,7 +37,7 @@ import type {
 const lo = halfLo;
 
 /** A hung corner (ADR-177) has no plinth; its stored plinth height is kept for when it stands again. */
-const plinthOf = (p: CornerParams) => (p.mount === 'wall' ? 0 : p.plinthHeight);
+const plinthOf = (p: CornerParams) => (offFloor(p.mount) ? 0 : p.plinthHeight);
 
 function carcass(
   p: CornerParams,
@@ -55,6 +58,7 @@ function carcass(
     ...(p.topLayers === 2 ? { topLayers: 2 as const } : {}),
     back: p.back,
     backInset: p.backInset,
+    ...(p.backOversize ? { backOversize: p.backOversize } : {}),
     plinthHeight: plinthOf(p),
     plinthSetback: p.plinthSetback,
     frontGap: p.frontGap,
@@ -86,7 +90,7 @@ function wingBox(b: Box, zEnd: number): Box {
   const turned = rotateBox(b, 90);
   return { ...turned, z: zEnd + turned.z };
 }
-const rotatePanel = (p: Panel, zEnd: number): Panel => ({
+export const rotatePanel = (p: Panel, zEnd: number): Panel => ({
   ...p,
   box: wingBox(p.box, zEnd),
   thicknessAxis: swapXZ(p.thicknessAxis),
@@ -106,6 +110,8 @@ function mirror(m: PartialModel, W: number): PartialModel {
       label: swapLR(p.label),
       box: mirrorBox(p.box, W),
       banded: p.banded.map((f) => FACE_MIRROR[f]),
+      // The hinge side is as seen from the front, so a mirror swaps it.
+      ...(p.hinge ? { hinge: p.hinge === 'left' ? ('right' as const) : ('left' as const) } : {}),
       ...(p.pinRows
         ? { pinRows: p.pinRows.map((r) => ({ ...r, face: FACE_MIRROR[r.face] })) }
         : {}),
@@ -227,6 +233,17 @@ function buildDiagonal(
       'z',
       [],
     );
+    // Cut larger (ADR-327), as a cabinet's applied back: the drawn panels keep their size.
+    const more = p.backOversize ?? 0;
+    if (p.back === 'applied' && (!Number.isInteger(more) || more < 0 || more > BACK_OVERSIZE_MAX))
+      return err(
+        'back-oversize',
+        tx('The back oversize must be a whole number of mm from 0 to {n}.', {
+          n: BACK_OVERSIZE_MAX,
+        }),
+      );
+    if (p.back === 'applied' && more)
+      for (const q of local.panels) if (q.role === 'back') q.oversize = more;
   }
   // In a common top or bottom (ADR-189) the returns stop under the top (stand on the bottom), which covers them.
   const tt0 = p.topLayers === 2 ? 2 * t : t;
@@ -369,6 +386,9 @@ function buildDiagonal(
       );
       // The handle on the opening edge, by the cabinet's rule (ADR-196): the meeting edges of a pair, else the
       // edge away from the hinge. Mirroring for a right-hand corner flips it with the door.
+      // The hinge side (ADR-330), for the swing check; `mirror` swaps it for a right-hand corner.
+      local.panels[local.panels.length - 1].hinge =
+        n === 2 ? (i === 0 ? 'left' : 'right') : (doors.hinge ?? 'left');
       attachHandle(
         local.panels[local.panels.length - 1],
         s.handle,
@@ -456,6 +476,7 @@ export function buildCorner(
   taken?: readonly Mm[],
 ): PartialModel {
   const out = buildCornerUnit(p, id, materials, keepRight, taken);
+  if (p.mount === 'wall-fixed') out.hardware.push(wallCoverFixing(id));
   if (p.mount === 'wall')
     out.hardware.push({
       nodeId: id,

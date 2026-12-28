@@ -118,6 +118,9 @@ const FIXED: Record<string, string> = {
   'Slat (bottom bunk)': 'Ламель (нижний ярус)',
   'Centre rail (top bunk)': 'Центральная царга (верхний ярус)',
   'Centre rail (bottom bunk)': 'Центральная царга (нижний ярус)',
+  'Fixing through the wall cover: choose': 'Крепление через стеновую панель: на выбор',
+  'guidance: choose the fixings, how many and where, for your wall cover and the wall behind it':
+    'ориентировочно: выберите крепёж, его количество и места по вашей стеновой панели и стене за ней',
   'Adjustable hanging bracket': 'Регулируемый навес',
   'one in each top back corner (confirm with the bracket datasheet and the wall type)':
     'по одному в каждом верхнем заднем углу (сверьте с техпаспортом навеса и типом стены)',

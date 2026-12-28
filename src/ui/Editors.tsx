@@ -6,10 +6,11 @@ import { catalogFamilies } from '@furniture-builder/core/catalog';
 import { applyLayout, layoutPresets } from '@furniture-builder/core/catalog/presets';
 import { DEFAULT_SLIDING_OVERLAP, DEFAULT_SLIDING_TRACK } from '@furniture-builder/core/cabinet';
 import { RULE_DEFAULTS } from '@furniture-builder/core/rules';
-import { seatingDefaults } from '@furniture-builder/core/frame';
+import { seatingDefaults, underDefaults } from '@furniture-builder/core/frame';
 import { t, tr } from '@furniture-builder/i18n';
+import { HANDLE_DEPTH_MAX } from '@furniture-builder/core/limits';
 import { rearInfillAllowed, withInfill } from '@furniture-builder/core/infill';
-import { holdsSomething } from '@furniture-builder/core/design';
+import { holdsSomething, MAX_UNDER_DRAWERS } from '@furniture-builder/core/design';
 import { askConfirm } from './Confirm';
 import {
   frontOnEachSection,
@@ -561,6 +562,18 @@ export function PanelEditor({ p, materials }: { p: PanelParams; materials: Mater
           }
         />
       )}
+      {(p.purpose === 'dishwasher' || p.purpose === 'fridge') &&
+        (p.handle?.kind === 'bar' || p.handle?.kind === 'knob') && (
+          <MmField
+            label={t('Handle depth')}
+            value={p.handle?.depth ?? 0}
+            min={0}
+            max={HANDLE_DEPTH_MAX}
+            step={1}
+            hint={t('How far the handle stands out. 0 = not set.')}
+            onChange={(v) => set({ handle: { ...p.handle!, depth: v || undefined } })}
+          />
+        )}
       <ChecksGroup />
     </div>
   );
@@ -588,6 +601,67 @@ const FRAME_LABEL: Record<FrameParams['kind'], string> = {
   chair: t('Chair'),
   bed: t('Bed'),
 };
+
+/** Drawers held by a bed or table frame (ADR-331). */
+function UnderDrawers({ p }: { p: FrameParams }) {
+  const set = useDesign((s) => s.updateFrame);
+  const u = p.under;
+  const put = (patch: Partial<NonNullable<FrameParams['under']>>) =>
+    set({ under: { ...u!, ...patch } });
+  return (
+    <>
+      <Toggle
+        label={tr('Drawers under')}
+        checked={!!u}
+        onChange={(v) => set({ under: v ? underDefaults(p) : undefined })}
+      />
+      {u && (
+        <>
+          <div className="dims3">
+            <MmField
+              label={t('Drawers')}
+              unit=""
+              value={u.drawers}
+              min={1}
+              max={MAX_UNDER_DRAWERS}
+              step={1}
+              onChange={(drawers) => put({ drawers })}
+            />
+            <MmField
+              label={t('Cabinet height')}
+              value={u.height}
+              min={80}
+              max={800}
+              onChange={(height) => put({ height })}
+            />
+            <MmField
+              label={t('Cabinet depth')}
+              value={u.depth}
+              min={200}
+              max={900}
+              onChange={(depth) => put({ depth })}
+            />
+          </div>
+          {p.kind === 'bed' && (
+            <Segmented<'left' | 'right'>
+              label={t('Opening side')}
+              value={u.side ?? 'right'}
+              options={[
+                { value: 'left', label: t('Left') },
+                { value: 'right', label: t('Right') },
+              ]}
+              onChange={(v) => {
+                const { side: _s, ...rest } = u;
+                void _s;
+                set({ under: v === 'left' ? { ...rest, side: 'left' } : rest });
+              }}
+            />
+          )}
+        </>
+      )}
+    </>
+  );
+}
 
 /** Frames (ADR-038): legs, rails, stretchers, slats; beds by mattress size. */
 export function FrameEditor({ p }: { p: FrameParams }) {
@@ -1026,6 +1100,7 @@ export function FrameEditor({ p }: { p: FrameParams }) {
           onChange={(v) => set({ slats: { ...p.slats, gap: v } })}
         />
       </div>
+      {(p.kind === 'bed' || p.kind === 'table') && <UnderDrawers p={p} />}
       <ChecksGroup />
     </div>
   );

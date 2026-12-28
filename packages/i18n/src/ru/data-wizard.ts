@@ -92,6 +92,7 @@ export const data_wizard: Record<string, string> = {
   'Knob@@wizard': 'Кнопка',
   'Push to open': 'Нажимное открывание',
   'None (on the floor)': 'Нет (на полу)',
+  'Anchored to a wall cover': 'Крепление к стеновой панели',
   'Hung on the wall': 'Навесной на стене',
   'Nailed on the back': 'Прибита сзади',
   'Set in': 'Вставная',

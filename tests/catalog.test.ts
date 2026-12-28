@@ -35,6 +35,8 @@ const EXPECTED_WARNINGS = new Set([
 ]);
 // Long frames carry the "centre leg" reminder by design.
 const EXTRA: Record<string, string[]> = {
+  // The drawer cabinet's fixings to the frame are not listed (ADR-331).
+  'bed-drawers': ['under-unit-fixing'],
   'sofa-3-frame': ['frame-span'],
   'sectional-main': ['frame-span'],
   'lounger-flat': ['frame-span'],

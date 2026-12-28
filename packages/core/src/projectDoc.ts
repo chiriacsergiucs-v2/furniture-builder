@@ -2,6 +2,8 @@
  * The project document (ADR-022, G-548 split, ADR-306): its types, schema versions and run settings, and the helpers that
  * only read or prune it. Positions are whole millimetres and rotations quarter turns about the vertical axis.
  */
+import { offFloor } from './mount';
+import type { EdgeBand } from './materialTypes';
 import { type ItemZones } from './envelopes';
 import { type Room } from './room';
 import { type VariableSet } from './setRoom';
@@ -165,6 +167,8 @@ export interface CommonPanel {
   id: string;
   kind: 'top' | 'bottom';
   itemIds: string[];
+  /** The panel's own edge band (ADR-329, schemaVersion 26); absent = its board's band. */
+  band?: EdgeBand;
 }
 
 /**
@@ -310,9 +314,10 @@ export interface WorktopEdge {
  * construction locks (ADR-211), the project's own seller items (ADR-210), moulding profiles, request bindings and
  * repair fillers on run requests, cut-out positions and worktop edges (ADR-209); 22 = the outlet distances the user
  * sets on the room (ADR-299); 23 = definition lists and the pieces' links to them (ADR-307); 24 = the project's own
- * leftover pieces per merged board (ADR-317); 25 = the rail gap behind wall-hung pieces (ADR-318).
+ * leftover pieces per merged board (ADR-317); 25 = the rail gap behind wall-hung pieces (ADR-318); 26 = a common
+ * top's or bottom's own edge band (ADR-329).
  */
-export const PROJECT_SCHEMA = 25 as const;
+export const PROJECT_SCHEMA = 26 as const;
 export const PROJECT_SCHEMAS: readonly number[] = [
   1,
   2,
@@ -338,6 +343,7 @@ export const PROJECT_SCHEMAS: readonly number[] = [
   22,
   23,
   24,
+  25,
   PROJECT_SCHEMA,
 ];
 type ProjectSchemaVersion =
@@ -365,6 +371,7 @@ type ProjectSchemaVersion =
   | 22
   | 23
   | 24
+  | 25
   | typeof PROJECT_SCHEMA;
 export const RUN_REQUESTS_SINCE = 4;
 export const MODELS_SINCE = 5;
@@ -395,6 +402,9 @@ export const OUTLET_DISTANCES_SINCE = 22;
 export const LISTS_SINCE = 23;
 export const LEFTOVERS_SINCE = 24;
 export const RAIL_GAP_SINCE = 25;
+export const COMMON_BAND_SINCE = 26;
+/** A handle depth (ADR-330) in the project's settings or a run handle. */
+export const HANDLE_DEPTH_SINCE = 26;
 
 export interface Project {
   schemaVersion: ProjectSchemaVersion;
@@ -592,7 +602,9 @@ export function newProject(name = 'New project'): Project {
   };
 }
 
-/** The piece is built to hang on the wall: a wall cabinet (brackets and rail scheduled) or a hung corner (ADR-177). */
+/**
+ * The piece is built to be off the floor: a wall cabinet (brackets and rail scheduled), a hung corner (ADR-177) or a
+ * unit anchored to a wall cover (ADR-328).
+ */
 export const isWallHung = (d: Design) =>
-  (d.product.kind === 'cabinet' || d.product.kind === 'corner') &&
-  d.product.params.mount === 'wall';
+  (d.product.kind === 'cabinet' || d.product.kind === 'corner') && offFloor(d.product.params.mount);

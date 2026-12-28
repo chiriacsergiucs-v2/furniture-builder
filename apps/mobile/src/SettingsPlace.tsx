@@ -1,4 +1,6 @@
 // ADR-326: Settings of the open piece (ADR-080): construction, drawers, boards, lists and the fastener list.
+import { offFloor } from '@furniture-builder/core/mount';
+import { BACK_OVERSIZE_MAX } from '@furniture-builder/core/backOversize';
 import {
   fastenerCounts,
   fastenerEdgeOk,
@@ -187,10 +189,18 @@ export function PieceSettings({ design, update }: Pick<PlaceProps, 'design' | 'u
               )
             }
           />
+          {p.back === 'applied' &&
+            number(
+              'backOversize',
+              t('Back cut larger by'),
+              p.backOversize ?? 0,
+              0,
+              BACK_OVERSIZE_MAX,
+            )}
           {p.back === 'inset' &&
             number('backInset', t('Back set in from rear'), p.backInset, 0, 100)}
-          {p.mount !== 'wall' && number('plinthHeight', t('Plinth height'), p.plinthHeight, 0, 250)}
-          {p.mount !== 'wall' &&
+          {!offFloor(p.mount) && number('plinthHeight', t('Plinth height'), p.plinthHeight, 0, 250)}
+          {!offFloor(p.mount) &&
             p.plinthHeight > 0 &&
             number('plinthSetback', t('Plinth set back'), p.plinthSetback, 0, 200)}
           <Choice

@@ -128,6 +128,9 @@ export const PRINT_RU = {
   'Set balama de colț (leagă cele două uși)': 'Комплект угловой петли (соединяет две дверцы)',
   'verificați setul și balamalele înlocuite în fișa tehnică':
     'сверьте комплект и заменяемые петли с техпаспортом',
+  'Ancorare prin placarea peretelui: la alegere': 'Крепление через стеновую панель: на выбор',
+  'alegeți prinderile, câte și unde, după placare și peretele din spate (orientativ)':
+    'выберите крепёж, его количество и места по стеновой панели и стене за ней (ориентировочно)',
   'Prindere anti-răsturnare în perete': 'Крепление к стене от опрокидывания',
   'Prindere panou de închidere: la alegere': 'Крепление глухой панели: на выбор',
   'alegeți dibluri de lemn, șuruburi sau adeziv': 'выберите шканты, шурупы или клей',
@@ -235,6 +238,8 @@ export const PRINT_RU = {
   // Assembly steps re-check (ADR-185, ADR-186)
   'Pregătirea pieselor': 'Подготовка деталей',
   'Feroneria pe laterale': 'Фурнитура на боковины',
+  'Fixați corpul cu sertare de cadru: prinderile nu sunt listate.':
+    'Закрепите тумбу с ящиками к раме: крепёж не указан.',
   'Montarea sertarelor și ușilor, reglarea fronturilor':
     'Установка ящиков и дверей, регулировка фасадов',
   'Corp de sertar × {n}': 'Корпус ящика × {n}',
@@ -777,6 +782,9 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'Set balama de colț (leagă cele două uși)': 'Corner hinge set (joins the two doors)',
   'verificați setul și balamalele înlocuite în fișa tehnică':
     'check the set and the hinges it replaces in the data sheet',
+  'Ancorare prin placarea peretelui: la alegere': 'Fixing through the wall cover: choose',
+  'alegeți prinderile, câte și unde, după placare și peretele din spate (orientativ)':
+    'choose the fixings, how many and where, for the wall cover and the wall behind it (guidance)',
   'Prindere anti-răsturnare în perete': 'Anti-tip wall fixing',
   'Prindere panou de închidere: la alegere': 'Infill fixing: choose',
   'alegeți dibluri de lemn, șuruburi sau adeziv': 'choose dowels, screws or glue',
@@ -878,6 +886,8 @@ export const PRINT_EN: Record<keyof typeof PRINT_RU, string> = {
   'De asemenea': 'Also',
   'Pregătirea pieselor': 'Prepare the parts',
   'Feroneria pe laterale': 'Fit hardware to the sides',
+  'Fixați corpul cu sertare de cadru: prinderile nu sunt listate.':
+    'Fix the drawer cabinet to the frame: the fixings are not listed.',
   'Montarea sertarelor și ușilor, reglarea fronturilor': 'Fit drawers and doors, adjust the fronts',
   'Corp de sertar × {n}': 'Drawer box × {n}',
   'jumătățile de corp': 'carcass halves',

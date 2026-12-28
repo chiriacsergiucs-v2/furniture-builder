@@ -948,7 +948,9 @@ export const sleeping: CatalogFamily[] = [
         name: '2 drawers under',
         summary: 'Drawers in the frame',
         kind: 'construction',
-        requires: ['root:frame', 'frame:under-storage'],
+        requires: ['root:frame'],
+        create: () =>
+          bed('Bed with drawers', {}, { under: { drawers: 2, height: 220, depth: 600 } }),
       },
     ],
   },

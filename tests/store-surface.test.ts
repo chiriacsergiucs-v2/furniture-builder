@@ -129,6 +129,7 @@ const ACTIONS = [
   'setAxisLocked',
   'setBoardsLocked',
   'setCommon',
+  'setCommonBand',
   'setConnected',
   'setConstructionLocked',
   'setDefinitionListSetting',

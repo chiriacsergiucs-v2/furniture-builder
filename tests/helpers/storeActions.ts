@@ -1011,6 +1011,15 @@ const PROJECT_ACTIONS: ActionCase[] = [
     run: () => withSelected([FX.a, FX.b], 2, () => st().setCommon('top', true)),
   },
   {
+    action: 'setCommonBand',
+    fixture: 'project',
+    run: () =>
+      withSelected([FX.a, FX.b], 2, () => {
+        st().setCommon('top', true);
+        st().setCommonBand(st().project!.common![0].id, { kind: 'abs', thickness: 2, width: 22 });
+      }),
+  },
+  {
     action: 'setShared',
     fixture: 'project',
     run: () => withSelected([FX.c, FX.d], 2, () => st().setShared(true)),

@@ -3,6 +3,7 @@
  * design, whether it came from the catalog or was built by hand. Thresholds are typical values the user can change
  * (`design.settings.rules`); every rule is a warning or a hardware reminder, never an error.
  */
+import { offFloor } from './mount';
 import type { DiagnosticCode } from './diagnosticCodes';
 import { t, tr } from '@furniture-builder/i18n';
 import type {
@@ -152,7 +153,7 @@ const rules: Rule[] = [
     check: (d, model) => {
       const out = none();
       const p = d.product;
-      const tall = (p.kind === 'cabinet' || p.kind === 'corner') && p.params.mount !== 'wall';
+      const tall = (p.kind === 'cabinet' || p.kind === 'corner') && !offFloor(p.params.mount);
       if (tall && model.bounds.h > ANTI_TIP_HEIGHT) {
         // Open both sides (ADR-292): a free-standing piece has no wall behind it; it is fixed to the floor or ceiling.
         const free = p.kind === 'cabinet' && p.params.twoFaced === true;

@@ -12,7 +12,7 @@ import {
   roleName,
   type MaterialRole,
 } from '@furniture-builder/core/finish';
-import { commonPanelCheck } from '@furniture-builder/core/common';
+import { commonPanelCheck, withCommonBand } from '@furniture-builder/core/common';
 import { sharedSideCheck } from '@furniture-builder/core/shared';
 import {
   connect,
@@ -53,6 +53,7 @@ type RunActions = Pick<
   | 'setRunSettings'
   | 'applyMaterial'
   | 'setCommon'
+  | 'setCommonBand'
   | 'setShared'
   | 'fillRoom'
   | 'setConnected'
@@ -222,7 +223,9 @@ export function runActions(h: StoreHelpers): RunActions {
       if (on) {
         const plan = commonPanelCheck(p, ids, kind);
         if (plan.reason) return plan.reason;
-        common = [...others, { id: newId(), kind, itemIds: plan.ids }];
+        // A panel linked again keeps its own band (ADR-329).
+        const band = p.common?.find((c) => !others.includes(c) && c.band)?.band;
+        common = [...others, { id: newId(), kind, itemIds: plan.ids, ...(band ? { band } : {}) }];
       }
       const { common: _was, ...rest } = p;
       void _was;
@@ -231,6 +234,10 @@ export function runActions(h: StoreHelpers): RunActions {
         kind === 'top' ? t('Common top') : t('Common bottom'),
       );
       return '';
+    },
+    setCommonBand: (commonId, band) => {
+      const p = get().project;
+      if (p) commitProject(withCommonBand(p, commonId, band), t('Edge band'));
     },
     setShared: (on) => {
       const p = get().project;

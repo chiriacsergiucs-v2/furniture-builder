@@ -5,6 +5,7 @@
  * The outside width (or height) of the two together stays the original's: the spaces next to the cut give up the
  * extra board between them. Anything that cannot be split cleanly is refused with the reasons, never guessed.
  */
+import { offFloor } from './mount';
 import { t as tx } from '@furniture-builder/i18n';
 import { buildModel } from './build';
 import { newId, SCHEMA_VERSION } from './design';
@@ -181,7 +182,7 @@ export function splitItem(
     delete secondParams.railDepth;
     firstParams.plinthHeight = 0;
     if (firstParams.bottom === 'none') firstParams.bottom = 'between';
-    if (p.mount === 'wall') firstParams.mountHeight = (p.mountHeight ?? 0) + lower;
+    if (offFloor(p.mount)) firstParams.mountHeight = (p.mountHeight ?? 0) + lower;
   }
   const firstDesign = newDesign(item.design, firstParams, 'A');
   const secondDesign = newDesign(item.design, secondParams, 'B');

@@ -93,6 +93,7 @@ const TO_CHOOSE = new Set([
   'infill-fixing',
   'sliding-track',
   'wall-hanging',
+  'wall-cover-fixing',
 ]);
 
 const r2 = (v: number) => Math.round(v * 100) / 100;

@@ -339,7 +339,12 @@ export function remapJoined(
   return {
     hobs: remapCutouts(from.hobs, ids),
     common: (from.common ?? [])
-      .map((c) => ({ id: newId(), kind: c.kind, itemIds: map(c.itemIds) }))
+      .map((c) => ({
+        id: newId(),
+        kind: c.kind,
+        itemIds: map(c.itemIds),
+        ...(c.band ? { band: c.band } : {}),
+      }))
       .filter((c) => c.itemIds.length >= 2),
     sharedSides: (from.sharedSides ?? [])
       .map((s) => ({ id: newId(), itemIds: map(s.itemIds) }))

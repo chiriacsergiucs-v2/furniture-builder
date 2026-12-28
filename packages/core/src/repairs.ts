@@ -27,7 +27,7 @@ import { refreshRunParts } from './projectProfiles';
 import { requestKey, type Project, type ProjectItem, type RunRequest } from './projectDoc';
 import { frontBoardOf, type PlacedPiece } from './projectPlace';
 import { boxesOverlap, boxInside, movesInside, ROOM_FIT_CODES } from './room';
-import { sizeOn, startOn } from './geometry';
+import { enclosing, sizeOn, startOn } from './geometry';
 import type { Box, Diagnostic, Mm } from './types';
 
 export interface Repair {
@@ -403,7 +403,8 @@ function candidates(project: Project, pm: ProjectModel, d: Diagnostic): Candidat
     if (!other || !door || !c) return [];
     // A single door may swing the other way instead (G-436); offered only if that swing clears.
     if (c.arc) out.push(hingeCandidate(project, door, c.panelId));
-    const f = door.facing.axis,
+    const way = c.facing ?? door.facing;
+    const f = way.axis,
       across = f === 'x' ? 'z' : 'x';
     // The neighbour moves out of the space the front needs: away from it, or sideways.
     out.push(
@@ -411,13 +412,13 @@ function candidates(project: Project, pm: ProjectModel, d: Diagnostic): Candidat
         project,
         other,
         f,
-        clearShifts(other.bounds, c.box, f)[door.facing.sign > 0 ? 0 : 1],
+        clearShifts(other.bounds, enclosing(c.box), f)[way.sign > 0 ? 0 : 1],
       ),
     );
-    for (const s of clearShifts(other.bounds, c.box, across))
+    for (const s of clearShifts(other.bounds, enclosing(c.box), across))
       out.push(moveCandidate(project, other, across, s));
     // Or the door's piece moves along its wall, and a filler closes the gap.
-    for (const s of clearShifts(c.box, other.bounds, across)) {
+    for (const s of clearShifts(enclosing(c.box), other.bounds, across)) {
       const fc = fillerCandidate(project, door, other, s);
       if (fc) out.push(fc);
     }

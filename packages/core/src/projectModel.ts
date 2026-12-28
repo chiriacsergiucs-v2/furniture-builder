@@ -727,14 +727,16 @@ function openingChecks(
       ];
       if (!hits.length) continue;
       const near = hits.reduce((a, b) =>
-        freeBefore(c, pc.facing, b.box) < freeBefore(c, pc.facing, a.box) ? b : a,
+        freeBefore(c, c.facing ?? pc.facing, b.box) < freeBefore(c, c.facing ?? pc.facing, a.box)
+          ? b
+          : a,
       );
       blocked.push({ itemId: pc.item.id, box: c.box });
       // At an angle (ADR-205) the space missing is how far the two turned boxes go into each other.
       const turned = !!c.box.yaw || !!near.exact.yaw;
       const free = turned
         ? Math.max(0, c.need - Math.max(1, penetration(c.box, near.exact)))
-        : freeBefore(c, pc.facing, near.box);
+        : freeBefore(c, c.facing ?? pc.facing, near.box);
       diagnostics.push({
         severity: 'warning',
         code: 'opening-blocked',

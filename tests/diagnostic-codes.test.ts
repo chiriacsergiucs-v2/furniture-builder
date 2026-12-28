@@ -77,6 +77,7 @@ const sites: Site[] = sources
  * a different problem gets its own code instead.
  */
 const SAME_PROBLEM: Record<string, [number, string]> = {
+  'under-drawers': [2, 'the drawers do not fit: said under a table top and under bed side rails'],
   'back-height': [2, 'the seat is too high for the back, said for a sofa and for a bought base'],
   'band-narrow': [2, 'the edge band is narrower than the board, on a piece and on a run part'],
   'connection-broken': [2, 'a connection no longer joins, to a wall or to a piece'],

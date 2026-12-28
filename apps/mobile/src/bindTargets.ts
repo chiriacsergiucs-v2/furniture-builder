@@ -1,5 +1,6 @@
 // ADR-166, ADR-210: the fields of a piece a variable can drive: its sizes, mount height, and every fixed size of a
 // split. Pure.
+import { offFloor } from '@furniture-builder/core/mount';
 import { findInProduct, productRoots } from '@furniture-builder/core/design';
 import { sizeFields } from '@furniture-builder/core/pieceSize';
 import type { Design, Space } from '@furniture-builder/core/types';
@@ -17,7 +18,7 @@ export function designTargets(d: Design): string[] {
   const p = d.product;
   return [
     ...sizeFields(p).map((f) => f.key),
-    ...((p.kind === 'cabinet' || p.kind === 'corner') && p.params.mount === 'wall'
+    ...((p.kind === 'cabinet' || p.kind === 'corner') && offFloor(p.params.mount)
       ? ['mountHeight']
       : []),
     ...productRoots(p).reduce<string[]>((all, r) => splits(r.root, all), []),

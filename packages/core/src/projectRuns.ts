@@ -3,6 +3,7 @@ import { facesPlusX } from './projectWorktops';
 import { trimSection, worktopEdgeOf, worktopFront } from './projectProfiles';
 import { touchSideBySide } from './compat';
 import { swapXZ } from './geometry';
+import { SCHEMA_VERSION } from './design';
 import { meetInCorner, type Connection } from './connections';
 import type {
   Axis,
@@ -362,14 +363,16 @@ function withHandle(d: Design, h: Handle): Design {
     return !inside && (next.front || next.kind === 'drawers') ? { ...next, handle: h } : next;
   };
   const p = d.product;
+  // A handle depth (ADR-330) is a schemaVersion 21 field.
+  const base = h.depth ? { ...d, schemaVersion: SCHEMA_VERSION as Design['schemaVersion'] } : d;
   if (p.kind === 'cabinet')
     return {
-      ...d,
+      ...base,
       product: { ...p, params: { ...p.params, interior: fix(p.params.interior, false) } },
     };
   if (p.kind === 'corner')
     return {
-      ...d,
+      ...base,
       product: {
         ...p,
         params: {

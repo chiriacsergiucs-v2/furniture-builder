@@ -15,3 +15,6 @@ export const MAX_DRAWERS = 10;
 
 /** The spacing of shelf pin holes in a row, mm. */
 export const PIN_PITCH = 32;
+
+/** Largest handle depth accepted (ADR-330): an input bound, not a property of any handle. */
+export const HANDLE_DEPTH_MAX = 500;

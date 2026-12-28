@@ -84,11 +84,11 @@ plinth, 560 deep; wall units 320 deep; width grid 150 · 200 · 300 · 400 · 45
 
 | Family | Rooms | Root · support | Default size | Structure | Configurations | Variants (≤ 5) |
 |---|---|---|---|---|---|---|
-| Bed | bedroom | frame · ✅ ready | 1670 × 1000 × 2056 | Headboard and footboard carry two side rails; slats on ledgers; a centre rail on legs from 1400 mm wide. | Mattress size (typical sizes, check yours); Slat width and gap; Headboard, footboard; Drawers under | Platform with slats **C** [root:frame] · Headboard + footboard **C** [root:frame] · 2 drawers under **C** [root:frame, frame:under-storage] ⏳ |
+| Bed | bedroom | frame · ✅ ready | 1670 × 1000 × 2056 | Headboard and footboard carry two side rails; slats on ledgers; a centre rail on legs from 1400 mm wide. | Mattress size (typical sizes, check yours); Slat width and gap; Headboard, footboard; Drawers under | Platform with slats **C** [root:frame] · Headboard + footboard **C** [root:frame] · 2 drawers under **C** [root:frame] |
 | Daybed | living, bedroom | frame · ✅ ready | 963 × 800 × 2056 | Single bed with ends and a back panel along one side, so it sits like a sofa. | Single mattress; Back and end heights; Trundle | Three-sided **C** [root:frame] · With trundle drawer **C** [root:frame, frame:under-storage] ⏳ |
 | Futon | living, bedroom, office | frame · ✅ ready | 1470 × 600 × 2056 | Low slatted deck on a frame; the fold mechanism is bought. | Mattress size; Fold mechanism | Bi-fold frame **C** [root:frame, hardware:user] |
 | Bunk bed | kids, bedroom | frame · 🛡 waits for safety values | — | Two decks between tall ends, guard rails all round the top deck, a ladder. | Tier gap; Ladder side; Guard rail height; Trundle | Standard **C** [root:frame, safety:user-confirmed] ⏳ · With trundle **C** [root:frame, frame:under-storage, safety:user-confirmed] ⏳ |
 | Cradle | bedroom, kids | frame · 🛡 waits for safety values | — | Small bed with tall ends and closed sides on a fixed stand. | Mattress size; Side height | Fixed stand **C** [root:frame, safety:user-confirmed] ⏳ |
 
-**Totals:** 45 families, 161 variants; 97 interior-only, 151 can be inserted today, 10 wait (⏳) for a construction or for safety values.
+**Totals:** 45 families, 161 variants; 97 interior-only, 152 can be inserted today, 9 wait (⏳) for a construction or for safety values.
 <!-- catalog:end -->

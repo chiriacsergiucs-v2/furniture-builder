@@ -2,6 +2,7 @@
  * Wall-hung pieces on a rail (ADR-318): marking a cabinet or corner unit as hung on the wall also sets its back in by
  * the project's rail gap, so the rail and its brackets fit behind it. Pure; never changes its input.
  */
+import { offFloor } from './mount';
 import { t } from '@furniture-builder/i18n';
 import { fitToBack, hasRearInfill } from './infill';
 import { DEFAULT_MOUNT_HEIGHT, SCHEMA_VERSION } from './design';
@@ -55,7 +56,7 @@ export function withFloorStanding(d: Design): Design {
 function placedFor(pl: Placement | undefined, d: Design): Placement | undefined {
   const p = d.product;
   if (pl?.kind === 'above' || (p.kind !== 'cabinet' && p.kind !== 'corner')) return pl;
-  if (p.params.mount === 'wall') {
+  if (offFloor(p.params.mount)) {
     // Already on the wall: its height is the user's, kept.
     return pl?.kind === 'wall'
       ? pl

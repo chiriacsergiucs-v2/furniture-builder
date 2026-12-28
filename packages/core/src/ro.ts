@@ -320,6 +320,13 @@ export function hardwareRo(h: Pick<HardwareItem, 'kind' | 'label' | 'note'>): {
         item: pt('Agățători de perete pentru corpul de colț: la alegerea dvs.'),
         note: pt('alegeți agățătorile, câte și unde, după fișa tehnică și tipul peretelui'),
       };
+    case 'wall-cover-fixing':
+      return {
+        item: pt('Ancorare prin placarea peretelui: la alegere'),
+        note: pt(
+          'alegeți prinderile, câte și unde, după placare și peretele din spate (orientativ)',
+        ),
+      };
     case 'corner-hinge':
       return {
         item: pt('Set balama de colț (leagă cele două uși)'),

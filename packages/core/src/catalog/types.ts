@@ -88,7 +88,7 @@ export const CAPABILITY_WAITS: Partial<Record<Capability, string>> = {
   'front:lid': 'needs a lid hinged on the top (not built yet)',
   'frame:arms': 'needs arm rests on the frame root (not built yet)',
   'frame:modules': 'needs sofa modules joined into one piece (not built yet)',
-  'frame:under-storage': 'needs drawers built into a frame (not built yet)',
+  'frame:under-storage': 'needs a trundle under the frame (not built yet)',
   'safety:user-confirmed':
     'covered by safety standards: switch on "I check safety-regulated items myself" in the Catalog to use it',
 };

@@ -686,7 +686,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-332: No turn gizmo in 3D
 
-- Status: Open
+- Status: ADR-332
 - Origin: ADR-169, 2026-11-04; agent scoped it out
 - Missing: Turning by dragging exists on the plan only; 3D Move mode turns by quarter-turn buttons (ADR-093).
 - Request: “Free-angle turn handle” (user 2026-11-04)
@@ -1292,7 +1292,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-612: Door swing check: handle depth and the diagonal corner door
 
-- Status: Open
+- Status: ADR-330
 - Origin: G-011 remainder (N421), 2026-11-27
 - Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); the diagonal corner door still uses the stricter box. Angled pieces use their arcs since N650.
 - Request: Opening clearance for doors, drawers, flaps
@@ -1316,7 +1316,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-621: Drawers built into a frame
 
-- Status: Open
+- Status: ADR-331
 - Origin: G-615 re-check of N28 (N448), 2026-11-27
 - Missing: The catalog's bed item 2 drawers under requires frame:under-storage, which no product provides, so it cannot be made (packages/core/src/catalog/furniture.ts:947); ADR-038 lists it as not built
 - Request: Frame root with drawers under a bed or in a table (N28, ADR-038)
@@ -1392,10 +1392,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-309, N460, 2026-11-29
-- Missing: ADR-309 builds move, turn and scale of a picked node and a download of a new .glb; N539 (2026-12-09) adds delete, hide and recolour; N546 (2026-12-09) adds replace with a panel. Not built: store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
+- Missing: Delete, hide, recolour (N539) and replace with a panel (N546) are built. Not built: store the edited model on the device (Dexie version), link an edited model to a room, edit instanced or skinned meshes.
 - Request: Can the 3d editor edit directly in gbl?
-- Questions: Which of delete/hide and recolour comes first? Should an edited model be stored and reused for a room?
-- Suggested pick: Delete or hide a mesh next (clears clutter from CAD scenes), then recolour; store and room link only on request (needs an ADR and a Dexie version).
+- Questions: Should an edited model be stored and reused for a room?
+- Suggested pick: Store and room link only on request (needs an ADR and a Dexie version).
 - Work: Medium
 - Impact: Medium
 - Necessity: Low-medium
@@ -1414,7 +1414,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-718: Common top/bottom cannot take its own edge band
 
-- Status: Open
+- Status: ADR-329
 - Origin: Project-file review session 2026-12-15 (mobila living)
 - Missing: A common top or bottom (ADR-165) takes only its board's band; commonPanels copies no per-part band (packages/core/src/common.ts:370-380), so a 2 mm band on its exposed front edge and end cannot be stored.
 - Request: Update banded edges to have all banded as required
@@ -1438,7 +1438,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-722: Applied back cannot be cut larger than the carcass
 
-- Status: Open
+- Status: ADR-327
 - Origin: Living project-file review 2026-12-16 (v12 order)
 - Missing: An applied (nailed-on) back is always cut to the carcass width and height; there is no oversize, so the original orders' backs at body width + 2 mm (1060 for 1058, 570 for 568) must be edited by hand in the order file.
 - Request: User 2026-12-16: 'Update the pfl backs to match', picked 'All nailed-on, body +2 mm'.
@@ -1450,7 +1450,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 ### G-723: No mount for a wall unit anchored through a wall cover
 
-- Status: Open
+- Status: ADR-328
 - Origin: Living project-file review 2026-12-16 (v14)
 - Missing: A cabinet off the floor either hangs on brackets and a rail (mount wall, both scheduled as hardware) or stands; a unit fixed through a wall cover has no mount, so it keeps the placement-not-hung warning and no fixing line in the hardware.
 - Request: User 2026-12-16: 'Also remove the rails and brackets from the hardware, mounting will be done via wall cover anchoring'.
@@ -1623,10 +1623,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-326 (N646)
-- Missing: a run on a device or emulator of anything since N650, including the 3D view, sheet layouts, share codes, import of projects, templates and library rows, and divider dragging (built in N652, covered by unit tests only). Needs an Android device or emulator: ask for a `native.yml` run and open the APK. Unbuilt inventory rows have their own gaps (G-769 to G-772)
+- Missing: A run on a physical device. `native.yml` passed on a branch, emulator steps included (https://github.com/chiriacsergiucs-v2/furniture-builder/actions/runs/52370208696); its one flow (open a design, change drawers and width, restart, cut list) does not use the 3D view, sheet layouts, share codes, import of projects, templates and library rows, or divider dragging (N652, unit tests only). Unbuilt inventory rows have their own gaps (G-769 to G-772)
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
-- Suggested pick: Device run first
+- Suggested pick: Physical device run first
 - Work: High
 - Impact: High
 - Necessity: Medium
@@ -1721,3 +1721,48 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
+
+### G-777: Back oversize: corner units and shaped-back templates
+
+- Status: Open
+- Origin: ADR-327, 2026-12-28; agent scoped it out
+- Missing: On a back cut around pipes the printed cut template keeps the carcass outline while the cut list states the larger blank (corner units have the oversize since N672)
+- Request: Not a quote: G-722 asked for the oversize on the cabinet
+- Questions: How should the template of a shaped back grow?
+- Suggested pick: Grow the template with the blank (estimate: effort +4%, value +2%)
+
+### G-778: Wizard has no wall-cover anchoring choice
+
+- Status: Open
+- Origin: ADR-328, 2026-12-28; agent scoped it out
+- Missing: The new-piece wizard offers plinth, floor or wall-hung only; a unit anchored to a wall cover is chosen afterwards under Stands on
+- Request: Not a quote: G-723 asked for the mount
+- Questions: Should the wizard offer it too?
+- Suggested pick: Add it as a fourth base choice when asked (estimate: effort +2%, value +2%)
+
+### G-779: Handle depth: run handles, drawers and flaps
+
+- Status: Open
+- Origin: ADR-330, 2026-12-28; agent scoped it out
+- Missing: Run handles carry no depth, and drawer travel and flaps do not count a handle depth
+- Request: Not a quote: found while building
+- Questions: Should a run handle have a depth, and should drawers and flaps count it?
+- Suggested pick: Add it when asked (estimate: effort +3%, value +2%)
+
+### G-780: Frame drawers: handles, other frames and trundles
+
+- Status: Open
+- Origin: ADR-331, 2026-12-28; agent scoped it out
+- Missing: Drawers held by a frame have no handle setting; only bed and table take them; the trundle variants stay greyed; the generic mirror of an L-corner wing does not flip handle holes
+- Request: Not a quote: found while building
+- Questions: Handles for frame drawers, and which other frames?
+- Suggested pick: Add a handle choice for the unit when asked (estimate: effort +4%, value +3%)
+
+### G-781: Turn ring for groups and models
+
+- Status: Open
+- Origin: ADR-332, 2026-12-28; agent scoped it out
+- Missing: The 3D turn ring is not shown for a group, several pieces or a display-only model
+- Request: Not a quote: found while building
+- Questions: Should the ring turn a group about its centre?
+- Suggested pick: Leave it until asked (estimate: effort +4%, value +2%)

@@ -14,7 +14,7 @@ import {
   nameProblem,
 } from './variables';
 import { bandProblems, productRefProblems } from './materials';
-import { leftoverListProblem, validateDesign, validPer } from './design';
+import { leftoverListProblem, validateDesign, validPer, validHandleDepth } from './design';
 import {} from './outline';
 import { validateModelItems } from './model3d';
 import { planPictureProblems } from './planPicture';
@@ -35,9 +35,11 @@ import {
   FOLLOW_UPS_SINCE,
   OWNED_SINCE,
   GROUPS_SINCE,
+  HANDLE_DEPTH_SINCE,
   KITCHEN_SINCE,
   LEFTOVERS_SINCE,
   RAIL_GAP_SINCE,
+  COMMON_BAND_SINCE,
   LINKS_SINCE,
   LOCKS_SINCE,
   MAX_LEFTOVER_BOARDS,
@@ -100,6 +102,10 @@ const validBoard = (m: unknown) =>
   (m.band === undefined || bandProblems(m.band).length === 0) &&
   (m.frontBand === undefined || bandProblems(m.frontBand).length === 0);
 
+/** A handle depth (ADR-330): the piece's own bound, from the project version that holds it. */
+const projectHandleDepth = (v: unknown, version: number) =>
+  v === undefined || (version >= HANDLE_DEPTH_SINCE && validHandleDepth(v));
+
 /** Project-wide settings (ADR-124): each one optional, each one checked; `version` is the project's schemaVersion. */
 function validateSettings(s: unknown, version: number): string[] {
   if (!isObj(s)) return [t('Invalid project settings')];
@@ -114,7 +120,8 @@ function validateSettings(s: unknown, version: number): string[] {
       isObj(h) &&
       ['bar', 'knob', 'push'].includes(h.kind as string) &&
       (h.holeSpacing === undefined || isInt(h.holeSpacing, 1)) &&
-      (h.position === undefined || ['top', 'centre', 'bottom'].includes(h.position as string))
+      (h.position === undefined || ['top', 'centre', 'bottom'].includes(h.position as string)) &&
+      projectHandleDepth(h.depth, version)
     )
   )
     errs.push(t('Invalid project handle'));
@@ -553,6 +560,13 @@ export function validateProject(p: unknown): string[] {
           errs.push(t('Invalid common top or bottom'));
           continue;
         }
+        if (c.band !== undefined) {
+          if ((p.schemaVersion as number) < COMMON_BAND_SINCE)
+            errs.push(
+              t('A common panel band needs project schemaVersion {v}', { v: COMMON_BAND_SINCE }),
+            );
+          if (bandProblems(c.band).length) errs.push(t('Invalid common top or bottom'));
+        }
         seen.add(c.id);
         for (const x of c.itemIds) inKind[c.kind as 'top' | 'bottom'].add(x as string);
       }
@@ -652,7 +666,8 @@ export function validateProject(p: unknown): string[] {
             (rh.height !== undefined && !(isInt(rh.height, 1) && (rh.height as number) <= 3000)) ||
             !isObj(h) ||
             !['bar', 'knob', 'push'].includes(h.kind as string) ||
-            (h.holeSpacing !== undefined && !BAR_SPACINGS.includes(h.holeSpacing as number))
+            (h.holeSpacing !== undefined && !BAR_SPACINGS.includes(h.holeSpacing as number)) ||
+            !projectHandleDepth(h.depth, p.schemaVersion as number)
           )
             errs.push(t('Invalid run handle'));
         }

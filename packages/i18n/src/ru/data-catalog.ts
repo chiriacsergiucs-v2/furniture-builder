@@ -255,6 +255,7 @@ export const data_catalog: Record<string, string> = {
   'Drawers in the frame': 'Ящики в каркасе',
   'Drawers on the right': 'Ящики справа',
   'Drawers under': 'Ящики внизу',
+  'Bed with drawers': 'Кровать с ящиками',
   Dresser: 'Широкий комод',
   'Dresser 2 × 3': 'Широкий комод 2 × 3',
   'Dresser 2 × 4': 'Широкий комод 2 × 4',
@@ -707,8 +708,8 @@ export const data_catalog: Record<string, string> = {
     'нужны скошенные или фигурные детали (пока не сделано)',
   'needs arm rests on the frame root (not built yet)':
     'нужны подлокотники на каркасе (пока не сделано)',
-  'needs drawers built into a frame (not built yet)':
-    'нужны ящики, встроенные в каркас (пока не сделано)',
+  'needs a trundle under the frame (not built yet)':
+    'нужна выкатная кровать под каркасом (пока не сделано)',
   'needs sofa modules joined into one piece (not built yet)':
     'нужны модули дивана, соединённые в одно изделие (пока не сделано)',
   noptiera: 'прикроватная тумба',

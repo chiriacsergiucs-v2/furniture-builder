@@ -1,4 +1,7 @@
 import type { DiagnosticCode } from './diagnosticCodes';
+import { offFloor } from './mount';
+import { wallCoverFixing } from './wallCover';
+import { BACK_OVERSIZE_MAX } from './backOversize';
 import { MAX_DRAWERS, MAX_SHELVES, PIN_PITCH } from './limits';
 import { t as tx, tr } from '@furniture-builder/i18n';
 import { box, distribute, equalParts, halfHi, halfLo } from './geometry';
@@ -164,6 +167,10 @@ export function attachHandle(
   defaultPos?: HandlePosition,
 ): void {
   if (!h || h.kind === 'push') return;
+  // Set with the holes below; a bar that does not fit returns before it and has no handle on the part.
+  const stands = () => {
+    if (h.depth) panel.handleDepth = h.depth;
+  };
   const pos = h.position ?? defaultPos ?? (kind === 'drawer' ? 'top' : 'centre');
   const inset = kind === 'drawer' ? 40 : 100;
   // A run handle's line (ADR-125), where it crosses this front at least 20 mm from its edges.
@@ -180,6 +187,7 @@ export function attachHandle(
     kind === 'drawer' ? lo(w) : openEdge === 'left' ? Math.min(40, lo(w)) : w - Math.min(40, lo(w));
   if (h.kind === 'knob') {
     panel.handleHoles = { at: [[uc, vc]], diameter: 5 };
+    stands();
     return;
   }
   const S = h.holeSpacing ?? 128;
@@ -222,6 +230,7 @@ export function attachHandle(
           ],
     diameter: 5,
   };
+  stands();
 }
 
 /** The schedule line for the handles (or push latches) of `fronts` fronts; null for none. */
@@ -384,7 +393,8 @@ export function buildCabinet(
 
   const { width: W, height: H, depth: D } = p;
   const wall = p.mount === 'wall';
-  const ph = wall ? 0 : p.plinthHeight;
+  const raised = offFloor(p.mount);
+  const ph = raised ? 0 : p.plinthHeight;
   const t = body.thickness,
     bt = backM.thickness,
     tf = front.thickness,
@@ -515,7 +525,7 @@ export function buildCabinet(
         );
     }
   if (noBottom) {
-    if (!wall)
+    if (!raised)
       warn(
         'no-bottom',
         tx(
@@ -541,6 +551,17 @@ export function buildCabinet(
   let openZ = z0;
   if (p.back === 'applied') {
     add(pid, 'back', 'Back', backM.id, box(0, ph, 0, W, H - ph, bt), 'z', 'y', []);
+    // Cut larger than the carcass (ADR-327): the drawn panel keeps the carcass size, so nothing collides.
+    const more = p.backOversize ?? 0;
+    if (!Number.isInteger(more) || more < 0 || more > BACK_OVERSIZE_MAX)
+      err(
+        'back-oversize',
+        tx('The back oversize must be a whole number of mm from 0 to {n}.', {
+          n: BACK_OVERSIZE_MAX,
+        }),
+        pid,
+      );
+    else if (more) out.panels[out.panels.length - 1].oversize = more;
   } else if (p.back === 'inset') {
     if (p.backInset < 0 || p.backInset + bt > D - 2 * t)
       err('back-inset', tx('Back inset does not fit in the carcass depth.'), pid);
@@ -581,6 +602,9 @@ export function buildCabinet(
         pid,
       );
   }
+
+  // Anchored to a wall cover (ADR-328): no brackets, no rail.
+  if (p.mount === 'wall-fixed') hw(wallCoverFixing(pid));
 
   const adjustable: { spaceId: string; op: Box; shelfDepth: Mm; shelves: number }[] = [];
   const style = p.frontStyle ?? 'overlay';

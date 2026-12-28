@@ -59,6 +59,7 @@ import { useMoveAlone } from '../store/useMoveAlone';
 import { SELECT } from './panelResources';
 import { SNAP_RANGE } from '@furniture-builder/core/snap';
 import { S, useMoveMode } from './pieceDrag';
+import { TurnRing } from './turnRing';
 import { ExplodedWhy } from './ExplodedWhy';
 import { ARBridge, useARState } from './AR';
 import { BoardButtons } from './boardView';
@@ -68,6 +69,7 @@ import type { V3 } from '@furniture-builder/core/shape';
 /**
  * Non-authoritative preview: renders the model's panels exactly as built, never edits them.
  * A tap selects the whole piece, then one level smaller per tap at the hit point (ADR-083).
+ * The ring turn gizmo in Move mode (ADR-332) turns the selected piece, as the Plan's handle does.
  * One exception (ADR-093): in a project, the Move button lets a piece be dragged across the floor and the turn
  * buttons or R / Shift+R turn it; both go through the same store actions as the Plan.
  */
@@ -417,6 +419,7 @@ export default function Viewer3D({
           <CatalogDrop snapOn={snapOn} />
         )}
         {moving && turnId && <HeightHandle id={turnId} />}
+        {moving && turnId && <TurnRing id={turnId} />}
         {view.mode === 'project' && zonesOn && !exploded && !rendering && <ZoneBoxes />}
         {view.mode === 'project' && !exploded && !rendering && !preview && <ProblemBoxes />}
         {showLocks && <LockAnchors pieces={locked} badges={lockBadges} />}
