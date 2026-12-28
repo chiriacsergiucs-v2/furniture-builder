@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 // The lazy glue (src/persist/gltfRoom.ts) with the file reader stood in: hidden meshes are skipped, instanced meshes
-// are refused with a problem, the frame decides whether wall pictures are offered, and drawing without WebGL says so.
+// are expanded within the limits, skinned ones refused, the frame decides whether wall pictures are offered, and drawing without WebGL says so.
 import {
   BoxGeometry,
   BufferGeometry,
   BufferAttribute,
   Group,
   InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
+  SkinnedMesh,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { validateRoom } from '@furniture-builder/core/room';
@@ -99,16 +101,40 @@ describe('room scan glue', () => {
     });
   });
 
-  it('refuses an instanced mesh with its own problem', async () => {
+  it('reads each instance of an instanced mesh as its own mesh', async () => {
     const root = new Group();
-    root.add(new Mesh(geo(RECT, 0, 2.5), mat));
-    root.add(new InstancedMesh(geo(RECT, 0, 1), mat, 2));
+    const walls = new InstancedMesh(geo(RECT, 0, 2.5), mat, 1);
+    // The one instance stands 1 m along x: the room comes out where the instance is, not where the mesh is.
+    walls.setMatrixAt(0, new Matrix4().makeTranslation(1, 0, 0));
+    root.add(walls);
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.room.height).toBe(2500);
+  });
+
+  it('refuses instances that add up to more triangles than the limit', async () => {
+    const root = new Group();
+    root.add(new InstancedMesh(geo(RECT, 0, 2.5), mat, 100_000));
     scene.current = root;
     const { scanToRoom } = await import('../src/persist/gltfRoom');
     const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    expect(r.problems.join(' ')).toMatch(/instanced or skinned/);
+    expect(r.problems.join(' ')).toMatch(/triangles/);
+  });
+
+  it('refuses a skinned mesh with its own problem', async () => {
+    const root = new Group();
+    root.add(new SkinnedMesh(geo(RECT, 0, 1), mat));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.problems.join(' ')).toMatch(/skinned/);
   });
 
   // A CAD-made room (user 2026-11-29): separate wall boxes with one side open, boards for a floor and furniture at table
