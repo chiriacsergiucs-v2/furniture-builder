@@ -1,6 +1,7 @@
 // The screens behind the More tab (ADR-326). One entry per place; each screen is loaded when first opened.
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import type { Design } from '@furniture-builder/core/types';
+import { t } from '@furniture-builder/i18n';
 
 export type PlaceProps = {
   /** The open piece. */
@@ -20,4 +21,7 @@ export type Place = {
   Screen: ComponentType<PlaceProps>;
 };
 
-export const PLACES: Place[] = [];
+export const PLACES: Place[] = [
+  { id: 'wizard', title: () => t('New piece'), Screen: lazy(() => import('./Wizard')) },
+  { id: 'catalog', title: () => t('Catalog'), Screen: lazy(() => import('./CatalogScreen')) },
+];

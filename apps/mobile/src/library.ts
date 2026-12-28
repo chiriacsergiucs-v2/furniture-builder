@@ -1,10 +1,11 @@
 // ADR-326: what is saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this app
 // cannot read is counted and left as it is, never deleted (ADR-012). Deleting moves the row to Recently deleted, as in
 // the web app (ADR-305). No screen code and no phone module, so the root tests can cover it; `device.ts` opens it.
-import { decodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
+import { decodeRow, encodeRow, purgeDue, type BackupTable } from '@furniture-builder/core/backup';
 import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
+import { validateDecor, type Decor } from '@furniture-builder/core/materials';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { validateProject } from '@furniture-builder/core/projectValidate';
 import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
@@ -52,7 +53,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS designs (id TEXT PRIMARY KEY, doc TEXT NOT NULL, updated TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS recently_deleted (id TEXT PRIMARY KEY, name TEXT NOT NULL, deleted TEXT NOT NULL, doc TEXT NOT NULL, updated TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
-  // What a web backup holds besides pieces: rows are only added.
+  // What a web backup holds besides pieces. Only a readable template row is ever changed or removed (own templates).
   'CREATE TABLE IF NOT EXISTS backup_items (tbl TEXT NOT NULL, key TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY (tbl, key))',
 ];
 
@@ -111,7 +112,7 @@ export function createLibrary(open: () => Db) {
       table,
     );
 
-  /** The imported projects and templates, read once: only `add` changes them. */
+  /** The imported projects and templates, read once, until a write changes them. */
   let imported: { projects: ListedProject[]; templates: LocalTemplate[] } | undefined;
   const readImported = () =>
     (imported ??= {
@@ -122,6 +123,17 @@ export function createLibrary(open: () => Db) {
         ),
       templates: docs('templates').flatMap((r) => readTemplate(r.doc) ?? []),
     });
+
+  /** A template row may be written over or removed only when it is absent or readable (ADR-012). */
+  function mayChange(id: string): boolean {
+    return database()
+      .getAllSync<{ doc: string }>(
+        'SELECT doc FROM backup_items WHERE tbl = ? AND key = ?',
+        'templates',
+        id,
+      )
+      .every((r) => readTemplate(r.doc) !== undefined);
+  }
 
   /** Edits the database has not taken yet. They stay in memory and are written again with the next save. */
   const unsaved = new Map<string, Design>();
@@ -355,6 +367,81 @@ export function createLibrary(open: () => Db) {
             );
         });
         imported = undefined;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** The templates saved on this phone, made here or imported. Throws when unreadable. */
+    templates(): LocalTemplate[] {
+      return readImported().templates;
+    },
+
+    /** Add a template, or replace the readable one of its id. Stored as the web app stores it, so a backup holds it. */
+    saveTemplate(template: LocalTemplate): boolean {
+      try {
+        if (validateLocalTemplate(template).length || !mayChange(template.id)) return false;
+        const { id, updatedAt } = template;
+        database().runSync(
+          'INSERT OR REPLACE INTO backup_items (tbl, key, doc) VALUES (?, ?, ?)',
+          'templates',
+          id,
+          encodeRow({ id, updatedAt, template }),
+        );
+        imported = undefined;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** Only on the person's confirm. A row this app cannot read is kept. */
+    removeTemplate(id: string): boolean {
+      try {
+        if (!mayChange(id)) return false;
+        database().runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', 'templates', id);
+        imported = undefined;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    /** The decor list a backup brought; rows that cannot be read are left out and kept. */
+    decors(): Decor[] {
+      try {
+        return database()
+          .getAllSync<{ doc: string }>('SELECT doc FROM backup_items WHERE tbl = ?', 'decors')
+          .flatMap((r) => {
+            const row = readRow(r.doc);
+            return validateDecor(row) ? [row] : [];
+          });
+      } catch {
+        return [];
+      }
+    },
+
+    /** A device setting; undefined when not stored or unreadable. */
+    setting(key: string): string | undefined {
+      try {
+        const [row] = database().getAllSync<{ value: string }>(
+          'SELECT value FROM settings WHERE key = ?',
+          key,
+        );
+        return row?.value;
+      } catch {
+        return undefined;
+      }
+    },
+
+    saveSetting(key: string, value: string): boolean {
+      try {
+        database().runSync(
+          'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+          key,
+          value,
+        );
         return true;
       } catch {
         return false;
