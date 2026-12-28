@@ -1635,7 +1635,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: G-751
-- Missing: tools/space-picks/find-it.mjs fails 'the drawing names the shelves' at 360 and 390 px, also without the G-751 change: after the Shelves pick the figure's visible text holds only sizes; the shelves are named by the space's accessible name
+- Missing: tools/space-picks/find-it.mjs fails 'the drawing names the shelves' at 360 and 390 px, also without the G-751 change: after the Shelves pick the figure's visible text holds only sizes; the shelves are named by the space's accessible name. Check rewritten 2026-12-28 to read the space buttons' names; not run (browser scripts excluded), so open until one run passes
 - Request: Not a quote: found while fixing G-751
 - Questions: None
 - Suggested pick: None

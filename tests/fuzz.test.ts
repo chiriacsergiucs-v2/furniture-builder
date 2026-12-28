@@ -13,10 +13,12 @@ import {
   validateDesign,
   defaultDrawers,
   findSpace,
+  splitSpace,
   cornerDefaults,
   upgradeDesign,
   templates,
 } from '@furniture-builder/core/design';
+import { DEFAULT_STAGGER_WIDTHS, refreshStagger } from '@furniture-builder/core/stagger';
 import { fitToBack, hasInfill } from '@furniture-builder/core/infill';
 import { explode } from '@furniture-builder/core/explode';
 import {
@@ -1459,4 +1461,47 @@ it(
   },
   /* about 0.7 s a room on a quiet machine; generous for a loaded one */
   Math.max(120000, Math.ceil(Number(process.env.FUZZ_N ?? 3000) / 150) * 3000),
+);
+
+it(
+  'staggered rows (ADR-282): every built row fills its width exactly and no panels overlap',
+  () => {
+    const N = Math.ceil(Number(process.env.FUZZ_N ?? 3000) / 10);
+    let built = 0;
+    for (let i = 0; i < N; i++) {
+      const d = designTemplates.find((t) => t.id === 'chest')!.create();
+      if (d.product.kind !== 'cabinet') throw new Error('cabinet expected');
+      const split = splitSpace({ id: 'root', kind: 'empty' }, 'y', ri(2, 5));
+      if (split.kind !== 'split') throw new Error('split expected');
+      const rule = {
+        widths: [...DEFAULT_STAGGER_WIDTHS] as [number, number, number],
+        seed: ri(0, 1e6),
+      };
+      const raw: Design = {
+        ...d,
+        product: {
+          ...d.product,
+          params: {
+            ...d.product.params,
+            width: ri(300, 2400),
+            interior: { ...split, stagger: rule },
+          },
+        },
+      };
+      const out = refreshStagger(raw, buildModel(raw));
+      const m = buildModel(out);
+      const where = `seed ${rule.seed}, width ${out.product.kind === 'cabinet' ? out.product.params.width : 0}`;
+      if (m.diagnostics.some((x) => x.severity === 'error')) continue;
+      built++;
+      expect(validateDesign(out), where).toEqual([]);
+      for (const [a, pa] of m.panels.entries())
+        for (const pb of m.panels.slice(a + 1))
+          expect(panelsOverlap(pa, pb), `${where}: ${pa.id} × ${pb.id}`).toBe(false);
+      // A second refresh changes nothing.
+      expect(refreshStagger(out, m), where).toBe(out);
+    }
+    // Most widths take a stagger; the rest are reported as errors, never stretched.
+    expect(built).toBeGreaterThan(N / 2);
+  },
+  FUZZ_TIMEOUT,
 );
