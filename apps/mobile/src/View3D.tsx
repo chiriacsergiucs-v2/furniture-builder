@@ -33,6 +33,8 @@ import { themed } from './theme';
 /** The colour of a board whose material the design does not have. */
 const NO_MATERIAL = '#cccccc';
 const EDGE = '#3b403c';
+/** How far one press of a turn button goes, as a finger drag in screen points. */
+const STEP = 60;
 
 function geometryOf(b: Board) {
   const shape = new Shape();
@@ -172,6 +174,20 @@ export default function View3D(props: { design: Design; inside: boolean; onInsid
         {hasShapedEdge(model.panels) && (
           <Text style={styles.note}>{t('Rounded and bevelled edges are shown square.')}</Text>
         )}
+        <View style={styles.row}>
+          <Button
+            label="←"
+            name={t('Turn view left')}
+            onPress={() => setOrbit((o) => orbitBy(o, -STEP, 0))}
+          />
+          <Button
+            label="→"
+            name={t('Turn view right')}
+            onPress={() => setOrbit((o) => orbitBy(o, STEP, 0))}
+          />
+          <Button label="+" name={t('Zoom in')} onPress={() => setOrbit((o) => zoomBy(o, 1.25))} />
+          <Button label="−" name={t('Zoom out')} onPress={() => setOrbit((o) => zoomBy(o, 0.8))} />
+        </View>
         <View style={styles.row}>
           <Button label={t('Reset view')} onPress={() => setOrbit(HOME)} />
           <Button label={t('Show inside')} toggle on={inside} onPress={props.onInside} />

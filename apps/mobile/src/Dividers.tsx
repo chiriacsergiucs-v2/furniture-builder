@@ -6,6 +6,7 @@ import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { draggedSize, moveDivider, steppedSize, type Divider, type Edit } from './edit';
 import { themed } from './theme';
+import { useAnnounce } from './useAnnounce';
 
 /** The side of a divider's touch target. */
 const GRIP = 44;
@@ -88,39 +89,63 @@ export function DividerButtons(props: {
   dividers: Divider[];
   apply: (edit: Edit) => void;
 }) {
+  return props.dividers.map((d) => (
+    <DividerRow
+      key={`${d.splitId}-${d.index}`}
+      design={props.design}
+      divider={d}
+      apply={props.apply}
+    />
+  ));
+}
+
+function DividerRow({
+  design,
+  divider: d,
+  apply,
+}: {
+  design: Design;
+  divider: Divider;
+  apply: (edit: Edit) => void;
+}) {
   const styles = useStyles();
-  return props.dividers.map((d) => {
-    const values = { i: d.index + 1, n: d.count };
-    const move = (way: 1 | -1) => props.apply(moveDivider(props.design, d, steppedSize(d, way)));
-    const across = d.axis === 'x';
-    return (
-      <View key={`${d.splitId}-${d.index}`} style={styles.row}>
-        <Text style={styles.name}>
-          {across
-            ? t('Vertical divider {i} of {n}: {size} mm on its left', { ...values, size: d.size })
-            : t('Horizontal divider {i} of {n}: {size} mm above it', { ...values, size: d.size })}
-        </Text>
-        <Button
-          label={across ? '←' : '↑'}
-          name={
-            across
-              ? t('Move vertical divider {i} of {n} left', values)
-              : t('Move horizontal divider {i} of {n} up', values)
-          }
-          onPress={() => move(across ? -1 : 1)}
-        />
-        <Button
-          label={across ? '→' : '↓'}
-          name={
-            across
-              ? t('Move vertical divider {i} of {n} right', values)
-              : t('Move horizontal divider {i} of {n} down', values)
-          }
-          onPress={() => move(across ? 1 : -1)}
-        />
-      </View>
-    );
-  });
+  const [presses, setPresses] = useState(0);
+  const values = { i: d.index + 1, n: d.count };
+  const move = (way: 1 | -1) => {
+    setPresses((n) => n + 1);
+    apply(moveDivider(design, d, steppedSize(d, way)));
+  };
+  const across = d.axis === 'x';
+  const text = across
+    ? t('Vertical divider {i} of {n}: {size} mm on its left', { ...values, size: d.size })
+    : t('Horizontal divider {i} of {n}: {size} mm above it', { ...values, size: d.size });
+  // Not on first show: only what a press of these buttons changed.
+  useAnnounce(presses ? text : '', presses);
+  return (
+    <View style={styles.row}>
+      <Text accessibilityLiveRegion="polite" style={styles.name}>
+        {text}
+      </Text>
+      <Button
+        label={across ? '←' : '↑'}
+        name={
+          across
+            ? t('Move vertical divider {i} of {n} left', values)
+            : t('Move horizontal divider {i} of {n} up', values)
+        }
+        onPress={() => move(across ? -1 : 1)}
+      />
+      <Button
+        label={across ? '→' : '↓'}
+        name={
+          across
+            ? t('Move vertical divider {i} of {n} right', values)
+            : t('Move horizontal divider {i} of {n} down', values)
+        }
+        onPress={() => move(across ? 1 : -1)}
+      />
+    </View>
+  );
 }
 
 const useStyles = themed((colours) =>

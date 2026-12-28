@@ -221,3 +221,34 @@ describe('the rest of a web backup on the phone', () => {
     expect(planImport('again.zip', bytes, lib.stored()).items).toEqual([]);
   });
 });
+
+describe('the phone’s import limits', () => {
+  const nothing = { designs: [], ids: new Set<string>() };
+  const row = (name: string, id: string) => ({
+    name,
+    data: new TextEncoder().encode(JSON.stringify({ id, name: 'x' })),
+  });
+
+  it('reads a repeated file name once', () => {
+    const plan = planImport(
+      'b.zip',
+      zipStore([row('decors/a.json', 'a'), row('decors/a.json', 'b')]),
+      nothing,
+    );
+    expect(plan.skipped.map((s) => s.reason)).toContain(
+      'the .zip holds it twice; only the first is read',
+    );
+  });
+
+  it('leaves out rows past the memory limit and keeps the pieces', () => {
+    const d = piece();
+    const bytes = zipStore([
+      { name: `designs/${d.id}.json`, data: new TextEncoder().encode(JSON.stringify(d)) },
+      row('decors/a.json', 'a'),
+    ]);
+    const plan = planImport('b.zip', bytes, nothing, 1);
+    expect(plan.designs).toHaveLength(1);
+    expect(plan.items).toEqual([]);
+    expect(plan.skipped.map((s) => s.reason)).toContain('too large to import on a phone');
+  });
+});

@@ -21,6 +21,12 @@ import { unzipStore } from '@furniture-builder/core/zip';
 import { t } from '@furniture-builder/i18n';
 import type { BackupItem, StoredRows } from './library';
 
+/**
+ * What a phone imports besides pieces, in bytes of the backup's files: all of it is held in memory at once, and
+ * running out of memory there ends the app.
+ */
+const MAX_OTHER_BYTES = 100_000_000;
+
 type DeletedPiece = StoredRows['deleted'][number];
 
 interface ImportPlan {
@@ -148,21 +154,41 @@ function item(
   return { table: a.table, key: rowKey(a.table, a.row)!, text: texts.get(a.path)! };
 }
 
-export function planImport(name: string, bytes: Uint8Array, existing: Existing): ImportPlan {
+export function planImport(
+  name: string,
+  bytes: Uint8Array,
+  existing: Existing,
+  maxOtherBytes = MAX_OTHER_BYTES,
+): ImportPlan {
   const zip = unzipStore(bytes);
   const dec = new TextDecoder();
   const own: BackupFile[] = [];
   const texts = new Map<string, string>();
-  const undated: ImportPlan['skipped'] = [];
+  const refused: ImportPlan['skipped'] = [];
+  const seen = new Set<string>();
+  let room = maxOtherBytes;
   let links = 0;
   for (const f of zip.files) {
     if (f.name.startsWith('accountLinks/')) {
       links++;
       continue;
     }
+    // A second file of one name would be stored under the first one's check.
+    if (seen.has(f.name)) {
+      refused.push({ path: f.name, reason: t('the .zip holds it twice; only the first is read') });
+      continue;
+    }
+    seen.add(f.name);
+    if (!f.name.startsWith('designs/')) {
+      if (f.data.length > room) {
+        refused.push({ path: f.name, reason: t('too large to import on a phone') });
+        continue;
+      }
+      room -= f.data.length;
+    }
     const file = { path: f.name, text: dec.decode(f.data) };
     if (f.name.startsWith('designs/') && badDates(file))
-      undated.push({ path: f.name, reason: t('its dates are missing or not text') });
+      refused.push({ path: f.name, reason: t('its dates are missing or not text') });
     else {
       own.push(file);
       texts.set(file.path, file.text);
@@ -176,7 +202,7 @@ export function planImport(name: string, bytes: Uint8Array, existing: Existing):
     keys,
     ids: { designs: existing.ids, projects: keys.projects, templates: keys.templates },
   });
-  const skipped = [...undated, ...plan.skipped];
+  const skipped = [...refused, ...plan.skipped];
   skipped.push(
     ...zip.skipped.map((path) => ({ path, reason: t('compressed; not written by this app') })),
     ...zip.corrupt.map((path) => ({ path, reason: t('damaged in the .zip (wrong checksum)') })),

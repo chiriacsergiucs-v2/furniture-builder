@@ -1661,14 +1661,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Low-medium
 
-### G-762: Native app not built (ADR-326)
+### G-762: Native app not proven on a device (ADR-326)
 
 - Status: Open
 - Origin: ADR-326 (N646)
-- Missing: 3D, nesting and share code proofs; import of projects, templates and other library items from a web backup; dragging of dividers; nothing here has run on a device since N650
+- Missing: a run on a device or emulator of anything since N650, including the 3D view, sheet layouts, share codes, import of projects, templates and library rows, and divider dragging (built in N652, covered by unit tests only). Needs an Android device or emulator: ask for a `native.yml` run and open the APK. Unbuilt inventory rows have their own gaps (G-769 to G-772)
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
-- Suggested pick: Proofs next, then editing
+- Suggested pick: Device run first
 - Work: High
 - Impact: High
 - Necessity: Medium
@@ -1715,3 +1715,51 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: stop building ios completely, build android and apk only on user specific asking
 - Questions: None while the user's rule stands
 - Suggested pick: Keep the code cross-platform; build and check iOS only when the user asks, on macOS
+
+### G-769: Native app, rest of slice 2: moving and turning in 3D, the optimizer, the wizard
+
+- Status: Open
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: Moving and turning pieces in the 3D view, project sheet layouts, optimizer options, the new-piece wizard
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: High
+- Necessity: Medium
+
+### G-770: Native app slice 3: catalog, project, room, walls, fills
+
+- Status: Open
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: Catalog and template pages, project editing, room plans, walls and fills
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: High
+- Necessity: Medium
+
+### G-771: Native app slice 4: print, CSV, shopping, settings, accounts
+
+- Status: Open
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: Print sheets, parts CSV, shopping, saved data, settings beyond language, info, accounts, share links, assistant
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: Medium-high
+- Necessity: Medium
+
+### G-772: Native app slice 5: AR, renders, mesh editor
+
+- Status: Open
+- Origin: ADR-326 (N652), docs/native/inventory.md
+- Missing: AR placing, path-traced renders, the mesh editor
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Next slice of ADR-326, its own pull request (ADR-326 point 9)
+- Work: High
+- Impact: Medium
+- Necessity: Medium
