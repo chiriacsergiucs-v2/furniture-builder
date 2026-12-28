@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  badName,
   countOf,
   hasDoor,
+  MAX_NAME,
+  rename,
   setKind,
   setSize,
   sizeOf,
@@ -68,5 +71,15 @@ describe('edits in the native app (ADR-326)', () => {
     const min = countRows(low.product, drawers).find((r) => r.key === 'drawers')!.min;
     expect(countOf(low, drawers)?.value).toBe(min);
     expect(ok(step(low, drawers, -1)).product).toEqual(low.product);
+  });
+
+  it('renames with a trimmed name and leaves an empty, unchanged or too long one alone', () => {
+    const d = sideboard();
+    expect(rename(d, '  Hall  ')?.name).toBe('Hall');
+    for (const same of ['', '   ', d.name, ` ${d.name} `]) expect(rename(d, same)).toBeUndefined();
+    expect(badName(d, '  ')).toBe(true);
+    expect(rename(d, 'x'.repeat(MAX_NAME))?.name).toHaveLength(MAX_NAME);
+    expect(badName(d, 'x'.repeat(MAX_NAME + 1))).toBe(true);
+    expect(rename(d, 'x'.repeat(MAX_NAME + 1))).toBeUndefined();
   });
 });

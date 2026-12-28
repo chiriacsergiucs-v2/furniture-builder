@@ -89,7 +89,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: The 276-row Egger pack was never imported; it lacks thickness and colour.
 - Fix: Import rows with code, name, type and user-confirmed thicknesses; or acknowledge as covered by Regency catalog.
 - Conflicts: none
-- Note: Re-checked 2026-11-04 on main d7bd2e8 (code read, no browser): Egger boards with thickness and pictures are now pickable through the bundled Regency seller catalog (ADR-161, ADR-162; src/core/sellers/regency.json); the 276-row pack itself is not imported. May be obsolete; the user decides.
+- Note: Re-checked 2026-11-04 on main d7bd2e8 (code read, no browser): Egger boards with thickness and pictures are now pickable through the bundled Regency seller catalog (ADR-161, ADR-162; packages/core/src/sellers/regency.json); the 276-row pack itself is not imported. May be obsolete; the user decides.
 - Note: User 2026-11-27: "PAL 18 only".
 
 - Note: 2026-11-27: blocked: the 276-row Egger pack is not in the repo or this sandbox (searched the repo, /mnt/user-data and the filesystem); attach the pack file to build the "PAL 18 only" pick.
@@ -109,7 +109,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: Tall-unit 1600 mm and 50 mm near-wall thresholds in the pipe checks were never confirmed by the user.
 - Fix: User confirms or gives the two values; update the constants if changed.
 - Conflicts: none
-- Note: Re-checked 2026-10-26 on main 51e4f42 (code read, no browser): the Origin says accepted by the user, but the two questions were never answered (no answer in product-context.md). Code still uses TALL_UNIT_HEIGHT=1600 and NEAR_WALL=50 (src/core/room.ts).
+- Note: Re-checked 2026-10-26 on main 51e4f42 (code read, no browser): the Origin says accepted by the user, but the two questions were never answered (no answer in product-context.md). Code still uses TALL_UNIT_HEIGHT=1600 and NEAR_WALL=50 (packages/core/src/room.ts).
 
 ### G-037: Chair depth and service sizes
 
@@ -179,7 +179,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Status: Acknowledged (2026-11-23)
 - Answer (user, 2026-11-23): build every Low-work gap with its suggested pick; this pick keeps it as it is
 - Origin: ADR-084, 2026-10-25; agent scoped it out
-- Missing: stepDividers still adds an empty bay at the end and removes the last bay (src/core/counts.ts:97-108); nothing is added or removed next to the selection.
+- Missing: stepDividers still adds an empty bay at the end and removes the last bay (packages/core/src/counts.ts:97-108); nothing is added or removed next to the selection.
 - Request: “Divider(horizontal and vertical)/drawer/shelf/all other applicable pleces based on configuration + currentNuber - … Placement: above the selected piece”
 - Questions: Where does + add and - remove: at the end, or next to the selected bay? What goes in a new bay: empty, or a copy of its neighbour?
 - Suggested pick: End, with 2 shelves like the existing Add button (consistent with what the app does today; next-to-selection is estimated +15% effort for +5% value)
@@ -189,7 +189,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: Unconfirmed whether the divider + and - should act at the end or next to the selected bay.
 - Fix: User confirms the current behaviour: add an empty bay at the end, remove the last bay.
 - Conflicts: none
-- Note: Re-checked 2026-10-26 on main 51e4f42 (code read, no browser): partly resolved; text out of date. ADR-089 decided a new bay is empty (src/core/counts.ts:89-99), so the 2-shelves default is gone, and ADR-086 changed what + acts on. Still unconfirmed: whether + adds at the end or next to the selection, and what - removes.
+- Note: Re-checked 2026-10-26 on main 51e4f42 (code read, no browser): partly resolved; text out of date. ADR-089 decided a new bay is empty (packages/core/src/counts.ts:89-99), so the 2-shelves default is gone, and ADR-086 changed what + acts on. Still unconfirmed: whether + adds at the end or next to the selection, and what - removes.
 - Note: Re-checked 2026-11-04 on main d7bd2e8 (code read, no browser): Missing text updated to the current code.
 - Note: Re-checked 2026-11-05 on main c4a15bd (code read, no browser): Missing text updated to the current code.
 
@@ -851,7 +851,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Acknowledged (2026-11-27)
 - Origin: ADR-208, 2026-11-06; remainder of G-413 (ADR-208 takes the 2D plan only)
-- Missing: Catalog snapshots (src/core/snapshot.ts) and the cut sheets draw boards in their average colour.
+- Missing: Catalog snapshots (packages/core/src/snapshot.ts) and the cut sheets draw boards in their average colour.
 - Request: “Render the furniture according to the selected material's color and structure”.
 - Questions: Fill catalog pictures and cut sheets with the board picture, against ADR-048's average colour?
 - Suggested pick: Keep the average colour as ADR-048 decided; a new ADR only if you want pictures there. (estimate: effort +10%, value +5%)
@@ -1079,7 +1079,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: dependency health 2026-11-18, .tmp/current/dependency-report.md and CHANGES
-- Missing: typescript 7.0.2 typecheck and build fail (src/core/account.ts:98, tests/helpers/warningKeys.ts compiler API); vite 8.3.8 emits a static import of react-three into the main bundle (tests/bundle-boundary.test.ts, ADR-222). vitest 4.1.12 and three-mesh-bvh 0.9.18 are installed (package.json, checked 2026-12-24)
+- Missing: typescript 7.0.2 typecheck and build fail (packages/core/src/account.ts:98, tests/helpers/warningKeys.ts compiler API); vite 8.3.8 emits a static import of react-three into the main bundle (tests/bundle-boundary.test.ts, ADR-222). vitest 4.1.12 and three-mesh-bvh 0.9.18 are installed (package.json, checked 2026-12-24)
 - Request: Fix each blocker, then upgrade
 - Questions: Which deferred upgrade should be done next?
 - Suggested pick: User decides order
@@ -1091,7 +1091,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-279 Out of scope, 2026-11-19 (Claude, under the user's autopilot)
-- Missing: The nesting engine and i18n (ADR-280) are packages. Not extracted, in order: kernel, catalog, model (design, cabinet, desk, build), cutlist, hardware, room, shopping, persist, online, viewer
+- Missing: nesting, i18n (ADR-280), android-bridge and core (ADR-326) are packages; core holds kernel, catalog, model, cutlist, hardware, room and shopping in one. Not extracted: persist, online, viewer
 - Request: Suggest a way to have multiple packages, each managed on its own, which are then reused / used, integrated into the main app with the full functionality
 - Questions: One ADR per package in the order above?
 - Suggested pick: One ADR per package in the order above, each following the ADR-279 recipe (estimate: effort +10 % per package, value +5 % each)
@@ -1273,7 +1273,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Missing: A kit keeps only the outer size and the boards open; handles are not a kit edit, because no kit has fronts yet.
 - Request: User 2026-11-26: "Build template means when we do it you get that prebuilt item, but your customisations are much more limited"
 - Questions: none. User 2026-12-14: "Yes, kit edit" — handles become a kit edit (one choice for every front in the kit) once a kit has fronts.
-- Suggested pick: Build with the first kit that has fronts; it needs an ADR (`KitEdit` in src/core/designTypes.ts gains `handles`). Blocker: every kit today (src/core/catalog/custom.ts) is open shelving without fronts.
+- Suggested pick: Build with the first kit that has fronts; it needs an ADR (`KitEdit` in packages/core/src/designTypes.ts gains `handles`). Blocker: every kit today (packages/core/src/catalog/custom.ts) is open shelving without fronts.
 - Work: Low
 - Impact: Low
 - Necessity: Low
@@ -1318,7 +1318,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: G-615 re-check of N28 (N448), 2026-11-27
-- Missing: The catalog's bed item 2 drawers under requires frame:under-storage, which no product provides, so it cannot be made (src/core/catalog/furniture.ts:947); ADR-038 lists it as not built
+- Missing: The catalog's bed item 2 drawers under requires frame:under-storage, which no product provides, so it cannot be made (packages/core/src/catalog/furniture.ts:947); ADR-038 lists it as not built
 - Request: Frame root with drawers under a bed or in a table (N28, ADR-038)
 - Questions: Build drawers in a frame by holding a cabinet under the bed or table (a model change, ADR)?
 - Suggested pick: A frame holds a cabinet for under-storage, built with buildCabinet (ADR-007), through a new ADR
@@ -1330,7 +1330,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: G-615 re-check of N30 (N448), 2026-11-27
-- Missing: Profiled boards print as 1:1 outlines cut into A4 tiles with 10 mm overlap (src/core/template.ts:1-10); no printed tile has been measured on paper to confirm the scale
+- Missing: Profiled boards print as 1:1 outlines cut into A4 tiles with 10 mm overlap (packages/core/src/template.ts:1-10); no printed tile has been measured on paper to confirm the scale
 - Request: Shaped parts with full-size templates (N30, ADR-040)
 - Questions: Can you print one template tile and measure a known length on it?
 - Suggested pick: You print one tile from a shaped catalog piece and measure it; a wrong scale becomes a bug
@@ -1342,7 +1342,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: G-615 re-check of N34 (N448), 2026-11-27
-- Missing: A cabinet stands on a plinth, none or a wall mount only (src/core/types.ts:503-537); legs come only with frames. ADR-044 open question 2 was answered not now (docs/adr-done/ADR-044-new-piece-is-a-data-driven-wizard-a-step-library-and-a-const.md:115)
+- Missing: A cabinet stands on a plinth, none or a wall mount only (packages/core/src/types.ts:503-537); legs come only with frames. ADR-044 open question 2 was answered not now (docs/adr-done/ADR-044-new-piece-is-a-data-driven-wizard-a-step-library-and-a-const.md:115)
 - Request: New-piece wizard bases (N34, ADR-044)
 - Questions: Offer legs under cabinets now (a model change, ADR)?
 - Suggested pick: Not now, as answered for ADR-044; recorded so it is findable
@@ -1354,7 +1354,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-308, 2026-11-29
-- Missing: Walls are lines; the room's inside size is the outline and no wall has a thickness, so a wall cannot be 100 mm or 250 mm thick on the plan or in 3D (src/core/room.ts Room, roomDisplayBoxes draws a fixed 20 mm shell).
+- Missing: Walls are lines; the room's inside size is the outline and no wall has a thickness, so a wall cannot be 100 mm or 250 mm thick on the plan or in 3D (packages/core/src/room.ts Room, roomDisplayBoxes draws a fixed 20 mm shell).
 - Request: Room editing task 2026-11-29: edit length, height, thickness, angle, split, delete (thickness named in the research list).
 - Questions: What default wall thickness, if any, and may it differ per wall? (physical fact, ADR-010; not picked)
 - Suggested pick: You give the thickness; Claude adds an optional per-wall thickness in a new room field with its own ADR and schemaVersion. (estimate: effort +20 %, value +10 %)
@@ -1380,7 +1380,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: N459, room GLB wall images and openings, review 2026-11-29
-- Missing: FLOOR_BAND 20 mm and WALL_BAND 4 mm in src/core/roomOpenings.ts were tuned on one CAD file (a door on a 25-60 mm threshold reads as a window; a scan rougher than 4 mm gives no openings); a panel or niche set back more than 4 mm inside a wall can read as an opening.
+- Missing: FLOOR_BAND 20 mm and WALL_BAND 4 mm in packages/core/src/roomOpenings.ts were tuned on one CAD file (a door on a 25-60 mm threshold reads as a window; a scan rougher than 4 mm gives no openings); a panel or niche set back more than 4 mm inside a wall can read as an opening.
 - Request: prompt to goal to fix and address any shapes
 - Questions: Are scans or CAD files with thresholds, rough walls or niches expected?
 - Suggested pick: Test on a second real model before changing the values.
@@ -1416,7 +1416,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Project-file review session 2026-12-15 (mobila living)
-- Missing: A common top or bottom (ADR-165) takes only its board's band; commonPanels copies no per-part band (src/core/common.ts:370-380), so a 2 mm band on its exposed front edge and end cannot be stored.
+- Missing: A common top or bottom (ADR-165) takes only its board's band; commonPanels copies no per-part band (packages/core/src/common.ts:370-380), so a 2 mm band on its exposed front edge and end cannot be stored.
 - Request: Update banded edges to have all banded as required
 - Questions: Should the common panel take the widest band of the parts it replaces, or its own partBands entry?
 - Suggested pick: Recommended (closest to the request): let the common panel carry its own band, set under Material → Part like other parts. Confirm. (estimate: effort +5%, value +5%)
@@ -1718,3 +1718,12 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Low
 - Impact: Low
 - Necessity: Low
+
+### G-768: Native app: iOS is no longer built
+
+- Status: Open
+- Origin: ADR-326 point 10, user 2026-12-27
+- Missing: iOS is not built or checked: CI builds no iOS app, the sandbox is Linux, so the native app has never run on iOS since the iOS job was removed (N649)
+- Request: stop building ios completely, build android and apk only on user specific asking
+- Questions: None while the user's rule stands
+- Suggested pick: Keep the code cross-platform; build and check iOS only when the user asks, on macOS

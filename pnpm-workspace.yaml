@@ -16,3 +16,5 @@ overrides:
   semver@<6.3.2: '^6.3.2'
   semver@>=7.0.0 <7.8.6: '^7.8.6'
   terser@<5.51.3: '^5.51.3'
+  # react-native-svg only (G-767): css-select 7 brings domutils 4.1, which patches its advisories.
+  react-native-svg>css-select: '^7.0.0'

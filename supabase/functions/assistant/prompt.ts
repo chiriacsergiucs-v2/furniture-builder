@@ -86,7 +86,7 @@ export function openingTurns(
 
 // strict: off, per-action argument schemas for propose_plan would be a union of the 100 actions in
 // src/store/assistantActions.ts, past the 16 union-parameter limit, and many arguments are free-form objects (patch,
-// board, style) that additionalProperties false would reject; planProblems in src/core/assistant.ts checks every
+// board, style) that additionalProperties false would reject; planProblems in packages/core/src/assistant.ts checks every
 // call in the app before anything is shown or applied.
 export const TOOLS = [
   {
