@@ -4,6 +4,8 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
+# A clean install opens the tour over the first screen.
+- tapOn: 'Skip'
 - assertVisible: 'Start from'
 - takeScreenshot: ${SHOTS}-1-designs
 - tapOn: 'Sideboard.*'
