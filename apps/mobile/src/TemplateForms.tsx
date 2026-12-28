@@ -95,6 +95,7 @@ export function TemplateEditor({
   onChange,
   onSave,
   onCancel,
+  onEditDesign,
 }: {
   draft: LocalTemplate;
   /** The open piece, which can become a variant's design. */
@@ -102,6 +103,7 @@ export function TemplateEditor({
   onChange: (next: LocalTemplate) => void;
   onSave: () => boolean;
   onCancel: () => void;
+  onEditDesign: (variantId: string) => void;
 }) {
   const { styles } = useForm();
   const f = draft.family;
@@ -204,6 +206,12 @@ export function TemplateEditor({
                 name={named(t('Move down'))}
                 disabled={i === f.variants.length - 1}
                 onPress={() => onChange(moveVariant(draft, i, 1))}
+              />
+              <Button
+                label={t('Edit design')}
+                name={named(t('Edit design'))}
+                disabled={!v.design}
+                onPress={() => onEditDesign(v.id)}
               />
               <Button
                 label={t('Use the open piece')}

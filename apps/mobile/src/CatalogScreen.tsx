@@ -30,19 +30,28 @@ import {
   matches,
   NO_FILTER,
   nextRevision,
+  patchVariant,
   variantFacts,
   type Filter,
 } from './catalogData';
 import { confirm, FamilyView } from './CatalogFamily';
 import { phone } from './device';
 import { Choices, Head, Note, Picture, TextField, useForm } from './wizardForm';
+import { leave } from './leaveGuard';
 import { copyOf } from './library';
 import type { PlaceProps } from './places';
+import { TemplateDesign } from './TemplateDesign';
+import { TemplateFiles } from './TemplateFiles';
 import { SaveTemplateForm, TemplateEditor } from './TemplateForms';
 import { useAnnounce } from './useAnnounce';
 
 type Source = 'templates' | 'brands' | 'highlights';
-type Page = { kind: 'list' } | { kind: 'family'; id: string } | { kind: 'save' } | { kind: 'edit' };
+type Page =
+  | { kind: 'list' }
+  | { kind: 'family'; id: string }
+  | { kind: 'save' }
+  | { kind: 'edit' }
+  | { kind: 'design'; variantId: string };
 
 const SAFETY = 'safety-confirmed';
 
@@ -98,7 +107,8 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
   useLayoutEffect(() => {
     back.current = () => {
       if (page.kind === 'list') return false;
-      if (page.kind === 'edit') leaveEditor();
+      if (page.kind === 'design') leave(() => setPage({ kind: 'edit' }));
+      else if (page.kind === 'edit') leaveEditor();
       else toList();
       return true;
     };
@@ -132,6 +142,34 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
     setMessage(done);
     return true;
   };
+
+  /**
+   * "Save to template" (ADR-195): the draft with the edited design is saved once, as one revision. When it is not
+   * valid or cannot be stored, the design stays in the draft, to be saved from the template's page.
+   */
+  const saveDesign = (variantId: string, d: Design) => {
+    if (!editing) return;
+    const i = editing.draft.family.variants.findIndex((v) => v.id === variantId);
+    const draft = patchVariant(editing.draft, i, { design: { ...d, catalog: undefined } });
+    const next = nextRevision(draft);
+    const ok = store(
+      next,
+      t('Template “{name}” saved on this device.', { name: next.family.name }),
+    );
+    edit(ok ? { draft: next, base: JSON.stringify(next) } : { base: editing.base, draft });
+    setPage({ kind: 'edit' });
+  };
+
+  if (page.kind === 'design' && editing)
+    return (
+      <TemplateDesign
+        key={page.variantId}
+        template={editing.draft}
+        variantId={page.variantId}
+        onSave={(d) => saveDesign(page.variantId, d)}
+        onCancel={() => leave(() => setPage({ kind: 'edit' }))}
+      />
+    );
 
   if (page.kind !== 'list')
     return (
@@ -194,6 +232,10 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
             design={design}
             onChange={(draft) => edit({ ...editing, draft })}
             onCancel={leaveEditor}
+            onEditDesign={(variantId) => {
+              setMessage('');
+              setPage({ kind: 'design', variantId });
+            }}
             onSave={() => {
               const next = nextRevision(editing.draft);
               const ok = store(
@@ -279,6 +321,13 @@ export default function CatalogScreen({ design, addPiece, reload }: PlaceProps) 
             onPress={() => {
               setMessage('');
               setPage({ kind: 'save' });
+            }}
+          />
+          <TemplateFiles
+            any={saved.locals.length > 0}
+            onDone={(text) => {
+              refresh();
+              setMessage(text);
             }}
           />
           <Note>{t('{n|# family|# families}', { n: shown.length })}</Note>

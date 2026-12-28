@@ -13,13 +13,13 @@ type Picked =
   | { kind: 'file'; name: string; bytes: Uint8Array };
 
 /** A file the person chooses, read into memory. Any type is offered: the content is checked, not the name. */
-export async function pickBackup(): Promise<Picked> {
+async function pickFile(maxBytes: number): Promise<Picked> {
   const picked = await getDocumentAsync({ copyToCacheDirectory: true });
   if (picked.canceled) return { kind: 'cancelled' };
   const asset = picked.assets[0]!;
   const file = new File(asset.uri);
   try {
-    if (file.size > MAX_BACKUP_BYTES) return { kind: 'too-large', name: asset.name };
+    if (file.size > maxBytes) return { kind: 'too-large', name: asset.name };
     return { kind: 'file', name: asset.name, bytes: await file.bytes() };
   } finally {
     // The picker's copy in the cache is not kept.
@@ -29,6 +29,19 @@ export async function pickBackup(): Promise<Picked> {
       // The system clears its cache itself.
     }
   }
+}
+
+export const pickBackup = () => pickFile(MAX_BACKUP_BYTES);
+
+/** A template file or a list, as text; the web app's limit for an imported file. */
+export async function pickText(): Promise<
+  | { kind: 'cancelled' }
+  | { kind: 'too-large'; name: string }
+  | { kind: 'text'; name: string; text: string }
+> {
+  const picked = await pickFile(20_000_000);
+  if (picked.kind !== 'file') return picked;
+  return { kind: 'text', name: picked.name, text: new TextDecoder().decode(picked.bytes) };
 }
 
 /**

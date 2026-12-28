@@ -1,66 +1,196 @@
 // ADR-326: the Settings place's edits, without screen code. Every rule is the model's own; nothing is clamped.
-import { MAX_TEXT, SCHEMA_VERSION, validateDesign } from '@furniture-builder/core/design';
+import {
+  DEFAULT_MOUNT_HEIGHT,
+  MAX_TEXT,
+  newId,
+  SCHEMA_VERSION,
+  validateDesign,
+} from '@furniture-builder/core/design';
 import { fitToBack } from '@furniture-builder/core/infill';
-import type { CabinetParams, Design, Material, Product } from '@furniture-builder/core/types';
+import { kitBlocked } from '@furniture-builder/core/kit';
+import { bandFromList, decorPatch, type Band, type Decor } from '@furniture-builder/core/materials';
+import { pieceRailGap } from '@furniture-builder/core/railGap';
+import { openBothSidesHangBlocked } from '@furniture-builder/core/twoFaced';
+import type {
+  CabinetParams,
+  CornerParams,
+  DeskParams,
+  Design,
+  DrawerSettings,
+  Material,
+  Product,
+} from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
 import type { Edit } from './edit';
 
 export { MAX_TEXT };
 
-function checked(design: Design): Edit {
-  const errors = validateDesign(design);
-  return errors.length ? { ok: false, errors } : { ok: true, design };
+function checked(prev: Design, next: Design): Edit {
+  const locked = kitBlocked(prev, next);
+  if (locked) return { ok: false, errors: [locked] };
+  const errors = validateDesign(next);
+  return errors.length ? { ok: false, errors } : { ok: true, design: next };
 }
 
 /** A typed whole number; NaN for anything else. */
 export const whole = (text: string) => (/^\s*\d+\s*$/.test(text) ? Number(text) : NaN);
-
-/** A cabinet's construction, with the web store's rules (ADR-254, ADR-292, ADR-293). */
-export function patchCabinet(design: Design, patch: Partial<CabinetParams>): Edit {
-  const p = design.product;
-  if (p.kind !== 'cabinet') return { ok: true, design };
-  const rails = patch.topKind !== undefined && patch.topKind !== 'panel';
-  const params = {
-    ...p.params,
-    ...patch,
-    ...(rails && (p.params.topLayers ?? 1) > 1 ? { topLayers: 1 as const } : {}),
-  };
-  if (params.twoFaced && params.back !== 'none')
-    return { ok: false, errors: [t('Open both sides needs a piece with no back')] };
-  return checked({
-    ...design,
-    schemaVersion: 'twoFaced' in patch ? SCHEMA_VERSION : design.schemaVersion,
-    product: fitToBack({ ...p, params } as Product),
-  });
-}
-
-/** A number field of a cabinet's construction, inside the limits of the web app's field. */
-export function setCabinetNumber(
-  design: Design,
-  key: keyof CabinetParams,
-  text: string,
-  min: number,
-  max: number,
-): Edit {
-  const value = whole(text);
-  if (!(value >= min && value <= max)) return outOfRange(min, max);
-  return patchCabinet(design, { [key]: value });
-}
 
 const outOfRange = (min: number, max: number): Edit => ({
   ok: false,
   errors: [t('Enter a whole number from {min} to {max}.', { min, max })],
 });
 
+/** A typed number inside the limits of the web app's field, then the edit it makes. */
+export function ranged(text: string, min: number, max: number, edit: (v: number) => Edit): Edit {
+  const value = whole(text);
+  return value >= min && value <= max ? edit(value) : outOfRange(min, max);
+}
+
+/** Construction of a cabinet, desk or corner unit, with the web store's rules (ADR-254, ADR-292, ADR-293). */
+function patchParams(design: Design, kind: 'cabinet' | 'desk' | 'corner', patch: object): Edit {
+  const p = design.product;
+  if (p.kind !== kind) return { ok: true, design };
+  // A corner's mount is a schemaVersion 7 field (ADR-177); Open both sides a schemaVersion 11 one (ADR-292).
+  const newer =
+    (kind === 'corner' && ('mount' in patch || 'mountHeight' in patch)) ||
+    (kind === 'cabinet' && 'twoFaced' in patch);
+  const next: Design = {
+    ...design,
+    schemaVersion: newer ? SCHEMA_VERSION : design.schemaVersion,
+    product: fitToBack({ ...p, params: { ...p.params, ...patch } } as Product),
+  };
+  const n = next.product;
+  if (n.kind === 'cabinet' && n.params.twoFaced && n.params.back !== 'none') {
+    const hung = n.params.mount === 'wall' ? openBothSidesHangBlocked(next) : null;
+    return { ok: false, errors: [hung ?? t('Open both sides needs a piece with no back')] };
+  }
+  return checked(design, next);
+}
+
+export function patchCabinet(design: Design, patch: Partial<CabinetParams>): Edit {
+  const p = design.product;
+  const rails = patch.topKind !== undefined && patch.topKind !== 'panel';
+  // Two rails or no top take a single top (ADR-254).
+  const single = rails && p.kind === 'cabinet' && (p.params.topLayers ?? 1) > 1;
+  return patchParams(design, 'cabinet', single ? { ...patch, topLayers: 1 } : patch);
+}
+
+export const patchDesk = (design: Design, patch: Partial<DeskParams>): Edit =>
+  patchParams(design, 'desk', patch);
+
+export const patchCorner = (design: Design, patch: Partial<CornerParams>): Edit =>
+  patchParams(design, 'corner', patch);
+
+/** A diagonal corner holds shelves only (ADR-254): other contents become one shelf and a door. */
+export const replacesInside = (p: CornerParams, variant: CornerParams['variant']) =>
+  variant === 'diagonal' && p.interior.kind !== 'shelves';
+
+export function setCornerVariant(design: Design, variant: CornerParams['variant']): Edit {
+  const p = design.product;
+  if (p.kind !== 'corner') return { ok: true, design };
+  return patchCorner(
+    design,
+    replacesInside(p.params, variant)
+      ? {
+          variant,
+          interior: {
+            id: p.params.interior.id,
+            kind: 'shelves',
+            count: 1,
+            front: { kind: 'doors', count: 1 },
+          },
+        }
+      : { variant },
+  );
+}
+
+/** Stands on the floor or on wall brackets; hung, the back is set in by the rail gap (ADR-318). */
+export function setMount(design: Design, mount: 'floor' | 'wall'): Edit {
+  const p = design.product;
+  if (p.kind !== 'cabinet' && p.kind !== 'corner') return { ok: true, design };
+  const patch =
+    mount === 'wall'
+      ? {
+          mount,
+          mountHeight: p.params.mountHeight ?? DEFAULT_MOUNT_HEIGHT,
+          back: 'inset' as const,
+          backInset: pieceRailGap(null, null),
+        }
+      : { mount };
+  return patchParams(design, p.kind, patch);
+}
+
+export function patchDrawers(design: Design, patch: Partial<DrawerSettings>): Edit {
+  const p = design.product;
+  if (p.kind !== 'cabinet' && p.kind !== 'desk') return { ok: true, design };
+  return patchParams(design, p.kind, { drawers: { ...p.params.drawers, ...patch } });
+}
+
+/** Runner lengths, saved only when every entry is a positive whole number (ADR-254). */
+export function setRunnerLengths(design: Design, text: string): Edit {
+  const parts = text.split(/[,\s]+/).filter(Boolean);
+  if (!parts.length || !parts.every((x) => /^\d+$/.test(x) && Number(x) > 0))
+    return {
+      ok: false,
+      errors: [t('Whole numbers in mm, separated by commas. Not saved until they are.')],
+    };
+  return patchDrawers(design, {
+    runnerLengths: [...new Set(parts.map(Number))].sort((a, b) => a - b),
+  });
+}
+
 export function setKerf(design: Design, text: string): Edit {
-  const kerf = whole(text);
-  if (!(kerf >= 0 && kerf <= 20)) return outOfRange(0, 20);
-  return checked({ ...design, cutting: { ...design.cutting, kerf } });
+  return ranged(text, 0, 20, (kerf) =>
+    checked(design, { ...design, cutting: { ...design.cutting, kerf } }),
+  );
 }
 
 export function patchBoard(design: Design, id: string, patch: Partial<Material>): Edit {
-  return checked({
+  return checked(design, {
     ...design,
     materials: design.materials.map((m) => (m.id === id ? { ...m, ...patch } : m)),
   });
+}
+
+/** A new board as the web app adds it; the person edits it. */
+export function addBoard(design: Design): Edit {
+  const board = {
+    id: newId(),
+    name: t('New board'),
+    thickness: 18,
+    grain: false,
+    color: '#d8d4cc',
+  };
+  return checked(design, { ...design, materials: [...design.materials, board] });
+}
+
+export function removeBoard(design: Design, id: string): Edit {
+  const next = { ...design, materials: design.materials.filter((m) => m.id !== id) };
+  if (validateDesign(next).length)
+    return {
+      ok: false,
+      errors: [
+        t('This board is still used by parts of the piece. Choose another board for them first.'),
+      ],
+    };
+  return checked(design, next);
+}
+
+export const setDecor = (design: Design, id: string, decor: Decor | undefined): Edit =>
+  patchBoard(design, id, decor ? decorPatch(decor) : { decor: undefined });
+
+/**
+ * A band from the person's list (ADR-212): what they typed themselves (trim allowance, tolerances, edgebander,
+ * ADR-301) stays. None removes the band.
+ */
+export function setBand(design: Design, id: string, band: Band | undefined): Edit {
+  const old = design.materials.find((m) => m.id === id)?.band;
+  const kept = old
+    ? Object.fromEntries(
+        (
+          ['allowance', 'thicknessTolerance', 'widthTolerance', 'overhang', 'edgebander'] as const
+        ).flatMap((k) => (old[k] ? [[k, old[k]]] : [])),
+      )
+    : {};
+  return patchBoard(design, id, { band: band && { ...bandFromList(band), ...kept } });
 }
