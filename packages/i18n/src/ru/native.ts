@@ -29,6 +29,10 @@ export const ru_native = {
   'Not saved. Phone storage failed; changes are lost if the app is closed.':
     'Не сохранено. Память телефона недоступна; при закрытии приложения изменения пропадут.',
   'Import a backup .zip': 'Импортировать копию .zip',
+  'Save a backup .zip': 'Сохранить копию .zip',
+  'Backup saved: {name}': 'Копия сохранена: {name}',
+  'The backup could not be saved.': 'Не удалось сохранить копию.',
+  'There is nothing to back up yet.': 'Пока нечего сохранять в копию.',
   '{n|# piece imported|# pieces imported}':
     '{n|Импортировано: # изделие|Импортировано: # изделия|Импортировано: # изделий}',
   '{n|# piece was already saved|# pieces were already saved}':

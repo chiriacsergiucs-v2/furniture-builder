@@ -21,6 +21,12 @@ export interface Deleted {
   deletedAt: string;
 }
 
+/** The stored rows as written, for a backup. */
+export interface StoredRows {
+  designs: { id: string; doc: string }[];
+  deleted: (Deleted & { doc: string; updated: string })[];
+}
+
 // Tables are only ever added here; a shipped one is not changed (ADR-012).
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS designs (id TEXT PRIMARY KEY, doc TEXT NOT NULL, updated TEXT NOT NULL)',
@@ -195,6 +201,24 @@ export function createLibrary(open: () => Db) {
       return {
         designs: [...designs, ...unsaved.values()],
         ids: new Set([...rows, ...gone].map((r) => r.id).concat([...unsaved.keys()])),
+      };
+    },
+
+    /** Every stored row, unreadable ones too; an edit not written yet wins over its row. Throws when unreadable. */
+    exportRows(): StoredRows {
+      flush();
+      const db = database();
+      const designs = new Map(
+        db
+          .getAllSync<{ id: string; doc: string }>('SELECT id, doc FROM designs')
+          .map((r) => [r.id, r.doc]),
+      );
+      for (const [id, d] of unsaved) designs.set(id, JSON.stringify(d));
+      return {
+        designs: [...designs].map(([id, doc]) => ({ id, doc })),
+        deleted: db.getAllSync<StoredRows['deleted'][number]>(
+          'SELECT id, name, deleted AS deletedAt, doc, updated FROM recently_deleted',
+        ),
       };
     },
 
