@@ -12,7 +12,8 @@ import {
 } from '@furniture-builder/core/design';
 import { kitBlocked } from '@furniture-builder/core/kit';
 import { settleDesign } from '@furniture-builder/core/settleDesign';
-import { countRows, stepCount, type CountKey } from '@furniture-builder/core/counts';
+import { countRows, countSubject, stepCount, type CountKey } from '@furniture-builder/core/counts';
+import type { Selection } from '@furniture-builder/core/selectPath';
 import { fitToBack, hasInfill, withoutStrayInfill } from '@furniture-builder/core/infill';
 import { sizesAfterResize } from '@furniture-builder/core/partSize';
 import type {
@@ -120,6 +121,14 @@ export function step(design: Design, id: string, delta: 1 | -1): Edit {
   const row = count && countRows(design.product, id).find((r) => r.key === count.key);
   if (!row) return { ok: true, design };
   return updateSpace(design, row.target, (s) => stepCount(s, row.key, delta));
+}
+
+/** One quick count up or down on the selected space, or the whole piece (ADR-084). */
+export function countStep(design: Design, selected: Selection, key: CountKey, delta: 1 | -1): Edit {
+  const id = countSubject(design.product, selected);
+  const row = id ? countRows(design.product, id).find((r) => r.key === key) : undefined;
+  if (!row) return { ok: true, design };
+  return updateSpace(design, row.target, (s) => stepCount(s, key, delta));
 }
 
 export function hasDoor(design: Design, id: string): boolean {

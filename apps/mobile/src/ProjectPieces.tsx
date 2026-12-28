@@ -4,6 +4,8 @@ import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { DEFAULT_MOUNT_HEIGHT, templates, upgradeDesign } from '@furniture-builder/core/design';
+import { modelDrop } from '@furniture-builder/core/drag3d';
+import { moveModelTo } from '@furniture-builder/core/modelPlace';
 import { MOVE_TO_ACTIONS, moveToOptions, type MoveToAction } from '@furniture-builder/core/moveTo';
 import type { Project, ProjectItem } from '@furniture-builder/core/projectDoc';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
@@ -15,6 +17,7 @@ import { phone } from './device';
 import { ProjectProblems, useProblemRepairs } from './ProjectProblems';
 import {
   addPiece,
+  commit,
   copyPiece,
   gapPiece,
   hangPiece,
@@ -32,12 +35,13 @@ import {
 import { dragGhost, pieceDrop } from './planDrag';
 import { Choice, confirm, NameForm, NumberField, useProjectTheme } from './projectFields';
 import { ProjectPieceExtras } from './ProjectPieceExtras';
+import { ProjectModels } from './ProjectModels';
 import { ProjectPlan } from './ProjectPlan';
 import { PieceSettingRows } from './ProjectSettingsTab';
 
 type Placed = 'floor' | 'wall' | 'above' | 'free';
 
-const moveToLabel = (a: MoveToAction): string =>
+export const moveToLabel = (a: MoveToAction): string =>
   ({
     wall: t('To wall'),
     left: t('To left piece'),
@@ -82,9 +86,14 @@ export function ProjectPieces(props: {
         onSelect={setSelected}
         preview={problem.chosen?.preview}
         drag={{
-          allow: ['piece'],
+          allow: ['piece', 'model'],
           ghost: (hit, from, to) => dragGhost(project, model, hit, from, to, snap),
           onDrop: (hit, from, to) => {
+            if (hit.kind === 'model') {
+              const drop = modelDrop(project, model.pieces, hit.id, from, to, snap);
+              if (drop) change(commit(project, moveModelTo(project, hit.id, drop.position)));
+              return;
+            }
             if (hit.kind !== 'piece') return;
             setSelected(hit.id);
             const drop = pieceDrop(project, model, hit.id, from, to, snap);
@@ -156,6 +165,7 @@ export function ProjectPieces(props: {
         change={change}
         onSelect={setSelected}
       />
+      <ProjectModels project={project} model={model} change={change} />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { useAnnounce } from './useAnnounce';
 import { t, tr } from '@furniture-builder/i18n';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { roomToPicture } from '@furniture-builder/core/planPicture';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
 import {
@@ -39,6 +40,8 @@ import { editRoom, setRoom, type Change } from './projectEdit';
 import { Choice, confirm, Field, NumberField, useProjectTheme, SaveField } from './projectFields';
 import { ProjectPlan } from './ProjectPlan';
 import { Fold } from './SettingsFields';
+import { setPlanPicture } from './projectMedia';
+import { FloorBackground, PlanPictureSection, RoomFromModel, WallBackground } from './RoomSurfaces';
 import { newFeature, planFrame } from './projectRoom';
 
 export function ProjectRoom(props: {
@@ -55,7 +58,21 @@ export function ProjectRoom(props: {
   useAnnounce(draft ? t('{n|# corner|# corners}', { n: draft.length }) : '');
   const [area, setArea] = useState(1);
   const [movingWalls, setMovingWalls] = useState(false);
+  // Setting the plan picture's scale (ADR-208): two taps on the plan; the first is kept here.
+  const [scaling, setScaling] = useState<{ first?: Pt }>();
   useUnsaved(draft?.length ? t('Discard the walls being drawn?') : undefined);
+  const scalePoint = (x: number, z: number) => {
+    const pp = project.planPicture;
+    if (!pp || !scaling) return;
+    const at = roomToPicture(pp, x, z);
+    if (!scaling.first) return setScaling({ first: at });
+    const [a, b] = [scaling.first, at];
+    setScaling(undefined);
+    if (a[0] === b[0] && a[1] === b[1]) return;
+    // The picture's corner pixels only: a tap beside it lands on its edge of zero.
+    const inside = ([px, pz]: Pt): Pt => [Math.max(0, px), Math.max(0, pz)];
+    change(setPlanPicture(project, { ...pp, a: inside(a), b: inside(b) }));
+  };
   const addCorner = (x: number, z: number) => {
     if (!draft) return;
     const last = draft.at(-1);
@@ -108,9 +125,10 @@ export function ProjectRoom(props: {
               ])
             : undefined
         }
-        onPoint={draft ? addCorner : undefined}
+        picture={project.planPicture}
+        onPoint={draft ? addCorner : scaling ? scalePoint : undefined}
         drag={
-          room && !draft
+          room && !draft && !scaling
             ? {
                 allow: movingWalls ? ['wall'] : ['feature'],
                 ghost: (hit, from, to) => dragGhost(project, model, hit, from, to, false),
@@ -173,6 +191,13 @@ export function ProjectRoom(props: {
         </Text>
       )}
       <ShapeForm project={project} model={model} onSave={save} />
+      <RoomFromModel project={project} change={change} />
+      <PlanPictureSection
+        project={project}
+        change={change}
+        scaling={!!scaling}
+        onScale={() => setScaling(scaling ? undefined : {})}
+      />
       {room && (
         <>
           <NumberField
@@ -191,6 +216,7 @@ export function ProjectRoom(props: {
           {room.outline.map((_, i) => (
             <Wall key={i} project={project} room={room} index={i} change={change} />
           ))}
+          <FloorBackground project={project} room={room} change={change} />
           <Text accessibilityRole="header" style={styles.head}>
             {t('Doors, windows, obstacles, pipes and outlets')}
           </Text>
@@ -360,6 +386,7 @@ function Wall(props: {
           />
         )}
       </View>
+      <WallBackground project={project} room={room} wall={i} change={change} />
     </View>
   );
 }

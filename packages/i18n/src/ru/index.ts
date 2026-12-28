@@ -24,6 +24,7 @@ import { ru_native_catalog } from './native-catalog';
 import { ru_native_output } from './native-output';
 import { ru_native_parity5a } from './native-parity5a';
 import { ru_nativeParity1 } from './native-parity1';
+import { ru_native_parity4 } from './native-parity4';
 import { ru_native_print } from './native-print';
 import { ru_native_sellers } from './native-sellers';
 import { ru_native_settings } from './native-settings';
@@ -79,6 +80,7 @@ export const ru = {
   ...ru_flows,
   ...ru_appearance,
   ...ru_android,
+  ...ru_native_parity4,
 };
 
 export const ruData: Record<string, string> = {

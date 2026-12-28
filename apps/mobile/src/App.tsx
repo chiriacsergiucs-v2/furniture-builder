@@ -510,7 +510,19 @@ export function App() {
           {tab === 'cutlist' && <CutList design={design} />}
           {tab === 'view3d' && (
             <Suspense>
-              <View3D design={design} inside={inside} onInside={() => setInside(!inside)} />
+              <View3D
+                design={design}
+                inside={inside}
+                onInside={() => setInside(!inside)}
+                apply={(edit) => {
+                  if (!edit.ok) return Alert.alert(edit.errors.join(' '));
+                  if (JSON.stringify(edit.design.product) !== JSON.stringify(design.product))
+                    store({ ...edit.design, updatedAt: new Date().toISOString() }, [
+                      ...open.past,
+                      design,
+                    ]);
+                }}
+              />
             </Suspense>
           )}
           {tab === 'more' && (
