@@ -1,7 +1,7 @@
-// More › Shopping list (ADR-064) with the estimate from the user's own prices (ADR-062), for the open piece or a saved
-// project.
+// More › Shopping list (ADR-064) with the estimate from the user's own prices (ADR-062) and seller prices (ADR-161), for the open
+// piece or a saved project.
 import { t, tr, formatNumber } from '@furniture-builder/i18n';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   CURRENCY_ID,
@@ -12,22 +12,41 @@ import {
   parseMoney,
   parsePricesCsv,
   pricesCsv,
+  priceSource,
+  runPricedKeys,
   unitsFor,
   type PriceEntry,
 } from '@furniture-builder/core/prices';
-import type { ShopLine, ShopSection, ShopUnit } from '@furniture-builder/core/shopping';
+import { anyOffers, productIndex, refOf, sellerPriceLookup } from '@furniture-builder/core/sellers';
+import {
+  pricedRunPanels,
+  type ShopLine,
+  type ShopSection,
+  type ShopUnit,
+} from '@furniture-builder/core/shopping';
 import { Button } from './Button';
 import { phone } from './device';
 import { pickText, printHtml, shareText } from './deviceOutput';
 import { outputData } from './outputData';
 import type { PlaceProps } from './places';
 import { PrintLanguage, usePrintLang } from './PrintLanguage';
+import { ProductPicker } from './ProductPicker';
+import { SellerLine } from './SellerLine';
+import {
+  addProduct,
+  linkProduct,
+  needsCatalogs,
+  ownsItem,
+  setQuantity,
+  type SellerEdit,
+} from './sellerShopping';
 import { useLayouts } from './Sheets';
 import { SHOP_SECTIONS, shoppingCsv, shoppingHtml, shoppingLines } from './shoppingOutput';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
+import { useSellerCatalogs } from './useSellerCatalogs';
 
 const sectionTitle = (s: ShopSection) =>
   ({
@@ -50,25 +69,58 @@ const amountText = (l: ShopLine) =>
       ? `${l.quantity} ${t('pcs')}`
       : `${formatNumber(l.quantity, 2)} ${l.unit === 'm2' ? t('m²') : t('m')}`;
 
-export default function ShoppingScreen({ design }: PlaceProps) {
+export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
   const styles = useStyles();
   const picker = useSubject(design);
   const print = usePrintLang();
   const [stored, setStored] = useState(() => readPriceRows(phone.priceRows()));
   const { prices, fasteners } = stored;
   const data = useMemo(() => outputData(picker.subject, fasteners), [picker.subject, fasteners]);
+  const needsCats = needsCatalogs(data);
+  const { cats, retry } = useSellerCatalogs(needsCats);
+  const seller = useMemo(
+    () => (cats && cats !== 'error' ? sellerPriceLookup(productIndex(cats)) : undefined),
+    [cats],
+  );
+  // Run parts whose product's unit fits are priced by it and leave their board's line and the layout (ADR-206).
+  const runPriced = useMemo(
+    () => runPricedKeys(data.runProducts, seller),
+    [data.runProducts, seller],
+  );
   // Designs with errors are not laid out (ADR-018): boards show in m².
-  const input = useMemo(() => (data.blocked ? undefined : { jobs: data.jobs() }), [data]);
+  const input = useMemo(
+    () =>
+      data.blocked
+        ? undefined
+        : { jobs: data.jobs(pricedRunPanels(data.runParts, data.runProducts, runPriced)) },
+    [data, runPriced],
+  );
   const layout = useLayouts(input);
-  const lines = useMemo(() => shoppingLines(data, layout?.results), [data, layout]);
-  const est = useMemo(() => estimate(lines, prices), [lines, prices]);
+  const lines = useMemo(
+    () => shoppingLines(data, layout?.results, runPriced),
+    [data, layout, runPriced],
+  );
+  const est = useMemo(() => estimate(lines, prices, seller), [lines, prices, seller]);
+  const [adding, setAdding] = useState(false);
   const map = useMemo(() => new Map(prices.map((p) => [p.id, p])), [prices]);
   const currency = map.get(CURRENCY_ID)?.text ?? DEFAULT_CURRENCY;
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState('');
   useAnnounce(message);
-  // Nothing is exported while the sheets are still being counted.
-  const disabled = !print.ready || data.blocked || (!!input && !layout);
+  // Nothing is exported while the sheets are still being counted or the seller prices are still being read.
+  const disabled =
+    !print.ready || data.blocked || (!!input && !layout) || (needsCats && cats === null);
+
+  const apply = (edit: SellerEdit | null) => {
+    if (!edit) return;
+    if (edit.kind === 'refused') return setMessage(edit.errors.join(' '));
+    setMessage('');
+    if (edit.kind === 'piece') update(edit.design);
+    else {
+      picker.saveProject(edit.project);
+      reload();
+    }
+  };
 
   const reread = () => setStored(readPriceRows(phone.priceRows()));
   const save = (entries: PriceEntry[]) => {
@@ -93,7 +145,7 @@ export default function ShoppingScreen({ design }: PlaceProps) {
     !file || (await shareText(file.name, file.text)) ? '' : t('This phone cannot share files.');
   const printList = () =>
     run(async () => {
-      const html = shoppingHtml(data, lines, prices, currency, est);
+      const html = shoppingHtml(data, lines, prices, currency, est, seller);
       if (html) await printHtml(html);
       return '';
     }, t('The shopping list could not be printed.'));
@@ -142,11 +194,34 @@ export default function ShoppingScreen({ design }: PlaceProps) {
         {t('Estimate: {amount} {currency}', { amount: formatMoney(est.total), currency })}
         {est.missing.length
           ? ` ${t('— {n|# price|# prices} missing (incomplete)', { n: est.missing.length })}`
-          : ''}
+          : est.priced
+            ? t(' — every line priced')
+            : ''}
       </Text>
+      {est.fromSeller > 0 && (
+        <Text style={styles.note}>
+          {t('{n|# line|# lines} at seller prices: {sellers}', {
+            n: est.fromSeller,
+            sellers: est.sellers.join('; '),
+          })}
+        </Text>
+      )}
       <Text style={styles.note}>
-        {t('Your own prices only; seller prices are shown in the web app.')}
+        {t(
+          'Your prices, saved on this device, come first. Otherwise a linked seller product’s price is used, as the seller published it on the date shown.',
+        )}
       </Text>
+      {needsCats && cats === null && (
+        <Text style={styles.note}>{t('Loading seller products…')}</Text>
+      )}
+      {cats === 'error' && (
+        <View style={styles.row}>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t('Seller products could not be loaded.')}
+          </Text>
+          <Button label={t('Retry')} onPress={retry} />
+        </View>
+      )}
       <Text style={styles.note}>
         {t(
           'Screws, dowels and cams are counted only as joints, as guidance; the fastener is yours. Glue is not counted.',
@@ -163,7 +238,7 @@ export default function ShoppingScreen({ design }: PlaceProps) {
           disabled={disabled}
           onPress={() =>
             void run(
-              () => share(shoppingCsv(data, lines, prices, currency)),
+              () => share(shoppingCsv(data, lines, prices, currency, seller)),
               t('The shopping list could not be shared.'),
             )
           }
@@ -173,7 +248,24 @@ export default function ShoppingScreen({ design }: PlaceProps) {
           disabled={disabled}
           onPress={() => void printList()}
         />
+        <Button label={t('Add seller product')} onPress={() => setAdding(true)} />
       </View>
+      {adding && (
+        <ProductPicker
+          title={t('Add seller product')}
+          hint={
+            data.project
+              ? t('Any product of a seller, added to this project’s shopping list.')
+              : t('Any product of a seller, added to this piece’s shopping list.')
+          }
+          offers={anyOffers}
+          onClose={() => setAdding(false)}
+          onPick={(o) => {
+            setAdding(false);
+            apply(addProduct(picker.subject, { ...refOf(o), quantity: 1 }));
+          }}
+        />
+      )}
       {editing && (
         <View style={styles.row}>
           <View style={styles.field}>
@@ -216,15 +308,24 @@ export default function ShoppingScreen({ design }: PlaceProps) {
             </Text>
             {list.map((l, i) => (
               <Line
-                key={`${l.label}-${i}`}
+                // A field's own text does not follow to another piece's or project's line.
+                key={`${data.project?.id ?? data.design?.id}:${l.label}-${i}`}
                 line={l}
                 entry={l.priceKey ? map.get(l.priceKey) : undefined}
-                price={linePrice(l, map)}
+                price={linePrice(l, map, seller)}
+                fromSeller={priceSource(l, map, seller) === 'seller'}
                 currency={currency}
                 editing={editing}
                 onPrice={(e) => save([e])}
                 onRemove={remove}
-              />
+              >
+                <SellerLine
+                  line={l}
+                  own={ownsItem(picker.subject, l)}
+                  onLink={(hp) => apply(linkProduct(picker.subject, l, hp))}
+                  onQuantity={(v) => apply(setQuantity(picker.subject, l, v))}
+                />
+              </Line>
             ))}
           </View>
         );
@@ -241,6 +342,9 @@ function Line(props: {
   editing: boolean;
   onPrice: (e: PriceEntry) => void;
   onRemove: (id: string) => void;
+  fromSeller: boolean;
+  /** The seller product of the line. */
+  children: ReactNode;
 }) {
   const styles = useStyles();
   const { line: l, entry: e } = props;
@@ -261,7 +365,9 @@ function Line(props: {
             ? l.section === 'run'
               ? t('with its board')
               : '—'
-            : `${formatMoney(props.price)} ${props.currency}`}
+            : `${formatMoney(props.price)} ${props.currency}${
+                props.fromSeller ? ` ${t('seller price')}` : ''
+              }`}
         </Text>
       )}
       {props.editing && l.priceKey && l.section !== 'choose' && (
@@ -304,6 +410,7 @@ function Line(props: {
           )}
         </View>
       )}
+      {props.children}
     </View>
   );
 }

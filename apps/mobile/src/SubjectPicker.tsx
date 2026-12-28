@@ -2,6 +2,7 @@
 import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import type { Project } from '@furniture-builder/core/projectDoc';
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { phone } from './device';
@@ -9,14 +10,20 @@ import type { Subject } from './outputData';
 import { themed } from './theme';
 
 export function useSubject(design: Design) {
-  const [projects] = useState(() => phone.load().projects.flatMap((x) => x.project ?? []));
+  const [projects, setProjects] = useState(() =>
+    phone.load().projects.flatMap((x) => x.project ?? []),
+  );
   const [chosen, setChosen] = useState<string>();
   const project = projects.find((p) => p.id === chosen);
   const subject = useMemo<Subject>(
     () => (project ? { kind: 'project', project } : { kind: 'piece', design }),
     [project, design],
   );
-  return { subject, projects, choose: setChosen, design };
+  const saveProject = (next: Project) => {
+    phone.saveProject(next);
+    setProjects((all) => all.map((p) => (p.id === next.id ? next : p)));
+  };
+  return { subject, projects, choose: setChosen, design, saveProject };
 }
 
 export function SubjectPicker({ picker }: { picker: ReturnType<typeof useSubject> }) {

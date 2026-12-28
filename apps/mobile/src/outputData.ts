@@ -27,7 +27,7 @@ import {
 } from '@furniture-builder/core/projectProfiles';
 import { sinkList } from '@furniture-builder/core/projectRuns';
 import { projectSellerChoices } from '@furniture-builder/core/sellers/choices';
-import { worktopJointList } from '@furniture-builder/core/shopping';
+import { withoutRunParts, worktopJointList } from '@furniture-builder/core/shopping';
 import type {
   Design,
   FurnitureModel,
@@ -55,7 +55,8 @@ export interface OutputData {
   cutRows: CutRow[];
   hardware: HardwareItem[];
   kerf: number;
-  jobs: () => NestJob[];
+  /** `without`: run parts bought as their product, which take no sheet (audit P1-10). */
+  jobs: (without?: ReadonlySet<string>) => NestJob[];
   fasteners: { counts: FastenerCount[]; choices: FastenerChoice[] };
   hardwareProducts?: Record<string, HardwareProduct>;
   sellerItems?: SellerItem[];
@@ -121,7 +122,12 @@ export function outputData(subject: Subject, choices: FastenerChoice[] = []): Ou
       cutRows,
       hardware: projectHardware(project, built),
       kerf: project.cutting?.kerf ?? DEFAULT_KERF,
-      jobs: () => projectNestingJobs(project, cutRows, built.materials),
+      jobs: (without) =>
+        projectNestingJobs(
+          project,
+          without?.size ? withoutRunParts(cutRows, without) : cutRows,
+          built.materials,
+        ),
       fasteners: { counts: projectFastenerCounts(project), choices },
       ...projectSellerChoices(project),
       runParts: project.runParts,

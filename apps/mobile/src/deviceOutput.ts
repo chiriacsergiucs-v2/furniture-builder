@@ -22,6 +22,14 @@ export async function printHtml(html: string): Promise<void> {
   }
 }
 
+/** How the share sheet is told what the file is. */
+const typeOf = (name: string) =>
+  name.endsWith('.json')
+    ? { mimeType: 'application/json', UTI: 'public.json' }
+    : name.endsWith('.txt')
+      ? { mimeType: 'text/plain', UTI: 'public.plain-text' }
+      : { mimeType: 'text/csv', UTI: 'public.comma-separated-values-text' };
+
 /**
  * Writes `text` to a file in the cache and opens the system's share sheet. The file stays: the app it is shared to may
  * read it later, and the system clears the cache. False: this phone cannot share.
@@ -31,11 +39,7 @@ export async function shareText(name: string, text: string): Promise<boolean> {
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
   await file.write(text);
-  await shareAsync(file.uri, {
-    mimeType: 'text/csv',
-    UTI: 'public.comma-separated-values-text',
-    dialogTitle: name,
-  });
+  await shareAsync(file.uri, { ...typeOf(name), dialogTitle: name });
   return true;
 }
 
