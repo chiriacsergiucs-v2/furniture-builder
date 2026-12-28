@@ -1,6 +1,10 @@
 /** Text of the native iOS and Android app (ADR-326). */
 export const ru_native = {
   Drawing: 'Чертёж',
+  '3D': '3D',
+  '3D view of {name}': '3D-вид: {name}',
+  'Rounded and bevelled edges are shown square.':
+    'Скруглённые и скошенные кромки показаны прямыми.',
   'My pieces': 'Мои изделия',
   'Show inside': 'Показать внутри',
   'Tap a space on the drawing to change it': 'Нажмите на отсек на чертеже, чтобы изменить его',
