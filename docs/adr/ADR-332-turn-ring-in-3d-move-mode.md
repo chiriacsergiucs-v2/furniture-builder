@@ -4,7 +4,7 @@
 - Date: 2026-12-28
 - Depends on: ADR-093, ADR-121, ADR-169
 - Design: n/a
-- Backlog: N669
+- Backlog: N670
 - Acceptance: browser
 
 ## Context
