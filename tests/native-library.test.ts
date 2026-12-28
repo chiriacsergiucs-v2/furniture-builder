@@ -4,6 +4,7 @@ import { templates } from '@furniture-builder/core/design';
 import { makeItem, newProject } from '@furniture-builder/core/project';
 import { planRestore } from '@furniture-builder/core/backup';
 import { unzipStore, zipStore } from '@furniture-builder/core/zip';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
 import { exportBackup } from '../apps/mobile/src/exportBackup';
 import { planImport } from '../apps/mobile/src/importBackup';
 import { fastenerOf, saveFastener } from '../apps/mobile/src/savedData';
@@ -270,5 +271,30 @@ describe('what More writes survives a backup', () => {
     expect(fastenerOf(other.lib, 'carcass-joint')?.name).toBe('Screw');
     expect(saveFastener(other.lib, 'carcass-joint', '', 2)).toBe(true);
     expect(fastenerOf(other.lib, 'carcass-joint')).toBeUndefined();
+  });
+});
+
+describe('what the newer More screens store', () => {
+  const mark = { gapId: 'G-001', decision: null, note: 'n', updatedAt: '2026-12-28T00:00:00Z' };
+
+  it('never writes over a gap mark it cannot read', () => {
+    const { db, lib } = device();
+    expect(lib.saveGapMarks([mark])).toBe(true);
+    db.prepare("UPDATE backup_items SET doc = '{}' WHERE tbl = 'gapMarks'").run();
+    expect(lib.saveGapMarks([mark])).toBe(false);
+    expect(db.prepare("SELECT doc FROM backup_items WHERE tbl = 'gapMarks'").get()).toEqual({
+      doc: '{}',
+    });
+  });
+
+  it('keeps a project version through a backup', () => {
+    const one = device();
+    const version = makeVersion({ ...newProject('Kitchen'), items: [] }, 'session');
+    expect(one.lib.saveProjectVersion(version)).toBe(true);
+    const backup = exportBackup(one.lib.exportRows());
+    const other = device();
+    const plan = planImport(backup.name, backup.bytes, other.lib.stored());
+    expect(other.lib.add(plan.designs, plan.deleted, plan.items, plan.deletedProjects)).toBe(true);
+    expect(other.lib.projectVersions().map((v) => v.id)).toEqual([version.id]);
   });
 });

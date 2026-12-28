@@ -5,6 +5,7 @@ import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import type { Design } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { useState } from 'react';
+import { useCommitted } from './commitFirst';
 import { StyleSheet, View } from 'react-native';
 import { Button } from './Button';
 import { Drawing } from './Drawing';
@@ -37,6 +38,9 @@ export function TemplateDesign({
   const changed = JSON.stringify(design) !== JSON.stringify(start);
   useUnsaved(changed ? t('Discard the changes to this design?') : undefined);
 
+  const save = useCommitted(() => onSave(design));
+  const cancel = useCommitted(onCancel);
+  const show = useCommitted(setView);
   const store = (next: Design) => {
     setOpen({
       design: { ...next, updatedAt: new Date().toISOString() },
@@ -56,8 +60,8 @@ export function TemplateDesign({
       <View style={styles.head}>
         <Note>{`${tr(template.family.name)} · ${tr(variant.name)}`}</Note>
         <View style={styles.row}>
-          <Button label={t('Save to template')} onPress={() => onSave(design)} />
-          <Button label={t('Cancel')} onPress={onCancel} />
+          <Button label={t('Save to template')} onPress={() => save()} />
+          <Button label={t('Cancel')} onPress={() => cancel()} />
         </View>
         <Choice<'drawing' | 'settings'>
           label={t('Editing')}
@@ -66,7 +70,7 @@ export function TemplateDesign({
             { value: 'drawing', label: t('Drawing') },
             { value: 'settings', label: t('Settings') },
           ]}
-          onChange={setView}
+          onChange={(v) => show(v)}
         />
       </View>
       {view === 'drawing' ? (

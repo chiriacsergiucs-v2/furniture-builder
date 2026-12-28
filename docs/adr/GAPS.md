@@ -1740,14 +1740,14 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-773: Native app: smaller differences from the web app
+### G-774: Native app: details the web app has that the phone does not
 
 - Status: Open
-- Origin: ADR-326 (N652)
-- Missing: Dragging and wall drawing on the room plan; run parts editing; budget ceiling; seller catalogs and seller prices; template .json export and import; project templates and versions; template design mode; client and assembly sheets, review pack, Regency xlsx; space labels on the printed front view; leftover editing; drawer, runner, desk and corner settings, decor and band lists; project settings; licences and Gaps pages
+- Origin: ADR-326 (N652), left after G-773
+- Missing: Board colour, finish, maker, type, sheet size, stock and pictures; front edge band and typed band fields; cabinet top layers; bays and shelves quick layout; binding sizes or run-part values to variables; linking boards and bands to seller products; client sheet with a 3D picture; assembly step pictures; profile grid tapping; multi-select drag
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
 - Suggested pick: Device run first, then by use
 - Work: High
-- Impact: Medium
-- Necessity: Low-medium
+- Impact: Low-medium
+- Necessity: Low

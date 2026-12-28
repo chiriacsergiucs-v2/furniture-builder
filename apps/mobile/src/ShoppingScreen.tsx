@@ -41,6 +41,8 @@ import {
   type SellerEdit,
 } from './sellerShopping';
 import { useLayouts } from './Sheets';
+import { useCommitted } from './commitFirst';
+import type { Project } from '@furniture-builder/core/projectDoc';
 import { SHOP_SECTIONS, shoppingCsv, shoppingHtml, shoppingLines } from './shoppingOutput';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
@@ -111,12 +113,23 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
   const disabled =
     !print.ready || data.blocked || (!!input && !layout) || (needsCats && cats === null);
 
+  /** The project as it was before each change here, for Undo. A piece has the app's undo. */
+  const [past, setPast] = useState<Project[]>([]);
+  const before = picker.subject.kind === 'project' ? picker.subject.project : undefined;
+  const last = past.filter((p) => p.id === before?.id).at(-1);
+  const undo = () => {
+    if (!last) return;
+    picker.save({ ...last, updatedAt: new Date().toISOString() });
+    setPast((all) => all.filter((p) => p !== last));
+    reload();
+  };
   const apply = (edit: SellerEdit | null) => {
     if (!edit) return;
     if (edit.kind === 'refused') return setMessage(edit.errors.join(' '));
     setMessage('');
     if (edit.kind === 'piece') update(edit.design);
     else {
+      if (before) setPast((all) => [...all, before]);
       picker.save(edit.project);
       reload();
     }
@@ -172,6 +185,21 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
           : ''
       }.`;
     }, t('The prices could not be saved on this device.'));
+
+  // Named, so the render after the typed field saves supplies the data.
+  const committed = useCommitted((what: 'csv' | 'print' | 'prices') => {
+    if (what === 'print') void printList();
+    else if (what === 'csv')
+      void run(
+        () => share(shoppingCsv(data, lines, prices, currency, seller)),
+        t('The shopping list could not be shared.'),
+      );
+    else
+      void run(
+        () => share({ name: 'my-prices.csv', text: pricesCsv(prices) }),
+        t('The prices could not be shared.'),
+      );
+  });
 
   return (
     <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
@@ -236,19 +264,15 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
         <Button
           label={t('Share shopping list CSV')}
           disabled={disabled}
-          onPress={() =>
-            void run(
-              () => share(shoppingCsv(data, lines, prices, currency, seller)),
-              t('The shopping list could not be shared.'),
-            )
-          }
+          onPress={() => committed('csv')}
         />
         <Button
           label={t('Print shopping list')}
           disabled={disabled}
-          onPress={() => void printList()}
+          onPress={() => committed('print')}
         />
         <Button label={t('Add seller product')} onPress={() => setAdding(true)} />
+        {last && <Button label={t('Undo')} onPress={undo} />}
       </View>
       {adding && (
         <ProductPicker
@@ -285,12 +309,7 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
           <Button
             label={t('Export prices')}
             disabled={!prices.length}
-            onPress={() =>
-              void run(
-                () => share({ name: 'my-prices.csv', text: pricesCsv(prices) }),
-                t('The prices could not be shared.'),
-              )
-            }
+            onPress={() => committed('prices')}
           />
           <Button label={t('Import prices')} onPress={() => void importPrices()} />
         </View>

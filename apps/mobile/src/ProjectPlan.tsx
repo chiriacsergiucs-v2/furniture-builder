@@ -210,6 +210,8 @@ export function ProjectPlan(props: {
               py: e.nativeEvent.pageY,
               moved: false,
             };
+            // True keeps Android's page from scrolling while something is dragged.
+            return !onPoint && hit !== undefined;
           }}
           onResponderMove={(e) => {
             const g = gesture.current;

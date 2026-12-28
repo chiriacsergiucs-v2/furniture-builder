@@ -28,4 +28,7 @@ export const ru_native_project2 = {
     'Перетащите дверь, окно или зону на плане или введите её положение ниже.',
   'Tap the plan to choose a point': 'Нажмите на план, чтобы выбрать точку',
   'Budget ceiling, {currency}': 'Предел бюджета, {currency}',
+  'Show more': 'Показать ещё',
+  'That list is too long to import.': 'Этот список слишком длинный для импорта.',
+  '{n|# corner|# corners}': '{n|# угол|# угла|# углов}',
 };

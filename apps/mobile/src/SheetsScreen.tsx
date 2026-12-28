@@ -34,7 +34,7 @@ export default function SheetsScreen({ design, update, reload }: PlaceProps) {
   const laidOut = new Set(input?.jobs.map((j) => j.materialId));
   const boards = data.materials.filter((m) => laidOut.has(m.id));
   /** What each change replaced, for Undo; kept with the piece or project it belongs to. */
-  const [past, setPast] = useState<{ id: string; back: () => void }[]>([]);
+  const [past, setPast] = useState<{ id: string; back: () => void; design?: typeof design }[]>([]);
   const id = project?.id ?? design.id;
   const mine = past.filter((x) => x.id === id);
 
@@ -55,12 +55,14 @@ export default function SheetsScreen({ design, update, reload }: PlaceProps) {
     const next = designLeftovers(design, materialId, list);
     if (!next.ok) return next.error;
     update(next.design);
-    changed(() => update(design));
+    setPast((all) => [...all, { id, back: () => {}, design }]);
   };
   const undo = () => {
     const last = mine.at(-1);
     if (!last) return;
-    last.back();
+    // The current `update`, so the app's own history stays whole.
+    if (last.design) update(last.design);
+    else last.back();
     setPast((all) => all.filter((x) => x !== last));
   };
 

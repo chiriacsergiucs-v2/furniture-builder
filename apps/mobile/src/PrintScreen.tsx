@@ -138,7 +138,14 @@ export default function PrintScreen({ design }: PlaceProps) {
         disabled={disabled || (needsCats && cats === null)}
         onPress={() => void printClient()}
       />
-      {cats === 'error' && <Button label={t('Retry')} onPress={retry} />}
+      {cats === 'error' && (
+        <>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {t('Seller products could not be loaded.')}
+          </Text>
+          <Button label={t('Retry')} onPress={retry} />
+        </>
+      )}
       <Button
         label={t('Print assembly steps')}
         disabled={disabled}

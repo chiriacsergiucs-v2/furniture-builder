@@ -1,5 +1,6 @@
 // The Settings part of an open project (ADR-326): what every piece follows (ADR-124), Save as project template and the
 // kept versions (ADR-123). The rules are the shared model's.
+import { useAnnounce } from './useAnnounce';
 import { t, tr } from '@furniture-builder/i18n';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -33,6 +34,7 @@ export function ProjectSettingsTab(props: { project: Project; change: (c: Change
   const { styles } = useProjectTheme();
   const { project, change } = props;
   const [said, setSaid] = useState('');
+  useAnnounce(said);
   const s: ProjectSettings = project.settings ?? {};
   const boards = projectBoards(project);
   const apply = (key: SettingKey, value: ProjectSettings[SettingKey] | undefined) => {

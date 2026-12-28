@@ -34,7 +34,7 @@ import {
 import type { Handle, Mm } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
-import { useUnsaved } from './leaveGuard';
+import { leave, useUnsaved } from './leaveGuard';
 import type { Change } from './projectEdit';
 import { Choice, confirm, Field, NumberField, SaveField, useProjectTheme } from './projectFields';
 import {
@@ -573,10 +573,12 @@ function Ask({ project, model, change }: Props & { model: ProjectModel }) {
             label={label}
             on={open === id}
             disabled={!project.items.length}
-            onPress={() => {
-              setForm(START);
-              setOpen(open === id ? undefined : id);
-            }}
+            onPress={() =>
+              leave(() => {
+                setForm(START);
+                setOpen(open === id ? undefined : id);
+              })
+            }
           />
         ))}
       </View>

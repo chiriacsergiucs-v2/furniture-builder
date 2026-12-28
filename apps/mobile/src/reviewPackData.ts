@@ -16,13 +16,13 @@ function stored(
   table: 'images' | 'models',
   ids: Set<string>,
 ): (Record<string, unknown> & { id: string; bytes: ArrayBuffer })[] {
-  return items
-    .filter((x) => x.table === table && ids.has(x.key))
-    .map((x) => {
-      const row: unknown = decodeRow(x.text);
-      if (!isObj(row) || !(row.bytes instanceof ArrayBuffer)) throw new Error('unreadable row');
-      return { ...row, id: x.key, bytes: row.bytes };
-    });
+  const found = items.filter((x) => x.table === table && ids.has(x.key));
+  if (found.length < ids.size) throw new Error('missing row');
+  return found.map((x) => {
+    const row: unknown = decodeRow(x.text);
+    if (!isObj(row) || !(row.bytes instanceof ArrayBuffer)) throw new Error('unreadable row');
+    return { ...row, id: x.key, bytes: row.bytes };
+  });
 }
 
 /** The project file as the web app saves it. */

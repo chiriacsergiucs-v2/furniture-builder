@@ -80,7 +80,11 @@ function Version(props: {
 }
 
 /** The versions of the open project. */
+/** Kept versions drawn at a time: one is added per editing session. */
+const PAGE = 10;
+
 export function ProjectHistory(props: { project: Project; change: (c: Change) => boolean }) {
+  const [shown, setShown] = useState(PAGE);
   const { styles } = useProjectTheme();
   const { project, change } = props;
   const { rows, said, setSaid, reread, remove } = useVersions();
@@ -131,7 +135,7 @@ export function ProjectHistory(props: { project: Project; change: (c: Change) =>
         </>
       )}
       {mine && !mine.length && <Text style={styles.note}>{t('No versions kept yet.')}</Text>}
-      {mine?.map((v) => (
+      {mine?.slice(0, shown).map((v) => (
         <Version
           key={v.id}
           version={v}
@@ -140,6 +144,9 @@ export function ProjectHistory(props: { project: Project; change: (c: Change) =>
           onDelete={() => remove(v)}
         />
       ))}
+      {mine && mine.length > shown && (
+        <Button label={t('Show more')} onPress={() => setShown(shown + PAGE)} />
+      )}
     </>
   );
 }

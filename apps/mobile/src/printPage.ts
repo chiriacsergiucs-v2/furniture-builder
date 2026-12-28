@@ -116,7 +116,11 @@ export function frontView(
   const b = model.bounds;
   const pad = Math.max(b.w, b.h) * 0.09;
   const fs = Math.max(b.w, b.h) / 26;
-  const colour = (p: Panel) => e(materials.find((m) => m.id === p.materialId)?.color ?? '#ddd');
+  // Only a hex colour reaches the page: anything else could name an outside address (ADR-002).
+  const colour = (p: Panel) => {
+    const c = materials.find((m) => m.id === p.materialId)?.color;
+    return c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#ddd';
+  };
   const far = farInfills(model, false);
   const polygon = (p: Panel, paint: string) => `<polygon points="${points(p)}" ${paint}/>`;
   const backs = model.panels

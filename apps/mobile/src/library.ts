@@ -12,6 +12,7 @@ import {
   type Decor,
 } from '@furniture-builder/core/materials';
 import type { GapMark } from '@furniture-builder/core/gaps';
+import { readGapMarks } from './gapMarks';
 import type { PriceEntry } from '@furniture-builder/core/prices';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import {
@@ -179,7 +180,7 @@ export function createLibrary(open: () => Db) {
       table,
     );
 
-  const rowText = (table: 'projectTemplates' | 'projectVersions', key: string) =>
+  const rowText = (table: 'gapMarks' | 'projectTemplates' | 'projectVersions', key: string) =>
     database().getAllSync<{ doc: string }>(
       'SELECT doc FROM backup_items WHERE tbl = ? AND key = ?',
       table,
@@ -626,7 +627,10 @@ export function createLibrary(open: () => Db) {
     projectTemplates(): ListedProjectTemplate[] {
       return rowsOf('projectTemplates')
         .map((r) => listedTemplate(r.key, r.doc))
-        .sort((a, b) => (b.template?.updatedAt ?? '').localeCompare(a.template?.updatedAt ?? ''));
+        .sort((a, b) =>
+          // A restored row may carry a date that is not text.
+          String(b.template?.updatedAt ?? '').localeCompare(String(a.template?.updatedAt ?? '')),
+        );
     },
 
     /** Add a project template, or replace the readable one of its id, in the web app's row shape. */
@@ -842,6 +846,11 @@ export function createLibrary(open: () => Db) {
     /** All or none. */
     saveGapMarks(marks: GapMark[]): boolean {
       try {
+        // A stored mark that cannot be read is never written over (ADR-012).
+        for (const m of marks) {
+          const old = rowText('gapMarks', m.gapId);
+          if (old !== undefined && !readGapMarks([old])[m.gapId]) return false;
+        }
         const db = database();
         db.withTransactionSync(() => {
           for (const m of marks)

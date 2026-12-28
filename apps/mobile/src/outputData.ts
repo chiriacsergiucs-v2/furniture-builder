@@ -174,4 +174,5 @@ export const fileName = (s: string) =>
     .trim()
     .replace(/[^\p{L}\p{M}\p{N}_\- ]+/gu, '')
     .replace(/\s+/g, '-')
-    .toLowerCase() || 'design';
+    .toLowerCase()
+    .slice(0, 80) || 'design';

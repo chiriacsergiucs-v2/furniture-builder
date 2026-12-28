@@ -155,6 +155,9 @@ export function Boards({ design, round, apply }: { design: Design; round: number
 }
 
 /** Import a list from a CSV file, or remove the one kept. */
+/** Far above a maker's decor list; more freezes the screen. */
+const MAX_LIST_ROWS = 10_000;
+
 function ListFile(props: {
   table: 'decors' | 'bands';
   current: string;
@@ -180,6 +183,8 @@ function ListFile(props: {
       const parsed = decor ? parseDecorList(picked.text, name) : parseBandList(picked.text, name);
       const rows = 'decors' in parsed ? parsed.decors : parsed.bands;
       const problems = parsed.problems.slice(0, 4).join(' ');
+      if (rows.length > MAX_LIST_ROWS)
+        return setMessage({ ok: false, text: t('That list is too long to import.') });
       if (!rows.length)
         return setMessage({
           ok: false,

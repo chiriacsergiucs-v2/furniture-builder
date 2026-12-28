@@ -208,6 +208,12 @@ export function tableFiles(
 
 type RowTable = Exclude<BackupTable, 'designs' | 'projects' | 'templates'>;
 
+/** The size limits of a project file (sizeBudget), for the rows that hold one. */
+function tooLarge(doc: unknown): string[] {
+  const why = sizeProblem(doc);
+  return why ? [why] : [];
+}
+
 /**
  * Problems of a stored row read from a backup, against its table's shape (G-542). Empty = it may be restored. The
  * retired research tables have no shape in the code (nothing reads them), so only their key is checked.
@@ -225,10 +231,10 @@ function rowProblems(table: RowTable, row: Record<string, unknown>): string[] {
     case 'gapMarks':
       return validateGapMark(row) ? [] : [t('not a valid gap mark')];
     case 'projectVersions':
-      return validateVersion(row);
+      return [...validateVersion(row), ...tooLarge(row.project)];
     case 'projectTemplates':
       return typeof row.name === 'string' && typeof row.updatedAt === 'string'
-        ? validateProjectTemplate(row.template)
+        ? [...validateProjectTemplate(row.template), ...tooLarge(row.template)]
         : [t('Missing template id or name')];
     case 'researchMarks':
     case 'researchDocs':

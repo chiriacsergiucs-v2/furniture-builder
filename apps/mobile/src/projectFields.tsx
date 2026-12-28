@@ -104,6 +104,7 @@ export function SaveField(props: {
   // The typed text belongs to the value it was typed over: a new value from the model replaces it.
   const [typed, setTyped] = useState({ over: props.value, text: props.value });
   const [bad, setBad] = useState<{ message: string }>();
+  if (typed.over !== props.value) setTyped({ over: props.value, text: props.value });
   const text = typed.over === props.value ? typed.text : props.value;
   const changed = text.trim() !== props.value;
   useUnsaved(changed ? t('Discard what you typed?') : undefined);

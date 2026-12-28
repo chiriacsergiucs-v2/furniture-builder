@@ -6591,3 +6591,15 @@ highest id in either file.
 - Work: High
 - Impact: High
 - Necessity: Medium
+
+### G-773: Native app: smaller differences from the web app
+
+- Status: Done (N652: the listed differences are built; unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652)
+- Missing: Dragging and wall drawing on the room plan; run parts editing; budget ceiling; seller catalogs and seller prices; template .json export and import; project templates and versions; template design mode; client and assembly sheets, review pack, Regency xlsx; space labels on the printed front view; leftover editing; drawer, runner, desk and corner settings, decor and band lists; project settings; licences and Gaps pages
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Device run first, then by use
+- Work: High
+- Impact: Medium
+- Necessity: Low-medium

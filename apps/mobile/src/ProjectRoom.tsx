@@ -1,6 +1,7 @@
 // The room of a project (ADR-326): a ready shape or walls typed one by one, each wall's length and place, and doors,
 // windows, obstacles, pipes and outlets. Walls can also be drawn by tapping the plan, and features and walls dragged on
 // it; each has typed fields or buttons too (ADR-093, ADR-308). Every wall rule is the shared room code's (ADR-059).
+import { useAnnounce } from './useAnnounce';
 import { t, tr } from '@furniture-builder/i18n';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -50,6 +51,7 @@ export function ProjectRoom(props: {
   const save = (next: Room) => change(setRoom(project, next));
   // The corners being tapped, while walls are drawn.
   const [draft, setDraft] = useState<Pt[]>();
+  useAnnounce(draft ? t('{n|# corner|# corners}', { n: draft.length }) : '');
   const [area, setArea] = useState(1);
   const [movingWalls, setMovingWalls] = useState(false);
   useUnsaved(draft?.length ? t('Discard the walls being drawn?') : undefined);

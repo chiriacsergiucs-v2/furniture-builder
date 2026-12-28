@@ -66,8 +66,10 @@ export async function importTemplates(
     kept = 0,
     failed = 0;
   const use = t('Use the imported one');
+  // Read once: re-reading after every save freezes the phone on a large file.
+  let locals = store.templates();
+  const taken = store.usedIds();
   for (const tpl of list) {
-    const locals = store.templates();
     const edited = tpl.shadows ? locals.filter((l) => l.shadows === tpl.shadows) : [];
     if (edited.length) {
       const message = t(
@@ -104,7 +106,7 @@ export async function importTemplates(
           kept++;
           continue;
         }
-      } else if (!same && store.usedIds().has(id)) id = newId();
+      } else if (!same && taken.has(id)) id = newId();
     }
     // The device's other edits of the family go only once the imported one is saved (ADR-262).
     if (!store.save({ ...tpl, id })) {
@@ -112,7 +114,10 @@ export async function importTemplates(
       continue;
     }
     ok++;
-    for (const l of edited) if (l.id !== id) store.remove(l.id);
+    taken.add(id);
+    const gone = new Set<string>();
+    for (const l of edited) if (l.id !== id && store.remove(l.id)) gone.add(l.id);
+    locals = [...locals.filter((l) => l.id !== id && !gone.has(l.id)), { ...tpl, id }];
   }
   return { ok, kept, failed };
 }

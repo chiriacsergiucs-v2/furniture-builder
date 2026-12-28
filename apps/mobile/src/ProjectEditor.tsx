@@ -49,8 +49,12 @@ export function ProjectEditor(props: {
   const [kept, setKept] = useState(false);
   const save = (next: Project, earlier: Project[]) => {
     const base = props.initial;
-    if (!kept && (base.items.length || base.room || base.models?.length))
-      setKept(phone.saveProjectVersion(makeVersion(base, 'session')));
+    if (!kept && (base.items.length || base.room || base.models?.length)) {
+      const saved = phone.saveProjectVersion(makeVersion(base, 'session'));
+      setKept(saved);
+      if (!saved)
+        setNotice({ lines: [t('The version could not be saved on this device.')], error: true });
+    }
     phone.saveProject(next);
     setState({ project: next, past: earlier });
     props.onSaved();
