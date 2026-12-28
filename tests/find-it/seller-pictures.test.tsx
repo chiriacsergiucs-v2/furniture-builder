@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp, WIDTHS } from './setup';
 
 // A small catalog: one board with a shipped picture (h), one without.
-vi.mock('../../src/core/sellers/regency.json?raw', async () => {
-  const { encodeCatalog } = await import('../../src/core/sellers/codec');
+vi.mock('../../packages/core/src/sellers/regency.json?raw', async () => {
+  const { encodeCatalog } = await import('@furniture-builder/core/sellers/codec');
   return {
     default: JSON.stringify(
       encodeCatalog({

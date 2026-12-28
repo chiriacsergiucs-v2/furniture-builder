@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cutDimensions } from '../src/core/geometry';
-import { drillingText } from '../src/core/cutlist';
+import { cutDimensions } from '@furniture-builder/core/geometry';
+import { drillingText } from '@furniture-builder/core/cutlist';
 import {
   aabbOf,
   panelsOverlap,
@@ -9,9 +9,9 @@ import {
   turnPoint,
   turnShape,
   type V3,
-} from '../src/core/shape';
-import { rotateBox } from '../src/core/project';
-import type { Box, Panel, PanelShape } from '../src/core/types';
+} from '@furniture-builder/core/shape';
+import { rotateBox } from '@furniture-builder/core/project';
+import type { Box, Panel, PanelShape } from '@furniture-builder/core/types';
 
 const panel = (box: Box, shape?: PanelShape, t: Panel['thicknessAxis'] = 'z'): Panel => ({
   id: 'p',
@@ -163,13 +163,13 @@ describe('shaped parts core (ADR-040)', () => {
   });
 });
 
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { cornerDefaults, frameDefaults, wrap } from '../src/core/design';
-import { cutlist } from '../src/core/cutlist';
-import { buildProjectModel, newProject } from '../src/core/project';
-import { profileTemplates } from '../src/core/template';
-import type { CornerParams, Design, FrameParams } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { cornerDefaults, frameDefaults, wrap } from '@furniture-builder/core/design';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { buildProjectModel, newProject } from '@furniture-builder/core/project';
+import { profileTemplates } from '@furniture-builder/core/template';
+import type { CornerParams, Design, FrameParams } from '@furniture-builder/core/types';
 
 const frame = (over: Partial<FrameParams>, kind: FrameParams['kind'] = 'chair'): Design =>
   wrap('f', { kind: 'frame', id: 'F', params: { ...frameDefaults(kind), ...over } });

@@ -4,9 +4,9 @@ import {
   templateProblemText,
   validateLocalTemplate,
   type LocalTemplate,
-} from '../core/catalog/local';
-import type { FunctionGroup, Room } from '../core/catalog/types';
-import type { Design } from '../core/types';
+} from '@furniture-builder/core/catalog/local';
+import type { FunctionGroup, Room } from '@furniture-builder/core/catalog/types';
+import type { Design } from '@furniture-builder/core/types';
 import { useDesign } from './designStore';
 import { useTemplates } from './templatesStore';
 import { t } from '@furniture-builder/i18n';

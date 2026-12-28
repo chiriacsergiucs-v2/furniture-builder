@@ -119,7 +119,7 @@ export interface WallFinish {
 }
 /**
  * A wall picture (ADR-146): it covers one rectangle of its wall once, `fit`, or the whole wall when absent. Seen from
- * inside the room, `x` runs from the wall's left end and `y` up from the floor (`src/core/wallPicture.ts`).
+ * inside the room, `x` runs from the wall's left end and `y` up from the floor (`packages/core/src/wallPicture.ts`).
  */
 export interface WallImage {
   id: string;

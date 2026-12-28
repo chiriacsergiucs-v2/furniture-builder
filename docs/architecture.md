@@ -8,7 +8,7 @@
                           ▼                                       ▼
  src/store  Zustand: design ─► buildModel() ─► model ; selection ; undo/redo
                           │
- src/core (pure TS)       ▼
+ packages/core (pure TS)  ▼
   design.ts  Design doc, templates, tree ops, validateDesign
   build.ts   buildModel: cabinet|desk|corner|panel|frame|panels ─► panels/spaces/hardware ─► independent checks
   cabinet.ts carcass + recursive spaces (split/shelves/drawers/hanging/doors), front zones
@@ -20,8 +20,8 @@
  src/persist  Dexie `furniture-builder` v13 (db.ts `version(…)` calls): designs, projects, templates, ... (autosave, library, import/export)
 ```
 
-Boundaries: `src/core` imports nothing from React, three or Dexie (ADR-013). `src/shared` (`download.ts`, `drawingZoom.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`) holds code that `src/ui` and `src/viewer` both import and imports nothing from the app (ADR-219). Views never generate geometry
-(ADR-004). The viewer never edits a design (ADR-014); it only places project pieces with Move and Turn (ADR-093, `src/viewer/pieceDrag.ts` → `src/core/drag3d.ts`). Checks in `build.ts` do not trust generators (ADR-008).
+Boundaries: `packages/core/src` imports nothing from React, three or Dexie (ADR-013). `src/shared` (`download.ts`, `drawingZoom.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`) holds code that `src/ui` and `src/viewer` both import and imports nothing from the app (ADR-219). Views never generate geometry
+(ADR-004). The viewer never edits a design (ADR-014); it only places project pieces with Move and Turn (ADR-093, `src/viewer/pieceDrag.ts` → `packages/core/src/drag3d.ts`). Checks in `build.ts` do not trust generators (ADR-008).
 Network (ADR-126, replacing ADR-002's rule): the offline core makes no request; online features live in `src/online`,
 are imported only dynamically after the user opts in, and contact only `onlineOrigins()` (`tests/network-boundary.test.ts`).
 The one other list is the seller pictures' `SELLER_IMAGE_ORIGINS` (`src/online/sellerOrigins.ts`, regencycompany.ro; opt-in,
@@ -32,7 +32,7 @@ backend's `assistant` Edge Function (`supabase/functions/assistant`), which hold
 A reply is a question or a plan of catalog calls; `src/store/assistantRun.ts` checks the plan whole, previews it by
 running it and putting the store back, and applies it as one undo step.
 
-Design codes and links (ADR-124, `src/core/shareCode.ts`) carry the design document only: `encodeCode` compresses
+Design codes and links (ADR-124, `packages/core/src/shareCode.ts`) carry the design document only: `encodeCode` compresses
 the open design or project as saved (`src/ui/ShareCode.tsx`). Board pictures (Dexie `images`, ADR-048) and
 display-only 3D models (`models`, ADR-076) stay on the device; a project file carries them (`withPictures`,
 `src/persist/images.ts`; `withModels`, `src/persist/models.ts`). Codes stay short enough to paste
@@ -83,37 +83,40 @@ package imports only its own files and the packages its `package.json` declares 
 `pnpm lint`). `@furniture-builder/i18n` is the bottom package.
 
 - Built: `nesting` (`place`, `validate`, `types`, `worker`; `index` exports the engine, `client` exports
-  `createNestWorker`). `src/core/nesting` keeps the cut-list bridge (`jobsFromCutlist`, `nestingJobs`).
+  `createNestWorker`). `packages/core/src/nesting` keeps the cut-list bridge (`jobsFromCutlist`, `nestingJobs`).
+- Built: `core` (ADR-326): the whole model, shared by the web and the native app. It declares `i18n` and `nesting`;
+  `./*` exports each file (`@furniture-builder/core/design`), and `./catalog`, `./catalog/brands`, `./nesting` and
+  `./sellers` export those folders' `index.ts`.
 - Built: `android-bridge` (ADR-322): typed functions over Capacitor, the only code that knows it.
 - Built: `i18n` (ADR-280): `.` exports `t`, `tr` and the UI language, `./print` exports `pt`, the print language
-  and the print and warning tables, `./ru/*` exports one Russian table. `warningText` stays in `src/core/ro.ts`
+  and the print and warning tables, `./ru/*` exports one Russian table. `warningText` stays in `packages/core/src/ro.ts`
   next to `partRo`, so the package imports nothing from the app.
 - Next, one ADR each (G-549): kernel (the `types.ts` and `project.ts` split is done, G-548, ADR-306), catalog,
   model, cutlist, hardware, room, shopping, then persist, online and viewer.
 
 ### Type and project files (G-548, ADR-306)
 
-- `src/core/types.ts` only re-exports. The kernel is `kernelTypes.ts` (`Mm`, `Axis`, `Box`, `Yaw`, `Face`; imports
+- `packages/core/src/types.ts` only re-exports. The kernel is `kernelTypes.ts` (`Mm`, `Axis`, `Box`, `Yaw`, `Face`; imports
   nothing). Domains: `materialTypes.ts` (boards, edge bands, seller products), `modelTypes.ts` (panels, hardware,
   openings, `FurnitureModel`), `productTypes.ts` (spaces, fronts, product params, `Product`) and `designTypes.ts` (the
   design document, `CatalogMeta`, assembly steps, wizard answers, the catalog's `Room`). `Severity` and `Diagnostic`
   live in `diagnosticCodes.ts` next to the codes. No type file is in an import cycle (G-613).
-- `src/core/project.ts` only re-exports: `projectDoc` (the project types, schema versions, `newProject`, pruning),
+- `packages/core/src/project.ts` only re-exports: `projectDoc` (the project types, schema versions, `newProject`, pruning),
   `projectPlace` (quarter turns, `placeItem`, outlines, `makeItem`), `projectMove` (placement, drag, turn, locks,
   removal), `projectRuns` (gaps, run parts, handles, sinks, cut-outs), `projectModel` (`buildProjectModel`,
   clearances, opening checks), and `projectValidate`, `projectProfiles`, `projectWorktops`. The parts import each
   other one way (Doc ← Place ← Move ← Runs ← Model).
-- Code outside `src/core` imports the two barrels; files in `src/core` import the file that defines a name, never
+- Code outside `packages/core/src` imports the two barrels; files in `packages/core/src` import the file that defines a name, never
   `project.ts` (`tests/core-boundary.test.ts`). The model rule (ADR-219) covers every `project*` file.
 
 ## Domains (proposed 2026-11-15; ADR-279 turns them into packages)
 
-Status: the grouping of the flat `src/core` (137 files), `src/ui` (107) and `src/store` (44), counted 2026-12-25, by domain. Decided by
+Status: the grouping of the flat `packages/core/src` (137 files), `src/ui` (107) and `src/store` (44), counted 2026-12-25, by domain. Decided by
 ADR-279: separate packages, core first, one package per ADR. The grouping below comes from file names, not from the import graph; files that straddle
 domains (`shopping`, `connections`, `rules`, `gaps`, `variables`) are settled from the imports before any move.
 The list is partial: files not named under a domain below have no domain assigned here.
 
-`src/core`:
+`packages/core/src`:
 
 1. **cabinet**: `cabinet`, `panel`, `panelset`, `frame`, `corner`, `desk`, `shape`, `geometry`, `build`, `assembly`, `explode`, `outline`, `surface`, `styles`, `finish`, `pieceSize`, `sizeLock`, `groupSize`, `varLimits`, `variables`
 2. **design**: `design`, `types` (with `kernelTypes`, `materialTypes`, `modelTypes`, `productTypes`, `designTypes`), `selection`, `selectPath`, `history`, `snap`, `align`, `arrange`, `replace`, `merge`, `moveTo`, `groupMove`, `height`, `pieceLocks`, `linked`, `sets`, `ownEdits`, `snapshot`, `drag3d`

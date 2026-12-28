@@ -18,7 +18,7 @@ files (ADR-011, ADR-012). There is no server copy: a storage mistake loses the u
    - a new table or index → a new `this.version(n + 1).stores({...})` that repeats every
      existing table (ADR-034, ADR-048, ADR-049 are examples);
    - a changed document shape → bump `schemaVersion`, keep the reader for every older
-     version and upgrade on load (see `upgradeDesign` in `src/core/design.ts`).
+     version and upgrade on load (see `upgradeDesign` in `packages/core/src/design.ts`).
 3. **Never** edit a shipped `version(n)`, delete rows the app cannot read, or rewrite
    saved designs in an upgrade without the user's explicit decision. Skip corrupt rows and
    report them.

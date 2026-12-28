@@ -1,21 +1,21 @@
 // ADR-210 (N215): room presets (G-025) and the Fill the room Refine filters — budget ceiling, style and island
 // (G-341, G-342) — with the pure `projectEstimate` (ADR-172) they share with the editor.
 import { describe, expect, it } from 'vitest';
-import { roomPresets } from '../src/core/catalog/roomPresets';
-import { buildModel } from '../src/core/build';
+import { roomPresets } from '@furniture-builder/core/catalog/roomPresets';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   buildProjectModel,
   placedBounds,
   validateProject,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import { projectEstimate } from '../src/core/projectEstimate';
-import { projectFromTemplate, validateProjectTemplate } from '../src/core/projectTemplate';
-import { boxesOverlap, boxInside, shapeOutline, type Room } from '../src/core/room';
-import { checkRoom, isRectangle, suggestRoomMixes, type RoomInput } from '../src/core/roomfill';
-import { builtInStyles } from '../src/core/styles';
-import type { Box } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { projectEstimate } from '@furniture-builder/core/projectEstimate';
+import { projectFromTemplate, validateProjectTemplate } from '@furniture-builder/core/projectTemplate';
+import { boxesOverlap, boxInside, shapeOutline, type Room } from '@furniture-builder/core/room';
+import { checkRoom, isRectangle, suggestRoomMixes, type RoomInput } from '@furniture-builder/core/roomfill';
+import { builtInStyles } from '@furniture-builder/core/styles';
+import type { Box } from '@furniture-builder/core/types';
 
 const rect = (width = 3600, depth = 3000): Room => ({
   height: 2500,

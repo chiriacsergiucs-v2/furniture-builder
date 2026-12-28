@@ -58,10 +58,10 @@ describe('content security policy (ADR-131)', () => {
 });
 
 describe('no secret key in the app (ADR-131)', () => {
-  it('src/ and, when built, dist/ hold no service or secret key', () => {
-    const hits = [...files(join(ROOT, 'src')), ...files(join(ROOT, 'dist'))].filter((f) =>
-      SECRET.test(readFileSync(f, 'utf8')),
-    );
+  it('src/, packages/core/src/ and, when built, dist/ hold no service or secret key', () => {
+    const hits = ['src', 'packages/core/src', 'dist']
+      .flatMap((dir) => files(join(ROOT, dir)))
+      .filter((f) => SECRET.test(readFileSync(f, 'utf8')));
     expect(hits).toEqual([]);
   });
   it('the pattern catches a service-role key', () => {

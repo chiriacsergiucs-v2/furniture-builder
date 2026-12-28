@@ -1,6 +1,6 @@
 // ADR-318: wall-hung pieces on a rail, backs set in by the project's rail gap (project schemaVersion 25).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MOUNT_HEIGHT, templates } from '../src/core/design';
+import { DEFAULT_MOUNT_HEIGHT, templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
@@ -9,12 +9,12 @@ import {
   RAIL_GAP_SINCE,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { follows, followProject, setProjectSetting } from '../src/core/projectSettings';
-import { buildModel } from '../src/core/build';
-import { setWallHung, withFloorStanding, withWallHung } from '../src/core/wallHung';
-import { pieceRailGap, RAIL_GAP_DEFAULT } from '../src/core/railGap';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { follows, followProject, setProjectSetting } from '@furniture-builder/core/projectSettings';
+import { buildModel } from '@furniture-builder/core/build';
+import { setWallHung, withFloorStanding, withWallHung } from '@furniture-builder/core/wallHung';
+import { pieceRailGap, RAIL_GAP_DEFAULT } from '@furniture-builder/core/railGap';
+import type { Design } from '@furniture-builder/core/types';
 
 const make = (id: string) => templates.find((x) => x.id === id)!.create();
 

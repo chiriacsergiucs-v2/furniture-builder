@@ -3,10 +3,10 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { splitSpace, templates } from '../src/core/design';
-import { FOCUS_LOOKS, FOCUS_OPACITY, drillIn, nextFocusLook, pathAt } from '../src/core/selectPath';
-import type { Design, Space } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { splitSpace, templates } from '@furniture-builder/core/design';
+import { FOCUS_LOOKS, FOCUS_OPACITY, drillIn, nextFocusLook, pathAt } from '@furniture-builder/core/selectPath';
+import type { Design, Space } from '@furniture-builder/core/types';
 import { makeMaterial } from '../src/viewer/panelResources';
 import { useDesign } from '../src/store/designStore';
 import { useUi } from '../src/store/uiStore';

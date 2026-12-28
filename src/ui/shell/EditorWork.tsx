@@ -45,8 +45,8 @@ import { ViewerSlot, webglAvailable } from './ViewerSlot';
 import { DrawerGroupsFrame, useGroupOpen } from '../DrawerGroups';
 import { SettingsBody } from '../Settings';
 import { PieceSettingsBody } from '../PieceSettings';
-import { productRoots } from '../../core/design';
-import { hasRearView } from '../../core/rearView';
+import { productRoots } from '@furniture-builder/core/design';
+import { hasRearView } from '@furniture-builder/core/rearView';
 import { MaterialsPanel } from '../Dialogs';
 import { MaterialFields } from '../MaterialDialog';
 

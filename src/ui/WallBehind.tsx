@@ -1,11 +1,11 @@
 import { svgId } from './svgId';
 import { useId, useMemo } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { placeItem } from '../core/project';
-import type { WallFinish } from '../core/room';
-import { wallBehind } from '../core/roomSurfaces';
-import { pictureRect } from '../core/wallPicture';
-import type { Box } from '../core/types';
+import { placeItem } from '@furniture-builder/core/project';
+import type { WallFinish } from '@furniture-builder/core/room';
+import { wallBehind } from '@furniture-builder/core/roomSurfaces';
+import { pictureRect } from '@furniture-builder/core/wallPicture';
+import type { Box } from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
 

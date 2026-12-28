@@ -4,7 +4,7 @@
 // open, "Add to project" puts a wall's pieces into it (G-668).
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { tvWallPresets } from '../../src/core/catalog/tvWalls';
+import { tvWallPresets } from '@furniture-builder/core/catalog/tvWalls';
 import { openCatalog, openSheet, piecesList, renderApp, WIDTHS } from './setup';
 
 const NAMES = ['L', 'C', 'G', 'U'].map((s) => `${s}-shape wardrobe with TV`);

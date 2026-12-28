@@ -1,7 +1,7 @@
-import { hasErrors } from '../core/build';
+import { hasErrors } from '@furniture-builder/core/build';
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
-import type { CutRow } from '../core/cutlist';
-import { withoutRunParts } from '../core/shopping';
+import type { CutRow } from '@furniture-builder/core/cutlist';
+import { withoutRunParts } from '@furniture-builder/core/shopping';
 import type { NestJob, NestResult } from '@furniture-builder/nesting';
 import { createNestWorker, type NestResponse } from '@furniture-builder/nesting/client';
 import { useView } from '../store/useView';

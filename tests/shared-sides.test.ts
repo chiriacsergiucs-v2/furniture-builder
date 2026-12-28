@@ -1,6 +1,6 @@
 // Neighbours share one side panel (ADR-190).
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -9,9 +9,9 @@ import {
   projectCutlist,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { pruneShared, sharedSideCheck } from '../src/core/shared';
-import type { CabinetParams, Design, Panel } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { pruneShared, sharedSideCheck } from '@furniture-builder/core/shared';
+import type { CabinetParams, Design, Panel } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

@@ -4,8 +4,8 @@
  * (FUZZ_N=2000 pnpm exec vitest run tests/wallfill.test.ts for a deeper one).
  */
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { RULE_DEFAULTS } from '../src/core/rules';
+import { buildModel } from '@furniture-builder/core/build';
+import { RULE_DEFAULTS } from '@furniture-builder/core/rules';
 import {
   candidates,
   checkWall,
@@ -22,8 +22,8 @@ import {
   mixProject,
   suggestMixes,
   type WallInput,
-} from '../src/core/wallfill';
-import type { Panel } from '../src/core/types';
+} from '@furniture-builder/core/wallfill';
+import type { Panel } from '@furniture-builder/core/types';
 
 const wall = (over: Partial<WallInput> = {}): WallInput => ({
   width: 3000,

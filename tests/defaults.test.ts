@@ -1,14 +1,14 @@
 // One PAL 18 board for every part by default; board choices come from the project's boards (ADR-164).
 import { afterEach, describe, expect, it } from 'vitest';
-import { boardChoices } from '../src/core/boards';
-import { buildModel } from '../src/core/build';
-import { defaultMaterials, templates } from '../src/core/design';
-import { roleBoard } from '../src/core/finish';
-import type { Decor } from '../src/core/materials';
-import { makeItem, materialKey, newProject } from '../src/core/project';
-import type { Design, Material } from '../src/core/types';
-import { check, fieldOptions, toDesign } from '../src/core/wizard/engine';
-import { setWizardBoards, STEPS } from '../src/core/wizard/steps';
+import { boardChoices } from '@furniture-builder/core/boards';
+import { buildModel } from '@furniture-builder/core/build';
+import { defaultMaterials, templates } from '@furniture-builder/core/design';
+import { roleBoard } from '@furniture-builder/core/finish';
+import type { Decor } from '@furniture-builder/core/materials';
+import { makeItem, materialKey, newProject } from '@furniture-builder/core/project';
+import type { Design, Material } from '@furniture-builder/core/types';
+import { check, fieldOptions, toDesign } from '@furniture-builder/core/wizard/engine';
+import { setWizardBoards, STEPS } from '@furniture-builder/core/wizard/steps';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 /** Every board id the piece's root names (carcass, fronts, back, drawers, desk top, frame panels). */

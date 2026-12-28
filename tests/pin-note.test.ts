@@ -3,12 +3,12 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadPrintTables, setPrintLang } from '@furniture-builder/i18n/print';
 import { loadDictionary, setLang } from '@furniture-builder/i18n';
-import { buildModel } from '../src/core/build';
-import { cutlist, drillingOnScreen, drillingText } from '../src/core/cutlist';
-import { templates, validateDesign } from '../src/core/design';
-import { ownedKey } from '../src/core/owned';
-import { cutlistCsvRo, drillingRo } from '../src/core/ro';
-import type { Face, Panel, Space } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist, drillingOnScreen, drillingText } from '@furniture-builder/core/cutlist';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import { ownedKey } from '@furniture-builder/core/owned';
+import { cutlistCsvRo, drillingRo } from '@furniture-builder/core/ro';
+import type { Face, Panel, Space } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';
 
 const fr = { mode: 'fr' as const, value: 1 };

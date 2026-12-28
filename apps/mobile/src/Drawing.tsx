@@ -12,9 +12,9 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
-import { buildModel } from '../../../src/core/build';
-import { findInProduct } from '../../../src/core/design';
-import type { Design, SpaceOpening } from '../../../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { findInProduct } from '@furniture-builder/core/design';
+import type { Design, SpaceOpening } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
 import { setSize, type Edit } from './edit';

@@ -4,16 +4,16 @@
 // A name the user typed prints as typed.
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { printPieceName, printPieceNames } from '../src/core/catalog/printName';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { printPieceName, printPieceNames } from '@furniture-builder/core/catalog/printName';
 import {
   buildProjectModel,
   makeItem,
   newProject,
   pieceName,
   type Project,
-} from '../src/core/project';
-import { warningText } from '../src/core/ro';
+} from '@furniture-builder/core/project';
+import { warningText } from '@furniture-builder/core/ro';
 import { loadDictionary, setLang, t as tt, tr } from '@furniture-builder/i18n';
 import {
   printBoardName,
@@ -23,7 +23,7 @@ import {
 } from '@furniture-builder/i18n/print';
 import { PRINT_EN, PRINT_RU } from '@furniture-builder/i18n/print-text';
 import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog';
-import type { Diagnostic } from '../src/core/types';
+import type { Diagnostic } from '@furniture-builder/core/types';
 
 const shown = vi.hoisted(() => ({ diagnostics: [] as Diagnostic[] }));
 vi.mock('../src/store/useView', async (orig) => {

@@ -2,20 +2,20 @@
 // no plinth, no automatic brackets or rail, and one line asking the user to choose the hanging brackets; it counts as
 // wall-hung for placement checks. Design schemaVersion 7; 1 to 6 still load.
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   cornerDefaults,
   SCHEMA_VERSION,
   upgradeDesign,
   validateDesign,
   wrap,
-} from '../src/core/design';
-import { kitchen } from '../src/core/catalog/kitchen';
+} from '@furniture-builder/core/design';
+import { kitchen } from '@furniture-builder/core/catalog/kitchen';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { buildProjectModel, isWallHung, makeItem, newProject } from '../src/core/project';
-import { hardwareRo } from '../src/core/ro';
-import { shoppingList } from '../src/core/shopping';
-import type { CornerParams, Design } from '../src/core/types';
+import { buildProjectModel, isWallHung, makeItem, newProject } from '@furniture-builder/core/project';
+import { hardwareRo } from '@furniture-builder/core/ro';
+import { shoppingList } from '@furniture-builder/core/shopping';
+import type { CornerParams, Design } from '@furniture-builder/core/types';
 
 const VARIANTS = ['blind', 'l-shape', 'diagonal'] as const;
 const corner = (v: CornerParams['variant'], over: Partial<CornerParams> = {}): Design =>

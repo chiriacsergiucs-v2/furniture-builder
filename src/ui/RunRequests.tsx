@@ -6,9 +6,9 @@
  * lines drawn on the plan (ADR-205).
  */
 import { useId, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { newId } from '../core/design';
-import { projectBoards, roleBoard } from '../core/finish';
-import { boxCentre } from '../core/geometry';
+import { newId } from '@furniture-builder/core/design';
+import { projectBoards, roleBoard } from '@furniture-builder/core/finish';
+import { boxCentre } from '@furniture-builder/core/geometry';
 import { t, tr } from '@furniture-builder/i18n';
 import {
   BAR_SPACINGS,
@@ -35,8 +35,8 @@ import {
   type RunSink,
   type TrimKind,
   type WorktopEdgeKind,
-} from '../core/project';
-import type { Handle, Mm } from '../core/types';
+} from '@furniture-builder/core/project';
+import type { Handle, Mm } from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';
 import { MmField, Segmented, Select, Toggle } from './controls';
 import { Icon } from './icons';

@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { findFamily, insertVariant } from '../src/core/catalog';
-import { COMPAT_RULES, compatChecks, compatRule, evaluate, mountOf } from '../src/core/compat';
-import { templates } from '../src/core/design';
+import { findFamily, insertVariant } from '@furniture-builder/core/catalog';
+import { COMPAT_RULES, compatChecks, compatRule, evaluate, mountOf } from '@furniture-builder/core/compat';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
   newProject,
   suggestRunParts,
   type Project,
-} from '../src/core/project';
-import { snapDrag } from '../src/core/snap';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { snapDrag } from '@furniture-builder/core/snap';
+import type { Design } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const fromCatalog = (family: string, variant?: string): Design => {

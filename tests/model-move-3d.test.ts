@@ -3,11 +3,11 @@
 // changes `rotationY` by ±90 keeping the model's centre (`turnModelItem`).
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { modelDrop } from '../src/core/drag3d';
-import { makeModelItem, modelBox, turnModelItem, type ModelItem } from '../src/core/model3d';
-import { modelDrop as planDrop } from '../src/core/modelPlace';
-import { buildProjectModel, newProject, PROJECT_SCHEMA, type Project } from '../src/core/project';
+import { templates } from '@furniture-builder/core/design';
+import { modelDrop } from '@furniture-builder/core/drag3d';
+import { makeModelItem, modelBox, turnModelItem, type ModelItem } from '@furniture-builder/core/model3d';
+import { modelDrop as planDrop } from '@furniture-builder/core/modelPlace';
+import { buildProjectModel, newProject, PROJECT_SCHEMA, type Project } from '@furniture-builder/core/project';
 import { useDesign } from '../src/store/designStore';
 
 const st = () => useDesign.getState();

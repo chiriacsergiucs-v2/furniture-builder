@@ -1,14 +1,14 @@
 // Open both sides (ADR-292): rear edge banding, the free-standing fixing and the schemaVersion 11 field.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   SCHEMA_VERSION,
   splitSpace,
   templates,
   upgradeDesign,
   validateDesign,
-} from '../src/core/design';
-import type { CabinetParams, Design, Space } from '../src/core/types';
+} from '@furniture-builder/core/design';
+import type { CabinetParams, Design, Space } from '@furniture-builder/core/types';
 
 /** A 1800 mm bookcase with one divider and shelves, with the given back and Open both sides. */
 function bookcase(back: CabinetParams['back'], twoFaced?: true, version = SCHEMA_VERSION): Design {

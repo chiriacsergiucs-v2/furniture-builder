@@ -3,8 +3,8 @@
 // applied; Mirror the run mirrors every member of a group touching the run.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mirrorRun } from '../src/core/arrange';
-import { templates } from '../src/core/design';
+import { mirrorRun } from '@furniture-builder/core/arrange';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -14,9 +14,9 @@ import {
   resolvePlacements,
   setLocked,
   type Project,
-} from '../src/core/project';
-import { applicable, pieceName, repairsFor, settle, type Repair } from '../src/core/repairs';
-import { groupItems } from '../src/core/selection';
+} from '@furniture-builder/core/project';
+import { applicable, pieceName, repairsFor, settle, type Repair } from '@furniture-builder/core/repairs';
+import { groupItems } from '@furniture-builder/core/selection';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

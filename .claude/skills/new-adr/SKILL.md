@@ -21,7 +21,7 @@ Everything written to the repo is in **English**, whatever language the conversa
    Check `docs/adr/README.md` and `docs/adr-done/` first so the new ADR does not duplicate
    or contradict an existing one.
 2. **Change control.** If the request conflicts with an implemented ADR, or touches
-   `src/core/types.ts`, the design document, `FurnitureModel`, the Dexie schema, gap
+   `packages/core/src/types.ts`, the design document, `FurnitureModel`, the Dexie schema, gap
    arithmetic or the network boundary (ADR-002):
    - quote the existing ADR sentence and the proposed change;
    - the new ADR links the old one in its Context and says what it replaces (implemented

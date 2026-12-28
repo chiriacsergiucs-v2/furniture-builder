@@ -4,7 +4,7 @@
 // saved on the project (schemaVersion 24), and "Sheets to buy" does not count it.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { PROJECT_SCHEMA } from '../../src/core/project';
+import { PROJECT_SCHEMA } from '@furniture-builder/core/project';
 import { projectWithTwoPieces, renderApp, WIDTHS } from './setup';
 
 describe.each(WIDTHS)("a project's Sheets tab: leftovers at %ipx (find-it, ADR-317)", (width) => {
@@ -49,7 +49,7 @@ describe.each(WIDTHS)("a project's Sheets tab: leftovers at %ipx (find-it, ADR-3
     const { user } = await renderApp(width);
     await projectWithTwoPieces(user);
     const { useDesign } = await import('../../src/store/designStore');
-    const { withProjectLeftovers } = await import('../../src/core/project');
+    const { withProjectLeftovers } = await import('@furniture-builder/core/project');
     useDesign
       .getState()
       .updateProject((p) =>

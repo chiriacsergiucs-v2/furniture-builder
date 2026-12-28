@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { moveTo, moveToOptions, MOVE_TO_ACTIONS, type MoveToAction } from '../src/core/moveTo';
-import { placedBounds, type Project, type ProjectItem } from '../src/core/project';
+import { moveTo, moveToOptions, MOVE_TO_ACTIONS, type MoveToAction } from '@furniture-builder/core/moveTo';
+import { placedBounds, type Project, type ProjectItem } from '@furniture-builder/core/project';
 import { moveToProject, type Spec } from './fixtures/moveToProject';
 import { useDesign } from '../src/store/designStore';
 

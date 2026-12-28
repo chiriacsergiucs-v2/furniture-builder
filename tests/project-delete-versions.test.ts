@@ -3,8 +3,8 @@
 // The two-question flow (Keep is the default) is in tests/find-it/piece-safety.test.tsx.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { newProject } from '../src/core/project';
-import { makeVersion } from '../src/core/projectVersion';
+import { newProject } from '@furniture-builder/core/project';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
 import {
   db,
   deleteProject,

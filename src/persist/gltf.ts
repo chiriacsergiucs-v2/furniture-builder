@@ -1,6 +1,6 @@
 /**
  * The glTF reader (ADR-076), loaded only when a model is imported or shown: three's own GLTFLoader, no new
- * dependency. Files reach it only after `checkGltf` (src/core/model3d.ts) refused external URIs, oversize files and
+ * dependency. Files reach it only after `checkGltf` (packages/core/src/model3d.ts) refused external URIs, oversize files and
  * decoders that would be downloaded; the loading manager also turns any URL that is not `data:` or `blob:` into an
  * empty one, so nothing is ever requested from the network (ADR-002). Glue only: what is valid is decided in core.
  */

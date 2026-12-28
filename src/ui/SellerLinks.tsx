@@ -7,9 +7,9 @@ import {
   boardPatch,
   hostedPicture,
   type Offer,
-} from '../core/sellers';
-import type { SellerCatalog } from '../core/sellers';
-import type { Material, ProductRef } from '../core/types';
+} from '@furniture-builder/core/sellers';
+import type { SellerCatalog } from '@furniture-builder/core/sellers';
+import type { Material, ProductRef } from '@furniture-builder/core/types';
 import { importImage } from '../persist/images';
 import { useDesign } from '../store/designStore';
 import { ProductPicker } from './ProductPicker';

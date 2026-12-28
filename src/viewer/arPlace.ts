@@ -1,5 +1,5 @@
-import { boxCentre } from '../core/geometry';
-import type { Box } from '../core/types';
+import { boxCentre } from '@furniture-builder/core/geometry';
+import type { Box } from '@furniture-builder/core/types';
 import { S } from './pieceDrag';
 
 /**

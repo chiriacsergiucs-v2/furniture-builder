@@ -1,9 +1,9 @@
 import { useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Raycaster, Vector2 } from 'three';
-import { axisPoint } from '../core/drag3d';
+import { axisPoint } from '@furniture-builder/core/drag3d';
 import { createListeners } from '../store/deviceValue';
-import type { Axis } from '../core/types';
+import type { Axis } from '@furniture-builder/core/types';
 import { DRAG_THRESHOLD_PX } from '../shared/planDrag';
 import { S } from './pieceDrag';
 

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
@@ -10,7 +10,7 @@ import {
   setLocked,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   duplicateItems,
   groupItems,
@@ -22,7 +22,7 @@ import {
   selectionBounds,
   turnSelection,
   ungroup,
-} from '../src/core/selection';
+} from '@furniture-builder/core/selection';
 import { loadProject, saveProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 

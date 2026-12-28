@@ -22,7 +22,7 @@ touched. This skill runs every logged item. Nothing logged may be dropped or rel
 4. **Pay in dependency order** (a prerequisite first; never cite a blocker a later step removes):
    1. `ship-adr` for each logged `ship ADR-NNN` (the ADR's build is already on `main`; check each `Done when` item
       has evidence before shipping).
-   2. Geometry rows: `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` if a logged row changed `src/core` and no
+   2. Geometry rows: `FUZZ_N=30000 pnpm exec vitest run tests/fuzz.test.ts` if a logged row changed `packages/core/src` and no
       fuzz ran.
    3. Find-it items: write and run the missing tests (`tests/find-it/<area>.test.tsx`, jsdom; the browser script for
       layout/CSS or 3D work), naming the visible text from the debt line.

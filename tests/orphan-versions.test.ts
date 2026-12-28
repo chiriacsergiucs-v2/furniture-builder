@@ -3,9 +3,9 @@
 // Restore as a new project and Delete in History are proven in `tests/find-it/editor-nav.test.tsx`.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import { makeVersion } from '../src/core/projectVersion';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
 import {
   db,
   deleteProject,

@@ -62,9 +62,9 @@ async function freshVisit() {
   vi.resetModules();
   const dbm = await import('../src/persist/db');
   const backup = await import('../src/persist/backup');
-  const { templates } = await import('../src/core/design');
-  const { newProject } = await import('../src/core/project');
-  const { planBackup } = await import('../src/core/backup');
+  const { templates } = await import('@furniture-builder/core/design');
+  const { newProject } = await import('@furniture-builder/core/project');
+  const { planBackup } = await import('@furniture-builder/core/backup');
   // Dexie keeps the IndexedDB it found first: start from an empty database.
   await dbm.db.delete();
   await dbm.db.open();

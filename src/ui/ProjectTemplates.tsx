@@ -3,8 +3,8 @@ import {
   projectFromTemplate,
   templateFromProject,
   type ProjectTemplate,
-} from '../core/projectTemplate';
-import type { Project } from '../core/project';
+} from '@furniture-builder/core/projectTemplate';
+import type { Project } from '@furniture-builder/core/project';
 import {
   deleteProjectTemplate,
   listProjectTemplates,

@@ -1,6 +1,6 @@
 /**
  * A GLB as the room (glue only, loaded only when a room model is imported): the file is checked, read with three's
- * loader (src/persist/gltf.ts), walked into world space and handed to the pure core (src/core/roomScan.ts), which
+ * loader (src/persist/gltf.ts), walked into world space and handed to the pure core (packages/core/src/roomScan.ts), which
  * decides the outline and height. `drawWall` draws one wall of the same model as a flat picture for the wall
  * background (ADR-145, ADR-146). Nothing here is stored; nothing is requested from the network (ADR-002).
  */
@@ -18,13 +18,13 @@ import {
   type Object3D,
 } from 'three';
 import { t } from '@furniture-builder/i18n';
-import { newId } from '../core/design';
-import { checkGltf, elementLimitOf, MODEL_LIMITS } from '../core/model3d';
-import type { Pt } from '../core/outline';
-import { validateRoom, type Room, type RoomFeature } from '../core/room';
-import { openingsFromTriangles, type OpeningsResult } from '../core/roomOpenings';
-import { footprintFromFloor } from '../core/roomFloor';
-import { ringMatchesFloor, roomWallLoop } from '../core/roomWalls';
+import { newId } from '@furniture-builder/core/design';
+import { checkGltf, elementLimitOf, MODEL_LIMITS } from '@furniture-builder/core/model3d';
+import type { Pt } from '@furniture-builder/core/outline';
+import { validateRoom, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import { openingsFromTriangles, type OpeningsResult } from '@furniture-builder/core/roomOpenings';
+import { footprintFromFloor } from '@furniture-builder/core/roomFloor';
+import { ringMatchesFloor, roomWallLoop } from '@furniture-builder/core/roomWalls';
 import {
   degenerateSegments,
   footprintFromSegments,
@@ -32,8 +32,8 @@ import {
   roomFromScan,
   sliceTriangles,
   type Segment,
-} from '../core/roomScan';
-import { scanOrigin, wallView, type ScanFrame } from '../core/roomScanFrame';
+} from '@furniture-builder/core/roomScan';
+import { scanOrigin, wallView, type ScanFrame } from '@furniture-builder/core/roomScanFrame';
 import { parseGltf } from './gltf';
 
 export type ScanResult =

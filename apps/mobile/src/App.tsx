@@ -15,8 +15,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { templates } from '../../../src/core/design';
-import type { Design } from '../../../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
 import { CutList } from './CutList';
 import { Designs } from './Designs';
 import { phone, pickBackup } from './device';

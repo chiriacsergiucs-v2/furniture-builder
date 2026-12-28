@@ -1,9 +1,9 @@
 // ADR-326: what a web backup .zip (ADR-133) brings to the phone. Every rule is the web restore's own (`planRestore`);
 // only single pieces are taken, as the phone app holds nothing else yet. Pure: nothing is written here.
-import { BACKUP_TABLES, planRestore } from '../../../src/core/backup';
-import { newId } from '../../../src/core/design';
-import type { Design } from '../../../src/core/types';
-import { unzipStore } from '../../../src/core/zip';
+import { BACKUP_TABLES, planRestore } from '@furniture-builder/core/backup';
+import { newId } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
+import { unzipStore } from '@furniture-builder/core/zip';
 import { t } from '@furniture-builder/i18n';
 
 interface ImportPlan {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { checkGltf } from '../core/model3d';
-import { isNeutral, parseEdit, type EditField } from '../core/meshEdit';
+import { checkGltf } from '@furniture-builder/core/model3d';
+import { isNeutral, parseEdit, type EditField } from '@furniture-builder/core/meshEdit';
 import type { StoredModel } from '../store/libraryStore';
 import { Dialog } from './Dialog';
 import { ErrorAlert } from './controls';

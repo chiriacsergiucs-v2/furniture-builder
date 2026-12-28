@@ -11,8 +11,8 @@ describe.each(WIDTHS)(
     it('Projects › Versions of deleted projects: Restore as a new project saves a copy; Delete asks and removes one', async () => {
       const { user } = await renderApp(width);
       const dbm = await import('../../src/persist/db');
-      const { makeVersion } = await import('../../src/core/projectVersion');
-      const { newProject: blank } = await import('../../src/core/project');
+      const { makeVersion } = await import('@furniture-builder/core/projectVersion');
+      const { newProject: blank } = await import('@furniture-builder/core/project');
       await dbm.db.projectVersions.clear();
       const gone = { ...blank(`Old pantry ${width}`), id: `pantry-${width}` };
       await dbm.saveProject(gone);

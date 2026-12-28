@@ -3,12 +3,12 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadDictionary, setLang } from '@furniture-builder/i18n';
-import { buildProjectModel, newProject } from '../src/core/project';
-import { outlineIssues, shapeOutline } from '../src/core/room';
-import { newPlanPicture } from '../src/core/planPicture';
+import { buildProjectModel, newProject } from '@furniture-builder/core/project';
+import { outlineIssues, shapeOutline } from '@furniture-builder/core/room';
+import { newPlanPicture } from '@furniture-builder/core/planPicture';
 import { newFeature } from '../src/ui/RoomFeatures';
 import { useDesign } from '../src/store/designStore';
-import type { Room } from '../src/core/room';
+import type { Room } from '@furniture-builder/core/room';
 
 afterEach(() => setLang('en'));
 const rect = (): Room =>

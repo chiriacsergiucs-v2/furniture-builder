@@ -20,9 +20,9 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
-import { newProject } from '../src/core/projectDoc';
-import type { Design, Space } from '../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import { newProject } from '@furniture-builder/core/projectDoc';
+import type { Design, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 import { useProblem } from '../src/store/problemStore';
 import { keepSheetClosedOnce, takeKeepSheetClosed, useUi } from '../src/store/uiStore';

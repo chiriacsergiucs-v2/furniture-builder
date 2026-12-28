@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { mergeCandidates, mergeItems } from '../src/core/merge';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { mergeCandidates, mergeItems } from '@furniture-builder/core/merge';
 import {
   buildProjectModel,
   makeItem,
@@ -9,8 +9,8 @@ import {
   placeItem,
   type Project,
   type QuarterTurn,
-} from '../src/core/project';
-import type { CabinetParams } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { CabinetParams } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 function run(ids: string[]): Project {

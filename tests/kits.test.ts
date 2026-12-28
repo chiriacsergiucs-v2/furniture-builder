@@ -2,10 +2,10 @@
 // the lock in one step and Undo brings it back; the lock is a schemaVersion 12 field.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { SCHEMA_VERSION, upgradeDesign, validateDesign } from '../src/core/design';
-import { kitBlocked, unlockKit } from '../src/core/kit';
-import type { Design } from '../src/core/types';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { SCHEMA_VERSION, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { kitBlocked, unlockKit } from '@furniture-builder/core/kit';
+import type { Design } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 /** The Room divider's Tall version, inserted as a kit. */

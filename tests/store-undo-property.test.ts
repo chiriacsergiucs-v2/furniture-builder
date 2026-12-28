@@ -28,8 +28,8 @@
 // The seed: `MU33_SEED=<n>` runs one seed; by default the fixed seeds below run. A failure names its seed and the
 // actions drawn, so it can be run again alone.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Design } from '../src/core/types';
-import type { Project } from '../src/core/project';
+import type { Design } from '@furniture-builder/core/types';
+import type { Project } from '@furniture-builder/core/project';
 import {
   CASES,
   dropDeterminism,

@@ -4,15 +4,15 @@
 // the medians.
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
   projectCutlist,
   projectHardware,
   type Project,
-} from '../src/core/project';
-import { applyOwned } from '../src/core/owned';
+} from '@furniture-builder/core/project';
+import { applyOwned } from '@furniture-builder/core/owned';
 import { useDesign } from '../src/store/designStore';
 import { viewOf } from '../src/store/useView';
 

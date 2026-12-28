@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cutlist } from '../src/core/cutlist';
-import { templates } from '../src/core/design';
-import { nest } from '../src/core/nesting';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { templates } from '@furniture-builder/core/design';
+import { nest } from '@furniture-builder/core/nesting';
 import {
   buildProjectModel,
   makeItem,
@@ -17,8 +17,8 @@ import {
   validateProject,
   type Project,
   type QuarterTurn,
-} from '../src/core/project';
-import { overlaps } from '../src/core/geometry';
+} from '@furniture-builder/core/project';
+import { overlaps } from '@furniture-builder/core/geometry';
 import { db, listProjects, loadProject, saveProject } from '../src/persist/db';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

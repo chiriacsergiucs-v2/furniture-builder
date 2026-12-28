@@ -48,7 +48,7 @@ export const emptyOptimizerPart = (): OptimizerPart => ({
   quantity: '1',
 });
 
-/** Starts from the user's PAL stock (src/core/design.ts): 2800 × 2070, 10 mm trim, 4 mm kerf, grain locked. */
+/** Starts from the user's PAL stock (packages/core/src/design.ts): 2800 × 2070, 10 mm trim, 4 mm kerf, grain locked. */
 export function defaultOptimizerInput(): OptimizerInput {
   const s = defaultSheetFor({ id: 'pal', name: 'PAL' });
   return {

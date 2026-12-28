@@ -1,4 +1,4 @@
-import { boxCentre } from '../core/geometry';
+import { boxCentre } from '@furniture-builder/core/geometry';
 import { invalidate, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useSyncExternalStore } from 'react';
 import {
@@ -33,7 +33,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { t } from '@furniture-builder/i18n';
-import type { Box } from '../core/types';
+import type { Box } from '@furniture-builder/core/types';
 import {
   cornerPlacement,
   dimensionLabels,

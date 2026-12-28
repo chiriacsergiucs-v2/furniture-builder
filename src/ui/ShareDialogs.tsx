@@ -1,17 +1,17 @@
 // The share link and shared item dialogs (ADR-138, ADR-143), split from Share.tsx so they load on first use (ADR-222).
 import { lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { LazyPart } from './LoadBoundary';
-import { repairTwoFaced } from '../core/twoFaced';
-import { plainError, shareLink, type SharedItem, type ShareLink } from '../core/account';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import { plainError, shareLink, type SharedItem, type ShareLink } from '@furniture-builder/core/account';
 import { t } from '@furniture-builder/i18n';
-import type { LocalTable } from '../core/sync';
-import { buildModel, hasErrors } from '../core/build';
-import { cutlist, hardwareSummary } from '../core/cutlist';
-import { applyOwned } from '../core/owned';
-import { kerfOf, newId, validateDesign } from '../core/design';
-import { validateLocalTemplate, type LocalTemplate } from '../core/catalog/local';
-import { frontSvg, svgDataUrl } from '../core/snapshot';
-import type { Design } from '../core/types';
+import type { LocalTable } from '@furniture-builder/core/sync';
+import { buildModel, hasErrors } from '@furniture-builder/core/build';
+import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
+import { applyOwned } from '@furniture-builder/core/owned';
+import { kerfOf, newId, validateDesign } from '@furniture-builder/core/design';
+import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
+import { frontSvg, svgDataUrl } from '@furniture-builder/core/snapshot';
+import type { Design } from '@furniture-builder/core/types';
 import { saveDesign, saveTemplate } from '../store/libraryStore';
 import { online, useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';

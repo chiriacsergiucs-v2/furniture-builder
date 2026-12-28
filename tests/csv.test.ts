@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csvLines, csvSeparator } from '../src/core/csv';
+import { csvLines, csvSeparator } from '@furniture-builder/core/csv';
 
 describe('CSV import start (G-570 M10)', () => {
   it('drops the byte-order mark and blank lines, any line ending', () => {

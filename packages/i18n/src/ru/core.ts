@@ -1,6 +1,6 @@
 /** Russian text for core (ADR-153). Key: the English text; value: the Russian text. */
 export const ru_core = {
-  // Project checks and notes (src/core/project*.ts)
+  // Project checks and notes (packages/core/src/project*.ts)
   'Locked — unlock to move': 'Закреплено — снимите закрепление, чтобы переместить',
   '{name} (piece {n})': '{name} (изделие {n})',
   '{name} is locked — unlock it to move it.':
@@ -158,7 +158,7 @@ export const ru_core = {
   'Invalid sink': 'Неверная мойка',
   '3D models need project schemaVersion {v}': '3D-моделям нужна schemaVersion проекта {v}',
 
-  // Room checks (src/core/room.ts)
+  // Room checks (packages/core/src/room.ts)
   'A room needs at least four walls.': 'В комнате должно быть не меньше четырёх стен.',
   'Wall {n} is not straight along the room: change another wall by {a} or {b} mm so the walls close square.':
     'Стена {n} не идёт прямо вдоль комнаты: измените другую стену на {a} или {b} мм, чтобы стены сомкнулись под прямым углом.',
@@ -211,7 +211,7 @@ export const ru_core = {
   'Invalid wall backgrounds': 'Неверные фоны стен',
   'Invalid wall background': 'Неверный фон стены',
 
-  // Design (src/core/design.ts)
+  // Design (packages/core/src/design.ts)
   Interior: 'Внутреннее пространство',
   'Usable section': 'Полезная секция',
   'Back-wall wing': 'Крыло у задней стены',
@@ -312,7 +312,7 @@ export const ru_core = {
   'shelfClearance must be a whole number of mm': 'shelfClearance должно быть целым числом мм',
   'topLayers must be 1 or 2': 'topLayers должно быть 1 или 2',
 
-  // Undo step names (src/core/history.ts, src/store/designStore.ts)
+  // Undo step names (packages/core/src/history.ts, src/store/designStore.ts)
   'Add {what}': 'Добавить: {what}',
   'Remove {what}': 'Удалить: {what}',
   'Change {what}': 'Изменить: {what}',
@@ -347,7 +347,7 @@ export const ru_core = {
   'This board is still used by parts of the piece. Choose another board for them first.':
     'Эта плита ещё используется деталями изделия. Сначала выберите для них другую плиту.',
 
-  // Saved data and backups (src/persist, src/core/backup.ts)
+  // Saved data and backups (src/persist, packages/core/src/backup.ts)
   'a saved project': 'сохранённый проект',
   'the open project': 'открытый проект',
   'a saved version of {name}': 'сохранённая версия проекта {name}',

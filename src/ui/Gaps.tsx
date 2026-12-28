@@ -21,7 +21,7 @@ import {
   type GapStatusKind,
   type RatingFilter,
   type RatingKey,
-} from '../core/gaps';
+} from '@furniture-builder/core/gaps';
 import { listGapMarks, saveGapMark, saveGapMarks } from '../store/libraryStore';
 import { download } from './shell/files';
 import { MAX_IMPORT_BYTES } from './shell/importFile';

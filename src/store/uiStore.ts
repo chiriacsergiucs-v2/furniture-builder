@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { t } from '@furniture-builder/i18n';
-import { nextFocusLook, type FocusLook } from '../core/selectPath';
-import type { Answers } from '../core/wizard/types';
+import { nextFocusLook, type FocusLook } from '@furniture-builder/core/selectPath';
+import type { Answers } from '@furniture-builder/core/wizard/types';
 import type { DrawerGroup } from './drawerGroups';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 

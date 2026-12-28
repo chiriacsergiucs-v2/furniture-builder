@@ -57,8 +57,8 @@ function walkDir(dir: string, out: string[]): void {
   }
 }
 
-/** Every warning text site in `src/core` (the i18n package is outside it). */
-export function warningSites(root = 'src/core'): WarningSite[] {
+/** Every warning text site in `packages/core/src` (the i18n package is outside it). */
+export function warningSites(root = 'packages/core/src'): WarningSite[] {
   const files: string[] = [];
   walkDir(root, files);
   const sites: WarningSite[] = [];

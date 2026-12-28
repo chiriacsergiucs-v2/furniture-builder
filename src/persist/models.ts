@@ -3,7 +3,7 @@
  * view, and carry models inside exported project files. Imported files are untrusted: `checkGltf` (core) runs before
  * any parser, nothing is executed, nothing is requested from the network, and every problem comes back as a message.
  */
-import { newId } from '../core/design';
+import { newId } from '@furniture-builder/core/design';
 import { t } from '@furniture-builder/i18n';
 import {
   checkGltf,
@@ -11,8 +11,8 @@ import {
   sizeFromMetres,
   type ModelItem,
   type ModelSize,
-} from '../core/model3d';
-import { base64ToBytes, bytesToBase64, sniffPictureType } from '../core/surface';
+} from '@furniture-builder/core/model3d';
+import { base64ToBytes, bytesToBase64, sniffPictureType } from '@furniture-builder/core/surface';
 import { db, loadModel, saveModel, type StoredModel } from './db';
 
 type ModelImport = { ok: true; model: StoredModel } | { ok: false; problem: string };

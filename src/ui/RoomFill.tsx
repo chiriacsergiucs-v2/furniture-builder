@@ -2,7 +2,7 @@
  * Fill the room (ADR-173): a room (its shape and sizes, or the open project's room), which walls to fill, then
  * suggested whole-room mixes built on Fill a wall (ADR-103/104) with a corner cabinet at each inside corner. Refine
  * narrows them; "Use this mix" saves and opens a project, or adds the pieces to the open project. The mixes are
- * worked out in `src/core/roomfill.ts`; this file only collects the answers and shows the result.
+ * worked out in `packages/core/src/roomfill.ts`; this file only collects the answers and shows the result.
  */
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
@@ -14,9 +14,9 @@ import {
   MIXES_FIRST,
   WALL_DEFAULTS,
   type WallField,
-} from '../core/wallfill';
-import { CURRENCY_ID, DEFAULT_CURRENCY, formatMoney, parseMoney } from '../core/prices';
-import { builtInStyles, yourStyles, type Style } from '../core/styles';
+} from '@furniture-builder/core/wallfill';
+import { CURRENCY_ID, DEFAULT_CURRENCY, formatMoney, parseMoney } from '@furniture-builder/core/prices';
+import { builtInStyles, yourStyles, type Style } from '@furniture-builder/core/styles';
 import { listProjects, saveProject } from '../store/libraryStore';
 import { usePrices } from '../store/priceStore';
 import {
@@ -26,7 +26,7 @@ import {
   type RoomInput,
   type RoomIssue,
   type RoomMix,
-} from '../core/roomfill';
+} from '@furniture-builder/core/roomfill';
 import {
   checkRoomSizes,
   DEFAULT_ROOM_HEIGHT,
@@ -38,8 +38,8 @@ import {
   type RoomShape,
   type RoomSizeField,
   type ShapeSizes,
-} from '../core/room';
-import { familySize, type RoomUse } from '../core/roomFamilies';
+} from '@furniture-builder/core/room';
+import { familySize, type RoomUse } from '@furniture-builder/core/roomFamilies';
 import { useDesign } from '../store/designStore';
 import { ErrorAlert, Segmented, Steps } from './controls';
 import { Dialog } from './Dialogs';

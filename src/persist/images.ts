@@ -1,4 +1,4 @@
-import { newId } from '../core/design';
+import { newId } from '@furniture-builder/core/design';
 import { t } from '@furniture-builder/i18n';
 import {
   base64ToBytes,
@@ -13,8 +13,8 @@ import {
   pictureHeaderSize,
   sniffPictureType,
   type PictureFile,
-} from '../core/surface';
-import type { MaterialImage } from '../core/types';
+} from '@furniture-builder/core/surface';
+import type { MaterialImage } from '@furniture-builder/core/types';
 import { db, loadImage, saveImage } from './db';
 
 /**

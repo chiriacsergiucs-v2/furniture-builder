@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { encodeRow } from '../src/core/backup';
-import { bytesToBase64, MAX_FILE_PICTURES, sniffPictureType } from '../src/core/surface';
+import { encodeRow } from '@furniture-builder/core/backup';
+import { bytesToBase64, MAX_FILE_PICTURES, sniffPictureType } from '@furniture-builder/core/surface';
 import { db, loadImage, saveImage } from '../src/persist/db';
 import { restoreFiles } from '../src/persist/backup';
 import { takePictures, type PictureEncoder } from '../src/persist/images';

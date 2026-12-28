@@ -16,7 +16,7 @@ any extra rules.
   soften an error diagnostic (ADR-008), never invent physical facts (ADR-010), never edit a shipped Dexie version and
   never delete or rewrite saved designs (ADR-012), the translation rule (_Language_), no refactors or polish unless the
   user asked (ADR-016), no new dependency with an unknown licence or telemetry.
-- A finding whose fix needs an ADR (`src/core/types.ts`, the design document, the Dexie schema, the network boundary) is
+- A finding whose fix needs an ADR (`packages/core/src/types.ts`, the design document, the Dexie schema, the network boundary) is
   reported, never fixed by the loop: it goes to the gaps ledger.
 - Reports and change logs live in `.tmp/current/` (git-ignored); never write them to the repo root.
 - **Fixing waits for the user (user pick 2026-11-17).** After detection, stop and show the report; fix only the

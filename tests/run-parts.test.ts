@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -12,9 +12,9 @@ import {
   suggestRunParts,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { panelsOverlap } from '../src/core/shape';
-import type { CabinetParams, Space } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { panelsOverlap } from '@furniture-builder/core/shape';
+import type { CabinetParams, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 import { withCab as cab } from './helpers/cabinet';
 

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { wallFinish, type Room, type WallFinish } from '../core/room';
-import { pictureRect, rectLabel } from '../core/wallPicture';
+import { wallFinish, type Room, type WallFinish } from '@furniture-builder/core/room';
+import { pictureRect, rectLabel } from '@furniture-builder/core/wallPicture';
 import { importImage } from '../persist/images';
 import { useImageUrls } from '../store/useImageUrls';
 import { ErrorAlert, MmField, Select } from './controls';
-import { MAX_TILE } from '../core/surface';
+import { MAX_TILE } from '@furniture-builder/core/surface';
 import { Icon } from './icons';
 import { StraightenPhoto } from './StraightenPhoto';
 import { applyWallFinish } from './wallFinishTarget';

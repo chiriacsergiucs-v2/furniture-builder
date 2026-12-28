@@ -3,9 +3,9 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
-// Layer boundaries (ADR-219). `tests/core-boundary.test.ts` scans src/ for the same rules, so CI fails even if this
-// file changes. ESLint gives one file the last matching block's `no-restricted-imports`, so each block repeats the
-// patterns of the blocks it narrows.
+// Layer boundaries (ADR-219). `tests/core-boundary.test.ts` scans src/ and packages/core/src/ for the same rules, so CI
+// fails even if this file changes. ESLint gives one file the last matching block's `no-restricted-imports`, so each
+// block repeats the patterns of the blocks it narrows.
 // Workspace packages (ADR-279): code reaches a package only through its `exports`, never its files.
 const DEEP = {
   regex: '^@furniture-builder/[^/]+/(src|tests)(/|$)|(^|/)packages/',
@@ -18,17 +18,19 @@ const NO_ANDROID = {
   message:
     'Only src/android imports the Android app and its bridge; src/main.tsx loads it dynamically (ADR-322).',
 };
+// @furniture-builder/core (ADR-326): its own files and the two packages it declares, so no framework, 3D, storage or
+// online package and nothing of the app.
 const CORE = [
   {
-    regex: '^(\\.\\./)+(store|ui|persist|viewer|online)(/|$)',
-    message: 'src/core imports nothing from the app layers (ADR-004, ADR-219).',
+    regex: '^(\\.\\./)+(src|apps|tests|tools)(/|$)',
+    message: 'packages/core imports nothing from the app (ADR-004, ADR-219, ADR-326).',
   },
   {
-    regex: '^(react|react-dom|three|dexie|zustand)(/|$)|^@react-three/|^@supabase/',
-    message: 'src/core imports no framework, 3D, storage or online package (ADR-219).',
+    regex: '^(?!\\.\\.?(/|$)|@furniture-builder/(i18n|nesting)(/|$))',
+    message:
+      'packages/core imports only its own files, i18n and nesting: no framework, 3D, storage or online package (ADR-219, ADR-326).',
   },
   DEEP,
-  NO_ANDROID,
 ];
 // prettier-ignore
 const MODEL = ['geometry', 'cabinet', 'build', 'panel', 'panelset', 'frame', 'shape', 'corner', 'desk', 'rules', 'clearance', 'cutlist', 'materials'];
@@ -59,7 +61,7 @@ const VIEWER = {
 };
 // src/shared imports nothing from the app; persist sits below the store, the store below the screens (ADR-219).
 const SHARED = {
-  regex: '^\\.\\./',
+  regex: '^\\.\\./|^@furniture-builder/core(/|$)',
   message: 'src/shared imports nothing from the app (ADR-219).',
 };
 const PERSIST = {
@@ -84,13 +86,13 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
-  { files: ['src/core/**/*.{ts,tsx}'], rules: restrict(CORE) },
+  { files: ['packages/core/src/**/*.{ts,tsx}'], rules: restrict(CORE) },
   {
-    files: MODEL.filter((m) => m !== 'desk').map((m) => `src/core/${m}.ts`),
+    files: MODEL.filter((m) => m !== 'desk').map((m) => `packages/core/src/${m}.ts`),
     rules: restrict([...CORE, MODEL_UP(true)]),
   },
   // Allowance: desk.ts → ./design until diagnostics leave the model (G-491).
-  { files: ['src/core/desk.ts'], rules: restrict([...CORE, MODEL_UP(false)]) },
+  { files: ['packages/core/src/desk.ts'], rules: restrict([...CORE, MODEL_UP(false)]) },
   { files: ['packages/nesting/src/**/*.ts'], rules: restrict([NESTING]) },
   { files: ['packages/i18n/src/**/*.ts'], rules: restrict([I18N]) },
   { files: ['packages/android-bridge/src/**/*.ts'], rules: restrict([ANDROID_BRIDGE]) },
@@ -107,8 +109,12 @@ export default tseslint.config(
   // Vite-only module syntax stays in the data loaders (ADR-219). Allowance: src/ui/Gaps.tsx reads the gaps ledger
   // as text (G-503).
   {
-    files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/core/catalog/brands/**', 'src/core/sellers/**', 'src/ui/Gaps.tsx'],
+    files: ['src/**/*.{ts,tsx}', 'packages/core/src/**/*.{ts,tsx}'],
+    ignores: [
+      'packages/core/src/catalog/brands/**',
+      'packages/core/src/sellers/**',
+      'src/ui/Gaps.tsx',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',

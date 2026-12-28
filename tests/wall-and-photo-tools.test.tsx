@@ -5,10 +5,10 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeItem, newProject } from '../src/core/project';
-import { DEFAULT_CORNERS } from '../src/core/wallPicture';
-import type { Pt } from '../src/core/room';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject } from '@furniture-builder/core/project';
+import { DEFAULT_CORNERS } from '@furniture-builder/core/wallPicture';
+import type { Pt } from '@furniture-builder/core/room';
 
 let confirmed = true;
 const asked: string[] = [];

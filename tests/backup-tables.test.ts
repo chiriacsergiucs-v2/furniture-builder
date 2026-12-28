@@ -1,12 +1,12 @@
 /**
  * MU-03 (docs/research/2026-12-04-architecture-audit/migration-roadmap.md, "MU-03: Persistence pins", AUD-017):
- * every table of the current Dexie schema is either in `BACKUP_TABLES` (src/core/backup.ts) or in the commented
+ * every table of the current Dexie schema is either in `BACKUP_TABLES` (packages/core/src/backup.ts) or in the commented
  * exclusion list below, so a new table cannot be left out of the backup without a word. Decision D8 (user
  * 2026-12-06, G-665, ADR-311): settings, bands, recentlyDeleted and accountLinks moved into the backup, so the
  * exclusion list is empty; a table added to it later needs its reason written here.
  */
 import { describe, expect, it } from 'vitest';
-import { BACKUP_TABLES } from '../src/core/backup';
+import { BACKUP_TABLES } from '@furniture-builder/core/backup';
 import { db } from '../src/persist/db';
 
 /** Tables of the current schema that the backup does not write: none since ADR-311 (D8). */

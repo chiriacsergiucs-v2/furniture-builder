@@ -27,7 +27,7 @@ jobs:
           require-lockfile: true
 
       # Full pictures of boards and worktops not yet in the app (ADR-162); the seller's thumbnails are too small.
-      - run: node tools/sellers/regency-pictures.ts download src/core/sellers/regency.json .pictures-new public/sellers/regency
+      - run: node tools/sellers/regency-pictures.ts download packages/core/src/sellers/regency.json .pictures-new public/sellers/regency
 
       # Keep the bottom-left 68 % (drops the seller's badge in the top-right corner), at most 512 px, then file them.
       - name: Crop and resize the new pictures
@@ -43,7 +43,7 @@ jobs:
             mv .pictures-new/* public/sellers/regency/ 2>/dev/null || true
           fi
 
-      - run: node tools/sellers/regency-pictures.ts mark src/core/sellers/regency.json public/sellers/regency
+      - run: node tools/sellers/regency-pictures.ts mark packages/core/src/sellers/regency.json public/sellers/regency
 
       # GitHub Actions may not be allowed to open pull requests here: the branch is pushed either way.
       - name: Push a branch with the pictures and open a pull request
@@ -58,12 +58,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add public/sellers src/core/sellers/regency.json
+          git add public/sellers packages/core/src/sellers/regency.json
           git commit -m "ADR-162: Regency board pictures ($(ls public/sellers/regency | wc -l) files, $(du -sh public/sellers/regency | cut -f1))"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
           # A pull request opened with the workflow token starts no CI run, a dispatch does (audit A24 P1-61).
           gh workflow run ci.yml --ref "$branch"
           gh pr create --base main --head "$branch" \
             --title "ADR-162: Regency board pictures" \
-            --body "Board and worktop thumbnails downloaded, cropped and resized by the Seller pictures workflow (run ${{ github.run_id }}), and \`h: 1\` marked in \`src/core/sellers/regency.json\` for each picture saved." \
+            --body "Board and worktop thumbnails downloaded, cropped and resized by the Seller pictures workflow (run ${{ github.run_id }}), and \`h: 1\` marked in \`packages/core/src/sellers/regency.json\` for each picture saved." \
             || echo "::notice::Pushed $branch; open its pull request by hand (Actions may not create pull requests here)."

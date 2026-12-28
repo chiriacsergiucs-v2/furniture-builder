@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { alignItems, distributeItems, skippedText } from '../src/core/align';
-import { templates } from '../src/core/design';
+import { alignItems, distributeItems, skippedText } from '@furniture-builder/core/align';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -9,8 +9,8 @@ import {
   resolvePlacements,
   setLocked,
   type Project,
-} from '../src/core/project';
-import { snapDrag } from '../src/core/snap';
+} from '@furniture-builder/core/project';
+import { snapDrag } from '@furniture-builder/core/snap';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

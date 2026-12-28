@@ -1,6 +1,6 @@
 import { lazy, useEffect, useState } from 'react';
 import { useDesign } from '../store/designStore';
-import type { Design } from '../core/types';
+import type { Design } from '@furniture-builder/core/types';
 import { t } from '@furniture-builder/i18n';
 import { NewDialog } from './Dialogs';
 import { Notice } from './Notice';

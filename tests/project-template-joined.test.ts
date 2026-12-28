@@ -2,8 +2,8 @@
 // saw kerf other than the default.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { insertTemplate } from '../src/core/insertTemplate';
+import { templates } from '@furniture-builder/core/design';
+import { insertTemplate } from '@furniture-builder/core/insertTemplate';
 import {
   buildProjectModel,
   makeItem,
@@ -13,13 +13,13 @@ import {
   runPartKey,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,
   validateProjectTemplate,
   type ProjectTemplate,
-} from '../src/core/projectTemplate';
+} from '@furniture-builder/core/projectTemplate';
 import { backupZip, restoreFromZip } from '../src/persist/backup';
 import {
   db,

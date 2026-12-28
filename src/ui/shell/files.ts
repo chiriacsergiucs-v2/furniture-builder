@@ -1,6 +1,6 @@
-import { bytesToBase64 } from '../../core/surface';
+import { bytesToBase64 } from '@furniture-builder/core/surface';
 import { saveFile } from '../../shared/platform';
-import type { Design } from '../../core/types';
+import type { Design } from '@furniture-builder/core/types';
 import { loadImage } from '../../store/libraryStore';
 
 export function download(name: string, text: string | Uint8Array, type: string) {

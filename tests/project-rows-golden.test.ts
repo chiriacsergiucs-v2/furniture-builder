@@ -2,7 +2,7 @@
 // is memoised. The golden file was written on `main` before the change (WRITE_GOLDEN=1 regenerates it).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -11,7 +11,7 @@ import {
   projectHardware,
   suggestRunParts,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import { sampleProjects } from './fixtures/mobila';
 import { withCab as cab } from './helpers/cabinet';
 

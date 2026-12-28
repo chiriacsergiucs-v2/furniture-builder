@@ -42,8 +42,8 @@ The user picked points 1, 10 and 11 on 2026-12-27.
 
 ## Technical risks, to prove in slice 0 before any screen
 
-- `src/core/catalog/brands/index.ts` uses Vite's `import.meta.glob`, which Metro does not have: a generated index.
-- `src/core/shareCode.ts` uses `CompressionStream` [VERIFY in Hermes]; otherwise a licensed JavaScript deflate.
+- `packages/core/src/catalog/brands/index.ts` uses Vite's `import.meta.glob`, which Metro does not have: a generated index.
+- `packages/core/src/shareCode.ts` uses `CompressionStream` [VERIFY in Hermes]; otherwise a licensed JavaScript deflate.
 - `packages/nesting` runs in a Web Worker: needs another off-thread runner [VERIFY].
 - 3D: react-three-fiber over `expo-gl` [VERIFY on both phones]; path-traced renders may not run at all.
 - iOS builds need macOS with Xcode; this repository's sandbox is Linux and CI does not build iOS (point 10).

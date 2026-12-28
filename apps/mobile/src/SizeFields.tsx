@@ -1,6 +1,6 @@
 import { t } from '@furniture-builder/i18n';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import type { Design } from '../../../src/core/types';
+import type { Design } from '@furniture-builder/core/types';
 import { SIZE_KEYS, sizeOf, type SizeKey } from './edit';
 import { themed } from './theme';
 

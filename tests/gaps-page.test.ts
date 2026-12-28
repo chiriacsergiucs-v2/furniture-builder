@@ -15,7 +15,7 @@ import {
   validateGapMark,
   type GapMark,
   type GapStatusKind,
-} from '../src/core/gaps';
+} from '@furniture-builder/core/gaps';
 import { db, listGapMarks, saveGapMark } from '../src/persist/db';
 
 const LEDGER = readFileSync(new URL('../docs/adr/GAPS.md', import.meta.url), 'utf8');

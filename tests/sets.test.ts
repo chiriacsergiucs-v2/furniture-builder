@@ -1,7 +1,7 @@
 // ADR-167: value sets, their duplicates, the room per set and save a set as a separate project.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -13,9 +13,9 @@ import {
   type Project,
   type ProjectItem,
   type RunRequest,
-} from '../src/core/project';
-import { shapeOutline, type Room } from '../src/core/room';
-import { groupItems } from '../src/core/selection';
+} from '@furniture-builder/core/project';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
+import { groupItems } from '@furniture-builder/core/selection';
 import {
   addSet,
   projectFromSet,
@@ -26,9 +26,9 @@ import {
   setRooms,
   syncSets,
   updateSet,
-} from '../src/core/sets';
-import { addVariable, applyBindings, setBinding } from '../src/core/variables';
-import type { CabinetParams } from '../src/core/types';
+} from '@furniture-builder/core/sets';
+import { addVariable, applyBindings, setBinding } from '@furniture-builder/core/variables';
+import type { CabinetParams } from '@furniture-builder/core/types';
 import { loadProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 

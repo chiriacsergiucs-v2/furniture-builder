@@ -6,9 +6,9 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useMemo } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import { buildProjectModel } from '../src/core/projectModel';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import { buildProjectModel } from '@furniture-builder/core/projectModel';
 import { useDesign } from '../src/store/designStore';
 import { RoomFront, RoomPlan } from '../src/ui/RoomDrawings';
 

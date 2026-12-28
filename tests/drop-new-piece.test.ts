@@ -1,14 +1,14 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
   placeItem,
   tapPosition,
   type ProjectItem,
-} from '../src/core/project';
-import { dropNewPiece } from '../src/core/snap';
+} from '@furniture-builder/core/project';
+import { dropNewPiece } from '@furniture-builder/core/snap';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

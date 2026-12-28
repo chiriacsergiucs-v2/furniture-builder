@@ -209,6 +209,9 @@ importers:
       '@furniture-builder/android-bridge':
         specifier: workspace:*
         version: link:packages/android-bridge
+      '@furniture-builder/core':
+        specifier: workspace:*
+        version: link:packages/core
       '@furniture-builder/i18n':
         specifier: workspace:*
         version: link:packages/i18n
@@ -324,6 +327,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@furniture-builder/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       expo:
         specifier: 58.1.5
         version: 58.1.5(@babel/core@7.29.7(supports-color@7.2.0))(react-dom@19.3.1(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.7(supports-color@7.2.0))(@types/react@19.3.3)(react@19.3.0)(supports-color@7.2.0))(react@19.3.0)(supports-color@7.2.0)(typescript@5.9.3)
@@ -371,6 +377,28 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@7.3.8(@types/node@24.19.5)(lightningcss@1.33.0)(terser@5.51.4))
+
+  packages/core:
+    dependencies:
+      '@furniture-builder/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@furniture-builder/nesting':
+        specifier: workspace:*
+        version: link:../nesting
+    devDependencies:
+      '@types/node':
+        specifier: 24.19.5
+        version: 24.19.5
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.5)(lightningcss@1.33.0)(terser@5.51.4)
       vitest:
         specifier: 4.1.12
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@31.3.0)(vite@7.3.8(@types/node@24.19.5)(lightningcss@1.33.0)(terser@5.51.4))

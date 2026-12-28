@@ -268,7 +268,7 @@ describe.each(WIDTHS)('Edit meshes at %ipx (find-it)', (width) => {
     const { user, lib } = await start(width);
     const { db } = await import('../../src/persist/db');
     const { useDesign } = await import('../../src/store/designStore');
-    const { checkGltf } = await import('../../src/core/model3d');
+    const { checkGltf } = await import('@furniture-builder/core/model3d');
     const rows = async () =>
       (await db.models.toArray()).map((r) => ({
         ...r,

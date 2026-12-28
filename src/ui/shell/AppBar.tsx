@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import { catalogFamilies } from '../../core/catalog';
+import { catalogFamilies } from '@furniture-builder/core/catalog';
 import { useDesign } from '../../store/designStore';
 import { PHONE, useMediaQuery } from '../../store/useMediaQuery';
 import { MODE_LABEL, MODES, useUi } from '../../store/uiStore';

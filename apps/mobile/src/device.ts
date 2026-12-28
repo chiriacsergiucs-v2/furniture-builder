@@ -2,7 +2,7 @@
 import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { openDatabaseSync } from 'expo-sqlite';
-import { MAX_BACKUP_BYTES } from '../../../src/core/backup';
+import { MAX_BACKUP_BYTES } from '@furniture-builder/core/backup';
 import { createLibrary } from './library';
 
 export const library = createLibrary(() => openDatabaseSync('designs.db'));

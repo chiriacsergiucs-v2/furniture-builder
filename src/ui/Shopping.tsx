@@ -1,4 +1,4 @@
-import { hasErrors } from '../core/build';
+import { hasErrors } from '@furniture-builder/core/build';
 import {
   useCallback,
   useId,
@@ -19,7 +19,7 @@ import {
   type PriceEntry,
   type SellerLookup,
   type UnitPer,
-} from '../core/prices';
+} from '@furniture-builder/core/prices';
 import {
   anyOffers,
   hardwareOffers,
@@ -27,11 +27,11 @@ import {
   runPartOffers,
   type Offer,
   type SellerCatalog,
-} from '../core/sellers';
-import type { HardwareProduct } from '../core/types';
-import { escapeHtml } from '../core/escapeHtml';
-import { validPer } from '../core/design';
-import { notCountedPrint } from '../core/fasteners';
+} from '@furniture-builder/core/sellers';
+import type { HardwareProduct } from '@furniture-builder/core/types';
+import { escapeHtml } from '@furniture-builder/core/escapeHtml';
+import { validPer } from '@furniture-builder/core/design';
+import { notCountedPrint } from '@furniture-builder/core/fasteners';
 import { ProductPicker } from './ProductPicker';
 import { download, fileName } from './shell/files';
 import {
@@ -43,11 +43,11 @@ import {
   type ShopLine,
   type ShopSection,
   type ShopUnit,
-} from '../core/shopping';
+} from '@furniture-builder/core/shopping';
 import { formatNumber, t, tr } from '@furniture-builder/i18n';
 import { MAX_IMPORT_BYTES } from './shell/importFile';
 import { pt } from '@furniture-builder/i18n/print';
-import { printPieceName } from '../core/catalog/printName';
+import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { savePrices } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';
 import { usePrices } from '../store/priceStore';

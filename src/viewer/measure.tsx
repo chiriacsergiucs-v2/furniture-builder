@@ -1,8 +1,8 @@
 // Measure mode of the 3D view (G-745): two tapped board corners and the distance between them; nothing is saved.
 import { Line } from '@react-three/drei';
 import { t } from '@furniture-builder/i18n';
-import { measureBetween } from '../core/measure3d';
-import type { V3 } from '../core/shape';
+import { measureBetween } from '@furniture-builder/core/measure3d';
+import type { V3 } from '@furniture-builder/core/shape';
 import { SELECT } from './panelResources';
 import { S } from './pieceDrag';
 

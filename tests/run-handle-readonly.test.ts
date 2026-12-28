@@ -1,7 +1,7 @@
 // The run handle that reaches a project piece (ADR-203, G-211): `runHandleFor` answers which run handle sets the
 // piece's handles, as `applyRunHandles` applies them, so the piece editor can show it read-only.
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   applyRunHandles,
   makeItem,
@@ -9,8 +9,8 @@ import {
   runHandleFor,
   type Project,
   type RunHandle,
-} from '../src/core/project';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 

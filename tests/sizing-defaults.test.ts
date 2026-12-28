@@ -2,9 +2,9 @@
 // numbers are the ones the components computed before the move (RoomSection in Project.tsx, the seating toggles in
 // Editors.tsx, the plan front-line ternary in Project.tsx and Models3D.tsx); they must not change.
 import { describe, expect, it } from 'vitest';
-import { suggestRoomSize } from '../src/core/room';
-import { seatingDefaults } from '../src/core/frame';
-import { frontEdge } from '../src/core/geometry';
+import { suggestRoomSize } from '@furniture-builder/core/room';
+import { seatingDefaults } from '@furniture-builder/core/frame';
+import { frontEdge } from '@furniture-builder/core/geometry';
 
 const piece = (x: number, z: number, w: number, d: number) => ({ bounds: { x, z, w, d } });
 

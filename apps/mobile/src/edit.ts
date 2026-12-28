@@ -7,10 +7,10 @@ import {
   SCHEMA_VERSION,
   splitSpace,
   validateDesign,
-} from '../../../src/core/design';
-import { countRows, stepCount, type CountKey } from '../../../src/core/counts';
-import { fitToBack, hasInfill, withoutStrayInfill } from '../../../src/core/infill';
-import type { Design, Product, Space, SpaceKind } from '../../../src/core/types';
+} from '@furniture-builder/core/design';
+import { countRows, stepCount, type CountKey } from '@furniture-builder/core/counts';
+import { fitToBack, hasInfill, withoutStrayInfill } from '@furniture-builder/core/infill';
+import type { Design, Product, Space, SpaceKind } from '@furniture-builder/core/types';
 
 export const SIZE_KEYS = ['width', 'height', 'depth'] as const;
 export type SizeKey = (typeof SIZE_KEYS)[number];

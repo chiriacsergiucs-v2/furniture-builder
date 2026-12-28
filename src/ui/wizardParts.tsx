@@ -12,13 +12,13 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import { boardChoices } from '../core/boards';
-import { roleBoard } from '../core/finish';
-import type { Decor } from '../core/materials';
-import { cutlist } from '../core/cutlist';
-import { MAX_DRAWERS } from '../core/counts';
-import { snapshotSvg, svgDataUrl } from '../core/snapshot';
-import type { Design, FurnitureModel, Material } from '../core/types';
+import { boardChoices } from '@furniture-builder/core/boards';
+import { roleBoard } from '@furniture-builder/core/finish';
+import type { Decor } from '@furniture-builder/core/materials';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { MAX_DRAWERS } from '@furniture-builder/core/counts';
+import { snapshotSvg, svgDataUrl } from '@furniture-builder/core/snapshot';
+import type { Design, FurnitureModel, Material } from '@furniture-builder/core/types';
 import {
   REVIEW,
   TYPE,
@@ -30,7 +30,7 @@ import {
   visibleFields,
   type Check,
   type Problem,
-} from '../core/wizard/engine';
+} from '@furniture-builder/core/wizard/engine';
 import {
   BASICS,
   boardsVersion,
@@ -39,9 +39,9 @@ import {
   contentUses,
   listOf,
   setWizardBoards,
-} from '../core/wizard/steps';
-import { CARDS_FIRST, suggestions, type Suggestion } from '../core/wizard/suggest';
-import type { Answers, AnswerValue, Compartment, FieldDef, StepDef } from '../core/wizard/types';
+} from '@furniture-builder/core/wizard/steps';
+import { CARDS_FIRST, suggestions, type Suggestion } from '@furniture-builder/core/wizard/suggest';
+import type { Answers, AnswerValue, Compartment, FieldDef, StepDef } from '@furniture-builder/core/wizard/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { listDecors, saveDesign } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';

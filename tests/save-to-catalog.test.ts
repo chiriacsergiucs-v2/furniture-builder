@@ -1,15 +1,15 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { catalogFamilies, findFamily, insertable, insertVariant } from '../src/core/catalog';
+import { catalogFamilies, findFamily, insertable, insertVariant } from '@furniture-builder/core/catalog';
 import {
   mergeCatalog,
   templateFromDesign,
   templateOrigin,
   validateLocalTemplate,
-} from '../src/core/catalog/local';
-import { templates } from '../src/core/design';
-import { linkItemOrigin, makeItem, newProject, validateProject } from '../src/core/project';
-import { templateStatus } from '../src/core/templateRevision';
+} from '@furniture-builder/core/catalog/local';
+import { templates } from '@furniture-builder/core/design';
+import { linkItemOrigin, makeItem, newProject, validateProject } from '@furniture-builder/core/project';
+import { templateStatus } from '@furniture-builder/core/templateRevision';
 import { listTemplates } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { saveItemToCatalog } from '../src/store/saveToCatalog';

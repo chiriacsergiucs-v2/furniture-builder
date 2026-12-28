@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react';
-import { buildModel } from '../core/build';
-import { snapshotSvg, svgDataUrl } from '../core/snapshot';
+import { buildModel } from '@furniture-builder/core/build';
+import { snapshotSvg, svgDataUrl } from '@furniture-builder/core/snapshot';
 import {
   catalogFamilies,
   CAPABILITY_WAITS,
@@ -16,13 +16,13 @@ import {
   type CatalogVariant,
   type FunctionGroup,
   type Room,
-} from '../core/catalog';
-import { mergeCatalog, type LocalTemplate, type ViewFamily } from '../core/catalog/local';
-import { VARIANT_RO } from '../core/catalog/ro';
-import { variantSize } from '../core/catalog/size';
-import { templates } from '../core/design';
-import { withClosedPattern, type ClosedPattern } from '../core/infill';
-import type { Design } from '../core/types';
+} from '@furniture-builder/core/catalog';
+import { mergeCatalog, type LocalTemplate, type ViewFamily } from '@furniture-builder/core/catalog/local';
+import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
+import { variantSize } from '@furniture-builder/core/catalog/size';
+import { templates } from '@furniture-builder/core/design';
+import { withClosedPattern, type ClosedPattern } from '@furniture-builder/core/infill';
+import type { Design } from '@furniture-builder/core/types';
 import { useAccount } from '../store/accountStore';
 import { useTemplates } from '../store/templatesStore';
 import {

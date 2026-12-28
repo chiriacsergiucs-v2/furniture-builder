@@ -1,5 +1,5 @@
 // The 3D view's scene parts: panels, room, models, handles, overlays and the ⋯ menu (ADR-014): moved out of Viewer3D.tsx unchanged (cleanup audit 2026-11-09, item 13).
-import { itemIdOf } from '../core/nodeId';
+import { itemIdOf } from '@furniture-builder/core/nodeId';
 import { invalidate, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { ContactShadows, Html, Line, OrbitControls } from '@react-three/drei';
 import {
@@ -45,10 +45,10 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { useFocusedProblem } from '../store/focusedProblem';
 import { useUi } from '../store/uiStore';
-import { connectionSeams } from '../core/connections';
-import { boxCentre } from '../core/geometry';
+import { connectionSeams } from '@furniture-builder/core/connections';
+import { boxCentre } from '@furniture-builder/core/geometry';
 import { t } from '@furniture-builder/i18n';
-import { FOCUS_OPACITY, hitToMm, inSelection, selectionBox } from '../core/selectPath';
+import { FOCUS_OPACITY, hitToMm, inSelection, selectionBox } from '@furniture-builder/core/selectPath';
 import {
   floorRect,
   roomDisplayBoxes,
@@ -57,7 +57,7 @@ import {
   type Room,
   type WallFinish,
   type WallRect,
-} from '../core/room';
+} from '@furniture-builder/core/room';
 import {
   boxSpan,
   pictureRect,
@@ -67,22 +67,22 @@ import {
   wallToRoom,
   type PictureHandle,
   type WallPatch,
-} from '../core/wallPicture';
+} from '@furniture-builder/core/wallPicture';
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
 import { useAdjustWall, usePictureDrag, usePicturePreview } from './wallPictureDrag';
 import { useWallDrag, useWallLive } from './wallDrag';
 import { ERROR, SNAP } from './colors';
-import { pieceBoxToRoom, type PlacedPiece } from '../core/project';
-import { aabbOf, type V3 } from '../core/shape';
+import { pieceBoxToRoom, type PlacedPiece } from '@furniture-builder/core/project';
+import { aabbOf, type V3 } from '@furniture-builder/core/shape';
 import { imageKey, useImageUrls } from '../store/useImageUrls';
 import { holdModelScene, loadModelScene, type ModelScene } from '../store/libraryStore';
-import { modelBox, modelYaw, type ModelItem } from '../core/model3d';
+import { modelBox, modelYaw, type ModelItem } from '@furniture-builder/core/model3d';
 import { useDesign } from '../store/designStore';
-import { setRooms } from '../core/setRoom';
+import { setRooms } from '@furniture-builder/core/setRoom';
 import { useView, ViewOverride } from '../store/useView';
 import { useSolidWalls } from '../store/useSolidWalls';
 import { SHADOW_CATCHER, setCapture, setStage } from './renderBridge';
-import type { ClearanceZone } from '../core/envelopes';
+import type { ClearanceZone } from '@furniture-builder/core/envelopes';
 import { useViewStore } from '../store/viewStore';
 import { useTouchShell } from '../store/touchShell';
 import {
@@ -99,7 +99,7 @@ import {
   type EdgeItem,
 } from './panelResources';
 import { S, useGhost, usePieceDrag, type PieceGhost } from './pieceDrag';
-import { landingY } from '../core/drag3d';
+import { landingY } from '@furniture-builder/core/drag3d';
 import { useModelResize, useResizePreview, type HandleAxis } from './modelResize';
 import {
   cancelARCorner,
@@ -136,8 +136,8 @@ import {
   useOrbiting,
 } from './orbiting';
 import { trackPresses, useShadowFreeze, useThinTwins } from './dragGlue';
-import { heightDraggable, heightLabel } from '../core/height';
-import type { Box, Panel, Yaw } from '../core/types';
+import { heightDraggable, heightLabel } from '@furniture-builder/core/height';
+import type { Box, Panel, Yaw } from '@furniture-builder/core/types';
 
 import {
   followUpGeometry,
@@ -147,7 +147,7 @@ import {
   profileGeometry,
   useTextures,
 } from './sceneGeometry';
-import { nearestCorner } from '../core/measure3d';
+import { nearestCorner } from '@furniture-builder/core/measure3d';
 import { useBoardHidden, usePickedBoard } from './boardView';
 
 /**

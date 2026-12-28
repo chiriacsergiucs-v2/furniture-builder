@@ -5,7 +5,7 @@ description: Find and fix the root cause of a bug or failing check — reproduce
 
 # Debug
 
-Project: **Furniture Builder** — offline PWA; pure model in `src/core`, Zustand store,
+Project: **Furniture Builder** — offline PWA; pure model in `packages/core/src`, Zustand store,
 Dexie storage, React UI, lazy three.js viewer.
 
 ## Workflow
@@ -20,7 +20,7 @@ Dexie storage, React UI, lazy three.js viewer.
    the design (core and store are testable without a browser). For UI-only bugs, a
    jsdom test (as in `tests/find-it/`, ADR-108); for layout, CSS or 3D bugs, a production build
    and a scripted Chromium run (as in `tools/*/find-it.mjs`).
-4. **Isolate.** Which layer: generator (`src/core`), independent checks (`build.ts`),
+4. **Isolate.** Which layer: generator (`packages/core/src`), independent checks (`build.ts`),
    store/selectors, storage, UI. Bisect with `git log` / `git bisect`. One hypothesis at a
    time, tested with evidence.
 5. **Prove the root cause.** State what is wrong, where, and why it produces the symptom.

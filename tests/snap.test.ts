@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   dragPosition,
@@ -8,9 +8,9 @@ import {
   newProject,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import { shapeOutline, type Room } from '../src/core/room';
-import { connectorsOf, dropTarget, roomConnectors, SNAP_RANGE, snapDrag } from '../src/core/snap';
+} from '@furniture-builder/core/project';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
+import { connectorsOf, dropTarget, roomConnectors, SNAP_RANGE, snapDrag } from '@furniture-builder/core/snap';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

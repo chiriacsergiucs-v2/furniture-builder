@@ -5,17 +5,17 @@
  */
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
 import {
   backFixingPositions,
   fixingNote,
   validFastenerChoice,
   type FastenerChoice,
-} from '../src/core/fasteners';
+} from '@furniture-builder/core/fasteners';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { drillingRo } from '../src/core/ro';
-import type { Panel } from '../src/core/types';
+import { drillingRo } from '@furniture-builder/core/ro';
+import type { Panel } from '@furniture-builder/core/types';
 import { db, deleteFastener, listFasteners, saveFastener } from '../src/persist/db';
 
 const tpl = (id: string) => templates.find((x) => x.id === id)!.create();

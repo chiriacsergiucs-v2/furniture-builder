@@ -1,9 +1,9 @@
 // Edge bands per role and per part, and run parts in the Material dialog (ADR-188).
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cutlist } from '../src/core/cutlist';
-import { templates, validateDesign } from '../src/core/design';
-import { applyMaterial, putRoleBoards, putRunBoard } from '../src/core/finish';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import { applyMaterial, putRoleBoards, putRunBoard } from '@furniture-builder/core/finish';
 import {
   makeItem,
   newProject,
@@ -12,8 +12,8 @@ import {
   suggestRunParts,
   type Project,
   type RunPart,
-} from '../src/core/project';
-import type { Design, EdgeBand, Material } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { Design, EdgeBand, Material } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const ABS2: EdgeBand = { kind: 'abs', thickness: 20, width: 22 };

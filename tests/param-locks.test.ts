@@ -2,9 +2,9 @@
 // group size and project settings.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mirrorItem, setItemRotation, tryTurn } from '../src/core/arrange';
-import { templates } from '../src/core/design';
-import { describeChange } from '../src/core/history';
+import { mirrorItem, setItemRotation, tryTurn } from '@furniture-builder/core/arrange';
+import { templates } from '@furniture-builder/core/design';
+import { describeChange } from '@furniture-builder/core/history';
 import {
   makeItem,
   moveBy,
@@ -15,11 +15,11 @@ import {
   turnBlocked,
   validateProject,
   type Project,
-} from '../src/core/project';
-import { mirrorItems, turnSelection } from '../src/core/selection';
-import { isAxisLocked, lockedAxes, setAxisLocked, sizeLockBlocked } from '../src/core/sizeLock';
-import { addVariable, applyBindings, setBinding, variableDiagnostics } from '../src/core/variables';
-import type { CabinetParams } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { mirrorItems, turnSelection } from '@furniture-builder/core/selection';
+import { isAxisLocked, lockedAxes, setAxisLocked, sizeLockBlocked } from '@furniture-builder/core/sizeLock';
+import { addVariable, applyBindings, setBinding, variableDiagnostics } from '@furniture-builder/core/variables';
+import type { CabinetParams } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

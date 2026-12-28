@@ -14,9 +14,9 @@ import {
 import { openAsCopy, projectToSave, useDesign, type State } from './designStore';
 import { sessionVersion, storeVersion } from './versions';
 import { useUi } from './uiStore';
-import { newId } from '../core/design';
-import type { Project } from '../core/project';
-import type { Design } from '../core/types';
+import { newId } from '@furniture-builder/core/design';
+import type { Project } from '@furniture-builder/core/project';
+import type { Design } from '@furniture-builder/core/types';
 
 /** How the last autosave went, shown by the bar's badge (`src/ui/shell/SaveStatus.tsx`). */
 export type SaveState = 'idle' | 'saving' | 'saved' | 'failed';

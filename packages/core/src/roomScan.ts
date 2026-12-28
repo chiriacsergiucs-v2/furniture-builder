@@ -4,7 +4,7 @@
  *
  * Walls have no thickness (docs/adr/GAPS.md:1986): the glue slices the scan between the floor and the ceiling
  * (`heightFromVertices`, then `sliceTriangles`), so the slice meets the inner wall faces and the footprint is the inner
- * one. A wall ring is read mesh by mesh at the height where it closes (src/core/roomWalls.ts); otherwise every mesh is
+ * one. A wall ring is read mesh by mesh at the height where it closes (packages/core/src/roomWalls.ts); otherwise every mesh is
  * sliced together at mid-height as the second try. A door or window opening at that height leaves a gap in the loop, and the import is
  * refused with a problem instead of guessing.
  *

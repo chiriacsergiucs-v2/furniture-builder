@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { LocalTemplate } from '../core/catalog/local';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { setUnsaved } from './unloadGuard';
 
 export type CatalogSource = 'templates' | 'saved' | 'brands' | 'highlights';

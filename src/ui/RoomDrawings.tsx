@@ -1,7 +1,7 @@
 // The project's plan and room front view (ADR-022, ADR-056, ADR-059, ADR-065): moved out of Project.tsx unchanged (cleanup audit 2026-11-09, item 13).
 import { svgId } from './svgId';
 import { labelFloorMm, showsLabel, useSvgPx } from './labelFloor';
-import { lockedAxes } from '../core/sizeLock';
+import { lockedAxes } from '@furniture-builder/core/sizeLock';
 import { t, tr } from '@furniture-builder/i18n';
 import {
   useEffect,
@@ -25,15 +25,15 @@ import {
   type Project,
   type ProjectModel,
   isTurnLocked,
-} from '../core/project';
-import { dropTarget, SNAP_RANGE } from '../core/snap';
-import { dragHeight, heightDraggable, heightLabel, snapWallHeight } from '../core/height';
-import { groupOf, itemsAt, itemsInBox, itemsInFrontBox, nextUnder } from '../core/selection';
-import { inSelection } from '../core/selectPath';
-import type { Box } from '../core/types';
+} from '@furniture-builder/core/project';
+import { dropTarget, SNAP_RANGE } from '@furniture-builder/core/snap';
+import { dragHeight, heightDraggable, heightLabel, snapWallHeight } from '@furniture-builder/core/height';
+import { groupOf, itemsAt, itemsInBox, itemsInFrontBox, nextUnder } from '@furniture-builder/core/selection';
+import { inSelection } from '@furniture-builder/core/selectPath';
+import type { Box } from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';
 import { InfoTip, Toggle } from './controls';
-import { pictureRect } from '../core/wallPicture';
+import { pictureRect } from '@furniture-builder/core/wallPicture';
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
 import {
   arrowMove,
@@ -63,9 +63,9 @@ import {
   wallFinish,
   wallLength,
   type Room,
-} from '../core/room';
+} from '@furniture-builder/core/room';
 import { Dim, DimV, outlinePoints } from './Elevation';
-import { boxCentre, frontEdge } from '../core/geometry';
+import { boxCentre, frontEdge } from '@furniture-builder/core/geometry';
 import { FrontModels, PlanModels } from './Models3D';
 import { FrontCutoutMarks, PlanKitchenMarks } from './RunRequests';
 import { ZoneOverlay, ZoneToolbar } from './Clearances';
@@ -76,7 +76,7 @@ import { ViewOptions } from './ViewOptions';
 import { inOptions } from './viewChoice';
 import { ProblemOutline } from './ProblemBanner';
 import { type FocusedProblem } from '../store/focusedProblem';
-import { setRooms } from '../core/setRoom';
+import { setRooms } from '@furniture-builder/core/setRoom';
 import {
   FloorFill,
   PlanPictureLayer,
@@ -84,8 +84,8 @@ import {
   usePlanPictureRect,
   WallBands,
 } from './RoomSurfaces';
-import { DRAWER_BOX_ROLES, FRONT_ROLES } from '../core/panelRoles';
-import { roomToPicture } from '../core/planPicture';
+import { DRAWER_BOX_ROLES, FRONT_ROLES } from '@furniture-builder/core/panelRoles';
+import { roomToPicture } from '@furniture-builder/core/planPicture';
 
 import {
   ConnectionTicks,

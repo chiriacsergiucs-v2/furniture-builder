@@ -30,8 +30,8 @@ try {
   const { DEFAULT_MODEL, EFFORT, MAX_TOKENS, SYSTEM, TOOLS, openingTurns } =
     await vite.ssrLoadModule('/supabase/functions/assistant/prompt.ts');
   const { actionSpecs } = await vite.ssrLoadModule('/src/store/assistantActions.ts');
-  const { templates } = await vite.ssrLoadModule('/src/core/design.ts');
-  const { makeItem, newProject } = await vite.ssrLoadModule('/src/core/project.ts');
+  const { templates } = await vite.ssrLoadModule('/packages/core/src/design.ts');
+  const { makeItem, newProject } = await vite.ssrLoadModule('/packages/core/src/project.ts');
   const MODEL = process.env.ASSISTANT_MODEL ?? DEFAULT_MODEL;
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
 

@@ -2,7 +2,7 @@
 // a sink's worktop cut-out in the cut list, the shopping list and the checks; the project document (ADR-011).
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   applyRunHandles,
   buildProjectModel,
@@ -17,9 +17,9 @@ import {
   validateProject,
   type Project,
   type RunHandle,
-} from '../src/core/project';
-import { shoppingList } from '../src/core/shopping';
-import type { Design, Panel } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { shoppingList } from '@furniture-builder/core/shopping';
+import type { Design, Panel } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 import { withCab as cab } from './helpers/cabinet';
 

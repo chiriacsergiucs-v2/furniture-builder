@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertable, insertVariant } from '../src/core/catalog';
-import { snapshotSvg, svgDataUrl } from '../src/core/snapshot';
-import type { FurnitureModel, Material, Panel } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertable, insertVariant } from '@furniture-builder/core/catalog';
+import { snapshotSvg, svgDataUrl } from '@furniture-builder/core/snapshot';
+import type { FurnitureModel, Material, Panel } from '@furniture-builder/core/types';
 
 /**
  * Catalog pictures are made before the app runs (ADR-042): `pnpm catalog:snapshots` writes

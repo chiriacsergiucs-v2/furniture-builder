@@ -20,13 +20,13 @@
  *
  * Pinned as-is: `upgradeDesign` only stamps the current version, adds `cutting` when missing and a stock sheet per
  * board when missing (by the board's name, MDF or not); every other field passes through unchanged. Its doc comment
- * says "Older versions → 19" and it stamps 19 (src/core/design.ts).
+ * says "Older versions → 19" and it stamps 19 (packages/core/src/design.ts).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { SCHEMA_VERSION, upgradeDesign, validateDesign } from '../src/core/design';
-import type { Design } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { SCHEMA_VERSION, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
 
 const golden = new URL('./fixtures/upgrade-matrix-golden.json', import.meta.url);
 const versions = Array.from({ length: SCHEMA_VERSION }, (_, i) => i + 1);

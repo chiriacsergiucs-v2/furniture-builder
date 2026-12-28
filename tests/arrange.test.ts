@@ -8,10 +8,10 @@ import {
   NOTHING_TO_MIRROR,
   touchingRun,
   turnAboutCentre,
-} from '../src/core/arrange';
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { cutlist } from '../src/core/cutlist';
+} from '@furniture-builder/core/arrange';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { cutlist } from '@furniture-builder/core/cutlist';
 import {
   cornerDefaults,
   deskDefaults,
@@ -19,7 +19,7 @@ import {
   templates,
   validateDesign,
   wrap,
-} from '../src/core/design';
+} from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -28,8 +28,8 @@ import {
   resolvePlacements,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import type { Design, Product, Space } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { Design, Product, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

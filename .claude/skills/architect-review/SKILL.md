@@ -21,7 +21,7 @@ user decision › implemented ADR › code and tests › earlier discussion › 
    A red check is a finding, not something to fix inside this review. Evidence copied from a
    document is labelled "reported", not "executed".
 3. **Check each boundary against the code** (`grep` the imports; cite `file:line`):
-   - **Layers** (ADR-013, ADR-219): `src/core` imports nothing from React, three or Dexie; the
+   - **Layers** (ADR-013, ADR-219): `packages/core/src` imports nothing from React, three or Dexie; the
      dependency direction is `ui`/`viewer` → `store` → `core`, `persist` → `core`; `src/online`
      is imported only dynamically. `eslint.config.js` and `tests/core-boundary.test.ts` encode
      the same rules: report any place where the two differ from each other or from the docs.
@@ -29,7 +29,7 @@ user decision › implemented ADR › code and tests › earlier discussion › 
      `buildModel()`; no geometry computed in `src/ui` or `src/viewer`.
    - **Checks independent of generators** (ADR-008): `build.ts` checks do not reuse generator
      results; user input never throws and is never clamped silently.
-   - **Model and document** (ADR-011): `src/core/types.ts` and the design document changes are
+   - **Model and document** (ADR-011): `packages/core/src/types.ts` and the design document changes are
      covered by an ADR; `schemaVersion` bumped with old readers kept; designs validated before
      load or import; generated geometry never persisted.
    - **Storage** (ADR-012): no shipped Dexie version edited; nothing deletes or rewrites rows

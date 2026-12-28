@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { splitSpace, templates, upgradeDesign, validateDesign } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { splitSpace, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import {
   DEFAULT_STAGGER_WIDTHS,
   dividerPositions,
   refreshStagger,
   rowSpans,
   staggerRows,
-} from '../src/core/stagger';
-import type { Design, Space } from '../src/core/types';
+} from '@furniture-builder/core/stagger';
+import type { Design, Space } from '@furniture-builder/core/types';
 
 /** An open cabinet whose interior is a staggered stacked split of `rows` rows (ADR-282). */
 function staggered(width: number, rows = 3, seed = 7, kept?: number[]): Design {

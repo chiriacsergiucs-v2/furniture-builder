@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from 'react-native';
-import type { FurnitureModel } from '../../../src/core/types';
+import type { FurnitureModel } from '@furniture-builder/core/types';
 import { themed } from './theme';
 
 /** The model's errors, then its warnings. The same on every screen that shows the piece (ADR-008). */

@@ -1,4 +1,4 @@
-import { POSITION_MAX, POSITION_MIN } from '../core/limits';
+import { POSITION_MAX, POSITION_MIN } from '@furniture-builder/core/limits';
 import { lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { LazyPart } from './LoadBoundary';
 import {
@@ -9,12 +9,12 @@ import {
   type ModelFront,
   type ModelItem,
   type ModelTurn,
-} from '../core/model3d';
-import { DEFAULT_MOUNT_HEIGHT, newId } from '../core/design';
-import { boxCentre, frontEdge } from '../core/geometry';
+} from '@furniture-builder/core/model3d';
+import { DEFAULT_MOUNT_HEIGHT, newId } from '@furniture-builder/core/design';
+import { boxCentre, frontEdge } from '@furniture-builder/core/geometry';
 import { t, tr, formatNumber } from '@furniture-builder/i18n';
-import { PROJECT_SCHEMA, type ProjectModel } from '../core/project';
-import type { Box } from '../core/types';
+import { PROJECT_SCHEMA, type ProjectModel } from '@furniture-builder/core/project';
+import type { Box } from '@furniture-builder/core/types';
 import {
   deleteModelIfUnused,
   listModels,
@@ -36,9 +36,9 @@ import {
   type PointerAt,
 } from '../shared/planDrag';
 import { useSnap } from '../store/useSnap';
-import { modelDrop } from '../core/modelPlace';
-import { placementBases } from '../core/project';
-import type { ModelPlacement } from '../core/model3d';
+import { modelDrop } from '@furniture-builder/core/modelPlace';
+import { placementBases } from '@furniture-builder/core/project';
+import type { ModelPlacement } from '@furniture-builder/core/model3d';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { placementOptions } from './placementOptions';
 

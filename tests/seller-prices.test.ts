@@ -2,7 +2,7 @@
 // and the shipped thumbnail paths and picture marks kept from the previous catalog.
 import { describe, expect, it } from 'vitest';
 import { convert } from '../tools/sellers/regency.mjs';
-import type { SellerCatalog } from '../src/core/sellers/types';
+import type { SellerCatalog } from '@furniture-builder/core/sellers/types';
 
 const IMG =
   'https://regencycompany.ro/media/catalog/product/cache/11d468b3a483182c4cfa53921f4334ce/';

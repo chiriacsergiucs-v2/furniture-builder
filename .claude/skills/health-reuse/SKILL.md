@@ -11,7 +11,7 @@ Follow `.claude/skills/health-bugs/loop.md` with:
 - `REPORT`: `reuse-hunting-report.md` · `CHANGES`: `reuse-changes.json`
 - `SCOPE`: duplicated types, constants, translation keys and helper functions across `src/`, `packages/*/src`, `tests/`,
   `packages/*/tests`, `tools/` and `supabase/functions`.
-- Extra rules: the layer boundaries decide where a shared copy lives (`docs/architecture.md`): `src/core` imports
+- Extra rules: the layer boundaries decide where a shared copy lives (`docs/architecture.md`): `packages/core/src` imports
   nothing from React, three or Dexie; a package in `packages/` imports only its own files and the packages its
   `package.json` declares (ADR-279); `src/shared` imports nothing from the app (ADR-219); `src/online` is imported only
   dynamically (ADR-126). A duplicate that crosses a boundary stays duplicated and is reported. Judge duplicates segment

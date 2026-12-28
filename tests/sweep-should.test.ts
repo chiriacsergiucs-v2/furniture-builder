@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadDictionary, setLang, tr } from '@furniture-builder/i18n';
-import { lengthsList, type CutRow } from '../src/core/cutlist';
-import { fromLocal, shadowOf } from '../src/core/catalog/local';
-import { catalogFamilies } from '../src/core/catalog';
-import { newId } from '../src/core/design';
-import { defaultOptimizerInput, MAX_PART_QUANTITY, optimizerJob } from '../src/core/optimizer';
-import { evaluateVariables } from '../src/core/variableCore';
+import { lengthsList, type CutRow } from '@furniture-builder/core/cutlist';
+import { fromLocal, shadowOf } from '@furniture-builder/core/catalog/local';
+import { catalogFamilies } from '@furniture-builder/core/catalog';
+import { newId } from '@furniture-builder/core/design';
+import { defaultOptimizerInput, MAX_PART_QUANTITY, optimizerJob } from '@furniture-builder/core/optimizer';
+import { evaluateVariables } from '@furniture-builder/core/variableCore';
 import { fileName } from '../src/ui/shell/files';
 import { previewPlan } from '../src/store/assistantRun';
 import { useDesign } from '../src/store/designStore';

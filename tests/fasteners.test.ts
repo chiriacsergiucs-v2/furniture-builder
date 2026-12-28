@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { hardwareSummary } from '../src/core/cutlist';
-import { frameDefaults, templates, wrap } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { hardwareSummary } from '@furniture-builder/core/cutlist';
+import { frameDefaults, templates, wrap } from '@furniture-builder/core/design';
 import {
   fastenerCounts,
   fastenerEdgeOk,
@@ -12,11 +12,11 @@ import {
   projectFastenerCounts,
   type FastenerCount,
   type JointType,
-} from '../src/core/fasteners';
-import { parsePricesCsv } from '../src/core/prices';
-import { makeItem, newProject, type RunPart } from '../src/core/project';
-import { shoppingList } from '../src/core/shopping';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/fasteners';
+import { parsePricesCsv } from '@furniture-builder/core/prices';
+import { makeItem, newProject, type RunPart } from '@furniture-builder/core/project';
+import { shoppingList } from '@furniture-builder/core/shopping';
+import type { Design } from '@furniture-builder/core/types';
 import {
   db,
   deleteFastener,

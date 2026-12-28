@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { addLinkedCopy } from '../src/core/linked';
+import { templates } from '@furniture-builder/core/design';
+import { addLinkedCopy } from '@furniture-builder/core/linked';
 import {
   makeItem,
   newProject,
   PROJECT_SCHEMA,
   type Project,
   type RunRequest,
-} from '../src/core/project';
-import { setSizeLocked } from '../src/core/sizeLock';
-import type { CabinetParams, Design } from '../src/core/types';
-import { addVariable, setBinding } from '../src/core/variables';
+} from '@furniture-builder/core/project';
+import { setSizeLocked } from '@furniture-builder/core/sizeLock';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
+import { addVariable, setBinding } from '@furniture-builder/core/variables';
 import { useDesign } from '../src/store/designStore';
 
 const st = () => useDesign.getState();

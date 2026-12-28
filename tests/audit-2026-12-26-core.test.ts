@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import type { CutRow } from '../src/core/cutlist';
-import { templates } from '../src/core/design';
-import { checkGltf } from '../src/core/model3d';
-import { parsePricesCsv, pricesCsv, type PriceEntry } from '../src/core/prices';
+import type { CutRow } from '@furniture-builder/core/cutlist';
+import { templates } from '@furniture-builder/core/design';
+import { checkGltf } from '@furniture-builder/core/model3d';
+import { parsePricesCsv, pricesCsv, type PriceEntry } from '@furniture-builder/core/prices';
 import {
   buildProjectModel,
   makeItem,
@@ -12,11 +12,11 @@ import {
   projectCutlist,
   suggestRunParts,
   type Project,
-} from '../src/core/project';
-import { projectEstimate } from '../src/core/projectEstimate';
-import { regencySolidLeftOut, regencyUncarried } from '../src/core/regencyOrder';
-import { runPartKey } from '../src/core/shopping';
-import { bytesToBase64 } from '../src/core/surface';
+} from '@furniture-builder/core/project';
+import { projectEstimate } from '@furniture-builder/core/projectEstimate';
+import { regencySolidLeftOut, regencyUncarried } from '@furniture-builder/core/regencyOrder';
+import { runPartKey } from '@furniture-builder/core/shopping';
+import { bytesToBase64 } from '@furniture-builder/core/surface';
 import { takeModels } from '../src/persist/models';
 import { db } from '../src/persist/db';
 import { withCab } from './helpers/cabinet';

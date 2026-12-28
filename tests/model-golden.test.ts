@@ -9,19 +9,19 @@
  * tests/project-rows-golden.test.ts and tests/commit-project-golden.test.ts use); the checking run never writes it:
  *   WRITE_GOLDEN=1 pnpm exec vitest run tests/model-golden.test.ts
  *
- * Ids: a panel id is built from its space id (src/core/cabinet.ts), and space ids come from `newId`, which is random
- * (src/core/design.ts). `crypto.randomUUID`, `Math.random` and `Date` are seeded as in
+ * Ids: a panel id is built from its space id (packages/core/src/cabinet.ts), and space ids come from `newId`, which is random
+ * (packages/core/src/design.ts). `crypto.randomUUID`, `Math.random` and `Date` are seeded as in
  * tests/commit-project-golden.test.ts, and then every generated id is renamed by its first appearance inside its own
  * entry (`id0`, `id1`, …), as the migration roadmap proposes: the golden pins the structure of an id and which panels
  * share a space, not the id text, and a change in how many ids an earlier entry draws does not shift a later entry.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertable, insertVariant } from '../src/core/catalog';
-import { templates } from '../src/core/design';
-import { buildProjectModel } from '../src/core/project';
-import type { Panel } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertable, insertVariant } from '@furniture-builder/core/catalog';
+import { templates } from '@furniture-builder/core/design';
+import { buildProjectModel } from '@furniture-builder/core/project';
+import type { Panel } from '@furniture-builder/core/types';
 import { sampleProjects } from './fixtures/mobila';
 
 const NOW = new Date('2026-12-01T00:00:00.000Z');

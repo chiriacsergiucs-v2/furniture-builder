@@ -28,8 +28,8 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   it('Projects › Delete a project with kept versions asks about them; Keep is the default', async () => {
     const { user } = await renderApp(width);
     const db = await import('../../src/persist/db');
-    const { newProject } = await import('../../src/core/project');
-    const { makeVersion } = await import('../../src/core/projectVersion');
+    const { newProject } = await import('@furniture-builder/core/project');
+    const { makeVersion } = await import('@furniture-builder/core/projectVersion');
     // Three saved projects with kept versions, and one unreadable version row each (ADR-012: never deleted).
     const saved = ['Esc project', 'Keep project', 'Drop project'].map((n) => newProject(n));
     for (const p of saved) {
@@ -96,7 +96,7 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   it('a project without kept versions is deleted with the one question only', async () => {
     const { user } = await renderApp(width);
     const db = await import('../../src/persist/db');
-    const { newProject } = await import('../../src/core/project');
+    const { newProject } = await import('@furniture-builder/core/project');
     const p = newProject('Plain project');
     await db.saveProject(p);
     await newProjectNamed(user, 'Open now project');
@@ -111,8 +111,8 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   it('a project piece › Settings › Open in wizard › Update piece changes the project copy only', async () => {
     const { user } = await renderApp(width);
     await newProjectNamed(user, 'Start');
-    const { createPiece } = await import('../../src/core/wizard/engine');
-    const { makeItem, newProject } = await import('../../src/core/project');
+    const { createPiece } = await import('@furniture-builder/core/wizard/engine');
+    const { makeItem, newProject } = await import('@furniture-builder/core/project');
     const { useDesign } = await import('../../src/store/designStore');
     const db = await import('../../src/persist/db');
     const made = createPiece({ type: 'cabinet' });
@@ -153,8 +153,8 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   it('a size-locked project piece refuses Update piece with the reason', async () => {
     const { user } = await renderApp(width);
     await newProjectNamed(user, 'Start');
-    const { createPiece } = await import('../../src/core/wizard/engine');
-    const { makeItem, newProject } = await import('../../src/core/project');
+    const { createPiece } = await import('@furniture-builder/core/wizard/engine');
+    const { makeItem, newProject } = await import('@furniture-builder/core/project');
     const { useDesign } = await import('../../src/store/designStore');
     const made = createPiece({ type: 'cabinet' });
     if (!made.ok) throw new Error('the wizard should make a cabinet');
@@ -179,8 +179,8 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
 
   it('Catalog › Import templates for a family edited here asks; Keep mine changes nothing', async () => {
     const { user } = await renderApp(width);
-    const { findFamily } = await import('../../src/core/catalog');
-    const { shadowOf } = await import('../../src/core/catalog/local');
+    const { findFamily } = await import('@furniture-builder/core/catalog');
+    const { shadowOf } = await import('@furniture-builder/core/catalog/local');
     const { useTemplates } = await import('../../src/store/templatesStore');
     // Families per width: templates saved here can outlive one render in jsdom's IndexedDB.
     const [edited, fresh] = width < 520 ? ['bookcase', 'dresser'] : ['wardrobe', 'chest'];
@@ -263,8 +263,8 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
   it('a piece reached by Handles for this run shows them read-only in its Doors and handles', async () => {
     const { user } = await renderApp(width);
     await newProjectNamed(user, 'Start');
-    const { templates } = await import('../../src/core/design');
-    const { makeItem, newProject } = await import('../../src/core/project');
+    const { templates } = await import('@furniture-builder/core/design');
+    const { makeItem, newProject } = await import('@furniture-builder/core/project');
     const { useDesign } = await import('../../src/store/designStore');
     let p = newProject('Run handle project');
     for (let i = 0; i < 2; i++)
@@ -309,7 +309,7 @@ describe.each(WIDTHS)('keep project pieces safe at %ipx (find-it, ADR-203)', (wi
     // The phone's first-run hints are a dialog, which takes Esc first (ADR-312).
     await skipHints(user);
     const { useDesign } = await import('../../src/store/designStore');
-    const { splitSpace } = await import('../../src/core/design');
+    const { splitSpace } = await import('@furniture-builder/core/design');
     const root = useDesign.getState().model.spaces.find((s) => s.view !== 'side' && s.depth === 0)!;
     const bay = useDesign
       .getState()

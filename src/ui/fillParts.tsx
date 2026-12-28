@@ -3,9 +3,9 @@
 // audit 2026-11-09, item 5; reuse health check M5, G-570).
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { snapshotSvg, svgDataUrl } from '../core/snapshot';
-import type { Diagnostic, FurnitureModel, Material } from '../core/types';
-import type { TallPosition, WallRow } from '../core/wallfill';
+import { snapshotSvg, svgDataUrl } from '@furniture-builder/core/snapshot';
+import type { Diagnostic, FurnitureModel, Material } from '@furniture-builder/core/types';
+import type { TallPosition, WallRow } from '@furniture-builder/core/wallfill';
 import { askConfirm } from './Confirm';
 import { Segmented } from './controls';
 import { Icon } from './icons';

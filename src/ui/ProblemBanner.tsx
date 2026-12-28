@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
  * A repair the moved piece's group cannot follow is listed disabled with "Refused: {reason}" and cannot be applied
  * (ADR-176).
  */
-import { applicable, mayRepair, type Repair } from '../core/repairs';
+import { applicable, mayRepair, type Repair } from '@furniture-builder/core/repairs';
 import { useDesign } from '../store/designStore';
 import type { FocusedProblem } from '../store/focusedProblem';
 import { t } from '@furniture-builder/i18n';

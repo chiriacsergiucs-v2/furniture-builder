@@ -5,7 +5,7 @@ first pass from the entry files; each slice reads its sources in full before bui
 
 | Slice | Place or behaviour                                    | Web source                                                                                                    | What is replaced         |
 | ----- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| 0     | Core package, storage, 3D, nesting, share code proofs | `src/core`, `src/persist/db.ts`, `packages/nesting/src/client.ts:8`, `src/core/shareCode.ts:24`               | Bundler and runtime ties |
+| 0     | Core package, storage, 3D, nesting, share code proofs | `packages/core/src`, `src/persist/db.ts`, `packages/nesting/src/client.ts:8`, `packages/core/src/shareCode.ts:24`               | Bundler and runtime ties |
 | 1     | Navigation between places                             | `src/ui/shell/usePage.ts:3`, `src/ui/shell/AppBar.tsx:247`                                                    | Hash routes, app bar     |
 | 1     | Projects, recently deleted, import                    | `src/ui/shell/ProjectsPage.tsx:58`                                                                            | Lists, file picker       |
 | 1     | Front elevation editor                                | `src/ui/Elevation.tsx:57`                                                                                     | SVG and pointer gestures |

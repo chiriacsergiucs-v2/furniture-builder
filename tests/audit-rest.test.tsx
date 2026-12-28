@@ -146,7 +146,7 @@ describe('ADR-256 hardware fields', () => {
     const { user } = await renderApp(1280);
     await single(user, /Lift-up flap/);
     const { useDesign } = await import('../src/store/designStore');
-    const { findInProduct } = await import('../src/core/design');
+    const { findInProduct } = await import('@furniture-builder/core/design');
     await user.click(screen.getByRole('radio', { name: 'Compose' }));
     const flap = useDesign
       .getState()
@@ -226,7 +226,7 @@ describe('ADR-254 construction fields', () => {
 
   it('an emptied loose-panel Name says why and saves nothing', async () => {
     const { user } = await renderApp(1280);
-    const { templates } = await import('../src/core/design');
+    const { templates } = await import('@furniture-builder/core/design');
     const { useDesign } = await import('../src/store/designStore');
     await single(user, /Chest of drawers/);
     act(() => useDesign.getState().load(templates.find((x) => x.id === 'panels')!.create()));
@@ -345,7 +345,7 @@ describe('ADR-260 shopping and the client sheet', () => {
     flags.failSavePrices = true;
     await user.click(within(panel).getByRole('button', { name: /^Prices$/ }));
     const csv = 'key;unit;price\nboard:PAL 18 white;sheet;100\n';
-    const { parsePricesCsv } = await import('../src/core/prices');
+    const { parsePricesCsv } = await import('@furniture-builder/core/prices');
     expect(parsePricesCsv(csv).prices.length).toBe(1);
     await user.upload(
       within(panel).getByLabelText(/Import prices/),
@@ -421,7 +421,7 @@ describe('ADR-260 shopping and the client sheet', () => {
     await clientSheet();
     await waitFor(() => expect(useUi.getState().clientPicture).toBe('blob:mine'));
     act(() => useUi.setState({ clientPicture: null }));
-    const { templates } = await import('../src/core/design');
+    const { templates } = await import('@furniture-builder/core/design');
     act(() => useDesign.getState().load({ ...templates[0].create(), name: 'Piece B' }));
     await clientSheet();
     await waitFor(() => expect(useUi.getState().clientPicture).not.toBe('blob:mine'));
@@ -438,7 +438,7 @@ describe('ADR-261 deletes and reads', () => {
     const db = await import('../src/persist/db');
     await waitFor(async () => expect((await db.listDesigns()).length).toBeGreaterThan(0));
     // A second piece, not the open one (the open one cannot be deleted).
-    const { templates } = await import('../src/core/design');
+    const { templates } = await import('@furniture-builder/core/design');
     await db.saveDesign({ ...templates[0].create(), name: 'Old chest' });
     await user.click(
       screen

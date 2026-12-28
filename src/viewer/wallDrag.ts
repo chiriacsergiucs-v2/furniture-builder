@@ -1,8 +1,8 @@
 import { useThree } from '@react-three/fiber';
 import { useCallback, useMemo } from 'react';
 import { Raycaster, Vector2 } from 'three';
-import { wallInward, wallLength, type Room } from '../core/room';
-import { snapStep } from '../core/roomEdit';
+import { wallInward, wallLength, type Room } from '@furniture-builder/core/room';
+import { snapStep } from '@furniture-builder/core/roomEdit';
 import { useDesign } from '../store/designStore';
 import { useDragSession } from './dragSession';
 import { onRoomModeOff } from '../store/useRoomMode';

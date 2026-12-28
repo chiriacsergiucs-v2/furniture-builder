@@ -16,7 +16,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { SCHEMA_VERSION, templates, validateDesign } from '../src/core/design';
+import { SCHEMA_VERSION, templates, validateDesign } from '@furniture-builder/core/design';
 
 const golden = new URL('./fixtures/validate-design-golden.json', import.meta.url);
 

@@ -3,9 +3,9 @@
 // test keeps the checklist equal to it.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { exportFusionPython, fusionGroups } from '../src/core/fusion';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { exportFusionPython, fusionGroups } from '@furniture-builder/core/fusion';
 
 function expected(id: string) {
   const d = templates.find((t) => t.id === id)!.create();

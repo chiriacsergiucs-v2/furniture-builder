@@ -1,11 +1,11 @@
 import { StandsOn } from './StandsOn';
 import { sayWithUndo } from './undoNotice';
-import { pieceRailGap } from '../core/railGap';
-import { POSITION_MAX } from '../core/limits';
-import { sectionsForFronts } from '../core/sectionFronts';
+import { pieceRailGap } from '@furniture-builder/core/railGap';
+import { POSITION_MAX } from '@furniture-builder/core/limits';
+import { sectionsForFronts } from '@furniture-builder/core/sectionFronts';
 import { KitBanner, KitEditor } from './KitPanel';
-import { axesText, isSizeLocked, lockedAxes } from '../core/sizeLock';
-import type { SizeAxis } from '../core/project';
+import { axesText, isSizeLocked, lockedAxes } from '@furniture-builder/core/sizeLock';
+import type { SizeAxis } from '@furniture-builder/core/project';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   bayLayoutOf,
@@ -26,11 +26,11 @@ import {
   unsplit,
   holdsSomething,
   usesPedestal,
-} from '../core/design';
-import { defaultHandlePosition } from '../core/cabinet';
-import { MAX_DRAWERS, MAX_SHELVES } from '../core/counts';
+} from '@furniture-builder/core/design';
+import { defaultHandlePosition } from '@furniture-builder/core/cabinet';
+import { MAX_DRAWERS, MAX_SHELVES } from '@furniture-builder/core/counts';
 import { t, tr, escapeRe } from '@furniture-builder/i18n';
-import { hasRearInfill } from '../core/infill';
+import { hasRearInfill } from '@furniture-builder/core/infill';
 import {
   KIND_LABEL,
   spaceKindLabel,
@@ -38,15 +38,15 @@ import {
   nameOfSpace,
   placed,
   spacePlace,
-} from '../core/spaceNames';
+} from '@furniture-builder/core/spaceNames';
 import { StructureTree } from './StructureTree';
 import { openLens } from './drawingTools';
-import { DEFAULT_STAGGER_WIDTHS, newSeed } from '../core/stagger';
-import { boardChoices } from '../core/boards';
-import type { Decor } from '../core/materials';
-import { BAR_SPACINGS, materialKey, runHandleFor, type RunHandle } from '../core/project';
+import { DEFAULT_STAGGER_WIDTHS, newSeed } from '@furniture-builder/core/stagger';
+import { boardChoices } from '@furniture-builder/core/boards';
+import type { Decor } from '@furniture-builder/core/materials';
+import { BAR_SPACINGS, materialKey, runHandleFor, type RunHandle } from '@furniture-builder/core/project';
 import { listDecors } from '../store/libraryStore';
-import { type FocusLook, type Selection } from '../core/selectPath';
+import { type FocusLook, type Selection } from '@furniture-builder/core/selectPath';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { usePieceLockHint } from './pieceLockHint';
 import type {
@@ -64,7 +64,7 @@ import type {
   SpaceKind,
   SplitSize,
   StaggerRule,
-} from '../core/types';
+} from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';
 import { DimensionField } from './DimensionField';
 import { SizeShareField } from './SizeShareField';

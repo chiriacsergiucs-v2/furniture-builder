@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { shadowOf } from '../src/core/catalog/local';
-import { validateDesign } from '../src/core/design';
-import { makeItem, newProject } from '../src/core/project';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { shadowOf } from '@furniture-builder/core/catalog/local';
+import { validateDesign } from '@furniture-builder/core/design';
+import { makeItem, newProject } from '@furniture-builder/core/project';
 import { useDesign } from '../src/store/designStore';
 
 describe('catalog origin survives every copy (ADR-028)', () => {

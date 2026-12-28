@@ -32,7 +32,7 @@ describe.each(WIDTHS)('selection and groups at %ipx (find-it, ADR-252)', (width)
     const { user } = await renderApp(width);
     await projectWithTwoPieces(user);
     const { useDesign } = await import('../../src/store/designStore');
-    const { makeModelItem } = await import('../../src/core/model3d');
+    const { makeModelItem } = await import('@furniture-builder/core/model3d');
     const m = makeModelItem(
       'm1',
       { id: 'mdl-1', name: 'Fridge', size: { w: 600, h: 1800, d: 650 } },
@@ -57,10 +57,10 @@ describe('selection core (ADR-252)', () => {
     localStorage.setItem('fb:lang', 'ru');
     await renderApp(1280);
     const { useDesign } = await import('../../src/store/designStore');
-    const { newProject } = await import('../../src/core/project');
-    const { templates } = await import('../../src/core/design');
-    const { itemsInBox } = await import('../../src/core/selection');
-    const { makeModelItem } = await import('../../src/core/model3d');
+    const { newProject } = await import('@furniture-builder/core/project');
+    const { templates } = await import('@furniture-builder/core/design');
+    const { itemsInBox } = await import('@furniture-builder/core/selection');
+    const { makeModelItem } = await import('@furniture-builder/core/model3d');
     act(() => {
       useDesign.getState().openProject(newProject('P'));
       for (let i = 0; i < 2; i++) {

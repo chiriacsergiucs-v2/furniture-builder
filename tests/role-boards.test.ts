@@ -1,16 +1,16 @@
 // Role boards and the one Material control (ADR-163): a board per part role, one part winning over it, scopes.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { SCHEMA_VERSION, templates, validateDesign } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { SCHEMA_VERSION, templates, validateDesign } from '@furniture-builder/core/design';
 import {
   applyMaterial,
   itemRoles,
   materialTargets,
   putRoleBoards,
   roleBoard,
-} from '../src/core/finish';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import type { Design, Material } from '../src/core/types';
+} from '@furniture-builder/core/finish';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import type { Design, Material } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 const oak = (d: Design) => d.materials.find((m) => /oak/i.test(m.name))!;

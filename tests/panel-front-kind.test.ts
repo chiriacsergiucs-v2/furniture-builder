@@ -7,14 +7,14 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { assemblySteps } from '../src/core/assembly';
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { localClearances } from '../src/core/clearance';
-import { templates } from '../src/core/design';
-import { fusionGroups } from '../src/core/fusion';
-import { buildProjectModel, makeItem, newProject } from '../src/core/project';
-import type { Design, FurnitureModel, Panel } from '../src/core/types';
+import { assemblySteps } from '@furniture-builder/core/assembly';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { localClearances } from '@furniture-builder/core/clearance';
+import { templates } from '@furniture-builder/core/design';
+import { fusionGroups } from '@furniture-builder/core/fusion';
+import { buildProjectModel, makeItem, newProject } from '@furniture-builder/core/project';
+import type { Design, FurnitureModel, Panel } from '@furniture-builder/core/types';
 import { sampleProjects } from './fixtures/mobila';
 
 const NOW = '2026-11-07T00:00:00.000Z';

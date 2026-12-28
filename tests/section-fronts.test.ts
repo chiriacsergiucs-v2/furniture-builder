@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { frontOnEachSection, frontOverWhole, sectionsForFronts } from '../src/core/sectionFronts';
-import type { Front, Space } from '../src/core/types';
+import { frontOnEachSection, frontOverWhole, sectionsForFronts } from '@furniture-builder/core/sectionFronts';
+import type { Front, Space } from '@furniture-builder/core/types';
 
 const flap: Front = { kind: 'flap', count: 1, direction: 'down' };
 const door: Front = { kind: 'doors', count: 1 };

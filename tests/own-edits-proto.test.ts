@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { settingsDiff } from '../src/core/ownEdits';
-import type { Design } from '../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import { settingsDiff } from '@furniture-builder/core/ownEdits';
+import type { Design } from '@furniture-builder/core/types';
 
 /** L-3 (security scan): a parsed `__proto__` key must not become the prototype of a copied object. */
 describe('ownEdits and __proto__ keys', () => {

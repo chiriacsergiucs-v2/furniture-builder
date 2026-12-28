@@ -30,7 +30,7 @@ Input: a scope (`full-project`, a folder list, or `since <ref>`: the files chang
    - `build`: one planning task through the `build` skill (a bug, a missing check, any SQL change).
    - `arch`: needs an ADR (model, design document, Dexie schema, network boundary) or an `architect-review`.
    - `owner`: a question.
-4. **Boundary gate for every `lean` or `boundary` row (dedupe).** Before routing `auto`, open `tests/core-boundary.test.ts`, the package's `package.json` and `docs/adr/README.md` and check that the shared home is a legal import for every copy. A copy in `src/core` may import nothing from React, three or Dexie. An illegal edge is routed `arch`, with the rule that blocks it. A dedupe that would cross it is never `auto` (a dedupe reverted in an earlier sweep taught this).
+4. **Boundary gate for every `lean` or `boundary` row (dedupe).** Before routing `auto`, open `tests/core-boundary.test.ts`, the package's `package.json` and `docs/adr/README.md` and check that the shared home is a legal import for every copy. A copy in `packages/core/src` may import nothing from React, three or Dexie. An illegal edge is routed `arch`, with the rule that blocks it. A dedupe that would cross it is never `auto` (a dedupe reverted in an earlier sweep taught this).
 5. **Merge** areas into one ledger: Map summary, Must, Should, Nice, Boundary list (the same rule in several places), Owner questions, Dropped or downgraded, Not checked, Counts. Write it to the scratchpad unless the project names a path.
 
 ## Target mode

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useUi } from '../store/uiStore';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
-import { kerfOf, newId, sheetOf } from '../core/design';
-import type { BoardFinish, Material, MaterialKind, MaterialMaker } from '../core/types';
+import { kerfOf, newId, sheetOf } from '@furniture-builder/core/design';
+import type { BoardFinish, Material, MaterialKind, MaterialMaker } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { MAX_IMPORT_BYTES } from './shell/importFile';
 import {
@@ -15,10 +15,10 @@ import {
   parseDecorList,
   type Band,
   type Decor,
-} from '../core/materials';
-import { newProject } from '../core/project';
-import { roomPresets } from '../core/catalog/roomPresets';
-import { projectFromTemplate, type ProjectTemplate } from '../core/projectTemplate';
+} from '@furniture-builder/core/materials';
+import { newProject } from '@furniture-builder/core/project';
+import { roomPresets } from '@furniture-builder/core/catalog/roomPresets';
+import { projectFromTemplate, type ProjectTemplate } from '@furniture-builder/core/projectTemplate';
 import {
   clearBands,
   clearDecors,
@@ -46,7 +46,7 @@ import { StartFrom } from './Catalog';
 import { askConfirm } from './Confirm';
 import { importImage } from '../persist/images';
 import { useImageUrls } from '../store/useImageUrls';
-import { FINISHES, MAX_TILE } from '../core/surface';
+import { FINISHES, MAX_TILE } from '@furniture-builder/core/surface';
 import { usePieceLockHint } from './pieceLockHint';
 import { Dialog } from './Dialog';
 import { ColourInput } from './ColourInput';

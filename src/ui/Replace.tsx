@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
-import { insertVariant } from '../core/catalog';
-import type { ViewFamily } from '../core/catalog/local';
-import type { ProjectItem } from '../core/project';
+import { insertVariant } from '@furniture-builder/core/catalog';
+import type { ViewFamily } from '@furniture-builder/core/catalog/local';
+import type { ProjectItem } from '@furniture-builder/core/project';
 import {
   designEdited,
   ownWidth,
   placeKind,
   replaceOptions,
   type ReplaceOption,
-} from '../core/replace';
+} from '@furniture-builder/core/replace';
 import { useDesign } from '../store/designStore';
 import { ItemPicture, useCatalog } from './Catalog';
 import { askConfirm } from './Confirm';

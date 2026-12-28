@@ -4,7 +4,7 @@
 // Link identical pieces; lounger and daybed ends.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { mirrorDesign, mirrorRun } from '../src/core/arrange';
+import { mirrorDesign, mirrorRun } from '@furniture-builder/core/arrange';
 import {
   assemblySteps,
   moveStep,
@@ -12,10 +12,10 @@ import {
   renameStep,
   stepLitIds,
   stepTitle,
-} from '../src/core/assembly';
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { COMPAT_RULES, evaluate, sideJoin } from '../src/core/compat';
+} from '@furniture-builder/core/assembly';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { COMPAT_RULES, evaluate, sideJoin } from '@furniture-builder/core/compat';
 import {
   alongWalls,
   connect,
@@ -35,10 +35,10 @@ import {
   wallAgainst,
   wallCheck,
   wallsOf,
-} from '../src/core/connections';
-import { SCHEMA_VERSION, templates, validateDesign } from '../src/core/design';
-import { droppedWallConnections, insertTemplate } from '../src/core/insertTemplate';
-import { identicalPieces, linkIdentical, sameDesign } from '../src/core/linked';
+} from '@furniture-builder/core/connections';
+import { SCHEMA_VERSION, templates, validateDesign } from '@furniture-builder/core/design';
+import { droppedWallConnections, insertTemplate } from '@furniture-builder/core/insertTemplate';
+import { identicalPieces, linkIdentical, sameDesign } from '@furniture-builder/core/linked';
 import {
   buildProjectModel,
   makeItem,
@@ -48,14 +48,14 @@ import {
   validateProject,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import type { Room } from '../src/core/room';
-import type { Design, FrameParams } from '../src/core/types';
+} from '@furniture-builder/core/projectTemplate';
+import type { Room } from '@furniture-builder/core/room';
+import type { Design, FrameParams } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

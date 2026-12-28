@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { findInProduct } from '../core/design';
+import { findInProduct } from '@furniture-builder/core/design';
 import { useDesign } from './designStore';
 import { useUi } from './uiStore';
 

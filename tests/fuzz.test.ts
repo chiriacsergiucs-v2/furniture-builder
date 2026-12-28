@@ -7,8 +7,8 @@
  */
 import { isDeepStrictEqual } from 'node:util';
 import { it, expect } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { INTERNAL_DRAWER_SETBACK } from '../src/core/cabinet';
+import { buildModel } from '@furniture-builder/core/build';
+import { INTERNAL_DRAWER_SETBACK } from '@furniture-builder/core/cabinet';
 import {
   validateDesign,
   defaultDrawers,
@@ -16,16 +16,16 @@ import {
   cornerDefaults,
   upgradeDesign,
   templates,
-} from '../src/core/design';
-import { fitToBack, hasInfill } from '../src/core/infill';
-import { explode } from '../src/core/explode';
-import { contains, cutDimensions, enclosing, footprintOf, overlaps } from '../src/core/geometry';
-import { cutlist } from '../src/core/cutlist';
-import { bandFor } from '../src/core/materials';
-import { frameDefaults, solidMaterials } from '../src/core/design';
-import { aabbOf, panelsOverlap, shapeProblems } from '../src/core/shape';
-import { catalogFamilies, insertable, insertVariant } from '../src/core/catalog';
-import { carryEdits, resolveItem, settingsDiff, syncRef } from '../src/core/ownEdits';
+} from '@furniture-builder/core/design';
+import { fitToBack, hasInfill } from '@furniture-builder/core/infill';
+import { explode } from '@furniture-builder/core/explode';
+import { contains, cutDimensions, enclosing, footprintOf, overlaps } from '@furniture-builder/core/geometry';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { bandFor } from '@furniture-builder/core/materials';
+import { frameDefaults, solidMaterials } from '@furniture-builder/core/design';
+import { aabbOf, panelsOverlap, shapeProblems } from '@furniture-builder/core/shape';
+import { catalogFamilies, insertable, insertVariant } from '@furniture-builder/core/catalog';
+import { carryEdits, resolveItem, settingsDiff, syncRef } from '@furniture-builder/core/ownEdits';
 import {
   buildProjectModel,
   makeItem,
@@ -45,12 +45,12 @@ import {
   type ProjectSettings,
   type RunRequest,
   type WorktopJoint,
-} from '../src/core/project';
-import { mirrorDesign } from '../src/core/arrange';
-import { shapeOutline, wallLength, type Room, type RoomFeature } from '../src/core/room';
-import { suggestRoomMixes, type RoomInput } from '../src/core/roomfill';
-import { applyBindings } from '../src/core/variables';
-import { withSettings } from '../src/core/projectSettings';
+} from '@furniture-builder/core/project';
+import { mirrorDesign } from '@furniture-builder/core/arrange';
+import { shapeOutline, wallLength, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import { suggestRoomMixes, type RoomInput } from '@furniture-builder/core/roomfill';
+import { applyBindings } from '@furniture-builder/core/variables';
+import { withSettings } from '@furniture-builder/core/projectSettings';
 import type {
   Handle,
   EdgeBand,
@@ -63,9 +63,9 @@ import type {
   DeskParams,
   FrameParams,
   Front,
-} from '../src/core/types';
+} from '@furniture-builder/core/types';
 // ADR-207: typed connections, mirror and merge.
-import { mirrorRun } from '../src/core/arrange';
+import { mirrorRun } from '@furniture-builder/core/arrange';
 import {
   alongWalls,
   connect,
@@ -76,9 +76,9 @@ import {
   pruneConnections,
   settleConnections,
   wallAgainst,
-} from '../src/core/connections';
-import { templates as designTemplates } from '../src/core/design';
-import { moveItems } from '../src/core/selection';
+} from '@furniture-builder/core/connections';
+import { templates as designTemplates } from '@furniture-builder/core/design';
+import { moveItems } from '@furniture-builder/core/selection';
 
 let seed = Number(process.env.SEED ?? 12345);
 const rnd = () => {

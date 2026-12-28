@@ -1,10 +1,10 @@
 // ADR-326: what is saved on the phone. Rows hold the same design documents as the web app (ADR-011). A row this app
 // cannot read is counted and left as it is, never deleted (ADR-012). Deleting moves the row to Recently deleted, as in
 // the web app (ADR-305). No screen code and no phone module, so the root tests can cover it; `device.ts` opens it.
-import { RECENTLY_DELETED_DAYS } from '../../../src/core/backup';
-import { newId, upgradeDesign, validateDesign } from '../../../src/core/design';
-import { repairTwoFaced } from '../../../src/core/twoFaced';
-import type { Design } from '../../../src/core/types';
+import { RECENTLY_DELETED_DAYS } from '@furniture-builder/core/backup';
+import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { Design } from '@furniture-builder/core/types';
 import { parseLang, type Lang } from '@furniture-builder/i18n';
 
 /** The part of expo-sqlite's database that is used here. */

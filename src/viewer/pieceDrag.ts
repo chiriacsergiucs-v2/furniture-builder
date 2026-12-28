@@ -8,9 +8,9 @@ import {
   keepInRoom,
   modelDrop,
   type FloorPoint,
-} from '../core/drag3d';
-import { isLocked, LOCKED_HINT, moveBlocked } from '../core/project';
-import type { SnapResult } from '../core/snap';
+} from '@furniture-builder/core/drag3d';
+import { isLocked, LOCKED_HINT, moveBlocked } from '@furniture-builder/core/project';
+import type { SnapResult } from '@furniture-builder/core/snap';
 import { useDesign } from '../store/designStore';
 import { takeMoveAlone } from '../store/useMoveAlone';
 import { DRAG_THRESHOLD_PX, insideFrame } from '../shared/planDrag';

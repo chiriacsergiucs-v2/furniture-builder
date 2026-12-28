@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { turnAboutCentre } from '../src/core/arrange';
+import { templates } from '@furniture-builder/core/design';
+import { turnAboutCentre } from '@furniture-builder/core/arrange';
 import {
   floorDrop,
   floorPoint,
@@ -9,9 +9,9 @@ import {
   keepInRoom,
   landingY,
   MAX_REACH,
-} from '../src/core/drag3d';
-import { buildProjectModel, newProject } from '../src/core/project';
-import { dropTarget } from '../src/core/snap';
+} from '@furniture-builder/core/drag3d';
+import { buildProjectModel, newProject } from '@furniture-builder/core/project';
+import { dropTarget } from '@furniture-builder/core/snap';
 import { useDesign } from '../src/store/designStore';
 import { insideFrame } from '../src/shared/planDrag';
 

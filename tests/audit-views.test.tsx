@@ -6,7 +6,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dragResize, MODEL_SIDE_MAX, modelSideRange, resizeModel } from '../src/core/model3d';
+import { dragResize, MODEL_SIDE_MAX, modelSideRange, resizeModel } from '@furniture-builder/core/model3d';
 
 const calls: {
   resolve: () => void;

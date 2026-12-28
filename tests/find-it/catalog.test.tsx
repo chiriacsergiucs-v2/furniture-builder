@@ -197,8 +197,8 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   it('"Keep mine" hides the shipped-update notice and leaves the template revision as it was', async () => {
     const { user } = await renderApp(width, { old: ['catalogFinder'] });
     const { db, saveTemplate } = await import('../../src/persist/db');
-    const { shadowOf } = await import('../../src/core/catalog/local');
-    const { findFamily } = await import('../../src/core/catalog');
+    const { shadowOf } = await import('@furniture-builder/core/catalog/local');
+    const { findFamily } = await import('@furniture-builder/core/catalog');
     const { useTemplates } = await import('../../src/store/templatesStore');
     const old = { ...shadowOf(findFamily('sideboard')!), basedOn: 0, revision: 3 };
     await saveTemplate(old);
@@ -235,8 +235,8 @@ describe.each(WIDTHS)('catalog and template flows at %ipx (find-it, ADR-195)', (
   it('Import a templates file: a saved template with the same id is asked about, not replaced (audit P2-01)', async () => {
     const { user } = await renderApp(width, { old: ['catalogFinder'] });
     const { db, saveTemplate } = await import('../../src/persist/db');
-    const { shadowOf } = await import('../../src/core/catalog/local');
-    const { findFamily } = await import('../../src/core/catalog');
+    const { shadowOf } = await import('@furniture-builder/core/catalog/local');
+    const { findFamily } = await import('@furniture-builder/core/catalog');
     const { useTemplates } = await import('../../src/store/templatesStore');
     const base = shadowOf(findFamily('sideboard')!);
     const own = { ...base, shadows: undefined, family: { ...base.family, name: 'Mine now' } };

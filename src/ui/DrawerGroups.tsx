@@ -13,8 +13,8 @@ import {
 } from '../store/drawerGroups';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { Icon } from './icons';
-import { findInProduct } from '../core/design';
-import { groupOf, sameIds } from '../core/selection';
+import { findInProduct } from '@furniture-builder/core/design';
+import { groupOf, sameIds } from '@furniture-builder/core/selection';
 
 /**
  * Drawer groups (ADR-313): a row of group buttons heads the editor drawer, one per category of actions the selection

@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cutlist, hardwareSummary } from '../src/core/cutlist';
-import { templates } from '../src/core/design';
-import { estimate, parsePricesCsv, pricesCsv, type PriceEntry } from '../src/core/prices';
+import { buildModel } from '@furniture-builder/core/build';
+import { cutlist, hardwareSummary } from '@furniture-builder/core/cutlist';
+import { templates } from '@furniture-builder/core/design';
+import { estimate, parsePricesCsv, pricesCsv, type PriceEntry } from '@furniture-builder/core/prices';
 import {
   buildProjectModel,
   makeItem,
@@ -15,16 +15,16 @@ import {
   suggestRunParts,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
+} from '@furniture-builder/core/projectTemplate';
 import { setPrintLang } from '@furniture-builder/i18n/print';
-import { shoppingCsvRo, shoppingList } from '../src/core/shopping';
-import { shapeOutline } from '../src/core/room';
-import type { Design, Space } from '../src/core/types';
+import { shoppingCsvRo, shoppingList } from '@furniture-builder/core/shopping';
+import { shapeOutline } from '@furniture-builder/core/room';
+import type { Design, Space } from '@furniture-builder/core/types';
 import {
   db,
   deleteImages,

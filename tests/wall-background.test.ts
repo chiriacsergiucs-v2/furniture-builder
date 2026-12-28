@@ -6,7 +6,7 @@ import {
   PROJECT_SCHEMA,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   keepWallFinishes,
   roomFrontView,
@@ -14,8 +14,8 @@ import {
   shapeOutline,
   wallFinish,
   type Room,
-} from '../src/core/room';
-import { imageIdsOf } from '../src/core/surface';
+} from '@furniture-builder/core/room';
+import { imageIdsOf } from '@furniture-builder/core/surface';
 import {
   db,
   deleteImages,

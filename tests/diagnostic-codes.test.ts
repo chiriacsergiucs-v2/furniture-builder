@@ -6,21 +6,21 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { COMPAT_RULES } from '../src/core/compat';
+import { COMPAT_RULES } from '@furniture-builder/core/compat';
 import {
   DIAGNOSTIC_CODES,
   isDiagnosticCode,
   type DiagnosticCode,
-} from '../src/core/diagnosticCodes';
+} from '@furniture-builder/core/diagnosticCodes';
 
-const root = new URL('../src/', import.meta.url).pathname;
+const root = new URL('../', import.meta.url).pathname;
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
     if (statSync(p).isDirectory()) return n === 'i18n' ? [] : files(p);
     return /\.tsx?$/.test(n) && n !== 'diagnosticCodes.ts' ? [p] : [];
   });
-const sources = files(root).map((p) => ({
+const sources = ['src', 'packages/core/src'].flatMap((d) => files(join(root, d))).map((p) => ({
   p: p.slice(root.length),
   text: readFileSync(p, 'utf8'),
 }));
@@ -30,9 +30,9 @@ const sources = files(root).map((p) => ({
  * (`materials.ts`) and the wizard's own problems (`wizard/engine.ts`, which copies a diagnostic's code through).
  */
 const OTHER_CODES = new Set([
-  'core/catalog/local.ts',
-  'core/materials.ts',
-  'core/wizard/engine.ts',
+  'packages/core/src/catalog/local.ts',
+  'packages/core/src/materials.ts',
+  'packages/core/src/wizard/engine.ts',
 ]);
 /** The check helpers that take a code (cabinet, frame, desk, corner, rules, roomfill, wallfill, envelopes). */
 const HELPER =

@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import { licenceNotices } from '../licences';
 import { depthSlide } from '../src/ui/labelFloor';
 import { fakeBackend, fakeServer } from '../src/online/fake';
@@ -84,7 +84,7 @@ describe('A24-028: restore from a backup folder', () => {
 
   it('restores every table folder', async () => {
     const { dbm, backup } = await freshVisit();
-    const { planBackup } = await import('../src/core/backup');
+    const { planBackup } = await import('@furniture-builder/core/backup');
     const d = templates[0].create();
     const files = planBackup({
       designs: [{ id: d.id, name: d.name, updatedAt: d.updatedAt, design: d }],
@@ -97,7 +97,7 @@ describe('A24-028: restore from a backup folder', () => {
 
   it('refuses the whole folder when one file is over the limit: nothing is restored', async () => {
     const { dbm, backup } = await freshVisit();
-    const { planBackup } = await import('../src/core/backup');
+    const { planBackup } = await import('@furniture-builder/core/backup');
     const d = templates[0].create();
     const [file] = planBackup({
       designs: [{ id: d.id, name: d.name, updatedAt: d.updatedAt, design: d }],
@@ -143,7 +143,7 @@ describe('A24-029: 3D model import and load', () => {
   });
 
   it('refuses a file over the size limit and a model with too many triangles, storing nothing', async () => {
-    const { MODEL_LIMITS } = await import('../src/core/model3d');
+    const { MODEL_LIMITS } = await import('@furniture-builder/core/model3d');
     reader({ x: 1, y: 1, z: 1 }, MODEL_LIMITS.triangles + 1);
     const { dbm } = await freshVisit();
     const models = await import('../src/persist/models');
@@ -157,8 +157,8 @@ describe('A24-029: 3D model import and load', () => {
 describe('A24-039: the Recently deleted purge reads a two-faced row as the app does', () => {
   it('purges an old "Open both sides" design saved without the current shape', async () => {
     const { dbm } = await freshVisit();
-    const { repairTwoFaced } = await import('../src/core/twoFaced');
-    const { validateDesign } = await import('../src/core/design');
+    const { repairTwoFaced } = await import('@furniture-builder/core/twoFaced');
+    const { validateDesign } = await import('@furniture-builder/core/design');
     const d = templates[0].create();
     if (d.product.kind !== 'cabinet') throw new Error('cabinet template expected');
     d.product.params = { ...d.product.params, twoFaced: true, back: 'inset' } as never;

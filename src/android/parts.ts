@@ -1,5 +1,5 @@
-import { parentOf } from '../core/design';
-import type { Box, FurnitureModel, Space } from '../core/types';
+import { parentOf } from '@furniture-builder/core/design';
+import type { Box, FurnitureModel, Space } from '@furniture-builder/core/types';
 
 type Split = Extract<Space, { kind: 'split' }>;
 

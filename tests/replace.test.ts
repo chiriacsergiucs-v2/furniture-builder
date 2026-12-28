@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { mirrorItem } from '../src/core/arrange';
-import { roleBoard } from '../src/core/finish';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { mirrorItem } from '@furniture-builder/core/arrange';
+import { roleBoard } from '@furniture-builder/core/finish';
 import {
   buildProjectModel,
   makeItem,
@@ -10,9 +10,9 @@ import {
   resolvePlacements,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import { designEdited, replaceItem, replaceOptions, replaceReport } from '../src/core/replace';
-import type { Design, Material } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { designEdited, replaceItem, replaceOptions, replaceReport } from '@furniture-builder/core/replace';
+import type { Design, Material } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const variant = (familyId: string, variantId: string): Design => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel, hasErrors } from '../src/core/build';
-import { cutlist, drillingText, hardwareSummary } from '../src/core/cutlist';
+import { buildModel, hasErrors } from '@furniture-builder/core/build';
+import { cutlist, drillingText, hardwareSummary } from '@furniture-builder/core/cutlist';
 import {
   changeKind,
   findInProduct,
@@ -12,9 +12,9 @@ import {
   templates,
   validateDesign,
   SCHEMA_VERSION,
-} from '../src/core/design';
-import { cutDimensions, distribute, overlaps } from '../src/core/geometry';
-import type { CabinetParams, Design, Panel } from '../src/core/types';
+} from '@furniture-builder/core/design';
+import { cutDimensions, distribute, overlaps } from '@furniture-builder/core/geometry';
+import type { CabinetParams, Design, Panel } from '@furniture-builder/core/types';
 
 const byTemplate = (id: string) => templates.find((t) => t.id === id)!.create();
 const cab = (d: Design) => {
@@ -675,7 +675,7 @@ describe('front styles and handles (ADR-024)', () => {
 
 describe('stock sheets in the design (ADR-019) and sheet layouts (ADR-018)', () => {
   it('a version-1 file validates, upgrades in memory with the user defaults, and builds identical panels', async () => {
-    const { upgradeDesign } = await import('../src/core/design');
+    const { upgradeDesign } = await import('@furniture-builder/core/design');
     const v2 = byTemplate('sideboard');
     const v1 = {
       ...v2,
@@ -726,8 +726,8 @@ describe('stock sheets in the design (ADR-019) and sheet layouts (ADR-018)', () 
     expect(validateDesign(bad).some((e) => e.startsWith('Invalid sheet'))).toBe(true);
   });
   it('every template lays out on its stock sheets with a valid, validated result', async () => {
-    const { nest } = await import('../src/core/nesting');
-    const { nestingJobs } = await import('../src/core/nesting/fromDesign');
+    const { nest } = await import('@furniture-builder/core/nesting');
+    const { nestingJobs } = await import('@furniture-builder/core/nesting/fromDesign');
     for (const t of templates) {
       const d = t.create();
       const { jobs } = nestingJobs(d, buildModel(d));

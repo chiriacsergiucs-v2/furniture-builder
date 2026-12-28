@@ -9,14 +9,14 @@
 // before `ungroup`); the action named is always the last thing it calls. Cases never throw on a state they do not
 // expect: the undo property test draws them in random order, so an id may be gone by then.
 import { vi } from 'vitest';
-import { buildModel } from '../../src/core/build';
-import { catalogFamilies, insertVariant } from '../../src/core/catalog';
-import { frame, panel } from '../../src/core/catalog/helpers';
-import { shadowOf } from '../../src/core/catalog/local';
-import { stepCount } from '../../src/core/counts';
-import { defaultMaterials, productRoots, templates } from '../../src/core/design';
-import { makeModelItem } from '../../src/core/model3d';
-import { MOVE_TO_ACTIONS } from '../../src/core/moveTo';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { frame, panel } from '@furniture-builder/core/catalog/helpers';
+import { shadowOf } from '@furniture-builder/core/catalog/local';
+import { stepCount } from '@furniture-builder/core/counts';
+import { defaultMaterials, productRoots, templates } from '@furniture-builder/core/design';
+import { makeModelItem } from '@furniture-builder/core/model3d';
+import { MOVE_TO_ACTIONS } from '@furniture-builder/core/moveTo';
 import {
   buildProjectModel,
   makeItem,
@@ -26,10 +26,10 @@ import {
   runPartKey,
   type Project,
   type RunRequest,
-} from '../../src/core/project';
-import { templateFromProject } from '../../src/core/projectTemplate';
-import { builtInStyles } from '../../src/core/styles';
-import type { Design, Material } from '../../src/core/types';
+} from '@furniture-builder/core/project';
+import { templateFromProject } from '@furniture-builder/core/projectTemplate';
+import { builtInStyles } from '@furniture-builder/core/styles';
+import type { Design, Material } from '@furniture-builder/core/types';
 import { useDesign, type State } from '../../src/store/designStore';
 
 export const st = (): State => useDesign.getState();

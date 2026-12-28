@@ -5,7 +5,7 @@
  */
 import { useId, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import type { OutletDistances, Room } from '../core/room';
+import type { OutletDistances, Room } from '@furniture-builder/core/room';
 import { escapeRestores } from './controls';
 
 function DistanceField({

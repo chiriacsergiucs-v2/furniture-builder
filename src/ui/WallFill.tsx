@@ -1,7 +1,7 @@
 /**
  * Fill a wall (ADR-103): width, depth and height of a wall, then suggested mixes of tall and base cabinets that fill
  * it exactly, each drawn like a catalog card. Refine narrows the mixes; "Use this mix" saves and opens a project.
- * The mixes are worked out in `src/core/wallfill.ts`; this file only collects the answers and shows the result.
+ * The mixes are worked out in `packages/core/src/wallfill.ts`; this file only collects the answers and shows the result.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
@@ -17,7 +17,7 @@ import {
   type Mix,
   type WallIssue,
   type WallInput,
-} from '../core/wallfill';
+} from '@furniture-builder/core/wallfill';
 import { saveProject } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';
 import { ErrorAlert, Steps } from './controls';

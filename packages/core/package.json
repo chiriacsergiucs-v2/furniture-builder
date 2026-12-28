@@ -1,0 +1,29 @@
+{
+  "name": "@furniture-builder/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "The pure model: design and project documents, generators, checks, cut list, wizard, print text and exports (ADR-004, ADR-326).",
+  "exports": {
+    "./catalog": "./src/catalog/index.ts",
+    "./catalog/brands": "./src/catalog/brands/index.ts",
+    "./nesting": "./src/nesting/index.ts",
+    "./sellers": "./src/sellers/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@furniture-builder/i18n": "workspace:*",
+    "@furniture-builder/nesting": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  }
+}

@@ -7,7 +7,7 @@
 //   bands in your list; a pick fills the band's type, thickness, width and code and keeps the trim allowance (G-038).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { findFamily } from '../../src/core/catalog';
+import { findFamily } from '@furniture-builder/core/catalog';
 import { setPrintLang } from '@furniture-builder/i18n/print';
 import { data_catalog } from '@furniture-builder/i18n/ru/data-catalog';
 import { openGaps, renderApp, WIDTHS } from './setup';

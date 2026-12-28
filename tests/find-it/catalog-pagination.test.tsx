@@ -5,7 +5,7 @@
 // page one after "Save to catalog"; the Saved list and a brand's decors list page their rows the same way.
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Decor } from '../../src/core/materials';
+import type { Decor } from '@furniture-builder/core/materials';
 // ./setup installs the test IndexedDB first; CatalogPage loads the storage library when it is imported.
 import { openCatalog, renderApp, WIDTHS } from './setup';
 import { GROUP_PAGE, GROUP_STEP } from '../../src/ui/CatalogPage';
@@ -101,7 +101,7 @@ describe.each(WIDTHS)('catalog pagination at %ipx (find-it, N311)', (width) => {
   it('the Saved list shows its first rows, then "Show … more"', async () => {
     const { user } = await renderApp(width);
     const db = await import('../../src/persist/db');
-    const { templates } = await import('../../src/core/design');
+    const { templates } = await import('@furniture-builder/core/design');
     await db.db.designs.clear();
     const base = templates.find((x) => x.id === 'base-door')!.create();
     const total = LIST_PAGE + 6;

@@ -1,9 +1,9 @@
 import { getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furniture-builder/i18n';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { buildModel } from '../../../src/core/build';
-import { templates } from '../../../src/core/design';
-import type { Design } from '../../../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { MAX_NAME } from './edit';
 import type { Deleted } from './library';

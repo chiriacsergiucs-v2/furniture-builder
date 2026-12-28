@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { dragHeight, snapWallHeight } from '../core/height';
+import { dragHeight, snapWallHeight } from '@furniture-builder/core/height';
 import { useDesign } from '../store/designStore';
 import { snapIsOn } from '../store/useSnap';
 import { previewStore, useAxisDrag } from './axisDrag';

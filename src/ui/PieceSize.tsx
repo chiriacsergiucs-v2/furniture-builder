@@ -1,8 +1,8 @@
 import { useMemo, type ReactNode } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import { bedSizeFields, sizeFields, type SizeField } from '../core/pieceSize';
-import type { Product } from '../core/types';
-import { axesText, SIZE_LOCKED_HINT } from '../core/sizeLock';
+import { bedSizeFields, sizeFields, type SizeField } from '@furniture-builder/core/pieceSize';
+import type { Product } from '@furniture-builder/core/types';
+import { axesText, SIZE_LOCKED_HINT } from '@furniture-builder/core/sizeLock';
 import { MmField } from './controls';
 
 /**

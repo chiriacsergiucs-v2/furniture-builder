@@ -4,7 +4,7 @@ import { t } from '@furniture-builder/i18n';
 import { useDesign } from '../store/designStore';
 import { useViewStore } from '../store/viewStore';
 import { useView, ViewOverride } from '../store/useView';
-import type { Panel } from '../core/types';
+import type { Panel } from '@furniture-builder/core/types';
 
 /** Whether a board is left out of the 3D view: hidden, or another one is shown alone. */
 export function useBoardHidden(panels: Panel[]): (p: Panel) => boolean {

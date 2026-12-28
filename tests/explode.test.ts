@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { explode } from '../src/core/explode';
-import { overlaps, union } from '../src/core/geometry';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { explode } from '@furniture-builder/core/explode';
+import { overlaps, union } from '@furniture-builder/core/geometry';
 import {
   buildProjectModel,
   leftNeighbour,
@@ -10,8 +10,8 @@ import {
   newProject,
   trySetGap,
   type Project,
-} from '../src/core/project';
-import type { Panel } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import type { Panel } from '@furniture-builder/core/types';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 function noOverlaps(ps: Panel[]) {

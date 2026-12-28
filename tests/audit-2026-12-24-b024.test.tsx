@@ -3,8 +3,8 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
-import type { Space } from '../src/core/types';
+import { templates } from '@furniture-builder/core/design';
+import type { Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 import { FrontEditor } from '../src/ui/Editors';
 import { Inspector } from '../src/ui/Inspector';

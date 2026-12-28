@@ -13,7 +13,7 @@ Project: **Furniture Builder** — pure TypeScript model, Vitest (ADR-015).
    `project`, `nesting`, `wizard`, `merge`…). Match their helpers and naming.
 2. **Map `Done when` to tests.** At least one test per item; say which test covers which.
 3. **Pick the right level:**
-   - **Unit** on `src/core` for every new rule (build a design, call `buildModel()`, assert
+   - **Unit** on `packages/core/src` for every new rule (build a design, call `buildModel()`, assert
      panels, diagnostics, cut list, hardware).
    - **Fuzz** (`tests/fuzz.test.ts`, seeded): extend generators and invariants when a new
      option changes geometry; invariants: integer mm, no overlaps, inside the envelope,

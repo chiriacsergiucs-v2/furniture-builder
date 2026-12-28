@@ -9,7 +9,7 @@ import {
   type OptimizerInput,
   type OptimizerPart,
   type OptimizerProblem,
-} from '../core/optimizer';
+} from '@furniture-builder/core/optimizer';
 import type { NestJob, NestResult } from '@furniture-builder/nesting';
 import { InfoTip } from './controls';
 import { Icon } from './icons';

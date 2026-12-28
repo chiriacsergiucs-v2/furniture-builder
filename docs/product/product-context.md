@@ -20,7 +20,7 @@ Unknown — never invent: loads, drilling depths, screw specs, exact supplier da
 
 Catalog (2026-10-23, ADR-032–039, Proposed with defaults, built on `feat/catalog-templates`): 42 template families of
 complete design snapshots copied on insert (origin kept, ADR-028), 1–5 variants each, Start from + Catalog tab grouped
-by Room (default) or Type; local template edits in Dexie v3; rules registry (`src/core/rules.ts`); kitchen flags
+by Room (default) or Type; local template edits in Dexie v3; rules registry (`packages/core/src/rules.ts`); kitchen flags
 (rails top, no bottom, appliance niches typed by the user), `panel` and `frame` roots, sliding doors and flaps, solid
 stock in a lengths list, project run parts. `docs/catalog.md` is generated (`pnpm catalog:docs`). As decided 2026-10-23: no formula
 engine (formulas came later, ADR-166), no template inheritance; shaped parts (raked backs, diagonal fronts) need a future ADR.
@@ -33,7 +33,7 @@ no guided New (amended same day: "New piece" wizard, ADR-044); phone bottom bar;
 
 New-piece wizard (2026-10-23, ADR-044–046, Proposed): New → "New piece" asks sizes, a construction type (cabinet,
 open shelving, table, bench, desk) and only that type's steps; types, steps and suggestion generators are data in
-`src/core/wizard/`; cards are candidates built by `buildModel()` with no errors, ranked default-first then by variety;
+`packages/core/src/wizard/`; cards are candidates built by `buildModel()` with no errors, ranked default-first then by variety;
 the result is a normal design saved with `saveDesign()` (no Dexie change). Legs under a carcass are not in the model.
 
 User answers 2026-10-23 (ADR-040–046): rake default 8° kept; recliner 100/120/150°; full-size profile templates;

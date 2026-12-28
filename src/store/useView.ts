@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
-import { cutlist, hardwareSummary, type CutRow } from '../core/cutlist';
-import { DEFAULT_KERF, kerfOf } from '../core/design';
-import { nestingJobs } from '../core/nesting/fromDesign';
+import { cutlist, hardwareSummary, type CutRow } from '@furniture-builder/core/cutlist';
+import { DEFAULT_KERF, kerfOf } from '@furniture-builder/core/design';
+import { nestingJobs } from '@furniture-builder/core/nesting/fromDesign';
 import type { NestJob } from '@furniture-builder/nesting';
 import {
   projectCutlist,
@@ -9,9 +9,9 @@ import {
   projectNestingJobs,
   type Project,
   type ProjectModel,
-} from '../core/project';
-import { applyOwned, type OwnedSplit } from '../core/owned';
-import { projectSellerChoices } from '../core/sellers/choices';
+} from '@furniture-builder/core/project';
+import { applyOwned, type OwnedSplit } from '@furniture-builder/core/owned';
+import { projectSellerChoices } from '@furniture-builder/core/sellers/choices';
 import type {
   Design,
   Diagnostic,
@@ -21,16 +21,16 @@ import type {
   Material,
   Panel,
   SellerItem,
-} from '../core/types';
+} from '@furniture-builder/core/types';
 import { useDesign } from './designStore';
-import { buildModel } from '../core/build';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   backFixingPositions,
   fixingNote,
   fixingPositions,
   type FastenerChoice,
   type FixingPart,
-} from '../core/fasteners';
+} from '@furniture-builder/core/fasteners';
 import { useFastenerChoices } from './fastenerStore';
 
 /** What the result panels, 3D and printout show: the piece being edited, or the whole open project. */

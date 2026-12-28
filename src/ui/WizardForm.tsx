@@ -6,7 +6,7 @@
  * size and problem comes from the wizard engine (ADR-004), and every problem is listed under Checks (ADR-008).
  */
 import { useEffect, useRef, useState } from 'react';
-import type { Design } from '../core/types';
+import type { Design } from '@furniture-builder/core/types';
 import {
   REVIEW,
   TYPE,
@@ -19,10 +19,10 @@ import {
   visibleFields,
   visibleSteps,
   withType,
-} from '../core/wizard/engine';
-import { generatorAt, type Suggestion } from '../core/wizard/suggest';
-import type { Answers, AnswerValue, StepDef } from '../core/wizard/types';
-import { BASICS } from '../core/wizard/steps';
+} from '@furniture-builder/core/wizard/engine';
+import { generatorAt, type Suggestion } from '@furniture-builder/core/wizard/suggest';
+import type { Answers, AnswerValue, StepDef } from '@furniture-builder/core/wizard/types';
+import { BASICS } from '@furniture-builder/core/wizard/steps';
 import { t, tr } from '@furniture-builder/i18n';
 import { useUi, type WizardDraft } from '../store/uiStore';
 import { ErrorAlert, InfoTip, Steps } from './controls';

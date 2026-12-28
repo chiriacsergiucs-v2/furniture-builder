@@ -1,6 +1,6 @@
 import { lazy, useEffect } from 'react';
 import { LazyPart } from './LoadBoundary';
-import { shareIdFrom, SHARE_KEY } from '../core/account';
+import { shareIdFrom, SHARE_KEY } from '@furniture-builder/core/account';
 import { useAccount } from '../store/accountStore';
 
 // The share dialogs load on first use (ADR-222).

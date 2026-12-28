@@ -145,9 +145,9 @@ export async function finish(browser, results) {
 }
 
 /**
- * `PROJECT_SCHEMA` read from the source text of `src/core/projectDoc.ts` (the `.mjs` scripts do not import the
+ * `PROJECT_SCHEMA` read from the source text of `packages/core/src/projectDoc.ts` (the `.mjs` scripts do not import the
  * TypeScript app), for scripts that seed saved projects.
  */
 export function projectSchema() {
-  return Number(/PROJECT_SCHEMA = (\d+)/.exec(readFileSync('src/core/projectDoc.ts', 'utf8'))[1]);
+  return Number(/PROJECT_SCHEMA = (\d+)/.exec(readFileSync('packages/core/src/projectDoc.ts', 'utf8'))[1]);
 }

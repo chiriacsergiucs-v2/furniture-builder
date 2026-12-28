@@ -4,8 +4,8 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { productRoots, templates, upgradeDesign } from '../src/core/design';
+import { buildModel } from '@furniture-builder/core/build';
+import { productRoots, templates, upgradeDesign } from '@furniture-builder/core/design';
 import { useDesign } from '../src/store/designStore';
 import { useUi } from '../src/store/uiStore';
 import { Elevation } from '../src/ui/Elevation';

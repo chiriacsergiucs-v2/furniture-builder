@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { footprintFromSegments, sliceTriangles } from '../src/core/roomScan';
-import { scanOrigin, wallView, worldToPlan } from '../src/core/roomScanFrame';
-import { wallAxes } from '../src/core/wallPicture';
-import type { Room } from '../src/core/room';
+import { footprintFromSegments, sliceTriangles } from '@furniture-builder/core/roomScan';
+import { scanOrigin, wallView, worldToPlan } from '@furniture-builder/core/roomScanFrame';
+import { wallAxes } from '@furniture-builder/core/wallPicture';
+import type { Room } from '@furniture-builder/core/room';
 
 /** A box room x 0..w, z 0..d (metres) turned by `deg` and moved by (sx, sz): 8 vertices, 12 triangles. */
 function box(w: number, d: number, h: number, deg: number, sx: number, sz: number) {

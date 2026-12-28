@@ -4,10 +4,10 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeItem, newProject, type Project } from '../src/core/project';
-import { rotationOf } from '../src/core/projectMove';
-import { setWallFinish, type Room } from '../src/core/room';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import { rotationOf } from '@furniture-builder/core/projectMove';
+import { setWallFinish, type Room } from '@furniture-builder/core/room';
 import { useDesign } from '../src/store/designStore';
 import { setRoomMode } from '../src/store/useRoomMode';
 import { useViewStore } from '../src/store/viewStore';

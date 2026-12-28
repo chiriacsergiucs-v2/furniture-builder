@@ -3,9 +3,9 @@
 // N602 changed on screen, at 1280 and 390 px. Sizes, colours and places (CSS) are not checked here.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { fr, templates } from '../../src/core/design';
-import type { Project, QuarterTurn } from '../../src/core/project';
-import type { Space } from '../../src/core/types';
+import { fr, templates } from '@furniture-builder/core/design';
+import type { Project, QuarterTurn } from '@furniture-builder/core/project';
+import type { Space } from '@furniture-builder/core/types';
 import { withCab } from '../helpers/cabinet';
 import { openCatalog, renderApp, startNewWith, step, WIDTHS } from './setup';
 
@@ -21,7 +21,7 @@ async function openSeeded(
 ) {
   const app = await renderApp(width, {
     seed: async () => {
-      const { makeItem, newProject } = await import('../../src/core/project');
+      const { makeItem, newProject } = await import('@furniture-builder/core/project');
       const { saveProject } = await import('../../src/persist/db');
       const p = newProject('Seeded');
       p.items = pieces.map(({ id, x = 0, z = 0, turn, interior }) => ({
@@ -131,8 +131,8 @@ describe.each(WIDTHS)('burst catch-up at %ipx (find-it)', (width) => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Fill the room' })).toBeNull());
 
     const { useDesign } = await import('../../src/store/designStore');
-    const { buildProjectModel } = await import('../../src/core/project');
-    const { wallBox } = await import('../../src/core/room');
+    const { buildProjectModel } = await import('@furniture-builder/core/project');
+    const { wallBox } = await import('@furniture-builder/core/room');
     const p = useDesign.getState().project!;
     const f = p.room!.features[0];
     // As deep as the door is wide: its swing, which reaches the neighbouring wall.

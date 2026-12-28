@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { codeLink, decodeCode, encodeCode, LINK_KEY } from '../core/shareCode';
+import { codeLink, decodeCode, encodeCode, LINK_KEY } from '@furniture-builder/core/shareCode';
 import { useDesign } from '../store/designStore';
 import { appBase } from './appBase';
 import { askConfirm } from './Confirm';

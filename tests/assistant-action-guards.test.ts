@@ -1,9 +1,9 @@
 // The limits a plan of the assistant meets (ADR-240, ADR-246): a value the editor's fields would refuse is refused with
 // the reason and the open document stays as it was; and the change list reads in words. No network, no model.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { changesBetween, planProblems, type ArgSpec } from '../src/core/assistant';
-import { templates } from '../src/core/design';
-import { makeItem, newProject } from '../src/core/project';
+import { changesBetween, planProblems, type ArgSpec } from '@furniture-builder/core/assistant';
+import { templates } from '@furniture-builder/core/design';
+import { makeItem, newProject } from '@furniture-builder/core/project';
 import { actionSpecs } from '../src/store/assistantActions';
 import { previewPlan } from '../src/store/assistantRun';
 import { useDesign } from '../src/store/designStore';

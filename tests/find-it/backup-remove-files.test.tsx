@@ -84,8 +84,8 @@ describe.each(WIDTHS)('choosing a backup folder at %ipx (find-it, N566)', (width
     let path = '';
     const { user } = await renderApp(width, {
       seed: async () => {
-        const { templates } = await import('../../src/core/design');
-        const { planBackup } = await import('../../src/core/backup');
+        const { templates } = await import('@furniture-builder/core/design');
+        const { planBackup } = await import('@furniture-builder/core/backup');
         const { saveDesign } = await import('../../src/persist/db');
         const d = templates[0].create();
         await saveDesign(d);

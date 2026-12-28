@@ -4,7 +4,7 @@
  * The printed sheet is `PrintAssembly`, in the print language (ADR-157). A project opens with its Project order
  * (ADR-178, `projectAssemblyOrder()`): which pieces go in first, before the per-piece steps.
  */
-import { hasErrors } from '../core/build';
+import { hasErrors } from '@furniture-builder/core/build';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ASSEMBLY_GUIDANCE,
@@ -26,13 +26,13 @@ import {
   type OrderEntry,
   type ProjectStage,
   type StepPart,
-} from '../core/assembly';
-import type { FastenerChoice } from '../core/fasteners';
+} from '@furniture-builder/core/assembly';
+import type { FastenerChoice } from '@furniture-builder/core/fasteners';
 import { t, tr } from '@furniture-builder/i18n';
 import { getPrintLang, PRINT_DATE_LOCALE, pt } from '@furniture-builder/i18n/print';
-import type { AssemblyEdit, Design, FurnitureModel, Material } from '../core/types';
+import type { AssemblyEdit, Design, FurnitureModel, Material } from '@furniture-builder/core/types';
 import { useDesign } from '../store/designStore';
-import { printPieceName } from '../core/catalog/printName';
+import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { useFastenerChoices } from '../store/fastenerStore';
 import { askConfirm, askText } from './Confirm';
 import { GuidanceTip } from './controls';

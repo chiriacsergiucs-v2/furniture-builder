@@ -1,12 +1,12 @@
-import { plainError, type AccountUser, type AuthResult } from '../core/account';
+import { plainError, type AccountUser, type AuthResult } from '@furniture-builder/core/account';
 import { t } from '@furniture-builder/i18n';
-import type { LocalTable } from '../core/sync';
+import type { LocalTable } from '@furniture-builder/core/sync';
 import { online, rememberAccount, useAccount } from './accountStore';
 import { useUi } from './uiStore';
 import { flushAutosave } from './autosave';
 import { useDesign } from './designStore';
 import { loadDesign, rememberLast } from './libraryStore';
-import { templates } from '../core/design';
+import { templates } from '@furniture-builder/core/design';
 import { saveFile } from '../shared/platform';
 
 /**

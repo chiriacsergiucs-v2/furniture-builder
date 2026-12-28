@@ -11,13 +11,13 @@ import {
   type RemoteRecord,
   type ShareLink,
   type SharedItem,
-} from '../core/account';
-import { decodeRow, encodeRow } from '../core/backup';
+} from '@furniture-builder/core/account';
+import { decodeRow, encodeRow } from '@furniture-builder/core/backup';
 import { t } from '@furniture-builder/i18n';
-import { newId, validateDesign } from '../core/design';
-import { validateLocalTemplate, type LocalTemplate } from '../core/catalog/local';
-import { repairTwoFaced } from '../core/twoFaced';
-import type { Design } from '../core/types';
+import { newId, validateDesign } from '@furniture-builder/core/design';
+import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { Design } from '@furniture-builder/core/types';
 import {
   contentHash,
   itemState,
@@ -30,13 +30,13 @@ import {
   type LocalItem,
   type LocalTable,
   type SyncStatus,
-} from '../core/sync';
+} from '@furniture-builder/core/sync';
 
 export type { SyncStatus };
-import { sizeProblem } from '../core/sizeBudget';
-import { imageRowProblems, MAX_FILE_PICTURES } from '../core/surface';
+import { sizeProblem } from '@furniture-builder/core/sizeBudget';
+import { imageRowProblems, MAX_FILE_PICTURES } from '@furniture-builder/core/surface';
 import { encodePicture } from '../persist/images';
-import { zipStore } from '../core/zip';
+import { zipStore } from '@furniture-builder/core/zip';
 import {
   accountLinksOf,
   allAccountLinks,

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isHttpsOrigin } from '../src/core/origin';
+import { isHttpsOrigin } from '@furniture-builder/core/origin';
 import { onlineConfigured, onlineOrigins } from '../src/online/origins';
 import { backendConfigured } from '../src/store/accountStore';
 import { files } from './helpers/sourceFiles';
@@ -9,7 +9,10 @@ import { files } from './helpers/sourceFiles';
 // ADR-126: the offline core sends nothing. Only `src/online` may make requests, and the rest of the app reaches it
 // only through a dynamic import (a lazy chunk loaded after the user opts in, G-215).
 const SRC = new URL('../src', import.meta.url).pathname;
-const outside = files(SRC).filter((f) => !relative(SRC, f).startsWith('online/'));
+const CORE = new URL('../packages/core/src', import.meta.url).pathname;
+const outside = [...files(SRC), ...files(CORE)].filter(
+  (f) => !relative(SRC, f).startsWith('online/'),
+);
 const REQUEST = /\bfetch\s*\(|XMLHttpRequest|new\s+WebSocket|sendBeacon|EventSource/;
 const STATIC_ONLINE = /^\s*(import|export)\s[^;]*?from\s+['"][^'"]*\/online\//m;
 

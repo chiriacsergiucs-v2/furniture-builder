@@ -1,5 +1,5 @@
-import { functionLabel } from '../core/catalog';
-import { COMPAT_RULES, type CompatRule } from '../core/compat';
+import { functionLabel } from '@furniture-builder/core/catalog';
+import { COMPAT_RULES, type CompatRule } from '@furniture-builder/core/compat';
 import { t, tr } from '@furniture-builder/i18n';
 import { InfoTip } from './controls';
 

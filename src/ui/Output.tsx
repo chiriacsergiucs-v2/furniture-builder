@@ -8,31 +8,31 @@ import {
   drillingOnScreen,
   hasPinNote,
   pinWarning,
-} from '../core/cutlist';
+} from '@furniture-builder/core/cutlist';
 import { t, tr, formatNumber } from '@furniture-builder/i18n';
-import type { FixingPart } from '../core/fasteners';
+import type { FixingPart } from '@furniture-builder/core/fasteners';
 import { useDesign, type Tab } from '../store/designStore';
 import { Sheets } from './Sheets';
 import { FastenerCounts } from './Fasteners';
 import { ShoppingList } from './Shopping';
 import { Assembly } from './Assembly';
 import { useView, ViewOverride } from '../store/useView';
-import { ownedSize } from '../core/owned';
+import { ownedSize } from '@furniture-builder/core/owned';
 import { askText } from './Confirm';
 import { GuidanceTip, InfoTip, rovingKeys, rovingTab } from './controls';
 import { Icon } from './icons';
-import { cutlistCsvRo } from '../core/ro';
+import { cutlistCsvRo } from '@furniture-builder/core/ro';
 import {
   regencyOrderXlsx,
   regencySolidLeftOut,
   regencyUncarried,
   regencyUnmapped,
-} from '../core/regencyOrder';
-import { printPieceNames } from '../core/catalog/printName';
+} from '@furniture-builder/core/regencyOrder';
+import { printPieceNames } from '@furniture-builder/core/catalog/printName';
 import { download, fileName } from './shell/files';
 import { useUi } from '../store/uiStore';
 import { captureStill } from '../viewer/renderBridge';
-import { mayRepair, problemPanels } from '../core/repairs';
+import { mayRepair, problemPanels } from '@furniture-builder/core/repairs';
 import { useProblem } from '../store/problemStore';
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { HardwareItemCell } from './HardwareProduct';

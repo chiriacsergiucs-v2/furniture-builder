@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { templates } from '../src/core/design';
-import { differsFromOriginal } from '../src/core/ownEdits';
-import type { Design } from '../src/core/types';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { templates } from '@furniture-builder/core/design';
+import { differsFromOriginal } from '@furniture-builder/core/ownEdits';
+import type { Design } from '@furniture-builder/core/types';
 
 /** G-620: what a catalog piece changed from the catalog item it was taken from, as data for the editor's list. */
 const NOW = '2026-12-09T00:00:00.000Z';

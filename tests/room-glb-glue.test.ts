@@ -11,13 +11,13 @@ import {
   MeshBasicMaterial,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { validateRoom } from '../src/core/room';
+import { validateRoom } from '@furniture-builder/core/room';
 import { cadRoomTriangles } from './find-it/room-fixture';
 
 const scene = vi.hoisted(() => ({ current: undefined as unknown }));
 const search = vi.hoisted(() => ({ override: undefined as unknown }));
-vi.mock('../src/core/roomOpenings', async (orig) => {
-  const real = await orig<typeof import('../src/core/roomOpenings')>();
+vi.mock('@furniture-builder/core/roomOpenings', async (orig) => {
+  const real = await orig<typeof import('@furniture-builder/core/roomOpenings')>();
   return {
     ...real,
     openingsFromTriangles: (...a: Parameters<typeof real.openingsFromTriangles>) =>
@@ -26,8 +26,8 @@ vi.mock('../src/core/roomOpenings', async (orig) => {
   };
 });
 vi.mock('../src/persist/gltf', () => ({ parseGltf: async () => scene.current }));
-vi.mock('../src/core/model3d', async (orig) => ({
-  ...(await orig<typeof import('../src/core/model3d')>()),
+vi.mock('@furniture-builder/core/model3d', async (orig) => ({
+  ...(await orig<typeof import('@furniture-builder/core/model3d')>()),
   checkGltf: () => ({ ok: true }),
 }));
 
@@ -282,7 +282,7 @@ describe('room scan glue', () => {
     expect(sorted(r.room.outline)).toEqual(sorted(INNER));
   });
 
-  // The ring is checked against the floor (src/core/roomWalls.ts): a piece of furniture or a sky box is not the room.
+  // The ring is checked against the floor (packages/core/src/roomWalls.ts): a piece of furniture or a sky box is not the room.
   const floorQuad = (x0: number, z0: number, x1: number, z1: number) => [
     ...[x0, 0, z0, x0, 0, z1, x1, 0, z1],
     ...[x0, 0, z0, x1, 0, z1, x1, 0, z0],

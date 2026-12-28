@@ -2,16 +2,16 @@
 // piece stands on; a piece along another wall is named; an align that moves nothing says so.
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   makeItem,
   newProject,
   placedBounds,
   resolvePlacements,
   type Project,
-} from '../src/core/project';
-import { alignItems, distributeItems } from '../src/core/align';
-import { duplicateItem, mirrorRun, touchingRun } from '../src/core/arrange';
+} from '@furniture-builder/core/project';
+import { alignItems, distributeItems } from '@furniture-builder/core/align';
+import { duplicateItem, mirrorRun, touchingRun } from '@furniture-builder/core/arrange';
 import { useDesign } from '../src/store/designStore';
 
 const tp = (id: string) => templates.find((x) => x.id === id)!.create();

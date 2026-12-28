@@ -2,7 +2,7 @@
  * Core domain types, re-exported from their files (G-548, ADR-306): the kernel (`kernelTypes.ts`), boards and bands
  * (`materialTypes.ts`), the built model (`modelTypes.ts`) and its diagnostics (`diagnosticCodes.ts`), the products
  * (`productTypes.ts`) and the design document (`designTypes.ts`). Pure data: no React, no storage, no three.js.
- * Files outside src/core keep importing from here; files in src/core may import the domain file directly.
+ * Files outside packages/core/src keep importing from here; files in packages/core/src may import the domain file directly.
  */
 export type { Axis, Box, Face, Mm, Yaw } from './kernelTypes';
 export type {

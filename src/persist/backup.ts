@@ -12,15 +12,15 @@ import {
   type BackupTable,
   type RestorePlan,
   MAX_BACKUP_BYTES,
-} from '../core/backup';
-import { validateDesign } from '../core/design';
-import { validateProject } from '../core/project';
-import { validateLocalTemplate } from '../core/catalog/local';
-import { unzipStore, zipStore } from '../core/zip';
-import { repairTwoFaced } from '../core/twoFaced';
-import type { Design } from '../core/types';
-import type { Project } from '../core/project';
-import type { LocalTemplate } from '../core/catalog/local';
+} from '@furniture-builder/core/backup';
+import { validateDesign } from '@furniture-builder/core/design';
+import { validateProject } from '@furniture-builder/core/project';
+import { validateLocalTemplate } from '@furniture-builder/core/catalog/local';
+import { unzipStore, zipStore } from '@furniture-builder/core/zip';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { Design } from '@furniture-builder/core/types';
+import type { Project } from '@furniture-builder/core/project';
+import type { LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { db, getSetting, savedRows, setSetting } from './db';
 import { encodePicture, type PictureEncoder } from './images';
 import { readLocal, writeLocal } from './localPrefs';
@@ -30,7 +30,7 @@ import { platform } from '../shared/platform';
 
 /**
  * Persistent storage and the folder backup (ADR-133). Browser APIs only: what to write and what to restore is decided
- * in `src/core/backup.ts`.
+ * in `packages/core/src/backup.ts`.
  */
 
 // File System Access types this app uses (not all are in TypeScript's DOM library yet).

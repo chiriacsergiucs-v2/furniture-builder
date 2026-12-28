@@ -35,11 +35,11 @@ def core_only(paths):
 class CoreOnlyTest(unittest.TestCase):
     def test_core_only_changes(self):
         for paths in (
-            ["src/core/geometry.ts"],
-            ["src/core/i18n/ru/ui.ts"],
-            ["src/core/a.ts", "src/core/b/c.ts"],
-            ["src/core/a.ts", "docs/backlog.md"],
-            ["docs/adr/ADR-201-x.md", "src/core/a.ts", ".claude/skills/x/SKILL.md", "CLAUDE.md"],
+            ["packages/core/src/geometry.ts"],
+            ["packages/core/src/i18n/ru/ui.ts"],
+            ["packages/core/src/a.ts", "packages/core/src/b/c.ts"],
+            ["packages/core/src/a.ts", "docs/backlog.md"],
+            ["docs/adr/ADR-201-x.md", "packages/core/src/a.ts", ".claude/skills/x/SKILL.md", "CLAUDE.md"],
         ):
             with self.subTest(paths=paths):
                 self.assertEqual(core_only(paths), "true")
@@ -50,26 +50,28 @@ class CoreOnlyTest(unittest.TestCase):
             ["docs/backlog.md"],  # docs-only: no tests at all, not the --changed run
             ["src/ui/App.tsx"],
             ["src/store/design.ts"],
-            ["src/corex.ts"],
-            ["src/core"],
+            ["packages/core/srcx.ts"],
+            ["packages/core/src"],
+            ["packages/core/package.json"],
+            ["packages/nesting/src/place.ts"],
             ["tests/a.test.ts"],
-            ["src/core/a.ts", "tests/a.test.ts"],
-            ["tests/a.test.ts", "src/core/a.ts"],
-            ["src/core/a.ts", "package.json"],
-            ["src/core/a.ts", "pnpm-lock.yaml"],
-            ["src/core/a.ts", "vite.config.ts"],
-            ["src/core/a.ts", ".github/workflows/ci.yml"],
-            ["src/core/a.ts", "docs/adr/GAPS.md"],
-            ["src/core/a.ts", "docs/catalog.md"],
-            ["deleted:src/core/a.ts"],
-            ["src/core/b.ts", "deleted:src/core/a.ts"],
-            ["src/core/a.ts"] * 300,
+            ["packages/core/src/a.ts", "tests/a.test.ts"],
+            ["tests/a.test.ts", "packages/core/src/a.ts"],
+            ["packages/core/src/a.ts", "package.json"],
+            ["packages/core/src/a.ts", "pnpm-lock.yaml"],
+            ["packages/core/src/a.ts", "vite.config.ts"],
+            ["packages/core/src/a.ts", ".github/workflows/ci.yml"],
+            ["packages/core/src/a.ts", "docs/adr/GAPS.md"],
+            ["packages/core/src/a.ts", "docs/catalog.md"],
+            ["deleted:packages/core/src/a.ts"],
+            ["packages/core/src/b.ts", "deleted:packages/core/src/a.ts"],
+            ["packages/core/src/a.ts"] * 300,
         ):
             with self.subTest(paths=paths[:3], n=len(paths)):
                 self.assertEqual(core_only(paths), "false")
 
     def test_just_under_the_file_limit_is_core_only(self):
-        self.assertEqual(core_only(["src/core/a.ts"] * 299), "true")
+        self.assertEqual(core_only(["packages/core/src/a.ts"] * 299), "true")
 
     def test_the_test_job_uses_the_output(self):
         # The full suite stays the default: --changed runs only when core_only is true, and main pushes never

@@ -1,7 +1,7 @@
 // A chosen worktop joint adds one "To choose before buying" line with no count, size or type (G-409, ADR-205, ADR-010).
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -12,8 +12,8 @@ import {
   runPartKey,
   type Project,
   type WorktopJoint,
-} from '../src/core/project';
-import { shoppingList, worktopJointList } from '../src/core/shopping';
+} from '@furniture-builder/core/project';
+import { shoppingList, worktopJointList } from '@furniture-builder/core/shopping';
 
 const base = () => templates.find((x) => x.id === 'base-door')!.create();
 

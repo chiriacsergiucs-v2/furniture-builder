@@ -80,8 +80,8 @@ jobs:
             if [ "$n" -gt 0 ] && [ "$n" -lt 300 ]; then echo true; else echo false; fi
           }
           # END docs-only matcher
-          # ADR-201 (G-368): a pull request whose every changed path is under src/core/ or docs-only, with at least one
-          # under src/core/, runs only the tests that import a changed file (`vitest --changed`). Deleted or renamed
+          # ADR-201 (G-368): a pull request whose every changed path is under packages/core/src/ or docs-only, with at least one
+          # under packages/core/src/, runs only the tests that import a changed file (`vitest --changed`). Deleted or renamed
           # files, 300 or more files and an API error get the full run.
           # BEGIN core-only matcher
           core_only_list() {
@@ -90,7 +90,7 @@ jobs:
               [ -n "$f" ] || continue
               n=$((n + 1))
               case "$f" in
-                src/core/*) core=$((core + 1)) ;;
+                packages/core/src/*) core=$((core + 1)) ;;
                 *) docs_only_path "$f" || { echo false; return; } ;;
               esac
             done

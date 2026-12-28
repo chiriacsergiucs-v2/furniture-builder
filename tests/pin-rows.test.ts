@@ -1,11 +1,11 @@
 // Adjustable shelves lie level (G-739, G-740): the pin holes on both sides of a space stand at the same heights above
 // the floor, and the holes drilled from the two faces of one panel never meet (ADR-023).
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { buildProjectModel, makeItem, newProject, type Project } from '../src/core/project';
-import { sharedSideCheck } from '../src/core/shared';
-import type { CabinetParams, Design, Panel, Space } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import { sharedSideCheck } from '@furniture-builder/core/shared';
+import type { CabinetParams, Design, Panel, Space } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

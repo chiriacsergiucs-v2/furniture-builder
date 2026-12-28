@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { scrollBehavior } from '../shared/scroll';
 import { t } from '@furniture-builder/i18n';
-import { clamp } from '../core/clamp';
+import { clamp } from '@furniture-builder/core/clamp';
 import { Icon, type IconName } from './icons';
 import { useUi } from '../store/uiStore';
 import { useGroupOpen, useShowGroup, type GroupTag } from './DrawerGroups';

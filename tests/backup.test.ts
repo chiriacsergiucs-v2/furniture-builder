@@ -8,13 +8,13 @@ import {
   planBackup,
   planRestore,
   safeName,
-} from '../src/core/backup';
-import { daysSince, deviceNoticeShown, reminderDue } from '../src/core/backupReminder';
-import { templates } from '../src/core/design';
-import { newProject } from '../src/core/project';
-import { makeVersion } from '../src/core/projectVersion';
-import { templateFromProject } from '../src/core/projectTemplate';
-import { unzipStore, zipStore } from '../src/core/zip';
+} from '@furniture-builder/core/backup';
+import { daysSince, deviceNoticeShown, reminderDue } from '@furniture-builder/core/backupReminder';
+import { templates } from '@furniture-builder/core/design';
+import { newProject } from '@furniture-builder/core/project';
+import { makeVersion } from '@furniture-builder/core/projectVersion';
+import { templateFromProject } from '@furniture-builder/core/projectTemplate';
+import { unzipStore, zipStore } from '@furniture-builder/core/zip';
 import { db, getSetting, saveDesign, setSetting } from '../src/persist/db';
 import {
   backupZip,

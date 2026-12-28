@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { maxResize, sizesAfterResize } from '../src/core/partSize';
-import { distribute } from '../src/core/geometry';
-import type { SplitSize } from '../src/core/types';
+import { maxResize, sizesAfterResize } from '@furniture-builder/core/partSize';
+import { distribute } from '@furniture-builder/core/geometry';
+import type { SplitSize } from '@furniture-builder/core/types';
 
 const mm = (value: number): SplitSize => ({ mode: 'mm', value });
 const fr = (value = 1): SplitSize => ({ mode: 'fr', value });

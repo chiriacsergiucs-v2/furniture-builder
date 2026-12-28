@@ -21,8 +21,8 @@ trust a claim you did not see run. Default mode is **read-only**: report, do not
 3. **Run `verify`** (or confirm a green CI run on this exact commit). Do not approve on red.
    Evidence copied from a document is labelled as reported, not executed.
 4. **Review the change itself:**
-   - **Geometry** (`src/core`): integer mm, exact splits and gaps, no geometry outside
-     `src/core`, no throw or silent clamp on user input, independent checks still catch
+   - **Geometry** (`packages/core/src`): integer mm, exact splits and gaps, no geometry outside
+     `packages/core/src`, no throw or silent clamp on user input, independent checks still catch
      the case, a test per new rule, deep fuzz run for geometry changes. No invented
      hardware, load, drilling or supplier values (ADR-003, ADR-004, ADR-008, ADR-010).
    - **Storage** (`src/persist`): a new Dexie version instead of an edited one, unreadable

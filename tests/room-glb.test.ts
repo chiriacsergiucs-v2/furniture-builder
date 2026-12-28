@@ -6,9 +6,9 @@ import {
   heightFromVertices,
   roomFromScan,
   sliceTriangles,
-} from '../src/core/roomScan';
-import { validateRoom } from '../src/core/room';
-import type { Pt } from '../src/core/outline';
+} from '@furniture-builder/core/roomScan';
+import { validateRoom } from '@furniture-builder/core/room';
+import type { Pt } from '@furniture-builder/core/outline';
 
 /** A room shell as a triangle soup: a quad per wall, rotated by `deg` about y and moved by (ox, oz). */
 function shell(poly: [number, number][], floor: number, ceiling: number, deg = 0, ox = 0, oz = 0) {

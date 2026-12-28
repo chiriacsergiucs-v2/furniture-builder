@@ -42,7 +42,7 @@ describe.each(WIDTHS)('Shopping list inputs at %ipx', (width) => {
 
     // An import that changes the unit, the amount and the currency shows in the boxes, and a blur keeps it.
     const { listPrices } = await import('../../src/persist/db');
-    const { pricesCsv, CURRENCY_ID } = await import('../../src/core/prices');
+    const { pricesCsv, CURRENCY_ID } = await import('@furniture-builder/core/prices');
     const [saved] = await listPrices();
     const csv = pricesCsv([
       { ...saved, unit: 'sheet', amount: 30000 },

@@ -46,7 +46,7 @@ The five loops share one shape. `/health-bugs` is the worked example; the others
 /health-bugs
 ```
 
-You can narrow it: `/health-bugs src/core/cutlist` or `/health-bugs only the nesting code`.
+You can narrow it: `/health-bugs packages/core/src/cutlist` or `/health-bugs only the nesting code`.
 
 ### 3.2 What happens
 
@@ -85,7 +85,7 @@ You can narrow it: `/health-bugs src/core/cutlist` or `/health-bugs only the nes
 | `/health-security` | `security-scanner` → `vulnerability-fixer`  | The `security-review` threat model: untrusted files, HTML injection, CSV formula injection, requests outside `src/online`, service worker, secrets, Supabase function input and RLS, `pnpm audit` | Touch the network boundary or `src/online/origins.ts` (needs an ADR → gap); paste a secret in a report                         |
 | `/health-deps`     | `dependency-auditor` → `dependency-updater` | `pnpm audit`, `pnpm outdated`, unused packages (Knip via `pnpm dlx`), licences, telemetry                                                                                                         | Major-upgrade the fixed stack without your named yes; add knip to `package.json`; batch updates                                |
 | `/health-cleanup`  | `dead-code-hunter` → `dead-code-remover`    | Unused files, exports and packages (Knip via `pnpm dlx`), commented-out blocks, debug leftovers                                                                                                   | Remove exports used by `tests/`, `tools/`, `scripts/`; remove Dexie versions or old-schema readers; run `knip --fix` repo-wide |
-| `/health-reuse`    | `reuse-hunter` → `reuse-fixer`              | Duplicated types, constants, translation keys, helpers                                                                                                                                            | Merge a duplicate across a layer boundary (`src/core`, `src/shared`, `src/online`)                                             |
+| `/health-reuse`    | `reuse-hunter` → `reuse-fixer`              | Duplicated types, constants, translation keys, helpers                                                                                                                                            | Merge a duplicate across a layer boundary (`packages/core/src`, `src/shared`, `src/online`)                                             |
 
 `/health-deps` and `/health-cleanup` download Knip with `pnpm dlx` on first use, so they need network access in the
 session; the app's own network rule (ADR-002) is about the shipped app, not dev tools.
@@ -95,7 +95,7 @@ session; the app's own network rule (ADR-002) is about the shipped app, not dev 
 | Message                   | Meaning and what to do                                                                                                                             |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "Gate red before any fix" | `main` or the branch is already broken. Run `/debug` on the failing check first, then rerun the loop.                                              |
-| "Needs an ADR"            | The fix touches `src/core/types.ts`, the design document, the Dexie schema or the network boundary. It is a gap; ask for `new-adr` if you want it. |
+| "Needs an ADR"            | The fix touches `packages/core/src/types.ts`, the design document, the Dexie schema or the network boundary. It is a gap; ask for `new-adr` if you want it. |
 | "Restored from backup"    | The fixer's change broke a check twice. Nothing of that priority is applied; the gap records why.                                                  |
 | "Physical fact unknown"   | A fix would need a hardware or material value (ADR-010). Answer the question or leave the gap open.                                                |
 
@@ -104,7 +104,7 @@ session; the app's own network rule (ADR-002) is about the shipped app, not dev 
 You do not need a loop to use an agent. Name it in a normal request and the orchestrator briefs it, waits, and verifies:
 
 ```
-Use test-writer to add unit tests for src/core/cutlist/group.ts. Cover empty input and one-part groups.
+Use test-writer to add unit tests for packages/core/src/cutlist/group.ts. Cover empty input and one-part groups.
 ```
 
 ```
@@ -133,7 +133,7 @@ Good habits:
 | Check accessibility                   | `accessibility-tester`                                      | WCAG; keyboard focus and contrast are hard rules here                                  |
 | Check phone layout                    | `mobile-responsiveness-tester` → `mobile-fixes-implementer` | No horizontal scroll at 390 px is a hard rule; browser runs only on request            |
 | Speed up load or rendering            | `performance-optimizer`                                     | The 3D viewer must stay lazy (ADR-014)                                                 |
-| Tighten TypeScript types              | `typescript-types-specialist`                               | Changes to `src/core/types.ts` need an ADR                                             |
+| Tighten TypeScript types              | `typescript-types-specialist`                               | Changes to `packages/core/src/types.ts` need an ADR                                             |
 | Write or fix docs                     | `technical-writer`                                          | Docs are English; ADR files follow `docs/adr/_template.md`                             |
 | Change CI or deploy                   | `deployment-engineer`                                       | GitHub Actions only; there is no Docker or server                                      |
 | Audit the Supabase backend            | `supabase-auditor` → `supabase-fixer`, `database-architect` | `supabase/` only; schema or network changes need an ADR                                |
@@ -159,7 +159,7 @@ Then `/verify` for the full check table. Each loop opens its own pull request wi
 ### 5.2 A focused bug hunt
 
 ```
-/health-bugs src/core/nesting — report only, I will choose later
+/health-bugs packages/core/src/nesting — report only, I will choose later
 ```
 
 Choose "none" in phase 3. You get the report in `.tmp/current/bug-hunting-report.md` and a G id per finding; later,
@@ -206,7 +206,7 @@ session to load it.
   use `.tmp/current/`. Root report files are git-ignored as a safety net; move or delete them.
 - **An agent's summary and the code disagree.** Trust the code. The orchestrator should already have caught it; if not,
   say "verify the files X changed" and it rereads them.
-- **Too many findings.** Narrow the scope (`/health-bugs src/core/cutlist`) or choose only critical and high.
+- **Too many findings.** Narrow the scope (`/health-bugs packages/core/src/cutlist`) or choose only critical and high.
 
 ## 8. Agents and skills from everything-claude-code
 

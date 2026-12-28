@@ -1,11 +1,11 @@
 /**
- * Room creation by typed walls and wall editing forms (ADR-308). The geometry is in `src/core/roomEdit.ts`; this
+ * Room creation by typed walls and wall editing forms (ADR-308). The geometry is in `packages/core/src/roomEdit.ts`; this
  * file only holds the forms. Bad input is shown as a message next to the form, never clamped (ADR-008).
  */
 import { useMemo, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { outlineIssues, wallLength, type Pt, type Room } from '../core/room';
-import { canMergeWalls, walkOutline, type WalkStep } from '../core/roomEdit';
+import { outlineIssues, wallLength, type Pt, type Room } from '@furniture-builder/core/room';
+import { canMergeWalls, walkOutline, type WalkStep } from '@furniture-builder/core/roomEdit';
 import { useDesign } from '../store/designStore';
 import { Icon } from './icons';
 import { MmField, Segmented } from './controls';

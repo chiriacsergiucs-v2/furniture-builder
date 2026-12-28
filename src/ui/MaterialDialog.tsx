@@ -1,8 +1,8 @@
 import { PHONE, useMediaQuery } from '../store/useMediaQuery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { boardChoices, projectBands } from '../core/boards';
-import { bandKey } from '../core/cutlist';
-import { buildModel } from '../core/build';
+import { boardChoices, projectBands } from '@furniture-builder/core/boards';
+import { bandKey } from '@furniture-builder/core/cutlist';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   itemRoles,
   materialTargets,
@@ -13,10 +13,10 @@ import {
   type MaterialRole,
   type MaterialScope,
   type RunRole,
-} from '../core/finish';
-import { MATERIAL_ROLES } from '../core/roles';
+} from '@furniture-builder/core/finish';
+import { MATERIAL_ROLES } from '@furniture-builder/core/roles';
 import { t, tr } from '@furniture-builder/i18n';
-import { BAND_KINDS, bandProblems, bandText, parseTenths, type Decor } from '../core/materials';
+import { BAND_KINDS, bandProblems, bandText, parseTenths, type Decor } from '@furniture-builder/core/materials';
 import {
   bandFromOffer,
   bandOffers,
@@ -24,9 +24,9 @@ import {
   boardPatch,
   type Offer,
   type SellerCatalog,
-} from '../core/sellers';
-import { materialKey, runOf } from '../core/project';
-import type { Design, EdgeBand, EdgeBandKind, Material } from '../core/types';
+} from '@furniture-builder/core/sellers';
+import { materialKey, runOf } from '@furniture-builder/core/project';
+import type { Design, EdgeBand, EdgeBandKind, Material } from '@furniture-builder/core/types';
 import { listDecors } from '../store/libraryStore';
 import { useDesign } from '../store/designStore';
 import { InfoTip, MmField, rovingKeys, rovingTab, Select } from './controls';

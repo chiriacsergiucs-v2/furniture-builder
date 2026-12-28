@@ -18,7 +18,7 @@ vi.hoisted(() => localStorage.setItem('fb:drawerGroups', 'off'));
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import { useDesign } from '../src/store/designStore';
 import { takeKeepSheetClosed, useUi } from '../src/store/uiStore';
 import { Dialog } from '../src/ui/Dialog';

@@ -10,7 +10,7 @@ import {
   readGapMarksFile,
   validateGapMark,
   type GapMark,
-} from '../src/core/gaps';
+} from '@furniture-builder/core/gaps';
 import { db, listGapMarks, saveGapMark, saveGapMarks } from '../src/persist/db';
 
 const mark = (

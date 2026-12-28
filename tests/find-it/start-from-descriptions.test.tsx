@@ -7,7 +7,7 @@
 // and keep their description and Romanian name lines.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { cornerDefaults } from '../../src/core/design';
+import { cornerDefaults } from '@furniture-builder/core/design';
 import { renderApp, WIDTHS } from './setup';
 
 const MODES = WIDTHS.flatMap((width) => [

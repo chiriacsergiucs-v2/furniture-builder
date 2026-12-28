@@ -79,5 +79,5 @@ app loads or sends over the network**. This review is engineering guidance, not 
   `textContent`); flag any new use.
 - Imports: design/project files in `src/ui/Dialogs.tsx` (Library) and `src/ui/Catalog.tsx`;
   pictures in `src/persist/images.ts`; decor CSV in `src/ui/Dialogs.tsx`.
-- Exports: `cutlistCsvRo` (`src/core/ro.ts`), `exportFusionPython` (`src/core/fusion.ts`), SVG from
-  `src/core/snapshot.ts` (saved through `src/ui/shell/files.ts`), project and design files with pictures (`withPictures`).
+- Exports: `cutlistCsvRo` (`packages/core/src/ro.ts`), `exportFusionPython` (`packages/core/src/fusion.ts`), SVG from
+  `packages/core/src/snapshot.ts` (saved through `src/ui/shell/files.ts`), project and design files with pictures (`withPictures`).

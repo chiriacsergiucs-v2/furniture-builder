@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates, validateDesign } from '../src/core/design';
-import { decorPatch, materialLabel, parseDecorList } from '../src/core/materials';
-import { base64ToBytes, bytesToBase64, pictureFileProblems } from '../src/core/surface';
-import type { Design, Material } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates, validateDesign } from '@furniture-builder/core/design';
+import { decorPatch, materialLabel, parseDecorList } from '@furniture-builder/core/materials';
+import { base64ToBytes, bytesToBase64, pictureFileProblems } from '@furniture-builder/core/surface';
+import type { Design, Material } from '@furniture-builder/core/types';
 import {
   db,
   deleteImages,

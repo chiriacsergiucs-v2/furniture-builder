@@ -1,4 +1,4 @@
-import { followProject, setListSetting, SETTING_LABEL } from '../core/projectSettings';
+import { followProject, setListSetting, SETTING_LABEL } from '@furniture-builder/core/projectSettings';
 import {
   addList,
   linkItem,
@@ -6,10 +6,10 @@ import {
   renameList,
   setItemOverride,
   setListValue,
-} from '../core/defLists';
-import { requestKey } from '../core/project';
+} from '@furniture-builder/core/defLists';
+import { requestKey } from '@furniture-builder/core/project';
 import { t } from '@furniture-builder/i18n';
-import { addSet, removeSet, updateSet } from '../core/sets';
+import { addSet, removeSet, updateSet } from '@furniture-builder/core/sets';
 import {
   addDesignVariable,
   addVariable,
@@ -20,7 +20,7 @@ import {
   updateDesignVariable,
   setRequestBinding,
   updateVariable,
-} from '../core/variables';
+} from '@furniture-builder/core/variables';
 import type { State, StoreHelpers } from './designState';
 
 type VariableActions = Pick<

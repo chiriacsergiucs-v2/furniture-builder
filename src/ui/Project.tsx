@@ -1,16 +1,16 @@
-import { MODEL_LIMITS } from '../core/model3d';
-import { POSITION_MAX, POSITION_MIN } from '../core/limits';
-import { DEFAULT_MOUNT_HEIGHT } from '../core/design';
-import { isSizeLocked, lockedAxes } from '../core/sizeLock';
+import { MODEL_LIMITS } from '@furniture-builder/core/model3d';
+import { POSITION_MAX, POSITION_MIN } from '@furniture-builder/core/limits';
+import { DEFAULT_MOUNT_HEIGHT } from '@furniture-builder/core/design';
+import { isSizeLocked, lockedAxes } from '@furniture-builder/core/sizeLock';
 import { RoomFront, RoomPlan } from './RoomDrawings';
 import { SelectTip } from './RoomDrawingParts';
 import { formatNumber, t, tr } from '@furniture-builder/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { bedSizeFields, sizeFields } from '../core/pieceSize';
-import { touchingRun } from '../core/arrange';
-import { identicalPieces, linkCount } from '../core/linked';
-import { mergeCandidates } from '../core/merge';
-import { splitIssues, splitPoints } from '../core/split';
+import { bedSizeFields, sizeFields } from '@furniture-builder/core/pieceSize';
+import { touchingRun } from '@furniture-builder/core/arrange';
+import { identicalPieces, linkCount } from '@furniture-builder/core/linked';
+import { mergeCandidates } from '@furniture-builder/core/merge';
+import { splitIssues, splitPoints } from '@furniture-builder/core/split';
 import {
   isLocked,
   leftNeighbour,
@@ -26,11 +26,11 @@ import {
   type QuarterTurn,
   isTurnLocked,
   SIZE_AXES,
-} from '../core/project';
-import { isBoardsLocked, isConstructionLocked } from '../core/pieceLocks';
-import { droppedWallConnections, keptVariables } from '../core/insertTemplate';
-import { connectionsOf, kindName, wallAgainst, wallsOf } from '../core/connections';
-import type { Design, Diagnostic } from '../core/types';
+} from '@furniture-builder/core/project';
+import { isBoardsLocked, isConstructionLocked } from '@furniture-builder/core/pieceLocks';
+import { droppedWallConnections, keptVariables } from '@furniture-builder/core/insertTemplate';
+import { connectionsOf, kindName, wallAgainst, wallsOf } from '@furniture-builder/core/connections';
+import type { Design, Diagnostic } from '@furniture-builder/core/types';
 import {
   listDesigns,
   readableDesign,
@@ -38,7 +38,7 @@ import {
   loadDesign,
   type DesignListing,
 } from '../store/libraryStore';
-import type { ProjectTemplate } from '../core/projectTemplate';
+import type { ProjectTemplate } from '@furniture-builder/core/projectTemplate';
 import { useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
 import {
@@ -75,7 +75,7 @@ import {
   type Room,
   type RoomShape,
   type ShapeSizes,
-} from '../core/room';
+} from '@furniture-builder/core/room';
 import { Icon } from './icons';
 import { InsideEditor } from './Inspector';
 import { PieceSize } from './PieceSize';
@@ -105,7 +105,7 @@ import { DiffersFromOriginal } from './DiffersFromOriginal';
 import { GroupList, SelectionCard, SelectionSize } from './Selection';
 import { PieceProjectSettings, ProjectSettingsPanel } from './ProjectSettings';
 import { DefinitionListsPanel, PieceDefinitionList } from './DefinitionLists';
-import { effectiveSettings } from '../core/projectSettings';
+import { effectiveSettings } from '@furniture-builder/core/projectSettings';
 import { BindButton, bindingHint, VariablesPanel, VariablesStrip } from './Variables';
 import { ProjectHistory } from './History';
 import { setRoomMode, useRoomMode } from '../store/useRoomMode';

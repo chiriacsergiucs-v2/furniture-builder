@@ -4,10 +4,10 @@
 // library refusing to delete a model a saved template uses (ADR-012).
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { templates } from '../src/core/design';
-import { makeModelItem, modelBox, type ModelItem } from '../src/core/model3d';
-import { liftModel, modelDrop, moveModelTo } from '../src/core/modelPlace';
-import { modelDrop as moveModeDrop } from '../src/core/drag3d';
+import { templates } from '@furniture-builder/core/design';
+import { makeModelItem, modelBox, type ModelItem } from '@furniture-builder/core/model3d';
+import { liftModel, modelDrop, moveModelTo } from '@furniture-builder/core/modelPlace';
+import { modelDrop as moveModeDrop } from '@furniture-builder/core/drag3d';
 import {
   newPlanPicture,
   planPictureProblems,
@@ -15,7 +15,7 @@ import {
   planScale,
   roomToPicture,
   type PlanPicture,
-} from '../src/core/planPicture';
+} from '@furniture-builder/core/planPicture';
 import {
   buildProjectModel,
   makeItem,
@@ -29,14 +29,14 @@ import {
   resolvePlacements,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   TEMPLATE_RUN_EXTRAS,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import { insertTemplate } from '../src/core/insertTemplate';
+} from '@furniture-builder/core/projectTemplate';
+import { insertTemplate } from '@furniture-builder/core/insertTemplate';
 import {
   floorRect,
   setWallFinish,
@@ -45,8 +45,8 @@ import {
   WALL_BAND,
   wallBands,
   type Room,
-} from '../src/core/room';
-import { topBoard, wallBehind } from '../src/core/roomSurfaces';
+} from '@furniture-builder/core/room';
+import { topBoard, wallBehind } from '@furniture-builder/core/roomSurfaces';
 import {
   db,
   deleteModelIfUnused,
@@ -56,7 +56,7 @@ import {
 } from '../src/persist/db';
 import { projectTemplateFile, readProjectTemplateFile } from '../src/persist/projectTemplateFile';
 import { useDesign } from '../src/store/designStore';
-import type { Design } from '../src/core/types';
+import type { Design } from '@furniture-builder/core/types';
 
 const tpl = (id: string): Design => templates.find((x) => x.id === id)!.create();
 const st = () => useDesign.getState();

@@ -36,7 +36,7 @@ describe.each(WIDTHS)('exact angle at %ipx (find-it, ADR-121, G-311)', (width) =
     await user.type(field, '30{Enter}');
 
     const { useDesign } = await import('../../src/store/designStore');
-    const { rotationOf } = await import('../../src/core/projectMove');
+    const { rotationOf } = await import('@furniture-builder/core/projectMove');
     await waitFor(() => {
       const s = useDesign.getState();
       const item = s.project!.items.find((i) => i.id === s.selectedItemId)!;

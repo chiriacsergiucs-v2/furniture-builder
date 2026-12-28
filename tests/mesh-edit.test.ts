@@ -10,7 +10,7 @@ import {
   parseEdit,
   type EditField,
   type MeshEdit,
-} from '../src/core/meshEdit';
+} from '@furniture-builder/core/meshEdit';
 
 const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const edit = (p: Partial<MeshEdit>): MeshEdit => ({ ...NEUTRAL_EDIT, ...p });

@@ -22,8 +22,8 @@ describe.each(WIDTHS)('Recently deleted on Projects at %ipx (find-it, ADR-305)',
   it('Projects › Delete → Recently deleted → Restore brings the project back', async () => {
     const { user } = await renderApp(width);
     const dbm = await import('../../src/persist/db');
-    const { newProject } = await import('../../src/core/project');
-    const { templates } = await import('../../src/core/design');
+    const { newProject } = await import('@furniture-builder/core/project');
+    const { templates } = await import('@furniture-builder/core/design');
     // The storage of one test file is shared between its runs: names per width, and an empty Recently deleted.
     await dbm.db.recentlyDeleted.clear();
     const name = `Hall wardrobe ${width}`;

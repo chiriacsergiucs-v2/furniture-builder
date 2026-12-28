@@ -58,8 +58,8 @@ async function load() {
     ...(await import('../src/store/uiStore')),
     ...(await import('../src/store/touchShell')),
     ...(await import('../src/shared/platform')),
-    ...(await import('../src/core/design')),
-    ...(await import('../src/core/project')),
+    ...(await import('@furniture-builder/core/design')),
+    ...(await import('@furniture-builder/core/project')),
     ...(await import('@furniture-builder/i18n')),
   };
 }

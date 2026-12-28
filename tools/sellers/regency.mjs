@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * ADR-161: converts the Regency Company product export (JSON, schema_version 3.0) into the seller-agnostic catalog
- * the app bundles (`src/core/sellers/regency.json`). Each further seller gets its own converter writing the same
- * shape (`SellerCatalog` in `src/core/sellers/types.ts`) through `catalog-file.ts`, which stores it compactly. Only the seller's own values are kept; nothing is guessed:
+ * the app bundles (`packages/core/src/sellers/regency.json`). Each further seller gets its own converter writing the same
+ * shape (`SellerCatalog` in `packages/core/src/sellers/types.ts`) through `catalog-file.ts`, which stores it compactly. Only the seller's own values are kept; nothing is guessed:
  * a size the export does not state is left out.
  *
- *   node tools/sellers/regency.mjs <export.json> [src/core/sellers/regency.json] [thumbnails.json] [previous catalog]
+ *   node tools/sellers/regency.mjs <export.json> [packages/core/src/sellers/regency.json] [thumbnails.json] [previous catalog]
  *
  * previous catalog (ADR-172, optional): the catalog shipped now; its thumbnail paths (`ti`) and picture marks (`h`)
  * are kept per product id, so a refresh from a new export loses no picture. `convert()` is also exported for tests.
@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { readCatalog, writeCatalog } from './catalog-file.ts';
 
-/** Seller category id → product kind of the app (src/core/sellers/types.ts). The first match up the tree wins. */
+/** Seller category id → product kind of the app (packages/core/src/sellers/types.ts). The first match up the tree wins. */
 const KIND = {
   338: 'board', // PAL
   330: 'board', // MDF
@@ -157,7 +157,7 @@ export function convert(data, thumbs = null, previous = null) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [src, out = 'src/core/sellers/regency.json', thumbsPath, previousPath] =
+  const [src, out = 'packages/core/src/sellers/regency.json', thumbsPath, previousPath] =
     process.argv.slice(2);
   if (!src) {
     console.error(

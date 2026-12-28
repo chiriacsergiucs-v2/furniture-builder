@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseReply } from '../src/core/assistant';
-import { templates } from '../src/core/design';
-import { sizeProblem } from '../src/core/sizeBudget';
+import { parseReply } from '@furniture-builder/core/assistant';
+import { templates } from '@furniture-builder/core/design';
+import { sizeProblem } from '@furniture-builder/core/sizeBudget';
 import * as client from '../src/online/client';
 import { fakeBackend, fakeServer } from '../src/online/fake';
 import { db, saveDesign } from '../src/persist/db';
@@ -119,7 +119,7 @@ describe('sync and account (A24-009, 010, 037, 040)', () => {
       bytes: { $bytes: '/9j/4AAQ' },
       createdAt: '2026-01-01',
     });
-    const { encodeRow } = await import('../src/core/backup');
+    const { encodeRow } = await import('@furniture-builder/core/backup');
     const pulled = (id: string, type: string) =>
       JSON.parse(
         encodeRow({

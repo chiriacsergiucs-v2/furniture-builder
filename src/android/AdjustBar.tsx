@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
-import { bindingOf } from '../core/variables';
-import { findInProduct } from '../core/design';
-import { heightDraggable } from '../core/height';
-import { maxResize, sizesAfterResize } from '../core/partSize';
-import { sizeFields } from '../core/pieceSize';
-import { rotationOf } from '../core/projectMove';
+import { bindingOf } from '@furniture-builder/core/variables';
+import { findInProduct } from '@furniture-builder/core/design';
+import { heightDraggable } from '@furniture-builder/core/height';
+import { maxResize, sizesAfterResize } from '@furniture-builder/core/partSize';
+import { sizeFields } from '@furniture-builder/core/pieceSize';
+import { rotationOf } from '@furniture-builder/core/projectMove';
 import { parentSplit, sizeOfSpace } from './parts';
 import { useDesign } from '../store/designStore';
 import { takeMoveAlone } from '../store/useMoveAlone';

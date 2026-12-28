@@ -1,8 +1,8 @@
 // G-420: runs of base units (Suggest run parts, ADR-061; run handles, ADR-125; "the run" scope) read the stored side
 // and corner connections (ADR-168, ADR-207); without connections they are the touching runs as before (ADR-036).
 import { describe, expect, it } from 'vitest';
-import { connect, connectWall } from '../src/core/connections';
-import { templates } from '../src/core/design';
+import { connect, connectWall } from '@furniture-builder/core/connections';
+import { templates } from '@furniture-builder/core/design';
 import {
   groupRunLegs,
   groupRuns,
@@ -15,9 +15,9 @@ import {
   suggestRunParts,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import { requestCandidates } from '../src/core/projectWorktops';
-import type { Design } from '../src/core/types';
+} from '@furniture-builder/core/project';
+import { requestCandidates } from '@furniture-builder/core/projectWorktops';
+import type { Design } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

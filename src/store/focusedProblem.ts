@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { applicable, repairsFor, sameProblem, type Repair } from '../core/repairs';
-import type { Project } from '../core/project';
-import type { Diagnostic } from '../core/types';
+import { applicable, repairsFor, sameProblem, type Repair } from '@furniture-builder/core/repairs';
+import type { Project } from '@furniture-builder/core/project';
+import type { Diagnostic } from '@furniture-builder/core/types';
 import { useDesign } from './designStore';
 import { useProblem } from './problemStore';
 

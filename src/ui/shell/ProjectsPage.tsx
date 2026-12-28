@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { onSavedChange } from '../../persist/events';
-import { newProject } from '../../core/project';
+import { newProject } from '@furniture-builder/core/project';
 import {
   copyDesign,
   copyProject,
@@ -24,8 +24,8 @@ import { Icon, type IconName } from '../icons';
 import { templateGlyph } from '../Templates';
 import { importFile } from './importFile';
 import { OpenFromCode, useOpenLink } from '../ShareCode';
-import { catalogFamilies } from '../../core/catalog';
-import { newerCount, newerText, templateStatus } from '../../core/templateRevision';
+import { catalogFamilies } from '@furniture-builder/core/catalog';
+import { newerCount, newerText, templateStatus } from '@furniture-builder/core/templateRevision';
 import { useLocalTemplates } from '../Catalog';
 import { updatedText } from '../TemplateRevision';
 import { useUi } from '../../store/uiStore';

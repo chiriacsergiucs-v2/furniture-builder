@@ -5,7 +5,7 @@
 // text; a failed read of the list, the alert. Nothing is fetched (ADR-002).
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Decor } from '../../src/core/materials';
+import type { Decor } from '@furniture-builder/core/materials';
 import { renderApp, WIDTHS } from './setup';
 
 // The device storage fails to read the decor list while `failDecors` is set.
@@ -39,7 +39,7 @@ const decor = (maker: Decor['maker'], makerText: string, code: string, name: str
  */
 async function seed(withList: boolean) {
   const db = await import('../../src/persist/db');
-  const { templates } = await import('../../src/core/design');
+  const { templates } = await import('@furniture-builder/core/design');
   await db.clearDecors();
   await db.db.designs.clear();
   if (!withList) return;

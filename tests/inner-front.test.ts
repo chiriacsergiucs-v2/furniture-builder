@@ -1,8 +1,8 @@
 // ADR-192: a drawer box without an inner front — the drawer front closes the box.
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { cabinet, defaultDrawers, makeSpace, validateDesign } from '../src/core/design';
-import type { Design, DrawerSettings, Space } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { cabinet, defaultDrawers, makeSpace, validateDesign } from '@furniture-builder/core/design';
+import type { Design, DrawerSettings, Space } from '@furniture-builder/core/types';
 
 const chest = (drawers: Partial<DrawerSettings> = {}, front: Space['front'] = null): Design =>
   cabinet(

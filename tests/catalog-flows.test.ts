@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { catalogFamilies, findFamily, insertVariant } from '../src/core/catalog';
+import { catalogFamilies, findFamily, insertVariant } from '@furniture-builder/core/catalog';
 import {
   localRevision,
   mergeCatalog,
@@ -10,8 +10,8 @@ import {
   templateProblemTexts,
   validateLocalTemplate,
   type TemplateProblemCode,
-} from '../src/core/catalog/local';
-import { templates } from '../src/core/design';
+} from '@furniture-builder/core/catalog/local';
+import { templates } from '@furniture-builder/core/design';
 import { loadDictionary, setLang } from '@furniture-builder/i18n';
 import * as db from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';

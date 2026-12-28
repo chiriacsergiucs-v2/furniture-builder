@@ -1,15 +1,15 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
+import { buildModel } from '@furniture-builder/core/build';
 import {
   countRows,
   countSubject,
   MAX_DIVIDERS,
   stepCount,
   type CountKey,
-} from '../src/core/counts';
-import { makeSpace, MAX_SPLIT_PARTS, splitSpace, templates } from '../src/core/design';
-import type { Design, Space } from '../src/core/types';
+} from '@furniture-builder/core/counts';
+import { makeSpace, MAX_SPLIT_PARTS, splitSpace, templates } from '@furniture-builder/core/design';
+import type { Design, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const byTemplate = (id: string) => templates.find((t) => t.id === id)!.create();

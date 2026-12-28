@@ -1,11 +1,11 @@
 // A common top or bottom across a gap, over corner units and desks (ADR-189).
 import { describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { commonDesign, commonPanelCheck } from '../src/core/common';
-import { templates } from '../src/core/design';
-import { footprint } from '../src/core/outline';
-import { buildProjectModel, makeItem, newProject, type Project } from '../src/core/project';
-import type { Design, Panel } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { commonDesign, commonPanelCheck } from '@furniture-builder/core/common';
+import { templates } from '@furniture-builder/core/design';
+import { footprint } from '@furniture-builder/core/outline';
+import { buildProjectModel, makeItem, newProject, type Project } from '@furniture-builder/core/project';
+import type { Design, Panel } from '@furniture-builder/core/types';
 import { withCab } from './helpers/cabinet';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

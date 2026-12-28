@@ -29,7 +29,7 @@ export const FUNCTION_LABEL: Record<FunctionGroup, string> = {
 };
 /**
  * The shown label of a stored category (G-547, display-only mapping, user 2026-11-27). Designs store the English
- * `FUNCTION_LABEL` text as `catalog.category` (src/core/wizard/steps.ts), and that stored text never changes; every
+ * `FUNCTION_LABEL` text as `catalog.category` (packages/core/src/wizard/steps.ts), and that stored text never changes; every
  * place that shows a category or a function group goes through this one lookup, so each has one Russian wording.
  */
 export const categoryLabel = (stored: string): string => tr(stored);

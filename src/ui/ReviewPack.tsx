@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { t } from '@furniture-builder/i18n';
-import { pictureHolders } from '../core/project';
-import { reviewPackFiles, reviewPackZip, type PackFile } from '../core/reviewPack';
+import { pictureHolders } from '@furniture-builder/core/project';
+import { reviewPackFiles, reviewPackZip, type PackFile } from '@furniture-builder/core/reviewPack';
 import { withPictures } from '../persist/images';
 import { withModels } from '../persist/models';
 import { useDesign } from '../store/designStore';

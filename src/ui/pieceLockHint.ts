@@ -3,7 +3,7 @@ import {
   CONSTRUCTION_LOCKED_HINT,
   isBoardsLocked,
   isConstructionLocked,
-} from '../core/pieceLocks';
+} from '@furniture-builder/core/pieceLocks';
 import { useDesign } from '../store/designStore';
 
 /**

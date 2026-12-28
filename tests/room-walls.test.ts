@@ -1,7 +1,7 @@
-// The wall ring as the room (src/core/roomWalls.ts): per-mesh slices, hole loops from the triangle winding.
+// The wall ring as the room (packages/core/src/roomWalls.ts): per-mesh slices, hole loops from the triangle winding.
 import { describe, expect, it } from 'vitest';
-import { sliceTriangles, type Segment } from '../src/core/roomScan';
-import { holeLoops, roomWallLoop } from '../src/core/roomWalls';
+import { sliceTriangles, type Segment } from '@furniture-builder/core/roomScan';
+import { holeLoops, roomWallLoop } from '@furniture-builder/core/roomWalls';
 
 type P = [number, number];
 const rect = (x0: number, z0: number, x1: number, z1: number): P[] => [

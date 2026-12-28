@@ -8,9 +8,9 @@ import { renderApp, WIDTHS } from './setup';
 
 async function brokenPiece(width: number) {
   const app = await renderApp(width);
-  const { templates } = await import('../../src/core/design');
-  const { buildModel } = await import('../../src/core/build');
-  const { resizeProduct } = await import('../../src/core/pieceSize');
+  const { templates } = await import('@furniture-builder/core/design');
+  const { buildModel } = await import('@furniture-builder/core/build');
+  const { resizeProduct } = await import('@furniture-builder/core/pieceSize');
   const { useDesign } = await import('../../src/store/designStore');
   const base = templates[0].create();
   let bad = base;

@@ -3,8 +3,8 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadDictionary, setLang, t } from '@furniture-builder/i18n';
-import { pinWarning } from '../src/core/cutlist';
-import { pinWarningRo } from '../src/core/ro';
+import { pinWarning } from '@furniture-builder/core/cutlist';
+import { pinWarningRo } from '@furniture-builder/core/ro';
 import { setPrintLang } from '@furniture-builder/i18n/print';
 import { Sheets } from '../src/ui/Sheets';
 

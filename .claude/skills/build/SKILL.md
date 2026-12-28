@@ -17,7 +17,7 @@ and automerge while the `burst` toggle in `CLAUDE.md` is on (its default), and a
 | Step 8 landing   | draft pull request  | after the user approves the change list | automatic          |
 
 1. **Read the request** in the user's words. Read only the code it touches.
-2. **ADR needed?** Only for `src/core/types.ts`, the design document or model shape, the Dexie schema or the network
+2. **ADR needed?** Only for `packages/core/src/types.ts`, the design document or model shape, the Dexie schema or the network
    boundary, or when the user asks. If so, stop and use `new-adr` instead (this is also a stop condition for `ff` and `auto`).
 3. **Questions.** `normal`, `ff`: only when confidence is low. One `AskUserQuestion` batch, at most ~4, only on choices
    that change what gets built; short options, recommended one first (closest to the request), no estimates. `auto`: do

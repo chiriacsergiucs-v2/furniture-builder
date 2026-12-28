@@ -4,13 +4,13 @@
 // snapping and overlap amounts, mirrored copies that match to the mm, and the documents (ADR-011).
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mirrorDesign, mirrorSpace } from '../src/core/arrange';
-import { buildModel } from '../src/core/build';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { cutlist } from '../src/core/cutlist';
-import { templates, SCHEMA_VERSION, upgradeDesign, validateDesign } from '../src/core/design';
-import { distribute, penetration } from '../src/core/geometry';
-import { snapWallHeight } from '../src/core/height';
+import { mirrorDesign, mirrorSpace } from '@furniture-builder/core/arrange';
+import { buildModel } from '@furniture-builder/core/build';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { templates, SCHEMA_VERSION, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import { distribute, penetration } from '@furniture-builder/core/geometry';
+import { snapWallHeight } from '@furniture-builder/core/height';
 import { setPrintLang } from '@furniture-builder/i18n/print';
 import {
   buildProjectModel,
@@ -32,18 +32,18 @@ import {
   type Project,
   type ProjectItem,
   type WorktopJoint,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   templateFromProject,
   TEMPLATE_RUN_EXTRAS,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import { repairsFor } from '../src/core/repairs';
-import { cutlistCsvRo, drillingRo } from '../src/core/ro';
-import { shapeOutline, type Room, type RoomFeature } from '../src/core/room';
-import { snapDrag } from '../src/core/snap';
-import type { Box, CabinetParams, Design, Panel, Space } from '../src/core/types';
+} from '@furniture-builder/core/projectTemplate';
+import { repairsFor } from '@furniture-builder/core/repairs';
+import { cutlistCsvRo, drillingRo } from '@furniture-builder/core/ro';
+import { shapeOutline, type Room, type RoomFeature } from '@furniture-builder/core/room';
+import { snapDrag } from '@furniture-builder/core/snap';
+import type { Box, CabinetParams, Design, Panel, Space } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

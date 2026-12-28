@@ -7,9 +7,9 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nest, validateNest, DEFAULT_MAX_ATTEMPTS, SAFETY_MAX_MS } from '../src/core/nesting';
-import type { NestJob, NestPart, NestResult } from '../src/core/nesting';
-import { projectNestingJobs } from '../src/core/project';
+import { nest, validateNest, DEFAULT_MAX_ATTEMPTS, SAFETY_MAX_MS } from '@furniture-builder/core/nesting';
+import type { NestJob, NestPart, NestResult } from '@furniture-builder/core/nesting';
+import { projectNestingJobs } from '@furniture-builder/core/project';
 import { sampleProjects } from './fixtures/mobila';
 
 const SEEDS = [1, 7, 42];

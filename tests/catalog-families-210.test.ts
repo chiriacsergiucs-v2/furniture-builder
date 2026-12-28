@@ -2,14 +2,14 @@
 // the family warning (G-396), project seller items (G-313) and Brands from the decor list (G-044, pure part).
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { findFamily, insertVariant, type CatalogFamily } from '../src/core/catalog';
-import { decorBrands, usesBrand } from '../src/core/catalog/decorBrands';
-import { fromLocal, templateFromDesign } from '../src/core/catalog/local';
-import { evaluate, familyRooms, mountOf } from '../src/core/compat';
-import { cutlist } from '../src/core/cutlist';
-import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '../src/core/design';
-import type { Decor } from '../src/core/materials';
+import { buildModel } from '@furniture-builder/core/build';
+import { findFamily, insertVariant, type CatalogFamily } from '@furniture-builder/core/catalog';
+import { decorBrands, usesBrand } from '@furniture-builder/core/catalog/decorBrands';
+import { fromLocal, templateFromDesign } from '@furniture-builder/core/catalog/local';
+import { evaluate, familyRooms, mountOf } from '@furniture-builder/core/compat';
+import { cutlist } from '@furniture-builder/core/cutlist';
+import { SCHEMA_VERSION, templates, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
+import type { Decor } from '@furniture-builder/core/materials';
 import {
   buildProjectModel,
   makeItem,
@@ -19,22 +19,22 @@ import {
   validateProject,
   type Project,
   type ProjectItem,
-} from '../src/core/project';
-import { projectEstimate } from '../src/core/projectEstimate';
+} from '@furniture-builder/core/project';
+import { projectEstimate } from '@furniture-builder/core/projectEstimate';
 import {
   projectFromTemplate,
   templateFromProject,
   TEMPLATE_RUN_EXTRAS,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import { repairsFor, settle } from '../src/core/repairs';
-import { shapeOutline, type Room } from '../src/core/room';
+} from '@furniture-builder/core/projectTemplate';
+import { repairsFor, settle } from '@furniture-builder/core/repairs';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
 import {
   projectSellerChoices,
   projectSellerItemQuantity,
   projectWithSellerItem,
-} from '../src/core/sellers/choices';
-import type { CabinetParams, Design, SellerItem } from '../src/core/types';
+} from '@furniture-builder/core/sellers/choices';
+import type { CabinetParams, Design, SellerItem } from '@furniture-builder/core/types';
 import {
   addDesignVariable,
   applyBindings,
@@ -43,7 +43,7 @@ import {
   designVariableDiagnostics,
   setBinding,
   setDesignBinding,
-} from '../src/core/variables';
+} from '@furniture-builder/core/variables';
 import { loadProject, saveProject } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 

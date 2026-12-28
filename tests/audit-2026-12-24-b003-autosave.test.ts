@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { templates } from '../src/core/design';
+import { templates } from '@furniture-builder/core/design';
 import * as dbm from '../src/persist/db';
 import { flushAutosave, hasUnsaved, startAutosave, useSaveState } from '../src/store/autosave';
 import { useDesign } from '../src/store/designStore';

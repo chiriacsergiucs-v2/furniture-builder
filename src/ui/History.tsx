@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FinishScope } from '../core/finish';
+import type { FinishScope } from '@furniture-builder/core/finish';
 import { t, tr } from '@furniture-builder/i18n';
-import { VERSION_KIND_TEXT, type ProjectVersion } from '../core/projectVersion';
-import { builtInStyles, HANDLE_NAMES, yourStyles, type Style } from '../core/styles';
+import { VERSION_KIND_TEXT, type ProjectVersion } from '@furniture-builder/core/projectVersion';
+import { builtInStyles, HANDLE_NAMES, yourStyles, type Style } from '@furniture-builder/core/styles';
 import {
   deleteProjectVersion,
   listOrphanVersions,
@@ -10,7 +10,7 @@ import {
   listProjectVersions,
   saveProject,
 } from '../store/libraryStore';
-import { newId } from '../core/design';
+import { newId } from '@furniture-builder/core/design';
 import { onSavedChange } from '../persist/events';
 import { useDesign } from '../store/designStore';
 import { restoreVersion, saveVersionNow } from '../store/versions';

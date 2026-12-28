@@ -11,10 +11,10 @@ import {
   type ClearanceZone,
   type ItemZones,
   type ServiceSide,
-} from '../core/envelopes';
-import { boxCentre } from '../core/geometry';
+} from '@furniture-builder/core/envelopes';
+import { boxCentre } from '@furniture-builder/core/geometry';
 import { t, tr } from '@furniture-builder/i18n';
-import { isWallHung, type ProjectItem } from '../core/project';
+import { isWallHung, type ProjectItem } from '@furniture-builder/core/project';
 import { useDesign } from '../store/designStore';
 import { escapeRestores, GuidanceTip, Segmented, Toggle } from './controls';
 

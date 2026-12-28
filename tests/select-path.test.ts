@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { findInProduct, splitSpace, templates } from '../src/core/design';
-import { makeItem, newProject, pieceBoxToRoom, placeItem, type Project } from '../src/core/project';
-import { countSubject } from '../src/core/counts';
+import { buildModel } from '@furniture-builder/core/build';
+import { findInProduct, splitSpace, templates } from '@furniture-builder/core/design';
+import { makeItem, newProject, pieceBoxToRoom, placeItem, type Project } from '@furniture-builder/core/project';
+import { countSubject } from '@furniture-builder/core/counts';
 import {
   drill,
   hitToMm,
@@ -11,8 +11,8 @@ import {
   parentOf,
   pathAt,
   selectionBox,
-} from '../src/core/selectPath';
-import type { Design, Space, SpaceOpening } from '../src/core/types';
+} from '@furniture-builder/core/selectPath';
+import type { Design, Space, SpaceOpening } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 /** A sideboard: 2 vertical dividers (3 bays), the middle bay divided by a horizontal divider, 2 shelves below it. */

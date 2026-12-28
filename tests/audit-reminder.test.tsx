@@ -6,8 +6,8 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/core/backupReminder', async (orig) => ({
-  ...(await orig<typeof import('../src/core/backupReminder')>()),
+vi.mock('@furniture-builder/core/backupReminder', async (orig) => ({
+  ...(await orig<typeof import('@furniture-builder/core/backupReminder')>()),
   reminderDue: () => true,
 }));
 vi.mock('../src/persist/backup', async (orig) => ({

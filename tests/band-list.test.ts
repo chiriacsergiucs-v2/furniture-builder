@@ -7,9 +7,9 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { BACKUP_TABLES } from '../src/core/backup';
-import { bandFromList, bandsForBoard, parseBandList, validateBand } from '../src/core/materials';
-import type { Material } from '../src/core/types';
+import { BACKUP_TABLES } from '@furniture-builder/core/backup';
+import { bandFromList, bandsForBoard, parseBandList, validateBand } from '@furniture-builder/core/materials';
+import type { Material } from '@furniture-builder/core/types';
 import { db, listBands, replaceBands } from '../src/persist/db';
 
 const HEAD = 'manufacturer,type,code,decor,name,thickness,width,color';

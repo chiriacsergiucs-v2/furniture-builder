@@ -1,6 +1,6 @@
 import { Icon } from '../icons';
 import { t } from '@furniture-builder/i18n';
-import { formatMoney } from '../../core/prices';
+import { formatMoney } from '@furniture-builder/core/prices';
 import { useDesign } from '../../store/designStore';
 import { useUi } from '../../store/uiStore';
 import { useEstimate } from '../useEstimate';

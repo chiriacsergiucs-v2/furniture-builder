@@ -1,8 +1,8 @@
 import { t } from '@furniture-builder/i18n';
 import { StyleSheet, Text, View } from 'react-native';
-import { countRows } from '../../../src/core/counts';
-import { findInProduct } from '../../../src/core/design';
-import type { Design, SpaceKind } from '../../../src/core/types';
+import { countRows } from '@furniture-builder/core/counts';
+import { findInProduct } from '@furniture-builder/core/design';
+import type { Design, SpaceKind } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { countOf, hasDoor, setKind, split, step, toggleDoor, type Edit } from './edit';
 import { themed } from './theme';

@@ -1,9 +1,9 @@
 // ADR-170: project templates keep connections, variables and bindings; inserted pieces take the project settings.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { connect, isConnected } from '../src/core/connections';
-import { templates } from '../src/core/design';
-import { insertTemplate, keptVariables } from '../src/core/insertTemplate';
+import { connect, isConnected } from '@furniture-builder/core/connections';
+import { templates } from '@furniture-builder/core/design';
+import { insertTemplate, keptVariables } from '@furniture-builder/core/insertTemplate';
 import {
   makeItem,
   newProject,
@@ -11,16 +11,16 @@ import {
   runPartKey,
   validateProject,
   type Project,
-} from '../src/core/project';
+} from '@furniture-builder/core/project';
 import {
   projectFromTemplate,
   TEMPLATE_RUN_EXTRAS,
   TEMPLATE_SCHEMA,
   templateFromProject,
   validateProjectTemplate,
-} from '../src/core/projectTemplate';
-import { addVariable, applyBindings, setBinding } from '../src/core/variables';
-import type { CabinetParams } from '../src/core/types';
+} from '@furniture-builder/core/projectTemplate';
+import { addVariable, applyBindings, setBinding } from '@furniture-builder/core/variables';
+import type { CabinetParams } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { setItemRotation } from '../src/core/arrange';
-import { templates } from '../src/core/design';
+import { setItemRotation } from '@furniture-builder/core/arrange';
+import { templates } from '@furniture-builder/core/design';
 import {
   buildProjectModel,
   makeItem,
@@ -8,11 +8,11 @@ import {
   projectCutlist,
   resolvePlacements,
   type Project,
-} from '../src/core/project';
-import { planSvg, reviewPackFiles, reviewPackZip, summaryHtml } from '../src/core/reviewPack';
-import { cutlistCsvRo } from '../src/core/ro';
-import { snapshotSvg } from '../src/core/snapshot';
-import { crc32, zipStore } from '../src/core/zip';
+} from '@furniture-builder/core/project';
+import { planSvg, reviewPackFiles, reviewPackZip, summaryHtml } from '@furniture-builder/core/reviewPack';
+import { cutlistCsvRo } from '@furniture-builder/core/ro';
+import { snapshotSvg } from '@furniture-builder/core/snapshot';
+import { crc32, zipStore } from '@furniture-builder/core/zip';
 
 const t = (id: string) => templates.find((x) => x.id === id)!.create();
 function run(ids: string[]): Project {

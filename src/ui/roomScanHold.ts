@@ -1,4 +1,4 @@
-import type { Room } from '../core/room';
+import type { Room } from '@furniture-builder/core/room';
 import type { ScanResult } from '../persist/gltfRoom';
 
 type Scene = Extract<ScanResult, { ok: true }>['scene'];

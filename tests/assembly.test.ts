@@ -22,10 +22,10 @@ import {
   stepPanelIds,
   stepTitle,
   type AssemblyStep,
-} from '../src/core/assembly';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import { fastenerCounts, JOINTS, type FastenerChoice } from '../src/core/fasteners';
+} from '@furniture-builder/core/assembly';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import { fastenerCounts, JOINTS, type FastenerChoice } from '@furniture-builder/core/fasteners';
 import { setPrintLang } from '@furniture-builder/i18n/print';
 import { PRINT_EN, PRINT_RU } from '@furniture-builder/i18n/print-text';
 import {
@@ -34,9 +34,9 @@ import {
   buildProjectModel,
   suggestRunParts,
   type Project,
-} from '../src/core/project';
-import { shapeOutline, type Room } from '../src/core/room';
-import { suggestRoomMixes } from '../src/core/roomfill';
+} from '@furniture-builder/core/project';
+import { shapeOutline, type Room } from '@furniture-builder/core/room';
+import { suggestRoomMixes } from '@furniture-builder/core/roomfill';
 
 const GUIDANCE_RO =
   'Îndrumare: ordinea rezultă din pozițiile pieselor; îmbinările, elementele de fixare și găurirea sunt alegerea dumneavoastră.';

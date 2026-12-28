@@ -2,14 +2,14 @@
 // wall rail or a back then left a project that could not be read again.
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { catalogFamilies, insertVariant } from '../src/core/catalog';
-import { SCHEMA_VERSION, templates, validateDesign } from '../src/core/design';
-import { fitToBack, withoutStrayInfill } from '../src/core/infill';
-import { carryEdits } from '../src/core/ownEdits';
-import { makeItem, newProject, validateProject, type Project } from '../src/core/project';
-import { repairTwoFaced } from '../src/core/twoFaced';
-import type { CabinetParams, Design, Space } from '../src/core/types';
-import { setWallHung } from '../src/core/wallHung';
+import { catalogFamilies, insertVariant } from '@furniture-builder/core/catalog';
+import { SCHEMA_VERSION, templates, validateDesign } from '@furniture-builder/core/design';
+import { fitToBack, withoutStrayInfill } from '@furniture-builder/core/infill';
+import { carryEdits } from '@furniture-builder/core/ownEdits';
+import { makeItem, newProject, validateProject, type Project } from '@furniture-builder/core/project';
+import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
+import type { CabinetParams, Design, Space } from '@furniture-builder/core/types';
+import { setWallHung } from '@furniture-builder/core/wallHung';
 import { db, loadDesign, loadProject, saveProject } from '../src/persist/db';
 import { CATALOG } from '../src/store/assistantActions';
 import { useDesign } from '../src/store/designStore';

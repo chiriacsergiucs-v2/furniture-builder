@@ -1,4 +1,4 @@
-import { setWallFinish, wallEnds, wallFinish, type Room, type WallFinish } from '../core/room';
+import { setWallFinish, wallEnds, wallFinish, type Room, type WallFinish } from '@furniture-builder/core/room';
 import { useDesign } from '../store/designStore';
 
 /** Apply a finish to the latest matching wall, never the stale room captured before an await (ADR-200). */

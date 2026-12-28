@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { buildModel } from '../src/core/build';
-import { templates } from '../src/core/design';
-import type { CabinetParams, Design } from '../src/core/types';
+import { buildModel } from '@furniture-builder/core/build';
+import { templates } from '@furniture-builder/core/design';
+import type { CabinetParams, Design } from '@furniture-builder/core/types';
 import {
   format,
   getLang,

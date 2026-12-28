@@ -24,8 +24,8 @@ describe.each(WIDTHS)('duplicate saved work at %ipx (find-it, ADR-227)', (width)
     const { user } = await renderApp(width);
     // Saved rows are named per width: the storage of one test file is shared between its runs.
     const db = await import('../../src/persist/db');
-    const { newProject } = await import('../../src/core/project');
-    const { templates } = await import('../../src/core/design');
+    const { newProject } = await import('@furniture-builder/core/project');
+    const { templates } = await import('@furniture-builder/core/design');
     await db.saveProject(newProject(`Hall wardrobe ${width}`));
     await db.saveDesign({ ...templates[0].create(), name: `Shoe rack ${width}` });
     const broken = newProject(`Broken project ${width}`);
