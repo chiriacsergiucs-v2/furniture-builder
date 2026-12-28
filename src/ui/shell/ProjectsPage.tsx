@@ -173,6 +173,19 @@ export function ProjectsPage({
     refresh();
   };
   const remove = async (r: DesignListing | ProjectListing, kind: 'piece' | 'project') => {
+    // What a template edit returns to is not the open item, so it would go unreplaced and be lost on return (G-760).
+    const te = useDesign.getState().templateEdit;
+    if (te && r.id === (te.returnProject?.project ?? te.returnTo).id) {
+      setMsg({
+        ok: false,
+        text: t(
+          '“{name}” cannot be deleted while you edit a template: you return to it afterwards. Leave the template first.',
+          { name: tr(r.name) },
+        ),
+      });
+      return;
+    }
+    setMsg(null);
     if (
       !(await askConfirm(
         kind === 'project'
