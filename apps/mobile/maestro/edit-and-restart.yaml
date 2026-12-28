@@ -58,3 +58,10 @@ appId: ${APP_ID}
 - tapOn: 'Cut list'
 - assertVisible: '.*parts in the cut list'
 - takeScreenshot: ${SHOTS}-6-cut-list
+
+# The 3D view draws and survives a turn.
+- tapOn: '3D'
+- assertVisible: 'Exploded 3D'
+- takeScreenshot: ${SHOTS}-7-three-d
+- tapOn: 'Turn view right'
+- assertVisible: 'Exploded 3D'
