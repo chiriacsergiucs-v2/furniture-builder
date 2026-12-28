@@ -1,7 +1,5 @@
 /** Text of the More places of the native app: settings, saved data, info and the online places (ADR-326). */
 export const ru_native_settings = {
-  'Construction settings of this kind of piece are in the web app.':
-    'Настройки конструкции для такого вида изделия есть в веб-приложении.',
   'Board name': 'Название плиты',
   'Thickness, mm': 'Толщина, мм',
   'Name what you fix each joint type with and how many per joint. The app counts the joints from the model as guidance; it never chooses a screw, dowel, length or spacing.':

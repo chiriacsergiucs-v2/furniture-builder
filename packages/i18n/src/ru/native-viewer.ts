@@ -1,6 +1,5 @@
 /** Text of the native app's project 3D view, picture and mesh editor (ADR-326). */
 export const ru_nativeViewer = {
-  '3D models are shown as their boxes.': '3D-модели показаны в виде их габаритов.',
   'Move pieces': 'Двигать изделия',
   'This project has no pieces yet.': 'В этом проекте пока нет изделий.',
   'At x {x} mm, z {z} mm': 'Положение: x {x} мм, z {z} мм',

@@ -24,10 +24,6 @@ export const ru_native = {
   'With fronts: {w} × {h} × {d} mm': 'С фасадами: {w} × {h} × {d} мм',
   'Previous space': 'Предыдущий отсек',
   'Next space': 'Следующий отсек',
-  'Fewer drawers': 'Меньше ящиков',
-  'More drawers': 'Больше ящиков',
-  'Fewer shelves': 'Меньше полок',
-  'More shelves': 'Больше полок',
   'Open@@current': 'Открыто',
   'Updated {date}': 'Изменено {date}',
   'Not saved. Phone storage failed; changes are lost if the app is closed.':
@@ -90,8 +86,6 @@ export const ru_native = {
   'Move horizontal divider {i} of {n} down': 'Сдвинуть горизонтальную перегородку {i} из {n} вниз',
   'Share code': 'Поделиться кодом',
   'The code could not be shared.': 'Не удалось поделиться кодом.',
-  'That code holds a project, not a single piece. This app holds single pieces only.':
-    'В этом коде проект, а не отдельное изделие. Это приложение хранит только отдельные изделия.',
   'the .zip holds it twice; only the first is read':
     'в .zip он записан дважды; читается только первый',
   'too large to import on a phone': 'слишком большой для импорта на телефоне',
