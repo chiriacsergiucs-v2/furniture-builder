@@ -3,13 +3,21 @@
 // No screen code.
 import { isHexColour } from '@furniture-builder/core/guards';
 import { printPieceName } from '@furniture-builder/core/catalog/printName';
-import { areaM2, bandMetersFromRows, hasPinNote } from '@furniture-builder/core/cutlist';
+import {
+  areaM2,
+  bandMetersFromRows,
+  boughtRows,
+  hasPinNote,
+} from '@furniture-builder/core/cutlist';
+import { withoutRunParts } from '@furniture-builder/core/shopping';
 import { sheetOf } from '@furniture-builder/core/design';
 import { escapeHtml as e } from '@furniture-builder/core/escapeHtml';
 import type { NestJob, NestResult, SheetLayout } from '@furniture-builder/core/nesting';
 import {
   boardBandGuideRo,
   boardBandRo,
+  boughtLineRo,
+  boughtNameRo,
   drillingRo,
   hardwareRo,
   partRo,
@@ -120,6 +128,8 @@ export function printSheetHtml(
   jobs: NestJob[],
   results: NestResult[],
   now = new Date(),
+  /** Panel ids of run parts bought as their product: marked in the parts list; `jobs` leaves them out (G-759). */
+  bought?: ReadonlySet<string>,
 ): string | null {
   if (data.blocked) return null;
   const { cutRows: rows, project } = data;
@@ -180,7 +190,7 @@ export function printSheetHtml(
       ],
       list.map(
         (r) =>
-          `<tr>${cell([...new Set(r.labels.map((l) => printedPartLabel(l, partNames)))].join(', '))}${[
+          `<tr>${cell(boughtNameRo([...new Set(r.labels.map((l) => printedPartLabel(l, partNames)))].join(', '), r, bought))}${[
             r.thickness,
             r.length,
             r.width,
@@ -238,8 +248,14 @@ export function printSheetHtml(
     const m = material(r.materialId);
     return `<tr>${cell(!r.valid ? '—' : r.unplaced.length ? pt('{n} (incomplet)', { n }) : n, 'n')}${cell(printBoardName(job.materialName))}${cell(`${job.sheet.length} × ${job.sheet.width}`, 'n')}${cell(`${m ? sheetOf(m).trim : job.trim} ${mm}`, 'n')}${cell(r.valid ? `${Math.round(r.stats.utilisation * 100)}%` : pt('invalid'), 'n')}</tr>`;
   });
+  // The layout's parts are the rows without the bought ones, so their keys are looked up there.
+  const laidOut = withoutRunParts(rows, bought ?? new Set<string>());
+  const left = boughtRows(rows, bought);
+  const notCut = left.length
+    ? `<h3>${e(pt('Cumpărate, nu se debitează'))}</h3><ul>${left.map((r) => `<li>${e(boughtLineRo(r, partNames))}</li>`).join('')}</ul>`
+    : '';
   const labelOf = (key: string) => {
-    const label = rows.find((r) => r.panelIds[0] === key)?.labels[0];
+    const label = laidOut.find((r) => r.panelIds[0] === key)?.labels[0];
     return label ? partRo(label) : '';
   };
   const drawings = results.flatMap((r, i) =>
@@ -256,6 +272,7 @@ export function printSheetHtml(
       note(
         pt('Așezare euristică pentru tăieturi cap la cap; nu garantează numărul minim de plăci.'),
       ) +
+        notCut +
         table([pt('Plăci'), pt('Material'), pt('Format'), pt('Margine'), pt('Utilizare')], buy) +
         drawings.join(''),
       'plan',

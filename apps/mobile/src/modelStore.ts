@@ -17,6 +17,7 @@ import { phone } from './device';
 import { previewGlb, readGltf } from './glbEdit';
 import { MAX_STORED_MODELS, readModel, rowText, type StoredModel } from './media';
 import { modelSeen } from './modelsInUse';
+import { loadGltf } from './modelTextures';
 
 /** What a list of the stored models shows; the files themselves are read only when drawn. */
 export interface ListedModel {
@@ -44,8 +45,9 @@ export function listModels(): ListedModel[] {
 export const loadModel = (id: string): StoredModel | undefined =>
   readModel(phone.media('models', id));
 
-/** The model read with three's loader, without its pictures and animations, as the mesh editor shows it. */
-export async function parseModel(bytes: Uint8Array): Promise<Object3D> {
+/** The model read with three's loader, without animations; its pictures only when it is to be drawn. */
+export async function parseModel(bytes: Uint8Array, textured = false): Promise<Object3D> {
+  if (textured) return (await loadGltf(readGltf(bytes))).scene;
   const glb = previewGlb(readGltf(bytes));
   const gltf = await new GLTFLoader().parseAsync(glb.buffer as ArrayBuffer, '');
   return gltf.scene;
@@ -175,7 +177,7 @@ export function loadModelScene(id: string): Promise<ModelScene | null> {
       if (!row) return null;
       const bytes = new Uint8Array(row.bytes);
       if (!checkGltf(`${row.name}.${row.format}`, bytes).ok) return null;
-      const scene = await parseModel(bytes);
+      const scene = await parseModel(bytes, true);
       const m = measure(scene);
       return {
         scene,

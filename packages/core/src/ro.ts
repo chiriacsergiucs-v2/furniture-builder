@@ -3,7 +3,15 @@
  * (ADR-157): Romanian by default, Russian or English when chosen. Romanian text is the key of `pt()`. Pure
  * functions, no UI imports.
  */
-import { baseLabel, boardBands, boardBandText, hasPinNote, noteWith, type CutRow } from './cutlist';
+import {
+  boughtCount,
+  baseLabel,
+  boardBands,
+  boardBandText,
+  hasPinNote,
+  noteWith,
+  type CutRow,
+} from './cutlist';
 import { dataSource, recordedMessage } from '@furniture-builder/i18n';
 import {
   getPrintLang,
@@ -469,12 +477,35 @@ export function printedPartLabel(l: string, pieceNames?: ReadonlyMap<string, str
   return partRo(l);
 }
 
-export function cutlistCsvRo(rows: CutRow[], pieceNames?: ReadonlyMap<string, string>): string {
+/**
+ * A printed row's name, led by its bought mark when some of its parts are bought as their product (G-759): the row
+ * stays, so nothing is missed, and the mark says not to cut them.
+ */
+export function boughtNameRo(name: string, r: CutRow, bought?: ReadonlySet<string>): string {
+  const n = boughtCount(r, bought);
+  if (!n) return name;
+  const mark =
+    n === r.quantity
+      ? pt('CUMPĂRAT, NU SE DEBITEAZĂ')
+      : pt('{n} din {total} CUMPĂRATE, NU SE DEBITEAZĂ', { n, total: r.quantity });
+  return `${mark}: ${name}`;
+}
+
+/** A bought row as a line of the list under a printed layout. */
+export const boughtLineRo = (r: CutRow, pieceNames?: ReadonlyMap<string, string>): string =>
+  `${r.quantity} × ${[...new Set(r.labels.map((l) => printedPartLabel(l, pieceNames)))].join(', ')}, ${r.length} × ${r.width} × ${r.thickness} ${pt('mm')}, ${printBoardName(r.materialName)}`;
+
+/** `bought`: panel ids of run parts bought as their product; their rows are marked (G-759). */
+export function cutlistCsvRo(
+  rows: CutRow[],
+  pieceNames?: ReadonlyMap<string, string>,
+  bought?: ReadonlySet<string>,
+): string {
   const label = (l: string) => printedPartLabel(l, pieceNames);
   const lines = [
     csvHeaders(),
     ...rows.map((r) => [
-      [...new Set(r.labels.map(label))].join(' / '),
+      boughtNameRo([...new Set(r.labels.map(label))].join(' / '), r, bought),
       printBoardName(r.materialName),
       r.thickness,
       r.length,

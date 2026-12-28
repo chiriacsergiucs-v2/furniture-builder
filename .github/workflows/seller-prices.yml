@@ -12,17 +12,17 @@ on:
         required: true
         type: string
 
+# Two jobs (audit A-SEC-8, G-760): the one that downloads and converts the export can only read, and hands the result
+# over as an artifact; the one that pushes checks its files before it commits them.
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   prices:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # No token on disk while the downloaded export is processed (audit A24 P2-16): only the push step gets it.
+      # No token on disk while the downloaded export is processed (audit A24 P2-16).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -53,6 +53,53 @@ jobs:
       # ADR-206: what changed since the shipped catalog, for the pull request body.
       - name: Summarise the price changes
         run: node tools/sellers/price-changes.mjs .export/previous.json packages/core/src/sellers/regency.json .export/changes.md
+
+      - name: Collect the catalog and the summary
+        run: |
+          mkdir -p handoff
+          cp packages/core/src/sellers/regency.json .export/changes.md handoff/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: seller-prices
+          path: handoff
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  publish:
+    needs: prices
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: seller-prices
+          path: ${{ runner.temp }}/handoff
+
+      # The artifact comes from the job that handled the export: only these two files pass, and the two catalog values
+      # used in the commit message and title must have their usual shape.
+      - name: Check the files and put them in place
+        run: |
+          cd "$RUNNER_TEMP/handoff"
+          bad="$(find . -mindepth 1 \
+            ! \( -type f -path ./regency.json -size -20M \) \
+            ! \( -type f -path ./changes.md -size -60k \))"
+          if [ -n "$bad" ]; then echo "::error::Unexpected files in the artifact"; printf '%q\n' "$bad"; exit 1; fi
+          node -e '
+            const c = JSON.parse(require("fs").readFileSync("regency.json", "utf8"));
+            if (!/^(\d{4}-\d{2}-\d{2})?$/.test(c.extracted) || !Number.isInteger(c.count))
+              throw new Error("unexpected extraction date or count");'
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p .export
+          cp "$RUNNER_TEMP/handoff/regency.json" packages/core/src/sellers/regency.json
+          cp "$RUNNER_TEMP/handoff/changes.md" .export/changes.md
 
       - name: Push a branch with the catalog and open a pull request
         env:

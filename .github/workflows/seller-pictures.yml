@@ -6,17 +6,17 @@ name: Seller pictures
 on:
   workflow_dispatch:
 
+# Two jobs (audit A-SEC-8, G-760): the one that downloads and converts the files can only read, and hands them over as
+# an artifact; the one that pushes checks every file's path and type before it commits them.
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   pictures:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # No token on disk while downloaded files are processed (audit A24-071): only the push step gets it.
+      # No token on disk while downloaded files are processed (audit A24-071).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -44,6 +44,59 @@ jobs:
           fi
 
       - run: node tools/sellers/regency-pictures.ts mark packages/core/src/sellers/regency.json public/sellers/regency
+
+      - name: Collect the new pictures and the catalog
+        run: |
+          mkdir -p handoff/pictures
+          cp packages/core/src/sellers/regency.json handoff/
+          git ls-files --others --modified -z public/sellers/regency | xargs -0 -r cp -t handoff/pictures
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: seller-pictures
+          path: handoff
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  publish:
+    needs: pictures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: seller-pictures
+          path: ${{ runner.temp }}/handoff
+
+      # The artifact comes from the job that handled the downloads: only the catalog and pictures pass, by name and bytes.
+      - name: Check the files and put them in place
+        run: |
+          cd "$RUNNER_TEMP/handoff"
+          bad="$(find . -mindepth 1 \
+            ! \( -type d -path ./pictures \) \
+            ! \( -type f -path ./regency.json -size -20M \) \
+            ! \( -type f -size -5M -regex '\./pictures/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.\(jpg\|jpeg\|png\|webp\)' \))"
+          if [ -n "$bad" ]; then echo "::error::Unexpected files in the artifact"; printf '%q\n' "$bad"; exit 1; fi
+          node -e '
+            const fs = require("fs");
+            JSON.parse(fs.readFileSync("regency.json", "utf8"));
+            for (const f of fs.existsSync("pictures") ? fs.readdirSync("pictures") : []) {
+              const b = fs.readFileSync("pictures/" + f);
+              const hex = b.subarray(0, 8).toString("hex");
+              const webp = b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP";
+              if (!hex.startsWith("ffd8ff") && hex !== "89504e470d0a1a0a" && !webp) throw new Error("not a picture: " + f);
+            }'
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p public/sellers/regency
+          cp "$RUNNER_TEMP/handoff/regency.json" packages/core/src/sellers/regency.json
+          if [ -d "$RUNNER_TEMP/handoff/pictures" ]; then cp "$RUNNER_TEMP"/handoff/pictures/* public/sellers/regency/; fi
 
       # GitHub Actions may not be allowed to open pull requests here: the branch is pushed either way.
       - name: Push a branch with the pictures and open a pull request

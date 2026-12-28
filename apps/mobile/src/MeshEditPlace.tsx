@@ -19,7 +19,6 @@ import {
   PerspectiveCamera,
   type Object3D,
 } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { decodeRow } from '@furniture-builder/core/backup';
 import { isNeutral, parseEdit, type EditField } from '@furniture-builder/core/meshEdit';
 import { checkGltf, MODEL_LIMITS } from '@furniture-builder/core/model3d';
@@ -32,12 +31,12 @@ import {
   goneOf,
   nodesOf,
   positionOf,
-  previewGlb,
   readGltf,
   writeGlb,
   type Gltf,
   type Op,
 } from './glbEdit';
+import { loadGltf, sceneTextures } from './modelTextures';
 import { saveFile } from './saveFile';
 import { cameraAt, FOV, HOME, orbitBy, zoomBy, type Orbit, type Sphere } from './scene3d';
 import { themed } from './theme';
@@ -212,6 +211,7 @@ function dispose(scene: Object3D) {
     o.geometry.dispose();
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
   });
+  sceneTextures(scene).forEach((x) => x.dispose());
 }
 
 function Editor({ model, onClose }: { model: Model; onClose: () => void }) {
@@ -251,9 +251,7 @@ function Editor({ model, onClose }: { model: Model; onClose: () => void }) {
   useEffect(() => {
     let live = true;
     let loaded: Object3D | undefined;
-    const bytes = previewGlb(made);
-    new GLTFLoader()
-      .parseAsync(bytes.buffer as ArrayBuffer, '')
+    loadGltf(made)
       .then((g) => {
         loaded = g.scene;
         if (!live) return dispose(g.scene);

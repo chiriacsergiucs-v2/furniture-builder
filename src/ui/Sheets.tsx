@@ -8,10 +8,13 @@ import {
   withProjectLeftovers,
 } from '@furniture-builder/core/project';
 import type { Leftover, Material } from '@furniture-builder/core/types';
+import { boughtRows } from '@furniture-builder/core/cutlist';
 import { t, tr } from '@furniture-builder/i18n';
 import type { NestJob, NestResult, SheetLayout } from '@furniture-builder/nesting';
 import { useDesign } from '../store/designStore';
 import { useNesting } from './useNesting';
+import { useBought } from './useBought';
+import { BoughtList } from './BoughtList';
 import { useView } from '../store/useView';
 import { InfoTip, MmField, Select } from './controls';
 import { Icon } from './icons';
@@ -23,8 +26,11 @@ const REASON: Record<string, string> = {
 };
 
 export function Sheets() {
-  const n = useNesting(true);
   const view = useView();
+  const project = useDesign((s) => s.project);
+  const { bought, ready, failed } = useBought(view.mode === 'project' ? project : null);
+  // Bought run parts take no sheet, as in the shopping list; they are named under the sheets to buy (G-759).
+  const n = useNesting(true, bought);
   const setHighlight = useDesign((s) => s.setHighlight);
   if (n.blocked)
     return (
@@ -35,7 +41,7 @@ export function Sheets() {
         </span>
       </p>
     );
-  if (n.status === 'idle' || n.status === 'running')
+  if (!ready || n.status === 'idle' || n.status === 'running')
     return <p className="loading">{t('Laying out sheets…')}</p>;
   if (n.status === 'error')
     return (
@@ -56,7 +62,9 @@ export function Sheets() {
           )}
         </InfoTip>
       </p>
+      {failed && <p className="hint warn">{t('Seller products could not be loaded.')}</p>}
       <BuyList results={n.results} jobs={n.jobs} />
+      <BoughtList rows={boughtRows(view.cutRows, bought).filter((r) => !r.solid)} />
       {n.results.map((r, i) => {
         const m = matOf(r.materialId);
         return (

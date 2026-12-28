@@ -13,6 +13,12 @@ export const ru_material = {
     'Сколько из этих {n} деталей у вас есть? 0 снимает отметку.',
   'Enter a whole number from 0 to {n}.': 'Введите целое число от 0 до {n}.',
   '{n} owned, not cut.': '{n} уже есть, не пилятся.',
+  'bought, not cut': 'покупается, не пилится',
+  '{n} of {total} bought, not cut': '{n} из {total} покупается, не пилится',
+  'Bought, not cut': 'Покупается, не пилится',
+  '{n} × {parts}, {l} × {w} × {t} mm, {board}': '{n} × {parts}, {l} × {w} × {t} мм, {board}',
+  'Regency order: {n|# part is|# parts are} bought, not cut; marked in the name column.':
+    'Заказ Regency: {n|# деталь покупается|# детали покупаются|# деталей покупаются}, не пилить; отмечено в столбце названия.',
   '{n} × {parts}, {size}, {board}': '{n} × {parts}, {size}, {board}',
   '{n|# part marked as owned matches|# parts marked as owned match} nothing now: {size}':
     '{n|# деталь, отмеченная как имеющаяся, ничему не соответствует|# детали, отмеченные как имеющиеся, ничему не соответствуют|# деталей, отмеченных как имеющиеся, ничему не соответствуют}: {size}',

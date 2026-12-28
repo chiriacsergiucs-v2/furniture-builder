@@ -7,8 +7,9 @@ import {
   runPricedKeys,
 } from '@furniture-builder/core/prices';
 import { productIndex, sellerPriceLookup } from '@furniture-builder/core/sellers';
-import { pricedRunPanels } from '@furniture-builder/core/shopping';
+import { boughtRunPanels, pricedRunPanels } from '@furniture-builder/core/shopping';
 import {
+  regencyBought,
   regencyOrderXlsx,
   regencySolidLeftOut,
   regencyUncarried,
@@ -52,7 +53,16 @@ export default function PrintScreen({ design }: PlaceProps) {
   useAnnounce(message);
   const needsCats = needsCatalogs(data);
   const { cats, retry } = useSellerCatalogs(needsCats);
-  const disabled = busy || !print.ready || data.blocked;
+  const seller = useMemo(
+    () => (cats && cats !== 'error' ? sellerPriceLookup(productIndex(cats)) : undefined),
+    [cats],
+  );
+  // Run parts bought as their product are marked in every cut output, not cut (G-759).
+  const bought = useMemo(
+    () => boughtRunPanels(data.runParts, data.runProducts, seller),
+    [data, seller],
+  );
+  const disabled = busy || !print.ready || data.blocked || (!!data.runProducts && cats === null);
 
   const run = async (action: () => Promise<string>, failed: string) => {
     setBusy(true);
@@ -67,21 +77,20 @@ export default function PrintScreen({ design }: PlaceProps) {
   };
   const printSheet = () =>
     run(async () => {
-      const jobs = data.jobs();
-      const html = printSheetHtml(data, jobs, await nestAll(jobs));
+      const jobs = data.jobs(bought);
+      const html = printSheetHtml(data, jobs, await nestAll(jobs), new Date(), bought);
       if (html) await printHtml(html);
       return '';
     }, t('The cutting sheet could not be printed.'));
   const shareCsv = () =>
     run(async () => {
-      const csv = partsCsv(data);
+      const csv = partsCsv(data, bought);
       if (!csv || (await shareText(csv.name, csv.text))) return '';
       return t('This phone cannot share files.');
     }, t('The parts CSV could not be shared.'));
 
   const printClient = () =>
     run(async () => {
-      const seller = cats && cats !== 'error' ? sellerPriceLookup(productIndex(cats)) : undefined;
       // Run parts priced by their product leave their board's line, as in the shopping list (ADR-206).
       const priced = runPricedKeys(data.runProducts, seller);
       const jobs = data.jobs(pricedRunPanels(data.runParts, data.runProducts, priced));
@@ -103,7 +112,7 @@ export default function PrintScreen({ design }: PlaceProps) {
       if (data.blocked) return '';
       const sent = await shareFile(
         `${fileName(data.title)}-regency.xlsx`,
-        regencyOrderXlsx(data.cutRows, data.project ? pieceNamesOf(data) : undefined),
+        regencyOrderXlsx(data.cutRows, data.project ? pieceNamesOf(data) : undefined, bought),
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'org.openxmlformats.spreadsheetml.sheet',
       );
@@ -111,7 +120,7 @@ export default function PrintScreen({ design }: PlaceProps) {
     }, t('The Regency order could not be shared.'));
   const sharePack = () =>
     run(async () => {
-      const pack = projectPack(data, phone.exportRows().items);
+      const pack = projectPack(data, phone.exportRows().items, new Date(), bought);
       if (!pack) return '';
       const sent = await shareFile(pack.name, pack.bytes, 'application/zip', 'public.zip-archive');
       return sent ? '' : t('This phone cannot share files.');
@@ -156,6 +165,7 @@ export default function PrintScreen({ design }: PlaceProps) {
       'text/x-python',
       'public.python-script',
     ]);
+  const boughtInOrder = regencyBought(data.cutRows, bought);
   const noRegencyCode = regencyUnmapped(data.cutRows);
   const notCarried = regencyUncarried(data.cutRows);
   const solidLeftOut = regencySolidLeftOut(data.cutRows);
@@ -195,6 +205,16 @@ export default function PrintScreen({ design }: PlaceProps) {
         onPress={() => void printAssembly()}
       />
       <Button label={t('Regency order')} disabled={disabled} onPress={() => void shareRegency()} />
+      {!data.blocked && boughtInOrder > 0 && (
+        <Text style={styles.note}>
+          {t(
+            'Regency order: {n|# part is|# parts are} bought, not cut; marked in the name column.',
+            {
+              n: boughtInOrder,
+            },
+          )}
+        </Text>
+      )}
       {!data.blocked && noRegencyCode > 0 && (
         <Text style={styles.note}>
           {t(

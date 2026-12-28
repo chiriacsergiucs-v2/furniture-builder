@@ -333,3 +333,48 @@ do $$ begin
 end $$;
 reset role;
 select 'ALL SERVER CHECKS PASSED' as result;
+
+-- 10. A failed assistant call gives its unit back, to the account and the project, never below zero (G-732).
+reset role;
+insert into auth.users values ('00000000-0000-0000-0000-0000000000f2', 'f2@example.com');
+update public.assistant_budget set daily_cap = 500;
+do $$
+declare
+  u constant uuid := '00000000-0000-0000-0000-0000000000f2';
+  before_day integer := coalesce((select count from public.assistant_days where day = current_date), 0);
+begin
+  perform public.assistant_take(u, 5);
+  perform public.assistant_give(u, now() - interval '1 day');
+  if (select count from public.assistant_usage where user_id = u and day = current_date) <> 1 then
+    raise exception 'yesterday''s take was given back';
+  end if;
+  perform public.assistant_give(u, now());
+  perform public.assistant_give(u, now());
+  if (select count from public.assistant_usage where user_id = u and day = current_date) <> 0 then
+    raise exception 'account allowance wrong';
+  end if;
+  if (select count from public.assistant_days where day = current_date) <> before_day then
+    raise exception 'project budget wrong';
+  end if;
+end $$;
+set role authenticated;
+select pg_temp.expect_error($q$select public.assistant_give('00000000-0000-0000-0000-0000000000f2', now())$q$, '42501');
+
+-- 11. A project-wide daily limit on picture requests across all links (G-757).
+reset role;
+insert into auth.users values ('00000000-0000-0000-0000-0000000000f3', 'f3@example.com');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000f3');
+insert into t_ids select 'budget-item', (public.save_record(null, 'design', 'budget', '{}', 3, null)).id;
+select public.create_share((select id from t_ids where k = 'budget-item'), 'budget-link-00000000001');
+reset role;
+update public.share_picture_budget
+  set daily_cap = coalesce((select count from public.share_picture_days where day = current_date), 0) + 1;
+set role anon;
+select pg_temp.as_user(null);
+select count(*) from public.open_share_pictures('budget-link-00000000001');
+select pg_temp.expect_error($q$select * from public.open_share_pictures('budget-link-00000000001')$q$, '53400');
+select pg_temp.expect_error('select * from public.share_picture_days', '42501');
+select pg_temp.expect_error('select * from public.share_picture_budget', '42501');
+reset role;
+update public.share_picture_budget set daily_cap = 200;

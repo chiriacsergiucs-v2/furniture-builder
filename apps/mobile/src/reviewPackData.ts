@@ -90,6 +90,7 @@ export function projectPack(
   data: OutputData,
   items: BackupItem[],
   now = new Date(),
+  bought?: ReadonlySet<string>,
 ): { name: string; bytes: Uint8Array } | null {
   const { project } = data;
   if (!project || data.blocked) return null;
@@ -100,6 +101,7 @@ export function projectPack(
     projectJson(project, items, true),
     base,
     now.toLocaleDateString(PRINT_DATE_LOCALE[getPrintLang()]),
+    bought,
   );
   return { name: `${base}-${pt('de-verificat')}.zip`, bytes: reviewPackZip(files, now) };
 }

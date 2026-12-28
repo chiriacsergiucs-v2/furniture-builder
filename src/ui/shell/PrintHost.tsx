@@ -10,14 +10,15 @@ export function PrintHost() {
   const printing = useUi((s) => s.printing);
   const printMode = useUi((s) => s.printMode);
   const setPrinting = useUi((s) => s.setPrinting);
-  // The client sheet says when its prices and sheet layout are in (audit P1-12).
-  const [clientReady, setClientReady] = useState(false);
-  const onClientReady = useCallback(() => setClientReady(true), []);
-  const waiting = printMode === 'client' && !clientReady;
+  // The client sheet says when its prices and sheet layout are in (audit P1-12), the cutting sheet when it knows which
+  // run parts are bought (G-759).
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const waiting = printMode !== 'assembly' && !ready;
   useEffect(() => {
     if (!printing || waiting) return;
     const done = () => {
-      setClientReady(false);
+      setReady(false);
       setPrinting(false);
     };
     const own = platform().printPage;
@@ -46,8 +47,8 @@ export function PrintHost() {
   return printMode === 'assembly' ? (
     <PrintAssembly />
   ) : printMode === 'client' ? (
-    <PrintClient onReady={onClientReady} />
+    <PrintClient onReady={onReady} />
   ) : (
-    <PrintSheet />
+    <PrintSheet onReady={onReady} />
   );
 }

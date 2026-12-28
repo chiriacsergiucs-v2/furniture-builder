@@ -1,6 +1,12 @@
 import { printPieceName, printPieceNames } from '@furniture-builder/core/catalog/printName';
-import { useMemo } from 'react';
-import { areaM2, bandMetersFromRows, hasPinNote } from '@furniture-builder/core/cutlist';
+import { useEffect, useMemo } from 'react';
+import {
+  areaM2,
+  bandMetersFromRows,
+  boughtRows,
+  hasPinNote,
+} from '@furniture-builder/core/cutlist';
+import { withoutRunParts } from '@furniture-builder/core/shopping';
 import { sheetOf } from '@furniture-builder/core/design';
 import { nest } from '@furniture-builder/core/nesting';
 import { t } from '@furniture-builder/i18n';
@@ -15,6 +21,8 @@ import { warningText } from '@furniture-builder/core/ro';
 import {
   boardBandGuideRo,
   boardBandRo,
+  boughtLineRo,
+  boughtNameRo,
   drillingRo,
   pinWarningRo,
   hardwareRo,
@@ -25,13 +33,14 @@ import { useDesign } from '../store/designStore';
 import { Elevation } from './Elevation';
 import { SheetSvg } from './Sheets';
 import { useView } from '../store/useView';
+import { useBought } from './useBought';
 import { OVERLAP, PAGE, profileTemplates } from '@furniture-builder/core/template';
 
 /**
  * Printable cutting sheet for the panel shop, A4 portrait (ADR-020), in the print language (ADR-157). Rendered only while printing;
  * everything comes from the model and the cut list — no geometry is computed here.
  */
-export function PrintSheet() {
+export function PrintSheet({ onReady }: { onReady?: () => void }) {
   const view = useView();
   const project = useDesign((s) => s.project);
   // A project's parts name each piece as the pieces table and the CSV do (ADR-212, ADR-260).
@@ -45,10 +54,17 @@ export function PrintSheet() {
   const rows = view.cutRows;
   const bands = useMemo(() => bandMetersFromRows(rows), [rows]);
   const hw = view.hardware;
+  // Bought run parts are marked in the parts list and take no sheet (G-759).
+  const { bought, ready } = useBought(view.mode === 'project' ? project : null);
+  useEffect(() => {
+    if (ready) onReady?.();
+  }, [ready, onReady]);
   const layouts = useMemo(() => {
-    const jobs = view.jobs();
-    return { jobs, rows, results: jobs.map((j) => nest(j)) };
-  }, [view, rows]);
+    const toCut = withoutRunParts(rows, bought);
+    const jobs = view.jobs(toCut);
+    return { jobs, rows: toCut, results: jobs.map((j) => nest(j)) };
+  }, [view, rows, bought]);
+  const left = boughtRows(rows, bought);
   const b = view.model.bounds;
   const byMat = [...new Set(rows.map((r) => r.materialId))];
   const warnings = view.diagnostics.filter((d) => d.severity === 'warning');
@@ -143,8 +159,12 @@ export function PrintSheet() {
                 {list.map((r) => (
                   <tr key={r.panelIds[0]}>
                     <td>
-                      {[...new Set(r.labels.map((l) => printedPartLabel(l, pieceNames)))].join(
-                        ', ',
+                      {boughtNameRo(
+                        [...new Set(r.labels.map((l) => printedPartLabel(l, pieceNames)))].join(
+                          ', ',
+                        ),
+                        r,
+                        bought,
                       )}
                     </td>
                     <td className="n">{r.thickness}</td>
@@ -304,6 +324,16 @@ export function PrintSheet() {
             'Așezare euristică pentru tăieturi cap la cap; nu garantează numărul minim de plăci.',
           )}
         </p>
+        {left.length > 0 && (
+          <>
+            <h3>{pt('Cumpărate, nu se debitează')}</h3>
+            <ul className="pr-warn">
+              {left.map((r) => (
+                <li key={r.panelIds[0]}>{boughtLineRo(r, pieceNames)}</li>
+              ))}
+            </ul>
+          </>
+        )}
         <table className="pr-table">
           <thead>
             <tr>

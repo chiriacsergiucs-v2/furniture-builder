@@ -8,7 +8,9 @@ import {
   type NestResult,
   type SheetLayout,
 } from '@furniture-builder/core/nesting';
+import type { CutRow } from '@furniture-builder/core/cutlist';
 import type { Material } from '@furniture-builder/core/types';
+import { BoughtList } from './BoughtList';
 import { clipLabel, fitText, sheetInput, textOnColor, unplacedOf } from './sheetLayouts';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
@@ -67,6 +69,8 @@ export function Sheets(props: {
   input: Input | undefined;
   materials: Material[];
   header: ReactElement;
+  /** Bought run parts, left out of `input` and named under the sheets to buy (G-759). */
+  notCut?: CutRow[];
 }) {
   const { input, materials } = props;
   const { colours, styles } = useTheme();
@@ -109,6 +113,7 @@ export function Sheets(props: {
             </Text>
           </View>
           <BuyList jobs={input.jobs} results={done.results} />
+          <BoughtList rows={(props.notCut ?? []).filter((r) => !r.solid)} />
           {done.results.map((r, i) => (
             <Board
               key={r.materialId}

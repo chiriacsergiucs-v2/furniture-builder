@@ -8,12 +8,15 @@ import {
   type Project,
 } from '@furniture-builder/core/projectDoc';
 import type { Leftover } from '@furniture-builder/core/types';
+import { boughtRows } from '@furniture-builder/core/cutlist';
+import { withoutRunParts } from '@furniture-builder/core/shopping';
 import { StyleSheet, Text, View } from 'react-native';
 import { phone } from './device';
 import { Diagnostics } from './Diagnostics';
 import { LeftoverEditor, type LeftoverChange } from './LeftoverEditor';
 import { designLeftovers, moveLeftovers, projectLeftovers } from './leftovers';
 import { outputData } from './outputData';
+import { useBought } from './useBought';
 import type { PlaceProps } from './places';
 import type { Change } from './projectEdit';
 import { Sheets } from './Sheets';
@@ -26,9 +29,14 @@ export default function SheetsScreen({ design, update, reload }: PlaceProps) {
   const picker = useSubject(design);
   const [fasteners] = useState(() => readPriceRows(phone.priceRows()).fasteners);
   const data = useMemo(() => outputData(picker.subject, fasteners), [picker.subject, fasteners]);
+  // Bought run parts take no sheet; they are named under the sheets to buy (G-759).
+  const { bought, ready } = useBought(data);
   const input = useMemo(
-    () => (data.blocked ? undefined : { jobs: data.jobs(), rows: data.cutRows }),
-    [data],
+    () =>
+      data.blocked || !ready
+        ? undefined
+        : { jobs: data.jobs(bought), rows: withoutRunParts(data.cutRows, bought) },
+    [data, bought, ready],
   );
   const { project } = data;
   const laidOut = new Set(input?.jobs.map((j) => j.materialId));
@@ -71,6 +79,7 @@ export default function SheetsScreen({ design, update, reload }: PlaceProps) {
     <Sheets
       input={input}
       materials={data.materials}
+      notCut={boughtRows(data.cutRows, bought)}
       header={
         <View style={styles.top}>
           <SubjectPicker picker={picker} />

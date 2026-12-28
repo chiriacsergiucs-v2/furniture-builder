@@ -16,7 +16,14 @@ import {
   type FastenerCount,
 } from './fasteners';
 import { printBoardName, printCsvSep, pt, type PrintKey } from '@furniture-builder/i18n/print';
-import { csvCell, formatMoney, type UnitPer, type UnitPrice } from './prices';
+import {
+  csvCell,
+  formatMoney,
+  runPricedKeys,
+  type SellerLookup,
+  type UnitPer,
+  type UnitPrice,
+} from './prices';
 import { materialKey } from './projectModel';
 import { runPartKey } from './projectWorktops';
 import type { ShopLine, ShopSection, ShopUnit } from './shopping-types';
@@ -66,6 +73,13 @@ export function pricedRunPanels(
       .map((rp) => `run:${rp.id}`),
   );
 }
+
+/** `pricedRunPanels` from the seller prices: the panel ids the cut outputs mark as bought (G-759). */
+export const boughtRunPanels = (
+  runParts: readonly RunPart[] | undefined,
+  runProducts: Record<string, HardwareProduct> | undefined,
+  seller: SellerLookup | undefined,
+): Set<string> => pricedRunPanels(runParts, runProducts, runPricedKeys(runProducts, seller));
 
 export const NOT_COUNTED = t(
   'Screws, dowels and cams are counted only as joints, as guidance; the fastener is yours (Settings › Fasteners). Glue is not counted.',

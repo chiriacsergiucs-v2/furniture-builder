@@ -99,6 +99,8 @@ export function reviewPackFiles(
   projectJson: string,
   base: string,
   date: string,
+  /** Panel ids of run parts bought as their product; marked in the parts list (G-759). */
+  bought?: ReadonlySet<string>,
 ): PackFile[] {
   return [
     {
@@ -111,6 +113,7 @@ export function reviewPackFiles(
       text: cutlistCsvRo(
         projectCutlist(project),
         printPieceNames(project.items.map((i) => i.design)),
+        bought,
       ),
       what: 'Parts list (CSV)',
     },
