@@ -20,13 +20,12 @@ import {
   type StepPart,
 } from '@furniture-builder/core/assembly';
 import type { FastenerChoice } from '@furniture-builder/core/fasteners';
-import { stepPictureSvg } from '@furniture-builder/core/snapshot';
 import type { AssemblyEdit } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState, type ReactElement } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { piecesOf, type Piece } from './assemblySheet';
+import { piecesOf, stepScene, type Piece } from './assemblySheet';
 import { Button } from './Button';
 import type { OutputData } from './outputData';
 import { confirm } from './projectFields';
@@ -81,6 +80,7 @@ export function AssemblyList(props: { data: OutputData; header: ReactElement; ch
         {pieces.map((p) => (
           <PieceSteps
             key={p.itemId ?? p.design.id}
+            data={data}
             piece={p}
             choices={data.fasteners.choices}
             change={change}
@@ -92,16 +92,18 @@ export function AssemblyList(props: { data: OutputData; header: ReactElement; ch
 }
 
 function PieceSteps({
+  data,
   piece,
   choices,
   change,
 }: {
+  data: OutputData;
   piece: Piece;
   choices: FastenerChoice[];
   change?: Change;
 }) {
   const styles = useStyles();
-  const { design, model, materials, itemId } = piece;
+  const { design, model, itemId } = piece;
   const steps = useMemo(() => assemblySteps(model, design.assembly), [model, design.assembly]);
   // The shown step by its id, so it stays the same step when the steps move (ADR-207).
   const [current, setCurrent] = useState<AssemblyStep['id']>();
@@ -109,8 +111,8 @@ function PieceSteps({
   const [width, setWidth] = useState(0);
   const shown = steps.find((s) => s.id === current);
   const picture = useMemo(
-    () => shown && stepPictureSvg(model, materials, new Set(stepLitIds(shown)), 480),
-    [model, materials, shown],
+    () => shown && stepScene(data, piece, stepLitIds(shown), 480),
+    [data, piece, shown],
   );
   const name = tr(design.name);
   const move = (s: AssemblyStep, dir: -1 | 1) => {

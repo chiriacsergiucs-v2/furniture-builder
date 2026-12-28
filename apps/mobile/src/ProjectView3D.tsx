@@ -42,7 +42,7 @@ import { MeasureMarks } from './measureMarks';
 import { wallDrop } from './planDrag';
 import { commit, editRoom, hangPiece, sendPiece, type Change as Edit } from './projectEdit';
 import { countPiece, setWallFinish } from './projectMedia';
-import { moveToLabel } from './ProjectPieces';
+import { moveToLabel } from './moveLabels';
 import {
   boxBoard,
   dropItem,

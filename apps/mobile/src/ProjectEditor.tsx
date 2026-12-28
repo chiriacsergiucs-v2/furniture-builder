@@ -1,7 +1,7 @@
 // One open project (ADR-326): its pieces, room, fill and cut list. Every change goes through `commit`, is saved at once
 // and can be undone while the project is open. The model is the shared one (ADR-004).
 import { t, tr } from '@furniture-builder/i18n';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { buildProjectModel } from '@furniture-builder/core/projectModel';
@@ -9,7 +9,9 @@ import { Button } from './Button';
 import { ProjectCutList } from './CutList';
 import { phone } from './device';
 import { leave } from './leaveGuard';
-import { addMix, type Change } from './projectEdit';
+import { addMix, setLinkAll, type Change } from './projectEdit';
+import { LINK_ALL_KEY } from './ProjectPieceActions';
+import { ProjectPieceEditor } from './ProjectPieceEditor';
 import { useProjectTheme } from './projectFields';
 import { RoomFill } from './ProjectFill';
 import { ProjectFront } from './ProjectFront';
@@ -49,6 +51,8 @@ export function ProjectEditor(props: {
   });
   useAnnounce(notice.lines.join(' '), notice);
   const model = useMemo(() => buildProjectModel(project), [project]);
+  const [editing, setEditing] = useState<{ id: string | undefined; kind: 'draw' | 'wizard' }>();
+  useEffect(() => setLinkAll(phone.setting(LINK_ALL_KEY) !== '1'), []);
   useEffect(() => noteModels(project), [project]);
 
   // The project as it was opened is kept as a version at its first change (ADR-123).
@@ -84,6 +88,7 @@ export function ProjectEditor(props: {
     save({ ...later, updatedAt: new Date().toISOString() }, [...past, project], rest);
   };
 
+  const closeEditor = useCallback(() => setEditing(undefined), []);
   const parts: [Part, string][] = [
     ['pieces', t('Pieces')],
     ['runs', t('Run parts')],
@@ -95,6 +100,29 @@ export function ProjectEditor(props: {
     ['render', t('Render a picture')],
     ['settings', t('Settings')],
   ];
+  if (editing)
+    return (
+      <View style={styles.fill}>
+        <View accessibilityLiveRegion="polite" style={styles.bar}>
+          {notice.lines.map((line, i) => (
+            <Text key={i} style={notice.error ? styles.error : styles.warning}>
+              {line}
+            </Text>
+          ))}
+        </View>
+        <ProjectPieceEditor
+          project={project}
+          id={editing.id}
+          kind={editing.kind}
+          change={change}
+          undo={undo}
+          redo={redo}
+          canUndo={past.length > 0}
+          canRedo={future.length > 0}
+          onClose={closeEditor}
+        />
+      </View>
+    );
   return (
     <View style={styles.fill}>
       <View style={styles.bar}>
@@ -156,7 +184,12 @@ export function ProjectEditor(props: {
           ) : part === 'settings' ? (
             <ProjectSettingsTab project={project} change={change} />
           ) : (
-            <ProjectPieces project={project} model={model} change={change} />
+            <ProjectPieces
+              project={project}
+              model={model}
+              change={change}
+              onEdit={(id, kind) => setEditing({ id, kind })}
+            />
           )}
         </ScrollView>
       )}

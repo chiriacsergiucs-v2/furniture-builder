@@ -2,6 +2,8 @@
 // undo and redo belong to the caller, so a saved piece, a template and a project piece use the same editor.
 import { buildModel } from '@furniture-builder/core/build';
 import { countSubject } from '@furniture-builder/core/counts';
+import { boxCentre } from '@furniture-builder/core/geometry';
+import { unlockKit } from '@furniture-builder/core/kit';
 import {
   findInProduct,
   parentOf as spaceParent,
@@ -10,6 +12,8 @@ import {
 import { limitZoom, zoomRect, type Zoom } from '@furniture-builder/core/drawingZoom';
 import { hasRearView, rearView } from '@furniture-builder/core/rearView';
 import {
+  drill,
+  drillIn,
   nextFocusLook,
   parentOf as levelUp,
   selectionBox,
@@ -21,6 +25,7 @@ import type { Design, SpaceOpening } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Keyboard,
   ScrollView,
   StyleSheet,
@@ -36,7 +41,8 @@ import { Diagnostics } from './Diagnostics';
 import { DividerButtons } from './Dividers';
 import { Drawing, drawingBase, type SizeTag } from './Drawing';
 import { dividersOf, moveDivider, setSize, type Edit } from './edit';
-import type { Editor } from './editorParts';
+import type { Editor, InProject } from './editorParts';
+import { checked } from './pieceSettings';
 import { QuickCounts } from './QuickCounts';
 import { SizeFields, type Problem } from './SizeFields';
 import { SpaceActions } from './SpaceActions';
@@ -71,6 +77,8 @@ export function DesignEditor(props: {
   canRedo: boolean;
   /** Given when the caller needs the selection too (Android back); else the editor keeps its own. */
   selection?: { value: Selection; set: (next: Selection) => void };
+  /** Set for a project piece. */
+  inProject?: InProject;
   /** Given when the caller shares "Show inside" with another view. */
   inside?: { value: boolean; set: (next: boolean) => void };
 }) {
@@ -90,6 +98,7 @@ export function DesignEditor(props: {
   const [look, setLook] = useState<FocusLook>('fade');
   const [zoomed, setZoom] = useState<Zoom | null>(null);
   const [pinned, setPinned] = useState<string>();
+  const [entered, setEntered] = useState<string>();
   const [view, setView] = useState(false);
   const [tree, setTree] = useState(false);
   const [pin, setPin] = useState<string>();
@@ -170,7 +179,30 @@ export function DesignEditor(props: {
       collected.current.push(text);
     },
     select: (id) => select(id),
+    inProject: props.inProject,
   };
+
+  /** The space entered for edits (ADR-270): taps stay inside it, and it ends when it is gone. */
+  const enteredId = entered !== undefined && exists(entered) ? entered : undefined;
+  /** A tap goes one level in per tap, as the web drawing does (ADR-314). */
+  const tapSpace = (leaf: string) => {
+    const box = model.spaces.find((s) => s.nodeId === leaf && s.view !== 'side')?.box;
+    if (!box) return select(leaf);
+    const at = boxCentre(box);
+    const x = Math.round(at.x);
+    const y = Math.round(at.y);
+    select(enteredId ? drillIn(model, x, y, selected, enteredId) : drill(model, x, y, selected));
+  };
+  const kitted = !!design.catalog?.kit;
+  const unlock = () =>
+    Alert.alert(
+      t('Unlock this kit? The piece becomes a normal design. You can undo this.'),
+      undefined,
+      [
+        { text: t('Cancel'), style: 'cancel' },
+        { text: t('Unlock'), onPress: () => run((d) => checked(d, unlockKit(d))) },
+      ],
+    );
 
   const move = (by: 1 | -1) => {
     const next = spaces[(at + by + spaces.length) % spaces.length];
@@ -239,17 +271,17 @@ export function DesignEditor(props: {
             inside={inside.value}
             frame={frame}
             selected={typeof selected === 'string' ? selected : undefined}
-            keep={selectionBox(model, selected)}
+            keep={selectionBox(model, enteredId ?? selected)}
             look={look}
             pinned={pinnedId ? selectionBox(model, pinnedId) : undefined}
             partAxis={parent?.kind === 'split' && shown === selected ? parent.axis : undefined}
             zoom={zoom}
             onZoom={setZoom}
             base={base}
-            dividers={dividers}
+            dividers={kitted ? [] : dividers}
             label={(s) => spaceLabel(design, s)}
             words={words}
-            onSelect={select}
+            onSelect={tapSpace}
             onSize={size}
             onPin={setPin}
             onDrop={(from, to) => run((d) => moveDivider(d, from, to))}
@@ -283,6 +315,27 @@ export function DesignEditor(props: {
             </View>
           </View>
         )}
+        {kitted && (
+          <View style={styles.callout}>
+            <Text accessibilityRole="header" style={styles.headingText}>
+              {t('Kit: {name}', { name: tr(design.catalog?.origin?.productName ?? design.name) })}
+            </Text>
+            <Text style={styles.size}>
+              {t('Size and boards can be changed. Unlock all edits to change the rest.')}
+            </Text>
+            <Button label={t('Unlock all edits')} onPress={unlock} />
+          </View>
+        )}
+        {enteredId && (
+          <View style={styles.row}>
+            <Text accessibilityLiveRegion="polite" style={styles.size}>
+              {t('Editing inside: {name}', {
+                name: nameOfSpace(design.product, enteredId) ?? '',
+              })}
+            </Text>
+            <Button label={t('Exit')} onPress={() => setEntered(undefined)} />
+          </View>
+        )}
         <Diagnostics model={built} />
         {notes.map((line, i) => (
           <Text key={i} accessibilityLiveRegion="polite" style={styles.warning}>
@@ -313,7 +366,10 @@ export function DesignEditor(props: {
             <Button label="›" name={t('Next space')} onPress={() => move(1)} />
           </View>
         )}
-        {typeof shown === 'string' && (
+        {!kitted && found?.space.kind === 'split' && enteredId !== found.space.id && (
+          <Button label={t('Edit inside this space')} onPress={() => setEntered(found.space.id)} />
+        )}
+        {!kitted && typeof shown === 'string' && (
           <SpaceActions
             key={shown}
             edit={edit}
@@ -322,8 +378,8 @@ export function DesignEditor(props: {
             focusSize={focus?.key === 'part' ? focus.n : undefined}
           />
         )}
-        {shown === null && <WholeActions edit={edit} onSelect={(id) => select(id)} />}
-        <DividerButtons dividers={dividers} run={run} />
+        {!kitted && shown === null && <WholeActions edit={edit} onSelect={(id) => select(id)} />}
+        {!kitted && <DividerButtons dividers={dividers} run={run} />}
         <View style={styles.row}>
           {shown !== undefined && shown !== null && (
             <Button

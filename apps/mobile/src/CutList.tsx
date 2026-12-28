@@ -57,9 +57,9 @@ function spoken(row: CutRow): string {
 
 type Apply = (edit: SellerEdit) => void;
 
-export function CutList({ design }: { design: Design }) {
+export function CutList({ design, apply }: { design: Design; apply?: Apply }) {
   const subject = useMemo<Subject>(() => ({ kind: 'piece', design }), [design]);
-  return <PartsLists subject={subject} />;
+  return <PartsLists subject={subject} apply={apply} />;
 }
 
 /** A project's combined lists, as the web app's: parts already owned are not cut. */

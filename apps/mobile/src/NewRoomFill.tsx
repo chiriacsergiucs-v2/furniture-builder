@@ -1,6 +1,7 @@
 // Fill the room (ADR-173) without a project: a room from a ready shape, then the shared fill's mixes; the chosen one
 // becomes a new project.
 import type { Project } from '@furniture-builder/core/projectDoc';
+import { buildProjectModel } from '@furniture-builder/core/projectModel';
 import {
   checkRoomSizes,
   DEFAULT_ROOM_HEIGHT,
@@ -10,10 +11,12 @@ import {
   type ShapeSizes,
 } from '@furniture-builder/core/room';
 import { t } from '@furniture-builder/i18n';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Button } from './Button';
+import { leave } from './leaveGuard';
 import { createProject } from './projectEdit';
+import { ProjectRoom } from './ProjectRoom';
 import { Choice, Field, useProjectTheme } from './projectFields';
 import { RoomFill } from './ProjectFill';
 
@@ -33,7 +36,33 @@ export function NewRoomFill({ onUse }: { onUse: (project: Project) => void }) {
   });
   const [made, setMade] = useState<Project>();
   const [problems, setProblems] = useState<string[]>([]);
-  if (made) return <RoomFill project={made} onUse={onUse} />;
+  // The room editor comes first: walls, doors and windows are typed before the fill.
+  const [filling, setFilling] = useState(false);
+  const [refused, setRefused] = useState<string[]>([]);
+  const model = useMemo(() => made && buildProjectModel(made), [made]);
+  if (made && filling) return <RoomFill project={made} onUse={onUse} />;
+  if (made && model)
+    return (
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+        <Button label={t('Fill the room')} onPress={() => leave(() => setFilling(true))} />
+        {refused.map((m) => (
+          <Text key={m} accessibilityRole="alert" style={styles.error}>
+            {m}
+          </Text>
+        ))}
+        <ProjectRoom
+          project={made}
+          model={model}
+          change={(c) => {
+            setRefused(c.ok ? [] : c.errors);
+            // Held here until a mix is used: nothing is saved yet.
+            if (c.ok) setMade(c.project);
+            return c.ok;
+          }}
+        />
+        <Button label={t('Fill the room')} onPress={() => leave(() => setFilling(true))} />
+      </ScrollView>
+    );
 
   const make = () => {
     const s: ShapeSizes = {

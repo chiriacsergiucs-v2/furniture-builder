@@ -59,7 +59,8 @@ export function TvWalls({
   into,
 }: {
   walls: TvWallPreset[];
-  onCreate: (project: Project) => void;
+  /** Absent: the walls only join the open project. */
+  onCreate?: (project: Project) => void;
   /** The open project, when the walls can join it. */
   into?: { name: string; add: (template: ProjectTemplate) => void };
 }) {
@@ -80,11 +81,13 @@ export function TvWalls({
             {t('{n|# piece|# pieces}', { n: p.template.items.length })}
             {t(', {size} mm, TV area {tv} mm', { size, tv })}
           </Text>
-          <Button
-            label={t('Create project')}
-            name={t('Create project {name}', { name: tr(p.name) })}
-            onPress={() => onCreate(projectFromTemplate(p.template, tr(p.name)))}
-          />
+          {onCreate && (
+            <Button
+              label={t('Create project')}
+              name={t('Create project {name}', { name: tr(p.name) })}
+              onPress={() => onCreate(projectFromTemplate(p.template, tr(p.name)))}
+            />
+          )}
           {into && (
             <Button
               label={t('Add to “{name}”', { name: into.name })}

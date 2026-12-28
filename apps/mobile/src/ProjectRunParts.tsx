@@ -5,6 +5,9 @@ import { t, tr } from '@furniture-builder/i18n';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { newId } from '@furniture-builder/core/design';
+import { variableScope } from '@furniture-builder/core/variableCore';
+import { setRequestBinding } from '@furniture-builder/core/variables';
+import type { RequestTarget } from '@furniture-builder/core/projectDoc';
 import { projectBoards, roleBoard } from '@furniture-builder/core/finish';
 import {
   BAR_SPACINGS,
@@ -35,7 +38,9 @@ import type { Handle, Mm } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
 import { leave, useUnsaved } from './leaveGuard';
-import type { Change } from './projectEdit';
+import { ProfileDrawing } from './ProfileDrawing';
+import { commit, type Change } from './projectEdit';
+import { BindField } from './VariableList';
 import { Choice, confirm, Field, NumberField, SaveField, useProjectTheme } from './projectFields';
 import {
   removeHob,
@@ -157,6 +162,25 @@ function Part({ project, part, change }: Props & { part: RunPart }) {
   const edge = project.worktopEdges?.find((e) => e.key === key);
   const edgeKind = edge?.kind ?? 'square';
   const shaped = !!trim?.profile && profileValid(trim.profile);
+  const vars = project.variables ?? [];
+  const scope = variableScope(vars);
+  /** An overhang or a trim height follows a variable (ADR-209); a suggested worktop is asked for first. */
+  const bindField = (target: RequestTarget, label: string) => (
+    <BindField
+      label={label}
+      current={request?.bindings?.find((b) => b.target === target)?.expr}
+      vars={vars}
+      scope={scope}
+      onBind={(expr) => {
+        if (request)
+          change(commit(project, setRequestBinding(project, requestKey(request), target, expr)));
+        else if (expr !== null)
+          change(
+            setRunRequest(project, { ...worktop(), bindings: [{ target, expr: expr.trim() }] }),
+          );
+      }}
+    />
+  );
   return (
     <View style={styles.card}>
       <Text style={styles.name}>{name}</Text>
@@ -187,6 +211,8 @@ function Part({ project, part, change }: Props & { part: RunPart }) {
               );
             })}
           </View>
+          {bindField('front', t('Front overhang'))}
+          {bindField('side', t('Side overhang'))}
           <Choice<WorktopEdgeKind>
             of={name}
             label={t('Edge profile')}
@@ -238,6 +264,15 @@ function Part({ project, part, change }: Props & { part: RunPart }) {
               onSet={(height) => change(setRunRequest(project, { ...trim, height }))}
             />
           )}
+          {!shaped && bindField('height', t('Trim height'))}
+          <ProfileDrawing
+            points={trim.profile ?? []}
+            onChange={(points) => {
+              const { profile: _p, ...rest } = trim;
+              void _p;
+              change(setRunRequest(project, points.length ? { ...rest, profile: points } : rest));
+            }}
+          />
           <SaveField
             of={name}
             label={t('Profile points')}
@@ -664,6 +699,10 @@ function Ask({ project, model, change }: Props & { model: ProjectModel }) {
                     value={f.profile}
                     onChange={(v) => set({ profile: v })}
                     placeholder="0,0; 20,0; 20,45; 0,60"
+                  />
+                  <ProfileDrawing
+                    points={profile ?? []}
+                    onChange={(points) => set({ profile: profileText(points) })}
                   />
                   {!profile && (
                     <Text style={styles.error}>

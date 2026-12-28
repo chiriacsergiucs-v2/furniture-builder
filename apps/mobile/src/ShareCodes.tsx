@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { designCode, readCode } from './codes';
 import { phone } from './device';
 import { held, type ImportedDoc } from './importDoc';
+import { redrawn } from './redraw';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
@@ -31,7 +32,7 @@ export function ShareCodes(props: {
     const read = await readCode(text ?? '', held(phone));
     setBusy(false);
     if (!read.ok) return setError({ message: read.error });
-    if (!props.onImport(read))
+    if (!props.onImport(await redrawn(read)))
       return setError({ message: t('That file could not be saved on this device.') });
     close();
   };

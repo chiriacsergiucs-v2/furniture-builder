@@ -108,7 +108,14 @@ export function SpaceActions(props: {
       {space.kind === 'split' && (
         <SplitActions edit={edit} model={model} space={space} change={change} set={set} />
       )}
-      <FrontActions space={space} root={root} change={change} set={set} select={edit.select} />
+      <FrontActions
+        space={space}
+        root={root}
+        change={change}
+        set={set}
+        select={edit.select}
+        runHandle={edit.inProject?.runHandle}
+      />
       <Layouts space={space} change={change} />
     </View>
   );
