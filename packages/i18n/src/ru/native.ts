@@ -56,4 +56,8 @@ export const ru_native = {
   '“{name}” could not be restored: a piece with the same id is saved again.':
     'Не удалось восстановить «{name}»: изделие с таким же идентификатором уже снова сохранено.',
   'The language could not be saved on this phone.': 'Не удалось сохранить язык на этом телефоне.',
+  'Share code': 'Поделиться кодом',
+  'The code could not be shared.': 'Не удалось поделиться кодом.',
+  'That code holds a project, not a single piece. This app holds single pieces only.':
+    'В этом коде проект, а не отдельное изделие. Это приложение хранит только отдельные изделия.',
 };

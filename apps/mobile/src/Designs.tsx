@@ -1,5 +1,5 @@
 import { getLang, LANG_NAME, LANGS, t, tr, type Lang } from '@furniture-builder/i18n';
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { buildModel } from '@furniture-builder/core/build';
 import { templates } from '@furniture-builder/core/design';
@@ -135,6 +135,8 @@ export function Designs(props: {
   /** A backup is being imported. */
   importing: boolean;
   onImport: () => void;
+  /** Design codes: open one, share the open piece. */
+  codes: ReactNode;
   onRename: (design: Design, name: string) => void;
   onDelete: (design: Design) => void;
   onRestore: (item: Deleted) => void;
@@ -190,6 +192,7 @@ export function Designs(props: {
           onPress={props.onImport}
         />
       </View>
+      {props.codes}
       <Text accessibilityRole="header" style={styles.head}>
         {t('Start from')}
       </Text>

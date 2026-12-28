@@ -11,6 +11,7 @@ import {
 import type { Design } from '@furniture-builder/core/types';
 import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
+import { Sheets } from './Sheets';
 import { themed } from './theme';
 
 /** One row as one sentence, with units, for a screen reader. */
@@ -38,7 +39,7 @@ export function CutList({ design }: { design: Design }) {
   const total = rows.reduce((n, r) => n + r.quantity, 0);
   const blocked = model.diagnostics.some((d) => d.severity === 'error');
   const hardware = useMemo(() => hardwareSummary(model), [model]);
-  const [list, setList] = useState<'parts' | 'hardware'>('parts');
+  const [list, setList] = useState<'parts' | 'hardware' | 'sheets'>('parts');
   const top = (
     <View style={styles.notes}>
       <View style={styles.switch}>
@@ -48,6 +49,7 @@ export function CutList({ design }: { design: Design }) {
           on={list === 'hardware'}
           onPress={() => setList('hardware')}
         />
+        <Button label={t('Sheets')} on={list === 'sheets'} onPress={() => setList('sheets')} />
       </View>
       {blocked && (
         <Text accessibilityRole="alert" style={styles.blocked}>
@@ -60,6 +62,7 @@ export function CutList({ design }: { design: Design }) {
       )}
     </View>
   );
+  if (list === 'sheets') return <Sheets design={design} model={model} header={top} />;
   if (list === 'hardware')
     return (
       <FlatList

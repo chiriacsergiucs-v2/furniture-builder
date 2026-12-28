@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { templates } from '@furniture-builder/core/design';
+import { templates, upgradeDesign } from '@furniture-builder/core/design';
 import type { Design } from '@furniture-builder/core/types';
 import { CutList } from './CutList';
 import { Button } from './Button';
@@ -25,6 +25,7 @@ import { Drawing } from './Drawing';
 import { rename, type Edit } from './edit';
 import { planImport } from './importBackup';
 import { copyOf, type Deleted } from './library';
+import { ShareCodes } from './ShareCodes';
 import type { Problem } from './SizeFields';
 import { TabIcon } from './TabIcon';
 import { themed } from './theme';
@@ -166,6 +167,15 @@ export function App() {
         : [t('“{name}” could not be deleted from Recently deleted.', { name: tr(item.name) })],
     );
   };
+  /** A piece read from a design code: saved and opened. False: nothing was saved. */
+  const openImported = (next: Design) => {
+    if (!phone.add([next])) return false;
+    reload();
+    show(upgradeDesign(next), []);
+    setSelected(undefined);
+    setTab('drawing');
+    return true;
+  };
   const importBackup = async () => {
     if (importing.current) return;
     importing.current = true;
@@ -234,6 +244,7 @@ export function App() {
               current={design.id}
               importing={busy}
               onImport={() => void importBackup()}
+              codes={<ShareCodes design={design} onImport={openImported} />}
               onRename={renameDesign}
               onDelete={deleteDesign}
               onRestore={restoreDesign}
