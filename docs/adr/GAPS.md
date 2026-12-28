@@ -1290,11 +1290,11 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-612: Door swing check: handle depth, angled pieces and the diagonal corner door
+### G-612: Door swing check: handle depth and the diagonal corner door
 
 - Status: Open
 - Origin: G-011 remainder (N421), 2026-11-27
-- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); pieces at an angle and the diagonal corner door still use the stricter box. Two door swings use their arcs since N590.
+- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); the diagonal corner door still uses the stricter box. Angled pieces use their arcs since N650.
 - Request: Opening clearance for doors, drawers, flaps
 - Questions: Add a handle depth field to the handle schedule (ADR)?
 - Suggested pick: Add an optional user-entered handle depth (ADR)
@@ -1364,11 +1364,11 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Issue: A wall's thickness cannot be set or seen.
 - Fix: A new ADR for an optional per-wall thickness once the user gives the value.
 
-### G-630: Room from 3D model: scans with door or window openings, thick walls, instanced or skinned meshes are refused or ignored
+### G-630: Room from 3D model: scans with door or window openings, thick walls or skinned meshes are refused or ignored
 
 - Status: Open
 - Origin: N457, room GLB import, 2026-11-29
-- Missing: footprintFromSegments refuses a mid-height slice with a door gap or a branch (src/core/roomScan.ts); wall thickness is ignored (G-626); InstancedMesh, skinned and morph meshes are skipped in the vertex walk.
+- Missing: footprintFromSegments refuses a mid-height slice with a door gap or a branch (packages/core/src/roomScan.ts); wall thickness is ignored (G-626); skinned meshes are refused and morph targets ignored. Instanced meshes are read since N650.
 - Request: Add glb importer for the room
 - Questions: Slice at which height for rooms with doors: above the door head?
 - Suggested pick: Slice above door height only after the user gives it.
@@ -1497,21 +1497,17 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Medium
 - Note: 2026-12-26 (N642): the three layouts changed in CSS; not seen in a browser.
 
-- Note: 2026-12-26 (N642): the three layouts changed in CSS; not seen in a browser.
-
-### G-737: Dependency updates held back: Anthropic SDK 1.25.0, three 0.188, pathtracer 0.0.31
+### G-737: Dependency updates held back: three 0.188, pathtracer 0.0.31
 
 - Status: Open
 - Origin: Dependency update 2026-12-23 (N568)
-- Missing: @anthropic-ai/sdk stays 1.11.0 (app and function agree; 1.25.0 not tried). three 0.188 removes `examples/jsm/postprocessing/GTAOPass.js`, which `src/viewer/ViewerScene.tsx` imports for ambient occlusion (ADR-067): `pnpm build` fails on it (run 2026-12-23), so the upgrade needs a new AO pass. three-gpu-pathtracer 0.0.31 (peer three-mesh-bvh >=0.10.1) not tried. The supabase-js pin in the function now matches the app (2.121.0, N594)
+- Missing: three 0.188 removes `examples/jsm/postprocessing/GTAOPass.js`, which `src/viewer/ViewerScene.tsx` imports for ambient occlusion (ADR-067): `pnpm build` fails on it (run 2026-12-23), so the upgrade needs a new AO pass. three-gpu-pathtracer 0.0.31 (peer three-mesh-bvh >=0.10.1) not tried.
 - Request: Apply safe patch and minor updates
 - Questions: Replace GTAOPass with its TSL successor or keep a copy of the WebGL pass?
 - Suggested pick: Stay on three 0.187 until a change to the viewer is wanted
 - Work: Medium
 - Impact: Low
 - Necessity: Low
-- Note: 2026-12-26 (N642): the SDK is 1.25.0 (app and function); three 0.188 and pathtracer 0.0.31 stay.
-
 - Note: 2026-12-26 (N642): the SDK is 1.25.0 (app and function); three 0.188 and pathtracer 0.0.31 stay.
 
 ### G-742: Audit 2026-12-24: assistant key and workflow runs
@@ -1558,8 +1554,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium-high
 - Impact: Medium
 - Necessity: Medium
-- Note: 2026-12-26 (N642): hide and isolate boards and corner measuring built; unit tests only, not seen in a browser.
-
 - Note: 2026-12-26 (N642): hide and isolate boards and corner measuring built; unit tests only, not seen in a browser.
 
 ### G-746: Android app: a space inside a project's piece is not selected again after Android ended the app
@@ -1650,10 +1644,10 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Fix-and-clean run 2026-12-26, audit
-- Missing: Seller-picture workflow converts downloads in the job that pushes (A-SEC-8); every parts row is a tab stop (A-A11Y-13); repeated test helpers and a doubled file-handle type (A-DUP-3 to 6); CLAUDE.md says to read a file too large to read (A-DOC-14); deleting the piece held behind a template edit is not guarded
+- Missing: Seller-picture workflow converts downloads in the job that pushes (A-SEC-8); every parts row is a tab stop (A-A11Y-13); repeated test helpers and a doubled file-handle type (A-DUP-3 to 6); CLAUDE.md says to read a file too large to read (A-DOC-14); a comment in supabase/functions/assistant/prompt.ts still names src/core (changing it redeploys the function); the two-swing test in packages/core/src/clearance.ts has two paths
 - Request: Not a quote: found by the run's audit
 - Questions: Which of these are wanted?
-- Suggested pick: Guard the held piece first; the rest with the next change to those files
+- Suggested pick: With the next change to those files
 
 ### G-761: Native app: store publishing and release signing
 
@@ -1671,7 +1665,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-326 (N646)
-- Missing: 3D, nesting and share code proofs; import of the web backup; editing beyond size, contents, door, split and counts (no dragging of dividers, no delete or rename of a saved design)
+- Missing: 3D, nesting and share code proofs; import of projects, templates and other library items from a web backup; writing a backup .zip on the phone (ADR-326 point 5), so pieces made on the phone cannot leave it; dragging of dividers; nothing here has run on a device since N650
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
 - Suggested pick: Proofs next, then editing
@@ -1703,16 +1697,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-765: Native app has no language setting
-
-- Status: Open
-- Origin: ADR-326 UI audits 2026-12-27
-- Missing: The native app shows English only; no Russian switch
-- Request: UI and design audits (user 2026-12-27)
-- Questions: none
-- Suggested pick: Add the language setting with the next native slice
-- Work: Low-medium
-
 ### G-766: Regency warning shows on pieces that never use that supplier
 
 - Status: Open
@@ -1722,3 +1706,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Show it only when the Regency order is used?
 - Suggested pick: Keep until the user decides
 - Work: Low
+
+### G-767: Native app: advisories under react-native-svg
+
+- Status: Open
+- Origin: Repository pass 2026-12-28 audit
+- Missing: pnpm audit reports 9 advisories (2 high) under react-native-svg 15.16.0 > css-select > domutils and css-what; the app draws only Svg, Rect and Path
+- Request: Not a quote: found by the audit
+- Questions: Override to new majors, or wait for react-native-svg?
+- Suggested pick: Wait for react-native-svg
+- Work: Low
+- Impact: Low
+- Necessity: Low
