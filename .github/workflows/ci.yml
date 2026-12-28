@@ -25,10 +25,13 @@ jobs:
   ship-check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       skip: ${{ steps.docs.outputs.skip }}
       docs_only: ${{ steps.docs.outputs.docs_only }}
-      core_only: ${{ steps.docs.outputs.core_only }}
+      sql: ${{ steps.sql.outputs.sql }}
     steps:
       - id: msg
         env:
@@ -62,7 +65,7 @@ jobs:
           docs_only_path() {
             case "$1" in
               docs/adr/ADR-*.md | docs/adr/README.md | docs/adr/_template.md | docs/backlog.md | docs/retros/* | \
-                docs/product/* | docs/architecture.md | docs/ui-design.md | CLAUDE.md | .claude/*) return 0 ;;
+                docs/product/* | docs/claude-reference.md | docs/architecture.md | docs/ui-design.md | CLAUDE.md | .claude/*) return 0 ;;
               *) return 1 ;;
             esac
           }
@@ -80,23 +83,6 @@ jobs:
             if [ "$n" -gt 0 ] && [ "$n" -lt 300 ]; then echo true; else echo false; fi
           }
           # END docs-only matcher
-          # ADR-201 (G-368): a pull request whose every changed path is under packages/core/src/ or docs-only, with at least one
-          # under packages/core/src/, runs only the tests that import a changed file (`vitest --changed`). Deleted or renamed
-          # files, 300 or more files and an API error get the full run.
-          # BEGIN core-only matcher
-          core_only_list() {
-            local n=0 core=0 f
-            while IFS= read -r f; do
-              [ -n "$f" ] || continue
-              n=$((n + 1))
-              case "$f" in
-                packages/core/src/*) core=$((core + 1)) ;;
-                *) docs_only_path "$f" || { echo false; return; } ;;
-              esac
-            done
-            if [ "$core" -gt 0 ] && [ "$n" -lt 300 ]; then echo true; else echo false; fi
-          }
-          # END core-only matcher
           # A24-012: a "Ship ADR-" head skips the checks only when every changed path is a doc the ship step moves or
           # edits: the docs-only ones and docs/adr-done/ADR-*.md, deleted and renamed ones included.
           # BEGIN ship-only matcher
@@ -115,19 +101,42 @@ jobs:
           }
           # END ship-only matcher
           docs_only=false
-          core_only=false
           skip=false
           if [ "$EVENT" = pull_request ] &&
             files=$(gh api "repos/$REPO/compare/$BASE...$HEAD" --paginate --jq '.files[] |
               if .status == "removed" then "deleted:" + .filename
               else .filename, (.previous_filename // empty | "deleted:" + .) end'); then
             docs_only=$(printf '%s\n' "$files" | docs_only_list)
-            core_only=$(printf '%s\n' "$files" | core_only_list)
             if [ "$SHIP" = true ]; then skip=$(printf '%s\n' "$files" | ship_only_list); fi
           fi
           echo "docs_only=$docs_only" | tee -a "$GITHUB_OUTPUT"
-          echo "core_only=$core_only" | tee -a "$GITHUB_OUTPUT"
           echo "skip=$skip" | tee -a "$GITHUB_OUTPUT"
+
+      # User 2026-12-28 (N659, CI time): the SQL tests run only when the backend or CI changed. A push to main compares
+      # with the last main commit whose CI passed, so a failed SQL run is never skipped over. An API error runs them.
+      - id: sql
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          sql=true
+          base=$PR_BASE
+          head=$PR_HEAD
+          if [ "$EVENT" = push ]; then
+            head=$GITHUB_SHA
+            base=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty') || base=
+          fi
+          if [ -n "$base" ] && files=$(gh api "repos/$REPO/compare/$base...$head" \
+            --jq '.files[] | .filename, (.previous_filename // empty)') &&
+            [ "$(printf '%s\n' "$files" | wc -l)" -lt 300 ] &&
+            ! printf '%s\n' "$files" | grep -qE '^(supabase/|tools/supabase/|\.github/workflows/ci\.yml$)'; then
+            sql=false
+          fi
+          echo "sql=$sql" | tee -a "$GITHUB_OUTPUT"
 
   # User decision 2026-11-10: a ship pull request skips `checks`, so it still runs the docs check here; that check
   # also blocks the retired third-party agent tool's name from returning.
@@ -218,15 +227,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
-    env:
-      CORE_ONLY: ${{ needs.ship-check.outputs.core_only }}
+        # N659: a pull request runs only the tests its change reaches, in one job; main runs the whole suite.
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1]' || '[1, 2, 3]') }}
 
     steps:
-      # A core-only pull request (ADR-201) needs its base: the merge commit's first parent, two commits deep.
+      # A pull request needs its base: the merge commit's first parent, two commits deep.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: ${{ needs.ship-check.outputs.core_only == 'true' && 2 || 1 }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
@@ -234,26 +242,25 @@ jobs:
           cache: true
           require-lockfile: true
 
-      # Pushes to main and every other pull request run the whole suite. A core-only pull request runs the tests whose
-      # imports reach a changed file: `--changed` against the base (HEAD^1 of the merge commit), shard by shard.
-      - name: test (related to a core-only change)
-        if: env.CORE_ONLY == 'true'
-        run: pnpm test --changed "$(git rev-parse HEAD^1)" --passWithNoTests --shard=${{ matrix.shard }}/3
+      # N659 (replaces ADR-201's core-only rule): a pull request runs the tests whose imports reach a changed file.
+      - name: test (related to the change)
+        if: github.event_name == 'pull_request'
+        run: pnpm test --changed "$(git rev-parse HEAD^1)" --passWithNoTests
 
       # A24-015: the tests that read source files instead of importing them (layer, network and dead-code scans) are not
-      # found by `--changed`, so a core-only pull request also runs every test that reads files.
-      - name: test (source scans, core-only change)
-        if: env.CORE_ONLY == 'true'
+      # found by `--changed`, so a pull request also runs every test that reads files.
+      - name: test (source scans)
+        if: github.event_name == 'pull_request'
         run: |
           # BEGIN source-scan selection
           scans=$(grep -rlE 'readFileSync|readdirSync|helpers/sourceFiles|import\.meta\.glob|\?raw' \
             tests packages/*/tests --include='*.test.ts' --include='*.test.tsx' --exclude-dir=find-it)
           # END source-scan selection
           test -n "$scans"
-          pnpm test $scans --shard=${{ matrix.shard }}/3
+          pnpm test $scans
 
       - name: test
-        if: env.CORE_ONLY != 'true'
+        if: github.event_name != 'pull_request'
         run: pnpm test --shard=${{ matrix.shard }}/3
 
   # G-517: the hard id-collision check. The PreToolUse hook (scripts/id_collision_hook.py) warns only on a push made
@@ -272,9 +279,10 @@ jobs:
       - run: python3 -I scripts/id_collision_hook.py --ci
 
   # Type errors are caught by `pnpm typecheck` in `checks`, so the build here is `vite build` alone (ADR-197).
+  # N659: main only (and hand-started runs); the deploy waits on it.
   build:
     needs: ship-check
-    if: needs.ship-check.outputs.skip != 'true' && needs.ship-check.outputs.docs_only != 'true'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -308,7 +316,7 @@ jobs:
   # PostgreSQL; the runner image ships PostgreSQL under /usr/lib/postgresql.
   sql:
     needs: ship-check
-    if: needs.ship-check.outputs.skip != 'true' && needs.ship-check.outputs.docs_only != 'true'
+    if: needs.ship-check.outputs.sql == 'true' && needs.ship-check.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -333,8 +341,11 @@ jobs:
           SQL: ${{ needs.sql.result }}
           IDS: ${{ needs.id-check.result }}
           DOCS_ONLY: ${{ needs.ship-check.outputs.docs_only }}
+          SQL_NEEDED: ${{ needs.ship-check.outputs.sql }}
         run: |
           echo "ship-check=$SHIP_CHECK checks=$CHECKS test=$TEST build=$BUILD sql=$SQL ids=$IDS docs_only=$DOCS_ONLY"
           ok() { [ "$1" = success ] || { [ "$DOCS_ONLY" = true ] && [ "$1" = skipped ]; }; }
-          [ "$SHIP_CHECK" = success ] && [ "$CHECKS" = success ] && ok "$TEST" && ok "$BUILD" && ok "$SQL" &&
+          pr_skip() { [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$1" = skipped ]; }
+          [ "$SHIP_CHECK" = success ] && [ "$CHECKS" = success ] && ok "$TEST" && { ok "$BUILD" || pr_skip "$BUILD"; } &&
+            { ok "$SQL" || { [ "$SQL_NEEDED" = false ] && [ "$SQL" = skipped ]; }; } &&
             { [ "$IDS" = success ] || { [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$IDS" = skipped ]; }; }

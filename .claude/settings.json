@@ -27,22 +27,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/scripts/gaps_hook.py\"",
-            "timeout": 20
-          },
-          {
-            "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/scripts/reply_length_hook.py\"",
-            "timeout": 20
-          }
-        ]
-      }
     ]
   },
   "permissions": {
@@ -67,6 +51,6 @@
     }
   },
   "enabledPlugins": {
-    "design@knowledge-work-plugins": true
+    "design@knowledge-work-plugins": false
   }
 }
