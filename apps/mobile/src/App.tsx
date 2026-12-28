@@ -1,6 +1,6 @@
 // ADR-326: the native app's screens. Sizes and parts come from the shared model, never from this code.
 import { loadDictionary, setLang, t, tr, type Lang } from '@furniture-builder/i18n';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   KeyboardAvoidingView,
@@ -31,7 +31,10 @@ import { TabIcon } from './TabIcon';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
 
-const TABS = ['designs', 'drawing', 'cutlist'] as const;
+// Loaded when first shown (ADR-014).
+const View3D = lazy(() => import('./View3D'));
+
+const TABS = ['designs', 'drawing', 'cutlist', 'view3d'] as const;
 type Tab = (typeof TABS)[number];
 
 const fromTemplate = (id: string): Design =>
@@ -250,6 +253,7 @@ export function App() {
     designs: t('Pieces'),
     drawing: t('Drawing'),
     cutlist: t('Cut list'),
+    view3d: t('3D'),
   };
 
   return (
@@ -335,6 +339,11 @@ export function App() {
             />
           )}
           {tab === 'cutlist' && <CutList design={design} />}
+          {tab === 'view3d' && (
+            <Suspense>
+              <View3D design={design} inside={inside} onInside={() => setInside(!inside)} />
+            </Suspense>
+          )}
         </KeyboardAvoidingView>
         {/* Always mounted, so Android reads what appears in it. */}
         <View accessibilityLiveRegion="polite">
