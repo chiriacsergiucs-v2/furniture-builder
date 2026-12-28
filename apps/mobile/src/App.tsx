@@ -216,6 +216,8 @@ export function App() {
     setNotice([]);
     try {
       const backup = exportBackup(phone.exportRows());
+      // Reading the rows also writes pending edits, so the storage warning may be over.
+      reload();
       if (!backup.items) return setNotice([t('There is nothing to back up yet.')]);
       const name = await saveBackup(backup.name, backup.bytes);
       if (name !== null)

@@ -55,9 +55,10 @@ export function purgeDue(deletedAt: unknown, now: Date): boolean {
   const at = typeof deletedAt === 'string' ? Date.parse(deletedAt) : NaN;
   return Number.isFinite(at) && at < now.getTime() - RECENTLY_DELETED_DAYS * 24 * 60 * 60 * 1000;
 }
+export const BACKUP_PREFIX = 'furniture-builder-backup-';
 /** The name of a backup .zip saved on `now` (the UTC date). The web and the native app write the same one. */
 export const backupName = (now: Date): string =>
-  `furniture-builder-backup-${now.toISOString().slice(0, 10)}.zip`;
+  `${BACKUP_PREFIX}${now.toISOString().slice(0, 10)}.zip`;
 export const keyOf = (t: BackupTable): KeyPath => BACKUP_TABLES.find(([n]) => n === t)![1];
 
 /**

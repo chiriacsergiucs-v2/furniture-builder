@@ -2,7 +2,7 @@
 import { getDocumentAsync } from 'expo-document-picker';
 import { Directory, File } from 'expo-file-system';
 import { openDatabaseSync } from 'expo-sqlite';
-import { MAX_BACKUP_BYTES } from '@furniture-builder/core/backup';
+import { BACKUP_PREFIX, MAX_BACKUP_BYTES } from '@furniture-builder/core/backup';
 import { createLibrary } from './library';
 
 export const phone = createLibrary(() => openDatabaseSync('designs.db'));
@@ -68,5 +68,5 @@ export async function saveBackup(name: string, bytes: Uint8Array): Promise<strin
   }
   // Android may have renamed it. Its address ends with the name in some folders only, after a `:` at the top.
   const real = file.name.split(':').at(-1)!;
-  return real.startsWith('furniture-builder-backup-') && real.endsWith('.zip') ? real : '';
+  return real.startsWith(BACKUP_PREFIX) && real.endsWith('.zip') ? real : '';
 }

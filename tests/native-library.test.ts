@@ -164,6 +164,18 @@ describe('saving a backup .zip on the phone', () => {
     expect(again.deleted).toEqual([]);
   });
 
+  it('leaves out a deleted piece whose row and document disagree on the id', () => {
+    const { db, lib } = device();
+    const d = piece();
+    lib.save(d);
+    lib.remove(d.id);
+    db.prepare('UPDATE recently_deleted SET id = ?').run('other');
+    const backup = exportBackup(lib.exportRows());
+    const plan = planImport(backup.name, backup.bytes, { designs: [], ids: new Set() });
+    expect(plan.deleted).toEqual([]);
+    expect(plan.skipped).toHaveLength(1);
+  });
+
   it('copies a row it cannot read as it is stored', () => {
     const { db, lib } = device();
     lib.save(piece());

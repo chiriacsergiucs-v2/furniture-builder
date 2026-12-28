@@ -13,14 +13,9 @@ import { repairTwoFaced } from '@furniture-builder/core/twoFaced';
 import type { Design } from '@furniture-builder/core/types';
 import { unzipStore } from '@furniture-builder/core/zip';
 import { t } from '@furniture-builder/i18n';
+import type { StoredRows } from './library';
 
-export interface DeletedPiece {
-  id: string;
-  name: string;
-  deletedAt: string;
-  updated: string;
-  doc: string;
-}
+type DeletedPiece = StoredRows['deleted'][number];
 
 /** The backup files of deleted pieces; deleted projects stay with what is not imported. */
 const DELETED_PIECES = 'recentlyDeleted/designs_';
@@ -91,7 +86,14 @@ function deletedPiece(row: Record<string, unknown>): DeletedPiece | undefined {
   const inner = row.row;
   if (row.table !== 'designs' || !isObj(inner)) return undefined;
   const doc = repairTwoFaced(inner.design);
-  if (!isObj(doc) || validateDesign(doc).length || typeof doc.updatedAt !== 'string')
+  // The row and its piece must name one id, or Restore would give a piece that cannot be deleted.
+  if (
+    !isObj(doc) ||
+    validateDesign(doc).length ||
+    doc.id !== id ||
+    typeof doc.createdAt !== 'string' ||
+    typeof doc.updatedAt !== 'string'
+  )
     return undefined;
   return {
     id: id as string,

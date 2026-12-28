@@ -1,5 +1,5 @@
 # ADR-326: what a person does, tap by tap. A size and a drawer count are changed, the app is closed and opened again,
-# and both must still be there. CI runs it on an Android emulator and an iPhone simulator.
+# and both must still be there. The hand-run `native.yml` runs it on an Android emulator.
 appId: ${APP_ID}
 ---
 - launchApp:
