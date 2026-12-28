@@ -446,13 +446,15 @@ function Lengths({ data }: { data: OutputData }) {
           </Text>
           {g.bars.map((b, i) => (
             <View key={i} accessible>
-              <Text style={styles.size}>{`${t('Length')}: ${formatNumber(b.stock, 0)} mm`}</Text>
+              <Text
+                style={styles.size}
+              >{`${t('Length')}: ${t('{n} mm', { n: formatNumber(b.stock, 0) })}`}</Text>
               <Text style={styles.note}>
                 {`${t('Cut into')}: ${b.parts
                   .map((p) => `${p.length} (${p.labels.map((l) => tr(l)).join(' / ')})`)
                   .join(' + ')}`}
               </Text>
-              <Text style={styles.note}>{`${t('Left over')}: ${b.waste} mm`}</Text>
+              <Text style={styles.note}>{`${t('Left over')}: ${t('{n} mm', { n: b.waste })}`}</Text>
             </View>
           ))}
           {g.tooLong.map((p, i) => (

@@ -11,7 +11,7 @@ import { boxCentre } from '@furniture-builder/core/geometry';
 import { drill, parentOf, selectionBox, type Selection } from '@furniture-builder/core/selectPath';
 import type { Design } from '@furniture-builder/core/types';
 import { BoardMesh, NO_MATERIAL, orbitGestures, Rig } from './boards3d';
-import { BoardButtons, measureText, useBoardView } from './boardTools';
+import { BoardButtons, CornerButtons, measureText, useBoardView } from './boardTools';
 import { Button } from './Button';
 import { countStep, type Edit } from './edit';
 import { latest } from './latest';
@@ -52,6 +52,7 @@ export default function View3D(props: {
   const colours = useMemo(() => new Map(design.materials.map((m) => [m.id, m.color])), [design]);
   const pictures = useBoardPictures(panels, design.materials);
   const measuring = view.measuring && !exploded;
+  const aimed = measuring ? view.aimed(visible) : undefined;
   // A space an edit removed is no longer selected.
   const selected =
     typeof sel === 'string' && !model.spaces.some((s) => s.nodeId === sel) ? undefined : sel;
@@ -111,7 +112,13 @@ export default function View3D(props: {
             />
           ))}
           {box && <BoxLines box={box} colour={theme.accent} />}
-          {measuring && <MeasureMarks points={view.points} colour={theme.accent} />}
+          {measuring && (
+            <MeasureMarks
+              points={view.points}
+              colour={theme.accent}
+              aim={aimed && { point: aimed.point, colour: theme.warn }}
+            />
+          )}
         </Canvas>
         {/* Over the canvas, so the touches are read here and not by the canvas. */}
         <View
@@ -166,6 +173,7 @@ export default function View3D(props: {
           )}
           <BoardButtons view={view} />
         </View>
+        {measuring && <CornerButtons view={view} panels={visible} />}
         {!exploded && !measuring && (
           <View style={styles.row}>
             <Button

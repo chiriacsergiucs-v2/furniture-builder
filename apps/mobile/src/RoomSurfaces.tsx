@@ -1,5 +1,6 @@
 // ADR-326: the room's surfaces: each wall's background (ADR-145, ADR-146), the floor's (ADR-208), the plan picture to
 // trace over (G-012) and a room read from a 3D model. Pictures stay on this phone; the geometry is the shared room's.
+import type { CommitChange } from './projectEdit';
 import { t } from '@furniture-builder/i18n';
 import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
@@ -27,7 +28,7 @@ import { Button } from './Button';
 import { pickPicture, pictureSize, pictureUri } from './pictures';
 import { Choice, confirm, NumberField, SaveField, useProjectTheme } from './projectFields';
 import { FLOOR_GREY, setFloor, setPlanPicture, setWallFinish, WALL_GREY } from './projectMedia';
-import { setRoom, type Change } from './projectEdit';
+import { setRoom } from './projectEdit';
 import { drawWall, heldScanFor, holdScan, scanRoom, type Scan } from './roomScan';
 import { useAnnounce } from './useAnnounce';
 
@@ -104,7 +105,7 @@ export function WallBackground(props: {
   project: Project;
   room: Room;
   wall: number;
-  change: (c: Change) => boolean;
+  change: CommitChange;
 }) {
   const { styles } = useProjectTheme();
   const { project, room, wall, change } = props;
@@ -117,7 +118,7 @@ export function WallBackground(props: {
   const { busy, problem, setProblem, pick } = usePick();
   const kind: Kind = img || want ? 'picture' : f ? 'colour' : 'none';
   const set = (colour: string, image?: WallImage) =>
-    change(setWallFinish(project, wall, image ? { colour, image } : { colour }));
+    change((p) => setWallFinish(p, wall, image ? { colour, image } : { colour }));
   const held = heldScanFor(project.id, room);
   const fromModel = async (scan: Scan) => {
     setDrawing(true);
@@ -374,11 +375,7 @@ function Straighten(props: {
   );
 }
 
-export function FloorBackground(props: {
-  project: Project;
-  room: Room;
-  change: (c: Change) => boolean;
-}) {
+export function FloorBackground(props: { project: Project; room: Room; change: CommitChange }) {
   const { styles } = useProjectTheme();
   const { project, room, change } = props;
   const f = room.floor;
@@ -421,7 +418,7 @@ export function FloorBackground(props: {
             name={img ? t('Replace picture for the floor') : t('Add a picture for the floor')}
             disabled={busy}
             onPress={() =>
-              void pick((r) => change(setFloor(project, { colour: r.color, image: r.image })))
+              void pick((r) => change((p) => setFloor(p, { colour: r.color, image: r.image })))
             }
           />
         </View>
@@ -441,7 +438,7 @@ export function FloorBackground(props: {
 
 export function PlanPictureSection(props: {
   project: Project;
-  change: (c: Change) => boolean;
+  change: CommitChange;
   scaling: boolean;
   onScale: () => void;
 }) {
@@ -449,7 +446,7 @@ export function PlanPictureSection(props: {
   const { project, change } = props;
   const pp = project.planPicture;
   const { busy, problem, pick } = usePick();
-  const set = (next: PlanPicture | undefined) => change(setPlanPicture(project, next));
+  const set = (next: PlanPicture | undefined) => change((p) => setPlanPicture(p, next));
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.head}>
@@ -506,7 +503,7 @@ export function PlanPictureSection(props: {
 }
 
 /** A room read from a 3D model file of it, which then gives each wall its picture. */
-export function RoomFromModel(props: { project: Project; change: (c: Change) => boolean }) {
+export function RoomFromModel(props: { project: Project; change: CommitChange }) {
   const { styles } = useProjectTheme();
   const { project, change } = props;
   const [busy, setBusy] = useState('');
@@ -568,8 +565,8 @@ export function RoomFromModel(props: { project: Project; change: (c: Change) => 
   };
   /** Each wall in turn takes its picture from the held model. */
   const drawAll = async (scan: Scan, at: Room) => {
-    let now = project;
     const problems: string[] = [];
+    const drawn: { wall: number; colour: string; image: WallImage }[] = [];
     for (let wall = 0; wall < at.outline.length; wall++) {
       setBusy(t('Drawing wall {n} of {total}…', { n: wall + 1, total: at.outline.length }));
       const r = await drawWall(scan, at, wall);
@@ -577,17 +574,21 @@ export function RoomFromModel(props: { project: Project; change: (c: Change) => 
         problems.push(`${t('Wall {n}', { n: wall + 1 })}: ${r.problem}`);
         continue;
       }
-      const c = setWallFinish(now, wall, { colour: r.color, image: r.image });
-      if (!c.ok) {
-        problems.push(...c.errors);
-        continue;
-      }
-      now = c.project;
+      drawn.push({ wall, colour: r.color, image: r.image });
       if (r.note) problems.push(r.note);
     }
     setBusy('');
-    // One change, one undo step.
-    if (now !== project) change({ ok: true, project: now });
+    // One change, one undo step, on the project as it is now.
+    if (drawn.length)
+      change((p) => {
+        let next = p;
+        for (const { wall, colour, image } of drawn) {
+          const c = setWallFinish(next, wall, { colour, image });
+          if (c.ok) next = c.project;
+          else problems.push(...c.errors);
+        }
+        return { ok: true, project: next };
+      });
     setLines({ all: problems, error: problems.length > 0 });
   };
   return (

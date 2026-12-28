@@ -1,6 +1,7 @@
 // The room of a project (ADR-326): a ready shape or walls typed one by one, each wall's length and place, and doors,
 // windows, obstacles, pipes and outlets. Walls can also be drawn by tapping the plan, and features and walls dragged on
 // it; each has typed fields or buttons too (ADR-093, ADR-308). Every wall rule is the shared room code's (ADR-059).
+import type { CommitChange } from './projectEdit';
 import { useAnnounce } from './useAnnounce';
 import { t, tr } from '@furniture-builder/i18n';
 import { useState } from 'react';
@@ -36,7 +37,7 @@ import { Button } from './Button';
 import { Diagnostics } from './Diagnostics';
 import { useUnsaved } from './leaveGuard';
 import { dragGhost, featureDrop, wallDrop } from './planDrag';
-import { editRoom, setRoom, type Change } from './projectEdit';
+import { editRoom, setRoom } from './projectEdit';
 import { Choice, confirm, Field, NumberField, useProjectTheme, SaveField } from './projectFields';
 import { ProjectPlan } from './ProjectPlan';
 import { Fold } from './SettingsFields';
@@ -47,7 +48,7 @@ import { newFeature, planFrame } from './projectRoom';
 export function ProjectRoom(props: {
   project: Project;
   model: ProjectModel;
-  change: (c: Change) => boolean;
+  change: CommitChange;
 }) {
   const { styles } = useProjectTheme();
   const { project, model, change } = props;
@@ -327,12 +328,7 @@ export function ProjectRoom(props: {
   );
 }
 
-function Wall(props: {
-  project: Project;
-  room: Room;
-  index: number;
-  change: (c: Change) => boolean;
-}) {
+function Wall(props: { project: Project; room: Room; index: number; change: CommitChange }) {
   const { styles } = useProjectTheme();
   const { project, room, index: i, change } = props;
   const [at, setAt] = useState('');

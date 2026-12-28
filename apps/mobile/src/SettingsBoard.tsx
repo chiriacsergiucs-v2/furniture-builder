@@ -1,4 +1,5 @@
 // ADR-326: one board's look, labels, sheet, stock, picture, seller product and edge bands (web MaterialsPanel).
+import { latest } from './latest';
 import {
   bandFromList,
   bandsForBoard,
@@ -21,7 +22,7 @@ import {
 import { FINISHES, MAX_TILE } from '@furniture-builder/core/surface';
 import type { Design, EdgeBand, Material } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode, useEffect } from 'react';
 import { Image, StyleSheet } from 'react-native';
 import { BandEditor } from './BandEditor';
 import { pickBoardPicture, pictureUri } from './boardPicture';
@@ -316,6 +317,9 @@ function Picture(props: { design: Design; material: Material; round: number; app
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   const uri = img ? pictureUri(img.id) : undefined;
+  // The piece may be edited while the picture is prepared.
+  const [now] = useState(() => latest<Design>());
+  useEffect(() => now.set(design));
   const pick = async () => {
     setBusy(true);
     setProblem(undefined);
@@ -326,7 +330,12 @@ function Picture(props: { design: Design; material: Material; round: number; app
       return setProblem(
         `${r.problem} ${img ? t('The board keeps its current picture.') : t('The board keeps its plain colour.')}`,
       );
-    apply(patchBoard(design, m.id, { color: r.color, image: { ...r.image, turn: img?.turn } }));
+    apply(
+      patchBoard(now.get() ?? design, m.id, {
+        color: r.color,
+        image: { ...r.image, turn: img?.turn },
+      }),
+    );
   };
   const tile = (label: string, key: 'tileLength' | 'tileWidth'): ReactNode => (
     <Mm

@@ -1,5 +1,6 @@
 // One project piece opened for edits (web ADR-088, ADR-241): the drawing editor, the piece's settings or its wizard.
-// Every change is one project undo step, made by the project's own commit (size locks, linked copies, bindings).
+// Each change is made by the project's own commit (size locks, linked copies, bindings); undo here goes back change by
+// change, and leaving makes them all one project undo step (ADR-226).
 import { upgradeDesign, templates } from '@furniture-builder/core/design';
 import { runHandleFor } from '@furniture-builder/core/projectRuns';
 import type { Project } from '@furniture-builder/core/projectDoc';

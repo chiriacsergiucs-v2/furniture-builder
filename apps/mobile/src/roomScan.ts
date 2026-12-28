@@ -59,7 +59,7 @@ export async function scanRoom(
       const p = g.attributes.position;
       if (!p || !p.count) return;
       const copies = (o as InstancedMesh).isInstancedMesh ? (o as InstancedMesh).count : 1;
-      vertices += p.count;
+      vertices += p.count * copies;
       // Nothing past the limit is copied.
       if (vertices > elementLimitOf(MODEL_LIMITS.triangles)) return;
       const positions = new Float64Array(p.count * 3);

@@ -20,6 +20,8 @@ export type PlaceProps = {
   busy: boolean;
   /** The states of the open piece before this one, which undo can bring back. */
   past: Design[];
+  /** What Redo would bring back. */
+  future: Design[];
   /** Opens another place. */
   go: (id: string) => void;
 };

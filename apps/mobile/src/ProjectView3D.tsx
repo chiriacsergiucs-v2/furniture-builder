@@ -34,7 +34,7 @@ import {
   rectLabel,
 } from '@furniture-builder/core/wallPicture';
 import { BoardMesh, geometryOf, NO_MATERIAL, Rig, touchesOf } from './boards3d';
-import { BoardButtons, measureText, useBoardView } from './boardTools';
+import { BoardButtons, CornerButtons, measureText, useBoardView } from './boardTools';
 import { Button } from './Button';
 import { phone } from './device';
 import { latest } from './latest';
@@ -511,6 +511,9 @@ export default function ProjectView3D(props: {
     const at = ownBoards.findIndex((p) => p.id === view.picked);
     view.pick(ownBoards[(at + 1) % ownBoards.length]?.id);
   };
+  // The boards the corner buttons step through: the picked piece's, or all of them.
+  const cornerBoards = ownBoards.length ? ownBoards : visible;
+  const aimed = measuring ? view.aimed(cornerBoards) : undefined;
   const spaces = own?.spaces.filter((s) => s.view !== 'side') ?? [];
   const nextSpace = () => {
     const at = spaces.findIndex((s) => s.nodeId === sel);
@@ -584,7 +587,13 @@ export default function ProjectView3D(props: {
               colour={colours.warn}
             />
           )}
-          {measuring && <MeasureMarks points={view.points} colour={colours.accent} />}
+          {measuring && (
+            <MeasureMarks
+              points={view.points}
+              colour={colours.accent}
+              aim={aimed && { point: aimed.point, colour: colours.warn }}
+            />
+          )}
         </Canvas>
         {/* Over the canvas, so the touches are read here and not by the canvas. */}
         <View
@@ -750,10 +759,13 @@ export default function ProjectView3D(props: {
             <View style={styles.row}>
               <Button label={t('Previous piece')} onPress={() => cycle(-1)} />
               <Button label={t('Next piece')} onPress={() => cycle(1)} />
-              {ownBoards.length > 0 && <Button label={t('Next board')} onPress={nextBoard} />}
+              {ownBoards.length > 0 && !measuring && (
+                <Button label={t('Next board')} onPress={nextBoard} />
+              )}
             </View>
           </>
         )}
+        {measuring && <CornerButtons view={view} panels={cornerBoards} />}
         {item && !apart && !measuring && (
           <View style={styles.row}>
             <Button

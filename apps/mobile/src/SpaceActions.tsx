@@ -278,7 +278,12 @@ function Appliance(props: {
             label={t('Appliance')}
             value={a.kind}
             options={kinds}
-            onChange={(k) => change(withNiche({ ...a, kind: k }))}
+            onChange={(k) =>
+              // From the space as it is after a typed size has saved.
+              change((s) =>
+                withNiche({ ...((s.kind === 'empty' && s.appliance) || a), kind: k })(s),
+              )
+            }
           />
           <Text style={styles.note}>
             {t(
@@ -324,7 +329,9 @@ function DrawerHeights(props: {
   const setH =
     (i: number, z: SplitSize) =>
     (s: Space): Space =>
-      s.kind === 'drawers' ? { ...s, heights: heights.map((h, j) => (j === i ? z : h)) } : s;
+      s.kind === 'drawers'
+        ? { ...s, heights: (s.heights ?? heights).map((h, j) => (j === i ? z : h)) }
+        : s;
   return (
     <>
       <Choice<'equal' | 'custom'>

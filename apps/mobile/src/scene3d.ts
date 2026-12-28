@@ -107,7 +107,15 @@ function boardOf(p: Panel): Board {
 
 /** The boards to draw; `inside` leaves out doors and drawer fronts. */
 export const boards = (panels: readonly Panel[], inside: boolean): Board[] =>
-  panels.filter((p) => !(inside && FRONT_ROLES.has(p.role))).map(boardOf);
+  panels.filter((p) => !(inside && FRONT_ROLES.has(p.role))).map(cachedBoard);
+
+// One board object per panel, so turning the view does not rebuild the meshes.
+const made = new WeakMap<Panel, Board>();
+function cachedBoard(panel: Panel): Board {
+  let board = made.get(panel);
+  if (!board) made.set(panel, (board = boardOf(panel)));
+  return board;
+}
 
 /** A worktop's rounded or bevelled edge (ADR-209) is not drawn: such a board has a square edge here. */
 export const hasShapedEdge = (panels: readonly Panel[]): boolean =>

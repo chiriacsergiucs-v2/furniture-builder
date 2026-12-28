@@ -41,11 +41,13 @@ export function ProjectPlan(props: {
   /** Others chosen with it (ADR-097). */
   also?: readonly string[];
   onSelect?: (id: string) => void;
+  /** While set, a tap on a 3D model gives its id. */
+  onModel?: (id: string) => void;
   /** While set, a tap gives its room point. */
   onPoint?: (x: number, z: number) => void;
   drag?: {
     allow: readonly HitKind[];
-    ghost: (hit: Hit, from: At, to: At) => Pt[] | undefined;
+    ghost: (hit: Hit, from: At, to: At) => Pt[][];
     onDrop: (hit: Hit, from: At, to: At) => void;
   };
   /** Where a previewed repair puts things (ADR-071), dashed. */
@@ -59,7 +61,7 @@ export function ProjectPlan(props: {
 }) {
   const { colours } = useProjectTheme();
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const { room, model, drag, onPoint, onSelect } = props;
+  const { room, model, drag, onPoint, onSelect, onModel } = props;
   const isOn = (id: string) => id === props.selected || !!props.also?.includes(id);
   const pp = props.picture && !props.picture.hidden ? props.picture : undefined;
   const ppUri = pp && pictureUri(pp.id);
@@ -88,7 +90,7 @@ export function ProjectPlan(props: {
     py: number;
     moved: boolean;
   } | null>(null);
-  const [ghost, setGhost] = useState<Pt[]>();
+  const [ghost, setGhost] = useState<Pt[][]>();
   const scale = Math.min(size.width / frame.w, size.height / frame.d) || 1;
   const allow: readonly HitKind[] = drag?.allow ?? (onSelect ? ['piece'] : []);
   const under = (e: GestureResponderEvent) => {
@@ -263,8 +265,9 @@ export function ProjectPlan(props: {
             y={box.z}
             width={box.w}
             height={box.d}
-            fill="none"
-            stroke={colours.muted}
+            fill={isOn(item.id) ? colours.accent : 'none'}
+            fillOpacity={0.2}
+            stroke={isOn(item.id) ? colours.accent : colours.muted}
             strokeDasharray="6 4"
             {...line}
           />
@@ -299,15 +302,16 @@ export function ProjectPlan(props: {
             {...line}
           />
         ))}
-        {ghost && (
+        {ghost?.map((outline, i) => (
           <Polygon
-            points={points(ghost)}
+            key={i}
+            points={points(outline)}
             fill={colours.accent}
             fillOpacity={0.2}
             stroke={colours.accent}
             {...line}
           />
-        )}
+        ))}
         {props.draft && props.draft.length > 0 && (
           <>
             <Polyline points={points(props.draft)} fill="none" stroke={colours.accent} {...line} />
@@ -350,6 +354,7 @@ export function ProjectPlan(props: {
             if (!g.moved) {
               if (onPoint) onPoint(g.from.x, g.from.z);
               else if (g.hit?.kind === 'piece') onSelect?.(g.hit.id);
+              else if (g.hit?.kind === 'model') onModel?.(g.hit.id);
             } else if (g.hit && drag) drag.onDrop(g.hit, g.from, reached(e));
             end();
           }}

@@ -1,6 +1,7 @@
 // ADR-326: one design, project or project template from a .json file or a code, as the web importer reads it
 // (ADR-011, ADR-048, ADR-060, ADR-076). Validated and given a new id before anything is stored; the pictures and 3D
 // models it carries become the web app's `images` and `models` rows. Pure: nothing is written here.
+import { MAX_STORED_MODELS } from './media';
 import { decodeRow, encodeRow } from '@furniture-builder/core/backup';
 import { newId, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
@@ -47,6 +48,8 @@ export interface Held {
   /** The stored `models` rows, as text. */
   modelRows: readonly string[];
 }
+
+const MAX_FILE_MODELS = 100;
 
 const NOTHING: Held = { imageIds: new Set(), modelRows: [] };
 
@@ -139,6 +142,10 @@ function takeModels(list: unknown, held: Held, at: string) {
   const ids = new Map<string, string>();
   if (!Array.isArray(list))
     return { items, ids, problems: [t('The 3D models in the file could not be read.')] };
+  if (list.length > MAX_FILE_MODELS)
+    return { items, ids, problems: [t('The 3D models in the file could not be read.')] };
+  // The phone's total for stored models holds for carried ones too; their stored size is close to the text's.
+  let total = held.modelRows.reduce((n, text) => n + text.length * 0.75, 0);
   for (const f of list as Record<string, unknown>[]) {
     const label = typeof f?.name === 'string' ? f.name.slice(0, 80) : t('a 3D model');
     if (
@@ -162,6 +169,11 @@ function takeModels(list: unknown, held: Held, at: string) {
       const same = sameModel(check.name, bytes, held.modelRows);
       if (same) {
         ids.set(f.id, same);
+        continue;
+      }
+      total += bytes.byteLength;
+      if (total > MAX_STORED_MODELS) {
+        problems.push(t('{name} could not be saved on this device.', { name: label }));
         continue;
       }
       let thumb: ArrayBuffer | undefined;

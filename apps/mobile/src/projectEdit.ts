@@ -64,6 +64,9 @@ import { moveUnit } from '@furniture-builder/core/wallStop';
 import type { RoomEdit } from './projectRoom';
 
 /** `note`: the change was made, but not all of it (a bound field held, a wall that stopped a move). */
+/** A change, or what makes one from the project as it is by then; false: nothing was saved. */
+export type CommitChange = (c: Change | ((latest: Project) => Change)) => boolean;
+
 export type Change =
   { ok: true; project: Project; note?: string } | { ok: false; errors: string[] };
 

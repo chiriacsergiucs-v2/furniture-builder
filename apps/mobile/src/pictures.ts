@@ -87,7 +87,8 @@ export async function pickPicture(): Promise<Picture | null> {
       if (!sniffPictureType(bytes))
         return { ok: false, problem: t('{name} is not a PNG, JPEG or WebP picture.', { name }) };
       const size = pictureHeaderSize(bytes);
-      if (size && size.w * size.h > MAX_IMAGE_PIXELS)
+      if (!size) return { ok: false, problem: t('The file could not be opened.') };
+      if (size.w * size.h > MAX_IMAGE_PIXELS)
         return {
           ok: false,
           problem: t('{name} has too many pixels; the limit is {n} million.', {
@@ -135,9 +136,14 @@ export function pictureUri(id: string): string | undefined {
 
 /** A stored picture's pixel size. */
 export function pictureSize(id: string): { width: number; height: number } | undefined {
+  // Read once: the plan asks on every frame of a drag, and a stored picture never changes its size.
+  const had = sizes.get(id);
+  if (had) return had;
   const row = readImage(phone.media('images', id));
-  return row && { width: row.width, height: row.height };
+  if (row) sizes.set(id, { width: row.width, height: row.height });
+  return sizes.get(id);
 }
+const sizes = new Map<string, { width: number; height: number }>();
 
 /** One key per picture as drawn: a straightened one is another picture than its photo (ADR-146). */
 export const pictureKey = (img: Pick<WallImage, 'id' | 'straighten'>) =>

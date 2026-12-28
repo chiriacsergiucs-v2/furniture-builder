@@ -1,6 +1,7 @@
 // ADR-326: the cutting sheet for the panel shop as one HTML page, following `src/ui/PrintSheet.tsx` (ADR-020), in the
 // print language (ADR-157). Everything comes from the model, the cut list and the sheet layout; every text is escaped.
 // No screen code.
+import { isHexColour } from '@furniture-builder/core/guards';
 import { printPieceName } from '@furniture-builder/core/catalog/printName';
 import { areaM2, bandMetersFromRows, hasPinNote } from '@furniture-builder/core/cutlist';
 import { sheetOf } from '@furniture-builder/core/design';
@@ -27,6 +28,9 @@ import {
 import { pieceNamesOf, type OutputData } from './outputData';
 import { block, cell, frontView, htmlPage, note, printSpaceLabel, table } from './printPage';
 import { clipLabel, fitText, textOnColor } from './sheetLayouts';
+
+/** Only a hex colour reaches the page: anything else could name an outside address (ADR-002). */
+const hexOr = (c: string | undefined) => (c && isHexColour(c) ? c : '#ddd');
 
 /** One sheet of the layout, drawn along its length. */
 function sheetSvg(sheet: SheetLayout, colour: string, labelOf: (key: string) => string): string {
@@ -242,7 +246,7 @@ export function printSheetHtml(
     r.valid
       ? r.sheets.map(
           (s) =>
-            `<div class="sheet"><h3>${e(`${printBoardName(jobs[i]!.materialName)} — ${pt('placa {i} din {n}', { i: s.index + 1, n: r.sheets.length })}`)}</h3>${sheetSvg(s, material(r.materialId)?.color ?? '#ddd', labelOf)}</div>`,
+            `<div class="sheet"><h3>${e(`${printBoardName(jobs[i]!.materialName)} — ${pt('placa {i} din {n}', { i: s.index + 1, n: r.sheets.length })}`)}</h3>${sheetSvg(s, hexOr(material(r.materialId)?.color), labelOf)}</div>`,
         )
       : [],
   );

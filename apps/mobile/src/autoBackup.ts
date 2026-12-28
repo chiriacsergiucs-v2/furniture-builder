@@ -30,16 +30,29 @@ export async function runAutoBackup(): Promise<'done' | 'skipped' | 'failed'> {
   try {
     const rows = phone.exportRows();
     const now = new Date();
-    const backup = exportBackup(rows, now);
+    // Compared before the .zip is built: this runs at every start.
     const mark = hash(JSON.stringify(rows));
-    if (!backup.items || phone.setting(DONE) === mark) return 'skipped';
+    if (phone.setting(DONE) === mark) return 'skipped';
+    const backup = exportBackup(rows, now);
+    if (!backup.items) return 'skipped';
     const folder = new Directory(uri);
     const day = now.toISOString().slice(0, 10);
     const file = folder.createFile(`${PREFIX}${day}-${now.getTime()}.zip`, 'application/zip');
-    await file.write(backup.bytes);
+    try {
+      await file.write(backup.bytes);
+    } catch (e) {
+      // A partial .zip would look like a backup.
+      file.delete();
+      throw e;
+    }
     // Today's earlier automatic files go only once the new one is written.
     for (const old of folder.list())
-      if (old instanceof File && old.uri !== file.uri && old.name.includes(`${PREFIX}${day}-`))
+      if (
+        old instanceof File &&
+        old.uri !== file.uri &&
+        !old.name.includes(String(now.getTime())) &&
+        old.name.includes(`${PREFIX}${day}-`)
+      )
         old.delete();
     phone.saveSetting(DONE, mark);
     phone.saveSetting(LAST_BACKUP_KEY, now.toISOString());

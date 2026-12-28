@@ -1,5 +1,7 @@
 // One open project (ADR-326): its pieces, room, fill and cut list. Every change goes through `commit`, is saved at once
 // and can be undone while the project is open. The model is the shared one (ADR-004).
+import { latest } from './latest';
+import type { CommitChange } from './projectEdit';
 import { t, tr } from '@furniture-builder/i18n';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -9,7 +11,7 @@ import { Button } from './Button';
 import { ProjectCutList } from './CutList';
 import { phone } from './device';
 import { leave } from './leaveGuard';
-import { addMix, setLinkAll, type Change } from './projectEdit';
+import { addMix, setLinkAll } from './projectEdit';
 import { LINK_ALL_KEY } from './ProjectPieceActions';
 import { ProjectPieceEditor } from './ProjectPieceEditor';
 import { useProjectTheme } from './projectFields';
@@ -30,6 +32,12 @@ const ProjectRender = lazy(() => import('./ProjectRender'));
 /** Undo steps kept while the project is open. */
 const HISTORY = 50;
 
+interface Steps {
+  project: Project;
+  past: Project[];
+  future: Project[];
+}
+
 type Part =
   'pieces' | 'runs' | 'room' | 'front' | 'fill' | 'cutlist' | 'view3d' | 'render' | 'settings';
 
@@ -39,11 +47,11 @@ export function ProjectEditor(props: {
   onBack: () => void;
 }) {
   const { styles } = useProjectTheme();
-  const [{ project, past, future }, setState] = useState<{
-    project: Project;
-    past: Project[];
-    future: Project[];
-  }>({ project: props.initial, past: [], future: [] });
+  const [{ project, past, future }, setState] = useState<Steps & { outer?: Steps }>({
+    project: props.initial,
+    past: [],
+    future: [],
+  });
   const [part, setPart] = useState<Part>('pieces');
   const [notice, setNotice] = useState<{ lines: string[]; error: boolean }>({
     lines: [],
@@ -57,21 +65,34 @@ export function ProjectEditor(props: {
 
   // The project as it was opened is kept as a version at its first change (ADR-123).
   const [keep] = useState(() => sessionVersions(phone.saveProjectVersion));
+  // What is on screen now, for work that ends after later edits; empty once the editor is closed.
+  const [now] = useState(() => latest<{ project: Project; past: Project[] }>());
+  useEffect(() => {
+    now.set({ project, past });
+  });
+  useEffect(() => () => now.set(null), [now]);
   const save = (next: Project, earlier: Project[], later: Project[] = []) => {
     if (!keep(props.initial))
       setNotice({ lines: [t('The version could not be saved on this device.')], error: true });
     phone.saveProject(next);
-    setState({ project: next, past: earlier, future: later });
+    setState((s) => ({ ...s, project: next, past: earlier, future: later }));
     props.onSaved();
   };
   /** False: the change was refused and nothing was saved. */
-  const change = (c: Change): boolean => {
+  const change: CommitChange = (made) => {
+    const held = typeof made === 'function' ? now.get() : { project, past };
+    if (!held) return false;
+    const c = typeof made === 'function' ? made(held.project) : made;
     if (!c.ok) {
       setNotice({ lines: c.errors, error: true });
       return false;
     }
     setNotice({ lines: c.note ? [c.note] : [], error: false });
-    if (c.project !== project) save(c.project, [...past, project].slice(-HISTORY));
+    if (c.project !== held.project) {
+      const before = [...held.past, held.project].slice(-HISTORY);
+      save(c.project, before);
+      now.set({ project: c.project, past: before });
+    }
     return true;
   };
   const undo = () => {
@@ -88,7 +109,22 @@ export function ProjectEditor(props: {
     save({ ...later, updatedAt: new Date().toISOString() }, [...past, project], rest);
   };
 
-  const closeEditor = useCallback(() => setEditing(undefined), []);
+  // The piece editor has its own undo, from the piece as it was opened, as the web's has (ADR-226).
+  const openEditor = (id: string | undefined, kind: 'draw' | 'wizard') => {
+    setState((s) => ({ project: s.project, past: [], future: [], outer: s }));
+    setEditing({ id, kind });
+  };
+  // Closing it makes its edits one project undo step; with all of them undone, the history is as before.
+  const closeEditor = useCallback(() => {
+    setEditing(undefined);
+    setState((s) => {
+      const { outer } = s;
+      if (!outer) return s;
+      return s.past.length
+        ? { project: s.project, past: [...outer.past, outer.project].slice(-HISTORY), future: [] }
+        : { project: s.project, past: outer.past, future: outer.future };
+    });
+  }, []);
   const parts: [Part, string][] = [
     ['pieces', t('Pieces')],
     ['runs', t('Run parts')],
@@ -184,12 +220,7 @@ export function ProjectEditor(props: {
           ) : part === 'settings' ? (
             <ProjectSettingsTab project={project} change={change} />
           ) : (
-            <ProjectPieces
-              project={project}
-              model={model}
-              change={change}
-              onEdit={(id, kind) => setEditing({ id, kind })}
-            />
+            <ProjectPieces project={project} model={model} change={change} onEdit={openEditor} />
           )}
         </ScrollView>
       )}

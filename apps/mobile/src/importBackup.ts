@@ -26,7 +26,7 @@ import type { BackupItem, StoredRows } from './library';
  * What a phone imports besides pieces, in bytes of the backup's files: all of it is held in memory at once, and
  * running out of memory there ends the app.
  */
-const MAX_OTHER_BYTES = 100_000_000;
+export const MAX_OTHER_BYTES = 100_000_000;
 
 type DeletedPiece = StoredRows['deleted'][number];
 type DeletedProject = NonNullable<StoredRows['deletedProjects']>[number];

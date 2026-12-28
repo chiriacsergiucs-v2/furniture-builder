@@ -107,7 +107,8 @@ export function DesignEditor(props: {
   // What was refused or also done belongs to the design it was said about.
   const [said, setSaid] = useState<{ problem?: Problem; notes: string[]; over: Design }>();
   const problem = said?.over === design ? said.problem : undefined;
-  const notes = said?.notes ?? [];
+  // Not after a refused save: then the design is not the one they were said about.
+  const notes = said?.over === design ? said.notes : [];
   useAnnounce(problem?.messages.join('. ') ?? '', said);
   useAnnounce(notes.join(' '), said);
 

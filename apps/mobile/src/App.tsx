@@ -39,7 +39,7 @@ import { rename } from './edit';
 import { exportBackup } from './exportBackup';
 import { leave } from './leaveGuard';
 import { backupNotice, LAST_BACKUP_KEY } from './savedData';
-import { planImport } from './importBackup';
+import { planImport, MAX_OTHER_BYTES } from './importBackup';
 import { copyOf, type Deleted, type ListedProject } from './library';
 import { ShareCodes } from './ShareCodes';
 import { TabIcon } from './TabIcon';
@@ -131,7 +131,7 @@ export function App() {
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (project) setReading(undefined);
-      else if (tab === 'drawing' && selected !== undefined) setSelected(undefined);
+      else if (tab === 'drawing' && selected !== undefined) leave(() => setSelected(undefined));
       else if (tab === 'more' && place) leave(() => setPlace(undefined));
       else if (tab !== 'designs') leave(() => setTab('designs'));
       else return false;
@@ -408,7 +408,13 @@ export function App() {
       const name = await saveBackup(backup.name, backup.bytes);
       if (name !== null) {
         phone.saveSetting(LAST_BACKUP_KEY, new Date().toISOString());
-        setNotice([name ? t('Backup saved: {name}', { name }) : t('Backup saved.')]);
+        const saved = name ? t('Backup saved: {name}', { name }) : t('Backup saved.');
+        // Pictures, models and versions past this do not all fit back onto a phone.
+        setNotice(
+          backup.bytes.length > MAX_OTHER_BYTES
+            ? [saved, t('This backup is larger than a phone can import in full. The web app can.')]
+            : [saved],
+        );
       }
     } catch {
       setNotice([t('The backup could not be saved.')]);
@@ -549,6 +555,7 @@ export function App() {
               onOpen={setPlace}
               request={request}
               past={open.past}
+              future={open.future}
               design={design}
               update={(next) =>
                 store({ ...next, updatedAt: new Date().toISOString() }, [...open.past, design])

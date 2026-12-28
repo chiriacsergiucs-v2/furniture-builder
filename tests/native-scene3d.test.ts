@@ -15,6 +15,8 @@ describe('the native 3D view', () => {
   const model = buildModel(templates.find((x) => x.id === 'sideboard')!.create());
 
   it('draws one board for each panel, inside the model bounds', () => {
+    // The same objects each time, so turning the view rebuilds nothing.
+    expect(boards(model.panels, false)[0]).toBe(boards(model.panels, false)[0]);
     const all = boards(model.panels, false);
     expect(all).toHaveLength(model.panels.length);
     const { x, y, z, w, h, d } = model.bounds;

@@ -53,7 +53,8 @@ export function NewRoomFill({ onUse }: { onUse: (project: Project) => void }) {
         <ProjectRoom
           project={made}
           model={model}
-          change={(c) => {
+          change={(next) => {
+            const c = typeof next === 'function' ? next(made) : next;
             setRefused(c.ok ? [] : c.errors);
             // Held here until a mix is used: nothing is saved yet.
             if (c.ok) setMade(c.project);

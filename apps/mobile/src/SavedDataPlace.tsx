@@ -17,7 +17,14 @@ import type { PlaceProps } from './places';
 import { confirm } from './projectFields';
 import { LAST_BACKUP_KEY, REMINDER_KEY, reminderDays } from './savedData';
 
-export default function SavedDataPlace({ backUp, restore, busy, design, past }: PlaceProps) {
+export default function SavedDataPlace({
+  backUp,
+  restore,
+  busy,
+  design,
+  past,
+  future,
+}: PlaceProps) {
   const [folder, setFolder] = useState(autoFolder);
   const [said, setSaid] = useState('');
   // Read on each render: a finished backup or restore renders the app again.
@@ -90,7 +97,7 @@ export default function SavedDataPlace({ backUp, restore, busy, design, past }: 
         label={t('Clean up unused pictures')}
         onPress={() => {
           try {
-            const ids = phone.unusedImages(imageIdsOf([design, ...past]));
+            const ids = phone.unusedImages(imageIdsOf([design, ...past, ...future]));
             if (!ids.length) return setSaid(t('No unused pictures on this device.'));
             confirm(
               t(

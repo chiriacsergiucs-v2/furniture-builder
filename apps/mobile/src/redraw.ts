@@ -2,7 +2,7 @@
 // only pixels reach storage, whatever else the file carried. One that cannot be drawn is skipped and named.
 import { decodeRow, encodeRow } from '@furniture-builder/core/backup';
 import { isObj } from '@furniture-builder/core/guards';
-import { fitWithin } from '@furniture-builder/core/surface';
+import { fitWithin, MAX_IMAGE_PIXELS, pictureHeaderSize } from '@furniture-builder/core/surface';
 import { t } from '@furniture-builder/i18n';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -20,14 +20,16 @@ const drop = (uri: string) => {
 
 /** The row drawn again as a JPEG of at most the texture size. Throws when it cannot be. */
 async function drawn(row: Record<string, unknown>, at: number): Promise<string> {
-  const { bytes, width, height } = row;
-  if (!(bytes instanceof ArrayBuffer) || typeof width !== 'number' || typeof height !== 'number')
-    throw new Error('not a picture row');
+  const { bytes } = row;
+  if (!(bytes instanceof ArrayBuffer)) throw new Error('not a picture row');
+  // The real size is in the header: the row's own numbers may lie, and a huge picture would exhaust memory.
+  const size = pictureHeaderSize(bytes);
+  if (!size || size.w * size.h > MAX_IMAGE_PIXELS) throw new Error('not a picture to decode');
   const source = cacheFile(`fb-redraw-${at}`, new Uint8Array(bytes));
   try {
     const context = ImageManipulator.manipulate(source);
-    const fit = fitWithin(width, height);
-    if (fit.w !== width || fit.h !== height) context.resize({ width: fit.w, height: fit.h });
+    const fit = fitWithin(size.w, size.h);
+    if (fit.w !== size.w || fit.h !== size.h) context.resize({ width: fit.w, height: fit.h });
     const saved = await (
       await context.renderAsync()
     ).saveAsync({ format: SaveFormat.JPEG, compress: 0.9 });

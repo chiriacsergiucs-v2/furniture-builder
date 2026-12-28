@@ -6603,3 +6603,15 @@ highest id in either file.
 - Work: High
 - Impact: Medium
 - Necessity: Low-medium
+
+### G-774: Native app: details the web app has that the phone does not
+
+- Status: Done (N655: built; unit tests and gates in the sandbox; device proof is G-762)
+- Origin: ADR-326 (N652), left after G-773
+- Missing: Board colour, finish, maker, type, sheet size, stock and pictures; front edge band and typed band fields; cabinet top layers; bays and shelves quick layout; binding sizes or run-part values to variables; linking boards and bands to seller products; client sheet with a 3D picture; assembly step pictures; profile grid tapping; multi-select drag
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Device run first, then by use
+- Work: High
+- Impact: Low-medium
+- Necessity: Low

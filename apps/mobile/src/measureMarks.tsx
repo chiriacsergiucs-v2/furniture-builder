@@ -3,7 +3,16 @@ import { useEffect, useMemo } from 'react';
 import { BufferGeometry, Vector3 } from 'three';
 import type { V3 } from '@furniture-builder/core/shape';
 
-export function MeasureMarks({ points, colour }: { points: readonly V3[]; colour: string }) {
+export function MeasureMarks({
+  points,
+  colour,
+  aim,
+}: {
+  points: readonly V3[];
+  colour: string;
+  /** The corner the buttons point at, drawn larger and in its own colour. */
+  aim?: { point: V3; colour: string };
+}) {
   const geometry = useMemo(
     () => new BufferGeometry().setFromPoints(points.map((p) => new Vector3(...p))),
     [points],
@@ -17,6 +26,12 @@ export function MeasureMarks({ points, colour }: { points: readonly V3[]; colour
           <meshBasicMaterial color={colour} depthTest={false} transparent />
         </mesh>
       ))}
+      {aim && (
+        <mesh position={aim.point} renderOrder={12}>
+          <sphereGeometry args={[18, 12, 10]} />
+          <meshBasicMaterial color={aim.colour} depthTest={false} transparent opacity={0.7} />
+        </mesh>
+      )}
       {points.length === 2 && (
         <lineSegments geometry={geometry} renderOrder={11}>
           <lineBasicMaterial color={colour} depthTest={false} transparent />

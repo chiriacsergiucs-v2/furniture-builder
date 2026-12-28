@@ -2,6 +2,7 @@
 // The rules of where a piece lands and how a wall moves are the shared model's; this file only reads the gesture.
 // No screen code and no phone module.
 import { floorDrop, modelDrop } from '@furniture-builder/core/drag3d';
+import { movedOutlines } from '@furniture-builder/core/moveOutlines';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import type { ProjectModel } from '@furniture-builder/core/projectModel';
 import {
@@ -125,7 +126,10 @@ export function wallDrop(room: Room, index: number, from: At, to: At): number {
   return snapStep((to.x - from.x) * nx + (to.z - from.z) * nz, 10);
 }
 
-/** The outline shown under the finger while something is dragged. */
+/**
+ * The outlines shown under the finger while something is dragged: every piece that will move (the grabbed one, or the
+ * whole selection when it is one of `chosen`, with groups and connected pieces), or the dragged model, feature or wall.
+ */
 export function dragGhost(
   project: Project,
   model: ProjectModel,
@@ -133,38 +137,32 @@ export function dragGhost(
   from: At,
   to: At,
   snap: boolean,
-): Pt[] | undefined {
+  chosen: readonly string[] = [],
+): Pt[][] {
   if (hit.kind === 'piece') {
-    const piece = model.pieces.find((p) => p.item.id === hit.id);
-    const drop = piece && pieceDrop(project, model, hit.id, from, to, snap);
-    return drop ? piece!.footprint.map(([x, z]) => [x + drop.dx, z + drop.dz]) : undefined;
+    const drop = pieceDrop(project, model, hit.id, from, to, snap);
+    if (!drop) return [];
+    const leads = chosen.length > 1 && chosen.includes(hit.id) ? chosen : [hit.id];
+    return movedOutlines(project, model.pieces, leads, drop.dx, drop.dz);
   }
+  const corners = (b: { x: number; z: number; w: number; d: number }): Pt[] => [
+    [b.x, b.z],
+    [b.x + b.w, b.z],
+    [b.x + b.w, b.z + b.d],
+    [b.x, b.z + b.d],
+  ];
   if (hit.kind === 'model') {
     const b = modelDrop(project, model.pieces, hit.id, from, to, snap)?.box;
-    return b
-      ? [
-          [b.x, b.z],
-          [b.x + b.w, b.z],
-          [b.x + b.w, b.z + b.d],
-          [b.x, b.z + b.d],
-        ]
-      : undefined;
+    return b ? [corners(b)] : [];
   }
   const room = project.room;
-  if (!room) return undefined;
+  if (!room) return [];
   if (hit.kind === 'feature') {
     const next = featureDrop(room, hit.id, from, to);
     const box = next && featureBox(room, next);
-    return box
-      ? [
-          [box.x, box.z],
-          [box.x + box.w, box.z],
-          [box.x + box.w, box.z + box.d],
-          [box.x, box.z + box.d],
-        ]
-      : undefined;
+    return box ? [corners(box)] : [];
   }
   const delta = wallDrop(room, hit.index, from, to);
   const [nx, nz] = wallInward(room, hit.index);
-  return wallEnds(room, hit.index).map(([x, z]) => [x + nx * delta, z + nz * delta]);
+  return [wallEnds(room, hit.index).map(([x, z]): Pt => [x + nx * delta, z + nz * delta])];
 }

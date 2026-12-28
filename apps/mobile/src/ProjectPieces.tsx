@@ -97,10 +97,11 @@ export function ProjectPieces(props: {
         selected={selected}
         also={ids}
         onSelect={tap}
+        onModel={multi ? tap : undefined}
         preview={problem.chosen?.preview}
         drag={{
           allow: ['piece', 'model'],
-          ghost: (hit, from, to) => dragGhost(project, model, hit, from, to, snap),
+          ghost: (hit, from, to) => dragGhost(project, model, hit, from, to, snap, ids),
           onDrop: (hit, from, to) => {
             if (hit.kind === 'model') {
               const drop = modelDrop(project, model.pieces, hit.id, from, to, snap);

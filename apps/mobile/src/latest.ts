@@ -3,7 +3,7 @@ export function latest<T>() {
   let value: T | null = null;
   return {
     get: () => value,
-    set: (next: T) => {
+    set: (next: T | null) => {
       value = next;
     },
   };

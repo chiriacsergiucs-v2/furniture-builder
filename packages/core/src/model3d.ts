@@ -229,6 +229,9 @@ const modelName = (fileName: string) =>
 const count = (acc: unknown): number =>
   isObj(acc) && typeof acc.count === 'number' && acc.count > 0 ? acc.count : 0;
 
+/** Far above a furniture model; each is 64 bytes and, in a room, a shape of its own. */
+const MAX_INSTANCES = 100_000;
+
 /** Copies a node draws of its mesh: 1, or the instance count of `EXT_mesh_gpu_instancing`. */
 function instances(node: Record<string, unknown>, accessors: unknown[]): number {
   const ext = isObj(node.extensions) ? node.extensions.EXT_mesh_gpu_instancing : undefined;
@@ -422,6 +425,11 @@ export function checkGltf(
         name: fileName,
         n: MAX_IMAGE_PIXELS / 1_000_000,
       }),
+    );
+  // Each instance costs a matrix whatever its mesh draws, so copies have a budget of their own.
+  if ([...meshUses(json).values()].reduce((n, v) => n + v, 0) > MAX_INSTANCES)
+    return no(
+      t('{file} declares more data than a model within the limits needs.', { file: fileName }),
     );
   const triangles = countTriangles(json);
   if (triangles > limits.triangles)

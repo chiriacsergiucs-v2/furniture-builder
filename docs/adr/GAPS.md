@@ -1716,11 +1716,11 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: None while the user's rule stands
 - Suggested pick: Keep the code cross-platform; build and check iOS only when the user asks, on macOS
 
-### G-771: Native app: account, share links, assistant and information places not built
+### G-771: Native app: account, share links, assistant and seller pictures not built
 
 - Status: Open
 - Origin: ADR-326 (N652), docs/native/inventory.md
-- Missing: Accounts, share links and the assistant: only `src/online` may make requests (tests/network-boundary.test.ts) and the native app may not import the web app (eslint.config.js), so there is no allowed place for the client. Information: the feature tree lives in `src/ui/info`, which the native app may not import. Google sign-in and password reset would also need the redirect URL `furniturebuilder://auth` in Supabase
+- Missing: Accounts, sync, share links, the assistant and seller pictures: only `src/online` may make requests (tests/network-boundary.test.ts) and the native app may not import the web app (eslint.config.js), so there is no allowed place for the client. Google sign-in and password reset would also need the redirect URL `furniturebuilder://auth` in Supabase. The Information page is built (N655)
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
 - Suggested pick: Owner: allow a shared backend package (network boundary ADR) and moving the feature tree to a package
@@ -1732,7 +1732,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-326 (N652), docs/native/inventory.md
-- Missing: AR placing: the one library found for expo 58, @reactvision/react-viro, sends a usage ping by default, and no dependency with telemetry is allowed (it can be switched off: owner's call). Path-traced renders: not built, and expo-gl support needs a device to check; a soft-shadow picture and the mesh editor are built (N652)
+- Missing: AR placing: the one library found for expo 58, @reactvision/react-viro, sends a usage ping by default, and no dependency with telemetry is allowed (it can be switched off: owner's call). Path-traced renders: the web tracer needs float render targets, and whether expo-gl has them can only be checked on a device. A soft-shadow picture of a piece or project is built
 - Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
 - Questions: none
 - Suggested pick: Owner decides on react-viro with telemetry off
@@ -1740,26 +1740,26 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Medium
 - Necessity: Medium
 
-### G-774: Native app: details the web app has that the phone does not
-
-- Status: Open
-- Origin: ADR-326 (N652), left after G-773
-- Missing: Board colour, finish, maker, type, sheet size, stock and pictures; front edge band and typed band fields; cabinet top layers; bays and shelves quick layout; binding sizes or run-part values to variables; linking boards and bands to seller products; client sheet with a 3D picture; assembly step pictures; profile grid tapping; multi-select drag
-- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
-- Questions: none
-- Suggested pick: Device run first, then by use
-- Work: High
-- Impact: Low-medium
-- Necessity: Low
-
 ### G-775: Phone app: model textures, device check
 
 - Status: Open
 - Origin: N653 build
-- Missing: Phone app: imported 3D models are drawn without their own textures. Room, picture and 3D model screens are not checked on a device.
+- Missing: Imported 3D models are drawn without their own textures: React Native cannot make a Blob from an ArrayBuffer, which three's glTF texture loading needs. Device check of these screens is part of G-762
 - Request: Show model textures; device check
 - Questions: none
 - Suggested pick: Later slice
 - Work: Medium
 - Impact: Medium
+- Necessity: Low
+
+### G-776: Native app: what the phone's libraries and rules do not allow
+
+- Status: Open
+- Origin: ADR-326 (N655)
+- Missing: Automatic backup folder on iOS (expo-file-system keeps no bookmark for a picked folder); web https links opening the app (needs association files at the root of chiriacsergiucs-v2.github.io, which this repo does not publish). Also two picture pick pipelines and two image row helpers are left unmerged (ADR-016: no refactor unless asked)
+- Request: generate mobile UI for Furniture Builder, both iOS and Android native versions
+- Questions: none
+- Suggested pick: Leave until a device run
+- Work: Medium
+- Impact: Low
 - Necessity: Low
