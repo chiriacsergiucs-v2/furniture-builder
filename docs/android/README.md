@@ -42,8 +42,7 @@ key never goes into the repository; losing it means the app can no longer be upd
 | The bridge and the layer's logic | `pnpm exec vitest run packages/android-bridge tests/android-app.test.tsx` | – |
 | The installed app on a real Android | `node tools/android/device-check.mjs <app-debug.apk>` | a phone with USB debugging, or an emulator |
 
-`.github/workflows/android.yml` runs on a pull request or a push to `main` that touches the app, and by hand
-(`workflow_dispatch`). It runs the browser, native and real-Android checks (the last on an emulator); the bridge and
+`.github/workflows/android.yml` runs only by hand (`workflow_dispatch`), when the user asks for it (user 2026-12-27). It runs the browser, native and real-Android checks (the last on an emulator); the bridge and
 layer tests are part of `pnpm test` in `ci.yml`.
 
 ## Parts

@@ -185,6 +185,10 @@ jobs:
       - if: env.DOCS_ONLY != 'true'
         run: pnpm typecheck
 
+      # The native app's own project (ADR-326). Its app builds run only by hand, so its types are checked here.
+      - if: env.DOCS_ONLY != 'true'
+        run: pnpm --filter @furniture-builder/mobile run typecheck
+
       # ADRs, their index and every ADR / backlog id (ADR-050).
       - run: pnpm docs:check
 
