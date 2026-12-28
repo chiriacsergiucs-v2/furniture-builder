@@ -5,7 +5,12 @@ import { decodeRow, encodeRow, purgeDue, type BackupTable } from '@furniture-bui
 import { validateLocalTemplate, type LocalTemplate } from '@furniture-builder/core/catalog/local';
 import { newId, upgradeDesign, validateDesign } from '@furniture-builder/core/design';
 import { isObj } from '@furniture-builder/core/guards';
-import { validateDecor, type Decor } from '@furniture-builder/core/materials';
+import {
+  validateBand,
+  validateDecor,
+  type Band,
+  type Decor,
+} from '@furniture-builder/core/materials';
 import type { PriceEntry } from '@furniture-builder/core/prices';
 import type { Project } from '@furniture-builder/core/projectDoc';
 import { validateProject } from '@furniture-builder/core/projectValidate';
@@ -573,6 +578,50 @@ export function createLibrary(open: () => Db) {
           });
       } catch {
         return [];
+      }
+    },
+
+    /** The band list a backup or an import brought; rows that cannot be read are left out and kept. */
+    bands(): Band[] {
+      try {
+        return database()
+          .getAllSync<{ doc: string }>('SELECT doc FROM backup_items WHERE tbl = ?', 'bands')
+          .flatMap((r) => {
+            const row = readRow(r.doc);
+            return validateBand(row) ? [row] : [];
+          });
+      } catch {
+        return [];
+      }
+    },
+
+    /**
+     * Puts the person's decor or band list in place of the one kept, as the web app does; empty removes it. Only on
+     * their choice of a file or their confirm. Rows this app cannot read are kept (ADR-012). All or nothing.
+     */
+    replaceList(table: 'decors' | 'bands', rows: (Decor | Band)[]): boolean {
+      try {
+        const db = database();
+        const valid = table === 'decors' ? validateDecor : validateBand;
+        if (!rows.every(valid)) return false;
+        db.withTransactionSync(() => {
+          for (const r of db.getAllSync<{ key: string; doc: string }>(
+            'SELECT key, doc FROM backup_items WHERE tbl = ?',
+            table,
+          ))
+            if (valid(readRow(r.doc)))
+              db.runSync('DELETE FROM backup_items WHERE tbl = ? AND key = ?', table, r.key);
+          for (const row of rows)
+            db.runSync(
+              'INSERT INTO backup_items (tbl, key, doc) VALUES (?, ?, ?)',
+              table,
+              row.id,
+              encodeRow(row),
+            );
+        });
+        return true;
+      } catch {
+        return false;
       }
     },
 

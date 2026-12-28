@@ -23,6 +23,7 @@ import { ru_native } from './native';
 import { ru_native_catalog } from './native-catalog';
 import { ru_native_output } from './native-output';
 import { ru_native_settings } from './native-settings';
+import { ru_native_template } from './native-template';
 import { ru_native_project } from './native-project';
 import { ru_nativeViewer } from './native-viewer';
 import { ru_project } from './project';
@@ -44,6 +45,7 @@ export const ru = {
   ...ru_native_catalog,
   ...ru_native_output,
   ...ru_native_settings,
+  ...ru_native_template,
   ...ru_native_project,
   ...ru_nativeViewer,
   ...ru_catalog,

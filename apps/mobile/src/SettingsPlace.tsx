@@ -1,4 +1,4 @@
-// ADR-326: Settings of the open piece (ADR-080): construction, boards, saw cut and the fastener list.
+// ADR-326: Settings of the open piece (ADR-080): construction, drawers, boards, lists and the fastener list.
 import {
   fastenerCounts,
   fastenerPerOk,
@@ -6,19 +6,44 @@ import {
   type JointInfo,
 } from '@furniture-builder/core/fasteners';
 import { buildModel } from '@furniture-builder/core/build';
-import { kerfOf } from '@furniture-builder/core/design';
 import type { CabinetParams } from '@furniture-builder/core/types';
 import { t, tr } from '@furniture-builder/i18n';
-import { Fragment, useMemo, useState } from 'react';
-import { Button } from './Button';
+import { useMemo, useState } from 'react';
 import { phone } from './device';
 import type { Edit } from './edit';
 import { Choice, Commit, Heading, Note, Page, Status } from './form';
-import { patchBoard, patchCabinet, setCabinetNumber, setKerf, whole } from './pieceSettings';
+import { patchCabinet, whole } from './pieceSettings';
+import { Boards } from './SettingsBoards';
+import { Mm } from './SettingsFields';
+import { CornerSettings, DeskSettings, Drawers, Mounting } from './SettingsKinds';
 import type { PlaceProps } from './places';
 import { fastenerOf, saveFastener } from './savedData';
 
 export default function SettingsPlace({ design, update }: PlaceProps) {
+  const model = useMemo(() => buildModel(design), [design]);
+  const counts = useMemo(
+    () => new Map(fastenerCounts(model).map((c) => [c.joint, c.count])),
+    [model],
+  );
+  return (
+    <Page>
+      <PieceSettings design={design} update={update} />
+
+      <Heading>{t('Fasteners')}</Heading>
+      <Note>
+        {t(
+          'Name what you fix each joint type with and how many per joint. The app counts the joints from the model as guidance; it never chooses a screw, dowel, length or spacing.',
+        )}
+      </Note>
+      {JOINTS.map((j) => (
+        <Fastener key={j.id} joint={j} count={counts.get(j.id) ?? 0} />
+      ))}
+    </Page>
+  );
+}
+
+/** A piece's own settings: construction by its kind, drawers, boards and lists. Also used on a template's design. */
+export function PieceSettings({ design, update }: Pick<PlaceProps, 'design' | 'update'>) {
   const [errors, setErrors] = useState<string[]>([]);
   // A refused value leaves the field: it is made again from the stored one.
   const [round, setRound] = useState(0);
@@ -28,12 +53,8 @@ export default function SettingsPlace({ design, update }: PlaceProps) {
     setErrors([]);
     if (JSON.stringify(edit.design) !== JSON.stringify(design)) update(edit.design);
   };
-  const model = useMemo(() => buildModel(design), [design]);
-  const counts = useMemo(
-    () => new Map(fastenerCounts(model).map((c) => [c.joint, c.count])),
-    [model],
-  );
   const p = design.product.kind === 'cabinet' ? design.product.params : undefined;
+  const kind = design.product.kind;
 
   const set = (patch: Partial<CabinetParams>) => apply(patchCabinet(design, patch));
   const number = (
@@ -43,18 +64,22 @@ export default function SettingsPlace({ design, update }: PlaceProps) {
     min: number,
     max: number,
   ) => (
-    <Commit
-      key={`${design.id}:${key}:${value}:${round}`}
-      label={`${label}, mm`}
-      value={String(value)}
-      number
-      onCommit={(text) => apply(setCabinetNumber(design, key, text, min, max))}
+    <Mm
+      key={`${design.id}:${key}`}
+      label={label}
+      value={value}
+      min={min}
+      max={max}
+      round={round}
+      apply={apply}
+      edit={(v) => patchCabinet(design, { [key]: v })}
     />
   );
   const none = { value: 'none' as const, label: t('None') };
+  const fields = { design, round, apply };
 
   return (
-    <Page>
+    <>
       <Status text={errors.join('. ') || undefined} error />
       {p ? (
         <>
@@ -140,50 +165,17 @@ export default function SettingsPlace({ design, update }: PlaceProps) {
           {number('pinRowSetback', t('Pin rows from edges'), p.pinRowSetback ?? 37, 20, 100)}
         </>
       ) : (
-        <Note>{t('Construction settings of this kind of piece are in the web app.')}</Note>
+        kind !== 'desk' &&
+        kind !== 'corner' && (
+          <Note>{t('Construction settings of this kind of piece are in the web app.')}</Note>
+        )
       )}
-
-      <Heading>{t('Boards, sheets and saw cut')}</Heading>
-      <Commit
-        key={`${design.id}:kerf:${kerfOf(design)}:${round}`}
-        label={`${t('Saw cut (kerf)')}, mm`}
-        value={String(kerfOf(design))}
-        number
-        onCommit={(text) => apply(setKerf(design, text))}
-      />
-      {design.materials.map((m) => (
-        <Fragment key={`${design.id}:${m.id}:${m.name}:${m.thickness}:${round}`}>
-          <Commit
-            label={t('Board name')}
-            value={tr(m.name)}
-            onCommit={(name) => apply(patchBoard(design, m.id, { name: name.trim() }))}
-          />
-          <Commit
-            label={t('Thickness, mm')}
-            value={String(m.thickness)}
-            number
-            onCommit={(text) => apply(patchBoard(design, m.id, { thickness: whole(text) }))}
-          />
-          <Button
-            label={t('Grain')}
-            name={`${t('Grain')}: ${tr(m.name)}`}
-            toggle
-            on={m.grain}
-            onPress={() => apply(patchBoard(design, m.id, { grain: !m.grain }))}
-          />
-        </Fragment>
-      ))}
-
-      <Heading>{t('Fasteners')}</Heading>
-      <Note>
-        {t(
-          'Name what you fix each joint type with and how many per joint. The app counts the joints from the model as guidance; it never chooses a screw, dowel, length or spacing.',
-        )}
-      </Note>
-      {JOINTS.map((j) => (
-        <Fastener key={j.id} joint={j} count={counts.get(j.id) ?? 0} />
-      ))}
-    </Page>
+      <Mounting {...fields} />
+      <DeskSettings {...fields} />
+      <CornerSettings {...fields} />
+      <Drawers {...fields} />
+      <Boards {...fields} />
+    </>
   );
 }
 
