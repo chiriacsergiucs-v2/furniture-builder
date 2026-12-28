@@ -13,7 +13,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "io.github.chiriacsergiucsv2.furniturebuilder.mobile.test",
+      "package": "io.github.chiriacsergiucsv2.furniturebuilder.mobile",
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",

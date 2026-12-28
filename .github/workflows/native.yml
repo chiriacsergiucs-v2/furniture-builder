@@ -79,7 +79,7 @@ jobs:
           # the app. Crashes are still in logcat.
           adb shell settings put global hide_error_dialogs 1
           sleep 60
-          app=io.github.chiriacsergiucsv2.furniturebuilder.mobile.test
+          app=io.github.chiriacsergiucsv2.furniturebuilder.mobile
           adb install apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           adb logcat -c
           flow="$PWD/apps/mobile/maestro/edit-and-restart.yaml"
