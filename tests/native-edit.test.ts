@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   badName,
   countOf,
+  dividersOf,
+  draggedSize,
+  moveDivider,
+  steppedSize,
   hasDoor,
   MAX_NAME,
   rename,
@@ -81,5 +85,23 @@ describe('edits in the native app (ADR-326)', () => {
     expect(rename(d, 'x'.repeat(MAX_NAME))?.name).toHaveLength(MAX_NAME);
     expect(badName(d, 'x'.repeat(MAX_NAME + 1))).toBe(true);
     expect(rename(d, 'x'.repeat(MAX_NAME + 1))).toBeUndefined();
+  });
+});
+
+describe('dragging a divider (ADR-326)', () => {
+  it('lists the dividers around a chosen space and moves one, in whole mm, or refuses', () => {
+    const d = sideboard();
+    const spaces = buildModel(d).spaces.filter((s) => s.leaf && s.view !== 'side');
+    const list = dividersOf(d, spaces, spaces[0]!.nodeId);
+    expect(list.length).toBeGreaterThan(0);
+    const one = list[0]!;
+    const size = steppedSize(one, 1);
+    expect(size).not.toBe(one.size);
+    const moved = ok(moveDivider(d, one, size));
+    const after = dividersOf(moved, buildModel(moved).spaces, spaces[0]!.nodeId);
+    expect(after.find((x) => x.splitId === one.splitId && x.index === one.index)?.size).toBe(size);
+    expect(moveDivider(d, one, 0).ok).toBe(false);
+    expect(Number.isInteger(draggedSize(one, 13.7))).toBe(true);
+    expect(dividersOf(d, spaces, undefined)).toEqual([]);
   });
 });
