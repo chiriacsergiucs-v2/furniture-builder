@@ -55,6 +55,11 @@
       "sha256": "01b9cc9abeff4fde4983f5ce588fd2f2d33267aad73e59648f0d941a2d105a9d",
       "src": "skeleton/core/agents/ux-microcopy-reviewer.md"
     },
+    ".claude/hooks/cloud-bootstrap.sh": {
+      "pack": "core",
+      "sha256": "959d7e4e791cfb709d6b43d6583a21ee65e4b223ed678f2fefb4f6f6017cd7bc",
+      "src": "skeleton/core/hooks/cloud-bootstrap.sh"
+    },
     ".claude/hooks/compact-instructions.md": {
       "pack": "core",
       "sha256": "76fa5d6da53a0143f8a697ff05b0e8ab695f3dea59bff42c38b7b3a6e76d81a4",
@@ -62,13 +67,23 @@
     },
     ".claude/hooks/compact-state.sh": {
       "pack": "core",
-      "sha256": "85093aba7424fdda099b12190a5f195e60893f62cbd9d7dd99004290bd8cb3ea",
+      "sha256": "737a84aaf03cb2d631928a22fc38c88828119558d6cb61627fca7680de4d99a8",
       "src": "skeleton/core/hooks/compact-state.sh"
     },
     ".claude/hooks/format-edit.mjs": {
       "pack": "core",
       "sha256": "9ca5c1e30d8f0b7eb5bed3afc2cfe7167405531badead05de356a169df0c4825",
       "src": "skeleton/core/hooks/format-edit.mjs"
+    },
+    ".claude/hooks/guard.mjs": {
+      "pack": "core",
+      "sha256": "96985b0a0d85c244747c1b818ea136af761b8686198b45c669848fb0bd82eefb",
+      "src": "skeleton/core/hooks/guard.mjs"
+    },
+    ".claude/hooks/rtk.mjs": {
+      "pack": "core",
+      "sha256": "c7032eda6ce969ab15a6aa09c360f09c8d7ae31e5ccb4b44ee6367271ef47fc1",
+      "src": "skeleton/core/hooks/rtk.mjs"
     },
     ".claude/hooks/sleep-guard.mjs": {
       "pack": "core",
@@ -77,7 +92,7 @@
     },
     ".claude/hooks/stop-check.mjs": {
       "pack": "core",
-      "sha256": "c563ec8add9c39fd30ab9ef9714b7d6951d3de0c11c6874148c1ef064257659d",
+      "sha256": "4ac41e737d7898f3bfa917d27d2fc3769ebce8d04902d4b552240ce475f7b7aa",
       "src": "skeleton/core/hooks/stop-check.mjs"
     },
     ".claude/skeleton/CLAUDE.adr.md": {
@@ -87,7 +102,7 @@
     },
     ".claude/skeleton/CLAUDE.core.md": {
       "pack": "core",
-      "sha256": "f14ee65daa15ee34dec0c191dd19aaaad790abd167caf75f301dc5fb4a2c3542",
+      "sha256": "b7a3fe1c296c7dcabd0c26d99e71641b3c7bfeaba6587a4f165e4d4a23aea6cb",
       "src": "skeleton/core/CLAUDE.md"
     },
     ".claude/skeleton/CLAUDE.expo.md": {
@@ -1376,7 +1391,7 @@
       "src": "skeleton/packs/react-web/skills/web-design-guidelines/references/command.md"
     }
   },
-  "hub_commit": "ca07d368bdc65d3f744997b2f79ba7bfaa8c5acc",
+  "hub_commit": "edce7996e22dd2b5bc4a48a7846672b9bad4e6cf",
   "overrides": [
     ".claude/skills/add-tests/SKILL.md",
     ".claude/skills/build/SKILL.md",
@@ -1401,16 +1416,19 @@
   ],
   "packs": {
     "adr": "1.0.0",
-    "core": "1.1.0",
+    "core": "1.2.0",
     "expo": "1.0.0",
     "react-web": "1.0.0",
     "supabase": "1.0.0"
   },
   "schema": 1,
   "seeds": [
+    ".mcp.json",
     "CLAUDE.md",
     "docs/adr/README.md",
-    "docs/adr/_template.md"
+    "docs/adr/_template.md",
+    "docs/wiki/INDEX.md",
+    "docs/wiki/STATE.md"
   ],
   "settings": [
     "[\"enabledPlugins\", \"design@knowledge-work-plugins\"]",
@@ -1422,9 +1440,12 @@
     "[\"extraKnownMarketplaces\", \"knowledge-work-plugins\"]",
     "[\"hooks\", \"PostToolUse\", \"Edit|Write\", \"node \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/format-edit.mjs\\\"\"]",
     "[\"hooks\", \"PreCompact\", \"\", \"cat \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/compact-instructions.md\\\"\"]",
+    "[\"hooks\", \"PreToolUse\", \"Bash\", \"node \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/rtk.mjs\\\"\"]",
     "[\"hooks\", \"PreToolUse\", \"Bash\", \"node \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/sleep-guard.mjs\\\"\"]",
+    "[\"hooks\", \"PreToolUse\", \"Bash|Edit|Write\", \"node \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\\\"\"]",
     "[\"hooks\", \"SessionStart\", \"\", \"cat \\\"$CLAUDE_PROJECT_DIR/.claude/skills/caveman/activate.md\\\"\"]",
     "[\"hooks\", \"SessionStart\", \"compact\", \"\\\"$CLAUDE_PROJECT_DIR/.claude/hooks/compact-state.sh\\\"\"]",
+    "[\"hooks\", \"SessionStart\", \"startup|resume\", \"\\\"$CLAUDE_PROJECT_DIR/.claude/hooks/cloud-bootstrap.sh\\\"\"]",
     "[\"hooks\", \"Stop\", \"\", \"node \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.mjs\\\"\"]"
   ]
 }

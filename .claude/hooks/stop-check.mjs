@@ -1,8 +1,9 @@
 // Stop hook: before the session ends a turn, checks the files changed since HEAD with the
 // repository's own formatter and linter (Biome, or Prettier with ESLint or Oxlint). A failure blocks
 // the stop once (exit 2) and shows the output; the second stop passes (`stop_hook_active`), so a
-// broken environment cannot loop the session. Skips when dependencies are not installed. Type-check
-// and tests stay in the Commands table: too slow here.
+// broken environment cannot loop the session. Skips when dependencies are not installed. When
+// TypeScript changed and those pass, it also runs the repository's `typecheck` script for at most 100
+// seconds; running out of time is not a failure. Tests stay in the Commands table: too slow here.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -34,12 +35,19 @@ const files = [...new Set(changed.split('\0'))]
   .map((file) => `./${file}`);
 if (files.length === 0) process.exit(0);
 
+const manifest = path.join(root, 'package.json');
+const scripts = existsSync(manifest)
+  ? (JSON.parse(readFileSync(manifest, 'utf8')).scripts ?? {})
+  : {};
+
 const problems = [];
-const run = (label, name, args) => {
-  const result = spawnSync(bin(name), args, { cwd: root, encoding: 'utf8' });
-  if (!result.status) return;
+const report = (label, result) => {
   const output = (result.stdout + result.stderr).trim().split('\n').slice(-30).join('\n');
   problems.push(`${label}:\n${output}`);
+};
+const run = (label, name, args) => {
+  const result = spawnSync(bin(name), args, { cwd: root, encoding: 'utf8' });
+  if (result.status) report(label, result);
 };
 
 if (existsSync(bin('biome'))) {
@@ -52,13 +60,27 @@ if (existsSync(bin('biome'))) {
   const linted = files.filter((file) => LINTED.test(file));
   if (linted.length > 0 && existsSync(bin('eslint'))) {
     // Warnings fail here only where the repository's own lint script makes them fail.
-    const manifest = path.join(root, 'package.json');
-    const script = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).scripts : {};
-    const strict = /--max-warnings[ =]0/.test(script?.lint ?? '') ? ['--max-warnings', '0'] : [];
+    const strict = /--max-warnings[ =]0/.test(scripts.lint ?? '') ? ['--max-warnings', '0'] : [];
     run('Lint', 'eslint', [...strict, '--no-warn-ignored', ...linted]);
   } else if (linted.length > 0 && existsSync(bin('oxlint'))) {
     run('Lint', 'oxlint', ['--no-error-on-unmatched-pattern', ...linted]);
   }
+}
+
+const typed = files.some((file) => /\.[cm]?tsx?$/.test(file));
+if (problems.length === 0 && typed && scripts.typecheck && existsSync(bin('tsc'))) {
+  const manager = existsSync(path.join(root, 'pnpm-lock.yaml')) ? 'pnpm' : 'npm';
+  // Cloud images keep Node 24 here, outside the default path.
+  const PATH = existsSync('/opt/node24/bin')
+    ? `/opt/node24/bin:${process.env.PATH}`
+    : process.env.PATH;
+  const result = spawnSync('timeout', ['-k', '5', '100', manager, 'run', 'typecheck'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, PATH },
+  });
+  // 124 and 137: `timeout` stopped it.
+  if (result.status && ![124, 137].includes(result.status)) report('Type-check', result);
 }
 
 if (problems.length > 0) {

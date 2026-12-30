@@ -15,4 +15,4 @@ Follow `.claude/skills/health-bugs/loop.md` with:
   nothing from React, three or Dexie; a package in `packages/` imports only its own files and the packages its
   `package.json` declares (ADR-279); `src/shared` imports nothing from the app (ADR-219); `src/online` is imported only
   dynamically (ADR-126). A duplicate that crosses a boundary stays duplicated and is reported. Judge duplicates segment
-  by segment and check each difference against the code before calling it intentional (_Process_ › Skips and proof).
+  by segment and check each difference against the code before calling it intentional (`docs/wiki/process.md` › Skips and proof).
