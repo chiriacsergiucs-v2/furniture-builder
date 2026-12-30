@@ -1729,3 +1729,17 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Medium
 - Issue: moveWall could save a negative from; validateProject refuses the row
 - Fix: Repair on read with a notice
+
+### G-786: After a reload while signed out, another account's items are shown, listed and exported
+
+- Status: Open
+- Origin: 2026-12-30 security review of PR 579
+- Missing: hidden is empty until initAccount signs in; signed out returns early
+- Request: Fix the sweep's Must bugs
+- Questions: Should a signed-out device hide items linked to any account, as right after sign-out?
+- Suggested pick: open
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+- Issue: initAccount never calls refreshHidden when signed out (ADR-142)
+- Fix: Refresh hidden on every initAccount path and before import or export
