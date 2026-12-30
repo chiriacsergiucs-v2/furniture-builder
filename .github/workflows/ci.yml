@@ -8,6 +8,9 @@ on:
   push:
     branches:
       - main
+  # Once a week every test runs, whatever changed (user 2026-12-30). It deploys nothing: the deploys wait for a push.
+  schedule:
+    - cron: '41 3 * * 1'
 
 permissions:
   contents: read
@@ -22,6 +25,8 @@ jobs:
   # One job, one step after another (user 2026-12-28: "keep ci as 1 single step"). Its name, `verify`, is the required
   # status check on main and the one the babysit skill waits on (ADR-197). A check that fails does not stop the ones
   # after it (`!cancelled()`), so one run still reports every failure.
+  # Only the tests a change can affect run, and a merge that its pull request already tested runs none again (user
+  # 2026-12-30: "on changes only, remove redundant"; scripts/ci-test-scope.mjs).
   #
   # A pull request whose latest commit ships an ADR ("Ship ADR-NNN: … — mark implemented") and whose changed files are
   # all docs only moves docs and is merged straight away (user rule 2026-10-29); it runs only the docs check and the id
@@ -33,6 +38,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
 
     steps:
       - id: msg
@@ -67,7 +73,7 @@ jobs:
           docs_only_path() {
             case "$1" in
               docs/adr/ADR-*.md | docs/adr/README.md | docs/adr/_template.md | docs/backlog.md | docs/retros/* | \
-                docs/product/* | docs/claude-reference.md | docs/architecture.md | docs/ui-design.md | CLAUDE.md | .claude/*) return 0 ;;
+                docs/product/* | docs/wiki/* | docs/claude-reference.md | docs/architecture.md | docs/ui-design.md | CLAUDE.md | .claude/*) return 0 ;;
               *) return 1 ;;
             esac
           }
@@ -140,10 +146,11 @@ jobs:
           fi
           echo "sql=$sql" | tee -a "$GITHUB_OUTPUT"
 
-      # A pull request needs its base: the merge commit's first parent, two commits deep.
+      # A pull request needs its base: the merge commit's first parent, two commits deep. A push needs the history back
+      # to the last green commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
 
       # User decision 2026-11-10: a ship pull request skips the other checks, so it still runs the docs check; that check
       # also blocks the retired third-party agent tool's name from returning.
@@ -215,15 +222,27 @@ jobs:
             packages/*/node_modules/.tmp
           key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'tsconfig.supabase.json', 'packages/*/tsconfig.json') }}-${{ github.sha }}
 
-      # N659 (replaces ADR-201's core-only rule): a pull request runs the tests whose imports reach a changed file.
-      - name: test (related to the change)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && steps.docs.outputs.docs_only != 'true' && github.event_name == 'pull_request' }}
-        run: pnpm test --changed "$(git rev-parse HEAD^1)" --passWithNoTests
+      # N686: none, only the tests a change reaches, or all of them. Any error means all.
+      - id: tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && steps.docs.outputs.docs_only != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_FORCED: ${{ github.event.forced }}
+        run: node scripts/ci-test-scope.mjs | tee -a "$GITHUB_OUTPUT"
 
+      # N659 (replaces ADR-201's core-only rule): the tests whose imports reach a changed file.
       # A24-015: the tests that read source files instead of importing them (layer, network and dead-code scans) are not
-      # found by `--changed`, so a pull request also runs every test that reads files.
+      # found by `--changed`, so every test that reads files runs too.
+      - name: test (related to the change)
+        if: ${{ !cancelled() && steps.tests.outputs.scope == 'changed' }}
+        env:
+          BASE: ${{ steps.tests.outputs.base }}
+        run: pnpm test --changed "$BASE" --passWithNoTests
+
       - name: test (source scans)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && steps.docs.outputs.docs_only != 'true' && github.event_name == 'pull_request' }}
+        if: ${{ !cancelled() && steps.tests.outputs.scope == 'changed' }}
         run: |
           # BEGIN source-scan selection
           scans=$(grep -rlE 'readFileSync|readdirSync|helpers/sourceFiles|import\.meta\.glob|\?raw' \
@@ -232,8 +251,9 @@ jobs:
           test -n "$scans"
           pnpm test $scans
 
+      # Fail closed: everything unless the step above said none or changed.
       - name: test
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && steps.docs.outputs.docs_only != 'true' && github.event_name != 'pull_request' }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && steps.tests.outputs.scope != 'none' && steps.tests.outputs.scope != 'changed' }}
         run: pnpm test
 
       # Type errors are caught by `pnpm typecheck` above, so the build here is `vite build` alone (ADR-197).
@@ -280,3 +300,20 @@ jobs:
         run: |
           git fetch -q origin main:refs/remotes/origin/main
           python3 -I scripts/id_collision_hook.py --ci
+
+      # Read by the push to main of these same files (scripts/ci-test-scope.mjs), only after every step passed. A ship
+      # pull request ran no tests, and one into another branch was compared with that branch: they record nothing.
+      - id: tree
+        if: ${{ success() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && steps.docs.outputs.skip != 'true' }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "$tree" > verified-tree.txt
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - if: ${{ success() && steps.tree.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-tree-${{ steps.tree.outputs.tree }}
+          path: verified-tree.txt
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7

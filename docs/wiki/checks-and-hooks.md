@@ -18,10 +18,11 @@ reuses `dist/`, `--list` lists them; each failing check prints as it is found; l
 
 Run these before saying work is done: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`,
 `pnpm exec vitest related --run <changed files>`, `pnpm build`, `pnpm docs:check` in the sandbox; the full suite runs in
-CI on every push to `main` and on most pull requests. Not on three kinds (audit 2026-12-24, A24-035), so do not report
-the full suite as passed for them: a docs-only pull request runs no tests; a core-only one (`src/core` and docs) runs
-`vitest --changed` and the tests that read files; a "Ship ADR-" pull request that changes only docs runs `docs:check`
-alone. `pnpm lint` and `pnpm format` run before every push in every mode, burst included (retro 2026-11-20, P2: 10 lint and
+CI once a week and on a manual run. Other CI runs are narrower (user 2026-12-30, N686; `scripts/ci-test-scope.mjs`), so
+do not report the full suite as passed for them: a pull request, and a merge compared with the last green commit of
+`main`, run `vitest --changed` and the tests that read files, or every test when a lockfile, manifest, config or `ci.yml`
+changed; a merge whose files its pull request already tested runs no tests; a docs-only pull request runs no tests; a
+"Ship ADR-" pull request that changes only docs runs `docs:check` alone. `pnpm lint` and `pnpm format` run before every push in every mode, burst included (retro 2026-11-20, P2: 10 lint and
 10 format fix-up commits came from skipping them). Healthy output: every command exits 0. Read a result
 from the command's own exit code and summary, never through a pipe (fix-and-clean run 2026-12-26: a piped test run
 showed exit 0 with 9 failures). The bundle and precache budgets count only in a build with the public backend values
