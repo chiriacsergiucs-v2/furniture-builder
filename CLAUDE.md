@@ -171,6 +171,10 @@ something, write "not found in the repo" instead of inferring it. An empty or mi
 - `Stop`: `scripts/reply_length_hook.py` blocks a reply once when it is longer than 150 words (fenced code does not count),
   so replies stay short (N315, user: "Lower your verbosity", "Keep it short, concise"). A reply that the user asked for as a
   deliverable (a report, an audit, an explanation) starts with `[long]` and passes.
+- Session hooks from the `ai-config` skeleton (user 2026-12-30), in `.claude/hooks/`: `SessionStart` on `compact` prints
+  the git state (`compact-state.sh`); `PreCompact` says what the summary must keep (`compact-instructions.md`);
+  `PostToolUse` on `Edit` and `Write` formats the edited file (`format-edit.mjs`); `Stop` checks format and lint of the
+  changed files and blocks once (`stop-check.mjs`).
 - `extraKnownMarketplaces` and `enabledPlugins`: the Anthropic `knowledge-work-plugins` marketplace and its `design` plugin
   (skills `design:design-critique`, `design:accessibility-review`, `design:ux-copy` and others) load in every session
   (user 2026-11-29, N464: the install card did not show, "Repo settings.json"). Its bundled connectors stay off until
@@ -287,26 +291,14 @@ while `burst` is off. Every `auto` stop condition and hard rule still applies.
   `src/online/sellerOrigins.ts` (ADR-161, ADR-320; audit 2026-12-24, A24-034). Never telemetry, analytics, remote AI, CDN or remote fonts;
   the one exception is the opt-in, signed-in assistant, which reaches an AI model only through the backend's
   `assistant` function (ADR-239).
-- Integer millimetres; x width, y height from floor, z depth from back; exact integer splits (ADR-003).
-- Every view and list is a projection of `buildModel()`; never compute geometry in UI code (ADR-004).
-- New product families reuse `buildCabinet` where a carcass exists (ADR-007).
-- User input never throws and is never clamped silently; problems are diagnostics, checked independently of the
-  generators; errors block export. Never hide or soften an error diagnostic (ADR-008).
 - Never invent hardware specs, loads, drilling depths, screw specs or supplier values; label guidance as
   guidance (ADR-010). An unknown physical fact goes under _Open questions_ in `docs/backlog.md`; ask the user.
-- Validate designs before load or import; imported designs get new ids; never persist generated geometry. A
-  change to `src/core/types.ts`, the design document or the model shape cites or creates an ADR, and a new
-  document shape bumps `schemaVersion` and keeps old readers (ADR-011).
-- Storage: never edit a shipped Dexie version; never delete rows the app cannot read (ADR-012). Use the
-  `add-storage-version` skill. Nothing may delete or rewrite saved designs without the user's explicit decision.
-- The 3D viewer only selects, never edits, stays lazy and mounts only when visible (ADR-014). Exceptions: the
-  quick-count card over the 3D view (ADR-085), moving and turning project pieces in Move mode (ADR-093), resizing an
-  imported 3D model (ADR-102), the height drag (ADR-122), fitting a wall picture (ADR-146), the turn handle
-  (ADR-169), Move walls, which edits the room (ADR-308; audit 2026-12-24, A24-006), and dropping a piece from the piece
-  list onto the 3D view, which adds it (ADR-303; audit 2026-12-24, P3-06). The mesh editor for an imported model (ADR-309) is not one of them: it is its own lazy dialog and scene, never the
-  project's 3D view, and writes only a downloaded file.
-- Zustand selectors return stable references (no `.filter()`/`.map()` inside a selector).
-- Keyboard focus visible; no horizontal page scroll at 390 px.
+- Saved designs: nothing may delete or rewrite them without the user's explicit decision (`storage.md`).
+- Area rules (user 2026-12-30: "apply path scoped for all repos") are hard rules too. They live in `.claude/rules/` and
+  load only when a matching file is read or edited; when planning or writing an ADR without touching those paths, read
+  the file yourself: `model.md` (millimetres, `buildModel()`, `buildCabinet`, diagnostics: ADR-003, ADR-004, ADR-007,
+  ADR-008), `ui.md` (selectors, focus, 390 px), `viewer.md` (what the 3D view may edit: ADR-014), `storage.md` (design
+  validation, `schemaVersion`, Dexie versions: ADR-011, ADR-012).
 - No committed browser/E2E suite, refactors or polish unless the user asks (ADR-015, ADR-016). `pnpm browser:capture` is
   not a suite: it asserts nothing and runs only on request (toggle `browser-on-demand`).
 - No dependency with an unknown licence or telemetry. Lockfile committed; base path `/furniture-builder/` (the Android build uses `/`, ADR-322; audit A26-13).
