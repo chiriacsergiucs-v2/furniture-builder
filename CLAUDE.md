@@ -163,7 +163,8 @@ something, write "not found in the repo" instead of inferring it. An empty or mi
 - `extraKnownMarketplaces` and `enabledPlugins`: the Anthropic `knowledge-work-plugins` marketplace and its `design` plugin
   (skills `design:design-critique`, `design:accessibility-review`, `design:ux-copy` and others) load in every session
   (user 2026-11-29, N464: the install card did not show, "Repo settings.json"). Its bundled connectors stay off until
-  connected in claude.ai.
+  connected in claude.ai. Also enabled, from the Anthropic `claude-plugins-official` marketplace: `security-guidance`,
+  `typescript-lsp`, `supabase` and `expo` (user 2026-12-30: "enable those plugins in each repo's settings").
 - `permissions.allow`: only the checks in _Commands_ (`pnpm format`, `format:check`, `typecheck`, `lint`, `test`, `build`,
   `build:ci`, `docs:check`, `pnpm exec vitest`) run without a prompt (user 2026-11-15). `pnpm browser:capture` is not
   listed (toggle `browser-on-demand`). Editing this file needs the user's request.
