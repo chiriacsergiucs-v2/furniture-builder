@@ -860,6 +860,8 @@ export const ru_core2 = {
     'Его ряды смещены; смещённое деление разрезать нельзя.',
   'Fix the errors in this piece first.': 'Сначала исправьте ошибки в этом изделии.',
   'The piece is not in the project.': 'Этого изделия нет в проекте.',
+  'This is a set copy; split the set-1 piece instead.':
+    'Это копия из набора; разделите изделие набора 1.',
   'There is no such divider to split at.': 'Такой перегородки для разделения нет.',
   'The part next to the cut would have no room left.':
     'Для части рядом с разрезом не останется места.',

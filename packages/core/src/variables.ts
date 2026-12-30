@@ -386,7 +386,7 @@ export function addVariable(
   return { project: { ...project, variables }, id };
 }
 
-/** Rename or change a variable; a rename follows into every formula, binding and value set. */
+/** Rename or change a variable; a rename follows into every formula, binding, value set and definition list. */
 export function updateVariable(
   project: Project,
   id: string,
@@ -403,13 +403,25 @@ export function updateVariable(
   );
   let next: Project = { ...project, variables };
   if (name !== v.name) {
+    const renValues = (values: Record<string, string>) =>
+      Object.fromEntries(Object.entries(values).map(([k, e]) => [k, ren(e)]));
     next = {
       ...next,
-      items: next.items.map((i) =>
-        i.bindings?.length
-          ? { ...i, bindings: i.bindings.map((b) => ({ ...b, expr: ren(b.expr) })) }
-          : i,
-      ),
+      items: next.items.map((i) => ({
+        ...i,
+        ...(i.bindings?.length
+          ? { bindings: i.bindings.map((b) => ({ ...b, expr: ren(b.expr) })) }
+          : {}),
+        ...(i.list?.values ? { list: { ...i.list, values: renValues(i.list.values) } } : {}),
+      })),
+      ...(next.definitionLists
+        ? {
+            definitionLists: next.definitionLists.map((l) => ({
+              ...l,
+              values: renValues(l.values),
+            })),
+          }
+        : {}),
       // Run requests' bindings follow a rename too (ADR-209).
       ...(next.runRequests?.some((r) => r.bindings?.length)
         ? {
@@ -422,10 +434,7 @@ export function updateVariable(
         : {}),
       ...(next.variableSets
         ? {
-            variableSets: next.variableSets.map((s) => ({
-              ...s,
-              values: Object.fromEntries(Object.entries(s.values).map(([k, e]) => [k, ren(e)])),
-            })),
+            variableSets: next.variableSets.map((s) => ({ ...s, values: renValues(s.values) })),
           }
         : {}),
     };

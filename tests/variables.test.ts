@@ -26,6 +26,7 @@ import {
   variableDiagnostics,
   variableUsers,
 } from '@furniture-builder/core/variables';
+import { listDiagnostics } from '@furniture-builder/core/listValues';
 import type { CabinetParams } from '@furniture-builder/core/types';
 import { useDesign } from '../src/store/designStore';
 
@@ -169,6 +170,25 @@ describe('bindings on a project (ADR-166)', () => {
     expect(gone.items[0].bindings).toBeUndefined();
     expect(cab(gone, ids[0]).height).toBe(400);
     expect(gone.variables).toHaveLength(1);
+  });
+  it('rename follows into definition lists and a piece’s own list values', () => {
+    const { p } = three();
+    const a = addVariable(p, 'bottom height', '400');
+    const b = addVariable(a.project, 'top', '720');
+    const list = { id: 'l', name: 'Tall', values: { [b.id]: 'bottom height + 10' } };
+    const own = { id: 'l', values: { [b.id]: 'bottom height + 20' } };
+    const renamed = updateVariable(
+      {
+        ...b.project,
+        definitionLists: [list],
+        items: b.project.items.map((i, k) => (k ? i : { ...i, list: own })),
+      },
+      a.id,
+      { name: 'base' },
+    );
+    expect(renamed.definitionLists![0].values[b.id]).toBe('base + 10');
+    expect(renamed.items[0].list!.values![b.id]).toBe('base + 20');
+    expect(listDiagnostics(renamed)).toEqual([]);
   });
   it('a bound axis is held: Move to changes nothing on it and says why', () => {
     const { p, ids } = three();

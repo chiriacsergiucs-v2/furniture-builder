@@ -39,6 +39,8 @@ export function splitIssues(item: ProjectItem): string[] {
   if (root.kind !== 'split' || root.children.length < 2)
     return [tx('It has no divider or fixed shelf across the whole piece to split at.')];
   const out: string[] = [];
+  // The new pieces would not be set copies, so the set would be given a second copy of the set-1 piece (ADR-167).
+  if (item.set) out.push(tx('This is a set copy; split the set-1 piece instead.'));
   // Splitting makes two new pieces: a size, turn, boards or construction lock is refused, never dropped (ADR-243).
   if (
     item.sizeLocked ||

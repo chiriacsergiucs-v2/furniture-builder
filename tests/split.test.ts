@@ -112,6 +112,15 @@ describe('splitting a piece into two', () => {
     expect(after.some((x) => x.box.x === before.box.x)).toBe(true);
   });
 
+  it('refuses to split a value-set copy', () => {
+    const p = threeParts('x');
+    const copy = { ...p.items[0], set: { id: 's', of: 'o' } };
+    expect(splitIssues(copy)).toEqual(['This is a set copy; split the set-1 piece instead.']);
+    const res = splitItem({ ...p, items: [copy] }, copy.id, 0);
+    expect(res.ids).toBeNull();
+    expect(res.project.items).toEqual([copy]);
+  });
+
   it('refuses with reasons: no divider, a front across the dividers, a locked size', () => {
     const p = threeParts('x');
     const plain = makeItem(p, t('base-door'));

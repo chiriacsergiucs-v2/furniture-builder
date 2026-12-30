@@ -443,6 +443,55 @@ describe('dragging a piece in 3D (usePieceDrag, ADR-093)', () => {
     expect(pos(1).x).toBe(1700);
   });
 
+  const wardrobeWidth = () => {
+    setup();
+    const { w } = st().projectModel!.pieces[0].bounds;
+    cleanup();
+    return w;
+  };
+
+  const selectionWithSnap = (xs: number[], picked: number) => {
+    const { ids } = setup(xs.length);
+    cleanup();
+    act(() =>
+      st().updateProject((p) => ({
+        ...p,
+        items: p.items.map((it, i) => ({ ...it, position: { x: xs[i], y: 0, z: 0 } })),
+      })),
+    );
+    act(() => st().selectItems(ids.slice(0, picked)));
+    return { h: renderHook(() => ({ drag: usePieceDrag(true, true), ghost: useGhost() })), ids };
+  };
+
+  it('drops a selection where the ghost snapped', () => {
+    const w = wardrobeWidth();
+    // The third piece leaves 30 mm to the second one once that is dragged 1000 mm right.
+    const { h, ids } = selectionWithSnap([0, 1500, 1500 + w + 1030], 2);
+    act(() => h.result.current.drag.press(event(500, 500), ids[1]));
+    send('pointermove', 550, 500);
+    expect(h.result.current.ghost!.target.position.x).toBe(2530);
+    send('pointerup', 550, 500);
+    expect(pos(1).x).toBe(2530);
+    expect(pos(0).x).toBe(1030);
+  });
+
+  it('does not snap a selection to its own pieces, and steps by 10 mm without a snap', () => {
+    const w = wardrobeWidth();
+    const { h, ids } = selectionWithSnap([0, w + 500], 2);
+    act(() => h.result.current.drag.press(event(500, 500), ids[1]));
+    // 480 mm left: 20 mm from the other selected piece, which moves along.
+    send('pointermove', 476, 500);
+    expect(h.result.current.ghost!.target.position.x).toBe(w + 20);
+    send('pointerup', 476, 500);
+    expect(pos(1).x).toBe(w + 20);
+    expect(pos(0).x).toBe(-480);
+
+    act(() => h.result.current.drag.press(event(500, 500), ids[1]));
+    send('pointermove', 510.3, 500, { altKey: true });
+    send('pointerup', 510.3, 500, { altKey: true });
+    expect(pos(1).x).toBe(w + 20 + 210);
+  });
+
   it('a finger on another piece than the selected one moves nothing', () => {
     const { h, ids } = setup(2);
     act(() => st().selectItem(ids[0]));

@@ -82,6 +82,14 @@ describe('moveWall', () => {
     expect(box('c').x).toBe(before[2].x);
     expect(box('c').z).toBe(before[2].z);
   });
+  it('refuses a move that would put a feature before its wall starts, and names it', () => {
+    const r: Room = { ...rect(), features: [feat({ wall: 1, from: 200, label: 'Door' })] };
+    const res = moveWall(r, 0, 500);
+    expect(res.room).toBe(r);
+    expect(res.reason).toContain('Door');
+    // Exactly to the wall's start is still allowed.
+    expect(moveWall(r, 0, 200).room.features[0].from).toBe(0);
+  });
   it('splits a step instead of tilting a neighbour that runs the same way', () => {
     const split = splitWall(rect(), 0, 1500).room;
     expect(split.outline).toHaveLength(5);
