@@ -38,3 +38,27 @@ goals/reports/
 # Copied verbatim from chiriacsergiucs-v2/REPS (MIT); see each NOTICE.
 .claude/skills/react-best-practices/
 .claude/skills/fixing-accessibility/
+
+# Managed by the ai-config skeleton (.claude/skeleton.lock.json): copied verbatim.
+.claude/agents/build-error-resolver.md
+.claude/agents/code-reviewer.md
+.claude/agents/database-reviewer.md
+.claude/agents/planner.md
+.claude/agents/react-reviewer.md
+.claude/agents/security-reviewer.md
+.claude/agents/ux-microcopy-reviewer.md
+.claude/skills/break-ui/
+.claude/skills/composition-patterns/
+.claude/skills/emil-design-eng/
+.claude/skills/expo-animation/
+.claude/skills/expo-design-system/
+.claude/skills/expo-native-ui/
+.claude/skills/fixing-motion-performance/
+.claude/skills/improve-animations/
+.claude/skills/kb-mobile-accessibility/
+.claude/skills/mobile-native/
+.claude/skills/react-native-skills/
+.claude/skills/supabase-postgres-best-practices/
+.claude/skills/supabase/
+.claude/skills/web-design-guidelines/
+.claude/skeleton.lock.json

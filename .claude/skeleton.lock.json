@@ -1,0 +1,1406 @@
+{
+  "files": {
+    ".claude/agents/LICENSE-everything-claude-code": {
+      "pack": "core",
+      "sha256": "326146379f01bb137c0a5d3c54770c1aa31076705c8b88a7f6b26a460f6221b2",
+      "src": "skeleton/core/agents/LICENSE-everything-claude-code"
+    },
+    ".claude/agents/LICENSE-voltagent": {
+      "pack": "core",
+      "sha256": "8ed27772f4430d6e3815599b849c1b6e59088671133ef67e9b1be4acef2b75da",
+      "src": "skeleton/core/agents/LICENSE-voltagent"
+    },
+    ".claude/agents/build-error-resolver.md": {
+      "pack": "core",
+      "sha256": "acc9e14df59dd28d00f966b3a6cf0d9aeeda7e8a9ab7f1bc442466c0219c35ec",
+      "src": "skeleton/core/agents/build-error-resolver.md"
+    },
+    ".claude/agents/code-reviewer.md": {
+      "pack": "core",
+      "sha256": "9dd23be23d65f18126e10f7680fc1eb2576ec54a427d076ff2f870bd0bafd5d2",
+      "src": "skeleton/core/agents/code-reviewer.md"
+    },
+    ".claude/agents/database-reviewer.md": {
+      "pack": "supabase",
+      "sha256": "945c107dea01ca74e3e9bc3a5841e79e744673e8f14697e88cf1cfd9c01a1cc5",
+      "src": "skeleton/packs/supabase/agents/database-reviewer.md"
+    },
+    ".claude/agents/planner.md": {
+      "pack": "core",
+      "sha256": "63aba865206bac9cb5887542fb01b97656e7701faff98e091aa77057ba9860bc",
+      "src": "skeleton/core/agents/planner.md"
+    },
+    ".claude/agents/pr-test-analyzer.md": {
+      "pack": "core",
+      "sha256": "5432aaf7e5fcb0813ac21828382971cc00f17d56ee95eac6d0ce180fc5d58016",
+      "src": "skeleton/core/agents/pr-test-analyzer.md"
+    },
+    ".claude/agents/react-reviewer.md": {
+      "pack": "react-web",
+      "sha256": "17d0286b4f101e27b818cad026a6bfc1f9fd3e7f9b52c8414e6ea2a05481995a",
+      "src": "skeleton/packs/react-web/agents/react-reviewer.md"
+    },
+    ".claude/agents/security-reviewer.md": {
+      "pack": "core",
+      "sha256": "813e4062bed5f42ab25dd02a0070f682058ffe9508198fcfdbb2c31296f93b7b",
+      "src": "skeleton/core/agents/security-reviewer.md"
+    },
+    ".claude/agents/silent-failure-hunter.md": {
+      "pack": "core",
+      "sha256": "e5e2094c6f50cc515a77376331c78e4955d5ff16c7a0e5d8f6edec692b7ebd8d",
+      "src": "skeleton/core/agents/silent-failure-hunter.md"
+    },
+    ".claude/agents/ux-microcopy-reviewer.md": {
+      "pack": "core",
+      "sha256": "01b9cc9abeff4fde4983f5ce588fd2f2d33267aad73e59648f0d941a2d105a9d",
+      "src": "skeleton/core/agents/ux-microcopy-reviewer.md"
+    },
+    ".claude/hooks/sleep-guard.mjs": {
+      "pack": "core",
+      "sha256": "73acfba6f45cb7b39d5f6bdbeb503cc12edeb8eff0373c8b668c27e12bfdbc8a",
+      "src": "skeleton/core/hooks/sleep-guard.mjs"
+    },
+    ".claude/skeleton/CLAUDE.adr.md": {
+      "pack": "adr",
+      "sha256": "a11119633abd602ba75a85402ce8995cdad8005768aad72ad25dbaf044504238",
+      "src": "skeleton/packs/adr/CLAUDE.md"
+    },
+    ".claude/skeleton/CLAUDE.core.md": {
+      "pack": "core",
+      "sha256": "f14ee65daa15ee34dec0c191dd19aaaad790abd167caf75f301dc5fb4a2c3542",
+      "src": "skeleton/core/CLAUDE.md"
+    },
+    ".claude/skeleton/CLAUDE.expo.md": {
+      "pack": "expo",
+      "sha256": "c1b4c11edeabbc4cf83fc29a84c28b32fe9a28d6652f720143a89727ebdebe9d",
+      "src": "skeleton/packs/expo/CLAUDE.md"
+    },
+    ".claude/skeleton/CLAUDE.react-web.md": {
+      "pack": "react-web",
+      "sha256": "a7a5cb5432eeff74bbb07a6948fc6f02e5676946344f20568c50dcf1f09521ee",
+      "src": "skeleton/packs/react-web/CLAUDE.md"
+    },
+    ".claude/skeleton/CLAUDE.supabase.md": {
+      "pack": "supabase",
+      "sha256": "e3fe71b6073afc952d8c643ca48d69e30e47a2c7f08dd422089f25ea3b0d0717",
+      "src": "skeleton/packs/supabase/CLAUDE.md"
+    },
+    ".claude/skills/apl/SKILL.md": {
+      "pack": "core",
+      "sha256": "b2e0373731f23d1c8bc9956ddbffd808e543f4049d787ce06ef9256bdec74f13",
+      "src": "skills/personal/apl/SKILL.md"
+    },
+    ".claude/skills/apl/references/LICENSE-prompt-master": {
+      "pack": "core",
+      "sha256": "29e8ba0b54274eaa92b7cb074fe1765ba7b83993e0d2605e5308c6972a47daa7",
+      "src": "skills/personal/apl/references/LICENSE-prompt-master"
+    },
+    ".claude/skills/apl/references/guidance.md": {
+      "pack": "core",
+      "sha256": "ed2abe32cbb5e87c753a30cd9eafb8d5b10ee936e40e8e63e1839a77f64e79ae",
+      "src": "skills/personal/apl/references/guidance.md"
+    },
+    ".claude/skills/apl/references/patterns.md": {
+      "pack": "core",
+      "sha256": "c0f4bb25249b0a249621d7a2336f410edd27553c7a587b6c2e26ee3bf9c9b0de",
+      "src": "skills/personal/apl/references/patterns.md"
+    },
+    ".claude/skills/apl/references/target-tools.md": {
+      "pack": "core",
+      "sha256": "964e2fa8dc59ffb33dc98217b355396a28f92b5444ba3efc285ef4aa25bc5d8c",
+      "src": "skills/personal/apl/references/target-tools.md"
+    },
+    ".claude/skills/apl/references/templates.md": {
+      "pack": "core",
+      "sha256": "020c19af834172700992dbeb27c9db04a83a6c8fe529fa3b0db5246b5658b440",
+      "src": "skills/personal/apl/references/templates.md"
+    },
+    ".claude/skills/break-ui/CATALOG.md": {
+      "pack": "react-web",
+      "sha256": "c1781f8966a05438e8923b589db5818fe78686ac9f6a01cda470466394da17bf",
+      "src": "skeleton/packs/react-web/skills/break-ui/CATALOG.md"
+    },
+    ".claude/skills/break-ui/LICENSE": {
+      "pack": "react-web",
+      "sha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "src": "skeleton/packs/react-web/skills/break-ui/LICENSE"
+    },
+    ".claude/skills/break-ui/NOTICE": {
+      "pack": "react-web",
+      "sha256": "0a26159d303627c00362250027bfd6f5236394a0207b8e44a52f93a1dba6c81e",
+      "src": "skeleton/packs/react-web/skills/break-ui/NOTICE"
+    },
+    ".claude/skills/break-ui/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "7281833801f56bd58ce01eac6558e672da9a37d9a0f4bc08e30085a6c518142d",
+      "src": "skeleton/packs/react-web/skills/break-ui/SKILL.md"
+    },
+    ".claude/skills/caveman/LICENSE": {
+      "pack": "core",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "src": "skeleton/core/skills/caveman/LICENSE"
+    },
+    ".claude/skills/caveman/NOTICE": {
+      "pack": "core",
+      "sha256": "2b7ebd51199302a7ada167ccdf6dd91461ede2f46f3d3fad66e889568237135f",
+      "src": "skeleton/core/skills/caveman/NOTICE"
+    },
+    ".claude/skills/caveman/SKILL.md": {
+      "pack": "core",
+      "sha256": "17eaec1ce33667935138258a16a93c348270c3246ece0b8a1eec16dd67b9b615",
+      "src": "skeleton/core/skills/caveman/SKILL.md"
+    },
+    ".claude/skills/caveman/activate.md": {
+      "pack": "core",
+      "sha256": "3f35ace62f8480d6f15904ec9139bb42021c1dbed3fa2bc73c0177b820844aab",
+      "src": "skeleton/core/skills/caveman/activate.md"
+    },
+    ".claude/skills/composition-patterns/NOTICE": {
+      "pack": "react-web",
+      "sha256": "33f686780dc22b14503ab9645894d4671a44bd29c3e267e40e5c4fe0c25fbe5f",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/NOTICE"
+    },
+    ".claude/skills/composition-patterns/README.md": {
+      "pack": "react-web",
+      "sha256": "d00dda237bae3180d6c92c8f98c50ed5b2b36e0ff7fadcafe1f1724a0ab07f59",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/README.md"
+    },
+    ".claude/skills/composition-patterns/REFERENCE.md": {
+      "pack": "react-web",
+      "sha256": "89e3ddd58fcf99a53a50e25dfd21b8cde1be5f10b7df6bacd3dfa6796932f516",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/REFERENCE.md"
+    },
+    ".claude/skills/composition-patterns/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "bb3fd3c7778f65e40abcdb4eebac909ea563e72ad30dd7fa28e655c45d64113b",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/SKILL.md"
+    },
+    ".claude/skills/composition-patterns/metadata.json": {
+      "pack": "react-web",
+      "sha256": "49262ed5cb4186f31ee980cf8d990be0170c51efed4908d0464a1cff9905bd05",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/metadata.json"
+    },
+    ".claude/skills/composition-patterns/rules/_sections.md": {
+      "pack": "react-web",
+      "sha256": "a174213b87e6911e2b766995a2cbaf8d1534057076e82fb79fe3f0ecb38047df",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/_sections.md"
+    },
+    ".claude/skills/composition-patterns/rules/_template.md": {
+      "pack": "react-web",
+      "sha256": "587f7d16b0660eb61fee4a4d3d7df2b3077d6835de170602c7d6e60bee559131",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/_template.md"
+    },
+    ".claude/skills/composition-patterns/rules/architecture-avoid-boolean-props.md": {
+      "pack": "react-web",
+      "sha256": "007555ebb020f4d552582a2c4db194db71a1fd33094012e5187bcfa4f8c392d5",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/architecture-avoid-boolean-props.md"
+    },
+    ".claude/skills/composition-patterns/rules/architecture-compound-components.md": {
+      "pack": "react-web",
+      "sha256": "f246af13dc269b521cf20eb8ad99a0cb645beac381c8c9b117262c34612c8457",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/architecture-compound-components.md"
+    },
+    ".claude/skills/composition-patterns/rules/patterns-children-over-render-props.md": {
+      "pack": "react-web",
+      "sha256": "7c45a0d21b3c4126a32cba916ee31adeae195386ad1dbbe6634aedb7457aa0ad",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/patterns-children-over-render-props.md"
+    },
+    ".claude/skills/composition-patterns/rules/patterns-explicit-variants.md": {
+      "pack": "react-web",
+      "sha256": "8c19e596e61807549d01ce8c6954c6358199f97a8511c0c02c625ec0efda8c0e",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/patterns-explicit-variants.md"
+    },
+    ".claude/skills/composition-patterns/rules/react19-no-forwardref.md": {
+      "pack": "react-web",
+      "sha256": "881830adb7534c4b2d70db426556646ad9837f5478f744f35641f635ada22227",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/react19-no-forwardref.md"
+    },
+    ".claude/skills/composition-patterns/rules/state-context-interface.md": {
+      "pack": "react-web",
+      "sha256": "09e73afbf9285fa416679cc864a287b9e8b821d0969272ab784295386d8c9bc3",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/state-context-interface.md"
+    },
+    ".claude/skills/composition-patterns/rules/state-decouple-implementation.md": {
+      "pack": "react-web",
+      "sha256": "76a8c1eb29a70d8996ab3f71260345af2f7bc89deab815a421d6c87c6591a9c3",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/state-decouple-implementation.md"
+    },
+    ".claude/skills/composition-patterns/rules/state-lift-state.md": {
+      "pack": "react-web",
+      "sha256": "74c54038a6c554c748fe31cec673b80861b5d920b7553cf78cdf10d18b4b759b",
+      "src": "skeleton/packs/react-web/skills/composition-patterns/rules/state-lift-state.md"
+    },
+    ".claude/skills/emil-design-eng/LICENSE": {
+      "pack": "react-web",
+      "sha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "src": "skeleton/packs/react-web/skills/emil-design-eng/LICENSE"
+    },
+    ".claude/skills/emil-design-eng/NOTICE": {
+      "pack": "react-web",
+      "sha256": "30883ccad12171511b3833313b8ed7cd3eaab101cc466d6c778a784aa82caccb",
+      "src": "skeleton/packs/react-web/skills/emil-design-eng/NOTICE"
+    },
+    ".claude/skills/emil-design-eng/RECIPES.md": {
+      "pack": "react-web",
+      "sha256": "5bcb5e9d0ff4d5a59c5bb7af202ca243c6db2db7f232abb72d1923991353ef03",
+      "src": "skeleton/packs/react-web/skills/emil-design-eng/RECIPES.md"
+    },
+    ".claude/skills/emil-design-eng/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "b610a2eb62875aecd5197d32b4922c80117b8ea9d4dc0a0291314a67d9ce8ebb",
+      "src": "skeleton/packs/react-web/skills/emil-design-eng/SKILL.md"
+    },
+    ".claude/skills/emil-design-eng/TECHNIQUES.md": {
+      "pack": "react-web",
+      "sha256": "e2b27bcf2587b269004d37d7e1dae3751046ec7c67d530abf1add30b1c4dbdd5",
+      "src": "skeleton/packs/react-web/skills/emil-design-eng/TECHNIQUES.md"
+    },
+    ".claude/skills/expo-animation/LICENSE": {
+      "pack": "expo",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "src": "skeleton/packs/expo/skills/expo-animation/LICENSE"
+    },
+    ".claude/skills/expo-animation/NOTICE": {
+      "pack": "expo",
+      "sha256": "81ba8772f24d095a534f87251a2b62a9e716f34ba0ed93acf45885404b95d970",
+      "src": "skeleton/packs/expo/skills/expo-animation/NOTICE"
+    },
+    ".claude/skills/expo-animation/RECIPES.md": {
+      "pack": "expo",
+      "sha256": "4db141cb346d49231c94a95aaa50844b85a71c47ec543e9f9f5a1f453abc9883",
+      "src": "skeleton/packs/expo/skills/expo-animation/RECIPES.md"
+    },
+    ".claude/skills/expo-animation/SKILL.md": {
+      "pack": "expo",
+      "sha256": "69709ea8089d17773983d0dd947cfefe7b5ec3636c8e357daca9a5b542fa9ed1",
+      "src": "skeleton/packs/expo/skills/expo-animation/SKILL.md"
+    },
+    ".claude/skills/expo-design-system/LICENSE": {
+      "pack": "expo",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "src": "skeleton/packs/expo/skills/expo-design-system/LICENSE"
+    },
+    ".claude/skills/expo-design-system/NOTICE": {
+      "pack": "expo",
+      "sha256": "09bdabbdf407e3efa73693a850268fa1e0cdea7a7db348318118508dad35371c",
+      "src": "skeleton/packs/expo/skills/expo-design-system/NOTICE"
+    },
+    ".claude/skills/expo-design-system/SKILL.md": {
+      "pack": "expo",
+      "sha256": "102e7d2cee193dc4e1dd06796a142106c7d5cc5a435791a031e3036e8200e635",
+      "src": "skeleton/packs/expo/skills/expo-design-system/SKILL.md"
+    },
+    ".claude/skills/expo-design-system/references/audit.md": {
+      "pack": "expo",
+      "sha256": "a0ead76ab904c119a1353d8d91b9138144a97da43fdff683f291f2d45d868915",
+      "src": "skeleton/packs/expo/skills/expo-design-system/references/audit.md"
+    },
+    ".claude/skills/expo-design-system/references/native-slop.md": {
+      "pack": "expo",
+      "sha256": "5662bd04ac2d6367fc4ca3ae355ec1b970752dcd8693a099a5e0792227eb09c1",
+      "src": "skeleton/packs/expo/skills/expo-design-system/references/native-slop.md"
+    },
+    ".claude/skills/expo-native-ui/LICENSE": {
+      "pack": "expo",
+      "sha256": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/LICENSE"
+    },
+    ".claude/skills/expo-native-ui/NOTICE": {
+      "pack": "expo",
+      "sha256": "e908c7bbf87bc80052baba02d7c7dfc912cba18652f9516b3a6e452bb566e6c0",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/NOTICE"
+    },
+    ".claude/skills/expo-native-ui/SKILL.md": {
+      "pack": "expo",
+      "sha256": "7250962e166a8f4f7e36a359ff020bc852aeda5dd46679d5e261c6edc5fbb97e",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/SKILL.md"
+    },
+    ".claude/skills/expo-native-ui/references/controls.md": {
+      "pack": "expo",
+      "sha256": "6ec427731a65ffd66b745733665bb2c00992750c7d3710893d1bbf70b427d541",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/references/controls.md"
+    },
+    ".claude/skills/expo-native-ui/references/gradients.md": {
+      "pack": "expo",
+      "sha256": "63ced0392f67c41bf90e726613d139a389db609799bfcb91124e6e69b9a66e70",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/references/gradients.md"
+    },
+    ".claude/skills/expo-native-ui/references/icons.md": {
+      "pack": "expo",
+      "sha256": "2c0622d8a3f61626a72fa7829d3044f3391cbd8ca91806f4752926cf4e66be59",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/references/icons.md"
+    },
+    ".claude/skills/expo-native-ui/references/media.md": {
+      "pack": "expo",
+      "sha256": "c964182dfbcaa5eef00b947e0425f5a39ee2cfc1b2a4e251ba51fc823e87b0dc",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/references/media.md"
+    },
+    ".claude/skills/expo-native-ui/references/storage.md": {
+      "pack": "expo",
+      "sha256": "265e8bc21adcd698062f18fa442e0e07e99e67868576f18aac2112e5381ffbf1",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/references/storage.md"
+    },
+    ".claude/skills/expo-native-ui/references/visual-effects.md": {
+      "pack": "expo",
+      "sha256": "dcdcaa5e0bf5c20341455e39d91312ca5f3034391908f77eb2e577044283adcc",
+      "src": "skeleton/packs/expo/skills/expo-native-ui/references/visual-effects.md"
+    },
+    ".claude/skills/feedback-optimizer/SKILL.md": {
+      "pack": "core",
+      "sha256": "2b3dc5fd8c49a2e348e62abe7b1f5daf0ee2b0c13ef54f211dae5be0d762f650",
+      "src": "skeleton/core/skills/feedback-optimizer/SKILL.md"
+    },
+    ".claude/skills/feedback-optimizer/references/analysis.md": {
+      "pack": "core",
+      "sha256": "2acb1a4ec63d6faeb05e577a1090646d827050e3a848945a135446ebba3fb7bd",
+      "src": "skeleton/core/skills/feedback-optimizer/references/analysis.md"
+    },
+    ".claude/skills/feedback-optimizer/references/execution.md": {
+      "pack": "core",
+      "sha256": "98485316f2d8b39d846d53c923640da885b59f3e3798dbd85c55864c2bba4d6f",
+      "src": "skeleton/core/skills/feedback-optimizer/references/execution.md"
+    },
+    ".claude/skills/feedback-optimizer/references/report.md": {
+      "pack": "core",
+      "sha256": "c2567fd31c147ebd69d8731d13e2d7aa81e6a47240aa7c3350e4c06e97607689",
+      "src": "skeleton/core/skills/feedback-optimizer/references/report.md"
+    },
+    ".claude/skills/fixing-accessibility/LICENSE": {
+      "pack": "react-web",
+      "sha256": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+      "src": "skeleton/packs/react-web/skills/fixing-accessibility/LICENSE"
+    },
+    ".claude/skills/fixing-accessibility/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "549261e8a53b53a1a20c0ddbf736821e5fc0876ad82eee76e0efab8e9ee9dadf",
+      "src": "skeleton/packs/react-web/skills/fixing-accessibility/SKILL.md"
+    },
+    ".claude/skills/fixing-motion-performance/LICENSE": {
+      "pack": "react-web",
+      "sha256": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+      "src": "skeleton/packs/react-web/skills/fixing-motion-performance/LICENSE"
+    },
+    ".claude/skills/fixing-motion-performance/NOTICE": {
+      "pack": "react-web",
+      "sha256": "7d3e21b1c5ba216729e25ed58604c8b279afbd24eaa6c37f2aa8eafb31acbb24",
+      "src": "skeleton/packs/react-web/skills/fixing-motion-performance/NOTICE"
+    },
+    ".claude/skills/fixing-motion-performance/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "0a2d654902bc04263ce68c8c02967ef03f17b482e855360a5463211d99d7baa9",
+      "src": "skeleton/packs/react-web/skills/fixing-motion-performance/SKILL.md"
+    },
+    ".claude/skills/frontend-design/LICENSE.txt": {
+      "pack": "react-web",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "src": "skeleton/packs/react-web/skills/frontend-design/LICENSE.txt"
+    },
+    ".claude/skills/frontend-design/NOTICE": {
+      "pack": "react-web",
+      "sha256": "bf0a1b49e7e14f84884f02e2d735b14650640a83e026296688b39f4107642fdd",
+      "src": "skeleton/packs/react-web/skills/frontend-design/NOTICE"
+    },
+    ".claude/skills/frontend-design/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "d75c1f4ccfe5cacb26626e18df2fad042c6da8151b062e1a3e275ba856902e28",
+      "src": "skeleton/packs/react-web/skills/frontend-design/SKILL.md"
+    },
+    ".claude/skills/goal-builder/SKILL.md": {
+      "pack": "core",
+      "sha256": "086aa9ae836a8a834c6346af87fddf46e3796cfd4ccf99e8c3d571faa795634b",
+      "src": "skills/personal/goal-builder/SKILL.md"
+    },
+    ".claude/skills/goal-builder/scripts/build_context.py": {
+      "pack": "core",
+      "sha256": "ed50336cb0f25575ac00180823bf39a87683992e1135829828f41e92fceb65fc",
+      "src": "skills/personal/goal-builder/scripts/build_context.py"
+    },
+    ".claude/skills/goal-runner/CHECKPOINTS.md": {
+      "pack": "core",
+      "sha256": "b6a049f74a77f8c32aecf8f294a7d8458400fe3bedeaf969d2bb51f0c2b33942",
+      "src": "skills/personal/goal-runner/CHECKPOINTS.md"
+    },
+    ".claude/skills/goal-runner/scripts/progress.py": {
+      "pack": "core",
+      "sha256": "d558fb25f8d628cd35f1e2f1dc6b6a08e39e1705304b78395b42cc51fc697a98",
+      "src": "skills/personal/goal-runner/scripts/progress.py"
+    },
+    ".claude/skills/improve-animations/AUDIT.md": {
+      "pack": "react-web",
+      "sha256": "d4b1b69be3be35c38bb38429645b154785aee0d05a65ea137d8622cbf6fb461f",
+      "src": "skeleton/packs/react-web/skills/improve-animations/AUDIT.md"
+    },
+    ".claude/skills/improve-animations/FIND.md": {
+      "pack": "react-web",
+      "sha256": "224616a74792957d817370bb76ecd8f8e7e14c8da8de0bec7737fced71e8b79c",
+      "src": "skeleton/packs/react-web/skills/improve-animations/FIND.md"
+    },
+    ".claude/skills/improve-animations/INTERRUPT.md": {
+      "pack": "react-web",
+      "sha256": "45e5a87c397594c6374fc44bf1a967163bf5eebf51707411c3e08cd510488ba7",
+      "src": "skeleton/packs/react-web/skills/improve-animations/INTERRUPT.md"
+    },
+    ".claude/skills/improve-animations/LICENSE": {
+      "pack": "react-web",
+      "sha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "src": "skeleton/packs/react-web/skills/improve-animations/LICENSE"
+    },
+    ".claude/skills/improve-animations/NOTICE": {
+      "pack": "react-web",
+      "sha256": "63d2ed51fd38e45cbdc73de8205c5a1d3b8edec40bf0a93129859dfa5b20c031",
+      "src": "skeleton/packs/react-web/skills/improve-animations/NOTICE"
+    },
+    ".claude/skills/improve-animations/PERFORMANCE.md": {
+      "pack": "react-web",
+      "sha256": "8c1bedef778e7d2c91fbf817e23d6111b189f18f2a7516228e90c96302830ea8",
+      "src": "skeleton/packs/react-web/skills/improve-animations/PERFORMANCE.md"
+    },
+    ".claude/skills/improve-animations/PLAN-TEMPLATE.md": {
+      "pack": "react-web",
+      "sha256": "fadbace9ac9492b69e9ea159d2c20634dc86c1578e5a8ccd1c5aa5926774f9b8",
+      "src": "skeleton/packs/react-web/skills/improve-animations/PLAN-TEMPLATE.md"
+    },
+    ".claude/skills/improve-animations/REMOVE.md": {
+      "pack": "react-web",
+      "sha256": "ac52192d470ac124c05e877661361c5d34213f8f553e576c4d8a6c3f5c4966ce",
+      "src": "skeleton/packs/react-web/skills/improve-animations/REMOVE.md"
+    },
+    ".claude/skills/improve-animations/REVIEW.md": {
+      "pack": "react-web",
+      "sha256": "d339f532132039e097885ade6fde8812c10b0e51fd55323cc8432fcc7c6ce99b",
+      "src": "skeleton/packs/react-web/skills/improve-animations/REVIEW.md"
+    },
+    ".claude/skills/improve-animations/RULES.md": {
+      "pack": "react-web",
+      "sha256": "3552cf8e99ce4ac6783a656647a17189876d22375355666535de5a4dda265a13",
+      "src": "skeleton/packs/react-web/skills/improve-animations/RULES.md"
+    },
+    ".claude/skills/improve-animations/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "1c309fd599718e051e81649e497fbea8101bdb0b3cbdd76db8ad637d9005d73c",
+      "src": "skeleton/packs/react-web/skills/improve-animations/SKILL.md"
+    },
+    ".claude/skills/kb-mobile-accessibility/LICENSE": {
+      "pack": "expo",
+      "sha256": "63ec85a190f22782f1f4ad17eafbec08ac508cd20a28029725ae5e73712d2183",
+      "src": "skeleton/packs/expo/skills/kb-mobile-accessibility/LICENSE"
+    },
+    ".claude/skills/kb-mobile-accessibility/NOTICE": {
+      "pack": "expo",
+      "sha256": "0bec38cb3f93ec57d121b76c7f0823500d2942e39fbb7a918c7df3247d132ab0",
+      "src": "skeleton/packs/expo/skills/kb-mobile-accessibility/NOTICE"
+    },
+    ".claude/skills/kb-mobile-accessibility/SKILL.md": {
+      "pack": "expo",
+      "sha256": "b3c65e86177a138f7d27109cf33fc222f932d9f4f6d035e587169385047bd042",
+      "src": "skeleton/packs/expo/skills/kb-mobile-accessibility/SKILL.md"
+    },
+    ".claude/skills/maker/SKILL.md": {
+      "pack": "core",
+      "sha256": "4460330a62139805b42732f8534533a0b6f44caab69f22c2cdb4a525f72b0525",
+      "src": "skills/personal/maker/SKILL.md"
+    },
+    ".claude/skills/mobile-native/LICENSE": {
+      "pack": "react-web",
+      "sha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "src": "skeleton/packs/react-web/skills/mobile-native/LICENSE"
+    },
+    ".claude/skills/mobile-native/NOTICE": {
+      "pack": "react-web",
+      "sha256": "811d97f4d3fba3af24c3cf2bbaedc172d3ec60e71f1760ac725505d8bacf9d7e",
+      "src": "skeleton/packs/react-web/skills/mobile-native/NOTICE"
+    },
+    ".claude/skills/mobile-native/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "153a52f33f1dbe992404a05139616fb9e1c227fee4e81d5a0513780a5caf0331",
+      "src": "skeleton/packs/react-web/skills/mobile-native/SKILL.md"
+    },
+    ".claude/skills/react-best-practices/README.md": {
+      "pack": "react-web",
+      "sha256": "6faf4b01162000dcecd4cea1fd09af7013542fe9bacb5b35044d403e097784a9",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/README.md"
+    },
+    ".claude/skills/react-best-practices/REFERENCE.md": {
+      "pack": "react-web",
+      "sha256": "fc93e7421177bbf869cce892bc60a6c83a4517d974bc3bf65c4e2c1e58a6ccf6",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/REFERENCE.md"
+    },
+    ".claude/skills/react-best-practices/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "0d00155e1626c715a89a7d006f46b388df2bbe955cf46f67ca05dce49babeec5",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/SKILL.md"
+    },
+    ".claude/skills/react-best-practices/metadata.json": {
+      "pack": "react-web",
+      "sha256": "c4e18bac3290fbe1b471a605867d4df68b03144ea26b8befdbe8f9d8fd124354",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/metadata.json"
+    },
+    ".claude/skills/react-best-practices/rules/_sections.md": {
+      "pack": "react-web",
+      "sha256": "01c59969e4e867f0708c8f8ef9c6d87fab9a07d0586244f429ff84013db8a115",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/_sections.md"
+    },
+    ".claude/skills/react-best-practices/rules/_template.md": {
+      "pack": "react-web",
+      "sha256": "99df2a3ea088c6c22de2484ddc7e964d0e9923846f44c63380343ecc64455442",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/_template.md"
+    },
+    ".claude/skills/react-best-practices/rules/advanced-effect-event-deps.md": {
+      "pack": "react-web",
+      "sha256": "55ed8f9f27a1bff803d6fa55828176207714b02123cbb97ddb8a90d88024a723",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/advanced-effect-event-deps.md"
+    },
+    ".claude/skills/react-best-practices/rules/advanced-event-handler-refs.md": {
+      "pack": "react-web",
+      "sha256": "a3097edeecfb2ff6851cd66ed8cdf0617c3c88180504bee824aa6e75a215bbbc",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/advanced-event-handler-refs.md"
+    },
+    ".claude/skills/react-best-practices/rules/advanced-init-once.md": {
+      "pack": "react-web",
+      "sha256": "3e4dc22173eb0e2b6dcf583e3babd862b8696328f8f59aee7c4d746c5bc05f6c",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/advanced-init-once.md"
+    },
+    ".claude/skills/react-best-practices/rules/advanced-use-latest.md": {
+      "pack": "react-web",
+      "sha256": "8a3f64dfe5a77d1564248faf17fe662ae75b55d497a243cb30b38eb07ccbbf9a",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/advanced-use-latest.md"
+    },
+    ".claude/skills/react-best-practices/rules/async-api-routes.md": {
+      "pack": "react-web",
+      "sha256": "523338540d73427dc14c0cbb19f2741ebccdf8b105a7b2c1b33d2905cf237a42",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/async-api-routes.md"
+    },
+    ".claude/skills/react-best-practices/rules/async-cheap-condition-before-await.md": {
+      "pack": "react-web",
+      "sha256": "03107c1f70a293cd58a8abc5474c5548e20ea4efdf01b6d45aae7ad0ac1cb32c",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/async-cheap-condition-before-await.md"
+    },
+    ".claude/skills/react-best-practices/rules/async-defer-await.md": {
+      "pack": "react-web",
+      "sha256": "f3c142d090615abdcc99d31c123be37b31f0f1ed8d9ec9f7789a3bc6883ae0fb",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/async-defer-await.md"
+    },
+    ".claude/skills/react-best-practices/rules/async-dependencies.md": {
+      "pack": "react-web",
+      "sha256": "16ef469f877e30c6b8e1e1b4bc3e527312fa3c6318cb785a4eca186ea236131a",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/async-dependencies.md"
+    },
+    ".claude/skills/react-best-practices/rules/async-parallel.md": {
+      "pack": "react-web",
+      "sha256": "6d2f841896279e976dfcdc1ac89e70771ac188baadfd43c096b5706cb838b961",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/async-parallel.md"
+    },
+    ".claude/skills/react-best-practices/rules/async-suspense-boundaries.md": {
+      "pack": "react-web",
+      "sha256": "de05fedac2eb7ae563b887b5a424464ec3dfaf84e5b7797467ebe2a796ac8afc",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/async-suspense-boundaries.md"
+    },
+    ".claude/skills/react-best-practices/rules/bundle-analyzable-paths.md": {
+      "pack": "react-web",
+      "sha256": "62090b5c815fd71bf1133dce754f51abc16a9456d0ccd025fd627de27726e92a",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/bundle-analyzable-paths.md"
+    },
+    ".claude/skills/react-best-practices/rules/bundle-barrel-imports.md": {
+      "pack": "react-web",
+      "sha256": "e648f6d54525f07a691357040ca5bff6ea3424788a91ff63812adb29622a671b",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/bundle-barrel-imports.md"
+    },
+    ".claude/skills/react-best-practices/rules/bundle-conditional.md": {
+      "pack": "react-web",
+      "sha256": "09c8259c3efb04fc0abb8e412ccbda217c222ae8118516283e571c995fe3a7d4",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/bundle-conditional.md"
+    },
+    ".claude/skills/react-best-practices/rules/bundle-defer-third-party.md": {
+      "pack": "react-web",
+      "sha256": "3719fb47b191e8db4fe22686ec88448ad5af9e6838585425abbe103d0b642e37",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/bundle-defer-third-party.md"
+    },
+    ".claude/skills/react-best-practices/rules/bundle-dynamic-imports.md": {
+      "pack": "react-web",
+      "sha256": "401817a7369f315fc5a68a1095742ff7d53d0461906880dc9d64a41495ee1986",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/bundle-dynamic-imports.md"
+    },
+    ".claude/skills/react-best-practices/rules/bundle-preload.md": {
+      "pack": "react-web",
+      "sha256": "d1f7cc28da7cd5ab249acd287edc5b761afcfb194e9cb62cd44c5f3543db2de2",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/bundle-preload.md"
+    },
+    ".claude/skills/react-best-practices/rules/client-event-listeners.md": {
+      "pack": "react-web",
+      "sha256": "242a873349febc1ce685e85617994784dbab92c2eaa68aed7fed5a83e7680e93",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/client-event-listeners.md"
+    },
+    ".claude/skills/react-best-practices/rules/client-localstorage-schema.md": {
+      "pack": "react-web",
+      "sha256": "0fb7cdf9dc93fdf22f87e3669f953fb9d4ac9b0be42eec4a29fe9a2560610b88",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/client-localstorage-schema.md"
+    },
+    ".claude/skills/react-best-practices/rules/client-passive-event-listeners.md": {
+      "pack": "react-web",
+      "sha256": "1f35016f9053de69e884ee9be00654e37979c2ca85f5e57764dc2626ff7acb4b",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/client-passive-event-listeners.md"
+    },
+    ".claude/skills/react-best-practices/rules/client-swr-dedup.md": {
+      "pack": "react-web",
+      "sha256": "644652c39c6cc00de8d1c77a7273612e868dc3f7edda30764164c12ec0f764a3",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/client-swr-dedup.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-batch-dom-css.md": {
+      "pack": "react-web",
+      "sha256": "480b891b9eaf96e929dc1e964274a4828e3a78009b7d00ccd965a0d425215959",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-batch-dom-css.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-cache-function-results.md": {
+      "pack": "react-web",
+      "sha256": "3daaa11d24f4295cb6be8bc6f407f2ce83cc7b5bd1f0e68891ea8ab835721dc7",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-cache-function-results.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-cache-property-access.md": {
+      "pack": "react-web",
+      "sha256": "73e47431e74878a927061bf0ddc7cd91a7556cb35d2573f3421e82300d9ae311",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-cache-property-access.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-cache-storage.md": {
+      "pack": "react-web",
+      "sha256": "11b826b0433898c1ece2d3547010d8e77db9fb240185748c45db91493de9b6cc",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-cache-storage.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-combine-iterations.md": {
+      "pack": "react-web",
+      "sha256": "71add08aeeb43091d4ff4c0b2842cce8b4bdef8ad3e732cc034bb5a84827e746",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-combine-iterations.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-early-exit.md": {
+      "pack": "react-web",
+      "sha256": "925ce5ce87f3347186ca62212f29cc6baa2b8c85a96d2720ad07c3d0abf781c0",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-early-exit.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-flatmap-filter.md": {
+      "pack": "react-web",
+      "sha256": "9e5b166a41914d975bef7635467f8fb32cd98b5c3126c0bc6f163490812fb5f0",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-flatmap-filter.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-hoist-regexp.md": {
+      "pack": "react-web",
+      "sha256": "f9e9aef2f7c2307dd7310f283df85dcada45fc43e9bb941b0c3aa414dec21ec4",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-hoist-regexp.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-index-maps.md": {
+      "pack": "react-web",
+      "sha256": "5df1bdc2cfabb2c98abd55d26762e5c18189535c2e686184f426082e62920391",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-index-maps.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-length-check-first.md": {
+      "pack": "react-web",
+      "sha256": "8b54a311c826b299272f29187fc58bc55772a04c4a72eeb29456ee96dc9fc624",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-length-check-first.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-min-max-loop.md": {
+      "pack": "react-web",
+      "sha256": "87dfb67e2f39df6ad8bcfb5b78c5fb364d3c07554ad188a202408d99f3763421",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-min-max-loop.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-request-idle-callback.md": {
+      "pack": "react-web",
+      "sha256": "ee08f83905b4011abbc33d594033157d77561b5bbd9b36b04f0f409581ffec32",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-request-idle-callback.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-set-map-lookups.md": {
+      "pack": "react-web",
+      "sha256": "a7fd781a6ba9ad49065961b6f9a90ef486bf6b648390e1a08704025f98e1642b",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-set-map-lookups.md"
+    },
+    ".claude/skills/react-best-practices/rules/js-tosorted-immutable.md": {
+      "pack": "react-web",
+      "sha256": "d0a5e1b0fec48a0a81397957e2f068e224329f7c42cb5feeed8aae6fa64025e8",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/js-tosorted-immutable.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-activity.md": {
+      "pack": "react-web",
+      "sha256": "1e5e7eaf3555e61d6a2e900089c676527d26259501db5594f59544b6c664f85a",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-activity.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-animate-svg-wrapper.md": {
+      "pack": "react-web",
+      "sha256": "9c6ae0ca7a51434e803887c64cded760956579a1452ccb80a461a03f9c937c77",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-animate-svg-wrapper.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-conditional-render.md": {
+      "pack": "react-web",
+      "sha256": "2ec2fa23c4148285144687050c52369adba3da2fbe3d486f8d3e0aad8f06f2bc",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-conditional-render.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-content-visibility.md": {
+      "pack": "react-web",
+      "sha256": "64eee6d5b916fe74df33363994b27fc7f71bea3bcedc7ee04bda23107ca3e6e4",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-content-visibility.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-hoist-jsx.md": {
+      "pack": "react-web",
+      "sha256": "93b229560fae92005ed9a2a829064607b39b2e984e92d221d05b2d41df2b7c0e",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-hoist-jsx.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-hydration-no-flicker.md": {
+      "pack": "react-web",
+      "sha256": "dc7ab358c67c177bca6e6f360fbc935ebe4efa928c0ba3ebd3f9f3d9e2000ca3",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-hydration-no-flicker.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-hydration-suppress-warning.md": {
+      "pack": "react-web",
+      "sha256": "915bacb934e2927d84b37a3f3d225a47b309ac8f9e494ed2bcb66ce07c5676a2",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-hydration-suppress-warning.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-resource-hints.md": {
+      "pack": "react-web",
+      "sha256": "351b1095d641717b930f1b2253282b7120af3023bc74e06c17675168d4286864",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-resource-hints.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-script-defer-async.md": {
+      "pack": "react-web",
+      "sha256": "4cea07b7875ba7fc2c7465ff23b63a2bb334f90aaf2d9293d38d67b05fdb32ab",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-script-defer-async.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-svg-precision.md": {
+      "pack": "react-web",
+      "sha256": "ed468533f6e95f622859c884b122cf21f9f593ed6bb3d500a54de4b9f9bcb9fb",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-svg-precision.md"
+    },
+    ".claude/skills/react-best-practices/rules/rendering-usetransition-loading.md": {
+      "pack": "react-web",
+      "sha256": "3a1249c3f13026b6f54ab5712c388df219d6af01b12aa542749acd99a46f4bc1",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rendering-usetransition-loading.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-defer-reads.md": {
+      "pack": "react-web",
+      "sha256": "234050a77faf50cb306be10a9e15bd4421134ab5907e75f13e6d78e2bd262dc9",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-defer-reads.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-dependencies.md": {
+      "pack": "react-web",
+      "sha256": "17eb5830956fb56486fd3cfc7431f5849d39751730c05ad9e77dd4f0c27169c5",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-dependencies.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-derived-state-no-effect.md": {
+      "pack": "react-web",
+      "sha256": "cb11ec76f50aa7b6847269f02d79b120c889a30d9ecd2c1d578f75144419c77a",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-derived-state-no-effect.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-derived-state.md": {
+      "pack": "react-web",
+      "sha256": "1c326bb67b01fb084eb00c8911b0a7cff54681c2315b629f88e49b64eaa6481d",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-derived-state.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-functional-setstate.md": {
+      "pack": "react-web",
+      "sha256": "5e68df6b2ae8058e67f476ff1ac67bde159f5a9d18df439e46eabcdeb7b52e58",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-functional-setstate.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-lazy-state-init.md": {
+      "pack": "react-web",
+      "sha256": "4ae844740f266fc8cbf050701230286624a2440ec5be67b9a63d9edc3c580573",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-lazy-state-init.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-memo-with-default-value.md": {
+      "pack": "react-web",
+      "sha256": "81c47476564ad8a79fc68fc442734255ca7d6829424359464503fda0a9f9a0dd",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-memo-with-default-value.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-memo.md": {
+      "pack": "react-web",
+      "sha256": "1f258990c2f27ff6256b3cc5c43300631bb3f0d81f749aed08d07fcdcc131dd1",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-memo.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-move-effect-to-event.md": {
+      "pack": "react-web",
+      "sha256": "abc2cbf167bee056743023351e96806a411d3398da8802093620aecf0721f029",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-move-effect-to-event.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-no-inline-components.md": {
+      "pack": "react-web",
+      "sha256": "1cc32907a770272524ba682eef9e7efdd8ad4533b6f89b718a1fcd7d1d0eb6a3",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-no-inline-components.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-simple-expression-in-memo.md": {
+      "pack": "react-web",
+      "sha256": "5bdcf2d1558ba5204e643c887b7b4060f89630969425651eb68e96427d97f800",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-simple-expression-in-memo.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-split-combined-hooks.md": {
+      "pack": "react-web",
+      "sha256": "6f45d703343484ef9acef9388397f3642966ae6a5a258899a0cf1f9977cfbf6c",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-split-combined-hooks.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-transitions.md": {
+      "pack": "react-web",
+      "sha256": "60f4033909a62df5e5b8c601494f9e50a562e2f8c1c2d81eac24f38142265f1c",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-transitions.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-use-deferred-value.md": {
+      "pack": "react-web",
+      "sha256": "8c3579576a61a949884167745dcfaf1d5426ba305cc61fd0a79602d70fda4909",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-use-deferred-value.md"
+    },
+    ".claude/skills/react-best-practices/rules/rerender-use-ref-transient-values.md": {
+      "pack": "react-web",
+      "sha256": "f1a649af9d1d0b5c762f6c9c4c1c70c90d7df82aa10296ee87aadb78c1b76c54",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/rerender-use-ref-transient-values.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-after-nonblocking.md": {
+      "pack": "react-web",
+      "sha256": "d0b8d24a3db9f0f65f9e2bddbf230b0e03a5f60e1229d93a4a18f5e7a991c7c2",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-after-nonblocking.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-auth-actions.md": {
+      "pack": "react-web",
+      "sha256": "a2ca8aa102839251c7971ec784560fab943c20b36fe6f80365d4110c13260c23",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-auth-actions.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-cache-lru.md": {
+      "pack": "react-web",
+      "sha256": "1924b64561841923b88a657085097a0aeba3e0ba2d5470b9f5c15cc10d6ae70f",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-cache-lru.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-cache-react.md": {
+      "pack": "react-web",
+      "sha256": "fddeea6c870bb3da4134b61d54b7d09b83d2603f929b7547cd3dc1dc269edd5c",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-cache-react.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-dedup-props.md": {
+      "pack": "react-web",
+      "sha256": "c2747424cdac46be62f835f245a0aa887b0090b416d28e2ac8676702645eeb37",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-dedup-props.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-hoist-static-io.md": {
+      "pack": "react-web",
+      "sha256": "5abea4dd882b13661bd5f7dfb93f9e547d5f08176c61c448ade91b210ed5d49f",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-hoist-static-io.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-no-shared-module-state.md": {
+      "pack": "react-web",
+      "sha256": "4d869bf1cd2f1632e5ca4c0e64b1cf0e71c5f5a0f940bc8a22174d205e735ed7",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-no-shared-module-state.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-parallel-fetching.md": {
+      "pack": "react-web",
+      "sha256": "569a2e9fc04f9606686cd75c5894ef8781b502786a7fffe241396846c7733472",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-parallel-fetching.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-parallel-nested-fetching.md": {
+      "pack": "react-web",
+      "sha256": "ad5d9656984d4a959997a2367bf59cc6632297b4634a1dd13a087939d83f30b3",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-parallel-nested-fetching.md"
+    },
+    ".claude/skills/react-best-practices/rules/server-serialization.md": {
+      "pack": "react-web",
+      "sha256": "f4c7d68b29c82381baad059c4a7f09e868e71ec9c3115a26ad3ae7d24c0dfe1f",
+      "src": "skeleton/packs/react-web/skills/react-best-practices/rules/server-serialization.md"
+    },
+    ".claude/skills/react-native-skills/NOTICE": {
+      "pack": "expo",
+      "sha256": "17eb40324ecf2ebe5e4434341a0c4efe10f153d3eaf2e429acf7f04682693ad4",
+      "src": "skeleton/packs/expo/skills/react-native-skills/NOTICE"
+    },
+    ".claude/skills/react-native-skills/README.md": {
+      "pack": "expo",
+      "sha256": "6a423982769350a717eb6c4888247d1401eef177893cd82aa32bbe236a968b4c",
+      "src": "skeleton/packs/expo/skills/react-native-skills/README.md"
+    },
+    ".claude/skills/react-native-skills/REFERENCE.md": {
+      "pack": "expo",
+      "sha256": "72996343b8260800fbeb9af63ddaed91f14b65dc547e0922f9f8e9bd72076cbf",
+      "src": "skeleton/packs/expo/skills/react-native-skills/REFERENCE.md"
+    },
+    ".claude/skills/react-native-skills/SKILL.md": {
+      "pack": "expo",
+      "sha256": "1823075a2836b0cf26aed329d0b10b00f1d8453f57e14c68c5338ebdadcef33a",
+      "src": "skeleton/packs/expo/skills/react-native-skills/SKILL.md"
+    },
+    ".claude/skills/react-native-skills/metadata.json": {
+      "pack": "expo",
+      "sha256": "59ee2274cadbd95b2220727028f0dbc26d3e0251e7937226edc9e7640756ba21",
+      "src": "skeleton/packs/expo/skills/react-native-skills/metadata.json"
+    },
+    ".claude/skills/react-native-skills/rules/_sections.md": {
+      "pack": "expo",
+      "sha256": "21d7445e92bd7d393b420118c3fb9ebbf30aaf123a15143afb6c0b1b562cfdfd",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/_sections.md"
+    },
+    ".claude/skills/react-native-skills/rules/_template.md": {
+      "pack": "expo",
+      "sha256": "99df2a3ea088c6c22de2484ddc7e964d0e9923846f44c63380343ecc64455442",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/_template.md"
+    },
+    ".claude/skills/react-native-skills/rules/animation-derived-value.md": {
+      "pack": "expo",
+      "sha256": "689228e9d59227934f296563963951aa9368be0afb2a188f650de161203b1862",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/animation-derived-value.md"
+    },
+    ".claude/skills/react-native-skills/rules/animation-gesture-detector-press.md": {
+      "pack": "expo",
+      "sha256": "69408d4be669e74689d865c5f50a22fc3a802d521fe493371761abd20526e58e",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/animation-gesture-detector-press.md"
+    },
+    ".claude/skills/react-native-skills/rules/animation-gpu-properties.md": {
+      "pack": "expo",
+      "sha256": "f885e4179445da27cbc225e0a4aa3ed9016fc3507ca6f864392ba7a9d0bd7516",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/animation-gpu-properties.md"
+    },
+    ".claude/skills/react-native-skills/rules/design-system-compound-components.md": {
+      "pack": "expo",
+      "sha256": "dcb10900a58fcf57cca2e27c062d02df2325a7949e08fb45e9e05cc2b132b1a6",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/design-system-compound-components.md"
+    },
+    ".claude/skills/react-native-skills/rules/fonts-config-plugin.md": {
+      "pack": "expo",
+      "sha256": "b92568774064a604e7a479d4c8d7263aed5609740e9161d2f2764bfff761905d",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/fonts-config-plugin.md"
+    },
+    ".claude/skills/react-native-skills/rules/imports-design-system-folder.md": {
+      "pack": "expo",
+      "sha256": "aa6337f7f2869a46a9141ec65e02c3da5c3bf051023899b82e0f0aef5bff8423",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/imports-design-system-folder.md"
+    },
+    ".claude/skills/react-native-skills/rules/js-hoist-intl.md": {
+      "pack": "expo",
+      "sha256": "b4b08622465ffcd5e5961878eb8c6d7359aa242d16c990b59941c9111962fe46",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/js-hoist-intl.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-callbacks.md": {
+      "pack": "expo",
+      "sha256": "db800e9dfe0080eb4954b96e2a362ee8344d08e08b1ed06bc8059450f3e6f0dd",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-callbacks.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-function-references.md": {
+      "pack": "expo",
+      "sha256": "b54470e41d578b207ee3223f6853efb7fbf8e5f83d9aecf8da16989072f99544",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-function-references.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-images.md": {
+      "pack": "expo",
+      "sha256": "e88f16ac113c29230d674b7aa2c66c31d5772a74b1ea378d48a97b1143fe6c19",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-images.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-inline-objects.md": {
+      "pack": "expo",
+      "sha256": "e2a80aac0f29c6abaf0163c1cc273d09cc8a0030ec077ca2022bbf5c309e4625",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-inline-objects.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-item-expensive.md": {
+      "pack": "expo",
+      "sha256": "a68cc8ec5dba3c55761bd5df9dfd3d98485f63076868d3e03af15f1e58907ce3",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-item-expensive.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-item-memo.md": {
+      "pack": "expo",
+      "sha256": "38ec1d149ee485434d11c2b9e2101dfc914afadae4a0738ca905f26b05f708c1",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-item-memo.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-item-types.md": {
+      "pack": "expo",
+      "sha256": "eed225f4e9e504bfa7db01f5395d1402545cc47de8adf1829a9408cd5d158cf6",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-item-types.md"
+    },
+    ".claude/skills/react-native-skills/rules/list-performance-virtualize.md": {
+      "pack": "expo",
+      "sha256": "98cad308118acb4d6e8e975c0168ce56e2d48ca52ed47f23bc9a30667c066ada",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/list-performance-virtualize.md"
+    },
+    ".claude/skills/react-native-skills/rules/monorepo-native-deps-in-app.md": {
+      "pack": "expo",
+      "sha256": "8368b109027fcec1b8a81bfb99718aef2b64edaba77107f73d7c465cc5a14217",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/monorepo-native-deps-in-app.md"
+    },
+    ".claude/skills/react-native-skills/rules/monorepo-single-dependency-versions.md": {
+      "pack": "expo",
+      "sha256": "61c01b9eaab1e319bf078204231fb573bdfea3c43a6eb99e7ef73ee95d474ccc",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/monorepo-single-dependency-versions.md"
+    },
+    ".claude/skills/react-native-skills/rules/navigation-native-navigators.md": {
+      "pack": "expo",
+      "sha256": "6642dedb57e72f0b56df5fbc3d5b8aaa91fc4456932c12712cfd076d393f32c6",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/navigation-native-navigators.md"
+    },
+    ".claude/skills/react-native-skills/rules/react-compiler-destructure-functions.md": {
+      "pack": "expo",
+      "sha256": "8048926a4fa3fbd28fc0ecf4ba4c383a2f0ed06c2fd7330dd4a15d7f4e548044",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/react-compiler-destructure-functions.md"
+    },
+    ".claude/skills/react-native-skills/rules/react-compiler-reanimated-shared-values.md": {
+      "pack": "expo",
+      "sha256": "3174303a72b6849ff0eda5cd9f9650f26baa5f31ed28d35a75076af714fb2ffc",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/react-compiler-reanimated-shared-values.md"
+    },
+    ".claude/skills/react-native-skills/rules/react-state-dispatcher.md": {
+      "pack": "expo",
+      "sha256": "7ec5b653e3ff8d9ca97d8d66981cce5590c0e49fa79ab708fd6324542b588870",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/react-state-dispatcher.md"
+    },
+    ".claude/skills/react-native-skills/rules/react-state-fallback.md": {
+      "pack": "expo",
+      "sha256": "eb76e386d71680bfdfc0ab64dba1221f4d3d0fdcb4980bb4a871381d58e9e58b",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/react-state-fallback.md"
+    },
+    ".claude/skills/react-native-skills/rules/react-state-minimize.md": {
+      "pack": "expo",
+      "sha256": "31b989de61defda1c61d8578c4700efd64a427218c3f3dbb7062a1666e1cbe43",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/react-state-minimize.md"
+    },
+    ".claude/skills/react-native-skills/rules/rendering-no-falsy-and.md": {
+      "pack": "expo",
+      "sha256": "7300fa45ac3a4968db144727a21052421bc62de9b5e9f6f59e28bd16d2fff001",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/rendering-no-falsy-and.md"
+    },
+    ".claude/skills/react-native-skills/rules/rendering-text-in-text-component.md": {
+      "pack": "expo",
+      "sha256": "fc67897b6126b6b5574f4d284a6c5b2282528fe89de8ec08e6cfd2a86ab5b235",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/rendering-text-in-text-component.md"
+    },
+    ".claude/skills/react-native-skills/rules/scroll-position-no-state.md": {
+      "pack": "expo",
+      "sha256": "70aa1ee679e755556d7b01b326431fe898d3c23ddba40d0da6bdac23c87a1525",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/scroll-position-no-state.md"
+    },
+    ".claude/skills/react-native-skills/rules/state-ground-truth.md": {
+      "pack": "expo",
+      "sha256": "9f3efc73d2e66a5deb3199c9774f42524cd6a0f69784af38301946be5d747cb5",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/state-ground-truth.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-expo-image.md": {
+      "pack": "expo",
+      "sha256": "c3c13cce3dd2cc7f8a9b4861e5743af98f62e28f5699f72f492e79a335cfae55",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-expo-image.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-image-gallery.md": {
+      "pack": "expo",
+      "sha256": "b34d1ba03710ed9622187716541ae618968e7d03bc28895c2ac918d3cc5853f1",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-image-gallery.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-measure-views.md": {
+      "pack": "expo",
+      "sha256": "170d058abc4900ea9e851e54f5e8b437ffffc2c9d3847ae35e30a515c8990c3d",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-measure-views.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-menus.md": {
+      "pack": "expo",
+      "sha256": "5964adbecfe9aeb28d736a4eaacec6469a1c4ca3f48779d243eb38b6d181cfe9",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-menus.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-native-modals.md": {
+      "pack": "expo",
+      "sha256": "d803493b3046ad31cbb2c189f1fffb948fd0055050e3c322589bd548421e23a8",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-native-modals.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-pressable.md": {
+      "pack": "expo",
+      "sha256": "52cdbad127d713d7d32c59ef74ab1bbd6dca211edc9b25993453f7f4545e79fa",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-pressable.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-safe-area-scroll.md": {
+      "pack": "expo",
+      "sha256": "3dd776caef2344d73529010940b50042861d06d31a192122a4df64bc06aed0e8",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-safe-area-scroll.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-scrollview-content-inset.md": {
+      "pack": "expo",
+      "sha256": "89e4bbe5e9a602660f4155e9d4c0dee09db1adf21c73f47213cd67ec896e5a13",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-scrollview-content-inset.md"
+    },
+    ".claude/skills/react-native-skills/rules/ui-styling.md": {
+      "pack": "expo",
+      "sha256": "cdef4d8b1a097b844e5992ab78e66a2dc604faf1e90f8d325a0eb116e8ef6a7e",
+      "src": "skeleton/packs/expo/skills/react-native-skills/rules/ui-styling.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/CHANGELOG.md": {
+      "pack": "supabase",
+      "sha256": "751ad110037c85d400018c9894716a04fa46357ff55c22b1169b280752e19e88",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/CHANGELOG.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/LICENSE": {
+      "pack": "supabase",
+      "sha256": "b65e575eb4f04a13c187d64e958321298e2ab84d67aa8428819f362056ba292c",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/LICENSE"
+    },
+    ".claude/skills/supabase-postgres-best-practices/NOTICE": {
+      "pack": "supabase",
+      "sha256": "97faf42e96a8ce9dcaa38cbadd012bc6d2015cf46820146808b184165e95355a",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/NOTICE"
+    },
+    ".claude/skills/supabase-postgres-best-practices/SKILL.md": {
+      "pack": "supabase",
+      "sha256": "ad65e776f45e761bafc609d3f506c77c1032225aa65e0c4c02f241b8071e5855",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/SKILL.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/_contributing.md": {
+      "pack": "supabase",
+      "sha256": "191e039e7d94764e6073410b513b559f9a594e0fdf0252a30c2a2986df2ab3bc",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/_contributing.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/_sections.md": {
+      "pack": "supabase",
+      "sha256": "c9e992612b422c7122de0b7542ebc2450db283edaab08cfe86c6d657fcccccd5",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/_sections.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/_template.md": {
+      "pack": "supabase",
+      "sha256": "6299954250f212caabe339d752c3e5313a8e07d1a182a4e4b425baee91df1bd2",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/_template.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/advanced-full-text-search.md": {
+      "pack": "supabase",
+      "sha256": "40c2606bbb4c4dce31308f201b24cc7f58c7df05b1d9c6856fe2b888d3b7cf28",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/advanced-full-text-search.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/advanced-jsonb-indexing.md": {
+      "pack": "supabase",
+      "sha256": "24cacf6a8bc35901dd566d24502ce8e57f810a5c196b897e61d52726e521d106",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/advanced-jsonb-indexing.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-idle-timeout.md": {
+      "pack": "supabase",
+      "sha256": "630588902c00fcec59a5988cc5d042f76dcf2c923a535abfd8c47dca205eaed5",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/conn-idle-timeout.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-limits.md": {
+      "pack": "supabase",
+      "sha256": "11b2a67a7c7679cbbc5d807bbb17e69c98484a581d0c8b929c03408f412b81b2",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/conn-limits.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-pooling.md": {
+      "pack": "supabase",
+      "sha256": "88cf086bf98ba865d2e9d0579974e1366b14157619d6a93e7da77be91084e4a5",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/conn-pooling.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-prepared-statements.md": {
+      "pack": "supabase",
+      "sha256": "174e9332fe3dda5c99b2b00159fb1915ae36c00bab3a7882c14e73e4344e946e",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/conn-prepared-statements.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-batch-inserts.md": {
+      "pack": "supabase",
+      "sha256": "531933b82d6a622d0fae29e0ea80be6fe5d78655adf2804c271ea84a1930de37",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/data-batch-inserts.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-n-plus-one.md": {
+      "pack": "supabase",
+      "sha256": "21a44905e5b16a42741892ec34bb1bfef124d049b140a76934a9acd0f46f5fc2",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/data-n-plus-one.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-pagination.md": {
+      "pack": "supabase",
+      "sha256": "73c9fa10a3d439bedea0e11b640bd25bf30dd50f0d9006cf85baf7c3151543fa",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/data-pagination.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-upsert.md": {
+      "pack": "supabase",
+      "sha256": "2612af83b20a2701dde30ef1f8d7efd26b7e9eef84717226b8f038a2d2150ff7",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/data-upsert.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-advisory.md": {
+      "pack": "supabase",
+      "sha256": "c88d259dbf81c3771438f59a165f7eab8acd09999dd370bdf807521c73f35aab",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/lock-advisory.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-deadlock-prevention.md": {
+      "pack": "supabase",
+      "sha256": "09aee46f51d7178c8e55fe056cd5a94a64ba2c122fe418e6900cd99f297b2347",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/lock-deadlock-prevention.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-short-transactions.md": {
+      "pack": "supabase",
+      "sha256": "5aa7f61095916986d39644b446cdbcd2bacca7ef698a3bb50b3f82dd60207602",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/lock-short-transactions.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-skip-locked.md": {
+      "pack": "supabase",
+      "sha256": "6c45077f430f29cd9cd8f448c94d578e827e7bd023fcdaf717a756acb116fa4b",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/lock-skip-locked.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-explain-analyze.md": {
+      "pack": "supabase",
+      "sha256": "4cb67ffbf8e57f2e5b380b0beb4242528b513723ce314a2c2ffcf083bd4203d7",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/monitor-explain-analyze.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-pg-stat-statements.md": {
+      "pack": "supabase",
+      "sha256": "89dca99d4e894fcbdcac136be7ad9fbc03d1342904f065c1b198dc9cf495f098",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/monitor-pg-stat-statements.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-vacuum-analyze.md": {
+      "pack": "supabase",
+      "sha256": "2892272011710eb49b3f185ec12f15ce9ce4c365792c672f6e2a9c90da426a1a",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/monitor-vacuum-analyze.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-composite-indexes.md": {
+      "pack": "supabase",
+      "sha256": "73e42424e671f0266e74fdb220db3196790f69fb43e2b19c7b9483eb4971b554",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/query-composite-indexes.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-covering-indexes.md": {
+      "pack": "supabase",
+      "sha256": "daf2a7f0477fb7357b62b5fb5b185b1995a77a186347e45cb780e25e7a7589b6",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/query-covering-indexes.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-index-types.md": {
+      "pack": "supabase",
+      "sha256": "472a74f22c2df203bd0154999b3a5a0187cca2ab3d9a3978e305bb7c32f1a282",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/query-index-types.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-missing-indexes.md": {
+      "pack": "supabase",
+      "sha256": "91ad8b0ff4365704b4830a7f077c6f140f7140fd5d3ce5cd0b92b160cf9e25f1",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/query-missing-indexes.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-partial-indexes.md": {
+      "pack": "supabase",
+      "sha256": "6448982bc8558c6555284958edc331b29239c6a0130e6b4501dd6d4da607a6dd",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/query-partial-indexes.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-constraints.md": {
+      "pack": "supabase",
+      "sha256": "90e8efda3e9e81095e642911ad4aae2809d160f29414338fa997253238f510f8",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/schema-constraints.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-data-types.md": {
+      "pack": "supabase",
+      "sha256": "e01b58c14c7f3f65d8ead580b9a4fcf70b83baaab0f9a5f83c569c9fd113e8c8",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/schema-data-types.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md": {
+      "pack": "supabase",
+      "sha256": "7587713d12a65a212365459b3d39e4717d8a79e4073b10bd62f1054d8192c0dd",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-lowercase-identifiers.md": {
+      "pack": "supabase",
+      "sha256": "4bc80f70865f2390872591f326c8a6be6456a0aeb5a7e5a2475d7cd9d43059ab",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/schema-lowercase-identifiers.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-partitioning.md": {
+      "pack": "supabase",
+      "sha256": "541e13fbeaf4bb1485c9059d4c9417dbdb766cf16f4237cd63a04ada7ec45b90",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/schema-partitioning.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-primary-keys.md": {
+      "pack": "supabase",
+      "sha256": "3c8beabef82066f9a0838b926da0885117fd2d9a263aaf84cb5ca9e5f0d400e9",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/schema-primary-keys.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/security-privileges.md": {
+      "pack": "supabase",
+      "sha256": "095909274a4fb43df785d7144cf674eeb40284d2d45628f14af4108737b93663",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/security-privileges.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/security-rls-basics.md": {
+      "pack": "supabase",
+      "sha256": "e04dd1a3a382aafdaaa73fe9f7976352acdde6e90c2a2470d281b94d4f44b096",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/security-rls-basics.md"
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/security-rls-performance.md": {
+      "pack": "supabase",
+      "sha256": "2e1faeca7d5746e246b1c78f9492fe2a9cfa41c4d7fa1e23c402d58fa18ea014",
+      "src": "skeleton/packs/supabase/skills/supabase-postgres-best-practices/references/security-rls-performance.md"
+    },
+    ".claude/skills/supabase/CHANGELOG.md": {
+      "pack": "supabase",
+      "sha256": "4b9c9387871d7888f18e9c97a7d5691ea38e333401ccdcb0161d2140cb16b2d8",
+      "src": "skeleton/packs/supabase/skills/supabase/CHANGELOG.md"
+    },
+    ".claude/skills/supabase/LICENSE": {
+      "pack": "supabase",
+      "sha256": "b65e575eb4f04a13c187d64e958321298e2ab84d67aa8428819f362056ba292c",
+      "src": "skeleton/packs/supabase/skills/supabase/LICENSE"
+    },
+    ".claude/skills/supabase/NOTICE": {
+      "pack": "supabase",
+      "sha256": "d4cd15926abdbb39d7b510018dcf7dac4fec8c6e0330cac12543a32ab5884cc9",
+      "src": "skeleton/packs/supabase/skills/supabase/NOTICE"
+    },
+    ".claude/skills/supabase/SKILL.md": {
+      "pack": "supabase",
+      "sha256": "697e0e949f97621c6fc1784169eb3ccbf673747d6bb8299a52962d3d84d93dc6",
+      "src": "skeleton/packs/supabase/skills/supabase/SKILL.md"
+    },
+    ".claude/skills/supabase/assets/feedback-issue-template.md": {
+      "pack": "supabase",
+      "sha256": "ea211aa174c5a096fe76461f25143b8bc23f3bde3adc9e727cda38218cc8c282",
+      "src": "skeleton/packs/supabase/skills/supabase/assets/feedback-issue-template.md"
+    },
+    ".claude/skills/supabase/references/skill-feedback.md": {
+      "pack": "supabase",
+      "sha256": "09ad94c0291735dfc04c92557c8734fa259ec39e1d56bf2bd5c6a6529d838717",
+      "src": "skeleton/packs/supabase/skills/supabase/references/skill-feedback.md"
+    },
+    ".claude/skills/verify/verify.sh": {
+      "pack": "core",
+      "sha256": "8dfd8d0c9a43148f04ec2c7bd74f9fe245b7c15487b27507cdbb54f9ed4e9800",
+      "src": "skeleton/core/skills/verify/verify.sh"
+    },
+    ".claude/skills/web-design-guidelines/LICENSE": {
+      "pack": "react-web",
+      "sha256": "6cd1609c9c12233507cdd2ce0d32e9a721e3c27494951be06b90090deeeb7af2",
+      "src": "skeleton/packs/react-web/skills/web-design-guidelines/LICENSE"
+    },
+    ".claude/skills/web-design-guidelines/NOTICE": {
+      "pack": "react-web",
+      "sha256": "2f94b5de05d1fddb07f888e8631e6fc27a016259bde265dcf701945a54674ae3",
+      "src": "skeleton/packs/react-web/skills/web-design-guidelines/NOTICE"
+    },
+    ".claude/skills/web-design-guidelines/SKILL.md": {
+      "pack": "react-web",
+      "sha256": "360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070",
+      "src": "skeleton/packs/react-web/skills/web-design-guidelines/SKILL.md"
+    },
+    ".claude/skills/web-design-guidelines/references/command.md": {
+      "pack": "react-web",
+      "sha256": "d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234",
+      "src": "skeleton/packs/react-web/skills/web-design-guidelines/references/command.md"
+    }
+  },
+  "hub_commit": "7d7de1d738f71ba370677a59116c3d4c4f29a8b4",
+  "overrides": [
+    ".claude/skills/add-tests/SKILL.md",
+    ".claude/skills/build/SKILL.md",
+    ".claude/skills/cleanup-sweep/SKILL.md",
+    ".claude/skills/debug/SKILL.md",
+    ".claude/skills/design-review/SKILL.md",
+    ".claude/skills/feedback-optimizer/scripts/feedback.py",
+    ".claude/skills/fixing-accessibility/NOTICE",
+    ".claude/skills/goal-runner/SKILL.md",
+    ".claude/skills/implement-design/SKILL.md",
+    ".claude/skills/ledger-check/SKILL.md",
+    ".claude/skills/new-adr/SKILL.md",
+    ".claude/skills/new-adr/new-adr.sh",
+    ".claude/skills/next-adr/SKILL.md",
+    ".claude/skills/next-adr/next-adr.sh",
+    ".claude/skills/react-best-practices/NOTICE",
+    ".claude/skills/review/SKILL.md",
+    ".claude/skills/security-review/SKILL.md",
+    ".claude/skills/ship-adr/SKILL.md",
+    ".claude/skills/ship-adr/ship-adr.sh",
+    ".claude/skills/verify/SKILL.md"
+  ],
+  "packs": {
+    "adr": "1.0.0",
+    "core": "1.0.0",
+    "expo": "1.0.0",
+    "react-web": "1.0.0",
+    "supabase": "1.0.0"
+  },
+  "schema": 1,
+  "seeds": [
+    "CLAUDE.md",
+    "docs/adr/README.md",
+    "docs/adr/_template.md"
+  ],
+  "settings": [
+    "[\"enabledPlugins\", \"design@knowledge-work-plugins\"]",
+    "[\"enabledPlugins\", \"expo@claude-plugins-official\"]",
+    "[\"enabledPlugins\", \"security-guidance@claude-plugins-official\"]",
+    "[\"enabledPlugins\", \"supabase@claude-plugins-official\"]",
+    "[\"enabledPlugins\", \"typescript-lsp@claude-plugins-official\"]",
+    "[\"extraKnownMarketplaces\", \"claude-plugins-official\"]",
+    "[\"extraKnownMarketplaces\", \"knowledge-work-plugins\"]",
+    "[\"hooks\", \"PreToolUse\", \"Bash\", \"node \\\"$CLAUDE_PROJECT_DIR/.claude/hooks/sleep-guard.mjs\\\"\"]",
+    "[\"hooks\", \"SessionStart\", \"\", \"cat \\\"$CLAUDE_PROJECT_DIR/.claude/skills/caveman/activate.md\\\"\"]"
+  ]
+}
