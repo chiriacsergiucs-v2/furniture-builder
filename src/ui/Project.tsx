@@ -2008,14 +2008,17 @@ function RoomSection({ open }: { open: boolean }) {
   };
   const wallPick = useDesign((s) => s.roomWall);
   const pickWall = useDesign((s) => s.selectRoomWall);
-  const make = (sh: RoomShape, sz: ShapeSizes) =>
+  const make = (sh: RoomShape, sz: ShapeSizes) => {
+    const outline = shapeOutline(sh, sz);
+    // Everything else the room holds stays; wall finishes only for walls the new outline has.
+    const { walls, ...kept } = room ?? { height: DEFAULT_ROOM_HEIGHT, features: [] };
     setRoom({
-      height: room?.height ?? DEFAULT_ROOM_HEIGHT,
-      features: room?.features ?? [],
-      outline: shapeOutline(sh, sz),
+      ...kept,
+      outline,
       shape: { kind: sh, sizes: sz },
-      ...keepWallFinishes(room?.walls, shapeOutline(sh, sz)),
+      ...keepWallFinishes(walls, outline),
     });
+  };
   const shown = room?.shape?.sizes ?? sizes;
   const setSize = (k: keyof ShapeSizes, v: number) => {
     const next = { ...shown, [k]: v };

@@ -290,11 +290,12 @@ export function CatalogPage({
     setSafety(v);
   };
   const exportLocal = () => {
-    const data = JSON.stringify(
-      { kind: 'mobila-templates', templates: useTemplates.getState().locals },
-      null,
-      2,
-    );
+    // Another account's templates stay out of the file (ADR-142).
+    const hidden = useAccount.getState().hidden;
+    const templates = useTemplates
+      .getState()
+      .locals.filter((l) => !hidden.has(`templates:${l.id}`));
+    const data = JSON.stringify({ kind: 'mobila-templates', templates }, null, 2);
     void saveFile('mobila-templates.json', data, 'application/json');
   };
   const importLocal = async (file: File) => {
@@ -329,7 +330,10 @@ export function CatalogPage({
         // A family already edited on this device, or earlier in this file (saved by then), is asked about: Keep mine
         // (the default, also Esc) skips the imported one; only Use the imported one replaces the edit (ADR-203, G-363).
         const store = useTemplates.getState();
-        const edited = tpl.shadows ? store.locals.filter((l) => l.shadows === tpl.shadows) : [];
+        // Another account's templates are hidden: never named, removed or overwritten here (ADR-142).
+        const hidden = useAccount.getState().hidden;
+        const locals = store.locals.filter((l) => !hidden.has(`templates:${l.id}`));
+        const edited = tpl.shadows ? locals.filter((l) => l.shadows === tpl.shadows) : [];
         if (edited.length) {
           const use = await askConfirm(
             t('“{name}” is already edited on this device. Keep yours or use the imported one?', {
@@ -368,10 +372,10 @@ export function CatalogPage({
           }
         }
         // The file's id may already be a saved template here: the save would replace it, so different content is
-        // asked about too. A row the app cannot read is never replaced (ADR-012): the import gets a new id.
+        // asked about too. A hidden row, or one the app cannot read, is never replaced (ADR-012): a new id.
         let id = tpl.id;
         if (!edited.some((l) => l.id === id)) {
-          const same = store.locals.find((l) => l.id === id);
+          const same = locals.find((l) => l.id === id);
           if (same && JSON.stringify(same) !== JSON.stringify(tpl)) {
             const use = await askConfirm(
               t('“{name}” is already saved on this device. Keep yours or use the imported one?', {

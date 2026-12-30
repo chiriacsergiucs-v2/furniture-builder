@@ -9,7 +9,7 @@ import {
   modelDrop,
   type FloorPoint,
 } from '@furniture-builder/core/drag3d';
-import { isLocked, LOCKED_HINT, moveBlocked } from '@furniture-builder/core/project';
+import { DRAG_STEP, isLocked, LOCKED_HINT, moveBlocked } from '@furniture-builder/core/project';
 import type { SnapResult } from '@furniture-builder/core/snap';
 import { useDesign } from '../store/designStore';
 import { takeMoveAlone } from '../store/useMoveAlone';
@@ -147,7 +147,13 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
       const target = modelDrop(st.project, pieces, g.id, g.from, g.to, snapping);
       return target ? { id: g.id, target, snapping, model: true } : null;
     }
-    const target = floorDrop(st.project, pieces, g.id, g.from, g.to, snapping);
+    // The other pieces of a dragged selection move with it, so it does not snap to them (as on the plan).
+    const picked = st.selectedItemIds;
+    const near =
+      picked.length > 1 && picked.includes(g.id)
+        ? pieces.filter((p) => p.item.id === g.id || !picked.includes(p.item.id))
+        : pieces;
+    const target = floorDrop(st.project, near, g.id, g.from, g.to, snapping);
     const item = st.project.items.find((i) => i.id === g.id);
     const blocked = isLocked(item) ? LOCKED_HINT : moveBlocked(st.project, [g.id]);
     return target ? { id: g.id, target, snapping, ...(blocked ? { blocked } : {}) } : null;
@@ -255,9 +261,12 @@ export function usePieceDrag(enabled: boolean, snapOn: boolean) {
         }
         // A selection of several: every piece moves by the same whole mm, one undo step (ADR-097, ADR-250).
         if (st2.selectedItemIds.length > 1 && st2.selectedItemIds.includes(g.id)) {
-          st2.moveSelectionBy(g.to.x - g.from.x, g.to.z - g.from.z, 1, {
-            alone: takeMoveAlone() || ev.altKey,
-          });
+          // Where the ghost showed it: snapped to the whole mm, else on the drag step.
+          const t = snapping ? ghostOf({ ...g, alt: ev.altKey })?.target : undefined;
+          const at = st2.project?.items.find((i) => i.id === g.id)?.position;
+          const opts = { snapped: !!t?.snap, alone: takeMoveAlone() || ev.altKey };
+          if (t?.snap && at) st2.moveSelectionBy(t.position.x - at.x, t.position.z - at.z, 1, opts);
+          else st2.moveSelectionBy(g.to.x - g.from.x, g.to.z - g.from.z, DRAG_STEP, opts);
           return;
         }
         // Alt: the piece moves without its connected neighbours (ADR-168).
