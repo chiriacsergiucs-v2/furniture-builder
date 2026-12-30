@@ -77,7 +77,7 @@
     },
     ".claude/hooks/guard.mjs": {
       "pack": "core",
-      "sha256": "96985b0a0d85c244747c1b818ea136af761b8686198b45c669848fb0bd82eefb",
+      "sha256": "fc7394f6c83f087bb3a893b2be01282aa5156d66fc7bfeef261cdf74b4e261b5",
       "src": "skeleton/core/hooks/guard.mjs"
     },
     ".claude/hooks/rtk.mjs": {
@@ -1391,7 +1391,7 @@
       "src": "skeleton/packs/react-web/skills/web-design-guidelines/references/command.md"
     }
   },
-  "hub_commit": "edce7996e22dd2b5bc4a48a7846672b9bad4e6cf",
+  "hub_commit": "464f1ebb6c42b2c811c9e0814ca3052ecdb2dc5c",
   "overrides": [
     ".claude/skills/add-tests/SKILL.md",
     ".claude/skills/build/SKILL.md",
