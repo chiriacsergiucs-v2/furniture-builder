@@ -59,10 +59,11 @@ is on, the user confirmed the screenshots.
    commit (`Ship ADR-NNN: <short title> — mark implemented`) after `pnpm docs:check`,
    `pnpm format:check` and `pnpm exec vitest run tests/sync-pending.test.ts` pass locally. Do not wait for CI on the ship commit (user rule 2026-10-29).
 2. Merge the pull request into `main` (merge commit; never force-push `main`).
-3. Wait for the `Deploy GitHub Pages` run on `main` and cite its run id. Say "deployed", not
-   "live-verified", unless the published URL was opened and checked.
-4. Unsubscribe, cancel any pending check-in, and report: where to click, merged, deployed run
-   id and **Skipped this iteration** (no backlog status table).
+3. While the `burst` toggle in `CLAUDE.md` is on, do not wait for, poll or cite the `CI` and `Deploy GitHub Pages`
+   runs on `main`; say they were not checked. While it is off, wait for the `Deploy GitHub Pages` run and cite its run
+   id. Say "deployed", not "live-verified", unless the published URL was opened and checked.
+4. Unsubscribe, cancel any pending check-in, and report: where to click, merged, deploy status (step 3)
+   and **Skipped this iteration** (no backlog status table).
 
 A pull request with no ADR (docs or rules only) skips step 1.
 

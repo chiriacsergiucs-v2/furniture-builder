@@ -93,9 +93,9 @@ For every slice, in order:
 
 18. Run the **full suite locally** (`pnpm exec vitest run`) and the jsdom find-it suite (`pnpm exec vitest run
 tests/find-it`) on the final branch; record the counts in the backlog row.
-19. Run `ship-adr` for the umbrella ADR as the **second-to-last** commit, then commit the backlog evidence last: CI skips
-    build, lint and tests when the head commit starts with `Ship ADR-` (`.github/workflows/ci.yml`), so the head must
-    not be the ship commit (#307 and #314 got no full CI).
+19. Run `ship-adr` for the umbrella ADR, then commit the backlog evidence. A head commit that starts with `Ship ADR-`
+    skips build, lint and tests only when every changed path is a doc (`.github/workflows/ci.yml`, audit A24-012, which
+    fixed the skip that left #307 and #314 without full CI), so a rework that changes code gets the full run either way.
 20. Push the branch and open **one** pull request against `main` (toggle `auto-open-pr`); its body lists the slices and
     the evidence. Merge only on the user's word or burst automerge.
 
