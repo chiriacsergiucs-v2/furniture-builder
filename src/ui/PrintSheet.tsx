@@ -23,6 +23,7 @@ import {
   boardBandRo,
   boughtLineRo,
   boughtNameRo,
+  rowBandRo,
   drillingRo,
   pinWarningRo,
   hardwareRo,
@@ -136,6 +137,7 @@ export function PrintSheet({ onReady }: { onReady?: () => void }) {
         {rows.some((r) => hasPinNote(r.drilling)) && <p className="pr-note">{pinWarningRo()}</p>}
         {byMat.map((mid) => {
           const list = rows.filter((r) => r.materialId === mid);
+          const rowBand = rowBandRo(list);
           return (
             <table key={mid} className="pr-table">
               <caption>
@@ -170,6 +172,7 @@ export function PrintSheet({ onReady }: { onReady?: () => void }) {
                         r,
                         bought,
                       )}
+                      {rowBand(r)}
                     </td>
                     <td className="n">{r.thickness}</td>
                     <td className="n">{r.length}</td>

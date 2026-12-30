@@ -18,6 +18,7 @@ import {
   boardBandRo,
   boughtLineRo,
   boughtNameRo,
+  rowBandRo,
   drillingRo,
   hardwareRo,
   partRo,
@@ -177,6 +178,7 @@ export function printSheetHtml(
     const list = rows.filter((r) => r.materialId === mid);
     const first = list[0]!;
     const band = boardBandRo(list);
+    const rowBand = rowBandRo(list);
     const guide = boardBandGuideRo(list);
     const caption = `${printBoardName(first.materialName)} — ${printNumber(areaM2(cut, mid), 2)} m²${
       bands.get(mid) ? `, ${pt('cant {m} m', { m: printNumber(bands.get(mid)!, 1) })}` : ''
@@ -194,7 +196,7 @@ export function printSheetHtml(
       ],
       list.map(
         (r) =>
-          `<tr>${cell(boughtNameRo([...new Set(r.labels.map((l) => printedPartLabel(l, partNames)))].join(', '), r, bought))}${[
+          `<tr>${cell(boughtNameRo([...new Set(r.labels.map((l) => printedPartLabel(l, partNames)))].join(', '), r, bought) + rowBand(r))}${[
             r.thickness,
             r.length,
             r.width,

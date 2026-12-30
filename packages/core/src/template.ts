@@ -43,12 +43,19 @@ export function profileTemplates(panels: Panel[]): ProfileTemplate[] {
   for (const p of panels) {
     if (p.shape?.kind !== 'profile') continue;
     const [ua, va] = inPlaneAxes(p.thicknessAxis);
-    const w = sizeOn(p.box, ua),
-      h = sizeOn(p.box, va);
+    // G-777: an oversized back (ADR-327) grows its template with the blank. The added millimetres go to the far u and
+    // v edges of the outline, so cut-outs keep the place the cut list states for them.
+    const bw = sizeOn(p.box, ua),
+      bh = sizeOn(p.box, va);
+    const more = p.oversize ?? 0;
+    const w = bw + more,
+      h = bh + more;
+    const grow = (pts: [Mm, Mm][]) =>
+      pts.map(([u, v]) => [u === bw ? w : u, v === bh ? h : v] as [Mm, Mm]);
     // Paper runs down the page: depth (z) from the back reads downwards as seen from above; height (y) is flipped.
     const paper = (pts: [Mm, Mm][]) => pts.map(([u, v]) => [u, va === 'y' ? h - v : v] as [Mm, Mm]);
-    const points = paper(p.shape.points);
-    const holes = (p.shape.holes ?? []).map(paper);
+    const points = paper(grow(p.shape.points));
+    const holes = (p.shape.holes ?? []).map((hole) => paper(grow(hole)));
     const key = `${p.materialId}|${w}|${h}|${JSON.stringify(points)}|${JSON.stringify(holes)}`;
     const hit = out.get(key);
     if (hit) {
