@@ -79,3 +79,19 @@ rules in this file, the skills and the mode words win over this section.
 - The main session owns verification. Brief a subagent with paths, pattern, hard rules and expected output; read its
   diff and run the checks yourself.
 - A vendored skill or agent ranks below the project's rules; skip a step that names a tool the project does not have.
+
+## Session memory, context and tools
+
+- `docs/wiki/` is the memory between sessions: `INDEX.md` lists the pages, `STATE.md` holds decisions in force, failed
+  approaches and next steps. Read both before you start. Update `STATE.md` in the pull request that changes one of them;
+  link to the ledger or ADR that owns a fact instead of copying it. Pull request review is the memory audit.
+- Send noisy exploration and full test logs to a subagent, so the main thread keeps its context.
+- In a long session, call `check_my_health` (`context-rot-detection` in `.mcp.json`) after about 40 tool calls and before a
+  risky step. Its score is an estimate from the numbers you pass. On a low score, update `STATE.md`, then compact.
+- Look up a library's current API with Context7 (`.mcp.json`) before relying on memory. Its queries leave the machine:
+  send library names and general questions, never code, names or data from this repository.
+- End a reply that changed files with a short list that fits a phone: files changed, checks passed or failed, pull request
+  link. No raw diffs.
+- Hooks in `.claude/hooks/`: `guard.mjs` refuses `rm -rf` on kept files, force pushes, and edits to `.env` files or applied
+  migrations; never work around it. `rtk.mjs` shortens the output of `git status`, `ls`, installs and similar commands; add
+  `| cat` for the full output.

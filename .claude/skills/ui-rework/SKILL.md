@@ -9,7 +9,7 @@ Born from the canvas editor rework (ADR-283 to ADR-290, backlog N366–N373, 202
 stacked pull requests (#307–#314): merging them took a retarget per pull request, CI skipped the full checks on the two
 whose last commit was a ship commit, and a guard test broken in one slice (#312, dead-code and spacing guards) went red
 only later. The user then asked for this flow "delivered through 1 single pr, 1 branch" (2026-11-22). That request is
-the user's approval for the one exception below to _General conduct_ 5 in `CLAUDE.md` (one ADR, one pull request).
+the user's approval for the one exception below to _General conduct_ 5 in `docs/wiki/conduct.md` (one ADR, one pull request).
 
 Everything else in `CLAUDE.md` holds: the translation rule, the offline core, ADR-004 (no geometry in UI code),
 ADR-008 (never soften a diagnostic), R2 (no avoidance), R3 (find-it), R4 (outcome first), burst rules while on.

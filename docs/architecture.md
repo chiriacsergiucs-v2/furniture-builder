@@ -153,4 +153,4 @@ account and assistant (`Account*`, `Assistant`), shell (`shell/`, `Settings`, `I
 `src/viewer`, `src/persist` and `src/online` are already domain-shaped and stay. The research domain was removed
 (N281).
 
-Each package ADR updates the Repository layout in `CLAUDE.md` and the Packages section above in the same change.
+Each package ADR updates `docs/wiki/repository-layout.md` and the Packages section above in the same change.

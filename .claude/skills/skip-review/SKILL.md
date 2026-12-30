@@ -6,7 +6,7 @@ description: Review every item that was skipped, deferred or left "not started" 
 # Review the skips
 
 Project: **Furniture Builder**. Origin: the user's review of the 2026-11-09/10 cleanup skips (EDC'd into this skill,
-2026-11-10). It enforces CLAUDE.md › Process › _Skips and proof_. **Analysis only:** no code, docs or settings change,
+2026-11-10). It enforces `docs/wiki/process.md` › Process › _Skips and proof_. **Analysis only:** no code, docs or settings change,
 nothing is merged; proposals wait for the user.
 
 Every claim carries its evidence and its kind: **ran** (a command or test you ran, with its output) or **read** (a
@@ -51,7 +51,7 @@ asked for.
 
 - Output:
   - rules that would have prevented the faults, each with how a reviewer checks it; **compare each with the rules
-    already in CLAUDE.md** and propose only new ones or sharper wording;
+    already in CLAUDE.md or `docs/wiki/`** and propose only new ones or sharper wording;
   - a re-plan in dependency order, split into **do now (low risk)** and **needs consent**, each with its size.
 - Proposal only: do not edit CLAUDE.md or build anything unless the user then asks.
 

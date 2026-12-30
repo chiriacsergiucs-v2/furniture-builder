@@ -48,8 +48,8 @@ user decision › implemented ADR › code and tests › earlier discussion › 
      in `src/ui`.
 4. **Check the documents against the code.** Each claim in `docs/architecture.md` (files named,
    boundaries, store and online descriptions) must still be true: a file it names that no longer
-   exists, or a module the code has that it never mentions, is drift. Do the same for the layout
-   and commands sections of `CLAUDE.md`, and for implemented ADRs whose rule the code no longer
+   exists, or a module the code has that it never mentions, is drift. Do the same for
+   `docs/wiki/repository-layout.md` and the commands section of `CLAUDE.md`, and for implemented ADRs whose rule the code no longer
    follows (a changed decision needs a new ADR that links the old one; implemented ADRs are not
    edited).
 5. **Structure health** (observations, not blockers): import cycles, modules with more than one

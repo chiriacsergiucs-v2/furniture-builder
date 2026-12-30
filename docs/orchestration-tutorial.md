@@ -2,7 +2,7 @@
 
 How to use the subagents and health loops adapted from the MIT-licensed
 [`maslennikov-ig/claude-code-orchestrator-kit`](https://github.com/maslennikov-ig/claude-code-orchestrator-kit) in
-Furniture Builder. The rules themselves live in `CLAUDE.md` › _Orchestration_; this page shows how to drive them.
+Furniture Builder. The rules themselves live in `docs/wiki/orchestration.md`; this page shows how to drive them.
 
 ## 1. What you have
 
@@ -12,13 +12,13 @@ Furniture Builder. The rules themselves live in `CLAUDE.md` › _Orchestration_;
 | 14 `ecc-*` agents   | `.claude/agents/ecc/*.md`            | Narrow reviewers and resolvers from everything-claude-code (section 8)        |
 | 5 health loops      | `.claude/skills/health-*/SKILL.md`   | Slash commands that run a finder → you choose → fixer → verify cycle          |
 | Shared loop         | `.claude/skills/health-bugs/loop.md` | The phases, rules and quality gate every health loop follows                  |
-| Orchestration rules | `CLAUDE.md` › _Orchestration_        | Gather context → delegate with a full brief → verify                          |
+| Orchestration rules | `docs/wiki/orchestration.md`         | Gather context → delegate with a full brief → verify                          |
 | Scratch output      | `.tmp/current/` (git-ignored)        | Reports, change logs and backups from the loops                               |
 
 **Mental model.** You talk to one Claude session: the _orchestrator_. It reads the code, decides whether a job is small
 enough to do itself, and otherwise hands it to a subagent with a written brief. The subagent works in its own context
 and returns a summary. The orchestrator then reads the changed files and runs the checks itself; the subagent's summary
-is never taken as proof (`CLAUDE.md` › _General conduct_ 3).
+is never taken as proof (`docs/wiki/conduct.md`, _General conduct_ 3).
 
 Why bother: the main session's context stays small, so long sessions stay sharp, and each specialist carries a long,
 focused instruction file you do not have to repeat.
@@ -31,9 +31,9 @@ focused instruction file you do not have to repeat.
    `health-*` commands should be offered.
 3. **Pick a model.** Several agents pin `model: sonnet` in their header (for example `code-reviewer`, `test-writer`,
    `reuse-hunter`); the rest inherit the session's model. Run the orchestrator on Opus for multi-file work
-   (`CLAUDE.md` › _Model and effort_).
+   (`docs/wiki/orchestration.md`, _Model and effort_).
 4. **Burst mode matters.** While the `burst` toggle is on, a pull request opened by a loop is merged automatically once
-   CI is green (`CLAUDE.md` › _Burst mode_). Say "burst off" first if you want to review each pull request yourself.
+   CI is green (`CLAUDE.md` › _Flow modes_, Automerge). Say "burst off" first if you want to review each pull request yourself.
 
 ## 3. Health loops, step by step
 
@@ -120,7 +120,7 @@ Good habits:
 - **Name the files or area.** The brief is the agent's only context; a precise target gets a precise answer.
 - **One agent per job.** "Use X, then Y on X's report" works; the orchestrator runs them in order and checks between.
 - Claude may also pick an agent by itself when a task matches its description (many say "use proactively"). It still
-  follows `CLAUDE.md` › _Orchestration_ 3: small work stays in the main session.
+  follows `docs/wiki/orchestration.md` 3: small work stays in the main session.
 
 ### 4.1 Which agent for what
 
@@ -137,7 +137,7 @@ Good habits:
 | Change CI or deploy                   | `deployment-engineer`                                       | GitHub Actions only; there is no Docker or server                                      |
 | Audit the Supabase backend            | `supabase-auditor` → `supabase-fixer`, `database-architect` | `supabase/` only; schema or network changes need an ADR                                |
 | Restructure code                      | `code-structure-refactorer`                                 | Only when you explicitly ask for a refactor (ADR-016)                                  |
-| Make a new agent or skill             | `meta-agent-v3`, `skill-builder-v2`                         | New files land in `.claude/agents/` or `.claude/skills/`; list them in `CLAUDE.md`     |
+| Make a new agent or skill             | `meta-agent-v3`, `skill-builder-v2`                         | New files land in `.claude/agents/` or `.claude/skills/`; list them in `docs/wiki/`    |
 
 ## 5. Worked examples
 
@@ -181,7 +181,7 @@ Use meta-agent-v3 to create a catalog-checker agent that compares docs/catalog.m
 drift. Report only, no edits.
 ```
 
-The orchestrator reviews the new file, adds it to `CLAUDE.md` › _Orchestration_ 6, and a backlog row. Start a new
+The orchestrator reviews the new file, adds it to `docs/wiki/orchestration.md` 6, and a backlog row. Start a new
 session to load it.
 
 ## 6. What was left out of the kit, and why
