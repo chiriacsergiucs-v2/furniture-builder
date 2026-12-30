@@ -528,6 +528,10 @@ export const ru_core2 = {
   'Their clearance settings differ.': 'У них разные настройки свободного пространства.',
   'They are in different groups; ungroup one first.':
     'Они в разных группах; сначала разгруппируйте одну.',
+  'Their assembly steps differ; make them the same first.':
+    'У них разные шаги сборки; сначала сделайте их одинаковыми.',
+  'One of them is a kit; unlock all its edits first.':
+    'Одно из них — комплект; сначала снимите блокировку правок.',
   'One keeps its own handles and the other follows the run handles.':
     'У одного свои ручки, а другой использует ручки ряда.',
   'A sink or hob cut-out cannot keep its place on the merged piece.':
@@ -836,6 +840,19 @@ export const ru_core2 = {
     'В нём нет перегородки или неподвижной полки через всё изделие, по которой можно разделить.',
   'Its size, turn, boards or construction is locked; unlock it first.':
     'Его размер, поворот, плиты или конструкция заблокированы; сначала разблокируйте.',
+  'It is a kit; unlock all its edits first.': 'Это комплект; сначала снимите блокировку правок.',
+  'It has parts marked as owned or products added to its shopping list, which cannot be divided between two pieces; remove them first.':
+    'В нём есть детали, отмеченные как имеющиеся, или товары, добавленные в список покупок; их нельзя разделить между двумя изделиями, сначала уберите их.',
+  'A board or edge band chosen for the divider at the cut, or for a part it no longer has, cannot be kept; reset it first.':
+    'Плиту или кромку, выбранную для перегородки на месте разреза или для детали, которой больше нет, сохранить нельзя; сначала сбросьте её.',
+  'A bound size or position cannot be kept on the two pieces; remove its binding first.':
+    'Привязанный размер или положение нельзя сохранить на двух изделиях; сначала удалите привязку.',
+  'It shares a side with another piece; undo the shared sides first.':
+    'У него общая боковина с другим изделием; сначала отмените общие боковины.',
+  'A run part, run handle, sink, hob or common panel belongs to it; remove it first to split at a fixed shelf.':
+    'К нему относится деталь ряда, ручка ряда, мойка, варочная панель или общий щит; сначала уберите это, чтобы разделить по неподвижной полке.',
+  'A sink or hob cut-out cannot keep its place on one of the two pieces.':
+    'Вырез под мойку или варочную панель не может сохранить своё место на одном из двух изделий.',
   'It is turned at an angle.': 'Оно повёрнуто под углом.',
   'A front covers the whole piece across the dividers; remove it first.':
     'Фасад закрывает всё изделие поверх перегородок; сначала уберите его.',

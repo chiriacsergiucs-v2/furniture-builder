@@ -9,17 +9,15 @@ import { db, saveDesign, saveImage } from '../src/persist/db';
 import { useDesign } from '../src/store/designStore';
 import { editorHooks } from '../src/store/syncEditor';
 
+const during = vi.hoisted(() => ({ encode: async () => {} }));
+
 // A canvas is needed to redraw a picture; the test keeps its bytes.
 vi.mock('../src/persist/images', async (real) => ({
   ...(await real<typeof import('../src/persist/images')>()),
-  encodePicture: async (bytes: ArrayBuffer, type: string) => ({
-    ok: true,
-    bytes,
-    type,
-    width: 1,
-    height: 1,
-    color: '#000000',
-  }),
+  encodePicture: async (bytes: ArrayBuffer, type: string) => {
+    await during.encode();
+    return { ok: true, bytes, type, width: 1, height: 1, color: '#000000' };
+  },
 }));
 
 // Audit 2026-12-24, batch B003: account sync.
@@ -177,5 +175,40 @@ describe('pictures added on another device (P1-09)', () => {
     await client.sync();
     expect(await db.images.get('pic-late')).toBeDefined();
     expect([...server.records.values()].filter((r) => r.kind === 'image')).toHaveLength(2);
+  });
+});
+
+describe('an edit saved while a pull fetches its pictures (audit run 7)', () => {
+  it('is not overwritten by the pull', async () => {
+    const { b, server } = await signedIn();
+    const d = templates[0].create();
+    await saveDesign(d);
+    await client.sync();
+    const rec = [...server.records.values()][0];
+    const { bytes, ...rest } = picture('pic-slow');
+    const body = JSON.parse(encodeRow({ ...rest, bytes }));
+    await b.saveRecord({ kind: 'image', name: 'pic-slow', body, bodySchema: 1 });
+    const other = { ...withPicture(d, 'pic-slow'), name: 'Other device' };
+    await b.saveRecord({
+      id: rec.id,
+      kind: 'design',
+      name: other.name,
+      body: other,
+      bodySchema: 3,
+      baseRevision: rec.revision,
+    });
+    let saved = false;
+    during.encode = async () => {
+      if (saved) return;
+      saved = true;
+      await saveDesign({ ...d, name: 'Saved during the fetch' });
+    };
+    await client.sync();
+    during.encode = async () => {};
+    expect(saved).toBe(true);
+    expect(await rowNames()).toEqual([
+      'Other device (from your account)',
+      'Saved during the fetch',
+    ]);
   });
 });

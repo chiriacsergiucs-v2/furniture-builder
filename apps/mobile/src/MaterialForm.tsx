@@ -164,7 +164,15 @@ export function MaterialForm(props: Target) {
     choices.find((c) => c.key === boardKey) ??
     (current && choices.find((c) => c.key === materialKey(current))) ??
     choices[0];
-  const bands = projectBands(project, design);
+  const projectBandList = projectBands(project, design);
+  // A common panel with its own band (ADR-329) starts on that band, not on "Keep the board's band" (as on the web).
+  const ownCommonBand = common?.band;
+  const bands =
+    ownCommonBand && !projectBandList.some((b) => bandKey(b) === bandKey(ownCommonBand))
+      ? [ownCommonBand, ...projectBandList]
+      : projectBandList;
+  const shownChoice =
+    bandChoice === KEEP && ownCommonBand ? `band:${bandKey(ownCommonBand)}` : bandChoice;
   const thickness = parseTenths(own.thickness);
   const made: EdgeBand | undefined =
     thickness === null
@@ -177,12 +185,12 @@ export function MaterialForm(props: Target) {
         };
   const ownBand = made && !bandProblems(made).length ? made : undefined;
   const band =
-    bandChoice === OWN
+    shownChoice === OWN
       ? ownBand
-      : bandChoice === PICKED
+      : shownChoice === PICKED
         ? picked?.b
-        : bands.find((b) => `band:${bandKey(b)}` === bandChoice);
-  const bandMissing = bandChoice !== KEEP && !band;
+        : bands.find((b) => `band:${bandKey(b)}` === shownChoice);
+  const bandMissing = shownChoice !== KEEP && !band;
   const lost = Object.keys(design.partMaterials ?? {}).filter(
     (id) => !parts.some((p) => p.id === id),
   );
@@ -384,7 +392,7 @@ export function MaterialForm(props: Target) {
       )}
       <Choice
         label={t('Edge band')}
-        value={bandChoice}
+        value={shownChoice}
         options={[
           { value: KEEP, label: t("Keep the board's band") },
           ...bands.map((b) => ({ value: `band:${bandKey(b)}`, label: bandText(b) })),

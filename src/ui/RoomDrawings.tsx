@@ -165,6 +165,7 @@ export function RoomPlan({
   const [hover, setHover] = useState<{ x: number; z: number } | null>(null);
   /** The keyboard's cross in a tap mode: corners and scale points without a pointer. */
   const [cross, setCross] = useState<{ x: number; z: number } | null>(null);
+  const [wallWhy, setWallWhy] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   // The plan's rendered size, so its labels never shrink below a readable floor on a phone (G-700, F4).
   const svgPx = useSvgPx(svgRef);
@@ -412,6 +413,10 @@ export function RoomPlan({
           { range: SNAP_RANGE },
         )}
       </InfoTip>
+      {/* The wall handle's refusal is drawn inside the plan; this one is read out. */}
+      <span className="sr-only" aria-live="polite">
+        {wallWhy}
+      </span>
       {tapping && cross && (
         <span className="sr-only" role="status">
           {t('Cross at {x}, {z} mm', { x: cross.x, z: cross.z })}
@@ -922,7 +927,14 @@ export function RoomPlan({
         )}
         {/* The handle of the selected room wall (ADR-308). */}
         {room && wallPick !== null && wallPick < room.outline.length && !tapping && (
-          <WallHandle room={room} wall={wallPick} fs={fs} min={labelMin} toRoom={toRoom} />
+          <WallHandle
+            room={room}
+            wall={wallPick}
+            fs={fs}
+            min={labelMin}
+            toRoom={toRoom}
+            onWhy={setWallWhy}
+          />
         )}
         {/* The turn handle of the one selected piece (ADR-169); last in the drawing, so nothing covers its knob. */}
         {turnPc && (

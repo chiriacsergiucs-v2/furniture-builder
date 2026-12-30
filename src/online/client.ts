@@ -412,13 +412,13 @@ async function syncOnce(): Promise<void> {
       } else if (a.type === 'pull') {
         // Edits not stored yet: left for the next save, which then differs on both sides and keeps both (G-226).
         if (editor?.unsaved(a.item.table, a.item.id, a.item.hash)) continue;
+        // Before the piece is shown, so it shows with its pictures.
+        await fetchMissingPictures([a.remote.body], remotes, user.id);
         // `locals` was read before the network calls: a row saved or deleted since is planned again (P1-07).
         if ((await rowHash(a.item.table, a.item.id)) !== a.item.hash) {
           again = true;
           continue;
         }
-        // Before the piece is shown, so it shows with its pictures.
-        await fetchMissingPictures([a.remote.body], remotes, user.id);
         const stored = await storeLocal(a.item.table, a.item.id, a.remote.body);
         if (!stored) {
           refused ??= cannotStore(a.item.name);

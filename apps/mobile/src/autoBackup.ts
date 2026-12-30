@@ -8,6 +8,7 @@ import { LAST_BACKUP_KEY } from './savedData';
 
 const FOLDER = 'auto-backup-folder';
 const DONE = 'auto-backup-done';
+const LAST_FILE = 'auto-backup-file';
 const PREFIX = 'furniture-builder-auto-';
 
 export const autoBackupSupported = Platform.OS === 'android';
@@ -45,17 +46,24 @@ export async function runAutoBackup(): Promise<'done' | 'skipped' | 'failed'> {
       file.delete();
       throw e;
     }
-    // Today's earlier automatic files go only once the new one is written.
-    for (const old of folder.list())
-      if (
-        old instanceof File &&
-        old.uri !== file.uri &&
-        !old.name.includes(String(now.getTime())) &&
-        old.name.includes(`${PREFIX}${day}-`)
-      )
-        old.delete();
+    // Today's earlier file goes only once the new one is written, and only when this install wrote it: the folder may
+    // hold a fuller backup from before a reinstall, or from another phone.
+    const last = phone.setting(LAST_FILE);
+    phone.saveSetting(LAST_FILE, file.name);
     phone.saveSetting(DONE, mark);
     phone.saveSetting(LAST_BACKUP_KEY, now.toISOString());
+    try {
+      for (const old of folder.list())
+        if (
+          old instanceof File &&
+          old.uri !== file.uri &&
+          old.name === last &&
+          old.name.includes(`${PREFIX}${day}-`)
+        )
+          old.delete();
+    } catch {
+      // The new backup is written; an older file left beside it loses nothing.
+    }
     return 'done';
   } catch {
     return 'failed';
@@ -64,14 +72,14 @@ export async function runAutoBackup(): Promise<'done' | 'skipped' | 'failed'> {
   }
 }
 
-/** False: cancelled, or the choice could not be saved. */
-export async function chooseAutoFolder(): Promise<boolean> {
+/** 'failed': the folder was chosen and could not be saved. */
+export async function chooseAutoFolder(): Promise<'ok' | 'cancelled' | 'failed'> {
   try {
     const folder = await Directory.pickDirectoryAsync();
     phone.saveSetting(DONE, null);
-    return phone.saveSetting(FOLDER, folder.uri);
+    return phone.saveSetting(FOLDER, folder.uri) ? 'ok' : 'failed';
   } catch {
-    return false;
+    return 'cancelled';
   }
 }
 

@@ -45,12 +45,12 @@ export function Row({ children }: { children: ReactNode }) {
 /** A message that is also read out. */
 export function Status({ text, error }: { text?: string; error?: boolean }) {
   const { styles } = useTheme();
-  useAnnounce(text ?? '');
+  // Announced by hand on every platform: a live region mounted with its text may stay silent.
+  useAnnounce(text ?? '', undefined, true);
   if (!text) return null;
   return (
     <Text
       accessibilityRole={error ? 'alert' : undefined}
-      accessibilityLiveRegion="polite"
       style={[styles.line, error && styles.error]}
     >
       {text}

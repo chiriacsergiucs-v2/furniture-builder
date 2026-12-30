@@ -2,7 +2,7 @@
  * Pieces the room drawings (RoomDrawings.tsx) share with the project editor (Project.tsx): in their own module so
  * neither file imports the other in a cycle (G-485).
  */
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { t, tr } from '@furniture-builder/i18n';
 import { boxCentre } from '@furniture-builder/core/geometry';
 import {
@@ -245,6 +245,7 @@ export function WallHandle({
   fs,
   min,
   toRoom,
+  onWhy,
 }: {
   room: Room;
   wall: number;
@@ -252,6 +253,8 @@ export function WallHandle({
   /** The smallest label size, in drawing units. */
   min: number;
   toRoom: (e: { clientX: number; clientY: number }) => { x: number; z: number } | null;
+  /** Why the last move was refused, for a live region outside the drawing. */
+  onWhy: (why: string | null) => void;
 }) {
   const edit = useDesign((s) => s.editRoomWall);
   /** The room and wall as they were when the drag began, and where the pointer was. */
@@ -266,6 +269,7 @@ export function WallHandle({
   } | null>(null);
   const [by, setBy] = useState<number | null>(null);
   const [why, setWhy] = useState<string | null>(null);
+  useEffect(() => onWhy(why), [why, onWhy]);
   const [a, b] = wallEnds(room, wall);
   const mx = (a[0] + b[0]) / 2,
     mz = (a[1] + b[1]) / 2;
@@ -279,6 +283,8 @@ export function WallHandle({
         role="slider"
         tabIndex={0}
         aria-label={t('Move wall {n}', { n: wall + 1 })}
+        aria-valuemin={-10000}
+        aria-valuemax={10000}
         aria-valuenow={by ?? 0}
         aria-valuetext={t('{mm} mm', { mm: by ?? 0 })}
         onPointerDown={(e) => {

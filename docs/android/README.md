@@ -61,7 +61,7 @@ layer tests are part of `pnpm test` in `ci.yml`.
    incoming.ts   files, links, safety copy         titles.ts    hover texts by long press
       ▼ sets
  src/shared/platform.ts              what shared code asks of its device; browser by default
- src/shared/drawingZoom.ts           zoom arithmetic of the drawings
+ packages/core/src/drawingZoom.ts    zoom arithmetic of the drawings
  src/store/touchShell.ts             zoom, full screen, Look only
 ```
 

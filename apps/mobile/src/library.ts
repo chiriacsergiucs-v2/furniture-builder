@@ -272,10 +272,11 @@ export function createLibrary(open: () => Db) {
   }
 
   return {
-    /** Save a new or edited project; the caller has validated it. Never throws, as `save`. */
-    saveProject(project: Project): void {
+    /** Save a new or edited project; the caller has validated it. Never throws, as `save`. False: kept in memory only. */
+    saveProject(project: Project): boolean {
       unsavedProjects.set(project.id, project);
       flushProjects();
+      return !unsavedProjects.has(project.id);
     },
 
     /** Move a project to Recently deleted. False: nothing was moved. */
