@@ -12,7 +12,7 @@ user decision › implemented ADR › code and tests › earlier discussion › 
 
 ## Workflow
 
-1. **Load the intent.** Read `docs/architecture.md`, `CLAUDE.md` (Engineering conventions),
+1. **Load the intent.** Read `docs/architecture.md`, `CLAUDE.md` (Engineering conventions), `.claude/rules/`,
    `docs/adr/README.md`, and the implemented ADRs the checks below cite (`docs/adr-done/`).
    Note the proposed-not-built parts (the "Domains" section of `docs/architecture.md`); they are
    not drift.
