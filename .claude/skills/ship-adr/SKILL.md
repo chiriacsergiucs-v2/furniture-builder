@@ -48,13 +48,15 @@ Project: **Furniture Builder** — offline PWA for designing casework.
    `pnpm exec vitest run tests/sync-pending.test.ts` (feature lines are optional after ADR-218).
 5. **Commit and push:**
    ```bash
-   git add -A
+   git status --short               # leave unrelated files unstaged
+   git add docs <other files you changed for this ADR>
    git commit -m "Ship ADR-NNN: <short title> — mark implemented"
    git push -u origin <branch>
    ```
    The ship commit goes on the ADR's build branch, in the same pull request (user rule 2026-11-07).
-   Never push to `main` directly or force-push it; merge only on the user's instruction, then cite the
-   `Deploy GitHub Pages` run id.
+   Never push to `main` directly or force-push it; merge only as `CLAUDE.md` _Git_ allows (the user's instruction, or
+   automerge while `burst` is on). Cite the `Deploy GitHub Pages` run id only while `burst` is off; while it is on, say
+   the run was not checked.
 
 ## Burst mode
 

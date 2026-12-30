@@ -10,7 +10,6 @@ Furniture Builder. The rules themselves live in `CLAUDE.md` › _Orchestration_;
 | ------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
 | 26 subagents        | `.claude/agents/<area>/workers/*.md` | Specialists the main session delegates to (finders, fixers, testers, writers) |
 | 14 `ecc-*` agents   | `.claude/agents/ecc/*.md`            | Narrow reviewers and resolvers from everything-claude-code (section 8)        |
-| 8 `ecc-*` skills    | `.claude/skills/ecc-*/SKILL.md`      | TypeScript, React, Vite, testing, a11y, error and security guidance           |
 | 5 health loops      | `.claude/skills/health-*/SKILL.md`   | Slash commands that run a finder → you choose → fixer → verify cycle          |
 | Shared loop         | `.claude/skills/health-bugs/loop.md` | The phases, rules and quality gate every health loop follows                  |
 | Orchestration rules | `CLAUDE.md` › _Orchestration_        | Gather context → delegate with a full brief → verify                          |
@@ -226,9 +225,9 @@ no `npx`, no network, no new dependency, no E2E suite, the hard rules of `CLAUDE
 | `planner`, `code-explorer`                                     | Read-only plan or map before a multi-file change             |
 | `a11y-architect`, `performance-optimizer`                      | Second opinion next to the kit's testers                     |
 
-Skills (load by description): `ecc-typescript-patterns`, `ecc-react-patterns`, `ecc-react-performance`,
-`ecc-react-testing`, `ecc-vite-patterns`, `ecc-frontend-a11y`, `ecc-error-handling`, `ecc-security-review` (a checklist;
-the repo's `security-review` and `health-security` stay the review flows).
+The eight `ecc-*` skills imported with these agents were removed (skill review 2026-12-30: other-stack or uninstalled
+library guidance). `react-best-practices` and `fixing-accessibility` in `.claude/skills/` replace the performance and
+accessibility ones.
 
 Not imported: the other 58 agents and 320 skills (other stacks or domains), ECC's hooks (they would collide with
 `.claude/settings.json`), commands, rules, MCP configs and installer. To add one more, copy it from the upstream repo
