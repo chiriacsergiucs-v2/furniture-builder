@@ -1715,3 +1715,17 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not a quote: found by the run's dead-code audit
 - Questions: Remove the unused entries and align the cap?
 - Suggested pick: Leave until those files change
+
+### G-785: Projects already saved with a room feature at a negative position still do not open
+
+- Status: Open
+- Origin: 2026-12-30 sweep, N678
+- Missing: A way to open a project whose saved room has a negative feature position
+- Request: Fix the sweep's Must bugs
+- Questions: Repair on read with a notice, or accept and diagnose?
+- Suggested pick: open
+- Work: Low-medium
+- Impact: High
+- Necessity: Medium
+- Issue: moveWall could save a negative from; validateProject refuses the row
+- Fix: Repair on read with a notice
