@@ -67,8 +67,8 @@ Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-conte
   (`pnpm catalog:docs`); `docs/retros/` — retrospectives
 - `.claude/skills/` — `build` (the one flow, ff and auto are its modes), `new-adr`, `next-adr`, `ship-adr`, `verify`, `review`, `debug`, `add-tests`,
   `implement-design`, `design-review`, `add-storage-version`, `add-model-feature` (reserv's `add-endpoint`
-  counterpart), `security-review`, `architect-review`, `ff`, `auto`, `babysit`, `skip-review`, `catch-up`, `maker` (pick and brief subagents), `goal-builder`, `goal-improver`, `cleanup-sweep`, `apf`, `apl`, `pick` (personal skills copied from `ai-config`, user 2026-12-23: "get latest AI config skills, the personal ones, merge them"), `archive-insights` (keeps the private Insights archive page), `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request), `skill-improver` (evaluates and improves named skills) (all three personal, from `ai-config`), `ui-rework` (a whole-flow redesign from findings to fixes on one branch and one pull request), `goal-runner` (drives a `goals/<name>.md` file to verified completion by looping checks and fix agents; user 2026-11-26: "Create a reusable goal runner that drives this task, and later tasks, to verified completion"), `prompt-to-goal` (turns a simple prompt into a goal file for `goal-runner`; user 2026-11-29: "define a abstract reusable script to apply to any prompt"), `prompt-composer` (composes a long autonomous-delivery master prompt for a new task from switchable components; writes the prompt, never performs the task; use only when asked), `frontend-design`, `caveman`,
-  the `ecc-*` guidance skills imported from `affaan-m/everything-claude-code` (TypeScript, React, Vite, testing, a11y, errors, security checklist),
+  counterpart), `security-review`, `architect-review`, `ff`, `auto`, `babysit`, `skip-review`, `catch-up`, `maker` (pick and brief subagents), `goal-builder`, `cleanup-sweep`, `apl` (personal skills copied from `ai-config`, user 2026-12-23: "get latest AI config skills, the personal ones, merge them"), `feedback-optimizer` (analyzes feedback and fixes through one human-merge pull request; personal, from `ai-config`), `ui-rework` (a whole-flow redesign from findings to fixes on one branch and one pull request), `goal-runner` (drives a `goals/<name>.md` file to verified completion by looping checks and fix agents; user 2026-11-26: "Create a reusable goal runner that drives this task, and later tasks, to verified completion"), `frontend-design`, `caveman`,
+  `react-best-practices` and `fixing-accessibility` (third-party, copied from `chiriacsergiucs-v2/REPS`; see each `NOTICE`),
   and the health loops `health-bugs`, `health-security`, `health-deps`, `health-cleanup`, `health-reuse` (shared loop in
   `health-bugs/loop.md`; see _Orchestration_)
   `ledger-check` compares merged pull requests with the ledger and reports only discrepancies.
@@ -163,7 +163,8 @@ something, write "not found in the repo" instead of inferring it. An empty or mi
 - `extraKnownMarketplaces` and `enabledPlugins`: the Anthropic `knowledge-work-plugins` marketplace and its `design` plugin
   (skills `design:design-critique`, `design:accessibility-review`, `design:ux-copy` and others) load in every session
   (user 2026-11-29, N464: the install card did not show, "Repo settings.json"). Its bundled connectors stay off until
-  connected in claude.ai.
+  connected in claude.ai. Also enabled, from the Anthropic `claude-plugins-official` marketplace: `security-guidance`,
+  `typescript-lsp`, `supabase` and `expo` (user 2026-12-30: "enable those plugins in each repo's settings").
 - `permissions.allow`: only the checks in _Commands_ (`pnpm format`, `format:check`, `typecheck`, `lint`, `test`, `build`,
   `build:ci`, `docs:check`, `pnpm exec vitest`) run without a prompt (user 2026-11-15). `pnpm browser:capture` is not
   listed (toggle `browser-on-demand`). Editing this file needs the user's request.

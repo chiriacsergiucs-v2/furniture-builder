@@ -12,8 +12,10 @@ user's screenshot) is authoritative. This skill finds differences; `implement-de
 
 1. **Get both sides.** The reference from the ADR's `Design:` line. The implementation from
    the production build (`pnpm build && pnpm exec vite preview --port 4173`, then
-   `http://localhost:4173/furniture-builder/`), captured with Playwright (Chromium is
-   installed) at 390, 1280 and 1600 px, light and dark theme. Never review from the code alone.
+   `http://localhost:4173/furniture-builder/`) at 390, 1280 and 1600 px, light and dark
+   theme. Capture with Playwright (Chromium is installed) only when the user asks for browser captures (toggle
+   `browser-on-demand`); otherwise use the user's screenshots or ask for them, and report what you could not see.
+   Never review from the code alone.
 2. **Find it first (R3):** starting from the bare app, can the feature be found by its
    visible text at each width? If not, that is a blocker whatever it looks like.
 3. **Compare region by region:** layout and spacing, typography (Barlow), colours and
