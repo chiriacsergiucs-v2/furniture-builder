@@ -8,6 +8,17 @@ hardware schedule. The app needs no backend; `supabase/` is the opt-in online ba
 
 Read first: `docs/backlog.md`, `docs/adr/README.md`, `docs/product/product-context.md`.
 
+## Shared skeleton (ai-config)
+
+Shared rules synced from `ai-config` (`.claude/skeleton/`, `.claude/skeleton.lock.json`; user 2026-12-30: "sync the
+skeleton into furniture-builder"). This file wins wherever they differ; do not edit the imported files here.
+
+@.claude/skeleton/CLAUDE.core.md
+@.claude/skeleton/CLAUDE.adr.md
+@.claude/skeleton/CLAUDE.expo.md
+@.claude/skeleton/CLAUDE.react-web.md
+@.claude/skeleton/CLAUDE.supabase.md
+
 ## Stack (fixed constraints — do not re-debate)
 
 - React 19, TypeScript 5.9 strict, Vite 7, Zustand 5 (ADR-013)

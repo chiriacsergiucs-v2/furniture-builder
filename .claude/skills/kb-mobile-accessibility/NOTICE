@@ -1,0 +1,1 @@
+kb-mobile-accessibility: from https://github.com/Community-Access/accessibility-agents at commit a538edc9edfb98cdd8bae96d6b79542874b478f7. Modified: removed the disable-model-invocation and user-invocable frontmatter lines so it can be used on its own; agents/ omitted. Licence: MIT (see LICENSE).
