@@ -49,7 +49,8 @@ export const snapStep = (v: number, step: Mm = WALL_STEP): Mm => Math.round(v / 
  * negative = out). The wall keeps its length: its two corners slide along the neighbouring walls, which grow or
  * shrink. Where a neighbour runs the same way as the wall (after a split), the corner stays and a short step wall is
  * added instead of tilting the neighbour. Features on the wall move with it; features on the neighbours keep their
- * place in the room; free obstacles stay. Never moves a piece.
+ * place in the room; free obstacles stay. Never moves a piece. Refused, with a reason, when a neighbour's feature would
+ * end up before its wall's new start (a room like that does not validate, so the saved project would not open).
  */
 export function moveWall(r: Room, i: number, delta: Mm): RoomEdit {
   const n = r.outline.length;
@@ -97,6 +98,14 @@ export function moveWall(r: Room, i: number, delta: Mm): RoomEdit {
     }
     return { ...f, wall };
   });
+  const cut = features.find((f) => f.from < 0);
+  if (cut)
+    return {
+      room: r,
+      reason: t('{name} would be left before the start of its wall. Move it first.', {
+        name: cut.label,
+      }),
+    };
   const walls = r.walls
     ?.filter((w) => w.wall >= 0 && w.wall < n)
     .map((w): WallFinish => ({ ...w, wall: newIndex[w.wall] }));
