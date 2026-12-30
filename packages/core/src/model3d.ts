@@ -407,6 +407,12 @@ export function checkGltf(
       const at = 20 + len;
       if (at + 8 <= bytes.byteLength && view.getUint32(at + 4, true) === BIN_CHUNK)
         bin = bytes.subarray(at + 8, at + 8 + view.getUint32(at, true));
+      // The parser reads every chunk and keeps the last of a kind, so a second one would skip these checks.
+      for (let i = at; i + 8 <= bytes.byteLength; i += 8 + view.getUint32(i, true)) {
+        const kind = view.getUint32(i + 4, true);
+        if (kind === JSON_CHUNK || (kind === BIN_CHUNK && i !== at))
+          return no(t('{file} could not be read as a 3D model.', { file: fileName }));
+      }
     } else {
       if (!/\.gltf$/i.test(fileName) && !/\.glb$/i.test(fileName))
         return no(t('{file} is not a .glb or .gltf file.', { file: fileName }));

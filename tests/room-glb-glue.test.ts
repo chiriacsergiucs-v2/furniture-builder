@@ -126,6 +126,21 @@ describe('room scan glue', () => {
     expect(r.problems.join(' ')).toMatch(/triangles/);
   });
 
+  it('counts the vertices of every instance, not only of the mesh', async () => {
+    const root = new Group();
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(3000), 3));
+    g.setIndex([0, 1, 2]);
+    // 20 001 000 vertices over the 20 000 000 allowed; only 20 001 triangles.
+    root.add(new InstancedMesh(g, mat, 20_001));
+    scene.current = root;
+    const { scanToRoom } = await import('../src/persist/gltfRoom');
+    const r = await scanToRoom(new ArrayBuffer(8), 'room.glb');
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.problems.join(' ')).toMatch(/more data/);
+  });
+
   it('refuses a skinned mesh with its own problem', async () => {
     const root = new Group();
     root.add(new SkinnedMesh(geo(RECT, 0, 1), mat));

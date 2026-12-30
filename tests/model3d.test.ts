@@ -127,6 +127,23 @@ const withModel = (p: Project, ...models: ModelItem[]): Project => ({
 });
 
 describe('3D model file check (ADR-076)', () => {
+  it('refuses a second JSON or BIN chunk, which the parser would read unchecked', () => {
+    const withChunk = (kind: number) => {
+      const glb = cubeGlb();
+      const out = new Uint8Array(glb.length + 12);
+      out.set(glb);
+      const v = new DataView(out.buffer);
+      v.setUint32(8, out.length, true);
+      v.setUint32(glb.length, 4, true);
+      v.setUint32(glb.length + 4, kind, true);
+      return out;
+    };
+    expect(checkGltf('a.glb', withChunk(0x4e4f534a)).ok).toBe(false);
+    expect(checkGltf('a.glb', withChunk(0x004e4942)).ok).toBe(false);
+    // A chunk of another kind is ignored by the parser, so it stays accepted.
+    expect(checkGltf('a.glb', withChunk(0x12345678)).ok).toBe(true);
+  });
+
   it('accepts a GLB and counts its triangles', () => {
     const r = checkGltf('Fridge.glb', cubeGlb());
     expect(r).toEqual({ ok: true, format: 'glb', triangles: 12, name: 'Fridge' });

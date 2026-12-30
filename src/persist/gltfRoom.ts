@@ -64,7 +64,7 @@ export async function scanToRoom(bytes: ArrayBuffer, fileName: string): Promise<
       const p = g.attributes.position;
       if (!p || !p.count) return;
       const copies = (o as InstancedMesh).isInstancedMesh ? (o as InstancedMesh).count : 1;
-      vertices += p.count;
+      vertices += p.count * copies;
       if (vertices > elementLimitOf(MODEL_LIMITS.triangles)) {
         vertices = Infinity;
         return;

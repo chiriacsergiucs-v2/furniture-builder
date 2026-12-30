@@ -10,6 +10,7 @@ import { t as tx } from '@furniture-builder/i18n';
 import { buildModel } from './build';
 import { newId, SCHEMA_VERSION } from './design';
 import { pruneConnections } from './connections';
+import { splitDesign, splitItemFields, splitRecords, type SplitCut } from './splitCarry';
 import { sizeOn, startOn } from './geometry';
 import { placeItem, widthAxis } from './projectPlace';
 import { type Project, type ProjectItem } from './projectDoc';
@@ -47,6 +48,13 @@ export function splitIssues(item: ProjectItem): string[] {
     item.constructionLocked
   )
     out.push(tx('Its size, turn, boards or construction is locked; unlock it first.'));
+  if (item.design.catalog?.kit) out.push(tx('It is a kit; unlock all its edits first.'));
+  if (Object.keys(item.design.ownedParts ?? {}).length || item.design.sellerItems?.length)
+    out.push(
+      tx(
+        'It has parts marked as owned or products added to its shopping list, which cannot be divided between two pieces; remove them first.',
+      ),
+    );
   if (item.angle) out.push(tx('It is turned at an angle.'));
   if (root.front)
     out.push(tx('A front covers the whole piece across the dividers; remove it first.'));
@@ -186,6 +194,19 @@ export function splitItem(
   }
   const firstDesign = newDesign(item.design, firstParams, 'A');
   const secondDesign = newDesign(item.design, secondParams, 'B');
+  const cut: SplitCut = {
+    rootId: root.id,
+    index,
+    vertical,
+    productIds: [firstDesign.product.id, secondDesign.product.id],
+    interiors: [firstParams.interior, secondParams.interior],
+  };
+  const choices = splitDesign(item.design, cut);
+  const own = splitItemFields(item, cut);
+  if (choices.issues.length || own.issues.length)
+    return refused([...new Set([...choices.issues, ...own.issues])]);
+  Object.assign(firstDesign, choices.fields[0]);
+  Object.assign(secondDesign, choices.fields[1]);
   // first = left / top: the part next to the cut is its last; second = right / bottom: its first.
   for (const [d, last] of [
     [firstDesign, true],
@@ -267,6 +288,10 @@ export function splitItem(
       ...keepLock,
     };
   }
+  first = { ...first, ...own.fields[0] };
+  second = { ...second, ...own.fields[1] };
+  const records = splitRecords(project, item, first, second, vertical);
+  if (records.issues.length) return refused(records.issues);
   const fb = placeItem(first).bounds,
     sb = placeItem(second).bounds;
   const items = project.items.flatMap((i) => {
@@ -301,7 +326,12 @@ export function splitItem(
   });
   // The original's connections go with it (ADR-207); the user connects the new pieces again where wanted.
   return {
-    project: pruneConnections({ ...project, items, ...(models ? { models } : {}) }),
+    project: pruneConnections({
+      ...project,
+      ...records.fields,
+      items,
+      ...(models ? { models } : {}),
+    }),
     ids: [firstId, secondId],
     issues: [],
   };

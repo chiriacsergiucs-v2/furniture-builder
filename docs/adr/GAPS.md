@@ -528,7 +528,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: ADR-127, 2026-10-28; found while building (Claude)
-- Missing: Newest Supabase migration not applied (four were, 2026-12-24, G-742), Google sign-in not registered, email settings not set, no live check; the project URL and key are in .env.android.
+- Missing: Migrations 20261226000000, 20261228000000 and 20261228000100 have no recorded application (four were applied 2026-12-24, G-742), Google sign-in not registered, email settings not set, no live check; the project URL and key are in .env.android.
 - Request: Task 2026-10-28: “takes Furniture Builder from device-only storage to user accounts”; answers G-217 Supabase, G-219 my personal account
 - Questions: Create the Supabase project and Google client (docs/supabase-setup.md), then let a session test sign-in, sync and share links against it?
 - Suggested pick: Yes: follow docs/supabase-setup.md, then run a live check (estimate 1 hour of your time)
@@ -1688,3 +1688,30 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Request: Not a quote: found while building
 - Questions: Should the ring turn a group about its centre?
 - Suggested pick: Leave it until asked (estimate: effort +4%, value +2%)
+
+### G-782: CLAUDE.md layout paths are out of date
+
+- Status: Open
+- Origin: Audit run 7
+- Missing: CLAUDE.md layout section and ADR trigger still name src/core (now packages/core/src), omit the core package and apps/mobile, and list drawingZoom.ts in src/shared
+- Request: Not a quote: found by the run's architecture audit
+- Questions: Update CLAUDE.md? Editing it needs your request
+- Suggested pick: Yes, paths only
+
+### G-783: Split and Merge do not keep catalog metadata or connections
+
+- Status: Open
+- Origin: Audit run 7
+- Missing: Split still drops the piece's catalog origin, brand names, wizard answers and connections (ADR-207); Merge drops all catalog metadata, including the hardware-to-choose warning
+- Request: Not a quote: found by the run's review
+- Questions: Which of these should the new pieces keep?
+- Suggested pick: Keep the hardware-to-choose warning on Merge
+
+### G-784: Test-only exports, sample i18n entries and an uneven model cap
+
+- Status: Open
+- Origin: Audit run 7
+- Missing: Sample-project Russian entries in data-catalog.ts serve only test fixtures; hasDoor, toggleDoor and useARFloorFound are used only by tests; the phone app caps a file at 100 models and the web does not
+- Request: Not a quote: found by the run's dead-code audit
+- Questions: Remove the unused entries and align the cap?
+- Suggested pick: Leave until those files change

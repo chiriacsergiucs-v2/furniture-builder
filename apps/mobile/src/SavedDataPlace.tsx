@@ -69,8 +69,12 @@ export default function SavedDataPlace({
             <Button
               label={folder ? t('Change the folder') : t('Choose a folder')}
               onPress={() =>
-                void chooseAutoFolder().then(async (ok) => {
-                  if (!ok) return;
+                void chooseAutoFolder().then(async (chosen) => {
+                  if (chosen === 'failed')
+                    setSaid(
+                      t('Not saved. Phone storage failed; changes are lost if the app is closed.'),
+                    );
+                  if (chosen !== 'ok') return;
                   setFolder(autoFolder());
                   setSaid(
                     (await runAutoBackup()) === 'failed'

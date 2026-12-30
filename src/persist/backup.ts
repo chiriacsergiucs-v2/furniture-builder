@@ -579,11 +579,14 @@ export async function flushAutoBackup(): Promise<void> {
 }
 
 async function existing() {
-  const [designs, projects, templates] = await Promise.all([
+  const [designs, projects, templates, deleted] = await Promise.all([
     db.designs.toArray(),
     db.projects.toArray(),
     db.templates.toArray(),
+    db.recentlyDeleted.toArray(),
   ]);
+  // Recently deleted ids count as taken: a restored item under one would, deleted again, replace that copy.
+  const taken = (table: string) => deleted.filter((r) => r.table === table).map((r) => r.id);
   const keys: Partial<Record<BackupTable, Set<string>>> = {};
   for (const [name] of BACKUP_TABLES)
     if (name !== 'designs' && name !== 'projects' && name !== 'templates')
@@ -593,9 +596,9 @@ async function existing() {
   return {
     // Every stored id, unreadable rows included: a restored item keeps its id only when it is free (G-282).
     ids: {
-      designs: new Set(designs.map((r) => r.id)),
-      projects: new Set(projects.map((r) => r.id)),
-      templates: new Set(templates.map((r) => r.id)),
+      designs: new Set([...designs.map((r) => r.id), ...taken('designs')]),
+      projects: new Set([...projects.map((r) => r.id), ...taken('projects')]),
+      templates: new Set([...templates.map((r) => r.id), ...taken('templates')]),
     },
     designs: designs
       .map((r) => repairTwoFaced(r.design))

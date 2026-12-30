@@ -15,7 +15,7 @@ import { newProject } from '@furniture-builder/core/project';
 import { makeVersion } from '@furniture-builder/core/projectVersion';
 import { templateFromProject } from '@furniture-builder/core/projectTemplate';
 import { unzipStore, zipStore } from '@furniture-builder/core/zip';
-import { db, getSetting, saveDesign, setSetting } from '../src/persist/db';
+import { db, getSetting, moveToRecentlyDeleted, saveDesign, setSetting } from '../src/persist/db';
 import {
   backupZip,
   readTables,
@@ -329,6 +329,16 @@ describe('device storage: backup .zip and restore (ADR-133)', () => {
     const rows = await db.designs.toArray();
     expect(rows).toHaveLength(3);
     expect(rows.some((r) => r.id !== b.id && r.design.name === b.name)).toBe(true);
+  });
+
+  it('a restore does not reuse the id of a piece in Recently deleted', async () => {
+    const a = design(0);
+    await saveDesign(a);
+    await moveToRecentlyDeleted('designs', a.id);
+    await restoreFiles(planBackup({ designs: [{ id: a.id, design: a }] }));
+    const rows = await db.designs.toArray();
+    expect(rows.map((r) => r.design.name)).toEqual([a.name]);
+    expect(rows[0].id).not.toBe(a.id);
   });
 
   it('restore writes nothing for an invalid file and reports it', async () => {

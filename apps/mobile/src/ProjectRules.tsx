@@ -134,8 +134,11 @@ function ValueSets({ project, change }: Props) {
   const separate = (id: string, set: string) => {
     const copy = projectFromSet(project, id);
     if (!copy) return;
-    phone.saveProject(copy);
-    setSaid(t('Saved as “{name}”. {set} is still in this project.', { name: copy.name, set }));
+    setSaid(
+      phone.saveProject(copy)
+        ? t('Saved as “{name}”. {set} is still in this project.', { name: copy.name, set })
+        : t('Not saved. Phone storage failed; changes are lost if the app is closed.'),
+    );
   };
   return (
     <>

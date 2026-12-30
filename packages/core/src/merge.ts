@@ -109,6 +109,9 @@ function issuesOf(project: Project, l: ProjectItem, r: ProjectItem, lb: Box, rb:
     )
   )
     out.push(tx('One of them has its size, turn, boards or construction locked; unlock it first.'));
+  // A kit's lock (ADR-298) is the same: refused, never dropped.
+  if (l.design.catalog?.kit || r.design.catalog?.kit)
+    out.push(tx('One of them is a kit; unlock all its edits first.'));
   if (l.rotationY !== r.rotationY) out.push(tx('They are turned differently.'));
   else if (l.angle || r.angle) out.push(tx('One of them is turned at an angle.'));
   if (l.quantity !== r.quantity)

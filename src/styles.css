@@ -736,6 +736,8 @@ select {
 .segmented button.on {
   background: var(--primary);
   color: var(--on-primary);
+  /* The dark fill alone is under 3:1 on its surface (WCAG 1.4.11); the ring is not. */
+  box-shadow: inset 0 0 0 1px var(--link);
 }
 .segmented button:focus-visible {
   outline-offset: -2px;

@@ -25,7 +25,7 @@ function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 }
 
-const spaceIds = (s: Space, out: string[] = []): string[] => {
+export const spaceIds = (s: Space, out: string[] = []): string[] => {
   out.push(s.id);
   if (s.kind === 'split') s.children.forEach((c) => spaceIds(c, out));
   return out;
@@ -88,7 +88,7 @@ function mergeParts<T>(
   return out;
 }
 
-interface Bound {
+export interface Bound {
   target: string;
   expr: string;
 }
@@ -145,6 +145,9 @@ export function carryDesign(
     if (Object.keys(boards).length) fields.partMaterials = boards;
     if (Object.keys(bands).length) fields.partBands = structuredClone(bands);
   }
+  if (!same(l.assembly, r.assembly))
+    issues.push(tx('Their assembly steps differ; make them the same first.'));
+  else if (l.assembly) fields.assembly = structuredClone(l.assembly);
   const owned = { ...l.ownedParts };
   for (const [k, n] of Object.entries(r.ownedParts ?? {})) owned[k] = (owned[k] ?? 0) + n;
   if (Object.keys(owned).length) fields.ownedParts = owned;
