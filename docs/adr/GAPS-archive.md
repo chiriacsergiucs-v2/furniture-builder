@@ -5159,6 +5159,18 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 
+### G-612: Door swing check: handle depth and the diagonal corner door
+
+- Status: Done (ADR-330)
+- Origin: G-011 remainder (N421), 2026-11-27
+- Missing: The swing arc ignores handle depth because the handle schedule has no depth field (a types.ts change, ADR); the diagonal corner door still uses the stricter box. Angled pieces use their arcs since N650.
+- Request: Opening clearance for doors, drawers, flaps
+- Questions: Add a handle depth field to the handle schedule (ADR)?
+- Suggested pick: Add an optional user-entered handle depth (ADR)
+- Work: Medium
+- Impact: Low
+- Necessity: Low
+
 ### G-613: Type-only import cycle types.ts, diagnosticCodes.ts, catalog/types.ts
 
 - Status: Done (N450)
@@ -5240,6 +5252,18 @@ highest id in either file.
 - Questions: Show a list of the piece's own changes against its catalog item?
 - Suggested pick: A Differs from original list under the piece's template line, from ownEdits, no model change
 - Work: Low-medium
+- Impact: Low
+- Necessity: Low
+
+### G-621: Drawers built into a frame
+
+- Status: Done (ADR-331)
+- Origin: G-615 re-check of N28 (N448), 2026-11-27
+- Missing: The catalog's bed item 2 drawers under requires frame:under-storage, which no product provides, so it cannot be made (packages/core/src/catalog/furniture.ts:947); ADR-038 lists it as not built
+- Request: Frame root with drawers under a bed or in a table (N28, ADR-038)
+- Questions: Build drawers in a frame by holding a cabinet under the bed or table (a model change, ADR)?
+- Suggested pick: A frame holds a cabinet for under-storage, built with buildCabinet (ADR-007), through a new ADR
+- Work: Medium
 - Impact: Low
 - Necessity: Low
 
@@ -6298,6 +6322,18 @@ highest id in either file.
 - Impact: Low
 - Necessity: Low
 
+### G-718: Common top/bottom cannot take its own edge band
+
+- Status: Done (ADR-329)
+- Origin: Project-file review session 2026-12-15 (mobila living)
+- Missing: A common top or bottom (ADR-165) takes only its board's band; commonPanels copies no per-part band (packages/core/src/common.ts:370-380), so a 2 mm band on its exposed front edge and end cannot be stored.
+- Request: Update banded edges to have all banded as required
+- Questions: Should the common panel take the widest band of the parts it replaces, or its own partBands entry?
+- Suggested pick: Recommended (closest to the request): let the common panel carry its own band, set under Material → Part like other parts. Confirm. (estimate: effort +5%, value +5%)
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Low-medium
+
 ### G-720: Cabinet cannot be built without a top
 
 - Status: Done (ADR-321, 2026-12-16: Top made of → None; tests/no-top.test.ts 6 passed, tests/find-it/no-top.test.tsx 2 passed, FUZZ_N=30000 9 passed; the living v14 project validates with 0 errors and nests 58 D143 parts on 3 sheets)
@@ -6322,6 +6358,30 @@ highest id in either file.
 - Impact: Medium
 - Necessity: Medium
 - Closed 2026-12-16 (N559): template uploaded by the user (SABLON_DEBITARE_NOU_1.xlsx); Results → Regency order writes its columns; `tests/regency-order.test.ts` 5/5 and the v10 export opened with openpyxl.
+
+### G-722: Applied back cannot be cut larger than the carcass
+
+- Status: Done (ADR-327)
+- Origin: Living project-file review 2026-12-16 (v12 order)
+- Missing: An applied (nailed-on) back is always cut to the carcass width and height; there is no oversize, so the original orders' backs at body width + 2 mm (1060 for 1058, 570 for 568) must be edited by hand in the order file.
+- Request: User 2026-12-16: 'Update the pfl backs to match', picked 'All nailed-on, body +2 mm'.
+- Questions: Is the +2 mm always on the width only, or per edge (1 mm each side)? Should the oversize be a board setting or per piece?
+- Suggested pick: Add a back oversize (mm on width and height) to the cabinet, default 0.
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Medium
+
+### G-723: No mount for a wall unit anchored through a wall cover
+
+- Status: Done (ADR-328)
+- Origin: Living project-file review 2026-12-16 (v14)
+- Missing: A cabinet off the floor either hangs on brackets and a rail (mount wall, both scheduled as hardware) or stands; a unit fixed through a wall cover has no mount, so it keeps the placement-not-hung warning and no fixing line in the hardware.
+- Request: User 2026-12-16: 'Also remove the rails and brackets from the hardware, mounting will be done via wall cover anchoring'.
+- Questions: Which fixing does the wall cover use (screws through the back into the cover, cleats, other) and should it be scheduled as hardware?
+- Suggested pick: Add mount 'wall-fixed' (anchored to a wall cover): no brackets or rail, one guidance fixing line, no placement-not-hung warning.
+- Work: Low-medium
+- Impact: Low-medium
+- Necessity: Medium
 
 ### G-725: Audit server limits are not applied to the live Supabase project
 
@@ -6662,3 +6722,21 @@ highest id in either file.
 - Work: High
 - Impact: Low-medium
 - Necessity: Low
+
+### G-777: Back oversize: corner units and shaped-back templates
+
+- Status: Done (ADR-327)
+- Origin: ADR-327, 2026-12-28; agent scoped it out
+- Missing: On a back cut around pipes the printed cut template keeps the carcass outline while the cut list states the larger blank (corner units have the oversize since N672)
+- Request: Not a quote: G-722 asked for the oversize on the cabinet
+- Questions: How should the template of a shaped back grow?
+- Suggested pick: Grow the template with the blank (estimate: effort +4%, value +2%)
+
+### G-778: Wizard has no wall-cover anchoring choice
+
+- Status: Done (ADR-328)
+- Origin: ADR-328, 2026-12-28; agent scoped it out
+- Missing: The new-piece wizard offers plinth, floor or wall-hung only; a unit anchored to a wall cover is chosen afterwards under Stands on
+- Request: Not a quote: G-723 asked for the mount
+- Questions: Should the wizard offer it too?
+- Suggested pick: Add it as a fourth base choice when asked (estimate: effort +2%, value +2%)

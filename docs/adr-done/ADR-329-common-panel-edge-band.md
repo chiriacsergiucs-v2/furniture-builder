@@ -1,7 +1,8 @@
 # ADR-329: Give a common top or bottom its own edge band
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-28
+- Implemented: 2026-12-30
 - Depends on: ADR-011, ADR-165, ADR-188
 - Design: n/a
 - Backlog: N667
@@ -31,7 +32,7 @@ be stored.
 
 ## Done when
 
-- [ ] A band set on a common top shows in the cut list and print for that panel only.
-- [ ] Clearing it returns the board's band.
-- [ ] A project with the band saves and loads; a version 25 project loads unchanged.
-- [ ] Find-it test passes from the bare app at phone and desktop widths.
+- [x] A band set on a common top shows in the cut list and print for that panel only.
+- [x] Clearing it returns the board's band.
+- [x] A project with the band saves and loads; a version 25 project loads unchanged.
+- [x] Find-it test passes from the bare app at phone and desktop widths.

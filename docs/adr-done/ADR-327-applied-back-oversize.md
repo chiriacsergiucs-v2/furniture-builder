@@ -1,7 +1,8 @@
 # ADR-327: Cut an applied back larger than the carcass
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-28
+- Implemented: 2026-12-30
 - Depends on: ADR-011
 - Design: n/a
 - Backlog: N665
@@ -33,8 +34,8 @@ edited by hand in the order file (user 2026-12-16: "Update the pfl backs to matc
 
 ## Done when
 
-- [ ] An applied back with oversize 2 is listed 2 mm larger on both sizes in the cut list and print.
-- [ ] No new collision or envelope diagnostic appears for it.
-- [ ] A value of -1 or 21 is reported as an error.
-- [ ] A version 19 design loads unchanged.
-- [ ] Find-it test passes from the bare app at phone and desktop widths.
+- [x] An applied back with oversize 2 is listed 2 mm larger on both sizes in the cut list and print.
+- [x] No new collision or envelope diagnostic appears for it.
+- [x] A value of -1 or 21 is reported as an error.
+- [x] A version 19 design loads unchanged.
+- [x] Find-it test passes from the bare app at phone and desktop widths.

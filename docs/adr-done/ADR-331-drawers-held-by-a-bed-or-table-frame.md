@@ -1,7 +1,8 @@
 # ADR-331: Hold a cabinet of drawers in a bed or table frame
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-28
+- Implemented: 2026-12-30
 - Depends on: ADR-007, ADR-011, ADR-038
 - Design: n/a
 - Backlog: N669
@@ -34,8 +35,8 @@ G-621: the catalog item "2 drawers under" needed drawers in a frame and could no
 
 ## Done when
 
-- [ ] "2 drawers under" can be added from the catalog and its cut list holds the drawer parts.
-- [ ] A unit too high or too deep gives an error that blocks export.
-- [ ] Drawers facing sideways are checked for opening clearance towards their own side.
-- [ ] Designs of schemaVersion 20 and older load unchanged.
-- [ ] Find-it test passes from the bare app at phone and desktop widths.
+- [x] "2 drawers under" can be added from the catalog and its cut list holds the drawer parts.
+- [x] A unit too high or too deep gives an error that blocks export.
+- [x] Drawers facing sideways are checked for opening clearance towards their own side.
+- [x] Designs of schemaVersion 20 and older load unchanged.
+- [x] Find-it test passes from the bare app at phone and desktop widths.

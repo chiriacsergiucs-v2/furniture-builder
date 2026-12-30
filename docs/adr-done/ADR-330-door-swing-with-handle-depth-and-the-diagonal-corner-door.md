@@ -1,7 +1,8 @@
 # ADR-330: Count a handle depth in the door swing and swing the diagonal corner door
 
-- Status: Pending
+- Status: Implemented
 - Date: 2026-12-28
+- Implemented: 2026-12-30
 - Depends on: ADR-011, ADR-024, ADR-057
 - Design: n/a
 - Backlog: N668
@@ -30,8 +31,8 @@ G-612: the swing check ignored how far a handle stands out, and the diagonal cor
 
 ## Done when
 
-- [ ] A door with no handle depth is checked as before.
-- [ ] A handle depth that reaches a neighbour or a wall gives the opening warning.
-- [ ] The diagonal corner door warns by its swing, also on a turned or angled piece.
-- [ ] Designs of schemaVersion 20 and older load unchanged.
-- [ ] Find-it test passes from the bare app at phone and desktop widths.
+- [x] A door with no handle depth is checked as before.
+- [x] A handle depth that reaches a neighbour or a wall gives the opening warning.
+- [x] The diagonal corner door warns by its swing, also on a turned or angled piece.
+- [x] Designs of schemaVersion 20 and older load unchanged.
+- [x] Find-it test passes from the bare app at phone and desktop widths.

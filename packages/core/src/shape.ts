@@ -4,8 +4,8 @@
  * cut (profile). Floating point appears here only, for drawing and the oriented overlap test; never in sizes.
  */
 import { t, tr } from '@furniture-builder/i18n';
-import { AXES, box, enclosing, inPlaneAxes, overlaps } from './geometry';
-import type { Axis, Box, Panel, PanelShape } from './types';
+import { AXES, box, enclosing, inPlaneAxes, overlaps, sizeOn } from './geometry';
+import type { Axis, Box, Mm, Panel, PanelShape } from './types';
 
 export type V3 = [number, number, number];
 const idx = (a: Axis) => AXES.indexOf(a);
@@ -234,8 +234,13 @@ export const area2 = (pts: [number, number][]) =>
 export function shapeNote(p: Panel): string {
   if (p.shape?.kind !== 'profile') return '';
   // ADR-205: each rectangular cut-out (a notch or a hole) with its size and where it is on the blank.
+  // G-777: a notch open to the right or top edge of an oversized back runs on to the new edge, as on its template.
+  const [ua, va] = inPlaneAxes(p.thicknessAxis);
+  const more = p.oversize ?? 0;
+  const past = (end: Mm, size: Mm) => (end === size ? more : 0);
   const cuts = (p.shape.cutouts ?? []).map(
-    (c) => `cut-out ${c.w} × ${c.h} mm at ${c.u}/${c.v} mm from left/bottom`,
+    (c) =>
+      `cut-out ${c.w + past(c.u + c.w, sizeOn(p.box, ua))} × ${c.h + past(c.v + c.h, sizeOn(p.box, va))} mm at ${c.u}/${c.v} mm from left/bottom`,
   );
   return [`cut to template (${p.shape.points.length} points)`, ...cuts].join('; ');
 }

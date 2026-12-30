@@ -420,6 +420,19 @@ export const boardBandRo = (rows: CutRow[]) =>
     someUnnamed: pt('unele piese: nespecificat'),
   });
 
+/**
+ * The band to print after a part's name (ADR-188, ADR-329): only when its board's parts carry more than one band, so
+ * the caption alone cannot say which part gets which. Empty otherwise.
+ */
+export const rowBandRo = (rows: CutRow[]): ((r: CutRow) => string) => {
+  const { bands, unnamed } = boardBands(rows);
+  const mixed = bands.length + (unnamed ? 1 : 0) > 1;
+  return (r) =>
+    mixed && r.band && !r.bandFront && (r.edgesL || r.edgesW)
+      ? ` (${pt('cant ')}${bandRo(r.band)})`
+      : '';
+};
+
 /** "ABS 0,8 × 22 mm: grosime ±0,1 mm, …" — the guidance the user typed on a band (ADR-301); null when none. */
 const bandGuideRo = (b: EdgeBand): string | null => {
   const mm = (v: number) => `${tenthsText(v, getPrintLang() === 'en' ? '.' : ',')} ${pt('mm')}`;
