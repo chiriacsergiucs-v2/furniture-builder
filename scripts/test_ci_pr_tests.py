@@ -11,8 +11,10 @@ def block_of(name):
 
 
 class PullRequestTestsTest(unittest.TestCase):
-    def test_pull_requests_run_changed_and_main_runs_all(self):
+    def test_the_scope_script_chooses_and_anything_unknown_runs_all(self):
         text = CI.read_text()
+        self.assertIn("run: node scripts/ci-test-scope.mjs | tee -a \"$GITHUB_OUTPUT\"", text)
+        self.assertIn("steps.tests.outputs.scope != 'none' && steps.tests.outputs.scope != 'changed' }}\n        run: pnpm test\n", text)
         self.assertRegex(text, r"--changed[^\n]*--passWithNoTests")
         self.assertRegex(text, r"run: pnpm test\n")
         self.assertNotIn("--shard", text)

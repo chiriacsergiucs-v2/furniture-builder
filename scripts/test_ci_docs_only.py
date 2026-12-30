@@ -48,7 +48,7 @@ class DocsOnlyTest(unittest.TestCase):
             ["docs/adr/ADR-197-x.md"],
             ["docs/backlog.md", ".claude/skills/x/SKILL.md", "docs/adr/ADR-197-x.md", "docs/adr/README.md"],
             ["docs/adr/_template.md", "docs/retros/a/b.md", "docs/product/product-context.md"],
-            ["docs/architecture.md", "docs/ui-design.md", "CLAUDE.md", ".claude/settings.json"],
+            ["docs/architecture.md", "docs/ui-design.md", "CLAUDE.md", ".claude/settings.json", "docs/wiki/STATE.md"],
         ):
             with self.subTest(paths=paths):
                 self.assertEqual(docs_only(paths), "true")
@@ -89,7 +89,7 @@ class DocsOnlyTest(unittest.TestCase):
         root = CI.parent.parent.parent
         reads = re.compile(
             r"(\b(readFileSync|readdirSync|existsSync)\([^;\n]*|\bfrom\s+|\bimport\s*\(\s*)['\"`][^'\"`]*"
-            r"(docs/(backlog|architecture|ui-design)\.md|docs/(retros|product)/|docs/adr/(README|_template|ADR-)"
+            r"(docs/(backlog|architecture|ui-design)\.md|docs/(retros|product|wiki)/|docs/adr/(README|_template|ADR-)"
             r"|CLAUDE\.md|\.claude/)"
         )
         files = [

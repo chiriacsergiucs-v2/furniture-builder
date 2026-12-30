@@ -72,8 +72,8 @@ when asked for one of them, read `docs/wiki/checks-and-hooks.md` (fuzz, `catalog
 ## Verify before done
 
 Run these before saying work is done: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`,
-`pnpm exec vitest related --run <changed files>`, `pnpm build`, `pnpm docs:check` in the sandbox; the full suite runs in
-CI. `pnpm lint` and `pnpm format` run before every push in every mode, burst included. Healthy output: every command
+`pnpm exec vitest related --run <changed files>`, `pnpm build`, `pnpm docs:check` in the sandbox; CI runs the
+rest, only what the change affects. `pnpm lint` and `pnpm format` run before every push in every mode, burst included. Healthy output: every command
 exits 0, read from the command's own exit code, never through a pipe. Goal runs never run or trigger end-to-end checks.
 Before reporting the full suite as passed, checking a bundle budget, live-verifying or starting a goal run, read
 `docs/wiki/checks-and-hooks.md`.
