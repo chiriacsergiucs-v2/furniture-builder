@@ -790,6 +790,9 @@ function validFront(f: unknown): boolean {
   return false;
 }
 
+/** The longest `catalog.hardwareToChoose` a valid design holds (ADR-028). */
+export const HARDWARE_TO_CHOOSE_MAX = 300;
+
 const isOptStr = (v: unknown, max = 300) =>
   v === undefined || (typeof v === 'string' && v.length <= max);
 
@@ -926,7 +929,8 @@ function validateCatalog(c: unknown, version: unknown, errs: string[]) {
     return;
   }
   for (const k of ['category', 'brand', 'productName', 'articleNumber', 'hardwareToChoose'])
-    if (!isOptStr(c[k])) errs.push(t('Invalid catalog {k}', { k }));
+    if (!isOptStr(c[k], k === 'hardwareToChoose' ? HARDWARE_TO_CHOOSE_MAX : undefined))
+      errs.push(t('Invalid catalog {k}', { k }));
   // A kit (ADR-298, schemaVersion 12): a non-empty list of known edits, each once.
   if (c.kit !== undefined) {
     if ((version as number) < 12) errs.push(t('A kit needs schemaVersion 12'));

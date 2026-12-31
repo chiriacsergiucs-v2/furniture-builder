@@ -545,4 +545,25 @@ describe('the .zip download leaves out another account’s items (ADR-142)', () 
     expect(await db.designs.count()).toBe(2);
     expect(await db.templates.count()).toBe(2);
   });
+
+  it('drops another account’s pictures, but keeps one that something left still uses', async () => {
+    await Promise.all(db.tables.map((table) => table.clear()));
+    const theirs = design(0);
+    theirs.name = 'their-only';
+    await saveDesign(theirs);
+    const mine = design(1);
+    // A picture counts as used when its id stands as a whole string in a row left in (as in db.ts).
+    mine.name = 'shared-pic';
+    await saveDesign(mine);
+    for (const id of ['their-only', 'shared-pic', 'unlinked'])
+      await db.images.put({ id, type: 'image/png', data: new ArrayBuffer(4) } as never);
+    const hidden = new Set([`designs:${theirs.id}`, 'images:their-only', 'images:shared-pic']);
+    const names = unzipStore(
+      new Uint8Array(await (await backupZip(hidden)).blob.arrayBuffer()),
+    ).names;
+    expect(names.filter((n) => n.startsWith('images/')).join()).not.toContain('their-only');
+    expect(names.some((n) => n.includes('shared-pic'))).toBe(true);
+    expect(names.some((n) => n.includes('unlinked'))).toBe(true);
+    expect(await db.images.count()).toBe(3);
+  });
 });

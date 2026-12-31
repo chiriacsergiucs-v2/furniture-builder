@@ -1,5 +1,5 @@
 import { settleDesign } from '@furniture-builder/core/settleDesign';
-import { hasStagger, refreshStagger } from '@furniture-builder/core/stagger';
+import { restagger } from '@furniture-builder/core/restagger';
 import { kitBlocked, unlockKit } from '@furniture-builder/core/kit';
 import { turnModelItem } from '@furniture-builder/core/model3d';
 import { create } from 'zustand';
@@ -141,22 +141,6 @@ const keepSelection = (d: Design, sel: Selection): Selection =>
   sel && !findInProduct(d.product, sel) ? null : sel;
 
 const HISTORY = 100;
-
-/**
- * Staggered rows (ADR-282) written for the size each piece has after a project change (group size, project
- * variable, linked copy; G-576). Same project back when no row changes.
- */
-const restagger = (p: Project): Project => {
-  let changed = false;
-  const items = p.items.map((i) => {
-    if (!hasStagger(i.design.product)) return i;
-    const design = refreshStagger(i.design, buildModel(i.design));
-    if (design === i.design) return i;
-    changed = true;
-    return { ...i, design };
-  });
-  return changed ? { ...p, items } : p;
-};
 
 /** "Change all copies" survives a reload on this device (ADR-245); on unless the user turned it off. */
 const LINK_ALL_KEY = 'fb:link-all-off';

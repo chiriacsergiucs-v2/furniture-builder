@@ -12,7 +12,7 @@ import { modelRowProblems } from './model3d';
 import { validatePrice } from './prices';
 import { validateProjectTemplate } from './projectTemplate';
 import { validateVersion } from './projectVersion';
-import { imageRowProblems } from './surface';
+import { base64ToBytes, imageRowProblems } from './surface';
 import { t } from '@furniture-builder/i18n';
 
 /**
@@ -128,13 +128,6 @@ function toBase64(bytes: Uint8Array): string {
     s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
-function fromBase64(b64: string): ArrayBuffer {
-  const s = atob(b64);
-  const out = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-  return out.buffer;
-}
-
 /** JSON with ArrayBuffers as `{ "$bytes": base64 }`, so pictures and 3D models survive as text files. */
 export const encodeRow = (row: unknown): string =>
   JSON.stringify(
@@ -150,7 +143,7 @@ export const encodeRow = (row: unknown): string =>
 export const decodeRow = (text: string): unknown =>
   JSON.parse(text, (_k, v: unknown) =>
     isObj(v) && typeof v.$bytes === 'string' && Object.keys(v).length === 1
-      ? fromBase64(v.$bytes)
+      ? base64ToBytes(v.$bytes)
       : v,
   );
 

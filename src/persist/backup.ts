@@ -539,6 +539,24 @@ export async function backupZip(
       const link = r as { table?: unknown; localId?: unknown };
       return !hidden.has(`${String(link.table)}:${String(link.localId)}`);
     });
+    // So do their pictures, except those that something left in the download still uses (by text, as in db.ts).
+    const used = (
+      [
+        'designs',
+        'projects',
+        'templates',
+        'projectTemplates',
+        'projectVersions',
+        'recentlyDeleted',
+      ] as const
+    )
+      .flatMap((table) => tables[table] ?? [])
+      .map((r) => JSON.stringify(r))
+      .join('\n');
+    tables.images = tables.images?.filter((r) => {
+      const id = String((r as { id?: unknown }).id);
+      return !hidden.has(`images:${id}`) || used.includes(`"${id}"`);
+    });
   }
   const files = planBackup(tables);
   const bytes = zipStore(

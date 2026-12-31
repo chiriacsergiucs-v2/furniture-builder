@@ -16,6 +16,7 @@ const mode = store(false);
 // Leaving Room mode turns the tool off and forgets the chosen wall (N474).
 onRoomModeOff(() => {
   mode.set(false);
+  refusal.set(null);
   useDesign.getState().selectRoomWall(null);
 });
 /** The wall being dragged, how far it has moved (mm along its inward normal) and its length, live. */
@@ -23,12 +24,21 @@ const live = store<{ wall: number; by: number; len: number; why: string | null }
 
 const clearLive = () => live.set(null);
 
+/** Why the last released drag was refused. Its own, so an unrelated store notice is never read as the wall's. */
+const refusal = store<string | null>(null);
+export const useWallRefusal = () => refusal.use();
+// Another wall or an edited room makes the refusal stale.
+useDesign.subscribe((s, before) => {
+  if (s.roomWall !== before.roomWall || s.project?.room !== before.project?.room) refusal.set(null);
+});
+
 /** Move walls on, and the switch for it; turning it off forgets the chosen wall. */
 export function useMoveWalls(): [boolean, (on: boolean) => void] {
   return [
     mode.use(),
     (on: boolean) => {
       mode.set(on);
+      refusal.set(null);
       if (!on) useDesign.getState().selectRoomWall(null);
     },
   ];
@@ -115,6 +125,7 @@ export function useWallDrag() {
         if (made) undoDrag();
       };
       live.set({ wall, by: 0, len, why: null });
+      refusal.set(null);
       const onMove = (ev: PointerEvent) => {
         if (ev.pointerId !== pointerId) return;
         // A shaky tap only chooses the wall.
@@ -129,6 +140,7 @@ export function useWallDrag() {
         if (by === 0) restore();
         // After the restore, which puts the earlier notice back.
         if (refused) useDesign.setState({ notice: refused });
+        refusal.set(refused);
         end();
       };
       const cancel = (ev: Event) => {

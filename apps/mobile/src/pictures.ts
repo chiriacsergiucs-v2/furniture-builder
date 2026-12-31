@@ -109,7 +109,7 @@ export async function pickPicture(): Promise<Picture | null> {
 export function cacheFile(name: string, bytes: Uint8Array): string {
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
-  file.write(bytes);
+  file.writeSync(bytes);
   return file.uri;
 }
 

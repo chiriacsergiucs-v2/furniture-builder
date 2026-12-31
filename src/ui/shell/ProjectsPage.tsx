@@ -22,6 +22,7 @@ import { ProjectTemplateList } from '../ProjectTemplates';
 import { InfoTip } from '../controls';
 import { Icon, type IconName } from '../icons';
 import { templateGlyph } from '../Templates';
+import { useMenuDismiss } from '../useMenuDismiss';
 import { importFile } from './importFile';
 import { OpenFromCode, useOpenLink } from '../ShareCode';
 import { catalogFamilies } from '@furniture-builder/core/catalog';
@@ -508,26 +509,8 @@ function RowMenu({
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
-  const ref = useRef<HTMLDetailsElement>(null);
+  const ref = useMenuDismiss();
   const close = () => ref.current?.removeAttribute('open');
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && ref.current?.open) {
-        ref.current.removeAttribute('open');
-        ref.current.querySelector('summary')?.focus();
-      }
-    };
-    const onDown = (e: PointerEvent) => {
-      if (ref.current?.open && !ref.current.contains(e.target as Node))
-        ref.current.removeAttribute('open');
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onDown);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onDown);
-    };
-  }, []);
   const run = (fn: () => void) => {
     close();
     fn();

@@ -28,17 +28,4 @@ export function unplacedOf(result: NestResult) {
 
 export { textOnColor } from '@furniture-builder/core/contrast';
 
-/** Font size and turn that fit `text` inside a part `l` × `w` (sheet units), at most `fs`. */
-export function fitText(text: string, l: number, w: number, fs: number) {
-  const em = text.length * 0.62;
-  const across = Math.min(fs, (l * 0.9) / em, w * 0.75);
-  const upright = Math.min(fs, (w * 0.9) / em, l * 0.75);
-  return upright > across * 1.2 ? { size: upright, turn: true } : { size: across, turn: false };
-}
-
-/** A part's name cut to the room its rectangle gives, ending in "…". */
-export function clipLabel(text: string, room: number, size: number): string {
-  const fits = Math.floor((room * 0.9) / (size * 0.62));
-  if (text.length <= fits) return text;
-  return fits < 4 ? '' : `${text.slice(0, fits - 1).trimEnd()}…`;
-}
+export { clipLabel, fitText } from '@furniture-builder/core/sheetLabels';

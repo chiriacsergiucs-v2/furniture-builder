@@ -52,6 +52,7 @@ import { TemplateDesign } from './TemplateDesign';
 import { TemplateFiles } from './TemplateFiles';
 import { SaveTemplateForm, TemplateEditor } from './TemplateForms';
 import { useAnnounce } from './useAnnounce';
+import { sessionVersions } from './sessionVersions';
 
 type Source = 'templates' | 'brands' | 'highlights';
 type Page =
@@ -97,6 +98,8 @@ export default function CatalogScreen({ design, addPiece, reload, go }: PlacePro
   const [editing, setEditing] = useState(kept);
   const [message, setMessage] = useState('');
   useAnnounce(message);
+  // The project as it was before the first piece added here is kept as a version (ADR-123).
+  const [keep] = useState(() => sessionVersions(phone.saveProjectVersion));
   const families = useMemo(() => mergeCatalog(catalogFamilies, saved.locals), [saved]);
   const family = page.kind === 'family' ? families.find((f) => f.id === page.id) : undefined;
 
@@ -149,10 +152,12 @@ export default function CatalogScreen({ design, addPiece, reload, go }: PlacePro
   /** Saves a change to the open project and says what joined it. */
   const addToProject = (change: Change, name: string) => {
     if (!change.ok) return setMessage(change.errors.join(' '));
+    const kept = !project || keep(project);
     phone.saveProject(change.project);
     setProject(change.project);
     reload();
-    setMessage(t('“{name}” added to “{project}”.', { name, project: tr(change.project.name) }));
+    const added = t('“{name}” added to “{project}”.', { name, project: tr(change.project.name) });
+    setMessage(kept ? added : `${added} ${t('The version could not be saved on this device.')}`);
   };
   const createFrom = (made: Project) => {
     phone.saveProject(made);

@@ -1,4 +1,4 @@
-import { newId, SCHEMA_VERSION } from '@furniture-builder/core/design';
+import { SCHEMA_VERSION } from '@furniture-builder/core/design';
 import { withOwned } from '@furniture-builder/core/owned';
 import {
   applyFinish,
@@ -12,8 +12,8 @@ import {
   roleName,
   type MaterialRole,
 } from '@furniture-builder/core/finish';
-import { commonPanelCheck, withCommonBand } from '@furniture-builder/core/common';
-import { sharedSideCheck } from '@furniture-builder/core/shared';
+import { withCommonBand, withCommonPanel } from '@furniture-builder/core/common';
+import { withSharedSides } from '@furniture-builder/core/shared';
 import {
   connect,
   connectionCheck,
@@ -26,12 +26,20 @@ import {
 } from '@furniture-builder/core/connections';
 import { applyStyle } from '@furniture-builder/core/styles';
 import {
-  planRuns,
-  requestKey,
-  runPartKey,
-  type Project,
-  type WorktopJoint,
-} from '@furniture-builder/core/project';
+  withHob,
+  withoutHob,
+  withoutRunHandle,
+  withoutRunPart,
+  withoutRunRequest,
+  withoutSink,
+  withRunHandle,
+  withRunRequest,
+  withRunSettings,
+  withSink,
+  withSuggestedRunParts,
+  withWorktopEdge,
+  withWorktopJoint,
+} from '@furniture-builder/core/projectRuns';
 import { t } from '@furniture-builder/i18n';
 import type { State, StoreHelpers } from './designState';
 
@@ -79,111 +87,56 @@ export function runActions(h: StoreHelpers): RunActions {
     suggestRunParts: () => {
       const p = get().project;
       if (!p) return;
-      // Automatic refresh is on by default the first time; after that the user's choice is kept (ADR-061).
-      const settings = { scribe: p.runSettings?.scribe ?? 0, auto: p.runSettings?.auto ?? true };
-      const base = { ...p, runSettings: settings, runPartsRemoved: [] };
-      // Suggest also plans the runs along the side walls (ADR-205).
-      commitProject({ ...base, runParts: planRuns(base, { sides: true }).parts });
+      commitProject(withSuggestedRunParts(p));
     },
     removeRunPart: (id) => {
       const p = get().project;
-      const rp = p?.runParts?.find((r) => r.id === id);
-      if (!p || !rp) return;
-      // A part the user asked for (ADR-075) goes with its request; its key stays removed like any other.
-      const asked = p.runRequests?.filter((r) => requestKey(r) !== rp.key);
-      commitProject({
-        ...p,
-        runParts: (p.runParts ?? []).filter((r) => r.id !== id),
-        runPartsRemoved: [...(p.runPartsRemoved ?? []), runPartKey(rp)],
-        ...(asked ? { runRequests: asked } : {}),
-      });
+      if (!p?.runParts?.some((r) => r.id === id)) return;
+      commitProject(withoutRunPart(p, id));
     },
     setRunRequest: (r) => {
       const p = get().project;
-      if (!p) return;
-      const key = requestKey(r);
-      const settings = p.runSettings ?? { scribe: 0, auto: true };
-      const next: Project = {
-        ...p,
-        runRequests: [...(p.runRequests ?? []).filter((x) => requestKey(x) !== key), r],
-        runPartsRemoved: (p.runPartsRemoved ?? []).filter((k) => k !== key),
-      };
-      if (settings.auto) {
-        commitProject({ ...next, runSettings: settings });
-        return;
-      }
-      // Refresh off: only the asked-for parts are made now (and the worktops they replace go); the rest stay.
-      const keys = new Set(next.runRequests!.map(requestKey));
-      const wt = new Set(next.runRequests!.flatMap((x) => (x.kind === 'worktop' ? x.from : [])));
-      const keep = (p.runParts ?? []).filter(
-        (x) =>
-          !keys.has(x.key ?? '') && !(x.kind === 'worktop' && x.from?.some((id) => wt.has(id))),
-      );
-      const made = planRuns(next).parts.filter((x) => keys.has(x.key ?? ''));
-      commitProject({ ...next, runSettings: settings, runParts: [...keep, ...made] });
+      if (p) commitProject(withRunRequest(p, r));
     },
     removeRunRequest: (key) => {
       const p = get().project;
-      if (!p?.runRequests) return;
-      commitProject({ ...p, runRequests: p.runRequests.filter((r) => requestKey(r) !== key) });
+      if (p?.runRequests) commitProject(withoutRunRequest(p, key));
     },
     setRunHandle: (rh) => {
       const p = get().project;
-      if (!p) return;
-      const rest = (p.runHandles ?? []).filter((x) => x.id !== rh.id);
-      commitProject({ ...p, runHandles: [...rest, rh] });
+      if (p) commitProject(withRunHandle(p, rh));
     },
     removeRunHandle: (id) => {
       const p = get().project;
-      if (!p?.runHandles) return;
-      const rest = p.runHandles.filter((x) => x.id !== id);
-      commitProject({ ...p, runHandles: rest.length ? rest : undefined });
+      if (p?.runHandles) commitProject(withoutRunHandle(p, id));
     },
     setSink: (sk) => {
       const p = get().project;
-      if (!p) return;
-      commitProject({ ...p, sinks: [...(p.sinks ?? []).filter((x) => x.id !== sk.id), sk] });
+      if (p) commitProject(withSink(p, sk));
     },
     removeSink: (id) => {
       const p = get().project;
-      if (!p?.sinks) return;
-      const rest = p.sinks.filter((x) => x.id !== id);
-      commitProject({ ...p, sinks: rest.length ? rest : undefined });
+      if (p?.sinks) commitProject(withoutSink(p, id));
     },
     setHob: (hb) => {
       const p = get().project;
-      if (!p) return;
-      commitProject({ ...p, hobs: [...(p.hobs ?? []).filter((x) => x.id !== hb.id), hb] });
+      if (p) commitProject(withHob(p, hb));
     },
     removeHob: (id) => {
       const p = get().project;
-      if (!p?.hobs) return;
-      const rest = p.hobs.filter((x) => x.id !== id);
-      commitProject({ ...p, hobs: rest.length ? rest : undefined });
+      if (p?.hobs) commitProject(withoutHob(p, id));
     },
     setWorktopJoint: (j) => {
       const p = get().project;
-      if (!p) return;
-      const same = (x: WorktopJoint) =>
-        x.id === j.id || (x.a === j.a && x.b === j.b) || (x.a === j.b && x.b === j.a);
-      commitProject({
-        ...p,
-        worktopJoints: [...(p.worktopJoints ?? []).filter((x) => !same(x)), j],
-      });
+      if (p) commitProject(withWorktopJoint(p, j));
     },
     setWorktopEdge: (e) => {
       const p = get().project;
-      if (!p) return;
-      const rest = (p.worktopEdges ?? []).filter((x) => x.key !== e.key);
-      // Square without a size is the default: nothing to keep.
-      const keep = e.kind !== 'square' || e.size !== undefined;
-      const list = keep ? [...rest, e] : rest;
-      commitProject({ ...p, worktopEdges: list.length ? list : undefined });
+      if (p) commitProject(withWorktopEdge(p, e));
     },
     setRunSettings: (patch) => {
       const p = get().project;
-      if (!p) return;
-      commitProject({ ...p, runSettings: { scribe: 0, auto: false, ...p.runSettings, ...patch } });
+      if (p) commitProject(withRunSettings(p, patch));
     },
     applyMaterial: (id, allRoles, board, scope, panelId, band, force) => {
       const p = get().project;
@@ -216,23 +169,9 @@ export function runActions(h: StoreHelpers): RunActions {
       const p = get().project;
       const ids = get().selectedItemIds.filter((id) => p?.items.some((i) => i.id === id));
       if (!p || ids.length < 2) return t('Select two or more items standing side by side.');
-      const others = (p.common ?? []).filter(
-        (c) => c.kind !== kind || !c.itemIds.some((x) => ids.includes(x)),
-      );
-      let common = others;
-      if (on) {
-        const plan = commonPanelCheck(p, ids, kind);
-        if (plan.reason) return plan.reason;
-        // A panel linked again keeps its own band (ADR-329).
-        const band = p.common?.find((c) => !others.includes(c) && c.band)?.band;
-        common = [...others, { id: newId(), kind, itemIds: plan.ids, ...(band ? { band } : {}) }];
-      }
-      const { common: _was, ...rest } = p;
-      void _was;
-      commitProject(
-        common.length ? { ...rest, common } : rest,
-        kind === 'top' ? t('Common top') : t('Common bottom'),
-      );
+      const res = withCommonPanel(p, ids, kind, on);
+      if (res.reason !== null) return res.reason;
+      commitProject(res.project, kind === 'top' ? t('Common top') : t('Common bottom'));
       return '';
     },
     setCommonBand: (commonId, band) => {
@@ -243,16 +182,9 @@ export function runActions(h: StoreHelpers): RunActions {
       const p = get().project;
       const ids = get().selectedItemIds.filter((id) => p?.items.some((i) => i.id === id));
       if (!p || ids.length < 2) return t('Select two or more items standing side by side.');
-      const others = (p.sharedSides ?? []).filter((c) => !c.itemIds.some((x) => ids.includes(x)));
-      let sharedSides = others;
-      if (on) {
-        const plan = sharedSideCheck(p, ids);
-        if (plan.reason) return plan.reason;
-        sharedSides = [...others, { id: newId(), itemIds: plan.ids }];
-      }
-      const { sharedSides: _was, ...rest } = p;
-      void _was;
-      commitProject(sharedSides.length ? { ...rest, sharedSides } : rest, t('Shared sides'));
+      const res = withSharedSides(p, ids, on);
+      if (res.reason !== null) return res.reason;
+      commitProject(res.project, t('Shared sides'));
       return '';
     },
     fillRoom: (mix) => {

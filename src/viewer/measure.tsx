@@ -8,10 +8,16 @@ import { S } from './pieceDrag';
 
 const toScene = ([x, y, z]: V3): V3 => [x * S, y * S, z * S];
 
-/** The tapped corners and the line between them, drawn over the boards and never picked. */
-export function MeasureMarks({ points }: { points: V3[] }) {
+/** The tapped corners and the line between them, drawn over the boards and never picked; `aimed` is the buttons' corner. */
+export function MeasureMarks({ points, aimed }: { points: V3[]; aimed: V3 | null }) {
   return (
     <>
+      {aimed && (
+        <mesh position={toScene(aimed)} raycast={() => null} renderOrder={11}>
+          <sphereGeometry args={[0.022, 8, 6]} />
+          <meshBasicMaterial color={SELECT} wireframe depthTest={false} transparent />
+        </mesh>
+      )}
       {points.map((p, i) => (
         <mesh key={i} position={toScene(p)} raycast={() => null} renderOrder={11}>
           <sphereGeometry args={[0.012, 16, 12]} />

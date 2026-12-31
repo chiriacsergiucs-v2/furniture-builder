@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { templates } from '@furniture-builder/core/design';
 import { makeItem, newProject } from '@furniture-builder/core/project';
 import { planRestore } from '@furniture-builder/core/backup';
@@ -8,6 +8,7 @@ import { makeVersion } from '@furniture-builder/core/projectVersion';
 import { exportBackup } from '../apps/mobile/src/exportBackup';
 import { planImport } from '../apps/mobile/src/importBackup';
 import { fastenerOf, saveFastener } from '../apps/mobile/src/savedData';
+import { sessionVersions } from '../apps/mobile/src/sessionVersions';
 import { copyOf, createLibrary } from '../apps/mobile/src/library';
 
 // ADR-326: what is saved on the phone, on a real SQLite database behind the same calls expo-sqlite has.
@@ -296,5 +297,37 @@ describe('what the newer More screens store', () => {
     const plan = planImport(backup.name, backup.bytes, other.lib.stored());
     expect(other.lib.add(plan.designs, plan.deleted, plan.items, plan.deletedProjects)).toBe(true);
     expect(other.lib.projectVersions().map((v) => v.id)).toEqual([version.id]);
+  });
+});
+
+// The phone's Catalog and project screens keep a project as it was before their first change (ADR-123, ADR-326).
+describe('the session version on the phone', () => {
+  const full = () => {
+    const p = newProject('Kitchen');
+    return { ...p, items: [makeItem(p, piece())] };
+  };
+
+  it('keeps the project once, before the first change', () => {
+    const { lib } = device();
+    const keep = sessionVersions(lib.saveProjectVersion);
+    const save = vi.fn(lib.saveProjectVersion);
+    const counted = sessionVersions(save);
+    const p = full();
+    expect(keep(p)).toBe(true);
+    expect(counted(p)).toBe(true);
+    expect(counted({ ...p, name: 'Changed' })).toBe(true);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]![0]).toMatchObject({ projectId: p.id, kind: 'session' });
+  });
+
+  it('keeps no empty project, and tries again after a failed save', () => {
+    const save = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+    const keep = sessionVersions(save);
+    expect(keep(newProject('Empty'))).toBe(true);
+    expect(save).not.toHaveBeenCalled();
+    const p = full();
+    expect(keep(p)).toBe(false);
+    expect(keep(p)).toBe(true);
+    expect(save).toHaveBeenCalledTimes(2);
   });
 });
