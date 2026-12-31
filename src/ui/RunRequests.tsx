@@ -285,7 +285,11 @@ function ProfileEditor({
           {t('Clear profile')}
         </button>
       </div>
-      <p className={bad || crossing ? 'field-error' : 'hint'} id={`${id}-hint`}>
+      <p
+        className={bad || crossing ? 'field-error' : 'hint'}
+        id={`${id}-hint`}
+        role={bad || crossing ? 'alert' : undefined}
+      >
         {bad
           ? t('Type whole-mm points as across,up separated by ";". Not saved until it is.')
           : crossing
@@ -564,7 +568,11 @@ function HeightField({
         />
         <span className="unit">{t('mm')}</span>
       </div>
-      <p className={showErr ? 'field-error' : 'hint'} id="trim-height-hint">
+      <p
+        className={showErr ? 'field-error' : 'hint'}
+        id="trim-height-hint"
+        role={showErr ? 'alert' : undefined}
+      >
         {showErr ? t('Whole number from 1 to 3000.') : t('Enter the height; there is no default.')}
       </p>
     </div>
@@ -600,7 +608,11 @@ function TypedMm({
         />
         <span className="unit">{t('mm')}</span>
       </div>
-      <p className={showErr ? 'field-error' : 'hint'} id={`${id}-hint`}>
+      <p
+        className={showErr ? 'field-error' : 'hint'}
+        id={`${id}-hint`}
+        role={showErr ? 'alert' : undefined}
+      >
         {showErr ? t('Whole number from 1 to 3000.') : hint}
       </p>
     </div>
@@ -666,7 +678,7 @@ function OffsetMm({
         />
         <span className="unit">{t('mm')}</span>
       </div>
-      <p className={ok ? 'hint' : 'field-error'} id={`${id}-hint`}>
+      <p className={ok ? 'hint' : 'field-error'} id={`${id}-hint`} role={ok ? undefined : 'alert'}>
         {ok ? t('Empty = centred.') : t('Whole number from 0 to 3000.')}
       </p>
     </div>

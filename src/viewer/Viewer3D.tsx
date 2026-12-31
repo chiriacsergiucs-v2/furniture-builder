@@ -312,6 +312,7 @@ export default function Viewer3D({
           setMeasureOn(!measuring);
           setMeasured({ of: null, at: [] });
           if (measuring) return;
+          aim.start();
           setMoveOn(false);
           setMoveAlone(false);
           setAdjustOn(false);
@@ -401,7 +402,7 @@ export default function Viewer3D({
           snapOn={snapOn}
           onMeasure={measuring ? addCorner : undefined}
         />
-        {measuring && <MeasureMarks points={corners} />}
+        {measuring && <MeasureMarks points={corners} aimed={aim.marker} />}
         {counts && !docked && (
           <CountsAnchor place={placeCard} inProject={view.mode === 'project'} />
         )}

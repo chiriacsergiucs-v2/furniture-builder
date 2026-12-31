@@ -9,6 +9,8 @@ import {
   materialTargets,
   runPartsOf,
   runRoleOf,
+  ROLE_LABEL,
+  RUN_LABEL,
   RUN_ROLES,
   type FinishScope,
   type MaterialRole,
@@ -44,25 +46,6 @@ import { Icon } from './icons';
 import { ProductPicker } from './ProductPicker';
 import { sellerPicture } from './SellerLinks';
 
-const ROLE_LABEL: Record<MaterialRole, () => string> = {
-  front: () => t('Fronts@@role'),
-  body: () => t('Carcass@@role'),
-  top: () => t('Top@@role'),
-  bottom: () => t('Bottom@@role'),
-  side: () => t('Sides'),
-  shelf: () => t('Shelves@@role'),
-  divider: () => t('Dividers@@role'),
-  back: () => t('Back@@role'),
-  'drawer-box': () => t('Drawer boxes'),
-  'drawer-bottom': () => t('Drawer bottoms'),
-  worktop: () => t('Worktop@@role'),
-};
-const RUN_LABEL: Record<RunRole, () => string> = {
-  'run-worktop': () => t('Run worktop'),
-  'run-filler': () => t('Fillers and covers'),
-  'run-plinth': () => t('Run plinth'),
-  'run-trim': () => t('Trims@@role'),
-};
 const KEEP = '';
 const OWN = 'own';
 /** The band picked in the product picker (G-584). */

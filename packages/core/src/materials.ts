@@ -1,6 +1,7 @@
 import { t } from '@furniture-builder/i18n';
 import { csvLines, csvSeparator } from './csv';
 import { isHexColour } from './guards';
+import { FRONT_ROLES } from './panelRoles';
 import type {
   EdgeBand,
   EdgeBandKind,
@@ -134,11 +135,10 @@ export const bandText = (b: EdgeBand) =>
   `${bandKindName(b.kind)} ${tenthsText(b.thickness)} × ${b.width} mm${b.code ? `, ${b.code}` : ''}`;
 
 /** Doors and drawer fronts may be banded differently (ADR-077). */
-export const FRONT_BAND_ROLES = new Set<PanelRole>(['door', 'drawer-front']);
 
 /** The band on a part of this board: the front band for doors and drawer fronts when set, otherwise the board's. */
 export const bandFor = (m: Pick<Material, 'band' | 'frontBand'>, role: PanelRole) =>
-  (FRONT_BAND_ROLES.has(role) && m.frontBand) || m.band;
+  (FRONT_ROLES.has(role) && m.frontBand) || m.band;
 
 /** Problems with one band spec (design validation); empty when valid. */
 export function bandProblems(b: unknown): string[] {

@@ -2,7 +2,7 @@
 // Sweep 2026-12-30, from the bare app at 1280 and 390 px: importing templates leaves another account's hidden template
 // alone (ADR-142), and editing the room's size keeps the floor background and the outlet distances.
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { openCatalog, openSheet, renderApp, roomMode, WIDTHS } from './find-it/setup';
 
 describe.each(WIDTHS)('at %ipx', (width) => {
@@ -66,6 +66,25 @@ describe.each(WIDTHS)('at %ipx', (width) => {
     expect(text).toContain('My sideboard');
     expect(text).not.toContain('Their sideboard');
     act(() => useAccount.setState({ hidden: new Set() }));
+  });
+
+  it('the Template files menu closes on Escape and on a press outside it', async () => {
+    const { user } = await renderApp(width);
+    await openCatalog(user);
+    const summary = (await screen.findByLabelText('Template files')).closest('summary')!;
+    const menu = summary.closest('details')!;
+    // jsdom does not focus a summary, so the hook's call is watched.
+    const focus = vi.spyOn(summary, 'focus');
+    await user.click(summary);
+    expect(menu.open).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(menu.open).toBe(false);
+    expect(focus).toHaveBeenCalled();
+    await user.click(summary);
+    await user.click(screen.getByText('Export my templates'));
+    expect(menu.open).toBe(true);
+    await user.click(document.body);
+    expect(menu.open).toBe(false);
   });
 
   it('editing the room width keeps the floor background and the outlet distances', async () => {

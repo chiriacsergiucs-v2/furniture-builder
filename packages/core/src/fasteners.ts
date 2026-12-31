@@ -7,6 +7,7 @@
 import { onLang, t } from '@furniture-builder/i18n';
 import { pt, type PrintKey } from '@furniture-builder/i18n/print';
 import { buildModel } from './build';
+import type { CutRow } from './cutlist';
 import type { RunPart } from './projectDoc';
 import type { ShopLine } from './shopping-types';
 import { AXES, inPlaneAxes } from './geometry';
@@ -511,6 +512,17 @@ export function backFixingPositions(
 /** The drilling note of a part (ADR-209), in English for the model; printed through `pt()` (`drillingRo`). */
 export const fixingNote = (p: FixingPart) =>
   `fixing holes at ${p.at.map(([u, v]) => `${u}/${v}`).join(', ')} mm, guidance from your values`;
+
+/** The rows with each part's drilling positions in its notes (ADR-209); the same rows when there are none. */
+export function withFixingNotes(rows: CutRow[], parts: Map<string, FixingPart>): CutRow[] {
+  if (!parts.size) return rows;
+  return rows.map((r) => {
+    const notes = [
+      ...new Set(r.panelIds.flatMap((id) => (parts.has(id) ? [fixingNote(parts.get(id)!)] : []))),
+    ];
+    return notes.length ? { ...r, drilling: [r.drilling, ...notes].filter(Boolean).join('; ') } : r;
+  });
+}
 
 /**
  * Shopping-list lines for the counts (ADR-074). Without a chosen fastener a count is a line in "to choose before

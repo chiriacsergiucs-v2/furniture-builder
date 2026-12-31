@@ -45,6 +45,7 @@ export function usePickedBoard(panels: Panel[]): Panel | undefined {
 export function useCornerAim(panels: Panel[], onUse: (corner: V3) => void) {
   const hidden = useBoardHidden(panels);
   const aimBoard = useViewStore((s) => s.aimBoard);
+  const aimed = useViewStore((s) => s.aimedBoard);
   const [aim, setAim] = useState<{ board?: string; corner: number }>({ corner: 0 });
   const shown = panels.filter((p) => !hidden(p));
   const i = Math.max(
@@ -52,7 +53,7 @@ export function useCornerAim(panels: Panel[], onUse: (corner: V3) => void) {
     shown.findIndex((p) => p.id === aim.board),
   );
   const panel = shown[i];
-  if (!panel) return { line: null, buttons: null };
+  if (!panel) return { line: null, buttons: null, marker: null, start: () => {} };
   const corners = boardCorners(panel);
   const n = aim.corner % corners.length;
   const point = corners[n]!;
@@ -69,6 +70,9 @@ export function useCornerAim(panels: Panel[], onUse: (corner: V3) => void) {
     </button>
   );
   return {
+    // The corner to draw, while the buttons' board is the chosen one (a tap chooses another).
+    marker: aimed === panel.id ? point : null,
+    start: () => go(shown[0]!, 0),
     line: t('Board {i} of {m}: {name}. Corner {n} of {count} at x {x}, y {y}, z {z} mm', {
       i: i + 1,
       m: shown.length,

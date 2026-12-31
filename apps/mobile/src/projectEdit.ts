@@ -1,7 +1,6 @@
 // ADR-326: every change the phone makes to a project. The rules are the shared model's; `commit` runs them in the web
 // app's order (`passProject` in src/store/designStore.ts) and refuses a document that would not load again (ADR-011).
 // No screen code and no phone module.
-import { buildModel } from '@furniture-builder/core/build';
 import { catalogFamilies } from '@furniture-builder/core/catalog';
 import { duplicateItem, setItemRotation, tryTurn } from '@furniture-builder/core/arrange';
 import { pruneCommon } from '@furniture-builder/core/common';
@@ -54,7 +53,7 @@ import { turnSelection } from '@furniture-builder/core/selection';
 import { syncSets } from '@furniture-builder/core/sets';
 import { pruneShared } from '@furniture-builder/core/shared';
 import { sizeLockBlocked } from '@furniture-builder/core/sizeLock';
-import { hasStagger, refreshStagger } from '@furniture-builder/core/stagger';
+import { restagger } from '@furniture-builder/core/restagger';
 import type { Design } from '@furniture-builder/core/types';
 import {
   applyBindings,
@@ -80,18 +79,6 @@ export type Change =
   { ok: true; project: Project; note?: string } | { ok: false; errors: string[] };
 
 const refuse = (...errors: string[]): Change => ({ ok: false, errors });
-
-const restagger = (p: Project): Project => {
-  let changed = false;
-  const items = p.items.map((i) => {
-    if (!hasStagger(i.design.product)) return i;
-    const design = refreshStagger(i.design, buildModel(i.design));
-    if (design === i.design) return i;
-    changed = true;
-    return { ...i, design };
-  });
-  return changed ? { ...p, items } : p;
-};
 
 /** "Change all copies" (ADR-245), on unless the person turned it off; the editor sets it from the phone's setting. */
 let linkAll = true;

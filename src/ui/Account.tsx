@@ -8,6 +8,7 @@ import { online, useAccount } from '../store/accountStore';
 import { useDesign } from '../store/designStore';
 import { Icon } from './icons';
 import { confirmLeaveTemplate } from './leaveTemplate';
+import { useMenuDismiss } from './useMenuDismiss';
 
 /** Offline: sign-in buttons are disabled with this line (ADR-136). */
 export function useOnline(): boolean {
@@ -124,6 +125,7 @@ export function AccountRowActions({
   const set = useAccount((s) => s.set);
   // A failure is said in the row menu; the badge stays as it is (ADR-264).
   const [failed, setFailed] = useState(false);
+  const menu = useMenuDismiss();
   const deviceOnly = async (on: boolean) => {
     setFailed(false);
     try {
@@ -134,7 +136,7 @@ export function AccountRowActions({
   };
   if (!user) return null;
   return (
-    <details className="menu row-menu account-row">
+    <details className="menu row-menu account-row" ref={menu}>
       <summary
         className="btn sm icon"
         aria-label={t('Account actions for {name}', { name })}

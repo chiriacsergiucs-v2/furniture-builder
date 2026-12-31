@@ -114,7 +114,7 @@ function IntInput({
         <span className="unit">{unit ?? ''}</span>
       </div>
       {error && (
-        <p className="field-error" id={`${id}-err`}>
+        <p className="field-error" id={`${id}-err`} role="alert">
           {error}
         </p>
       )}
@@ -140,7 +140,12 @@ function FieldProblems({
   return (
     <>
       {messages.map((m, k) => (
-        <p key={k} className={quiet ? 'hint' : 'field-error'} id={ids[k]}>
+        <p
+          key={k}
+          className={quiet ? 'hint' : 'field-error'}
+          id={ids[k]}
+          role={quiet ? undefined : 'alert'}
+        >
           {m}
         </p>
       ))}

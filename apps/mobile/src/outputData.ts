@@ -8,9 +8,9 @@ import { DEFAULT_KERF, kerfOf } from '@furniture-builder/core/design';
 import {
   backFixingPositions,
   fastenerCounts,
-  fixingNote,
   fixingPositions,
   projectFastenerCounts,
+  withFixingNotes,
   type FastenerChoice,
   type FastenerCount,
   type FixingPart,
@@ -103,17 +103,6 @@ function fixingsOf(
   }
 }
 
-/** The rows with each part's drilling positions in its notes, as the web app. */
-function withNotes(rows: CutRow[], parts: Map<string, FixingPart>): CutRow[] {
-  if (!parts.size) return rows;
-  return rows.map((r) => {
-    const notes = [
-      ...new Set(r.panelIds.flatMap((id) => (parts.has(id) ? [fixingNote(parts.get(id)!)] : []))),
-    ];
-    return notes.length ? { ...r, drilling: [r.drilling, ...notes].filter(Boolean).join('; ') } : r;
-  });
-}
-
 export function outputData(subject: Subject, choices: FastenerChoice[] = []): OutputData {
   const fixings: Fixings = { parts: new Map(), tooShort: 0, backsNotDrawn: 0 };
   if (subject.kind === 'project') {
@@ -128,7 +117,7 @@ export function outputData(subject: Subject, choices: FastenerChoice[] = []): Ou
     // Owned parts are taken off before the notes are added: a note must not change a part's key.
     const base = projectCutlist(project, built);
     const owned = applyOwned(base, project.ownedParts, built.materials);
-    const cutRows = withNotes(owned.cut, fixings.parts);
+    const cutRows = withFixingNotes(owned.cut, fixings.parts);
     const model = { ...built.model, diagnostics: built.diagnostics };
     return {
       project,
@@ -136,7 +125,7 @@ export function outputData(subject: Subject, choices: FastenerChoice[] = []): Ou
       model,
       blocked: hasErrors(model),
       materials: built.materials,
-      rows: withNotes(base, fixings.parts),
+      rows: withFixingNotes(base, fixings.parts),
       cutRows,
       owned,
       fixings,
@@ -161,14 +150,14 @@ export function outputData(subject: Subject, choices: FastenerChoice[] = []): Ou
   fixingsOf(model, choices, '', fixings);
   const base = cutlist(model, design.materials);
   const owned = applyOwned(base, design.ownedParts, design.materials);
-  const cutRows = withNotes(owned.cut, fixings.parts);
+  const cutRows = withFixingNotes(owned.cut, fixings.parts);
   return {
     design,
     title: design.name,
     model,
     blocked: hasErrors(model),
     materials: design.materials,
-    rows: withNotes(base, fixings.parts),
+    rows: withFixingNotes(base, fixings.parts),
     cutRows,
     owned,
     fixings,

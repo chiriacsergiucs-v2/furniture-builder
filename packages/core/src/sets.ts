@@ -216,15 +216,18 @@ export function syncSets(project: Project): Project {
       const sameBindings =
         d.bindings === src.bindings ||
         JSON.stringify(d.bindings ?? null) === JSON.stringify(src.bindings ?? null);
-      if (!sameDesign || !sameBindings || !sameRef) {
+      const sameSeen = d.templateSeen === src.templateSeen;
+      if (!sameDesign || !sameBindings || !sameRef || !sameSeen) {
         items[n] = {
           ...d,
           design: sameDesign ? d.design : want.design,
           ...(src.bindings ? { bindings: src.bindings } : {}),
           ...(src.ref ? { ref: structuredClone(src.ref) } : {}),
+          ...(src.templateSeen !== undefined ? { templateSeen: src.templateSeen } : {}),
         };
         if (!src.bindings) delete items[n].bindings;
         if (!src.ref) delete items[n].ref;
+        if (src.templateSeen === undefined) delete items[n].templateSeen;
         changed = true;
       }
     }

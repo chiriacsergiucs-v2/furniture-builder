@@ -75,7 +75,7 @@ import {
 } from '@furniture-builder/core/wallPicture';
 import { pictureKey, useWallPictureUrls } from '../store/wallPictures';
 import { useAdjustWall, usePictureDrag, usePicturePreview } from './wallPictureDrag';
-import { useWallDrag, useWallLive } from './wallDrag';
+import { useWallDrag, useWallLive, useWallRefusal } from './wallDrag';
 import { ERROR, SNAP } from './colors';
 import { pieceBoxToRoom, type PlacedPiece } from '@furniture-builder/core/project';
 import { aabbOf, type V3 } from '@furniture-builder/core/shape';
@@ -1111,9 +1111,9 @@ export function WallNote() {
   const wall = useDesign((s) => s.roomWall);
   const room = useDesign((s) => s.project?.room);
   const live = useWallLive();
-  const notice = useDesign((s) => s.notice);
+  const refused = useWallRefusal();
   // Why the drag is refused here, or why the released one was.
-  const why = live ? live.why : notice;
+  const why = live ? live.why : refused;
   if (why)
     return (
       <span className="plan-drag-note three-drag-note locked" role="status">

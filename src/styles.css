@@ -657,6 +657,11 @@ select {
   border-color: var(--error);
   box-shadow: 0 0 0 2px var(--error-soft);
 }
+/* The red border stays; the outline says which invalid field has the focus. */
+.mm.invalid:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
 .mm input {
   border: 0;
   background: transparent;

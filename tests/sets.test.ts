@@ -147,6 +147,26 @@ describe('value sets (ADR-167)', () => {
     expect(cab(dup()).width).toBe(900);
     expect(cab(next.items[0]).width).toBe(900);
   });
+  it('the kept template revision follows the original onto its duplicate, and goes with it', () => {
+    const { p, ids, varId } = bound();
+    const added = addSet(p);
+    let next = sync(updateSet(added.project, added.id, { values: { [varId]: '450' } }));
+    const seen = (q: Project, revision?: number): Project => ({
+      ...q,
+      items: q.items.map((i) => {
+        if (i.id !== ids[0]) return i;
+        const next = { ...i, templateSeen: revision };
+        if (revision === undefined) delete next.templateSeen;
+        return next;
+      }),
+    });
+    const dup = () => next.items.find((i) => i.set?.of === ids[0])!;
+    next = sync(seen(next, 2));
+    expect(dup().templateSeen).toBe(2);
+    expect(sync(next)).toBe(next);
+    next = sync(seen(next));
+    expect('templateSeen' in dup()).toBe(false);
+  });
   it('unbinding removes the duplicates; removing the set removes its pieces', () => {
     const { p, ids, varId } = bound();
     const added = addSet(p);
