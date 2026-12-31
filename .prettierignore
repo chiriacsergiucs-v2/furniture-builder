@@ -28,6 +28,7 @@ goals/reports/
 # Copied verbatim from the personal ai-config hub and from chiriacsergiucs-v2/REPS (user 2026-12-23).
 .claude/agents/reps/*.md
 .claude/skills/apl/
+.claude/skills/maker-counter/
 .claude/skills/cleanup-sweep/
 .claude/skills/goal-builder/
 .claude/skills/goal-runner/CHECKPOINTS.md
