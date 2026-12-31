@@ -530,9 +530,24 @@
       "sha256": "b3c65e86177a138f7d27109cf33fc222f932d9f4f6d035e587169385047bd042",
       "src": "skeleton/packs/expo/skills/kb-mobile-accessibility/SKILL.md"
     },
+    ".claude/skills/maker-counter/SKILL.md": {
+      "pack": "core",
+      "sha256": "7f1f04cdc6fbd8a7372bc8d6ce6531e3320980a831f1c719bb76898fbbe520e6",
+      "src": "skills/personal/maker-counter/SKILL.md"
+    },
+    ".claude/skills/maker-counter/TRIAL.md": {
+      "pack": "core",
+      "sha256": "4205903f80b6e1b852f8bdf2dcf6ef16ef5b361737c778ef656c98d8e98b8dd2",
+      "src": "skills/personal/maker-counter/TRIAL.md"
+    },
+    ".claude/skills/maker-counter/scripts/counter.py": {
+      "pack": "core",
+      "sha256": "7393d687127c67e24d02900b8ba91f876a7ecbdcd039a7ed88884b4995af73e3",
+      "src": "skills/personal/maker-counter/scripts/counter.py"
+    },
     ".claude/skills/maker/SKILL.md": {
       "pack": "core",
-      "sha256": "4460330a62139805b42732f8534533a0b6f44caab69f22c2cdb4a525f72b0525",
+      "sha256": "24dfb6e61aade012573e734ee711846c30ed47a8ae72cfe9972d89eafc1bab46",
       "src": "skills/personal/maker/SKILL.md"
     },
     ".claude/skills/mobile-native/LICENSE": {
@@ -1391,7 +1406,7 @@
       "src": "skeleton/packs/react-web/skills/web-design-guidelines/references/command.md"
     }
   },
-  "hub_commit": "464f1ebb6c42b2c811c9e0814ca3052ecdb2dc5c",
+  "hub_commit": "bade343fe4083239f8a35e9584aff722b2858bb9",
   "overrides": [
     ".claude/skills/add-tests/SKILL.md",
     ".claude/skills/build/SKILL.md",
@@ -1416,7 +1431,7 @@
   ],
   "packs": {
     "adr": "1.0.0",
-    "core": "1.2.0",
+    "core": "1.3.0",
     "expo": "1.0.0",
     "react-web": "1.0.0",
     "supabase": "1.0.0"

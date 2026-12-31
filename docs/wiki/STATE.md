@@ -9,6 +9,8 @@ or an ADR is linked, not copied.
 - Agent tooling uses free tools only (user, 2026-12-30): this wiki instead of a hosted memory server, and no
   Supercompress, which sends session content to a paid service.
 - CI tests only what a change affects and never the same files twice (N686, [`checks-and-hooks.md`](checks-and-hooks.md)).
+- `maker` has its picks checked by `maker-counter` when it assigns agents to three or more tasks of a goal (user,
+  2026-12-31). The check suggests; `maker` decides; nobody edits an agent file from its log without the user's approval.
 
 ## Failed approaches
 
