@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { onColour } from '@furniture-builder/core/contrast';
 import { textOnColor } from '../src/ui/Sheets';
 
 describe('textOnColor', () => {
@@ -13,5 +14,14 @@ describe('textOnColor', () => {
   it('falls back to dark on anything that is not a hex colour', () => {
     expect(textOnColor('not a colour')).toBe('dark');
     expect(textOnColor('')).toBe('dark');
+  });
+});
+
+describe('onColour', () => {
+  it('gives black on a pale colour and white on a deep one', () => {
+    expect(onColour('#f2e9a0')).toBe('#000000');
+    expect(onColour('#2d5b4c')).toBe('#ffffff');
+    expect(onColour('#FFF')).toBe('#000000');
+    expect(onColour('nope')).toBe('#000000');
   });
 });

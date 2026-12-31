@@ -22,6 +22,17 @@ describe('view store (ADR-230)', () => {
     expect(useViewStore.getState()).toMatchObject({ seams: null, lit: null, fitRequest: 2 });
   });
 
+  it('a board chosen with Previous/Next is picked and aimed; a tap or another design drops the aim', () => {
+    const s = useViewStore.getState;
+    s().aimBoard('b1');
+    expect(s()).toMatchObject({ pickedBoard: 'b1', aimedBoard: 'b1' });
+    s().pickBoard('b2');
+    expect(s()).toMatchObject({ pickedBoard: 'b2', aimedBoard: null });
+    s().aimBoard('b3');
+    s().scopeBoards('another design');
+    expect(s()).toMatchObject({ pickedBoard: null, aimedBoard: null });
+  });
+
   it('no DOM side channel is left in the viewer or the ui', () => {
     const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
     // The viewer's code is Viewer3D.tsx and the scene parts moved out of it (cleanup audit 2026-11-09, item 13).

@@ -6,7 +6,6 @@ import {
   draggedSize,
   moveDivider,
   steppedSize,
-  hasDoor,
   MAX_NAME,
   rename,
   setKind,
@@ -14,7 +13,6 @@ import {
   sizeOf,
   split,
   step,
-  toggleDoor,
 } from '../apps/mobile/src/edit';
 import { buildModel } from '@furniture-builder/core/build';
 import { templates, validateDesign } from '@furniture-builder/core/design';
@@ -37,12 +35,11 @@ describe('edits in the native app (ADR-326)', () => {
     for (const bad of ['', '12.5', '-5', 'abc']) expect(setSize(d, 'width', bad).ok).toBe(false);
   });
 
-  it('steps drawers, toggles a door, splits and changes what a space holds', () => {
+  it('steps drawers, splits and changes what a space holds', () => {
     const d = sideboard();
     const drawers = spaceOf(d, 'drawers');
     expect(countOf(ok(step(d, drawers, 1)), drawers)?.value).toBe(4);
     const shelves = spaceOf(d, 'shelves');
-    expect(hasDoor(ok(toggleDoor(d, shelves)), shelves)).toBe(false);
     expect(buildModel(ok(split(d, shelves, 'y'))).spaces.length).toBe(
       buildModel(d).spaces.length + 2,
     );

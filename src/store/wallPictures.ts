@@ -14,8 +14,9 @@ export const pictureKey = (img: WallImage) =>
   img.straighten ? `${img.id}|${img.straighten.flat().join(',')}` : img.id;
 
 // One straightened picture per key, shared between the views and freed when no view uses it.
-const { acquire, release } = refCountedUrls((src: string, img: WallImage): Promise<ImageUrl> =>
-  straighten(src, img).catch(() => 'missing' as const),
+const { acquire, release, hold } = refCountedUrls(
+  (src: string, img: WallImage): Promise<ImageUrl> =>
+    straighten(src, img).catch(() => 'missing' as const),
 );
 
 /** The photo's part inside `img.straighten`, straightened into a rectangle (bilinear), as an object URL. */
@@ -109,6 +110,8 @@ export function useWallPictureUrls(walls: WallFinish[]): Map<string, ImageUrl> {
     // `want` names every picture and its source; `straight` and `raw` follow it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want]);
+  // The pictures on screen stay until the next set is ready, so unchanged ones are not straightened again.
+  useEffect(() => hold(done.keys()), [done]);
   return useMemo(() => {
     const m = new Map<string, ImageUrl>();
     for (const f of walls) {

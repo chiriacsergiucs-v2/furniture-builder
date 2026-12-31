@@ -116,17 +116,24 @@ export function TemplateNotice({ item }: { item: ProjectItem }) {
           from,
         })}
       </span>
-      <div className="split-actions">
-        <button type="button" className="btn sm" onClick={() => keep(item.id, status.latest)}>
-          {t('Keep mine')}
-        </button>
-        {source && (
-          <button type="button" className="btn sm" onClick={() => void replace()}>
-            {t('Replace with the new revision')}
+      {/* A set copy follows its set-1 piece, so a choice made here would be undone (ADR-167). */}
+      {item.set ? (
+        <p className="hint">
+          {t('A copy of the set-1 piece: replace or update that piece instead.')}
+        </p>
+      ) : (
+        <div className="split-actions">
+          <button type="button" className="btn sm" onClick={() => keep(item.id, status.latest)}>
+            {t('Keep mine')}
           </button>
-        )}
-      </div>
-      {!source && (
+          {source && (
+            <button type="button" className="btn sm" onClick={() => void replace()}>
+              {t('Replace with the new revision')}
+            </button>
+          )}
+        </div>
+      )}
+      {!item.set && !source && (
         <p className="hint">
           {t(
             'The item it was taken from is no longer in the template; use Replace… to choose another.',

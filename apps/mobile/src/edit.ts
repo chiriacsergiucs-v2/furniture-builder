@@ -133,13 +133,6 @@ export function countStep(design: Design, selected: Selection, key: CountKey, de
   return updateSpace(design, row.target, (s) => stepCount(s, key, delta));
 }
 
-export function hasDoor(design: Design, id: string): boolean {
-  return !!findInProduct(design.product, id)?.space.front;
-}
-
-export const toggleDoor = (design: Design, id: string): Edit =>
-  updateSpace(design, id, (s) => ({ ...s, front: s.front ? null : { kind: 'doors', count: 1 } }));
-
 /** The divider after part `index` of a split, as the front drawing shows it. Lengths are the model's mm. */
 export interface Divider {
   splitId: string;

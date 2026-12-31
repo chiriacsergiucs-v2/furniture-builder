@@ -26,18 +26,7 @@ export function unplacedOf(result: NestResult) {
   return [...found.values()];
 }
 
-/** Light or dark text on a board colour (WCAG relative luminance); 'dark' when it is not a hex colour. */
-export function textOnColor(hex: string): 'light' | 'dark' {
-  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return 'dark';
-  const h = m[1]!.length === 3 ? [...m[1]!].map((c) => c + c).join('') : m[1]!;
-  const lin = (i: number) => {
-    const c = parseInt(h.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  const lum = 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4);
-  return 1.05 / (lum + 0.05) > (lum + 0.05) / 0.05 ? 'light' : 'dark';
-}
+export { textOnColor } from '@furniture-builder/core/contrast';
 
 /** Font size and turn that fit `text` inside a part `l` × `w` (sheet units), at most `fs`. */
 export function fitText(text: string, l: number, w: number, fs: number) {

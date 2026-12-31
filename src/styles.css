@@ -7797,7 +7797,8 @@ fieldset.group-locked {
   fill: var(--warn);
 }
 .problem-pin text {
-  fill: var(--on-primary);
+  /* On the error or warning dot, not on --primary, whose custom colour changes --on-primary. */
+  fill: #ffffff;
   font-weight: 700;
 }
 .problem-pin:focus {

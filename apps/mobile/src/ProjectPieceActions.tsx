@@ -112,13 +112,20 @@ export function ProjectPieceActions(props: Props) {
           onPress={() => props.onEdit('wizard')}
         />
       )}
-      <Button
-        label={t('Replace…')}
-        name={t('Replace {name}', { name })}
-        on={replacing}
-        onPress={() => setReplacing(!replacing)}
-      />
-      {replacing && <ReplacePick item={item} onPick={replace} />}
+      {/* A set copy follows its set-1 piece, so a replacement here would be undone (ADR-167). */}
+      {set ? (
+        <Text style={styles.note}>
+          {t('A copy of the set-1 piece: replace or update that piece instead.')}
+        </Text>
+      ) : (
+        <Button
+          label={t('Replace…')}
+          name={t('Replace {name}', { name })}
+          on={replacing}
+          onPress={() => setReplacing(!replacing)}
+        />
+      )}
+      {!set && replacing && <ReplacePick item={item} onPick={replace} />}
       <Button
         label={t('Save to catalog')}
         on={saving}
@@ -144,7 +151,7 @@ export function ProjectPieceActions(props: Props) {
           }}
         />
       )}
-      {!!item.libraryId && (
+      {!set && !!item.libraryId && (
         <Button label={t('Update from saved piece')} onPress={updateFromSaved} />
       )}
       {!!said && (
@@ -252,11 +259,17 @@ function TemplateLine({ project, item, change }: Props) {
           latest: status.latest,
         })}. ${from}`}
       </Text>
-      <Button
-        label={t('Keep mine')}
-        onPress={() => change(commit(project, keepTemplate(project, item.id, status.latest)))}
-      />
-      {source ? (
+      {item.set ? (
+        <Text style={styles.note}>
+          {t('A copy of the set-1 piece: replace or update that piece instead.')}
+        </Text>
+      ) : (
+        <Button
+          label={t('Keep mine')}
+          onPress={() => change(commit(project, keepTemplate(project, item.id, status.latest)))}
+        />
+      )}
+      {item.set ? null : source ? (
         <Button label={t('Replace with the new revision')} onPress={replace} />
       ) : (
         <Text style={styles.note}>

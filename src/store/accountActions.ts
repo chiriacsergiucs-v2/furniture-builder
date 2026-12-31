@@ -3,6 +3,7 @@ import { t } from '@furniture-builder/i18n';
 import type { LocalTable } from '@furniture-builder/core/sync';
 import { online, rememberAccount, useAccount } from './accountStore';
 import { useUi } from './uiStore';
+import { otherAccountsItems } from '../persist/db';
 import { flushAutosave } from './autosave';
 import { useDesign } from './designStore';
 import { loadDesign, rememberLast } from './libraryStore';
@@ -16,9 +17,9 @@ import { saveFile } from '../shared/platform';
 const st = () => useAccount.getState();
 let unsubscribe: (() => void) | null = null;
 
+/** Read from this device only: signed out, the online chunk is not loaded and nothing is requested. */
 async function refreshHidden(): Promise<void> {
-  const c = await online();
-  st().set({ hidden: await c.otherAccountsItems(st().user?.id ?? null) });
+  st().set({ hidden: await otherAccountsItems(st().user?.id ?? null) });
 }
 
 /** Signed in: remember the account, follow its sync status and sync now and after each save. */
@@ -63,7 +64,11 @@ function returnError(): 'expired' | 'other' | null {
  */
 export async function initAccount(): Promise<void> {
   if (!st().configured) return;
-  if (!st().user && !authParams()) return;
+  // Read before the await: a sign-in that happens while the links load is handled by signing in, not here.
+  const idle = !st().user && !authParams();
+  // Before anything online, so a signed-out or offline start hides another account's items too (ADR-142).
+  await refreshHidden().catch((e) => console.error('account links read failed', e));
+  if (idle) return;
   try {
     const c = await online();
     const user = await c.currentUser();

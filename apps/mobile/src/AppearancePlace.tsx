@@ -22,14 +22,22 @@ import {
 } from './theme';
 
 const SWATCHES = ['#2d5b4c', '#1f5f99', '#6a4c93', '#a23b3b', '#9a5b00', '#3f4a50'];
+// The dark accent is drawn on the dark cards as text and lines, so it gets light tones (4.5:1 or more on #1e2326).
+const DARK_ACCENT_SWATCHES = ['#8fc7b2', '#8ab8e8', '#bfa8e6', '#f2a09a', '#e3b268', '#b4c0c8'];
 const swatchName = (c: string): string =>
   ({
     '#2d5b4c': t('Green'),
+    '#8fc7b2': t('Green'),
     '#1f5f99': t('Blue'),
+    '#8ab8e8': t('Blue'),
     '#6a4c93': t('Purple'),
+    '#bfa8e6': t('Purple'),
     '#a23b3b': t('Red'),
+    '#f2a09a': t('Red'),
     '#9a5b00': t('Brown'),
+    '#e3b268': t('Brown'),
     '#3f4a50': t('Slate grey'),
+    '#b4c0c8': t('Slate grey'),
   })[c] ?? c;
 
 const useInk = themed((colours) => colours.ink);
@@ -96,26 +104,28 @@ export default function AppearancePlace() {
                   onCommit={(text) => set(s, name, text.trim().toLowerCase())}
                 />
                 <Row>
-                  {SWATCHES.map((c) => (
-                    <Pressable
-                      key={c}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${label}: ${swatchName(c)}`}
-                      accessibilityState={{ selected: c === value }}
-                      onPress={() => set(s, name, c)}
-                      // The chosen one has a ring in the text colour with a gap inside: clear on either theme.
-                      style={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 24,
-                        padding: 4,
-                        borderWidth: 3,
-                        borderColor: c === value ? ink : 'transparent',
-                      }}
-                    >
-                      <View style={{ flex: 1, borderRadius: 24, backgroundColor: c }} />
-                    </Pressable>
-                  ))}
+                  {(s === 'dark' && name === 'accent' ? DARK_ACCENT_SWATCHES : SWATCHES).map(
+                    (c) => (
+                      <Pressable
+                        key={c}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${label}: ${swatchName(c)}`}
+                        accessibilityState={{ selected: c === value }}
+                        onPress={() => set(s, name, c)}
+                        // The chosen one has a ring in the text colour with a gap inside: clear on either theme.
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 24,
+                          padding: 4,
+                          borderWidth: 3,
+                          borderColor: c === value ? ink : 'transparent',
+                        }}
+                      >
+                        <View style={{ flex: 1, borderRadius: 24, backgroundColor: c }} />
+                      </Pressable>
+                    ),
+                  )}
                   <Button
                     label={t('Reset')}
                     name={t('Reset {name}', { name: label })}

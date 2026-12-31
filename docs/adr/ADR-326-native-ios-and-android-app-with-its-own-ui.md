@@ -71,7 +71,7 @@ The user picked points 1, 10 and 11 on 2026-12-27.
 
 - [ ] Slice 0: each technical risk above is proven or has a recorded fallback, on both platforms
 - [x] `packages/core` is used by web and app; web tests and model goldens pass unchanged (web `package.json` and `apps/mobile/package.json` depend on it; the move changed only import lines in the golden tests; CI on `main`: https://github.com/chiriacsergiucs-v2/furniture-builder/actions/runs/52370275075)
-- [ ] A backup `.zip` from the web app opens in the native app with the same cut list (test)
+- [x] A backup `.zip` from the web app opens in the native app with the same cut list (test: `tests/native-web-backup.test.ts`, 2026-12-31)
 - [ ] Every row of the inventory is built, or has its own gap
 - [ ] No request leaves the app or its build tools while signed out (network capture)
 - [x] The app's tests run in CI; the Android build runs there when asked (`ci.yml`: app typecheck and `pnpm test`, which includes `tests/native-*.test.ts`; `native.yml` by hand: https://github.com/chiriacsergiucs-v2/furniture-builder/actions/runs/52370208696)

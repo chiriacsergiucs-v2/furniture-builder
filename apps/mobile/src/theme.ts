@@ -1,5 +1,6 @@
 // The tokens of docs/ui-design.md (src/styles.css). The app follows the system's light or dark theme, unless the person
 // chose one; the accent and primary colours of each can be changed on this device (G-588).
+import { onColour } from '@furniture-builder/core/contrast';
 import { useSyncExternalStore } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 
@@ -92,7 +93,9 @@ export function themed<T>(make: (colours: Colours) => T): () => T {
     const key = `${set}${at}`;
     let made = built.get(key);
     if (made === undefined) {
-      made = make({ ...(set === 'dark' ? dark : light), ...custom[set] });
+      const colours = { ...(set === 'dark' ? dark : light), ...custom[set] };
+      // A pale custom primary takes black text.
+      made = make({ ...colours, onPrimary: onColour(colours.primary) });
       built.set(key, made);
     }
     return made;

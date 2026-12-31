@@ -191,6 +191,28 @@ describe('Recently deleted: move, list, restore, delete forever, purge (ADR-305)
     });
   });
 
+  it('restore refuses a row or document naming another id and writes nothing', async () => {
+    const other = { ...templates[0].create(), id: 'other', name: 'Other' };
+    await dbm.saveDesign(other);
+    const at = { deletedAt: '2026-11-01T00:00:00Z', name: 'x', table: 'designs' as const };
+    const bad = [
+      // The stored row names another item: a put would overwrite it.
+      { id: 'a', row: { id: 'other', name: 'x', updatedAt: '2026', design: other } },
+      // The document inside names another item.
+      { id: 'b', row: { id: 'b', name: 'x', updatedAt: '2026', design: other } },
+    ];
+    for (const { id, row } of bad) {
+      await db.recentlyDeleted.put({ ...at, key: `designs:${id}`, id, row: row as never });
+      expect(await dbm.restoreRecentlyDeleted(`designs:${id}`)).toEqual({
+        ok: false,
+        reason: 'mismatch',
+      });
+    }
+    expect(await db.recentlyDeleted.count()).toBe(2);
+    expect(await db.designs.toArray()).toHaveLength(1);
+    expect((await db.designs.get('other'))?.name).toBe('Other');
+  });
+
   it('delete forever removes only that row', async () => {
     await dbm.saveDesign(d);
     await dbm.saveProject(p);

@@ -19,6 +19,24 @@ const token = (block: string, name: string) =>
   new RegExp(`${name}:\\s*([^;\\s]+);`).exec(block)?.[1];
 const styleText = () => document.getElementById('fb-theme-colours')?.textContent ?? '';
 
+describe('phone dark accent swatches', () => {
+  it('each reads at 4.5:1 or more on the dark card', () => {
+    const source = readFileSync('apps/mobile/src/AppearancePlace.tsx', 'utf8');
+    const list = /DARK_ACCENT_SWATCHES = \[([^\]]*)\]/.exec(source)![1]!;
+    const swatches = list.match(/#[0-9a-f]{6}/g)!;
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    expect(swatches).toHaveLength(6);
+    for (const c of swatches)
+      expect((lum(c) + 0.05) / (lum('#1e2326') + 0.05), c).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('theme colours', () => {
   beforeEach(() => {
     resetAllThemeColours();
@@ -63,6 +81,18 @@ describe('theme colours', () => {
     expect(out).not.toMatch(/^:root \{/m);
     expect(out).toContain(":root[data-theme='dark'] { --primary: #112233;");
     expect(themeColourCss({ light: {}, dark: {} })).toBe('');
+  });
+
+  it('a changed primary brings the text colour that reads on it, an accent does not', () => {
+    const pale = themeColourCss({ light: { '--primary': '#f2e9a0' }, dark: {} });
+    expect(pale).toMatch(/^:root \{[^}]*--on-primary: #000000;/m);
+    // The dark set restates its own default primary, so it takes that colour's text, not the light one's.
+    expect(pale).toMatch(/\[data-theme='dark'\] \{[^}]*--on-primary: #ffffff;/);
+    const deep = themeColourCss({ light: {}, dark: { '--primary': '#112233' } });
+    expect(deep).toContain('--on-primary: #ffffff;');
+    expect(themeColourCss({ light: { '--accent': '#f2e9a0' }, dark: {} })).not.toContain(
+      '--on-primary',
+    );
   });
 
   it('set writes the style element and saves it; its default or a reset removes it', () => {

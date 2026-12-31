@@ -62,6 +62,8 @@ build or bundle export locally only when CI will not run it.
 - Also from the skeleton (user 2026-12-30, N685): `SessionStart` prints the last commits and the wiki index and installs
   RTK in a cloud session (`cloud-bootstrap.sh`); `PreToolUse` refuses `rm -rf` on kept files, force pushes and edits to
   `.env` files or applied migrations (`guard.mjs`), and hands `git status`, `ls` and similar commands to RTK (`rtk.mjs`).
+- `PreToolUse` on `Bash` also runs `sleep-guard.mjs`, which rejects a single foreground `sleep` longer than 60 seconds;
+  run the wait in the background or end the turn.
 - `extraKnownMarketplaces` and `enabledPlugins`: the Anthropic `knowledge-work-plugins` marketplace and its `design` plugin
   (skills `design:design-critique`, `design:accessibility-review`, `design:ux-copy` and others) load in every session
   (user 2026-11-29, N464: the install card did not show, "Repo settings.json"). Its bundled connectors stay off until
