@@ -119,8 +119,12 @@ export function outputData(subject: Subject, choices: FastenerChoice[] = []): Ou
   if (subject.kind === 'project') {
     const { project } = subject;
     const built = buildProjectModel(project);
-    for (const item of project.items)
-      fixingsOf(buildModel(item.design), choices, `${item.id}:`, fixings);
+    // Each piece is built again only when an edge distance is typed, as the web app: without one nothing is drilled.
+    const carcass = choices.find((c) => c.joint === 'carcass-joint');
+    const back = choices.find((c) => c.joint === 'back-fixing');
+    if (carcass?.edge !== undefined || (back?.edge !== undefined && back.spacing !== undefined))
+      for (const item of project.items)
+        fixingsOf(buildModel(item.design), choices, `${item.id}:`, fixings);
     // Owned parts are taken off before the notes are added: a note must not change a part's key.
     const base = projectCutlist(project, built);
     const owned = applyOwned(base, project.ownedParts, built.materials);

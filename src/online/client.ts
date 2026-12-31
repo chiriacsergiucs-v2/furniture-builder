@@ -40,6 +40,7 @@ import { zipStore } from '@furniture-builder/core/zip';
 import {
   accountLinksOf,
   allAccountLinks,
+  otherAccountsItems,
   deleteAccountLink,
   deleteDesign,
   deleteTemplate,
@@ -739,20 +740,7 @@ async function removeAndSignOut(accountId: string, removeCopies: boolean): Promi
   return stayed;
 }
 
-/** Local items that belong to another account than this one (ADR-142): hidden, never removed. */
-export async function otherAccountsItems(accountId: string | null): Promise<Set<string>> {
-  const all = await allAccountLinks();
-  const mine = new Set(
-    all.filter((l) => l.accountId === accountId).map((l) => `${l.table}:${l.localId}`),
-  );
-  return new Set(
-    all
-      .filter(
-        (l) => l.accountId !== accountId && l.remoteId && !mine.has(`${l.table}:${l.localId}`),
-      )
-      .map((l) => `${l.table}:${l.localId}`),
-  );
-}
+export { otherAccountsItems };
 
 // ---- Share links (ADR-132, ADR-138) ----------------------------------------------------------------------------------
 

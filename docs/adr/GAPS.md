@@ -688,7 +688,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: ADR-332
 - Origin: ADR-169, 2026-11-04; agent scoped it out
-- Missing: Turning by dragging exists on the plan only; 3D Move mode turns by quarter-turn buttons (ADR-093).
+- Missing: the 3D turn ring is built (N670, `src/viewer/turnRing.tsx`); ADR-332 stays Pending for its browser find-it.
 - Request: “Free-angle turn handle” (user 2026-11-04)
 - Questions: A turn gizmo in 3D Move mode too?
 - Suggested pick: A ring gizmo in 3D with the same snap rules (estimate: effort +60%, value +20%).
@@ -1067,7 +1067,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: security health 2026-11-18 M-5
-- Missing: supabase/config.toml:227 enable_confirmations=false; line 183 minimum_password_length=6; assistant cost is per account
+- Missing: supabase/config.toml:231 and :266 enable_confirmations=false; line 187 minimum_password_length=6; assistant cost is per account
 - Request: Enable confirmations, raise password minimum, add account-independent assistant budget, check hosted project
 - Questions: Apply hosted settings in the Supabase dashboard?
 - Suggested pick: User decides (hosted change)
@@ -1693,7 +1693,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Audit run 7
-- Missing: CLAUDE.md layout section and ADR trigger still name src/core (now packages/core/src), omit the core package and apps/mobile, and list drawingZoom.ts in src/shared
+- Missing: CLAUDE.md layout section and ADR trigger still name src/core (now packages/core/src), omit the core package and apps/mobile, and list drawingZoom.ts in src/shared; its Language section names src/ui/info/features.ts (now packages/core/src/features.ts)
 - Request: Not a quote: found by the run's architecture audit
 - Questions: Update CLAUDE.md? Editing it needs your request
 - Suggested pick: Yes, paths only
@@ -1702,7 +1702,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: Audit run 7
-- Missing: Split still drops the piece's catalog origin, brand names, wizard answers and connections (ADR-207); Merge drops all catalog metadata, including the hardware-to-choose warning
+- Missing: Split still drops the piece's catalog origin, brand names, wizard answers and connections (ADR-207); Merge drops all catalog metadata except the hardware-to-choose warning (kept with N687)
 - Request: Not a quote: found by the run's review
 - Questions: Which of these should the new pieces keep?
 - Suggested pick: Keep the hardware-to-choose warning on Merge
@@ -1734,7 +1734,7 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: 2026-12-30 security review of PR 579
-- Missing: hidden is empty until initAccount signs in; signed out returns early
+- Missing: built with N687, not yet on main: a signed-out start hides linked items from lists and the .zip download. Their pictures, and the folder backup, are still not filtered
 - Request: Fix the sweep's Must bugs
 - Questions: Should a signed-out device hide items linked to any account, as right after sign-out?
 - Suggested pick: open
@@ -1743,3 +1743,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Necessity: Medium
 - Issue: initAccount never calls refreshHidden when signed out (ADR-142)
 - Fix: Refresh hidden on every initAccount path and before import or export
+
+### G-787: Share record reads have no daily budget
+
+- Status: Open
+- Origin: security audit, N687, left out by the agent
+- Missing: open_share (share record reads) has no daily limit per owner or project; only the pictures do (G-757)
+- Request: Not a quote: found by the run's security audit
+- Questions: Which daily caps per owner and per project?
+- Suggested pick: Same budget shape as the picture budget; the owner sets the numbers
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-788: Merge and split repeat the project reference walk
+
+- Status: Open
+- Origin: dead code and duplication audit, N687
+- Missing: mergeCarry.carryRecords and splitCarry.splitRecords repeat the same walk over project references
+- Request: Not a quote: found by the run's audit; a refactor needs the user's ask (ADR-016)
+- Questions: Refactor into one shared walk?
+- Suggested pick: Yes, when the user asks for refactors
+- Work: Medium
+- Impact: Low
+- Necessity: Low

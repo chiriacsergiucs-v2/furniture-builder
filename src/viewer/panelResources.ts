@@ -210,7 +210,9 @@ export class MergedEdges {
     const groups = new Map<string, EdgeItem[]>();
     for (const it of items()) {
       const k = `${it.selected ? 1 : 0}${it.faded ? (it.fadeOpacity ?? FADED) : 1}`;
-      groups.set(k, [...(groups.get(k) ?? []), it]);
+      const group = groups.get(k);
+      if (group) group.push(it);
+      else groups.set(k, [it]);
     }
     this.lines = [...groups.values()].map((g) => {
       const { selected, faded, fadeOpacity } = g[0];

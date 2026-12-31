@@ -118,6 +118,8 @@ export const ru_variables = {
     '{name}: «Над полом» следует «{expr}», но изделие стоит на полу или на другом изделии; выберите «Где угодно» или «Стена».',
   'Edit the set-1 piece; this copy follows it.':
     'Редактируйте изделие набора 1; эта копия следует ему.',
+  'A copy of the set-1 piece: replace or update that piece instead.':
+    'Копия изделия набора 1: заменяйте или обновляйте то изделие.',
   'Go to it': 'Перейти к нему',
   'Select them': 'Выбрать их',
   'All variables and value sets…': 'Все переменные и наборы значений…',

@@ -74,7 +74,10 @@ describe('the 3D tool row of a project', () => {
     expect(pressed('Measure')).toBe(true);
     expect(pressed('Move')).toBe(false);
     expect(has('Snap')).toBe(false);
-    expect(screen.getByRole('status').textContent).toBe('Tap the first point');
+    // With the note, the corner the keyboard buttons aim at.
+    expect(screen.getByRole('status').textContent).toMatch(
+      /^Tap the first pointBoard 1 of \d+: Left side\. Corner 1 of 8 at /,
+    );
     click('Move');
     expect(pressed('Measure')).toBe(false);
     expect(pressed('Move alone')).toBe(false);
@@ -211,9 +214,9 @@ describe('the picked board’s buttons (G-745)', () => {
 });
 
 it('the measure note says what to tap, then the distance along each axis', () => {
-  const view = render(<MeasureNote points={[]} />);
+  const view = render(<MeasureNote points={[]} aimed={null} />);
   expect(view.container.textContent).toBe('Tap the first point');
-  view.rerender(<MeasureNote points={[[0, 0, 0]]} />);
+  view.rerender(<MeasureNote points={[[0, 0, 0]]} aimed={null} />);
   expect(view.container.textContent).toBe('Tap the second point');
   view.rerender(
     <MeasureNote
@@ -221,7 +224,10 @@ it('the measure note says what to tap, then the distance along each axis', () =>
         [0, 0, 0],
         [300, 400, 0],
       ]}
+      aimed={null}
     />,
   );
   expect(view.container.textContent).toBe('Across 300 · Up 400 · Deep 0 · Direct 500 mm');
+  view.rerender(<MeasureNote points={[]} aimed="Shelf 1" />);
+  expect(view.container.textContent).toBe('Tap the first pointShelf 1');
 });

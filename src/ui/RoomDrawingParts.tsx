@@ -269,7 +269,19 @@ export function WallHandle({
   } | null>(null);
   const [by, setBy] = useState<number | null>(null);
   const [why, setWhy] = useState<string | null>(null);
-  useEffect(() => onWhy(why), [why, onWhy]);
+  /** How far the arrow keys have moved this wall; void once anything else changes the room. */
+  const [keyed, setKeyed] = useState<{ room?: Room; wall: number; mm: number } | null>(null);
+  const nudged = keyed && keyed.room === room && keyed.wall === wall ? keyed.mm : null;
+  const say =
+    why ??
+    (nudged === null
+      ? null
+      : t('Wall {n} · {len} mm · moved {by} mm', {
+          n: wall + 1,
+          len: wallLength(room, wall),
+          by: nudged,
+        }));
+  useEffect(() => onWhy(say), [say, onWhy]);
   const [a, b] = wallEnds(room, wall);
   const mx = (a[0] + b[0]) / 2,
     mz = (a[1] + b[1]) / 2;
@@ -285,8 +297,8 @@ export function WallHandle({
         aria-label={t('Move wall {n}', { n: wall + 1 })}
         aria-valuemin={-10000}
         aria-valuemax={10000}
-        aria-valuenow={by ?? 0}
-        aria-valuetext={t('{mm} mm', { mm: by ?? 0 })}
+        aria-valuenow={by ?? nudged ?? 0}
+        aria-valuetext={t('{mm} mm', { mm: by ?? nudged ?? 0 })}
         onPointerDown={(e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           const p = toRoom(e);
@@ -327,7 +339,16 @@ export function WallHandle({
           e.stopPropagation();
           // The arrow moves the wall as it points on the plan; an arrow along the wall does nothing.
           const v = snapStep((dir[0] * nx + dir[1] * nz) * (e.shiftKey ? 100 : 10));
-          if (v) setWhy(edit('move', wall, v));
+          if (!v) return;
+          const reason = edit('move', wall, v);
+          setWhy(reason);
+          if (reason) return;
+          const now = useDesign.getState();
+          setKeyed({
+            room: now.project?.room,
+            wall: now.roomWall ?? wall,
+            mm: (nudged ?? 0) + v,
+          });
         }}
       >
         <title>

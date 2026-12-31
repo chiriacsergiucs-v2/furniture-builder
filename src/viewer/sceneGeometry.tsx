@@ -2,7 +2,7 @@
  * Board geometry and textures that the 3D view (Viewer3D.tsx) and its scene parts (ViewerScene.tsx) share: in their
  * own module so neither file imports the other in a cycle (G-485).
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   type BufferGeometry,
   BoxGeometry,
@@ -250,20 +250,46 @@ export function PictureGeometry({ p, img }: { p: Panel; img: MaterialImage }) {
 
 /** One texture per picture, shared by every part; freed when no material uses the picture any more. */
 export function useTextures(urls: Map<string, string>, repeat = true): Map<string, Texture> {
-  const textures = useMemo(() => {
+  const [cache] = useState(() => new TextureCache());
+  const textures = useMemo(() => cache.load(urls, repeat), [cache, urls, repeat]);
+  useEffect(() => cache.keep(textures), [cache, textures]);
+  useEffect(() => () => cache.disposeAll(), [cache]);
+  return textures;
+}
+
+/** Textures by id, URL and wrapping, so an unchanged picture is not loaded again when the set changes. */
+class TextureCache {
+  private readonly all = new Map<string, Texture>();
+  load(urls: Map<string, string>, repeat: boolean): Map<string, Texture> {
     const m = new Map<string, Texture>();
     const loader = new TextureLoader();
     for (const [id, url] of urls) {
       if (url === 'missing') continue;
-      // Rendered on demand (ADR-121): draw again once the picture has arrived.
-      const t = loader.load(url, () => invalidate());
-      t.wrapS = t.wrapT = repeat ? RepeatWrapping : ClampToEdgeWrapping;
-      t.colorSpace = SRGBColorSpace;
-      t.anisotropy = 4;
+      const key = `${repeat}|${id}|${url}`;
+      let t = this.all.get(key);
+      if (!t) {
+        // Rendered on demand (ADR-121): draw again once the picture has arrived.
+        t = loader.load(url, () => invalidate());
+        t.wrapS = t.wrapT = repeat ? RepeatWrapping : ClampToEdgeWrapping;
+        t.colorSpace = SRGBColorSpace;
+        t.anisotropy = 4;
+        this.all.set(key, t);
+      }
       m.set(id, t);
     }
     return m;
-  }, [urls, repeat]);
-  useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
-  return textures;
+  }
+  /** Disposes the textures no longer used. */
+  keep(used: Map<string, Texture>) {
+    const still = new Set(used.values());
+    for (const [key, t] of this.all)
+      if (!still.has(t)) {
+        t.dispose();
+        this.all.delete(key);
+      }
+  }
+  /** Frees the GPU memory; the entries stay, so a remount (StrictMode) uploads the same textures again. */
+  disposeAll() {
+    this.all.forEach((t) => t.dispose());
+  }
 }

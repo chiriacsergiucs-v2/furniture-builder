@@ -1111,6 +1111,15 @@ export function WallNote() {
   const wall = useDesign((s) => s.roomWall);
   const room = useDesign((s) => s.project?.room);
   const live = useWallLive();
+  const notice = useDesign((s) => s.notice);
+  // Why the drag is refused here, or why the released one was.
+  const why = live ? live.why : notice;
+  if (why)
+    return (
+      <span className="plan-drag-note three-drag-note locked" role="status">
+        {why}
+      </span>
+    );
   if (!room || wall === null || wall >= room.outline.length)
     return (
       <span className="plan-drag-note three-drag-note" role="status">

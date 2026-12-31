@@ -36,7 +36,9 @@ const MODEL = [
   'materials',
 ].map((m) => `packages/core/src/${m}.ts`);
 const CORE_PACKAGE = /^(react|react-dom|three|dexie|zustand)(\/|$)|^@react-three\/|^@supabase\//;
-const APP = /^src\/(store|ui|persist|viewer|online|android)(\/|$)/;
+// The targets eslint.config.js forbids: for core the whole app, for the apps under `apps/` all of it but `apps/`.
+const CORE_FORBIDDEN = /^(src|apps|tests|tools)(\/|$)/;
+const NATIVE_FORBIDDEN = /^(src|tests|tools)(\/|$)/;
 const MODEL_UP =
   /^packages\/core\/src\/(project\w*|room|design)$|^packages\/core\/src\/(catalog|nesting|wizard|sellers)(\/|$)|^@furniture-builder\/(nesting(\/|$)|i18n\/print$)/;
 // ADR-279: a workspace package is reached by its name and exports, never by its files.
@@ -55,7 +57,7 @@ function violation(file: string, spec: string): string | null {
   if (RAW.test(spec) && !RAW_ALLOWED.test(file)) return '?raw outside the data loaders';
   if (file.startsWith('packages/core/src/')) {
     if (bare && CORE_PACKAGE.test(spec)) return 'core imports a framework package';
-    if (APP.test(target)) return 'core imports an app layer';
+    if (CORE_FORBIDDEN.test(target)) return 'core imports the app';
     if (MODEL.includes(file) && MODEL_UP.test(target)) {
       if (!(file === 'packages/core/src/desk.ts' && target === 'packages/core/src/design'))
         return 'model imports upward';
@@ -64,6 +66,9 @@ function violation(file: string, spec: string): string | null {
   const ownCore = file.startsWith('packages/core/src/') && target.startsWith('packages/core/src/');
   if (DEEP.test(spec) || (target.startsWith('packages/') && !ownCore))
     return 'deep import into a workspace package';
+  // ADR-326: the native app reaches shared code only through the workspace packages.
+  if (file.startsWith('apps/') && NATIVE_FORBIDDEN.test(target))
+    return 'native app imports the web app, tests or tools';
   // ADR-230: the viewer imports nothing from src/ui (no allowance).
   if (file.startsWith('src/viewer/') && /^src\/ui(\/|$)/.test(target)) return 'viewer imports ui';
   if (
@@ -81,7 +86,7 @@ function violation(file: string, spec: string): string | null {
 const SOURCES = sourceTexts(ROOT);
 
 describe('layer boundaries (ADR-219)', () => {
-  it('no module in src/ or packages/core/src/ imports across a layer boundary', () => {
+  it('no module in src/, packages/core/src/ or apps/ imports across a layer boundary', () => {
     const hits = SOURCES.flatMap(({ file, text }) =>
       specifiers(text).flatMap((s) => {
         const why = violation(file, s);
@@ -164,6 +169,12 @@ describe('layer boundaries (ADR-219)', () => {
     expect(violation('src/ui/a.tsx', './x.md?raw')).not.toBeNull();
     expect(violation('packages/core/src/sellers/index.ts', './regency.json?raw')).toBeNull();
     expect(GLOB.test("const f = import.meta.glob('./*.json');")).toBe(true);
+    for (const spec of ['../../../apps/mobile/src/x', '../../../tests/x', '../../../tools/x'])
+      expect(violation('packages/core/src/a.ts', spec)).not.toBeNull();
+    for (const spec of ['../../../src/store/a', '../../../tests/x', '../../../tools/x'])
+      expect(violation('apps/mobile/src/a.ts', spec)).not.toBeNull();
+    expect(violation('apps/mobile/src/a.ts', './b')).toBeNull();
+    expect(violation('apps/mobile/src/a.ts', '@furniture-builder/core/types')).toBeNull();
     expect(violation('src/ui/a.tsx', 'react')).toBeNull();
     expect(violation('packages/core/src/a.ts', './types')).toBeNull();
   });

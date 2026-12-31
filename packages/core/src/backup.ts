@@ -215,6 +215,20 @@ function tooLarge(doc: unknown): string[] {
 }
 
 /**
+ * Problems of the document inside a Recently deleted row (ADR-305): it goes back into the saved work as it is, so it
+ * must pass the size limits and its validator, under the id the row names.
+ */
+function deletedDocProblems(row: Record<string, unknown>): string[] {
+  const inner = isObj(row.row) ? row.row : {};
+  const doc = repairTwoFaced(row.table === 'designs' ? inner.design : inner.project);
+  const large = tooLarge(doc);
+  if (large.length) return large;
+  const bad = [t('not a valid recently deleted item')];
+  if (!isObj(doc) || doc.id !== row.id) return bad;
+  return (row.table === 'designs' ? validateDesign(doc) : validateProject(doc)).length ? bad : [];
+}
+
+/**
  * Problems of a stored row read from a backup, against its table's shape (G-542). Empty = it may be restored. The
  * retired research tables have no shape in the code (nothing reads them), so only their key is checked.
  */
@@ -297,6 +311,8 @@ interface Existing {
   keys: Partial<Record<BackupTable, Set<string>>>;
   /** Every id stored for designs, projects and templates, unreadable rows included (never overwritten, ADR-012). */
   ids?: Partial<Record<'designs' | 'projects' | 'templates', Set<string>>>;
+  /** The phone keeps a Recently deleted row with a broken document for its own next backup, without showing it. */
+  keepBrokenDeleted?: boolean;
 }
 
 /** An item's content without its id and save time: a restored copy of it counts as the same item. */
@@ -399,7 +415,9 @@ export function planRestore(files: BackupFile[], existing: Existing): RestorePla
       });
       continue;
     }
-    const errs = rowProblems(table, value);
+    let errs = rowProblems(table, value);
+    if (!errs.length && table === 'recentlyDeleted' && !existing.keepBrokenDeleted)
+      errs = deletedDocProblems(value);
     if (errs.length) {
       plan.skipped.push({ path: f.path, reason: errs.slice(0, 2).join('; ') });
       continue;

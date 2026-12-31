@@ -478,3 +478,71 @@ describe('device-only notice and backup reminder (ADR-140, ADR-141)', () => {
     expect(daysSince(ago(31), now)).toBe(31);
   });
 });
+
+describe('a Recently deleted row with a bad document (ADR-305)', () => {
+  const none = { designs: [], projects: [], templates: [], keys: {} };
+  const d = design(0);
+  const row = (id: string, doc: unknown) => ({
+    key: `designs:${id}`,
+    table: 'designs',
+    id,
+    name: 'x',
+    deletedAt: '2026-12-01T00:00:00Z',
+    row: { id, name: 'x', updatedAt: '2026', design: doc },
+  });
+  const files = planBackup({
+    recentlyDeleted: [
+      row(d.id, d),
+      row('broken', { schemaVersion: 99, id: 'broken' }),
+      row('mismatch', d),
+      row('empty', undefined),
+    ],
+  });
+  const ids = (p: ReturnType<typeof planRestore>) =>
+    p.actions.map((a) => (a.table === 'recentlyDeleted' ? a.row.id : a.table)).sort();
+
+  it('is left out and named by the web restore', () => {
+    const p = planRestore(files, none);
+    expect(ids(p)).toEqual([d.id]);
+    expect(p.skipped.map((s) => s.path).sort()).toEqual(
+      files
+        .map((f) => f.path)
+        .filter((x) => !x.includes(d.id))
+        .sort(),
+    );
+  });
+
+  it('is kept when the caller keeps broken deleted rows (the phone)', () => {
+    const p = planRestore(files, { ...none, keepBrokenDeleted: true });
+    expect(ids(p)).toEqual([d.id, 'broken', 'empty', 'mismatch'].sort());
+    expect(p.skipped).toEqual([]);
+  });
+});
+
+describe('the .zip download leaves out another account’s items (ADR-142)', () => {
+  it('drops hidden designs, templates and deleted rows, and keeps them on the device', async () => {
+    await Promise.all(db.tables.map((table) => table.clear()));
+    const [mine, theirs, mineGone, theirsGone] = [0, 1, 2, 3].map((i) => design(i));
+    for (const d of [mine, theirs, mineGone, theirsGone]) await saveDesign(d);
+    await moveToRecentlyDeleted('designs', mineGone.id);
+    await moveToRecentlyDeleted('designs', theirsGone.id);
+    for (const id of ['tpl-mine', 'tpl-theirs'])
+      await db.templates.put({ id, updatedAt: '2026', template: {} } as never);
+    const names = async (hidden?: Set<string>) =>
+      unzipStore(new Uint8Array(await (await backupZip(hidden)).blob.arrayBuffer())).names;
+    const all = await names();
+    const left = await names(
+      new Set([`designs:${theirs.id}`, `designs:${theirsGone.id}`, 'templates:tpl-theirs']),
+    );
+    expect(all.filter((n) => !left.includes(n)).sort()).toEqual(
+      [
+        `designs/${theirs.id}.json`,
+        `recentlyDeleted/designs_${theirsGone.id}.json`,
+        'templates/tpl-theirs.json',
+      ].sort(),
+    );
+    expect(left).toContain(`designs/${mine.id}.json`);
+    expect(await db.designs.count()).toBe(2);
+    expect(await db.templates.count()).toBe(2);
+  });
+});

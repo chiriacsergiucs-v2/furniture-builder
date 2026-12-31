@@ -20,7 +20,7 @@
  src/persist  Dexie `furniture-builder` v13 (db.ts `version(…)` calls): designs, projects, templates, ... (autosave, library, import/export)
 ```
 
-Boundaries: `packages/core/src` imports nothing from React, three or Dexie (ADR-013). `src/shared` (`download.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`) holds code that `src/ui` and `src/viewer` both import and imports nothing from the app (ADR-219). Views never generate geometry
+Boundaries: `packages/core/src` imports nothing from React, three or Dexie (ADR-013). `src/shared` (`download.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`) holds code that `src/ui`, `src/viewer`, `src/store`, `src/persist` and `src/online` import; it imports nothing from the app (ADR-219). Views never generate geometry
 (ADR-004). The viewer never edits a design (ADR-014); it only places project pieces with Move and Turn (ADR-093, `src/viewer/pieceDrag.ts` → `packages/core/src/drag3d.ts`). Checks in `build.ts` do not trust generators (ADR-008).
 Network (ADR-126, replacing ADR-002's rule): the offline core makes no request; online features live in `src/online`,
 are imported only dynamically after the user opts in, and contact only `onlineOrigins()` (`tests/network-boundary.test.ts`).

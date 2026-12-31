@@ -911,15 +911,22 @@ function PieceMenu({
             <Icon name="pencil" className="sm" />
             {t('Rename…')}
           </button>
-          <button type="button" onClick={pick(() => setDialog('replace'))}>
-            <Icon name="catalog" className="sm" />
-            {t('Replace…')}
-          </button>
+          {/* A set copy follows its set-1 piece, so a replacement here would be undone (ADR-167). */}
+          {item.set ? (
+            <p className="hint">
+              {t('A copy of the set-1 piece: replace or update that piece instead.')}
+            </p>
+          ) : (
+            <button type="button" onClick={pick(() => setDialog('replace'))}>
+              <Icon name="catalog" className="sm" />
+              {t('Replace…')}
+            </button>
+          )}
           <button type="button" onClick={pick(() => setDialog('save'))}>
             <Icon name="catalog" className="sm" />
             {t('Save to catalog')}
           </button>
-          {onUpdate && (
+          {onUpdate && !item.set && (
             <button type="button" onClick={pick(onUpdate)}>
               <Icon name="refresh" className="sm" />
               {t('Update from saved piece')}

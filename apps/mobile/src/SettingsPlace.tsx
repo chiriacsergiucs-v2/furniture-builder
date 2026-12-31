@@ -115,7 +115,10 @@ export function PieceSettings({ design, update }: Pick<PlaceProps, 'design' | 'u
         <>
           <Line>
             {t('To choose from a datasheet: {list}.', {
-              list: tr(design.catalog.hardwareToChoose),
+              list: design.catalog.hardwareToChoose
+                .split('\n')
+                .map((x) => tr(x))
+                .join('; '),
             })}
           </Line>
           <Button label={t('Chosen')} onPress={() => apply(hardwareChosen(design))} />

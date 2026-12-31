@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { t } from '@furniture-builder/i18n';
+import { onColour } from '@furniture-builder/core/contrast';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 import { createListeners } from './deviceValue';
 
@@ -85,6 +86,10 @@ export function parseThemeColours(raw: string | null): { values: ColourValues; i
   return { values, ignored };
 }
 
+/** Text on a changed primary colour: white or black, so a pale one stays readable. */
+const onPrimary = (name: string, colour: string) =>
+  name === '--primary' ? [`--on-primary: ${onColour(colour)};`] : [];
+
 /** The CSS rules for the saved colours; empty when nothing is saved. */
 export function themeColourCss(values: ColourValues): string {
   const decl = (set: ColourSet, withDefaults: boolean) =>
@@ -94,11 +99,15 @@ export function themeColourCss(values: ColourValues): string {
         // The dark set must restate a light override it does not define itself (`--accent` lives only in `:root`).
         const light = values.light[c.name];
         return withDefaults && light !== undefined
-          ? [`${c.name}: ${c.dark};`, `${c.hover}: ${c.darkHover};`]
+          ? [`${c.name}: ${c.dark};`, `${c.hover}: ${c.darkHover};`, ...onPrimary(c.name, c.dark)]
           : [];
       }
       const mix = set === 'light' ? 'black' : 'white';
-      return [`${c.name}: ${v};`, `${c.hover}: color-mix(in srgb, ${v} 85%, ${mix});`];
+      return [
+        `${c.name}: ${v};`,
+        `${c.hover}: color-mix(in srgb, ${v} 85%, ${mix});`,
+        ...onPrimary(c.name, v),
+      ];
     }).join(' ');
   const light = decl('light', false);
   const dark = decl('dark', true);

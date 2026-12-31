@@ -412,7 +412,12 @@ export function PieceInfo() {
         <p className="alert warning">
           <Icon name="alert-triangle" className="sm" />
           <span>
-            {t('To choose from a datasheet: {list}.', { list: tr(catalog.hardwareToChoose) })}
+            {t('To choose from a datasheet: {list}.', {
+              list: catalog.hardwareToChoose
+                .split('\n')
+                .map((x) => tr(x))
+                .join('; '),
+            })}
           </span>
           <button
             type="button"

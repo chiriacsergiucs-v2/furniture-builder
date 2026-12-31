@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { duplicateItem } from '@furniture-builder/core/arrange';
+import { buildModel } from '@furniture-builder/core/build';
 import { templates } from '@furniture-builder/core/design';
 import { mergeCandidates, mergeItems } from '@furniture-builder/core/merge';
 import {
@@ -94,6 +95,33 @@ describe('merge keeps what names the two pieces (audit P1-02, P1-37, P1-38)', ()
     p.items[0].design.partMaterials = { [`${prod}/side/0`]: board };
     const merged = merge(p).project.items[0].design;
     expect(merged.partMaterials).toEqual({ [`${merged.product.id}/side/0`]: board });
+  });
+});
+
+describe('merge and set copies, datasheet hardware (ADR-167, ADR-243)', () => {
+  it('refuses a set copy on either side and leaves the project as it was', () => {
+    for (const copy of [0, 1]) {
+      const p = twins();
+      p.items[copy].set = { id: 'set-2', of: p.items[1 - copy].id };
+      const res = merge(p);
+      expect(res.mergedId).toBeNull();
+      expect(res.issues).toContain('One of them is a set copy; merge the set-1 piece instead.');
+      expect(res.project).toBe(p);
+    }
+  });
+
+  it('keeps what is still to be chosen for both pieces, each line once', () => {
+    const p = twins();
+    p.items[0].design.catalog = { hardwareToChoose: 'Lift fitting' };
+    p.items[1].design.catalog = { hardwareToChoose: 'Corner fitting' };
+    const merged = merge(p).project.items[0].design;
+    expect(merged.catalog?.hardwareToChoose).toBe('Lift fitting\nCorner fitting');
+    const said = buildModel(merged).diagnostics.filter((d) => d.code === 'hardware-to-choose');
+    expect(said).toHaveLength(1);
+    expect(said[0].message).toContain('Lift fitting; Corner fitting');
+
+    p.items[1].design.catalog = { hardwareToChoose: 'Lift fitting' };
+    expect(merge(p).project.items[0].design.catalog?.hardwareToChoose).toBe('Lift fitting');
   });
 });
 

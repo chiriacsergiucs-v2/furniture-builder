@@ -2,18 +2,20 @@
 
 Moved from `CLAUDE.md`. Section names in _italics_ are headings there or in the pages of [the wiki index](INDEX.md).
 
-- `src/core` — pure TypeScript model: geometry, generators, checks, cut list, the cut-list bridge to nesting
-  (`core/nesting`), projects, Romanian output, Fusion export, the design document. Imports nothing from React,
-  three or Dexie.
+- `packages/core/src` (`@furniture-builder/core`, ADR-326) — pure TypeScript model: geometry, generators, checks, cut
+  list, the cut-list bridge to nesting (`nesting/`), projects, Romanian output, Fusion export, the design document.
+  Imports nothing from React, three or Dexie; shared by the web and the native app.
+- `apps/mobile` — the native app (ADR-326), built with Expo; it reaches shared code only through the workspace packages
+  and makes no request
 - `packages/<name>` — workspace packages `@furniture-builder/<name>` (ADR-279): private, consumed as TypeScript
   source through their `exports`, each with its own `tests/`, `test` and `typecheck` scripts. A package imports
   only its own files and the packages its `package.json` declares; nobody imports a package's files
-  (`tests/core-boundary.test.ts`, `pnpm lint`). Today: `android-bridge`, `i18n` (the bottom package: `t`, `tr`, `pt` and the text tables, ADR-280) and `nesting` (the sheet
+  (`tests/core-boundary.test.ts`, `pnpm lint`). Today: `android-bridge`, `core`, `i18n` (the bottom package: `t`, `tr`, `pt` and the text tables, ADR-280) and `nesting` (the sheet
   placer, validator and worker).
 - `src/store` — Zustand store: design, derived model, selection, undo/redo
 - `src/persist` — IndexedDB (Dexie) storage
 - `src/ui` — React UI; `src/viewer` — lazy three.js preview
-- `src/shared` — code both `src/ui` and `src/viewer` import (`download.ts`, `drawingZoom.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`); imports nothing from the app (ADR-219)
+- `src/shared` — code more than one app layer imports (`download.ts`, `planDrag.ts`, `platform.ts`, `renderSupport.ts`, `scroll.ts`); imports nothing from the app (ADR-219)
 - `src/android` — the Android app's touch and device layer, loaded only by `vite build --mode android` (ADR-322);
   `android/` — its Gradle project; `packages/android-bridge` — the only code that knows Capacitor. How to build and check:
   `docs/android/README.md`
@@ -37,6 +39,9 @@ Moved from `CLAUDE.md`. Section names in _italics_ are headings there or in the 
   and the health loops `health-bugs`, `health-security`, `health-deps`, `health-cleanup`, `health-reuse` (shared loop in
   `health-bugs/loop.md`; see _Orchestration_)
   `ledger-check` compares merged pull requests with the ledger and reports only discrepancies.
+  Also `break-ui`, `composition-patterns`, `emil-design-eng`, `expo-animation`, `expo-design-system`,
+  `expo-native-ui`, `fixing-motion-performance`, `improve-animations`, `kb-mobile-accessibility`, `mobile-native`,
+  `react-native-skills`, `supabase`, `supabase-postgres-best-practices` and `web-design-guidelines`.
 - `.claude/agents/` — subagents from the MIT-licensed `maslennikov-ig/claude-code-orchestrator-kit`, by area (health,
   testing, development, database, documentation, infrastructure, meta, research), and `ecc/` — 14 `ecc-*` agents adapted from
   the MIT-licensed `affaan-m/everything-claude-code` (user 2026-11-26, N383), and `reps/` — 15 agents copied from
@@ -47,5 +52,6 @@ Moved from `CLAUDE.md`. Section names in _italics_ are headings there or in the 
   are set (audit A-DOC-8, A-DOC-9, 2026-12-26).
   `android.yml` builds and checks the Android app on a pull request or a push to `main` that touches it, or by hand; it
   publishes nothing.
+  `native.yml` builds the native app and runs it on an emulator, only by hand (ADR-326); it publishes nothing.
   `seller-pictures.yml` and `seller-prices.yml` run by hand and push a branch with a pull request (audit 2026-12-24,
   A24-060: the three were not listed).

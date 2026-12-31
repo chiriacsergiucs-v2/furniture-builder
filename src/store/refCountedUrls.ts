@@ -39,5 +39,15 @@ export function refCountedUrls<U extends string, A extends unknown[]>(
     if (e.url && e.url !== 'missing') URL.revokeObjectURL(e.url);
   }
 
-  return { acquire, release };
+  /**
+   * One more reference to each key already cached, without loading; returns the matching release. Keeps the URLs a
+   * view still shows alive while it loads the next set.
+   */
+  function hold(keys: Iterable<string>): () => void {
+    const held = [...keys].filter((k) => cache.has(k));
+    held.forEach((k) => cache.get(k)!.refs++);
+    return () => held.forEach(release);
+  }
+
+  return { acquire, release, hold };
 }

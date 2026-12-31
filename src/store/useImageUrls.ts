@@ -10,7 +10,7 @@ import { refCountedUrls } from './refCountedUrls';
 /** 'missing': no readable picture with that id on this device. */
 export type ImageUrl = string | 'missing';
 
-const { acquire, release } = refCountedUrls((id: string): Promise<ImageUrl> =>
+const { acquire, release, hold } = refCountedUrls((id: string): Promise<ImageUrl> =>
   loadImage(id).then(
     (row) => (row ? URL.createObjectURL(new Blob([row.bytes], { type: row.type })) : 'missing'),
     () => 'missing' as const,
@@ -22,22 +22,21 @@ const { acquire, release } = refCountedUrls((id: string): Promise<ImageUrl> =>
  * `ids` should be a stable, sorted key (joined with ',') so the effect runs only when the set changes.
  */
 export function useImageUrls(key: string): Map<string, ImageUrl> {
-  const [urls, setUrls] = useState<{ key: string; map: Map<string, ImageUrl> }>({
-    key: '',
-    map: new Map(),
-  });
+  const [urls, setUrls] = useState<Map<string, ImageUrl>>(EMPTY);
   useEffect(() => {
     const ids = key ? key.split(',') : [];
     let live = true;
     Promise.all(ids.map((id) => acquire(id, id).then((u) => [id, u] as const))).then((pairs) => {
-      if (live) setUrls({ key, map: new Map(pairs) });
+      if (live) setUrls(new Map(pairs));
     });
     return () => {
       live = false;
       ids.forEach(release);
     };
   }, [key]);
-  return urls.key === key ? urls.map : EMPTY;
+  // The previous set stays, with its URLs, until the new one has loaded.
+  useEffect(() => hold(urls.keys()), [urls]);
+  return urls;
 }
 const EMPTY = new Map<string, ImageUrl>();
 

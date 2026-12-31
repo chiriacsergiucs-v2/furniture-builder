@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isHttpsOrigin } from '@furniture-builder/core/origin';
@@ -12,11 +12,18 @@ import { appSources, files } from './helpers/sourceFiles';
 const SRC = new URL('../src', import.meta.url).pathname;
 const CORE = new URL('../packages/core/src', import.meta.url).pathname;
 const ROOT = new URL('..', import.meta.url).pathname;
-const outside = [...files(SRC), ...files(CORE), ...appSources(ROOT).flatMap(files)].filter(
-  (f) => !relative(SRC, f).startsWith('online/'),
-);
+const PACKAGES = ['i18n', 'nesting', 'android-bridge']
+  .map((n) => `${ROOT}packages/${n}/src`)
+  .filter((d) => existsSync(d));
+const outside = [
+  ...files(SRC),
+  ...files(CORE),
+  ...PACKAGES.flatMap(files),
+  ...appSources(ROOT).flatMap(files),
+].filter((f) => !relative(SRC, f).startsWith('online/'));
 const REQUEST = /\bfetch\s*\(|XMLHttpRequest|new\s+WebSocket|sendBeacon|EventSource/;
-const STATIC_ONLINE = /^\s*(import|export)\s[^;]*?from\s+['"][^'"]*\/online\//m;
+// `import … from`, `export … from` and the side-effect `import '…'`; not `import(…)`.
+const STATIC_ONLINE = /^\s*(?:(?:import|export)\s[^;]*?from\s+|import\s*)['"][^'"]*\/online\//m;
 
 // ADR-233: remote loads that are not a fetch. Matched on the source with comments stripped, so a URL in a comment
 // is not a hit. A remote picture is only a hit with an http(s) literal: a `new Image()` fed a local blob or data URL
@@ -56,7 +63,9 @@ describe('network boundary (ADR-126)', () => {
     expect(REQUEST.test('await fetch(url)')).toBe(true);
     expect(REQUEST.test('navigator.sendBeacon(u, d)')).toBe(true);
     expect(STATIC_ONLINE.test("import { x } from '../online/session';")).toBe(true);
+    expect(STATIC_ONLINE.test("import '../online/session';")).toBe(true);
     expect(STATIC_ONLINE.test("const m = await import('../online/session');")).toBe(false);
+    expect(STATIC_ONLINE.test("import('../online/session');")).toBe(false);
   });
 
   it('no module outside src/online loads a remote picture, script or the backend library (ADR-233)', () => {

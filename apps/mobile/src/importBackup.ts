@@ -220,6 +220,7 @@ export function planImport(
     templates,
     keys,
     ids: { designs: existing.ids, projects: keys.projects, templates: keys.templates },
+    keepBrokenDeleted: true,
   });
   const skipped = [...refused, ...plan.skipped];
   skipped.push(
