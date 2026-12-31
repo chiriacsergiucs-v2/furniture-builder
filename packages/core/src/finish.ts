@@ -353,6 +353,27 @@ export const runRoleOf = (rp: RunPart): RunRole =>
         : 'run-trim';
 const isRunRole = (r: string): r is RunRole => (RUN_ROLES as string[]).includes(r);
 
+/** The names of the part roles as the Material control lists them. */
+export const ROLE_LABEL: Record<MaterialRole, () => string> = {
+  front: () => t('Fronts@@role'),
+  body: () => t('Carcass@@role'),
+  top: () => t('Top@@role'),
+  bottom: () => t('Bottom@@role'),
+  side: () => t('Sides'),
+  shelf: () => t('Shelves@@role'),
+  divider: () => t('Dividers@@role'),
+  back: () => t('Back@@role'),
+  'drawer-box': () => t('Drawer boxes'),
+  'drawer-bottom': () => t('Drawer bottoms'),
+  worktop: () => t('Worktop@@role'),
+};
+export const RUN_LABEL: Record<RunRole, () => string> = {
+  'run-worktop': () => t('Run worktop'),
+  'run-filler': () => t('Fillers and covers'),
+  'run-plinth': () => t('Run plinth'),
+  'run-trim': () => t('Trims@@role'),
+};
+
 /** The run parts made from any of these items (a run part reached by one of its items, ADR-188). */
 export const runPartsOf = (project: Project, ids: ReadonlySet<string>): RunPart[] =>
   (project.runParts ?? []).filter((rp) => rp.from?.some((x) => ids.has(x)));

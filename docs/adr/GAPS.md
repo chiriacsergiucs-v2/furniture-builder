@@ -1733,8 +1733,8 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 ### G-786: After a reload while signed out, another account's items are shown, listed and exported
 
 - Status: Open
-- Origin: 2026-12-30 security review of PR 579
-- Missing: built with N687, not yet on main: a signed-out start hides linked items from lists and the .zip download. Their pictures, and the folder backup, are still not filtered
+- Origin: 2026-12-30 security review of PR 579; rest after N687 (#584, merged)
+- Missing: on main (N687): a signed-out start hides linked items from lists and the .zip download; their pictures leave the .zip too (N689). The folder backup still holds them
 - Request: Fix the sweep's Must bugs
 - Questions: Should a signed-out device hide items linked to any account, as right after sign-out?
 - Suggested pick: open
@@ -1767,3 +1767,27 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low
 - Necessity: Low
+
+### G-789: A wall can be moved through the opposite wall
+
+- Status: Open
+- Origin: test writer, N689
+- Missing: moveWall (packages/core/src/roomEdit.ts) accepts a wall moved past the opposite wall: a 3000x2000 room with wall 0 moved 4000 commits a mirrored outline
+- Request: Not a quote: found while testing
+- Questions: Refuse the move with a reason, or allow the flipped room?
+- Suggested pick: Refuse with a reason
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-790: Project settle chain is written three times
+
+- Status: Open
+- Origin: cleanup-sweep, N689
+- Missing: the project settle chain (prune joints and edges, refresh run parts, resolve placements) is written three times: designStore passProject, apps/mobile projectEdit commit and projectView settle
+- Request: Not a quote: found by cleanup-sweep
+- Questions: One core function for the chain?
+- Suggested pick: Yes, keeping settle's skip of linked copies and locks
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low-medium

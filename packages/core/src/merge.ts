@@ -5,7 +5,7 @@
  * the same; otherwise the merge is refused with the reasons, never guessed.
  */
 import { t as tx } from '@furniture-builder/i18n';
-import { fr, mm, newId, SCHEMA_VERSION } from './design';
+import { fr, HARDWARE_TO_CHOOSE_MAX, mm, newId, SCHEMA_VERSION } from './design';
 import {
   carryDesign,
   carryItem,
@@ -85,6 +85,12 @@ function samePlacement(a?: Placement, b?: Placement): boolean {
   return true;
 }
 
+/** What is still to be chosen from a datasheet, of either piece; one line per note (the check translates each). */
+const joinedToChoose = (l: ProjectItem, r: ProjectItem): string =>
+  [...new Set([l, r].flatMap((i) => i.design.catalog?.hardwareToChoose?.split('\n') ?? []))].join(
+    '\n',
+  );
+
 /** Why `l` (on the left) and `r` (on its right, touching) cannot be merged. Empty = they can. */
 function issuesOf(project: Project, l: ProjectItem, r: ProjectItem, lb: Box, rb: Box): string[] {
   const out: string[] = [];
@@ -142,6 +148,14 @@ function issuesOf(project: Project, l: ProjectItem, r: ProjectItem, lb: Box, rb:
     JSON.stringify(l.design.settings) !== JSON.stringify(r.design.settings ?? l.design.settings)
   )
     out.push(tx('Their check settings differ.'));
+  // A longer note would make the project invalid; it is never cut short.
+  if (joinedToChoose(l, r).length > HARDWARE_TO_CHOOSE_MAX)
+    out.push(
+      tx(
+        'Together their hardware-to-choose notes are longer than {max} characters; shorten or clear one first.',
+        { max: HARDWARE_TO_CHOOSE_MAX },
+      ),
+    );
   const ids = rightSpaceIds(l.design, r.design);
   out.push(
     ...new Set([
@@ -209,10 +223,7 @@ export function mergeItems(
     ...l.design.materials,
     ...r.design.materials.filter((m) => !known.has(m.id)),
   ].map((m) => structuredClone(m));
-  // What is still to be chosen from a datasheet, of either piece; one line per note (the check translates each).
-  const toChoose = [
-    ...new Set([l, r].flatMap((i) => i.design.catalog?.hardwareToChoose?.split('\n') ?? [])),
-  ];
+  const toChoose = joinedToChoose(l, r);
   const now = new Date().toISOString();
   const productId = newId();
   const ids = rightSpaceIds(l.design, r.design);
@@ -239,7 +250,7 @@ export function mergeItems(
     ...carryDesign(l.design, r.design, ids, productId).fields,
     ...(l.design.cutting ? { cutting: { ...l.design.cutting } } : {}),
     ...(l.design.settings ? { settings: structuredClone(l.design.settings) } : {}),
-    ...(toChoose.length ? { catalog: { hardwareToChoose: toChoose.join('\n') } } : {}),
+    ...(toChoose ? { catalog: { hardwareToChoose: toChoose } } : {}),
   };
   const lb = placeItem(l).bounds,
     rb = placeItem(r).bounds;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { duplicateItem } from '@furniture-builder/core/arrange';
 import { buildModel } from '@furniture-builder/core/build';
-import { templates } from '@furniture-builder/core/design';
+import { HARDWARE_TO_CHOOSE_MAX, templates } from '@furniture-builder/core/design';
 import { mergeCandidates, mergeItems } from '@furniture-builder/core/merge';
 import {
   makeItem,
@@ -122,6 +122,35 @@ describe('merge and set copies, datasheet hardware (ADR-167, ADR-243)', () => {
 
     p.items[1].design.catalog = { hardwareToChoose: 'Lift fitting' };
     expect(merge(p).project.items[0].design.catalog?.hardwareToChoose).toBe('Lift fitting');
+  });
+});
+
+describe('merge and the hardware-to-choose limit', () => {
+  const notes = (left: number, right: number) => {
+    const p = twins();
+    p.items[0].design.catalog = { hardwareToChoose: 'a'.repeat(left) };
+    p.items[1].design.catalog = { hardwareToChoose: 'b'.repeat(right) };
+    return p;
+  };
+
+  it('merges at the limit, the line break included, into a project that validates', () => {
+    const res = merge(notes(150, HARDWARE_TO_CHOOSE_MAX - 151));
+    expect(res.issues).toEqual([]);
+    expect(res.project.items[0].design.catalog?.hardwareToChoose).toHaveLength(
+      HARDWARE_TO_CHOOSE_MAX,
+    );
+    expect(validateProject(res.project)).toEqual([]);
+  });
+
+  it('refuses one character over and leaves the project as it was', () => {
+    const p = notes(150, HARDWARE_TO_CHOOSE_MAX - 150);
+    expect(validateProject(p)).toEqual([]);
+    const res = merge(p);
+    expect(res.mergedId).toBeNull();
+    expect(res.project).toBe(p);
+    expect(res.issues).toEqual([
+      'Together their hardware-to-choose notes are longer than 300 characters; shorten or clear one first.',
+    ]);
   });
 });
 

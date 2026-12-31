@@ -3,16 +3,21 @@
 import { buildModel } from '@furniture-builder/core/build';
 import {
   catalogFamilies,
-  functionLabel,
-  FUNCTIONS,
   insertable,
   insertVariant,
   type CatalogVariant,
-  ROOM_LABEL,
-  ROOMS,
   type FunctionGroup,
   type Room,
 } from '@furniture-builder/core/catalog';
+import {
+  finderFamilies,
+  groupFamilies,
+  matches,
+  NO_FILTER,
+  type FinderFilter,
+  type Group,
+  type Grouping,
+} from '@furniture-builder/core/catalog/finder';
 import {
   shadowOf,
   templateFromDesign,
@@ -21,76 +26,17 @@ import {
   type LocalTemplate,
   type ViewFamily,
 } from '@furniture-builder/core/catalog/local';
-import { VARIANT_RO } from '@furniture-builder/core/catalog/ro';
 import { newId } from '@furniture-builder/core/design';
 import { snapshotSvg } from '@furniture-builder/core/snapshot';
 import type { Design } from '@furniture-builder/core/types';
-import { t, tr } from '@furniture-builder/i18n';
+import { t } from '@furniture-builder/i18n';
 
-/** An item matches when its family or item name, Romanian name or an alias holds the text (as the web app). */
-export const matches = (f: ViewFamily, v: CatalogVariant, q: string) =>
-  !q ||
-  [
-    f.name,
-    f.nameRo,
-    ...f.aliases,
-    v.name,
-    VARIANT_RO[v.id] ?? '',
-    tr(f.name),
-    tr(v.name),
-    ...f.aliases.map((a) => tr(a)),
-  ].some((s) => s.toLowerCase().includes(q));
+export { groupFamilies, matches, NO_FILTER, type Group, type Grouping };
+export type Filter = FinderFilter;
 
-export interface Filter {
-  q: string;
-  /** '' = every room; 'other' also keeps families with no room. */
-  room: Room | '';
-  fn: FunctionGroup | '';
-  /** Only families with an item that opens right away. */
-  ready: boolean;
-}
-
-export const NO_FILTER: Filter = { q: '', room: '', fn: '', ready: false };
-
-export function filterFamilies(families: ViewFamily[], f: Filter): ViewFamily[] {
-  const q = f.q.trim().toLowerCase();
-  return families.filter(
-    (x) =>
-      (!f.room || x.rooms.includes(f.room) || (f.room === 'other' && !x.rooms.length)) &&
-      (!f.fn || x.function === f.fn) &&
-      x.variants.some((v) => matches(x, v, q) && (!f.ready || insertable(v))),
-  );
-}
-
-export type Grouping = 'room' | 'type';
-
-export interface Group {
-  key: string;
-  label: string;
-  items: { family: ViewFamily; also?: boolean }[];
-}
-
-/** By room a family is listed under every room it carries, its own rooms' families first; by type once (web). */
-export function groupFamilies(families: ViewFamily[], by: Grouping): Group[] {
-  if (by === 'type')
-    return FUNCTIONS.map((fn) => ({
-      key: fn,
-      label: functionLabel(fn),
-      items: families.filter((f) => f.function === fn).map((family) => ({ family })),
-    })).filter((g) => g.items.length);
-  const groups: Group[] = ROOMS.map((r) => ({
-    key: r,
-    label: tr(ROOM_LABEL[r]),
-    items: families
-      .filter((f) => f.rooms.includes(r))
-      .map((family) => ({ family, also: family.rooms[0] !== r }))
-      .sort((a, b) => Number(a.also) - Number(b.also)),
-  }));
-  const other = families.filter((f) => !f.rooms.length);
-  if (other.length)
-    groups.find((g) => g.key === 'other')!.items.push(...other.map((family) => ({ family })));
-  return groups.filter((g) => g.items.length);
-}
+/** `finderFamilies` of the typed text. */
+export const filterFamilies = (families: ViewFamily[], f: Filter): ViewFamily[] =>
+  finderFamilies(families, { ...f, q: f.q.trim().toLowerCase() });
 
 export const highlighted = (families: ViewFamily[], query: string): ViewFamily[] => {
   const q = query.trim().toLowerCase();

@@ -80,6 +80,7 @@ import { finderFamilies, finderRooms, finderTypes, NO_FILTER } from './catalogFi
 import { writeLocal } from '../persist/localPrefs';
 import { saveFile } from '../shared/platform';
 import { leavingTemplate } from './leaveTemplate';
+import { useMenuDismiss } from './useMenuDismiss';
 /**
  * Paging (N311). The catalog was 15 000 px (desktop) to 27 000 px (phone) tall because every card was in the page. A group
  * lists its first GROUP_PAGE families and each tap adds GROUP_STEP; a flat list (saved designs, a brand's decors and
@@ -124,6 +125,7 @@ export function CatalogPage({
   designOpen?: boolean;
 }) {
   const families = useCatalog();
+  const filesMenuRef = useMenuDismiss();
   const [finder] = useCatalogFinder();
   const phone = useMediaQuery(PHONE);
   const [grouping, setGrouping] = useGrouping();
@@ -428,7 +430,7 @@ export function CatalogPage({
   );
   const filesMenu = (
     <>
-      <details className="menu catalog-files">
+      <details className="menu catalog-files" ref={filesMenuRef}>
         <summary aria-label={t('Template files')} title={t('Export or import your own templates')}>
           <Icon name="more" className="sm" />
           <span>{t('Template files')}</span>

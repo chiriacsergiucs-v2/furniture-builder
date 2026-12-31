@@ -89,9 +89,9 @@ describe.each(WIDTHS)('ADR-209 kitchen run follow-ups at %ipx (find-it)', (width
     await user.click(within(trim2).getByRole('radio', { name: 'Pelmet' }));
     await user.type(within(trim2).getByLabelText('Moulding profile'), '0,0; 20,20; 20,0; 0,20');
     await user.tab();
-    expect(
-      within(trim2).getByText('The profile crosses itself or has fewer than three points.'),
-    ).toBeTruthy();
+    expect(within(trim2).getByRole('alert').textContent).toBe(
+      'The profile crosses itself or has fewer than three points.',
+    );
 
     // The ceiling-filler path: the room has a height, so it closes the gap up to it.
     await user.click(within(trim2).getByRole('radio', { name: 'Ceiling filler' }));
@@ -146,6 +146,13 @@ describe.each(WIDTHS)('ADR-209 kitchen run follow-ups at %ipx (find-it)', (width
     const front = within(runParts).getByLabelText('From front');
     expect((left as HTMLInputElement).placeholder).toBe('centred');
     expect(within(runParts).getAllByText('Empty = centred.').length).toBe(2);
+    await user.type(left, '4000');
+    expect(
+      within(runParts)
+        .getAllByRole('alert')
+        .map((a) => a.textContent),
+    ).toContain('Whole number from 0 to 3000.');
+    await user.clear(left);
     await user.type(left, '40');
     await user.tab();
     await user.type(front, '60');

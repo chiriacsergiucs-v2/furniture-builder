@@ -31,7 +31,7 @@ import { type PlacedPiece } from './projectPlace';
 import { type ProjectModel } from './projectModel';
 import { NEAR_WALL, wallEnds, wallInward, type Pt, type Room } from './room';
 import { insideCorner } from './roomfill';
-import { DRAWER_BOX_ROLES, FRAME_ROLES, FRONT_WITH_BLIND_ROLES } from './panelRoles';
+import { DRAWER_BOX_ROLES, FRAME_ROLES, FRONT_ROLES, FRONT_WITH_BLIND_ROLES } from './panelRoles';
 import type {
   AssemblyEdit,
   Box,
@@ -223,7 +223,6 @@ onLang(() => {
 });
 
 /** Fronts that are hung and adjusted at the end (ADR-185). */
-const HUNG = new Set<PanelRole>(['door', 'drawer-front']);
 /** Hanging hardware: what a wall piece hangs on. */
 const HANGING = new Set<HardwareKind>([
   'wall-bracket',
@@ -574,7 +573,7 @@ function generatedSteps(model: FurnitureModel): AssemblyStep[] {
   const rows = model.panels.filter((p) => p.pinRows?.length);
   if (rows.length) prep.push({ kind: 'pins', count: rows.length, panelIds: rows.map((p) => p.id) });
   // Fit (ADR-185): the doors and drawer fronts hung and adjusted last.
-  const again = loose ? [] : groupParts(model.panels.filter((p) => HUNG.has(p.role)));
+  const again = loose ? [] : groupParts(model.panels.filter((p) => FRONT_ROLES.has(p.role)));
 
   const steps: AssemblyStep[] = [];
   for (const id of STEP_ORDER) {
@@ -874,7 +873,7 @@ export function stepInstruction(s: AssemblyStep, w: Words): string {
     case 'fronts': {
       const doors = s.parts.some((x) => x.role === 'door');
       const fronts = s.parts.some((x) => x.role === 'drawer-front');
-      const other = s.parts.filter((x) => !HUNG.has(x.role));
+      const other = s.parts.filter((x) => !FRONT_ROLES.has(x.role));
       const what = [
         doors
           ? has('hinge')

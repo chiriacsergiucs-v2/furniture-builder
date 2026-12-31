@@ -3,7 +3,7 @@
 import { alignItems, distributeItems, skippedText } from '@furniture-builder/core/align';
 import { addLinkedCopy, linkIdentical } from '@furniture-builder/core/linked';
 import { mirrorItem, mirrorRun } from '@furniture-builder/core/arrange';
-import { commonPanelCheck } from '@furniture-builder/core/common';
+import { withCommonPanel } from '@furniture-builder/core/common';
 import {
   alongWalls,
   carryUnits,
@@ -19,7 +19,6 @@ import {
   wallsOf,
 } from '@furniture-builder/core/connections';
 import type { ViewFamily } from '@furniture-builder/core/catalog/local';
-import { newId } from '@furniture-builder/core/design';
 import { carryGroups, withGroups } from '@furniture-builder/core/groupMove';
 import { resizeGroup, type WidthSplit } from '@furniture-builder/core/groupSize';
 import {
@@ -46,7 +45,7 @@ import {
   ungroup,
 } from '@furniture-builder/core/selection';
 import { settleDesign } from '@furniture-builder/core/settleDesign';
-import { sharedSideCheck } from '@furniture-builder/core/shared';
+import { withSharedSides } from '@furniture-builder/core/shared';
 import { resizeBlocked } from '@furniture-builder/core/sizeLock';
 import { splitItem } from '@furniture-builder/core/split';
 import type { Design } from '@furniture-builder/core/types';
@@ -176,33 +175,13 @@ export function commonPanel(
   kind: 'top' | 'bottom',
   on: boolean,
 ): Change {
-  const others = (p.common ?? []).filter(
-    (c) => c.kind !== kind || !c.itemIds.some((x) => ids.includes(x)),
-  );
-  let common = others;
-  if (on) {
-    const plan = commonPanelCheck(p, ids, kind);
-    if (plan.reason) return refuse(plan.reason);
-    // A panel linked again keeps its own band (ADR-329).
-    const band = p.common?.find((c) => !others.includes(c) && c.band)?.band;
-    common = [...others, { id: newId(), kind, itemIds: plan.ids, ...(band ? { band } : {}) }];
-  }
-  const { common: _was, ...rest } = p;
-  void _was;
-  return commit(p, common.length ? { ...rest, common } : rest);
+  const res = withCommonPanel(p, ids, kind, on);
+  return res.reason === null ? commit(p, res.project) : refuse(res.reason);
 }
 
 export function sharedSides(p: Project, ids: string[], on: boolean): Change {
-  const others = (p.sharedSides ?? []).filter((c) => !c.itemIds.some((x) => ids.includes(x)));
-  let next = others;
-  if (on) {
-    const plan = sharedSideCheck(p, ids);
-    if (plan.reason) return refuse(plan.reason);
-    next = [...others, { id: newId(), itemIds: plan.ids }];
-  }
-  const { sharedSides: _was, ...rest } = p;
-  void _was;
-  return commit(p, next.length ? { ...rest, sharedSides: next } : rest);
+  const res = withSharedSides(p, ids, on);
+  return res.reason === null ? commit(p, res.project) : refuse(res.reason);
 }
 
 export function connectPieces(p: Project, a: string, b: string, on: boolean): Change {

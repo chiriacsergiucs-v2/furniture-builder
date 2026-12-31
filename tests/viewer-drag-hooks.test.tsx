@@ -14,7 +14,7 @@ import { useDesign } from '../src/store/designStore';
 import { useHeightDrag, useHeightPreview } from '../src/viewer/heightDrag';
 import { useModelResize, useResizePreview } from '../src/viewer/modelResize';
 import { useGhost, useMoveMode, usePieceDrag } from '../src/viewer/pieceDrag';
-import { useMoveWalls, useWallDrag, useWallLive } from '../src/viewer/wallDrag';
+import { useMoveWalls, useWallDrag, useWallLive, useWallRefusal } from '../src/viewer/wallDrag';
 import {
   setPictureFit,
   useAdjustMode,
@@ -194,6 +194,57 @@ describe('dragging a room wall (useWallDrag, ADR-308)', () => {
     act(() => h.result.current[1](false));
     expect(h.result.current[0]).toBe(false);
     expect(st().roomWall).toBeNull();
+  });
+});
+
+describe('the refusal of a released wall drag', () => {
+  /** Wall 0 pulled 500 mm in, past a door that starts 100 mm along the next wall, then released. */
+  const refused = () => {
+    open({
+      room: {
+        ...room,
+        features: [
+          {
+            id: 'd',
+            kind: 'door',
+            wall: 1,
+            from: 100,
+            width: 800,
+            sill: 0,
+            height: 2000,
+            depth: 0,
+            label: 'Door',
+          },
+        ],
+      },
+    });
+    const h = renderHook(() => ({
+      drag: useWallDrag(),
+      mode: useMoveWalls(),
+      why: useWallRefusal(),
+    }));
+    act(() => h.result.current.mode[1](true));
+    act(() => st().selectRoomWall(0));
+    act(() => void h.result.current.drag(press(500, 500), 0));
+    send('pointermove', 500, 525);
+    send('pointerup', 500, 525);
+    expect(h.result.current.why).toBeTruthy();
+    return h;
+  };
+
+  it('stays through an unrelated notice and is cleared by choosing another wall', () => {
+    const h = refused();
+    const why = h.result.current.why;
+    act(() => useDesign.setState({ notice: 'Something else.' }));
+    expect(h.result.current.why).toBe(why);
+    act(() => st().selectRoomWall(1));
+    expect(h.result.current.why).toBeNull();
+  });
+
+  it('is cleared by switching Move walls off', () => {
+    const h = refused();
+    act(() => h.result.current.mode[1](false));
+    expect(h.result.current.why).toBeNull();
   });
 });
 

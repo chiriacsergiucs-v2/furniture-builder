@@ -1,7 +1,8 @@
 import { t, tr } from '@furniture-builder/i18n';
 import { cutDimensions } from './geometry';
 import { PIN_PITCH } from './limits';
-import { bandFor, bandText, FRONT_BAND_ROLES } from './materials';
+import { bandFor, bandText } from './materials';
+import { FRONT_ROLES } from './panelRoles';
 import { shapeNote } from './shape';
 import type { EdgeBand, Face, FurnitureModel, HardwareItem, Material, Mm, Panel } from './types';
 
@@ -312,7 +313,7 @@ export function cutlist(model: FurnitureModel, materials: Material[]): CutRow[] 
     const old = was && { drilling: was.drilling, kept: +was.kept, moved: +!was.kept };
     // A band chosen for the part or its role wins over the board's (ADR-188).
     const band = p.band ?? bandFor(m, p.role);
-    const bandFront = !p.band && !!m.frontBand && FRONT_BAND_ROLES.has(p.role);
+    const bandFront = !p.band && !!m.frontBand && FRONT_ROLES.has(p.role);
     const outline =
       p.shape?.kind === 'profile' ? JSON.stringify([p.shape.points, p.shape.holes ?? []]) : '';
     const key = [

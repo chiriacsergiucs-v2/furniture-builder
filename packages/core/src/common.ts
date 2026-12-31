@@ -4,6 +4,7 @@
  * kept; the common panel takes the leftmost member's top (bottom) board. A link that no longer fits is not built and
  * warned about, and the members get their own panels back.
  */
+import { newId } from './design';
 import { offFloor } from './mount';
 import { t, tr } from '@furniture-builder/i18n';
 import { bounds2, footprint, isRect, rectOf, sharedLength, unionOutline, type Pt } from './outline';
@@ -391,6 +392,29 @@ export function commonPanels(
     }
   }
   return out;
+}
+
+/** The project with `ids` given a common top (or bottom), or taken out of it; `reason` when they cannot have one. */
+export function withCommonPanel(
+  project: Project,
+  ids: string[],
+  kind: CommonKind,
+  on: boolean,
+): { reason: string } | { reason: null; project: Project } {
+  const others = (project.common ?? []).filter(
+    (c) => c.kind !== kind || !c.itemIds.some((x) => ids.includes(x)),
+  );
+  let common = others;
+  if (on) {
+    const plan = commonPanelCheck(project, ids, kind);
+    if (plan.reason) return { reason: plan.reason };
+    // A panel linked again keeps its own band (ADR-329).
+    const band = project.common?.find((c) => !others.includes(c) && c.band)?.band;
+    common = [...others, { id: newId(), kind, itemIds: plan.ids, ...(band ? { band } : {}) }];
+  }
+  const { common: _was, ...rest } = project;
+  void _was;
+  return { reason: null, project: common.length ? { ...rest, common } : rest };
 }
 
 /** The project with a common panel's own edge band set, or cleared with no band (ADR-329). */

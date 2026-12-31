@@ -550,6 +550,8 @@ export const ru_core2 = {
   'Their check settings differ.': 'У них разные настройки проверок.',
   'The two pieces do not touch side by side.': 'Эти два изделия не стоят вплотную рядом.',
   'Only two cabinets can be merged.': 'Объединить можно только два шкафа.',
+  'Together their hardware-to-choose notes are longer than {max} characters; shorten or clear one first.':
+    'Вместе их заметки о фурнитуре на выбор длиннее {max} символов; сначала сократите или очистите одну из них.',
   '{name} {a} → {b} mm wide': '«{name}»: ширина {a} → {b} мм',
   '{name} added': 'Добавлено: {name}',
   '{name} removed': 'Удалено: {name}',

@@ -1,5 +1,5 @@
 /** Runs of pieces: gaps, run parts, handles, worktops, sinks and cut-outs (G-548 split, ADR-306). */
-import { facesPlusX } from './projectWorktops';
+import { facesPlusX, planRuns, runPartKey } from './projectWorktops';
 import { trimSection, worktopEdgeOf, worktopFront } from './projectProfiles';
 import { touchSideBySide } from './compat';
 import { swapXZ } from './geometry';
@@ -27,6 +27,12 @@ import {
   isWallHung,
   type QuarterTurn,
   type RunHandle,
+  type RunHob,
+  type RunRequest,
+  type RunSettings,
+  type RunSink,
+  type WorktopEdge,
+  type WorktopJoint,
 } from './projectDoc';
 import { placeItem, type PlacedPiece, placedBounds } from './projectPlace';
 import { type MoveResult, moveBlocked, resolvePlacements } from './projectMove';
@@ -462,6 +468,103 @@ export function pruneRunExtras(project: Project): Project {
     ? project
     : { ...project, runHandles: handles, sinks, ...(project.hobs ? { hobs } : {}) };
 }
+
+// The changes to run parts, run handles, sinks and hobs, the same in the web app and on the phone (ADR-326). Each
+// returns the next project; saving it is the caller's.
+
+export function withSuggestedRunParts(p: Project): Project {
+  // Automatic refresh is on by default the first time; after that the user's choice is kept (ADR-061).
+  const settings = { scribe: p.runSettings?.scribe ?? 0, auto: p.runSettings?.auto ?? true };
+  const base = { ...p, runSettings: settings, runPartsRemoved: [] };
+  // Suggest also plans the runs along the side walls (ADR-205).
+  return { ...base, runParts: planRuns(base, { sides: true }).parts };
+}
+
+/** The same project when it has no such part. */
+export function withoutRunPart(p: Project, id: string): Project {
+  const rp = p.runParts?.find((r) => r.id === id);
+  if (!rp) return p;
+  // A part the user asked for (ADR-075) goes with its request; its key stays removed like any other.
+  const asked = p.runRequests?.filter((r) => requestKey(r) !== rp.key);
+  return {
+    ...p,
+    runParts: (p.runParts ?? []).filter((r) => r.id !== id),
+    runPartsRemoved: [...(p.runPartsRemoved ?? []), runPartKey(rp)],
+    ...(asked ? { runRequests: asked } : {}),
+  };
+}
+
+export function withRunRequest(p: Project, r: RunRequest): Project {
+  const key = requestKey(r);
+  const settings = p.runSettings ?? { scribe: 0, auto: true };
+  const next: Project = {
+    ...p,
+    runRequests: [...(p.runRequests ?? []).filter((x) => requestKey(x) !== key), r],
+    runPartsRemoved: (p.runPartsRemoved ?? []).filter((k) => k !== key),
+  };
+  if (settings.auto) return { ...next, runSettings: settings };
+  // Refresh off: only the asked-for parts are made now (and the worktops they replace go); the rest stay.
+  const keys = new Set(next.runRequests!.map(requestKey));
+  const wt = new Set(next.runRequests!.flatMap((x) => (x.kind === 'worktop' ? x.from : [])));
+  const keep = (p.runParts ?? []).filter(
+    (x) => !keys.has(x.key ?? '') && !(x.kind === 'worktop' && x.from?.some((id) => wt.has(id))),
+  );
+  const made = planRuns(next).parts.filter((x) => keys.has(x.key ?? ''));
+  return { ...next, runSettings: settings, runParts: [...keep, ...made] };
+}
+
+export const withoutRunRequest = (p: Project, key: string): Project => ({
+  ...p,
+  runRequests: (p.runRequests ?? []).filter((r) => requestKey(r) !== key),
+});
+
+export const withRunHandle = (p: Project, rh: RunHandle): Project => ({
+  ...p,
+  runHandles: [...(p.runHandles ?? []).filter((x) => x.id !== rh.id), rh],
+});
+
+export function withoutRunHandle(p: Project, id: string): Project {
+  const rest = (p.runHandles ?? []).filter((x) => x.id !== id);
+  return { ...p, runHandles: rest.length ? rest : undefined };
+}
+
+export const withSink = (p: Project, sink: RunSink): Project => ({
+  ...p,
+  sinks: [...(p.sinks ?? []).filter((x) => x.id !== sink.id), sink],
+});
+
+export function withoutSink(p: Project, id: string): Project {
+  const rest = (p.sinks ?? []).filter((x) => x.id !== id);
+  return { ...p, sinks: rest.length ? rest : undefined };
+}
+
+export const withHob = (p: Project, hob: RunHob): Project => ({
+  ...p,
+  hobs: [...(p.hobs ?? []).filter((x) => x.id !== hob.id), hob],
+});
+
+export function withoutHob(p: Project, id: string): Project {
+  const rest = (p.hobs ?? []).filter((x) => x.id !== id);
+  return { ...p, hobs: rest.length ? rest : undefined };
+}
+
+export function withWorktopJoint(p: Project, j: WorktopJoint): Project {
+  const same = (x: WorktopJoint) =>
+    x.id === j.id || (x.a === j.a && x.b === j.b) || (x.a === j.b && x.b === j.a);
+  return { ...p, worktopJoints: [...(p.worktopJoints ?? []).filter((x) => !same(x)), j] };
+}
+
+export function withWorktopEdge(p: Project, e: WorktopEdge): Project {
+  const rest = (p.worktopEdges ?? []).filter((x) => x.key !== e.key);
+  // Square without a size is the default: nothing to keep.
+  const list = e.kind !== 'square' || e.size !== undefined ? [...rest, e] : rest;
+  return { ...p, worktopEdges: list.length ? list : undefined };
+}
+
+export const withRunSettings = (p: Project, patch: Partial<RunSettings>): Project => ({
+  ...p,
+  runSettings: { scribe: 0, auto: false, ...p.runSettings, ...patch },
+});
 
 /** The run worktop over a base unit, if any (ADR-125). */
 const worktopOver = (project: Project, baseId: string): RunPart | undefined =>

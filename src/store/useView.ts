@@ -26,8 +26,8 @@ import { useDesign } from './designStore';
 import { buildModel } from '@furniture-builder/core/build';
 import {
   backFixingPositions,
-  fixingNote,
   fixingPositions,
+  withFixingNotes,
   type FastenerChoice,
   type FixingPart,
 } from '@furniture-builder/core/fasteners';
@@ -110,17 +110,6 @@ function fixingsOfPiece(
   const found = allFixings(buildModel(design), carcass, back, prefix);
   byPrefix.set(prefix, { carcass, back, found });
   return found;
-}
-
-/** The rows with each part's drilling positions in its notes (ADR-209); the same rows when there are none. */
-function withFixingNotes(rows: CutRow[], parts: Map<string, FixingPart>): CutRow[] {
-  if (!parts.size) return rows;
-  return rows.map((r) => {
-    const notes = [
-      ...new Set(r.panelIds.flatMap((id) => (parts.has(id) ? [fixingNote(parts.get(id)!)] : []))),
-    ];
-    return notes.length ? { ...r, drilling: [r.drilling, ...notes].filter(Boolean).join('; ') } : r;
-  });
 }
 
 /**

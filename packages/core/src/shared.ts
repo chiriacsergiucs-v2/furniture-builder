@@ -10,6 +10,7 @@
  * G-421 adds a desk's drawer unit, whose outer side is left out in the same way, and both wing ends of an L-shape, so a
  * row may run round the corner. Diagonal corners are refused.
  */
+import { newId } from './design';
 import { offFloor } from './mount';
 import { t, tr } from '@furniture-builder/i18n';
 import type { CommonBuild } from './common';
@@ -308,6 +309,24 @@ export function pruneShared(project: Project): Project {
   const { sharedSides: _gone, ...rest } = project;
   void _gone;
   return next.length ? { ...rest, sharedSides: next } : rest;
+}
+
+/** The project with `ids` sharing their sides, or no longer; `reason` when they cannot. */
+export function withSharedSides(
+  project: Project,
+  ids: string[],
+  on: boolean,
+): { reason: string } | { reason: null; project: Project } {
+  const others = (project.sharedSides ?? []).filter((c) => !c.itemIds.some((x) => ids.includes(x)));
+  let next = others;
+  if (on) {
+    const plan = sharedSideCheck(project, ids);
+    if (plan.reason) return { reason: plan.reason };
+    next = [...others, { id: newId(), itemIds: plan.ids }];
+  }
+  const { sharedSides: _was, ...rest } = project;
+  void _was;
+  return { reason: null, project: next.length ? { ...rest, sharedSides: next } : rest };
 }
 
 /**

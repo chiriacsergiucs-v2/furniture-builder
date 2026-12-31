@@ -5,12 +5,10 @@ import {
   catalogFamilies,
   CAPABILITY_WAITS,
   functionLabel,
-  FUNCTIONS,
   insertable,
   insertVariant,
   missingCapabilities,
   ROOM_LABEL,
-  ROOMS,
   setSafetyConfirmed,
   startFamilies,
   type CatalogVariant,
@@ -37,13 +35,13 @@ import {
   NO_FILTER,
   type FinderFilter,
 } from './catalogFinder';
+import type { Group, Grouping } from '@furniture-builder/core/catalog/finder';
 import { rovingKeys, rovingTab } from './controls';
 import { t, tr } from '@furniture-builder/i18n';
 import { askOption } from './Confirm';
 import { Icon } from './icons';
 import { readLocal, writeLocal } from '../persist/localPrefs';
 
-type Grouping = 'room' | 'type';
 const GROUP_KEY = 'furniture-builder:catalog-group';
 export const SAFETY_KEY = 'furniture-builder:safety-confirmed';
 const readGrouping = (): Grouping =>
@@ -86,34 +84,7 @@ export function useCatalog(): ViewFamily[] {
   return useMemo(() => mergeCatalog(catalogFamilies, locals ?? []), [locals]);
 }
 
-interface Group {
-  key: string;
-  label: string;
-  items: { family: ViewFamily; also?: boolean }[];
-}
-
-/** Room view lists a family under every room it carries (badged "also" after the first); Type view once. */
-export function groupFamilies(families: ViewFamily[], by: Grouping): Group[] {
-  if (by === 'type')
-    return FUNCTIONS.map((fn) => ({
-      key: fn,
-      label: functionLabel(fn),
-      items: families.filter((f) => f.function === fn).map((family) => ({ family })),
-    })).filter((g) => g.items.length);
-  const groups: Group[] = ROOMS.map((r) => ({
-    key: r,
-    label: tr(ROOM_LABEL[r]),
-    items: families
-      .filter((f) => f.rooms.includes(r))
-      .map((family) => ({ family, also: family.rooms[0] !== r }))
-      // The room's own families first; those whose main room is elsewhere follow ("also" here).
-      .sort((a, b) => Number(a.also) - Number(b.also)),
-  }));
-  const other = families.filter((f) => !f.rooms.length);
-  if (other.length)
-    groups.find((g) => g.key === 'other')!.items.push(...other.map((family) => ({ family })));
-  return groups.filter((g) => g.items.length);
-}
+export { groupFamilies } from '@furniture-builder/core/catalog/finder';
 
 /** `short`: the phone catalog's one switches row (ADR-118) shows "Room" / "Type"; the names stay "By room" / "By type". */
 export function GroupToggle({
