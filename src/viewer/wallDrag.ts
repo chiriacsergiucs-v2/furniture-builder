@@ -91,12 +91,19 @@ export function useWallDrag() {
         made = false,
         alt = e.altKey,
         last = from;
+      /** Why the place under the pointer was refused, or null. */
+      let refused: string | null = null;
       const apply = (p: [number, number]) => {
         last = p;
         const raw = (p[0] - from[0]) * ix + (p[1] - from[1]) * iz;
         const v = alt ? Math.round(raw) : snapStep(raw);
-        if (v === by) return;
+        if (v === by) {
+          // Back where the wall stands: nothing is refused any more.
+          if (refused) live.set({ wall, by, len, why: (refused = null) });
+          return;
+        }
         const why = useDesign.getState().editRoomWall('move', wall, v, { base, amend: made });
+        refused = why;
         live.set({ wall, by: why ? by : v, len, why });
         if (why) return;
         by = v;
@@ -120,6 +127,8 @@ export function useWallDrag() {
         if (ev.pointerId !== pointerId) return;
         // Released where it began: no change, so no undo step.
         if (by === 0) restore();
+        // After the restore, which puts the earlier notice back.
+        if (refused) useDesign.setState({ notice: refused });
         end();
       };
       const cancel = (ev: Event) => {

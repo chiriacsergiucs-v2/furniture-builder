@@ -151,8 +151,18 @@ export function SavedDataPanel() {
       disabled={busy}
       onClick={() =>
         run(async () => {
-          const z = await backupZip();
-          if (await saveFile(z.name, z.blob, z.blob.type)) setStatus(await z.saved());
+          const hidden = useAccount.getState().hidden;
+          const z = await backupZip(hidden);
+          if (!(await saveFile(z.name, z.blob, z.blob.type))) return;
+          setStatus(await z.saved());
+          if (hidden.size)
+            setMessage({
+              ok: false,
+              text: t(
+                'Not in this download: {n|# item|# items} linked to an account that is not signed in. Sign in to that account to include them.',
+                { n: hidden.size },
+              ),
+            });
         }, t('The backup could not be made in this browser.'))
       }
     >

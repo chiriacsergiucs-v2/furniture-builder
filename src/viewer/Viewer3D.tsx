@@ -62,7 +62,7 @@ import { S, useMoveMode } from './pieceDrag';
 import { TurnRing } from './turnRing';
 import { ExplodedWhy } from './ExplodedWhy';
 import { ARBridge, useARState } from './AR';
-import { BoardButtons } from './boardView';
+import { BoardButtons, useCornerAim } from './boardView';
 import { MeasureMarks, MeasureNote } from './measure';
 import type { V3 } from '@furniture-builder/core/shape';
 
@@ -245,6 +245,7 @@ export default function Viewer3D({
   const corners = measured.of === panels ? measured.at : [];
   const addCorner = (c: V3) =>
     setMeasured({ of: panels, at: corners.length === 1 ? [corners[0], c] : [c] });
+  const aim = useCornerAim(panels, addCorner);
   const moving =
     moveOn && !roomModeOn && hasPieces && !exploded && !rendering && !tapping && !measuring;
   // The views' shared Select (ADR-097, ADR-159): taps add and remove whole pieces.
@@ -319,6 +320,8 @@ export default function Viewer3D({
       >
         {t('Measure')}
       </button>
+      <ExplodedWhy tool="measure" />
+      {measuring && aim.buttons}
       {measuring && corners.length > 0 && (
         <button
           type="button"
@@ -652,7 +655,7 @@ export default function Viewer3D({
       {movingWalls && <WallNote />}
       {moving && <DragNote snapOn={snapOn} />}
       {moving && <ResizeNote />}
-      {measuring && <MeasureNote points={corners} />}
+      {measuring && <MeasureNote points={corners} aimed={aim.line} />}
       {moving && <HeightNote />}
       {emptyProject && (
         <div className="no-3d empty-3d">

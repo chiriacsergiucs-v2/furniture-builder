@@ -513,7 +513,10 @@ async function backUp(): Promise<BackupStatus> {
 }
 
 /** The same backup as one .zip download, where folders are not available (G-243). */
-export async function backupZip(): Promise<{
+export async function backupZip(
+  /** `table:id` of another account's items: left out of the download (ADR-142). The folder backup keeps them. */
+  hidden: ReadonlySet<string> = new Set(),
+): Promise<{
   blob: Blob;
   name: string;
   status: BackupStatus;
@@ -521,7 +524,23 @@ export async function backupZip(): Promise<{
   saved: () => Promise<BackupStatus>;
 }> {
   const enc = new TextEncoder();
-  const files = planBackup(await readTables());
+  const tables = await readTables();
+  if (hidden.size) {
+    const shown = (table: string) => (r: unknown) => {
+      const row = r as { id?: unknown; key?: unknown };
+      return table === 'recentlyDeleted'
+        ? !hidden.has(String(row.key))
+        : !hidden.has(`${table}:${String(row.id)}`);
+    };
+    for (const table of ['designs', 'templates', 'recentlyDeleted'] as const)
+      tables[table] = tables[table]?.filter(shown(table));
+    // Their account links go too: a link without its item is reported as skipped on restore.
+    tables.accountLinks = tables.accountLinks?.filter((r) => {
+      const link = r as { table?: unknown; localId?: unknown };
+      return !hidden.has(`${String(link.table)}:${String(link.localId)}`);
+    });
+  }
+  const files = planBackup(tables);
   const bytes = zipStore(
     files.map((f) => ({ name: f.path, data: enc.encode(f.text) })),
     new Date(),

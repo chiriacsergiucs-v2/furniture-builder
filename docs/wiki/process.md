@@ -97,7 +97,7 @@ of Burst mode) are in `CLAUDE.md`.
   the commit that pays an item also closes its G id (status Done with the evidence, then `pnpm gaps archive`) and
   rewrites the row text it made stale.
 - Sync only what is pending (user rule 2026-11-05): a gap or feature sync checks only what `pnpm sync:pending` lists, and
-  sets `checked` (the date) on the feature lines it verifies (`src/ui/info/features.ts`); Done gaps live in
+  sets `checked` (the date) on the feature lines it verifies (`packages/core/src/features.ts`); Done gaps live in
   `docs/adr/GAPS-archive.md` and are never re-checked.
 - Gaps ledger (ADR-082): required again since 2026-11-15 (user: "Wire as is"; it was optional 2026-11-07 to 2026-11-14). Every
   unbuilt item is recorded with `pnpm gaps add` and its G id cited in the reply; the Stop hook reminds (_Settings and hooks_).

@@ -21,6 +21,9 @@ interface ViewState {
   /** The board last tapped in 3D: what Hide board and Show only this board act on. */
   pickedBoard: string | null;
   hiddenBoards: readonly string[];
+  /** The board chosen with the Previous/Next buttons: picked even when its piece is not selected. */
+  aimedBoard: string | null;
+  aimBoard: (id: string) => void;
   isolatedBoard: string | null;
   /** Forgets the boards when the 3D view shows another design or project. */
   scopeBoards: (scope: string) => void;
@@ -42,14 +45,22 @@ export const useViewStore = create<ViewState>((set) => ({
   boardScope: '',
   pickedBoard: null,
   hiddenBoards: [],
+  aimedBoard: null,
+  aimBoard: (id) => set({ pickedBoard: id, aimedBoard: id }),
   isolatedBoard: null,
   scopeBoards: (scope) =>
     set((s) =>
       s.boardScope === scope
         ? s
-        : { boardScope: scope, pickedBoard: null, hiddenBoards: [], isolatedBoard: null },
+        : {
+            boardScope: scope,
+            pickedBoard: null,
+            aimedBoard: null,
+            hiddenBoards: [],
+            isolatedBoard: null,
+          },
     ),
-  pickBoard: (pickedBoard) => set({ pickedBoard }),
+  pickBoard: (pickedBoard) => set({ pickedBoard, aimedBoard: null }),
   hideBoard: (id) =>
     set((s) => ({
       hiddenBoards: [...s.hiddenBoards, id],

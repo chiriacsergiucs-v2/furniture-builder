@@ -294,6 +294,8 @@ export const ru_shell = {
   'Restored {n|# item|# items} as new copies':
     'Восстановлено {n|# элемент|# элемента|# элементов} как новые копии',
   '{n} already saved': 'уже сохранено: {n}',
+  'Not in this download: {n|# item|# items} linked to an account that is not signed in. Sign in to that account to include them.':
+    'Не вошло в этот файл: {n|# элемент|# элемента|# элементов}, связанных с аккаунтом, в который не выполнен вход. Войдите в него, чтобы включить их.',
   '{n} skipped: {list}': 'пропущено {n}: {list}',
   'Saved data': 'Сохранённые данные',
   'Kept: the browser will not clear your saved data on its own.':

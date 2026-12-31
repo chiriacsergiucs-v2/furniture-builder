@@ -497,12 +497,13 @@ export async function listRecentlyDeleted(database = db): Promise<RecentlyDelete
 
 /**
  * Restore (ADR-305): the stored row goes back under its own id, unchanged, and is reported saved. Refused, with
- * nothing written, when the row is gone or its id is taken again.
+ * nothing written, when the row is gone, its id is taken again, or the row or its document names another id. A row
+ * the app cannot read is restored as it is (ADR-012).
  */
 export async function restoreRecentlyDeleted(
   key: string,
   database = db,
-): Promise<{ ok: true } | { ok: false; reason: 'missing' | 'taken' }> {
+): Promise<{ ok: true } | { ok: false; reason: 'missing' | 'taken' | 'mismatch' }> {
   const r = await database.transaction(
     'rw',
     database.designs,
@@ -512,6 +513,12 @@ export async function restoreRecentlyDeleted(
       const del = await database.recentlyDeleted.get(key);
       if (!del || (del.table !== 'designs' && del.table !== 'projects'))
         return { ok: false as const, reason: 'missing' as const };
+      // Put goes by the inner row's id: another one there would overwrite a different item.
+      const row = del.row as Partial<StoredDesign & StoredProject> | undefined;
+      const doc = (del.table === 'designs' ? row?.design : row?.project) as
+        { id?: unknown } | undefined;
+      if (row?.id !== del.id || (typeof doc?.id === 'string' && doc.id !== del.id))
+        return { ok: false as const, reason: 'mismatch' as const };
       const dest = database.table<StoredDesign | StoredProject, string>(del.table);
       if (await dest.get(del.id)) return { ok: false as const, reason: 'taken' as const };
       await dest.put(del.row);
@@ -949,6 +956,23 @@ export const accountLinksOf = (accountId: string, database = db): Promise<Accoun
   database.accountLinks.where('accountId').equals(accountId).toArray();
 export const allAccountLinks = (database = db): Promise<AccountLink[]> =>
   database.accountLinks.toArray();
+/** Local items that belong to another account than this one (ADR-142): hidden, never removed. No request. */
+export async function otherAccountsItems(
+  accountId: string | null,
+  database = db,
+): Promise<Set<string>> {
+  const all = await allAccountLinks(database);
+  const mine = new Set(
+    all.filter((l) => l.accountId === accountId).map((l) => `${l.table}:${l.localId}`),
+  );
+  return new Set(
+    all
+      .filter(
+        (l) => l.accountId !== accountId && l.remoteId && !mine.has(`${l.table}:${l.localId}`),
+      )
+      .map((l) => `${l.table}:${l.localId}`),
+  );
+}
 export const loadAccountLink = (
   accountId: string,
   table: string,

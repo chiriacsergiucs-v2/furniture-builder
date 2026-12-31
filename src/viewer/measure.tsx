@@ -35,7 +35,7 @@ export function MeasureMarks({ points }: { points: V3[] }) {
 }
 
 /** What to tap next, or the distance, worded as on the 2D drawings (ADR-322). */
-export function MeasureNote({ points }: { points: V3[] }) {
+export function MeasureNote({ points, aimed }: { points: V3[]; aimed: string | null }) {
   const [a, b] = points;
   return (
     <span className="plan-drag-note three-drag-note" role="status">
@@ -44,6 +44,12 @@ export function MeasureNote({ points }: { points: V3[] }) {
         : a
           ? t('Tap the second point')
           : t('Tap the first point')}
+      {aimed && (
+        <>
+          <br />
+          {aimed}
+        </>
+      )}
     </span>
   );
 }

@@ -862,6 +862,8 @@ export const ru_core2 = {
   'The piece is not in the project.': 'Этого изделия нет в проекте.',
   'This is a set copy; split the set-1 piece instead.':
     'Это копия из набора; разделите изделие набора 1.',
+  'One of them is a set copy; merge the set-1 piece instead.':
+    'Одно из них — копия из набора; объедините изделие набора 1.',
   'There is no such divider to split at.': 'Такой перегородки для разделения нет.',
   'The part next to the cut would have no room left.':
     'Для части рядом с разрезом не останется места.',

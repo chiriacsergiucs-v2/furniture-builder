@@ -96,6 +96,8 @@ function issuesOf(project: Project, l: ProjectItem, r: ProjectItem, lb: Box, rb:
     );
     return out;
   }
+  // The merged piece would not be a set copy, so the set would be given a second copy of the set-1 piece (ADR-167).
+  if (l.set || r.set) out.push(tx('One of them is a set copy; merge the set-1 piece instead.'));
   // Merging makes a new, wider piece: a size, turn, boards or construction lock on either is refused, never dropped
   // (ADR-243). A placement lock carries over to the merged piece (below).
   if (
@@ -207,6 +209,10 @@ export function mergeItems(
     ...l.design.materials,
     ...r.design.materials.filter((m) => !known.has(m.id)),
   ].map((m) => structuredClone(m));
+  // What is still to be chosen from a datasheet, of either piece; one line per note (the check translates each).
+  const toChoose = [
+    ...new Set([l, r].flatMap((i) => i.design.catalog?.hardwareToChoose?.split('\n') ?? [])),
+  ];
   const now = new Date().toISOString();
   const productId = newId();
   const ids = rightSpaceIds(l.design, r.design);
@@ -233,6 +239,7 @@ export function mergeItems(
     ...carryDesign(l.design, r.design, ids, productId).fields,
     ...(l.design.cutting ? { cutting: { ...l.design.cutting } } : {}),
     ...(l.design.settings ? { settings: structuredClone(l.design.settings) } : {}),
+    ...(toChoose.length ? { catalog: { hardwareToChoose: toChoose.join('\n') } } : {}),
   };
   const lb = placeItem(l).bounds,
     rb = placeItem(r).bounds;

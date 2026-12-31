@@ -212,7 +212,12 @@ const rules: Rule[] = [
             'hardware-to-choose',
             t(
               "Choose the {what} from the maker's datasheet and check its fitting sizes against this piece.",
-              { what: tr(what) },
+              {
+                what: what
+                  .split('\n')
+                  .map((x) => tr(x))
+                  .join('; '),
+              },
             ),
             d.product.id,
           ),

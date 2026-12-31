@@ -31,6 +31,7 @@ Open SQL editor and run every file in `supabase/migrations/` once, one at a time
    run: links then open without pictures, and the app says so. After it, links already made send pictures too.
 7. `20261228000000_assistant_give_back.sql` — a failed assistant call gives its request back.
 8. `20261228000100_share_picture_budget.sql` — a project-wide daily budget for shared-picture requests.
+9. `20261231000000_share_picture_budget_first.sql` — a spent picture budget is refused before the pictures are read.
 
 The same rules are tested on a local PostgreSQL with `bash tools/supabase/test-sql.sh`.
 
