@@ -22,13 +22,19 @@ export async function parseGltf(bytes: ArrayBuffer): Promise<Object3D> {
   const manager = new LoadingManager();
   manager.setURLModifier((url) => (/^(data|blob):/i.test(url) ? url : 'data:,'));
   const gltf = await new GLTFLoader(manager).parseAsync(bytes, '');
-  // A mesh without normals is lit as almost black under ambient occlusion: work them out, per face.
-  gltf.scene.traverse((o) => {
+  return gltf.scene;
+}
+
+/**
+ * For a scene that is only shown: a mesh without normals is lit as almost black under ambient occlusion, so work them
+ * out, per face. Not in `parseGltf`: mesh editing keeps the file's own vertices.
+ */
+export function addNormals(scene: Object3D): void {
+  scene.traverse((o) => {
     if (!(o instanceof Mesh) || o.geometry.attributes.normal) return;
     if (o.geometry.index) o.geometry = o.geometry.toNonIndexed();
     o.geometry.computeVertexNormals();
   });
-  return gltf.scene;
 }
 
 /** Bounds in the file's units (metres) and the triangles actually drawn. */

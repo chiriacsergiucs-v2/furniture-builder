@@ -1,7 +1,7 @@
 // An imported model without normals gets them: without, ambient occlusion draws it almost black.
 import { Mesh } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { parseGltf } from '../src/persist/gltf';
+import { addNormals, parseGltf } from '../src/persist/gltf';
 
 const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
 const uri = `data:application/octet-stream;base64,${Buffer.from(positions.buffer).toString('base64')}`;
@@ -22,10 +22,12 @@ const gltf = {
 vi.stubGlobal('ProgressEvent', class extends Event {});
 
 describe('parseGltf', () => {
-  it('computes the normals a model does not carry', async () => {
+  it('gives a shown model the normals its file does not carry', async () => {
     const bytes = new TextEncoder().encode(JSON.stringify(gltf)).buffer as ArrayBuffer;
     const meshes: Mesh[] = [];
-    (await parseGltf(bytes)).traverse((o) => {
+    const scene = await parseGltf(bytes);
+    addNormals(scene);
+    scene.traverse((o) => {
       if (o instanceof Mesh) meshes.push(o);
     });
     expect(meshes).toHaveLength(1);

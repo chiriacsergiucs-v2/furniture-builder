@@ -107,6 +107,7 @@ export function loadModelScene(id: string): Promise<ModelScene | null> {
         return null;
       const g = await reader();
       const scene = await g.parseGltf(row.bytes);
+      g.addNormals(scene);
       const m = g.measure(scene);
       return {
         scene,
