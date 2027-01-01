@@ -369,7 +369,10 @@ export function startAutosave(): () => void {
   } else {
     const id = lastDesignId();
     if (id)
-      Promise.all([loadDesign(id), otherAccountsItems(useAccount.getState().user?.id ?? null)])
+      Promise.all([
+        loadDesign(id),
+        otherAccountsItems(useAccount.getState().user?.id ?? null).catch(() => new Set<string>()),
+      ])
         .then(([d, hidden]) => {
           if (!d) failed();
           else if (stopped || !untouched()) return;
