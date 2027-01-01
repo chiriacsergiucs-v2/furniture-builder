@@ -43,6 +43,7 @@ goals/reports/
 # Managed by the ai-config skeleton (.claude/skeleton.lock.json): copied verbatim.
 .claude/agents/build-error-resolver.md
 .claude/agents/ux-microcopy-reviewer.md
+.claude/agents/planner.md
 .claude/skills/break-ui/
 .claude/skills/composition-patterns/
 .claude/skills/emil-design-eng/

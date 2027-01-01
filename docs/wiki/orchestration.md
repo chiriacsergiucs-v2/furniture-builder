@@ -20,7 +20,7 @@ and verifies the result itself (how-to: `docs/orchestration-tutorial.md`). These
    `dependency-auditor`/`dependency-updater`, `dead-code-hunter`/`dead-code-remover`, `reuse-hunter`/`reuse-fixer`
    (through the `health-*` skills, which show the report and fix only the priorities the user approves);
    `tdd-guide` (tests), `debugger`, `mobile-responsiveness-tester`/`mobile-fixes-implementer`,
-   `performance-optimizer`, `code-reviewer`, `typescript-pro`, `technical-writer`, `deployment-engineer` (GitHub
+   `performance-optimizer`, `code-reviewer`, `typescript-pro`, `technical-writer`, `planner` (read-only plan before a multi-file change), `deployment-engineer` (GitHub
    Actions), `database-architect`/`database-reviewer` (`supabase/` only), `meta-agent-v3` and `skill-builder-v2` (new
    agents and skills). Narrow reviews come from the `ecc-*` agents: `ecc-typescript-reviewer`, `ecc-react-reviewer`,
    `ecc-silent-failure-hunter`, `ecc-type-design-analyzer`, `ecc-pr-test-analyzer`, `ecc-comment-analyzer`,

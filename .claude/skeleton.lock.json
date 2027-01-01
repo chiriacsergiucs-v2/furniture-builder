@@ -10,6 +10,11 @@
       "sha256": "8ed27772f4430d6e3815599b849c1b6e59088671133ef67e9b1be4acef2b75da",
       "src": "skeleton/core/agents/LICENSE-voltagent"
     },
+    ".claude/agents/planner.md": {
+      "pack": "core",
+      "sha256": "63aba865206bac9cb5887542fb01b97656e7701faff98e091aa77057ba9860bc",
+      "src": "skeleton/core/agents/planner.md"
+    },
     ".claude/hooks/cloud-bootstrap.sh": {
       "pack": "core",
       "sha256": "959d7e4e791cfb709d6b43d6583a21ee65e4b223ed678f2fefb4f6f6017cd7bc",
@@ -1361,8 +1366,16 @@
       "src": "skeleton/packs/react-web/skills/web-design-guidelines/references/command.md"
     }
   },
-  "hub_commit": "bade343fe4083239f8a35e9584aff722b2858bb9",
+  "hub_commit": "33562397a43e5cfedf452f28519593ad13a6b61b",
   "overrides": [
+    ".claude/agents/build-error-resolver.md",
+    ".claude/agents/code-reviewer.md",
+    ".claude/agents/database-reviewer.md",
+    ".claude/agents/pr-test-analyzer.md",
+    ".claude/agents/react-reviewer.md",
+    ".claude/agents/security-reviewer.md",
+    ".claude/agents/silent-failure-hunter.md",
+    ".claude/agents/ux-microcopy-reviewer.md",
     ".claude/skills/add-tests/SKILL.md",
     ".claude/skills/build/SKILL.md",
     ".claude/skills/cleanup-sweep/SKILL.md",
