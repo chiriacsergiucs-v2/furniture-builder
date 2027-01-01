@@ -1,7 +1,8 @@
 // Find-it acceptance for the UI trim (backlog N490, user 2026-12-07; gap G-681) and the 3D-first View switch (N501), run against a production build:
 //   pnpm build && pnpm exec vite preview --port 4173 &  node tools/ui-trim/find-it.mjs http://localhost:4173/furniture-builder/ <out dir>
 // Starts from the bare app at 390 and 1280 px and finds everything by role and visible text: the ⋯ More menu holds
-// Settings, Material and the theme switch (the bar no longer does); the project name in the bar is the smaller size;
+// Settings, Material and the theme switch (the bar no longer does); the project name in the bar is the smaller size (16 px on touch, the iOS
+// focus-zoom floor for fields, N648);
 // the View row is slim (G-682: 32 px kept everywhere) with "Doors" as a pressed button beside it; Render sits beside
 // "Client sheet" in the Parts output; the "What to change" buttons are rectangular like the View row. The account
 // item needs a backend build and is checked by tools/catch-up; "View in AR" needs WebXR and is checked by tools/ar.
@@ -101,10 +102,13 @@ for (const width of [390, 1280]) {
     .first()
     .evaluate((e) => parseFloat(getComputedStyle(e).fontSize))
     .catch(() => 0);
+  // The name is a text field: on a touch screen every field is 16 px, so iOS does not zoom on focus (N648, B9).
   check(
     width,
-    'project name in the bar is 14 px or smaller',
-    nameSize > 0 && nameSize <= 14.5,
+    phone
+      ? 'project name field in the bar is 16 px on touch (no iOS focus zoom)'
+      : 'project name in the bar is 14 px or smaller',
+    phone ? nameSize === 16 : nameSize > 0 && nameSize <= 14.5,
     `${nameSize} px`,
   );
 

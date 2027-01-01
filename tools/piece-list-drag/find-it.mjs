@@ -59,7 +59,7 @@ for (const width of [1440, 390]) {
   const sheet = (open) => setSheet(page, open);
   const openList = async () => {
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await list.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
     await list.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
     await page.waitForTimeout(150);

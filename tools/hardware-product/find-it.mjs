@@ -87,6 +87,7 @@ for (const width of [390, 1280]) {
   for (let i = 0; i < 2; i++) {
     await sheet(true);
     await btn('Add a piece')
+      .first()
       .click({ timeout: 8000 })
       .catch(async (e) => {
         await shot('no-add');

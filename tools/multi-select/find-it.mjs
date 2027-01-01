@@ -56,7 +56,7 @@ for (const width of [1440, 390]) {
   const sheet = (open) => setSheet(page, open);
   const addPiece = async (query) => {
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(query);
     await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
@@ -173,7 +173,7 @@ for (const width of [1440, 390]) {
     await page.waitForTimeout(200);
     check(width, 'Ctrl+A selects every piece', (await pressed()).every(Boolean));
   } else {
-    // 5. Phone: Select → tap two pieces → Delete → Undo brings them back.
+    // 5. Phone: Select → tap two pieces → Remove → Undo brings them back.
     const sel = plan.getByRole('checkbox', { name: 'Select', exact: true });
     check(width, 'a "Select" checkbox is on the plan', await sel.isVisible());
     // The piece added last is selected: start from nothing selected (Esc).
@@ -186,14 +186,12 @@ for (const width of [1440, 390]) {
     check(width, 'two taps select two pieces', p[0] && !p[1] && p[2], JSON.stringify(p));
     await shot('two-selected');
     await sheet(true);
-    await click(btn('Delete'));
-    await dlg
-      .getByRole('button', { name: 'Delete' })
-      .click({ timeout: 3000 })
-      .catch(() => {});
+    // The card's button and its question say "Remove" (the project keeps the saved pieces).
+    await click(btn('Remove'));
+    await click(dlg.getByRole('button', { name: 'Remove', exact: true }));
     await page.waitForTimeout(300);
     await sheet(false);
-    check(width, 'Delete removes both', (await pieces.count()) === 1, `${await pieces.count()}`);
+    check(width, 'Remove takes both away', (await pieces.count()) === 1, `${await pieces.count()}`);
     await shot('deleted');
     await click(btn('Undo'));
     await page.waitForTimeout(300);

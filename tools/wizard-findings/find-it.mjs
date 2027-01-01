@@ -1,5 +1,5 @@
-// Browser acceptance for ADR-194 (CLAUDE.md R3, `- Acceptance: browser`): the New-piece wizard's footer, defaults
-// button, cards, field errors, focus and counters, on the production build, from the bare app at 390 and 1280 px.
+// Browser acceptance for ADR-194 (CLAUDE.md R3, `- Acceptance: browser`), on the one-form wizard (ADR-310; the stepper
+// was deleted, N637): the New-piece wizard's footer, defaults button, cards, field errors, focus and counters, on the production build, from the bare app at 390 and 1280 px.
 //   pnpm build && pnpm preview --port 4175 --strictPort &
 //   node tools/wizard-findings/find-it.mjs http://127.0.0.1:4175/furniture-builder/ <out dir>
 // Finds everything by role and visible text. Not part of `pnpm test`.
@@ -47,29 +47,30 @@ try {
     const wiz = page.getByRole('dialog', { name: 'New piece' });
     await wiz.getByRole('heading', { name: 'Type' }).waitFor();
 
-    // 3: the Type footer. On a phone Back | Next share the first row, the defaults button sits full width under them.
-    const back = wiz.getByRole('button', { name: 'Back', exact: true });
-    const next = wiz.getByRole('button', { name: 'Next', exact: true });
-    const defaults = wiz.getByRole('button', { name: 'Use Cabinet (closed box)', exact: true });
+    // 3: one form, so no Back or Next (ADR-310): the defaults button sits in the Type section, the commit button in
+    // the footer from the start, in view and not on top of it.
+    const section = (name) => wiz.getByRole('region', { name, exact: true });
+    const create = wiz.getByRole('button', { name: 'Create piece', exact: true });
+    const defaults = section('Type').getByRole('button', {
+      name: 'Use Cabinet (closed box)',
+      exact: true,
+    });
+    check(
+      'no Back or Next button',
+      (await wiz.getByRole('button', { name: 'Back', exact: true }).count()) === 0 &&
+        (await wiz.getByRole('button', { name: 'Next', exact: true }).count()) === 0,
+    );
+    check('the Type section holds the defaults button', await defaults.isVisible());
+    await defaults.scrollIntoViewIfNeeded();
     await shot('1-type-footer');
-    const [b, n, d] = [await box(back), await box(next), await box(defaults)];
-    if (phone) {
-      check(
-        'Type footer: Back and Next on the first row',
-        Math.abs(b.y - n.y) < 2 && n.x > b.x,
-        `Back y=${b.y} Next y=${n.y}`,
-      );
-      check(
-        'Type footer: the defaults button full width under them',
-        d.y >= n.y + n.height - 1 && d.width >= b.width + n.width,
-        `defaults y=${d.y} w=${d.width}`,
-      );
-    } else
-      check(
-        'Type footer: Back, defaults and Next on one row',
-        Math.abs(b.y - n.y) < 2 && Math.abs(d.y - n.y) < 2 && d.x < n.x,
-      );
-    check('no horizontal page scroll on the Type step', await noSideScroll());
+    const [c, d] = [await box(create), await box(defaults)];
+    const vh = page.viewportSize().height;
+    check(
+      'Type footer: the commit button in view under the defaults button, off',
+      c.y >= d.y + d.height - 1 && c.y + c.height <= vh && (await create.isDisabled()),
+      `commit y=${Math.round(c.y)}, defaults bottom=${Math.round(d.y + d.height)}`,
+    );
+    check('no horizontal page scroll on the Type section', await noSideScroll());
 
     // 4: the defaults button hides once a type is chosen.
     await wiz.getByRole('radio', { name: /^Cabinet \(closed box\)/ }).click();
@@ -77,7 +78,11 @@ try {
       'the defaults button hides once a type is chosen',
       (await wiz.getByRole('button', { name: /^Use Cabinet/ }).count()) === 0,
     );
-    check('Next stays in reach', await next.isVisible());
+    const inView = async (loc) => {
+      const r = await box(loc);
+      return r.y >= 0 && r.y + r.height <= page.viewportSize().height;
+    };
+    check('the commit button stays in reach', (await inView(create)) && (await create.isEnabled()));
 
     // 5: card buttons named after their cards; the warnings listed; the buttons of a row line up.
     const cards = wiz.getByRole('region', { name: 'Suggested combinations' });
@@ -115,10 +120,11 @@ try {
       await cards.getByRole('button', { name: 'Continue by hand', exact: true }).isVisible(),
     );
 
-    // 7: Next moves the focus to the step heading.
-    await next.click();
+    // 7: "Continue by hand" moves the focus to the next section's heading.
+    await cards.getByRole('button', { name: 'Continue by hand', exact: true }).click();
+    await page.waitForTimeout(200);
     const focused = await page.evaluate(() => document.activeElement?.textContent ?? '');
-    check('Next moves the focus to the step heading', focused === 'Size', focused);
+    check('"Continue by hand" moves the focus to the next heading', focused === 'Size', focused);
 
     const depthBox = wiz.getByRole('textbox', { name: /Depth/i });
     const depthDescription = () =>
@@ -152,12 +158,18 @@ try {
     await widthBox.press('Tab');
     const message = 'Width must be a whole number from 200 to 3000 mm.';
     const wb = await box(widthBox);
-    const eb = await box(wiz.getByText(message));
+    const errorText = section('Size').getByText(message);
+    const eb = await box(errorText);
     check(
-      'Width "abc": aria-invalid, the error under the box, once',
+      'Width "abc": aria-invalid, the error under the box, once in its section',
       (await widthBox.getAttribute('aria-invalid')) === 'true' &&
-        (await wiz.getByText(message).count()) === 1 &&
+        (await errorText.count()) === 1 &&
         eb.y >= wb.y + wb.height - 1,
+    );
+    // Every problem is listed under Checks too (ADR-008).
+    check(
+      'Checks lists the width problem once',
+      (await section('Checks').getByText(message).count()) === 1,
     );
     await shot('3-width-error');
     check('no horizontal page scroll with a field error', await noSideScroll());
@@ -165,16 +177,18 @@ try {
     await widthBox.press('Tab');
 
     // 7: counters name their compartment (Wardrobe: two compartments).
-    await wiz.getByRole('button', { name: 'Type', exact: true }).click();
+    await wiz
+      .getByRole('list', { name: 'Jump to section' })
+      .getByRole('button', { name: 'Type', exact: true })
+      .click();
     await wiz.getByRole('radio', { name: /^Wardrobe/ }).click();
-    for (let k = 0; k < 4 && !(await wiz.getByRole('heading', { name: 'Contents' }).count()); k++)
-      await next.click();
+    await wiz.getByRole('heading', { name: 'Contents' }).waitFor();
     check(
       'counters read "Fewer shelves in compartment 2"',
       await wiz.getByRole('button', { name: 'Fewer shelves in compartment 2' }).isVisible(),
     );
     await shot('4-contents');
-    check('no horizontal page scroll on Contents', await noSideScroll());
+    check('no horizontal page scroll with the Contents section', await noSideScroll());
     check('no page errors', errors.length === 0, errors.join(' | '));
     await context.close();
   }

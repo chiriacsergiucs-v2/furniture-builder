@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 
 /**
@@ -11,4 +11,14 @@ export function useAnnounce(message: string, raised?: unknown, everywhere = fals
     if (message && (everywhere || Platform.OS === 'ios'))
       AccessibilityInfo.announceForAccessibility(message);
   }, [message, raised, everywhere]);
+}
+
+/** As `useAnnounce`, for a value that is on screen from the start: only a change is said, never the first one. */
+export function useAnnounceChange(message: string): void {
+  const last = useRef(message);
+  useEffect(() => {
+    if (last.current === message) return;
+    last.current = message;
+    if (message && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
 }

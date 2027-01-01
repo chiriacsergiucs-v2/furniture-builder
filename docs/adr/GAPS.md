@@ -1689,15 +1689,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Questions: Should the ring turn a group about its centre?
 - Suggested pick: Leave it until asked (estimate: effort +4%, value +2%)
 
-### G-782: CLAUDE.md layout paths are out of date
-
-- Status: Open
-- Origin: Audit run 7
-- Missing: CLAUDE.md layout section and ADR trigger still name src/core (now packages/core/src), omit the core package and apps/mobile, and list drawingZoom.ts in src/shared; its Language section names src/ui/info/features.ts (now packages/core/src/features.ts)
-- Request: Not a quote: found by the run's architecture audit
-- Questions: Update CLAUDE.md? Editing it needs your request
-- Suggested pick: Yes, paths only
-
 ### G-783: Split and Merge do not keep catalog metadata or connections
 
 - Status: Open
@@ -1734,15 +1725,15 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 
 - Status: Open
 - Origin: 2026-12-30 security review of PR 579; rest after N687 (#584, merged)
-- Missing: on main (N687): a signed-out start hides linked items from lists and the .zip download; their pictures leave the .zip too (N689). The folder backup still holds them
+- Missing: on main (N687): a signed-out start hides linked items from lists and the .zip download; their pictures leave the .zip too (N689). The folder backup still holds them (run 9, N690: a reload no longer reopens such a piece)
 - Request: Fix the sweep's Must bugs
 - Questions: Should a signed-out device hide items linked to any account, as right after sign-out?
 - Suggested pick: open
 - Work: Low
 - Impact: Medium
 - Necessity: Medium
-- Issue: initAccount never calls refreshHidden when signed out (ADR-142)
-- Fix: Refresh hidden on every initAccount path and before import or export
+- Issue: the folder backup writes every saved row (ADR-142)
+- Fix: Leave hidden rows out of the folder backup, if the owner wants that
 
 ### G-787: Share record reads have no daily budget
 
@@ -1768,18 +1759,6 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Impact: Low
 - Necessity: Low
 
-### G-789: A wall can be moved through the opposite wall
-
-- Status: Open
-- Origin: test writer, N689
-- Missing: moveWall (packages/core/src/roomEdit.ts) accepts a wall moved past the opposite wall: a 3000x2000 room with wall 0 moved 4000 commits a mirrored outline
-- Request: Not a quote: found while testing
-- Questions: Refuse the move with a reason, or allow the flipped room?
-- Suggested pick: Refuse with a reason
-- Work: Low
-- Impact: Medium
-- Necessity: Medium
-
 ### G-790: Project settle chain is written three times
 
 - Status: Open
@@ -1791,3 +1770,99 @@ iteration_ item, an _Out of scope_ line, an open question answered with a defaul
 - Work: Medium
 - Impact: Low-medium
 - Necessity: Low-medium
+
+### G-791: A crafted project with many overlapping pieces freezes the tab
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: sizeProblem counts units only; 2000 pieces at one position take minutes and about 1.7 GB while the every-pair overlap check runs (packages/core/src/projectModel.ts)
+- Request: Not a quote: found by the run's audit
+- Questions: Which item or overlap budget should an outside file be refused above?
+- Suggested pick: Refuse outside documents above an overlapping-pair budget; the owner sets the number
+- Work: Low-medium
+- Impact: Medium
+- Necessity: Medium
+
+### G-792: Throwaway accounts can fill the database
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: Sign-up has no email confirmation or CAPTCHA and storage limits are per account, so about 20 accounts fill the free database (docs/supabase-setup.md)
+- Request: Not a quote: found by the run's audit
+- Questions: Turn on CAPTCHA or email confirmation, or add a project-wide storage ceiling?
+- Suggested pick: CAPTCHA in the dashboard (related: G-724)
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-793: One unusable leftover makes a board's whole layout invalid
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: A leftover no larger than twice the trim makes every part of its board invalid-job; the existing test expects it (packages/nesting/tests/nesting.test.ts)
+- Request: Not a quote: found by the run's audit
+- Questions: Skip such a leftover and lay out the rest, or keep refusing the board?
+- Suggested pick: Skip it and name it
+- Work: Low
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-794: The phone app sets the plan picture scale only by tapping
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: Screen-reader and switch users cannot choose the two points (apps/mobile/src/RoomSurfaces.tsx)
+- Request: Not a quote: found by the run's audit
+- Questions: Add a crosshair moved by buttons with Set point?
+- Suggested pick: Yes
+- Work: Medium
+- Impact: Medium
+- Necessity: Low-medium
+
+### G-795: An untouched placeholder piece counts as not open
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: First visit: the Editor shows Chest of drawers while the phone nav has no Cut list and More lists files for it (src/ui/App.tsx, MoreMenu.tsx)
+- Request: Not a quote: found by the run's audit
+- Questions: Treat the design as open while the Editor is shown?
+- Suggested pick: Yes
+- Work: Low
+- Impact: Low-medium
+- Necessity: Low-medium
+
+### G-796: Web and phone copy pure rules
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: 3D room scan walk, model import checks and several label rules are written twice (apps/mobile and src); see run 9 reuse audit
+- Request: Not a quote: found by the run's audit
+- Questions: Move them to shared packages (a refactor, ADR-016)?
+- Suggested pick: Yes, when the user asks for refactors
+- Work: Medium
+- Impact: Low-medium
+- Necessity: Low-medium
+
+### G-797: The share picture budget migration is not applied to the live project
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: supabase/migrations/20261231000000_share_picture_budget_first.sql and the assistant action-size cap are not deployed
+- Request: Not a quote: found by the run's audit
+- Questions: Apply the migration and deploy the function?
+- Suggested pick: Yes
+- Work: Low
+- Impact: Medium
+- Necessity: Medium
+
+### G-798: Run 9 low findings left open
+
+- Status: Open
+- Origin: audit run 9, 2027-01-01
+- Missing: Database L1-L5, L7, L8; security L3-L6; accessibility L2, L3, L5; web-guideline and design minors (autofocus on phones, placeholders, view switch height, ui-design Material line)
+- Request: Not a quote: found by the run's audit
+- Questions: Which of these should be built?
+- Suggested pick: Database L1 with its test stub first
+- Work: Medium
+- Impact: Low
+- Necessity: Low

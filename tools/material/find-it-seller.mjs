@@ -1,6 +1,6 @@
 // Browser find-it for picking a board from a seller (G-659, burst debt of 2026-12-05), from the bare app at 1280 and
 // 390 px: a piece's Material › "Board from a seller" opens the seller product picker and a pick names the board; a
-// project's Settings › "Choose a board for parts…" opens Material. Opens the production preview, or the URL given.
+// project's Settings › "Choose a board for parts…" opens Material (empty project: it asks for a piece first). Opens the production preview, or the URL given.
 import {
   launchBrowser,
   previewUrl,
@@ -9,7 +9,7 @@ import {
   finish,
   noSideScroll,
 } from '../lib/harness.mjs';
-import { moreItem, skipHints } from '../lib/steps.mjs';
+import { moreItem, skipHints, pickCatalogRow, closeMore } from '../lib/steps.mjs';
 import { mkdirSync } from 'node:fs';
 
 const url = previewUrl();
@@ -66,6 +66,20 @@ for (const width of [1280, 390]) {
   const choose = page.getByRole('button', { name: 'Choose a board for parts…' }).first();
   await choose.waitFor({ timeout: 10000 });
   check(width, '"Choose a board for parts…" in project Settings', await choose.isVisible());
+  await choose.click();
+  const material = page.getByRole('dialog', { name: 'Material' });
+  await material.waitFor({ timeout: 10000 });
+  check(
+    width,
+    'with no pieces yet, Material asks for a piece first',
+    await material.getByText('No pieces yet. Add a piece to choose its board.').isVisible(),
+  );
+  await material.getByRole('button', { name: 'Add a piece' }).click();
+  const add = page.getByRole('dialog', { name: 'Add a piece' });
+  await pickCatalogRow(add);
+  await add.waitFor({ state: 'detached' }).catch(() => {});
+  await closeMore(page);
+  await moreItem(page, 'Settings');
   await choose.click();
   await page.waitForTimeout(500);
   check(

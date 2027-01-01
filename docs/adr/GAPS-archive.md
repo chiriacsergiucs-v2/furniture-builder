@@ -6740,3 +6740,24 @@ highest id in either file.
 - Request: Not a quote: G-723 asked for the mount
 - Questions: Should the wizard offer it too?
 - Suggested pick: Add it as a fourth base choice when asked (estimate: effort +2%, value +2%)
+
+### G-782: CLAUDE.md layout paths are out of date
+
+- Status: Done (2027-01-01, N690: CLAUDE.md, `.claude/rules` and docs/wiki name `packages/core`; `pnpm docs:check`)
+- Origin: Audit run 7
+- Missing: CLAUDE.md layout section and ADR trigger still name src/core (now packages/core/src), omit the core package and apps/mobile, and list drawingZoom.ts in src/shared; its Language section names src/ui/info/features.ts (now packages/core/src/features.ts)
+- Request: Not a quote: found by the run's architecture audit
+- Questions: Update CLAUDE.md? Editing it needs your request
+- Suggested pick: Yes, paths only
+
+### G-789: A wall can be moved through the opposite wall
+
+- Status: Done (2027-01-01, N690: `moveWall` refuses a move that would mirror the room; tests/room-edit.test.ts)
+- Origin: test writer, N689
+- Missing: moveWall (packages/core/src/roomEdit.ts) accepts a wall moved past the opposite wall: a 3000x2000 room with wall 0 moved 4000 commits a mirrored outline
+- Request: Not a quote: found while testing
+- Questions: Refuse the move with a reason, or allow the flipped room?
+- Suggested pick: Refuse with a reason
+- Work: Low
+- Impact: Medium
+- Necessity: Medium

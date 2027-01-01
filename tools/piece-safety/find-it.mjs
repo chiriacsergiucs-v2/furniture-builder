@@ -287,20 +287,12 @@ for (const width of widths) {
   try {
     want(3);
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await click(dlg.getByRole('button', { name: /New piece, step by step/ }));
     const wiz = page.getByRole('dialog', { name: 'New piece' });
     await wiz.getByRole('radio', { name: /Cabinet \(closed box\)/ }).click();
-    for (let i = 0; i < 15; i++) {
-      const add = wiz.getByRole('button', { name: 'Add to project' });
-      if (await add.isVisible().catch(() => false)) {
-        await click(add);
-        break;
-      }
-      const next = wiz.getByRole('button', { name: 'Next' });
-      await click(next);
-      await page.waitForTimeout(150);
-    }
+    // The wizard is one form (ADR-310): the commit button is in the footer from the start.
+    await click(wiz.getByRole('button', { name: 'Add to project' }));
     await wiz.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
     const place = btn('Place to the right');
     await place.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
@@ -322,15 +314,12 @@ for (const width of widths) {
     await click(openWiz);
     const re = page.getByRole('dialog', { name: /^Wizard: / });
     await re.waitFor({ timeout: 5000 });
-    await click(
-      re.getByRole('list', { name: 'Wizard steps' }).getByRole('button', { name: 'Size' }),
-    );
+    const jump = re.getByRole('list', { name: 'Jump to section' });
+    await click(jump.getByRole('button', { name: 'Size' }));
     const wBox = re.getByRole('textbox', { name: /^Width/ });
     await wBox.fill(String(w0 + 100));
     await wBox.press('Tab');
-    await click(
-      re.getByRole('list', { name: 'Wizard steps' }).getByRole('button', { name: 'Review' }),
-    );
+    await click(jump.getByRole('button', { name: 'Checks' }));
     await click(re.getByRole('button', { name: 'Update piece' }));
     await re.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
     await moreItem(page, 'Settings');
@@ -548,8 +537,9 @@ for (const width of widths) {
       x: r.x + ((Math.min(...xs) + Math.max(...xs)) / 2) * k,
       y: r.y + ((Math.min(...ys) + Math.max(...ys)) / 2) * k,
     };
-    // A short drag, so the ghost stays inside the view.
-    const dx = phone ? 30 : 50;
+    // A short drag, so the ghost stays inside the view. Leftwards brings the piece towards the camera: dragged away,
+    // the ghost lies behind the piece's own boards and only a sliver of it is drawn.
+    const dx = phone ? -30 : -50;
     let ghostImg;
     if (phone) {
       const touch = (type, q) =>
@@ -667,7 +657,7 @@ for (const width of widths) {
     await sheet(false);
     await compose();
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     const importBtn = dlg.getByRole('button', { name: 'Import 3D model' });
     await importBtn.scrollIntoViewIfNeeded();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), click(importBtn)]);

@@ -280,19 +280,22 @@ for (const width of [390, 1280]) {
   check(width, 'no sideways scroll (Catalog)', await noSideScroll(page));
   await shot('catalog');
 
-  // 7. Wizard: Type first; Skip (now "Use …", ADR-191) says what it does.
+  // 7. Wizard: Type first; Skip (now "Use …", ADR-191) says what it does. The wizard is one form (ADR-310, the
+  // stepper was deleted, N637): before a type is chosen only the Type section and the Checks show.
   await page.getByRole('button', { name: 'New piece', exact: true }).click();
   await dlg.getByRole('heading', { name: 'New piece' }).waitFor();
+  const headings = await dlg.locator('.wz-section h3').allInnerTexts();
   check(
     width,
     'wizard opens on Type',
-    (await dlg.locator('.steps [aria-current="step"] .lbl').innerText()) === 'Type',
+    headings.join(' · ') === 'Type · Checks',
+    headings.join(' · '),
   );
-  // ADR-191 (finding 4): Skip now says what it does in its label, "Use <first type>" on the Type step (its title
+  // ADR-191 (finding 4): Skip now says what it does in its label, "Use <first type>" in the Type section (its title
   // tooltip went).
   check(
     width,
-    'Skip says what it does ("Use …" on the Type step)',
+    'Skip says what it does ("Use …" on the Type section)',
     await dlg
       .getByRole('button', { name: /^Use \S/ })
       .first()

@@ -231,3 +231,48 @@ it('the measure note says what to tap, then the distance along each axis', () =>
   view.rerender(<MeasureNote points={[]} aimed="Shelf 1" />);
   expect(view.container.textContent).toBe('Tap the first pointShelf 1');
 });
+
+describe('measuring with buttons only', () => {
+  const note = () => screen.getByRole('status').textContent!;
+  const start = () => {
+    act(() => st().openProject(project()));
+    render(<Viewer3D />);
+    click('Measure');
+  };
+
+  it('Next board and Previous board walk the boards, Next corner and Previous corner the corners', () => {
+    start();
+    expect(note()).toMatch(/Board 1 of \d+: .*Corner 1 of 8 at /);
+    const boards = Number(/Board 1 of (\d+)/.exec(note())![1]);
+    click('Next board');
+    expect(note()).toContain(`Board 2 of ${boards}:`);
+    click('Previous board');
+    click('Previous board');
+    expect(note()).toContain(`Board ${boards} of ${boards}:`);
+    click('Next corner');
+    expect(note()).toContain('Corner 2 of 8');
+    click('Previous corner');
+    click('Previous corner');
+    expect(note()).toContain('Corner 8 of 8');
+  });
+
+  it('Use this corner takes the two points and the distance is said', () => {
+    start();
+    click('Use this corner');
+    expect(note()).toMatch(/^Tap the second point/);
+    click('Next corner');
+    click('Use this corner');
+    expect(note()).toMatch(/^Across \d+ · Up \d+ · Deep \d+ · Direct \d+ mm/);
+  });
+
+  it('is off while Exploded 3D is on, and says why in visible text', () => {
+    act(() => st().openProject(project()));
+    act(() => st().setExploded(true));
+    render(<Viewer3D />);
+    expect((button('Measure') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Turn off Exploded 3D to measure')).toBeTruthy();
+    act(() => st().setExploded(false));
+    expect((button('Measure') as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText('Turn off Exploded 3D to measure')).toBeNull();
+  });
+});

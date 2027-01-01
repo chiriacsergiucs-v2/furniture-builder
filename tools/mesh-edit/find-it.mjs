@@ -133,7 +133,7 @@ for (const width of [1280, 390]) {
     .getByRole('button', { name: 'Create project', exact: true })
     .click();
   await page.locator('main.work').waitFor({ state: 'visible' });
-  const add = page.getByRole('button', { name: 'Add a piece', exact: true });
+  const add = page.getByRole('button', { name: 'Add a piece', exact: true }).first();
   if (!(await add.isVisible().catch(() => false))) await page.locator('.sheet-peek').click();
   await click(add);
   const lib = page.getByRole('dialog', { name: 'Add a piece' });
@@ -362,7 +362,21 @@ for (const width of [1280, 390]) {
   await click(dlg.getByRole('button', { name: 'Undo' }));
   check(width, 'Undo brings "Replace with panel" back', await toPanel.isVisible());
 
-  // 7. Close.
+  // 7. Close. A change made since the last download is asked about first; after a download, Close leaves at once.
+  await dlg.getByLabel('Move x').fill('100');
+  await dlg.getByRole('button', { name: 'Apply', exact: true }).click();
+  await click(dlg.getByRole('button', { name: 'Close' }).last());
+  const ask = page
+    .locator('dialog.confirm[open]')
+    .filter({ hasText: 'Discard the changes to this model?' });
+  await ask.waitFor({ timeout: 5000 }).catch(() => {});
+  check(width, 'Close with changes not downloaded asks first', await ask.isVisible());
+  await click(ask.getByRole('button', { name: 'Cancel', exact: true }));
+  check(width, 'Cancel keeps the tool open', await dlg.isVisible());
+  await Promise.all([
+    page.waitForEvent('download', { timeout: 60000 }),
+    dlg.getByRole('button', { name: 'Download edited .glb', exact: true }).click(),
+  ]);
   await click(dlg.getByRole('button', { name: 'Close' }).last());
   await dlg.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
   check(width, 'Close leaves the tool', (await dlg.count()) === 0);

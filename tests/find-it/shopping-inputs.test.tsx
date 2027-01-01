@@ -30,7 +30,7 @@ describe.each(WIDTHS)('Shopping list inputs at %ipx', (width) => {
     await user.selectOptions(unit(), 'm2');
     await user.type(price(), '45');
     await user.tab();
-    expect(price().value).toBe('45.00');
+    expect(price().value).toBe('45,00');
 
     // Another unit has no price yet: the box is empty, and a blur saves nothing.
     await user.selectOptions(unit(), 'sheet');
@@ -38,7 +38,7 @@ describe.each(WIDTHS)('Shopping list inputs at %ipx', (width) => {
     await user.click(price());
     await user.tab();
     await user.selectOptions(unit(), 'm2');
-    expect(price().value).toBe('45.00');
+    expect(price().value).toBe('45,00');
 
     // An import that changes the unit, the amount and the currency shows in the boxes, and a blur keeps it.
     const { listPrices } = await import('../../src/persist/db');
@@ -54,7 +54,7 @@ describe.each(WIDTHS)('Shopping list inputs at %ipx', (width) => {
     );
     await within(list).findByText('2 prices imported.');
     expect(unit().value).toBe('sheet');
-    expect(price().value).toBe('300.00');
+    expect(price().value).toBe('300,00');
     const currency = within(list).getByLabelText('Currency') as HTMLInputElement;
     expect(currency.value).toBe('EUR');
     await user.click(price());

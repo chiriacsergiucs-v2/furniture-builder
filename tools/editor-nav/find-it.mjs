@@ -97,7 +97,7 @@ for (const width of [1280, 390]) {
     await sheet(true);
     const all = page.getByRole('button', { name: /^All pieces \(\d+\)$/ });
     if (await visible(all)) await click(all);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(query);
     await page.waitForTimeout(200);
     await pickCatalogRow(dlg, hasText);
@@ -159,13 +159,15 @@ for (const width of [1280, 390]) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
 
-  // 3. Wizard draft: Catalog → New piece → a type → Next → Close (kept as a draft) → New piece → Continue.
+  // 3. Wizard draft: Catalog → New piece → a type → Size answered → Close (kept as a draft) → New piece → Continue.
+  // The wizard is one live form (ADR-310): the draft keeps the first section still open, and Continue focuses it.
   await page.getByRole('link', { name: /Catalog/ }).click();
   await click(btn('New piece'));
   let wiz = page.getByRole('dialog', { name: 'New piece' });
   await wiz.getByRole('radio', { name: /Open shelving/ }).click();
-  await wiz.getByRole('button', { name: 'Next', exact: true }).click();
-  const step = (await wiz.locator('h3').first().textContent())?.trim();
+  await wiz.getByLabel('Name', { exact: true }).fill('Draft shelves');
+  // Type is section 1 and Size (answered) section 2: the third is the first still open.
+  const step = (await wiz.locator('h3').nth(2).textContent())?.trim();
   await wiz.getByRole('button', { name: 'Close', exact: true }).first().click();
   const ask = page.getByRole('dialog', { name: 'Confirm' });
   check(
@@ -187,7 +189,12 @@ for (const width of [1280, 390]) {
   await shot('wizard-draft');
   if (await visible(cont)) await cont.click();
   await page.waitForTimeout(200);
-  const back = (await wiz.locator('h3').first().textContent())?.trim();
+  const back = (
+    await wiz
+      .locator('h3:focus')
+      .textContent({ timeout: 5000 })
+      .catch(() => '')
+  )?.trim();
   check(
     width,
     'Continue returns to the step it was on',

@@ -14,6 +14,8 @@ import {
 import { openAsCopy, projectToSave, useDesign, type State } from './designStore';
 import { sessionVersion, storeVersion } from './versions';
 import { useUi } from './uiStore';
+import { useAccount } from './accountStore';
+import { otherAccountsItems } from '../persist/db';
 import { newId } from '@furniture-builder/core/design';
 import type { Project } from '@furniture-builder/core/project';
 import type { Design } from '@furniture-builder/core/types';
@@ -367,10 +369,19 @@ export function startAutosave(): () => void {
   } else {
     const id = lastDesignId();
     if (id)
-      loadDesign(id)
-        .then((d) => {
+      Promise.all([
+        loadDesign(id),
+        otherAccountsItems(useAccount.getState().user?.id ?? null).catch(() => new Set<string>()),
+      ])
+        .then(([d, hidden]) => {
           if (!d) failed();
-          else if (!stopped && untouched()) useDesign.getState().load(d, { fromStorage: true });
+          else if (stopped || !untouched()) return;
+          // Another account's piece stays hidden after signing out, here as in every list (ADR-142). The pointer is
+          // kept: signing back in reopens it.
+          else if (hidden.has(`designs:${id}`)) {
+            useDesign.getState().markPristine();
+            held = useDesign.getState().design;
+          } else useDesign.getState().load(d, { fromStorage: true });
         }, failed)
         .catch(() => {})
         .finally(done);

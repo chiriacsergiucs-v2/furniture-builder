@@ -69,7 +69,7 @@ for (const width of [1440]) {
       .catch(() => false)
   )
     await compose.first().click();
-  await click(btn('Add a piece'));
+  await click(btn('Add a piece').first());
   await list.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
   await list.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
   await page.waitForTimeout(200);

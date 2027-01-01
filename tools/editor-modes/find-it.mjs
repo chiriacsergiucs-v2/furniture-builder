@@ -213,10 +213,8 @@ for (const [width, scheme] of [
     width,
     'the mode names the problem ("1 problem")',
     phone
-      ? // The Cut list place carries a badge "1", named "problem" for a screen reader.
-        (await place(/Cut list/i)
-          .getByLabel('problem', { exact: true })
-          .textContent()) === '1'
+      ? // The Cut list place carries a badge "1" with "problem" as screen-reader text (AppBar), so the link reads both.
+        (await place(/Cut list.*\b1 problem\b/i).count()) === 1
       : /1 problem/.test(await mode(/Build & Preview|Cut List/).textContent()),
   );
   ck(

@@ -33,7 +33,7 @@ import { SHOP_SECTIONS, shoppingCsv, shoppingHtml } from './shoppingOutput';
 import { readPriceRows } from './storedPrices';
 import { SubjectPicker, useSubject } from './SubjectPicker';
 import { themed } from './theme';
-import { useAnnounce } from './useAnnounce';
+import { useAnnounce, useAnnounceChange } from './useAnnounce';
 import { useEstimate } from './useEstimate';
 import { ErrorText } from './ErrorText';
 
@@ -167,6 +167,14 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
       );
   });
 
+  const total = `${t('Estimate: {amount} {currency}', { amount: formatMoney(est.total), currency })}${
+    est.missing.length
+      ? ` ${t('— {n|# price|# prices} missing (incomplete)', { n: est.missing.length })}`
+      : est.priced
+        ? t(' — every line priced')
+        : ''
+  }`;
+  useAnnounceChange(total);
   return (
     <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
       <SubjectPicker picker={picker} />
@@ -181,12 +189,7 @@ export default function ShoppingScreen({ design, update, reload }: PlaceProps) {
         </ErrorText>
       )}
       <Text accessibilityLiveRegion="polite" style={styles.total}>
-        {t('Estimate: {amount} {currency}', { amount: formatMoney(est.total), currency })}
-        {est.missing.length
-          ? ` ${t('— {n|# price|# prices} missing (incomplete)', { n: est.missing.length })}`
-          : est.priced
-            ? t(' — every line priced')
-            : ''}
+        {total}
       </Text>
       {est.fromSeller > 0 && (
         <Text style={styles.note}>

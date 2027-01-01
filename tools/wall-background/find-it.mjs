@@ -75,7 +75,7 @@ for (const width of [1280, 390]) {
   await click(btn('Create a new project'));
   await click(btn('Create project'));
   await sheet(true);
-  await click(btn('Add a piece'));
+  await click(btn('Add a piece').first());
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Sideboard');
   await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});

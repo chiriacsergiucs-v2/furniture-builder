@@ -43,7 +43,7 @@ skeleton into furniture-builder"). This file wins wherever they differ; do not e
   entry in `packages/i18n/src/ru/<area>.ts` (a key without one fails `pnpm typecheck`); text from built-in data goes
   through `tr()` with its entry in `packages/i18n/src/ru/data-*.ts`; print and CSV text goes through `pt()` with its
   Russian and English entries in `packages/i18n/src/print-text.ts`. A deleted text deletes its entries. The feature tree
-  (`src/ui/info/features.ts`, ADR-158) is updated only when the user asks (user 2026-11-07). The Gaps page is not translated (user
+  (`packages/core/src/features.ts`, ADR-158) is updated only when the user asks (user 2026-11-07). The Gaps page is not translated (user
   2026-10-29).
 
 ## Commands
@@ -97,7 +97,7 @@ or replying, read `docs/wiki/build-flow.md`.
 
 ### ADRs — only for model, data and network changes
 
-An ADR is required only for a change to `src/core/types.ts`, the design document or model shape (ADR-011), the Dexie
+An ADR is required only for a change to `packages/core/src/types.ts`, the design document or model shape (ADR-011), the Dexie
 schema (ADR-012) or the network boundary (ADR-002), or when the user asks for one.
 Authority: explicit user decision › implemented ADR › code and tests › earlier discussion › proposal.
 Before writing or shipping one, read _ADRs_ in `docs/wiki/build-flow.md`.

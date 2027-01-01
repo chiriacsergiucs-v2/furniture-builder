@@ -230,3 +230,12 @@ describe('snapStep', () => {
     expect(snapStep(-4)).toBe(0);
   });
 });
+
+describe('moveWall past the opposite wall', () => {
+  it.each([0, 1, 2, 3])('refuses wall %i moved past it: the room comes back unchanged', (i) => {
+    const r = rect();
+    const res = moveWall(r, i, 5000);
+    expect(res.room).toBe(r);
+    expect(res.reason).toBe('A wall cannot move past the other walls.');
+  });
+});

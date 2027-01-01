@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'src/core/**'
+  - 'packages/core/src/**'
   - 'src/store/**'
   - 'src/ui/**'
   - 'src/viewer/**'

@@ -430,7 +430,7 @@ export function ProjectsPage({
         )}
         {projects === null ? (
           <p className="loading">{t('Loading…')}</p>
-        ) : projects.length === 0 && pieces.length === 0 ? (
+        ) : projects.length === 0 && pieces.length === 0 && msg?.text !== unreadable ? (
           <p className="empty center first-run">
             <Icon name="folder" />
             {t('No projects saved yet. Create a new project or a single piece, or import a file.')}

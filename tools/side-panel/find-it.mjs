@@ -54,7 +54,7 @@ for (const width of [1280, 390]) {
   await page.locator('main.work').waitFor({ state: 'visible' });
   for (const name of ['Sideboard', 'Wardrobe', 'Bookcase']) {
     await sheet(true);
-    await side.getByRole('button', { name: 'Add a piece', exact: true }).click();
+    await side.getByRole('button', { name: 'Add a piece', exact: true }).first().click();
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(name);
     await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});
@@ -78,7 +78,7 @@ for (const width of [1280, 390]) {
     check(
       width,
       'Add a piece, the toolbar and an open Position in the first 900 px',
-      (await within900(side.getByRole('button', { name: 'Add a piece', exact: true }))) &&
+      (await within900(side.getByRole('button', { name: 'Add a piece', exact: true }).first())) &&
         (await within900(tools)) &&
         (await position.evaluate((d) => d.open)) &&
         (await within900(position.locator(':scope > summary'))),

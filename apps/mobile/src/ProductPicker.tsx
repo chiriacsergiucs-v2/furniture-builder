@@ -12,6 +12,8 @@ import { offerKinds } from './sellerShopping';
 import { themed } from './theme';
 import { useSellerCatalogs } from './useSellerCatalogs';
 import { ErrorText } from './ErrorText';
+import { useAnnounceChange } from './useAnnounce';
+import { useReducedMotion } from './useReducedMotion';
 
 const perText = (u: SellerProduct['u']) =>
   ({
@@ -80,8 +82,11 @@ export function ProductPicker(props: {
   const kinds = useMemo(() => offerKinds(all), [all]);
   const active = kind && kinds.includes(kind) ? kind : undefined;
   const list = active ? all.filter((o) => o.p.k === active) : all;
+  const found = t('{n|# product|# products}', { n: list.length });
+  useAnnounceChange(found);
+  const reduced = useReducedMotion();
   return (
-    <Modal visible animationType="slide" onRequestClose={props.onClose}>
+    <Modal visible animationType={reduced ? 'none' : 'slide'} onRequestClose={props.onClose}>
       <SafeAreaView style={styles.fill}>
         <FlatList
           data={list}
@@ -119,7 +124,7 @@ export function ProductPicker(props: {
               )}
               {list.length > 0 && (
                 <Text accessibilityLiveRegion="polite" style={styles.note}>
-                  {t('{n|# product|# products}', { n: list.length })}
+                  {found}
                 </Text>
               )}
               {cats === null && <Text style={styles.note}>{t('Loading seller products…')}</Text>}

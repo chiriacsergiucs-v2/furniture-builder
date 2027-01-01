@@ -16,6 +16,9 @@ or an ADR is linked, not copied.
 
 - RTK rewrites `pnpm lint` and `npm run lint` to its own ESLint call, which is not the repository's check.
   `.claude/hooks/rtk.mjs` keeps lint, format, type-check, build and diffs away from it.
+- Skipping an unusable leftover in `packages/nesting/src/place.ts` breaks the existing invalid-job test (G-793, run 9).
+- The occlusion pass darkens every pixel with no geometry: it composes over a transparent background and the canvas's
+  CSS colour shows (`Occlusion`, run 9). Browser find-it scripts are not in CI, so they go stale between audit runs.
 
 ## Next steps
 

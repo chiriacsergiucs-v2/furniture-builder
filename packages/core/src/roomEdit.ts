@@ -44,6 +44,15 @@ function edited(r: Room, outline: Pt[], features: RoomFeature[], walls?: WallFin
 /** `v` rounded to the wall step. */
 export const snapStep = (v: number, step: Mm = WALL_STEP): Mm => Math.round(v / step) * step || 0;
 
+/** Which way round the corners go: the sign of the enclosed area. */
+const winding = (o: Pt[]) =>
+  Math.sign(
+    o.reduce((sum, a, k) => {
+      const b = o[(k + 1) % o.length];
+      return sum + a[0] * b[1] - b[0] * a[1];
+    }, 0),
+  );
+
 /**
  * Move wall `i` sideways by `delta` mm along the way into the room (positive = into the room, so the room shrinks;
  * negative = out). The wall keeps its length: its two corners slide along the neighbouring walls, which grow or
@@ -86,6 +95,10 @@ export function moveWall(r: Room, i: number, delta: Mm): RoomEdit {
       outline.push(p);
     }
   }
+
+  // Moved past the opposite wall, the room comes out mirrored: square walls, so nothing else would refuse it.
+  if (!outlineIssues(outline).length && winding(outline) !== winding(r.outline))
+    return { room: r, reason: t('A wall cannot move past the other walls.') };
 
   // A neighbour's start corner moved: its features keep their place in the room, so `from` follows.
   const nextWall = (i + 1) % n;

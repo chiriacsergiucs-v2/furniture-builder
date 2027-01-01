@@ -139,10 +139,11 @@ for (const width of [390, 1280]) {
 
   // 4. The wizard: step buttons and the Name input.
   await dlg.getByRole('button', { name: /New piece, step by step/ }).click();
-  await dlg.getByRole('button', { name: 'Next', exact: true }).waitFor();
-  const steps = dlg.getByRole('list', { name: 'Wizard steps' }).getByRole('button');
+  // One live form (ADR-310): the jump index "Jump to section" replaces the stepper and its Next button.
+  const steps = dlg.getByRole('list', { name: 'Jump to section' }).getByRole('button');
+  await steps.first().waitFor();
   await tall('the wizard step buttons', steps);
-  // Choosing the type goes straight on to the Size step, where the Name input is.
+  // Choosing the type adds the other sections, the Size one with the Name input among them.
   await dlg.getByRole('button', { name: /Cabinet \(closed box\)/ }).click();
   await dlg.getByLabel('Name', { exact: true }).waitFor();
   await tall('the wizard Name input', dlg.getByLabel('Name', { exact: true }));

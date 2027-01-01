@@ -35,8 +35,10 @@ for (const width of [360, 412]) {
   await page.getByRole('button', { name: 'Create project' }).tap();
   await wait(800);
   if (await page.getByRole('dialog', { name: 'Getting started' }).isVisible())
-    await page.getByRole('button', { name: 'Skip' }).tap();
-  await page.getByRole('button', { name: 'Add a piece to the project' }).tap();
+    await page.getByRole('button', { name: 'Skip', exact: true }).tap();
+  // The new project opens with the sheet up, which shows the panel's own Add a piece; the peek row's
+  // "Add a piece to the project" shows only with the sheet closed (`PeekActions`, one Add control at a time).
+  await page.locator('aside.side').getByRole('button', { name: 'Add a piece', exact: true }).tap();
   await page
     .locator('dialog[open]')
     .getByRole('button', { name: /Bookcase/ })

@@ -463,7 +463,10 @@ function Line({
                   key={`${l.priceKey}|${unit}|${e?.unit}|${e?.amount}`}
                   aria-label={t('Price of {item}', { item: tr(l.label) })}
                   inputMode="decimal"
-                  defaultValue={e && e.unit === unit ? (e.amount / 100).toFixed(2) : ''}
+                  // The comma of the totals, without a thousands separator, which the reader refuses.
+                  defaultValue={
+                    e && e.unit === unit ? (e.amount / 100).toFixed(2).replace('.', ',') : ''
+                  }
                   className={bad ? 'bad' : undefined}
                   // A wrong price is named, not only coloured (ADR-260).
                   aria-invalid={bad || undefined}

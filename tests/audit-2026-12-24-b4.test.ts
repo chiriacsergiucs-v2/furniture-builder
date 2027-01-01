@@ -121,6 +121,7 @@ describe('A24-029: 3D model import and load', () => {
     const parseGltf = vi.fn(async () => ({}));
     vi.doMock('../src/persist/gltf', () => ({
       parseGltf,
+      addNormals: () => {},
       measure: () => ({ size, center: { x: 0, y: 1, z: 0 }, triangles }),
       thumbnail: async () => undefined,
     }));

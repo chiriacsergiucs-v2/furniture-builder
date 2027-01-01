@@ -198,6 +198,11 @@ try {
     );
     await shot('editor-problems');
     await editor.getByRole('button', { name: 'Cancel' }).click();
+    // A changed draft asks before it is dropped (audit A-UI-1, CatalogPage `mayDropDraft`).
+    await page
+      .getByRole('dialog', { name: 'Confirm' })
+      .getByRole('button', { name: 'Discard', exact: true })
+      .click();
 
     // 6. Edit design → Cancel: nothing stored, back to the draft; → Save to template: one revision (item 1).
     await family('Bookcase (with back)').getByRole('button', { name: 'Edit template' }).click();

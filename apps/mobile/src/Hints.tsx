@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { phone } from './device';
 import { themed } from './theme';
 import { useAnnounce } from './useAnnounce';
+import { useReducedMotion } from './useReducedMotion';
 
 const KEY = 'hints-done';
 
@@ -28,6 +29,7 @@ export function Hints() {
     ],
   ];
   const at = steps[step];
+  const reduced = useReducedMotion();
   useAnnounce(at ? at.join('. ') : '', step, true);
   if (!at) return null;
   const finish = () => {
@@ -36,7 +38,7 @@ export function Hints() {
     setStep(-1);
   };
   return (
-    <Modal transparent animationType="fade" onRequestClose={finish}>
+    <Modal transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={finish}>
       <View style={styles.back}>
         <View style={styles.card} accessibilityViewIsModal>
           <Text style={styles.note}>{t('Step {i} of {n}', { i: step + 1, n: steps.length })}</Text>

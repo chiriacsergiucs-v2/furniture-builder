@@ -326,7 +326,7 @@ export async function setSheet(page, open, ms = 250) {
 /** Add a "Base cabinet" through the Add a piece dialog, placing it to the right when asked. The list must be in view. */
 export async function addBaseCabinet(page) {
   const dlg = page.locator('dialog[open]');
-  await strictClick(page.getByRole('button', { name: 'Add a piece', exact: true }));
+  await strictClick(page.getByRole('button', { name: 'Add a piece', exact: true }).first());
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
   await pickCatalogRow(dlg);
   await dlg.waitFor({ state: 'detached' }).catch(() => {});

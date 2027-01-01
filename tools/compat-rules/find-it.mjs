@@ -59,7 +59,7 @@ for (const width of [1440, 390]) {
   /** Add a piece from Start from: the first row whose text matches `row`. */
   const add = async (search, row) => {
     await sheet(true);
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill(search);
     await pickCatalogRow(dlg, row);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

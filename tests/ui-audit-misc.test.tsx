@@ -90,11 +90,11 @@ describe.each(WIDTHS)('UI audit at %ipx', (width) => {
 
     await user.type(price(), '45{Enter}');
     await waitFor(async () => expect(await listPrices()).toHaveLength(1));
-    expect(price().value).toBe('45.00');
+    expect(price().value).toBe('45,00');
 
     await user.clear(price());
     await user.type(price(), '99{Escape}');
-    expect(price().value).toBe('45.00');
+    expect(price().value).toBe('45,00');
     await user.tab();
     await act(async () => {});
     expect((await listPrices())[0].amount).toBe(4500);

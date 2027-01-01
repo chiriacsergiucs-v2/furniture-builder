@@ -320,9 +320,11 @@ output,
     color var(--t-fast),
     box-shadow var(--t-fast);
 }
-.btn:hover:not(:disabled) {
-  background: var(--surface-2);
-  border-color: var(--ink-3);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--ink-3);
+  }
 }
 .btn:active:not(:disabled) {
   transform: translateY(0.5px);
@@ -336,41 +338,51 @@ output,
   color: var(--on-accent);
   font-weight: 600;
 }
-.btn.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+@media (hover: hover) {
+  .btn.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
 }
 .btn.solid {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--on-primary);
 }
-.btn.solid:hover:not(:disabled) {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
+@media (hover: hover) {
+  .btn.solid:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
 }
 .btn.outline {
   background: transparent;
   border-color: var(--ink);
 }
-.btn.outline:hover:not(:disabled) {
-  background: var(--surface-2);
-  border-color: var(--ink);
+@media (hover: hover) {
+  .btn.outline:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--ink);
+  }
 }
 .btn.ghost {
   background: transparent;
   border-color: transparent;
 }
-.btn.ghost:hover:not(:disabled) {
-  background: var(--surface-2);
-  border-color: transparent;
+@media (hover: hover) {
+  .btn.ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: transparent;
+  }
 }
 .btn.danger {
   color: var(--error);
 }
-.btn.danger:hover:not(:disabled) {
-  border-color: var(--error);
-  background: var(--error-soft);
+@media (hover: hover) {
+  .btn.danger:hover:not(:disabled) {
+    border-color: var(--error);
+    background: var(--error-soft);
+  }
 }
 .btn > span:not(.badge) {
   min-width: 0;
@@ -460,11 +472,13 @@ output,
   text-align: left;
   justify-self: start;
 }
-.btn.link:hover:not(:disabled),
-.link:hover,
-.danger-link:hover {
-  background: none;
-  color: var(--primary-hover);
+@media (hover: hover) {
+  .btn.link:hover:not(:disabled),
+  .link:hover,
+  .danger-link:hover {
+    background: none;
+    color: var(--primary-hover);
+  }
 }
 .danger-link,
 .btn.link.danger {
@@ -592,14 +606,16 @@ select,
     border-color var(--t-fast),
     box-shadow var(--t-fast);
 }
-.input:hover,
-select:hover,
-.field > input:hover,
-.variable-row input:hover,
-.set-head input:hover,
-.shopping .price-edit input:hover,
-.mat-name:hover {
-  border-color: var(--ink-3);
+@media (hover: hover) {
+  .input:hover,
+  select:hover,
+  .field > input:hover,
+  .variable-row input:hover,
+  .set-head input:hover,
+  .shopping .price-edit input:hover,
+  .mat-name:hover {
+    border-color: var(--ink-3);
+  }
 }
 .input:focus,
 select:focus,
@@ -645,8 +661,10 @@ select {
     border-color var(--t-fast),
     box-shadow var(--t-fast);
 }
-.mm:hover {
-  border-color: var(--ink-3);
+@media (hover: hover) {
+  .mm:hover {
+    border-color: var(--ink-3);
+  }
 }
 .mm:focus-within {
   border-color: var(--link);
@@ -690,9 +708,11 @@ select {
   font-size: 1.1rem;
   border-radius: var(--r-sm);
 }
-.mm .step:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+@media (hover: hover) {
+  .mm .step:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 .dims3 .mm {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -734,9 +754,11 @@ select {
     background var(--t-fast),
     color var(--t-fast);
 }
-.segmented button:hover {
-  color: var(--ink);
-  background: var(--surface-2);
+@media (hover: hover) {
+  .segmented button:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
 }
 .segmented button.on {
   background: var(--primary);
@@ -792,9 +814,11 @@ select {
   height: calc(var(--control-h) - 2px);
   color: var(--ink-2);
 }
-.counter button:hover:not(:disabled) {
-  background: var(--surface-2);
-  color: var(--ink);
+@media (hover: hover) {
+  .counter button:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 /* The counter clips to its rounded border, so the ring is drawn inside the button. */
 .counter button:focus-visible,
@@ -863,8 +887,10 @@ select {
     background var(--t-fast),
     border-color var(--t-fast);
 }
-.steps button:hover:not(:disabled) {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .steps button:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
 }
 .steps button:disabled {
   opacity: 0.5;
@@ -961,9 +987,11 @@ select {
     border-color var(--t-fast),
     background var(--t-fast);
 }
-.row-btn:hover {
-  border-color: var(--link);
-  background: var(--surface-2);
+@media (hover: hover) {
+  .row-btn:hover {
+    border-color: var(--link);
+    background: var(--surface-2);
+  }
 }
 .row-btn.on,
 .row-btn[aria-pressed='true'] {
@@ -997,6 +1025,7 @@ select {
 }
 
 .alert {
+  overflow-wrap: anywhere;
   margin: 0;
   padding: var(--s-2) var(--s-3);
   border-left: 3px solid;
@@ -1088,8 +1117,10 @@ select {
     color var(--t-fast),
     border-color var(--t-fast);
 }
-.tabs button:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .tabs button:hover {
+    color: var(--ink);
+  }
 }
 .tabs button.on {
   color: var(--ink);
@@ -1225,9 +1256,13 @@ table.cut tbody tr {
   cursor: default;
   transition: background var(--t-fast);
 }
-table.cut tbody tr:hover,
 table.cut tbody tr.on {
   background: var(--accent-soft);
+}
+@media (hover: hover) {
+  table.cut tbody tr:hover {
+    background: var(--accent-soft);
+  }
 }
 table.cut tbody tr:focus {
   outline: 2px solid var(--link);
@@ -1289,8 +1324,10 @@ td.note {
   grid-row: 1 / 3;
   color: var(--ink-2);
 }
-.menu-items button:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .menu-items button:hover {
+    background: var(--surface-2);
+  }
 }
 .menu-items small {
   color: var(--ink-2);
@@ -1326,6 +1363,8 @@ td.note {
   border-bottom: 1px solid var(--line-2);
 }
 .dialog > header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--fs-xl);
 }
 .dialog .close {
@@ -1385,6 +1424,7 @@ td.note {
   width: min(440px, calc(100vw - 32px));
 }
 .confirm-msg {
+  overflow-wrap: anywhere;
   margin: 0;
   display: flex;
   gap: var(--s-2);
@@ -1481,8 +1521,10 @@ td.note {
 .bar input.name {
   text-overflow: ellipsis;
 }
-.bar .name:hover {
-  border-color: var(--bar-line);
+@media (hover: hover) {
+  .bar .name:hover {
+    border-color: var(--bar-line);
+  }
 }
 .bar .name:focus {
   border-color: var(--accent);
@@ -1652,8 +1694,10 @@ td.note {
   fill: transparent;
   transition: fill var(--t-fast);
 }
-.el-space:hover rect {
-  fill: color-mix(in srgb, var(--link) 10%, transparent);
+@media (hover: hover) {
+  .el-space:hover rect {
+    fill: color-mix(in srgb, var(--link) 10%, transparent);
+  }
 }
 .el-space.selected rect {
   fill: color-mix(in srgb, var(--link) 18%, transparent);
@@ -1824,8 +1868,10 @@ td.note {
 .group[open] > summary .chev {
   transform: rotate(180deg);
 }
-.group > summary:hover {
-  color: var(--link);
+@media (hover: hover) {
+  .group > summary:hover {
+    color: var(--link);
+  }
 }
 .group-body {
   display: grid;
@@ -1996,8 +2042,10 @@ td.note {
 .checks .warning .icon {
   color: var(--warn);
 }
-.checks button:hover {
-  filter: brightness(0.97);
+@media (hover: hover) {
+  .checks button:hover {
+    filter: brightness(0.97);
+  }
 }
 .checks .sev {
   font-weight: 600;
@@ -2128,9 +2176,13 @@ td.note {
   font: inherit;
   text-align: left;
 }
-.piece-menu > button:hover,
 .piece-menu > button:focus-visible {
   background: var(--surface-2);
+}
+@media (hover: hover) {
+  .piece-menu > button:hover {
+    background: var(--surface-2);
+  }
 }
 .piece-menu > button[aria-pressed='true'] {
   color: var(--link);
@@ -2281,9 +2333,11 @@ td.note {
   fill-opacity: 0.55;
   stroke-dasharray: 6 4;
 }
-.plan-piece:hover rect,
-.plan-piece:hover polygon {
-  fill: var(--surface-2);
+@media (hover: hover) {
+  .plan-piece:hover rect,
+  .plan-piece:hover polygon {
+    fill: var(--surface-2);
+  }
 }
 .plan-piece.on rect,
 .plan-piece.on polygon {
@@ -2596,10 +2650,12 @@ td.note {
   stroke-width: 1.2;
   vector-effect: non-scaling-stroke;
 }
-.sh-part:hover rect {
-  stroke: var(--on-accent);
-  stroke-width: 2.5;
-  filter: brightness(1.08);
+@media (hover: hover) {
+  .sh-part:hover rect {
+    stroke: var(--on-accent);
+    stroke-width: 2.5;
+    filter: brightness(1.08);
+  }
 }
 .sh-part text {
   fill: var(--on-material);
@@ -3237,8 +3293,10 @@ table.buy {
 .pages a .icon {
   color: var(--bar-ink-2);
 }
-.pages a:hover {
-  background: var(--bar-line);
+@media (hover: hover) {
+  .pages a:hover {
+    background: var(--bar-line);
+  }
 }
 .pages a[aria-current='page'] {
   background: var(--primary);
@@ -3424,7 +3482,8 @@ ul.items {
 .catalog-page > .alert,
 .catalog-page [role='tabpanel'] > .alert,
 .catalog-page .family {
-  scroll-margin-top: 64px;
+  /* Below the sticky search and room chips. */
+  scroll-margin-top: 104px;
 }
 .group-more {
   display: grid;
@@ -3857,9 +3916,11 @@ ul.items {
   font-size: var(--fs-sm);
   color: var(--ink-2);
 }
-button.tile:hover {
-  border-color: var(--ink-3);
-  background: var(--surface-2);
+@media (hover: hover) {
+  button.tile:hover {
+    border-color: var(--ink-3);
+    background: var(--surface-2);
+  }
 }
 .bars {
   list-style: none;
@@ -4580,9 +4641,11 @@ button.tile:hover {
   color: var(--bar-ink-2);
   cursor: pointer;
 }
-.bar button.crumb.back:hover {
-  background: var(--bar-hover);
-  color: var(--bar-ink);
+@media (hover: hover) {
+  .bar button.crumb.back:hover {
+    background: var(--bar-hover);
+    color: var(--bar-ink);
+  }
 }
 .bar button.crumb.back:focus-visible {
   outline: 2px solid var(--accent);
@@ -4645,9 +4708,11 @@ button.tile:hover {
   background: transparent;
   border-color: transparent;
 }
-.bar-tools .btn:hover:not(:disabled) {
-  background: var(--bar-hover);
-  border-color: transparent;
+@media (hover: hover) {
+  .bar-tools .btn:hover:not(:disabled) {
+    background: var(--bar-hover);
+    border-color: transparent;
+  }
 }
 .bar-tools .btn:focus-visible {
   outline-color: var(--accent);
@@ -4661,9 +4726,13 @@ button.tile:hover {
   color: var(--bar-ink);
   cursor: pointer;
 }
-.menu.more > summary:hover,
 .menu.more[open] > summary {
   background: var(--bar-hover);
+}
+@media (hover: hover) {
+  .menu.more > summary:hover {
+    background: var(--bar-hover);
+  }
 }
 .menu.more > summary:focus-visible {
   outline: 2px solid var(--accent);
@@ -4718,8 +4787,10 @@ button.tile:hover {
   grid-row: 1 / 3;
   color: var(--ink-2);
 }
-.menu-items .menu-file:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .menu-items .menu-file:hover {
+    background: var(--surface-2);
+  }
 }
 .menu-items .menu-file:focus-within,
 .menu-items button:focus-visible {
@@ -4783,9 +4854,11 @@ button.tile:hover {
   color: var(--bar-ink-2);
   overflow: visible;
 }
-.bar .segmented.mode-switch button:hover {
-  color: var(--bar-ink);
-  background: var(--bar-line);
+@media (hover: hover) {
+  .bar .segmented.mode-switch button:hover {
+    color: var(--bar-ink);
+    background: var(--bar-line);
+  }
 }
 .bar .segmented.mode-switch button.on {
   background: var(--primary);
@@ -5692,8 +5765,10 @@ p > .info-tip {
   font-size: 1.05rem;
   color: var(--ink);
 }
-.cs-counter button:hover:not(:disabled) {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .cs-counter button:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
 }
 .cs-counter button:disabled {
   opacity: 0.35;
@@ -6052,8 +6127,10 @@ p > .info-tip {
     font: inherit;
     font-weight: 600;
   }
-  .count-stepper.foldable .cs-fold:hover {
-    background: var(--surface-2);
+  @media (hover: hover) {
+    .count-stepper.foldable .cs-fold:hover {
+      background: var(--surface-2);
+    }
   }
   .count-stepper.folded .cs-row,
   .count-stepper.folded .cs-title {
@@ -6190,11 +6267,17 @@ p > .info-tip {
   background: var(--surface);
 }
 .three-tools .btn[aria-pressed='true'],
-.three-tools .btn[aria-expanded='true'],
-.three-tools .btn.outline[aria-pressed='true']:hover:not(:disabled) {
+.three-tools .btn[aria-expanded='true'] {
   background: var(--primary-soft);
   border-color: var(--primary);
   color: var(--ink);
+}
+@media (hover: hover) {
+  .three-tools .btn.outline[aria-pressed='true']:hover:not(:disabled) {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--ink);
+  }
 }
 
 /* On a phone the tool row is one row that scrolls sideways (audit F-30), so it covers one button's height of the
@@ -6724,6 +6807,7 @@ p > .info-tip {
 }
 .version-row > span:first-child,
 .style-row > span:nth-child(2) {
+  overflow-wrap: anywhere;
   flex: 1;
   min-width: 0;
   display: grid;
@@ -7502,8 +7586,10 @@ fieldset.group-locked {
   font-size: var(--fs-sm);
   color: var(--ink);
 }
-.tree-row:hover {
-  background: var(--line-2);
+@media (hover: hover) {
+  .tree-row:hover {
+    background: var(--line-2);
+  }
 }
 .tree-row.selected {
   font-weight: 600;
@@ -7653,6 +7739,16 @@ fieldset.group-locked {
     padding-bottom: 0;
   }
   /* The Checks chip in the peek row (ADR-287): it shrinks before the peek text's 44 px and the project actions. */
+  .sheet-peek-row .peek-results {
+    flex: none;
+    min-width: 44px;
+  }
+  /* On a narrow phone the button is its icon: beside the row's other actions its word does not fit. */
+  @media (max-width: 420px) {
+    .sheet-peek-row .peek-results span {
+      display: none;
+    }
+  }
   .sheet-peek-row .btn.chip.problem {
     flex: none;
     display: inline-flex;
@@ -8041,8 +8137,10 @@ fieldset.group-locked {
   text-align: left;
   cursor: pointer;
 }
-.finder-tile:hover {
-  border-color: var(--line);
+@media (hover: hover) {
+  .finder-tile:hover {
+    border-color: var(--line);
+  }
 }
 .finder-tile .snap {
   width: 100%;
@@ -8731,7 +8829,13 @@ select,
   top: max(var(--s-2), env(safe-area-inset-top));
   left: var(--s-2);
   z-index: 100;
+  min-height: var(--control-h);
   transform: translateY(-200%);
+}
+@media (pointer: coarse) {
+  .skip-link {
+    min-height: 44px;
+  }
 }
 .skip-link:focus {
   transform: none;

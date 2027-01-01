@@ -52,7 +52,7 @@ for (const width of [1440, 1280, 390, 375]) {
   await dlg.getByRole('button', { name: 'Create project' }).click();
   await page.locator('main.work').waitFor({ state: 'visible' });
   await openSheet();
-  await click(btn('Add a piece'));
+  await click(btn('Add a piece').first());
   await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
   await dlg
     .getByRole('button', { name: /Base cabinet, doors: 1 door \+ shelf/ })

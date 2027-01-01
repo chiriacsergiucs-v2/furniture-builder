@@ -584,7 +584,7 @@ export function App() {
           )}
         </View>
         <Hints />
-        <View style={styles.tabs}>
+        <View accessibilityRole="tablist" style={styles.tabs}>
           {TABS.map((x) => (
             <Pressable
               key={x}

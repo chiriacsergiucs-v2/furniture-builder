@@ -97,8 +97,8 @@ for (const width of widths) {
   );
   check(
     width,
-    'first mix: 1 tall, 2 open shelves, 1 drawers, 1 door + shelves',
-    first.includes('1 tall, 2 open shelves, 1 drawers, 1 door + shelves'),
+    'first mix: 1 tall, 2 open shelves, 1 drawer, 1 door + shelves',
+    first.includes('1 tall, 2 open shelves, 1 drawer, 1 door + shelves'),
   );
   check(
     width,

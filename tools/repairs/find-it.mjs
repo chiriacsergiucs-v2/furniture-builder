@@ -41,7 +41,7 @@ for (const width of [1280, 390]) {
     const peek = page.locator('.sheet-peek');
     if ((await peek.isVisible()) && (await peek.getAttribute('aria-expanded')) === 'false')
       await peek.click();
-    await click(btn('Add a piece'));
+    await click(btn('Add a piece').first());
     await dlg.getByRole('searchbox', { name: 'Search the items' }).fill('Base cabinet');
     await pickCatalogRow(dlg);
     await dlg.waitFor({ state: 'detached' }).catch(() => {});

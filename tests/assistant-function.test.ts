@@ -168,3 +168,31 @@ it('answers the Android app under its own origin, and no other', async () => {
   for (const method of ['OPTIONS', 'GET', 'POST'])
     expect(await from('https://localhost', method)).toBe('https://localhost');
 });
+
+describe('assistant function: size of the action list', () => {
+  // 100 arguments' worth of description text on each of `n` real action names.
+  const actions = (n: number) =>
+    ['setRoom', 'setSink', 'removeSink', 'setHob', 'removeHob'].slice(0, n).map((name) => ({
+      name,
+      description: 'd',
+      args: Array.from({ length: 30 }, (_, i) => ({
+        name: `a${i}`,
+        type: 'string',
+        description: 'x'.repeat(500),
+      })),
+    }));
+  it('refuses actions over 60000 characters before the model is asked or the allowance taken', async () => {
+    model.create.mockResolvedValue({ stop_reason: 'tool_use', content: [plan] });
+    const big = actions(5);
+    expect(JSON.stringify(big).length).toBeGreaterThan(60_000);
+    expect((await ask(request({ actions: big }))).status).toBe(400);
+    expect(model.create).not.toHaveBeenCalled();
+    expect(model.rpcs).toEqual([]);
+  });
+  it('takes actions under the limit', async () => {
+    model.create.mockResolvedValue({ stop_reason: 'tool_use', content: [plan] });
+    const small = actions(3);
+    expect(JSON.stringify(small).length).toBeLessThan(60_000);
+    expect((await ask(request({ actions: small }))).status).toBe(200);
+  });
+});

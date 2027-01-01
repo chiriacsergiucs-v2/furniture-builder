@@ -235,7 +235,7 @@ export function MaterialSheets({
           <Icon name="alert-circle" className="sm" />
           <span>
             {t(
-              'This layout failed its own check and is not shown. Check the sheet size, trim, saw cut and part sizes of this board.',
+              'This layout failed its own check and is not shown. Check the sheet size, leftover sizes, trim, saw cut and part sizes of this board.',
             )}
           </span>
         </p>
