@@ -52,7 +52,7 @@
     },
     ".claude/hooks/stop-check.mjs": {
       "pack": "core",
-      "sha256": "4ac41e737d7898f3bfa917d27d2fc3769ebce8d04902d4b552240ce475f7b7aa",
+      "sha256": "5a712bc0130aad3315d6ab5683246cb9c37ea9c650a4bba8cd6df9d2d9cb84d9",
       "src": "skeleton/core/hooks/stop-check.mjs"
     },
     ".claude/skeleton/CLAUDE.adr.md": {
